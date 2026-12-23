@@ -28,7 +28,7 @@ class ConsolidationRunPart extends Model implements ReadByHolders
 
     protected function casts(): array
     {
-        return ['missing' => 'array', 'steps' => 'array'];
+        return ['missing' => 'array', 'steps' => 'array', 'counted_from' => 'immutable_date', 'counted_to' => 'immutable_date'];
     }
 
     public static function partOf(): string

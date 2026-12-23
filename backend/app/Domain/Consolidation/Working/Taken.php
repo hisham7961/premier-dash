@@ -45,6 +45,16 @@ final readonly class Taken
         return in_array($this->method, [ConsolidationMember::FULL, ConsolidationMember::PROPORTIONATE], true);
     }
 
+    /**
+     * The days of the report by what was held on them: one stretch, or several where the share changed.
+     *
+     * @return non-empty-list<array{from: string, to: string, ownership: BigDecimal|null, share: BigDecimal}>
+     */
+    public function held(string $to): array
+    {
+        return $this->stretches ?: [['from' => $this->from, 'to' => $to, 'ownership' => $this->ownership, 'share' => $this->share]];
+    }
+
     /** Whether some of what is taken in belongs to somebody else, or did on some day of the period. */
     public function hasOutsideOwners(): bool
     {
@@ -61,16 +71,16 @@ final readonly class Taken
         return false;
     }
 
-    /** The share on a day of the period, or at the end of it. */
+    /** How much of it is taken in on a day of the period, or at the end of it. */
     public function shareOn(?string $day): BigDecimal
     {
-        foreach ($day === null ? [] : $this->stretches as $one) {
-            if ($day >= $one['from'] && $day <= $one['to']) {
-                return $one['share'];
-            }
-        }
+        return $this->on($day)['share'] ?? $this->share;
+    }
 
-        return $this->share;
+    /** How much of it was the group's on a day of the period. */
+    public function ownershipOn(string $day): ?BigDecimal
+    {
+        return $this->on($day)['ownership'] ?? $this->ownership;
     }
 
     /** The share as a number to multiply by. It has eight places and none are lost. */
@@ -82,5 +92,17 @@ final readonly class Taken
     public static function ofHundred(BigDecimal $percent): BigDecimal
     {
         return $percent->dividedBy(100, 8, RoundingMode::HalfUp);
+    }
+
+    /** @return array{from: string, to: string, ownership: BigDecimal|null, share: BigDecimal}|null */
+    private function on(?string $day): ?array
+    {
+        foreach ($day === null ? [] : $this->stretches as $one) {
+            if ($day >= $one['from'] && $day <= $one['to']) {
+                return $one;
+            }
+        }
+
+        return null;
     }
 }

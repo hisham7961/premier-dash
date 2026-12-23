@@ -31,6 +31,40 @@ final class Governing
             ->first();
     }
 
+    /**
+     * The versions of the structure that governed on the days of a period, one after the other. The days
+     * before the first that was ever approved are a stretch without one.
+     *
+     * @return list<array{from: string, to: string, structure: ConsolidationStructure|null}>
+     */
+    public function structuresOver(int $groupId, string $from, string $to): array
+    {
+        $versions = $this->on(ConsolidationStructure::query(), $groupId, $to)
+            ->with(['members' => self::unscoped(...), 'rulings' => self::unscoped(...)])
+            ->get();
+        $found = [];
+        $until = $to;
+
+        foreach ($versions as $one) {
+            $since = $one->effective_from->toDateString();
+
+            // Of two from one day the newer came first, and leaves the older no day of its own.
+            if ($since > $until) {
+                continue;
+            }
+
+            $found[] = ['from' => max($since, $from), 'to' => $until, 'structure' => $one];
+
+            if ($since <= $from) {
+                return array_reverse($found);
+            }
+
+            $until = $one->effective_from->subDay()->toDateString();
+        }
+
+        return array_reverse([...$found, ['from' => $from, 'to' => $until, 'structure' => null]]);
+    }
+
     public function policy(int $groupId, string $on): ?ConsolidationPolicy
     {
         return $this->on(ConsolidationPolicy::query(), $groupId, $on)->first();

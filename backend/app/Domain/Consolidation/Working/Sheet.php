@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Consolidation\Working;
 
+use App\Domain\Consolidation\Reason;
 use App\Models\ConsolidationRunPart;
+use Brick\Math\BigDecimal;
 
 /** The lines of a report while it is worked out, each with every part it is made of. */
 final class Sheet
@@ -73,8 +75,8 @@ final class Sheet
 
         foreach (ConsolidationRunPart::SIDES as $side) {
             $of = fn (string $section): Total => $this->total($section, $side);
-            $gross = $of(Sections::INCOME)->minus($of(Sections::COST_OF_SALES));
-            $result = $gross->minus($of(Sections::EXPENSES))->plus($of(Sections::DIFFERENCES));
+            $margin = $of(Sections::INCOME)->minus($of(Sections::COST_OF_SALES));
+            $result = $margin->minus($of(Sections::EXPENSES))->plus($of(Sections::DIFFERENCES));
 
             foreach ([
                 'assets' => $of(Sections::ASSETS),
@@ -82,7 +84,7 @@ final class Sheet
                 'equity' => $of(Sections::EQUITY),
                 'net_worth' => $of(Sections::EQUITY)->plus($result),
                 'income' => $of(Sections::INCOME),
-                'gross_profit' => $gross,
+                'gross_profit' => $this->gross($margin, $side),
                 'expenses' => $of(Sections::EXPENSES),
                 'result' => $result,
             ] as $what => $total) {
@@ -92,5 +94,19 @@ final class Sheet
         }
 
         return $totals;
+    }
+
+    /**
+     * What the companies kept of their sales. A company that is only influenced has a result here and
+     * neither sales nor their cost. Where no cost of sales was posted at all there is no gross profit to
+     * state: with a cost of nought it would be all of the income.
+     */
+    private function gross(Total $margin, string $side): Total
+    {
+        $influenced = self::side($this->lines['own:share_of_result']['parts'] ?? [], $side);
+        $costs = array_filter($this->lines, static fn (array $line): bool => $line['place']->section === Sections::COST_OF_SALES
+            && array_filter($line['parts'], static fn (Part $part): bool => $part->side === ConsolidationRunPart::COMPANIES) !== []);
+
+        return $margin->minus($influenced)->plus($side === ConsolidationRunPart::COMPANIES && $costs === [] ? new Total(BigDecimal::zero(), [Reason::of('no_cost_basis')]) : Total::nought());
     }
 }

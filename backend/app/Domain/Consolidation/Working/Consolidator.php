@@ -70,7 +70,7 @@ final readonly class Consolidator
                 continue;
             }
 
-            // What a company earned before it joined was never the group's. It is part of what was bought.
+            // What a company earned before it joined was never the group's. It is part of what was bought, in this period and in every later one.
             $joined = $members->get($id)?->joined_on?->toDateString();
             $first = $joined !== null && $joined > $from ? $joined : $from;
             $books = StatementBooks::of($row->company, $first, $to, balances: true);
@@ -85,7 +85,8 @@ final readonly class Consolidator
 
             $worked[$id] = $this->figures->of(new Taken(
                 $id, (string) $row->method, $row->ownership === null ? null : BigDecimal::of((string) $row->ownership), BigDecimal::of((string) $row->share),
-                (string) $books->currency, $first,
+                (string) $books->currency, $first, $joined,
+                array_map(static fn (array $one): array => ['ownership' => BigDecimal::of($one['ownership']), 'share' => BigDecimal::of($one['share'])] + $one, $row->coverage['stretches'] ?? []),
             ), $policy, $rates, $placing, $to);
 
             foreach ($worked[$id]->parts as [$place, $part]) {
@@ -121,6 +122,8 @@ final readonly class Consolidator
 
         $isShared = array_filter($worked, static fn (Worked $one): bool => $one->taken->hasOutsideOwners()) !== [];
         $notes = [
+            ...self::held(array_values($worked), $rates->group()),
+            ...$rates->olderThanTheEnd(),
             ...$waits,
             ...array_map(static fn (int $number): array => Reason::of('entry_says_not_whose', ['number' => $number]), $isShared ? GroupEntries::ofNobody($standing) : []),
             ...array_map(static fn (array $one): array => Reason::of('paid_and_not_matched', $one), $out->notMatched),
@@ -222,6 +225,7 @@ final readonly class Consolidator
                     'local_currency' => $part->currency, 'local_amount' => $written($part->local), 'basis' => $part->basis, 'rate' => $written($part->rate),
                     'share' => $written($part->share), 'amount' => $written($part->amount),
                     'missing' => json_encode($part->missing, JSON_THROW_ON_ERROR), 'steps' => json_encode($part->steps, JSON_THROW_ON_ERROR),
+                    'counted_from' => $part->from, 'counted_to' => $part->to,
                     'consolidation_match_id' => $part->match, 'consolidation_adjustment_id' => $part->entry, 'created_at' => $now, 'updated_at' => $now,
                 ];
             }
@@ -294,7 +298,7 @@ final readonly class Consolidator
 
             $kept += ['reasons' => []];
             // What is wrong about a company that is not there, such as an entry that goes on naming it.
-            $kept['reasons'] = [...$kept['reasons'], ...$one === null ? $inside[$id] ?? [] : []];
+            $kept['reasons'] = [...self::overTime($id, $kept), ...$kept['reasons'], ...$one === null ? $inside[$id] ?? [] : []];
             $isComplete = $isComplete && $kept['reasons'] === [];
             $row->forceFill([
                 'coverage' => $kept, 'currency_code' => $one?->taken->currency, 'books_read_at' => $about[$id]['books']['read_at'] ?? null, 'is_complete' => $kept['reasons'] === [],
@@ -314,6 +318,51 @@ final readonly class Consolidator
                 $run->isFormal() ? null : Reason::of('it_is_no_consolidation'),
             ])),
         ];
+    }
+
+    /**
+     * Days of the period on which a company was held in another way than the report takes it in, or on
+     * which nobody had said how. That it left within the period is said with the day it left.
+     *
+     * @param  array<string, mixed>  $kept  what is known of the company, with what the versions of the structure say
+     * @return list<array{code: string, with: array<string, scalar|null>}>
+     */
+    private static function overTime(int $company, array $kept): array
+    {
+        $changed = $kept['changed_on'] ?? null;
+        $left = ($kept['left_out']['code'] ?? null) === 'left_the_group' ? $kept['left_out']['with']['on'] ?? null : null;
+
+        return [
+            ...$changed === null || $changed === $left ? [] : [Reason::of('taken_in_otherwise_before', ['company' => $company, 'on' => $changed])],
+            ...isset($kept['not_said_before']) ? [Reason::of('no_structure_before', ['company' => $company, 'on' => $kept['not_said_before']])] : [],
+        ];
+    }
+
+    /**
+     * What to know about how the companies were held: a share that changed on the way, and what a
+     * company brought with it when it joined.
+     *
+     * @param  list<Worked>  $companies
+     * @return list<array{code: string, with: array<string, scalar|null>}>
+     */
+    private static function held(array $companies, string $currency): array
+    {
+        $notes = [];
+        $plain = static fn (?BigDecimal $share): string => (string) ($share ?? BigDecimal::of(100))->strippedOfTrailingZeros();
+
+        foreach ($companies as $worked) {
+            $taken = $worked->taken;
+
+            foreach (array_slice($taken->stretches, 1) as $at => $one) {
+                $notes[] = Reason::of('share_changed', ['company' => $taken->company, 'before' => $plain($taken->stretches[$at]['ownership']), 'share' => $plain($one['ownership']), 'on' => $one['from']]);
+            }
+
+            if ($taken->joined !== null && $taken->currency !== $currency) {
+                $notes[] = Reason::of('bought_at_the_rate_of_the_day', ['company' => $taken->company, 'on' => $taken->joined]);
+            }
+        }
+
+        return $notes;
     }
 
     /**

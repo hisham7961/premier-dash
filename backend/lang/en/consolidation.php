@@ -24,7 +24,7 @@ return [
         'ends_before_it_begins' => 'The last day is before the first.',
         'longer_than_a_year' => 'Look at no more than a year at a time.',
         'report_has_no_figures' => 'This report has no figures to put in a file.',
-        'part_has_no_entries' => 'Nothing is recorded behind this amount. It was worked out by the report.',
+        'part_has_no_entries' => 'The report worked this amount out from others, so it has no entries of its own.',
         'unknown:connection' => 'There is no such Odoo account, or none of its companies is yours to see.',
 
         // The group and its companies.
@@ -136,8 +136,14 @@ return [
         'investment_not_said' => 'Nobody has said whether another company of the group carries what was paid for :company.',
         'investment_not_taken_out' => 'What was paid for :company is still among the assets. It takes a group entry to remove it.',
         'result_until_it_left' => ':company left the group on :on. What it earned up to that day is not in this report.',
+        'taken_in_otherwise_before' => 'How :company is taken in changed on :on. This report does not show the days before as they were approved then. Ask for them in a report that ends before :on.',
+        'no_structure_before' => 'Nobody has approved how :company was held before :on. This report uses the share of that day for the days before. Approve a structure that takes effect earlier.',
+        'no_cost_basis' => 'No cost of sales was entered in these books, so there is no gross profit to state.',
         'parts_without_a_figure' => 'Something under :section has no figure.',
 
+        'share_changed' => 'The share the group holds of :company went from :before% to :share% on :on. What it earned is shared by what was held on each day.',
+        'bought_at_the_rate_of_the_day' => 'What :company had when it joined the group on :on is taken at the rate of that day.',
+        'closing_rate_is_older' => 'No rate of :last is on record to turn :currency into :into. The last one before it was used, of :on.',
         'entry_left_out' => 'Group entry :number, of :amount, is about :company, which is not in this report, so it is left out. Reverse it if it is not to come back.',
         'entry_says_not_whose' => 'Group entry :number changes the net worth and names no company for that, so all of it counts for the owners of the group.',
         'paid_and_not_matched' => 'Documents of :company with :other still show :amount as open, though their account shows it as paid. The payment has not been matched in Odoo.',
@@ -152,6 +158,7 @@ return [
     'lines' => [
         'earlier_results' => 'Results of earlier periods',
         'translation' => 'Translation differences',
+        'change_of_share' => 'Gained or given up when a share changed',
         'share_of_net_worth' => 'Companies taken in by share of net worth',
         'share_of_equity' => 'Share of equity of companies taken in as one line',
         'share_of_result' => 'Share of the result of companies taken in as one line',
@@ -210,7 +217,7 @@ return [
         ],
         'balances_rate' => ['closing' => 'the rate of the last day'],
         'flows_rate' => ['monthly_average' => 'the average of each month', 'transaction_date' => 'the rate of each day'],
-        'equity_rate' => ['transaction_date' => 'the rate of the day it was entered', 'closing' => 'the rate of the last day'],
+        'equity_rate' => ['transaction_date' => 'the rate of the day it was entered, or of the day the company joined', 'closing' => 'the rate of the last day'],
         'rate_source' => ['own' => 'each company\'s own Odoo account', 'company' => 'one company\'s Odoo account, for all of them'],
         'period_alignment' => ['same_dates' => 'every company over the same dates, whenever its year ends', 'same_year_end' => 'only companies whose years end on the same day'],
         'minority_method' => ['share_of_net_assets' => 'their share of the company\'s own net worth', 'none' => 'not stated'],
@@ -257,6 +264,7 @@ return [
             'earlier_result' => 'Result before this period',
             'translation' => 'Translation difference',
             'share_of_net_worth' => 'Share of the company',
+            'change_of_share' => 'Change of share',
             'sold_inside' => 'Sold inside the group',
             'bought_inside' => 'Bought inside the group',
             'open_inside' => 'Still owed inside the group',

@@ -405,8 +405,10 @@ final class ConsolidationFiguresTest extends TestCase
 
         self::assertSame('6109.7', $this->plain($this->stated($run, 'assets')), '5180 + 320 + 396.5 + 213.2');
         // No contact of any of them is another company of the group, and a line that names none is found by nobody.
+        // The last rates of the dollar and of the riyal are of the first of March, and the period ends on the last.
         self::assertEqualsCanonicalizing(
-            ['it_is_no_consolidation', 'by_types_and_not_accounts', 'entries_are_found_by_their_contact', 'no_contact_recognised'], array_column($run->coverage['notes'], 'code'),
+            ['it_is_no_consolidation', 'by_types_and_not_accounts', 'entries_are_found_by_their_contact', 'no_contact_recognised', 'closing_rate_is_older', 'closing_rate_is_older'],
+            array_column($run->coverage['notes'], 'code'),
         );
         self::assertNull($this->lineOf($run, 'own:outside_owners_net_worth'));
 

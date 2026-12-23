@@ -131,7 +131,7 @@ final class GroupEntries
      * shares, because the other one stands in the report by itself.
      *
      * @param  iterable<ConsolidationAdjustment>  $entries
-     * @return array{net_worth: list<array{0: int, 1: BigDecimal}>, result: list<array{0: int, 1: BigDecimal}>} each with the entry it is of
+     * @return array{net_worth: list<array{0: int, 1: BigDecimal, 2: string}>, result: list<array{0: int, 1: BigDecimal, 2: string}>} each with the entry it is of, and its day
      */
     public static function about(iterable $entries, int $company, string $from): array
     {
@@ -160,7 +160,7 @@ final class GroupEntries
             }
 
             foreach (['net_worth' => $worth, 'result' => $result] as $what => $sum) {
-                $found[$what] = $sum->isZero() ? $found[$what] : [...$found[$what], [(int) $entry->id, $sum]];
+                $found[$what] = $sum->isZero() ? $found[$what] : [...$found[$what], [(int) $entry->id, $sum, $entry->effective_on->toDateString()]];
             }
         }
 

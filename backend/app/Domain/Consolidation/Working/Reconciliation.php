@@ -52,7 +52,7 @@ final readonly class Reconciliation
         $moved = Total::nought();
 
         foreach ($companies as $one) {
-            $moved = $moved->plus($one->whole['result']->times($one->taken->factor()))->minus($one->atClosing['result']);
+            $moved = $moved->plus($one->result)->minus($one->atClosing['result']);
         }
 
         $measures = [];
