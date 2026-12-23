@@ -3,7 +3,8 @@
  * The words of one text, opened to be read: a copy the server keeps, or a text on record.
  *
  * They are shown as they came. A copy that is no longer what was read has no words to show, and says
- * so.
+ * so. What somebody wrote beside them, a translation or a reading, stands under its own name, so that
+ * nobody takes it for the law itself.
  */
 import { computed, watch } from 'vue';
 import ResourceState from '../../ResourceState.vue';
@@ -15,7 +16,7 @@ import { useResource } from '../../../composables/useResource.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ title, words, note? }`, or `{ title, source, copy }` for one to ask for. Null while closed. */
+    /** `{ title, words, note?, parts? }`, or `{ title, source, copy }` for one to ask for. Null while closed. */
     text: { type: Object, default: null },
 });
 const emit = defineEmits(['close']);
@@ -38,7 +39,7 @@ const notes = computed(() => [
 ].filter(Boolean));
 
 /** Why there is nothing to read, where nothing above has said it. */
-const none = computed(() => (words.value || notes.value.length > 0 ? null : said(copy.value?.state, locale.value) ?? t('legal.source.noWords')));
+const none = computed(() => (words.value || notes.value.length > 0 || props.text?.parts?.length > 0 ? null : said(copy.value?.state, locale.value) ?? t('legal.source.noWords')));
 </script>
 
 <template>
@@ -47,6 +48,11 @@ const none = computed(() => (words.value || notes.value.length > 0 ? null : said
       <p v-for="note in notes" :key="note" class="note">{{ isolateFigures(note) }}</p>
       <p v-if="none" class="note">{{ none }}</p>
       <div v-if="words" class="words" dir="auto" tabindex="0">{{ words }}</div>
+      <section v-for="part in text?.parts ?? []" :key="part.key" class="part">
+        <h3>{{ part.title }}</h3>
+        <p v-if="part.note" class="note">{{ part.note }}</p>
+        <div class="words" dir="auto">{{ part.words }}</div>
+      </section>
     </component>
   </UiModal>
 </template>
@@ -61,4 +67,8 @@ const none = computed(() => (words.value || notes.value.length > 0 ? null : said
     overflow-wrap: anywhere;
     color: var(--text);
 }
+.part { margin-block-start: 20px; padding-block-start: 16px; border-block-start: 1px solid var(--border); }
+.part:first-child { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
+.part h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--text); }
+.part .note { margin-block-end: 6px; font-size: 13px; }
 </style>
