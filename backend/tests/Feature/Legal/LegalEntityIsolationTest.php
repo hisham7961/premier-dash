@@ -54,6 +54,7 @@ use App\Models\ComplianceRecord;
 use App\Models\ComplianceRecordAmount;
 use App\Models\ComplianceRecordDeadline;
 use App\Models\ComplianceRecordLink;
+use App\Models\ComplianceRecordReading;
 use App\Models\ComplianceReportDefinition;
 use App\Models\ComplianceRequirement;
 use App\Models\ComplianceRequirementControl;
@@ -372,6 +373,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'compliance record amount' => [ComplianceRecordAmount::class, 'legal_entity_id'];
         yield 'compliance record link' => [ComplianceRecordLink::class, 'legal_entity_id'];
         yield 'compliance record deadline' => [ComplianceRecordDeadline::class, 'legal_entity_id'];
+        yield 'compliance record reading' => [ComplianceRecordReading::class, 'legal_entity_id'];
         yield 'compliance notice' => [ComplianceNotice::class, 'legal_entity_id'];
         yield 'compliance requirement' => [ComplianceRequirement::class, 'legal_entity_id'];
         yield 'compliance assessment' => [ComplianceAssessment::class, 'legal_entity_id'];
@@ -3029,6 +3031,10 @@ final class LegalEntityIsolationTest extends TestCase
         ComplianceRecordDeadline::query()->withoutLegalEntityScope()->create($id + [
             'compliance_record_id' => $record->id, 'jurisdiction_id' => $country, 'clock_key' => 'isolation',
             'state' => 'undated', 'absent_because' => 'Written by the isolation fixture', 'computed_at' => now(),
+        ]);
+        ComplianceRecordReading::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_record_id' => $record->id, 'legal_document_id' => $document->id, 'about' => 'label',
+            'reading_sha256' => str_repeat('0', 64), 'outcome' => ComplianceRecordReading::LEFT, 'decided_at' => now(),
         ]);
         ComplianceNotice::query()->withoutLegalEntityScope()->create($id + [
             'compliance_record_id' => $record->id, 'purpose' => 'authority_notice', 'language' => 'en',
