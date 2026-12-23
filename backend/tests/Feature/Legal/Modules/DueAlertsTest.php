@@ -147,6 +147,43 @@ final class DueAlertsTest extends TestCase
         self::assertSame(0, Notification::query()->whereIn('user_id', [$elsewhere->id, $sales->id])->count());
     }
 
+    /** A notice about a register shows “Take it on” like every other deadline, so its silence is heard like every other's. */
+    #[Test]
+    public function a_date_nobody_answers_climbs_to_those_who_can_act_and_one_that_was_settled_does_not(): void
+    {
+        $open = $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-29']);
+        $renewed = $this->record('permit', 'Fixture second', ['permit_type' => 'signage', 'ends_on' => '2026-06-29']);
+        $this->record('permit', 'Fixture third', ['permit_type' => 'signage', 'ends_on' => '2026-08-01']);
+        $this->morning();
+        $this->patchJson($this->url("compliance-records/{$renewed}"), ['fields' => ['ends_on' => '2027-06-20']])->assertOk();
+
+        $this->travel(49)->hours();
+        $this->artisan('notifications:escalate')->assertSuccessful();
+
+        // Not the officer, who may read it and do nothing about it. And nobody has failed to act on August yet.
+        $second = Notification::query()->where('level', 2)->sole();
+        self::assertSame([$this->manager()->id, $open], [(int) $second->user_id, (int) $second->data['subject_id']]);
+    }
+
+    #[Test]
+    public function whoever_takes_a_register_date_on_has_answered_its_reminders_and_not_the_day_passing(): void
+    {
+        $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-29']);
+        $this->morning();
+        $mine = Notification::query()->where('user_id', $this->manager()->id)->sole();
+        $this->actingAs($this->manager())->postJson("/api/v1/notifications/{$mine->id}/acknowledge")->assertOk();
+
+        $this->morning(7);
+        $this->morning(9);
+        $this->artisan('notifications:escalate')->assertSuccessful();
+        self::assertSame(0, Notification::query()->where('level', 2)->count());
+
+        $this->morning(15);
+        $this->morning(17);
+        $this->artisan('notifications:escalate')->assertSuccessful();
+        self::assertSame(1, Notification::query()->where('level', 2)->count());
+    }
+
     #[Test]
     public function a_renewed_permit_raises_nothing(): void
     {
