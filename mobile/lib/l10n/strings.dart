@@ -11800,7 +11800,7 @@ const Map<String, String> _en = {
 
   // What is filed with each authority.
   'legal.filing.title': 'Government filings',
-  'legal.filing.atDesk': 'The forms, the taxonomies and the connections to an authority are kept on the web dashboard.',
+  'legal.filing.atDesk': 'The forms, the layouts, the taxonomies and the connections to an authority are kept on the web dashboard.',
   'legal.filing.notHere': 'This filing is not here',
   'legal.filing.notHereBody':
       'It belongs to a company you are not looking at, or it was never opened.',
@@ -11910,6 +11910,12 @@ const Map<String, String> _en = {
   'legal.filing.documents.in.en': 'English',
   'legal.filing.documents.made': 'Made by {name}, {date}. {size}',
   'legal.filing.documents.writtenIn': 'Written in {taxonomy}',
+  'legal.filing.documents.laidOut': '{format}, laid out as {layout}',
+  'legal.filing.documents.ownLayout': 'The authority’s own layout',
+  'legal.filing.documents.layout': 'Layout',
+  'legal.filing.documents.inLayout': '{layout} ({format})',
+  'legal.filing.documents.inLayoutNote':
+      'Such a file may have no room to say that it is a draft, so that is said beside it here.',
   'legal.filing.documents.checked': 'Checks by {by}: {outcome}',
   'legal.filing.documents.withheld': 'It holds figures your role does not open',
   'legal.filing.documents.needs': 'You cannot make a document here. {why}',
@@ -11974,7 +11980,7 @@ const Map<String, String> _en = {
   'legal.filing.authorityPart.handedIn': 'Handed in on {date}',
   'legal.filing.authorityPart.by': 'By {name}, outside this platform',
   'legal.filing.authorityPart.sentBy': 'Sent from this platform by {name}',
-  'legal.filing.authorityPart.what': 'The approved {format}, in {language}',
+  'legal.filing.authorityPart.what': 'The approved document: {document}',
   'legal.filing.authorityPart.under': 'Under the reference {reference}',
   'legal.filing.authorityPart.noReference': 'No reference is recorded',
   'legal.filing.authorityPart.receipt': 'Receipt: {paper}',
@@ -24264,7 +24270,8 @@ const Map<String, String> _ar = {
 
   // What is filed with each authority.
   'legal.filing.title': 'الإقرارات الحكومية',
-  'legal.filing.atDesk': 'تُحفظ النماذج والتصنيفات والربط بالجهات في لوحة التحكم على الويب.',
+  'legal.filing.atDesk':
+      'تُحفظ النماذج والتنسيقات والتصنيفات والربط بالجهات في لوحة التحكم على الويب.',
   'legal.filing.notHere': 'هذا الإقرار ليس هنا',
   'legal.filing.notHereBody': 'يخص شركة لا تعرضها الآن، أو لم يُفتح أصلاً.',
   'legal.filing.tabs.reports': 'التقارير',
@@ -24372,6 +24379,12 @@ const Map<String, String> _ar = {
   'legal.filing.documents.in.en': 'بالإنجليزية',
   'legal.filing.documents.made': 'أعدّه {name}، {date}. {size}',
   'legal.filing.documents.writtenIn': 'مكتوب وفق {taxonomy}',
+  'legal.filing.documents.laidOut': 'مستند {format} بتنسيق {layout}',
+  'legal.filing.documents.ownLayout': 'تنسيق الجهة نفسها',
+  'legal.filing.documents.layout': 'التنسيق',
+  'legal.filing.documents.inLayout': '{layout} ({format})',
+  'legal.filing.documents.inLayoutNote':
+      'قد لا يتسع ملف كهذا لذكر أنه مسوّدة، فيُذكر ذلك بجانبه هنا.',
   'legal.filing.documents.checked': 'فحصه {by}: {outcome}',
   'legal.filing.documents.withheld': 'فيه أرقام لا يفتحها دورك',
   'legal.filing.documents.needs': 'لا يمكنك إعداد مستند من هنا. {why}',
@@ -24436,7 +24449,7 @@ const Map<String, String> _ar = {
   'legal.filing.authorityPart.handedIn': 'قُدِّم في {date}',
   'legal.filing.authorityPart.by': 'قدّمه {name} خارج هذه المنصة',
   'legal.filing.authorityPart.sentBy': 'أرسله {name} من هذه المنصة',
-  'legal.filing.authorityPart.what': 'المستند المعتمد: {format} {language}',
+  'legal.filing.authorityPart.what': 'المعتمد: {document}',
   'legal.filing.authorityPart.under': 'بالرقم المرجعي {reference}',
   'legal.filing.authorityPart.noReference': 'لا رقم مرجعياً مسجَّلاً',
   'legal.filing.authorityPart.receipt': 'الإيصال: {paper}',

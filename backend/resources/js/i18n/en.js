@@ -2355,7 +2355,7 @@ export default {
                 handedIn: 'Handed in on {date}',
                 by: 'By {name}, outside this platform',
                 sentBy: 'Sent from this platform by {name}',
-                what: 'The approved {format}, in {language}',
+                what: 'The approved document: {document}',
                 under: 'Under the reference {reference}',
                 noReference: 'No reference is recorded',
                 receipt: 'Receipt: {paper}',

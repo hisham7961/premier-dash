@@ -15,7 +15,7 @@ import { useCopies } from '../../../composables/useCopies.js';
 import { useDownload } from '../../../composables/useDownload.js';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { fileSize } from '../../../lib/closing.js';
-import { formatName, nextOf } from '../../../lib/filings.js';
+import { documentName, nextOf } from '../../../lib/filings.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -43,9 +43,7 @@ const rows = computed(() => props.one.documents.map((row) => {
     return {
         key: row.id,
         row,
-        name: said(row, 'layout')
-            ? t('legal.filing.documents.laidOut', { format: formatName(row.format), layout: asWritten(said(row, 'layout')) })
-            : t('legal.filing.documents.called', { format: formatName(row.format), language: t(`legal.filing.documents.in.${row.language}`) }),
+        name: documentName(row, { t, locale: locale.value }),
         about: [
             said(row, 'class_label'),
             t('legal.filing.documents.made', { name: asWritten(row.made_by), date: formatDateTime(row.made_at, locale.value), size: fileSize(row.bytes, locale.value) ?? '' }),

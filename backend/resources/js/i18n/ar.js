@@ -2534,7 +2534,7 @@ export default {
                 handedIn: 'قُدِّم في {date}',
                 by: 'قدّمه {name} خارج هذه المنصة',
                 sentBy: 'أرسله {name} من هذه المنصة',
-                what: 'المستند المعتمد: {format} {language}',
+                what: 'المعتمد: {document}',
                 under: 'بالرقم المرجعي {reference}',
                 noReference: 'لا رقم مرجعياً مسجَّلاً',
                 receipt: 'الإيصال: {paper}',
