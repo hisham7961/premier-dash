@@ -232,7 +232,8 @@ final class LegalCrossingController extends Controller
     {
         $data = $request->validate(['checked_against' => ['required', 'string', 'max:500']]);
 
-        if ((int) $classification->legal_entity_id !== (int) $entity->id) {
+        // A product is in one company's books, and whoever holds another of the entity's says nothing about it.
+        if ((int) $classification->legal_entity_id !== (int) $entity->id || $this->books->product($entity, (int) $classification->product_id) === null) {
             return Refusal::notFound(self::CATALOGUE);
         }
 
@@ -305,7 +306,11 @@ final class LegalCrossingController extends Controller
     /** @param  callable(): array{0: CrossBorderFact|null, 1: list<string>}  $write */
     private function after(LegalEntity $entity, CrossBorderFact $record, callable $write, User $reader): JsonResponse
     {
-        if ((int) $record->legal_entity_id !== (int) $entity->id) {
+        $isOpen = (int) $record->legal_entity_id === (int) $entity->id
+            && ($record->invoice_id === null || $this->books->document($entity, (int) $record->invoice_id) !== null);
+
+        // Asked before anything is written. A document is in one company's books, and the entity may have two.
+        if (! $isOpen) {
             return Refusal::notFound(self::CATALOGUE);
         }
 

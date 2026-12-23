@@ -58,7 +58,9 @@ final class GivenNotices
         return [
             ...$this->duties($entity),
             ...$this->requests($entity),
-            ...$this->tasks(Task::query()->where('scope_kind', Task::SCOPE_LEGAL_ENTITY)->where('legal_entity_id', $entity->id), $entity),
+            // As for the companies below: some of it names one of the entity's, and it goes to one person who holds it.
+            ...$this->tasks(Task::query()->withoutGlobalScope(TaskScope::class)
+                ->where('scope_kind', Task::SCOPE_LEGAL_ENTITY)->where('legal_entity_id', $entity->id), $entity),
             ...$this->answeredFor(self::RISK, LegalRisk::query()->stillOpen(), $entity),
             ...$this->answeredFor(self::DISPUTE, LegalCase::query()->whereNotIn('stage', CaseVocabulary::CLOSED_STAGES), $entity),
         ];
@@ -294,6 +296,8 @@ final class GivenNotices
             ageExempt: true,
             announceOnFirstRun: true,
             legalEntityId: $entity === null ? null : (int) $entity->id,
+            // Work about one of the entity's companies is news for whoever still holds that one.
+            companyDecides: $company !== null,
         );
     }
 }

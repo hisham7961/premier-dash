@@ -1042,6 +1042,7 @@ return [
         'an_empty_list_is_not_a_whole_one' => 'لا تُعدّ قائمة بلا أيام قائمة كاملة.',
         'a_weekend_says_where_it_was_read' => 'اذكر من أين قُرئت العطلة الأسبوعية.',
         'the_company_is_not_one_of_this_entitys' => 'هذه الشركة غير مرتبطة بهذا الكيان.',
+        'the_company_was_not_found' => 'لم يُعثر على هذه الشركة.',
         'whoever_set_it_may_no_longer_give_out_work' => 'لم يعد يحق لمن أعدّ هذه المهمة توزيع العمل القانوني هنا.',
         'the_entity_is_no_longer_in_use' => 'لم يعد الكيان مستخدمًا.',
         'already_done' => 'هذا العمل منجز بالفعل.',

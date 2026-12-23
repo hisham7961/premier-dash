@@ -202,6 +202,9 @@ final class DatedNotices
             announceOnFirstRun: true,
             legalEntityId: (int) $entity->id,
             alsoRequires: $entry->needs === null ? [] : [$entry->needs],
+            // Work and a closing are about the books they name, and holding another company of the entity is
+            // not holding those. The day of a letter filed under one of them is told to all, without its words.
+            companyDecides: $isWork && $entry->companyId !== null,
             // Taking it on ahead of the day answers the reminders and not the day itself passing unmet.
             matter: $passed ? $afterwards : $matter,
             askedBefore: $again ? [$matter, $afterwards] : [],

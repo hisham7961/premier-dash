@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Legal\Tax\PlaceMeasure;
 use App\Domain\Money\Money;
 use App\Domain\Support\Figures;
+use App\Models\Concerns\FoundByGrant;
 use App\Models\Concerns\KeptOverOneBook;
 use App\Models\Concerns\LegalEntityScoped;
 use Brick\Math\BigDecimal;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LegalTaxPlaceFigure extends Model
 {
+    use FoundByGrant;
     use KeptOverOneBook;
     use LegalEntityScoped;
 
