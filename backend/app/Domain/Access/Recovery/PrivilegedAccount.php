@@ -9,6 +9,7 @@ use App\Domain\Access\Escalation;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\AccountRecovery;
 use App\Models\User;
+use App\Models\UserCompanyPermission;
 use Carbon\CarbonImmutable;
 
 /**
@@ -41,8 +42,8 @@ final class PrivilegedAccount
     public function because(User $subject, User $by): array
     {
         // What is written on the account, not what it opens today: a right that waits for another one
-        // to be given is still a right of whoever holds the account.
-        $keys = $subject->permissionKeys();
+        // to be given is still a right of whoever holds the account. So is one for a single company.
+        $keys = array_values(array_unique([...$subject->permissionKeys(), ...$this->givenByCompany($subject)]));
         $holds = static fn (callable $kind): bool => array_filter($keys, $kind) !== [];
 
         return array_keys(array_filter([
@@ -53,6 +54,16 @@ final class PrivilegedAccount
             self::MORE_THAN_YOU => $this->reachesMore($subject, $by, $keys),
             self::CONTESTED => $this->wasContestedLately($subject),
         ]));
+    }
+
+    /** @return list<string> what was given for named companies and has not ended, begun or not */
+    private function givenByCompany(User $subject): array
+    {
+        return UserCompanyPermission::query()->with('permission')->where('user_id', $subject->id)->get()
+            ->filter(static fn (UserCompanyPermission $grant): bool => $grant->isOpen())
+            ->map(static fn (UserCompanyPermission $grant): string => (string) $grant->permission->key)
+            ->values()
+            ->all();
     }
 
     /** @param  list<string>  $keys */

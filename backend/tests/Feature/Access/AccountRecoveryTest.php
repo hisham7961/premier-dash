@@ -14,8 +14,11 @@ use App\Domain\Access\TwoFactor;
 use App\Models\AccountRecovery;
 use App\Models\Approval;
 use App\Models\AuditLog;
+use App\Models\Company;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\UserCompanyPermission;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -259,6 +262,30 @@ final class AccountRecoveryTest extends TestCase
         $entry = AuditLog::query()->where('action', 'admin.account_recovery_approved')->sole();
         self::assertSame([(int) $second->id, (string) $subject->id], [(int) $entry->user_id, $entry->subject_id]);
         self::assertNotSame((int) $opener->id, (int) $entry->user_id);
+    }
+
+    #[Test]
+    public function a_right_for_one_company_takes_a_second_person_as_well(): void
+    {
+        [$owner] = $this->somebody(isOwner: true);
+        [$subject] = $this->somebody();
+        $because = static fn (): array => app(PrivilegedAccount::class)->because($subject->refresh(), $owner);
+
+        self::assertSame([], $because());
+
+        // It has not begun, and whoever has the account by then has it.
+        $given = UserCompanyPermission::query()->create([
+            'user_id' => $subject->id,
+            'permission_id' => Permission::query()->where('key', Permissions::LEGAL_APPROVE_CLOSING)->value('id'),
+            'company_id' => Company::query()->value('id'),
+            'granted_by' => $owner->id,
+            'purpose' => 'The closing of one company',
+            'starts_at' => now()->addDay(),
+        ]);
+        self::assertSame([PrivilegedAccount::APPROVES], $because());
+
+        $given->update(['revoked_at' => now(), 'revoked_reason' => 'Somebody else does it']);
+        self::assertSame([], $because());
     }
 
     #[Test]
