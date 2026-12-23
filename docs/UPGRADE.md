@@ -352,6 +352,35 @@ role had it and on the person where the person differs from the role.
   corporate file opens registrations, one that opens the accounts opens amounts of tax, and one that allows
   copies allows files with tax in them where either of the two is open.
 
+### Who decides, and who counts as a second person
+
+Nobody loses a permission by this. What changes is who may give some of them, and whose yes counts beside
+what somebody asks for.
+
+| What | Who does it from this release on |
+|---|---|
+| Giving a permission that decides: `legal.approve_actions`, `legal.approve_rules`, `legal.review_closing`, `legal.approve_closing`, `tax.review_calculations`, `tax.approve_returns`, `tax.approve_settings`, `finance.approve_consolidation` and `admin.recover_accounts`, be it by name, with a role, with a new account or for one company | An owner. Another administrator does not hand on the ones they hold |
+| Setting the password of an adviser from outside, or of somebody who reaches a company, a legal entity or a permission the administrator does not, and bringing such an account back once it was closed | An owner |
+| Changing the name, the sign-in name, the password or the role of somebody whose account is being recovered | Nobody, until the recovery is over |
+| Opening the page of the queues, `/horizon` | Whoever holds `admin.manage_settings`. `admin.view_sync_health` still opens the page that says how old the figures are |
+
+- **Before the first approval that takes two people.** Somebody who signs in with a password another person
+  gave them is no second person beside that one until they have chosen their own, under My account. An
+  owner who gave out the passwords therefore asks whoever is to approve beside them to do that first.
+  Administration, Users says beside each name from whom the password is. Where an administrator who is no
+  owner made somebody's account, the two of them do not count as two people whatever the password, and
+  somebody else approves.
+- **Who approves today.** Administration, Permissions shows who holds each of the nine, and how they came
+  by it. Look through it once.
+- **What is filled in.** The migration `2027_04_13_090000` reads from the audit trail who made each account
+  and who set its password last. Where the trail does not say, both stay empty and nobody is refused
+  anything for it.
+- **Codes of the second factor.** A wrong one counts as a wrong password does, and the account is locked
+  after as many of either. Each is good once: where two acts one after the other ask for a code, the second
+  takes the next one. New recovery codes take the password and a code.
+- **A second factor.** Each person switches it on for themselves, on the web under My account or on the
+  phone under Settings. Nobody recovers somebody else's account without one.
+
 ## 6. Going back
 
 What to do depends on what was recorded since the upgrade. Whatever it is, it is done with the new
@@ -428,6 +457,7 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_03_092000` | Nothing: what each reading of a scanned legal paper noted about its pages is deleted. The words stay, and the file itself goes on saying which of its pages came from a picture and how sure each was | Nothing. Whoever wants it in the paper's list of readings has the paper read again after coming forward |
 | `2027_04_03_093000` | Nothing: which pages of an official text are pictures is deleted, so nothing says any longer that they are missing from its words | Bring the file again after coming forward |
 | `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
+| `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_03_20_090000` | Nothing: an entry somebody typed into a company's own books, and somebody's word that nothing was booked in a month, are deleted, because the older release knows only entries that came in a file. Those stay | Restore the backup to have them |

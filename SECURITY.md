@@ -168,7 +168,7 @@ integration user the right to manage keys, which is a larger permission than rea
   permission they do not hold. Those that decide in the name of the business are given by an owner and
   by nobody else, by name, with a role or with a new account: approving actions, rules, returns, tax
   settings, closes and consolidations, reviewing a close or a calculation, and recovering accounts.
-  The owner sees who holds each of them.
+  Administration, Permissions shows who holds each of them.
 - **Two people** — where an act takes a second person, an account that whoever asked made for them, or
   whose password they were the last to set, gives no second yes. Of an owner only the password counts,
   until its holder has chosen another.
