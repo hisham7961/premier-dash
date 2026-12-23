@@ -402,7 +402,7 @@ class ClosingController extends Controller
             TaxDisclosure::visibleTo($user),
         );
 
-        $draft = $this->drafts->from($position, $period, null, $readiness);
+        $draft = $this->drafts->from($position, $period, null, $readiness, ownBooks: EntityBooks::verifiedCompanies($entity) === []);
 
         return response()->json([
             'data' => $draft,

@@ -168,6 +168,7 @@ final class HistoricalAudit
             $from !== null => CarbonImmutable::parse($from)->startOfDay(),
             $formation !== null => CarbonImmutable::parse($formation)->startOfDay(),
             $earliest !== null => CarbonImmutable::parse($earliest)->startOfDay(),
+            $companies === [] && ($booked = OwnBooks::firstDay($entity)) !== null => CarbonImmutable::parse($booked)->startOfDay(),
             default => $end,
         };
 

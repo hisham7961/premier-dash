@@ -93,6 +93,7 @@ use App\Http\Controllers\Api\V1\Legal\EntityOnboardingController;
 use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
 use App\Http\Controllers\Api\V1\Legal\EntityProfileController;
 use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
+use App\Http\Controllers\Api\V1\Legal\EntityStatementsController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionResearchController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\FilingConnectionController;
@@ -1734,6 +1735,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // Entries typed by hand, beside those that came in files.
                         Route::get('{entity}/books/months', [EntityEntriesController::class, 'months'])->name('months');
                         Route::get('{entity}/books/entries', [EntityEntriesController::class, 'index'])->name('entries.index');
+                        // What they come to, and what the checks of them find.
+                        Route::get('{entity}/books/statements/{statement}', [EntityStatementsController::class, 'show'])
+                            ->where('statement', '[a-z_]+')->name('statements.show');
+                        Route::get('{entity}/books/checks', [EntityStatementsController::class, 'checks'])->name('checks');
                         Route::get('{entity}/books/{import}', [EntityBooksController::class, 'show'])->name('show');
                         Route::middleware('permission:legal.manage_entities')->group(function (): void {
                             // Read once and not kept, so it is looked at for malware on the way in. Every other file is
