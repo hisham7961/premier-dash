@@ -220,9 +220,9 @@ const me = async (reader) => {
 /** Writes what was found, and says with a number whether anything was. */
 function finish(cut = false) {
     const groups = write(out, { faults, views, pageless: [...pageless], cut, corners, minutes: minutes(), command: `node tools/screens/tour-phone.mjs ${process.argv.slice(2).join(' ')}`.trim() });
-    console.log(`${views.length} looks at ${new Set(views.map(({ page }) => page)).size} pages and forms in ${minutes()} minutes. ${groups.length} different faults, seen ${faults.length} times: ${join(out, 'faults.md')}`);
+    console.log(`${views.length} looks at ${new Set(views.map(({ page }) => page)).size} pages and forms in ${minutes()} minutes. ${groups.length} different faults, seen ${groups.reduce((sum, { found }) => sum + found.length, 0)} times: ${join(out, 'faults.md')}`);
 
-    return cut ? 2 : Number(faults.length > 0);
+    return cut ? 2 : Number(groups.length > 0);
 }
 
 /** What a sentence is judged by, and the shares that are being walked. */

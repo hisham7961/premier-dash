@@ -1,0 +1,80 @@
+[
+    {
+        "file": "mobile/lib/ui/screens/definitions_screen.dart",
+        "kinds": ["code", "language"],
+        "what": "",
+        "why": "Beneath its name a figure has the short name that a file and an answer know it by."
+    },
+    {
+        "file": "mobile/lib/ui/widgets/metric_hint.dart",
+        "kinds": ["code"],
+        "what": "\\((?:[a-z]+\\.)+[a-z_]+",
+        "why": "Where a figure comes from is told with the name Odoo gives its table, for whoever looks it up there."
+    },
+    {
+        "file": "mobile/lib/ui/screens/filter_sheet.dart",
+        "kinds": ["cut", "hand"],
+        "what": "^53 by 42 points|\"(?:yyyy/mm/dd|mm/dd/yyyy|[^\"]* – [^\"]*)\"",
+        "why": "The calendar with two ends is a part of Flutter, and draws itself."
+    },
+    {
+        "file": "mobile/lib/ui/widgets/company_chip.dart",
+        "kinds": ["cut"],
+        "what": "",
+        "why": "In a row of a list the name of a company is shortened, and the record has it whole."
+    },
+    {
+        "file": "mobile/lib/ui/screens/setup_screen.dart",
+        "kinds": ["cut"],
+        "what": "https://",
+        "why": "An example in an empty field, that somebody writes over."
+    },
+    {
+        "file": "mobile/lib/ui/screens/legal/approval_sheet.dart",
+        "kinds": ["code", "language", "time"],
+        "what": "",
+        "why": "The words that were signed, as they were signed."
+    },
+    {
+        "file": "mobile/lib/ui/screens/legal/letter_answer.dart",
+        "kinds": ["language"],
+        "what": "",
+        "why": "A letter is shown in the language it is written in."
+    },
+    {
+        "file": "mobile/lib/ui/screens/legal/paper_pieces.dart",
+        "kinds": ["code"],
+        "what": "\"[a-z_]+(?:\\.[a-z_]+)+\"",
+        "why": "Beneath its name a rule has the short name that other rules and a file know it by."
+    },
+    {
+        "file": "mobile/lib/ui/widgets/primitives.dart",
+        "kinds": ["code"],
+        "what": "\"(?:Return or form|Short code|الإقرار أو النموذج|الرمز المختصر)",
+        "why": "What a rule says, with the short names of the forms and of the other rules it speaks of."
+    },
+    {
+        "file": "mobile/lib/ui/widgets/primitives.dart",
+        "kinds": ["time"],
+        "what": "Write the date as|اكتب التاريخ بهذا الشكل",
+        "why": "It shows how a day is to be written in a file."
+    },
+    {
+        "file": "mobile/lib/ui/widgets/primitives.dart",
+        "kinds": ["time"],
+        "what": "\"BNK1 ",
+        "why": "The name of a statement of the bank, as Odoo gave it."
+    },
+    {
+        "file": "mobile/lib/ui/screens/legal/audit_pieces.dart",
+        "kinds": ["time"],
+        "what": "\"BNK1 ",
+        "why": "The name of a statement of the bank, as Odoo gave it."
+    },
+    {
+        "file": "mobile/lib/ui/screens/reports_screen.dart",
+        "kinds": ["code"],
+        "what": "\"(?:trade|audit)\"",
+        "why": "The set of rules a rule stands in goes by the short name it was published under."
+    }
+]

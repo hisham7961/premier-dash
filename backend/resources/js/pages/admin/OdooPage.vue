@@ -913,7 +913,8 @@ onMounted(async () => {
 
                 <UiCard :title="t('admin.odoo.capabilities')" :subtitle="t('admin.odoo.capabilitiesHint')">
                     <StateBlock v-if="capabilities.isLoading.value" state="loading" :rows="3" />
-                    <div v-else class="caps">
+                    <!-- The names Odoo gives its own tables, which is how whoever set the access knows them. -->
+                    <div v-else class="caps" data-code>
                         <StatusChip
                             v-for="model in capabilities.data.value?.data ?? []"
                             :key="model.model"

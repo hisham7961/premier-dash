@@ -23,8 +23,8 @@ export const SIGNS = [
     ['plural', /(^|\s)1 (?:\w+ )?(?:accounts|advisers|agreements|amounts|answers|approvals|articles|assumptions|cases|changes|checks|clauses|comments|companies|contracts|copies|countries|customers|days|deadlines|decisions|documents|drafts|duties|engagements|entities|figures|files|filings|findings|fines|hours|invoices|items|letters|licences|lines|markets|matters|meetings|minutes|months|notices|obligations|orders|others|owners|pages|papers|parties|passages|payments|people|periods|places|products|purchases|questions|reasons|records|registrations|reminders|reports|requests|returns|reviews|risks|rooms|rows|rules|scenarios|shares|sites|sources|steps|studies|suppliers|tasks|texts|topics|transactions|versions|warnings|weeks|years)\b/, 'one of something, said as many'],
 ];
 
-/** Addresses, files and machines are written with dots and underscores, and are neither keys nor codes. */
-export const A_NAME = /\.(com|org|net|gov|test|example|invalid|kw|ae|sa|io|pdf|xml|xsd|json|xlsx?|csv|tsv|txt|md|ods|docx?|png|jpe?g)\b|:\/\/|@/i;
+/** Addresses, files, machines and the number of a rule are written with dots and underscores, and are neither keys nor codes. */
+export const A_NAME = /[a-z_]\.[a-z_]+ \d{4}\.\d+\.\d+\b|\.(com|org|net|gov|test|example|invalid|kw|ae|sa|io|pdf|xml|xsd|json|xlsx?|csv|tsv|txt|md|ods|docx?|png|jpe?g)\b|:\/\/|@/i;
 
 /** What is written in each language, and a run of words in the other one. */
 export const LETTERS = {

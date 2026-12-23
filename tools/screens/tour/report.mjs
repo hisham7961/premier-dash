@@ -3,8 +3,11 @@
  *
  * `faults.json` has every fault of every opening. `faults.md` says each once, under the file it is
  * thought to be in, with where it was seen: twenty pages that share a component share a line.
+ *
+ * What somebody looked at and found right as it is stands in `known.json`, each with why. It is told
+ * at the end, and is no fault.
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** What each kind of fault is, in the order in which they matter to a reader. */
@@ -38,6 +41,11 @@ export const KINDS = {
     style: 'How it is written',
 };
 
+const KNOWN = JSON.parse(readFileSync(new URL('./known.json', import.meta.url), 'utf8')).map((one) => ({ ...one, what: new RegExp(one.what, 'u') }));
+
+/** Why what was found is right as it is, or null where nobody has said so. */
+export const whyRight = ({ kind, what, file }) => KNOWN.find((one) => one.kinds.includes(kind) && file?.endsWith(one.file) && one.what.test(what))?.why ?? null;
+
 /** The kinds whose fault is in how something is drawn or written, whatever it says. */
 const SAYS_WHICH = ['width', 'contrast', 'keyboard', 'hand', 'cut', 'time', 'code', 'digits', 'style', 'plural'];
 
@@ -70,7 +78,10 @@ export function gathered(faults) {
         || new Set(b.found.map(({ address }) => address)).size - new Set(a.found.map(({ address }) => address)).size);
 }
 
-export function write(folder, { faults, views, pageless = [], corners, minutes, command, cut = false }) {
+/** Writes the two files, and hands back what is a fault: each once, with every place it was `found` at. */
+export function write(folder, { faults: found, views, pageless = [], corners, minutes, command, cut = false }) {
+    const faults = found.filter((fault) => whyRight(fault) === null);
+    const right = Map.groupBy(found.filter((fault) => !faults.includes(fault)), (fault) => `${whyRight(fault)}\n${fault.file}`);
     const groups = gathered(faults);
     const files = new Map();
     for (const group of groups) {
@@ -110,10 +121,15 @@ export function write(folder, { faults, views, pageless = [], corners, minutes, 
         lines.push('');
     }
 
+    if (right.size > 0) {
+        lines.push('## Looked at before, and right as it is', '');
+        for (const [key, mine] of right) lines.push(`- ${key.split('\n')[0]} \`${key.split('\n')[1]}\`, ${mine.length === 1 ? 'once' : `${mine.length} times`}.`);
+        lines.push('');
+    }
     if (pageless.length > 0) lines.push('## Addresses the app has no page for', '', pageless.map((address) => `\`${address}\``).join(', '), '');
 
     writeFileSync(join(folder, 'faults.md'), lines.join('\n'));
-    writeFileSync(join(folder, 'faults.json'), `${JSON.stringify({ command, corners: called, minutes, whole: !cut, pageless, views, faults }, null, 1)}\n`);
+    writeFileSync(join(folder, 'faults.json'), `${JSON.stringify({ command, corners: called, minutes, whole: !cut, pageless, views, faults, right: [...right.values()].flat() }, null, 1)}\n`);
 
     return groups;
 }
