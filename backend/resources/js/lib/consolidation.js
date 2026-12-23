@@ -79,6 +79,8 @@ const SETTLED_ON = {
     investment_not_taken_out: 'entries',
     stock_may_hold_a_profit: 'entries',
     still_inside: 'entries',
+    paid_out_of_its_equity: 'entries',
+    may_be_paid_out: 'entries',
     entry_names_one_that_is_not_there: 'entries',
     entry_left_out: 'entries',
     entry_on_no_account: 'entries',

@@ -152,6 +152,8 @@ const _settledOn = <String, GroupPart>{
   'investment_not_taken_out': GroupPart.entries,
   'stock_may_hold_a_profit': GroupPart.entries,
   'still_inside': GroupPart.entries,
+  'paid_out_of_its_equity': GroupPart.entries,
+  'may_be_paid_out': GroupPart.entries,
   'entry_names_one_that_is_not_there': GroupPart.entries,
   'entry_left_out': GroupPart.entries,
   'entry_on_no_account': GroupPart.entries,

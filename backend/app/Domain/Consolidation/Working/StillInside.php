@@ -20,6 +20,10 @@ use Brick\Math\RoundingMode;
  * out of the same account of the group between the same two. Whatever is left is named with its amount,
  * at the rate it stands in the report at. What is with a contact that may be one of several companies
  * is named too, and no entry is set against it.
+ *
+ * Of a company that is only influenced the report holds a share of the result and none of the accounts,
+ * so a sale to it, a loan and interest stand. What it paid out of its results does not, because they are
+ * in the report already.
  */
 final class StillInside
 {
@@ -62,6 +66,55 @@ final class StillInside
      */
     public function named(array $held, TakenOut $out, string $to): array
     {
+        $named = [];
+
+        foreach ($this->left($held, $out, $to) as ['of' => $one, 'section' => $section, 'amount' => $amount, 'currency' => $currency]) {
+            $named[$one->company][] = Reason::of($one->other !== null ? 'still_inside' : 'may_be_inside', [
+                'company' => $one->company, ...$one->other !== null ? ['other' => $one->other] : ['contact' => $one->contact],
+                'section' => $section, 'amount' => $amount, 'currency' => $currency,
+            ]);
+        }
+
+        return $named;
+    }
+
+    /**
+     * What companies in the lines earned on no invoice from one that is only influenced, and which may
+     * have been paid out of what that one earned.
+     *
+     * The other one's books say so where its equity went down by an entry that names the receiver. Until
+     * an entry of the group takes some of it out the report is not complete. Otherwise nobody can tell it
+     * from interest, and it is said beside the figures.
+     *
+     * @param  list<Held>  $held
+     * @param  array<string, true>  $paidOut  receiver:payer
+     * @return array{0: array<int, list<array{code: string, with: array<string, scalar|null>}>>, 1: list<array{code: string, with: array<string, scalar|null>}>} by the company in whose books it stands, and beside the figures
+     */
+    public function earnedTwice(array $held, array $paidOut, string $to): array
+    {
+        $wrong = $notes = [];
+
+        foreach ($this->left($held, new TakenOut, $to) as ['of' => $one, 'section' => $section, 'amount' => $amount, 'currency' => $currency, 'is_all' => $isAll]) {
+            $with = ['company' => $one->company, 'other' => $one->other, 'section' => $section, 'amount' => $amount, 'currency' => $currency];
+
+            if ($isAll && isset($paidOut[$one->company.':'.$one->other])) {
+                $wrong[$one->company][] = Reason::of('paid_out_of_its_equity', $with);
+            } else {
+                $notes[] = Reason::of('may_be_paid_out', $with);
+            }
+        }
+
+        return [$wrong, $notes];
+    }
+
+    /**
+     * What is left for each two companies under each section, once the pairs and the entries are out.
+     *
+     * @param  list<Held>  $held
+     * @return list<array{of: Held, section: string, amount: string, currency: string, is_all: bool}> `is_all` where no entry took anything off it
+     */
+    private function left(array $held, TakenOut $out, string $to): array
+    {
         $found = [];
 
         foreach ($held as $one) {
@@ -71,7 +124,7 @@ final class StillInside
                 continue;
             }
 
-            [$local, $amount] = $this->left($one, $place, $out, $to);
+            [$local, $amount] = $this->standing($one, $place, $out, $to);
 
             if ($local->isZero()) {
                 continue;
@@ -89,32 +142,30 @@ final class StillInside
         // By whom it is with, and then in the order a report is read.
         $order = array_flip(Sections::ALL);
         uasort($found, static fn (array $a, array $b): int => [$a['of']->with, $order[$a['section']]] <=> [$b['of']->with, $order[$b['section']]]);
-        $named = [];
+        $left = [];
 
         foreach ($found as ['of' => $one, 'section' => $section, 'lines' => $lines]) {
-            [$amount, $currency] = $this->together($one, $lines);
+            [$amount, $currency, $isAll] = $this->together($one, $lines);
 
             if ($amount !== null) {
-                $named[$one->company][] = Reason::of($one->other !== null ? 'still_inside' : 'may_be_inside', [
-                    'company' => $one->company, ...$one->other !== null ? ['other' => $one->other] : ['contact' => $one->contact],
-                    'section' => $section, 'amount' => $amount, 'currency' => $currency,
-                ]);
+                $left[] = ['of' => $one, 'section' => $section, 'amount' => $amount, 'currency' => $currency, 'is_all' => $isAll];
             }
         }
 
-        return $named;
+        return $left;
     }
 
     /**
-     * What is left of one account, in the currency of the books and in that of the group, by the share
-     * that is in the report.
+     * What one account holds once the pairs are out, in the currency of the books and in that of the
+     * group, by the share that is in the report.
      *
      * @return array{0: BigDecimal, 1: Total}
      */
-    private function left(Held $one, Place $place, TakenOut $out, string $to): array
+    private function standing(Held $one, Place $place, TakenOut $out, string $to): array
     {
         $taken = $this->taken[$one->company];
-        $other = $one->other === null ? $taken : $this->taken[$one->other];
+        // One that is not in the lines takes nothing off the share: all of it stands in the books of this one.
+        $other = $this->taken[$one->other ?? $one->company] ?? $taken;
         $sum = BigDecimal::zero();
         $total = Total::nought();
         $add = static function (BigDecimal $net, Rate $rate, BigDecimal $share) use (&$sum, &$total): void {
@@ -149,13 +200,13 @@ final class StillInside
      * What the lines of one section come to after the entries of the group, as it reads in the report.
      *
      * @param  array<string, array{place: Place, local: BigDecimal, amount: Total}>  $lines
-     * @return array{0: string|null, 1: string}
+     * @return array{0: string|null, 1: string, 2: bool} the amount, its currency, and whether no entry took anything off it
      */
     private function together(Held $one, array $lines): array
     {
         $group = $this->rates->group();
         $sum = $local = $gross = BigDecimal::zero();
-        $isKnown = true;
+        $isKnown = $isAll = true;
 
         foreach ($lines as ['place' => $place, 'local' => $net, 'amount' => $total]) {
             $amount = $total->amount();
@@ -168,6 +219,7 @@ final class StillInside
             }
 
             $left = $one->other === null ? $amount : $this->afterEntries($amount, $place, $one->company, $one->other);
+            $isAll = $isAll && $left->isEqualTo($amount);
             $left = $left->toScale(CurrencyPrecision::for($group), RoundingMode::HalfUp)->multipliedBy($place->sign());
             $sum = $sum->plus($left);
             $gross = $left->isPositive() ? $gross->plus($left) : $gross;
@@ -175,11 +227,11 @@ final class StillInside
 
         return match (true) {
             // Without a rate nobody can set it against an entry, so it is named as the books have it.
-            ! $isKnown => $local->isZero() ? [null, $group] : [(string) $local, $one->account->currency],
-            ! $sum->isZero() => [(string) $sum, $group],
+            ! $isKnown => $local->isZero() ? [null, $group, $isAll] : [(string) $local, $one->account->currency, $isAll],
+            ! $sum->isZero() => [(string) $sum, $group, $isAll],
             // Two lines that make up for each other are both still there.
-            $gross->isPositive() => [(string) $gross, $group],
-            default => [null, $group],
+            $gross->isPositive() => [(string) $gross, $group, $isAll],
+            default => [null, $group, $isAll],
         };
     }
 
