@@ -54,7 +54,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
 
   Future<void> _open(int id) async {
     if (!mounted) return;
-    final decided = await showSheet<Json>(
+    final decided = await showSheet<Object>(
       context,
       ApprovalSheet(auth: widget.auth, filters: widget.filters, id: id),
     );
@@ -155,7 +155,7 @@ class _Request extends StatelessWidget {
             '${row['operation_label'] ?? row['operation']}',
             style: theme.textTheme.titleMedium,
           ),
-          end: ApprovalChip(row['status']),
+          end: ApprovalChip(standingOf(row)),
         ),
         for (final line in [
           if (!letter && row['subject_id'] != null)
@@ -166,21 +166,19 @@ class _Request extends StatelessWidget {
           }),
           if (row['decided_by'] != null)
             '${strings('legal.approval.decidedBy')}: ${named(row['decided_by'])}',
+          ?takenBackBy(context, row),
           if (row['expires_at'] != null)
             '${strings('legal.approval.expiresAt')}: ${formats.dateTime('${row['expires_at']}')}',
         ])
           ProseText(line, style: theme.textTheme.bodySmall),
-        for (final note in [row['request_note'], row['decision_note']].nonNulls)
+        for (final note in [
+          row['request_note'],
+          row['decision_note'],
+          mapOrNull(row['taken_back'])?['reason'],
+        ].nonNulls)
           Text(named(note), style: theme.textTheme.bodyMedium),
         if (pending && !mayDecide)
-          ProseText(
-            strings(
-              isMine && row['needs_a_second_person'] == true
-                  ? 'legal.approval.needsSomebodyElse'
-                  : 'legal.approval.notYours',
-            ),
-            style: theme.textTheme.bodySmall,
-          ),
+          ProseText(whyNotYours(strings, row), style: theme.textTheme.bodySmall),
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: ActRow([

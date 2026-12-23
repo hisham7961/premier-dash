@@ -1503,6 +1503,10 @@ class LegalRepository {
   Future<Map<String, dynamic>> withdrawRequest(int id, {String? note}) =>
       _api.post('/legal/approvals/$id/withdrawal', body: {'note': ?note});
 
+  /// Takes an approval back that was given and may still be undone.
+  Future<Map<String, dynamic>> takeBackApproval(int id, {required String reason}) =>
+      _api.post('/legal/approvals/$id/taking-back', body: {'reason': reason});
+
   /// Where one entity stands against each registration threshold in force, as at today.
   ///
   /// No period is sent. A threshold has none of its own: each rule states its window and the only
