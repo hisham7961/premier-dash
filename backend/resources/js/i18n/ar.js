@@ -13940,7 +13940,7 @@ export default {
                 facts: {
                     held: 'السطور المحفوظة', known: 'معروفة النوع', unknown: 'غير معروفة النوع', other: 'ليست من المستند',
                     unanswered: 'لا يُعرف هل هي دفعة مقدَّمة',
-                    gone: 'لم تعد موجودة', lastPass: 'آخر قراءة كاملة', requests: 'أقصى عدد للطلبات', minutes: 'الدقائق بحسب ما سبق',
+                    gone: 'لم تعد موجودة', lastPass: 'آخر قراءة كاملة', notFinished: '{when}، ولم تكتمل', requests: 'أقصى عدد للطلبات', minutes: 'الدقائق بحسب ما سبق',
                 },
                 notMeasured: 'لم تُقَس بعد',
                 readAgain: 'اقرأ السطور من جديد',

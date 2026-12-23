@@ -8369,6 +8369,65 @@ const Map<String, String> _en = {
   'accountSync.state.stale': 'Behind',
   'accountSync.state.failing': 'Failing',
   'accountSync.state.never_synced': 'Never run',
+  'accountSync.lines.title': 'Invoice lines',
+  'accountSync.lines.subtitle':
+      'Units are counted only from lines that are known to be lines of their document.',
+  'accountSync.lines.states.under_way': 'Being read',
+  'accountSync.lines.states.read_again': 'To be read again',
+  'accountSync.lines.states.allow_the_removal': 'Waits for your decision',
+  'accountSync.lines.states.odoo_does_not_say': 'Not known',
+  'accountSync.lines.states.done': 'Settled',
+  'accountSync.lines.states.down_payments_not_read': 'Down payments to be read',
+  'accountSync.lines.states.down_payments_not_said': 'Down payments not known',
+  'accountSync.lines.says.under_way':
+      'The lines are being read again from Odoo. The figures change when that is finished.',
+  'accountSync.lines.says.read_again':
+      '{open} of {held} lines are not known to be lines of their document. They may be the cost '
+      'of what was sold. Units counted from them are withheld or marked as unverified, and '
+      'amounts are not affected. Reading the lines again from Odoo settles it.',
+  'accountSync.lines.says.allow_the_removal':
+      'Odoo was asked for every line and did not return {refused} of them. That is more than '
+      '{percent} of what is held, so none was marked as gone.',
+  'accountSync.lines.says.odoo_does_not_say':
+      'This Odoo does not say what kind of line each one is. Odoo 16 is the first that does. '
+      'Units counted from invoices stay unavailable, and amounts are not affected.',
+  'accountSync.lines.says.done':
+      'Every line held is known to be a line of its document, and Odoo has said of each whether '
+      'it is a down payment.',
+  'accountSync.lines.says.down_payments_not_read':
+      'Every line held is known to be a line of its document. For {unanswered} of the {held} '
+      'lines Odoo has not been asked whether they are a down payment. Units counted from invoices '
+      'take them for goods and are marked as estimates. Reading the lines again from Odoo settles '
+      'it.',
+  'accountSync.lines.says.down_payments_not_said':
+      'Every line held is known to be a line of its document. This Odoo has no field that says '
+      'whether a line is a down payment, so units counted from invoices stay estimates for '
+      '{unanswered} of the {held} lines. There is nothing more to do here, and amounts are not '
+      'affected.',
+  'accountSync.lines.moneySame':
+      'They stand on {documents} documents, and on each of these their amounts cancel out, as the '
+      'two halves of a cost posting do. Marking them as gone changes no amount.',
+  'accountSync.lines.moneyChanges':
+      '{changed} of the {documents} documents they stand on would lose money by it. Look at some '
+      'of them in Odoo before you decide: the line may have been deleted there, or the right to '
+      'read it was taken away.',
+  'accountSync.lines.archived':
+      '{n} of the lines held belong to a company that is archived. Odoo is not asked for them, so '
+      'they count as gone.',
+  'accountSync.lines.facts.held': 'Lines held',
+  'accountSync.lines.facts.known': 'Kind known',
+  'accountSync.lines.facts.unknown': 'Kind not known',
+  'accountSync.lines.facts.other': 'Not of the document',
+  'accountSync.lines.facts.unanswered': 'Not known whether a down payment',
+  'accountSync.lines.facts.gone': 'Marked as gone',
+  'accountSync.lines.facts.lastPass': 'Last full reading',
+  'accountSync.lines.facts.notFinished': '{when}, not finished',
+  'accountSync.lines.facts.requests': 'Requests at most',
+  'accountSync.lines.facts.minutes': 'Minutes, by earlier runs',
+  'accountSync.lines.notMeasured': 'Not measured yet',
+  'accountSync.lines.onTheWeb':
+      'Reading the lines again and marking the missing ones as gone is done on the web, on the '
+      'page of the same name.',
 
   'reconciliation.title': 'Source reconciliation',
   'reconciliation.subtitle':
@@ -21837,6 +21896,58 @@ const Map<String, String> _ar = {
   'accountSync.state.stale': 'متأخر',
   'accountSync.state.failing': 'متعثر',
   'accountSync.state.never_synced': 'لم تُشغَّل بعد',
+  'accountSync.lines.title': 'سطور الفواتير',
+  'accountSync.lines.subtitle': 'لا تُحسب الكميات إلا من سطور معروف أنها من سطور مستندها.',
+  'accountSync.lines.states.under_way': 'تُقرأ الآن',
+  'accountSync.lines.states.read_again': 'تحتاج إلى قراءة جديدة',
+  'accountSync.lines.states.allow_the_removal': 'تنتظر قرارك',
+  'accountSync.lines.states.odoo_does_not_say': 'غير معروفة',
+  'accountSync.lines.states.done': 'محسومة',
+  'accountSync.lines.states.down_payments_not_read': 'الدفعات المقدَّمة لم تُقرأ',
+  'accountSync.lines.states.down_payments_not_said': 'الدفعات المقدَّمة غير معروفة',
+  'accountSync.lines.says.under_way':
+      'تُقرأ السطور من أودو من جديد، وتتغيّر الأرقام حين تنتهي القراءة.',
+  'accountSync.lines.says.read_again':
+      'من أصل {held} من السطور المحفوظة، {open} لا يُعرف أنها من سطور مستندها، فقد تكون تكلفة ما '
+      'بيع. تُحجب الكميات المحسوبة منها أو تُعرض على أنها غير متحقَّق منها، ولا تتأثر المبالغ. '
+      'وقراءة السطور من أودو من جديد تحسم ذلك.',
+  'accountSync.lines.says.allow_the_removal':
+      'سُئل أودو عن السطور كلها ولم يُعِد {refused} منها. وهذا أكثر من {percent} من المحفوظ، فلم '
+      'يُعلَّم أي سطر على أنه لم يعد موجوداً.',
+  'accountSync.lines.says.odoo_does_not_say':
+      'لا يذكر أودو هذا نوع كل سطر، وأول إصدار يذكره هو أودو 16. تبقى الكميات المحسوبة من '
+      'الفواتير غير متاحة، ولا تتأثر المبالغ.',
+  'accountSync.lines.says.done':
+      'كل سطر محفوظ معروف أنه من سطور مستنده، وقال أودو عن كل سطر هل هو دفعة مقدَّمة.',
+  'accountSync.lines.says.down_payments_not_read':
+      'كل سطر محفوظ معروف أنه من سطور مستنده. ومن أصل {held} من السطور، {unanswered} لم يُسأل '
+      'أودو عنها هل هي دفعة مقدَّمة. تعدّها الكميات المحسوبة من الفواتير بضاعةً وتُعرض على أنها '
+      'تقديرية. وقراءة السطور من أودو من جديد تحسم ذلك.',
+  'accountSync.lines.says.down_payments_not_said':
+      'كل سطر محفوظ معروف أنه من سطور مستنده. وليس في أودو هذا حقل يذكر هل السطر دفعة مقدَّمة، '
+      'فتبقى الكميات المحسوبة من الفواتير تقديرية بسبب {unanswered} من أصل {held} من السطور. لا '
+      'شيء آخر يُفعل هنا، ولا تتأثر المبالغ.',
+  'accountSync.lines.moneySame':
+      'عدد المستندات التي تقع عليها {documents}، ومبالغها في كل مستند يلغي بعضها بعضاً، كما يفعل '
+      'طرفا قيد التكلفة. فتعليمها لا يغيّر أي مبلغ.',
+  'accountSync.lines.moneyChanges':
+      'من أصل {documents} من المستندات التي تقع عليها، {changed} ينقص مبلغها بذلك. انظر بعضها في '
+      'أودو قبل أن تقرر: فقد يكون السطر حُذف هناك، أو سُحب حق قراءته.',
+  'accountSync.lines.archived':
+      '{n} من السطور المحفوظة لشركة مؤرشفة. لا يُسأل أودو عنها، فتُعدّ غير موجودة.',
+  'accountSync.lines.facts.held': 'السطور المحفوظة',
+  'accountSync.lines.facts.known': 'معروفة النوع',
+  'accountSync.lines.facts.unknown': 'غير معروفة النوع',
+  'accountSync.lines.facts.other': 'ليست من المستند',
+  'accountSync.lines.facts.unanswered': 'لا يُعرف هل هي دفعة مقدَّمة',
+  'accountSync.lines.facts.gone': 'لم تعد موجودة',
+  'accountSync.lines.facts.lastPass': 'آخر قراءة كاملة',
+  'accountSync.lines.facts.notFinished': '{when}، ولم تكتمل',
+  'accountSync.lines.facts.requests': 'أقصى عدد للطلبات',
+  'accountSync.lines.facts.minutes': 'الدقائق بحسب ما سبق',
+  'accountSync.lines.notMeasured': 'لم تُقَس بعد',
+  'accountSync.lines.onTheWeb':
+      'تُقرأ السطور من جديد وتُعلَّم الغائبة منها من الويب، في الصفحة التي بالاسم نفسه.',
 
   'reconciliation.title': 'مطابقة المصدر',
   'reconciliation.subtitle':

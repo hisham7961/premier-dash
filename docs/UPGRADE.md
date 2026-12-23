@@ -214,7 +214,9 @@ php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<
 ```
 
 Administration, Synchronisation shows the same for an account under "Invoice lines", with a button for
-step 2 and one for step 4. What to compare with Odoo afterwards stands in
+step 2 and one for step 4. The phone's page of that name shows it too, and leaves both to the web.
+
+What to compare with Odoo afterwards stands in
 [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6.4.
 
 - **Nothing is written to Odoo, nothing is deleted, and no quantity is divided by anything.** Odoo says
