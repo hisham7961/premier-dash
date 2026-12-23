@@ -48,7 +48,8 @@ class LegalChoices {
 
   /// Who work of one [kind] can be given to, in one legal entity, one company or both. Every form
   /// that names somebody asks here. A piece of work that stands already is named by its number
-  /// [task], work on a letter takes the [letter] as well, and an [area] of compliance can ask for more than the centre does.
+  /// [task], work on a [letter] is for whoever could open it, and an [area] of compliance can ask
+  /// for more than the centre does.
   Future<List<Json>> holders(
     String kind, {
     Object? entity,
