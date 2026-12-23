@@ -87,6 +87,7 @@ return [
         'without' => ':company: :because',
         'turned_off' => 'The pages that show the taxes of the companies in view are turned off, so nothing was compared.',
         'some_turned_off' => '{1} For one company in view a page of the tax figures is turned off, so the taxes on that page were not compared.|[2,*] For :count companies in view a page of the tax figures is turned off, so the taxes on that page were not compared.',
+        'withheld' => '{1} The taxes of one company in view were left out, because your permissions on tax were given for other companies.|[2,*] The taxes of :count companies in view were left out, because your permissions on tax were given for others.',
         'too_many' => '{1} One tax of these companies was not compared, because there were more than are worked out at once. Choose one company to see it.|[2,*] :count taxes of these companies were not compared, because there were more than are worked out at once. Choose one company to see them.',
         'because' => [
             'not_on_record' => 'The books keep no amount of this tax, and no return, assessment or entry of it is on record for these days, so there is nothing to compare.',

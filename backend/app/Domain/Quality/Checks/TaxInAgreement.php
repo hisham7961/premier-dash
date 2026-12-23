@@ -84,7 +84,7 @@ final class TaxInAgreement extends MirrorCheck implements AsksWhoIsReading
 
         $told = app(TaxAgreement::class)->compared($scope->companyIds);
 
-        if ($told['companies'] === 0) {
+        if ($told['companies'] === 0 && $told['withheld'] === 0) {
             return [$this->unknown($told['turned_off'] > 0 ? self::said('turned_off') : [
                 'en' => (string) __('quality_legal.nobody_on_record', locale: 'en'), 'ar' => (string) __('quality_legal.nobody_on_record', locale: 'ar'),
             ])];
@@ -101,6 +101,10 @@ final class TaxInAgreement extends MirrorCheck implements AsksWhoIsReading
 
         if ($told['turned_off'] > 0) {
             $found[] = $this->unknown(self::said('some_turned_off', count: $told['turned_off']));
+        }
+
+        if ($told['withheld'] > 0) {
+            $found[] = $this->unknown(self::said('withheld', count: $told['withheld']));
         }
 
         if ($told['left_out'] > 0) {

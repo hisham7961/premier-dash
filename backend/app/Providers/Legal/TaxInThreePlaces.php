@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\Book;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
@@ -49,6 +51,8 @@ final class TaxInThreePlaces implements TaxAgreement
         private readonly TaxSideBySide $beside,
         private readonly CapabilityStates $parts,
         private readonly EntityClock $clock,
+        private readonly CompanyContext $companies,
+        private readonly AuthorityInView $authority,
     ) {}
 
     public function mayBeToldTo(User $reader): bool
@@ -64,11 +68,18 @@ final class TaxInThreePlaces implements TaxAgreement
         $without = [];
         $companies = 0;
         $turnedOff = 0;
+        $withheld = 0;
 
         foreach (LegalEntity::query()->registered()->live()->with('jurisdiction')->orderBy('id')->get() as $entity) {
             foreach ($this->books->sets($entity) as $book) {
                 // Books in other accounts are another page's. A company without any is on every page.
                 if ($book instanceof Company && ! in_array((int) $book->id, $companyIds, true)) {
+                    continue;
+                }
+
+                if (! $this->areOpen($book)) {
+                    $withheld++;
+
                     continue;
                 }
 
@@ -95,10 +106,26 @@ final class TaxInThreePlaces implements TaxAgreement
         return [
             'companies' => $companies,
             'turned_off' => $turnedOff,
+            'withheld' => $withheld,
             'taxes' => array_values(array_map(self::told(...), $looked)),
             'without' => $without,
             'left_out' => count($taxes) - count($looked),
         ];
+    }
+
+    /**
+     * Whether the reader may be told the tax of these books, and have it in a file where one is being written.
+     *
+     * The page is asked about the companies that were chosen. What was given for one of them says nothing of
+     * books no company stands behind, and those are on every page.
+     */
+    private function areOpen(Company|LegalEntity $book): bool
+    {
+        $reader = $this->companies->user();
+
+        return $reader !== null && $this->authority->about(
+            Book::of($book)->companyIds(), fn (): bool => $this->mayBeToldTo($reader) && $reader->mayReadFiguresOf(self::PERMISSION),
+        );
     }
 
     /**

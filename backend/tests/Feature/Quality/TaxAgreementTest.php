@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Quality;
 
+use App\Domain\Access\CompanyAuthorityDesk;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
@@ -19,6 +20,7 @@ use App\Domain\Quality\TaxAgreement;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
+use App\Models\UserLegalEntityAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -220,7 +222,7 @@ final class TaxAgreementTest extends TestCase
 
             public function compared(array $companyIds): array
             {
-                return ['companies' => 2, 'turned_off' => 0, 'taxes' => [], 'without' => [], 'left_out' => 3];
+                return ['companies' => 2, 'turned_off' => 0, 'withheld' => 0, 'taxes' => [], 'without' => [], 'left_out' => 3];
             }
         });
 
@@ -267,6 +269,41 @@ final class TaxAgreementTest extends TestCase
             self::assertGreaterThan(0, $page['methodology']['checks_not_permitted'], $lacking);
             self::assertSame($page['methodology']['conditions_total'], $page['methodology']['checks_run'] + $page['methodology']['checks_not_permitted'], $lacking);
         }
+    }
+
+    /**
+     * No company stands behind the books an entity keeps itself, so what was given for a company opens nothing
+     * in them, however the page was asked for.
+     */
+    #[Test]
+    public function a_right_given_for_one_company_leaves_own_books_out_and_the_page_says_so(): void
+    {
+        $own = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Example Consulting', 'country_code' => 'ZZ', 'jurisdiction_id' => $this->home->id, 'functional_currency' => 'KWD', 'status' => 'active',
+        ]);
+        $lent = $this->userWith(array_values(array_diff(self::MAY, [Permissions::TAX_VIEW_EXPOSURE])), [(int) $this->company->id]);
+        $whole = $this->userWith(self::MAY, [(int) $this->company->id]);
+        [, $problems] = app(CompanyAuthorityDesk::class)->give($this->owner, $lent, Permissions::TAX_VIEW_EXPOSURE, [(int) $this->company->id], 'They keep its tax', null, null);
+        self::assertSame([], $problems);
+
+        foreach ([$lent, $whole] as $reader) {
+            UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $own->id, 'granted_by' => $this->owner->id]);
+        }
+
+        $told = fn (User $reader): array => collect($this->actingAs($reader->fresh())->getJson('/api/v1/admin/data-quality?companies='.$this->company->id)->assertOk()->json('data'))
+            ->only(['confirmed', 'warnings', 'unknowns', 'healthy'])->flatten(1)->where('check', 'tax_agreement')->values()->all();
+
+        [$company, $left] = $found = $told($lent);
+
+        self::assertCount(2, $found);
+        self::assertSame([Finding::WARNING, '70.000 KWD'], [$company['state'], $company['evidence']['in_the_books']]);
+        self::assertSame(Finding::UNKNOWN, $left['state']);
+        self::assertSame('The taxes of one company in view were left out, because your permissions on tax were given for other companies.', $left['detail']['en']);
+        self::assertStringContainsString('ضرائب شركة واحدة', $left['detail']['ar']);
+        self::assertStringNotContainsString('Example Consulting', json_encode($found, JSON_THROW_ON_ERROR));
+
+        // With their role they hold it for every company, and are told why there is nothing to compare.
+        self::assertStringContainsString('Example Consulting: There are no books to read', json_encode($told($whole), JSON_THROW_ON_ERROR));
     }
 
     #[Test]
