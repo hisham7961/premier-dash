@@ -30,6 +30,9 @@ final readonly class RateLists
     /** What an approval of one is asked about. */
     public const SUBJECT = LegalExchangeRateList::class;
 
+    /** A year of days for one currency, and more. A longer one is copied down as several. */
+    public const MOST_RATES = 400;
+
     public function __construct(private ApprovalGate $approvals, private AuditLogger $audit) {}
 
     /**
