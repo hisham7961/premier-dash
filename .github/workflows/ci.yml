@@ -133,6 +133,20 @@ jobs:
         # generated artefacts have belongs here.
         run: php artisan premier:ai-corpus --check
 
+      - name: A backup can be taken, and brought back only where it should be
+        working-directory: .
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: premier
+          PGPASSWORD: premier
+        # The drill of docs/DEPLOYMENT.md against databases it makes itself. It skips itself where
+        # `age` is missing and ends with 0 then, so its last line is asked for as well.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+          scripts/tests/backup-restore.test.sh | tee /tmp/drill.txt
+          grep -q 'checks, all passed' /tmp/drill.txt
+
   backend-tests:
     # The suite in parts that run side by side, each with a database of its own. `tests/shard.php`
     # puts every test file in exactly one of them, so all of them green is the whole suite green.
