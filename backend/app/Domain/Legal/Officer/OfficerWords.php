@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer;
 
 use App\Domain\Legal\Filings\FilingWords;
+use App\Domain\Legal\LegalRegistrationKind;
 
 /** What the officer's own codes are called, in both languages. */
 final class OfficerWords
@@ -29,11 +30,20 @@ final class OfficerWords
         return (string) __('officer.'.$key, [], $locale);
     }
 
-    /** A kind of registration by its name, or as it was written where nobody has named it here. */
+    /**
+     * A kind of registration by its name, or as it was written where nobody has named it here.
+     *
+     * What the officer writes is written once and read by everybody who may open the legal centre, so one
+     * with a tax authority is called that. Which tax it is for is read on the company's own file by whoever may.
+     */
     public static function registration(?string $kind, string $locale): string
     {
         if ($kind === null) {
             return self::plain('nothing_stated', $locale);
+        }
+
+        if (LegalRegistrationKind::isTax($kind)) {
+            return (string) __('legal_entities.a_tax_registration', [], $locale);
         }
 
         $key = 'legal_entities.registration_kinds.'.$kind;

@@ -527,6 +527,9 @@ class _Entry extends StatelessWidget {
           ]),
           style: small,
         ),
+        // Which tax a registration is for takes a permission, and the line names it.
+        if (saidOf(strings, entry['withheld_because']) case final why?)
+          ProseText(why, style: small),
         Wrap(
           spacing: 10,
           runSpacing: 2,
