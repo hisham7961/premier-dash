@@ -24,10 +24,21 @@ import 'tax_working_pieces.dart';
 import 'tax_working_screen.dart';
 
 class TaxWorkingsScreen extends StatelessWidget {
-  const TaxWorkingsScreen({super.key, required this.auth, required this.filters, this.now});
+  const TaxWorkingsScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.kind,
+    this.place,
+    this.now,
+  });
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// The tax and the place abroad it opens on, where the tax position leads here.
+  final String? kind;
+  final int? place;
 
   /// Stated by a test and a picture, so that neither changes with the quarter it is run in.
   final DateTime? now;
@@ -45,7 +56,13 @@ class TaxWorkingsScreen extends StatelessWidget {
       final desk = TaxDesk(auth, filters, subject);
 
       return [
-        ...ofTheBooks(context, desk, (book) => [_Working(desk, book, key: ValueKey(book.id))]),
+        ...ofTheBooks(
+          context,
+          desk,
+          (book) => [
+            _Working(desk, book, kind: kind, place: place, key: ValueKey((book.id, desk.entity))),
+          ],
+        ),
         AsyncSection<Json>(
           title: Strings.of(context)('legal.taxWork.working.kept'),
           load: desk.api.kept,
@@ -58,19 +75,47 @@ class TaxWorkingsScreen extends StatelessWidget {
 
 /// One of the taxes, worked out as the rules and the books stand now.
 class _Working extends StatefulWidget {
-  const _Working(this.desk, this.book, {super.key});
+  const _Working(this.desk, this.book, {super.key, this.kind, this.place});
 
   final TaxDesk desk;
   final Company book;
+  final String? kind;
+  final int? place;
 
   @override
   State<_Working> createState() => _WorkingState();
 }
 
 class _WorkingState extends State<_Working> {
-  String _kind = workingKinds.first;
+  late String _kind = workingKinds.contains(widget.kind) ? widget.kind! : workingKinds.first;
 
-  Json get _about => {'kind': _kind, ...widget.desk.about};
+  /// The entity's own country among the places to choose from. No place has this number.
+  static const _home = 0;
+
+  /// A registration abroad, or null for the entity's own country.
+  late int? _place = widget.place;
+
+  /// Where else it is registered for this tax in these days, as the last answer said.
+  List<Json> _places = const [];
+
+  Json get _about => {'kind': _kind, ...widget.desk.about, 'place': ?_place};
+
+  Future<Json> _ask() async {
+    final asked = (_kind, _place);
+    final answer = await widget.desk.api.working(_about);
+    if (mounted && asked == (_kind, _place)) {
+      setState(() => _places = rowsOf(mapOf(answer['data'])['places']));
+    }
+
+    return answer;
+  }
+
+  @override
+  void didUpdateWidget(_Working old) {
+    super.didUpdateWidget(old);
+    // Another period may have other registrations, so it begins at home.
+    if (old.desk.period.from != widget.desk.period.from) _place = null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,13 +129,26 @@ class _WorkingState extends State<_Working> {
           value: _kind,
           label: strings('legal.taxWork.working.which'),
           choices: [for (final kind in workingKinds) (kind, strings('legal.taxWork.kind.$kind'))],
-          onChanged: (kind) => setState(() => _kind = kind ?? _kind),
+          onChanged: (kind) => setState(() {
+            _kind = kind ?? _kind;
+            _place = null;
+          }),
         ),
+        if (_places.isNotEmpty)
+          ChoiceMenu<int>(
+            value: _place ?? _home,
+            label: strings('legal.taxWork.working.where'),
+            choices: [
+              (_home, strings('legal.taxWork.working.home')),
+              for (final one in _places) (idOf(one['id']), nameOf(strings, one) ?? ''),
+            ],
+            onChanged: (place) => setState(() => _place = place == _home ? null : place),
+          ),
         AsyncSection<Json>(
-          key: ValueKey(_kind),
+          key: ValueKey((_kind, _place)),
           rows: 6,
           panel: true,
-          load: () => widget.desk.api.working(_about),
+          load: _ask,
           builder: (context, answer) => _shown(context, mapOf(answer['data'])),
         ),
       ],
@@ -99,7 +157,11 @@ class _WorkingState extends State<_Working> {
 
   Widget _shown(BuildContext context, Json working) {
     final strings = Strings.of(context);
-    final scope = coveredBy(context, widget.desk);
+    final scope = [
+      ...coveredBy(context, widget.desk),
+      if (nameOf(strings, working['place']) case final place?)
+        Fact(strings('legal.taxWork.working.where'), named(place)),
+    ];
     String said(String key) => strings('legal.taxWork.working.$key');
     // It cannot be worked out, or it is not owed here at all. Neither is a tax of nought.
     Widget standing(String key, Object? why, Signal signal) => StandingLead(

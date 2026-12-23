@@ -75,20 +75,24 @@ final readonly class DocumentsThere
         }
 
         [$name, $nameAr] = $this->place->names();
-        $why = $this->place->tax === TaxType::SALES ? [
-            'Whether these documents fall under '.$name.' is not settled: '.$count.'. The customer has no country on record, or the rules that say where the sale is made contradict each other.',
-            'لم يُحسم هل تخضع هذه المستندات لـ'.$nameAr.'، وعددها '.$count.'. فالعميل بلا دولة مسجَّلة، أو تتعارض القواعد التي تحدد مكان البيع.',
-        ] : [
-            'Whether these documents fall under '.$name.' is not settled: '.$count.'. No approved rule answers it, nobody recorded the place, and they carry no fiscal position with a tax number of that country.',
-            'لم يُحسم هل تخضع هذه المستندات لـ'.$nameAr.'، وعددها '.$count.'. فلا قاعدة معتمدة تجيب، ولم يسجّل أحد المكان، ولا تحمل وضعاً ضريبياً برقم ضريبي في تلك الدولة.',
+        $why = match (true) {
+            $this->place->isOneOfSeveral() => [
+                'The business is registered in more than one part of that country, and what names the country does not say which part.',
+                'فالمنشأة مسجَّلة في أكثر من جزء من تلك الدولة، وما يسمّي الدولة لا يبيّن أي جزء منها.',
+            ],
+            $this->place->tax === TaxType::SALES => [
+                'The customer has no country on record, or the rules that say where the sale is made contradict each other.',
+                'فالعميل بلا دولة مسجَّلة، أو تتعارض القواعد التي تحدد مكان البيع.',
+            ],
+            default => [
+                'No approved rule answers it, nobody recorded the place, and they carry no fiscal position with a tax number of that country.',
+                'فلا قاعدة معتمدة تجيب، ولم يسجّل أحد المكان، ولا تحمل وضعاً ضريبياً برقم ضريبي في تلك الدولة.',
+            ],
+        };
+        $why = [
+            'Whether these documents fall under '.$name.' is not settled: '.$count.'. '.$why[0],
+            'لم يُحسم هل تخضع هذه المستندات لـ'.$nameAr.'، وعددها '.$count.'. '.$why[1],
         ];
-
-        if ($this->place->isOneOfSeveral()) {
-            $why = [
-                $why[0].' The business is registered in more than one part of that country, and a record that names the country does not say which part.',
-                $why[1].' والمنشأة مسجَّلة في أكثر من جزء من تلك الدولة، والسجل الذي يسمّي الدولة لا يبيّن أي جزء منها.',
-            ];
-        }
 
         if ($ofSales && $this->withoutACountry > 0) {
             $why = [

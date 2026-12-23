@@ -1,5 +1,6 @@
 /// What stands beside the tax position: what its figures are missing and where each is put right,
-/// and the tax reports of the report centre over the same books and period.
+/// the other places where the entity is registered, and the tax reports of the report centre over the
+/// same books and period.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -7,11 +8,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/cross_border.dart' show Span;
+import '../../../models/json.dart';
+import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/records.dart' show Company;
 import '../../../models/reports.dart';
+import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'act_sheet.dart' show formatsOf, openPage;
 import 'compliance_pieces.dart' show StateChip;
 import 'filing_pieces.dart' show BookChoice, openReport;
 import 'legal_modules.dart';
@@ -19,6 +25,7 @@ import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'tax_pieces.dart';
 import 'tax_registrations_screen.dart' show companyFilePart;
+import 'tax_workings_screen.dart';
 
 /// What an answer is missing, a piece at a time, each with where it is put right. A piece that only
 /// Odoo or a desk can supply leads nowhere here.
@@ -61,6 +68,151 @@ class MissingData extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+/// What the entity's tax comes to in each other place where it is registered for one, by that place's
+/// own rules and in its currency. None of it is added to the position of its own country, nor one of
+/// them to another.
+///
+/// A document that neither a rule nor the record places is in no figure. How many there are is said,
+/// and why.
+class TaxesAbroad extends StatelessWidget {
+  const TaxesAbroad(this.desk, {super.key});
+
+  final TaxDesk desk;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    title: Strings.of(context)('legal.tax.abroad.title'),
+    load: () => desk.api.abroad(desk.period.span),
+    builder: (context, answer) =>
+        _listed(context, rowsOf(answer['data']), mapOf(answer['meta'])['note'] as String?),
+  );
+
+  Widget _listed(BuildContext context, List<Json> rows, String? note) {
+    if (rows.isEmpty) return const SizedBox.shrink();
+
+    final strings = Strings.of(context);
+    final severalBooks = {for (final row in rows) mapOf(row['company'])['id']}.length > 1;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        for (final row in rows) _place(context, row, severalBooks: severalBooks),
+        ...remarksOf(context, [strings('legal.tax.abroad.body'), note]),
+      ],
+    );
+  }
+
+  Widget _place(BuildContext context, Json row, {required bool severalBooks}) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final place = mapOf(row['place']);
+    final title = strings('legal.tax.abroad.in', {
+      'tax': inLanguage(strings, row['label'], row['label_ar']),
+      'place': named(nameOf(strings, place)),
+    });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        if (sentenceOf(strings, row['refused']) case final why?)
+          Panel(
+            title: title,
+            rows: [
+              PanelRow(children: [ProseText(why, style: small)]),
+            ],
+          )
+        else
+          FigureStrip(
+            title: title,
+            basis: true,
+            figures: [
+              for (final figure in rowsOf(row['figures']))
+                Figure(
+                  inLanguage(strings, figure['label'], figure['label_ar']) ?? '',
+                  Metric.from(figure['amount']),
+                ),
+            ],
+          ),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ..._facts(context, row, severalBooks: severalBooks),
+                if (row['may_open'] == true)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: () => openPage<void>(
+                        context,
+                        TaxWorkingsScreen(
+                          auth: desk.auth,
+                          filters: desk.filters,
+                          kind: '${row['kind']}',
+                          place: idOf(place['id']),
+                        ),
+                      ),
+                      child: Text(strings('legal.tax.abroad.working')),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _facts(BuildContext context, Json row, {required bool severalBooks}) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final registered = mapOf(mapOf(row['place'])['registered']);
+    final documents = mapOf(row['documents']);
+    final whole = registered['from'] == desk.period.from && registered['to'] == desk.period.to;
+    String? counted(String key, Object? n) =>
+        n is num ? strings.plural('legal.tax.abroad.$key', n.toInt()) : null;
+    int number(String key) => (documents[key] as num?)?.toInt() ?? 0;
+
+    return [
+      if (severalBooks) Fact(strings('legal.filing.books'), named(mapOf(row['company'])['name'])),
+      if (!whole)
+        Fact(
+          strings('legal.tax.abroad.registered'),
+          isolated(formats.range('${registered['from']}', '${registered['to']}') ?? ''),
+        ),
+      if (documents.isNotEmpty)
+        Fact(
+          strings('legal.tax.abroad.there'),
+          [
+            counted('sales', documents['sales']),
+            counted('purchases', documents['purchases']),
+          ].nonNulls.join(' '),
+          note: rowsOf(documents['said_by']).isEmpty
+              ? null
+              : formats.list([
+                  for (final one in rowsOf(documents['said_by']))
+                    strings('legal.tax.abroad.by', {
+                      'what': inLanguage(strings, one['label'], one['label_ar']),
+                      'n': formats.count((one['sales'] as num).toInt()),
+                    }),
+                ]),
+        ),
+      if (number('open_sales') + number('open_purchases') > 0)
+        Fact(
+          strings('legal.tax.abroad.open'),
+          [
+            if (number('open_sales') > 0) counted('sales', number('open_sales')),
+            if (number('open_purchases') > 0) counted('purchases', number('open_purchases')),
+          ].nonNulls.join(' '),
+          note: sentenceOf(strings, documents['why_open']),
+        ),
+    ];
   }
 }
 

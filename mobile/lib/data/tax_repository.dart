@@ -89,6 +89,9 @@ class TaxRepository {
   Future<Json> alternatives(Json about) => _get('tax-alternatives', about);
   Future<Json> withholding(Json about) => _get('tax-withholding', about);
 
+  /// The other places where it is registered for a tax, each by its own rules and in its currency.
+  Future<Json> abroad(Json span) => _get('taxes-abroad', span);
+
   Future<Json> working(Json about) => _get('tax-working', about);
   Future<Json> kept() => _get('tax-workings');
   Future<Json> keep(Json about) => _post('tax-workings', about);
