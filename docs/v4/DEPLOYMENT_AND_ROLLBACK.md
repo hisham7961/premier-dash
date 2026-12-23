@@ -238,7 +238,7 @@ With Docker put `compose exec php` in front of each. On a host, stand in `backen
 | `php artisan premier:health` | `database and redis are reachable` |
 | `php artisan horizon:status` | `Horizon is running.` With Docker: `compose exec worker` |
 | `php artisan horizon:supervisors` | One line for each group of workers in section 5 of [LIMITS.md](../LIMITS.md), each `running`. **legal** and **reading** are new. An old unit file or an old worker that goes on running does not serve them, and then nothing in the legal centre is ever worked out and no scan is read |
-| `php artisan schedule:list` | About 45 lines, `premier:evaluate-obligations` and `premier:seal-audit-trail` among them |
+| `php artisan schedule:list` | About 50 lines, `premier:evaluate-obligations` and `premier:seal-audit-trail` among them |
 | `php artisan premier:heartbeat --check` | How many seconds ago the clock ran. Answers 1 where it has stopped |
 | `php artisan premier:evaluate-obligations` | How many legal entities were queued. The upgrade has done it once already, and the night does it at 03:20 |
 | `php artisan queue:monitor redis:legal` | It goes down to 0 within a minute of the line above. Where it stays, no worker serves that lane |
@@ -557,7 +557,7 @@ has taken nothing back. That was tried.
 |---|---|---|---|
 | When | Something in the new release does not work, and what was recorded in it is to be kept | The new release is given up, and nothing worth keeping was recorded in it | The database itself is in doubt, or the exact state of before is wanted |
 | What is lost | Nothing. The old release does not show what is new, and does not open the files below | Every record in the tables that are new: papers, obligations, filings, closes, risks, approvals of them. Files stay on the disk without a name. The rest is in [UPGRADE.md](../UPGRADE.md) §6 | Everything anybody recorded since the backup, in the old parts too, and everything read from Odoo since, which is read again |
-| How long, here | a minute | 3 to 5 seconds, also with 8 million records, and the old images | 7 seconds with 44,000 records. The drill with 8 million took under two minutes. And the old images |
+| How long, here | a minute | 2 to 9 seconds, also with 8 million records, and the old images | 7 seconds with 44,000 records. The drill with 8 million took under two minutes. And the old images |
 | Coming forward again | `premier:upgrade` finds nothing to do | runs all migrations again. Tried | runs all migrations again. Tried |
 
 First, for all three: stop what writes.
@@ -581,9 +581,11 @@ be filled, and all 101 plain addresses of the old release answered on the new sc
 own. Its synchronisation, its workers and its schedule ran on it.
 
 Three limits. The files above are the first. In its legal pages the database refuses what this release
-asks more for: a risk is not closed without an approval, and a rule without a worked example does not come
-into force. The old release then answers with an error. And what it writes into the audit trail carries no
-mark, so the check names those entries when the new release comes back.
+asks more for: a risk is not closed without an approval, a rule does not come into force without a worked
+example, and neither a rule nor a country's pack does while nobody has compared a text behind it with the
+official original. The old release then answers with an error. What is in force already stays in force. And
+what it writes into the audit trail carries no mark, so the check names those entries when the new release
+comes back.
 
 ### B. The schema as well
 

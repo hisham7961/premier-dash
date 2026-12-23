@@ -452,9 +452,10 @@ release's code, and the old code comes last: with that one in place `migrate:rol
 [RUNBOOK.md](RUNBOOK.md) §2 describes. The schema stays as it is, and the old release does not read
 what is new in it. Its pages, its synchronisation and its workers ran on the new schema when that was
 tried. In the legal pages the database refuses it what this release asks more for: closing a risk without
-an approval, and putting a rule in force that has no worked example. What it writes in the audit trail
-carries no mark, and the check names it when the new release comes back. To take the schema back as well,
-and the marks with it, do it with the new release's code, before the old images are up:
+an approval, putting a rule in force that has no worked example, and putting a rule or a country's pack in
+force while nobody has compared a text behind it with the official original. What it writes in the audit
+trail carries no mark, and the check names it when the new release comes back. To take the schema back as
+well, and the marks with it, do it with the new release's code, before the old images are up:
 
 ```bash
 compose stop php worker scheduler
