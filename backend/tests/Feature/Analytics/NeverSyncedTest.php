@@ -297,6 +297,24 @@ final class NeverSyncedTest extends TestCase
 
     // ─── Two Odoo accounts, one of them never read ────────────────────────────────────────
 
+    /** The rows of a first reading arrive over an hour or more, and until it ends a sum over them is too small. */
+    #[Test]
+    public function a_first_reading_that_has_not_ended_makes_an_estimate_of_what_has_arrived(): void
+    {
+        $this->ledgerLine('asset_receivable', '400', '0');
+        $this->checkpoint('ledger_lines', 'account.move.line');
+        SyncCheckpoint::query()->update(['last_success_at' => null]);
+
+        $figure = app(FinanceMetrics::class)->receivablesAsOf($this->context);
+        self::assertTrue($figure->isEstimated());
+        self::assertSame('400.000', $figure->money()?->toResponseString());
+        self::assertStringContainsString('only what has arrived so far is counted', (string) $figure->basisIn('en'));
+        self::assertStringContainsString('لا يُحتسب إلا ما وصل منها حتى الآن', (string) $figure->basisIn('ar'));
+
+        SyncCheckpoint::query()->update(['last_success_at' => CarbonImmutable::now()]);
+        self::assertSame('ok', app(FinanceMetrics::class)->receivablesAsOf($this->context)->state);
+    }
+
     #[Test]
     public function over_two_accounts_a_figure_says_that_the_books_of_one_are_missing(): void
     {
