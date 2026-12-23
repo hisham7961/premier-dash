@@ -120,7 +120,7 @@ final class DataRoomController extends Controller
                 return Refusal::because(['paper_unknown:'.$one['document_id']], RoomView::WORDS);
             }
 
-            $papers[$paper->id] = ['paper' => $paper, 'allows' => $one['allows'], 'limit' => $one['download_limit'] ?? null];
+            $papers[$paper->id] = ['paper' => $paper, 'allows' => $one['allows'], 'limit' => self::limitOf($one)];
         }
 
         [$room, $problems] = $this->rooms->open($by, $entity, $this->rooms->terms($entity, $asked), array_values($papers));
@@ -151,7 +151,7 @@ final class DataRoomController extends Controller
             return Refusal::because(['paper_unknown'], RoomView::WORDS);
         }
 
-        [$kept, $problems] = $this->rooms->add($by, $dataRoom, $paper, $asked['allows'], $asked['download_limit'] ?? null);
+        [$kept, $problems] = $this->rooms->add($by, $dataRoom, $paper, $asked['allows'], self::limitOf($asked));
 
         return $kept === null ? Refusal::because($problems, RoomView::WORDS) : $this->answer($request, $entity, $dataRoom, 201);
     }
@@ -257,6 +257,16 @@ final class DataRoomController extends Controller
         $reader = $request->user();
 
         return response()->json(['data' => $this->view->whole($room, $reader), 'meta' => $meta + $this->view->meta($entity, $reader)], $status);
+    }
+
+    /**
+     * How many copies may be taken. A form sends a figure as text, and the rule above lets it pass.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private static function limitOf(array $asked): ?int
+    {
+        return isset($asked['download_limit']) ? (int) $asked['download_limit'] : null;
     }
 
     /** Sharing a file with somebody outside takes being allowed that file oneself. */
