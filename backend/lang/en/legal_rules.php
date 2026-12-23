@@ -482,6 +482,31 @@ return [
         'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
         'other' => 'Something kept “:rule” from being worked out.',
     ],
+    // What becomes of a rule somebody means to change, beside the amount it moves.
+    'cost' => [
+        'begins' => 'New rule',
+        'changes' => 'New wording',
+        'ends' => 'Ends',
+        'moved_along' => 'Same wording, other records',
+        'relieved' => 'Relieved',
+        'left_open' => '{1} One record or kind of sale that no rule settles is left out of it.|[2,*] :count records or kinds of sale that no rule settles are left out of it.',
+    ],
+    // Why no amount is worked out for a change. None of these is a cost of nothing.
+    'no_amount' => [
+        'limit' => 'A limit decides whether the business has to register. What that would cost is not worked out.',
+        'penalty' => 'A penalty is charged only when something has gone wrong, so what it would come to is not worked out.',
+        'deductible_cost' => 'Somebody has to decide which costs it takes off the profit, so no amount is worked out.',
+        'loss_relief' => 'What becomes of a loss depends on the profits of later years, so no amount is worked out.',
+        'across_a_border' => 'How something across a border is treated is settled case by case, so no amount is worked out.',
+        'no_money' => 'This rule sets a duty and not an amount.',
+        'no_wording' => 'Nobody has written down the new wording yet, so no amount is worked out.',
+        'the_rate_ends' => 'The rate ends, and nothing says what is charged after it.',
+        'relief_from_a_duty' => 'It relieves from a duty and not from a tax, so no amount is worked out.',
+        'not_a_percentage' => 'The rate is an amount for each item and not a share, so it is not worked out from the books.',
+        'no_tax_named' => 'The rule does not say which tax it is about.',
+        'at_the_border' => 'It is charged on the declared value of imports, which is not read here.',
+        'withheld' => 'The new wording depends on something you may not see, so no amount is shown.',
+    ],
     'renewable' => [
         'licence' => 'A licence',
         'certificate' => 'A certificate',

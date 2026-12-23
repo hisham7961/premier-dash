@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Monitoring\ChangeImpact;
 use App\Domain\Legal\Monitoring\ChangeRecommendations;
@@ -17,7 +16,6 @@ use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Monitoring\RunView;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\SourceRegistry;
-use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Worded;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
@@ -143,7 +141,7 @@ final class SourceChangeController extends Controller
      *
      * The money is asked for one entity at a time, because it walks that entity's sales.
      */
-    public function impact(Request $request, LegalSourceChange $change, ImpactFigure $figure, EntityClock $clock): JsonResponse
+    public function impact(Request $request, LegalSourceChange $change, ImpactFigure $figure): JsonResponse
     {
         $asked = $request->validate([
             'entity' => ['sometimes', 'nullable', 'integer'],
@@ -169,14 +167,7 @@ final class SourceChangeController extends Controller
         if (isset($asked['entity'])) {
             // Through the model's own scope: an entity out of this reader's reach is not there.
             $entity = LegalEntity::query()->findOrFail((int) $asked['entity']);
-            $today = $clock->today($entity);
-            $priced = $figure->for(
-                $change,
-                $entity,
-                $asked['from'] ?? $today->startOfMonth()->subMonths(12)->toDateString(),
-                $asked['to'] ?? $today->startOfMonth()->subDay()->toDateString(),
-                TaxDisclosure::visibleTo($request->user()),
-            );
+            $priced = $figure->for($change, $entity, $asked['from'] ?? null, $asked['to'] ?? null, $request->user());
         }
 
         return response()->json([

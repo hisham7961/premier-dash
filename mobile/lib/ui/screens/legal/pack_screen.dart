@@ -18,6 +18,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show FactRow, RowTile, RowsCard;
+import 'cost_of_change.dart';
 import 'forms_of_company.dart';
 import 'law_pieces.dart';
 import 'market_pieces.dart';
@@ -503,8 +504,8 @@ class _EffectState extends State<_Effect> with Acts {
                 when things.isNotEmpty)
               ProseText(strings(words, {'what': formatsOf(context).list(things)}), style: small),
         ],
-        // What the new rate would have come to on this company's own sales, and on nobody else's.
-        if (mapOrNull(one['figure']) case final figure?)
+        // What each tax would have come to on this company's own records, and on nobody else's.
+        if (mapOrNull(one['figure']) case final figure?) ...[
           FigureStrip(
             figures: [
               Figure(
@@ -517,9 +518,12 @@ class _EffectState extends State<_Effect> with Acts {
                       '',
                 }),
                 Metric.from(figure['total']),
+                signed: true,
               ),
             ],
           ),
+          CostParts(figure),
+        ],
       ],
     );
   }
