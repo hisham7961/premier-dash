@@ -139,10 +139,25 @@ class AccountingEntryLine extends Model
         return $query->where('account_type', self::PAYABLE_TYPE);
     }
 
+    /**
+     * Money moving through a bank or a cash journal. What an account holds is another question, and
+     * that one asks {@see scopeOnMoneyAccounts()}.
+     */
     public function scopeLiquidity(Builder $query): Builder
     {
         return $query->whereIn('journal_type', ['bank', 'cash'])
             ->whereIn('account_type', self::LIQUIDITY_TYPES);
+    }
+
+    /**
+     * Every line on a bank or cash account, whatever journal it was entered in.
+     *
+     * What such an account holds is the sum of all of them. An opening balance or a correction is
+     * usually entered in a general journal, and the money it states is in the account all the same.
+     */
+    public function scopeOnMoneyAccounts(Builder $query): Builder
+    {
+        return $query->whereIn('account_type', self::LIQUIDITY_TYPES);
     }
 
     /**

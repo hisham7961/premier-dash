@@ -8,6 +8,7 @@ use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
 use App\Models\LegalTaxBookEntry;
 use App\Models\Scopes\CompanyScope;
+use Illuminate\Support\Collection;
 use stdClass;
 
 /**
@@ -36,13 +37,15 @@ final readonly class TaxEntriesOffered
             ->where('company_id', $companyId)
             ->posted()->payable()->whereNotNull('company_currency_code')->whereNotNull('move_name')
             ->where('amount_residual', '<', 0)
+            ->orderBy('date')->orderBy('move_odoo_id')
             ->toBase()
-            ->selectRaw('odoo_connection_id as connection, move_odoo_id as entry, min(move_name) as number, min(date) as dated,
-                company_currency_code as currency, -sum(balance) as whole, -sum(amount_residual) as open')
-            ->groupBy('odoo_connection_id', 'move_odoo_id', 'company_currency_code')
-            ->orderBy('dated')->orderBy('entry')
+            ->selectRaw('odoo_connection_id as connection, move_odoo_id as entry, move_name as number, date as dated,
+                company_currency_code as currency, -balance as whole, -amount_residual as open')
             ->get()
-            ->reject(static fn (stdClass $entry): bool => in_array($entry->connection.':'.$entry->entry, $tied, true))
+            ->reject(static fn (stdClass $line): bool => in_array($line->connection.':'.$line->entry, $tied, true))
+            // An entry that is paid in instalments has a line for each.
+            ->groupBy(static fn (stdClass $line): string => $line->connection.':'.$line->entry.':'.$line->currency)
+            ->map(self::asOne(...))
             ->values()->all();
 
         $posted = $open === [] ? [] : TaxEntryTies::postedAsTax($companyId)
@@ -77,13 +80,13 @@ final readonly class TaxEntriesOffered
 
         foreach ($this->entries as $entry) {
             $isOfTheseDays = substr((string) $entry->dated, 0, 10) >= $row['period']['from'];
-            $isAsMuch = $entry->currency === $owed->currency && (Money::of((string) $entry->open, $entry->currency)->compareTo($owed) === 0
-                || Money::of((string) $entry->whole, $entry->currency)->compareTo($owed) === 0);
+            $isAsMuch = $entry->currency === $owed->currency
+                && ($entry->open->compareTo($owed) === 0 || $entry->whole->compareTo($owed) === 0);
 
             if ($isOfTheseDays && ($isAsMuch || ($isRecorded && $entry->isTax))) {
                 $found[] = [
                     'number' => (string) $entry->number, 'dated' => substr((string) $entry->dated, 0, 10),
-                    'amount' => Money::of((string) $entry->open, $entry->currency)->toResponseString(), 'currency' => (string) $entry->currency,
+                    'amount' => $entry->open->toResponseString(), 'currency' => (string) $entry->currency,
                     'is_as_much' => $isAsMuch,
                 ];
             }
@@ -93,5 +96,20 @@ final readonly class TaxEntriesOffered
         usort($found, static fn (array $one, array $other): int => [$other['is_as_much'], $one['dated']] <=> [$one['is_as_much'], $other['dated']]);
 
         return array_map(static fn (array $one): array => array_diff_key($one, ['is_as_much' => true]), array_slice($found, 0, self::NAMED));
+    }
+
+    /** @param  Collection<int, stdClass>  $lines  what one entry still owes, line by line, in one currency */
+    private static function asOne(Collection $lines): stdClass
+    {
+        $entry = $lines[0];
+
+        foreach (['whole', 'open'] as $what) {
+            $entry->{$what} = $lines->reduce(
+                static fn (Money $sum, stdClass $line): Money => $sum->plus(Money::of((string) $line->{$what}, (string) $line->currency)),
+                Money::zero((string) $entry->currency),
+            );
+        }
+
+        return $entry;
     }
 }

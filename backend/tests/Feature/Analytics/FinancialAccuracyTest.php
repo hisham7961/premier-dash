@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Money\Money;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
@@ -332,6 +333,25 @@ final class FinancialAccuracyTest extends TestCase
         // The counterpart of the collections fix: cash position nets both sides, so it must
         // keep counting the transfer's two lines rather than filtering one of them out.
         self::assertSame($before, $this->finance->cashPosition($this->context)->money()->toResponseString());
+    }
+
+    #[Test]
+    public function an_opening_balance_entered_in_a_general_journal_is_money_in_the_account(): void
+    {
+        $before = $this->finance->cashPosition($this->context)->money();
+        $collected = $this->finance->collections($this->context)->money()->toResponseString();
+
+        $this->entryWithLines('posted', CarbonImmutable::parse('2026-06-01'), [
+            ['bank', 'asset_cash', '7000', '0', 'general'],
+            ['capital', 'equity', '0', '7000', 'general'],
+        ]);
+
+        self::assertSame(
+            $before->plus(Money::of('7000', 'KWD'))->toResponseString(),
+            $this->finance->cashPosition($this->context)->money()->toResponseString(),
+        );
+        // It is a balance taken over, and nobody paid it to us.
+        self::assertSame($collected, $this->finance->collections($this->context)->money()->toResponseString());
     }
 
     #[Test]

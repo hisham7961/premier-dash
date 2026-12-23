@@ -103,6 +103,7 @@ final readonly class TaxEntriesToday
 
         foreach ($entries === [] ? [] : LegalTaxBookEntry::query()->withoutGlobalScopes()->standing()
             ->where('company_id', $companyId)->where('state', LegalTaxBookEntry::STANDS)
+            ->whereIn('odoo_connection_id', array_map(static fn (string $entry): int => (int) explode(':', $entry)[0], $entries))
             ->whereIn('move_odoo_id', array_map(static fn (string $entry): int => (int) explode(':', $entry)[1], $entries))
             ->orderBy('id')->get() as $tie) {
             $on[self::entryOf($tie)][] = $tie;

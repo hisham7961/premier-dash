@@ -265,8 +265,9 @@ Identical to receivables with `account_type = liability_payable`, sign-flipped f
 
 ## Bank and cash balances (as of a date)
 
-**Source** posted `account.move.line` on accounts belonging to journals of
-`type ∈ {bank, cash}`.
+**Source** posted `account.move.line` on bank and cash accounts (`account_type = asset_cash`),
+whatever journal the entry was made in: an opening balance entered in a general journal is money in
+the account like any other.
 
 ```
 liquidity(as_of) = Σ fx(balance, cur, R, as_of) over posted lines with date ≤ as_of

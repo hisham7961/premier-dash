@@ -511,6 +511,13 @@ class FinanceMetrics
      * is the owner's decision rather than a defect to be corrected here. Only this figure
      * contradicted its own specification.
      *
+     * ## By the account, not by the journal
+     *
+     * A balance is everything posted on the account. An opening balance entered in a general journal
+     * is part of it, as the statement of the bank and cash accounts already has it
+     * (`Reporting\Statements\LiquidityJournals`), and asking for bank and cash journals as well left
+     * such an entry out here. The flows keep asking for the journal.
+     *
      * ## And no intercompany elimination, on purpose
      *
      * The figures around it eliminate a transfer between two of the owner's own companies. This
@@ -535,7 +542,7 @@ class FinanceMetrics
         return $this->summed(
             $context,
             WhatWasRead::LEDGER,
-            $this->ledgerAsOfQuery($context, $asOf)->liquidity(),
+            $this->ledgerAsOfQuery($context, $asOf)->onMoneyAccounts(),
             'debit - credit',
             $this->quoteDate($asOf).'::date',
         );

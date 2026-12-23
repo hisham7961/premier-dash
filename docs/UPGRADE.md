@@ -435,6 +435,10 @@ higher than it was the day before.
 - **The cash forecast** counts fines and committed legal costs whatever part of the centre is off, and warns
   where an open entry may be a tax that is counted already.
 - **What an authority owes back** is told apart from what is settled, and is in no total.
+- **The bank and cash balance** counts everything posted on those accounts. Entries made in a general
+  journal, such as an opening balance, used to be left out of it, so the balance and the cash forecast that
+  starts from it change where there are any. The report of bank and cash accounts always showed them, on a
+  row of their own.
 - **Closing a period.** Only somebody with `legal.review_closing` can be named as its reviewer. Where the books
   are kept here, whoever read or accepted their figures neither reviews nor approves the close, and whoever
   set an amount of a tax on profit does not approve its return. A review or an approval that waits is to be
