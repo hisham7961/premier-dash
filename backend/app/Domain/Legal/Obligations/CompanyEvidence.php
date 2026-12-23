@@ -227,7 +227,7 @@ final class CompanyEvidence
     private static function registered(LegalEntity $entity, array $kinds, CarbonImmutable $asOf, AskedPlace $where): array
     {
         $on = $asOf->toDateString();
-        $why = [];
+        [$why, $around] = [[], []];
 
         foreach (self::registrations($entity, $kinds, $on) as $row) {
             $isThere = $where->holds($row->jurisdiction?->code, $row->jurisdiction?->country_code);
@@ -235,6 +235,10 @@ final class CompanyEvidence
 
             if ($isThere && $isInForce) {
                 return [true, null];
+            }
+
+            if ($isThere === null && $isInForce) {
+                $around[] = [$row->jurisdiction?->code, $row->jurisdiction?->country_code];
             }
 
             $why[] = match (true) {
@@ -251,10 +255,12 @@ final class CompanyEvidence
 
         return match (true) {
             in_array('its_registration_is_suspended', $why, true) => [null, 'its_registration_is_suspended'],
-            in_array('none', $why, true) => $isStated === true ? [null, 'the_register_and_the_tax_settings_disagree'] : [false, null],
-            $isStated !== null => [$isStated, null],
-            self::saidToBeNone($entity, $kinds, $on, $where) => [false, null],
-            in_array('it_is_recorded_only_for_a_wider_place', $why, true) => [null, 'it_is_recorded_only_for_a_wider_place'],
+            in_array('none', $why, true) && $isStated === true => [null, 'the_register_and_the_tax_settings_disagree'],
+            // One that ended there says nothing against one that stands for the whole country.
+            in_array('none', $why, true) && $around === [] => [false, null],
+            $isStated === true || ($isStated === false && $around === []) => [$isStated, null],
+            self::saidToBeNone($entity, $kinds, $on, $where, $around) => [false, null],
+            $around !== [] => [null, 'it_is_recorded_only_for_a_wider_place'],
             in_array('it_is_recorded_only_for_another_place', $why, true) => [null, 'it_is_recorded_only_for_another_place'],
             default => [null, 'nobody_recorded_it'],
         };
@@ -327,11 +333,11 @@ final class CompanyEvidence
      */
     private static function places(LegalEntity $entity, string $key, string $on, AskedPlace $where): array
     {
-        [$count, $isWider, $isElsewhere] = self::countedIn($where, self::openPlaces($entity, $on), EntityAttribute::kindsOfPlace($key));
-        [$abroad, $isWiderAbroad, $isElsewhereAbroad] = self::countedIn($where, self::premisesAbroad($entity, $key, $on), null);
+        [$count, $around, $isElsewhere] = self::countedIn($where, self::openPlaces($entity, $on), EntityAttribute::kindsOfPlace($key));
+        [$abroad, $aroundAbroad, $isElsewhereAbroad] = self::countedIn($where, self::premisesAbroad($entity, $key, $on), null);
 
         $count = max($count, $abroad);
-        $isWider = $isWider || $isWiderAbroad;
+        $around = [...$around, ...$aroundAbroad];
         $isElsewhere = $isElsewhere || $isElsewhereAbroad;
 
         if ($count > 0) {
@@ -343,8 +349,8 @@ final class CompanyEvidence
                 EntityAttribute::BRANCHES => EntityAttribute::A_BRANCH,
                 EntityAttribute::WAREHOUSES => EntityAttribute::A_WAREHOUSE,
                 default => EntityAttribute::A_PLACE,
-            }, EntityAttribute::A_PLACE], $on, $where) => [0, null],
-            $isWider => [null, 'it_is_recorded_only_for_a_wider_place'],
+            }, EntityAttribute::A_PLACE], $on, $where, $around) => [0, null],
+            $around !== [] => [null, 'it_is_recorded_only_for_a_wider_place'],
             $isElsewhere => [null, 'it_is_recorded_only_for_another_place'],
             default => [null, 'nobody_recorded_it'],
         };
@@ -372,11 +378,11 @@ final class CompanyEvidence
     /**
      * @param  iterable<LegalEntityEstablishment|CrossBorderPresence>  $places
      * @param  list<string>|null  $kinds
-     * @return array{0: int, 1: bool, 2: bool} how many lie there, whether one names only what lies around it, and whether one lies elsewhere
+     * @return array{0: int, 1: list<array{0: string|null, 1: string|null}>, 2: bool} how many lie there, those that name only what lies around it, and whether one lies elsewhere
      */
     private static function countedIn(AskedPlace $where, iterable $places, ?array $kinds): array
     {
-        [$count, $isWider, $isElsewhere] = [0, false, false];
+        [$count, $around, $isElsewhere] = [0, [], false];
 
         foreach ($places as $place) {
             if ($kinds !== null && ! in_array($place->kind, $kinds, true)) {
@@ -387,25 +393,36 @@ final class CompanyEvidence
             $country = $place->jurisdiction->country_code ?? ($place instanceof LegalEntityEstablishment ? $place->country_code : null);
             $isThere = $where->holds($place->jurisdiction?->code, $country);
             $count += $isThere === true ? 1 : 0;
-            $isWider = $isWider || $isThere === null;
             $isElsewhere = $isElsewhere || $isThere === false;
+
+            if ($isThere === null) {
+                $around[] = [$place->jurisdiction?->code, $country];
+            }
         }
 
-        return [$count, $isWider, $isElsewhere];
+        return [$count, $around, $isElsewhere];
     }
 
     /**
      * Whether somebody said that it has none of these there.
      *
+     * That there is none in a country says nothing any more once one stands on record for the country,
+     * and leaves open which part of it that one is in.
+     *
      * @param  list<string>  $what
+     * @param  list<array{0: string|null, 1: string|null}>  $around  what is on record for a wider place: its code and its country
      */
-    private static function saidToBeNone(LegalEntity $entity, array $what, string $on, AskedPlace $where): bool
+    private static function saidToBeNone(LegalEntity $entity, array $what, string $on, AskedPlace $where, array $around): bool
     {
         return LegalEntityFact::query()->where('legal_entity_id', $entity->id)
             ->ofKind(LegalFactKey::HAS_NONE)->conclusive(LegalFactKey::HAS_NONE)->effectiveOn($on)
             ->get()
-            ->contains(static fn (LegalEntityFact $fact): bool => in_array($fact->value['what'] ?? null, $what, true)
-                && AskedPlace::stated((array) $fact->value, $entity)->covers($where));
+            ->contains(static function (LegalEntityFact $fact) use ($what, $where, $around, $entity): bool {
+                $said = AskedPlace::stated((array) $fact->value, $entity);
+
+                return in_array($fact->value['what'] ?? null, $what, true) && $said->covers($where)
+                    && array_filter($around, static fn (array $one): bool => $said->holds(...$one) === true) === [];
+            });
     }
 
     /**

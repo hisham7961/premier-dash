@@ -417,7 +417,7 @@ return [
         'abroad_too' => 'Leave it out where the text speaks only of what happens in its own country.',
         'most_held_from_abroad' => 'Between people and companies from outside, together. Leave it out where no text says.',
         'least_capital' => 'Leave it out where no text says. An empty field is read as unknown, never as none.',
-        'first_period_after_registration' => 'A period that was over before the company was registered for this tax is not asked for. Name the tax as well.',
+        'first_period_after_registration' => 'Only periods in which the company was registered for this tax are asked for, from the one it was registered in. Name the tax as well.',
         'rate_share' => 'Left empty, the rate is one on what this tax is usually charged on.',
         'penalty_share' => 'For a percentage. With words that are not on the list the amount is asked for each time, and nothing is worked out without it.',
         'sales_parts' => 'A whole number. Thirds by sales, wages and property are 1, 1 and 1, and a division by sales alone is 1 with the others left out.',
