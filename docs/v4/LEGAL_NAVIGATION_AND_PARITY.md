@@ -64,7 +64,7 @@ name further down.
 | 22 | Documents | Documents | `/legal/documents`, `/legal/documents/:document` | yes | yes | |
 | 23 | Letters to and from authorities | Correspondence | `/legal/correspondence`, `/legal/correspondence/:letter` | yes | yes | |
 | 24 | Further areas of compliance | Controls & registers | `/legal/controls`, `/legal/controls/:module`, `/legal/controls/:module/records/:record`, `/legal/controls/:module/requirements/:requirement` | yes | yes | uploading a sanctions list |
-| 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/monitoring` | yes | yes | writing the law |
+| 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/inbox/everybody`, `/legal/monitoring` | yes | yes | writing the law |
 | 26 | Status and evidence | Compliance status | `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 27 | AI legal workspace and memory | Legal assistant | `/legal/workspace`, `/legal/workspace/history` | yes | yes | |
 | 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | opening an invitation, reading a room |
