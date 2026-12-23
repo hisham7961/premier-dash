@@ -88,7 +88,9 @@ final readonly class EntityRecords
     public function fact(LegalEntityFact $fact, ?array $names = null): array
     {
         $names ??= $this->namesIn([$fact->loadMissing(['legalEntity', 'recordedBy', 'verifiedBy', 'evidenceDocument'])]);
-        $masked = $fact->isSensitive() && ! $this->mayReadParties;
+        // That it is registered for no such tax is as much about its taxes as a registration is.
+        $aTax = $fact->fact_key === LegalFactKey::HAS_NONE && ! $this->taxes->opens((int) $fact->legal_entity_id, $fact->value['what'] ?? null);
+        $masked = $aTax || ($fact->isSensitive() && ! $this->mayReadParties);
         $written = static fn (?string $note): bool => $note !== null && $note !== '';
 
         return [
@@ -96,6 +98,7 @@ final readonly class EntityRecords
             'fact_key' => $fact->fact_key,
             'sensitive' => $fact->isSensitive(),
             'masked' => $masked,
+            'withheld_because' => $aTax ? $this->taxes->why((int) $fact->legal_entity_id) : null,
             'source_note_masked' => $masked && $written($fact->source_note),
             'value' => $masked ? $fact->maskedValue() : $fact->value,
             'names' => $masked ? [] : $this->namesFor($fact, $names),

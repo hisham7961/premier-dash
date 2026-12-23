@@ -16,6 +16,7 @@ use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\CrossBorder\Arrangements;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\IntercompanyMatching;
+use App\Domain\Legal\CrossBorder\OnTheGround;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\CrossBorder\Treaties;
 use App\Domain\Legal\Derived\DealingFigure;
@@ -345,7 +346,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.crossBorder.party.factKind' => CrossBorderVocabulary::PARTY_FACTS,
             'legal.crossBorder.payment' => CrossBorderVocabulary::PAYMENT_KINDS,
             'legal.crossBorder.presence.conclusion' => CrossBorderVocabulary::CONCLUSIONS,
-            'legal.crossBorder.presence.kind' => CrossBorderVocabulary::PRESENCE_KINDS,
+            'legal.crossBorder.presence.kind' => OnTheGround::KINDS,
             'legal.crossBorder.pricing.category' => CrossBorderVocabulary::WORKPAPER_CATEGORIES,
             'legal.crossBorder.pricing.method' => CrossBorderVocabulary::PRICING_METHODS,
             'legal.crossBorder.pricing.state' => CrossBorderVocabulary::WORKPAPER_STATES,

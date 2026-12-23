@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Research;
 
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleGrammar;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -31,6 +32,7 @@ final class RulesInBrief
             'unit: '.implode(' | ', RuleInputs::UNITS).' | currency:XXX, where XXX is the three letters of the currency.',
             'text: at most 120 letters, in English. rule_key: the key of another rule of the same subject.',
             'A limit on the number of sales has the unit "count" and measures one of the numbers of sales. What was sold to a state or a country is measured in the one whose law it is.',
+            'A return with "first_period_after_registration" true names its "tax".',
             ...array_map(static fn (string $name, array $list): string => $name.': '.$codes($list), array_keys($offered['lists']), $offered['lists']),
             'answers of a cross_border_treatment: '.self::perCode($offered['answers']),
             'requirements of a product_requirement: '.self::perCode($offered['demands']),
@@ -46,6 +48,8 @@ final class RulesInBrief
             '{"type": T, "source": "fact", "fact_key": K}, what is on record about the company. A decimal also has a "unit". K with its T: '.self::typed($offered['records'][RuleInputs::FROM_FACT]),
             '{"type": "decimal", "source": "derived", "derived_key": K, "unit": U, "period": P}, what its books add up to over a window. P is '.implode(' | ', DerivedFigure::WINDOWS).'. K: '.self::figures($offered['records'][RuleInputs::FROM_DERIVED]),
             'STATE: '.($offered['states'] === [] ? 'none is on record, so no figure of one state can be asked for' : implode(' | ', array_column($offered['states'], 'code'))),
+            '{"type": T, "source": "entity", "entity_key": K}, about the company itself. K with its T: '.self::typed($offered['records'][RuleInputs::FROM_ENTITY]),
+            self::theCompany($offered),
             '{"type": T, "source": "sale", "sale_key": K}, about one sale. K with its T: '.self::typed($offered['records'][RuleInputs::FROM_SALE]),
             '{"type": T, "source": "record", "record_key": K}, about one record. One rule asks about one sort of record. K with its T: '.self::typed($offered['records'][RuleInputs::FROM_RECORD]),
             '{"type": T, "source": "supplied"}, for something none of the others holds. T is '.implode(' | ', RuleInputs::TYPES).'.',
@@ -79,6 +83,38 @@ final class RulesInBrief
             .($one['unit'] === null ? '' : ' (unit '.$one['unit'].($one['over'] ? '' : ', no period').')')
             .($one['country'] ? ' (with "country": the two letters of the country)' : '')
             .($one['state'] ? ' (with "state": a STATE)' : ''), $figures));
+    }
+
+    /**
+     * What an input about the company itself says besides its key, and the forms of company it can be
+     * compared with.
+     *
+     * @param  array<string, mixed>  $offered
+     */
+    private static function theCompany(array $offered): string
+    {
+        $asked = $offered['records'][RuleInputs::FROM_ENTITY];
+        $that = static fn (string $what): string => implode(', ', array_column(array_filter($asked, static fn (array $one): bool => $one[$what]), 'code'));
+        $forms = [];
+
+        foreach ($offered['forms'] as $form) {
+            $forms[$form['country']][] = $form['code'].' ('.$form['en'].')';
+        }
+
+        return implode("\n", [
+            'These also have "where": W: '.$that('somewhere').'. W is '.EntityAttribute::HERE.', the place this law is of | '
+                .EntityAttribute::IN_A_COUNTRY.', with "country": the two letters of the country | '.EntityAttribute::IN_A_STATE.', with "state": a STATE | '
+                .EntityAttribute::ABROAD.', outside the country it was formed in | '.EntityAttribute::ANYWHERE.'.',
+            'These also have "registration": R: '.$that('registration').'. R is '.implode(' | ', array_column($offered['registrations'], 'code')).'.',
+            'A legal_form is compared with the code of a form of company that a rule of kind entity_form describes for the same country. '
+                .($forms === [] ? 'None is on file yet, so describe the form in a rule of that kind first.' : 'On file: '.self::perCodeOf($forms).'.'),
+        ]);
+    }
+
+    /** @param  array<string, list<string>>  $lists */
+    private static function perCodeOf(array $lists): string
+    {
+        return implode('; ', array_map(static fn (string $of, array $list): string => $of.' '.implode(', ', $list), array_keys($lists), $lists));
     }
 
     /** @param  array<string, list<array{code: string}>>  $lists */

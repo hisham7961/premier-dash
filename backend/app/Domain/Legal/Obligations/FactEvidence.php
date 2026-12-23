@@ -9,6 +9,7 @@ use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\HeldSet;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -26,10 +27,11 @@ use Carbon\CarbonImmutable;
 /**
  * What this platform actually knows about an entity, in the shape a rule may read.
  *
- * {@see RuleInputs} declares where each input comes from - `fact`, `derived`, `supplied`, `sale` or
- * `record` - and this is the entity half: it reads dated rows from `legal_entity_facts` and renders them as
- * evidence for {@see RuleEvaluator}, and it hands a `derived` input to {@see DerivedFigures}, which
- * adds up what the entity's books say over the window the rule named. `supplied` belongs to whoever
+ * {@see RuleInputs} declares where each input comes from - `fact`, `derived`, `supplied`, `sale`,
+ * `record` or `entity` - and this is the entity half: it reads dated rows from `legal_entity_facts` and renders
+ * them as evidence for {@see RuleEvaluator}, it hands a `derived` input to {@see DerivedFigures}, which
+ * adds up what the entity's books say over the window the rule named, and it hands an `entity` input to
+ * {@see CompanyEvidence}, which reads its form, its registrations and its places. `supplied` belongs to whoever
  * is asking (a simulator), and neither `sale` nor `record` is a question asked of an entity at all.
  *
  * ## An input nobody can answer is left out, deliberately
@@ -219,13 +221,22 @@ final class FactEvidence
      */
     public static function readsByPlace(array $input): bool
     {
-        return ($input['source'] ?? null) === RuleInputs::FROM_FACT
-            && in_array($input['type'] ?? null, self::HOLDS_WHERE_RECORDED[(string) ($input['fact_key'] ?? '')] ?? [], true);
+        return match ($input['source'] ?? null) {
+            RuleInputs::FROM_FACT => in_array($input['type'] ?? null, self::HOLDS_WHERE_RECORDED[(string) ($input['fact_key'] ?? '')] ?? [], true),
+            RuleInputs::FROM_ENTITY => ($input['where'] ?? null) === EntityAttribute::HERE || ($input['entity_key'] ?? null) === EntityAttribute::LEGAL_FORM,
+            default => false,
+        };
     }
 
     /** @return list<string> the types a rule may ask this kind of fact for */
     public static function typesOf(string $factKey): array
     {
+        if ($factKey === LegalFactKey::HAS_NONE) {
+            // It says why a register is empty, and a rule asks the register: how many warehouses there
+            // are, or whether the company is registered.
+            return [];
+        }
+
         $types = array_keys(self::ANSWERS[$factKey] ?? []);
 
         // A kind with a row for each thing also answers how many there are.
@@ -299,6 +310,18 @@ final class FactEvidence
                 continue;
             }
 
+            if ($source === RuleInputs::FROM_ENTITY) {
+                [$value, $gap] = CompanyEvidence::answer($entity, $input, $asOf, $place);
+
+                if ($gap !== null) {
+                    $gaps[$name] = $gap;
+                } else {
+                    $evidence[$name] = $value;
+                }
+
+                continue;
+            }
+
             if ($source === RuleInputs::FROM_DERIVED) {
                 [$value, $gap] = self::compute($entity, $input, $asOf, $derived ??= DerivedFigures::forARule());
 
@@ -335,17 +358,24 @@ final class FactEvidence
      * What an evaluation keeps so that somebody can find the facts it rested on. Ids and kinds
      * only: the kind says where to look, and what the row holds is read there by somebody allowed
      * to. A kind that is itself disclosive names no rows, because a list of four ids says how many
-     * shareholders there are.
+     * shareholders there are. A registration or a place that was read is named as {@see CompanyEvidence}
+     * names it.
      *
      * @param  array<string, mixed>  $declared
      * @param  Jurisdiction|LegalRuleVersion|null  $place  as {@see self::gather()} was asked with
-     * @return list<array{input: string, fact_key: string, fact_ids: list<int>, withheld: bool}>
+     * @return list<array<string, mixed>>
      */
     public static function rowsRead(LegalEntity $entity, array $declared, CarbonImmutable $asOf, Jurisdiction|LegalRuleVersion|null $place = null): array
     {
         $read = [];
 
         foreach ($declared as $name => $input) {
+            if (is_string($name) && is_array($input) && ($input['source'] ?? '') === RuleInputs::FROM_ENTITY) {
+                $read[] = CompanyEvidence::rowsRead($entity, $name, $input, $asOf);
+
+                continue;
+            }
+
             $key = is_array($input) ? (string) ($input['fact_key'] ?? '') : '';
 
             if (! is_string($name) || $key === '' || ($input['source'] ?? '') !== RuleInputs::FROM_FACT || ! LegalFactKey::exists($key)) {

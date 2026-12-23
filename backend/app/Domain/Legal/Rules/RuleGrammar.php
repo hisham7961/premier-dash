@@ -12,7 +12,9 @@ use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
@@ -48,11 +50,19 @@ final class RuleGrammar
             'windows' => array_map(static fn (string $one): array => ['code' => $one, ...RuleWords::period($one)], DerivedFigure::WINDOWS),
             // The states, emirates and governorates on record, for a figure that is of one of them.
             'states' => StateInTheBooks::offered(),
+            // What a company can be registered for, where that or a place of its own is asked about,
+            // and the forms the rules on file describe, for a rule that asks about the company itself.
+            'registrations' => RuleWords::offered('registered_for', LegalRegistrationKind::KNOWN),
+            'wheres' => RuleWords::offered('entity_where_asked', EntityAttribute::WHERES),
+            'forms' => array_map(static fn (array $form): array => [
+                'code' => $form['code'], 'en' => $form['name'], 'ar' => $form['name_ar'], 'country' => $form['country'],
+            ], FormsOfCompany::onFile()),
             'records' => [
                 RuleInputs::FROM_FACT => self::facts(),
                 RuleInputs::FROM_DERIVED => self::figures(),
                 RuleInputs::FROM_SALE => self::sale(),
                 RuleInputs::FROM_RECORD => self::items(),
+                RuleInputs::FROM_ENTITY => self::theCompany(),
             ],
             'lists' => self::lists(),
             // What a cross-border question may be answered with, and what may be asked of a product.
@@ -204,6 +214,15 @@ final class RuleGrammar
                 'values' => self::named($attribute['values'], ['record_key' => $key]),
             ];
         }, RecordAttribute::all());
+    }
+
+    /** @return list<array<string, mixed>> what is asked of the company itself, whether somewhere, and whether of a registration */
+    private static function theCompany(): array
+    {
+        return array_map(
+            static fn (string $key): array => ['code' => $key, ...RuleWords::say('entity_asked.'.$key), ...EntityAttribute::catalogue()[$key]],
+            EntityAttribute::all(),
+        );
     }
 
     /**

@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\CrossBorder;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Models\CrossBorderPresence;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
-use App\Models\LegalEntityEstablishment;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -29,11 +26,6 @@ final readonly class EstablishmentExposure
 
     public const NO_EXPOSURE = 'no_exposure';
 
-    /** The register's kinds of premises that are also kinds of presence. A branch is neither. */
-    private const PRESENCE_OF = [
-        'office' => 'office', 'warehouse' => 'warehouse', 'factory' => 'factory', 'retail_outlet' => 'retail_outlet',
-    ];
-
     public function __construct(private AskedRules $rules) {}
 
     /**
@@ -43,41 +35,10 @@ final readonly class EstablishmentExposure
      */
     public function recordedAbroad(LegalEntity $entity, CarbonImmutable $on): array
     {
-        $presences = CrossBorderPresence::query()
-            ->where('legal_entity_id', $entity->id)
-            ->authoritative()->standingOn($on)
-            ->orderBy('id')->get();
-
-        $premises = LegalEntityEstablishment::query()
-            ->where('legal_entity_id', $entity->id)
-            ->whereNotNull('jurisdiction_id')
-            ->whereKeyNot($presences->pluck('legal_entity_establishment_id')->filter()->all())
-            ->where(static fn ($q) => $q->whereNull('opened_on')->orWhereDate('opened_on', '<=', $on->toDateString()))
-            ->where(static fn ($q) => $q->whereNull('closed_on')->orWhereDate('closed_on', '>=', $on->toDateString()))
-            ->orderBy('id')->get();
-
         $abroad = [];
 
-        foreach ($presences as $presence) {
-            $abroad[self::countryOf((int) $presence->jurisdiction_id)][] = [
-                'table' => 'cross_border_presences', 'id' => (int) $presence->id, 'name' => $presence->description,
-                'values' => $presence->attributesForRules(),
-            ];
-        }
-
-        // An address on the entity's own register says there is a place there. How many people work
-        // in it, and for how long, is a question it does not answer.
-        foreach ($premises as $place) {
-            $abroad[self::countryOf((int) $place->jurisdiction_id)][] = [
-                'table' => 'legal_entity_establishments', 'id' => (int) $place->id, 'name' => $place->name,
-                'values' => [
-                    RecordAttribute::PRESENCE_KIND => self::PRESENCE_OF[$place->kind] ?? null,
-                    RecordAttribute::HAS_PREMISES => true,
-                    RecordAttribute::PERSONNEL_COUNT => null,
-                    RecordAttribute::DAYS_PRESENT => null,
-                    RecordAttribute::AGENT_CONCLUDES_CONTRACTS => null,
-                ],
-            ];
+        foreach (OnTheGround::recordedOn($entity, $on) as ['table' => $table, 'id' => $id, 'name' => $name, 'jurisdiction' => $where, 'values' => $values]) {
+            $abroad[self::countryOf((int) $where->id)][] = ['table' => $table, 'id' => $id, 'name' => $name, 'values' => $values];
         }
 
         unset($abroad[self::homeOf($entity)]);

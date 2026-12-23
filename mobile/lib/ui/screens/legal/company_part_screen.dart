@@ -239,6 +239,7 @@ class PartRecords {
   String? _about(Json kind) => switch (kind['key']) {
     'ultimate_beneficial_owner' => strings('legal.owners.beneficialBody'),
     'assigned_advisor' => strings('legal.record.advisorsBody'),
+    'has_none' => strings('legal.record.noneBody'),
     'fiscal_period' => _years(),
     'actual_activity' => _compared(),
     _ => null,

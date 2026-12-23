@@ -9,10 +9,13 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Monitoring\TextComparisons;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Packs\RuleCases;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\Approval;
 use App\Models\CountryPack;
@@ -279,6 +282,9 @@ final class LegalRuleRegistry
         $expression = $attributes['expression'] ?? $existing?->expression;
         $outcome = $attributes['outcome'] ?? $existing?->outcome ?? [];
 
+        $law = RulePlace::of($packVersion->pack()->firstOrFail()->jurisdiction()->firstOrFail());
+        // Asked of what is newly written, and not of a rule taken over word for word: see below.
+        $newer = [];
         $inputProblems = RuleInputs::problemsWith($inputs);
         $problems = array_merge($problems, $inputProblems);
 
@@ -301,6 +307,12 @@ final class LegalRuleRegistry
                 if (isset($input['state']) && StateInTheBooks::of((string) $input['state']) === null) {
                     $problems[] = 'not_a_state_on_the_register:'.$name;
                 }
+
+                // A form is known by the code another rule of the same country gave it. One that no
+                // rule describes would match no company, and the rule would be a no for all of them.
+                if (($input['entity_key'] ?? null) === EntityAttribute::LEGAL_FORM && self::namesAFormNobodyDescribed($expression, (string) $name, $law?->country)) {
+                    $newer[] = 'not_a_form_on_file:'.$name;
+                }
             }
         }
 
@@ -308,13 +320,23 @@ final class LegalRuleRegistry
 
         // A limit on what was sold to a country or a state is of the one whose law it is.
         if (is_array($outcome) && is_string($measured = $outcome['measures'] ?? null)) {
-            $law = RulePlace::of($packVersion->pack()->firstOrFail()->jurisdiction()->firstOrFail());
-
             array_push($problems, ...match (true) {
                 DealingFigure::namesAState($measured) && $law?->state() === null => ['the_law_is_of_no_state:measures'],
                 DealingFigure::namesACountry($measured) && $law?->country === null => ['the_law_is_of_no_country:measures'],
                 default => [],
             });
+        }
+
+        // The first period follows a registration, and a return that names no tax follows none. One
+        // written before this was asked for is read by the tax its key names.
+        if (is_array($outcome) && ($outcome['first_period_after_registration'] ?? null) === true && ($outcome['tax'] ?? null) === null) {
+            $newer[] = 'a_first_period_needs_its_tax:first_period_after_registration';
+        }
+
+        // A pack that holds a rule from before this was asked for is still continued in a next version,
+        // which is where the rule is put right.
+        if ($newer !== [] && ! self::isTakenOver($rule, $expression, $inputs, $outcome)) {
+            array_push($problems, ...$newer);
         }
 
         $cases = $attributes['cases'] ?? $existing?->cases ?? [];
@@ -449,6 +471,22 @@ final class LegalRuleRegistry
         }
 
         return $free;
+    }
+
+    /** Whether a rule of this country compares the legal form with a code that no rule of it describes. */
+    private static function namesAFormNobodyDescribed(mixed $expression, string $input, ?string $country): bool
+    {
+        $described = array_column(array_filter(FormsOfCompany::onFile(), static fn (array $form): bool => $form['country'] === $country), 'code');
+
+        return array_diff(RuleExpression::literalsFor($expression, [$input]), $described) !== [];
+    }
+
+    /** Whether this is word for word what an earlier version of the rule says. */
+    private static function isTakenOver(LegalRule $rule, mixed $expression, mixed $inputs, mixed $outcome): bool
+    {
+        return LegalRuleVersion::query()->where('legal_rule_id', $rule->id)->get(['id', 'expression', 'inputs', 'outcome'])->contains(
+            static fn (LegalRuleVersion $before): bool => $before->expression == $expression && ($before->inputs ?? []) == $inputs && ($before->outcome ?? []) == $outcome,
+        );
     }
 
     private static function labelIsTaken(LegalRule $rule, string $label, ?LegalRuleVersion $but = null): bool
