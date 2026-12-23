@@ -244,6 +244,8 @@ final class ApprovalGate
      *
      * The requester may always withdraw their own; anybody who could decide it may withdraw it
      * too. No digest is needed, because withdrawing makes no claim about what the payload said.
+     * The module is asked one thing: whether the request is kept from this person altogether, as
+     * one about a record of a company they do not hold is.
      *
      * @return array{0: Approval|null, 1: list<string>}
      */
@@ -263,7 +265,8 @@ final class ApprovalGate
 
         $isRequester = (int) $row->requested_by === (int) $by->id;
 
-        if (! $isRequester && ! $this->holdsItsPermission($by, $row)) {
+        if (! $isRequester && (! $this->holdsItsPermission($by, $row)
+            || in_array('not_permitted', $this->rules->for($row->operation)?->objections($row, $by, Approval::WITHDRAWN) ?? [], true))) {
             $this->note($row, ApprovalEvent::REFUSED, $row->status, Approval::WITHDRAWN, null, $by, 'not_permitted');
 
             return [null, ['not_permitted']];

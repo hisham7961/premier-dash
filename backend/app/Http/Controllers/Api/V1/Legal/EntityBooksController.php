@@ -49,7 +49,7 @@ final class EntityBooksController extends EntityRecordController
         return response()->json([
             'data' => $rows->map(fn (LegalAccountingImport $row): array => $this->present($row, $records))->all(),
             'meta' => [
-                'source' => self::source(EntriesImport::sourceOf($entity)),
+                'source' => self::source(EntriesImport::sourceOf($entity), $records),
                 'columns' => array_map(static fn (string $column): array => [
                     'key' => $column, ...Words::name('legal_books.columns.'.$column), 'needed' => in_array($column, $needed, true),
                 ], EntriesFile::columns()),
@@ -171,19 +171,26 @@ final class EntityBooksController extends EntityRecordController
         ];
     }
 
-    /** @return array<string, mixed>|null */
-    private static function source(?LegalEntityFact $fact): ?array
+    /**
+     * Where the books are kept. With whom is as protected here as it is on the page of the company.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function source(?LegalEntityFact $fact, EntityRecords $records): ?array
     {
         if ($fact === null) {
             return null;
         }
 
-        $kind = is_string($fact->value['kind'] ?? null) ? $fact->value['kind'] : null;
+        $masked = $fact->isSensitive() && ! $records->mayReadParties();
+        $told = $masked ? [] : (array) $fact->value;
+        $kind = is_string($told['kind'] ?? null) ? $told['kind'] : null;
 
         return [
             'fact_id' => (int) $fact->id,
-            'label' => $fact->value['label'] ?? null,
+            'label' => $told['label'] ?? null,
             'kind' => $kind === null ? null : ['key' => $kind, ...Words::name('legal_entities.choices.'.$kind)],
+            'masked' => $masked,
             'since' => $fact->effective_from?->toDateString(),
         ];
     }

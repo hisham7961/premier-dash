@@ -10,6 +10,7 @@ use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\Officer\OfficerWords;
+use App\Domain\Legal\Work\RequestsOutOfReach;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Models\Approval;
@@ -29,7 +30,8 @@ use RuntimeException;
  * What a yes to a proposed act means: a person has the work, and nothing has left.
  *
  * It takes the permission to approve acts besides the one the gate asks for, because what is taken up
- * here ends outside. A record that moved while the request waited is a different proposal.
+ * here ends outside. A record that moved while the request waited is a different proposal. And one about
+ * a letter is answered, either way, by whoever could open the letter.
  */
 final readonly class ProposalDecision implements DecisionRule
 {
@@ -37,6 +39,7 @@ final readonly class ProposalDecision implements DecisionRule
         private TaskBoard $board,
         private TaskTrail $trail,
         private RemediationRequests $corrections,
+        private RequestsOutOfReach $elsewhere,
     ) {}
 
     public function entrusts(Approval $request, User $by): bool
@@ -46,6 +49,10 @@ final readonly class ProposalDecision implements DecisionRule
 
     public function objections(Approval $request, User $by, string $decision): array
     {
+        if ($this->elsewhere->among([$request]) !== []) {
+            return ['not_permitted'];
+        }
+
         if ($decision !== Approval::APPROVED) {
             return [];
         }

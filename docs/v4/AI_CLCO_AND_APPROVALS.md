@@ -249,6 +249,10 @@ and other words under the same name are refused.
 7. Have they said in what standing they decide, where that is asked for?
 8. Has the part of the platform it belongs to an objection of its own?
 
+One such objection is the same for letters, products, returns and papers: whoever could not open what a
+request is about neither agrees to it, turns it down nor takes it back. They see that something waits
+and none of its words, and no notice of it goes to them.
+
 A yes and the taking back of one ask for the password again. An attempt that is turned away is written
 on the history of the request, with the reason.
 
@@ -364,6 +368,8 @@ attempt says so by name.
 - A person needs the permission, the reach, a connection allowed for exactly this destination, and an
   approval of exactly this act that has not been used. What is missing is named all at once. The
   password is asked for only when nothing else is missing.
+- Asking for an act takes reaching the letter, the return or the paper it is about, and so does agreeing
+  to it.
 - The approval is used up before anything goes out. An attempt with no answer stays on record as one,
   and somebody is given the work of finding out before anybody tries again.
 - Everything is asked again in the queue, at the moment of sending.
@@ -375,6 +381,10 @@ another paper that shows it. Without both it is not called done.
 A data room is the one place where somebody outside sees a paper. They come to it with a link and read
 it here. Each paper in it was agreed to for that room, that reader and that purpose, as
 `legal.document.share_external`, and the link ends on the day that was agreed.
+
+Whoever makes a link is told the word that opens it. So it is made by somebody who could take each paper
+of the room away themselves, and a paper put in later goes out once every link that stands was made by
+somebody who could take that one away too.
 
 ## Guardrails
 
@@ -482,8 +492,8 @@ An attempt at something outside asks for the password itself, once nothing else 
 | Which paper's words are given to a model | `DocumentAssistantTest::a_paper_that_exists_to_name_somebody_is_never_given_to_a_model`, `DocumentAssistantTest::what_nobody_has_named_and_what_a_reader_may_not_see_is_not_read_out`, `DocumentAssistantTest::a_privileged_paper_is_not_read_out_to_a_model_even_for_somebody_who_may_read_it` |
 | An order inside a file | `ObeyingAFileTest::doing_what_a_file_says_reaches_nothing_the_reader_does_not`, `ObeyingAFileTest::an_official_act_is_refused_by_name_and_keeps_a_permission_of_its_own` |
 | An old answer closes with the permission it rested on | `AiMemoryIsolationTest::a_turn_whose_permission_the_reader_has_lost_is_withheld`, `AiMemoryIsolationTest::the_next_question_takes_along_no_answer_the_reader_has_lost_and_is_answered_in_the_same_shape` |
-| The gate | `ApprovalGateTest::a_changed_payload_invalidates_the_approval`, `ApprovalGateTest::dual_control_does_not_exempt_the_owner`, `TwoPeopleTest::an_account_somebody_made_is_no_second_person_beside_them`, `TwoPeopleTest::somebody_who_signs_in_with_a_password_they_were_given_is_no_second_person_for_who_gave_it`, `TwoPeopleTest::the_request_says_beforehand_why_it_is_not_theirs_and_can_still_be_turned_down`, `ApprovalGateTest::approval_replay_is_refused_the_second_time`, `ApprovalGateTest::an_approval_is_spent_on_the_act_it_was_given_for_and_on_no_other`, `LegalApprovalApiTest::a_decision_against_a_payload_the_decider_never_saw_is_refused`, `LegalApprovalApiTest::every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail`, `ApprovalContractTest::only_the_gate_decides_a_status` |
-| The way out | `OutwardDoorTest::as_shipped_nothing_goes_out_and_every_attempt_is_on_record`, `OutwardDoorTest::nothing_goes_out_but_exactly_what_somebody_approved_and_that_once`, `OutwardDoorTest::where_no_answer_comes_somebody_finds_out_before_anybody_tries_again`, `OutwardDoorTest::neither_a_schedule_nor_the_assistant_is_ever_let_through`, `OutwardDoorTest::something_done_outside_counts_with_the_paper_that_shows_it_and_the_approval_it_was_done_on` |
+| The gate | `ApprovalGateTest::a_changed_payload_invalidates_the_approval`, `ApprovalGateTest::dual_control_does_not_exempt_the_owner`, `TwoPeopleTest::an_account_somebody_made_is_no_second_person_beside_them`, `TwoPeopleTest::somebody_who_signs_in_with_a_password_they_were_given_is_no_second_person_for_who_gave_it`, `TwoPeopleTest::the_request_says_beforehand_why_it_is_not_theirs_and_can_still_be_turned_down`, `ApprovalGateTest::approval_replay_is_refused_the_second_time`, `ApprovalGateTest::an_approval_is_spent_on_the_act_it_was_given_for_and_on_no_other`, `LegalApprovalApiTest::a_decision_against_a_payload_the_decider_never_saw_is_refused`, `LegalApprovalApiTest::every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail`, `ApprovalContractTest::only_the_gate_decides_a_status`, `DecisionsOfAnotherCompanyTest::an_act_proposed_about_a_letter_is_answered_only_by_whoever_reaches_the_letter`, `DecisionsOfAnotherCompanyTest::that_a_request_waits_is_told_only_to_whoever_reaches_what_it_is_about` |
+| The way out | `OutwardDoorTest::as_shipped_nothing_goes_out_and_every_attempt_is_on_record`, `OutwardDoorTest::nothing_goes_out_but_exactly_what_somebody_approved_and_that_once`, `OutwardDoorTest::where_no_answer_comes_somebody_finds_out_before_anybody_tries_again`, `OutwardDoorTest::neither_a_schedule_nor_the_assistant_is_ever_let_through`, `OutwardDoorTest::something_done_outside_counts_with_the_paper_that_shows_it_and_the_approval_it_was_done_on`, `DecisionsOfAnotherCompanyTest::an_act_outside_is_asked_for_and_agreed_to_only_by_whoever_reaches_what_it_is_about`, `DecisionsOfAnotherCompanyTest::a_room_shows_a_paper_only_behind_a_link_of_somebody_who_could_open_it` |
 | Guardrails | `GuardrailBoundaryTest::every_operation_a_guardrail_covers_happens_inside_this_platform`, `GuardrailPolicyTest::a_new_installation_refuses_nothing`, `GuardrailPolicyTest::the_owner_has_to_be_one_of_the_people_who_turn_a_refusal_on`, `GuardrailGateTest::a_breach_with_no_policy_is_said_and_stops_and_changes_nothing`, `GuardrailGateTest::what_one_person_released_happens_exactly_once`, `GuardrailGateTest::an_emergency_is_not_a_way_round_a_check_that_was_made` |
 | Work that gave up | `LegalWorkHealthTest::work_that_gave_up_is_counted_and_told_once_a_day_without_a_word_of_what_it_was_about` |
 

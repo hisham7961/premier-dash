@@ -6,17 +6,23 @@ namespace App\Domain\Legal\DataRooms;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LinkSecret;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\EntityClock;
 use App\Models\LegalDataRoom;
+use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDataRoomLink;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * The links that open a room, one for each person who is to have it.
  *
  * A link opens one room of one legal entity, for as long as it says and never longer than the room.
  * It names who it was made for, so that the room's log can say which of them opened what.
+ *
+ * Whoever makes a link is told the word that opens it. So it is made by somebody who could take each paper
+ * of the room away themselves, and a paper put in later goes out only once that is true of it too.
  */
 final class RoomLinks
 {
@@ -47,6 +53,7 @@ final class RoomLinks
             'holder_missing' => trim($holder) === '',
             'link_has_ended' => $ends->isPast(),
             'link_outlasts_the_room' => $ends->greaterThan($room->closes_at),
+            'papers_are_not_yours' => ! self::couldTakeEach($by, $this->papersOf($room)),
         ]));
 
         if ($problems !== []) {
@@ -65,6 +72,46 @@ final class RoomLinks
         $this->audit->log(self::ISSUED, $room, [], ['link_id' => (int) $link->id, 'until' => $ends->toIso8601String()], $by);
 
         return [$link, $secret, []];
+    }
+
+    /**
+     * The standing links that would show a paper nobody has let out yet to somebody who may not open it
+     * here, because that is who made them.
+     *
+     * @return list<int> their numbers
+     */
+    public function openingTooMuch(LegalDataRoom $room): array
+    {
+        $papers = $this->papersOf($room)->whereNull('approval_id');
+
+        return $papers->isEmpty() ? [] : LegalDataRoomLink::query()
+            ->where('legal_data_room_id', $room->id)->whereNull('revoked_at')->where('expires_at', '>', now())
+            ->with(['issuer.role.permissions', 'issuer.permissionOverrides', 'issuer.companyAccess'])->orderBy('id')->get()
+            ->reject(static fn (LegalDataRoomLink $link): bool => self::couldTakeEach($link->issuer, $papers))
+            ->map(static fn (LegalDataRoomLink $link): int => (int) $link->id)->values()->all();
+    }
+
+    /** @param  Collection<int, LegalDataRoomDocument>  $papers */
+    private static function couldTakeEach(?User $who, Collection $papers): bool
+    {
+        if ($who === null || ! $who->is_active || $who->trashed()) {
+            return false;
+        }
+
+        $shown = DocumentDisclosure::visibleTo($who);
+
+        return $papers->every(static fn (LegalDataRoomDocument $kept): bool => $shown->mayHandOn($kept->document));
+    }
+
+    /**
+     * What is in the room, as far as whoever is asking knows of it. One marked privileged goes to no guest.
+     *
+     * @return Collection<int, LegalDataRoomDocument>
+     */
+    private function papersOf(LegalDataRoom $room): Collection
+    {
+        return LegalDataRoomDocument::query()->kept()->where('legal_data_room_id', $room->id)->whereHas('document')
+            ->with(['document.attachment', 'document.draftedAs.text'])->get();
     }
 
     /** @return list<string> */

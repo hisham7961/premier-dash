@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentView;
 use App\Models\Jurisdiction;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalObligation;
 use App\Models\Task;
 use App\Models\User;
@@ -120,12 +122,13 @@ class LegalTaskController extends Controller
     }
 
     /**
-     * Who work of one kind could be given to, in one legal entity, one company or both.
+     * Who work of one kind could be given to, in one legal entity, one company or both. Work on a letter
+     * is for whoever reaches the letter, so there the letter is named as well.
      *
      * Every form that names somebody asks here. It is a list of colleagues, so it costs what giving
      * that work out costs.
      */
-    public function people(Request $request): JsonResponse
+    public function people(Request $request, CompanyContext $companies): JsonResponse
     {
         // Looked up before anything is checked: somebody else's number reads like one nobody has.
         $named = static fn (string $name): ?int => is_numeric($request->query($name)) ? (int) $request->query($name) : null;
@@ -134,17 +137,22 @@ class LegalTaskController extends Controller
             return $refusal;
         }
 
+        $letter = $named('letter') === null ? null : LegalCorrespondence::query()
+            ->stillReachedWith($companies->grantedIds())->where('legal_entity_id', $named('entity'))->find($named('letter'));
+        abort_if($named('letter') !== null && $letter === null, 404);
+
         // An adviser's verdict stays with the adviser who was asked for it.
         $asked = $request->validate([
             'kind' => ['required', Rule::in(array_diff(Task::KINDS, [Task::ADVISER_REVIEW]))],
             // An official text belongs to no company, whether it changed or has to be compared. All other work does.
             'entity' => [Rule::requiredIf(! in_array($request->query('kind'), [Task::SOURCE_REVIEW, Task::RULE_REVIEW], true) && $named('company') === null), 'nullable', 'integer'],
             'company' => ['nullable', 'integer'],
+            'letter' => ['nullable', 'integer'],
         ]);
 
         abort_unless($request->user()?->hasPermission(WorkHolder::givenWith($asked['kind'])) === true, 403, 'You do not have permission to view this.');
 
-        return response()->json(['data' => WorkHolder::listed(WorkHolder::people($named('entity'), $named('company'), $asked['kind']))]);
+        return response()->json(['data' => WorkHolder::listed(WorkHolder::people($named('entity'), $named('company'), $asked['kind'], $letter))]);
     }
 
     /** Open a task against an obligation, or hand back the one already open for it. */
@@ -399,7 +407,8 @@ class LegalTaskController extends Controller
             ],
             'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,
             'assignee_name' => $task->assignee?->name,
-            'assigned_by' => $task->assigned_by === null ? null : (int) $task->assigned_by,
+            // Nobody where the legal officer gave it out. Whoever let the officer work gave nobody anything.
+            'assigned_by' => $task->assigned_by === null || $task->wasGivenByTheOfficer() ? null : (int) $task->assigned_by,
             'assigned_at' => $task->assigned_at?->toIso8601String(),
             'target_on' => $task->target_on?->toDateString(),
 

@@ -6,9 +6,11 @@ namespace App\Domain\Legal\Work;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Models\LegalCorrespondence;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Who may be handed a piece of legal work: somebody who can open it.
@@ -41,9 +43,11 @@ final class WorkHolder
 
     /**
      * @param  ?string  $kind  the kind of work, where it takes more of its holder than the rest does, or less
+     * @param  ?Model  $about  what it is about. A letter is for whoever holds every company it came under, and
+     *                         reaching its entity is not enough
      * @return list<string>
      */
-    public static function problems(User $person, ?int $legalEntityId, ?int $companyId = null, ?string $kind = null): array
+    public static function problems(User $person, ?int $legalEntityId, ?int $companyId = null, ?string $kind = null, ?Model $about = null): array
     {
         if (! $person->is_active) {
             return [self::NO_ACCOUNT];
@@ -69,7 +73,10 @@ final class WorkHolder
             return [self::NOT_THIS_ENTITY];
         }
 
-        return $companyId !== null && ! $person->canAccessCompany($companyId) ? [self::NOT_THIS_COMPANY] : [];
+        $isKept = ($companyId !== null && ! $person->canAccessCompany($companyId))
+            || ($about instanceof LegalCorrespondence && LegalEntityContext::keptFrom($person, (int) $about->legal_entity_id, $about->filedUnder()) !== []);
+
+        return $isKept ? [self::NOT_THIS_COMPANY] : [];
     }
 
     /**
@@ -101,14 +108,14 @@ final class WorkHolder
      *
      * @return Collection<int, User>
      */
-    public static function people(?int $legalEntityId, ?int $companyId = null, ?string $kind = null): Collection
+    public static function people(?int $legalEntityId, ?int $companyId = null, ?string $kind = null, ?Model $about = null): Collection
     {
         return User::query()
             ->where('is_active', true)
             ->with(['role.permissions', 'permissionOverrides'])
             ->orderBy('name')
             ->get()
-            ->filter(static fn (User $person): bool => self::problems($person, $legalEntityId, $companyId, $kind) === [])
+            ->filter(static fn (User $person): bool => self::problems($person, $legalEntityId, $companyId, $kind, $about) === [])
             ->values();
     }
 

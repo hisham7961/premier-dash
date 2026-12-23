@@ -197,6 +197,9 @@ Somebody without an account comes to a data room by a link that names whom it is
 day. Each paper in it was agreed to for that room. A copy is written anew each time one is asked for,
 and every page of it says who it was given to, what for and when.
 
+Whoever makes a link is told the word that opens it. So a link is made by somebody who could take each
+paper of the room away themselves, and a room is let out by somebody who could open each.
+
 - **A PDF** holds its pages and what they are drawn with. It holds no page that was taken out of the
   paper, no bookmarks, no small pictures of the pages, no tags for a screen reader, no attached file,
   no script, no hidden note, no earlier state of the document and nothing about who made it. What lies

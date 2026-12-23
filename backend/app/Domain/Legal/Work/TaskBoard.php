@@ -111,6 +111,7 @@ final class TaskBoard
             $scope['company_id'] ?? null,
             // An adviser holds the verdict they were asked for, and nothing else under that name.
             $kind === Task::ADVISER_REVIEW && ! $subject instanceof LegalAdviceReview ? null : $kind,
+            $subject,
         ) ?: self::against($subject, $assignTo));
 
         if ($problems !== []) {
@@ -215,6 +216,7 @@ final class TaskBoard
             $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
             $task->company_id === null ? null : (int) $task->company_id,
             (string) $task->kind,
+            $task->subject,
         ) ?: self::against(self::askedForIn($task), $to);
 
         if ($problems !== []) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Work;
 
 use App\Domain\Legal\Documents\CorrespondenceThread;
+use App\Domain\Legal\Outward\OutwardRequests;
 use App\Domain\Legal\Products\ProductRequests;
 use App\Models\Approval;
 
@@ -20,6 +21,7 @@ final class RequestsOutOfReach
     public function __construct(
         private readonly CorrespondenceThread $letters,
         private readonly ProductRequests $products,
+        private readonly OutwardRequests $outside,
     ) {}
 
     /**
@@ -30,6 +32,8 @@ final class RequestsOutOfReach
     {
         $all = collect($requests);
 
-        return [...$this->letters->withheldAmong($all), ...$this->products->withheldAmong($all)];
+        return array_values(array_unique([
+            ...$this->letters->withheldAmong($all), ...$this->products->withheldAmong($all), ...$this->outside->withheldAmong($all),
+        ]));
     }
 }

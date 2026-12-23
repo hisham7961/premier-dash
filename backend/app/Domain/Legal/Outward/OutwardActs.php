@@ -133,6 +133,12 @@ final class OutwardActs
         };
 
         $record = $model === null ? null : $model::query()->whereKey($id)->where('legal_entity_id', '=', $entity->id)->first();
+
+        // A letter can have come under more companies than the one it names, and is asked where the letters are.
+        if ($record instanceof LegalCorrespondence) {
+            return $this->letters->reaches($record) ? $record : null;
+        }
+
         $companyId = self::companyOf($record);
 
         return $companyId === null || $this->companies->isGranted($companyId) ? $record : null;

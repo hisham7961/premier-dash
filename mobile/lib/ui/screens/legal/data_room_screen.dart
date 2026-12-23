@@ -382,6 +382,8 @@ class _Room {
                   'last': at(link['last_opened_at']),
                 }),
         ),
+        for (final one in rowsOf(link['in_the_way']))
+          if (saidIn(strings, one) case final why?) SaidText((text: why, tone: Urgency.danger)),
         ProseText(t('issued', whoAndAt('issued')), style: theme.textTheme.bodySmall),
         if (link['state'] == 'standing')
           ActRow([
