@@ -120,6 +120,15 @@ final class LegalCorrespondenceController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
+        // An answer to a letter about a report of harm is about that report too.
+        $answered = $data['direction'] === CorrespondenceVocabulary::OUTGOING && isset($data['replies_to_id'])
+            ? LegalCorrespondence::query()->where('legal_entity_id', $entity->id)->find((int) $data['replies_to_id'])
+            : null;
+
+        if ($answered instanceof LegalCorrespondence) {
+            $this->view::mayWrite($answered, $request->user());
+        }
+
         // A letter called one thing is called that in both languages until somebody says otherwise.
         $data['subject'] ??= $data['subject_ar'];
         $data['subject_ar'] ??= $data['subject'];
@@ -140,7 +149,7 @@ final class LegalCorrespondenceController extends Controller
     /** Correct what is recorded about a letter, or attach the paper to it. */
     public function update(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         $data = $request->validate([
             'classification' => ['sometimes', 'string', 'in:'.implode(',', CorrespondenceVocabulary::CLASSIFICATIONS)],
@@ -155,7 +164,7 @@ final class LegalCorrespondenceController extends Controller
     /** Ask for the approval a letter needs before anybody sends it. */
     public function requestApproval(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         $data = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']]);
 

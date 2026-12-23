@@ -357,7 +357,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.letter.direction' => CorrespondenceVocabulary::DIRECTIONS,
             'legal.letter.move.to' => array_diff(CorrespondenceVocabulary::STATES, [CorrespondenceVocabulary::INTERNAL_DRAFT]),
             'legal.letter.position' => ResponseDeadline::POSITIONS,
-            'legal.letter.reply.gapFor' => self::written('Domain/Legal/Documents/Correspondence/ReplyComposer.php', '/self::gap\(\'(\w+)\'/'),
+            'legal.letter.reply.gapFor' => self::written(['Domain/Legal/Documents/Correspondence/ReplyComposer.php', 'Domain/Legal/Documents/Correspondence/ReplyDrafts.php', 'Domain/Legal/Products/ProductCaseLetters.php'], '/(?:self|ReplyComposer)::gap\(\'(\w+)\'/'),
             'legal.letter.reply.source' => StatementSupport::SOURCES,
             'legal.letter.reply.why' => StatementSupport::REASONS,
             'legal.letter.tasks.state' => Task::STATES,

@@ -5,21 +5,25 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Legal\Products\ProductCaseDuties;
+use App\Domain\Legal\RecordPage;
 use App\Http\Support\Requests\Said;
 use App\Models\Jurisdiction;
+use App\Models\LegalCorrespondence;
 use App\Models\ProductAdverseEvent;
 use App\Models\ProductAdverseEventChange;
 use App\Models\ProductRecall;
 use App\Models\Task;
 use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 
 /**
- * What follows from a report of harm or from a recall, for the page of either: the duties it began,
- * who has what to do about it, and what was put right.
+ * What follows from a report of harm or from a recall, for the page of either: the duties it began, the
+ * letters about it, who has what to do, and what was put right.
  */
 final readonly class ProductCaseView
 {
-    public function __construct(private ProductCaseDuties $duties) {}
+    public function __construct(private ProductCaseDuties $duties, private LegalCorrespondenceView $letters) {}
 
     /**
      * @param  bool  $words  whether this reader may read what is written about the case. Whoever was
@@ -30,6 +34,13 @@ final readonly class ProductCaseView
     {
         return [
             ...$this->duties->of($case),
+            'letters' => LegalCorrespondence::query()->about($case)->with(LegalCorrespondenceView::RELATIONS)->withMax('events', 'acted_at')
+                ->orderByDesc('id')->get()
+                ->map(fn (LegalCorrespondence $letter): array => [
+                    ...Arr::only($this->letters->row($letter, $reader), ['id', 'direction', 'state', 'subject', 'subject_ar', 'authority', 'jurisdiction', 'withheld']),
+                    'since' => CarbonImmutable::parse($letter->events_max_acted_at ?? $letter->created_at)->toIso8601String(),
+                    'link' => RecordPage::of(RecordPage::about($letter), (int) $letter->legal_entity_id),
+                ])->all(),
             'tasks' => Task::query()->forSubject($case)->with('assignee:id,name')
                 ->orderByRaw("case when state in ('open', 'in_progress', 'blocked') then 0 else 1 end")
                 ->orderBy('id')->get()
