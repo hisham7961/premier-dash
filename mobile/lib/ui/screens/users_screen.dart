@@ -155,6 +155,7 @@ class _UsersScreenState extends State<UsersScreen> {
                   // believed this searched addresses would conclude the colleague the owner
                   // just created does not exist.
                   helperText: strings('users.searchHint'),
+                  helperMaxLines: 3,
                 ),
                 onSubmitted: (_) => _reload(),
               ),

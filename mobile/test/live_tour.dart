@@ -36,6 +36,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/app.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
@@ -224,6 +225,7 @@ class _Tour {
     _auth = AuthController(store: LiveStore(liveTokens()[_reader] as String?), httpClient: _client);
     _filters = FiltersController();
     _settings = SettingsController();
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     await _settings.load();
     await _auth.bootstrap(biometricRequired: false);
     _auth

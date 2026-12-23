@@ -97,7 +97,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('customers.title')),
+        title: ScreenTitle(strings('customers.title')),
         actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
       ),
       body: Column(
@@ -275,6 +275,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: strings('customers.searchPlaceholder'),
+                hintMaxLines: 2,
                 prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
               ),
