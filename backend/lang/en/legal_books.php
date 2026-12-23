@@ -19,6 +19,7 @@ return [
     'figures' => [
         'from_entries' => 'From the entries of this company\'s own books, dated :days.',
         'nothing_was_booked' => 'Somebody recorded that nothing was booked in this company\'s own books in :period.',
+        'before_the_company' => 'Nothing is booked in :period, which is before this company was formed.',
         'all_income_counts' => 'All of their income is counted, because an entry does not say which of it is a sale.',
         'nothing_of' => 'The entries of its own books say nothing of :months.',
         'nothing_of_many' => 'The entries of its own books say nothing of :count of these :of months, the first of them :first.',
