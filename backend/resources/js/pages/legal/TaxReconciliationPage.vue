@@ -64,7 +64,7 @@ const books = computed(() => found.value.books.map((book) => ({
     facts: [
         { key: 'tax', label: t('legal.taxLedger.balances.tax'), value: named(book.tax) },
         { key: 'period', label: t('legal.filing.period'), value: filingPeriodLabel(period.value, t) },
-        { key: 'books', label: t('legal.filing.books'), value: book.company.name },
+        { key: 'books', label: t('legal.filing.books'), value: inLocale(book.company, 'name', locale.value) },
     ],
 })));
 

@@ -87,7 +87,7 @@ const notes = computed(() => [
       <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows">
         <template #cell-company="{ row }">
           <bdi>{{ companyOf(row, locale) }}</bdi>
-          <span v-if="row.company.name !== row.legal_entity" class="under"><bdi>{{ row.company.name }}</bdi></span>
+          <span v-if="row.company.id !== null && row.company.name !== row.legal_entity" class="under"><bdi>{{ row.company.name }}</bdi></span>
         </template>
         <template #cell-name="{ row }">
           <span class="tax">
