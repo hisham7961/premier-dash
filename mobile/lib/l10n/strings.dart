@@ -3802,8 +3802,7 @@ const Map<String, String> _en = {
   'legal.room.paper.newer': 'There is a newer version, {version}. The room keeps this one.',
   'legal.room.paper.addedBy': 'Put in by {who}',
   'legal.room.paper.putIn': 'Put a document in',
-  'legal.room.paper.putInBody':
-      'Every page that leaves is stamped, so only {kinds} files can be shared.',
+  'legal.room.paper.putInBody': 'Every page that leaves is stamped, so only {kinds} files can be shared. A copy holds each page as it is drawn: words under a box that was drawn over them are still in the file. To leave words out, share a redacted copy.',
   'legal.room.paper.which': 'Document',
   'legal.room.paper.allows': 'What the recipient may do with it',
   'legal.room.paper.limit': 'How many copies may be taken',
@@ -12662,14 +12661,17 @@ const Map<String, String> _en = {
   'legal.case.papers.markedBy': '{name}, on {date}',
   'legal.case.papers.mark': 'Mark a document as privileged',
   'legal.case.papers.markBody':
-      'From then on, people without this permission will not see that the document exists.',
+      'From then on, people without this permission will not see that the document exists. Its other '
+      'versions and the redacted copies made from it are marked with it.',
+  'legal.case.papers.copiesToo': 'Redacted copies marked with it: {count}',
   'legal.case.papers.choose': 'Document',
   'legal.case.papers.reason': 'Why it is privileged',
   'legal.case.papers.marking': 'Mark it',
   'legal.case.papers.lift': 'Lift',
   'legal.case.papers.liftTitle': 'Lift the privilege',
   'legal.case.papers.liftBody':
-      'Everybody who may read this entity’s documents will see the document again.',
+      'Everybody who may read this entity’s documents will see the document again. Redacted copies '
+      'made from it stay privileged until each is lifted by itself.',
   'legal.case.papers.liftReason': 'Why it is lifted',
 
   // Where the business could go, and what is on file about each place.
@@ -18048,7 +18050,7 @@ const Map<String, String> _ar = {
   'legal.room.paper.newer': 'لهذا المستند إصدار أحدث، وهو {version}. تُبقي الغرفة هذا الإصدار.',
   'legal.room.paper.addedBy': 'وضعه {who}',
   'legal.room.paper.putIn': 'وضع مستند فيها',
-  'legal.room.paper.putInBody': 'تُختم كل صفحة تخرج، ولذلك لا يُشارَك إلا ملف من نوع {kinds}.',
+  'legal.room.paper.putInBody': 'تُختم كل صفحة تخرج، ولذلك لا يُشارَك إلا ملف من نوع {kinds}. وتحمل النسخة كل صفحة كما رُسمت، فالكلمات التي رُسم فوقها مربّع تبقى في الملف. لإسقاط كلمات، شارك نسخة محجوبة.',
   'legal.room.paper.which': 'المستند',
   'legal.room.paper.allows': 'ما يجوز للمستلم أن يفعله به',
   'legal.room.paper.limit': 'عدد النسخ التي يجوز أخذها',
@@ -27228,14 +27230,18 @@ const Map<String, String> _ar = {
   'legal.case.papers.none': 'لا يوجد مستند موسوم بالسرّية لهذه القضية.',
   'legal.case.papers.markedBy': '{name}، في {date}',
   'legal.case.papers.mark': 'وسم مستند بالسرّية',
-  'legal.case.papers.markBody': 'بعد ذلك لن يعلم بوجوده من لا يملك هذه الصلاحية.',
+  'legal.case.papers.markBody':
+      'بعد ذلك لن يعلم بوجوده من لا يملك هذه الصلاحية. وتُوسم معه إصداراته الأخرى والنسخ المحجوبة '
+      'المأخوذة منه.',
+  'legal.case.papers.copiesToo': 'النسخ المحجوبة التي وُسمت معه: {count}',
   'legal.case.papers.choose': 'المستند',
   'legal.case.papers.reason': 'سبب سرّيته',
   'legal.case.papers.marking': 'وسمه',
   'legal.case.papers.lift': 'رفع السرّية',
   'legal.case.papers.liftTitle': 'رفع السرّية',
   'legal.case.papers.liftBody':
-      'سيظهر المستند مجدداً لكل من يحقّ له الاطلاع على مستندات هذا الكيان.',
+      'سيظهر المستند مجدداً لكل من يحقّ له الاطلاع على مستندات هذا الكيان. أما النسخ المحجوبة '
+      'المأخوذة منه فتبقى سرّية حتى تُرفع السرّية عن كل نسخة على حدة.',
   'legal.case.papers.liftReason': 'سبب رفعها',
 
   // Where the business could go, and what is on file about each place.

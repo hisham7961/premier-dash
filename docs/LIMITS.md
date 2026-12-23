@@ -283,6 +283,8 @@ question that does not fit is refused.
 | Longest period in which counterparts are looked for | 370 days | `MatchFinder::LONGEST_DAYS` | Refused with a sentence |
 | A room of documents for somebody outside | 180 days | `premier.legal.data_rooms.longest_days`, `LEGAL_DATA_ROOM_LONGEST_DAYS` | A later day cannot be chosen |
 | Copies of one paper such a room gives | 100 | `DataRooms::MOST_DOWNLOADS` | More cannot be chosen; when the chosen number is reached, the paper is no longer given |
+| Dots of a picture such a room gives | 64,000,000 | `PaperFitness::MOST_DOTS` | It cannot be put in a room, and a sentence asks for a smaller copy. One that is in a room already is not given |
+| One part of a PDF such a room gives, once it is unpacked | 64 MB | `Packing::MOST` | The same |
 | Access of an adviser from outside | 366 days | `premier.legal.access.advisor_max_days`, `LEGAL_ADVISOR_ACCESS_MAX_DAYS` | A later day cannot be chosen |
 | An invitation to an adviser | 7 days | `premier.legal.advisers.invitation_days`, `LEGAL_ADVISER_INVITATION_DAYS` | The link no longer works |
 | An exception from a guardrail | 168 hours | `premier.legal.guardrails.override_max_hours`, `LEGAL_GUARDRAIL_OVERRIDE_MAX_HOURS` | It ends, and the guardrail holds again |
