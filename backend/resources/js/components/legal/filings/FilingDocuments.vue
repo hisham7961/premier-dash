@@ -9,6 +9,7 @@ import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { filings as api } from '../../../api/endpoints.js';
+import { useCopies } from '../../../composables/useCopies.js';
 import { useDownload } from '../../../composables/useDownload.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { fileSize } from '../../../lib/closing.js';
@@ -21,6 +22,7 @@ const emit = defineEmits(['make']);
 
 const { t, locale } = useI18n();
 const { fetching, download } = useDownload();
+const { mayTake } = useCopies();
 
 const said = (row, key) => inLocale(row, key, locale.value);
 
@@ -61,7 +63,7 @@ const rows = computed(() => props.one.documents.map((row) => {
     <NothingYet v-if="rows.length === 0" :text="t('legal.filing.documents.none')" />
     <RowList v-else :rows="rows">
       <template #acts="{ row: { row } }">
-        <UiButton v-if="row.download_url" variant="secondary" size="sm" :loading="fetching === row.id" @click="download(() => api.document(row.id), `filing-${one.id}-${row.id}.${row.format}`, row.id)">{{ t('legal.filing.documents.download') }}</UiButton>
+        <UiButton v-if="row.download_url && mayTake" variant="secondary" size="sm" :loading="fetching === row.id" @click="download(() => api.document(row.id), `filing-${one.id}-${row.id}.${row.format}`, row.id)">{{ t('legal.filing.documents.download') }}</UiButton>
       </template>
     </RowList>
   </PageSection>
