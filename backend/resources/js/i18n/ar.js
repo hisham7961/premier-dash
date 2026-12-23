@@ -1244,7 +1244,8 @@ export default {
                 notInForce: 'غير نافذ اليوم',
                 version: 'النسخة {version}',
                 from: 'منذ {date}',
-                translation: 'ترجمة لم يراجعها أحد. النص الأصلي هو الحاسم.',
+                published: 'نُشر في {date}',
+                translation: 'ترجمة وليست كلمات القانون نفسه. والعبرة بالنص الأصلي.',
                 notSearched: 'لم يُبحث في',
             },
             case: {

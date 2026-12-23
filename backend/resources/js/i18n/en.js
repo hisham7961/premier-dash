@@ -1113,7 +1113,8 @@ export default {
                 notInForce: 'Not in force today',
                 version: 'version {version}',
                 from: 'since {date}',
-                translation: 'A translation nobody has checked. The original decides.',
+                published: 'published {date}',
+                translation: 'A translation, not the words of the law. The original decides.',
                 notSearched: 'Not searched',
             },
             case: {
