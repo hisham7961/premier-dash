@@ -1589,7 +1589,10 @@ export const filingForms = {
 export const taxonomies = {
     list: (authority, signal) => api.get('/legal/taxonomies', { params: authority ? { authority_id: authority } : {}, signal }),
     one: (taxonomy, signal) => api.get(`/legal/taxonomies/${taxonomy}`, { signal }),
-    concepts: (taxonomy, search, signal) => api.get(`/legal/taxonomies/${taxonomy}/concepts`, { params: { search }, signal }),
+    /** Only the concepts that take a value like `figure`, which is named as the vocabulary names it. */
+    concepts: (taxonomy, { search, figure }, signal) => api.get(`/legal/taxonomies/${taxonomy}/concepts`, { params: { search, figure }, signal }),
+    /** What a concept is broken down by, and into which members. */
+    breakdown: (taxonomy, { namespace, name }, signal) => api.get(`/legal/taxonomies/${taxonomy}/breakdown`, { params: { concept_namespace: namespace, concept_name: name }, signal }),
     describe: (body) => api.post('/legal/taxonomies', body),
     change: (taxonomy, body) => api.patch(`/legal/taxonomies/${taxonomy}`, body),
     discard: (taxonomy) => api.delete(`/legal/taxonomies/${taxonomy}`),
