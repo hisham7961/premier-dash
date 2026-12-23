@@ -96,7 +96,8 @@ export const useAuthStore = defineStore('auth', {
         async bootstrap() {
             setUnauthenticatedHandler(() => this.forceSignOut('expired'));
             setRequestEntity(() => (this.engagement?.state === 'standing' ? this.engagement.entity.id : null));
-            setForbiddenHandler(() => this.rereadEngagements());
+            // Reading them can be refused too, and must not wait for its own end: no page would ever be told.
+            setForbiddenHandler((error, path) => (path === '/auth/me' ? null : this.rereadEngagements()));
             this.endsAt = tokenExpiresAt();
 
             if (!getToken()) {

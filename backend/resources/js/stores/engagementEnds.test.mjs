@@ -31,7 +31,7 @@ async function signedIn(user) {
     globalThis.fetch = async (url) => {
         const path = String(url).replace(/^.*\/api\/v1/, '').replace(/\?.*$/, '');
         server.asked.push(path);
-        const [status, answer] = path === '/auth/me' ? [200, { user: server.user }] : [403, { error: 'engagement_revoked' }];
+        const [status, answer] = path === '/auth/me' && !server.shut ? [200, { user: server.user }] : [403, { error: 'engagement_revoked' }];
 
         return { ok: status === 200, status, text: async () => JSON.stringify(answer) };
     };
@@ -54,6 +54,15 @@ test('it is heard of once for everything a page was refused, and what it opened 
     assert.deepEqual(seen, ['revoked', 'revoked', 'revoked']);
     assert.equal(readAgain(server), 1);
     assert.equal(auth.can('legal.view'), false);
+});
+
+test('a page is told that it was refused where the list cannot be read again either', async () => {
+    const { auth, server } = await signedIn({ id: 9, from_outside: true, engagements: [engagement('standing')] });
+    server.shut = true;
+
+    await assert.rejects(() => api.get('/legal/filings'), { status: 403 });
+    // What they were engaged for is no answer to that, so nothing is taken from them here.
+    assert.deepEqual([readAgain(server), auth.engagement.state], [1, 'standing']);
 });
 
 test('somebody who works here is told that they may not, and nothing is read again', async () => {

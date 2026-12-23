@@ -157,8 +157,8 @@ export function setForbiddenHandler(handler) {
 }
 
 /** Hand a refusal to whoever asked, once everybody else who has to know of it does. */
-async function refuse(error) {
-    if (error.isForbidden && !error.needsReauth) await onForbidden(error);
+async function refuse(error, path) {
+    if (error.isForbidden && !error.needsReauth) await onForbidden(error, path);
     throw error;
 }
 
@@ -262,7 +262,7 @@ async function request(method, path, { body = null, params = null, signal = null
             return request(method, path, { body, params, signal, raw, retried: true });
         }
 
-        return refuse(error);
+        return refuse(error, path);
     }
 
     const payload = await safeJson(response);
@@ -280,7 +280,7 @@ async function request(method, path, { body = null, params = null, signal = null
             }
         }
 
-        return refuse(error);
+        return refuse(error, path);
     }
 
     return payload;
