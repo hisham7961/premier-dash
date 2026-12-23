@@ -45,6 +45,8 @@ final readonly class Candidate
      * @param  list<int>  $readFrom  The companies whose books it was worked out of, where it is about no
      *                               single one. It waits while the books of any of them are still
      *                               arriving. Who may read it is not decided by this.
+     * @param  int|null  $odooAccountId  The one Odoo account it names. Told to whoever may know of that
+     *                                   account, which is not everybody with the permission.
      */
     public function __construct(
         public string $type,
@@ -76,6 +78,7 @@ final readonly class Candidate
         public ?string $matter = null,
         public array $needsCompanies = [],
         public array $readFrom = [],
+        public ?int $odooAccountId = null,
     ) {}
 
     /** @return list<int> every company whose books are behind it */

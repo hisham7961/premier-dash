@@ -102,7 +102,7 @@ return [
             'the_base_url_names_no_host' => 'لا عنوان خادم لهذا الحساب بعد.',
             'somebody_authorised_this_host_here' => 'صرّح أحدهم بهذا العنوان لهذا التنصيب باسمه.',
             'the_server_itself_allows_this_host' => 'إعدادات الخادم نفسه تسمح بهذا العنوان، ولم يصرّح به أحد هنا باسمه.',
-            'the_host_is_not_on_this_installations_list' => 'لم يُبلَّغ هذا التركيب بأن له أن يصل إلى ذلك العنوان. أذَن به من هنا، دون تعديل أي ملف على الخادم.',
+            'the_host_is_not_on_this_installations_list' => 'لم يُسمح لهذا التنصيب بعد بالوصول إلى ذلك العنوان. صرِّح به من صفحة حسابات أودو، دون تعديل أي ملف على الخادم.',
             'nobody_has_approved_this_host_for_this_account' => 'العنوان مسموح على مستوى التركيب، ولم يعتمده أحد لهذا الحساب بعينه. ولا بد أن يقول الاثنان نعم قبل أن يُقرأ شيء.',
             'no_api_key_is_installed' => 'لم يُركَّب مفتاح واجهة لهذا الحساب.',
             'the_installed_key_has_expired' => 'انتهت صلاحية المفتاح المركَّب. يصدر Odoo 19 مفاتيح لثلاثة أشهر على الأكثر؛ ركِّب مفتاحًا جديدًا.',
@@ -127,6 +127,54 @@ return [
             'the_connection_has_not_been_probed' => 'لم يختبر أحد هذا الاتصال بعد، فلم يثبت أنه يستطيع شيئاً. اختبره قبل أول مزامنة: فشل ثلاثين مجموعة بيانات هو مشكلة واحدة تُروى ثلاثين مرة.',
             'a_step_before_this_one_is_not_done' => 'لا بد من إتمام خطوة سابقة أولًا.',
         ],
+    ],
+
+    // اسم كل مجموعة بيانات في المزامنة، بألفاظ صفحتها.
+    'dataset' => [
+        'companies' => 'الشركات',
+        'currencies' => 'العملات',
+        'currency_rates' => 'أسعار الصرف',
+        'accounts' => 'دليل الحسابات',
+        'journals' => 'دفاتر اليومية',
+        'tax_groups' => 'مجموعات الضرائب',
+        'taxes' => 'الضرائب',
+        'fiscal_positions' => 'الأوضاع الضريبية',
+        'partners' => 'العملاء والموردون',
+        'units_of_measure' => 'وحدات القياس',
+        'product_categories' => 'فئات المنتجات',
+        'products' => 'المنتجات',
+        'subscription_plans' => 'خطط الاشتراك',
+        'warehouses' => 'المستودعات',
+        'locations' => 'مواقع التخزين',
+        'lots' => 'الدفعات',
+        'sales_orders' => 'طلبات البيع',
+        'sales_order_lines' => 'بنود الطلبات',
+        'purchase_orders' => 'أوامر الشراء',
+        'purchase_order_lines' => 'بنود أوامر الشراء',
+        'invoices' => 'الفواتير وفواتير الموردين',
+        'accounting_entries' => 'القيود المحاسبية',
+        'ledger_lines' => 'بنود الأستاذ',
+        'invoice_items' => 'بنود الفواتير',
+        'invoice_taxes' => 'بنود ضرائب الفواتير',
+        'payments' => 'المدفوعات',
+        'reconciliations' => 'التسويات',
+        'shipments' => 'التسليمات والاستلامات',
+        'stock_moves' => 'حركات المخزون',
+        'quants' => 'المخزون المتوفر',
+        'bank_statements' => 'كشوف البنك',
+        'bank_statement_lines' => 'بنود كشوف البنك',
+        'document_papers' => 'مرفقات المستندات',
+    ],
+
+    // تنبيهات تنتظر حسابًا، تُقال لمن كانت ستصله.
+    'waiting' => [
+        'arriving' => 'تبدأ التنبيهات عن :companies عندما تصل دفاترها من أودو. وصل :arrived من أصل :datasets من مجموعات البيانات.',
+        'lacking' => 'لا تُرسل هذه التنبيهات عن :companies، لأن أودو لا يعطي ما تُحسب منه: :lacking.',
+    ],
+
+    // مزامنة طلبها أحدهم ولم تبدأ.
+    'refused' => [
+        'setup_incomplete' => 'لم يُقرأ شيء من :account. :reason',
     ],
 
     'failure' => [

@@ -8,7 +8,6 @@ use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\KpiService;
 use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\DatabaseConversion;
@@ -100,23 +99,6 @@ class OdooServiceProvider extends ServiceProvider
 
             return $connection;
         };
-
-        /*
-         * KpiService asks for the ambient account by type, and nothing else may.
-         *
-         * `OdooConnection::class` is deliberately unbound (see above), so Laravel's reflection
-         * resolver built KpiService's typed `OdooConnection` argument as a FRESH, UNSAVED model
-         * with a null key. `Freshness::forSteps()` then filtered `where('odoo_connection_id', null)`
-         * and matched no checkpoint, so the provenance line on /dashboard, /sales, /finance and
-         * /inventory read `never_synced` on every request, with every step listed as unsynced —
-         * a step with nine consecutive failures was byte-identical to a healthy one. Every
-         * freshness test passed throughout, because they all call the domain service directly.
-         *
-         * Contextual, not a global bind: route-model binding resolves a typed route parameter
-         * through the container too, and binding the class globally would make
-         * /admin/odoo/{connection} answer "the active account" before the route key was read.
-         */
-        $this->app->when(KpiService::class)->needs(OdooConnection::class)->give($ambient);
 
         /*
          * Every reader is built for ONE named account. The factory is the only place that

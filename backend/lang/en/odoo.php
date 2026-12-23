@@ -84,7 +84,7 @@ return [
             'the_base_url_names_no_host' => 'This account has no server address yet.',
             'somebody_authorised_this_host_here' => 'Somebody has authorised this address for the installation by name.',
             'the_server_itself_allows_this_host' => 'The settings of the server itself allow this address. Nobody has authorised it here by name.',
-            'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it here — no server file needs editing.',
+            'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it on the Odoo accounts page. No file on the server needs editing.',
             'nobody_has_approved_this_host_for_this_account' => 'The address is allowed on this installation, and nobody has approved it for this particular account. Both have to say yes before anything is read.',
             'no_api_key_is_installed' => 'No API key has been installed for this account.',
             'the_installed_key_has_expired' => 'The installed key has expired. Odoo 19 issues keys for at most three months; install a new one.',
@@ -109,6 +109,54 @@ return [
             'the_connection_has_not_been_probed' => 'Nobody has tested this connection yet, so it has not been shown able to do anything. Test it before the first synchronisation: thirty datasets failing is one problem told thirty times.',
             'a_step_before_this_one_is_not_done' => 'An earlier step has to be done first.',
         ],
+    ],
+
+    // What each dataset of a synchronisation is called, in the words of its page.
+    'dataset' => [
+        'companies' => 'Companies',
+        'currencies' => 'Currencies',
+        'currency_rates' => 'Exchange rates',
+        'accounts' => 'Chart of accounts',
+        'journals' => 'Journals',
+        'tax_groups' => 'Tax groups',
+        'taxes' => 'Taxes',
+        'fiscal_positions' => 'Fiscal positions',
+        'partners' => 'Customers and suppliers',
+        'units_of_measure' => 'Units of measure',
+        'product_categories' => 'Product categories',
+        'products' => 'Products',
+        'subscription_plans' => 'Subscription plans',
+        'warehouses' => 'Warehouses',
+        'locations' => 'Stock locations',
+        'lots' => 'Batches',
+        'sales_orders' => 'Sales orders',
+        'sales_order_lines' => 'Sales order lines',
+        'purchase_orders' => 'Purchase orders',
+        'purchase_order_lines' => 'Purchase order lines',
+        'invoices' => 'Invoices and bills',
+        'accounting_entries' => 'Journal entries',
+        'ledger_lines' => 'Ledger lines',
+        'invoice_items' => 'Invoice lines',
+        'invoice_taxes' => 'Invoice tax lines',
+        'payments' => 'Payments',
+        'reconciliations' => 'Reconciliations',
+        'shipments' => 'Deliveries and receipts',
+        'stock_moves' => 'Stock moves',
+        'quants' => 'Stock on hand',
+        'bank_statements' => 'Bank statements',
+        'bank_statement_lines' => 'Bank statement lines',
+        'document_papers' => 'Files attached to documents',
+    ],
+
+    // Alerts that wait for an account, for whoever would have been told.
+    'waiting' => [
+        'arriving' => 'Alerts about :companies begin when their books have arrived from Odoo. :arrived of :datasets datasets are here.',
+        'lacking' => 'These alerts about :companies are not sent, because Odoo does not give what they are worked out from: :lacking.',
+    ],
+
+    // A synchronisation somebody asked for and that was not started.
+    'refused' => [
+        'setup_incomplete' => 'Nothing was read from :account. :reason',
     ],
 
     'failure' => [

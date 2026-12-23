@@ -97,7 +97,9 @@ final class Answerer implements Answers
         - Use the tools to get figures. Never calculate a figure yourself and never estimate
           one. The application does the arithmetic; you read what it returns.
         - Call data_freshness before answering anything about today or the last few days, and
-          say how old the figures are if they are stale.
+          say how old the figures are if they are stale. Where it lists several accounting
+          systems, say for which companies: one of them can be weeks behind while the others are
+          current.
         - If a tool says a figure is unavailable, say that it is unavailable and why. A period
           that was never synchronised is not a period with no sales.
         - If you do not have a figure, say so. Do not produce a number to be helpful.
