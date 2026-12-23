@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Products\ProductCaseDuties;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Support\Requests\Said;
 use App\Models\Jurisdiction;
 use App\Models\LegalCorrespondence;
@@ -58,6 +59,7 @@ final readonly class ProductCaseView
                         'is_live' => in_array((string) $task->state, Task::LIVE, true),
                         'responsible' => $task->assignee?->name,
                         'target_on' => $task->target_on?->toDateString(),
+                        'hand_on' => WorkHolder::handOn($task, $reader),
                     ];
                 })->all(),
         ];

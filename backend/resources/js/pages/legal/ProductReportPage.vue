@@ -147,7 +147,7 @@ const corrections = computed(() => report.value.corrections.map((row) => ({
       </PageSection>
 
       <CaseFollows :record="report" :may-write="mayLetter" :prepare="(body) => api.addToReport(id, 'letters', body)" />
-      <CaseWork :title="t('legal.products.reports.work')" :tasks="report.tasks" :may-write="mayWork" :opening="opening === 'task'" @add="addTask" />
+      <CaseWork :title="t('legal.products.reports.work')" :tasks="report.tasks" :may-write="mayWork" :opening="opening === 'task'" @add="addTask" @done="resource.load()" />
 
       <PageSection v-if="corrections.length > 0" :title="t('legal.products.reports.corrected')">
         <RecordTrail :rows="corrections" />

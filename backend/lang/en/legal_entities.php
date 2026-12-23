@@ -24,6 +24,7 @@ return [
         'not_on_the_list' => 'Choose one from the list.',
         'not_yes_or_no' => 'Answer yes or no.',
         'out_of_range' => 'This is outside what is possible.',
+        'said_twice' => 'Choose how often it files from the list, or give a number of days. Not both.',
         'too_precise' => 'This has more decimal places than are kept.',
         'not_an_amount' => 'This is not an amount.',
         'not_a_number' => 'This is not a number.',
@@ -198,6 +199,7 @@ return [
         'formed_during_it' => 'The company was formed during it.',
         'year_end_moved' => 'The company moved its year end.',
         'not_recorded' => 'Nobody has recorded when the financial year opens.',
+        'of_a_place' => 'The tax year in :place starts on :day.',
     ],
 
     /** The company's own particulars, as they are called where one of them changed. */
@@ -345,5 +347,15 @@ return [
         'suspended' => 'Suspended',
         'deregistered' => 'Cancelled',
         'expired' => 'Expired',
+    ],
+
+    // How often an authority asks a registration for a return.
+    'filing_frequencies' => [
+        'month' => 'Every month',
+        'two_months' => 'Every two months',
+        'quarter' => 'Every three months',
+        'four_months' => 'Every four months',
+        'half_year' => 'Every six months',
+        'year' => 'Every year',
     ],
 ];

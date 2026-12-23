@@ -82,15 +82,19 @@ defineProps({
     padding-inline: 20px;
 }
 @media (min-width: 641px) {
-    /* By the page's direction: a cell of figures runs left to right in Arabic too, so its own start
-       is the wrong edge there. */
-    html:not([dir='rtl']) .card__flush :deep(.table tr > :first-child),
-    html[dir='rtl'] .card__flush :deep(.table tr > :last-child) {
-        padding-left: 20px;
+    .card__flush :deep(.table tr > :first-child) {
+        padding-inline-start: 20px;
     }
-    html:not([dir='rtl']) .card__flush :deep(.table tr > :last-child),
-    html[dir='rtl'] .card__flush :deep(.table tr > :first-child) {
-        padding-right: 20px;
+    .card__flush :deep(.table tr > :last-child) {
+        padding-inline-end: 20px;
+    }
+    /* A cell of figures runs left to right in Arabic too, so its own start is the wrong edge there.
+       The 12px is what the table gives a cell on either side. */
+    html[dir='rtl'] .card__flush :deep(.table tr > .num:first-child) {
+        padding-inline: 12px 20px;
+    }
+    html[dir='rtl'] .card__flush :deep(.table tr > .num:last-child) {
+        padding-inline: 20px 12px;
     }
 }
 @media (max-width: 640px) {

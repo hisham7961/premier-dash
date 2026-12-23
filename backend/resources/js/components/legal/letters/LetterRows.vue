@@ -5,24 +5,29 @@ import { useRoute } from 'vue-router';
 import DataTable from '../../DataTable.vue';
 import StatusChip from '../../StatusChip.vue';
 import { answerBy, inLanguage, nameOf, subjectOf } from '../../../lib/legalWords.js';
+import { companyOf, withCompany } from '../../../lib/everyCompany.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { SEVERITY_TONES } from './letterTones.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ rows: { type: Array, required: true } });
+const props = defineProps({
+    rows: { type: Array, required: true },
+    /** The letters are of several companies, so each row names its own. */
+    several: { type: Boolean, default: false },
+});
 
 const { t, tn, locale } = useI18n();
 const words = useLegalVocabulary();
 const route = useRoute();
 
-const columns = computed(() => [
+const columns = computed(() => withCompany([
     { key: 'subject', label: t('legal.letter.column.subject'), primary: true, prose: true },
     { key: 'deadline', label: t('legal.letter.column.deadline') },
     { key: 'severity', label: t('legal.letter.column.severity') },
     { key: 'state', label: t('legal.letter.column.state') },
-]);
+], props.several, t('legal.frame.company')));
 
 const open = (row) => (row.withheld
     ? route.fullPath
@@ -55,6 +60,8 @@ const foundIn = (row) => t('legal.document.matched', {
         <div v-if="row.matched_in?.length" class="about">{{ foundIn(row) }}</div>
       </template>
     </template>
+
+    <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
 
     <template #cell-deadline="{ row }">
       <div v-if="!row.withheld && !settled(row)" class="stack">

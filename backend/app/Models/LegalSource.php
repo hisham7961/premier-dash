@@ -85,6 +85,7 @@ class LegalSource extends Model
             'last_checked_at' => 'datetime',
             'last_succeeded_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'read_asked_at' => 'datetime',
         ];
     }
 
@@ -108,6 +109,12 @@ class LegalSource extends Model
     public function readerNamer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reader_named_by');
+    }
+
+    /** @return BelongsTo<User, $this> whoever last asked for it to be read outside its hours */
+    public function readingAsker(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'read_asked_by')->withTrashed();
     }
 
     /** @return HasMany<LegalSourceChange, $this> */

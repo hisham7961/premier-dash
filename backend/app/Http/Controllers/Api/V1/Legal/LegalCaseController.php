@@ -13,7 +13,9 @@ use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskMoney;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CorrectionInWords;
+use App\Http\Support\ListAcross;
 use App\Http\Support\RecordTrail;
+use App\Http\Support\RiskFineView;
 use App\Models\Jurisdiction;
 use App\Models\LegalCase;
 use App\Models\LegalCaseChange;
@@ -66,6 +68,7 @@ final class LegalCaseController extends Controller
         private readonly CaseFile $cases,
         private readonly CaseChain $chain,
         private readonly CorrectionInWords $corrections,
+        private readonly RiskFineView $fines,
     ) {}
 
     /**
@@ -99,6 +102,24 @@ final class LegalCaseController extends Controller
     }
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
+    {
+        return response()->json($this->register($request, $entity));
+    }
+
+    /** The cases of every company that was asked about, the one to answer first ahead of the rest. */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        return $lists->answer(
+            $request,
+            fn (LegalEntity $entity): array => $this->register($request, $entity),
+            static fn (array $case): array => [$case['is_closed'], $case['action_deadline'] ?? '9999-12-31', -$case['id']],
+            counts: ['count', 'open', 'overdue', 'no_deadline', 'proposals'],
+            same: ['may_read_financial_exposure', 'may_read_parties'],
+        );
+    }
+
+    /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
+    private function register(Request $request, LegalEntity $entity): array
     {
         $data = $request->validate([
             'type' => ['sometimes', 'string', 'in:'.implode(',', CaseVocabulary::TYPES)],
@@ -144,8 +165,8 @@ final class LegalCaseController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return response()->json([
-            'data' => $cases->map(fn (LegalCase $case) => $this->present($case, $disclosure))->all(),
+        return [
+            'data' => $cases->map(fn (LegalCase $case) => $this->present($case, $disclosure))->values()->all(),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'count' => $cases->count(),
@@ -158,7 +179,7 @@ final class LegalCaseController extends Controller
                 'may_read_financial_exposure' => $disclosure->exposure,
                 'may_read_parties' => $disclosure->parties,
             ],
-        ]);
+        ];
     }
 
     /**
@@ -193,6 +214,11 @@ final class LegalCaseController extends Controller
                     // The whole matter in order, from any step of it.
                     'whole' => array_map(fn (array $step): array => $this->presentWhole($step, $case, $disclosure), $this->chain->wholeOf($case)),
                 ],
+
+                // What its decision set, each amount on the risk it is about, and the risks such an
+                // amount can still be recorded on.
+                'fines' => $this->fines->onCase($case, $disclosure, $this->user($request)),
+                'fine_on' => $this->fines->placesFor($case, $disclosure, $this->user($request)),
 
                 // Which stages are open from here, so a screen offers only those rather than
                 // offering one and showing a refusal afterwards.

@@ -12,6 +12,7 @@ use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\LegalFactKey;
+use App\Models\ComplianceRecord;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
@@ -332,6 +333,12 @@ final class DocumentReadings
         $found = LegalDocumentFinding::query()->where('legal_document_id', $document->id)->where('found', true);
         (clone $found)->awaitingReview()->delete();
         $found->update(['quote' => null, 'discarded_at' => $now]);
+
+        // An entry of a register that was read from this paper keeps the place and loses the words.
+        ComplianceRecord::query()
+            ->where('legal_document_id', $document->id)
+            ->whereNotNull('cited_line')
+            ->update(['citation' => null]);
 
         self::takeLinesBack([(int) $document->id]);
         $this->proposeExpiry($document);

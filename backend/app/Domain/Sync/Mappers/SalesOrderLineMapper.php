@@ -105,6 +105,8 @@ final class SalesOrderLineMapper extends BaseMapper
             'sequence' => OdooValue::int($record['sequence'] ?? null, 10),
             // Section headers and notes are rows in Odoo but not sellable lines.
             'display_type' => OdooValue::string($record['display_type'] ?? null),
+            // Null where Odoo has no such field, which is no answer and not a no.
+            'is_downpayment' => OdooValue::nullableBool($record['is_downpayment'] ?? null),
             'order_date' => $order['date'],
         ];
     }

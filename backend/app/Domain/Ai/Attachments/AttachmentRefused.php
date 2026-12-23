@@ -115,7 +115,34 @@ final class AttachmentRefused extends \RuntimeException
     {
         return new self('quarantined', [
             'en' => 'A malware scan found something in that file. It is being kept aside and cannot be opened or downloaded.',
-            'ar' => 'عثر فحص البرمجيات الخبيثة على شيء في ذلك الملف. الملف محفوظ جانباً ولا يمكن فتحه أو تنزيله.',
+            'ar' => 'عثر فحص البرمجيات الخبيثة على شيء في ذلك الملف، فعُزل ولا يمكن فتحه أو تنزيله.',
+        ]);
+    }
+
+    /** A scanner is connected and has not looked at it yet, so it stays shut for everybody. */
+    public static function awaitsItsScan(): self
+    {
+        return new self('scan_awaited', [
+            'en' => 'This file is waiting for the malware scan and opens once the scanner has looked at it. It is asked about again every few minutes.',
+            'ar' => 'هذا الملف بانتظار فحص البرمجيات الخبيثة، ويُفتح بعد أن ينظر فيه الفاحص. يُسأل عنه من جديد كل بضع دقائق.',
+        ]);
+    }
+
+    /** Found at the door, in a file that would have been read once and not kept. */
+    public static function infected(): self
+    {
+        return new self('malware_found', [
+            'en' => 'A malware scan found something in that file. It was not read and nothing of it was kept.',
+            'ar' => 'عثر فحص البرمجيات الخبيثة على شيء في ذلك الملف. لم يُقرأ ولم يُحفظ منه شيء.',
+        ]);
+    }
+
+    /** The scanner gave no answer on a file that would have been read once and not kept. */
+    public static function scannerSilent(): self
+    {
+        return new self('scanner_silent', [
+            'en' => 'The malware scanner is not answering, so that file was not read and nothing of it was kept. Try again in a few minutes.',
+            'ar' => 'لا يستجيب فاحص البرمجيات الخبيثة، فلم يُقرأ ذلك الملف ولم يُحفظ منه شيء. حاول مرّة أخرى بعد بضع دقائق.',
         ]);
     }
 
@@ -148,8 +175,8 @@ final class AttachmentRefused extends \RuntimeException
                 'ar' => "لا يوجد قارئ آمن لصيغة ‎.{$extension} هنا. احفظ الملف بصيغة ‎.xlsx أو ‎.docx أو ‎.pdf وارفعه.",
             ],
             'no_text_recognition' => [
-                'en' => 'Premier cannot read text out of a picture — there is no text recognition here. Upload a PDF whose text can be selected, a spreadsheet, or a CSV.',
-                'ar' => 'لا يستطيع بريمير قراءة النص من صورة، إذ لا توجد هنا قدرة على التعرّف الضوئي على الحروف. ارفع ملف PDF يمكن تحديد نصّه، أو جدول بيانات، أو ملف CSV.',
+                'en' => 'The words in a picture cannot be read: there is no text recognition here for this type of file. Upload a PDF whose text can be selected, a spreadsheet, or a CSV.',
+                'ar' => 'لا يمكن قراءة كلمات من صورة، إذ لا توجد هنا خدمة للتعرّف على النصوص في هذا النوع من الملفات. ارفع ملف PDF يمكن تحديد نصّه، أو جدول بيانات، أو ملف CSV.',
             ],
             'archive' => [
                 'en' => 'Archives are not accepted. Upload the file itself rather than a folder of files.',

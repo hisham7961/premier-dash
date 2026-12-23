@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools\Definitions;
 
+use App\Domain\Ai\Attachments\AttachmentView;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Attachments\Readers\Text;
+use App\Domain\Ai\Attachments\Recognition\RecognisedPages;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
@@ -124,7 +126,7 @@ final class AttachmentTool implements AiTool
                 data: [
                     'file' => $attachment->original_name,
                     'readable' => false,
-                    'state' => $attachment->state,
+                    'state' => $attachment->standing(),
                     'reason' => $this->reason($attachment),
                 ],
                 classification: Classification::INTERNAL,
@@ -195,6 +197,18 @@ final class AttachmentTool implements AiTool
             $bits[] = 'the file is longer than what was read';
         }
 
+        $recognised = AttachmentView::recognition($attachment);
+
+        if ($recognised !== null) {
+            $bits[] = 'these words were recognised from a picture by '.$recognised['engine'].' and some may be wrong, figures '
+                .'and names above all: say so when you quote one';
+            $faint = RecognisedPages::faint($recognised['pages']);
+
+            if ($faint !== []) {
+                $bits[] = 'hard to read: page '.implode(', page ', $faint);
+            }
+        }
+
         $formulas = (int) ($attachment->summary['formula_cells'] ?? 0);
 
         if ($formulas > 0) {
@@ -214,10 +228,17 @@ final class AttachmentTool implements AiTool
     /** Why there is nothing to read, in English, for the model. */
     private function reason(AiAttachment $attachment): string
     {
-        return match ($attachment->state) {
-            AiAttachment::NO_TEXT_LAYER => 'This PDF has no machine-readable text. It is a scan, and Premier has no '
-                .'optical character recognition, so its contents were not read at all. Say that plainly. Do not '
-                .'guess at what it might contain.',
+        return match ($attachment->standing()) {
+            AiAttachment::WAITING => $attachment->whyUnread() === AiAttachment::READING_QUEUED
+                ? 'This file is still being read, so its contents are not here yet. Say that it can be asked about once that is done.'
+                : 'This file is waiting for a malware scan and nothing has opened it, so its contents were not read. Say that plainly.',
+            AiAttachment::QUARANTINED => 'A malware scan found something in this file. It was not read and it stays shut. Say that plainly.',
+            AiAttachment::NO_TEXT_LAYER => ($attachment->summary['recognition']['available'] ?? false) === true
+                ? 'The pages of this file are pictures, and text recognition found no words in them. Say that plainly. Do not '
+                    .'guess at what it might contain.'
+                : 'This file has no machine-readable text. It is a scan, and there is no '
+                    .'optical character recognition here, so its contents were not read at all. Say that plainly. Do not '
+                    .'guess at what it might contain.',
             AiAttachment::UNREADABLE_TEXT => 'Characters came out of this file but they were not words — the fonts '
                 .'carry no character map. Its contents were not read. Say so rather than quoting anything.',
             AiAttachment::EMPTY => 'This file parsed correctly and contained nothing.',
@@ -233,11 +254,25 @@ final class AttachmentTool implements AiTool
     {
         $name = $attachment->original_name;
 
-        return match ($attachment->state) {
-            AiAttachment::NO_TEXT_LAYER => [
-                'en' => $name.' is a scanned document. Premier cannot read text from a scan, so nothing in it was read.',
-                'ar' => $name.' مستند ممسوح ضوئياً. لا يستطيع بريمير قراءة النص من مسح ضوئي، فلم يُقرأ منه شيء.',
-            ],
+        return match ($attachment->standing()) {
+            AiAttachment::WAITING => $attachment->whyUnread() === AiAttachment::READING_QUEUED
+                ? [
+                    'en' => $name.' is still being read, so nothing from it is in this answer.',
+                    'ar' => 'ما زال '.$name.' قيد القراءة، فلا شيء منه في هذا الجواب.',
+                ]
+                : [
+                    'en' => $name.' is waiting for the malware scan, so nothing in it was read.',
+                    'ar' => $name.' بانتظار فحص البرمجيات الخبيثة، فلم يُقرأ منه شيء.',
+                ],
+            AiAttachment::NO_TEXT_LAYER => ($attachment->summary['recognition']['available'] ?? false) === true
+                ? [
+                    'en' => 'The pages of '.$name.' are pictures, and text recognition found no words in them.',
+                    'ar' => 'صفحات '.$name.' صور، ولم يجد التعرّف على النصوص فيها كلمات.',
+                ]
+                : [
+                    'en' => $name.' is a scanned document. There is no text recognition here, so nothing in it was read.',
+                    'ar' => $name.' مستند ممسوح ضوئياً. لا توجد هنا خدمة للتعرّف على النصوص، فلم يُقرأ منه شيء.',
+                ],
             AiAttachment::UNREADABLE_TEXT => [
                 'en' => 'The text in '.$name.' could not be decoded, so nothing in it was read.',
                 'ar' => 'تعذّر فكّ ترميز النص في '.$name.'، فلم يُقرأ منه شيء.',

@@ -59,6 +59,7 @@ final readonly class DemandOfProducts implements ProductsInDemand
             ], $this->scope->user(), $year);
             ['ranking' => $ranking, 'result' => $result] = $this->ranking->run($query, $context, AbcThresholds::default());
         } catch (InvalidAnalyticsQuery $refused) {
+            // @redaction-exempt — the engine's own sentence about the question asked above, which holds nobody's words.
             return new ProductSales($year->startDate(), $year->endDate(), withheld: self::notRanked($refused->getMessage(), $refused->arabic));
         }
 

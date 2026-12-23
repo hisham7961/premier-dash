@@ -80,7 +80,7 @@ final readonly class ProductCaseDuties
             ->where('recurrence', 'event_driven')
             ->where('applicability_reason->event->record->table', self::TABLES[$case::class])
             ->where('applicability_reason->event->record->id', (string) $case->getKey())
-            ->whereNot(static fn ($duty) => $duty->where('lifecycle_state', LegalObligation::CLOSED)->where('closure_reason', ObligationRegistry::ITS_RECORD_WAS_TAKEN_BACK))
+            ->whereNot(static fn ($duty) => $duty->where('lifecycle_state', LegalObligation::CLOSED)->where('closure_reason', ObligationRegistry::DID_NOT_HAPPEN))
             ->with(['rule:id,key,title,title_ar', 'determinedByVersion', 'jurisdiction'])
             ->orderByRaw('due_on is null, due_on')
             ->orderBy('id')

@@ -163,7 +163,7 @@ final class FilingRegister
                 'from' => $was === null ? null : (int) $was,
                 'to' => $form === null ? null : (int) $form->id,
                 ...$this->backToDraft($filing, $by, 'form_changed'),
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
         });
 
         return [];
@@ -226,7 +226,7 @@ final class FilingRegister
                 // Which ones. What was typed can be anybody's private business and is on the filing.
                 'fields' => array_keys($answers),
                 ...$this->backToDraft($filing, $by, 'answers_changed'),
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
         });
 
         return [];
@@ -266,7 +266,8 @@ final class FilingRegister
                 operation: $stage,
                 by: $by,
                 payload: self::payloadFor($filing, $document),
-                companyId: (int) $filing->company_id,
+                companyId: $filing->book()->companyId,
+                legalEntityId: $filing->book()->entityId,
                 subjectType: LegalFiling::class,
                 subjectId: (int) $filing->id,
                 subjectVersion: $document->content_sha256,
@@ -286,7 +287,7 @@ final class FilingRegister
                 'approval_id' => (int) $approval->id,
                 'document_id' => (int) $document->id,
                 'status' => $filing->status,
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
 
             return [$approval, []];
         });
@@ -307,7 +308,7 @@ final class FilingRegister
             $moved = $this->backToDraft($filing, $by, $because);
 
             if ($moved !== []) {
-                $this->audit->log(self::RETURNED, $filing, [...$moved, 'because' => $because], actor: $by, companyId: (int) $filing->company_id);
+                $this->audit->log(self::RETURNED, $filing, [...$moved, 'because' => $because], actor: $by, companyId: $filing->book()->companyId);
             }
         });
     }
@@ -378,7 +379,7 @@ final class FilingRegister
         $this->audit->log(self::AMENDED, $next, [
             'supersedes_id' => (int) $filing->id,
             'version' => (int) $next->version,
-        ], actor: $by, companyId: (int) $filing->company_id);
+        ], actor: $by, companyId: $filing->book()->companyId);
 
         return [$next, []];
     }

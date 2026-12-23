@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Models\Scopes\TaskScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -292,7 +293,11 @@ class Task extends Model
         }
 
         if ($subject instanceof ComplianceRecord) {
-            return $subject->deadlines()->dated()->orderBy('due_on')->first()?->due_on?->toDateString();
+            $dated = $subject->relationLoaded('deadlines')
+                ? $subject->deadlines->where('state', RecordVocabulary::CLOCK_DATED)
+                : $subject->deadlines()->dated()->get();
+
+            return $dated->sortBy('due_on')->first()?->due_on?->toDateString();
         }
 
         if ($subject instanceof LegalCorrespondence) {
@@ -396,6 +401,8 @@ class Task extends Model
             LegalSourceChange::class => ['source'],
             LegalSourceVersion::class => ['source'],
             LegalObligation::class => ['rule'],
+            // A list asks each of them for its day.
+            ComplianceRecord::class => ['deadlines'],
             LegalAdviceReview::class => ['engagement'],
             LegalAdviceRequest::class => ['engagement'],
         ])]);

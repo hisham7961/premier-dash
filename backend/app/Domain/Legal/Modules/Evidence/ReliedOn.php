@@ -61,6 +61,7 @@ final class ReliedOn
             ->filter(static fn (LegalObligationEvidence $row): bool => $row->obligation !== null)
             ->map(static fn (LegalObligationEvidence $row): array => [
                 'key' => 'duty:'.$row->legal_obligation_id,
+                'record_kind' => null,
                 'sort' => 'A duty',
                 'sort_ar' => 'التزام',
                 'area' => null,
@@ -86,6 +87,8 @@ final class ReliedOn
 
         return [
             'key' => 'compliance:'.$row->id,
+            // Which register the entry is in, so a contract nobody has recorded yet can be told from one that is.
+            'record_kind' => $row->record?->kind,
             'sort' => $supported->sort,
             'sort_ar' => $supported->sortAr,
             'area' => $area?->label,

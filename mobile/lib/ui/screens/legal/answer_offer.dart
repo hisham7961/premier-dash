@@ -11,6 +11,7 @@ import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'adviser_pieces.dart' show engagementsOf;
 import 'paper_pieces.dart';
@@ -121,13 +122,7 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                   onPressed: busy ? null : () => _make(entity),
-                  child: busy
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                        )
-                      : Text(strings('assistant.offer.make')),
+                  child: busy ? const PressedMark() : Text(strings('assistant.offer.make')),
                 ),
                 if (_made)
                   Semantics(

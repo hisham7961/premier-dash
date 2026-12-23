@@ -175,6 +175,7 @@ final class FilingPresenter
         $carries = $document->made_from['carries'] ?? [];
         $may = ReportPackages::permits(ReportPackages::FILING, $reader, $carries);
         $lacks = $may ? null : ReportPackages::whatIsMissing(ReportPackages::FILING, $reader, $carries);
+        $reads = ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $carries);
         $outcome = FilingChecks::describe((string) $document->validation['outcome']);
         $class = ArtifactClass::label((string) $export?->artifact_class);
         $taxonomy = $document->taxonomy?->named();
@@ -202,7 +203,9 @@ final class FilingPresenter
                 'invented' => ($document->validation['invented'] ?? false) === true,
                 'checked_by' => $document->validation['validator'].' '.$document->validation['validator_version'],
                 // A finding can quote an amount.
-                'findings' => ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $carries) ? $document->validation['findings'] : null,
+                'findings' => $reads ? $document->validation['findings'] : null,
+                // The lines a document in a taxonomy does not report, and why not.
+                'left_out' => $reads ? ($document->validation['left_out'] ?? []) : null,
             ],
             'download_url' => $may && $export?->isDownloadable() === true
                 ? '/api/v1/legal/filings/documents/'.$document->id.'/download'
@@ -249,7 +252,7 @@ final class FilingPresenter
         return array_values(array_map(static function (array $line) use ($other, $why): array {
             if ($why !== null && FilingFacts::isATaxNumber($line['from'] ?? null)) {
                 return [
-                    ...array_diff_key($line, ['from' => true]), 'value' => null, 'required' => false, 'state' => 'withheld',
+                    ...array_diff_key($line, ['from' => true, 'first_day' => true, 'last_day' => true]), 'value' => null, 'required' => false, 'state' => 'withheld',
                     'state_label' => 'Kept back', 'state_label_ar' => 'محجوب', 'why' => $why['en'], 'why_ar' => $why['ar'], 'differs_from' => null,
                 ];
             }
@@ -258,8 +261,15 @@ final class FilingPresenter
             $differs = $beside !== null && [$beside['state'], $beside['value'], $beside['currency']] !== [$line['state'], $line['value'], $line['currency']];
             $standing = FilingLine::describe((string) $line['state']);
 
+            $days = static fn (string $locale): ?string => ($line['first_day'] ?? null) === null
+                ? null
+                : PeriodName::between((string) $line['first_day'], (string) $line['last_day'], $locale, within: true);
+
             return [
-                ...array_diff_key($line, ['from' => true]),
+                ...array_diff_key($line, ['from' => true, 'first_day' => true, 'last_day' => true]),
+                // Which days it is of, where they are not the filing's own: the year before, or the day before the first.
+                'days' => $days('en'),
+                'days_ar' => $days('ar'),
                 'state_label' => $standing['en'] ?? null,
                 'state_label_ar' => $standing['ar'] ?? null,
                 'differs_from' => $differs ? ['state' => $beside['state'], 'value' => $beside['value'], 'currency' => $beside['currency']] : null,

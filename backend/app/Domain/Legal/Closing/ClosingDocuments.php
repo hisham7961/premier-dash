@@ -62,7 +62,7 @@ final class ClosingDocuments
         }
 
         $row = ClosingDocument::query()->create([
-            'company_id' => $period->company_id,
+            ...$period->book()->columns(),
             'closing_period_id' => $period->id,
             'item_key' => $itemKey,
             'ai_attachment_id' => $file->id,
@@ -75,7 +75,7 @@ final class ClosingDocuments
             'item_key' => $itemKey,
             'sha256' => (string) $file->sha256,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$row, []];
     }
@@ -104,10 +104,12 @@ final class ClosingDocuments
             'item_key' => $document->item_key,
             'sha256' => $document->attachment?->sha256,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
-        // The row goes with the file. The model removes the bytes from the disk.
-        $document->attachment !== null ? $document->attachment->delete() : $document->delete();
+        $file = $document->attachment;
+        $document->delete();
+        // Off the disk as well, except where the malware scan set it aside.
+        $file?->letGo();
 
         return [true, []];
     }
@@ -139,7 +141,7 @@ final class ClosingDocuments
             return null;
         }
 
-        return $this->companies->isGranted((int) $row->company_id) || (int) $row->attached_by === (int) $reader->id
+        return $row->book()->isHeld() || (int) $row->attached_by === (int) $reader->id
             ? $row
             : null;
     }
@@ -147,7 +149,7 @@ final class ClosingDocuments
     /** Whether this reader may open the file: the company, and the grant every figure in it costs. */
     public function mayOpen(ClosingDocument $document, User $reader): bool
     {
-        return $this->companies->isGranted((int) $document->company_id)
+        return $document->book()->isHeld()
             && $reader->hasPermission(Permissions::FINANCE_VIEW)
             && $document->attachment?->stillReadableBy($this->companies->grantedIds()) === true;
     }
@@ -185,9 +187,11 @@ final class ClosingDocuments
             'bytes' => (int) $file?->bytes,
             'pages' => $file?->pages,
             // Whether its text could be read, and why not. A scan is kept either way.
-            'text_state' => (string) $file?->state,
+            'text_state' => (string) $file?->standing(),
             // A malware scan found something in it, so it is listed and not handed over.
             'set_aside' => (bool) $file?->isQuarantined(),
+            // A scanner is connected and has not looked at it yet, so it does not open either.
+            'awaits_a_scan' => (bool) $file?->awaitsAScan(),
             'sha256' => (string) $file?->sha256,
             'attached_by' => $document->attacher?->name,
             'attached_at' => $document->attached_at?->toIso8601String(),
@@ -199,7 +203,7 @@ final class ClosingDocuments
         $this->audit->log(self::DOWNLOADED, $document, [], [
             'closing_period_id' => (int) $document->closing_period_id,
             'sha256' => $document->attachment?->sha256,
-        ], $by, (int) $document->company_id);
+        ], $by, $document->book()->companyId);
     }
 
     /** What is on the disk is not the file that was attached. */
@@ -208,6 +212,6 @@ final class ClosingDocuments
         $this->audit->log(self::ALTERED, $document, [], [
             'closing_period_id' => (int) $document->closing_period_id,
             'problems' => [$problem],
-        ], $by, (int) $document->company_id);
+        ], $by, $document->book()->companyId);
     }
 }

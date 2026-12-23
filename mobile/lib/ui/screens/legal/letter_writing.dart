@@ -111,32 +111,6 @@ class _WritingScreenState extends State<WritingScreen> with Acts {
     });
   }
 
-  Future<void> _leave() async {
-    final strings = Strings.of(context);
-    final leaves = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        content: Text(strings('legal.letter.write.leave')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(strings('app.cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(strings('legal.letter.write.discard')),
-          ),
-        ],
-      ),
-    );
-    if (leaves != true || !mounted) return;
-
-    _changed.value = false;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Navigator.of(context).pop();
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -145,13 +119,7 @@ class _WritingScreenState extends State<WritingScreen> with Acts {
 
     return ValueListenableBuilder(
       valueListenable: _changed,
-      builder: (context, changed, page) => PopScope<Object>(
-        canPop: !changed,
-        onPopInvokedWithResult: (left, _) {
-          if (!left) _leave();
-        },
-        child: page!,
-      ),
+      builder: (context, changed, page) => AsksBeforeLeaving(changed: changed, child: page!),
       child: Scaffold(
         appBar: AppBar(
           title: ScreenTitle(w(widget.open.letter['replies_to_id'] == null ? 'titleOwn' : 'title')),

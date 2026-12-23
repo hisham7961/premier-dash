@@ -8,6 +8,9 @@ use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
+use App\Domain\Legal\Monitoring\TextComparisons;
+use App\Domain\Legal\Monitoring\UncomparedTexts;
+use App\Domain\Legal\Worded;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -83,8 +86,10 @@ final readonly class KnowledgeSearch
     private function law(array $words, string $today): array
     {
         $found = LegalSourceVersion::query()
+            ->select('legal_source_versions.*')
+            ->selectRaw('premier_text_is_verified(legal_source_versions.id) as is_verified')
             ->where('status', LegalSourceVersion::ACCEPTED)
-            ->with(['source.jurisdiction', 'source.authority'])
+            ->with(['source.jurisdiction', 'source.authority', 'lastComparison.comparer'])
             ->where(static function (Builder $query) use ($words): void {
                 foreach ($words as $word) {
                     $query->whereRaw("(coalesce(original_text, '') || ' ' || coalesce(translation, '') || ' ' || coalesce(article_section, '')) ~* ?", [$word]);
@@ -122,7 +127,14 @@ final readonly class KnowledgeSearch
                 'language' => $inTranslation ? $version->translation_language : $version->original_language,
                 // The words of the law, or somebody's rendering of them. Only one of the two binds.
                 'is_a_translation' => $inTranslation && $version->translation !== null,
-                'checked_by_a_person' => $version->verification_state === 'human_verified',
+                'checked_by_a_person' => (bool) $version->is_verified,
+                // The same fields under the same names as on the page of its source.
+                'is_verified' => (bool) $version->is_verified,
+                'comparison' => TextComparisons::told($version->lastComparison),
+                'worded' => ['verification_state' => Worded::of('verification', $version->is_verified ? $version->verification_state : UncomparedTexts::saidOf($version))],
+                'applicability_note' => $version->applicability_note,
+                'exceptions_note' => $version->exceptions_note,
+                'interpretation' => $version->interpretation,
             ];
         })->all();
     }

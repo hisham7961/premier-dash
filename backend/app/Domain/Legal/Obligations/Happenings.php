@@ -97,12 +97,12 @@ final class Happenings
      * The ends a renewal rule speaks of, on each licence or registration it is about.
      *
      * The day written on it, or, where no end is written, every time the rule's own cycle comes
-     * round since the day it was given: those of the last year and the next one.
+     * round since the day it was given: those since a day and the next one.
      *
      * @param  array<string, mixed>  $cycle  what the rule says: `RuleOutcome::RENEWAL_CYCLE`
      * @return list<Happening>
      */
-    public function endings(LegalEntity $entity, array $cycle, CarbonImmutable $asOf): array
+    public function endings(LegalEntity $entity, array $cycle, CarbonImmutable $asOf, CarbonImmutable $since): array
     {
         $found = [];
 
@@ -111,7 +111,7 @@ final class Happenings
                 ->whereNotNull('jurisdiction_id')->orderBy('id')->get();
 
             foreach ($rows as $row) {
-                foreach (self::ends($row->effective_to, $row->registered_on, $cycle, $asOf) as $day) {
+                foreach (self::ends($row->effective_to, $row->registered_on, $cycle, $asOf, $since) as $day) {
                     $found[] = new Happening(
                         DutyEvent::REGISTRATION_ENDING, $day, DutyEvent::REGISTRATION_ENDING.':'.$row->id,
                         (int) $row->jurisdiction_id, ['table' => 'legal_entity_registrations', 'id' => (int) $row->id], $row->tax_domain,
@@ -130,7 +130,7 @@ final class Happenings
 
             $end = LicencesOnRecord::endOf($licence);
 
-            foreach (self::ends($end, LicencesOnRecord::beginOf($licence), $cycle, $asOf) as $day) {
+            foreach (self::ends($end, LicencesOnRecord::beginOf($licence), $cycle, $asOf, $since) as $day) {
                 $found[] = new Happening(
                     DutyEvent::LICENCE_ENDING, $day,
                     DutyEvent::LICENCE_ENDING.':'.self::firstRowOf($licence, $end === null ? 'issued_on' : 'expires_on'),
@@ -147,7 +147,7 @@ final class Happenings
      * @param  array<string, mixed>  $cycle
      * @return list<CarbonImmutable>
      */
-    private static function ends(mixed $stated, mixed $since, array $cycle, CarbonImmutable $asOf): array
+    private static function ends(mixed $stated, mixed $given, array $cycle, CarbonImmutable $asOf, CarbonImmutable $from): array
     {
         $months = (int) ($cycle['every_months'] ?? 0);
 
@@ -155,12 +155,11 @@ final class Happenings
             return [self::day($stated)];
         }
 
-        if ($since === null || $months < 1) {
+        if ($given === null || $months < 1) {
             return [];
         }
 
-        $first = self::day($since);
-        $from = $asOf->subMonths(self::LOOKED_AT_FOR_MONTHS);
+        $first = self::day($given);
         // Counted from the first day each time, so that a licence given on the 31st does not slip
         // to the 28th for good after its first February.
         $round = max(1, intdiv((int) max(0, $first->diffInMonths($from)), $months));

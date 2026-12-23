@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\DependentsInReach;
 use App\Domain\Legal\JurisdictionRegistry;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
@@ -70,7 +71,7 @@ class JurisdictionController extends Controller
         }
 
         if ($request->boolean('active_only')) {
-            $query->where('is_active', true);
+            $query->inUse();
         }
 
         $rows = $query->orderBy('country_code')->orderBy('level')->orderBy('name')->get();
@@ -94,13 +95,11 @@ class JurisdictionController extends Controller
     {
         $row = Jurisdiction::query()
             ->with([
-                // `parent_id` must be selected: `lineage()` below walks `->parent` up the chain, and
-                // the first step lands on this eager-loaded row. Without `parent_id` on it, reading
-                // the next step raises `MissingAttributeException`, so every jurisdiction that has a
-                // parent answers 500. The remaining steps lazy-load a full row each; that is at most
-                // a few queries, because §6's registry is country, level, sub-level, zone deep and
-                // `lineage()` caps the walk regardless.
-                'parent:id,parent_id,code,level,name,name_ar,country_code',
+                // The whole row: `lineage()` walks `->parent` up the chain, and the walk also asks
+                // each step whether it is switched off. The remaining steps lazy-load a row each,
+                // which is at most a few queries, because the registry is country, level, sub-level,
+                // zone deep and `lineage()` caps the walk regardless.
+                'parent',
                 'children' => fn ($q) => $q->orderBy('level')->orderBy('name'),
                 'authorities' => fn ($q) => $q->with('sourceVersion.source')->orderBy('kind')->orderBy('name'),
             ])
@@ -114,6 +113,7 @@ class JurisdictionController extends Controller
 
         return response()->json([
             'data' => $this->present($row) + [
+                'switched_off' => self::switchedOff($row),
                 // Nearest first, this row included, so a client can render "Dubai · UAE" without a
                 // second request or a guess about depth.
                 'lineage' => array_map(
@@ -166,6 +166,7 @@ class JurisdictionController extends Controller
             'fiscal_year_start_month' => ['nullable', 'integer'],
             'fiscal_year_start_day' => ['nullable', 'integer'],
             'is_active' => ['nullable', 'boolean'],
+            'switched_off_because' => ['nullable', 'string', 'max:4000'],
             'notes' => ['nullable', 'string', 'max:4000'],
             // Accepted by the validator so that naming it reaches the registry's refusal rather than
             // being silently dropped by `validate()`.
@@ -191,7 +192,14 @@ class JurisdictionController extends Controller
         return response()->json(['data' => $this->present($row->fresh())], 201);
     }
 
-    public function update(Request $request, int $jurisdiction): JsonResponse
+    /**
+     * Correct what is on record about a place, or switch it off and on again.
+     *
+     * A place that is switched off brings nobody a new duty. That is a decision of its own, with a
+     * reason, so it stands on the trail under its own name. Once it is on again the companies there
+     * are gone through again, and the answer says how many.
+     */
+    public function update(Request $request, ReEvaluation $again, int $jurisdiction): JsonResponse
     {
         $row = Jurisdiction::query()->whereKey($jurisdiction)->first();
 
@@ -212,11 +220,14 @@ class JurisdictionController extends Controller
             'fiscal_year_start_month' => ['sometimes', 'nullable', 'integer'],
             'fiscal_year_start_day' => ['sometimes', 'nullable', 'integer'],
             'is_active' => ['sometimes', 'boolean'],
+            // Length and presence are the registry's to refuse, beside the switch they belong to.
+            'switched_off_because' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'coverage_status' => ['sometimes'],
         ]);
 
-        [$updated, $problems] = $this->registry->update($row, $data);
+        $wasInUse = $row->is_active !== false;
+        [$updated, $problems] = $this->registry->update($row, $data, $request->user());
 
         if ($updated === null) {
             return response()->json(
@@ -225,11 +236,28 @@ class JurisdictionController extends Controller
             );
         }
 
-        $this->audit->log('legal.jurisdiction.updated', $updated, array_keys($data), [
-            'code' => $updated->code,
-        ], $request->user());
+        $corrected = array_diff(array_keys($data), ['is_active', 'switched_off_because']);
+        $asked = 0;
 
-        return response()->json(['data' => $this->present($updated)]);
+        if ($corrected !== []) {
+            $this->audit->log('legal.jurisdiction.updated', $updated, array_values($corrected), [
+                'code' => $updated->code,
+            ], $request->user());
+        }
+
+        if ($wasInUse !== (bool) $updated->is_active) {
+            $this->audit->log($wasInUse ? 'legal.jurisdiction.switched_off' : 'legal.jurisdiction.switched_on', $updated, [], [
+                'code' => $updated->code,
+                ...($wasInUse ? ['because' => $updated->switched_off_because] : []),
+            ], $request->user());
+
+            $asked = $wasInUse ? 0 : $again->afterPlace($updated, $request->user());
+        }
+
+        return response()->json([
+            'data' => $this->present($updated) + ['switched_off' => self::switchedOff($updated)],
+            'meta' => ['entities_asked_again' => $asked],
+        ]);
     }
 
     /**
@@ -275,12 +303,12 @@ class JurisdictionController extends Controller
     {
         return response()->json([
             'data' => LegalAuthority::query()
-                ->with(['jurisdiction:id,code,name,name_ar', 'sourceVersion.source'])
+                ->with(['jurisdiction:id,code,level,country_code,name,name_ar', 'sourceVersion.source'])
                 ->orderBy('jurisdiction_id')
                 ->orderBy('name')
                 ->get()
                 ->map(fn (LegalAuthority $authority): array => $this->presentAuthority($authority) + [
-                    'jurisdiction' => $authority->jurisdiction?->only(['id', 'code', 'name', 'name_ar']),
+                    'jurisdiction' => $authority->jurisdiction?->only(['id', 'code', 'level', 'country_code', 'name', 'name_ar']),
                 ])
                 ->all(),
         ]);
@@ -406,6 +434,24 @@ class JurisdictionController extends Controller
             ->where('jurisdiction_id', $jurisdiction)
             ->whereKey($authority)
             ->first();
+    }
+
+    /**
+     * Who switched the place off, when and why, or null where it is in use. One that lies in a place
+     * that was switched off names that place.
+     *
+     * @return ?array{at: ?string, by: ?string, because: ?string, with: ?array{id: int, name: string, name_ar: ?string}}
+     */
+    private static function switchedOff(Jurisdiction $place): ?array
+    {
+        $with = $place->switchedOffWith();
+
+        return $with === null ? null : [
+            'at' => $with->switched_off_at?->toIso8601String(),
+            'by' => $with->switchedOffBy?->name,
+            'because' => $with->switched_off_because,
+            'with' => $with->is($place) ? null : ['id' => (int) $with->id, 'name' => (string) $with->name, 'name_ar' => $with->name_ar],
+        ];
     }
 
     /** @return array<string, mixed> */

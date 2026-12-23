@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
@@ -135,11 +136,14 @@ final class RuleOutcome
      * the one that does: `rolling_6_months`, `rolling_24_months`. One spelling for each length, so
      * two packs that mean the same window still say the same word. {@see self::isPeriod()} knows both.
      *
+     * A `quarter` is one of the calendar's and a `fiscal_quarter` one of the company's own financial
+     * year. A law that means the one and is written down as the other dates every return wrongly.
+     *
      * @var list<string>
      */
     public const PERIODS = [
         'day', 'month', 'quarter', 'half_year', 'year',
-        'rolling_12_months', 'calendar_year', 'fiscal_year', 'since_inception', 'per_transaction',
+        'rolling_12_months', 'calendar_year', 'fiscal_year', 'fiscal_quarter', 'fiscal_half_year', 'since_inception', 'per_transaction',
     ];
 
     /** The longest a window may look back, in months. A longer one is a mistyped number. */
@@ -596,7 +600,7 @@ final class RuleOutcome
             'rule_key' => is_string($value) && mb_strlen($value) <= 96 && preg_match(self::KEY_SHAPE, $value) === 1 ? [] : $wrong,
             // The catalogue is closed and pure, so this one is checked for real rather than for
             // shape: a figure nothing computes is a threshold nothing can test.
-            'derived_key' => is_string($value) && DerivedFigure::exists($value) ? [] : $wrong,
+            'derived_key' => is_string($value) && (DerivedFigure::exists($value) || DealingFigure::isALimit($value)) ? [] : $wrong,
             'product_subject' => in_array($value, ProductRequirement::SUBJECTS, true) ? [] : $wrong,
             'product_requirement' => in_array($value, ProductRequirement::REQUIREMENTS, true) ? [] : $wrong,
             'cross_border_question' => in_array($value, CrossBorderVocabulary::QUESTIONS, true) ? [] : $wrong,
@@ -628,6 +632,13 @@ final class RuleOutcome
             if ($has($figure) && ! $has('unit')) {
                 $problems[] = 'needs_a_unit:'.$figure;
             }
+        }
+
+        if ($kind === self::REGISTRATION_THRESHOLD && is_string($outcome['measures'] ?? null) && is_string($outcome['unit'] ?? null)
+            && ($outcome['unit'] === 'count' ? ! DealingFigure::isANumber($outcome['measures']) : DealingFigure::isANumber($outcome['measures']) || ! str_starts_with($outcome['unit'], 'currency:'))) {
+            // Two hundred sales and two hundred dollars are different limits, and no figure could be
+            // held against one written in the other's unit.
+            $problems[] = 'the_unit_is_not_what_is_measured:registration_threshold';
         }
 
         if ($kind === self::PENALTY && ! $has('amount') && ! $has('rate')) {

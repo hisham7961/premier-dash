@@ -112,6 +112,17 @@ final readonly class ReEvaluation
         );
     }
 
+    /** A place was switched on again, so what its rules ask is put to the companies there once more. */
+    public function afterPlace(Jurisdiction $place, User $by): int
+    {
+        return $this->ask(
+            $this->entitiesUnder((int) $place->id),
+            LegalMonitoringRun::BY_RULE,
+            'place:'.$place->id.':'.Str::ulid(),
+            $by,
+        );
+    }
+
     /** @return list<int> */
     private function entitiesUnder(int $jurisdictionId, bool $withADateThatCanMove = false): array
     {

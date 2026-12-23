@@ -12,6 +12,7 @@ use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\PeriodName;
+use App\Domain\Support\ReadOnce;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -69,14 +70,14 @@ final class EntityBooks
      */
     public static function verifiedCompanies(LegalEntity $entity): array
     {
-        return DB::table('legal_entity_companies')
+        return ReadOnce::of('companies of '.$entity->id, static fn (): array => DB::table('legal_entity_companies')
             ->where('legal_entity_id', $entity->id)
             ->where('link_state', 'verified')
             ->distinct()
             ->pluck('company_id')
             ->map(intval(...))
             ->values()
-            ->all();
+            ->all());
     }
 
     /** One of those companies, for what their currency was worth on a day; null where there is none. */
@@ -142,6 +143,10 @@ final class EntityBooks
      */
     public static function ratesOf(array $companies, string $currency): ?int
     {
+        if ($companies === []) {
+            return null;
+        }
+
         $id = DB::table('companies')
             ->whereIn('id', $companies)
             ->orderByRaw('case when upper(currency_code) = ? then 0 else 1 end', [strtoupper($currency)])
@@ -293,9 +298,9 @@ final class EntityBooks
         if (self::anyNeverRead($companies, $what)) {
             return Metric::unavailable(
                 Unavailable::NEVER_SYNCED,
-                $called['en'].' have never been read from Odoo for these books.',
+                $called['en'].' have never been read from Odoo in full for these books.',
                 [],
-                'لم تُقرأ '.$called['ar'].' لهذه الدفاتر من أودو قط.',
+                'لم تكتمل قط قراءة '.$called['ar'].' لهذه الدفاتر من أودو.',
             );
         }
 
@@ -348,7 +353,8 @@ final class EntityBooks
 
     /**
      * Whether some of these books were never read. A record that is here proves a reading, whether or
-     * not anything still says when.
+     * not anything still says when, unless a first reading is on record that has not come to its end:
+     * then it is one of those that have arrived so far.
      *
      * @param  list<int>  $companies
      */
@@ -356,17 +362,20 @@ final class EntityBooks
     {
         $step = self::READ_IN[$what][0];
 
+        $onRecord = static fn ($read) => $read
+            ->from('sync_checkpoints as s')
+            ->where('s.step_key', $step)
+            ->whereColumn('s.odoo_connection_id', 'c.odoo_connection_id')
+            ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id'));
+
         return DB::table('companies as c')
             ->whereIn('c.id', $companies)
-            ->whereNotExists(static fn ($held) => $held
-                ->from($step.' as held')
-                ->whereColumn('held.company_id', 'c.id'))
-            ->whereNotExists(static fn ($read) => $read
-                ->from('sync_checkpoints as s')
-                ->where('s.step_key', $step)
-                ->whereNotNull('s.last_success_at')
-                ->whereColumn('s.odoo_connection_id', 'c.odoo_connection_id')
-                ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id')))
+            ->where(static fn ($unproven) => $unproven
+                ->whereNotExists(static fn ($held) => $held
+                    ->from($step.' as held')
+                    ->whereColumn('held.company_id', 'c.id'))
+                ->orWhereExists($onRecord))
+            ->whereNotExists(static fn ($read) => $onRecord($read)->whereNotNull('s.last_success_at'))
             ->exists();
     }
 

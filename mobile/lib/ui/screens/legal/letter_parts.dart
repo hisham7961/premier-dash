@@ -23,6 +23,7 @@ import 'letter_acts.dart';
 import 'letter_screen.dart';
 import 'letter_words.dart';
 import 'paper_pieces.dart';
+import 'work_pieces.dart';
 
 /// One letter while its page is open, and what its reader may do there.
 class OpenLetter {
@@ -121,6 +122,20 @@ class LetterDeadline extends LetterPart {
           'date': period['from'] == null ? '' : day(context, period['from']),
         });
 
+    // Where the period runs in working days: what counting it passed over, or what nobody has on record
+    // yet, and the day it ends on by what is on record now.
+    final working = mapOrNull(period?['working']);
+    final ends = working?['ends_on'];
+
+    String? offDays(Json? working) => working == null || working['missing'] != null
+        ? null
+        : together(strings, [
+            if (working['weekend_days'] case final int weekend when weekend > 0)
+              strings.plural('legal.letter.deadline.weekendDays', weekend),
+            for (final off in rowsOf(working['holidays']))
+              '${named(inLanguage(strings, off['name'], off['name_ar']) ?? '')} (${day(context, off['on'])})',
+          ]);
+
     return LeadFigure(
       label: w(context, switch (days) {
         null || 0 => 'deadline.title',
@@ -176,6 +191,15 @@ class LetterDeadline extends LetterPart {
             if (passages.length > 1) w(context, 'deadline.several'),
             if (period != null) from(period),
             if (period?['day_type'] == 'unstated') w(context, 'deadline.unsure'),
+            if (offDays(working) case final days? when days.isNotEmpty)
+              w(context, 'deadline.passedOver', {'days': days}),
+            if (mapOrNull(working?['missing']) case final missing?)
+              w(context, 'deadline.missing.${missing['what']}', {
+                'place': named(nameOf(strings, letter['jurisdiction']) ?? ''),
+                'year': '${missing['year'] ?? ''}',
+              }),
+            if (!finished && on != null && ends != null && ends != on)
+              w(context, 'deadline.countsOtherwise', {'date': day(context, ends)}),
             if (on != null && deadline['zone'] != null)
               w(context, 'deadline.zone', {
                 'zone': named(nameOf(strings, letter['jurisdiction']) ?? deadline['zone']),
@@ -456,24 +480,31 @@ class LetterTasks extends LetterPart {
             task['completion_note'],
           ].nonNulls)
             Text(named(words), style: theme.textTheme.bodyMedium),
-        if (mayFinish && !masked && !settled)
+        if (!settled)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: ActRow([
-              RecordAct.asking(
-                w(context, 'tasks.finish'),
-                () => finishWorkSheet(
-                  strings,
-                  title: w(context, 'tasks.finish'),
-                  body: w(context, 'tasks.finishBody'),
-                  action: w(context, 'tasks.finish'),
-                  desk: open.desk,
-                  words: open.words.papers,
-                  needed: true,
-                  send: (told) => open.desk.papers.finishTask(open.id, idOf(task['id']), told),
+              if (mayFinish && !masked)
+                RecordAct.asking(
+                  w(context, 'tasks.finish'),
+                  () => finishWorkSheet(
+                    strings,
+                    title: w(context, 'tasks.finish'),
+                    body: w(context, 'tasks.finishBody'),
+                    action: w(context, 'tasks.finish'),
+                    desk: open.desk,
+                    words: open.words.papers,
+                    needed: true,
+                    send: (told) => open.desk.papers.finishTask(open.id, idOf(task['id']), told),
+                  ),
                 ),
+              handOn(
+                strings,
+                open.desk.auth,
+                task['hand_on'],
+                title: masked ? null : '${task['title'] ?? ''}',
               ),
-            ]),
+            ], done: (answer) => workDone(context, answer)),
           ),
       ],
     );

@@ -149,7 +149,7 @@ const textTone = { draft: 'neutral', approved: 'positive', withdrawn: 'neutral' 
       </StandingLead>
 
       <CaseFollows :record="recall" :may-write="auth.can('legal.manage_documents')" :prepare="(body) => api.addToRecall(id, 'letters', body)" />
-      <CaseWork :title="t('legal.products.recalls.work')" :tasks="recall.tasks" :may-write="mayWrite" :opening="opening === 'task'" @add="addTask" />
+      <CaseWork :title="t('legal.products.recalls.work')" :tasks="recall.tasks" :may-write="mayWrite" :opening="opening === 'task'" @add="addTask" @done="resource.load()" />
 
       <PageSection :title="t('legal.products.recalls.texts')" :subtitle="inLocale(recall, 'transmission_note', locale)">
         <template v-if="mayWrite" #actions>

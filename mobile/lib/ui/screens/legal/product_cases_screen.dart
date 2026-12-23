@@ -332,6 +332,7 @@ class ProductRecallScreen extends StatelessWidget {
         CaseWork(
           said('work'),
           rowsOf(recall['tasks']),
+          auth: auth,
           add: mayWrite(recall)
               ? () => workSheet(
                   context,
@@ -744,6 +745,7 @@ class ProductReportScreen extends StatelessWidget {
         CaseWork(
           said('work'),
           rowsOf(report['tasks']),
+          auth: auth,
           add: mayWork(report)
               ? () => workSheet(
                   context,

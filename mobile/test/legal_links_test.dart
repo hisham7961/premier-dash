@@ -201,6 +201,7 @@ void main() {
       '/legal/entities/7/from-file/duties',
       '/legal/onboarding/7',
       '/legal/onboarding/7/ownership',
+      '/legal/documents/41/redacted-copy?entity=7',
     ]) {
       expect(
         legalRecord(Uri.parse(address), auth, FiltersController()),

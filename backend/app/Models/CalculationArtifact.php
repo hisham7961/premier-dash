@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Support\CalculationArtifacts;
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\KeptOverOneBook;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class CalculationArtifact extends Model
 {
     use CompanyScoped;
+    use KeptOverOneBook;
 
     public $timestamps = false;
 

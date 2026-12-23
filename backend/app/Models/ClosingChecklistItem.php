@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Legal\Closing\ChecklistItem;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\KeptOverOneBook;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -32,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ClosingChecklistItem extends Model
 {
     use CompanyScoped;
+    use KeptOverOneBook;
 
     protected $table = 'legal_closing_checklist_items';
 

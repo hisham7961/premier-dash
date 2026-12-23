@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Notifications;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Models\Notification;
@@ -59,6 +60,14 @@ final class NoticeAccess
 
         foreach (self::typesOpenForSome($user) as $type => $where) {
             $readable->where(static fn (Builder $one): Builder => $one->where('type', '<>', $type)->orWhereIn('company_id', $where));
+        }
+
+        // The alert that names an Odoo account is for whoever may know of that account now.
+        if (! $user->is_owner) {
+            $readable->where(static fn (Builder $one): Builder => $one
+                ->where('type', '<>', NotificationTypes::SYNC_FAILING)
+                ->orWhereNull('data->odoo_connection_id')
+                ->orWhereIn('data->odoo_connection_id', array_map(strval(...), CompanyContext::accountsKnownTo($user))));
         }
 
         return $readable;

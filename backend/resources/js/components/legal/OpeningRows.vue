@@ -12,12 +12,14 @@ defineProps({
     /** `{ key, name, about?, state?, tone?, aside?, open? }`: `state` is the word on the chip. */
     rows: { type: Array, required: true },
 });
+/** The row, each time it is opened: for one whose content is worth asking for only then. */
+defineEmits(['opened']);
 </script>
 
 <template>
   <ul class="opening">
     <li v-for="row in rows" :key="row.key">
-      <details :open="row.open || undefined">
+      <details :open="row.open || undefined" @toggle="$event.target.open && $emit('opened', row)">
         <summary>
           <span class="opening__what">
             <span class="opening__name"><bdi>{{ row.name }}</bdi></span>

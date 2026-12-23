@@ -2,6 +2,7 @@
 /* Who has what to do about a report of harm, a recall or a market's file, and by when. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import HandOn from '../work/HandOn.vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -15,7 +16,7 @@ defineProps({
     mayWrite: { type: Boolean, default: false },
     opening: { type: Boolean, default: false },
 });
-defineEmits(['add']);
+defineEmits(['add', 'done']);
 
 const { t, locale } = useI18n();
 const columns = computed(() => [
@@ -39,7 +40,10 @@ const TONES = { done: 'positive', blocked: 'warning', cancelled: 'neutral' };
         <bdi v-else>{{ row.title }}</bdi>
         <span v-if="row.detail" class="under"><bdi>{{ row.detail }}</bdi></span>
       </template>
-      <template #cell-responsible="{ value }"><bdi>{{ value }}</bdi></template>
+      <template #cell-responsible="{ row, value }">
+        <bdi>{{ value ?? t('legal.duty.work.unheld') }}</bdi>
+        <HandOn :work="row.hand_on" :title="row.title" @done="$emit('done')" />
+      </template>
       <template #cell-target_on="{ value }">{{ value ? formatDate(value, locale) : t('legal.shared.notRecorded') }}</template>
       <template #cell-state="{ value }"><StatusChip :tone="TONES[value] ?? 'info'" :label="t(`legal.products.recalls.taskState.${value}`)" /></template>
     </DataTable>

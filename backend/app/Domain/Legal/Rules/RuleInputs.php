@@ -33,7 +33,8 @@ use Brick\Math\Exception\MathException;
  * the answer comes from one of five places. `fact` reads a dated row in `legal_entity_facts` under
  * a declared `LegalFactKey`. `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
  * `DerivedFigures`, naming which figure it means with a `derived_key` from that catalogue, which
- * window with a `period` and, for a figure that is of one country, which with a `country`. `supplied` is given by the caller, which
+ * window with a `period` and, for a figure that is of one country or of one state, which with a `country`
+ * or a `state`. `supplied` is given by the caller, which
  * is what a simulator does. `sale` is a property of the sale being taxed, read off the mirror
  * under a declared `SaleAttribute`, which is how a rate rule asks what was sold. `record` is a
  * field of one recorded row - a product's file in a market, a supply that crosses a border - under
@@ -237,7 +238,7 @@ final class RuleInputs
         }
 
         $problems = [];
-        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'record_key', 'derived_key', 'country', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit'];
+        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'record_key', 'derived_key', 'country', 'state', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit'];
 
         if (array_diff(array_keys($spec), $known) !== []) {
             $problems[] = 'unknown_keys:'.$name;
@@ -343,12 +344,15 @@ final class RuleInputs
                 // A share of an entity is a percentage, and a rule comparing it with anything else
                 // could never be answered.
                 $problems[] = 'an_ownership_figure_is_a_percentage:'.$name;
+            } elseif (is_string($key) && DealingFigure::isANumber($key) && ($type !== self::DECIMAL || ($spec['unit'] ?? null) !== 'count')) {
+                // The same for how many sales there were: a sum of money is never compared with it.
+                $problems[] = 'a_number_of_sales_is_counted:'.$name;
             }
         } elseif (array_key_exists('derived_key', $spec)) {
             $problems[] = 'derived_key_without_a_derived_source:'.$name;
         }
 
-        $problems = array_merge($problems, self::problemsWithCountry($name, $spec, (string) $source));
+        $problems = array_merge($problems, self::problemsWithPlace($name, $spec, (string) $source));
 
         $problems = array_merge($problems, self::problemsWithReading($name, $spec, $type, (string) $source));
 
@@ -367,25 +371,33 @@ final class RuleInputs
     }
 
     /**
-     * Whether a figure that is of one country says which, and nothing else names one.
+     * Whether a figure that is of one country or of one state says which, and nothing else names one.
      *
-     * On any other input a country would be taken by its author to narrow it, and nothing would.
+     * On any other input a place would be taken by its author to narrow it, and nothing would. Whether
+     * a state is on the register is asked where a rule is written, which can look it up.
      *
      * @param  array<string, mixed>  $spec
      * @return list<string>
      */
-    private static function problemsWithCountry(string $name, array $spec, string $source): array
+    private static function problemsWithPlace(string $name, array $spec, string $source): array
     {
-        $key = $spec['derived_key'] ?? null;
-        $needed = $source === self::FROM_DERIVED && is_string($key) && DealingFigure::namesACountry($key);
+        $key = $source === self::FROM_DERIVED && is_string($spec['derived_key'] ?? null) ? $spec['derived_key'] : '';
+        $problems = [];
 
-        if (! $needed) {
-            return array_key_exists('country', $spec) ? ['unknown_keys:'.$name] : [];
+        foreach ([
+            'country' => [DealingFigure::namesACountry($key), '/^[A-Z]{2}$/', 'not_a_country_code'],
+            'state' => [DealingFigure::namesAState($key), '/^[A-Z0-9][A-Z0-9._-]{0,47}$/', 'not_a_state_on_the_register'],
+        ] as $field => [$isNeeded, $shape, $problem]) {
+            $given = $spec[$field] ?? null;
+
+            if (! $isNeeded && array_key_exists($field, $spec)) {
+                $problems[] = 'unknown_keys:'.$name;
+            } elseif ($isNeeded && (! is_string($given) || preg_match($shape, $given) !== 1)) {
+                $problems[] = $problem.':'.$name;
+            }
         }
 
-        $country = $spec['country'] ?? null;
-
-        return is_string($country) && preg_match('/^[A-Z]{2}$/', $country) === 1 ? [] : ['not_a_country_code:'.$name];
+        return $problems;
     }
 
     /**

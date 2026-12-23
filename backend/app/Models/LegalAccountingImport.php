@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -77,6 +78,12 @@ class LegalAccountingImport extends Model
     public function entries(): HasMany
     {
         return $this->hasMany(LegalAccountingEntry::class)->orderBy('line');
+    }
+
+    /** The line of an entry somebody typed that stands on one side of it: `debit` or `credit`. */
+    public function lineOn(string $side): ?LegalAccountingEntry
+    {
+        return $this->entries->first(static fn (LegalAccountingEntry $line): bool => ! BigDecimal::of((string) $line->{$side})->isZero());
     }
 
     public function evidenceDocument(): BelongsTo

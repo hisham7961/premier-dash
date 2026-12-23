@@ -31,6 +31,7 @@ import 'duty_screen.dart';
 import 'engagement_screen.dart';
 import 'entity_access_screen.dart';
 import 'entity_file_screen.dart';
+import 'everybodys_work_screen.dart';
 import 'executive_review_screen.dart';
 import 'executive_reviews_screen.dart';
 import 'expansion_study_screen.dart';
@@ -55,6 +56,7 @@ import 'pricing_file_screen.dart';
 import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
 import 'product_markets_screen.dart';
+import 'redacted_copy_screen.dart';
 import 'risk_screen.dart';
 import 'risks_screen.dart';
 import 'rule_version_screen.dart';
@@ -79,6 +81,7 @@ final _life = RegExp(r'^/legal/entities/(\d+)/lifecycle$');
 final _fromFile = RegExp(r'^/legal/entities/(\d+)/from-file(?:/(\w+))?$');
 final _entering = RegExp(r'^/legal/onboarding/(\d+)(?:/(\w+))?$');
 final _engagement = RegExp(r'^/legal/advisors/(\d+)/engagements/(\d+)$');
+final _redacting = RegExp(r'^/legal/documents/(\d+)/redacted-copy$');
 
 /// How a figure was worked out states the rule's side of it and the books', so it takes both.
 bool _readsWorkings(AuthController auth) => const [
@@ -119,6 +122,9 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   // A list that opens on the one row the link was about.
   if (asked('task') case final task? when address.path == LegalModule.inbox.address) {
     return InboxScreen(auth: auth, filters: filters, task: task);
+  }
+  if (address.path == '${LegalModule.inbox.address}/everybody') {
+    return EverybodysWorkScreen(auth: auth, filters: filters);
   }
   if (asked('request') case final request? when address.path == LegalModule.approvals.address) {
     return ApprovalsScreen(auth: auth, filters: filters, request: request);
@@ -225,6 +231,17 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
 
   if (_entering.firstMatch(address.path) case final match?) {
     return OnboardingStepsScreen.of(auth, filters, int.parse(match[1]!), step: match[2]);
+  }
+
+  if (_redacting.firstMatch(address.path)?[1] case final paper? when entity != null) {
+    return inItsRow(
+      entity,
+      LegalModule.documents,
+      (row) => RedactedCopyScreen(
+        desk: Desk(auth: auth, filters: filters, entity: row),
+        id: int.parse(paper),
+      ),
+    );
   }
 
   // Two numbers: whose engagement it is, and which.

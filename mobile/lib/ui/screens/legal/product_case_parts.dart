@@ -23,6 +23,7 @@ import 'duty_pieces.dart' show StatusWord;
 import 'legal_links.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'work_pieces.dart';
 
 const _settled = {'compliant', 'not_applicable'};
 const _letterSignals = {
@@ -156,10 +157,11 @@ class CaseFollows extends StatelessWidget {
 
 /// Who has what to do about a report of harm, a recall or a market's file, and by when.
 class CaseWork extends StatelessWidget {
-  const CaseWork(this.title, this.tasks, {super.key, required this.add});
+  const CaseWork(this.title, this.tasks, {super.key, required this.auth, required this.add});
 
   final String title;
   final List<Json> tasks;
+  final AuthController auth;
 
   /// The sheet that gives somebody work. Null where this reader gives none.
   final Widget Function()? add;
@@ -187,9 +189,16 @@ class CaseWork extends StatelessWidget {
             lines: [
               if (task['detail'] != null) named(task['detail']),
               inTurn([
-                named(task['responsible']),
+                task['responsible'] == null
+                    ? strings('legal.duty.work.unheld')
+                    : named(task['responsible']),
                 if (task['target_on'] case final String on) '${said('dueOn')} ${formats.date(on)}',
               ]),
+            ],
+            children: [
+              ActRow([
+                handOn(strings, auth, task['hand_on'], title: task['title'] as String?),
+              ], done: (answer) => workDone(context, answer)),
             ],
           ),
       ],

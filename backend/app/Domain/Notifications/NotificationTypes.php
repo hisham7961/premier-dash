@@ -90,8 +90,36 @@ final class NotificationTypes
 
     public const SECURITY_EVENT = 'security_event';
 
+    /** The malware scan found something in a file, or stopped answering. */
+    public const MALWARE_SCAN = 'malware_scan';
+
     /** Somebody is being let back into their account: opened, used, over. */
     public const ACCOUNT_RECOVERY = 'account_recovery';
+
+    /**
+     * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
+     *
+     * They wait while the books of the companies they are about are being read for the first time. One
+     * whose dataset Odoo never gave goes on waiting for that dataset alone. Those without a dataset are
+     * worked out of the figures, and each figure says by itself what was never read.
+     *
+     * Every other alert rests on what people recorded, on the law or on this platform, or looks at the
+     * books and says what it could not look at. None of those waits.
+     *
+     * @var array<string, list<string>>
+     */
+    public const READ_FROM_ODOO = [
+        self::LARGE_ORDER => ['sales_orders'],
+        self::LARGE_PAYMENT => ['payments'],
+        self::OVERDUE_INVOICE => ['invoices'],
+        self::LOW_STOCK => ['products', 'locations', 'quants'],
+        self::EXPIRING_STOCK => ['products', 'locations', 'lots', 'quants'],
+        self::TARGET_REACHED => [],
+        self::TARGET_AT_RISK => [],
+        self::BUDGET_OVERSPENT => [],
+        self::DAILY_SUMMARY => [],
+        self::EXECUTIVE_BRIEF => [],
+    ];
 
     /**
      * `escalates_to` is the permission a person needs to be told the second time, when nobody
@@ -487,6 +515,17 @@ final class NotificationTypes
                 'description_ar' => 'دخول من جهاز جديد، أو حساب مقفل، أو تغيير في من يرى ماذا.',
                 'push_body' => 'Something changed in account security.',
                 'push_body_ar' => 'حدث تغيير يخص أمان الحسابات.',
+            ],
+            self::MALWARE_SCAN => [
+                'name' => 'Malware scan',
+                'name_ar' => 'فحص البرمجيات الخبيثة',
+                'permission' => Permissions::ADMIN_DECIDE_FILES,
+                'configurable' => false,
+                'thresholds' => [],
+                'description' => 'Something was found in an uploaded file, or the scanner stopped answering, so that new files cannot be opened.',
+                'description_ar' => 'عُثر على شيء في ملف مرفوع، أو توقّف الفاحص عن الاستجابة فلا يمكن فتح الملفات الجديدة.',
+                'push_body' => 'The malware scan needs somebody to look at it.',
+                'push_body_ar' => 'فحص البرمجيات الخبيثة يحتاج إلى من ينظر فيه.',
             ],
             self::ACCOUNT_RECOVERY => [
                 'name' => 'Account recovery',

@@ -57,10 +57,8 @@ final class PaperWatcher implements Watcher
             ->saw(new Sighting(self::NO_PROOF, Sighting::records('legal_obligation', $unproved), link: '/legal/status'))
             ->saw(new Sighting(self::RAN_OUT, Sighting::records('legal_document', $ranOut), link: '/legal/documents'));
 
-        foreach ($at->companyIds as $company) {
-            $asked = ClosingBlocker::query()
-                ->withoutGlobalScope(CompanyScope::class)
-                ->where('company_id', $company)
+        foreach ($at->books() as $book) {
+            $asked = $book->narrow(ClosingBlocker::query()->withoutGlobalScope(CompanyScope::class))
                 ->outstanding()
                 ->orderBy('id')
                 ->pluck('id');
@@ -68,7 +66,7 @@ final class PaperWatcher implements Watcher
             $seen->saw(new Sighting(
                 self::CLOSE_WAITS,
                 Sighting::records('closing_blocker', $asked),
-                $company,
+                $book->companyId,
                 [Permissions::FINANCE_VIEW],
                 '/legal/closing',
             ));

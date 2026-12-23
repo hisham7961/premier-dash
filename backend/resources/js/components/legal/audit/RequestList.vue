@@ -3,6 +3,7 @@
  * What has already been asked for about a finding, how far whoever has it has got, and once it is
  * done what was done and the paper that shows it.
  */
+import HandOn from '../work/HandOn.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -15,7 +16,7 @@ defineProps({
     /** The legal entity whose papers can show the work was done. */
     entity: { type: Number, default: null },
 });
-defineEmits(['finish']);
+defineEmits(['finish', 'changed']);
 
 const { t, locale } = useI18n();
 const TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning', done: 'positive', cancelled: 'neutral' };
@@ -51,7 +52,10 @@ const where = (task) => (task.completed_at
             <bdi>{{ titleOf(request.task.completion_document, locale) ?? t('legal.document.nameWithheld') }}</bdi>
           </router-link>
         </p>
-        <UiButton v-if="request.task.may_finish" class="asked__finish" size="sm" @click="$emit('finish', request.task)">{{ t('legal.audit.finding.finish') }}</UiButton>
+        <div v-if="request.task.may_finish || request.task.hand_on" class="asked__acts">
+          <UiButton v-if="request.task.may_finish" size="sm" @click="$emit('finish', request.task)">{{ t('legal.audit.finding.finish') }}</UiButton>
+          <HandOn :work="request.task.hand_on" :title="request.withheld ? null : request.note" @done="$emit('changed')" />
+        </div>
       </template>
     </li>
   </ul>
@@ -67,5 +71,5 @@ const where = (task) => (task.completed_at
 .asked__by, .asked__paper { font-size: 13px; color: var(--text-muted); }
 .asked__task { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block-start: 6px; font-size: 13px; color: var(--text-muted); }
 .asked__paper a { font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
-.asked__finish { margin-block-start: 8px; }
+.asked__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
 </style>
