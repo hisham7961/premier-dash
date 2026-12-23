@@ -317,18 +317,30 @@ final class SupposedChanges
     }
 
     /**
-     * The costs the answer lists for this place. What is paid on leaving is no cost of coming.
+     * The costs the answer lists for this place. What is paid on leaving is no cost of coming, and
+     * where its amount is known it is said that it was not taken off.
      *
      * @param  array<string, mixed>  $outcome
      */
     private function listed(array $outcome, SupposedChange $change): void
     {
         foreach ($outcome['costs']['items'] ?? [] as $item) {
-            if ($item['jurisdiction_id'] !== $change->place || $item['paid'] === ScenarioCosts::ON_LEAVING) {
+            if ($item['jurisdiction_id'] !== $change->place) {
                 continue;
             }
 
             $amount = SupposedAmount::read($item['amount']);
+
+            if ($item['paid'] === ScenarioCosts::ON_LEAVING) {
+                if ($amount->isKnown()) {
+                    $change->note(
+                        $item['label'].' is listed with the costs and is not taken off here, because whether this change needs it is not settled.',
+                        $item['label_ar'].' مذكورة مع التكاليف ولا تُطرح هنا، لأنه لم يُبَتّ في حاجة هذا التغيير إليها.',
+                    );
+                }
+
+                continue;
+            }
 
             // A cost this reader may not see is there, and says so itself.
             if (! $amount->isKnown() && $item['amount']->reason !== Unavailable::NOT_PERMITTED) {

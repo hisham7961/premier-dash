@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Models\CurrencyRate;
+use App\Models\ExpansionFact;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -208,6 +209,15 @@ final class ScenarioEffectTest extends TestCase
         self::assertSame(['1500.000', '600.000', '-900.000'], $this->amounts($change, 'tax'));
         self::assertSame(['0.000', '-500.000', '-900.000', '400.000'], $this->changes($change));
         self::assertSame('900.000', $change['later']['left']['value']);
+
+        // What somebody read about winding a company up there is listed, and not taken for a cost of the change.
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $this->home->id, 'dimension' => 'dissolution', 'statement' => 'What winding up a company costs.', 'statement_ar' => 'تكلفة تصفية شركة.',
+            'amount_low' => '1200', 'amount_high' => '1200', 'currency' => 'KWD', 'as_of' => '2026-04-01', 'provenance' => 'observed', 'needs_expert_verification' => true, 'recorded_at' => now(),
+        ]);
+        $read = $this->part($this->answered($planner, LegalScenarioType::STRUCTURE_CHANGE, $asked, $about, self::ALL), 'company');
+        self::assertSame($this->changes($change), $this->changes($read));
+        self::assertStringContainsString('Dissolution is listed with the costs and is not taken off here', implode(' ', array_column($read['notes'], 'en')));
 
         // A turnover with no costs beside it is no other profit. The books are read, and what is missing is asked for.
         $half = $this->answered($planner, LegalScenarioType::STRUCTURE_CHANGE, [...$asked, 'supposed_turnover' => '30000'], $about, self::ALL);
