@@ -671,6 +671,59 @@ void main() {
       expect(recorded.containsKey('document_id'), isFalse, reason: 'there is one it can be');
     });
 
+    testWidgets('whoever has neither a number nor a receipt says so before it is recorded', (
+      tester,
+    ) async {
+      const neither = 'I have neither a number from the authority nor its receipt';
+      final page = await _filing(
+        tester,
+        approvedFiling(),
+        view: 'authority',
+        more: {
+          ...papers(),
+          'POST $filingsPath/1/submissions': (Asked _) => (201, {'data': <String, Object>{}}),
+        },
+      );
+
+      await page.tap('Record that it was handed in');
+      expect(page.says(neither), isTrue);
+      await page.send('Record that it was handed in');
+      expect(_sent(page), isEmpty, reason: 'a day alone shows nothing');
+      expect(page.says('This is needed first.'), isTrue);
+
+      await page.enter('Reference', 'EX-77');
+      expect(page.says(neither), isFalse, reason: 'the number is enough');
+      await page.enter('Reference', '');
+      await page.tap(neither);
+      await page.send('Record that it was handed in');
+
+      final recorded = _sent(page).single.last! as Map;
+      expect(recorded['nothing_to_show'], isTrue);
+      expect(recorded.containsKey('submission_reference'), isFalse);
+    });
+
+    testWidgets('what was recorded on somebody’s word says so, once', (tester) async {
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'submitted',
+          readiness: {'state': 'handed_in'},
+          over: {
+            'lines_are': 'as_filed',
+            'submissions': [
+              handedIn({'reference': null, 'nothing_to_show': true}),
+            ],
+          },
+        ),
+        view: 'authority',
+      );
+
+      expect(page.says('they had neither a number nor a receipt'), isTrue);
+      expect(page.says('No receipt is recorded'), isFalse);
+      expect(page.says('No reference is recorded'), isFalse);
+    });
+
     testWidgets('a rejection needs the reason, and the paper unless somebody was only told', (
       tester,
     ) async {

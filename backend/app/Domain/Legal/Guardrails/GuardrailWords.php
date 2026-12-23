@@ -36,6 +36,8 @@ final class GuardrailWords
     {
         return match (true) {
             $assessment->finding === FindingKind::NONE && $assessment->mode->policy !== null => 'every_time',
+            // The platform's own advice, where nobody wrote a policy to name.
+            $assessment->effect === LegalGuardrailDecision::WARNED && $assessment->mode->policy === null => 'violation_with_no_policy',
             // A breach can be on record with nobody having said which rule it is a breach of. That
             // may hold an operation, and never refuses one.
             $assessment->finding === FindingKind::VIOLATION && $assessment->effect === LegalGuardrailDecision::HELD

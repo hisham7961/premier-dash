@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\Monitoring\UncomparedTexts;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -16,14 +17,17 @@ use App\Models\LegalSourceChange;
 /**
  * Whether the law this entity is under has moved since it was last looked at.
  *
- * Two different things, kept apart: a rule somebody approved now governs, and a text somebody has
- * still to read has changed. The second moves nothing by itself.
+ * Different things, kept apart: a rule somebody approved now governs, a text somebody has still to
+ * read has changed, and a rule that governs rests on a text nobody compared with the original. The
+ * last two move nothing by themselves.
  */
 final class LawWatcher implements Watcher
 {
     public const IN_FORCE = 'a_rule_came_into_force';
 
     public const TEXT_CHANGED = 'a_text_it_is_under_has_changed';
+
+    public const UNCOMPARED = 'a_rule_rests_on_a_text_nobody_compared';
 
     public function __construct(private readonly RulesInForce $rules) {}
 
@@ -52,7 +56,26 @@ final class LawWatcher implements Watcher
                 self::TEXT_CHANGED,
                 Sighting::records('legal_source_change', $changes),
                 link: count($changes) === 1 ? RecordPage::PAGES[LegalSourceChange::class].$changes[0] : '/legal/sources',
+            ))
+            ->saw(new Sighting(
+                self::UNCOMPARED,
+                Sighting::records('legal_rule_version', $this->onUncomparedTexts($at)),
+                link: '/legal/sources',
             ));
+    }
+
+    /** @return list<int> the rules this entity may be under that decide on such a text today */
+    private function onUncomparedTexts(Look $at): array
+    {
+        $places = EntityJurisdictions::idsOn($at->entity, $at->today);
+
+        return array_values(UncomparedTexts::rules()
+            ->whereHas('packVersion.pack', static fn ($pack) => $pack->whereIn('jurisdiction_id', $places))
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (LegalRuleVersion $version): bool => $this->mayConcern($at, $version))
+            ->map(static fn (LegalRuleVersion $version): int => (int) $version->id)
+            ->all());
     }
 
     /**

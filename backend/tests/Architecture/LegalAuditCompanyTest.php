@@ -136,7 +136,7 @@ final class LegalAuditCompanyTest extends TestCase
          * is about something that belongs to nobody, and the second kind is listed by name: the
          * reference material, and how this installation runs its legal centre.
          */
-        $reference = ['legal.jurisdiction.removed', 'legal.authority.removed', 'legal.settings_changed'];
+        $reference = ['legal.jurisdiction.removed', 'legal.jurisdiction.first_places_added', 'legal.authority.removed', 'legal.settings_changed'];
         $offenders = [];
 
         foreach (self::auditCalls() as $where => $call) {

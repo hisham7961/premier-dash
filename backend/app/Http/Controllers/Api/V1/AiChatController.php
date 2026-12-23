@@ -13,6 +13,7 @@ use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\AttachmentView;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Chat\AskedAbout;
+use App\Domain\Ai\Chat\AskedTurn;
 use App\Domain\Ai\Chat\Conversations;
 use App\Domain\Ai\Chat\Intents;
 use App\Domain\Ai\Chat\ReadScope;
@@ -185,7 +186,7 @@ class AiChatController extends Controller
         $companies = $this->scope($request);
         $locale = $this->locale($request);
 
-        if ($companies->isEmpty()) {
+        if (! ReadScope::for($user, $companies)->coversAnybody()) {
             // Said here as well as inside the Answerer, because this is the one case where the
             // reader is better served by a 422 than by a stored refusal in a new conversation.
             throw ValidationException::withMessages([
@@ -216,6 +217,9 @@ class AiChatController extends Controller
             $this->entities->resolve($user, [$about->legalEntityId]);
         }
 
+        // What was said and attached before is judged by every company in view, whatever this question is about.
+        $inView = ReadScope::for($user, $companies);
+
         $question = $this->questionFrom($validated, $about, $locale);
 
         $conversation = isset($validated['conversation_id'])
@@ -231,13 +235,17 @@ class AiChatController extends Controller
                 $conversation,
                 $user,
                 array_map(intval(...), $validated['attachment_ids'] ?? []),
-                ReadScope::for($user, $companies),
+                $inView,
             );
         } catch (AttachmentRefused $refused) {
             throw $refused->asValidation($locale);
         }
 
-        $turn = $this->conversations->ask(
+        // The books it may be answered from are that entity's own. One that has none is not answered about
+        // with the sales of whichever company happens to be chosen at the top of the page.
+        $others = $about?->legalEntityId === null ? [] : array_values(array_diff($companies->ids(), $about->companyIds));
+
+        $turn = $companies->runWithout($others, fn (): AskedTurn => $this->conversations->ask(
             $user,
             $companies,
             $conversation,
@@ -246,7 +254,8 @@ class AiChatController extends Controller
             (string) ($validated['profile'] ?? 'chat'),
             $attached,
             $about,
-        );
+            $inView,
+        ));
 
         return response()->json([
             'data' => [
@@ -326,7 +335,7 @@ class AiChatController extends Controller
         $user = $request->user();
         $companies = $this->scope($request);
 
-        if ($companies->isEmpty()) {
+        if (! ReadScope::for($user, $companies)->coversAnybody()) {
             throw ValidationException::withMessages([
                 'file' => $locale === 'ar'
                     ? 'لا توجد شركة ضمن نطاقك، فلا شيء يمكن تحليل الملف مقابله.'

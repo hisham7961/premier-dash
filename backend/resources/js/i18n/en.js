@@ -1703,6 +1703,7 @@ export default {
             rate: 'Rate',
             inForce: 'In force in this period',
             packVersion: 'Rule pack',
+            chargedOnPart: 'On {part}',
             applies: 'This entity',
             appliesTo: { yes: 'Applies', no: 'Does not apply', by_payment: 'Depends on the payment', unknown: 'Not known: a fact is missing' },
             rateChanged: 'The rate changed on {dates}. Each sale is taken at the rate of its own date.',
@@ -2341,6 +2342,8 @@ export default {
                 which: 'Which document was handed in',
                 when: 'Handed in on',
                 referenceHint: 'The number the authority gave it.',
+                haveNeither: 'I have neither a number from the authority nor its receipt',
+                hadNeither: 'Whoever recorded it said they had neither a number nor a receipt',
                 handedIn: 'Handed in on {date}',
                 by: 'By {name}, outside this platform',
                 sentBy: 'Sent from this platform by {name}',
@@ -4204,7 +4207,7 @@ export default {
             whyButton: 'Why?',
 
             policies: 'Policies',
-            noPolicies: 'No policy has been written. Every operation is watched and never stopped.',
+            noPolicies: 'No policy has been written, so the platform only advises and never stops anything.',
             covers: 'Covers',
             does: 'What it does',
             state: 'State',
@@ -9404,6 +9407,7 @@ export default {
             amount: 'Amount',
             when: 'When',
             noDate: 'No date',
+            paidFrom: { month: 'Every month from {date}', year: 'Every year from {date}' },
             amountIn: '{amount} in {place}',
             band: { one: '1 person at {amount} a year', other: '{n} people at {amount} a year each' },
             higher: '{what} up {by}',
@@ -11331,6 +11335,11 @@ export default {
             notCounted: 'Not counted',
             after: '{date}, after this statement ends',
             before: '{date}, before this statement begins',
+            every: {
+                month: 'Every month from {date}, {times} in this statement',
+                year: 'Every year from {date}, {times} in this statement',
+            },
+            times: { one: 'once', other: '{n} times' },
             highest: 'Where an amount is a range, its highest figure is counted.',
             rate: 'Converted at the exchange rates of {date}.',
             cannot: 'This scenario cannot be laid beside your bills',
@@ -12908,6 +12917,7 @@ export default {
                     },
                     source_version: {
                         recorded: 'Text of a legal source recorded',
+                        compared: 'Source text compared with the original',
                         acceptance_requested: 'Acceptance of a source text requested',
                         accepted: 'Source text accepted',
                         superseded: 'Source text replaced by a newer one',
@@ -13441,6 +13451,9 @@ export default {
                 },
                 platform_error: {
                     state_moved: 'Error report handled',
+                },
+                platform_files: {
+                    sealed: 'Older stored files encrypted',
                 },
                 platform_installation: {
                     settled_after_restore: 'Work and sign-ins from before a restore put away',

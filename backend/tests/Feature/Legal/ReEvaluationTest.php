@@ -15,6 +15,7 @@ use App\Jobs\ReevaluateLegalEntity;
 use App\Models\AuditLog;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
@@ -211,7 +212,10 @@ final class ReEvaluationTest extends TestCase
 
         // Narrowed to one place, it is of the law of that place and what lies in it.
         $here = (int) $old->rule?->pack?->jurisdiction_id;
-        $elsewhere = Jurisdiction::query()->create(['level' => Jurisdiction::COUNTRY, 'name' => 'Nowhere Yet', 'name_ar' => 'مكان آخر', 'country_code' => 'ZZ']);
+        $elsewhere = Jurisdiction::query()->create([
+            'code' => 'ZZ', 'level' => 'country', 'country_code' => 'ZZ', 'name' => 'Another Place', 'name_ar' => 'مكان آخر',
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
         $this->actingAs($reader)->getJson("/api/v1/legal/restatements?jurisdiction_id={$here}")->assertOk()->assertJsonCount(1, 'data');
         $this->actingAs($reader)->getJson("/api/v1/legal/restatements?jurisdiction_id={$elsewhere->id}")->assertOk()->assertJsonCount(0, 'data');
 

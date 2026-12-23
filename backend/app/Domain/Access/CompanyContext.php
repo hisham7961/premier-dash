@@ -54,6 +54,9 @@ final class CompanyContext
     /** True inside {@see self::runOver()}: the answer is about the books and not for a reader. */
     private bool $onNobodysBehalf = false;
 
+    /** @var list<int>|null What was in scope before {@see self::runWithout()} left some of it out. */
+    private ?array $inView = null;
+
     /**
      * Resolve the scope for a user and an optional requested subset.
      *
@@ -65,6 +68,7 @@ final class CompanyContext
         $this->unscoped = false;
         $this->onNobodysBehalf = false;
         $this->connectionIds = null;
+        $this->inView = null;
 
         $allowed = $this->allowedIdsFor($user);
 
@@ -358,6 +362,19 @@ final class CompanyContext
         return $this->companyIds ?? [];
     }
 
+    /**
+     * What this reader is looking at, also while a piece of work leaves some of it out.
+     *
+     * For the little that is about no company's books, such as whose exchange rates turn a foreign fee
+     * into the reader's currency. Whatever reads a record asks {@see ids()}.
+     *
+     * @return list<int>
+     */
+    public function inView(): array
+    {
+        return $this->inView ?? $this->ids();
+    }
+
     public function isEmpty(): bool
     {
         return $this->ids() === [];
@@ -501,12 +518,12 @@ final class CompanyContext
      */
     public function preserving(callable $callback): mixed
     {
-        $before = [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined, $this->onNobodysBehalf];
+        $before = [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined, $this->onNobodysBehalf, $this->inView];
 
         try {
             return $callback();
         } finally {
-            [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined, $this->onNobodysBehalf] = $before;
+            [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined, $this->onNobodysBehalf, $this->inView] = $before;
         }
     }
 
@@ -520,6 +537,7 @@ final class CompanyContext
     public function runWithout(array $companyIds, callable $callback): mixed
     {
         return $this->preserving(function () use ($companyIds, $callback): mixed {
+            $this->inView = $this->inView();
             $this->companyIds = array_values(array_diff($this->ids(), $companyIds));
             $this->connectionIds = null;
 
@@ -542,6 +560,7 @@ final class CompanyContext
         return $this->preserving(function () use ($companyIds, $callback): mixed {
             $this->companyIds = array_values(array_unique(array_map(intval(...), $companyIds)));
             $this->connectionIds = null;
+            $this->inView = null;
             $this->user = null;
             $this->unscoped = false;
             $this->combined = count($this->companyIds) > 1;

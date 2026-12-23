@@ -1882,6 +1882,7 @@ export default {
             rate: 'النسبة',
             inForce: 'سريانها في هذه الفترة',
             packVersion: 'حزمة القواعد',
+            chargedOnPart: 'على {part}',
             applies: 'هذا الكيان',
             appliesTo: { yes: 'تنطبق عليه', no: 'لا تنطبق عليه', by_payment: 'بحسب الدفعة', unknown: 'غير معروف: تنقص معلومة' },
             rateChanged: 'تغيّرت النسبة في {dates}، وتُحسب كل عملية بيع بنسبة تاريخها.',
@@ -2520,6 +2521,8 @@ export default {
                 which: 'المستند الذي قُدِّم',
                 when: 'تاريخ التقديم',
                 referenceHint: 'الرقم الذي أعطته الجهة للإقرار.',
+                haveNeither: 'ليس لدي رقم من الجهة ولا إيصال منها',
+                hadNeither: 'صرّح من سجّله بأنه لا يملك رقماً ولا إيصالاً',
                 handedIn: 'قُدِّم في {date}',
                 by: 'قدّمه {name} خارج هذه المنصة',
                 sentBy: 'أرسله {name} من هذه المنصة',
@@ -4442,7 +4445,7 @@ export default {
             whyButton: 'لماذا؟',
 
             policies: 'السياسات',
-            noPolicies: 'لم تُكتب أي سياسة. كل العمليات تحت المتابعة ولا تُوقَف أبداً.',
+            noPolicies: 'لم تُكتب أي سياسة، فتكتفي المنصة بالتنبيه ولا توقف شيئاً.',
             covers: 'ما تشمله',
             does: 'ما تفعله',
             state: 'الحالة',
@@ -9870,6 +9873,7 @@ export default {
             amount: 'المبلغ',
             when: 'متى',
             noDate: 'بلا تاريخ',
+            paidFrom: { month: 'كل شهر من {date}', year: 'كل سنة من {date}' },
             amountIn: '{amount} في {place}',
             band: {
                 one: 'شخص واحد بأجر {amount} في السنة',
@@ -11915,6 +11919,11 @@ export default {
             notCounted: 'غير محتسب',
             after: '{date}، بعد نهاية هذا البيان',
             before: '{date}، قبل بداية هذا البيان',
+            every: {
+                month: 'كل شهر من {date}، {times} في هذا البيان',
+                year: 'كل سنة من {date}، {times} في هذا البيان',
+            },
+            times: { one: 'مرة واحدة', two: 'مرتين', few: '{n} مرات', many: '{n} مرة', other: '{n} مرة' },
             highest: 'إذا كان المبلغ نطاقاً احتُسب أعلاه.',
             rate: 'محوَّل بأسعار صرف {date}.',
             cannot: 'لا يمكن وضع هذا السيناريو بجانب فواتيرك',
@@ -13539,6 +13548,7 @@ export default {
                     },
                     source_version: {
                         recorded: 'سُجّل نص مصدر قانوني',
+                        compared: 'قورن نص مصدر بالأصل',
                         acceptance_requested: 'طُلب اعتماد نص مصدر',
                         accepted: 'اعتُمد نص مصدر',
                         superseded: 'حلّ نص أحدث محل نص مصدر',
@@ -14072,6 +14082,9 @@ export default {
                 },
                 platform_error: {
                     state_moved: 'معالجة بلاغ خطأ',
+                },
+                platform_files: {
+                    sealed: 'تشفير الملفات المحفوظة الأقدم',
                 },
                 platform_installation: {
                     settled_after_restore: 'إزالة الأعمال وجلسات الدخول السابقة لاستعادة النسخة الاحتياطية',

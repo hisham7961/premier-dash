@@ -93,7 +93,7 @@ final readonly class InvoiceLineRefresh
             ],
             'expected' => self::expected($connection, $sum('held')),
             'would_go' => $last !== null && $state === self::ALLOW ? self::wouldGo($last) : null,
-            'percent_allowed_unasked' => (int) round(100 * (float) config('odoo.max_removal_share', 0.25)),
+            'percent_allowed_unasked' => (int) round(100 * config('odoo.max_removal_share', 0.25)),
         ];
     }
 

@@ -138,6 +138,7 @@ final readonly class DeadlineResolver
             $entity,
             is_array($version->inputs) ? $version->inputs : [],
             $asOf,
+            place: $jurisdiction,
         );
 
         $verdict = $version->evaluate($evidence);
@@ -327,6 +328,7 @@ final readonly class DeadlineResolver
             $entity,
             is_array($version->inputs) ? $version->inputs : [],
             $factsOn,
+            place: $jurisdiction,
         );
 
         $verdict = $version->evaluate($evidence);

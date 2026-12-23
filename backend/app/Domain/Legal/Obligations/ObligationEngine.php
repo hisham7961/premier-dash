@@ -371,7 +371,7 @@ final class ObligationEngine
         }
 
         $declared = is_array($version->inputs) ? $version->inputs : [];
-        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf);
+        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, place: $jurisdiction);
 
         $verdict = $ofRecords['verdict'] ?? $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
 
@@ -396,7 +396,7 @@ final class ObligationEngine
             ], $verdict, $gaps, $deadline, $behind, [
                 // Which rows were read, by id, and what they said, sealed. The first is served; the
                 // second only ever answers the same question again.
-                'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf),
+                'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf, $jurisdiction),
                 'inputs' => $ofRecords['read'] ?? $evidence,
             ], $evidence, $asOf, $summary,
         );
@@ -468,7 +468,7 @@ final class ObligationEngine
             }
 
             $declared = is_array($version->inputs) ? $version->inputs : [];
-            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on);
+            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, place: $jurisdiction);
             $verdict = $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
             $verdict = $one->doubt === null ? $verdict : $verdict->leftOpenBecause($one->doubt);
 
@@ -476,7 +476,7 @@ final class ObligationEngine
                 $entity, $jurisdictionId, $pack, $rule, $version, $key, $one->identity(), ['recurrence' => 'event_driven'],
                 $verdict, FactEvidence::outstanding($verdict, $gaps, $evidence), $deadline,
                 ['event' => $one->toArray(), ...($one->record === null ? [] : ['records' => [[...$one->record, 'answer' => $verdict->answer]]])],
-                ['facts_read' => FactEvidence::rowsRead($entity, $declared, $on), 'inputs' => $evidence],
+                ['facts_read' => FactEvidence::rowsRead($entity, $declared, $on, $jurisdiction), 'inputs' => $evidence],
                 $evidence, $asOf, $summary,
             );
         }
@@ -805,7 +805,7 @@ final class ObligationEngine
             return LegalObligationException::CANNOT_BE_CONFIRMED;
         }
 
-        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf, place: $version);
 
         try {
             $verdict = $version->evaluate($evidence);

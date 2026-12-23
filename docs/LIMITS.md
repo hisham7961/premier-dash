@@ -214,6 +214,8 @@ question that does not fit is refused.
 |---|---|---|---|
 | Passages a search in the law and in the papers gives | 30 | `KnowledgeSearch::MOST_RESULTS` | The best 30 are shown, and the page says that 30 are the most |
 | Legal documents on one page | 100 | `DocumentSearch::MAX_PER_PAGE` | Refused with 422 |
+| Products whose papers come first, in each of the two lists of them | 50 | `ProductsToSeeTo::MOST` | The number of all of them stands above. More are refused with 422 |
+| Products at or below their stock threshold that are looked at for it | 20,000 | `DemandOfProducts::MOST` | None is counted as running low, and the page says so |
 | Letters on one page | 100 | `CorrespondenceSearch::MAX_PER_PAGE` | Refused with 422 |
 | Duties in one compliance report on the screen | 200 | `StatusReport::LIMIT` | The number of all of them stands above. The file has every one |
 | Entries of the calendar, in each of its three lists | 500 | `CalendarView::LIMIT` | The numbers above count all of them |
@@ -286,6 +288,11 @@ These are in the files of `infrastructure/`, and an installation built another w
 
 A file larger than 12 MB never reaches the program, whatever the sections above allow. That concerns only
 a recording, and one of two minutes is far smaller.
+
+What is not finished yet lies in memory: an upload on its way in, a page that is printed, a package that
+is put together. Each container of the application has 1 GB for it (`tmpfs` in
+`infrastructure/docker-compose.prod.yml`), which is taken only as far as something lies there. What does
+not fit is not made, and says so.
 
 ## 11. What has no ceiling
 

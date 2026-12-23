@@ -155,7 +155,7 @@ final class PolicyDefinition
             $mode = GuardrailMode::ADVISORY;
         }
 
-        if (! in_array($content['advice'] ?? GuardrailMode::OBSERVE, GuardrailMode::ADVICE, true)) {
+        if (! in_array($content['advice'] ?? GuardrailMode::DEFAULT_ADVICE, GuardrailMode::ADVICE, true)) {
             $problems[] = 'unknown:advice';
         }
 

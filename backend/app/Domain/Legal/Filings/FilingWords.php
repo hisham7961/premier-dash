@@ -111,6 +111,7 @@ final class FilingWords
         'approval_not_standing' => ['The approval was given to another document.', 'أُعطي الاعتماد لمستند آخر.'],
         'file_not_as_approved' => ['The file kept here is not the one that was approved.', 'الملف المحفوظ هنا ليس هو الذي اعتُمد.'],
         'submitted_in_the_future' => ['It cannot have been handed in at a time that has not come yet.', 'لا يمكن أن يكون قد قُدِّم في وقت لم يأتِ بعد.'],
+        'nothing_to_show_for_it' => ['Give the authority\'s number for it or its receipt. If you have neither, say so.', 'اذكر رقم الجهة أو أرفق إيصالها. وإن لم يكن لديك أيٌّ منهما فصرّح بذلك.'],
         'outcome_in_the_future' => ['The answer cannot be dated on a day that has not come yet.', 'لا يمكن أن يكون تاريخ الرد في يوم لم يأتِ بعد.'],
         'outcome_before_submission' => ['The answer cannot be dated before the filing was handed in.', 'لا يمكن أن يسبق تاريخ الرد تاريخ التقديم.'],
         'receipt_already_recorded' => ['A receipt for this is already on record.', 'إيصال هذا التقديم مسجَّل من قبل.'],

@@ -54,10 +54,9 @@ export function figureOf(widget, metricId) {
 
     return {
         metric: total.current ?? null,
-        // A percentage figure moves in points, not in per cent of a per cent. The engine says
-        // which it sent by naming the slot, so this reads its answer rather than guessing from
-        // the metric's own type.
-        percent: total.points === undefined ? (total.percent ?? null) : null,
+        // A percentage figure moves in points, not in per cent of a per cent. The engine sends both
+        // channels and fills one of them, and `changeChannel` reads whichever it filled.
+        percent: total.percent ?? null,
         points: total.points ?? null,
         direction: total.direction ?? null,
         favourable: total.favourable ?? null,

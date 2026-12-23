@@ -32,6 +32,9 @@ final readonly class TaxWorking implements JsonSerializable
     /** What the shape of a kept working is called. A different shape gets a number of its own. */
     public const SHAPE = 1;
 
+    /** One where each part of the amount has a rate of its own, in place of one rate on all of it. */
+    public const IN_BANDS = 2;
+
     /** The decimals an amount keeps after it is divided by an exchange rate, as `CurrencyConverter` does. */
     private const DIVIDED_TO = Money::SCALE + 6;
 
@@ -101,6 +104,34 @@ final readonly class TaxWorking implements JsonSerializable
     }
 
     /**
+     * A working where each band of a profit is charged at the rate of its own rule.
+     *
+     * @param  list<array{amount: string, code: string, date: string, company_id?: int|null}>  $amounts
+     * @param  array{kind: string, count: int, ids?: list<int>}  $records
+     */
+    public static function inBands(array $amounts, array $records, TaxCurrency $in, ProfitBands $bands): self|Metric
+    {
+        $read = self::readInto($in, $amounts, CurrencyConverter::make());
+
+        return $read instanceof Metric ? $read : self::fromSteps([
+            'shape' => self::IN_BANDS,
+            'currency' => $in->jsonSerialize(),
+            'records' => $records,
+            'amounts' => $read,
+            'charged_on' => RateTerms::TAXABLE_PROFIT,
+            'price_treatment' => RateTerms::EXCLUSIVE,
+            'stated' => [],
+            'rule' => null,
+            'reliefs' => [],
+            'rate' => null,
+            'bands' => array_map(static fn (array $rate): array => [
+                ...$rate['terms']->band->toArray(), 'rate' => $rate['rate'], ...self::citing($rate),
+            ], $bands->rates),
+            'rounding' => ['places' => CurrencyPrecision::for($in->code), 'mode' => 'half_up'],
+        ]);
+    }
+
+    /**
      * An approved rule as a working names it.
      *
      * @param  array{rule_key: string, rule_version_id: int, pack_version: string, title: string, title_ar: string}  $rate
@@ -118,7 +149,10 @@ final readonly class TaxWorking implements JsonSerializable
      */
     public static function again(array $steps): self
     {
-        if (($steps['shape'] ?? null) !== self::SHAPE || ($steps['rounding']['mode'] ?? null) !== 'half_up') {
+        $isKnown = in_array($steps['shape'] ?? null, [self::SHAPE, self::IN_BANDS], true)
+            && isset($steps['bands']) === ($steps['shape'] === self::IN_BANDS);
+
+        if (! $isKnown || ($steps['rounding']['mode'] ?? null) !== 'half_up') {
             throw new InvalidArgumentException('This working was kept in a shape that is not known here.');
         }
 
@@ -163,6 +197,10 @@ final readonly class TaxWorking implements JsonSerializable
         $price = Figures::money($this->steps['price'], $this->price->currency);
         $relief = $this->steps['reliefs'][0] ?? null;
 
+        if (isset($this->steps['bands'])) {
+            return self::bandsInWords($price, $this->steps['bands']);
+        }
+
         if (($relief['scope'] ?? null) === 'treaty') {
             [$treaty, $treatyAr] = RuleName::of($relief);
             [$instead, $insteadAr] = self::named($relief['in_place_of']);
@@ -196,10 +234,28 @@ final readonly class TaxWorking implements JsonSerializable
         ];
     }
 
+    /**
+     * @param  list<array<string, mixed>>  $bands
+     * @return array{0: string, 1: string}
+     */
+    private static function bandsInWords(string $price, array $bands): array
+    {
+        $said = array_map(static function (array $band): array {
+            [$part, $partAr] = ProfitBand::kept($band)->inWords();
+
+            return [$part.' at '.$band['rate'].'%', $partAr.' بنسبة '.$band['rate'].'%'];
+        }, $bands);
+
+        return [
+            $price.', each part of it at its own approved rate: '.implode(', ', array_column($said, 0)).'. The parts are added up before the tax is rounded.',
+            $price.'، وكل جزء منه بنسبته المعتمدة: '.implode('، ', array_column($said, 1)).'. وتُجمع الأجزاء قبل تقريب الضريبة.',
+        ];
+    }
+
     /** Whether it is a rate on top of an amount and no more, so a table with both has said it all. */
     public function isPlain(): bool
     {
-        return $this->steps['reliefs'] === [] && $this->steps['price_treatment'] !== RateTerms::INCLUSIVE;
+        return $this->steps['reliefs'] === [] && $this->steps['price_treatment'] !== RateTerms::INCLUSIVE && ! isset($this->steps['bands']);
     }
 
     /**
@@ -263,6 +319,11 @@ final readonly class TaxWorking implements JsonSerializable
         }
 
         $price = $added->toScale($places, RoundingMode::HalfUp);
+
+        if (isset($steps['bands'])) {
+            return self::fromBands($steps, $price, $currency, $places);
+        }
+
         $rate = BigDecimal::of((string) ($steps['rate'] ?? '0'));
         $holdsTheTax = $steps['price_treatment'] === RateTerms::INCLUSIVE;
 
@@ -277,6 +338,24 @@ final readonly class TaxWorking implements JsonSerializable
             Money::of($price, $currency),
             Money::of($base, $currency),
             Money::of($tax, $currency),
+        );
+    }
+
+    /** @param  array<string, mixed>  $steps */
+    private static function fromBands(array $steps, BigDecimal $price, string $currency, int $places): self
+    {
+        [$parts, $sum] = ProfitBands::charging(
+            array_map(static fn (array $band): array => [ProfitBand::kept($band), (string) $band['rate']], $steps['bands']), $price,
+        );
+        $tax = $sum->dividedBy(100, $places, RoundingMode::HalfUp);
+
+        foreach ($parts as $at => $part) {
+            $steps['bands'][$at]['part'] = (string) $part;
+        }
+
+        return new self(
+            [...$steps, 'price' => (string) $price, 'base' => (string) $price, 'tax' => (string) $tax],
+            Money::of($price, $currency), Money::of($price, $currency), Money::of($tax, $currency),
         );
     }
 

@@ -214,7 +214,7 @@ class _PlannedCashState extends State<PlannedCash> with AutomaticKeepAliveClient
               note: note,
               seenDigest: how == 'withdrawn' ? null : '${waiting['payload_digest']}',
             ),
-            onAnswered: widget.onChanged,
+            onChanged: widget.onChanged,
           ),
         if (plan['decision_note'] case final note?) QuoteText('$note'),
         if (mayTakeOut)

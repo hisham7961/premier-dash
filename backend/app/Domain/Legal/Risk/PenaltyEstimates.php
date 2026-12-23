@@ -293,7 +293,7 @@ final class PenaltyEstimates
             return RuleVerdict::couldNotBeEvaluated();
         }
 
-        [$evidence] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $on);
+        [$evidence] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $on, place: $version);
 
         try {
             return $version->evaluate($evidence);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\AuditLog;
@@ -166,6 +167,21 @@ final class BankOpeningTest extends TestCase
 
         $changed = $this->change($opening['id'], ['bank_name' => 'Example Hill Bank', 'checklist' => [['what' => 'Letter', 'sent_on' => '2026-02-06']]])->assertOk();
         $this->assertSame(['Example Hill Bank', 0, 'in_review'], [$changed->json('data.bank_name'), $changed->json('data.still_to_send'), $changed->json('data.status')]);
+    }
+
+    /** What is hidden from somebody is not written by them either. */
+    #[Test]
+    public function whoever_may_not_see_which_bank_it_is_writes_nothing_about_it(): void
+    {
+        $opening = $this->ask()->json('data');
+        $blind = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], $this->company);
+        $at = $this->entityUrl($this->entity, 'bank-openings');
+
+        $this->actingAs($blind)->postJson($at, ['bank_name' => 'Example Hill Bank', 'jurisdiction_id' => $this->place->id])->assertForbidden();
+        $this->actingAs($blind)->patchJson($at.'/'.$opening['id'], ['bank_name' => 'Example Hill Bank'])->assertForbidden();
+        $this->actingAs($blind)->postJson($at.'/'.$opening['id'].'/answer', ['status' => 'refused', 'reason' => 'No'])->assertForbidden();
+
+        $this->assertSame(['requested'], LegalBankOpening::query()->withoutLegalEntityScope()->pluck('status')->all());
     }
 
     #[Test]

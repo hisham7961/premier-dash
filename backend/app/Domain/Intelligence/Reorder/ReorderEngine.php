@@ -217,7 +217,8 @@ final class ReorderEngine
                 $productIds,
                 $history,
                 'No demand could be projected: '.Redactor::string($refused->getMessage()),
-                'تعذّر توقّع الطلب: '.Redactor::string($refused->getMessage()),
+                // Where the reason has no Arabic of its own, an Arabic reader is not given the English one.
+                $refused->arabic === null ? 'تعذّر توقّع الطلب.' : 'تعذّر توقّع الطلب: '.Redactor::string($refused->arabic),
             );
         }
 

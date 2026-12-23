@@ -240,9 +240,12 @@ final class CurrencyConverter
             $this->connectionFor($companyId, $connectionId),
         );
 
-        return $step === null
-            ? null
-            : (int) CarbonImmutable::parse($step[1])->startOfDay()->diffInDays($date);
+        return match (true) {
+            $step === null => null,
+            // Nearly every amount meets the rate of its own day, and there is nothing to count then.
+            $step[1] === $date->toDateString() => 0,
+            default => (int) CarbonImmutable::parse($step[1])->startOfDay()->diffInDays($date),
+        };
     }
 
     /**

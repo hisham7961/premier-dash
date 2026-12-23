@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform;
 
+use App\Domain\Support\KeptFile;
+use App\Domain\Support\SealBroken;
 use App\Models\AiAttachment;
+use App\Models\ReportExport;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Crypt;
@@ -43,8 +46,11 @@ final class EncryptedAtRest
     /** The settings marked secret, whose value is sealed inside a document. */
     public const SETTINGS = 'app_settings';
 
-    /** The original files, on the disk. */
+    /** The files that arrived, on the disk. */
     public const FILES = 'ai_attachments';
+
+    /** The files the platform made, on the disk. */
+    public const MADE = 'report_exports';
 
     /**
      * What was read when something was decided. The database never lets it be changed, so it stays
@@ -93,6 +99,7 @@ final class EncryptedAtRest
 
         $found[self::SETTINGS] = $this->rows(self::SETTINGS, ['value'], fn (int $id): array => $this->setting($id, $write));
         $found[self::FILES] = $this->rows(self::FILES, ['path'], fn (int $id): array => $this->file($id, $write));
+        $found[self::MADE] = $this->rows(self::MADE, ['file_path'], fn (int $id): array => $this->made($id, $write));
 
         return $found;
     }
@@ -228,6 +235,41 @@ final class EncryptedAtRest
             }
 
             return [$outcome];
+        });
+    }
+
+    /**
+     * One file the platform made. It is read to its end under one key and then under the others, a part
+     * at a time, because it can be larger than what fits in memory.
+     *
+     * @return list<string>
+     */
+    private function made(int $id, bool $write): array
+    {
+        return DB::transaction(static function () use ($id, $write): array {
+            $export = ReportExport::query()->whereKey($id)->lockForUpdate()->first();
+
+            if ($export?->file_path === null || $export->encryption === null) {
+                return [];
+            }
+
+            $open = static fn (?array $keys): ?KeptFile => KeptFile::on(ReportExport::disk(), $export->file_path, true, $keys);
+
+            if ($open([Crypt::getKey()])?->is($export->content_sha256) === true) {
+                return [self::CURRENT];
+            }
+
+            $file = $open(null);
+
+            if ($file?->is($export->content_sha256) !== true) {
+                return [self::UNREADABLE];
+            }
+
+            try {
+                return [! $write || $file->sealAgain() ? self::OLDER : self::UNWRITTEN];
+            } catch (SealBroken) {
+                return [self::UNREADABLE];
+            }
         });
     }
 

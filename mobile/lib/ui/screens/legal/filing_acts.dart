@@ -359,7 +359,8 @@ class FilingActs {
 
   /// A form that can carry the authority's own paper: one already on the entity's file, or one
   /// added now, which goes on that file like any other document and stays there. [wanted] says from
-  /// the answers whether the form asks for one, and whether it can do without.
+  /// the answers whether the form asks for one, and whether it can do without. [without] is what
+  /// somebody who names no paper has to say in its place, or null where nothing has to be said.
   RecordAct _withPaper(
     String act,
     String paper, {
@@ -367,6 +368,7 @@ class FilingActs {
     Json held = const {},
     List<FormAsk> Function(Json answers)? asks,
     ({bool asked, bool needed}) Function(Json answers)? wanted,
+    FormAsk? Function(Json answers)? without,
     required Future<Object?> Function(Json answers, int? paper) send,
     bool primary = false,
   }) {
@@ -431,6 +433,7 @@ class FilingActs {
                 if (!mayAdd && known.papers.isEmpty)
                   _says('paper', _said('paper.mayNotAdd'), holds: needed),
               ],
+              if (!chosen && !adding) ?without?.call(answers),
             ];
           },
           send: (answers) async {
@@ -495,12 +498,18 @@ class FilingActs {
         ),
         FormAsk.words('note', _said('signing.note'), lines: 2),
       ],
+      // Somebody's word and nothing else, so they say in as many words that they have nothing else.
+      without: (answers) => _filled(answers['submission_reference']) == null
+          ? FormAsk.yes('neither', _said('authorityPart.haveNeither'), required: true)
+          : null,
       send: (answers, paper) => _api.handIn(_id, {
         'submitted_at': answers['submitted_at'],
         'document_id': ?int.tryParse('${answers['document_id']}'),
         'submission_reference': ?_filled(answers['submission_reference']),
         'note': ?_filled(answers['note']),
         'receipt_document_id': ?paper,
+        if (paper == null && _filled(answers['submission_reference']) == null)
+          'nothing_to_show': answers['neither'] == true,
       }),
       primary: primary,
     );

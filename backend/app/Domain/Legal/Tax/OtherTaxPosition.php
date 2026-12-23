@@ -144,6 +144,7 @@ final class OtherTaxPosition
                 'from' => $rate['from'],
                 'to' => $rate['to'],
                 'applies' => $applies[$rate['rule_version_id']],
+                ...array_intersect_key($rate, ['charged_on' => true]),
             ], $rates->listed()),
             'rules_ambiguous' => $rates->ambiguous(),
             'rate_changed_on' => $rates->changedOn(),
