@@ -12,6 +12,8 @@ import { amount } from '../../../lib/entityWords.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
+import { isolateFigures } from '../../figureText.js';
+import { unavailableText } from '../../../lib/metric.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -46,6 +48,7 @@ const rows = computed(() => it.value.entries.map((one) => ({
 
 <template>
   <ResourceState :resource="booked" :rows="2">
+    <p v-if="it.why_not" class="month__closed">{{ isolateFigures(unavailableText(it.why_not, t, locale)) }}</p>
     <RowList v-if="rows.length > 0" :rows="rows">
       <template #aside="{ row }"><bdi class="month__amount">{{ row.amount }}</bdi></template>
       <template v-if="may.write" #acts="{ row }">
@@ -61,6 +64,7 @@ const rows = computed(() => it.value.entries.map((one) => ({
 </template>
 
 <style scoped>
+.month__closed { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .month__amount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .month__files { margin: 14px 0 6px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .month__more { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); }

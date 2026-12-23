@@ -11,11 +11,13 @@ use App\Domain\Legal\Books\EntriesImport;
 use App\Domain\Legal\Books\TypedEntries;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Http\Support\EntityRecords;
+use App\Http\Support\OwnBooksDoor;
 use App\Http\Support\Words;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
 use App\Models\LegalDocument;
 use App\Models\LegalEntityFact;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -55,6 +57,7 @@ final class EntityBooksController extends EntityRecordController
                 ], EntriesFile::columns()),
                 'account_types' => array_map(static fn (string $type): array => ['key' => $type, ...Words::name('legal_books.types.'.$type)], LegalAccountingEntry::TYPES),
                 'note' => Words::text('legal_books.what_this_is'),
+                'why_no_entries' => OwnBooksDoor::whyNotTheEntries($this->actor($request)),
             ],
         ]);
     }
@@ -64,7 +67,7 @@ final class EntityBooksController extends EntityRecordController
         $row = $this->reach($entity) === null ? null
             : LegalAccountingImport::query()->with(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER])->where('legal_entity_id', $entity)->whereKey($import)->first();
 
-        return $row === null ? $this->notFound() : response()->json(['data' => $this->inFull($row, $this->records($request))]);
+        return $row === null ? $this->notFound() : response()->json(['data' => $this->inFull($row, $this->records($request), $this->actor($request))]);
     }
 
     /** Read a file and show what is in it. Nothing counts until it is accepted. */
@@ -83,6 +86,12 @@ final class EntityBooksController extends EntityRecordController
             return $this->reach($entity) === null ? $this->notFound() : $this->refused([$problem]);
         }
 
+        if ($this->reach($entity) === null) {
+            return $this->notFound();
+        }
+
+        OwnBooksDoor::demandEntriesOf($this->actor($request));
+
         [$import, $problems] = $this->imports->read($entity, $file->getRealPath(), $file->getClientOriginalName(), $request->all(), $this->actor($request));
 
         return $import === null ? $this->refused($problems) : $this->answer($request, $import, 'legal.books.read', 201);
@@ -90,6 +99,12 @@ final class EntityBooksController extends EntityRecordController
 
     public function accept(Request $request, int $entity, int $import): JsonResponse
     {
+        if ($this->reach($entity) === null) {
+            return $this->notFound();
+        }
+
+        OwnBooksDoor::demandEntriesOf($this->actor($request));
+
         [$accepted, $problems] = $this->imports->accept($entity, $import, $this->actor($request));
 
         return $accepted === null ? $this->refused($problems) : $this->answer($request, $accepted, 'legal.books.accepted');
@@ -97,6 +112,18 @@ final class EntityBooksController extends EntityRecordController
 
     public function close(Request $request, int $entity, int $import): JsonResponse
     {
+        $kind = $this->reach($entity) === null ? null : LegalAccountingImport::query()
+            ->where('legal_entity_id', $entity)->whereKey($import)->value('kind');
+
+        if ($kind === null) {
+            return $this->notFound();
+        }
+
+        // Somebody's word that a month was quiet holds no entry, so taking it back asks for none.
+        if ($kind !== LegalAccountingImport::NOTHING_BOOKED) {
+            OwnBooksDoor::demandEntriesOf($this->actor($request));
+        }
+
         [$closed, $problems] = $this->imports->close($entity, $import, $request->input('reason'), $this->actor($request));
 
         return $closed === null ? $this->refused($problems) : $this->answer(
@@ -113,12 +140,14 @@ final class EntityBooksController extends EntityRecordController
             'rows_new' => (int) $import->rows_new, 'rows_repeated' => (int) $import->rows_repeated, 'rows_refused' => (int) $import->rows_refused,
         ], $this->actor($request));
 
-        return response()->json(['data' => $this->inFull($import->load(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER]), $this->records($request))], $status);
+        return response()->json(['data' => $this->inFull($import->load(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER]), $this->records($request), $this->actor($request))], $status);
     }
 
     /** @return array<string, mixed> */
-    private function inFull(LegalAccountingImport $import, EntityRecords $records): array
+    private function inFull(LegalAccountingImport $import, EntityRecords $records, User $reader): array
     {
+        $why = OwnBooksDoor::whyNotTheEntries($reader);
+
         return [
             ...$this->present($import, $records),
             'problems' => array_map(static function (array $found): array {
@@ -130,8 +159,9 @@ final class EntityBooksController extends EntityRecordController
                     ...Words::text('legal_books.problems.'.$code),
                 ];
             }, $import->problems ?? []),
-            'totals' => OwnBooks::inFile((int) $import->id),
-            'lines' => LegalAccountingEntry::query()->where('legal_accounting_import_id', $import->id)->orderBy('line')->limit(self::LINES_SHOWN)->get()
+            'why_not' => $why,
+            'totals' => $why !== null ? [] : OwnBooks::inFile((int) $import->id),
+            'lines' => $why !== null ? [] : LegalAccountingEntry::query()->where('legal_accounting_import_id', $import->id)->orderBy('line')->limit(self::LINES_SHOWN)->get()
                 ->map(static fn (LegalAccountingEntry $line): array => [
                     'line' => (int) $line->line, 'date' => $line->entry_date->toDateString(), 'reference' => $line->reference,
                     'account_code' => $line->account_code, 'account_name' => $line->account_name,

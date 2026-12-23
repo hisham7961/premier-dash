@@ -34,6 +34,12 @@ use PHPUnit\Framework\Assert;
  */
 trait RecordsALegalEntity
 {
+    /** What the entries of a company that is not on Odoo open with: everything the general ledger asks for. */
+    private const READS_OWN_BOOKS = [
+        Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
+        Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
+    ];
+
     private int $numbers = 0;
 
     /** An entity with a verified link to a company, so that whoever holds the company reaches it. */

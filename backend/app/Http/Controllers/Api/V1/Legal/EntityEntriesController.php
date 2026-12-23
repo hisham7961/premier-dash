@@ -9,6 +9,7 @@ use App\Domain\Legal\Books\TypedEntries;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityClock;
 use App\Http\Support\EntityRecords;
+use App\Http\Support\OwnBooksDoor;
 use App\Http\Support\Words;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
@@ -51,17 +52,24 @@ final class EntityEntriesController extends EntityRecordController
         $years = OwnBooks::years($owner, $today);
         $asked = $request->integer('year');
         $year = in_array($asked, $years, true) ? $asked : $years[0];
-        [$accounts, $inAll] = OwnBooks::accounts($owner);
+        $noExpenses = OwnBooksDoor::whyNotTheExpenses($this->actor($request));
+        $noEntries = OwnBooksDoor::whyNotTheEntries($this->actor($request));
+        // Only whoever may read entries types one, and the accounts are there to be chosen from.
+        [$accounts, $inAll] = $noEntries === null ? OwnBooks::accounts($owner) : [[], 0];
 
         return response()->json([
             'data' => array_map(static fn (array $month): array => [
                 ...$month, 'state_name' => Words::name('legal_books.months.'.$month['state']),
+                'expenses' => $month['expenses'] === null ? null : $noExpenses ?? $month['expenses'],
             ], OwnBooks::year($owner, $year, $today)),
             'meta' => [
                 'year' => $year,
                 'years' => $years,
                 'currency' => OwnBooks::currencyOf($owner),
                 'books' => OwnBooks::standing($owner),
+                'why_no_expenses' => $noExpenses,
+                'why_no_entries' => $noEntries,
+                'has_entries' => OwnBooks::firstDay($owner) !== null,
                 'quiet' => $this->quietMonths($request, $entity),
                 'accounts' => array_map(static fn (array $account): array => [
                     ...$account, 'type_name' => Words::name('legal_books.types.'.$account['type']),
@@ -83,6 +91,12 @@ final class EntityEntriesController extends EntityRecordController
 
         if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D', $month) !== 1) {
             return $this->refused([$month === '' ? 'missing:month' : 'not_a_month:month']);
+        }
+
+        $why = OwnBooksDoor::whyNotTheEntries($this->actor($request));
+
+        if ($why !== null) {
+            return response()->json(['data' => ['month' => $month, 'entries' => [], 'lines' => [], 'lines_in_all' => 0, 'why_not' => $why]]);
         }
 
         $from = CarbonImmutable::parse($month.'-01');
@@ -109,6 +123,7 @@ final class EntityEntriesController extends EntityRecordController
                         'file' => ['id' => (int) $line->legal_accounting_import_id, 'name' => $line->import?->file_name],
                     ])->all(),
                 'lines_in_all' => $lines->count(),
+                'why_not' => null,
             ],
         ]);
     }
@@ -116,6 +131,12 @@ final class EntityEntriesController extends EntityRecordController
     /** Book one entry. It counts from now on. */
     public function store(Request $request, int $entity): JsonResponse
     {
+        if ($this->reach($entity) === null) {
+            return $this->notFound();
+        }
+
+        OwnBooksDoor::demandEntriesOf($this->actor($request));
+
         [$entry, $problems] = $this->entries->book($entity, $request->all(), $this->actor($request));
 
         return $entry === null ? $this->refused($problems) : $this->answer($request, $entry, 'legal.books.entry_typed');
@@ -124,6 +145,12 @@ final class EntityEntriesController extends EntityRecordController
     /** Undo one entry with a second that names it. Both stay. */
     public function reverse(Request $request, int $entity, int $import): JsonResponse
     {
+        if ($this->reach($entity) === null) {
+            return $this->notFound();
+        }
+
+        OwnBooksDoor::demandEntriesOf($this->actor($request));
+
         [$entry, $problems] = $this->entries->reverse($entity, $import, $request->all(), $this->actor($request));
 
         return $entry === null ? $this->refused($problems) : $this->answer($request, $entry, 'legal.books.entry_reversed');

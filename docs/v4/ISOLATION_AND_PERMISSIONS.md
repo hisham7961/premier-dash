@@ -80,8 +80,11 @@ Then it is matched by the Odoo account it was read from, never by "company is em
 every form of the center (`ProofIsOpenToWhoeverNamesIt`). Whoever holds only one company of an entity
 learns that a letter of the other is there, with its day and number, and none of its words.
 
-**Own books.** An entity that is on no Odoo can have entries of its own. They are read with
-`finance.view` by whoever reaches the entity and belong to it alone. Where a company on Odoo is
+**Own books.** An entity that is on no Odoo can have entries of its own. They belong
+to it alone, and ask for what the same figures of a company on Odoo ask for (`OwnBooksDoor`): the
+income of a month `finance.view`, expenses and the net what the profit and loss asks, single entries,
+the lines of a file and the checks what the general ledger asks. What is closed names the permission
+that opens it. Whoever types, reverses, reads in or accepts entries has to be allowed to read them. Where a company on Odoo is
 verified as the entity's, Odoo alone is read.
 
 ## 4. Two Odoo accounts

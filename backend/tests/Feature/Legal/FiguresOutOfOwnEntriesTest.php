@@ -55,7 +55,7 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         [, $this->company] = $this->seedCompanies();
         $this->place = Jurisdiction::query()->create(['code' => 'AE', 'level' => 'country', 'country_code' => 'AE', 'name' => 'United Arab Emirates', 'name_ar' => 'الإمارات العربية المتحدة', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN]);
         $this->entity = $this->entityOf(null, ['formation_date' => '2026-01-10', 'jurisdiction_id' => $this->place->id]);
-        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->entity, $this->company);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::READS_OWN_BOOKS], $this->entity, $this->company);
         $this->actingIn($this->clerk);
     }
 

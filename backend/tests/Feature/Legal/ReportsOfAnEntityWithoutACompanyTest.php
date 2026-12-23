@@ -270,6 +270,8 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
     {
         $reader = $this->userWith([
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
+            Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
             Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
         ]);
         $this->let($reader, $entity);
@@ -315,7 +317,7 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
     private function schedule(User $owner, string $report): ReportSchedule
     {
         return ReportSchedule::query()->create([
-            'user_id' => $owner->id, 'name' => 'Every morning', 'format' => 'csv', 'cadence' => ReportSchedule::DAILY, 'hour' => 0, 'enabled' => true,
+            'user_id' => $owner->id, 'name' => 'Every morning: '.$report, 'format' => 'csv', 'cadence' => ReportSchedule::DAILY, 'hour' => 0, 'enabled' => true,
             'definition' => ['report' => $report, 'range' => 'last_30_days'], 'definition_version' => 1,
         ]);
     }

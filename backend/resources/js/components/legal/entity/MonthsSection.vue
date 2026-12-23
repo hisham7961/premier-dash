@@ -18,6 +18,7 @@ import { currencyOptions } from '../../../lib/entityForms.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
 import { formatDecimal } from '../../../lib/money.js';
+import { isolateFigures } from '../../figureText.js';
 import { inLanguage, nameIn, today } from '../../../lib/legalRisk.js';
 import { isAvailable, unavailableText } from '../../../lib/metric.js';
 import { nameOf } from '../../../lib/entityWords.js';
@@ -30,18 +31,23 @@ const year = ref(null);
 const months = useAbout((entity, signal) => api.bookMonths(entity, year.value ? { year: year.value } : {}, signal), () => year.value);
 const meta = computed(() => months.data.value?.meta ?? null);
 /** A company read from Odoo has nothing to keep here, unless entries of its own were booked before. */
-const shows = computed(() => meta.value === null || meta.value.books.read_from !== 'odoo' || meta.value.accounts.length > 0);
+const shows = computed(() => meta.value === null || meta.value.books.read_from !== 'odoo' || meta.value.has_entries === true || meta.value.accounts.length > 0);
 
 const TONES = { booked: 'positive', quiet: 'neutral', running: 'info', unknown: 'warning' };
 const named = (month) => formatBucket(`${month}-01`, 'month', locale.value, { long: true });
 const inWords = (metric) => `${formatDecimal(metric.value, { decimals: metric.decimals, locale: locale.value })} ${metric.currency}`;
-/** What came in and what went out, or why neither can be added up. */
+/** What came in and what went out, or why neither can be added up. What is closed to the reader is said once, above the months. */
 function came({ income, expenses }) {
     if (!income) return null;
+    if (meta.value.why_no_expenses && isAvailable(income)) return t('legal.books.months.incomeOnly', { income: inWords(income) });
     const lacks = [income, expenses].find((metric) => !isAvailable(metric));
 
     return lacks ? unavailableText(lacks, t, locale.value) : t('legal.books.months.came', { income: inWords(income), expenses: inWords(expenses) });
 }
+const closed = computed(() => [['noExpenses', meta.value.why_no_expenses], ['noEntries', meta.value.why_no_entries]]
+    .filter(([, why]) => why).map(([key, why]) => ({ key, text: t(`legal.books.months.${key}`, { why: unavailableText(why, t, locale.value) }) })));
+/** An entry is typed by whoever may read the others. */
+const mayType = computed(() => may.write && !meta.value?.why_no_entries);
 const quietIn = (month) => meta.value.quiet.find(({ from, to }) => from.slice(0, 7) <= month && month <= to.slice(0, 7));
 const rows = computed(() => (months.data.value?.data ?? []).map((one) => ({
     key: one.month, month: one,
@@ -169,7 +175,7 @@ const takeBack = (word) => dialog.ask({
 
 <template>
   <PageSection v-if="shows" :title="t('legal.books.months.title')" :subtitle="meta ? inLanguage(locale, meta.books.said, meta.books.said_ar) : null">
-    <template v-if="may.write && meta" #actions>
+    <template v-if="mayType && meta" #actions>
       <UiButton size="sm" @click="add()">{{ t('legal.books.entry.add') }}</UiButton>
     </template>
     <ResourceState :resource="months" :rows="4">
@@ -177,6 +183,7 @@ const takeBack = (word) => dialog.ask({
         <span>{{ t('legal.books.months.year') }}</span>
         <UiSelect :model-value="meta.year" :options="meta.years.map((one) => ({ value: one, label: String(one) }))" @update:model-value="year = Number($event)" />
       </label>
+      <p v-for="one in closed" :key="one.key" class="months__closed">{{ isolateFigures(one.text) }}</p>
       <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows" @opened="opened.add($event.key)">
         <MonthEntries v-if="row.month.state === 'booked' && opened.has(row.key)" :month="row.key" @reverse="reverse" />
         <template v-else-if="row.quiet">
@@ -186,7 +193,7 @@ const takeBack = (word) => dialog.ask({
         <template v-else-if="row.month.state !== 'booked'">
           <p class="months__why">{{ t(`legal.books.months.why.${row.month.state}`) }}</p>
           <div v-if="may.write" class="months__acts">
-            <UiButton size="sm" @click="add(row.key)">{{ t('legal.books.entry.add') }}</UiButton>
+            <UiButton v-if="mayType" size="sm" @click="add(row.key)">{{ t('legal.books.entry.add') }}</UiButton>
             <UiButton v-if="row.month.state === 'unknown'" size="sm" variant="ghost" @click="sayQuiet(row.key)">{{ t('legal.books.months.quiet') }}</UiButton>
           </div>
         </template>
@@ -197,6 +204,7 @@ const takeBack = (word) => dialog.ask({
 </template>
 
 <style scoped>
+.months__closed { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .months__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: 10px; margin-block-end: 10px; font-size: 13.5px; color: var(--text-muted); justify-content: start; }
 .months__why { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 .months__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }

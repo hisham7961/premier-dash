@@ -51,7 +51,7 @@ final class OwnBooksTest extends TestCase
         [, $this->company] = $this->seedCompanies();
         $this->entity = $this->entityOf(null, ['name' => 'Example Consulting']);
         $this->second = $this->entityOf(null, ['name' => 'Example Components']);
-        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->entity, $this->second);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::READS_OWN_BOOKS], $this->entity, $this->second);
     }
 
     #[Test]
@@ -207,7 +207,7 @@ final class OwnBooksTest extends TestCase
             DB::transaction(fn () => DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $import)->update(['legal_entity_id' => $this->second->id]));
             $this->fail('entries were moved to another company');
         } catch (QueryException $refusal) {
-            $this->assertStringContainsString('legal_accounting_entries_import_foreign', $refusal->getMessage());
+            $this->assertStringContainsString('stays as it was booked', $refusal->getMessage());
         }
 
         // A file of one company is not there under the address of another.
