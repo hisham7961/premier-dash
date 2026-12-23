@@ -42,6 +42,9 @@ final readonly class Candidate
      *                                  that a second person has to give.
      * @param  string|null  $matter  What several reminders are about. Whoever takes the matter on has
      *                               answered the ones before and the ones still to come.
+     * @param  list<int>  $readFrom  The companies whose books it was worked out of, where it is about no
+     *                               single one. It waits while the books of any of them are still
+     *                               arriving. Who may read it is not decided by this.
      */
     public function __construct(
         public string $type,
@@ -72,7 +75,14 @@ final readonly class Candidate
         public ?int $notForUserId = null,
         public ?string $matter = null,
         public array $needsCompanies = [],
+        public array $readFrom = [],
     ) {}
+
+    /** @return list<int> every company whose books are behind it */
+    public function companies(): array
+    {
+        return array_values(array_unique(array_filter([$this->companyId, ...$this->needsCompanies, ...$this->readFrom])));
+    }
 
     /**
      * True when this is a position rather than a thing that happened at a moment — a stock
