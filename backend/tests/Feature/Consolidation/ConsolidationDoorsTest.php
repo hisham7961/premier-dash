@@ -373,6 +373,23 @@ final class ConsolidationDoorsTest extends TestCase
         $this->actingAs($this->preparer)->putJson($this->at(), ['name' => 'A third'])->assertUnprocessable()->assertJsonPath('problems', ['group_is_put_away']);
     }
 
+    /** The trail is read by the companies of its reader as well, and a group is known to nobody who holds none of its own. */
+    #[Test]
+    public function what_a_group_is_called_is_on_the_trail_of_its_own_companies_only(): void
+    {
+        $this->actingAs($this->preparer)->putJson($this->at(), ['name' => 'Another name', 'name_ar' => 'اسم آخر'])->assertOk();
+        $trail = fn (Company $of): TestResponse => $this->actingAs($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_AUDIT_LOG], [$of->id]))
+            ->getJson('/api/v1/admin/audit-log')->assertOk();
+
+        $theirs = $trail($this->head);
+        self::assertEqualsCanonicalizing(['finance.consolidation.group_opened', 'finance.consolidation.group_renamed'], $theirs->json('meta.actions'));
+        self::assertStringContainsString('Another name', $theirs->getContent());
+
+        $strangers = $trail($this->otherCompany());
+        self::assertSame([], $strangers->json('meta.actions'));
+        self::assertStringNotContainsString('Another name', $strangers->getContent());
+    }
+
     /**
      * Both documents are of companies they hold, so they see the two beside each other. What is said of
      * them changes the report of all three.

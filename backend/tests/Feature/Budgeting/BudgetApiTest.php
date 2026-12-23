@@ -500,6 +500,24 @@ final class BudgetApiTest extends TestCase
         self::assertSame('2026-09-01', $budget->period_start->toDateString());
     }
 
+    /** The note and the amount say what a company plans, and the trail is read by the companies of its reader. */
+    #[Test]
+    public function a_change_of_a_budget_or_a_plan_is_on_the_trail_of_its_own_company_only(): void
+    {
+        $this->postJson('/api/v1/budgets', $this->marketingBudget())->assertCreated();
+        $this->patchJson('/api/v1/budgets/'.Budget::query()->withoutCompanyScope()->sole()->id, ['note' => 'Doubled for the campaign'])->assertOk();
+        $this->postJson('/api/v1/budgets/plans', ['member_key' => ExpenseCategory::RENT] + $this->marketingPlan())->assertCreated();
+        $this->patchJson('/api/v1/budgets/plans/'.BudgetPlan::query()->withoutCompanyScope()->sole()->id, ['amount' => '1500.000'])->assertOk();
+
+        $trail = fn (int $companyId): TestResponse => $this->actingAs($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_AUDIT_LOG], [$companyId]))
+            ->getJson('/api/v1/admin/audit-log')->assertOk();
+
+        $theirs = $trail($this->companyId);
+        self::assertEqualsCanonicalizing(['budget_created', 'budget_updated', 'budget_plan_created', 'budget_plan_updated'], $theirs->json('meta.actions'));
+        self::assertStringContainsString('Doubled for the campaign', $theirs->getContent());
+        self::assertSame([], $trail($this->secondCompanyId)->json('meta.actions'));
+    }
+
     #[Test]
     public function a_budget_can_be_deleted(): void
     {

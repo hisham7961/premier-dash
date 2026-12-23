@@ -279,7 +279,8 @@ class AuditLogger
     }
 
     /**
-     * Record a model change as before/after, with unchanged attributes omitted.
+     * Record a model change as before/after, with unchanged attributes omitted. It is filed under the
+     * company the record belongs to, so what is read here is read by whoever may see that company.
      *
      * @param  array<string, mixed>  $before
      * @param  list<string>  $unsaid  the ones a person writes in: the entry says that they changed,
@@ -306,6 +307,7 @@ class AuditLogger
             array_diff_key($changes, $kept),
             $kept === [] ? [] : ['fields' => array_keys($changes)],
             $actor,
+            is_numeric($after['company_id'] ?? null) ? (int) $after['company_id'] : null,
         );
     }
 
