@@ -12,14 +12,19 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskTrail;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 /**
  * Opening a close, working through it, and signing it off — V4 §12 R12.2, R12.3, R12.7, R12.11,
@@ -88,6 +93,8 @@ final class ClosingWorkspace
         // use it without a word.
         private readonly ClosingReadiness $readiness,
         private readonly ClosingSnapshot $snapshots,
+        private readonly TaskBoard $board,
+        private readonly TaskTrail $tasks,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {
         $this->guard = new ClosingGuard($companies, $readiness);
@@ -295,6 +302,9 @@ final class ClosingWorkspace
      * they do not hold is its value, and a nullable amount here would be filled with nought by the
      * first screen that wanted a total.
      *
+     * Asked of a colleague (`asked_of`) it is work on their list from that moment, with its day. A bank
+     * or anybody else without an account here is named in words (`requested_from`).
+     *
      * @param  array<string, mixed>  $attributes
      * @return array{0: ClosingBlocker|null, 1: list<string>}
      */
@@ -318,33 +328,55 @@ final class ClosingWorkspace
             $problems[] = 'invalid:due_on';
         }
 
+        $named = trim((string) ($attributes['requested_from'] ?? ''));
+        $colleague = ($attributes['asked_of'] ?? null) === null ? null : User::query()->find((int) $attributes['asked_of']);
+
+        if (($attributes['asked_of'] ?? null) !== null) {
+            $problems = [...$problems, ...($named === '' ? InformationAsked::whyNotOf($period, $colleague) : ['asked_of_two'])];
+        }
+
         if ($problems !== []) {
             return [null, $problems];
         }
 
-        /** @var ClosingBlocker $row */
-        $row = ClosingBlocker::query()->create([
-            ...$period->book()->columns(),
-            'closing_period_id' => $period->id,
-            'subject' => trim((string) $attributes['subject']),
-            'subject_ar' => trim((string) $attributes['subject_ar']),
-            'affects' => trim((string) $attributes['affects']),
-            'affects_ar' => trim((string) $attributes['affects_ar']),
-            'requested_from' => $attributes['requested_from'] ?? null,
-            'due_on' => $due,
-            'status' => ClosingBlocker::OPEN,
-            // Blocking unless somebody deliberately says otherwise. R12.7 wants an unanswered
-            // blocking entry to hold readiness back, so the safe reading is the default.
-            'blocking' => array_key_exists('blocking', $attributes) ? (bool) $attributes['blocking'] : true,
-            'raised_by' => $by->id,
-            'raised_at' => now(),
-        ]);
+        $row = DB::transaction(function () use ($period, $attributes, $named, $colleague, $due, $by): ClosingBlocker {
+            /** @var ClosingBlocker $row */
+            $row = ClosingBlocker::query()->create([
+                ...$period->book()->columns(),
+                'closing_period_id' => $period->id,
+                'subject' => trim((string) $attributes['subject']),
+                'subject_ar' => trim((string) $attributes['subject_ar']),
+                'affects' => trim((string) $attributes['affects']),
+                'affects_ar' => trim((string) $attributes['affects_ar']),
+                'requested_from' => $named === '' ? null : $named,
+                'due_on' => $due,
+                'status' => ClosingBlocker::OPEN,
+                // Blocking unless somebody deliberately says otherwise. R12.7 wants an unanswered
+                // blocking entry to hold readiness back, so the safe reading is the default.
+                'blocking' => array_key_exists('blocking', $attributes) ? (bool) $attributes['blocking'] : true,
+                'raised_by' => $by->id,
+                'raised_at' => now(),
+            ]);
 
-        $this->audit->log(self::MISSING_DATA_RAISED, $row, [
-            'closing_period_id' => (int) $period->id,
-            'blocking' => (bool) $row->blocking,
-            ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: $period->book()->companyId);
+            if ($colleague !== null) {
+                [$task, $refused] = $this->board->openFor($row, Task::CLOSING_INFORMATION, [
+                    'title' => $row->subject,
+                    'target_on' => $due,
+                ], $by, $colleague);
+
+                // Asked about above, so a refusal here is a fault and takes the entry with it.
+                $this->tasks->opened($task ?? throw new LogicException(implode(' ', $refused)), $by, ['closing_period_id' => (int) $period->id]);
+            }
+
+            $this->audit->log(self::MISSING_DATA_RAISED, $row, [
+                'closing_period_id' => (int) $period->id,
+                'blocking' => (bool) $row->blocking,
+                ...($colleague === null ? [] : ['asked_of' => (int) $colleague->id]),
+                ...$this->guard->worked($period, $by),
+            ], actor: $by, companyId: $period->book()->companyId);
+
+            return $row;
+        });
 
         return [$row, []];
     }
@@ -358,6 +390,9 @@ final class ClosingWorkspace
      * cleared with nothing behind it, which is precisely the move that turns a blocked close into a
      * ready one.
      *
+     * Whoever was asked may answer without the permission to prepare the period. From then on they are
+     * among those who prepared it, as everybody is who adds something to it.
+     *
      * @return array{0: ClosingBlocker|null, 1: list<string>}
      */
     public function settle(ClosingBlocker $blocker, string $status, User $by, ?string $answer = null): array
@@ -366,6 +401,12 @@ final class ClosingWorkspace
 
         if (! $period instanceof ClosingPeriod) {
             return [null, ['unknown:closing_period']];
+        }
+
+        $work = InformationAsked::waitingFor($blocker);
+
+        if (! InformationAsked::maySettle($period, $work, $by, $status)) {
+            return [null, ['not_a_preparer']];
         }
 
         $problems = $this->guard->problemsWriting($period, $by);
@@ -386,20 +427,39 @@ final class ClosingWorkspace
             return [null, $problems];
         }
 
-        $blocker->forceFill([
-            'status' => $status,
-            'answered_by' => $by->id,
-            'answered_at' => now(),
-            'answer' => $status === ClosingBlocker::ANSWERED ? trim((string) $answer) : $answer,
-        ])->save();
+        DB::transaction(function () use ($blocker, $period, $work, $status, $answer, $by): void {
+            $blocker->forceFill([
+                'status' => $status,
+                'answered_by' => $by->id,
+                'answered_at' => now(),
+                'answer' => $status === ClosingBlocker::ANSWERED ? trim((string) $answer) : $answer,
+            ])->save();
 
-        $this->audit->log(self::MISSING_DATA_ANSWERED, $blocker, [
-            'closing_period_id' => (int) $period->id,
-            'status' => $status,
-            ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: $period->book()->companyId);
+            if ($work !== null) {
+                $this->endWork($work, $status === ClosingBlocker::ANSWERED ? Task::DONE : Task::CANCELLED, $by);
+            }
+
+            $this->audit->log(self::MISSING_DATA_ANSWERED, $blocker, [
+                'closing_period_id' => (int) $period->id,
+                'status' => $status,
+                ...$this->guard->worked($period, $by),
+            ], actor: $by, companyId: $period->book()->companyId);
+        });
 
         return [$blocker->fresh(), []];
+    }
+
+    /** It leaves the list of whoever had it in the same act. Done by whoever answered, who may be somebody else. */
+    private function endWork(Task $work, string $state, User $by): void
+    {
+        $before = $this->tasks->of($work);
+        [$ended, $refused] = $this->board->move($work, $state, $by);
+
+        if ($ended === null || $refused !== []) {
+            throw new LogicException(implode(' ', $refused));
+        }
+
+        $this->tasks->changed($ended, $before, $by);
     }
 
     /**

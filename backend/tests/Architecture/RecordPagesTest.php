@@ -69,8 +69,7 @@ final class RecordPagesTest extends TestCase
         self::assertGreaterThan(12, count($kinds), 'what the board opens tasks about could not be read');
 
         foreach ($kinds as $class) {
-            $record = new $class;
-            $record->forceFill(['id' => 41, 'legal_entity_id' => 7, 'module_key' => array_key_first(ComplianceModuleRegistry::every())]);
+            $record = self::standIn($class);
 
             foreach ($record instanceof LegalAuditRemediationRequest ? self::requests() : [$record] as $about) {
                 $path = RecordPage::about($about);

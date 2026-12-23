@@ -336,6 +336,7 @@ final class ClosingReadiness
 
         $readiness['exceptions'] = array_map(static fn (array $one): array => ClosingExceptions::shownTo($reader, $one), $readiness['exceptions']);
         $readiness['checklist']['items'] = array_map(static fn (array $item): array => self::stepShownTo($reader, $item), $readiness['checklist']['items']);
+        $readiness['missing_data'] = InformationAsked::shownTo($reader, $period, $readiness['missing_data'], $readiness['state'] === self::APPROVAL_RECORDED);
         $readiness['how_this_was_measured']['reasons_holding_the_close'] = count($readiness['holding_the_close']);
 
         if (! $reader->hasPermission(Permissions::FINANCE_VIEW)) {
@@ -576,15 +577,21 @@ final class ClosingReadiness
      *
      * No amount anywhere, because the table holds none — see `ClosingBlocker`'s docblock for why.
      *
+     * Who was asked is one of two: `requested_from`, a bank or anybody else outside, in the words
+     * somebody wrote, or `asked_of`, the colleague who has it on their list now.
+     *
      * @return list<array<string, mixed>>
      */
     public function blockers(ClosingPeriod $period): array
     {
-        return ClosingBlocker::query()
+        $entries = ClosingBlocker::query()
             ->where('closing_period_id', '=', $period->id)
             ->with(['raiser', 'answerer'])
             ->orderBy('id')
-            ->get()
+            ->get();
+        $work = InformationAsked::workOf($entries->modelKeys());
+
+        return $entries
             ->map(static fn (ClosingBlocker $row): array => [
                 'id' => (int) $row->id,
                 'subject' => (string) $row->subject,
@@ -592,6 +599,7 @@ final class ClosingReadiness
                 'affects' => (string) $row->affects,
                 'affects_ar' => (string) $row->affects_ar,
                 'requested_from' => $row->requested_from,
+                'asked_of' => $work->get($row->id)?->assignee?->name,
                 'due_on' => $row->due_on?->toDateString(),
                 'status' => (string) $row->status,
                 'blocking' => (bool) $row->blocking,

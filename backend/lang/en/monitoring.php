@@ -88,6 +88,10 @@ return [
             'ahead' => 'A task reaches its target date :when',
             'passed' => 'A task has passed its target date',
         ]],
+        'closing' => ['needed_by' => [
+            'ahead' => 'What a closing is waiting for is needed :when',
+            'passed' => 'What a closing is waiting for has not arrived in time',
+        ]],
         'registration' => ['runs_out' => [
             'ahead' => 'A licence or registration runs out :when',
             'passed' => 'A licence or registration has run out',
@@ -662,6 +666,7 @@ return [
         'ceases' => 'Last day it applies',
         'period_ends' => 'Period ends',
         'aimed_for' => 'Target',
+        'needed_by' => 'Needed by',
         'lapses' => 'Approval lapses',
     ],
 
@@ -696,6 +701,7 @@ return [
         'the_letter_states_no_date' => 'The letter states no date to answer by.',
         'the_books_own_calendar' => 'The last day of this accounting period.',
         'the_team_chose_it' => 'Your own target. Missing it breaks no rule.',
+        'the_closing_waits_for_it' => 'The day by which a closing needs it. Whoever asked for it chose the day.',
         'an_approval_is_good_for_a_time' => 'It was approved and has not been used. After this day it has to be asked for again.',
         'the_evidence_says_so' => 'After this day the evidence proves nothing.',
         'no_approved_rule_follows_it_yet' => 'Somebody read this day in the new text. No approved rule follows it yet.',
@@ -777,6 +783,7 @@ return [
         'lifecycle_stage' => 'Take a step in forming or closing an entity',
         'adviser_review' => 'Give a verdict as an outside adviser',
         'adviser_request' => 'Answer what an adviser asked for',
+        'closing_information' => 'Send what a closing is waiting for',
         'general' => 'Other legal work',
     ],
     'cadence' => [
@@ -847,6 +854,9 @@ return [
         'the_person_may_not_read_legal_work' => 'That person may not open the legal centre.',
         'the_person_does_not_reach_this_entity' => 'That person has not been granted this entity.',
         'the_person_does_not_reach_this_company' => 'That person has not been granted this company.',
+        'they_are_to_review_it' => 'That person is named as the reviewer of this accounting period, and whoever answers has worked on it. Give it to somebody else.',
+        'they_reviewed_it' => 'That person reviewed this accounting period, and whoever answers has worked on it. Give it to somebody else.',
+        'they_approved_it' => 'That person approved this accounting period, and whoever answers has worked on it. Give it to somebody else.',
         'an_override_says_why' => 'Say why the worked-out status should be replaced.',
         'an_override_cannot_say' => 'A judgement cannot say that. Met takes evidence, and not applicable takes a rule.',
         'the_status_already_says_that' => 'The worked-out status already says that.',

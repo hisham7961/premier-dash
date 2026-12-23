@@ -22,6 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * missing, *what it affects*, *who it was asked of*, and *when it is due* — which is what §12's
  * closing sentence asks for, namely the data the chartered accountant will need before the deadline.
  *
+ * ## Who has it
+ *
+ * A bank or a supplier is written here, in `requested_from`. A colleague is not: what is asked of one
+ * is a task on their list, and the task says who has it, also after it was handed on.
+ *
  * ## `blocking` defaults to true
  *
  * An open entry holds readiness away from ready unless somebody has deliberately said it does not.
@@ -85,6 +90,12 @@ class ClosingBlocker extends Model
     public function scopeOutstanding(Builder $query): Builder
     {
         return $query->where('status', '=', self::OPEN);
+    }
+
+    /** Still waited for. Whoever was asked has it on their list until it is not. */
+    public function isOpen(): bool
+    {
+        return $this->status === self::OPEN;
     }
 
     /** An open entry that was declared to hold the close back. */
