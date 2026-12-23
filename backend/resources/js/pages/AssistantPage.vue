@@ -38,6 +38,7 @@ const ui = useUiStore();
 
 const status = ref(null);
 const list = ref([]);
+const listFailed = ref(false);
 const current = ref(null);
 const messages = ref([]);
 const question = ref('');
@@ -440,8 +441,11 @@ async function loadStatus() {
 async function loadList() {
     try {
         list.value = (await api.list()).data ?? [];
+        listFailed.value = false;
     } catch {
+        // What was asked before is not gone. It could not be read.
         list.value = [];
+        listFailed.value = true;
     }
 }
 
@@ -617,7 +621,8 @@ watch(locale, loadStatus);
                     <UiButton variant="ghost" size="sm" @click="startNew">{{ t('assistant.new') }}</UiButton>
                 </div>
 
-                <p v-if="!list.length" class="rail__empty">{{ t('assistant.noConversations') }}</p>
+                <StateBlock v-if="listFailed" state="error" @retry="loadList" />
+                <p v-else-if="!list.length" class="rail__empty">{{ t('assistant.noConversations') }}</p>
 
                 <ul v-else class="rail__list">
                     <li v-for="item in list" :key="item.id">

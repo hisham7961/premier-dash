@@ -9,6 +9,7 @@
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { mock } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -33,6 +34,8 @@ const isNumber = (value) => /^\d[\d,]*$/.test(value);
 /** The router of the client, with what stops somebody at a page, outside a browser. */
 export async function theRouter() {
     await from('testing/openPage.mjs');
+    // The tests live on one fixed day. Here it is today.
+    mock.timers.reset();
     const { router, routes, permissionGuard, requirementsOf } = await from('router.js');
     const { createPinia, setActivePinia } = await import(pathToFileURL(join(BACKEND, 'node_modules/pinia/dist/pinia.mjs')).href);
     const { useAuthStore } = await from('stores/auth.js');

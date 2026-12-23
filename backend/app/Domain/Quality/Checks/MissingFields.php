@@ -99,7 +99,7 @@ abstract class MissingFields extends MirrorCheck
                         [
                             'en' => $model.' is missing '.count($absent).' field'
                                 .(count($absent) === 1 ? '' : 's').' it cannot be mirrored without',
-                            'ar' => 'ينقص '.$model.' '.count($absent).' حقلاً لا يمكن نسخه بدونها',
+                            'ar' => 'حقول تنقص '.$model.' ولا يمكن نسخه بدونها، وعددها '.count($absent),
                         ],
                         [
                             'en' => 'Absent: '.implode(', ', $absent).'. Every figure over this '
@@ -117,7 +117,7 @@ abstract class MissingFields extends MirrorCheck
                         [
                             'en' => $model.' does not expose '.count($absent).' optional field'
                                 .(count($absent) === 1 ? '' : 's'),
-                            'ar' => 'لا يعرض '.$model.' '.count($absent).' حقلاً اختيارياً',
+                            'ar' => 'حقول اختيارية لا يعرضها '.$model.'، وعددها '.count($absent),
                         ],
                         [
                             'en' => 'Absent: '.implode(', ', $absent).'. This Odoo has them under '
@@ -139,8 +139,8 @@ abstract class MissingFields extends MirrorCheck
                     [
                         'en' => $clean.' probed model'.($clean === 1 ? '' : 's').' expose every '
                             .$this->tier().' field this platform asks for.',
-                        'ar' => $clean.' نموذجاً مفحوصاً تعرض كل حقل '
-                            .($required ? 'مطلوب' : 'اختياري').' تطلبه هذه المنصة.',
+                        'ar' => 'النماذج المفحوصة التي تعرض كل حقل '
+                            .($required ? 'مطلوب' : 'اختياري').' تطلبه هذه المنصة: '.$clean.'.',
                     ],
                     ['models_complete' => $clean],
                     (string) $rows->max('probed_at'),

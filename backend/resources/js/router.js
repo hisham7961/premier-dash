@@ -895,6 +895,12 @@ export async function permissionGuard(to) {
         return start ?? { name: 'forbidden', query: { next: to.fullPath } };
     }
 
+    // A record is looked for in the companies chosen at the top. Opened in a new window, it brings its own.
+    const company = Number(to.query?.company);
+    if (Object.keys(to.params ?? {}).length > 0 && auth.companies.some(({ id }) => id === company)) {
+        useFilterStore().bringIntoView([company]);
+    }
+
     return true;
 }
 

@@ -52,7 +52,7 @@ terminology.load();
 const filterOpen = ref(false);
 const tab = ref('orders');
 
-const { data, state, load, blocked } = useResource((signal) =>
+const { data, state, error, load, blocked } = useResource((signal) =>
     records.customer(route.params.id, filters.query, signal),
 );
 
@@ -192,7 +192,7 @@ watch(() => route.params.id, () => load());
 
 <template>
     <PageBody>
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
         <StateBlock v-else-if="!customer" state="loading" page :rows="6" />
 
         <template v-else>

@@ -50,6 +50,8 @@ const question = reactive({
 
 const catalogue = useResource(() => intelligence.metrics());
 const dimensionCatalogue = useResource(() => intelligence.dimensions());
+/** What there is to choose from did not come, so there is no question to put. */
+const refused = computed(() => [catalogue, dimensionCatalogue].find((one) => one.blocked.value) ?? null);
 const answer = useResource((signal, payload) => intelligence.forecast(payload, signal));
 
 const metrics = computed(() => catalogue.data.value?.data ?? []);
@@ -261,10 +263,11 @@ const anomalyRows = computed(() =>
     })),
 );
 
-onMounted(async () => {
+async function begin() {
     await Promise.all([catalogue.load(), dimensionCatalogue.load()]);
     await run();
-});
+}
+onMounted(begin);
 
 watch(
     () => [
@@ -309,8 +312,9 @@ watch(
             </div>
         </UiCard>
 
-        <StateBlock v-if="answer.blocked.value" :state="answer.state.value" @retry="run" />
-        <StateBlock v-else-if="answer.isLoading.value && !data" state="loading" :rows="5" />
+        <StateBlock v-if="refused" :state="refused.state.value" @retry="begin" />
+        <StateBlock v-else-if="answer.blocked.value" :state="answer.state.value" @retry="run" />
+        <StateBlock v-else-if="(catalogue.isLoading.value || dimensionCatalogue.isLoading.value || answer.isLoading.value) && !data" state="loading" :rows="5" />
 
         <template v-else-if="data">
             <UiCard>
@@ -459,7 +463,7 @@ watch(
             </UiCard>
         </template>
 
-        <DateFilterSheet v-model:open="filterOpen" />
+        <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
 </template>
 

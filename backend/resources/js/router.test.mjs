@@ -64,6 +64,7 @@ const { routes: table, permissionGuard, placeAfter, requirementsOf } = await imp
 /** Every record in the table, a section's own pages included. */
 const routes = table.flatMap((route) => [route, ...(route.children ?? [])]);
 const { useAuthStore } = await import('./stores/auth.js');
+const { useFilterStore } = await import('./stores/filters.js');
 
 /** A signed-in reader holding exactly these permissions, and nothing else. */
 function reader(permissions) {
@@ -269,6 +270,23 @@ test('every declared permission is one the server catalogue defines', () => {
     const unknown = declared.filter((key) => !catalogue.has(key));
 
     assert.deepEqual(unknown, [], 'these route requirements name no server permission');
+});
+
+test('a record brings its company into view where the reader has it, and nothing else does', async () => {
+    const invoice = routes.find(({ path }) => path === '/invoices/:id');
+    const open = async (query, params = { id: '5' }) => {
+        reader(requirementsOf(invoice.meta)).user.companies = [{ id: 1 }, { id: 2 }];
+        const filters = useFilterStore();
+        filters.setCompanies([1]);
+        assert.equal(await permissionGuard({ ...navigation(invoice), query, params }), true);
+
+        return filters.companies;
+    };
+
+    assert.deepEqual(await open({ company: '2' }), [2]);
+    assert.deepEqual(await open({}), [1], 'an address that names none');
+    assert.deepEqual(await open({ company: '9' }), [1], 'a company that is not the reader\'s');
+    assert.deepEqual(await open({ company: '2' }, {}), [1], 'a list, which is about whatever was chosen');
 });
 
 test('the guard the router installs is the one under test', () => {
