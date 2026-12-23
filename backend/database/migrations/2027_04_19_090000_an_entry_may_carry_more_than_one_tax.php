@@ -40,6 +40,13 @@ return new class extends Migration
 
     public function down(): void
     {
+        // The older release counts every tie that is there, so one that nobody agreed to does not stay.
+        DB::statement(<<<'SQL'
+            update legal_tax_book_entries
+            set withdrawn_at = now(), withdrawal_reason = 'Nobody had agreed to it when the release was taken back. / لم يكن أحد قد وافق عليه حين أُعيد الإصدار السابق.'
+            where state = 'waiting' and withdrawn_at is null
+        SQL);
+
         DB::statement(<<<'SQL'
             alter table legal_tax_book_entries
                 drop constraint legal_tax_book_entries_waits_until_shown,

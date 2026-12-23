@@ -277,7 +277,7 @@ for their own permission as well.
 |---|---|---|---|---|---|---|
 | `legal.risk.close` | Close a risk | `legal.approve_actions` | yes | once | 14 days | no |
 | `legal.risk_fine.lower` | Lower a fine that counts as imposed | `legal.approve_actions` | yes | once | 14 days | no |
-| `legal.tax_liability.resolve` | Change what is owed on a tax without a payment | `tax.review_calculations` | yes | once | 14 days | yes |
+| `legal.tax_liability.resolve` | Change what is owed on a tax without a payment, or agree that an entry of the books is the tax where nothing else shows it | `tax.review_calculations` | yes | once | 14 days | yes |
 | `legal.tax_settings.change` | Change how a company’s tax is set up | `tax.approve_settings` | yes | once | 7 days | no |
 | `legal.tax_registration.change` | Change a registration with a tax authority | `tax.approve_settings` | yes | once | 7 days | no |
 | `legal.tax_register.switch` | Turn a tax register off or on | `tax.approve_settings` | yes | once | 7 days | no |
