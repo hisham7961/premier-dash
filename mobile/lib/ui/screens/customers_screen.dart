@@ -200,8 +200,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                     child: Text(
                                       isolated(member.name ?? '—'),
                                       style: Theme.of(context).textTheme.titleSmall,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   const SizedBox(width: 10),
