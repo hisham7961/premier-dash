@@ -11,8 +11,8 @@ use DOMElement;
 use DOMXPath;
 
 /**
- * What a taxonomy's own files say: the concepts its schemas declare and the sums its calculation
- * links state.
+ * What a taxonomy's own files say: the concepts its schemas declare, the sums its calculation links
+ * state and, for whoever asks, how its definition links break the one down.
  *
  * Read from the files as published. Nothing is fetched while reading one, whatever it points at.
  */
@@ -42,11 +42,14 @@ final class TaxonomyReader
         'dateTimeItemType' => TaxonomyConcept::DATE,
     ];
 
+    private ?TaxonomyDimensions $dimensions = null;
+
     /**
      * @param  array<string, TaxonomyConcept>  $concepts  by namespace and name
      * @param  list<array{role: string, total: string, parts: list<array{concept: string, weight: string}>}>  $sums
+     * @param  array<string, DOMDocument>  $documents
      */
-    private function __construct(public readonly array $concepts, public readonly array $sums) {}
+    private function __construct(public readonly array $concepts, public readonly array $sums, private readonly array $documents) {}
 
     public static function of(LegalTaxonomy $taxonomy): self
     {
@@ -57,13 +60,20 @@ final class TaxonomyReader
             $document = self::parse((string) $file->contents);
 
             if ($document !== null) {
-                $documents[basename((string) $file->path)] = $document;
+                // By the whole path: a taxonomy has files of one name in several folders.
+                $documents[(string) $file->path] = $document;
             }
         }
 
         $concepts = self::conceptsIn($documents);
 
-        return new self($concepts, self::sumsIn($documents, $concepts));
+        return new self($concepts, self::sumsIn($documents, self::byId($concepts)), $documents);
+    }
+
+    /** Read when it is first asked for. Most of what is asked of a taxonomy needs none of it. */
+    public function dimensions(): TaxonomyDimensions
+    {
+        return $this->dimensions ??= TaxonomyDimensions::in($this->documents, self::byId($this->concepts));
     }
 
     public function concept(string $namespace, string $name): ?TaxonomyConcept
@@ -190,7 +200,8 @@ final class TaxonomyReader
         return TaxonomyConcept::TEXT;
     }
 
-    private static function qualified(DOMElement $at, string $name): string
+    /** The namespace and the name behind a prefixed name, as it reads where it stands. */
+    public static function qualified(DOMElement $at, string $name): string
     {
         [$prefix, $local] = str_contains($name, ':') ? explode(':', $name, 2) : ['', $name];
 
@@ -198,11 +209,10 @@ final class TaxonomyReader
     }
 
     /**
-     * @param  array<string, DOMDocument>  $documents
      * @param  array<string, TaxonomyConcept>  $concepts
-     * @return list<array{role: string, total: string, parts: list<array{concept: string, weight: string}>}>
+     * @return array<string, string>
      */
-    private static function sumsIn(array $documents, array $concepts): array
+    private static function byId(array $concepts): array
     {
         $byId = [];
 
@@ -212,21 +222,44 @@ final class TaxonomyReader
             }
         }
 
+        return $byId;
+    }
+
+    /**
+     * What each label within one link stands for.
+     *
+     * @param  array<string, string>  $byId
+     * @return array<string, string>
+     */
+    public static function labelsIn(DOMElement $link, array $byId): array
+    {
+        $labels = [];
+
+        foreach ($link->getElementsByTagNameNS(self::LINK, 'loc') as $locator) {
+            // `schema.xsd#id`. The id is the concept's, whichever address the schema is at.
+            $concept = $byId[rawurldecode((string) substr(strrchr($locator->getAttributeNS(self::XLINK, 'href'), '#') ?: '#', 1))] ?? null;
+
+            if ($concept !== null) {
+                $labels[$locator->getAttributeNS(self::XLINK, 'label')] = $concept;
+            }
+        }
+
+        return $labels;
+    }
+
+    /**
+     * @param  array<string, DOMDocument>  $documents
+     * @param  array<string, string>  $byId
+     * @return list<array{role: string, total: string, parts: list<array{concept: string, weight: string}>}>
+     */
+    private static function sumsIn(array $documents, array $byId): array
+    {
         $sums = [];
 
         foreach ($documents as $document) {
             foreach ($document->getElementsByTagNameNS(self::LINK, 'calculationLink') as $link) {
                 $role = $link->getAttributeNS(self::XLINK, 'role');
-                $labels = [];
-
-                foreach ($link->getElementsByTagNameNS(self::LINK, 'loc') as $locator) {
-                    // `schema.xsd#id`. The id is the concept's, whichever address the schema is at.
-                    $concept = $byId[rawurldecode((string) substr(strrchr($locator->getAttributeNS(self::XLINK, 'href'), '#') ?: '#', 1))] ?? null;
-
-                    if ($concept !== null) {
-                        $labels[$locator->getAttributeNS(self::XLINK, 'label')] = $concept;
-                    }
-                }
+                $labels = self::labelsIn($link, $byId);
 
                 foreach ($link->getElementsByTagNameNS(self::LINK, 'calculationArc') as $arc) {
                     $total = $labels[$arc->getAttributeNS(self::XLINK, 'from')] ?? null;

@@ -107,7 +107,7 @@ final readonly class PathToForce
         $tried = $place === null || $cases === [] ? null : $this->cases->run($version, $place);
         $approver = $version->approval?->decider;
 
-        return self::told([
+        $path = self::told([
             self::step('written', true, self::KEEPER, $version->recorder, $version->recorded_at),
             ...($version->isProposal() ? [self::step('claimed', false, self::SIGNER)] : []),
             ...($pack?->isSynthetic() === true ? [] : [
@@ -136,6 +136,22 @@ final readonly class PathToForce
             self::step('in_force', $readable, self::SIGNER, null, $version->activated_at),
             self::step('published', $published?->isReadable() === true, self::SIGNER, $published?->activator, $published?->activated_at),
         ], $approval);
+
+        // One whose law could not be had waits for nothing. It is taken up again by saying so.
+        return in_array($version->status, LegalRuleVersion::WITHOUT_LAW, true) ? self::givenUp($path) : $path;
+    }
+
+    /**
+     * @param  array{steps: list<array<string, mixed>>, next: ?array<string, mixed>, approval: ?array<string, mixed>}  $path
+     * @return array{steps: list<array<string, mixed>>, next: null, approval: ?array<string, mixed>}
+     */
+    private static function givenUp(array $path): array
+    {
+        return [
+            ...$path,
+            'steps' => array_map(static fn (array $step): array => $step['state'] === self::NOW ? [...$step, 'state' => self::LATER] : $step, $path['steps']),
+            'next' => null,
+        ];
     }
 
     /**

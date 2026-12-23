@@ -157,6 +157,8 @@ final class ChangeView
                 'name_ar' => $source->name_ar,
                 'country_code' => $source->country_code,
                 'trust_tier' => $source->trust_tier,
+                // Where it is not, a comparison names the official text it was made with.
+                'is_authoritative' => $source->isAuthoritative(),
                 'jurisdiction' => $source->jurisdiction?->only(['id', 'code', 'name', 'name_ar']),
             ],
             'detected_at' => $change->detected_at->toIso8601String(),

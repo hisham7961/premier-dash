@@ -42,6 +42,12 @@ final readonly class Candidate
      *                                  that a second person has to give.
      * @param  string|null  $matter  What several reminders are about. Whoever takes the matter on has
      *                               answered the ones before and the ones still to come.
+     * @param  list<string>  $askedBefore  The matters it was asked about under before, where this asks
+     *                                     again because it is still open. Taking it on then does not
+     *                                     answer it now: it is asked first of whoever took it on.
+     * @param  list<int>  $firstTo  Who has it, by the record itself. They are asked first as well.
+     * @param  bool  $followsUp  It is too old to be raised for the first time, and is said only where it
+     *                           was asked about before.
      * @param  list<int>  $readFrom  The companies whose books it was worked out of, where it is about no
      *                               single one. It waits while the books of any of them are still
      *                               arriving. Who may read it is not decided by this.
@@ -77,6 +83,9 @@ final readonly class Candidate
         public ?int $notForUserId = null,
         public ?string $matter = null,
         public array $needsCompanies = [],
+        public array $askedBefore = [],
+        public array $firstTo = [],
+        public bool $followsUp = false,
         public array $readFrom = [],
         public ?int $odooAccountId = null,
     ) {}

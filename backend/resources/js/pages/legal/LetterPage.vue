@@ -72,6 +72,7 @@ const events = computed(() => (mayFile.value && !letter.value.masked ? eventsOf(
 /** A letter whose own paper could not be read, or tried to speak to the assistant. */
 const paper = computed(() => letter.value.paper?.document ?? null);
 const unread = computed(() => (paper.value && fileKey(paper.value) !== 'extracted' ? fileKey(paper.value) : null));
+const unreadWhy = computed(() => ({ removed: 'removed', waiting: 'waiting' })[unread.value] ?? 'unread');
 const commands = computed(() => unread.value !== 'removed' && (paper.value?.content_flags ?? []).length > 0);
 
 /* ── The next step ────────────────────────────────────────────────────────────────────── */
@@ -118,7 +119,7 @@ const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter
 
     <RecordState :resource="record" :title="t('legal.letter.notFoundTitle')" :body="t('legal.letter.notFoundBody')">
       <RefusalNote :reasons="refusals" />
-      <AlertBanner v-if="unread" v-bind="FILE_NOTE[unread] ?? {}" :title="t(`legal.document.file.${unread}`)" :body="t(`legal.letter.${unread === 'removed' ? 'removed' : 'unread'}`)" />
+      <AlertBanner v-if="unread" v-bind="FILE_NOTE[unread] ?? {}" :title="t(`legal.document.file.${unread}`)" :body="t(`legal.letter.${unreadWhy}`)" />
       <AlertBanner v-if="commands" :title="t('legal.document.file.instructions')" :body="t('legal.letter.commands')" />
 
       <LetterDeadline v-if="incoming" :letter="letter" @changed="changed" />

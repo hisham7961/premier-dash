@@ -25,6 +25,10 @@ test('a period is named as a reader names it, and one nobody foresaw is left as 
     assert.equal(named('2026-H2'), 'second half of 2026');
     assert.equal(named('2026'), '2026');
     assert.equal(named('FY2026'), 'financial year 2026');
+    assert.equal(named('FY2026-Q3'), 'Q3 of the financial year 2026');
+    assert.equal(named('FY2026-H1'), 'first half of the financial year 2026');
+    assert.match(named('2026-02-to-2026-04'), /^Feb\s–\sApr 2026$/u);
+    assert.match(named('2026-02-15-to-2026-05-14'), /^Feb 15\s–\sMay 14, 2026$/u);
     assert.equal(named('2026-12-31'), 'Dec 31, 2026');
     assert.equal(named('once'), 'one time only');
     assert.equal(named('2026-W12'), '2026-W12');

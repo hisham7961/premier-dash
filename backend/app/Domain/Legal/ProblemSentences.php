@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Approvals\ApprovalWords;
+
 /**
  * Turning the codes a write is refused with into what a form says beside the field.
  *
@@ -13,6 +15,16 @@ namespace App\Domain\Legal;
  */
 final class ProblemSentences
 {
+    /**
+     * Whether there is a sentence for this code, or for the part before its colon.
+     *
+     * @param  array<string, array{0: string, 1: string}>  $sentences
+     */
+    public static function has(array $sentences, string $code): bool
+    {
+        return isset($sentences[$code]) || isset($sentences[explode(':', $code, 2)[0]]);
+    }
+
     /**
      * @param  array<string, array{0: string, 1: string}>  $sentences  code => [English, Arabic]
      * @param  array{0: string, 1: string}  $otherwise  what is said about a code nobody has written for
@@ -24,7 +36,8 @@ final class ProblemSentences
     {
         return array_map(static function (string $code) use ($sentences, $otherwise, $words): array {
             [$head, $of] = [...explode(':', $code, 2), ''];
-            $said = $sentences[$code] ?? $sentences[$head] ?? $otherwise;
+            // Where a page has no words for what the gate refused, the gate has.
+            $said = $sentences[$code] ?? $sentences[$head] ?? ApprovalWords::SENTENCES[$code] ?? $otherwise;
             $called = $words[$of] ?? [str_replace('_', ' ', $of), str_replace('_', ' ', $of)];
 
             return [

@@ -33,6 +33,11 @@ test('two passages that overlap leave one gap, and nothing between them survives
 test('what cannot be looked for is found nowhere, and what is written like a pattern is only words', () => {
     assert.equal(SHORTEST, 2);
     assert.deepEqual(standing('a b (c) [d]', ['a', '(c)', 'x.*']).found, [0, 1, 0]);
+    assert.deepEqual(standing('a/b + c^2 {n} $5 | \\d?', ['a/b + c^2', '{n} $5', '| \\d?']).found, [1, 1, 1]);
+});
+
+test('a dash is found however long it was drawn', () => {
+    assert.deepEqual(standing('Al-Example, Al\u2013Example and AL \u2014 EXAMPLE', ['al-example', 'al - example']).found, [2, 3]);
 });
 
 test('a title or a reason that still says a passage is told apart from one that does not', () => {

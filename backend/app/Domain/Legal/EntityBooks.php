@@ -9,8 +9,10 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\PeriodName;
+use App\Domain\Support\ReadOnce;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -68,14 +70,14 @@ final class EntityBooks
      */
     public static function verifiedCompanies(LegalEntity $entity): array
     {
-        return DB::table('legal_entity_companies')
+        return ReadOnce::of('companies of '.$entity->id, static fn (): array => DB::table('legal_entity_companies')
             ->where('legal_entity_id', $entity->id)
             ->where('link_state', 'verified')
             ->distinct()
             ->pluck('company_id')
             ->map(intval(...))
             ->values()
-            ->all();
+            ->all());
     }
 
     /** One of those companies, for what their currency was worth on a day; null where there is none. */
@@ -101,7 +103,8 @@ final class EntityBooks
      * currency of its jurisdiction, not in whichever currency its Odoo company happens to keep
      * books in. Where it declares none, the company currency of its companies, but **only if they
      * agree**: adding dinars to dirhams because both are "the company currency" is the error this
-     * falls back through rather than into.
+     * falls back through rather than into. An entity that is not on Odoo and brought in its own entries
+     * has the one currency those are in.
      *
      * @param  list<int>  $companies
      */
@@ -114,7 +117,7 @@ final class EntityBooks
         }
 
         if ($companies === []) {
-            return null;
+            return OwnBooks::currencyOf($entity);
         }
 
         $currencies = DB::table('companies')
@@ -140,6 +143,10 @@ final class EntityBooks
      */
     public static function ratesOf(array $companies, string $currency): ?int
     {
+        if ($companies === []) {
+            return null;
+        }
+
         $id = DB::table('companies')
             ->whereIn('id', $companies)
             ->orderByRaw('case when upper(currency_code) = ? then 0 else 1 end', [strtoupper($currency)])
@@ -197,16 +204,20 @@ final class EntityBooks
      * @param  list<int>  $companies
      * @param  string  $instead  see {@see self::whyKeptApart()}
      * @param  string  $what  see {@see self::whyNotReadBackTo()}
+     * @param  LegalEntity|null  $of  whose books these are, so that one not on Odoo is told what its own entries lack
+     * @param  string  $unsaid  what that is: see {@see OwnBooks::doNotSay()}
      */
-    public static function whyNothingCanBeAdded(array $companies, ?string $currency, string $from, string $instead = self::READ_APART, string $what = self::DOCUMENTS): ?Metric
-    {
+    public static function whyNothingCanBeAdded(
+        array $companies,
+        ?string $currency,
+        string $from,
+        string $instead = self::READ_APART,
+        string $what = self::DOCUMENTS,
+        ?LegalEntity $of = null,
+        string $unsaid = OwnBooks::TAXES,
+    ): ?Metric {
         return match (true) {
-            $companies === [] => Metric::unavailable(
-                Unavailable::NO_COMPANY_IN_SCOPE,
-                'No company is linked to this legal entity with a verified link.',
-                [],
-                'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
-            ),
+            $companies === [] => $of === null ? self::whyThereAreNone() : self::whyNotOnOdoo($of, $unsaid),
             ($withheld = self::whyNotReadable($companies)) !== null => $withheld,
             ($apart = self::whyKeptApart($companies, $instead)) !== null => $apart,
             $currency === null => Metric::unavailable(
@@ -217,6 +228,27 @@ final class EntityBooks
             ),
             default => self::whyNotReadBackTo($companies, $from, $what),
         };
+    }
+
+    /**
+     * Why a figure that only a company on Odoo has is missing for an entity with none confirmed: its own
+     * entries do not say it, or there are no books at all.
+     *
+     * @param  string  $unsaid  see {@see OwnBooks::doNotSay()}
+     */
+    public static function whyNotOnOdoo(LegalEntity $entity, string $unsaid = OwnBooks::TAXES): Metric
+    {
+        return OwnBooks::areKept($entity) ? OwnBooks::doNotSay($unsaid) : self::whyThereAreNone();
+    }
+
+    /** There are no books: no company on Odoo is confirmed as this entity's, and it brought in no entries. */
+    public static function whyThereAreNone(): Metric
+    {
+        return Metric::missing(
+            Unavailable::NO_COMPANY_IN_SCOPE,
+            (string) __('legal_books.read_from.neither', [], 'en'),
+            (string) __('legal_books.read_from.neither', [], 'ar'),
+        );
     }
 
     /**

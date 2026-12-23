@@ -104,6 +104,7 @@ final class RecurringCostReader
                 $horizon,
                 Unavailable::NOT_PERMITTED,
                 'Recurring costs are read from the expense ledger, which needs the expenses permission.',
+                'تُقرأ التكاليف المتكررة من دفتر المصروفات، ويحتاج ذلك إلى صلاحية «عرض المصروفات».',
             );
         }
 
@@ -197,6 +198,7 @@ final class RecurringCostReader
                 $broken,
                 'A recurring cost could not be valued in the reporting currency, so the assumed '
                     .'outflow would be short by whatever it costs.',
+                'تعذّر تحويل إحدى التكاليف المتكررة إلى عملة التقرير، فلو احتُسبت المدفوعات المفترضة لنقصت بمقدارها.',
             );
         }
 
@@ -342,9 +344,9 @@ final class RecurringCostReader
     /**
      * @return array{series: list<array<string, mixed>>, buckets: array<string, Metric>, total: Metric, expected_before_the_as_of_date: Metric, irregular: int}
      */
-    private function withheld(Horizon $horizon, string $reason, string $detail): array
+    private function withheld(Horizon $horizon, string $reason, string $detail, string $detailAr): array
     {
-        $metric = Metric::unavailable($reason, $detail);
+        $metric = Metric::unavailable($reason, $detail, detailAr: $detailAr);
 
         return [
             'series' => [],

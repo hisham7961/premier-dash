@@ -17,6 +17,7 @@ import 'act_sheet.dart';
 import 'approval_sheet.dart';
 import 'guardrail_pieces.dart';
 import 'paper_pieces.dart';
+import 'work_pieces.dart';
 
 class GuardrailDecisionScreen extends StatelessWidget {
   const GuardrailDecisionScreen({super.key, required this.desk, required this.id});
@@ -79,6 +80,7 @@ class GuardrailDecisionScreen extends StatelessWidget {
         ),
       ),
       _since(context, strings, decision, words),
+      WorkOn(rowsOf(decision['work']), auth: desk.auth),
       _tried(context, strings, decision, words),
       HowReached(
         desk: desk,

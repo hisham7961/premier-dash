@@ -26,6 +26,7 @@ import 'legal_page.dart';
 import 'legal_rates.dart';
 import 'market_pieces.dart';
 import 'period_words.dart' show windowText;
+import 'risk_words.dart' show amountIn;
 
 class ThresholdsScreen extends StatelessWidget {
   const ThresholdsScreen({super.key, required this.auth, required this.filters});
@@ -111,8 +112,9 @@ class _Limits extends StatelessWidget {
 
     final data = mapOf(position['data']);
     final meta = mapOf(position['meta']);
-    final figures = mapOf(meta['figures']);
     final contested = listOf(data['rules_ambiguous']);
+    // Whose books are read: Odoo's, or the entries of a company that is not there.
+    final books = mapOf(data['books']);
     final excluded = (data['companies_excluded_unverified'] as num?)?.toInt() ?? 0;
 
     final limits = RegistrationLimit.all(data, mapOf(forecast?['data']));
@@ -137,7 +139,7 @@ class _Limits extends StatelessWidget {
             ),
           )
         else ...[
-          _Nearest(limit: nearest, figures: figures, notes: meta, forecastFailed: forecastFailed),
+          _Nearest(limit: nearest, notes: meta, forecastFailed: forecastFailed),
           if (others.isNotEmpty)
             SectionCard(
               title: strings('legal.threshold.others'),
@@ -146,17 +148,19 @@ class _Limits extends StatelessWidget {
                 children: [
                   for (final (index, limit) in others.indexed) ...[
                     if (index > 0) const Divider(),
-                    _OtherLimit(limit: limit, figures: figures),
+                    _OtherLimit(limit),
                   ],
                 ],
               ),
             ),
         ],
         ExplainNotes([
-          strings.plural(
-            'legal.frame.companiesCounted',
-            (data['companies_counted'] as num?)?.toInt() ?? 0,
-          ),
+          (strings.isArabic ? books['said_ar'] : null) ?? books['said'],
+          if (books['read_from'] != 'own_entries')
+            strings.plural(
+              'legal.frame.companiesCounted',
+              (data['companies_counted'] as num?)?.toInt() ?? 0,
+            ),
           if (excluded > 0) strings.plural('legal.frame.companiesExcluded', excluded),
           meta['crossing_note'],
           ...?nearest?.method(strings.isArabic),
@@ -167,11 +171,12 @@ class _Limits extends StatelessWidget {
   }
 }
 
+MetricKind _kindOf(RegistrationLimit limit) =>
+    limit.isANumber ? MetricKind.count : MetricKind.money;
+
 /// What is measured and over which window, in the server's own name for the figure.
-String _measured(Strings strings, RegistrationLimit limit, Map<String, dynamic> figures) {
-  final named = mapOf(figures[limit.measures]);
-  final name =
-      '${(strings.isArabic ? named['label_ar'] : null) ?? named['label'] ?? strings('legal.threshold.figure')}';
+String _measured(Strings strings, RegistrationLimit limit) {
+  final name = limit.measured(strings.isArabic) ?? strings('legal.threshold.figure');
 
   return limit.measuredOver == null
       ? name
@@ -180,6 +185,15 @@ String _measured(Strings strings, RegistrationLimit limit, Map<String, dynamic> 
           'window': windowText(strings, limit.measuredOver),
         });
 }
+
+/// Why the figure is not the whole of it, and how much more there may be.
+String _apart(Strings strings, RegistrationLimit limit) => switch (limit.upTo) {
+  null => strings('legal.threshold.atLeast'),
+  final most => [
+    strings('legal.threshold.upTo', {'most': amountIn(strings, most)}),
+    ?limit.because(strings.isArabic),
+  ].join(' '),
+};
 
 /// When the limit is projected to be reached, or why nothing is said about that where the limit has
 /// not said it.
@@ -209,15 +223,9 @@ Widget _stateChip(BuildContext context, LimitState state) => StatusChip(
 
 /// The limit this business is nearest to, and how near.
 class _Nearest extends StatelessWidget {
-  const _Nearest({
-    required this.limit,
-    required this.figures,
-    required this.notes,
-    required this.forecastFailed,
-  });
+  const _Nearest({required this.limit, required this.notes, required this.forecastFailed});
 
   final RegistrationLimit limit;
-  final Map<String, dynamic> figures;
 
   /// What the server says about a limit that was reached, and about one that is near.
   final Map<String, dynamic> notes;
@@ -236,7 +244,7 @@ class _Nearest extends StatelessWidget {
         : _outlook(strings, limit);
     final window = Formats(strings.locale.languageCode).range(limit.windowFrom, limit.windowTo);
     // The server words one refusal for the figure and for the limit; the figure has said it already.
-    final saidByFigure = figureNotes([('', limit.figure)], strings).isNotEmpty;
+    final saidByFigure = !limit.atLeast && figureNotes([('', limit.figure)], strings).isNotEmpty;
     final said = switch (limit.state) {
       LimitState.crossed => notes['crossing_note'] as String?,
       LimitState.near => notes['near_note'] as String?,
@@ -249,8 +257,9 @@ class _Nearest extends StatelessWidget {
     );
 
     return LeadFigure(
-      label: _measured(strings, limit, figures),
+      label: _measured(strings, limit),
       metric: limit.figure,
+      kind: _kindOf(limit),
       answer: [
         if (share != null)
           Column(
@@ -259,14 +268,18 @@ class _Nearest extends StatelessWidget {
             children: [
               ProgressBar(percent: share, tone: limit.over ? colors.warning : null),
               ProseText(
-                strings('legal.threshold.shareUsed', {
-                  'share':
-                      '${Formats(strings.locale.languageCode).decimal(Decimal.tryParse(share.toStringAsFixed(1)), places: 1)}%',
-                }),
+                strings(
+                  limit.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed',
+                  {
+                    'share':
+                        '${Formats(strings.locale.languageCode).decimal(Decimal.tryParse(share.toStringAsFixed(1)), places: 1)}%',
+                  },
+                ),
                 style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
               ),
             ],
           ),
+        if (limit.atLeast) ProseText(_apart(strings, limit), style: small),
         if (outlook != null)
           Wrap(
             spacing: 8,
@@ -295,7 +308,9 @@ class _Nearest extends StatelessWidget {
         line(strings('legal.threshold.limit'), MetricText(limit.limit, strong: true)),
         if (limit.room case final room?)
           line(
-            strings(limit.over ? 'legal.threshold.passedBy' : 'legal.threshold.headroom'),
+            strings(
+              'legal.threshold.${limit.over ? 'passedBy' : 'headroom'}${limit.atLeast ? 'AtLeast' : ''}',
+            ),
             MetricText(room, strong: true),
           ),
         if (window != null)
@@ -315,10 +330,9 @@ class _Nearest extends StatelessWidget {
 }
 
 class _OtherLimit extends StatelessWidget {
-  const _OtherLimit({required this.limit, required this.figures});
+  const _OtherLimit(this.limit);
 
   final RegistrationLimit limit;
-  final Map<String, dynamic> figures;
 
   @override
   Widget build(BuildContext context) {
@@ -344,11 +358,12 @@ class _OtherLimit extends StatelessWidget {
             end: _stateChip(context, limit.state),
           ),
           if (limit.whose(strings) case final whose?) Text(whose, style: small),
-          ProseText(_measured(strings, limit, figures), style: small),
+          ProseText(_measured(strings, limit), style: small),
           FigureRow(
             start: Text(strings('legal.threshold.figure'), style: theme.textTheme.bodyMedium),
-            end: MetricText(limit.figure, strong: true),
+            end: MetricText(limit.figure, strong: true, kind: _kindOf(limit)),
           ),
+          if (limit.atLeast) ProseText(_apart(strings, limit), style: small),
           FigureRow(
             start: Text(strings('legal.threshold.limit'), style: theme.textTheme.bodyMedium),
             end: MetricText(limit.limit),

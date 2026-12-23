@@ -93,6 +93,13 @@ final readonly class RecordDisclosure
             'decision' => $decision?->state,
             'version' => (int) $record->version,
             'parent_record_id' => $record->parent_record_id === null ? null : (int) $record->parent_record_id,
+            // The words of the paper it was read from, and where in it they are. A line of a paper can
+            // carry somebody's name whatever it is about, so the words are for whoever may read those.
+            'citation' => $this->people ? $record->citation : null,
+            'citation_withheld' => ! $this->people && $record->citation !== null,
+            'cited_page' => $record->cited_page,
+            'cited_line' => $record->cited_line,
+            'cited_section' => $record->cited_section,
             'fields' => $this->fields($record, $kind),
         ];
     }
@@ -140,7 +147,6 @@ final readonly class RecordDisclosure
                 ->reject(static fn (ComplianceEvidence $row): bool => $row->legal_document_id === $record->legal_document_id)
                 ->map(fn (ComplianceEvidence $row): array => $this->evidence->line($row))->values()->all(),
             'provenance' => $record->provenance,
-            'citation' => $record->citation,
             'confidence' => $record->confidence,
             'confirmed_by' => $record->confirmer?->name,
             'confirmed_at' => $record->confirmed_at?->toIso8601String(),
@@ -199,7 +205,8 @@ final readonly class RecordDisclosure
 
         foreach ($kind?->fields ?? [] as $field) {
             $withheld = ($field->personal && ! $this->people && $record->personal_data !== null)
-                || ($field->type === RecordField::AMOUNT && ! $this->money && $record->amounts->contains('field_key', $field->key));
+                || ($field->type === RecordField::AMOUNT && ! $this->money && $record->amounts->contains('field_key', $field->key))
+                || (! $this->people && $this->repeatsThePassage($record, $field));
 
             $lines[] = [
                 'key' => $field->key,
@@ -210,6 +217,23 @@ final readonly class RecordDisclosure
         }
 
         return $lines;
+    }
+
+    /**
+     * Whether a field holds words of the paper as they stand there. Those are withheld with the
+     * passage, while what somebody wrote in their own words is there to be read. Where the passage
+     * went with its paper there is nothing left to compare with, and the words stay withheld.
+     */
+    private function repeatsThePassage(ComplianceRecord $record, RecordField $field): bool
+    {
+        if ($field->type !== RecordField::NOTE || ($record->citation === null && $record->cited_line === null)) {
+            return false;
+        }
+
+        $plain = static fn (mixed $words): string => trim(preg_replace('/\s+/u', ' ', (string) $words) ?? '');
+        [$held, $passage] = [$plain($record->fieldValue($field->key)), $plain($record->citation)];
+
+        return $held !== '' && ($passage === '' || str_contains($passage, $held) || str_contains($held, $passage));
     }
 
     private function value(ComplianceRecord $record, RecordField $field): mixed

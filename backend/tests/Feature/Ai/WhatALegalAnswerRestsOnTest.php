@@ -6,9 +6,12 @@ namespace Tests\Feature\Ai;
 
 use App\Domain\Ai\Answer\LegalBasis;
 use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
+use App\Models\SyncCheckpoint;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -20,6 +23,8 @@ use Tests\TestCase;
  */
 final class WhatALegalAnswerRestsOnTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const SAID = ['en' => 'Two duties were weighed.', 'ar' => 'جرى تقدير التزامين.'];
 
     #[Test]
@@ -49,6 +54,36 @@ final class WhatALegalAnswerRestsOnTest extends TestCase
         $basis->weigh('Rule version 9 applies under Article 12, in force since 1 January 2020. Nothing is missing.', true, false);
 
         self::assertSame($before, $basis->toArray(false));
+    }
+
+    /** An answer over two Odoo accounts gives the older reading, and no day where one of them was never read. */
+    #[Test]
+    public function the_day_of_the_books_is_said_of_every_account_or_of_none(): void
+    {
+        [$first, $one, , $second, $other] = $this->seedTwoConnections();
+        $both = [(int) $one->id, (int) $other->id];
+
+        $this->booksRead((int) $first->id, ['invoices' => '2026-06-10 08:00:00', 'invoice_taxes' => '2026-06-10 09:00:00']);
+        self::assertStringStartsWith('2026-06-10T08:00:00', (string) LegalGround::booksReadAt([(int) $one->id]));
+        self::assertNull(LegalGround::booksReadAt($both), 'an account that was never read passed for one that was');
+
+        $this->booksRead((int) $second->id, ['invoices' => '2026-05-02 08:00:00']);
+        self::assertNull(LegalGround::booksReadAt($both), 'documents without their tax lines passed for read');
+
+        $this->booksRead((int) $second->id, ['invoice_taxes' => '2026-06-12 08:00:00']);
+        self::assertStringStartsWith('2026-05-02T08:00:00', (string) LegalGround::booksReadAt($both));
+        self::assertStringStartsWith('2026-06-10T08:00:00', (string) LegalGround::booksReadAt([(int) $one->id]));
+    }
+
+    /** @param  array<string, string>  $steps  the step, and when it last ended well */
+    private function booksRead(int $account, array $steps): void
+    {
+        foreach ($steps as $step => $at) {
+            SyncCheckpoint::query()->create([
+                'odoo_connection_id' => $account, 'company_id' => null, 'step_key' => $step,
+                'model' => $step === 'invoices' ? 'account.move' : 'account.move.line', 'last_success_at' => $at, 'backfill_complete' => true,
+            ]);
+        }
     }
 
     /** @param  array<string, mixed>|null  $disclosure */

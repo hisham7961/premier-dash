@@ -163,14 +163,14 @@ final class ThresholdCrossing
                 /*
                  * The window does not begin on a month boundary, and this fold counts in whole
                  * months. A fiscal year recorded as starting on the 15th is the real case:
-                 * `DerivedFigures::fiscalYearStart()` reads `start_day` from the entity's own
+                 * `DerivedFigures::financialPeriodStart()` reads `start_day` from the entity's own
                  * `fiscal_period` fact, and a business may genuinely have one.
                  *
                  * Summing whole months anyway would put half of one month's trading inside a
                  * window that legally excludes it, which moves a crossing date by up to a month in
                  * either direction. Refused by name instead, because the alternative is a date
                  * computed against a window the entity's own accounts do not have — the same
-                 * reason `fiscalYearStart()` refuses an entity that records no period at all.
+                 * reason `financialPeriodStart()` refuses an entity that records no period at all.
                  */
                 return array_replace($answer, [
                     'months_examined' => $examined,

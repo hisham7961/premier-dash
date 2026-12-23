@@ -14,6 +14,7 @@ use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
@@ -51,12 +52,20 @@ use Carbon\CarbonImmutable;
  *   were storable before {@see DerivedFigure} existed — the rule's own expression is read: a rule
  *   that tests exactly one derived input is testing that figure, which the curator wrote, so it
  *   is evidence rather than a guess. Two of them, or none, and nothing is compared.
+ * - **Where.** What was sold to one country or one state is measured in the one whose law the limit
+ *   is, and how often something was sold is held against a number and never against an amount.
  * - **Which window.** The outcome's `measured_over`, which every threshold must state.
  * - **Which unit.** A limit in dirhams against turnover in dinars is **not converted**. The
  *   conversion needs a rate, and a statutory limit crossed on the strength of an unstated rate is
  *   a registration obligation this platform invented. Refused with both units named, which is the
  *   discipline {@see RuleEvaluator} applies to the same comparison when
  *   the rule itself makes it.
+ *
+ * ## Part of a figure may be uncertain
+ *
+ * A customer with no state in Odoo may be in the state the limit is of, and may not. So a figure can
+ * be at least this much and at most that much. The limit is passed when the least is over it, not
+ * passed when the most is under it, and between the two nobody knows.
  *
  * ## Crossed is a fact, not an obligation
  *
@@ -120,6 +129,7 @@ final class ThresholdPosition
      *     as_of: string,
      *     companies_counted: int,
      *     companies_excluded_unverified: int,
+     *     books: array{read_from: string, said: ?string, said_ar: ?string, entries_from: ?string, entries_to: ?string},
      *     thresholds: list<array<string, mixed>>,
      *     rules_ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      *     problem: ?string,
@@ -139,6 +149,8 @@ final class ThresholdPosition
             'as_of' => $asOf->toDateString(),
             'companies_counted' => count($companies),
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
+            // Which books the figures come from, and what is left out of them.
+            'books' => OwnBooks::standing($entity, $mayReadFigures),
         ];
 
         if ($entity->jurisdiction_id === null) {
@@ -163,6 +175,10 @@ final class ThresholdPosition
 
             if (! $mayReadFigures) {
                 $row['figure'] = self::withheld();
+                $row['at_least'] = false;
+                $row['up_to'] = null;
+                $row['because'] = null;
+                $row['because_ar'] = null;
                 $row['crossed'] = null;
                 $row['position'] = null;
                 $row['headroom'] = null;
@@ -225,13 +241,26 @@ final class ThresholdPosition
             // with no decimal point. A client that guessed its scale from the digits would print
             // a dinar limit to two places, so the currency and its scale travel with it.
             'currency' => $currency,
-            'decimals' => $currency === null ? null : CurrencyPrecision::for($currency),
+            'decimals' => match (true) {
+                $currency !== null => CurrencyPrecision::for($currency),
+                $unit === 'count' => 0,
+                default => null,
+            },
             'measured_over' => isset($outcome['measured_over']) ? (string) $outcome['measured_over'] : null,
             'basis' => $outcome['basis'] ?? null,
             'measures' => null,
+            'measures_name' => null,
+            // The country or the state it is counted in, where it is counted in one.
+            'measured_in' => null,
             'window_from' => null,
             'window_to' => $asOf->toDateString(),
             'figure' => null,
+            // Whether the figure is what is certain and there may be more, up to how much where that is
+            // known, and why.
+            'at_least' => false,
+            'up_to' => null,
+            'because' => null,
+            'because_ar' => null,
             'position' => self::UNKNOWN,
             'crossed' => null,
             'headroom' => null,
@@ -240,13 +269,15 @@ final class ThresholdPosition
             'reason_ar' => null,
         ];
 
-        [$measures, $why] = self::figureMeasured($version, $outcome);
+        [$measures, $why, $there] = self::figureMeasured($version, $outcome);
 
         if ($measures === null) {
             return $this->undecided($row, $why[0], $why[1]);
         }
 
         $row['measures'] = $measures;
+        $row['measures_name'] = FigureName::of($measures, $there['country'], $there['state']);
+        $row['measured_in'] = $there;
         $window = $row['measured_over'];
 
         if (! is_string($window) || $window === '') {
@@ -257,7 +288,7 @@ final class ThresholdPosition
             );
         }
 
-        $computed = ($this->figures ?? new DerivedFigures)->for($entity, $measures, $window, $asOf);
+        $computed = ($this->figures ?? new DerivedFigures)->for($entity, $measures, $window, $asOf, ...$there);
 
         /** @var Metric $metric */
         $metric = $computed['metric'];
@@ -265,18 +296,26 @@ final class ThresholdPosition
         $row['figure'] = $metric;
 
         if (! $metric->isAvailable()) {
-            // The two that say what to do about it in their own words.
-            return in_array($metric->reason, [Unavailable::NOT_PERMITTED, Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS], true)
-                ? $this->undecided($row, (string) $metric->detail, (string) $metric->detailAr)
-                : $this->undecided(
-                    $row,
+            // Those that say what to do about it in their own words.
+            return $this->undecided($row, ...match (true) {
+                $metric->detail !== null && in_array($metric->reason, [
+                    Unavailable::NOT_PERMITTED, Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS,
+                    Unavailable::NOT_SAID_BY_OWN_ENTRIES, Unavailable::MONTHS_WITHOUT_ENTRIES,
+                ], true) => [(string) $metric->detail, (string) $metric->detailAr],
+                DealingFigure::exists($measures) => self::said('rule_gap_'.$computed['gap']),
+                default => [
                     'The figure this threshold is measured on could not be worked out, so it is not compared.',
                     'تعذّر استخراج الرقم الذي يُقاس عليه هذا الحدّ، فلا يُقارَن.',
-                );
+                ],
+            });
         }
 
         $limitUnit = $row['unit'];
-        $figureUnit = 'currency:'.$computed['currency'];
+        $figureUnit = DealingFigure::unitOf($measures, $computed['currency']);
+
+        if ($limitUnit !== $figureUnit && in_array('count', [$limitUnit, $figureUnit], true)) {
+            return $this->undecided($row, ...self::said('threshold_is_in_another_unit'));
+        }
 
         if ($limitUnit !== $figureUnit) {
             // Not converted. A statutory limit crossed on the strength of a rate nobody stated is
@@ -300,21 +339,53 @@ final class ThresholdPosition
         $limit = BigDecimal::of($row['amount']);
         $figure = BigDecimal::of($metric->decimal());
 
+        $known = $computed['known'] ?? null;
+        $row['at_least'] = ! ($known->isExact ?? true);
+        $row['share_used'] = self::shareOf($figure, $limit);
+
+        if ($row['at_least']) {
+            $row['up_to'] = $known?->most();
+            [$row['because'], $row['because_ar']] = self::said('rule_gap_'.$computed['gap']);
+        }
+
+        // The most it can be, or null where nobody can say. What is certain may be past the limit
+        // already, and then whatever is missing changes nothing. Where the most is short of it, so is
+        // the rest. Between the two nobody knows, and that is not the same as being below.
+        $most = match (true) {
+            ! $row['at_least'] => $figure,
+            $row['up_to'] === null => null,
+            default => BigDecimal::of($row['up_to']),
+        };
+
+        if ($figure->isLessThan($limit) && ($most === null || $most->isGreaterThanOrEqualTo($limit))) {
+            return $this->undecided($row, ...self::said(
+                DealingFigure::exists($measures) ? 'threshold_known_apart_from_some_sales' : 'threshold_known_in_part',
+            ));
+        }
+
         $row['crossed'] = $figure->isGreaterThanOrEqualTo($limit);
+
+        // Below the limit it is held against by the most it can be: room that may be used is not room.
+        $stands = $row['crossed'] ? $figure : $most;
 
         // How far there is to go, or how far past. Signed from the entity's point of view: a
         // positive headroom is room left, and a negative one is the amount it is over by — which
         // is the question an owner asks in both directions and the one a bare boolean cannot
         // answer.
-        $row['headroom'] = (string) $limit->minus($figure);
-        $row['share_used'] = self::shareOf($figure, $limit);
+        $row['headroom'] = (string) $limit->minus($stands);
         $row['position'] = match (true) {
             $row['crossed'] => self::CROSSED,
-            $figure->multipliedBy(100)->isGreaterThanOrEqualTo($limit->multipliedBy(self::NEAR_FROM)) => self::APPROACHING,
+            $stands->multipliedBy(100)->isGreaterThanOrEqualTo($limit->multipliedBy(self::NEAR_FROM)) => self::APPROACHING,
             default => self::BELOW,
         };
 
         return $row;
+    }
+
+    /** @return array{0: string, 1: string} one sentence in both languages */
+    private static function said(string $key): array
+    {
+        return [(string) __('legal.'.$key, [], 'en'), (string) __('legal.'.$key, [], 'ar')];
     }
 
     /**
@@ -351,17 +422,21 @@ final class ThresholdPosition
     }
 
     /**
-     * Which computed figure this threshold is tested against, or why that is not settled.
+     * Which computed figure this threshold is tested against and where, or why that is not settled.
      *
      * @param  array<string, mixed>  $outcome
-     * @return array{0: ?string, 1: array{0: string, 1: string}}
+     * @return array{0: ?string, 1: array{0: string, 1: string}, 2: array{country: ?string, state: ?string}}
      */
     public static function figureMeasured(LegalRuleVersion $version, array $outcome): array
     {
         $named = $outcome['measures'] ?? null;
+        $everywhere = ['country' => null, 'state' => null];
 
-        if (is_string($named) && DerivedFigure::exists($named)) {
-            return [$named, ['', '']];
+        if (is_string($named) && (DerivedFigure::exists($named) || DealingFigure::isALimit($named))) {
+            return [$named, ['', ''], [
+                'country' => DealingFigure::namesACountry($named) ? RulePlace::of($version)?->country : null,
+                'state' => DealingFigure::namesAState($named) ? RulePlace::of($version)?->state() : null,
+            ]];
         }
 
         // Nothing named, so read what the rule itself asks about. A threshold whose expression
@@ -369,6 +444,7 @@ final class ThresholdPosition
         // evidence rather than a guess. Two of them is a guess, and so is none.
         $inputs = is_array($version->inputs) ? $version->inputs : [];
         $found = [];
+        $sold = [];
 
         foreach (RuleExpression::inputsRead($version->expression) as $name) {
             $input = $inputs[$name] ?? null;
@@ -380,15 +456,28 @@ final class ThresholdPosition
             $key = $input['derived_key'] ?? null;
 
             if (is_string($key) && DerivedFigure::exists($key)) {
-                $found[$key] = true;
+                $found[$key] = $everywhere;
+            } elseif (is_string($key) && DealingFigure::isALimit($key)) {
+                // Said by the rule itself, so it need not be the place whose law this is.
+                $sold[$key.($input['country'] ?? '').($input['state'] ?? '')] = [$key, ['country' => $input['country'] ?? null, 'state' => $input['state'] ?? null]];
             }
         }
 
         if (count($found) === 1) {
-            return [(string) array_key_first($found), ['', '']];
+            return [(string) array_key_first($found), ['', ''], $everywhere];
         }
 
-        return [null, count($found) > 1
+        // What was sold somewhere is what a rule asks beside a figure of the whole company, so it is the
+        // measure only where the rule asks nothing else.
+        if ($found === [] && count($sold) === 1) {
+            [$key, $there] = array_values($sold)[0];
+
+            return [$key, ['', ''], $there];
+        }
+
+        $found += array_fill_keys(array_column($sold, 0), $everywhere);
+
+        return [null, count($found) + count($sold) > 1
             ? [
                 'This threshold does not say which figure it is measured on, and its rule reads more than one ('.implode(', ', array_keys($found)).'). Which one the limit applies to is a question about the rule, not about the records.',
                 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، وتقرأ قاعدته أكثر من رقم. وأيُّها يخضع له الحدّ سؤال عن القاعدة لا عن السجلات.',
@@ -396,7 +485,7 @@ final class ThresholdPosition
             : [
                 'This threshold does not say which figure it is measured on, and its rule reads none this platform computes.',
                 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، ولا تقرأ قاعدته رقماً يحتسبه هذا النظام.',
-            ]];
+            ], $everywhere];
     }
 
     /**

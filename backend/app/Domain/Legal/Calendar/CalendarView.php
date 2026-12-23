@@ -25,7 +25,7 @@ final class CalendarView
     public const LIMIT = 500;
 
     /** The days that leave something undone once they are gone. */
-    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'answer_by', 'runs_out', 'aimed_for', 'review_by', 'test_by', 'put_right_by'];
+    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'pay_by', 'answer_by', 'runs_out', 'aimed_for', 'review_by', 'test_by', 'put_right_by'];
 
     /** The records that have such a day. */
     private const LEAVE_SOMETHING_UNDONE = [
@@ -129,7 +129,7 @@ final class CalendarView
 
     private function isMissed(CalendarEntry $entry): bool
     {
-        return in_array($entry->moment, self::CAN_BE_MISSED, true) && ! $entry->settled
+        return in_array($entry->moment, self::CAN_BE_MISSED, true) && ! $entry->settled && ! $entry->untold
             && $entry->on !== null && $entry->on < $this->todayFor($entry);
     }
 

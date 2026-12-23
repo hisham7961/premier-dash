@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Obligations;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Domain\Legal\Rules\DutyEvent;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Invoice;
@@ -16,6 +19,9 @@ use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalRuleVersion;
+use App\Models\ProductAdverseEvent;
+use App\Models\ProductRecall;
+use App\Models\ProductRecallMarket;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
@@ -24,8 +30,9 @@ use Illuminate\Support\Facades\DB;
  * What happened to a company that a law may attach a duty to, read off the records already kept.
  *
  * Nobody types an event in. A company was formed on the day its own record says, a licence ends on
- * the day written on it, and a first sale into a country is the earliest invoice the books hold for
- * a customer there. Reading them again finds the same things under the same keys.
+ * the day written on it, a first sale into a country is the earliest invoice the books hold for a
+ * customer there, and a report that a product harmed somebody is the one recorded with the product.
+ * Reading them again finds the same things under the same keys.
  *
  * The books are read only where an approved rule asks about them, and one company's are read with
  * nobody else's. They say who was invoiced and when; no amount is read and none is added.
@@ -41,11 +48,19 @@ final class Happenings
     /** An earlier invoice went to somebody whose country nobody recorded, and it may be this one. */
     public const A_SALE_WITH_NO_COUNTRY = 'a_sale_says_no_country';
 
+    /** A report or a recall that names no market may be about any of them. */
+    public const A_CASE_WITH_NO_MARKET = 'the_case_names_no_market';
+
+    /** Nobody has said how serious a harm was, so a rule about serious ones may or may not speak of it. */
+    public const NOBODY_SAID_HOW_SERIOUS = 'nobody_has_said_how_serious_it_was';
+
     /** How long after its day a duty from something that happened is still put on the register. */
     public const LOOKED_AT_FOR_MONTHS = 12;
 
     /** @var list<string> */
-    public const DOUBTS = [self::BOOKS_DO_NOT_GO_BACK, self::A_SALE_WITH_NO_COUNTRY];
+    public const DOUBTS = [
+        self::BOOKS_DO_NOT_GO_BACK, self::A_SALE_WITH_NO_COUNTRY, self::A_CASE_WITH_NO_MARKET, self::NOBODY_SAID_HOW_SERIOUS,
+    ];
 
     /**
      * Everything on record up to a day, and what is known to be coming.
@@ -67,6 +82,7 @@ final class Happenings
             ...$this->transfers($entity),
             ...(in_array(DutyEvent::FIRST_SALE_INTO_A_MARKET, $asked, true) ? $this->firstSales($entity, $asOf) : []),
             ...(in_array(DutyEvent::FIRST_DEALING_WITHIN_THE_GROUP, $asked, true) ? $this->firstDealings($entity, $asOf) : []),
+            ...(array_intersect(DutyEvent::ABOUT_A_PRODUCT, $asked) === [] ? [] : [...$this->reportsOfHarm($entity), ...$this->recalls($entity)]),
         ];
 
         return array_values(array_filter($found, static fn (Happening $one): bool => in_array($one->event, $asked, true)
@@ -77,12 +93,12 @@ final class Happenings
      * The ends a renewal rule speaks of, on each licence or registration it is about.
      *
      * The day written on it, or, where no end is written, every time the rule's own cycle comes
-     * round since the day it was given: those of the last year and the next one.
+     * round since the day it was given: those since a day and the next one.
      *
      * @param  array<string, mixed>  $cycle  what the rule says: `RuleOutcome::RENEWAL_CYCLE`
      * @return list<Happening>
      */
-    public function endings(LegalEntity $entity, array $cycle, CarbonImmutable $asOf): array
+    public function endings(LegalEntity $entity, array $cycle, CarbonImmutable $asOf, CarbonImmutable $since): array
     {
         $found = [];
 
@@ -91,7 +107,7 @@ final class Happenings
                 ->whereNotNull('jurisdiction_id')->orderBy('id')->get();
 
             foreach ($rows as $row) {
-                foreach (self::ends($row->effective_to, $row->registered_on, $cycle, $asOf) as $day) {
+                foreach (self::ends($row->effective_to, $row->registered_on, $cycle, $asOf, $since) as $day) {
                     $found[] = new Happening(
                         DutyEvent::REGISTRATION_ENDING, $day, DutyEvent::REGISTRATION_ENDING.':'.$row->id,
                         (int) $row->jurisdiction_id, ['table' => 'legal_entity_registrations', 'id' => (int) $row->id], $row->tax_domain,
@@ -110,7 +126,7 @@ final class Happenings
 
             $end = LicencesOnRecord::endOf($licence);
 
-            foreach (self::ends($end, LicencesOnRecord::beginOf($licence), $cycle, $asOf) as $day) {
+            foreach (self::ends($end, LicencesOnRecord::beginOf($licence), $cycle, $asOf, $since) as $day) {
                 $found[] = new Happening(
                     DutyEvent::LICENCE_ENDING, $day,
                     DutyEvent::LICENCE_ENDING.':'.self::firstRowOf($licence, $end === null ? 'issued_on' : 'expires_on'),
@@ -127,7 +143,7 @@ final class Happenings
      * @param  array<string, mixed>  $cycle
      * @return list<CarbonImmutable>
      */
-    private static function ends(mixed $stated, mixed $since, array $cycle, CarbonImmutable $asOf): array
+    private static function ends(mixed $stated, mixed $given, array $cycle, CarbonImmutable $asOf, CarbonImmutable $from): array
     {
         $months = (int) ($cycle['every_months'] ?? 0);
 
@@ -135,12 +151,11 @@ final class Happenings
             return [self::day($stated)];
         }
 
-        if ($since === null || $months < 1) {
+        if ($given === null || $months < 1) {
             return [];
         }
 
-        $first = self::day($since);
-        $from = $asOf->subMonths(self::LOOKED_AT_FOR_MONTHS);
+        $first = self::day($given);
         // Counted from the first day each time, so that a licence given on the 31st does not slip
         // to the 28th for good after its first February.
         $round = max(1, intdiv((int) max(0, $first->diffInMonths($from)), $months));
@@ -163,22 +178,25 @@ final class Happenings
     }
 
     /**
-     * The markets among them, as places a rule may be asked for.
+     * The markets among them, as places a rule may be asked for: each one, and whatever it lies in,
+     * because the law of a country is also the law of its parts.
      *
      * @param  list<Happening>  $happenings
-     * @return array<int, list<string>> the event, by the jurisdiction it happened in
+     * @return array<int, list<string>> the events, by the jurisdiction they happened in
      */
-    public static function reach(array $happenings): array
+    public function reach(array $happenings): array
     {
         $reached = [];
 
         foreach ($happenings as $one) {
-            if ($one->event === DutyEvent::FIRST_SALE_INTO_A_MARKET && $one->place !== null) {
-                $reached[$one->place] = [DutyEvent::FIRST_SALE_INTO_A_MARKET];
+            if (in_array($one->event, DutyEvent::IN_A_MARKET, true)) {
+                foreach ($this->line($one->place) as $place) {
+                    $reached[$place][$one->event] = $one->event;
+                }
             }
         }
 
-        return $reached;
+        return array_map(array_values(...), $reached);
     }
 
     /**
@@ -187,13 +205,15 @@ final class Happenings
      * In the place itself or anywhere inside it. Where the company is, everything about the company
      * as such; and at its home, each new country it sells into, because a law at home may ask for
      * something when its companies begin to sell abroad.
+     *
+     * @param  bool  $abroadToo  the rule says that it speaks of what happened in other countries as well
      */
-    public function isWithin(Happening $one, Jurisdiction $jurisdiction, LegalEntity $entity, bool $onlyDealsThere): bool
+    public function isWithin(Happening $one, Jurisdiction $jurisdiction, LegalEntity $entity, bool $onlyDealsThere, bool $abroadToo = false): bool
     {
         $id = (int) $jurisdiction->id;
 
-        if ($one->place === null && $one->event !== DutyEvent::FIRST_SALE_INTO_A_MARKET) {
-            return ! $onlyDealsThere;
+        if ($abroadToo || ($one->place === null && $one->event !== DutyEvent::FIRST_SALE_INTO_A_MARKET)) {
+            return ! $onlyDealsThere || ($one->place !== null && in_array($id, $this->line($one->place), true));
         }
 
         return in_array($id, $this->line($one->place), true)
@@ -392,6 +412,79 @@ final class Happenings
                 DutyEvent::FIRST_DEALING_WITHIN_THE_GROUP.':'.$row->other, null,
                 ['table' => 'related_parties', 'id' => (int) $row->party_id], doubt: $doubt,
             ))->values()->all();
+    }
+
+    /**
+     * Reports that a product harmed somebody, on the day each reached the company.
+     *
+     * One that was serious is also that. Nothing about a person is read: the day, the market and how
+     * serious it was are all a rule can ask of a report.
+     *
+     * @return list<Happening>
+     */
+    private function reportsOfHarm(LegalEntity $entity): array
+    {
+        $found = [];
+        // Whatever companies whoever asked may see, the duty is the entity's own.
+        $rows = ProductAdverseEvent::query()->withoutCompanyScope()->where('legal_entity_id', $entity->id)
+            ->orderBy('id')->get(['id', 'legal_entity_id', 'jurisdiction_id', 'severity', 'reported_on']);
+
+        foreach ($rows as $row) {
+            $isUnweighed = $row->severity === ProductSafetyVocabulary::NOT_KNOWN;
+            $kinds = $isUnweighed || in_array($row->severity, ProductSafetyVocabulary::SERIOUS, true)
+                ? [DutyEvent::PRODUCT_REPORT, DutyEvent::SERIOUS_PRODUCT_REPORT]
+                : [DutyEvent::PRODUCT_REPORT];
+
+            foreach ($kinds as $kind) {
+                $found[] = self::ofACase(
+                    $kind, self::day($row->reported_on), 'product_adverse_events', (int) $row->id, $row->jurisdiction_id,
+                    $isUnweighed && $kind === DutyEvent::SERIOUS_PRODUCT_REPORT ? self::NOBODY_SAID_HOW_SERIOUS : null,
+                );
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Cases to take a product back or to put it right where it is, in each market they reach, from the
+     * day they reached it. One that was found not to be needed did not happen.
+     *
+     * @return list<Happening>
+     */
+    private function recalls(LegalEntity $entity): array
+    {
+        $found = [];
+        $rows = ProductRecall::query()->withoutCompanyScope()->where('legal_entity_id', $entity->id)
+            ->where('state', '!=', ProductSafetyVocabulary::RECALL_NOT_NEEDED)
+            ->with('markets:id,legal_entity_id,product_recall_id,jurisdiction_id,created_at')->orderBy('id')->get();
+        $zone = $rows->isEmpty() ? '' : (new EntityClock)->zoneOf($entity)['zone'];
+
+        foreach ($rows as $row) {
+            $kind = $row->kind === ProductSafetyVocabulary::RECALL ? DutyEvent::PRODUCT_RECALL : DutyEvent::PRODUCT_CORRECTION;
+            $opened = BusinessTime::dayOf($row->opened_at, $zone);
+            $markets = $row->markets->sortBy('id')->map(static fn (ProductRecallMarket $market): array => [
+                (int) $market->jurisdiction_id, max($opened, BusinessTime::dayOf($market->created_at ?? $row->opened_at, $zone)),
+            ]);
+
+            foreach ($markets->isEmpty() ? [[null, $opened]] : $markets as [$place, $day]) {
+                $found[] = self::ofACase($kind, self::day($day), 'product_recalls', (int) $row->id, $place);
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The market is part of what tells one of these apart, so that a report recorded for the wrong
+     * country and put right takes back the duty of the one and begins that of the other.
+     */
+    private static function ofACase(string $kind, CarbonImmutable $on, string $table, int $id, mixed $place, ?string $doubt = null): Happening
+    {
+        return new Happening(
+            $kind, $on, $kind.':'.$id.':'.($place ?? 0), $place === null ? null : (int) $place, ['table' => $table, 'id' => $id],
+            doubt: $doubt ?? ($place === null ? self::A_CASE_WITH_NO_MARKET : null),
+        );
     }
 
     private static function day(mixed $date): CarbonImmutable

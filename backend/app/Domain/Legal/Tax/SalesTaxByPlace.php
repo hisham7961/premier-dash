@@ -28,6 +28,9 @@ use Illuminate\Support\Collection;
  *
  * A country whose approved rules tax sales through value added tax has no such regime, and the
  * answer there is that this does not apply.
+ *
+ * For a place abroad where the entity is registered, that place alone is worked out: a business
+ * registered in one state of a country has not said that it owes anything in the others.
  */
 final class SalesTaxByPlace
 {
@@ -49,8 +52,12 @@ final class SalesTaxByPlace
         private readonly RateDecision $decision = new RateDecision,
     ) {}
 
-    /** @param  bool  $naming  whether each working names the lines it read, for one that is to be kept */
-    public function of(Company $book, LegalEntity $entity, string $from, string $to, bool $naming = false): TaxComputation
+    /**
+     * @param  bool  $naming  whether each working names the lines it read, for one that is to be kept
+     * @param  ?DocumentsThere  $there  for a place abroad: its documents, beside the entity as
+     *                                  {@see RegisteredPlace::seen()} gives it
+     */
+    public function of(Company $book, LegalEntity $entity, string $from, string $to, bool $naming = false, ?DocumentsThere $there = null): TaxComputation
     {
         $currency = strtoupper((string) $book->currency_code);
         $home = $entity->jurisdiction_id === null ? null : Jurisdiction::query()->find($entity->jurisdiction_id);
@@ -66,14 +73,20 @@ final class SalesTaxByPlace
         $country = strtoupper((string) $home->country_code);
         $places = $this->chargingPlaces($country, $from, $to);
 
+        if ($there !== null) {
+            $places = array_values(array_filter($places, static fn (array $charging): bool => (int) $charging['place']->id === $there->place->id()));
+        }
+
         if ($places === []) {
-            return $this->noRegime($entity, $from, $to, $currency);
+            return $there === null ? $this->noRegime($entity, $from, $to, $currency) : TaxComputation::refused(
+                self::KIND, $from, $to, $currency, 'no_approved_rate', ...self::noneChargedBy($home),
+            );
         }
 
         // The places are one country's, so its rules between them say what currency it taxes in.
         $in = TaxCurrency::statedBy(array_merge(...array_map(
             static fn (array $charging): array => $charging['rates']->governing(), $places,
-        )), $currency, $to);
+        )), $there?->place->currency ?? $currency, $to);
 
         if ($in instanceof Metric) {
             return TaxComputation::refused(self::KIND, $from, $to, $currency, 'currency_not_settled', (string) $in->detail, (string) $in->detailAr, (string) $in->reason);
@@ -82,10 +95,12 @@ final class SalesTaxByPlace
         $lines = [];
 
         foreach ($places as $place) {
-            $lines = [...$lines, ...$this->linesOf($place, $book, $entity, $country, $in, $naming)];
+            $lines = [...$lines, ...$this->linesOf($place, $book, $entity, $country, $in, $naming, $there?->sales)];
         }
 
-        $lines = [...$lines, ...$this->elsewhere($places, $book, $country, $from, $to, $in)];
+        $lines = [...$lines, ...($there === null
+            ? $this->elsewhere($places, $book, $country, $from, $to, $in)
+            : $this->notPlaced($there, $places[0]['place'], $book, $from, $to, $in))];
 
         return new TaxComputation(self::KIND, $from, $to, $in->code, [
             ...$lines,
@@ -113,11 +128,16 @@ final class SalesTaxByPlace
 
         return $own !== []
             ? TaxComputation::total($own, $whole->currency, 'Its rate on what was sold to customers there.', 'نسبتها على ما بيع لعملائها.')
-            : Metric::unavailable(
-                Unavailable::NO_RATE_RULE_IN_FORCE,
-                'No approved rule states a sales tax charged by '.$place->name.' in this period.', [],
-                'لا توجد قاعدة معتمدة تنصّ على ضريبة مبيعات تفرضها '.($place->name_ar ?? $place->name).' في هذه الفترة.',
-            );
+            : Metric::unavailable(Unavailable::NO_RATE_RULE_IN_FORCE, self::noneChargedBy($place)[0], [], self::noneChargedBy($place)[1]);
+    }
+
+    /** @return array{0: string, 1: string} */
+    private static function noneChargedBy(Jurisdiction $place): array
+    {
+        return [
+            'No approved rule states a sales tax charged by '.$place->name.' in this period.',
+            'لا توجد قاعدة معتمدة تنصّ على ضريبة مبيعات تفرضها '.($place->name_ar ?? $place->name).' في هذه الفترة.',
+        ];
     }
 
     /** @return list<Jurisdiction> the places in the same country that charge one in these days */
@@ -170,11 +190,14 @@ final class SalesTaxByPlace
 
     /**
      * @param  array{place: Jurisdiction, rates: RatesInForce}  $charging
+     * @param  list<int>|null  $documents  the documents that are meant and no other, or null for all of them
      * @return list<TaxComputationLine>
      */
-    private function linesOf(array $charging, Company $book, LegalEntity $entity, string $country, TaxCurrency $in, bool $naming): array
+    private function linesOf(array $charging, Company $book, LegalEntity $entity, string $country, TaxCurrency $in, bool $naming, ?array $documents): array
     {
         $place = $charging['place'];
+        $sold = $this->madeTo($place, $country);
+        $sold = $documents === null ? $sold : $sold->among($documents);
         $stretches = $charging['rates']->stretches;
         $names = [(string) $place->name, (string) ($place->name_ar ?? $place->name)];
         $lines = [];
@@ -186,7 +209,7 @@ final class SalesTaxByPlace
             $decision = $this->decision->over(
                 [(int) $book->id], $stretch['from'], $stretch['to'], $stretch['governing'], $in,
                 RatesInForce::contestedRates(TaxType::SALES, $stretch['ambiguous']),
-                $this->madeTo($place, $country),
+                $sold,
                 RatesInForce::contestedReliefs($stretch['ambiguous']),
                 $entity,
                 $naming,
@@ -231,22 +254,12 @@ final class SalesTaxByPlace
         $lines = [];
 
         foreach ($names as $part => $known) {
-            $what = $part === SoldTo::CITY ? ['town', 'مدينة'] : ['state', 'ولاية أو محافظة'];
-
             foreach ($trade->outside(new SoldTo($country, $part, $known), [(int) $book->id], $from, $to)->groupBy('named') as $named => $sales) {
                 $named = (string) $named;
                 $base = self::base($sales, $in);
 
                 $lines[] = $named === ''
-                    ? new TaxComputationLine(
-                        'unplaced:'.$part, TaxComputationLine::LINE,
-                        'Customers with no '.$what[0].' recorded', 'عملاء لم تُسجَّل لهم '.$what[1],
-                        Metric::unavailable(
-                            Unavailable::DATA_NOT_AVAILABLE,
-                            'Which place charges these sales depends on the customer\'s '.$what[0].', and Odoo holds none for them.', [],
-                            'يتوقف المكان الذي يفرض الضريبة على هذه المبيعات على '.$what[1].' العميل، ولا يحمل أودو لهم شيئاً منها.',
-                        ), $base,
-                    )
+                    ? self::toNoPart($part, $base)
                     : new TaxComputationLine(
                         'uncovered:'.$part.':'.$named, TaxComputationLine::LINE, 'Sales', 'المبيعات',
                         Metric::unavailable(
@@ -276,12 +289,61 @@ final class SalesTaxByPlace
         return $lines;
     }
 
+    /** Sales to addresses that leave out the part of the country the tax is charged by. */
+    private static function toNoPart(string $part, Metric $base): TaxComputationLine
+    {
+        $what = $part === SoldTo::CITY ? ['town', 'مدينة'] : ['state', 'ولاية أو محافظة'];
+
+        return new TaxComputationLine(
+            'unplaced:'.$part, TaxComputationLine::LINE,
+            'Customers with no '.$what[0].' recorded', 'عملاء لم تُسجَّل لهم '.$what[1],
+            Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'Which place charges these sales depends on the customer\'s '.$what[0].', and Odoo holds none for them.', [],
+                'يتوقف المكان الذي يفرض الضريبة على هذه المبيعات على '.$what[1].' العميل، ولا يحمل أودو لهم شيئاً منها.',
+            ), $base,
+        );
+    }
+
+    /**
+     * Sales that may be this place's and that nothing on record gives it: made in its country to an address
+     * with no such part, and those whose country nobody knows. What was sold to another part is not its own.
+     *
+     * @return list<TaxComputationLine>
+     */
+    private function notPlaced(DocumentsThere $there, Jurisdiction $place, Company $book, string $from, string $to, TaxCurrency $in): array
+    {
+        $books = [(int) $book->id];
+        $trade = app(TradeLines::class);
+        $sold = $this->madeTo($place, $there->place->country())->among($there->sales);
+        $unnamed = $sold->part === null ? collect() : $trade->outside($sold, $books, $from, $to)->filter(static fn (\stdClass $row): bool => (string) $row->named === '')->values();
+        $lines = $unnamed->isEmpty() ? [] : [self::toNoPart((string) $sold->part, self::base($unnamed, $in))];
+        $why = $there->whyOpen();
+
+        if ($why !== null) {
+            [$name, $nameAr] = $there->place->names();
+            $lines[] = new TaxComputationLine(
+                'sales:open', TaxComputationLine::LINE, 'Sales not settled to fall under '.$name, 'مبيعات لم يُحسم خضوعها لـ'.$nameAr,
+                Metric::missing(Unavailable::RULES_DO_NOT_SETTLE_IT, $why[0], $why[1], ['documents' => count($there->openSales)]),
+                self::base($trade->by([], $books, $from, $to, SoldTo::on($there->openSales, $there->place->country())), $in),
+            );
+        }
+
+        return $lines;
+    }
+
     /** Whose sales one place charges, by the address on the customer. */
     public function madeTo(Jurisdiction $place, string $country): SoldTo
     {
         $part = self::READ_FROM[(string) $place->level] ?? null;
 
         return new SoldTo($country, $part, $part === null ? [] : self::namesOf($place));
+    }
+
+    /** @return list<string> the levels of the places that this part of an address names */
+    public static function levelsNamedBy(string $part): array
+    {
+        return array_keys(self::READ_FROM, $part, true);
     }
 
     /**
@@ -292,8 +354,8 @@ final class SalesTaxByPlace
     private static function namesOf(Jurisdiction $place): array
     {
         return array_values(array_unique(array_filter([
-            mb_strtolower(trim((string) $place->name)),
-            mb_strtolower(trim((string) $place->name_ar)),
+            SoldTo::written((string) $place->name),
+            SoldTo::written((string) $place->name_ar),
         ])));
     }
 

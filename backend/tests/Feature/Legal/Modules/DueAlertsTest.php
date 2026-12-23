@@ -96,9 +96,9 @@ final class DueAlertsTest extends TestCase
             $this->morning($day);
         }
 
-        // 15 days off, then at 14, 7, 3, 1 and nought. After that once a week for four weeks.
+        // 15 days off, then at 14, 7, 3, 1 and nought. After that once a week for four weeks, and every thirty days from then on.
         self::assertSame([
-            '15 days left', '14 days left', '7 days left', '3 days left', 'tomorrow', 'today', '1 day late', '8 days late', '15 days late', '22 days late',
+            '15 days left', '14 days left', '7 days left', '3 days left', 'tomorrow', 'today', '1 day late', '8 days late', '15 days late', '22 days late', '29 days late',
         ], array_map(static fn (string $title): string => explode(': ', $title)[1], $this->heard()));
     }
 
@@ -182,6 +182,12 @@ final class DueAlertsTest extends TestCase
         $this->morning(17);
         $this->artisan('notifications:escalate')->assertSuccessful();
         self::assertSame(1, Notification::query()->where('level', 2)->count());
+
+        // Taken on once more. A week later it is asked about again, and only of whoever has it.
+        $this->postJson("/api/v1/notifications/{$mine->newQuery()->where('user_id', $this->manager()->id)->where('level', 1)->latest('id')->value('id')}/acknowledge")->assertOk();
+        $this->morning(22);
+        $again = Notification::query()->where('data->asked_again', true)->sole();
+        self::assertSame([$this->manager()->id, true, null], [(int) $again->user_id, $again->data['asked_first'], $again->acknowledged_at]);
     }
 
     #[Test]

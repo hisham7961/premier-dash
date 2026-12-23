@@ -177,9 +177,9 @@ final readonly class EntityRecords
     /**
      * One registration with one authority.
      *
-     * `filing_period_days` is null where the cycle is event-driven or has not been researched, and
-     * `filing_cycle` says so in a word, so that no client is left to turn an absent number into a
-     * yearly return.
+     * `filing_frequency` and `filing_period_days` are both null where the cycle is event-driven or has
+     * not been researched, and `filing_cycle` says so in a word, so that no client is left to turn an
+     * absent cycle into a yearly return.
      *
      * One with a tax authority is on the list for everybody. Which tax, its number, its state and its
      * days are for whoever may see tax registrations, and in their place it says what that takes.
@@ -227,7 +227,12 @@ final readonly class EntityRecords
             'effective_from' => $registration->effective_from?->toDateString(),
             'effective_to' => $registration->effective_to?->toDateString(),
             'filing_period_days' => $registration->filing_period_days,
-            'filing_cycle' => $registration->filing_period_days === null ? 'unknown' : 'known',
+            'filing_frequency' => $registration->filing_frequency,
+            'filing_frequency_name' => $registration->filing_frequency === null
+                ? null
+                : Words::name('legal_entities.filing_frequencies.'.$registration->filing_frequency),
+            'filing_periods_from' => $registration->filing_periods_from?->toDateString(),
+            'filing_cycle' => $registration->filing_period_days === null && $registration->filing_frequency === null ? 'unknown' : 'known',
             'group_registration' => (bool) $registration->group_registration,
             'mirror' => $this->mirrorOf($registration),
             'notes' => $registration->notes,

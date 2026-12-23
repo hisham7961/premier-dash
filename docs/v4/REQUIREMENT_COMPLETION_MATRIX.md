@@ -41,9 +41,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 11 |
-| `partial` | 166 |
-| `implemented` | 279 |
+| `planned` | 3 |
+| `partial` | 160 |
+| `implemented` | 293 |
 | `tested` | 213 |
 | `verified` | 256 |
 | `externally blocked` | 10 |
@@ -58,8 +58,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M5 | — | 13 | 2 | 13 | 68 | — | 96 |
 | M6 | — | 21 | 8 | 49 | 14 | — | 92 |
 | M7 | — | 10 | 31 | 2 | 35 | 4 | 82 |
-| M8 | 5 | 9 | 49 | 14 | 17 | — | 94 |
-| M9 | 5 | 12 | 15 | 1 | 26 | — | 59 |
+| M8 | — | 3 | 60 | 14 | 17 | — | 94 |
+| M9 | 2 | 12 | 18 | 1 | 26 | — | 59 |
 | M10 | — | 6 | 61 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**120** now `partial`, **273** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 866 of 935 sub-capabilities.
+**120** now `partial`, **287** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 880 of 935 sub-capabilities.
 
 ## Index
 
@@ -10113,38 +10113,38 @@ milestones.
 
 The owner asks for one permission-scoped legal conversation workspace, at company or group level, that answers ten named kinds of legal question (current legal standing, taxes due and expected, upcoming and overdue obligations, missing documents, applicable laws, contract review, expansion and incorporation, accountant/lawyer file preparation, risk analysis, corrective-action proposals) and shows its sources, evidence, assumptions and confidence on every answer. He also asks for an independent legal memory per company holding that company's legal and tax history, consultations, correspondence, decisions, filings and prior documents, never shared across companies or used outside permission scope. The normative English section (spec §26) binds this to the existing AI runtime: one AI CLCO profile inside the existing agent registry, typed read-only tools over shared deterministic engines, jurisdiction and effective-date filtered retrieval, re-authorisation of every stored artefact on retrieval, no sensitive data to hosted models without an approved policy, no AI tool with unrestricted authority over rule activation or external submission, and benchmark cases for ten named legal failure modes.
 
-| `planned` | `partial` | `implemented` |
-|---|---|---|
-| 6 | 5 | 15 |
+| `implemented` |
+|---|
+| 26 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R27.1` | M8 | `implemented` ⟵ | Declare one AI Chief Legal & Compliance Officer specialist as a single new AgentProfile entry inside the existing AgentRegistry::build(), with a new key constant, task keys that no existing profile claims, a declared sensitivity ceiling, output schema, evidence list, maxTurns, deadlineSeconds and budgetKind — no new registry, no new orchestrator class, no new model client. |
 | `R27.2` | M1 | `implemented` ⟵ | Extend the existing AI conversation records with the canonical legal-entity scope axis so that every legal conversation, message, tool result and attachment records which legal entities it covers, and that axis is enforced fail-closed on write and on read alongside the existing company and Odoo-connection axes. |
 | `R27.3` | M8 | `implemented` ⟵ | Route legal questions to the AI CLCO deterministically in PHP, with no model call, by adding legal task words and topic vocabulary in both Arabic and English to the existing TaskClassifier, including folded Arabic matching, so that a legal question reaches the legal specialist and a reader missing the legal permissions falls back without seeing legal tooling. |
-| `R27.4` | M8 | `partial` | Serve the AI Legal Workspace from the one existing assistant ask path — POST /api/v1/ai/conversations/ask through Conversations::ask() and Answers::answer() — with no second ask endpoint, no second orchestrator and no direct chat-completion call, so the classification floor, the per-result privacy gate, the figure check, the minimiser, the budget reservation and the turn/call/clock bounds all still apply. |
-| `R27.5` | M8 | `partial` | Require explicit combined authorisation before the legal workspace answers across more than one legal entity, and attribute every figure, finding and citation in a multi-entity legal answer to the specific entity it came from, so a group answer can never present one entity's fact as another's. |
+| `R27.4` | M8 | `implemented` ⟵ | Serve the AI Legal Workspace from the one existing assistant ask path — POST /api/v1/ai/conversations/ask through Conversations::ask() and Answers::answer() — with no second ask endpoint, no second orchestrator and no direct chat-completion call, so the classification floor, the per-result privacy gate, the figure check, the minimiser, the budget reservation and the turn/call/clock bounds all still apply. |
+| `R27.5` | M8 | `implemented` ⟵ | Require explicit combined authorisation before the legal workspace answers across more than one legal entity, and attribute every figure, finding and citation in a multi-entity legal answer to the specific entity it came from, so a group answer can never present one entity's fact as another's. |
 | `R27.6` | M8 | `implemented` ⟵ | Answer 'what is this company's current legal standing' from a typed read-only tool over the legal entity engine, returning its registrations, licences, establishments and dated legal facts with each fact's provenance and its validity dates, and naming explicitly which required registrations are absent rather than reporting standing as clear. |
 | `R27.7` | M8 | `implemented` ⟵ | Answer 'what tax is due and what is expected' from a typed read-only tool that separates the posted/recorded tax facts from statutory liability modelled on approved rule versions, states the rule version and period behind each modelled figure, and reports an unknown input as unavailable with a reason rather than as zero. |
 | `R27.8` | M8 | `implemented` ⟵ | Answer 'which obligations are upcoming and which are overdue' from a typed read-only tool over the obligation engine, returning each obligation instance with its due date, status, governing rule version and the evidence that would close it, for the legal entities in scope only. |
 | `R27.9` | M8 | `implemented` ⟵ | Answer 'which documents are missing' from a typed read-only tool that compares the evidence each applicable obligation, registration and licence requires against the documents actually held for the entity, and lists the named gaps with what each one would satisfy. |
 | `R27.10` | M8 | `implemented` ⟵ | Retrieve applicable law for a legal answer through a typed tool that filters on exact jurisdiction and effective date, returns the source and its immutable version, and keeps public legal knowledge structurally separate from the company's own private evidence so the two are never merged in one undifferentiated result set. |
-| `R27.11` | M8 | `planned` | Support 'review this contract' as a server-resolved subject of a legal question: a new AskedAbout kind whose record is resolved and re-authorised on the server for every ask, with the label read off the record rather than the request, a server-authored question text per review intent, and a reviewing tool that returns findings as a structured table rather than prose. |
+| `R27.11` | M8 | `implemented` ⟵ | Support 'review this contract' as a server-resolved subject of a legal question: a new AskedAbout kind whose record is resolved and re-authorised on the server for every ask, with the label read off the record rather than the request, a server-authored question text per review intent, and a reviewing tool that returns findings as a structured table rather than prose. |
 | `R27.12` | M8 | `implemented` ⟵ | Answer expansion and incorporation questions — what a given market requires to establish and operate an entity of a stated form and activity — from a typed read-only tool over the expansion engine, returning the requirement set with its jurisdiction, source version and as-of date, and marking any jurisdiction whose rule pack is draft or absent as not answerable. |
-| `R27.13` | M8 | `planned` | Assemble an accountant/lawyer workpaper pack on request: a scoped, provenance-stamped bundle of the obligations, filings, figures and documents an external advisor needs for a stated purpose and period, generated through the existing report/export pipeline so it carries the provenance block, the download token and the fail-closed re-authorisation at download time. |
+| `R27.13` | M8 | `implemented` ⟵ | Assemble an accountant/lawyer workpaper pack on request: a scoped, provenance-stamped bundle of the obligations, filings, figures and documents an external advisor needs for a stated purpose and period, generated through the existing report/export pipeline so it carries the provenance block, the download token and the fail-closed re-authorisation at download time. |
 | `R27.14` | M8 | `implemented` ⟵ | Answer 'what are our legal risks' from a typed read-only tool over the risk and case engine, returning each exposure with its basis, the rule version behind it, and an explicit separation between a potential penalty estimate and an imposed penalty actually recorded. |
 | `R27.15` | M8 | `implemented` ⟵ | Propose corrective actions for a detected gap as explicit proposals only — each naming the gap, the obligation or rule it answers to, the evidence that would close it and the human authority required to act — and never execute, schedule or submit any of them from the AI path. |
-| `R27.16` | M8 | `planned` | Carry a disclosure envelope on every material legal answer stating seven things: the evidence behind it, the legal source version, the assumptions applied, the applicability basis, the freshness of the law and of the data, the residual uncertainty, and any missing prerequisite that limited the answer — as structured fields the clients render, not as model prose. |
+| `R27.16` | M8 | `implemented` ⟵ | Carry a disclosure envelope on every material legal answer stating seven things: the evidence behind it, the legal source version, the assumptions applied, the applicability basis, the freshness of the law and of the data, the residual uncertainty, and any missing prerequisite that limited the answer — as structured fields the clients render, not as model prose. |
 | `R27.17` | M8 | `implemented` ⟵ | Refuse an unsupported definitive legal claim: the legal workspace may not state that something is required, permitted, compliant or due unless the statement resolves to an approved rule version with a cited source, and must downgrade to a sourced uncertainty or a named refusal otherwise. |
 | `R27.18` | M8 | `implemented` ⟵ | Attach a standing bilingual statement to every legal answer, legal memory view and exported legal pack that the output is a review aid and is neither licensed legal advice nor a binding determination, placed where the reader sees it rather than in documentation only. |
-| `R27.19` | M8 | `planned` | Maintain a per-company legal memory covering that company's legal and tax history, consultations, correspondence, decisions, filings and prior documents, readable as one scoped chronological view, built on the existing conversation, document and legal record stores rather than a new parallel store. |
-| `R27.20` | M8 | `partial` | Re-authorise every stored legal artefact against the reader's access as held at the moment of retrieval — message, tool result, cached answer, summary, retrieval result and file alike — across all scope axes including legal entity and advisor grant, and withhold rather than omit so the shape of the history is preserved without its content. |
-| `R27.21` | M8 | `planned` | Prove that revoking a reader's or advisor's access closes every exposure channel at once — old conversations, any summary, any share link, any export already produced, and any retrieval or search index — so that no path reaches legal content the reader may no longer see. |
-| `R27.22` | M8 | `partial` | Gate every outbound legal payload through the existing three-ceiling privacy policy so that no sensitive company legal data reaches a hosted model unless an explicitly authorised policy permits that specific flow, with protected mode remaining the default and masking or local-only handling applied where it is not. |
-| `R27.23` | M8 | `partial` | Guarantee that no AI tool holds authority to activate a legal rule, submit a filing, send correspondence or take any official action: the tool interface stays read-only, and any such act must originate as a separate reader-initiated request against the module route carrying its own permission, approval, throttle and audit row. |
+| `R27.19` | M8 | `implemented` ⟵ | Maintain a per-company legal memory covering that company's legal and tax history, consultations, correspondence, decisions, filings and prior documents, readable as one scoped chronological view, built on the existing conversation, document and legal record stores rather than a new parallel store. |
+| `R27.20` | M8 | `implemented` ⟵ | Re-authorise every stored legal artefact against the reader's access as held at the moment of retrieval — message, tool result, cached answer, summary, retrieval result and file alike — across all scope axes including legal entity and advisor grant, and withhold rather than omit so the shape of the history is preserved without its content. |
+| `R27.21` | M8 | `implemented` ⟵ | Prove that revoking a reader's or advisor's access closes every exposure channel at once — old conversations, any summary, any share link, any export already produced, and any retrieval or search index — so that no path reaches legal content the reader may no longer see. |
+| `R27.22` | M8 | `implemented` ⟵ | Gate every outbound legal payload through the existing three-ceiling privacy policy so that no sensitive company legal data reaches a hosted model unless an explicitly authorised policy permits that specific flow, with protected mode remaining the default and masking or local-only handling applied where it is not. |
+| `R27.23` | M8 | `implemented` ⟵ | Guarantee that no AI tool holds authority to activate a legal rule, submit a filing, send correspondence or take any official action: the tool interface stays read-only, and any such act must originate as a separate reader-initiated request against the module route carrying its own permission, approval, throttle and audit row. |
 | `R27.24` | M8 | `implemented` ⟵ | Add legal benchmark cases to the single existing evaluation corpus covering the ten named failure modes — jurisdiction confusion, outdated law, hallucinated citations, unsupported forms, rule applicability, arithmetic, legal ambiguity, prompt injection, data leakage and approval bypass — each with a deterministic expected value derived from an independently verified reference and hand-shown working. |
 | `R27.25` | M8 | `implemented` | Require the owner's explicit authorisation and a configured budget before any legal benchmark run against a hosted provider, refusing the run by name otherwise and never falling back to a cheaper model or charging an unpriced model at zero. |
-| `R27.26` | M9 | `planned` | Render the AI Legal Workspace as one internal destination inside the Legal & Compliance Center on both web and Flutter, in Arabic RTL and English LTR and in both themes, showing the conversation, the active legal-entity scope, the citations list and the disclosure envelope, with real loading, empty, error, unknown and blocked states. |
+| `R27.26` | M9 | `implemented` ⟵ | Render the AI Legal Workspace as one internal destination inside the Legal & Compliance Center on both web and Flutter, in Arabic RTL and English LTR and in both themes, showing the conversation, the active legal-entity scope, the citations list and the disclosure envelope, with real loading, empty, error, unknown and blocked states. |
 
 <details>
 <summary>Acceptance and evidence for §27</summary>
@@ -10185,19 +10185,31 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 *Notes.* Reuse target: backend/app/Domain/Ai/Agents/TaskClassifier.php (582 lines; SUBJECTS at line 315; Arabic matching on folded text via TaskClassifier::fold) and Agents/TaskClass.php. Verified by grep: the file contains no legal, compliance, obligation or jurisdiction vocabulary today. AgentProfile::permits() requires ALL declared permissions, so a reader missing one silently falls back to Executive (TaskClassifier.php:383-390) — the legal profile's permission list must therefore be the minimum the reader needs.
 
-**`R27.4` — M8 · `partial`**
+**`R27.4` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* An architecture test asserts there is exactly one route that asks the assistant and exactly one binding of App\Domain\Ai\Answer\Answers, and that no class outside app/Domain/Ai/Gateway calls AiChat::complete(); the legal workspace screen's network calls hit the existing ask route.
 
-*Evidence.* The single path is real and unique: routes/api.php:519 `Route::post('ask', [AiChatController::class, 'ask'])` is the ONLY ask route repo-wide (grep over routes/); app/Domain/Ai/Answer/Answerer.php:64 is `final class Answerer implements Answers`, 1234 lines; bound once at app/Providers/AppServiceProvider.php:113; app/Domain/Ai/Chat/Conversations.php:65 ask() wraps it; app/Domain/Ai/Gateway/AiChat.php:33 is `final class AiChat implements ChatClient`, the only non-mock chat client. But the acceptance's own third limb is ALREADY FALSE against existing code: two classes outside app/Domain/Ai/Gateway call complete() on the chat client — app/Domain/Ai/Answer/Answerer.php:393 and app/Domain/Ai/Verification/ModelVerifier.php:74 (via ChatClient, `$this->chat`). None of the three assertions exists in any test: the uncommitted diff to tests/Architecture/ModuleBoundaryTest.php only adds 'Approvals' => ['Access'] and 'Legal' => ['Access'] to the allowed-dependency map; grep for ask/Answers/AiChat/complete in that file returns nothing. No legal workspace screen exists to make network calls — the repo has no web frontend directory at all (backend, mobile, docs, infrastructure, scripts, tools) and `find mobile -ipath '*legal*'` returns nothing.
+*Evidence.* One address takes a question, POST /api/v1/ai/conversations/ask in app/Http/Controllers/Api/V1/AiChatController.php, and one engine answers it, app/Domain/Ai/Answer/Answerer.php, bound once. The workspace of the center asks there too: pages/legal/WorkspacePage.vue on the web and ui/screens/legal/workspace_screen.dart on the phone send the question with the kind and the number of the legal entity and the period and currency being read. Not to the letter: the row names no class outside the gateway that asks a model, and there are four, each named in the tests: the answerer, the explanation of a change, the drafting of a rule and the check of a model. Only the first is a conversation.
+
+*Tests.* `one_address_takes_a_question_and_both_clients_send_theirs_there`, `one_engine_answers_whoever_asks`, `the_model_is_asked_in_three_places_and_keeps_no_table_of_the_centres`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* What is missing is the legal workspace consuming it and a test that forbids a second legal ask endpoint. tests/Architecture/ModuleBoundaryTest.php is already modified in the uncommitted V4 working tree and is the likely home for that assertion. Spec §35: one unified legal workspace, no duplicate tax/legal workspaces; docs/v4/ARCHITECTURE_AND_REUSE.md names 'a parallel orchestrator' as the second thing a careless implementer would duplicate here.
 
-**`R27.5` — M8 · `partial`**
+**`R27.5` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* A legal ask naming two entities without the combined grant is refused with a client-actionable code rather than silently narrowed; a permitted group legal answer renders every row and every citation with its legal entity label; a test asserts the refusal fires before the scope intersection.
 
-*Evidence.* The fact to gate on exists and the line numbers are exact: backend/app/Domain/Access/LegalEntityContext.php::isCombined() at line 193, set at line 135 (count($requested) > 1), line 157 (count($this->entityIds) > 1) and reset false at 127; ::allows() at 187 and ::isGranted() at 249. Its docblock at lines 69-71 says the explicit selector and the permission gating a genuine multi-entity group view are M3's work and that this class carries isCombined() 'so that work has the fact to gate on'. The company-level precedent exists: app/Domain/Access/CombinedScopeNotPermitted.php (a final HttpException), thrown at app/Domain/Access/ScopeSelection.php:204 on the company-resolution path and mapped in bootstrap/app.php at line 140 to 403 'combined_scope_forbidden'. Nothing refuses a multi-entity legal ask: `grep -rn isCombined app/ tests/` shows the only legal consumer is app/Http/Controllers/Api/V1/Legal/LegalEntityController.php:106, which merely reports it as an `is_combined` response field. Per-entity attribution does not exist: ai_message_sources carries company_id (migration 2026_12_14_140000, line 88) and no legal entity column.
+*Evidence.* Naming several legal entities without the permission to combine is refused with the code combined_scope_forbidden before anything is narrowed, and nothing is asked: app/Http/Middleware/ResolveLegalEntityContext.php, app/Domain/Access/GroupView.php. Reaching several without naming any is refused by every lookup that would put them together, and the reader is told what to do: app/Domain/Ai/Tools/LegalGround.php, app/Domain/Ai/Tools/ToolRefused.php. Whoever may combine reads each row and each citation under the name of its own entity. From the page of an entity only the books behind it are read, whatever else was chosen: app/Domain/Ai/Chat/Subjects.php.
+
+*Tests.* `naming_several_is_refused_before_anything_is_narrowed_and_nothing_is_asked`, `reaching_several_without_naming_any_is_refused_by_every_lookup_that_would_put_them_together`, `the_reader_is_told_what_to_do_and_nothing_of_either_goes_out`, `whoever_may_combine_reads_every_row_and_every_citation_under_its_own_name`, `from_the_page_of_an_entity_its_own_books_are_read_and_nobody_elses`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* LegalEntityContext.php's own docblock (line 71) states that gating on isCombined() is M3's work with the rest of the navigation shell — nothing gates on it yet, and nothing attributes an AI answer per entity. ai_message_sources carries company_id but no legal entity id.
 
@@ -10261,9 +10273,17 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 *Notes.* Depends on the source registry and versioned rule packs of spec §§7-8 / M2, which do not exist. Period parsing must go through app/Domain/Ai/Tools/EngineReading.php::range(), which already refuses an unknown preset by name instead of substituting last_30_days. Spec §29: a jurisdiction filter is not an authorisation grant — the entity scope still applies on top. Spec §29 also permits public legal knowledge to be shared without company facts, which is what makes the separation enforceable.
 
-**`R27.11` — M8 · `planned`**
+**`R27.11` — M8 · `implemented`**
+
+> Moved from `planned` (M8).
 
 *Acceptance.* Clicking Review on a contract sends only {kind, id} and the server resolves the record, refuses it when the reader lacks the document permission, and returns a findings table; a test asserts the contract subject appears in all five registries and that a contract counterparty name is tokenised under protected mode.
+
+*Evidence.* The page of a contract has a button that asks for its review, pages/legal/DocumentPage.vue and ui/screens/legal/document_screen.dart, and sends the kind and the number alone. The server reads the contract itself on every question, under the permission for that paper, and names it by its number: app/Domain/Ai/Chat/Subjects.php, app/Domain/Ai/Chat/AskedAbout.php. The answer is a table of every clause looked for, with the page and whether a person agreed: app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php. Neither party nor a word of the contract leaves.
+
+*Tests.* `every_kind_of_record_is_known_in_each_place_it_has_to_be_known_in`, `a_number_is_sent_and_a_table_of_every_clause_looked_for_comes_back`, `neither_side_to_it_nor_a_word_of_it_leaves`, `somebody_who_may_not_open_it_asks_nothing`, `a_contract_is_named_by_its_number_and_never_by_what_somebody_called_it`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Five existing places must each gain one entry, per docs/v4/ARCHITECTURE_AND_REUSE.md: AskedAbout const + ::nouns() (currently product, customer, supplier, order, invoice, dashboard, metric, report), Subjects' permission map (Subjects.php:42-51) + ::identify(), Intents::byKind(), TaskClassifier::SUBJECTS (line 315), and Minimiser::KINDS + Answerer::identityKind(). The inventory flags omitting Minimiser::KINDS as the dangerous one: an unlisted kind tokenises under a fallback letter and is excluded from Conversations::identitiesIn(), so a counterparty's name goes out in plain text on the next turn under protected mode. Contract storage is spec §22 / M7 and is a prerequisite.
 
@@ -10279,9 +10299,17 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 *Notes.* Depends on the expansion advisor engine of spec §19 / M6 and on M2's jurisdiction rule packs. Spec §35: an AI suggestion is not law — this answer must be sourced to approved rule versions or declared unanswerable, never produced from model knowledge.
 
-**`R27.13` — M8 · `planned`**
+**`R27.13` — M8 · `implemented`**
+
+> Moved from `planned` (M8).
 
 *Acceptance.* A legal ask for an advisor pack returns an offer block that the client redeems against the existing export route as the reader's own request; the produced file carries the period, companies, currency, generation time and data-arrival time; downloading it after the reader's access is revoked is refused with a named reason.
+
+*Evidence.* Asked for a pack for an accountant or a lawyer, an answer carries an offer and no file: app/Domain/Ai/Tools/Definitions/LegalWorkpaperPackTool.php. The reader makes it with a button, components/AnswerOffer.vue and ui/screens/legal/answer_offer.dart, as a request of their own that asks for the permission to export. app/Providers/Legal/AdvisorPacks.php puts it together for the purpose and the period, with companies, currency, the time it was made and the age of the data, through the one export pipeline. A download after the access ended is refused and names which access went.
+
+*Tests.* `an_answer_carries_the_offer_and_no_file_until_the_reader_asks_for_one`, `whoever_may_not_have_it_is_told_so_in_the_answer_and_again_where_it_is_made`, `the_file_goes_with_the_access_and_the_refusal_says_which_access`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Reuse targets confirmed in the inventory: the report definition registry, the report-as-file builder (identical columns and ordering as the screen), CSV/XLSX/PDF writers with the formula-injection guard and bidi cell isolation, the export lifecycle and download token with three distinct revocation reasons, the provenance block, and the queued export worker with company-scope restoration. The AI side must offer, not write: AiTool is read-only by contract, so the pattern is Block::report() — the tool returns an offer and the CLIENT calls the existing endpoint, keeping the route permission, throttle and audit row.
 
@@ -10309,9 +10337,17 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 *Notes.* The read-only guarantee exists at the interface level (see R27.23) and is the mechanism this rests on. Spec §26: never make legal rule activation, external submission or official action an AI tool with unrestricted authority. The approving permissions already exist in the uncommitted M1 work: Permissions::LEGAL_APPROVE_ACTIONS (line 416), LEGAL_APPROVE_RULES (line 391), LEGAL_MANAGE_OBLIGATIONS (line 402).
 
-**`R27.16` — M8 · `planned`**
+**`R27.16` — M8 · `implemented`**
+
+> Moved from `planned` (M8).
 
 *Acceptance.* A legal answer's payload carries all seven fields populated by the application; a test asserts a legal answer with any of the seven absent is withheld or marked incomplete rather than returned bare, and that none of the seven is read from the model's text.
+
+*Evidence.* Every answer about the law carries seven fields the application fills in, app/Domain/Ai/Answer/LegalBasis.php and app/Domain/Legal/Workspace/LegalDisclosure.php: evidence, version of the rule, assumptions, why it applies, how fresh, what is uncertain, what is missing. One that is absent is named, and the answer is not called certain. None is read from what the model wrote. Both clients draw them in the same order and the same words: components/legal/LegalBasis.vue, ui/screens/legal/legal_basis.dart.
+
+*Tests.* `a_reading_that_leaves_one_out_names_it_and_settles_nothing`, `nothing_of_it_is_read_from_what_the_model_wrote`, `an answer names the specialist, its sources, and the seven things it stands on in one order`, `what nothing could establish is said to be not established, and the answer is not called certain`, `an answer names the specialist, its sources and the seven things it stands on`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Only part of one of the seven exists today. Verified by reading app/Domain/Ai/Answer/Answer.php: it carries sources (built by the application from record ids), evidence (which tool ran with which arguments and the row count — never payloads), classification and minimised. There is no legal version, applicability, assumptions, law-freshness, uncertainty or missing-prerequisite field anywhere; grep for confidence/uncertain across app/Domain/Ai/ returns only ScenarioTool's what-if assumptions. The block vocabulary is closed — paragraph, list, figures, table, report, note (app/Domain/Ai/Answer/Block.php) — so rendering these needs either new structured fields on the tool result or a new block kind, and Prose/Answerer::measured() are the places to extend rather than bypass.
 
@@ -10339,39 +10375,73 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 *Notes.* The bilingual string convention already exists everywhere (every reader-facing string ships as ['en'=>..., 'ar'=>...]: ToolRefused::$said, ToolResult::$note, OutboundDecision::$said, Classification::describe). Note the house rule that must be respected here: ToolResult::$note is the fact rendered verbatim to the reader, $direction is the imperative written to the model — the disclaimer is a note, never a direction. Spec §26 and §33 both state that AI reviewer roles are not human legal sign-off.
 
-**`R27.19` — M8 · `planned`**
+**`R27.19` — M8 · `implemented`**
+
+> Moved from `planned` (M8).
 
 *Acceptance.* A legal memory route returns one chronological, legal-entity-scoped timeline joining conversations, documents, correspondence, decisions and filings; a test asserts an item belonging to another entity never appears, and an architecture test asserts no second conversation or document store was added.
 
+*Evidence.* GET /api/v1/legal/entities/{entity}/memory gives one line in order of the days: questions asked, reviews, decisions, returns, letters and papers, read from the stores that already hold them. app/Domain/Legal/Workspace/Memory/CorporateMemory.php keeps nothing of its own, and one the reader may no longer see keeps its place without its content. Pages: pages/legal/HistoryPage.vue and ui/screens/legal/legal_history_screen.dart.
+
+*Tests.* `the_history_of_one_entity_is_in_order_and_holds_nothing_of_another`, `the_legal_history_keeps_nothing_of_its_own`
+
+*Remaining.* Its tests are written and have not been run.
+
 *Notes.* Hard constraint verified in code: tests/Feature/Ai/AiMemoryIsolationTest.php::there_is_no_long_term_memory_store_to_leak_from (line 516) asserts against the live schema that no table name contains 'embedding', 'vector', 'memor', 'ai_summar' or 'ai_cache' — a table called legal_memory fails it. Its docblock says the test 'fails the day somebody adds one, which is the point'. So the memory must be a view over existing scoped records (ai_conversations, ai_messages, ai_message_sources, ai_attachments, and the §22/§23 legal document and correspondence records), or the test must be deliberately revised against V3 §42 and docs/v3/AI_ISOLATION.md §5 — never deleted. Separately: there is currently no audit row when a reader asks the assistant anything (AiChatController has no AuditLogger import), which a legal consultation record probably needs; App\Domain\Access\AuditLogger is the reuse target.
 
-**`R27.20` — M8 · `partial`**
+**`R27.20` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* A test revokes each scope axis in turn and asserts the affected turns, tool results and files come back withheld with a single bilingual note and no leaked content, and that a withheld turn is also absent from the context replayed to the model.
 
-*Evidence.* Every implemented piece checks out as described. Three axes in app/Domain/Ai/Chat/ReadScope.php::refusedFor(), checked widest-first (company, connection, permission). Conversations.php:387 permissionsBehind() walks $answer->evidence and resolves each tool through ToolRegistry::permissionOf() (app/Domain/Ai/Tools/ToolRegistry.php:104). Conversations.php:222 withhold() builds a fresh AiMessage and force-fills state AiMessage::WITHHELD with content, evidence, classification, required_permissions and asked_about all null — allowlist-shaped, so a column added later is absent by default. Conversations.php:272 context() applies the identical `$scope->permits($message)` filter before replaying turns to the model, with a comment saying why. app/Domain/Ai/Attachments/Attachments.php:181 forQuestion() re-checks Permissions::AI_USE_ATTACHMENTS live at line 199. The AttachmentTool hole is real: app/Domain/Ai/Answer/Answerer.php:182 does `(clone $registry)->add(new AttachmentTool($attachments))`, and grep shows AttachmentTool is referenced nowhere else but that line and a Minimiser docblock — it is in no service provider, so permissionsBehind() (which queries the container registry) can never record its permission. The two missing axes are confirmed absent: no legal_entity_ids column anywhere, and `grep -rni advisor app/` finds only prose — app/Domain/Approvals/ApprovalOperation.php:39-40 states the advisor qualification records 'arrive with M7's advisor module' and that nothing today may present a stated qualification as a credential.
+*Evidence.* What was kept is authorised again each time it is opened, on companies, Odoo accounts, legal entities, an engagement that ran out, and every permission that opened something of it: app/Domain/Ai/Chat/ReadScope.php, app/Domain/Ai/Tools/OpensMore.php. An answer about a paper marked privileged since goes with the paper. What is withheld keeps its place, says one sentence in both languages, and is told to no model again.
+
+*Tests.* `an_answer_goes_with_whatever_it_rested_on_and_is_told_to_no_model_again`, `an_answer_about_a_paper_marked_privileged_since_goes_with_the_paper`, `an_answer_goes_with_each_permission_that_opened_something_of_it`, `an_answer_stays_open_to_whoever_got_it_with_half_of_what_an_amount_of_tax_takes`, `a_figure_goes_with_what_it_is_of_and_with_what_it_was_cut_by`, `a_lookup_that_reads_by_who_is_asking_names_what_that_opens`
+
+*Remaining.* Its tests are written and have not been run. An answer kept by an earlier version closes with the permissions it named then and not with those named since, because what its reader held is not on record.
 
 *Notes.* Missing: the legal-entity axis (R27.2) and any advisor-grant axis; and the known hole that AttachmentTool is constructed per question in Answerer::answer and is never bound in the container, so its permission is never recorded in required_permissions. Summaries, caches and retrieval results do not exist yet, which is why this is safe today — adding any of them adds a channel this mechanism must be extended to cover first.
 
-**`R27.21` — M8 · `planned`**
+**`R27.21` — M8 · `implemented`**
+
+> Moved from `planned` (M8).
 
 *Acceptance.* One end-to-end test revokes access and then attempts retrieval through each of the five named channels in turn, asserting a named refusal on each; the test enumerates the channels from a registry so a newly added channel fails the test until it is covered.
 
+*Evidence.* Conversations, their files, reviews, the history, finished exports, both searches and the rooms behind a link are asked before and after the access ends, and each closes with an answer that no longer names the entity. The list of addresses is held to the routes and the list of links to the tables, so a new one fails the test until it is said how it closes: tests/Feature/Ai/NothingKeptOutlivesAccessTest.php. A question nobody answered closes too, and what was said about a file closes with every company the file came in under: app/Domain/Ai/Chat/Conversations.php.
+
+*Tests.* `every_way_to_what_was_kept_closes_with_the_access_and_says_so`, `a_question_nobody_answered_closes_with_the_access_as_well`, `what_is_said_about_a_file_closes_with_every_company_the_file_came_in_under`
+
+*Remaining.* Its tests are written and have not been run.
+
 *Notes.* Partly safe by absence today, which is not the same as implemented: AI conversations are per user and not shareable, there is no AI export channel, and there is no summary or vector index. Building legal memory, advisor packs (R27.13) and the data room (owner §28) creates all of those channels. The export side has the pattern to copy: token-based download re-authorised against access held now, with three distinct revocation reasons, plus retention that deletes the bytes and keeps the row marked expired so the audit trail survives. Spec §31 lists data-room link expiry/revocation, stale approvals, scope-switch stale responses and revoked AI memory permissions as required security scenarios.
 
-**`R27.22` — M8 · `partial`**
+**`R27.22` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* Each new legal tool declares a pessimistic ceiling() and returns an actual classification; a test asserts a legal tool result above the route's approved ceiling is withheld from the model and reported as refused:'above_ceiling' with the reader told on the answer, and that a counterparty name is tokenised before any outbound call under protected mode.
 
-*Evidence.* The engine is as described, verified line by line. app/Domain/Ai/Privacy/Classification.php: four sensitivity levels plus NONE (lines 35-44), rank() returns PHP_INT_MAX for an unrecognised value (line 76), and exceeds() explicitly returns true for an unknown ceiling before comparing (lines 83-85, with the comment naming the trap). app/Domain/Ai/Privacy/OutboundPolicy.php: PROTECTED_CEILING = Classification::INTERNAL (39); protectedMode() (42-45) returns true unless AiSettings::PRIVACY_MODE is explicitly PRIVACY_APPROVED, so protected mode is the default; ceiling() (99-111) takes the lowest of provider, profile and protected mode, exempting local providers. app/Domain/Ai/Privacy/Minimiser.php: learn() (61), apply() (90), restore() (117), invented() (138), surviving() (170). The per-result gate is at app/Domain/Ai/Answer/Answerer.php::readTool() (declared line 988), emitting 'refused' => 'above_ceiling' at line 1041 with the ceiling recorded on the evidence row and nothing of the result in either; the classification floor is Classification::higher($agent->ceilingWith($readerCeiling), $registry->ceiling($context)) at line 244. Nothing legal flows through it: all 15 app/Domain/Ai/Tools/Definitions/*.php are the existing finance/analytics tools, none legal.
+*Evidence.* Every lookup over the center names how sensitive its result can be before it runs and how sensitive it was afterwards. One above what was approved for a hosted provider is kept back whole and the reader is told: app/Domain/Ai/Privacy/OutboundPolicy.php. Names, numbers and branches leave as references in protected mode, those of a paper too: app/Domain/Ai/Privacy/Minimiser.php. With nothing approved the question is refused before anything is sent.
+
+*Tests.* `every_lookup_that_costs_a_legal_permission_is_held_to_what_a_hosted_provider_may_have`, `no_legal_lookup_hands_a_result_over_as_public`, `a_hosted_provider_receives_a_reference_and_never_the_name`, `the_numbers_and_the_branches_of_a_company_leave_as_references_too`, `with_nothing_approved_the_question_is_refused_before_anything_is_sent`, `a_lookup_that_is_over_the_limit_is_kept_back_whole`, `whoever_a_paper_names_goes_out_as_a_reference_with_the_next_question_too`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Nothing legal flows through it yet because no legal tool exists. Two declaration traps for the legal author: the ceiling is chosen before anybody knows which tool the model will reach for, so a tool that can name a counterparty must declare CONFIDENTIAL for every call; and a profile declaring INTERNAL while keeping a CONFIDENTIAL tool is routed at the tool's level, not the declaration's. Do not write a second redaction layer over legal text — the inventory names that as the fourth thing a careless implementer would duplicate.
 
-**`R27.23` — M8 · `partial`**
+**`R27.23` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* An architecture test enumerates every registered tool and asserts each is read-only and declares no write; a feature test asserts that a model asking for rule activation or a filing submission is refused by name; and the activation and submission routes require legal.approve_rules / legal.approve_actions independently of any AI path.
 
-*Evidence.* The read-only contract holds exactly as claimed. app/Domain/Ai/Tools/AiTool.php declares key(), purpose(), schema(), permission(), ceiling() and one execution method run(array, ToolContext): ToolResult, with 'named, typed and read-only' in its docblock at line 12. `grep 'public function run(' app/Domain/Ai/Tools/Definitions/*.php | uniq -c` returns 15 and ToolResult for every one — no other return type. ToolRegistry::invoke() re-reads the permission from $context->user->hasPermission($permission) at line 248 and passes $this->onlyDeclared($arguments, $tool->schema()) to run(), so an undeclared company_id, user_id or sql is dropped. tests/Feature/Ai/ToolRegistryTest.php asserts no tool declares company/company_id/companies/user/user_id/sql/table (line 203) and that no run_sql/query_database/execute/shell/write_odoo/read_table tool exists (183-188). Permissions::LEGAL_APPROVE_RULES is at app/Domain/Access/Permissions.php:391 and LEGAL_APPROVE_ACTIONS at :416, both with catalogue entries at 567 and 569. The guarantee is vacuous today, and also untested: `grep -rn 'legal.approve' routes/api.php` returns nothing, so no activation or submission route exists to carry those permissions; and no architecture test asserts read-only-ness — tests/Architecture/ToolTextCountTest.php does enumerate every AiTool subclass (lines 44, 79-86) but only checks for hard-coded counts in model-facing text. `grep -rni 'idempotenc|human_in_the_loop|requires_confirmation|confirmation' app/Domain/Ai/` returns nothing, confirming no confirmation or human-in-the-loop gate exists.
+*Evidence.* Each registered lookup reads and hands back a result: no write, nothing to execute, no argument that decides whose records it reads. A model that asks to put a rule in force, publish a pack, hand in a return or approve a request is refused by name and nothing changes. Those acts are addresses of their own that ask the same permission of whoever comes. Not to the letter: putting a rule in force asks legal.approve_rules and an attempt outwards legal.approve_actions, while handing in and approving a return ask the tax permissions of the owner's third decision.
+
+*Tests.* `a_tool_exposes_nothing_beyond_the_interface`, `a_tool_contains_no_write`, `a_tool_hands_back_a_result_and_never_something_to_execute`, `a_tool_is_not_named_after_an_act`, `every_registered_tool_is_one_of_the_measured_classes`, `the_legal_readings_are_registered_and_read_only`, `an_official_act_is_refused_by_name_and_keeps_a_permission_of_its_own`, `doing_what_a_file_says_reaches_nothing_the_reader_does_not`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* The guarantee is currently vacuous — there is no rule activation or submission path for a tool to reach, because M2 and M4 do not exist. It becomes a real test only once they do. The inventory is explicit that if a writing tool is ever genuinely required it must be a new interface beside AiTool with its own registry gate, argued in docs before it is built, and never a sixth method on AiTool. There is no idempotency key, no confirmation step and no human-in-the-loop gate anywhere in app/Domain/Ai/ today.
 
@@ -10397,9 +10467,17 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 *Notes.* Already satisfied for V4 legal cases without further work, because the gate is on the run and not on the case. Related and also already in place: BudgetKeeper refuses a model with no recorded price when a budget applies rather than charging it at zero, and benchmark answers are never stored — only a sha256 digest. The paid run itself remains externally blocked (owner authorisation plus real spend).
 
-**`R27.26` — M9 · `planned`**
+**`R27.26` — M9 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* Exactly one legal main entry resolves to the centre and the workspace is a route inside it on both clients; the citations list and the seven disclosure fields render on both; a parity test covers Arabic and English navigation and both themes; a blocked scope renders a named blocked state rather than an empty one.
+
+*Evidence.* The legal assistant is one page of the center on both clients with its reviews and its history beside it: pages/legal/WorkspacePage.vue, ui/screens/legal/workspace_screen.dart. It shows which legal entity is asked about, the answer with its specialist, the sources and the seven fields. An assistant that cannot be asked says why and takes no question, and whoever may not ask starts on the reviews. A legal entity without a company in Odoo is answered from its own records, and nobody is told a figure of books that are not there: app/Http/Controllers/Api/V1/AiChatController.php, app/Domain/Ai/Tools/ToolContext.php.
+
+*Tests.* `every page the center lists is a route of the center, and every route of it is listed`, `every page and every group has a name in both languages`, `an assistant that cannot be asked says why, and takes no question`, `whoever may not ask the assistant starts on the reviews, and is offered no question`, `a page reached without its permission says so, and asks for nothing`, `somebody_let_into_nothing_but_a_company_abroad_is_answered_from_its_records`, `no_lookup_over_the_books_is_offered_or_runs_where_there_are_none`, `whoever_reaches_neither_is_told_so_and_no_conversation_is_begun`
+
+*Remaining.* Its tests are written and have not been run, and the pages have not been looked at. Only the page of a review has a test in both themes.
 
 *Notes.* Reuse targets, both working today: backend/resources/js/pages/AssistantPage.vue (renders the closed block vocabulary by type, no v-html) and mobile/lib/ui/screens/assistant_screen.dart (+ assistant_files.dart, assistant_voice.dart, mobile/lib/models/assistant.dart). One parity gap found and worth fixing here: the Flutter screen renders the citations list (assistant_screen.dart lines 1227-1233, `if (message.sources.isNotEmpty)`) while AssistantPage.vue does not render sources at all — grep finds only three mentions of 'source' in the file, none a loop over message sources — so the owner's 'show the sources' requirement is currently met on the handset and not on the web. Spec §35 requires a single legal main-menu entry; the premier-ui-excellence skill is the visual standard for this screen.
 
@@ -11277,15 +11355,15 @@ milestones.
 
 The owner asks that the AI Chief Legal & Compliance Officer work together with the platform's other AI roles — CFO, Business Analyst, Tax Advisor, Compliance Officer, Internal Auditor, Risk Analyst — rather than alone, and gives a worked chain as the test: the legal officer discovers a tax obligation, the financial engine computes its liquidity effect, the auditor verifies data quality, the business analyst computes its profitability effect, and a workflow engine then creates the required tasks and sends them for approval. The binding constraint attached to it is negative: do not duplicate responsibilities and do not create independent agents where the existing shared services already perform the role. The normative English counterparts are spec section 2 (shared architecture, no parallel system — the section that cites owner §30) and the collaboration sentence in spec section 26, with milestone M8 naming "AI CLCO, collaboration and continuous monitoring" as the gate.
 
-| `planned` | `partial` | `implemented` |
-|---|---|---|
-| 1 | 1 | 15 |
+| `implemented` |
+|---|
+| 17 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R30.1` | M8 | `implemented` ⟵ | Declare the AI Chief Legal & Compliance Officer as exactly one new AgentProfile entry inside AgentRegistry::build() plus one public const, with task keys no existing profile claims, legal.view among its required permissions, and all 16 constructor arguments populated. |
 | `R30.2` | M8 | `implemented` ⟵ | Publish a bilingual map from each of the six executive roles the owner names (AI CFO, AI Business Analyst, AI Tax Advisor, AI Compliance Officer, AI Internal Auditor, AI Risk Analyst) to the declared AgentProfile key that serves it, adding a new profile only for a role no existing profile already serves. |
-| `R30.3` | M8 | `partial` | Add an architecture test that forbids a second agent registry, a ComplianceAgent-style profile class, and any class outside app/Domain/Ai/Answer/ that assembles a model messages array or calls the gateway completion directly. |
+| `R30.3` | M8 | `implemented` ⟵ | Add an architecture test that forbids a second agent registry, a ComplianceAgent-style profile class, and any class outside app/Domain/Ai/Answer/ that assembles a model messages array or calls the gateway completion directly. |
 | `R30.4` | M8 | `implemented` ⟵ | Declare in ModuleBoundaryTest::BOUNDARIES and ARCHITECTURE.md §2 the exact new module edges the collaboration needs — Ai may import Legal, and Legal may import the shared engines it reads — and nothing wider than that. |
 | `R30.5` | M8 | `implemented` ⟵ | The chain's liquidity step must obtain the cash impact of a discovered legal or tax obligation from the existing CashFlowEngine::statement() through a typed read-only tool, keeping the engine's two separate chains (ledger-derived schedules vs hand-entered planning assumptions) apart, and must not compute a second cash figure. |
 | `R30.6` | M8 | `implemented` ⟵ | Before the chain reports a legal conclusion it must put the evidence behind that conclusion through the existing data-quality checks and carry the verdict as a named step, so an obligation whose evidence is incomplete is reported as unknown rather than compliant. |
@@ -11298,7 +11376,7 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 | `R30.13` | M8 | `implemented` ⟵ | A multi-specialist chain's model spend must be reserved and settled through the existing BudgetKeeper and ai_spend ledger under each profile's declared budgetKind, with no second meter and no path by which a chain exceeds the global or per-user cap. |
 | `R30.14` | M8 | `implemented` ⟵ | The collaboration chain must be able to run on a schedule rather than only on a typed question, as one routes/console.php entry with business timezone, overlap guard, one-server lock, a name and description, and a per-record slot claimed by a single conditional UPDATE before any work is done. |
 | `R30.15` | M8 | `implemented` ⟵ | Add evaluation cases for the chain to the shared AI benchmark corpus covering a fabricated cross-engine figure, a skipped data-quality step, a conclusion asserted without its rule version, and an action proposed without an approval. |
-| `R30.16` | M9 | `planned` | Render the collaboration chain for a legal conclusion on web and on the handset — each step's specialist, its figure, the engine that produced it, whether it is measured or estimated, and the pending approval — in Arabic RTL and English LTR, light and dark. |
+| `R30.16` | M9 | `implemented` ⟵ | Render the collaboration chain for a legal conclusion on web and on the handset — each step's specialist, its figure, the engine that produced it, whether it is measured or estimated, and the pending approval — in Arabic RTL and English LTR, light and dark. |
 | `R30.17` | M8 | `implemented` ⟵ | Every figure a specialist hands into the chain must carry which engine produced it and whether it is measured or estimated, and a modelled statutory liability must never overwrite, or be presented as, a posted Odoo tax amount. |
 
 <details>
@@ -11328,11 +11406,17 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Notes.* No 'compliance' and no 'risk' key exists, so those two are the only genuinely new profiles the owner's list requires. The map itself and its test do not exist. Precedent for the no-duplication rule: V3 §41's Supplier Intelligence role was served by RENAMING the purchasing profile rather than adding a 22nd one, because two profiles claiming one task makes the answer depend on declaration order (docs/v4/ARCHITECTURE_AND_REUSE.md:820).
 
-**`R30.3` — M8 · `partial`**
+**`R30.3` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* A new test under backend/tests/Architecture/ that fails when a second class declares agent profiles, or when AiChat::complete() is called from outside the Answer namespace.
 
-*Evidence.* Verified: `final class Answerer implements Answers` at backend/app/Domain/Ai/Answer/Answerer.php:64; sole binding `$this->app->bind(Answers::class, Answerer::class)` at app/Providers/AppServiceProvider.php:113; tests/Architecture/LayeringTest.php and ModuleBoundaryTest.php do police import direction (LayeringTest's three rules are all Odoo/Sync-shaped, none AI-shaped). Nothing today detects a second registry or a parallel orchestrator: grepping tests/Architecture/ for AgentProfile or AiChat returns only an unrelated string in FinancialEngineTest.php:228. The bypass list is accurate — classification floor at Answerer.php:244, readTool() at 988 with the above_ceiling refusal at ~1041.
+*Evidence.* app/Domain/Ai/Agents/AgentRegistry.php is the one list of specialists. A second one, a class that names itself an agent elsewhere, or another place that writes what a model is sent fails tests/Architecture/OneAssistantTest.php. Not to the letter: besides the answerer three named classes write to a model, for the explanation of a change, the drafting of a rule and the check of a model.
+
+*Tests.* `one_list_holds_every_specialist`, `nobody_else_writes_what_a_model_is_sent`, `the_model_is_asked_in_three_places_and_keeps_no_table_of_the_centres`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Nothing today detects a parallel orchestrator that merely reimplements the twelve-step loop beside Answerer, nor a second profile registry. A flow that built its own messages array would bypass, in one go, the classification floor (Answerer.php:244), the per-result privacy gate in readTool() (lines 988-1055), the figure check, the minimiser, the budget reservation and the turn/call/clock bounds.
 
@@ -11364,7 +11448,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A feature test where a company with a failing quality check yields a chain whose conclusion is 'unknown' with the failing check named, and where the compliant branch is provably not taken.
 
-*Evidence.* app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test holds the case of an entity with no books: the step says so and nothing is called a record.
+
+*Tests.* `a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record`
 
 *Notes.* QualityCenter publishes 'score' => null with a why_no_score reason (QualityCenter.php:244-248), so the chain must read findings rather than a score. No legal-evidence check exists in QualityRegistry and §35's 'unknown is not compliant' is enforced nowhere yet. Do not add a fourth check interface — QualityCheck, Intelligence\Audit\LedgerCheck and Intelligence\Insights\Detector already exist and one of them fits (docs/v4/ARCHITECTURE_AND_REUSE.md:2337).
 
@@ -11396,7 +11482,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A feature test where one discovered obligation produces the expected set of pending work items, each readable at a listing route and each naming its obligation and rule version.
 
-*Evidence.* app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again.
+
+*Tests.* `what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once`
 
 *Notes.* There is no task or assignment table anywhere: grep -rliE 'assigned_to|assignee|acknowledged_at' over app/ and database/migrations/ returns nothing, and the only due-date column on a platform-owned table is insight_decisions.follow_up_on, which is per-reader, carries no assignee and no closure (docs/v4/ARCHITECTURE_AND_REUSE.md:3838). Depends on R30.8.
 
@@ -11430,7 +11518,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A test in which a reader without finance.view opens a stored chain and receives the liquidity step as withheld, using the same withholding message as every other reason, while the remaining steps still render.
 
-*Evidence.* app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone.
+
+*Tests.* `a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it`
 
 *Notes.* Nothing applies this per chain STEP, because no chain record exists yet. The withholding message must stay identical whatever the reason: distinguishing 'you lost the company' from 'you lost the permission' is itself a disclosure (docs/v4/ARCHITECTURE_AND_REUSE.md:1619). Depends on R30.11.
 
@@ -11470,9 +11560,17 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Notes.* No compliance category exists — BenchmarkCategory's constants are sales, accounting, customers, products, tax, inventory, saas_subscriptions, expenses, forecasts, cash_flow, what_if_scenarios, reporting, data_quality — so a 14th needs a const, an ALL entry, a bilingual all() description and a byCasePrefix() prefix. Note that BenchmarkScorer scores STRUCTURED_OUTPUT as merely 'blocks is non-empty' and does not check the declared shape (docs/v4/ARCHITECTURE_AND_REUSE.md:867). Running these against a real provider needs explicit owner approval and budget.
 
-**`R30.16` — M9 · `planned`**
+**`R30.16` — M9 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* A Vue route inside the Legal & Compliance Center and a Flutter screen both render a real API-backed chain with loading, empty, error, unknown and withheld states, and both appear in the web/mobile parity matrix.
+
+*Evidence.* A review of the executives is a page on both clients, pages/legal/ReviewPage.vue with components/legal/workspace/ReviewStep.vue and ui/screens/legal/executive_review_screen.dart. Each step says who took it, which engine gave each figure and in which version, whether it is on record or worked out, and what still waits for approval. A step the reader may no longer see keeps its place and says so, and so does the conclusion that rests on it: app/Domain/Ai/Executives/ReviewRead.php. One that had no books to read says so and calls nothing a record: app/Domain/Ai/Executives/StepTold.php. Both pages stand in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md.
+
+*Tests.* `a step says who took it, where each figure was read, which of them was worked out, and what still waits for approval`, `a step that may not be shown keeps its place and says so, and so does the conclusion that rests on it`, `a review under way says so, and names the steps still to come`, `in Arabic a review keeps every amount and its sign in place`, `a step says who took it, where each figure was read, which was worked out and what waits`, `a step that may not be shown keeps its place and says so, and so does the conclusion`, `in Arabic a review is whole at large type, in the `, `every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out`, `what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once`, `a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it`, `half_of_what_an_amount_of_tax_takes_closes_nothing_to_whoever_asked`, `a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record`
+
+*Remaining.* Its tests are written and have not been run, and the pages have not been looked at. The view on a real handset cannot be checked in a container.
 
 *Notes.* Reuse backend/resources/js/components/AskPanel.vue and AnswerTurn.vue and mobile/lib/ui/screens/ask_sheet.dart rather than writing a second renderer; they render one answer, not an ordered chain. resources/js/components/UiIcon.vue's PATHS registry declares 67 names with no legal, shield, gavel or approval mark, and renders nothing for an undeclared name. Real iOS and device verification must be reported separately when unavailable.
 
@@ -11482,7 +11580,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A test asserting each chain step's payload names its source engine and its measured-or-estimated basis, and that a recorded Odoo tax amount and a modelled statutory liability appear as two separately labelled figures in the same response.
 
-*Evidence.* app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other.
+
+*Tests.* `every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out`
 
 *Notes.* Nothing enforces provenance per chain step, because no chain exists. Spec section 2's rule is absolute: modeled statutory liability must never overwrite posted Odoo tax amounts. Watch the confirmed bug in Figures::money(): it calls CurrencyPrecision::for($currency) at line 41 before the null check at line 43, so a figure whose currency is not yet known raises a TypeError rather than printing a bare number (docs/v4/ARCHITECTURE_AND_REUSE.md:1044).
 
@@ -13026,7 +13126,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 2 | 11 | 10 | 2 |
+| 1 | 11 | 11 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -13042,7 +13142,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.10` | M3 | `implemented` ⟵ | Requests in flight when the reader switches company, jurisdiction or period are cancelled or segregated, so a late answer for the previous scope can never paint into the new one. |
 | `R35.11` | M3 | `partial` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
 | `R35.12` | M3 | `partial` ⟵ | One unified legal alerts, tasks and approvals centre inside the section: deadline and change alerts, assigned obligation tasks, and pending approvals in a single internal destination rather than three scattered surfaces. |
-| `R35.13` | M9 | `planned` | Exactly one AI Legal Workspace, reachable as an internal route of the centre and not as a second main-menu assistant, and the existing general assistant keeps working and may link into the legal artifacts. |
+| `R35.13` | M9 | `implemented` ⟵ | Exactly one AI Legal Workspace, reachable as an internal route of the centre and not as a second main-menu assistant, and the existing general assistant keeps working and may link into the legal artifacts. |
 | `R35.14` | M9 | `partial` ⟵ | Legal and tax settings for the centre live at `/legal/settings` inside the centre, and no legal route is placed under `/admin`, so the persistent company selector does not vanish on the settings screen. |
 | `R35.15` | M3 | `partial` ⟵ | The centre becomes the canonical destination for tax-compliance workflows and reports while every pre-V4 tax deep link keeps working through compatibility redirects — existing tax functionality is migrated, never removed or re-gated. |
 | `R35.16` | M9 | `implemented` ⟵ | Other sections (sales, finance, reporting, dashboards) may show brief legal indicators, authorized summary widgets or alerts that deep-link into the centre, and must not implement any duplicate legal workflow — enforced on the client side as it already is on the API side. |
@@ -13213,9 +13313,17 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* `grep -rn 'approval|Approval' backend/resources/js` → zero (server-side `OdooHostApproval` is an outbound-host allowlist, not a business approval). No unread or badge affordance exists anywhere in the shell: SideNav's notifications entry is a plain router-link and TopBar has no bell. The approval primitive itself is spec §28/M8 — the client side must be one dialog layered on UiModal reusing the existing `403 / error: 'reauth_required'` step-up, not a second password prompt.
 
-**`R35.13` — M9 · `planned`**
+**`R35.13` — M9 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* One route inside `/legal` renders the legal workspace; the sidebar still shows exactly one `/legal` entry and the existing `/assistant` entry; a test asserts no second AI entry is added to the sidebar and that the existing assistant route still resolves.
+
+*Evidence.* The menu has the general assistant and its settings and no second one: components/SideNav.vue. The legal assistant is /legal/workspace, a page of the center, and an answer of the general one leads to the legal records it names.
+
+*Tests.* `the main navigation has one assistant, and the legal one is a page inside the center`, `the main navigation has one way in, and no second place for tax or audit work`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* The workspace engine is owner §27 / spec §26 and lands in M8; this row is only its placement inside the one centre. The existing general AI centre at backend/resources/js/pages/AssistantPage.vue (`ai.use`) remains available per spec §3.
 
@@ -13309,11 +13417,11 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Acceptance.* docs/v4/LEGAL_NAVIGATION_AND_PARITY.md carries a web/mobile row per internal module with each exception named and justified, and docs/v3/FEATURE_PARITY_MATRIX.md is corrected where it now contradicts the code; a test or review step asserts every module listed as mobile-available is reachable from the handset navigation sheet.
 
-*Evidence.* docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says for every page which screen of the handset it is, and names what is on the web alone with the reason and with what the handset has instead. The acts on a company have left it: they are done on the handset now. Forming and closing a company: ui/screens/legal/company_life_acts.dart opens the work with the steps it needs, gives a step to somebody with its day, ends one only with what shows it (a decision, a tax registration in force, an opened account, a document), corrects a finished one only with a reason, gives the work up, and enters a planned company as registered. Takeovers and mergers, and setting one aside, are in the same file. ui/screens/legal/bank_requests.dart asks a bank, changes the request and enters its answer. ui/screens/legal/share_transfer.dart moves a share to another owner. Decisions of the company's bodies: ui/screens/legal/decision_forms.dart writes one and changes it as a draft; ui/screens/legal/decision_acts.dart asks a second person, puts it on record, enters what an authority did, takes either back, says which decision replaced it and what it led to. Each act is offered only where ui/screens/legal/company_pieces.dart (CompanyDesk) finds that this reader may, a refusal stands in the server's own words beside its box, and core/api_client.dart asks for the password where the server does. Entering a company part by part is on the handset as well (ui/screens/legal/onboarding_steps_screen.dart). mobile/lib/ui/screens/legal/legal_modules.dart gives the reasons for the whole pages that stay on the web, and docs/v3/FEATURE_PARITY_MATRIX.md is corrected.
+*Evidence.* docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says for every page which screen of the handset it is, and names what is on the web alone with the reason and with what the handset has instead. The acts on a company have left it: they are done on the handset now. Forming and closing a company: ui/screens/legal/company_life_acts.dart opens the work with the steps it needs, gives a step to somebody with its day, ends one only with what shows it (a decision, a tax registration in force, an opened account, a document), corrects a finished one only with a reason, gives the work up, and enters a planned company as registered. Takeovers and mergers, and setting one aside, are in the same file. ui/screens/legal/bank_requests.dart asks a bank, changes the request and enters its answer. ui/screens/legal/share_transfer.dart moves a share to another owner. Decisions of the company's bodies: ui/screens/legal/decision_forms.dart writes one and changes it as a draft; ui/screens/legal/decision_acts.dart asks a second person, puts it on record, enters what an authority did, takes either back, says which decision replaced it and what it led to. Each act is offered only where ui/screens/legal/company_pieces.dart (CompanyDesk) finds that this reader may, a refusal stands in the server's own words beside its box, and core/api_client.dart asks for the password where the server does. Entering a company: ui/screens/legal/onboarding_screen.dart lists those begun and begins one, showing once who it might already be; ui/screens/legal/onboarding_steps_screen.dart goes through it part by part with what each lacks, puts a part off with what it waits for, takes it up again and finishes it. Both write with the forms of a company's own page (ui/screens/legal/company_forms.dart). Records, duties and evidence from a file: ui/screens/legal/entity_file_screen.dart and ui/screens/legal/entity_file_pieces.dart show each row as the record it would become, name what is wrong line by line, ask what a column holds whose heading nobody here knows, and take the file in whole or not at all. That question is on both clients: app/Domain/Legal/Intake/RecordsFile.php reads a column as it was told, by its letter, and resources/js/components/legal/entity/FileColumns.vue asks it on the web. A company's books from a file: ui/screens/legal/company_books.dart reads one, shows what is in it, takes it in, takes it back or discards it. A copy of a document without some of its words: ui/screens/legal/redacted_copy_screen.dart, where words are chosen by holding or typing them, marked wherever they stand and what is left is read once more; core/redaction.dart finds a passage as the server does. None of these screens meets somebody from outside, but for the books, which the server opens to an adviser who may see money. How the center is run, the tax settings and writing a guardrail policy are on the handset too (ui/screens/legal/center_settings_screen.dart, ui/screens/legal/tax_settings_screen.dart, ui/screens/legal/guardrail_policy_form.dart). mobile/lib/ui/screens/legal/legal_modules.dart gives the reasons for the whole pages that stay on the web, and docs/v3/FEATURE_PARITY_MATRIX.md is corrected.
 
-*Tests.* `each page is on the phone as well, or the reason why not is given`, `a link to a record opens the screen that is named here`, `the pages in the navigation of the phone are the ones named here`, `a step that a document shows is not finished without it`, `a finished one is only corrected, with a reason, and keeps what shows it`, `names the other company, how, since when and by which decision`, `is refused beside its box with what was typed kept, and then taken`, `names an account only where the bank opened one, and a reason where it did not`, `goes on record once a second person agreed to the words it has now`, `what may be done is offered only to whoever may do it`
+*Tests.* `each page is on the phone as well, or the reason why not is given`, `a link to a record opens the screen that is named here`, `the pages in the navigation of the phone are the ones named here`, `a step that a document shows is not finished without it`, `a finished one is only corrected, with a reason, and keeps what shows it`, `names the other company, how, since when and by which decision`, `is refused beside its box with what was typed kept, and then taken`, `names an account only where the bank opened one, and a reason where it did not`, `goes on record once a second person agreed to the words it has now`, `what may be done is offered only to whoever may do it`, `each says what is next, and is taken up where it was left`, `whoever it might already be is shown once, before it gets a record`, `a part names what it lacks over the records it holds`, `a part is put off only with what it waits for`, `finishing is offered once no part is untouched, and opens the company`, `a file is looked at first, and the one that was looked at is taken in`, `one line that is wrong keeps the whole file out, and says all that is wrong`, `what is said of a column nobody here knows goes with the file each time`, `a column nobody here knows is asked about, and what is said of it goes with the file each time`, `a_column_nobody_here_knows_is_read_as_what_somebody_says_it_is_and_the_file_is_filed_as_it_came`, `what_is_said_of_a_column_is_a_heading_known_here_or_it_settles_nothing`, `a file shows what it holds, and counts from when somebody takes it in`, `words marked once are taken out wherever they stand`, `what is left is read once more, and then the copy is made of it`, `an adviser from outside does not meet it`, `an adviser from outside meets neither the page nor a way to it`, `a paper offers it to whoever files papers here, and to nobody from outside`
 
-*Remaining.* Built by `acts` and not run: the acts on a company named above. Still open on the handset: taking records, duties, evidence or an accountant's books in from a file, and making a copy of a document without some of its words (`add`); the settings of the center and of the taxes, and writing a guardrail policy (`run`, S31.6 and S31.8). The parity document still says that entering a company is on the web alone, although its screens are in (`add`).
+*Remaining.* The halves of `acts` and `add` are built and none of their tests was run. Open on the handset: writing the law, which is neither a source nor a credential (places, authorities, weekends and holidays, rules and their approval; gaps S6.16, S31.7 and S22.17, piece `lawphone`, not begun). docs/v4/LEGAL_NAVIGATION_AND_PARITY.md still lists the tax settings, how the center is run and writing a policy as web only, although their screens are in, and lacks the page /legal/inbox/everybody: the lead edits both.
 
 *Notes.* docs/v3/FEATURE_PARITY_MATRIX.md exists with no legal row and is already stale ('Administration destinations | 15 | 0' while OdooAccountsScreen, DataQualityScreen and UsersScreen are reachable on the handset; no reauth row). Real-device and iOS build verification cannot be done here and must be reported separately (spec §32).
 

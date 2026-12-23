@@ -25,7 +25,13 @@ final readonly class FormField
 
     public const MONEY = 'money';
 
-    public const TYPES = [self::MONEY, 'number', 'text', 'date'];
+    public const NUMBER = 'number';
+
+    public const TEXT = 'text';
+
+    public const DATE = 'date';
+
+    public const TYPES = [self::MONEY, self::NUMBER, self::TEXT, self::DATE];
 
     private function __construct(
         public string $key,
@@ -48,7 +54,7 @@ final readonly class FormField
             key: $text('key'),
             label: $text('label'),
             labelAr: $text('label_ar'),
-            type: $text('type') === '' ? 'text' : $text('type'),
+            type: $text('type') === '' ? self::TEXT : $text('type'),
             source: $text('source') === '' ? self::NOWHERE : $text('source'),
             from: $text('from') === '' ? null : $text('from'),
             required: (bool) ($row['required'] ?? true),

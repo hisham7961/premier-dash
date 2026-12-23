@@ -44,7 +44,7 @@ name further down.
 | 2 | Approved architectural decisions | | No page of its own: one entry, one choice of companies and one set of shared parts, each held by a test | no page | no page | |
 | 3 | The legal officer and how far it may go | Legal officer, Approvals, Center settings | `/legal/officer`, `/legal/officer/runs/:run`, `/legal/approvals`, `/legal/approvals/outside`, `/legal/settings` | yes | yes | how the center is run |
 | 4 | Control tower | Control tower | `/legal` | yes | yes | |
-| 5 | Adding a company, and its digital twin | Add a company, Entities | `/legal/onboarding`, `/legal/onboarding/:entity/:step?`, `/legal/entities`, `/legal/entities/:entity/:part?`, `/legal/entities/:entity/from-file/:holds?` | yes | yes | entering a company |
+| 5 | Adding a company, and its digital twin | Add a company, Entities | `/legal/onboarding`, `/legal/onboarding/:entity/:step?`, `/legal/entities`, `/legal/entities/:entity/:part?`, `/legal/entities/:entity/from-file/:holds?` | yes | yes | |
 | 6 | Country builder | Countries & places, Rules | `/legal/jurisdictions`, `/legal/jurisdictions/:place`, `/legal/rules`, `/legal/rules/packs/:pack`, `/legal/rules/packs/:pack/write` | yes | yes | writing the law |
 | 7 | Legal intelligence engine | Rules, Official sources | `/legal/rules/versions/:version`, `/legal/sources`, `/legal/sources/:source` | yes | yes | writing the law |
 | 8 | Watching the law for changes | Official sources, Monitoring | `/legal/sources`, `/legal/sources/changes/:change`, `/legal/monitoring` | yes | yes | how the center is run |
@@ -67,7 +67,7 @@ name further down.
 | 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/monitoring` | yes | yes | writing the law |
 | 26 | Status and evidence | Compliance status | `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 27 | AI legal workspace and memory | Legal assistant | `/legal/workspace`, `/legal/workspace/history` | yes | yes | |
-| 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | redacting a document, opening an invitation, reading a room |
+| 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | opening an invitation, reading a room |
 | 29 | Guardrails | Guardrails | `/legal/guardrails`, `/legal/guardrails/decisions/:decision`, `/legal/guardrails/policies/:policy`, `/legal/guardrails/policies/:policy/write` | yes | yes | writing a policy |
 | 30 | The assistants working together | Legal assistant | `/legal/workspace/reviews`, `/legal/workspace/reviews/:review` | yes | yes | |
 | 31 | Integration with the application | | No page of its own: alerts, tasks, search, dashboards, reports and records lead into the center | yes | yes | |
@@ -98,9 +98,9 @@ amounts they see there, the server decides for each.
 | `/legal/entities` | `EntitiesPage.vue` | `entities_screen.dart` | `legal.view` |
 | `/legal/entities/:entity/:part?` | `EntityPage.vue` | `company_part_screen.dart`, `company_life_screen.dart` | `legal.view` |
 | `/legal/entities/:entity/access` | `EntityAccessPage.vue` | `entity_access_screen.dart` | `legal.view` |
-| `/legal/entities/:entity/from-file/:holds?` | `EntityFilePage.vue` | web only: entering a company | `legal.view`, `legal.manage_documents` |
-| `/legal/onboarding` | `OnboardingPage.vue` | web only: entering a company | `legal.view`, `legal.manage_entities` |
-| `/legal/onboarding/:entity/:step?` | `OnboardingStepsPage.vue` | web only: entering a company | `legal.view`, `legal.manage_entities` |
+| `/legal/entities/:entity/from-file/:holds?` | `EntityFilePage.vue` | `entity_file_screen.dart` | `legal.view`, `legal.manage_documents` |
+| `/legal/onboarding` | `OnboardingPage.vue` | `onboarding_screen.dart` | `legal.view`, `legal.manage_entities` |
+| `/legal/onboarding/:entity/:step?` | `OnboardingStepsPage.vue` | `onboarding_steps_screen.dart` | `legal.view`, `legal.manage_entities` |
 | `/legal/governance` | `GovernancePage.vue` | `governance_screen.dart` | `legal.view` |
 | `/legal/governance/:act` | `DecisionPage.vue` | `decision_screen.dart` | `legal.view` |
 
@@ -240,7 +240,7 @@ amounts they see there, the server decides for each.
 
 | Address | On the web | On the phone | Asks for |
 |---|---|---|---|
-| `/legal/documents/:document/redacted-copy` | `RedactedCopyPage.vue` | web only: redacting a document | `legal.view`, `legal.manage_documents` |
+| `/legal/documents/:document/redacted-copy` | `RedactedCopyPage.vue` | `redacted_copy_screen.dart` | `legal.view`, `legal.manage_documents` |
 | `/legal/advisors` | `AdvisorsPage.vue` | `advisers_screen.dart` | `legal.view`, `legal.manage_advisors` |
 | `/legal/advisors/:advisor` | `AdvisorPage.vue` | `adviser_screen.dart` | `legal.view`, `legal.manage_advisors` |
 | `/legal/advisors/engagements` | `EngagementsPage.vue` | `advisers_screen.dart` | `legal.view`, `legal.manage_advisors` |
@@ -279,10 +279,10 @@ amounts they see there, the server decides for each.
 
 ## Only on the web
 
-The owner leaves room for the administration of sources and of credentials (§35). The first six are that, or
-the running of the center itself. Entering a company and redacting a document are desk work, with papers
-and a spreadsheet at hand. The last two are for people who have a link and no account here. The second column
-is the name under which the phone's own list gives the same reason (`legalWebOnly` in `legal_modules.dart`).
+The owner leaves room for the administration of sources and of credentials (§35). All but the last two are
+that, or the running of the center itself. The last two are for people who have a link and no account here.
+The second column is the name under which the phone's own list gives the same reason (`legalWebOnly` in
+`legal_modules.dart`).
 
 | Name | In `legalWebOnly` | What stays there | Why | What the phone has |
 |---|---|---|---|---|
@@ -292,8 +292,6 @@ is the name under which the phone's own list gives the same reason (`legalWebOnl
 | setting up filing | | An authority's forms and taxonomies, and the connections to it with their keys | They are sources and credentials | Every filing with its package, its answer and its reports |
 | writing a policy | | Writing a guardrail policy, putting it in force, ending it, going back to an earlier version | It stops or lets through what everybody does | Every policy and decision, trying a version on past days, exceptions and their end |
 | uploading a sanctions list | | The list itself | It is a source, and a file from its publisher | Comparing names with the lists, and settling what was found |
-| entering a company | `onboarding` | Entering a company part by part, and taking in records, evidence or an accountant's books from a file | It is done with the documents at hand and a spreadsheet open | Every part of a company, what it lacks, and changes to it |
-| redacting a document | | Marking what is taken out of a document, and making the copy | The words are marked on the page itself, and what is left is read through once more before anybody else gets it | The copy with who made it, from which version and why, and putting it into a room |
 | opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |
 | reading a room | `room` | Reading the documents of a room with a link and no account | Whoever reads it has no account here and never will have, and the app begins with signing in | Making a room, releasing it, its links, its log and its end |
 

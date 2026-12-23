@@ -158,7 +158,9 @@ export function useRecordActs(given = null) {
         { key: 'registered_on', type: 'date', label: t('legal.record.registration.registered') },
         { key: 'effective_from', type: 'date', label: t('legal.record.registration.from') },
         { key: 'effective_to', type: 'date', label: t('legal.record.registration.to'), required: true, when: isOver },
-        { key: 'filing_period_days', type: 'number', label: t('legal.record.registration.cycleDays'), hint: t('legal.record.registration.cycleHint') },
+        { key: 'filing_frequency', type: 'choice', label: t('legal.record.registration.cycleEvery'), hint: t('legal.record.registration.cycleHint'), options: named(catalogue.offered.filing_frequencies) },
+        { key: 'filing_period_days', type: 'number', label: t('legal.record.registration.cycleDays'), hint: t('legal.record.registration.cycleDaysHint'), when: ({ filing_frequency: every }) => !every },
+        { key: 'filing_periods_from', type: 'date', label: t('legal.record.registration.cycleFrom'), hint: t('legal.record.registration.cycleFromHint'), when: ({ filing_frequency: every, filing_period_days: days }) => Boolean(every || days || held.filing_periods_from) },
         { key: 'group_registration', type: 'yes_no', label: t('legal.record.registration.group') },
         { key: 'notes', type: 'long', label: t('legal.shared.note') },
     ];

@@ -67,10 +67,24 @@ final class TaxSettlementWords
             'بهذا يُنقص أكثر من المستحق. ويُحسب هنا أيضاً ما طُلب إنقاصه ولم يُبتّ فيه بعد.',
         ],
         'already_over' => ['This was already decided or taken back.', 'بُتّ في هذا أو سُحب من قبل.'],
+        'a_risk_has_this_fine' => [
+            'A risk of this company has a fine of this amount, decided on this day. If it is this one, open the risk and put it on its tax there. If it is another one, give the reference of its paper.',
+            'لإحدى مخاطر هذه الشركة غرامة بهذا المبلغ تقررت في هذا اليوم. إن كانت هي نفسها فافتح المخاطرة وضعها على ضريبتها من هناك. وإن كانت غيرها فاذكر مرجع مستندها.',
+        ],
+        'a_later_decision_rests_on_it' => [
+            'This penalty is the fine of a risk, and a later decision about that fine rests on it. Record what was decided on the page of the risk.',
+            'هذه الغرامة هي غرامة إحدى المخاطر، ويستند إليها قرار لاحق بشأنها. سجّل ما تقرر في صفحة المخاطرة.',
+        ],
         'already_asked' => ['Taking this back was already asked for and waits for a decision.', 'طُلب سحب هذا من قبل، وهو ينتظر القرار.'],
         'unknown:event' => ['What this request is about is no longer there.', 'لم يعد ما يخصه هذا الطلب موجوداً.'],
         'as_of_in_the_future' => ['Choose a day that has come.', 'اختر يوماً قد حلّ.'],
     ];
+
+    /** Whether the tax registers refuse with this, for a page that writes on them and on another register. */
+    public static function knows(string $problem): bool
+    {
+        return ProblemSentences::has(self::SENTENCES, $problem);
+    }
 
     /**
      * @param  list<string>  $problems

@@ -69,6 +69,12 @@ export function formatDateRange(from, to, locale = 'en') {
         .formatRange(new Date(from), new Date(to));
 }
 
+/** Two months as one range, for a period of whole months that is no quarter: "Feb – Apr 2026". */
+export function formatMonthRange(from, to, locale = 'en') {
+    return dtf(locale, { month: 'short', year: 'numeric' }, 'UTC')
+        .formatRange(new Date(`${from}-01`), new Date(`${to}-01`));
+}
+
 /**
  * A time bucket, named at the grain it was aggregated to.
  *
