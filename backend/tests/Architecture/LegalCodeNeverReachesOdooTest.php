@@ -39,17 +39,10 @@ final class LegalCodeNeverReachesOdooTest extends TestCase
     ];
 
     /**
-<<<<<<< HEAD
-     * A command that writes down which Odoo this was run against reads three lists of names to do so.
-     * The command of an upgrade says which account waits for a step of its setup. The guide that knows
-     * reads what is on record here and asks no Odoo.
-     * Any other part of that layer is as forbidden to these two as to the rest.
-=======
      * Two commands of the whole installation, which speak of the centre as of everything else. One
      * writes down which Odoo this was run against out of three lists of names. The other says, out of
      * what is on record, which account still waits for a step of its setup. Neither asks Odoo anything,
      * and any other part of that layer is as forbidden to them as to the rest.
->>>>>>> wt/mend
      *
      * @var array<string, list<string>> the file => what it may read
      */
