@@ -208,6 +208,13 @@ final class ReEvaluationTest extends TestCase
             ->assertJsonPath('data.0.was_under.id', (int) $old->id)->assertJsonPath('data.0.state.code', 'open')
             ->assertJsonPath('data.0.how.en', 'Handed in')
             ->assertJsonPath('data.0.link', "/legal/status/{$question->subject_id}?entity={$question->legal_entity_id}");
+
+        // Narrowed to one place, it is of the law of that place and what lies in it.
+        $here = (int) $old->rule?->pack?->jurisdiction_id;
+        $elsewhere = Jurisdiction::query()->create(['level' => Jurisdiction::COUNTRY, 'name' => 'Nowhere Yet', 'name_ar' => 'مكان آخر', 'country_code' => 'ZZ']);
+        $this->actingAs($reader)->getJson("/api/v1/legal/restatements?jurisdiction_id={$here}")->assertOk()->assertJsonCount(1, 'data');
+        $this->actingAs($reader)->getJson("/api/v1/legal/restatements?jurisdiction_id={$elsewhere->id}")->assertOk()->assertJsonCount(0, 'data');
+
         $this->actingAs($reader)->postJson("/api/v1/legal/restatements/{$question->id}/answer", ['answer' => 'to_be_corrected'])->assertStatus(422);
         $this->actingAs($reader)->postJson("/api/v1/legal/restatements/{$question->id}/answer", ['answer' => 'to_be_corrected', 'note' => 'The frequency differs.'])
             ->assertOk()->assertJsonPath('data.reviewed_by', $reader->name);
