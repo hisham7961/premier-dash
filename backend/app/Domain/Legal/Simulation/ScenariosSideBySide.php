@@ -27,8 +27,10 @@ final class ScenariosSideBySide
     public static function of(array $asked): array
     {
         $rows = [
-            self::row('liability', 'Taxes and contributions this would bring', 'ما يجلبه من ضرائب واشتراكات', 'money', $asked, static fn (array $a): Metric => $a['tax']['liability']),
-            self::row('cost', 'Researched cost', 'التكلفة المبحوثة', 'money', $asked, static fn (array $a): Metric => $a['costs']['total']),
+            ...self::whatItDoes($asked),
+            // Where the books pay a tax already, what the scenario brings is what it adds to it.
+            self::row('liability', 'Taxes and contributions this would bring', 'ما يجلبه من ضرائب واشتراكات', 'money', $asked, static fn (array $a): Metric => $a['tax']['change'] ?? $a['tax']['liability']),
+            self::row('cost', 'Fees and one-off costs, stated or researched', 'الرسوم وتكاليف المرة الواحدة، مذكورةً أو مبحوثة', 'money', $asked, static fn (array $a): Metric => $a['costs']['total']),
             self::row('limits_crossed', 'Registration limits passed', 'حدود التسجيل المتجاوَزة', 'count', $asked, static fn (array $a): int => count(array_filter(
                 $a['legal_impact'],
                 static fn (array $e): bool => ($e['crossed'] ?? null) === true,
@@ -61,6 +63,38 @@ final class ScenariosSideBySide
             'note' => 'Nothing here is ranked. A scenario with fewer duties may simply be about a place with fewer approved rules, which the last two rows show.',
             'note_ar' => 'لا ترتيب هنا. فقد يكون السيناريو الأقل واجباتٍ متعلقاً بمكان قواعده المعتمدة أقل، وهو ما يبيّنه الصفّان الأخيران.',
         ];
+    }
+
+    /**
+     * What each does to sales, to profit and to what is left of it: for the company it is about, and
+     * for the companies together where any of them was worked out for those.
+     *
+     * @param  list<array{scenario: array<string, mixed>, answer: array<string, mixed>|null}>  $asked
+     * @return list<array<string, mixed>>
+     */
+    private static function whatItDoes(array $asked): array
+    {
+        $rows = [];
+        $isJoined = array_filter($asked, static fn (array $one): bool => ScenarioEffect::onTheGroup($one['answer']['effect'] ?? []) !== null) !== [];
+
+        foreach ($isJoined ? [false, true] : [false] as $together) {
+            foreach ([
+                'sales' => ['Change in sales', 'التغيّر في المبيعات'],
+                'profit' => ['Change in profit, before tax', 'التغيّر في الربح قبل الضريبة'],
+                'left' => ['Change in what is left after tax', 'التغيّر في ما يبقى بعد الضريبة'],
+            ] as $line => [$en, $ar]) {
+                $rows[] = self::row(
+                    $together ? $line.'_together' : $line,
+                    $en.($together ? ', companies together' : ''),
+                    $ar.($together ? '، للشركات معاً' : ''),
+                    'money',
+                    $asked,
+                    static fn (array $a): Metric => ScenarioEffect::changeIn($a['effect'], $line, $together),
+                );
+            }
+        }
+
+        return $rows;
     }
 
     /**
