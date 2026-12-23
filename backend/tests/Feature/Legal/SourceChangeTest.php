@@ -407,12 +407,12 @@ final class SourceChangeTest extends TestCase
     // ── what it touches and what could be done ───────────────────────────────────────────────────
 
     /** A rule in force that quotes the source, an entity that owes something under it, and the change. */
-    private function changeUnderARule(): array
+    private function changeUnderARule(string $key = 'vat.return'): array
     {
         $source = $this->watchedSource(['jurisdiction_id' => $this->jurisdiction()->id]);
         $this->lookAt($source, self::page(...self::OLD));
         $cited = $this->textInForce($source, implode("\n", self::OLD));
-        $version = $this->activeFilingRule(['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]]);
+        $version = $this->activeFilingRule(['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]], ruleOverrides: ['key' => $key]);
         DB::table('legal_rule_version_sources')->where('legal_rule_version_id', $version->id)->update(['legal_source_version_id' => $cited->id]);
 
         $this->fact('employee_count', ['count' => 7]);
@@ -449,6 +449,28 @@ final class SourceChangeTest extends TestCase
         $this->actingAs($reader)->getJson('/api/v1/legal/changes')->assertOk()->assertJsonPath('data.0.entities_concerned', 1);
         // Asking about an entity out of reach is asking about one that is not there.
         $this->actingAs($reader)->getJson("/api/v1/legal/changes/{$change->id}/impact?entity={$second->id}")->assertNotFound();
+    }
+
+    #[Test]
+    public function one_part_of_compliance_is_shown_the_changes_in_the_texts_its_own_rules_quote(): void
+    {
+        [$change] = $this->changeUnderARule('aml.registration');
+        // Another text changed as well, and no rule quotes it.
+        $this->changed();
+        $asked = fn (string $module) => $this->actingAs($this->person())->getJson("/api/v1/legal/changes?module={$module}");
+
+        $asked('aml')->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('meta.unread', 1)
+            ->assertJsonPath('data.0.id', $change->id);
+        $asked('insurance')->assertOk()->assertJsonPath('meta.total', 0)->assertJsonCount(0, 'data');
+        // The part that is about changed texts is about every one of them.
+        $asked('regulatory_change_impact')->assertOk()->assertJsonPath('meta.total', 2);
+        $asked('no_such_part')->assertStatus(422);
+
+        // Once somebody has read it, it waits for a decision and is no longer counted as unread.
+        $this->read($change);
+        $asked('aml')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('meta.unread', 0);
     }
 
     #[Test]

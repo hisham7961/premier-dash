@@ -1132,8 +1132,11 @@ export default {
                 notAFinding: 'A page that reads differently is not yet a change in the law. Somebody has to read it.',
                 review: 'Open the legal sources',
                 list: 'Which ones',
-                source: 'Source',
-                seen: 'Seen to differ',
+                read: {
+                    one: '{n} more has been read and waits for a decision.',
+                    other: '{n} more have been read and wait for a decision.',
+                },
+                ofItsRules: 'Texts its rules quote that have changed',
             },
             regime: {
                 title: 'Does the European data protection regulation reach this entity?',
