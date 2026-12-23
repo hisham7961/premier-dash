@@ -39,6 +39,7 @@ use App\Domain\Sync\Mappers\TaxGroupMapper;
 use App\Domain\Sync\Mappers\TaxMapper;
 use App\Domain\Sync\Mappers\UomMapper;
 use App\Domain\Sync\Mappers\WarehouseMapper;
+use App\Models\OdooCapability;
 
 /**
  * Which mappers run, in which order, and with what extra domain.
@@ -156,6 +157,22 @@ final class MapperRegistry
             ['key' => 'bank_statement_lines', 'model' => 'account.bank.statement.line', 'mapper' => BankStatementLineMapper::class, 'domain' => [], 'tier' => 'transaction'],
             ['key' => 'document_papers', 'model' => 'ir.attachment', 'mapper' => DocumentPaperMapper::class, 'domain' => DocumentPaperMapper::domain(), 'tier' => 'transaction'],
         ];
+    }
+
+    /**
+     * What a step asks of this account, whose release may tell some records apart by a field of its own.
+     *
+     * The reading and the comparison with Odoo both take it from here. Asked one way by the one and
+     * another by the other, a dataset would be short for good.
+     *
+     * @param  array{key:string, domain:list<mixed>}  $step
+     * @return list<mixed>
+     */
+    public static function domainFor(array $step, OdooCapability $capability): array
+    {
+        return $step['key'] === 'invoice_items' && $capability->hasField('exclude_from_invoice_tab')
+            ? [...$step['domain'], ...InvoiceLineMapper::askedUpTo15()]
+            : $step['domain'];
     }
 
     /**

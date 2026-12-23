@@ -331,7 +331,7 @@ final class SyncRunner
         $seenTable = $reconciling ? $this->openSeenTable() : null;
         $seenCount = 0;
 
-        $domain = $step['domain'];
+        $domain = MapperRegistry::domainFor($step, $capability);
 
         if (! $hasWriteDate && ($window['from'] !== null || $window['to'] !== null)) {
             // No write_date means no incremental window: read the model whole. Upserts are

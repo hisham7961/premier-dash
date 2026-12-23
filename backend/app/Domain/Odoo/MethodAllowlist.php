@@ -18,7 +18,8 @@ use App\Domain\Odoo\Exceptions\ForbiddenOdooMethod;
 final class MethodAllowlist
 {
     /**
-     * Methods that only read. Verified against the Odoo 19 ORM surface.
+     * Methods that only read. Verified against the Odoo 19 ORM surface, and the grouped read of 20.0
+     * against its published source.
      */
     public const READ_ONLY = [
         'search',
@@ -30,6 +31,9 @@ final class MethodAllowlist
         'name_search',
         'web_search_read',
         'web_read_group',
+        // What `read_group` was up to 19.0. In 20.0 that name asks another question, which answers rows
+        // without names.
+        'formatted_read_group',
         'search_fetch',
         // Odoo 18 replaced check_access_rights/check_access_rule with has_access,
         // check_access and _filtered_access. Two names stay listed: has_access is what this

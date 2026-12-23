@@ -103,7 +103,12 @@ final class InvoiceLineMapper extends BaseMapper
             return null;
         }
 
-        $displayType = OdooValue::string($record['display_type'] ?? null);
+        // Up to 15.0 the answer is a field of its own, and `product` is the word for its "yes" since.
+        $displayType = OdooValue::string($record['display_type'] ?? null) ?? match (OdooValue::nullableBool($record['exclude_from_invoice_tab'] ?? null)) {
+            true => 'cogs',
+            false => 'product',
+            null => null,
+        };
 
         if (! self::isCommercialLine($displayType)) {
             return null;
@@ -122,9 +127,9 @@ final class InvoiceLineMapper extends BaseMapper
             'product_odoo_id' => $productOdooId,
             'product_brand_id' => null, // assigned by the brand-mapping pass
             'name' => OdooValue::string($record['name'] ?? null),
-            // Odoo's own word for what this line is, stored verbatim. Null means the instance said
-            // nothing — not "ordinary line" — and every reader treats null as commercial, which is
-            // what it was before the column existed.
+            // Odoo's own word for what this line is. Null means the instance said nothing — not
+            // "ordinary line" — and every reader treats null as commercial, which is what it was
+            // before the column existed.
             'display_type' => $displayType,
             // Whether Odoo calls this line a down payment. **Null is a third answer** and means
             // this instance said nothing — the field is requested as optional, so a database that
@@ -182,14 +187,11 @@ final class InvoiceLineMapper extends BaseMapper
      * **Null is kept, and that is the careful part.** `display_type` is `required=True` from Odoo
      * 16.0, so a null here means one of two things: the line was mirrored before this column
      * existed, or the instance is 15.0 or older, where the field was a UX marker that was false on
-     * every ordinary line and the technical discrimination lived on `exclude_from_invoice_tab`.
-     * Treating null as "not commercial" would empty this table on such an instance and on every row
-     * already mirrored — a silent catastrophe dressed as a bug fix. Treating it as commercial keeps
-     * exactly the behaviour that existed before, and narrows only where Odoo actually spoke.
+     * every ordinary line. Treating null as "not commercial" would empty this table on such an
+     * instance and on every row already mirrored — a silent catastrophe dressed as a bug fix.
      *
-     * The consequence is stated plainly rather than hidden: **on Odoo 15.0 and earlier this mirror
-     * cannot tell a cost line from a sale**, because the instance does not say. `ExcludedLineKinds`
-     * in the Data Quality Center reports that rather than leaving the owner to infer it.
+     * Those releases tell a cost line from a sale by `exclude_from_invoice_tab`, which is how they
+     * define the lines of an invoice themselves. It is asked for there: {@see self::askedUpTo15()}.
      *
      * One kind deliberately NOT excluded: a sale-order **down payment** is an ordinary
      * `display_type = 'product'` line carrying the down-payment product at quantity 1, and so is
@@ -293,11 +295,22 @@ final class InvoiceLineMapper extends BaseMapper
     }
 
     /**
-     * The Odoo id of the unit this line was written in.
+     * What is asked besides, of a release that marks a cost line by a field of its own.
      *
-     * Odoo 18 renamed `product_uom` to `product_uom_id`; both are requested and whichever came
-     * back is read, so one mirror serves both versions and a database that exposes neither
-     * leaves the unit unknown rather than assumed.
+     * In both places for the reasons {@see self::domain()} gives, and by a clause of its own: `false`
+     * is what an ordinary line says there, and what a cost line says too.
+     *
+     * @return list<mixed>
+     */
+    public static function askedUpTo15(): array
+    {
+        return [['exclude_from_invoice_tab', '=', false]];
+    }
+
+    /**
+     * The Odoo id of the unit this line was written in, or null where this Odoo names none.
+     *
+     * It is `product_uom_id` in every release that was read.
      *
      * @param  array<string, mixed>  $record
      */

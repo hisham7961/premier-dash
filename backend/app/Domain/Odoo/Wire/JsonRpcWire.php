@@ -268,6 +268,8 @@ final class JsonRpcWire implements OdooWire
             'fields_get' => [[$take('allfields') ?? [], $take('attributes') ?? []], $kwargs],
             // `read_group(domain, fields, groupby)` — three positional.
             'read_group' => [[$take('domain') ?? [], $take('fields') ?? [], $take('groupby') ?? []], $kwargs],
+            // `formatted_read_group(domain, groupby, aggregates)`.
+            'formatted_read_group' => [[$take('domain') ?? [], $take('groupby') ?? [], $take('aggregates') ?? []], $kwargs],
             // `check_access_rights(operation)`.
             'check_access_rights' => [[$take('operation') ?? 'read'], $kwargs],
             /*

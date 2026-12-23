@@ -79,7 +79,8 @@ final class PurchaseOrderLineMapper extends BaseMapper
             'qty_received' => OdooValue::decimal($record['qty_received'] ?? null),
             'qty_invoiced' => OdooValue::decimal($record['qty_invoiced'] ?? null),
             'price_unit' => OdooValue::decimal($record['price_unit'] ?? null),
-            'discount' => OdooValue::decimal($record['discount'] ?? null),
+            // Null up to 16.0, where an order has no field for it. None was given, and none can be.
+            'discount' => OdooValue::nullableDecimal($record['discount'] ?? null),
             'price_subtotal' => OdooValue::decimal($record['price_subtotal'] ?? null),
             'price_total' => OdooValue::decimal($record['price_total'] ?? null),
             'price_tax' => OdooValue::decimal($record['price_tax'] ?? null),
@@ -90,16 +91,17 @@ final class PurchaseOrderLineMapper extends BaseMapper
     }
 
     /**
-     * The Odoo id of the unit this line was written in.
+     * The Odoo id of the unit this line was written in, or null where this Odoo names none.
      *
-     * Odoo 18 renamed `product_uom` to `product_uom_id`; both are requested and whichever came
-     * back is read, so one mirror serves both versions and a database that exposes neither
-     * leaves the unit unknown rather than assumed.
+     * `product_uom` up to 18.0, `product_uom_id` in 19.0 and `uom_id` from 20.0. Whichever came back is
+     * read.
      *
      * @param  array<string, mixed>  $record
      */
     private static function unitOf(array $record): ?int
     {
-        return OdooValue::id($record['product_uom_id'] ?? null) ?? OdooValue::id($record['product_uom'] ?? null);
+        return OdooValue::id($record['uom_id'] ?? null)
+            ?? OdooValue::id($record['product_uom_id'] ?? null)
+            ?? OdooValue::id($record['product_uom'] ?? null);
     }
 }
