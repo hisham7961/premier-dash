@@ -366,13 +366,15 @@ class _Paper extends PaperPart {
 
   Widget _links() {
     final links = rowsOf(paper['links']);
-    // Nothing for whoever does not look after the rooms.
-    final rooms = legalLink(
-      context,
-      '/legal/data-room?entity=${desk.entityId}&document=$id',
-      auth: desk.auth,
-      filters: desk.filters,
-    );
+    // Nothing for whoever does not look after the rooms, and a draft is shown to nobody outside.
+    final rooms = draft != null
+        ? null
+        : legalLink(
+            context,
+            '/legal/data-room?entity=${desk.entityId}&document=$id',
+            auth: desk.auth,
+            filters: desk.filters,
+          );
 
     return Panel(
       title: w('links.title'),

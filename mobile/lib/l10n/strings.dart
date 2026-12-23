@@ -2426,6 +2426,7 @@ const Map<String, String> _en = {
   'legal.contractText.model.says': 'What the clause should say',
   'legal.contractText.model.saysHint': 'In a sentence, without names, amounts or days.',
   'legal.contractText.model.takeOver': 'Take it over',
+  'legal.contractText.model.notNow': 'No model can be asked for wording now. {why}',
   'legal.letter.title': 'Government correspondence',
   'legal.letter.subtitle':
       'What the authorities wrote, what has to be answered, and what was sent back.',
@@ -16424,6 +16425,7 @@ const Map<String, String> _ar = {
   'legal.contractText.model.says': 'ما ينبغي أن يقوله البند',
   'legal.contractText.model.saysHint': 'في جملة، بلا أسماء ولا مبالغ ولا تواريخ.',
   'legal.contractText.model.takeOver': 'تبنّي الصياغة',
+  'legal.contractText.model.notNow': 'لا يمكن الآن طلب الصياغة من نموذج. {why}',
   'legal.letter.title': 'المراسلات الحكومية',
   'legal.letter.subtitle': 'ما كتبته الجهات، وما يجب الرد عليه، وما أُرسل إليها.',
   'legal.letter.record': 'تسجيل رسالة',

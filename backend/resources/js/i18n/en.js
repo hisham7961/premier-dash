@@ -5713,6 +5713,7 @@ export default {
                 says: 'What the clause should say',
                 saysHint: 'In a sentence, without names, amounts or days.',
                 takeOver: 'Take it over',
+                notNow: 'No model can be asked for wording now. {why}',
             },
         },
         letter: {
