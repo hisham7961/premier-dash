@@ -11,7 +11,8 @@ use Carbon\CarbonImmutable;
  * so in as many words: "ninety (90) days written notice before the end of the term".
  *
  * A length and what it is counted back from, and nothing else. A length of working days is left
- * alone, and so is a sentence that states two lengths: which one is meant is for its reader.
+ * alone, and so is a sentence that states two lengths, or has a figure in it that could not be read:
+ * which one is meant is for its reader.
  */
 final readonly class NoticeBeforeTheEnd
 {
@@ -43,6 +44,10 @@ final readonly class NoticeBeforeTheEnd
 
     public static function in(string $passage): ?self
     {
+        if (str_contains($passage, DocumentText::LEFT_OUT)) {
+            return null;
+        }
+
         $text = preg_replace('/\s+/u', ' ', Folded::text($passage)) ?? '';
         $words = implode('|', array_map(static fn (string $word): string => preg_quote($word, '/'), array_keys(self::WORDS)));
         $length = '(?:(?<word>'.$words.')\s*)?\(?\s*(?<digits>\d{1,3})?\s*\)?\s*';

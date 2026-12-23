@@ -56,6 +56,12 @@ final class ReadScans extends Command
         return self::SUCCESS;
     }
 
+    /** How many files wait for somebody to ask for this, whether or not anything here can read them. */
+    public static function keptUnread(): int
+    {
+        return self::unread()->count() + self::readInPart()->count();
+    }
+
     /** @return Builder<AiAttachment> files of which nothing was read */
     private static function unread(): Builder
     {

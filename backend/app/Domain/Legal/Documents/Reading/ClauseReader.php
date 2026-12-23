@@ -116,19 +116,22 @@ final class ClauseReader
         return $findings;
     }
 
-    /** The one date the passage states. Two dates in one sentence are two dates, and neither is picked. */
+    /**
+     * The one date the passage states. Two dates in one sentence are two dates, and neither is picked.
+     * A figure in it that could not be read may be the second.
+     */
     private static function statedOn(string $folded): ?string
     {
         $dates = DatesInText::in($folded);
 
-        return count($dates) === 1 && ! $dates[0]['ambiguous'] ? $dates[0]['date'] : null;
+        return count($dates) === 1 && ! $dates[0]['ambiguous'] && ! str_contains($folded, DocumentText::LEFT_OUT) ? $dates[0]['date'] : null;
     }
 
-    /** The one length of time, in days, that the passage states. */
+    /** The one length of time, in days, that the passage states, on the same terms. */
     private static function statedDays(string $folded): ?int
     {
         $found = preg_match_all('/(?<!\d)(\d{1,3})\s*\)?\s*(?:calendar\s+|working\s+|business\s+)?(?:days?\b|days?\'|يوما?(?!\p{L})|ايام)/ui', $folded, $m);
 
-        return $found === 1 && (int) $m[1][0] > 0 ? (int) $m[1][0] : null;
+        return $found === 1 && (int) $m[1][0] > 0 && ! str_contains($folded, DocumentText::LEFT_OUT) ? (int) $m[1][0] : null;
     }
 }
