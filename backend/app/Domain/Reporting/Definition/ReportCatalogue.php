@@ -1245,6 +1245,8 @@ final class ReportCatalogue
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'company_tax_settings',
                 permission: Permissions::FINANCE_VIEW_TAX,
+                // Every finding repeats something of what is declared about the registration.
+                alsoRequires: Permissions::TAX_VIEW_REGISTRATIONS,
                 filters: ['period', 'companies'],
                 columns: [
                     ReportColumn::status('severity', 'Severity', 'الأهمية', StatusLabels::REVIEW_SEVERITY),

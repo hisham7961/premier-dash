@@ -28,7 +28,7 @@ final class AuthorityInView
 
     private bool $forAFile = false;
 
-    /** @var array<string, true> the permissions for want of which something was left out of the file */
+    /** @var array<string, string> what was left out of the file, and the permission for want of which it was */
     private array $leftOut = [];
 
     public function __construct(
@@ -98,16 +98,20 @@ final class AuthorityInView
         return $this->forAFile;
     }
 
-    /** Its reader sees something on the page that stays out of the file, for want of this permission. */
-    public function leaveOut(string $permission): void
+    /**
+     * Its reader sees something on the page that stays out of the file, for want of this permission.
+     *
+     * @param  string  $what  the sentence that says what: {@see MissingPermission::leftOut()}
+     */
+    public function leaveOut(string $permission, string $what = 'left_out_of_the_file'): void
     {
-        $this->leftOut[$permission] = true;
+        $this->leftOut[$what] = $permission;
     }
 
-    /** @return list<string> the permissions for want of which something was left out so far */
+    /** @return array<string, string> what was left out so far, and the permission it takes */
     public function leftOut(): array
     {
-        return array_keys($this->leftOut);
+        return $this->leftOut;
     }
 
     /** Whether what this person was given for named companies covers everything the request is about. */

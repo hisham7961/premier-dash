@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality\Checks;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
@@ -271,6 +272,10 @@ final class OdooReconciliationDiscrepancies extends MirrorCheck
         $material = $share !== null && bccomp($share, self::MATERIAL_PERCENT, 6) >= 0;
 
         $periods = [];
+        // That the tax differs is for whoever keeps the mirror. How much it is takes the permissions on
+        // amounts of tax.
+        $lacks = $measure === FinancialMeasure::TAXES ? $scope->user->missingForFiguresOf(Permissions::FINANCE_VIEW_TAX) : null;
+        $amount = static fn (mixed $value): ?string => $lacks === null ? (string) $value : null;
 
         foreach (array_slice($differs, 0, 10) as $row) {
             $periods[] = [
@@ -278,9 +283,9 @@ final class OdooReconciliationDiscrepancies extends MirrorCheck
                 'currency' => $row->currency_code === null ? null : (string) $row->currency_code,
                 'from' => (string) $row->period_start,
                 'to' => (string) $row->period_end,
-                'odoo' => (string) $row->source_value,
-                'mirror' => (string) $row->local_value,
-                'difference' => (string) $row->difference,
+                'odoo' => $amount($row->source_value),
+                'mirror' => $amount($row->local_value),
+                'difference' => $amount($row->difference),
             ];
         }
 
