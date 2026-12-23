@@ -402,7 +402,7 @@ final class LegalInboxTest extends TestCase
 
         // Giving it on is offered to whoever may, and it is on the other list from then on.
         self::assertSame([null, null, null], array_column($list($first)['data'], 'hand_on'));
-        self::assertSame(['id' => $return, 'kind' => Task::OBLIGATION_FILING, 'holder' => (int) $first->id, 'entity' => (int) $this->entity->id, 'company' => null, 'letter' => null], $list($manager)['data'][0]['hand_on']);
+        self::assertSame(['id' => $return, 'kind' => Task::OBLIGATION_FILING, 'holder' => (int) $first->id, 'entity' => (int) $this->entity->id, 'company' => null], $list($manager)['data'][0]['hand_on']);
         $this->postJson("/api/v1/legal/tasks/{$return}/assignment", ['assigned_to' => $second->id])->assertOk();
         self::assertSame([$return, $receipt], array_column($list($manager, '?assigned_to='.$second->id)['data'], 'id'));
 
