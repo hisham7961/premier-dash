@@ -20,8 +20,9 @@ class LegalNav extends StatelessWidget {
   /// The pages are siblings inside one workspace, so one takes the place of another. A back stack
   /// that grew with every page would have a reader press back five times to leave the center.
   ///
-  /// For an outside adviser the app itself opens on the center. There the next page goes on top:
-  /// in place of the first, it would take the menu, the settings and the way to sign out with it.
+  /// For somebody whose role has no dashboard the app itself opens on the center. There the next
+  /// page goes on top: in place of the first, it would take the menu, the settings and the way to
+  /// sign out with it.
   void _open(BuildContext context, LegalModule module) {
     if (module == current) return;
 
@@ -53,6 +54,7 @@ class LegalNav extends StatelessWidget {
     final groups = legalNavigation(
       (permission) => auth.user?.can(permission) ?? false,
       off: auth.user?.partsOff ?? const [],
+      engagedFor: auth.user?.engagedFor,
     );
 
     // One page is nothing to choose between.
@@ -79,17 +81,20 @@ class LegalNav extends StatelessWidget {
       ),
     );
 
-    final search = IconButton(
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => SearchScreen(auth: auth, filters: filters, ofTheCenter: true),
-        ),
-      ),
-      tooltip: strings('legal.search.label'),
-      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      color: PremierColors.of(context).muted,
-      icon: const Icon(Icons.search_rounded),
-    );
+    // The search looks through everything, so it is not among what an engagement opens.
+    final search = auth.user?.fromOutside ?? false
+        ? null
+        : IconButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SearchScreen(auth: auth, filters: filters, ofTheCenter: true),
+              ),
+            ),
+            tooltip: strings('legal.search.label'),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            color: PremierColors.of(context).muted,
+            icon: const Icon(Icons.search_rounded),
+          );
 
     final pages = beside.length < 2
         ? null
@@ -107,7 +112,7 @@ class LegalNav extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(child: button),
-                    search,
+                    ?search,
                   ],
                 ),
                 if (pages != null) ...[const SizedBox(height: 4), pages],
@@ -116,7 +121,7 @@ class LegalNav extends StatelessWidget {
           : Row(
               children: [
                 Flexible(flex: 0, child: button),
-                search,
+                ?search,
                 if (pages != null) Expanded(child: pages),
               ],
             ),
