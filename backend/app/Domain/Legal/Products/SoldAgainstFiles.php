@@ -10,7 +10,6 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityClock;
-use App\Domain\Legal\JurisdictionRegistry;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntityEstablishment;
@@ -45,9 +44,6 @@ final readonly class SoldAgainstFiles
 
     /** What is in force is for a part of the country, and the books do not say that the customers are in it. */
     public const ONLY_IN_PART = 'only_in_part';
-
-    /** Places whose papers hold for a customer anywhere in the country. */
-    private const WHOLE = ['country', 'federal', JurisdictionRegistry::BLOC];
 
     private const NOTHING_SAID = ['flag' => null, 'file' => null];
 
@@ -99,7 +95,7 @@ final readonly class SoldAgainstFiles
         $lines = $lines[(int) $product->id] ?? [];
 
         $files->loadMissing('jurisdiction');
-        $reach = self::reach($files->pluck('jurisdiction'));
+        $reach = FileReach::countries($files->pluck('jurisdiction'));
         $countries = self::countries(array_merge(...array_values($reach)));
         $places = $this->placesWithStock($files, $day);
         $held = $this->trade->held(
@@ -115,7 +111,7 @@ final readonly class SoldAgainstFiles
             'files' => $files->mapWithKeys(fn (ProductComplianceProfile $file): array => [(int) $file->id => [
                 ...$this->soldUnder($file, $reach[(int) $file->jurisdiction_id], $lines, $sales, $day),
                 // The books know the country of a customer and not the part of it.
-                'country' => self::isWhole($file) ? null : self::country($file->jurisdiction->country_code, $countries),
+                'country' => FileReach::isWhole($file->jurisdiction) ? null : self::country($file->jurisdiction->country_code, $countries),
                 'stock' => $held['companies'][(int) $file->company_id] ?? null,
                 'warehouses' => self::within($file, $places, $reach[(int) $file->jurisdiction_id])
                     ->map(static fn (LegalEntityEstablishment $place): array => [
@@ -173,7 +169,7 @@ final readonly class SoldAgainstFiles
             ->orderBy('id')
             ->get();
 
-        $reach = self::reach($files->pluck('jurisdiction'));
+        $reach = FileReach::countries($files->pluck('jurisdiction'));
         $files = $files->groupBy(static fn (ProductComplianceProfile $file): string => $file->product_id.' '.$file->company_id);
         $countries = self::countries(array_column($rows, 'country'));
         $inView = $sellers->keys()->mapWithKeys(fn (int $company): array => [$company => $this->hidesNoFile($company)]);
@@ -224,7 +220,7 @@ final readonly class SoldAgainstFiles
 
         $inForce = $read->filter(static fn (array $one): bool => $one[1]->permitsMarketing());
 
-        if ($inForce->contains(static fn (array $one): bool => self::isWhole($one[0]))) {
+        if ($inForce->contains(static fn (array $one): bool => FileReach::isWhole($one[0]->jurisdiction))) {
             return self::NOTHING_SAID;
         }
 
@@ -247,26 +243,6 @@ final readonly class SoldAgainstFiles
         $most = $quantity->decimal() ?? $quantity->highDecimal();
 
         return $most === null || BigDecimal::of($most)->isPositive();
-    }
-
-    private static function isWhole(ProductComplianceProfile $file): bool
-    {
-        return in_array($file->jurisdiction->level, self::WHOLE, true);
-    }
-
-    /**
-     * The countries each place is in or holds, by the place's id.
-     *
-     * @param  Collection<int, Jurisdiction>  $places
-     * @return array<int, list<string>>
-     */
-    private static function reach(Collection $places): array
-    {
-        return $places->unique('id')->mapWithKeys(static fn (Jurisdiction $place): array => [
-            (int) $place->id => $place->level === JurisdictionRegistry::BLOC
-                ? Jurisdiction::query()->whereKey(Jurisdiction::idsWithin((int) $place->id))->where('level', 'country')->pluck('country_code')->all()
-                : [$place->country_code],
-        ])->all();
     }
 
     /**
@@ -327,11 +303,11 @@ final readonly class SoldAgainstFiles
      */
     private static function within(ProductComplianceProfile $file, Collection $places, array $reach): Collection
     {
-        $inside = self::isWhole($file) || $places->isEmpty() ? [] : Jurisdiction::idsWithin((int) $file->jurisdiction_id);
+        $inside = FileReach::isWhole($file->jurisdiction) || $places->isEmpty() ? [] : Jurisdiction::idsWithin((int) $file->jurisdiction_id);
 
         return $places->filter(static fn (LegalEntityEstablishment $place): bool => (int) $place->warehouse->company_id === (int) $file->company_id
             && (int) $place->legal_entity_id === (int) $file->legal_entity_id
-            && (self::isWhole($file)
+            && (FileReach::isWhole($file->jurisdiction)
                 ? in_array($place->jurisdiction?->country_code ?? $place->country_code, $reach, true)
                 : in_array((int) $place->jurisdiction_id, $inside, true)));
     }

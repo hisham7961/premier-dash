@@ -157,7 +157,7 @@ final readonly class ProductsToSeeTo
             ->when($goodsOnly, static fn (Builder $all): Builder => $all->where(static fn (Builder $kind): Builder => $kind
                 ->whereNull('product_type')->orWhere('product_type', '<>', 'service')))
             ->whereIn('id', $some)
-            ->get(['id', 'odoo_connection_id', 'company_id', 'name', 'default_code', 'barcode']));
+            ->get(['id', 'odoo_connection_id', 'company_id', 'name', 'default_code', 'barcode', 'product_type']));
     }
 
     /** @param  list<ProductOutlook>  $outlook */
