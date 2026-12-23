@@ -55,13 +55,13 @@ final class TaxCredits extends TaxLedger
      *                                 books' own record, and the register itself costs less
      * @return array<string, mixed>
      */
-    public function for(LegalEntity $entity, bool $mayReadTheBooks = false): array
+    public function for(LegalEntity $entity, bool $mayReadTheBooks = false, bool $mayReadNames = false): array
     {
         $entries = $this->entriesOf($entity)->load(['taxedIn:id,code,name,name_ar', 'document']);
 
         return [
             'entity' => ['id' => (int) $entity->id, 'name' => (string) $entity->name],
-            'credits' => $this->published($entries, fn (LegalTaxCredit $credit): array => $this->publish($credit, $mayReadTheBooks)),
+            'credits' => $this->published($entries, fn (LegalTaxCredit $credit): array => $this->publish($credit, $mayReadTheBooks, $mayReadNames)),
             'counts' => [
                 ...$this->counts($entries),
 
@@ -295,8 +295,11 @@ final class TaxCredits extends TaxLedger
     }
 
     /** @return array<string, mixed> */
-    private function publish(LegalTaxCredit $credit, bool $mayReadTheBooks): array
+    private function publish(LegalTaxCredit $credit, bool $mayReadTheBooks, bool $mayReadNames): array
     {
+        // One this reader may not open is said to be there and to be closed to them.
+        $paper = $mayReadNames || ! ($credit->document?->namesAParty() ?? false) ? $credit->document : null;
+
         return [
             ...$this->describe($credit),
             'amount' => Metric::estimated(
@@ -317,11 +320,10 @@ final class TaxCredits extends TaxLedger
             ],
             'taxed_on' => $credit->taxed_on,
             'income' => $credit->income_amount === null ? null : Money::of((string) $credit->income_amount, (string) $credit->currency_code)->toResponseString(),
-            // One this reader may not open is said to be there and to be closed to them.
             'paper' => $credit->document_id === null ? null : [
-                'id' => $credit->document === null ? null : (int) $credit->document->id,
-                'title' => $credit->document?->title, 'title_ar' => $credit->document?->title_ar,
-                'withheld' => $credit->document === null,
+                'id' => $paper === null ? null : (int) $paper->id,
+                'title' => $paper?->title, 'title_ar' => $paper?->title_ar,
+                'withheld' => $paper === null,
             ],
             'documents' => count((array) $credit->withheld_from),
             'withheld_from' => $mayReadTheBooks ? array_map(

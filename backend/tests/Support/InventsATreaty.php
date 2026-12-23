@@ -19,8 +19,11 @@ use App\Models\TaxTreatyVersion;
  */
 trait InventsATreaty
 {
-    /** @param  list<array<string, mixed>>  $rates  columns of `tax_treaty_rates` */
-    private function inventedTreaty(array $rates = [], string $from = '2020-01-01', string $label = '2020'): TaxTreatyVersion
+    /**
+     * @param  list<array<string, mixed>>  $rates  columns of `tax_treaty_rates`
+     * @param  array<string, mixed>  $more  other columns of the version, said before it is in force
+     */
+    private function inventedTreaty(array $rates = [], string $from = '2020-01-01', string $label = '2020', array $more = []): TaxTreatyVersion
     {
         if (! LegalSourceVersion::query()->exists()) {
             $this->treatmentRule($this->here, CrossBorderVocabulary::CUSTOMS_AND_ORIGIN, 'no_formality');
@@ -42,7 +45,7 @@ trait InventsATreaty
         }
 
         $version->forceFill([
-            'state' => CrossBorderVocabulary::TREATY_ACTIVE, 'approval_id' => Approval::query()->value('id'), 'activated_at' => now(),
+            ...$more, 'state' => CrossBorderVocabulary::TREATY_ACTIVE, 'approval_id' => Approval::query()->value('id'), 'activated_at' => now(),
         ])->save();
 
         return $version;

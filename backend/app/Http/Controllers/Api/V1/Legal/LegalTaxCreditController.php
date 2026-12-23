@@ -43,7 +43,11 @@ class LegalTaxCreditController extends LegalTaxLedgerController
         $reader = $request->user();
 
         return response()->json([
-            'data' => $this->credits->for($entity, TaxDisclosure::visibleTo($reader)->recorded),
+            'data' => $this->credits->for(
+                $entity,
+                mayReadTheBooks: TaxDisclosure::visibleTo($reader)->recorded,
+                mayReadNames: $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
+            ),
             'meta' => [
                 'is_estimate' => true,
                 'eligibility_note' => __('legal.credit_reduces_nothing_until_it_is_settled'),
