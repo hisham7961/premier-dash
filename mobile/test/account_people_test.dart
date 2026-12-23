@@ -1,10 +1,12 @@
 /// Accounts and the people behind them, as the phone shows it: who cannot be the second person and
-/// why, whose password somebody still signs in with, and what is told by voice beside a link.
+/// why, whether the person was told, whose password somebody still signs in with, and what is told by
+/// voice beside a link.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/recoveries_screen.dart';
 import 'package:premier_dashboard/ui/screens/recovery_screen.dart';
 import 'package:premier_dashboard/ui/screens/users_screen.dart';
 import 'package:premier_dashboard/ui/screens/way_back_screens.dart';
@@ -81,15 +83,47 @@ Future<LegalScreen> openPeople(
 );
 
 void main() {
-  Future<LegalScreen> openRecovery(WidgetTester tester, Json row) => openLegalScreen(
+  /// The page of one recovery. [made] is the answer to whoever makes its link, who gives the password
+  /// and a code before that.
+  Future<LegalScreen> openRecovery(
+    WidgetTester tester,
+    Json row, {
+    String locale = 'en',
+    Json made = const {},
+  }) => openLegalScreen(
     tester,
     LegalModule.overview,
+    locale: locale,
     permissions: const ['admin.view', 'admin.recover_accounts'],
-    page: (auth, filters) => RecoveryScreen(auth: auth, id: 5),
+    page: (auth, filters) {
+      auth.reauthPrompt = ({required twoFactorEnabled, windowMinutes, required confirm}) async =>
+          true;
+
+      return RecoveryScreen(auth: auth, id: 5);
+    },
     answers: {
       '/admin/recoveries/5': {'data': row},
+      'POST /admin/recoveries/5/link': {
+        'data': {
+          ...row,
+          'link': {'made': 1, 'at_most': 5, 'expires_at': '2026-12-22T12:00:00Z'},
+        },
+        'meta': {
+          'link': 'https://fixtures.test/recover#a-word',
+          'note': 'Give it to them yourself.',
+          'note_ar': 'سلّمه بنفسك.',
+          ...made,
+        },
+      },
     },
   );
+
+  Json ready([Json over = const {}]) => recovery({
+    'state': said('ready', 'Ready for a link', 'جاهزة لإنشاء رابط'),
+    'digest': null,
+    'may': {'make_link': true, 'withdraw': true, 'answer': false, 'agree': false},
+    ...over,
+  });
 
   testWidgets('somebody whose account the opener made reads why, and can still say no', (
     tester,
@@ -177,46 +211,18 @@ void main() {
   testWidgets('a link that takes a new password is shown with digits that go by voice', (
     tester,
   ) async {
-    final ready = recovery({
-      'state': said('ready', 'Ready for a link', 'جاهزة لإنشاء رابط'),
-      'digest': null,
-      'may': {'make_link': true, 'withdraw': true, 'answer': false, 'agree': false},
-    });
-
     for (final (locale, make, title, note) in [
       ('en', 'Make the link', 'Six digits to tell them by voice', 'Tell them these on a call.'),
       ('ar', 'إنشاء الرابط', 'ستة أرقام تقولها له شفهياً', 'قلها له في مكالمة.'),
     ]) {
-      final page = await openLegalScreen(
+      final page = await openRecovery(
         tester,
-        LegalModule.overview,
+        ready(),
         locale: locale,
-        permissions: const ['admin.view', 'admin.recover_accounts'],
-        page: (auth, filters) {
-          auth.reauthPrompt = ({
-            required twoFactorEnabled,
-            windowMinutes,
-            required confirm,
-          }) async => true;
-
-          return RecoveryScreen(auth: auth, id: 5);
-        },
-        answers: {
-          '/admin/recoveries/5': {'data': ready},
-          'POST /admin/recoveries/5/link': {
-            'data': {
-              ...ready,
-              'link': {'made': 1, 'at_most': 5, 'expires_at': '2026-12-22T12:00:00Z'},
-            },
-            'meta': {
-              'link': 'https://fixtures.test/recover#a-word',
-              'note': 'Give it to them yourself.',
-              'note_ar': 'سلّمه بنفسك.',
-              'spoken_number': '482 715',
-              'spoken_note': 'Tell them these on a call.',
-              'spoken_note_ar': 'قلها له في مكالمة.',
-            },
-          },
+        made: const {
+          'spoken_number': '482 715',
+          'spoken_note': 'Tell them these on a call.',
+          'spoken_note_ar': 'قلها له في مكالمة.',
         },
       );
 
@@ -226,6 +232,71 @@ void main() {
       expect(page.says(note), isTrue, reason: locale);
       expect(page.driftingFigures(), isEmpty, reason: locale);
     }
+  });
+
+  testWidgets('it says whether the person was told, and asks to call them where they were not', (
+    tester,
+  ) async {
+    final untold = <String, dynamic>{
+      ...said(
+        'no_way',
+        'None. No service that is connected here reaches them.',
+        'لا يوجد. لا تصل إليه أي خدمة موصولة هنا.',
+      ),
+      'at': null,
+      'ask': said(
+        'call_them',
+        'Call them on the number already on record.',
+        'اتصل به على الرقم المسجّل لدينا من قبل.',
+      ),
+    };
+    final sent = <String, dynamic>{
+      ...said('sent', 'Sent by e-mail', 'أُرسل بالبريد الإلكتروني'),
+      'at': '2026-12-22T09:01:00Z',
+      'ask': null,
+    };
+
+    final waiting = await openRecovery(tester, recovery({'person_told': untold}));
+    expect(waiting.says('Tell them yourself'), isTrue);
+    expect(waiting.says('Call them on the number already on record.'), isTrue);
+    expect(waiting.says('Notice outside the platform'), isTrue);
+    expect(waiting.says('None. No service that is connected here reaches them.'), isTrue);
+
+    final told = await openRecovery(tester, ready({'person_told': sent}), locale: 'ar');
+    expect(told.says('إشعار خارج المنصة'), isTrue);
+    expect(told.says('أُرسل بالبريد الإلكتروني، '), isTrue);
+    expect(told.says('أخبره بنفسك'), isFalse);
+    expect(told.driftingFigures(), isEmpty);
+
+    // Beside the link too, which is where whoever opened the recovery is then.
+    final made = await openRecovery(tester, ready({'person_told': untold}));
+    await made.tap('Make the link');
+    expect(find.text('Tell them yourself'), findsNWidgets(2));
+  });
+
+  testWidgets('whoever has no second factor of their own is led to the page that sets one up', (
+    tester,
+  ) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.overview,
+      permissions: const ['admin.view', 'admin.recover_accounts'],
+      page: (auth, filters) => RecoveriesScreen(auth: auth),
+      answers: {
+        '/admin/recoveries': {
+          'data': <Json>[],
+          'meta': {
+            'has_second_factor': false,
+            'others_who_can': 2,
+            'terms': {'wait_minutes': 60, 'wait_minutes_privileged': 1440, 'may_change': false},
+          },
+        },
+        '/auth/sessions': {'data': <Json>[]},
+      },
+    );
+
+    await page.tap('Set it up');
+    expect(page.says('Enable two-factor authentication'), isTrue);
   });
 
   testWidgets('whoever chooses a new password gives the digits they were told with it', (

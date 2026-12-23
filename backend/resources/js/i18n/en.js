@@ -13551,6 +13551,8 @@ export default {
             about: 'The recovery',
             signsInAs: 'Signs in as',
             password: 'Password',
+            told: 'Notice outside the platform',
+            tellThem: 'Tell them yourself',
             because: 'Why a second person is asked',
             agreeBy: 'Has to be agreed to by',
             standsUntil: 'Has to be finished by',

@@ -40,6 +40,11 @@ final class WhatsAppChannel implements Channel
         ];
     }
 
+    public function hasAnAddressFor(Notification $notification, User $recipient): bool
+    {
+        return false;
+    }
+
     public function send(Notification $notification, User $recipient): array
     {
         return [DeliveryAttempt::notConfigured()];

@@ -77,6 +77,17 @@ return [
         'expired' => 'Ran out',
     ],
 
+    // Whether the person was told by a way that still reaches them, since the platform is shut to them now.
+    'person_told' => [
+        'sent_push' => 'Sent to their phone',
+        'sent_email' => 'Sent by e-mail',
+        'sent_push_email' => 'Sent to their phone and by e-mail',
+        'on_its_way' => 'On its way',
+        'not_taken' => 'It could not be sent.',
+        'no_way' => 'None. No service that is connected here reaches them.',
+        'call_them' => 'No notice has reached them outside the platform, and they cannot open it now. Call them on the number already on record. Say that their account is being recovered, and that they can stop it from the sign-in page.',
+    ],
+
     'step' => [
         'admin.account_recovery_opened' => 'Opened',
         'admin.account_recovery_approved' => 'Agreed to by a second person',

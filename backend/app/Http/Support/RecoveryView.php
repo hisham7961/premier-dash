@@ -8,6 +8,7 @@ use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Recovery\IdentityCheck;
 use App\Domain\Access\Recovery\MadeLink;
 use App\Domain\Access\Recovery\Recoveries;
+use App\Domain\Access\Recovery\RecoveryNews;
 use App\Domain\Access\Recovery\RecoveryTerms;
 use App\Domain\Access\Recovery\SecondPerson;
 use App\Domain\Access\TwoPeople;
@@ -28,7 +29,7 @@ final readonly class RecoveryView
     /** Where the link leads. What follows the `#` stays in the browser and reaches no server and no log. */
     public const PAGE = '/recover#';
 
-    public function __construct(private Recoveries $recoveries, private SecondPerson $second) {}
+    public function __construct(private Recoveries $recoveries, private SecondPerson $second, private RecoveryNews $news) {}
 
     /** The answer to anybody at the door of an account that is being recovered. */
     public static function accountIsShut(int $status): JsonResponse
@@ -100,6 +101,7 @@ final readonly class RecoveryView
             'no_link_because' => $against === null || $against === 'already_over' ? null : Refusal::sentences([$against], self::WORDS)[0],
             // The link somebody may have already opens nothing any more, for whoever reads this.
             'no_longer_good_because' => $gone === null ? null : Refusal::sentences([$gone], self::WORDS)[0],
+            'person_told' => $this->told($recovery),
             'digest' => $waits ? $this->digest($recovery) : null,
             'steps' => $this->steps($recovery),
         ];
@@ -210,6 +212,22 @@ final readonly class RecoveryView
             'name' => (string) $person->name,
             'signs_in_as' => $person->signInIdentifier(),
             'is_owner' => (bool) $person->is_owner,
+        ];
+    }
+
+    /**
+     * Whether the person was told by a way that still reaches them. Where they were not, and it is open,
+     * whoever reads this is asked to call them.
+     *
+     * @return array{code: string, en: string, ar: string, at: string|null, ask: array{code: string, en: string, ar: string}|null}|null
+     */
+    private function told(AccountRecovery $recovery): ?array
+    {
+        $told = $this->news->reached($recovery);
+
+        return $told === null ? null : ['code' => $told->state] + self::word('person_told', implode('_', [$told->state, ...$told->by])) + [
+            'at' => $told->at?->toIso8601String(),
+            'ask' => $told->isLeftToSomebody() && $recovery->isOpen() && $recovery->stands_until->isFuture() ? self::word('person_told', 'call_them') : null,
         ];
     }
 

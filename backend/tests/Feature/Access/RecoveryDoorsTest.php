@@ -9,8 +9,14 @@ use App\Domain\Access\FederatedSignIn;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Recovery\PrivilegedAccount;
 use App\Domain\Access\Recovery\RecoveryTerms;
+use App\Domain\Notifications\Channels\Channels;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Notifications\Push\PushMessage;
+use App\Domain\Notifications\Push\PushResult;
+use App\Domain\Notifications\Push\PushTransport;
 use App\Domain\Platform\Restore\CutOffWork;
+use App\Jobs\SendNoticeByChannel;
+use App\Jobs\SendPushNotification;
 use App\Models\AccountRecovery;
 use App\Models\AuditLog;
 use App\Models\DeviceToken;
@@ -21,11 +27,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\Support\RecoversAccounts;
 use Tests\TestCase;
 
@@ -585,6 +594,110 @@ final class RecoveryDoorsTest extends TestCase
         self::assertSame(['opened', 'begun', 'finished'], $told($subject));
         self::assertSame(['opened', 'begun', 'finished'], $told($owner));
         self::assertSame([], $told($bystander));
+    }
+
+    /**
+     * As shipped there is no service for a push and none for mail, and what is on the platform the person
+     * cannot open. Whoever reads the recovery is told so, and not left to think that they know.
+     */
+    #[Test]
+    public function where_nothing_here_reaches_the_person_somebody_is_asked_to_call_them(): void
+    {
+        [$subject] = $this->somebody();
+        [, $another] = $this->administrator();
+        $opened = $this->opened($this->token, $subject);
+        $one = '/admin/recoveries/'.$opened->json('data.id');
+
+        self::assertSame(['no_way', null], [$opened->json('data.person_told.code'), $opened->json('data.person_told.at')]);
+        self::assertStringContainsString('Call them on the number already on record.', $opened->json('data.person_told.ask.en'));
+        self::assertNotEmpty($opened->json('data.person_told.ask.ar'));
+        self::assertSame($opened->json('data.person_told'), $this->by($another, 'GET', $one)->assertOk()->json('data.person_told'));
+
+        // Once it is over there is nothing left to call them for, and what was is still said.
+        $over = $this->by($this->confirmed($this->token), 'POST', $one.'/withdrawal')->assertOk();
+        self::assertSame(['no_way', null], [$over->json('data.person_told.code'), $over->json('data.person_told.ask')]);
+
+        // Notices are deleted with age, and then nobody knows.
+        Notification::query()->delete();
+        self::assertNull($this->by($this->token, 'GET', $one)->assertOk()->json('data.person_told'));
+    }
+
+    #[Test]
+    public function whether_the_person_was_told_is_what_the_service_said(): void
+    {
+        $this->connectMail();
+        Queue::fake([SendNoticeByChannel::class, SendPushNotification::class]);
+        Mail::shouldReceive('raw')->once()->andThrow(new RuntimeException('no answer'));
+
+        [$subject] = $this->somebody();
+        $one = '/admin/recoveries/'.$this->opened($this->token, $subject)->json('data.id');
+        $told = fn (): array => $this->by($this->token, 'GET', $one)->assertOk()->json('data.person_told');
+        $send = static fn () => app()->call([new SendNoticeByChannel(
+            (int) Notification::query()->where('user_id', $subject->id)->where('type', NotificationTypes::ACCOUNT_RECOVERY)->value('id'),
+            Channels::EMAIL,
+        ), 'handle']);
+
+        self::assertSame(['on_its_way', null], [$told()['code'], $told()['ask']]);
+
+        // Nothing carries it out where the queue stands still.
+        $this->travel(11)->minutes();
+        self::assertSame(['not_taken', 'call_them'], [$told()['code'], $told()['ask']['code']]);
+        $this->travel(-11)->minutes();
+
+        $send();
+        self::assertSame(['not_taken', 'call_them'], [$told()['code'], $told()['ask']['code']]);
+
+        Mail::shouldReceive('raw')->once()->andReturn(null);
+        $send();
+        self::assertSame(['sent', 'Sent by e-mail', null], [$told()['code'], $told()['en'], $told()['ask']]);
+        self::assertTrue(CarbonImmutable::parse($told()['at'])->equalTo(now()->startOfSecond()));
+    }
+
+    /** The devices that the opening signed out are the ones this person is known to have. */
+    #[Test]
+    public function a_telephone_that_was_signed_out_still_hears_of_it(): void
+    {
+        $this->connectMail();
+        $this->app->instance(PushTransport::class, new class implements PushTransport
+        {
+            public function send(DeviceToken $device, PushMessage $message): PushResult
+            {
+                return PushResult::sent('m');
+            }
+
+            public function isConfigured(): bool
+            {
+                return true;
+            }
+
+            public function name(): string
+            {
+                return 'test';
+            }
+        });
+
+        // Somebody who signs in with a name has no address, and a phone where they used the app.
+        [$subject] = $this->somebody();
+        $subject->forceFill(['email' => null, 'username' => 'a.colleague'])->save();
+        self::assertSame('no_way', $this->opened($this->token, $subject)->json('data.person_told.code'));
+
+        [$another] = $this->somebody();
+        $another->forceFill(['email' => null, 'username' => 'another.colleague'])->save();
+        DeviceToken::query()->create(['user_id' => $another->id, 'platform' => 'android', 'token' => 'a device', 'token_hash' => hash('sha256', 'a device')]);
+        $opened = $this->opened($this->token, $another);
+        self::assertSame(['sent', 'Sent to their phone', 'أُرسل إلى هاتفه', null], [
+            $opened->json('data.person_told.code'), $opened->json('data.person_told.en'), $opened->json('data.person_told.ar'), $opened->json('data.person_told.ask'),
+        ]);
+    }
+
+    private function connectMail(): void
+    {
+        config([
+            'premier.notifications.email_enabled' => true,
+            'mail.default' => 'a service',
+            'mail.mailers.a service' => ['transport' => 'smtp'],
+            'mail.from.address' => 'alerts@example.com',
+        ]);
     }
 
     /** An attempt that went nowhere is an entry of its own, and says of whom where that is known. */

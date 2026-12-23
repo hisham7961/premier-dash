@@ -267,7 +267,11 @@ owner asks for that in the settings.
 
 Whoever opens a recovery is told its link and passes it on. Where no second person is needed they
 could use it themselves and take the account over. The person is told at once and has the wait to
-stop it, the others who may recover accounts are told as well, and the trail says who opened it.
+stop it. They are signed out by then, so what tells them is a push or a mail, where such a service is
+connected and has a device or an address of theirs. Where none has, or none took the notice, the page
+of the recovery says so to everybody who may read it, and asks them to call the person on the number
+already on record. The others who may recover accounts are told as well, and the trail says who opened
+it.
 
 ### 11. External connector retries
 
