@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Legal\Rules\PackVersions;
@@ -205,6 +206,7 @@ final class TaxWorkpapers
                 'label' => ['Figure', 'الرقم', 'text'],
                 'read' => ['Read from', 'مصدره', 'text'],
                 'records' => ['Records', 'عدد السجلات', ValueType::COUNT],
+                'kind_not_said' => ['Of them of no known kind', 'منها ما لم يُعرف نوعه', ValueType::COUNT],
                 'amount' => ['Amount read', 'المبلغ المقروء', ValueType::MONEY],
                 'currency' => ['Currency', 'العملة', 'text'],
                 'day' => ['Rate of the day', 'سعر يوم', 'date'],
@@ -214,7 +216,7 @@ final class TaxWorkpapers
             ]), self::steps($working['lines'], $arabic), [$say(
                 'Amounts are added up before they are rounded, and each figure is rounded once at the end.',
                 'تُجمع المبالغ قبل تقريبها، ويُقرَّب كل رقم مرة واحدة في النهاية.',
-            )]),
+            ), ...array_column(CommercialBasis::remarks(...self::linesOfSale($working['lines'])), $arabic ? 'ar' : 'en')]),
             new BundledTable('rules', $say('The rules, and where each comes from', 'القواعد ومصدر كل منها'), $columns([
                 'pack' => ['Rule pack', 'حزمة القواعد', 'text'],
                 'version' => ['Version', 'الإصدار', 'text'],
@@ -232,8 +234,28 @@ final class TaxWorkpapers
                 'kind' => ['Kind', 'النوع', 'text'],
                 'model' => ['Odoo model', 'نموذج أودو', 'text'],
                 'id' => ['Record', 'السجل', ValueType::COUNT],
-            ]), self::records($working['lines'], (int) $kept->company_id, $arabic), appendix: true),
+                'now' => ['What Odoo says of it now', 'ما يقوله أودو عنه الآن', 'text'],
+            ]), self::records($working['lines'], (int) $kept->company_id, $arabic), [$say(
+                'A line of sale is listed because it was counted as one when the figures were worked out. What Odoo says of it is as it stands while this file is written.',
+                'يُدرج سطر البيع لأنه عُدّ بيعاً حين احتُسبت الأرقام. وما يقوله أودو عنه هو كما هو عند كتابة هذا الملف.',
+            )], appendix: true),
         ];
+    }
+
+    /**
+     * How many lines of sale the figures were worked out from, and of how many of them Odoo had not said
+     * what kind of line they are.
+     *
+     * @return array{0: int, 1: int}
+     */
+    private static function linesOfSale(array $lines): array
+    {
+        $read = array_filter(
+            array_map(static fn (array $line): array => $line['working']['records'] ?? [], $lines),
+            static fn (array $records): bool => ($records['kind'] ?? null) === 'sale_lines',
+        );
+
+        return [(int) array_sum(array_column($read, 'count')), (int) array_sum(array_column($read, 'kind_not_said'))];
     }
 
     /** @return list<array<string, string|int|null>> */
@@ -296,6 +318,7 @@ final class TaxWorkpapers
                     'label' => $line[$arabic ? 'label_ar' : 'label'],
                     'read' => self::RECORDS[$steps['records']['kind']][$arabic ? 3 : 2] ?? $steps['records']['kind'],
                     'records' => $steps['records']['count'],
+                    'kind_not_said' => $steps['records']['kind_not_said'] ?? ($steps['records']['kind'] === 'sale_lines' ? 0 : null),
                     'amount' => self::written($amount['amount'], $amount['currency']),
                     'currency' => $amount['currency'],
                     'day' => $amount['day'],
@@ -376,21 +399,45 @@ final class TaxWorkpapers
                 continue;
             }
 
+            $ofSale = $records['kind'] === 'sale_lines';
+
             foreach (array_chunk($records['ids'] ?? [], 1000) as $ids) {
-                $numbers = $model === null
-                    ? array_combine($ids, $ids)
-                    : DB::table($table)->where('company_id', $company)->whereIn('id', $ids)->pluck('odoo_id', 'id')->all();
+                $held = $model === null ? collect() : DB::table($table)->where('company_id', $company)->whereIn('id', $ids)
+                    ->get(['id', 'odoo_id', ...($ofSale ? ['display_type', 'removed_at'] : [])])->keyBy('id');
 
                 foreach ($ids as $id) {
+                    $number = $model === null ? $id : $held->get($id)?->odoo_id;
+
                     yield [
                         'key' => $line['key'],
                         'kind' => $arabic ? $labelAr : $label,
                         'model' => $model,
-                        'id' => isset($numbers[$id]) ? (int) $numbers[$id] : null,
+                        'id' => $number === null ? null : (int) $number,
+                        'now' => $ofSale ? self::saidNow($held->get($id), $arabic) : null,
                     ];
                 }
             }
         }
+    }
+
+    /**
+     * What Odoo says of one line of sale by now.
+     *
+     * The cost of a sale is never among the lines Odoo is asked for. So one that was copied before the
+     * question was put is taken out of the books here like a line that was deleted, and which of the two
+     * it was is not on record.
+     */
+    private static function saidNow(?\stdClass $line, bool $arabic): string
+    {
+        [$en, $ar] = match (true) {
+            $line !== null && $line->removed_at === null && $line->display_type === 'product' => ['A line of the document', 'سطر من المستند'],
+            $line !== null && $line->removed_at === null && $line->display_type === null => [
+                'It has not said what kind of line this is, and it may be the cost of a sale', 'لم يقل ما نوع هذا السطر، وقد يكون تكلفة بيع',
+            ],
+            default => ['Not a line of the document: it was the cost of a sale, or it was deleted', 'ليس من سطور المستند: إما أنه كان تكلفة بيع أو أنه حُذف'],
+        };
+
+        return $arabic ? $ar : $en;
     }
 
     private static function yes(bool $value, bool $arabic): string

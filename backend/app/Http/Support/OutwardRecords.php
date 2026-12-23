@@ -17,7 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  * The records of one entity an outside act can be about, found by a word in their names.
  *
  * It asks the search of the center, which leaves out a kind whose words are kept from this reader, and
- * looks through the newest besides: a duty somebody recorded by hand has a name no search knows.
+ * looks through the newest besides: a duty under a contract is called by the clause it comes from, and
+ * no column says that.
  */
 final class OutwardRecords
 {

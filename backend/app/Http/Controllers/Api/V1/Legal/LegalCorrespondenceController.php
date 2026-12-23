@@ -129,6 +129,15 @@ final class LegalCorrespondenceController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
+        // An answer to a letter about a report of harm is about that report too.
+        $answered = $data['direction'] === CorrespondenceVocabulary::OUTGOING && isset($data['replies_to_id'])
+            ? LegalCorrespondence::query()->where('legal_entity_id', $entity->id)->find((int) $data['replies_to_id'])
+            : null;
+
+        if ($answered instanceof LegalCorrespondence) {
+            $this->view::mayWrite($answered, $request->user());
+        }
+
         // A letter called one thing is called that in both languages until somebody says otherwise.
         $data['subject'] ??= $data['subject_ar'];
         $data['subject_ar'] ??= $data['subject'];
@@ -149,7 +158,7 @@ final class LegalCorrespondenceController extends Controller
     /** Correct what is recorded about a letter, or attach the paper to it. */
     public function update(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         $data = $request->validate([
             'classification' => ['sometimes', 'string', 'in:'.implode(',', CorrespondenceVocabulary::CLASSIFICATIONS)],
@@ -164,7 +173,7 @@ final class LegalCorrespondenceController extends Controller
     /** Ask for the approval a letter needs before anybody sends it. */
     public function requestApproval(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         $data = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']]);
 
@@ -209,13 +218,13 @@ final class LegalCorrespondenceController extends Controller
         ), $request->user());
     }
 
-    /** Settle what a letter asks for, or by when: confirm it, correct it, or say it gives no day. */
+    /** Settle what a letter asks for, by when or how much: confirm it, correct it, or say it gives none. */
     public function review(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
         $this->view->admit($entity, $correspondence);
 
         $data = $request->validate([
-            'field' => ['required', 'string', 'in:requested_action,response_due_at'],
+            'field' => ['required', 'string', 'in:requested_action,response_due_at,stated_amount'],
             'saw_value' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'value' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'zone' => ['sometimes', 'nullable', 'timezone:all'],

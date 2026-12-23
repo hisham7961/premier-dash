@@ -16,7 +16,7 @@ use App\Models\LegalEntity;
  * did not exist, only where the record shows it, and also where the record leaves it open. What it is
  * worth is the difference, so there is no second way of reckoning a tax here.
  *
- * @phpstan-type Part array{lines: int, figure: Metric, not_recorded: list<string>}
+ * @phpstan-type Part array{lines: int, kind_not_said: int, figure: Metric, not_recorded: list<string>}
  */
 final readonly class ReliefOnSales
 {
@@ -42,10 +42,10 @@ final readonly class ReliefOnSales
 
             foreach ($proved as $sale => $group) {
                 if (self::isCoveredBy($key, $group)) {
-                    $parts['covered'] = self::with($parts['covered'], $group['lines'], $without[$sale]['tax'], $group['tax'], false);
+                    $parts['covered'] = self::with($parts['covered'], $group, $without[$sale]['tax'], $group['tax'], false);
                 } elseif (isset($group['gaps'][$key])) {
                     $parts['open'] = self::with(
-                        $parts['open'], $group['lines'], $group['tax'], $possible[$sale]['tax'], true,
+                        $parts['open'], $group, $group['tax'], $possible[$sale]['tax'], true,
                         [...array_keys($group['gaps'][$key]['attributes']), ...$group['gaps'][$key]['inputs_unanswered']],
                     );
                 }
@@ -85,13 +85,15 @@ final readonly class ReliefOnSales
 
     /**
      * @param  Part|null  $sofar
+     * @param  array<string, mixed>  $group
      * @param  list<string>  $notRecorded
      * @return Part
      */
-    private static function with(?array $sofar, int $lines, Metric $before, Metric $after, bool $isOpen, array $notRecorded = []): array
+    private static function with(?array $sofar, array $group, Metric $before, Metric $after, bool $isOpen, array $notRecorded = []): array
     {
         return [
-            'lines' => ($sofar['lines'] ?? 0) + $lines,
+            'lines' => ($sofar['lines'] ?? 0) + $group['lines'],
+            'kind_not_said' => ($sofar['kind_not_said'] ?? 0) + $group['kind_not_said'],
             'figure' => self::together($sofar['figure'] ?? null, self::less($before, $after, $isOpen), $isOpen),
             'not_recorded' => array_values(array_unique([...($sofar['not_recorded'] ?? []), ...$notRecorded])),
         ];

@@ -64,6 +64,15 @@ final readonly class FormField
     }
 
     /**
+     * Whether what stands under this type is an amount or a number to reckon with. A number on record is
+     * a name somebody was given, whatever a form calls it, and keeps its first noughts.
+     */
+    public static function isAnAmount(string $type, string $source): bool
+    {
+        return $source !== self::FACT && in_array($type, [self::MONEY, self::NUMBER], true);
+    }
+
+    /**
      * What is wrong with a list of them, or nothing.
      *
      * A name nobody knows is refused here and not left to show up as an empty field: it is a slip

@@ -100,6 +100,19 @@ class LegalEntityChange extends Model
         };
     }
 
+    /**
+     * What there is a change of in one entity's records, and how many.
+     *
+     * @return array<string, int>
+     */
+    public static function countsOf(int $entity): array
+    {
+        return self::query()
+            ->where('legal_entity_id', $entity)
+            ->groupBy('subject')->selectRaw('subject, count(*) as changes')->pluck('changes', 'subject')
+            ->map(static fn (mixed $count): int => (int) $count)->all();
+    }
+
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');

@@ -244,6 +244,9 @@ question that does not fit is refused.
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
 | Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |
+| Readings of official texts the legal officer begins in one run, and searches for where a law is published | 2 of each | `LawCoverage::BEGUN_AT_ONCE` | The rest is left for its next run, which says how many |
+| Pages kept from one search for where a law is published | 20 | `KeptPages::AT_MOST` | The rest is counted and not kept |
+| Times a model may search the web for one question | 5 | `SourceFinder::SEARCHES` | What the spending limit has to cover before a search is asked for |
 | Rows in one file of records | 500 | `RecordsFile::MOST_ROWS` | The whole file is refused and nothing is written |
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |

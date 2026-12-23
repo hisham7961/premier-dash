@@ -59,6 +59,7 @@ const about = (row) => together([
     said(row, locale.value, 'description'),
     row.obligation && said(row.obligation, locale.value, 'title'),
     row.legal_case && (row.legal_case.withheld ? t('legal.compliance.cost.caseWithheld') : said(row.legal_case, locale.value, 'title')),
+    row.fine_of && (row.fine_of.withheld ? t('legal.compliance.cost.fineWithheld') : t('legal.compliance.cost.fineOf', { risk: said(row.fine_of, locale.value, 'title') })),
 ], locale.value);
 
 const write = (row = null) => props.actions.ask({

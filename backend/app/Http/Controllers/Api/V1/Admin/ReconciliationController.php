@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reconciliation\ComparisonNote;
 use App\Domain\Reconciliation\DiscrepancyReport;
 use App\Domain\Reconciliation\FinancialMeasure;
@@ -188,6 +189,7 @@ final class ReconciliationController extends Controller
                     'company_id' => $row->company_id,
                     'company_name' => $names[$row->company_id] ?? null,
                     'currency' => $row->currency_code,
+                    'currency_decimals' => $row->currency_code === null ? null : CurrencyPrecision::for($row->currency_code, $connection->id),
                     'period_start' => $row->period_start,
                     'period_end' => $row->period_end,
                     'status' => $row->status,

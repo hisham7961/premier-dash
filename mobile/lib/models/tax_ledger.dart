@@ -49,7 +49,9 @@ class TaxBalance {
     return left != null && !left.isZero && !left.negative;
   }
 
-  bool lateOn(String day) => owes && dueOn != null && dueOn!.compareTo(day) < 0;
+  /// Not of an earlier period that nothing is recorded about: nobody can say that it was late.
+  bool lateOn(String day) =>
+      owes && mapOf(row['duty'])['untold'] != true && dueOn != null && dueOn!.compareTo(day) < 0;
 }
 
 /// How a period stands: what is owed, or why nobody can say. Never a sum.

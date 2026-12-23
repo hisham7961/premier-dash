@@ -172,8 +172,9 @@ final readonly class ReadinessForAudit
         }
 
         foreach ($ledger['not_checked'] as $check) {
-            // A check with nothing in the period to look at has not failed to look.
-            if (($check['nothing_to_check'] ?? false) !== true) {
+            // A check with nothing in the period to look at has not failed to look, and one that needs
+            // what this business does not keep is no part of whether its ledger agrees with itself.
+            if (($check['nothing_to_check'] ?? false) !== true && ($check['required'] ?? true) === true) {
                 $mark(self::LEDGER, null, self::item(self::LEDGER, $entity, [(string) $check['label'], (string) $check['label_ar']], $page, $named));
             }
         }

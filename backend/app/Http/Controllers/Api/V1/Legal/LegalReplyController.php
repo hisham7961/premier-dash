@@ -32,7 +32,7 @@ final class LegalReplyController extends Controller
     /** Open a reply to a letter, or come back to the one already open. */
     public function store(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         return $this->view->answer($this->drafts->prepare($correspondence, $request->user()), $request->user(), 201);
     }
@@ -40,7 +40,7 @@ final class LegalReplyController extends Controller
     /** Save the words as they now stand, as a new version. */
     public function save(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         $data = $request->validate([
             // The version the writer had open, or 0 where there was none.
@@ -82,6 +82,7 @@ final class LegalReplyController extends Controller
         return response()->json([
             'data' => [
                 'letter' => $correspondence->replies_to_id !== null,
+                'case' => $correspondence->isAboutACase(),
                 'documents' => $documents
                     ->take(ReplySources::MOST_DOCUMENTS)
                     ->map(static fn (LegalDocument $document): array => $disclosure->mention($document))
@@ -96,7 +97,7 @@ final class LegalReplyController extends Controller
     /** Take back an approved reply, to change it as a new one that needs its own approval. */
     public function revise(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         return $this->view->answer($this->drafts->revise($correspondence, $request->user()), $request->user(), 201);
     }

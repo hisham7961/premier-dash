@@ -347,6 +347,47 @@ Map<String, dynamic> wholePeriod(
   },
 };
 
+/// What the books speak against in a step, as the step carries it.
+const openInTheBooks = {
+  'check': 'bank_statement_agreement',
+  'detail': 'The bank statement agrees with the books: 1 to look at.',
+  'detail_ar': 'كشف البنك يطابق الدفاتر: أمر واحد.',
+};
+
+/// The bank's own statement beside the books: an account that is apart, and one without a statement.
+final besideTheBank = {
+  'state': 'ok',
+  'reason': null,
+  'reason_ar': null,
+  'rows': [
+    {
+      'journal': 3,
+      'code': 'BNK1',
+      'name': 'Example Bank',
+      'name_ar': 'بنك مثال',
+      'on_date': '2026-11-30',
+      'bank': money('1290.000'),
+      'books': money('1300.000'),
+      'difference': money('-10.000'),
+      'arose': money('-4.000'),
+    },
+    {
+      'journal': 4,
+      'code': 'BNK2',
+      'name': 'Second example bank',
+      'name_ar': 'بنك المثال الثاني',
+      'on_date': '2026-11-30',
+      'books': money('75.000'),
+      for (final side in ['bank', 'difference', 'arose'])
+        side: unavailable(
+          'nothing_to_compare',
+          'No statement of this account is entered in Odoo for this period.',
+          'لا كشف لهذا الحساب في أودو عن هذه الفترة.',
+        ),
+    },
+  ],
+};
+
 /// What the figures of a period ask for beside the period itself.
 Map<String, Object> closingFigures(int id) => {
   '$closingPath/$id/bank-and-cash': {
@@ -370,8 +411,8 @@ Map<String, Object> closingFigures(int id) => {
         },
       ],
       'what_this_is': {
-        'en': 'These are the balances of the ledger. No bank statement was compared with them.',
-        'ar': 'هذه أرصدة الدفتر، ولم يُقارَن بها أي كشف من البنك.',
+        'en': 'These are the balances the ledger records, not bank statement balances.',
+        'ar': 'هذه أرصدة يسجّلها دفتر الأستاذ، وليست أرصدة كشوف حساب بنكية.',
       },
     },
   },

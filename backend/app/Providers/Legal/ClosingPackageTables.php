@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Analytics\KpiDefinitions;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ValueType;
@@ -64,6 +65,8 @@ final readonly class ClosingPackageTables
             $this->statement('profit_and_loss'),
             $this->statement('cash_flow_statement'),
             $this->bankAndCash(),
+            // Figures kept before the bank's statement was read beside the books hold nothing of one.
+            ...(($this->answer['bank_and_cash']['statements'] ?? null) === null ? [] : [$this->bankStatements()]),
             $this->tax(),
             $this->workingPaper(),
             $this->rules(),
@@ -306,6 +309,40 @@ final readonly class ClosingPackageTables
         );
     }
 
+    /** What the bank's own statements say each account held, beside what the books say it held. */
+    private function bankStatements(): BundledTable
+    {
+        $statements = $this->answer['bank_and_cash']['statements'];
+        $figures = ['bank', 'books', 'difference'];
+
+        return new BundledTable(
+            'bank-statements',
+            $this->say('The bank statement beside the books', 'كشف البنك إلى جانب الدفاتر'),
+            $this->columns([
+                'journal' => ['Account', 'الحساب', 'text'],
+                'code' => ['Code', 'الرمز', 'text'],
+                'on_date' => ['At the end of', 'في نهاية يوم', 'date'],
+                'bank' => ['According to the bank', 'بحسب كشف البنك', ValueType::MONEY],
+                'books' => ['In the books', 'في الدفاتر', ValueType::MONEY],
+                'difference' => ['Difference', 'الفرق', ValueType::MONEY],
+                'currency' => ['Currency', 'العملة', 'text'],
+                'note' => ['Note', 'ملاحظة', 'text'],
+            ]),
+            array_map(fn (array $row): array => [
+                'journal' => $this->text($row, 'name'),
+                'code' => $row['code'],
+                'on_date' => $row['on_date'],
+                'currency' => $row['books']['currency'] ?? $row['bank']['currency'] ?? null,
+                'note' => $this->remark($row['bank']) ?? $this->remark($row['books']),
+                ...array_combine($figures, array_map(fn (string $figure): string => $this->figure($row[$figure]), $figures)),
+            ], $statements['rows']),
+            array_values(array_filter([
+                $this->text($statements, 'reason'),
+                ...($statements['state'] === 'ok' ? $this->whenEmpty($statements['rows'], 'The books hold no bank or cash account.', 'لا يوجد في الدفاتر حساب بنكي أو صندوق نقد.') : []),
+            ])),
+        );
+    }
+
     private function tax(): BundledTable
     {
         $tax = $this->answer['tax'];
@@ -457,9 +494,13 @@ final readonly class ClosingPackageTables
     /** How the worked-out tax was reached: each kind of sale, and the rate that applied or why none did. */
     private function traces(): BundledTable
     {
+        $shapes = $this->answer['tax']['basis']['shapes'] ?? [];
+        $notSaid = CommercialBasis::remarks((int) array_sum(array_column($shapes, 'lines')), (int) array_sum(array_column($shapes, 'kind_not_said')));
+
         return new BundledTable('how-the-tax-was-worked-out', $this->say('How the tax was worked out', 'كيف احتُسبت الضريبة'), $this->columns([
             'sales' => ['Kind of sale', 'نوع البيع', 'text'],
             'lines' => ['Lines', 'السطور', ValueType::COUNT],
+            'kind_not_said' => ['Of them of no known kind', 'منها ما لم يُعرف نوعه', ValueType::COUNT],
             'base' => ['Sales', 'المبيعات', ValueType::MONEY],
             'currency' => ['Currency', 'العملة', 'text'],
             'rate' => ['Rate %', 'النسبة %', ValueType::DECIMAL],
@@ -468,16 +509,17 @@ final readonly class ClosingPackageTables
         ]), array_map(fn (array $shape): array => [
             'sales' => SaleAttribute::describe((array) $shape['attributes'], $this->arabic),
             'lines' => $shape['lines'],
+            'kind_not_said' => $shape['kind_not_said'] ?? null,
             'base' => $this->figure($shape['base']),
             'currency' => $shape['base']['currency'] ?? null,
             'rate' => $shape['rate'],
             'rule_version' => $shape['rule_version_id'],
             'why' => $this->text($shape, 'reason') ?: $this->relief($shape['relief'] ?? null),
-        ], $this->answer['tax']['basis']['shapes'] ?? []), $this->whenEmpty(
-            $this->answer['tax']['basis']['shapes'] ?? [],
+        ], $shapes), [...array_map(fn (array $said): string => $this->say($said['en'], $said['ar']), $notSaid), ...$this->whenEmpty(
+            $shapes,
             'No tax was worked out from a rule for this period, so there is no working to show.',
             'لم تُحتسب ضريبة من قاعدة لهذه الفترة، فلا يوجد احتساب يُعرض.',
-        ));
+        )]);
     }
 
     /**

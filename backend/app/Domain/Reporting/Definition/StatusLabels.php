@@ -237,6 +237,7 @@ final class StatusLabels
             self::LINE_TAX_STATE => [
                 'none' => ['en' => 'None recorded', 'ar' => 'لا ضريبة مسجَّلة'],
                 'unread' => ['en' => 'Not read by this mirror', 'ar' => 'لم تقرأها هذه النسخة'],
+                'kind_unknown' => ['en' => 'May be a cost and not a sale', 'ar' => 'قد يكون تكلفة لا بيعاً'],
             ],
             self::REVIEW_SEVERITY => [
                 'high' => ['en' => 'Needs a decision', 'ar' => 'تحتاج قراراً'],

@@ -223,7 +223,8 @@ final class SubmissionGate
     /** Nothing written on what was invented for trying the software goes to an authority. @return list<string> */
     private static function whyNotTheAuthoritysOwn(LegalFiling $filing): array
     {
-        $invented = $filing->form?->isInvented() === true || FilingApproval::documentOf($filing)?->taxonomy?->isInvented() === true;
+        $document = FilingApproval::documentOf($filing);
+        $invented = $filing->form?->isInvented() === true || $document?->taxonomy?->isInvented() === true || $document?->layout?->isInvented() === true;
 
         return $invented ? ['invented_is_not_sent'] : [];
     }

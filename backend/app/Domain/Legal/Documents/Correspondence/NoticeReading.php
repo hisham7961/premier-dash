@@ -9,6 +9,7 @@ use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
+use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
@@ -26,6 +27,10 @@ use Illuminate\Support\Collection;
  * for a person, unless a person already confirmed the same thing on the document itself.
  *
  * Two different days in one letter are a question for whoever reads it, so neither is put forward.
+ *
+ * An amount is not put into the letter's record from a reading at all, because the grade of a letter
+ * counts one that is there. It is shown beside the letter with its passage, and only one a person
+ * confirmed on the document comes across.
  */
 final class NoticeReading
 {
@@ -72,6 +77,10 @@ final class NoticeReading
             $out += $this->demand($reading);
         }
 
+        if ($blank('stated_amount')) {
+            $out += $this->amount($facts);
+        }
+
         $undecided = in_array($known['response_due_state'] ?? null, [null, CorrespondenceVocabulary::DEADLINE_NOT_READ], true);
 
         if ($undecided && in_array((string) $paper->classification, [DocumentCategory::GOVERNMENT_CORRESPONDENCE, DocumentCategory::UNCLASSIFIED], true)) {
@@ -116,6 +125,24 @@ final class NoticeReading
         }
 
         return BusinessTime::zone();
+    }
+
+    /**
+     * What the letter wants to be paid, where a person has confirmed exactly one such amount on it.
+     *
+     * @param  Collection<int, LegalEntityFact>  $facts
+     * @return array<string, string>
+     */
+    private function amount(Collection $facts): array
+    {
+        $confirmed = $this->ofKind($facts, LegalFactKey::DOCUMENT_AMOUNT, ValueReader::OWED)
+            ->filter(static fn (LegalEntityFact $fact): bool => $fact->provenance === LegalFactKey::VERIFIED)
+            ->unique(static fn (LegalEntityFact $fact): string => $fact->value['amount'].' '.$fact->value['currency']);
+
+        return $confirmed->count() === 1 ? [
+            'stated_amount' => (string) $confirmed->first()->value['amount'],
+            'stated_currency' => (string) $confirmed->first()->value['currency'],
+        ] : [];
     }
 
     /** @return array<string, mixed> */

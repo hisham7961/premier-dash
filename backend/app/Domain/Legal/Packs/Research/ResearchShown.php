@@ -33,7 +33,9 @@ final readonly class ResearchShown
             'state' => ['code' => $run->state, ...self::say('state.'.$run->state)],
             'why' => $run->why === null ? null : ['code' => $run->why, ...self::say('why.'.$run->why)],
             'is_under_way' => $run->isUnderWay(),
+            // Whoever asked, or whoever it was paid for by where the legal officer began it.
             'asked_by' => $run->asker?->name,
+            'begun_by_officer' => (bool) $run->begun_by_officer,
             'asked_at' => $run->asked_at?->toIso8601String(),
             'ended_at' => $run->ended_at?->toIso8601String(),
             'texts' => $run->texts->count(),

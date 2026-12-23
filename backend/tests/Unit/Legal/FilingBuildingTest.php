@@ -166,7 +166,7 @@ final class FilingBuildingTest extends TestCase
                 return array_map(static fn (): array => ['label' => 'x', 'label_ar' => 'س', 'group' => 'x', 'group_ar' => 'س'], $this->figures);
             }
 
-            public function of(array $names, Company $book, string $from, string $to, ?Jurisdiction $place = null): array
+            public function of(array $names, Company|LegalEntity $book, string $from, string $to, ?Jurisdiction $place = null): array
             {
                 return ['figures' => array_intersect_key($this->figures, array_flip($names)), 'currency' => 'KWD', 'rule_version_ids' => $this->ruleVersionIds];
             }

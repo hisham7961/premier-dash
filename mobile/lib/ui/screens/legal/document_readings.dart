@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
@@ -61,7 +62,7 @@ class PaperReadings extends PaperPart {
             return ReadRow(
               name: w('valueKind.${row['kind']}'),
               passage: row,
-              value: said ?? w('values.withheld'),
+              value: said ?? saidOf(strings, row['withheld_because']) ?? w('values.withheld'),
               quiet: said == null,
               marks: [if (!open) _chip(w('values.state.${row['state']}'), row['state'])],
               lines: [
