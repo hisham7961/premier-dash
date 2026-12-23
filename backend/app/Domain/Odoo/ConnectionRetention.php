@@ -107,10 +107,14 @@ final class ConnectionRetention
      * would have the owner "purge" their own screens to remove an account, and cascading it
      * would delete work Odoo never held.
      *
+     * The same holds for the rule that gives the products of one category a brand: the owner made it.
+     * Without its account it matches nothing, and the page of brands says so.
+     *
      * @var list<string>
      */
     public const CONNECTION_FILTER_TABLES = [
         'dashboards',
+        'product_brand_mappings',
     ];
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Reorder;
 
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\ProductUnit;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
@@ -29,14 +30,18 @@ final class PositionReader
 {
     /**
      * @param  list<int>  $productIds
+     * @param  bool  $inUnitOfProduct  tell every position in the unit its product is kept in, for a reader
+     *                                 that sets demand and a price beside it, instead of the reference unit
+     *                                 of the category where the three readings are in several units
      * @return array<int, array<int, InventoryPosition>> company id, then product id
      */
-    public function read(array $productIds, MetricContext $context): array
+    public function read(array $productIds, MetricContext $context, bool $inUnitOfProduct = false): array
     {
         if ($productIds === [] || ! $context->hasCompanies()) {
             return [];
         }
 
+        $kept = $inUnitOfProduct ? ProductUnit::of($productIds) : [];
         $names = DB::table('products')
             ->whereIn('id', $productIds)
             ->pluck('name', 'id');
@@ -56,6 +61,7 @@ final class PositionReader
                     $onHand[$companyId][$productId] ?? [],
                     $demand[$companyId][$productId] ?? [],
                     $incoming[$companyId][$productId] ?? [],
+                    $kept[$productId] ?? null,
                 );
             }
         }
@@ -97,10 +103,11 @@ final class PositionReader
         array $onHand,
         array $demand,
         array $incoming,
+        ?ProductUnit $kept = null,
     ): InventoryPosition {
         $readings = [$onHand, $demand, $incoming];
 
-        $groups = [];
+        $groups = $kept === null ? [] : [$kept->group => true];
 
         foreach ($readings as $reading) {
             foreach ($reading['groups'] ?? [] as $group) {
@@ -146,10 +153,20 @@ final class PositionReader
             }
         }
 
-        $converted = count($units) > 1;
-
-        $figure = static fn (array $reading, string $column): BigDecimal => $reading[$column][$converted ? 'reference' : 'own']
-            ?? BigDecimal::zero();
+        if ($kept !== null) {
+            $own = $units === [] || array_keys($units) === [$kept->id];
+            $figure = static fn (array $reading, string $column): BigDecimal => $own
+                ? ($reading[$column]['own'] ?? BigDecimal::zero())
+                : $kept->fromReference($reading[$column]['reference'] ?? BigDecimal::zero());
+            $unit = $kept->name;
+        } else {
+            $converted = count($units) > 1;
+            $figure = static fn (array $reading, string $column): BigDecimal => $reading[$column][$converted ? 'reference' : 'own']
+                ?? BigDecimal::zero();
+            $unit = $converted
+                ? ($onHand['reference_unit'] ?? $demand['reference_unit'] ?? $incoming['reference_unit'] ?? null)
+                : (count($units) === 1 ? (string) reset($units) : null);
+        }
 
         return InventoryPosition::of(
             productId: $productId,
@@ -160,9 +177,7 @@ final class PositionReader
             odooAvailable: $figure($onHand, 'available'),
             outstandingDemand: $figure($demand, 'quantity'),
             incoming: $figure($incoming, 'quantity'),
-            unit: $converted
-                ? ($onHand['reference_unit'] ?? $demand['reference_unit'] ?? $incoming['reference_unit'] ?? null)
-                : (count($units) === 1 ? (string) reset($units) : null),
+            unit: $unit,
             nextIncomingDate: $incoming['next'] ?? null,
         );
     }

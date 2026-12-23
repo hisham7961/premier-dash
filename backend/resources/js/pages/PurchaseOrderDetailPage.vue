@@ -39,7 +39,7 @@ const order = computed(() => data.value?.data ?? null);
  * with nothing on screen saying the place was invented.
  */
 const places = computed(() => moneyDecimals(order.value?.currency_decimals));
-const items = computed(() => order.value?.items ?? []);
+const items = computed(() => (order.value?.items ?? []).filter((item) => !item.is_note));
 /*
  * Note 6's company label, in the header rather than only in the facts block below it.
  *

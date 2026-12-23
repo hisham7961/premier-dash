@@ -40,9 +40,24 @@ const form = ref({ name: '', name_ar: '', color: '#4f46e5', sort_order: 0 });
 
 const mappingOpen = ref(false);
 const mappingBrand = ref(null);
-const mappingForm = ref({ match_type: 'sku_prefix', match_field: 'default_code', match_value: '', priority: 100 });
+const mappingForm = ref({ match_type: 'sku_prefix', match_field: 'default_code', match_value: '', category: '', priority: 100 });
 
-const matchOptions = computed(() => matchTypes.value.map((key) => ({ value: key, label: key })));
+const matchOptions = computed(() => matchTypes.value.map((key) => ({ value: key, label: t(`admin.brands.types.${key}`) })));
+
+/*
+ * A category is chosen by its name and its account together: Odoo's number for it is another
+ * category in the next account, so neither is typed in.
+ */
+const categories = computed(() => data.value?.meta?.categories ?? []);
+const categoryOptions = computed(() => categories.value.map((category) => ({
+    value: `${category.odoo_connection_id}:${category.number}`,
+    label: `${category.name} (${category.account})`,
+})));
+
+function saidOf(mapping) {
+    if (mapping.match_type !== 'category') return mapping.match_value;
+    return mapping.category ? `${mapping.category.name} (${mapping.category.account})` : t('admin.brands.categoryNumber', { number: mapping.match_value });
+}
 
 function startCreate() {
     editing.value = null;
@@ -91,16 +106,19 @@ async function submit() {
 
 function startMapping(brand) {
     mappingBrand.value = brand;
-    mappingForm.value = { match_type: 'sku_prefix', match_field: 'default_code', match_value: '', priority: 100 };
+    mappingForm.value = { match_type: 'sku_prefix', match_field: 'default_code', match_value: '', category: '', priority: 100 };
     mappingOpen.value = true;
 }
 
 async function submitMapping() {
     busy.value = true;
     try {
+        const { category, ...rule } = mappingForm.value;
+        const [account, number] = category.split(':');
         await admin.addMapping(mappingBrand.value.id, {
-            ...mappingForm.value,
-            priority: Number(mappingForm.value.priority) || 100,
+            ...rule,
+            ...(rule.match_type === 'category' ? { match_field: null, match_value: number ?? '', odoo_connection_id: Number(account) || null } : {}),
+            priority: Number(rule.priority) || 100,
         });
         mappingOpen.value = false;
         ui.toast(t('app.saved'), 'success');
@@ -161,9 +179,10 @@ onMounted(load);
 
             <ul v-if="brand.mappings.length" class="maps">
                 <li v-for="mapping in brand.mappings" :key="mapping.id" class="maps__item">
-                    <StatusChip tone="brand" :label="mapping.match_type" />
-                    <span class="mono maps__value">{{ mapping.match_field }} = {{ mapping.match_value }}</span>
+                    <StatusChip :tone="mapping.is_active ? 'brand' : 'neutral'" :label="t(`admin.brands.types.${mapping.match_type}`)" />
+                    <bdi class="maps__value">{{ saidOf(mapping) }}</bdi>
                     <button type="button" class="link link--danger" @click="removeMapping(brand, mapping)">{{ t('app.delete') }}</button>
+                    <p v-if="mapping.needs_account" class="t-body-sm maps__off">{{ t('admin.brands.needsAccount') }}</p>
                 </li>
             </ul>
             <p v-else class="t-body-sm muted">{{ t('admin.brands.mappings') }}: —</p>
@@ -196,10 +215,10 @@ onMounted(load);
                 <UiField :label="t('admin.brands.mappings')" required>
                     <UiSelect v-model="mappingForm.match_type" :options="matchOptions" />
                 </UiField>
-                <UiField :label="t('admin.brands.field')" required>
-                    <UiInput v-model="mappingForm.match_field" />
+                <UiField v-if="mappingForm.match_type === 'category'" :label="t('admin.brands.category')" :hint="categoryOptions.length ? '' : t('admin.brands.noCategories')" required>
+                    <UiSelect v-model="mappingForm.category" :options="categoryOptions" />
                 </UiField>
-                <UiField :label="t('admin.brands.pattern')" required>
+                <UiField v-else :label="t('admin.brands.pattern')" required>
                     <UiInput v-model="mappingForm.match_value" placeholder="ORN-" />
                 </UiField>
                 <UiField :label="t('admin.brands.priority')">
@@ -220,6 +239,7 @@ onMounted(load);
 .maps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .maps__item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .maps__value { font-size: 12.5px; color: var(--text-muted); }
+.maps__off { flex-basis: 100%; margin: 0; color: var(--text-muted); }
 .link {
     border: 0;
     background: transparent;

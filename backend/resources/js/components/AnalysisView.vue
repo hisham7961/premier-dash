@@ -74,6 +74,7 @@ const rows = computed(() => props.result?.rows ?? []);
 const currency = computed(() => props.meta?.currency ?? null);
 const currencyDecimals = computed(() => props.meta?.currency_decimals ?? 2);
 const grain = computed(() => props.meta?.grain ?? null);
+const orderNote = computed(() => props.meta?.order_note?.[locale.value === 'ar' ? 'ar' : 'en'] ?? null);
 const grouped = computed(() => (props.meta?.dimensions ?? []).length > 0);
 
 /** The first column names what each row is: the grouping, or the period for a series. */
@@ -303,6 +304,9 @@ function onSort(event) {
             <p v-if="recounted.length && grouped && view === 'table'" class="analysis__note">
                 {{ t('explorer.recounted', { columns: formatList(recounted, locale) }) }}
             </p>
+
+            <!-- Boxes and kilograms listed by their number: the order says nothing between the two. -->
+            <p v-if="orderNote" class="analysis__note">{{ orderNote }}</p>
 
             <!-- A cell says why it is empty and a chart only leaves a gap, so there the note says it. -->
             <RowNotes :figures="shown" :rows="rows" :name-of="nameOf" :missing="view !== 'table'" />

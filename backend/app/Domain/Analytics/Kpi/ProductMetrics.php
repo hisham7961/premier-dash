@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\AnswerUnits;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\OrderLineBasis;
 use App\Domain\Analytics\Support\Unavailable;
@@ -128,13 +129,24 @@ class ProductMetrics
      */
     private function orderedBy(string $key, MetricContext $context): array
     {
-        return $this->ordered($context)
+        $rows = $this->ordered($context)
             ->selectRaw("{$key} as dim_key")
             ->groupBy('dim_key')
             ->toBase()
-            ->get()
-            ->mapWithKeys(static fn (object $row): array => [(string) $row->dim_key => self::inItsUnit($row)])
-            ->all();
+            ->get();
+
+        // Ten dozen stand beside a hundred pieces in this list, so the unit is the list's and not the row's.
+        $units = new AnswerUnits;
+
+        foreach ($rows as $row) {
+            $units->note((string) $row->dim_key, 'quantity', (array) $row, BigDecimal::of((string) ($row->raw_qty ?? '0')));
+        }
+
+        return $rows->mapWithKeys(static function (object $row) use ($units): array {
+            $category = $units->categoryOf((string) $row->dim_key, 'quantity');
+
+            return [(string) $row->dim_key => self::inItsUnit($row, $units->converts($category) ? AnswerUnits::REFERENCE : null)];
+        })->all();
     }
 
     /**
@@ -163,11 +175,11 @@ class ProductMetrics
             )));
     }
 
-    private static function inItsUnit(?object $row): Metric
+    private static function inItsUnit(?object $row, ?string $into = null): Metric
     {
         $metric = Metric::ok(BigDecimal::of((string) ($row?->raw_qty ?? '0') ?: '0'));
 
-        return OrderLineBasis::decide(UnitBasis::decide($metric, (array) $row), (array) $row);
+        return OrderLineBasis::decide(UnitBasis::decide($metric, [...(array) $row, AnswerUnits::INTO => $into]), (array) $row);
     }
 
     /**
@@ -203,7 +215,9 @@ class ProductMetrics
         }
 
         usort($result, static fn (array $a, array $b) => $by === 'quantity'
-            ? BigDecimal::of($b['quantity'] ?? '0')->compareTo(BigDecimal::of($a['quantity'] ?? '0'))
+            // A quantity that is none is neither the most nor the least.
+            ? ((($a['quantity'] === null) <=> ($b['quantity'] === null))
+                ?: BigDecimal::of($b['quantity'] ?? '0')->compareTo(BigDecimal::of($a['quantity'] ?? '0')))
             : BigDecimal::of($b['value'] ?? '0')->compareTo(BigDecimal::of($a['value'] ?? '0')));
 
         return array_slice($result, 0, $limit);
