@@ -411,7 +411,7 @@ class _PanelScreenState extends State<PanelScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.panel.name(arabic)),
+        title: ScreenTitle(widget.panel.name(arabic)),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: AsyncView<AnalysisResult>(

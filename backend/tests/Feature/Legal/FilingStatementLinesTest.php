@@ -84,7 +84,7 @@ final class FilingStatementLinesTest extends TestCase
         $this->decideWaiting(LegalTaxonomy::class, $taxonomy);
         $this->callAs($this->owner, 'PUT', self::FILINGS.'/'.$filing.'/answers', ['answers' => ['D1' => '12.500']])->assertOk();
 
-        $validation = $this->made($filing, 'xbrl', $taxonomy)->assertCreated()->json('data.validation');
+        $validation = $this->made($filing, 'xbrl', $taxonomy)->assertCreated()->json('data.documents.0.validation');
         self::assertSame([FilingChecks::NOT_VALIDATED, [], ['L6']], [$validation['outcome'], $validation['findings'], array_column($validation['left_out'], 'key')]);
 
         $document = new \DOMDocument;

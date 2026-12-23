@@ -58,7 +58,8 @@ final class WorkbookReader implements Reader
 
     public function version(): string
     {
-        return '1';
+        // 2: says so where a cell is longer than what is kept of one.
+        return '2';
     }
 
     public function read(string $path, string $extension): Extraction
@@ -194,6 +195,10 @@ final class WorkbookReader implements Reader
             $out[] = $this->scalar($cell->getValue());
         }
 
+        // A long note in a cell is kept as its beginning, which is not all of it.
+        $cut = $cut || array_any($out, static fn (string $cell): bool => mb_strwidth($cell) > Text::OF_A_CELL);
+        $out = array_map(static fn (string $cell): string => mb_strimwidth($cell, 0, Text::OF_A_CELL, '…'), $out);
+
         return [$out, $cut, $formulas];
     }
 
@@ -211,7 +216,7 @@ final class WorkbookReader implements Reader
             default => '',
         };
 
-        return mb_strimwidth(str_replace(['|', "\n", "\r"], [' ', ' ', ' '], trim($text)), 0, 200, '…');
+        return str_replace(['|', "\n", "\r"], [' ', ' ', ' '], trim($text));
     }
 
     /**

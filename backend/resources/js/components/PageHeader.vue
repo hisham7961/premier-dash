@@ -1,8 +1,9 @@
 <script setup>
 /* Title, the scope and date pills, and whatever the page wants beside them. */
-import { onBeforeUnmount, watchEffect } from 'vue';
+import { useRoute } from 'vue-router';
 import DateRangePill from './DateRangePill.vue';
 import ScopePill from './ScopePill.vue';
+import { tabShown, useWindowName } from '../composables/useWindowName.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -14,15 +15,11 @@ const props = defineProps({
 });
 defineEmits(['open-filters']);
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const route = useRoute();
 
-/* The window is called after its page: with one name for all of them nobody finds a page again among open windows or in the history. */
-watchEffect(() => {
-    if (typeof document !== 'undefined') document.title = [props.title, t('app.name')].join(locale.value === 'ar' ? '، ' : ', ');
-});
-onBeforeUnmount(() => {
-    document.title = t('app.name');
-});
+/* A record's own name says little among open windows, so what it is follows it. */
+useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.keys(route.params).length > 0 ? t(route.meta.label) : null]);
 </script>
 
 <template>

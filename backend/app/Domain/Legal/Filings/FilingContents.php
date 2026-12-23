@@ -10,6 +10,7 @@ use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Tax\PositionAbroad;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Money\Money;
+use App\Domain\Support\CanonicalJson;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
@@ -74,13 +75,44 @@ final class FilingContents
             static fn (FormField $field): ?string => $field->source === FormField::FACT ? $field->from : null,
             array_map(FormField::read(...), $filing->form?->fields ?? []),
         );
-        $beside = match (true) {
+
+        return array_filter([...$facts, ...self::factsBeside($writtenIn)], FilingFacts::isATaxNumber(...)) !== [];
+    }
+
+    /**
+     * A digest of what is on record about the entity and stands in a document beside the lines: its name,
+     * and whatever number or name a taxonomy or the authority's own layout asks for.
+     */
+    public static function besideTheLines(LegalFiling $filing, LegalTaxonomy|LegalFormLayout|null $writtenIn): string
+    {
+        $facts = array_values(array_unique([
+            ...self::factsBeside($writtenIn),
+            // A table and an instance say whose they are. A layout says what it asks for and nothing else.
+            ...($writtenIn instanceof LegalFormLayout ? [] : ['entity.name', 'entity.name_ar']),
+        ]));
+        sort($facts);
+
+        return CanonicalJson::digest(array_map(static fn (string $fact): array => [$fact, FilingFacts::value($fact, $filing)], $facts));
+    }
+
+    /** Whether any of that changed since the document was made. */
+    public static function movedBeside(LegalFiling $filing, LegalFilingArtifact $document): bool
+    {
+        $writtenIn = $document->taxonomy ?? $document->layout;
+        $kept = $document->made_from['beside'] ?? null;
+
+        // One from before this was kept cannot say so, and is made again where it asked for any of it.
+        return $kept === null ? self::factsBeside($writtenIn) !== [] : $kept !== self::besideTheLines($filing, $writtenIn);
+    }
+
+    /** @return list<string> what is on record about the entity that a taxonomy or a layout asks for beside the form */
+    private static function factsBeside(LegalTaxonomy|LegalFormLayout|null $writtenIn): array
+    {
+        return array_values(match (true) {
             $writtenIn instanceof LegalTaxonomy => $writtenIn->mappings()->pluck('entity_identifier')->map(static fn ($one): string => TaxonomyLibrary::factNamed((string) $one))->all(),
             $writtenIn instanceof LegalFormLayout => array_column(array_filter($writtenIn->places, static fn (array $place): bool => $place['source'] === LayoutPlace::FACT), 'from'),
             default => [],
-        };
-
-        return array_filter([...$facts, ...$beside], FilingFacts::isATaxNumber(...)) !== [];
+        });
     }
 
     private function form(LegalFiling $filing, LegalFormDefinition $form): FilingContent

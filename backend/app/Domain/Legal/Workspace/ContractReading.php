@@ -30,6 +30,8 @@ final readonly class ContractReading
 
     public const SET_ASIDE = 'set_aside_by_a_scanner';
 
+    public const AWAITS_A_SCAN = 'its_file_waits_for_a_scanner';
+
     public const A_DRAFT = 'it_is_a_draft';
 
     /** @var array<string, array{en: string, ar: string}> */
@@ -39,6 +41,7 @@ final readonly class ContractReading
         self::NOT_READ => ['en' => 'Nothing has been read from this contract yet, so there are no clauses to review.', 'ar' => 'لم يُقرأ شيء من هذا العقد بعد، فلا بنود لمراجعتها.'],
         self::A_DRAFT => ['en' => 'This is the draft of a contract, which nobody has signed. Its clauses are on the draft\'s own page.', 'ar' => 'هذه مسودة عقد لم يوقّعه أحد، وبنودها في صفحة المسودة.'],
         self::SET_ASIDE => ['en' => 'A scanner set this file aside, so it was not read.', 'ar' => 'عزل الفاحص هذا الملف، فلم يُقرأ.'],
+        self::AWAITS_A_SCAN => ['en' => 'This file is waiting for the virus check. Its clauses can be reviewed once that is done.', 'ar' => 'هذا الملف بانتظار فحص الفيروسات، ويمكن مراجعة بنوده بعد انتهائه.'],
     ];
 
     public function __construct(private LegalEntityContext $entities, private CompanyContext $companies) {}
@@ -65,6 +68,7 @@ final readonly class ContractReading
             $document->classification !== DocumentCategory::CONTRACT => self::NOT_A_CONTRACT,
             $document->isADraft() => self::A_DRAFT,
             $document->attachment?->isQuarantined() === true => self::SET_ASIDE,
+            $document->attachment?->awaitsAScan() === true => self::AWAITS_A_SCAN,
             $document->latestExtraction === null => self::NOT_READ,
             default => null,
         };

@@ -57,6 +57,7 @@ class _SecretFieldState extends State<SecretField> {
       errorText: widget.error,
       errorMaxLines: 3,
       suffixIcon: IconButton(
+        tooltip: Strings.of(context)(_covered ? 'auth.showPassword' : 'auth.hidePassword'),
         onPressed: () => setState(() => _covered = !_covered),
         icon: UprightIcon(_covered ? Icons.visibility_outlined : Icons.visibility_off_outlined),
       ),

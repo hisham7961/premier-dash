@@ -821,15 +821,13 @@ class _StockScreenState extends State<StockScreen> {
                     // label existed those rows read as duplicates of one another — the first
                     // of the owner's four complaints, on the screen he was looking at. A
                     // `Row` and not a `Wrap`: the chip has a ceiling of its own and the rest
-                    // of the line takes what is left, so a long shelf name ellipsises instead
-                    // of pushing the chip off the card.
+                    // of the line takes what is left, so a long shelf name goes on below
+                    // instead of pushing the chip off the card.
                     if (widget.filters case final controller?)
                       ...companyRowChip(controller, row.companyId),
                     Expanded(
                       child: Text(
                         formats.facts([row.sku, row.warehouse, row.lot]),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),

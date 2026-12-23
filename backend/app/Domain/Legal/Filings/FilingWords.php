@@ -135,6 +135,7 @@ final class FilingWords
         'place_overlaps' => ['"{of}" begins before the place in front of it ends.', 'يبدأ "{of}" قبل أن ينتهي الموضع الذي يسبقه.'],
         'place_past_the_end' => ['"{of}" goes past the end of its record.', 'يتجاوز "{of}" نهاية السطر.'],
         'place_filled_with_one_character' => ['"{of}" is filled up with one character, not with several.', 'يُملأ الباقي من "{of}" بحرف واحد لا بأكثر.'],
+        'place_filling_changes_the_number' => ['What fills the rest of "{of}" would be read as part of the number. Put the number on the right with noughts before it, or fill the rest with spaces.', 'ما يملأ الباقي من "{of}" سيُقرأ جزءاً من الرقم. اجعل الرقم في اليمين تسبقه الأصفار، أو املأ الباقي بمسافات.'],
         'namespace_prefix_not_readable' => ['"{of}" cannot be the prefix of a namespace.', 'لا يصلح "{of}" بادئةً لمساحة أسماء.'],
         'namespace_named_twice' => ['The prefix "{of}" stands for two namespaces.', 'تدل البادئة "{of}" على مساحتي أسماء.'],
         'namespace_without_an_address' => ['Write the address of the namespace with the prefix "{of}", without spaces.', 'اكتب عنوان مساحة الأسماء ذات البادئة "{of}" بلا مسافات.'],
@@ -158,6 +159,7 @@ final class FilingWords
         // A filing put into such a layout.
         'layout_needs' => ['The layout asks for "{of}", and there is nothing to write there.', 'يطلب التنسيق "{of}"، ولا يوجد ما يُكتب فيه.'],
         'layout_has_no_room' => ['What belongs in "{of}" is longer than the layout allows.', 'ما يخص "{of}" أطول مما يسمح به التنسيق.'],
+        'layout_filling_changes_the_number' => ['The layout fills the rest of "{of}" in a way that would change the number. A new version of the layout has to put this right.', 'يملأ التنسيق الباقي من "{of}" بما يغيّر الرقم. يلزم إصدار جديد من التنسيق يصحّح ذلك.'],
         'layout_would_round' => ['The amount for "{of}" has more decimals than the layout writes, and the layout does not say how to round it.', 'في مبلغ "{of}" منازل عشرية أكثر مما يكتبه التنسيق، ولا يبيّن التنسيق طريقة تقريبه.'],
         'layout_takes_no_minus' => ['The amount for "{of}" is below nought, and the layout takes none there.', 'مبلغ "{of}" سالب، والتنسيق لا يقبل ذلك في هذا الموضع.'],
         'layout_lacks_a_character' => ['What belongs in "{of}" has a character the file cannot hold.', 'فيما يخص "{of}" حرف لا يتسع له ترميز الملف.'],
@@ -213,6 +215,7 @@ final class FilingWords
         'address_not_public' => ['The address on record is not one a public authority would use.', 'العنوان المسجَّل ليس مما تستخدمه جهة عامة.'],
         'no_connector' => ['This platform has no connection to that authority.', 'لا يوجد في هذه المنصة ربط بتلك الجهة.'],
         'no_answer' => ['The authority\'s system did not answer, so nobody knows whether it arrived. Ask the authority before trying again.', 'لم يردّ نظام الجهة، فلا يُعرف إن كان الإقرار قد وصل. اسأل الجهة قبل المحاولة من جديد.'],
+        'earlier_sending_unanswered' => ['It was sent once before and no answer came. Find out from the authority whether it arrived and close that task. After that sending it again can be asked for.', 'أُرسل من قبل ولم يصل رد. اسأل الجهة هل وصل وأغلق تلك المهمة، وبعدها يمكن طلب إرساله من جديد.'],
         'not_sent_from_here' => ['It was not sent from this platform, so there is no system to ask about it.', 'لم يُرسل من هذه المنصة، فلا يوجد نظام يُسأل عنه.'],
         'no_reference_to_ask_about' => ['The authority gave no number to ask about it by.', 'لم تعطِ الجهة رقماً يُستفسر به عنه.'],
         'asked_and_not_answered' => ['The authority\'s system did not answer. What became of the filing is still not known.', 'لم يردّ نظام الجهة، ولا يزال مصير الإقرار غير معروف.'],

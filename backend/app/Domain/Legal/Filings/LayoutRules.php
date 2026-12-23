@@ -334,6 +334,7 @@ final class LayoutRules
             $under !== [] ? 'place_overlaps:'.$called : null,
             $record['length'] !== null && $place->position + $place->width - 1 > $record['length'] ? 'place_past_the_end:'.$called : null,
             mb_strlen($place->filling) !== 1 ? 'place_filled_with_one_character:'.$called : null,
+            $this->wouldChangeANumber($place) ? 'place_filling_changes_the_number:'.$called : null,
         ]));
     }
 
@@ -424,6 +425,29 @@ final class LayoutRules
 
         return $place->source === LayoutPlace::EACH_VALUE
             || ($place->source === LayoutPlace::FIELD && $field !== null && FormField::isAnAmount($field->type, $field->source));
+    }
+
+    /**
+     * Whether what fills the rest of a place would be read as part of the number in it. Noughts before a
+     * number leave it what it is, and after it they make it ten times as large with each one.
+     */
+    public function wouldChangeANumber(LayoutPlace $place): bool
+    {
+        return $this->kind === LegalFormLayout::FIXED && $this->takesANumber($place)
+            && ($place->filling === '0' ? $place->align !== LayoutPlace::RIGHT : preg_match('/^[1-9٠-٩+\-.,٫٬]$/u', $place->filling) === 1);
+    }
+
+    /** Whether figures can stand here: an amount, a count, a number somebody was given, or one that was typed. */
+    private function takesANumber(LayoutPlace $place): bool
+    {
+        $field = $this->fields[(string) $place->from] ?? null;
+
+        return match ($place->source) {
+            LayoutPlace::EACH_VALUE, LayoutPlace::COUNT, LayoutPlace::NUMBER => true,
+            LayoutPlace::FIELD => $field !== null && ! ($field->source === FormField::FACT && FilingFacts::isAName($field->from)),
+            LayoutPlace::FACT => ! FilingFacts::isAName($place->from),
+            default => false,
+        };
     }
 
     /** A text that is cut is still that text. An amount, a day or a number that is cut is another one. */

@@ -152,15 +152,11 @@ final class Attachments
      */
     public function storeMadeForLegalEntity(int $legalEntityId, User $user, array $companyIds, string $name, string $bytes): AiAttachment
     {
-        $path = (string) tempnam(sys_get_temp_dir(), 'premier-made-');
+        return TemporaryFolder::during(function (string $folder) use ($legalEntityId, $user, $companyIds, $name, $bytes): AiAttachment {
+            file_put_contents($folder.'/made', $bytes);
 
-        try {
-            file_put_contents($path, $bytes);
-
-            return $this->storeForLegalEntity($legalEntityId, $user, $companyIds, new UploadedFile($path, $name, null, null, true));
-        } finally {
-            @unlink($path);
-        }
+            return $this->storeForLegalEntity($legalEntityId, $user, $companyIds, new UploadedFile($folder.'/made', $name, null, null, true));
+        });
     }
 
     /**

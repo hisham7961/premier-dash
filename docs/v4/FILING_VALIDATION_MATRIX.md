@@ -142,12 +142,13 @@ A `statement` has no typed lines. A figure it needs and cannot work out stops th
 | It is a public https address | `address_not_public` |
 | There is a connection to it (`FilingConnectors`; none is registered) | `no_connector` |
 | The filing is approved on the document it has now | `not_approved`, `held_by_…`, `approval_not_standing` |
+| No earlier sending of it stands without an answer: the task to find out whether it arrived is closed | `earlier_sending_unanswered` |
 | This sending is approved: this file to this address (`legal.filing.submit_external`) | `sending_not_approved` |
 | The file in storage is still the one that was approved | `held_by_document`, and as it leaves `file_not_as_approved` |
 
 - The approval names who gave it, is good for one sending within 24 hours, and is spent before the file leaves.
 - It is tried once and never again by itself. Only a person can send. A schedule or the assistant is turned away. The address for other acts outside (`OutwardController`) cannot send a filing: there one is always stopped, with `approval_missing`.
-- With no answer, nobody knows whether it arrived. The filing is not called submitted, and whoever sent it gets a task to find out.
+- With no answer, nobody knows whether it arrived. The filing is not called submitted, and whoever sent it gets a task to find out. Until that task is closed it cannot be sent again, and whoever approves a second sending is shown the day of the first.
 - `submitted` is written only from what the authority's system answered, which is kept as it came. A connection has to fail where there was no answer, because the platform does not judge what is in one.
 - An acknowledgement is not an acceptance. `accepted` takes a decision, and an answer the platform does not know is recorded as nothing (`answer_not_understood`).
 

@@ -1,8 +1,7 @@
 /// What the pages about places and rules share on a handset: how a state is colored, the way a
 /// version still has to go, what a rule asks as sentences under sentences, and its cases.
 ///
-/// Everything here is read. A rule is written and put in force at a computer, and a step that waits
-/// says whose it is.
+/// A step that waits says whose it is, and is taken from here by whoever that is.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +15,7 @@ import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
+import '../../widgets/states.dart' show SectionedPage;
 import 'act_sheet.dart';
 import 'jurisdiction_screen.dart';
 import 'legal_modules.dart';
@@ -111,13 +111,29 @@ class Caution extends StatelessWidget {
 
 /// The way a version takes to force: every step, who did it and when, and what the next one asks.
 ///
-/// Approving is the one step that is taken on this phone, on the page of approvals.
+/// What the next step takes stands under the steps, and only for somebody whose step it is. Everybody
+/// else is told what it waits for and whose it is. Approving is on the page of approvals.
 class PathCard extends StatelessWidget {
-  const PathCard({super.key, required this.desk, required this.title, required this.path});
+  const PathCard({
+    super.key,
+    required this.desk,
+    required this.title,
+    required this.path,
+    this.acts = const {},
+    this.others = const [],
+    this.done,
+  });
 
   final Desk desk;
   final String title;
   final Json path;
+
+  /// What does each step, by its code.
+  final Map<String, RecordAct> acts;
+
+  /// What else can be done about the version, whatever step it is at.
+  final List<RecordAct?> others;
+  final Future<void> Function(Object answer)? done;
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +142,21 @@ class PathCard extends StatelessWidget {
     final colors = PremierColors.of(context);
     final next = mapOrNull(path['next']);
     final mine = next != null && (desk.auth.user?.can('${next['permission']}') ?? false);
+
+    final offered = [if (mine) acts[next['step']], ...others].nonNulls.toList();
+    final foot = [
+      if (!desk.fromOutside) ...[
+        if (next?['step'] == 'approved')
+          LinkText(
+            strings('legal.shared.openApprovals'),
+            onTap: () async {
+              await openPage<void>(context, LegalModule.approvals.screen(desk.auth, desk.filters));
+              if (context.mounted) await SectionedPage.refresh(context);
+            },
+          ),
+        if (offered.isNotEmpty) ActRow(offered, done: done),
+      ],
+    ];
 
     return Panel(
       title: title,
@@ -154,17 +185,9 @@ class PathCard extends StatelessWidget {
             ],
           ),
       ],
-      foot: next == null
+      foot: foot.isEmpty
           ? null
-          : desk.fromOutside
-          ? null
-          : next['step'] == 'approved'
-          ? LinkText(
-              strings('legal.shared.openApprovals'),
-              onTap: () =>
-                  openPage<void>(context, LegalModule.approvals.screen(desk.auth, desk.filters)),
-            )
-          : ProseText(strings('legal.law.atADesk'), style: theme.textTheme.bodySmall),
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: foot),
     );
   }
 

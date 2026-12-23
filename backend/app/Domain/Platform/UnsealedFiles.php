@@ -86,17 +86,15 @@ final class UnsealedFiles
         $disk = Storage::disk((new AiAttachment)->disk());
         $found = 0;
 
-        foreach (self::ARRIVED_IN as $folder) {
-            foreach ($this->unnamed($disk, $folder, 'ai_attachments', 'path') as $path) {
-                $stored = (string) $disk->get($path);
+        foreach ($this->arrivedInNoRecord() as $path) {
+            $stored = (string) $disk->get($path);
 
-                if (AiAttachment::unsealed($stored) === null) {
-                    $found += ! $write || $this->replace($disk, $path, AiAttachment::seal($stored)) ? 1 : 0;
-                }
+            if (AiAttachment::unsealed($stored) === null) {
+                $found += ! $write || $this->replace($disk, $path, AiAttachment::seal($stored)) ? 1 : 0;
             }
         }
 
-        foreach ($this->unnamed(Storage::disk(ReportExport::disk()), self::MADE_IN, 'report_exports', 'file_path') as $path) {
+        foreach ($this->madeInNoRecord() as $path) {
             $file = KeptFile::on(ReportExport::disk(), $path);
 
             if ($file?->isSealed() === false) {
@@ -105,6 +103,20 @@ final class UnsealedFiles
         }
 
         return $found;
+    }
+
+    /** @return list<string> files where those that arrived are kept, which no row names */
+    public function arrivedInNoRecord(): array
+    {
+        $disk = Storage::disk((new AiAttachment)->disk());
+
+        return array_merge(...array_map(fn (string $folder): array => $this->unnamed($disk, $folder, 'ai_attachments', 'path'), self::ARRIVED_IN));
+    }
+
+    /** @return list<string> files where those the platform made are kept, which no row names */
+    public function madeInNoRecord(): array
+    {
+        return $this->unnamed(Storage::disk(ReportExport::disk()), self::MADE_IN, 'report_exports', 'file_path');
     }
 
     private function sealOriginal(int $id): ?string
@@ -168,7 +180,7 @@ final class UnsealedFiles
     }
 
     /** Beside it, read back, and then under its name, so that a whole file lies there at every moment. */
-    private function replace(Filesystem $disk, string $path, string $sealed): bool
+    public function replace(Filesystem $disk, string $path, string $sealed): bool
     {
         $beside = $path.'.new';
 

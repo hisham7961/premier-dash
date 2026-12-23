@@ -221,8 +221,8 @@ final class AttachmentView
             'unread' => [
                 ...self::notRead($attachment, $arabic),
                 ...! $attachment->truncated ? [] : [$arabic
-                    ? 'قُرئ الجزء الأول فقط لأن الملف طويل جداً.'
-                    : 'Only the first part was read, because the file is very long.'],
+                    ? 'لم يُقرأ كل ما في الملف: هو أطول مما يُحفظ منه هنا، أو فيه ما لا يمكن فتحه.'
+                    : 'Not all of the file was read: it is longer than what is kept of one here, or something in it cannot be opened.'],
             ],
             'remarks' => self::remarks($attachment, $arabic),
             'scan' => self::scan($attachment, $arabic),
@@ -279,8 +279,8 @@ final class AttachmentView
             ...self::attempts($attachment, $arabic),
             ...self::notRead($attachment, $arabic),
             ...! $attachment->truncated ? [] : [$arabic
-                ? 'هذا الملف أطول مما قُرئ منه، والجواب يغطّي الجزء المقروء فقط.'
-                : 'This file is longer than what was read; an answer covers only the part that was.'],
+                ? 'في هذا الملف أكثر مما قُرئ منه، والجواب يغطّي الجزء المقروء فقط.'
+                : 'There is more in this file than was read; an answer covers only the part that was.'],
             ...self::remarks($attachment, $arabic),
         ];
     }
@@ -324,9 +324,9 @@ final class AttachmentView
 
         if (($pages = $seen->notLookedAt) !== []) {
             $out[] = $arabic
-                ? 'لا يكاد يوجد نصّ يمكن تحديده في '.PagesInWords::ar($pages).'. وما كان فيها من صور لم يُقرأ، إذ لا توجد هنا خدمة للتعرّف على النصوص.'
-                : 'There is hardly any text to select on '.PagesInWords::en($pages).'. What is there as a picture was not read, because there is no '
-                    .'text recognition here.';
+                ? 'لم يُقرأ كل ما في '.PagesInWords::ar($pages).'. ما لم يُقرأ صورة، أو محفوظ بطريقة لا يمكن فتحها هنا. ارجع إلى الملف نفسه.'
+                : 'Not everything on '.PagesInWords::en($pages).' was read. What is missing is a picture, or packed in a way that cannot be opened '
+                    .'here. Look it up in the file itself.';
         }
 
         return $out;

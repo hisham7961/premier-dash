@@ -128,6 +128,60 @@ final class LayoutFillTest extends TestCase
         );
     }
 
+    /** @return iterable<string, array{0: array<string, mixed>, 1: bool}> what fills a place with a number in it, and whether that is refused */
+    public static function fillings(): iterable
+    {
+        yield 'noughts after it' => [['filling' => '0'], true];
+        yield 'noughts before it' => [['filling' => '0', 'align' => 'right'], false];
+        yield 'another digit before it' => [['filling' => '1', 'align' => 'right'], true];
+        yield 'a minus before it' => [['filling' => '-', 'align' => 'right'], true];
+        yield 'spaces after it' => [[], false];
+        yield 'stars before it' => [['filling' => '*', 'align' => 'right'], false];
+    }
+
+    /** @param  array<string, mixed>  $how */
+    #[Test]
+    #[DataProvider('fillings')]
+    public function what_fills_a_place_never_changes_the_number_in_it(array $how, bool $refused): void
+    {
+        $places = [['key' => 'amount', 'name' => 'Amount', 'source' => 'field', 'from' => 'B1', 'record' => 'one', 'position' => 1, 'width' => 12, ...$how]];
+        $rules = LayoutRules::of(self::layout(LegalFormLayout::FIXED, ['records' => [['key' => 'one', 'name' => 'One', 'type' => '']]], $places));
+
+        self::assertSame($refused ? ['place_filling_changes_the_number:amount'] : [], array_map(static fn (string $one): string => str_replace('Amount', 'amount', $one), $rules->problems()));
+        // One approved before that was refused writes no file either.
+        self::assertSame($refused ? ['layout_filling_changes_the_number:Amount'] : [], self::laidOut($places, ['B1' => '45.000'])[1]);
+        // Where the number fills its place there is nothing to add.
+        self::assertSame([], self::laidOut([[...$places[0], 'width' => 6]], ['B1' => '45.000'])[1]);
+    }
+
+    /** A name may be cut in a record that is written for each field. A number that stands in the same place may not. */
+    #[Test]
+    public function a_number_on_record_is_not_cut_where_it_is_repeated(): void
+    {
+        $line = static fn (string $key, string $from, string $value): FilingLine => new FilingLine(
+            key: $key, label: $key, labelAr: $key, type: FormField::TEXT, state: FilingLine::FILLED, source: FormField::FACT, from: $from, required: false, value: $value, currency: null,
+        );
+        $layout = self::layout(LegalFormLayout::FIXED, ['characters' => 'ascii', 'records' => [['key' => 'one', 'name' => 'One', 'type' => '', 'each' => ['text']]]], [
+            ['key' => 'value', 'name' => 'Value', 'source' => 'each_value', 'record' => 'one', 'position' => 1, 'width' => 12, 'cut' => true],
+        ]);
+        $written = static fn (FilingLine ...$lines): array => LaidOutFilings::of($layout, new FilingContent(kind: LegalFilingArtifact::FORM, lines: $lines, currency: 'XTS', ruleVersionIds: []), static fn (): ?string => null);
+
+        [$file, $problems] = $written($line('A1', 'entity.name', 'An invented company'));
+        self::assertSame([[], ['An invented ']], [$problems, $file->lines]);
+        self::assertSame(['layout_has_no_room:Value'], $written($line('A2', 'entity.tax_identification_number', '100200300400500'))[1]);
+
+        // Whoever approves the layout is told before any number is on record.
+        $field = static fn (string $from): array => ['key' => 'A1', 'label' => 'A1', 'label_ar' => 'A1', 'type' => FormField::TEXT, 'source' => FormField::FACT, 'from' => $from, 'required' => false];
+        $previewed = static function (string $from) use ($layout, $field): array {
+            $layout->effective_from = '2026-01-01';
+            $layout->setRelation('form', (new LegalFormDefinition)->forceFill(['fields' => [$field($from)]]));
+
+            return LaidOutFilings::preview($layout, 'A layout with invented figures')[1];
+        };
+        self::assertSame(['layout_has_no_room:Value'], $previewed('entity.tax_identification_number'));
+        self::assertSame([], $previewed('entity.name'));
+    }
+
     /**
      * One record in plain letters, with these places in it.
      *

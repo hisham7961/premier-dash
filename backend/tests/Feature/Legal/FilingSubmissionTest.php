@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Filings\FilingConnectors;
@@ -20,6 +22,7 @@ use App\Models\LegalFiling;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
 use App\Models\LegalTaxonomy;
+use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
@@ -532,8 +535,37 @@ final class FilingSubmissionTest extends TestCase
 
         // And the approval was spent. Trying again is a new decision, taken by somebody who knows.
         StandInConnector::$answers = true;
-        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/submit')->assertUnprocessable()->assertJsonPath('problems', ['sending_not_approved']);
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/submit')->assertUnprocessable()->assertJsonPath('problems', ['earlier_sending_unanswered', 'sending_not_approved']);
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/external-approval')->assertUnprocessable()->assertJsonPath('problems', ['earlier_sending_unanswered']);
         self::assertSame([], StandInConnector::$received);
+
+        // Somebody found out and closed the task. Whoever decides now is told of the first sending.
+        $task = Task::query()->withoutGlobalScopes()->where('kind', Task::OUTWARD_ANSWER)->sole();
+        $task->forceFill(['state' => Task::DONE, 'completed_at' => now(), 'completed_by' => $this->owner->id])->save();
+        $asked = $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/external-approval')->assertCreated();
+        $waiting = $this->waitingOn(LegalFiling::class, $id);
+        self::assertSame(now()->toDateString(), $waiting->payload['sent_without_an_answer_on'] ?? null);
+        self::assertContains('Sent before, with no answer', data_get($this->callAs($this->signatory(), 'GET', '/api/v1/legal/approvals/'.$waiting->id)->assertOk()->json(), 'data.summary.*.label.en') ?? []);
+        self::assertSame(201, $asked->status());
+        $this->decideWaiting(LegalFiling::class, $id);
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/submit')->assertCreated();
+        self::assertCount(1, StandInConnector::$received);
+    }
+
+    /** Both had the page open before either had written anything. */
+    #[Test]
+    public function two_people_who_record_the_same_hand_in_record_it_once(): void
+    {
+        $id = $this->approvedFiling();
+        [$one, $other] = [LegalFiling::query()->withoutGlobalScopes()->findOrFail($id), LegalFiling::query()->withoutGlobalScopes()->findOrFail($id)];
+        $record = fn (LegalFiling $filing, string $number): array => app(CompanyContext::class)->runOver([(int) $this->company->id], fn (): array => app(LegalEntityContext::class)->runOnly(
+            (int) $this->entity->id,
+            fn (): array => app(FilingSubmissions::class)->record($filing, ['submitted_at' => now()->toIso8601String(), 'submission_reference' => $number], $this->owner),
+        ));
+
+        self::assertSame([], $record($one, 'FX-1')[1]);
+        self::assertSame([null, ['already_filed']], $record($other, 'FX-2'));
+        self::assertSame('FX-1', LegalFilingSubmission::query()->withoutGlobalScopes()->where('legal_filing_id', $id)->sole()->submission_reference);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────────────

@@ -101,7 +101,7 @@ const finished = computed(() => {
   <div class="work" :class="{ 'work--named': named }">
     <div class="work__what">
       <p class="work__title" :class="{ 'work__title--withheld': item.is_title_withheld }">
-        <router-link v-if="item.link" :to="item.link"><bdi>{{ title }}</bdi></router-link>
+        <router-link v-if="openable(item.link)" :to="item.link"><bdi>{{ title }}</bdi></router-link>
         <bdi v-else>{{ title }}</bdi>
       </p>
       <p class="work__line">{{ isolateFigures(about) }}</p>

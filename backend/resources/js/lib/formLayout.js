@@ -7,6 +7,9 @@
  */
 import { FACTS_THAT_ARE_DAYS } from './formDefinition.js';
 
+/** The other facts are numbers and codes. */
+const FACTS_THAT_ARE_NAMES = ['entity.name', 'entity.name_ar'];
+
 export const KINDS = ['xml', 'fixed', 'sheet'];
 export const SHEETS = ['csv', 'xlsx'];
 export const SEPARATORS = ['comma', 'semicolon', 'tab', 'bar'];
@@ -154,6 +157,13 @@ export function boxesOfPlace(one, place = null) {
     return { source, inside: one.kind === 'xml' ? above : undefined, after: besides(one, null, above).at(-1)?.key };
 }
 
+/** Whether what is written here is a number: an amount, a count, or one that was given to the entity. */
+function holdsANumber(one, values) {
+    const held = heldBy(one, values);
+
+    return ['count', 'number'].includes(values.source) || held.amount || (values.source === 'fact' && held.words && !FACTS_THAT_ARE_NAMES.includes(values.fact));
+}
+
 /** The whole list with the place as it was filled in, where it was asked to stand. */
 export function withPlace(one, place, { after, field, fact, counted, dropped, ...said }) {
     const written = {
@@ -162,6 +172,8 @@ export function withPlace(one, place, { after, field, fact, counted, dropped, ..
         from: { field, fact, counted }[BOX[said.source]] ?? null,
         // What only holds others has nothing of its own to miss.
         ...(said.source === 'nothing' ? { without: dropped ? 'out' : 'blank' } : {}),
+        // Noughts stand before a number. After it they would make it larger.
+        ...(one.kind === 'fixed' && said.filling === '0' && holdsANumber(one, { ...said, field, fact }) ? { align: 'right' } : {}),
     };
     const others = one.places.filter((held) => held !== place);
     // A position says itself where it stands, and an attribute stands before whatever is in its element.

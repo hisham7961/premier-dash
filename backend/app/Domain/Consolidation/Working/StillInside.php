@@ -98,7 +98,7 @@ final class StillInside
         $group = $this->rates->group();
         $over = $unsure = [];
 
-        foreach ($this->entries->setAgainstNothing() as $line) {
+        foreach ($this->entries->setAgainstNothing(CurrencyPrecision::for($group)) as $line) {
             if (isset($this->notKnown[$line['code']]) || array_diff($line['companies'], array_keys($this->taken)) !== []) {
                 continue;
             }

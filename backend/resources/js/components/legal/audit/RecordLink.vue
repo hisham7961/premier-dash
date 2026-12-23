@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 import { knownByNumber, recordPage } from '../../../lib/legalAudit.js';
 import { useFilterStore } from '../../../stores/filters.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     reference: { type: String, required: true },
@@ -20,7 +21,8 @@ const props = defineProps({
 });
 
 const filters = useFilterStore();
-const page = computed(() => recordPage(props.link));
+const opens = useOpenable();
+const page = computed(() => opens(recordPage(props.link)));
 const mono = computed(() => knownByNumber(props));
 
 function choose() {

@@ -18,7 +18,8 @@ use Carbon\CarbonImmutable;
  * contract, each saying whose words it is in and the rule it rests on where it rests on one.
  *
  * What is said here about a clause is worked out from what was there before and never taken from a
- * client: nobody can send the words of a model as their own by leaving a mark out.
+ * client: nobody can send the words of a model as their own by leaving a mark out, nor by taking them
+ * out and putting them in again.
  */
 final readonly class ContractClauses
 {
@@ -33,10 +34,12 @@ final readonly class ContractClauses
     /**
      * @param  list<array<string, mixed>>  $given  in the order they are to stand
      * @param  list<array<string, mixed>>  $before  the version this is a change of
+     * @param  list<array<string, mixed>>  $ever  the clauses of every version there was, the newest first
      * @return array{0: list<array<string, mixed>>, 1: list<string>}
      */
-    public function shaped(LegalEntity $entity, array $given, array $before, User $by): array
+    public function shaped(LegalEntity $entity, array $given, array $before, User $by, array $ever = []): array
     {
+        $claimed = array_column($given, 'key', 'key');
         $known = array_column($before, null, 'key');
         $next = 1 + max([0, ...array_map(static fn (string $key): int => (int) substr($key, 1), array_keys($known))]);
         $problems = $given === [] ? ['no_clause'] : (count($given) > Words::MOST_CLAUSES ? ['too_many_clauses'] : []);
@@ -61,6 +64,14 @@ final readonly class ContractClauses
                 $problems[] = 'clause_too_long';
             }
 
+            // The same words under no key are still in the words of whoever wrote them.
+            $from = $was ?? self::wordedByAModel($words, [...array_values($known), ...$before, ...$ever]);
+
+            if ($was === null && $from !== null && isset($known[$from['key']]) && ! isset($claimed[$from['key']])) {
+                $was = $from;
+                unset($known[$from['key']]);
+            }
+
             $rule = $was['rests_on'] ?? null;
             $asked = $clause['rule_version_id'] ?? null;
 
@@ -72,20 +83,36 @@ final readonly class ContractClauses
                 $problems = $rule === null ? [...$problems, 'unknown_rule'] : $problems;
             }
 
-            $changed = $was === null || array_filter(self::WORDS, static fn (string $field): bool => ($was[$field] ?? null) !== $words[$field]) !== [];
+            $changed = $from === null || array_filter(self::WORDS, static fn (string $field): bool => ($from[$field] ?? null) !== $words[$field]) !== [];
 
             $clauses[] = [
                 'key' => $was === null ? 'c'.$next++ : (string) $was['key'],
                 ...$words,
                 'rests_on' => $rule,
-                'by' => $changed ? Words::BY_PERSON : (string) $was['by'],
-                'model' => $was['model'] ?? null,
+                'by' => $changed ? Words::BY_PERSON : (string) $from['by'],
+                'model' => $from['model'] ?? null,
                 // Whoever changes the words of a model has read them, and they are that person's now.
-                'taken_over' => $changed && ($was['by'] ?? null) === Words::BY_MODEL ? self::takenOverBy($by) : $was['taken_over'] ?? null,
+                'taken_over' => $changed && ($from['by'] ?? null) === Words::BY_MODEL ? self::takenOverBy($by) : $from['taken_over'] ?? null,
             ];
         }
 
         return $problems === [] ? [$clauses, []] : [[], array_values(array_unique($problems))];
+    }
+
+    /**
+     * A clause a model worded that says exactly this, if there was one. Its heading is not its words.
+     *
+     * @param  array<string, string|null>  $words
+     * @param  list<array<string, mixed>>  $clauses
+     * @return array<string, mixed>|null
+     */
+    private static function wordedByAModel(array $words, array $clauses): ?array
+    {
+        return $words['text'] === null && $words['text_ar'] === null ? null : array_find(
+            $clauses,
+            static fn (array $one): bool => ($one['model'] ?? null) !== null
+                && ($one['text'] ?? null) === $words['text'] && ($one['text_ar'] ?? null) === $words['text_ar'],
+        );
     }
 
     /**

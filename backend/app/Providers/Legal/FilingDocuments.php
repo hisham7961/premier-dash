@@ -351,6 +351,8 @@ final class FilingDocuments
                     'layout' => $layout === null ? null : ['id' => (int) $layout->id, 'code' => $layout->code, 'version' => $layout->version],
                     'rule_version_ids' => $content->ruleVersionIds,
                     'figures' => $content->figures(),
+                    // What is on record and stands beside the lines, so that a later correction of it is noticed.
+                    'beside' => FilingContents::besideTheLines($filing, $taxonomy ?? $layout),
                     'carries' => $export->filters['carries'] ?? [],
                 ],
                 'created_by' => $by->id,

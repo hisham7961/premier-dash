@@ -9,12 +9,16 @@ use App\Domain\Ai\Attachments\Kinds;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Attachments\Readers\PdfReader;
+use App\Domain\Ai\Attachments\Readers\Text;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
+use App\Domain\Ai\Attachments\Recognition\PicturesOfPages;
 use App\Models\AiAttachment;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use ZipArchive;
@@ -638,6 +642,66 @@ final class AttachmentReaderTest extends TestCase
     // ─── Fixture builders ─────────────────────────────────────────────────────────────────
 
     /** @param array<int, string> $objects */
+    /** @return iterable<string, array{0: string, 1: callable(string): string}> ways to pack a page */
+    public static function packings(): iterable
+    {
+        yield 'in a way nobody here can unpack' => ['/LZWDecode', static fn (string $words): string => $words];
+        yield 'and one of two ways is unknown' => ['[/FlateDecode /RunLengthDecode]', static fn (string $words): string => (string) gzcompress($words)];
+    }
+
+    #[Test]
+    #[DataProvider('packings')]
+    public function a_page_that_cannot_be_opened_is_named_and_the_file_is_not_read_whole(string $filter, callable $packed): void
+    {
+        $font = '/Resources << /Font << /F1 7 0 R >> >>';
+        $said = static fn (string $words): string => 'BT /F1 12 Tf 50 700 Td ('.$words.') Tj ET';
+        $path = $this->write('agreement.pdf', $this->pdf([
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
+            3 => '<< /Type /Page /Parent 2 0 R '.$font.' /Contents 5 0 R >>',
+            4 => '<< /Type /Page /Parent 2 0 R '.$font.' /Contents 6 0 R >>',
+            5 => $this->pdfStream('', $said('The fee of this invented agreement is forty a month.')),
+            6 => $this->pdfStream('/Filter '.$filter, $packed($said('The fee is ninety from the second year.'))),
+            7 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ]));
+
+        $read = $this->reader()->extract($path, Kinds::PDF, 'pdf');
+
+        $this->assertStringContainsString('forty a month', (string) $read->text);
+        $this->assertStringNotContainsString('ninety', (string) $read->text);
+        $this->assertSame([2], $read->summary[PicturesOfPages::BARE] ?? null);
+
+        $file = (new AiAttachment)->forceFill(['state' => $read->state, 'summary' => $read->summary, 'text' => $read->text]);
+        $this->assertSame([2], OnRecord::of($file)->unread());
+        $this->assertStringContainsString('page 2', implode(' ', OnRecord::of($file)->toAModel()));
+    }
+
+    #[Test]
+    public function a_long_file_is_given_out_to_its_last_line(): void
+    {
+        $lines = array_map(static fn (int $nth): string => 'Line '.$nth.' of an invented contract, with some words to make it long enough.', range(1, 2000));
+        [$text] = Text::cap(implode("\n", $lines), Limits::storedCharacters());
+
+        $parts = Text::parts($text, Limits::modelCharacters());
+
+        $this->assertGreaterThan(6, count($parts));
+        $this->assertSame($lines, explode("\n", implode("\n", $parts)));
+    }
+
+    #[Test]
+    public function a_table_longer_than_what_is_kept_says_that_it_was_cut(): void
+    {
+        $rows = array_map(static fn (int $nth): string => 'INV-'.$nth.',"'.str_repeat('note ', 30).'"', range(1, 2000));
+        $read = $this->reader()->extract($this->write('list.csv', "number,note\n".implode("\n", $rows)), Kinds::DELIMITED, 'csv');
+
+        $this->assertSame(2001, $read->rows);
+        $this->assertStringNotContainsString('INV-2000', (string) $read->text);
+        $this->assertTrue($read->truncated);
+
+        $long = $this->reader()->extract($this->write('note.csv', "number,note\n1,".str_repeat('long ', 60)), Kinds::DELIMITED, 'csv');
+        $this->assertTrue($long->truncated, 'a cell that was cut is not all of it');
+    }
+
     private function pdf(array $objects): string
     {
         $out = "%PDF-1.4\n";

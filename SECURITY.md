@@ -252,7 +252,7 @@ letters and digits alone, and one in which a passage is still found is not kept.
 - **Files that arrive.** A file is checked against its bytes, whatever its name says. Archives and files
   that carry macros are refused, and nothing in a file is ever run or followed. As delivered, no file is
   scanned for malware, and every page that shows one says so. Once ClamAV is connected, a file it has not
-  looked at opens for nobody, one it finds something in is never opened again, and somebody with
+  looked at opens for nobody, its words and copies of it included, and the assistant is given none of it. One it finds something in is never opened again, and somebody with
   `admin.decide_files` decides whether it is kept shut or destroyed. A scanner that does not answer never
   counts as clean. docs/RUNBOOK.md §10 says what it takes and how to switch it on.
 - **Photographs and scans** are read on the server by two programs, started without a shell, in an empty

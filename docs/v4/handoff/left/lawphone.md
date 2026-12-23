@@ -1,0 +1,3 @@
+- Nothing of the brief is open.
+- The lead enters the three changes to LEGAL_NAVIGATION_AND_PARITY.md that stand in reports/lawphone.md.
+- No test was run; `mobile/test/legal_rule_writing_test.dart` is new. No screen of this piece was opened on a phone.

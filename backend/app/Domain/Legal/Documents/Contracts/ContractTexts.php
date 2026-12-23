@@ -155,7 +155,7 @@ final readonly class ContractTexts
     public function save(LegalContractText $text, array $given, int $basedOn, User $by): array
     {
         return $this->change($text, $basedOn, $by, function (LegalContractTextVersion $latest) use ($text, $given, $by): array {
-            [$clauses, $problems] = $this->clauses->shaped($text->legalEntity, $given, (array) $latest->clauses, $by);
+            [$clauses, $problems] = $this->clauses->shaped($text->legalEntity, $given, (array) $latest->clauses, $by, self::everClauses($text));
 
             return $problems !== [] ? [null, $problems] : [[$clauses, (array) $latest->filled, Words::WRITTEN], []];
         });
@@ -315,6 +315,8 @@ final readonly class ContractTexts
         $paper = LegalDocument::query()->openToWhoeverAsks()
             ->where('legal_entity_id', $text->legal_entity_id)
             ->where('state', LegalDocument::ACTIVE)->where('classification', 'contract')
+            // What has passages taken out of it is not what was signed.
+            ->whereNull('redacted_from_id')
             ->find($paperId);
 
         $problems = array_values(array_filter([
@@ -347,6 +349,17 @@ final readonly class ContractTexts
             ($problems = $this->whyNot($text, (int) $latest->version, $by)) !== [] => [null, $problems],
             default => $this->papers->keep($latest->setRelation('text', $text), $by),
         };
+    }
+
+    /**
+     * Every clause of every version, the newest version first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function everClauses(LegalContractText $text): array
+    {
+        return array_merge(...$text->versions()->orderByDesc('version')->get(['id', 'clauses'])
+            ->map(static fn (LegalContractTextVersion $one): array => array_values((array) $one->clauses))->all());
     }
 
     /**

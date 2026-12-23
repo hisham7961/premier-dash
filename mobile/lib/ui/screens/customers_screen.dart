@@ -176,19 +176,19 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 child: Column(
                   children: [
                     for (final member in members)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: InkWell(
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => CustomerDetailScreen(
-                                auth: widget.auth,
-                                filters: widget.filters,
-                                id: member.id,
-                                title: member.name ?? '',
-                              ),
+                      InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => CustomerDetailScreen(
+                              auth: widget.auth,
+                              filters: widget.filters,
+                              id: member.id,
+                              title: member.name ?? '',
                             ),
                           ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -200,8 +200,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                     child: Text(
                                       isolated(member.name ?? '—'),
                                       style: Theme.of(context).textTheme.titleSmall,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   const SizedBox(width: 10),

@@ -188,12 +188,15 @@ class _Choosers extends StatelessWidget {
             initialValue: metric,
             isExpanded: true,
             decoration: InputDecoration(labelText: strings('abc.metricLabel'), isDense: true),
+            // In the list a long name goes on below. In the field there is one line for it.
+            itemHeight: null,
             items: [
               for (final choice in options.metrics)
-                DropdownMenuItem(
-                  value: choice.id,
-                  child: Text(choice.labelText(arabic), overflow: TextOverflow.ellipsis),
-                ),
+                DropdownMenuItem(value: choice.id, child: Text(choice.labelText(arabic))),
+            ],
+            selectedItemBuilder: (_) => [
+              for (final choice in options.metrics)
+                Text(choice.labelText(arabic), overflow: TextOverflow.ellipsis),
             ],
             onChanged: (value) => value == null ? null : onMetric(value),
           ),
@@ -205,12 +208,15 @@ class _Choosers extends StatelessWidget {
               isDense: true,
               helperStyle: TextStyle(color: colors.muted),
             ),
+            // In the list a long name goes on below. In the field there is one line for it.
+            itemHeight: null,
             items: [
               for (final choice in entities)
-                DropdownMenuItem(
-                  value: choice.id,
-                  child: Text(choice.labelText(arabic), overflow: TextOverflow.ellipsis),
-                ),
+                DropdownMenuItem(value: choice.id, child: Text(choice.labelText(arabic))),
+            ],
+            selectedItemBuilder: (_) => [
+              for (final choice in entities)
+                Text(choice.labelText(arabic), overflow: TextOverflow.ellipsis),
             ],
             onChanged: (value) => value == null ? null : onDimension(value),
           ),

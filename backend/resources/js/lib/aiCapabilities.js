@@ -41,8 +41,8 @@ let fetchedFor = null;
  */
 export async function loadCapabilities() {
     const auth = useAuthStore();
-    // The assistant is for people who work here.
-    if (auth.isFromOutside) return NOTHING;
+    // The assistant is for people who work here, and for those of them who may ask it.
+    if (auth.isFromOutside || !auth.can('ai.use')) return NOTHING;
 
     const reader = `${auth.user?.id ?? null}:${locale.value}`;
 
