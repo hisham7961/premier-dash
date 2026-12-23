@@ -107,6 +107,8 @@ watch(() => filters.query, () => load(), { deep: true });
 
 <template>
     <div class="page">
+        <!-- The figure is what the eye finds first. A program that reads aloud asks what page this is. -->
+        <h1 class="sr-only">{{ t('nav.dashboard') }}</h1>
         <!--
             Not drawn at all when the figure behind it could not be fetched. A hero that keeps
             its label, its scope and its date pill while the number is missing reads as a
@@ -359,6 +361,10 @@ watch(() => filters.query, () => load(), { deep: true });
  */
 .hero__value .money {
     flex-wrap: wrap;
+}
+/* The muted grey of a code is measured on a card, and this panel is dark in both themes. */
+.hero__value :deep(.money__code) {
+    color: inherit;
 }
 .hero__meta {
     display: flex;

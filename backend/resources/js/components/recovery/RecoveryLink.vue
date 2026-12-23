@@ -1,5 +1,5 @@
 <script setup>
-/* The link of one recovery, said once: whom it is for, and when it works. */
+/* The link of one recovery, said once: whom it is for, when it works, and what is told to them by voice where they choose a new password. */
 import { computed } from 'vue';
 import LinkOnce from '../legal/LinkOnce.vue';
 import { asWritten } from '../../lib/bilingual.js';
@@ -28,8 +28,42 @@ const said = computed(() => {
         note: locale.value === 'ar' ? meta.note_ar : meta.note,
     };
 });
+
+const number = computed(() => {
+    const { spoken_number: digits, spoken_note: note, spoken_note_ar: noteAr } = props.made?.meta ?? {};
+
+    return digits ? { digits, note: locale.value === 'ar' ? noteAr : note } : null;
+});
 </script>
 
 <template>
-  <LinkOnce v-bind="said" @close="$emit('close')" />
+  <LinkOnce v-bind="said" @close="$emit('close')">
+    <section v-if="number" class="number" aria-labelledby="told-by-voice">
+      <h3 id="told-by-voice" class="number__label">{{ t('recovery.link.number') }}</h3>
+      <p class="number__digits num" dir="ltr">{{ number.digits }}</p>
+      <p class="number__note">{{ number.note }}</p>
+    </section>
+  </LinkOnce>
 </template>
+
+<style scoped>
+.number {
+    display: grid;
+    gap: 6px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+}
+.number > * { margin: 0; }
+.number__label { font-size: 14px; font-weight: 600; color: var(--text); }
+.number__digits {
+    justify-self: start;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    user-select: all;
+}
+.number__note { font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+</style>

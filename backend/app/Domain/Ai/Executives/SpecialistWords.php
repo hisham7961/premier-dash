@@ -13,6 +13,7 @@ use App\Domain\Ai\Chat\Subjects;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Support\PeriodName;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\LegalEntity;
@@ -99,7 +100,7 @@ final readonly class SpecialistWords
             return $kept;
         }
 
-        $started = $this->conversations->start($by, $this->companies, $locale, (string) __('executives.conversation', ['day' => $run->created_at->toDateString()], $locale));
+        $started = $this->conversations->start($by, $this->companies, $locale, (string) __('executives.conversation', ['day' => PeriodName::day($run->created_at->toDateString(), $locale)], $locale));
         $run->forceFill(['ai_conversation_id' => (int) $started->id])->save();
 
         return $started;

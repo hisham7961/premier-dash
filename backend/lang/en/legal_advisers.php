@@ -202,6 +202,7 @@ return [
         'link_is_an_owners_to_make' => 'The account behind this link can open more than you can. Ask an owner to make the link.',
         'no_open_invitation' => 'There is no open invitation to take back.',
         'name_is_taken' => 'An account with that sign-in name or address exists already.',
+        'name_of_a_closed_account' => 'An account that was switched off has that sign-in name or address. An owner can restore it on the Users page, and the adviser is then engaged under it again. Otherwise enter another one.',
 
         // Standing.
         'not_your_own' => 'You cannot vouch for yourself.',

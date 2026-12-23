@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Analytics\Support\FirstReading;
+use App\Domain\Odoo\KeyLife;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\AccountHealth;
@@ -66,7 +67,11 @@ class OdooSyncStatus extends Command
         $this->line('Circuit:    '.$health['circuit_state'].($health['retry_at'] === null ? '' : ', asked again at '.CarbonImmutable::parse($health['retry_at'])->toDateTimeString()));
         $this->line('Verified read-only: '.($connection->verified_at?->toDateTimeString() ?? 'NO'));
         $this->line('API key:    '.($connection->api_key_last_four
-            ? "…{$connection->api_key_last_four}".($connection->api_key_expires_at ? ', expires '.$connection->api_key_expires_at->toDateString() : '')
+            ? "…{$connection->api_key_last_four}".match (KeyLife::state($connection)) {
+                KeyLife::ON_A_DAY => ', expires '.KeyLife::endsAt($connection)?->toDateString(),
+                KeyLife::NEVER => ', without an end date',
+                default => ', no end date recorded',
+            }
             : 'none installed'));
 
         $left = OdooSetupGuide::blockingSynchronisation($connection);

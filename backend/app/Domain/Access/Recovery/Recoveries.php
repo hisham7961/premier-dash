@@ -24,6 +24,10 @@ use LogicException;
  * checked. It does not sign anybody in. It lets them set up a new second factor, and then they sign in
  * where everybody does, with their password and a code from it.
  *
+ * Whoever uses the link shows with their password that it reached the right person. Where they are to
+ * choose a new one there is nothing to show it with, so the administrator is told a number as well, and
+ * says it to them.
+ *
  * So there is no exception from the second factor anywhere, no password that opens an account besides
  * the person's own, and nobody acts as somebody else. Nobody recovers their own account either, the
  * owner included.
@@ -120,8 +124,8 @@ final class Recoveries
      * The confirmation of the administrator is used up by it, last of all, so that an answer about
      * something else does not cost them another code.
      *
-     * @return array{0: AccountRecovery|null, 1: string|null, 2: list<string>} the recovery, the word in
-     *                                                                         its link where nobody else has to agree, and what stands against it
+     * @return array{0: AccountRecovery|null, 1: MadeLink|null, 2: list<string>} the recovery, its link where
+     *                                                                           nobody else has to agree, and what stands against it
      */
     public function open(User $by, User $subject, IdentityCheck $check, string $passwordMode): array
     {
@@ -180,10 +184,10 @@ final class Recoveries
                 $recovery->update(['approval_id' => $this->second->ask($recovery, $by)]);
             }
 
-            $word = $because === [] ? $this->makeOne($recovery, $held, $by) : null;
+            $made = $because === [] ? $this->makeOne($recovery, $held, $by) : null;
             $this->news->tell($recovery, RecoveryNews::OPENED);
 
-            return [$recovery, $word, []];
+            return [$recovery, $made, []];
         });
     }
 
@@ -240,7 +244,7 @@ final class Recoveries
      * Only for whoever opened it, because they are the one who checked the person. The link before it
      * stops working, and so does anything begun with it.
      *
-     * @return array{0: string|null, 1: list<string>, 2: AccountRecovery|null} the word in it, once
+     * @return array{0: MadeLink|null, 1: list<string>, 2: AccountRecovery|null} said once
      */
     public function makeLink(AccountRecovery $recovery, User $by): array
     {
@@ -356,14 +360,15 @@ final class Recoveries
         return false;
     }
 
-    private function makeOne(AccountRecovery $recovery, User $held, User $by): string
+    private function makeOne(AccountRecovery $recovery, User $held, User $by): MadeLink
     {
-        $word = LinkSecret::make();
+        $made = new MadeLink(LinkSecret::make(), $recovery->password_mode === AccountRecovery::SET ? SpokenNumber::make() : null);
 
         $recovery->update([
             ...RecoveryDoor::nothingToUse(),
             'state' => AccountRecovery::ISSUED,
-            'link_hash' => LinkSecret::digest($word),
+            'link_hash' => LinkSecret::digest($made->word),
+            'spoken_hash' => $made->spokenNumber === null ? null : SpokenNumber::digest($made->spokenNumber),
             'link_expires_at' => $recovery->usable_from->max(CarbonImmutable::now())->addMinutes(RecoveryTerms::LINK_MINUTES)->min($recovery->stands_until),
             'links_made' => $recovery->links_made + 1,
             'wrong_attempts' => 0,
@@ -371,7 +376,7 @@ final class Recoveries
 
         $this->trail->linkMade($recovery, $held, $by);
 
-        return $word;
+        return $made;
     }
 
     /** A question nobody answered is not left standing after what it was about is over. */

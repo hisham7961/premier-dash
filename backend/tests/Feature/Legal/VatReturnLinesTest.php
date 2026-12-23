@@ -87,6 +87,24 @@ final class VatReturnLinesTest extends TestCase
         self::assertSame(['90.000', '40.000', '50.000'], $this->results($return));
     }
 
+    /** Every part of one tax names the whole of what it was charged on. */
+    #[Test]
+    public function a_tax_posted_in_parts_is_charged_on_its_base_once_on_each_side(): void
+    {
+        $this->approvedRates();
+        $this->bought('400.000', [[TaxCategory::RECOVERABLE, '12.000', 71], [TaxCategory::RECOVERABLE, '8.000', 72]]);
+        $this->bought('900.000', [
+            [TaxCategory::REVERSE_CHARGE, '30.000', 81], [TaxCategory::REVERSE_CHARGE, '15.000', 82],
+            [TaxCategory::REVERSE_CHARGE, '-30.000', 83], [TaxCategory::REVERSE_CHARGE, '-15.000', 84],
+        ]);
+
+        $return = $this->vatReturn();
+
+        self::assertSame(['20.000', '400.000'], $this->both($return, 'charged'));
+        self::assertSame(['45.000', '900.000'], $this->both($return, PostedTax::REVERSE_CHARGE_DUE));
+        self::assertSame('45.000', $this->amount($return, PostedTax::REVERSE_CHARGE));
+    }
+
     #[Test]
     public function a_reverse_charge_nobody_declared_is_known_by_its_two_signs(): void
     {

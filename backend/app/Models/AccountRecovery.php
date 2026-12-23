@@ -52,7 +52,7 @@ class AccountRecovery extends Model
 
     protected $guarded = ['id'];
 
-    protected $hidden = ['link_hash', 'session_hash', 'new_secret', 'new_password', 'identity_checked', 'reason'];
+    protected $hidden = ['link_hash', 'spoken_hash', 'session_hash', 'new_secret', 'new_password', 'identity_checked', 'reason'];
 
     protected function casts(): array
     {

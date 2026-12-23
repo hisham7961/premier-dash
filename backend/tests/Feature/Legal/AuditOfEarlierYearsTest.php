@@ -20,6 +20,7 @@ use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
+use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\KeepsBooks;
 use Tests\Support\LooksForAFigure;
+use Tests\Support\RecordsALegalEntity;
 use Tests\Support\RunsATaxLedger;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
@@ -53,6 +55,7 @@ final class AuditOfEarlierYearsTest extends TestCase
     use BuildsAnApprovedRule;
     use KeepsBooks;
     use LooksForAFigure;
+    use RecordsALegalEntity;
     use RefreshDatabase;
     use RunsATaxLedger;
     use SignsInAfresh;
@@ -233,6 +236,24 @@ final class AuditOfEarlierYearsTest extends TestCase
     }
 
     #[Test]
+    public function what_was_recorded_before_a_company_came_to_odoo_is_not_said_to_be_missing(): void
+    {
+        LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->entity->id)->delete();
+
+        foreach ([$this->owner, $this->second] as $person) {
+            $this->let($person, $this->entity);
+        }
+
+        $this->aYearOfProfit();
+        $this->assessed(TaxType::WITHHOLDING, '90.000', isOnOdoo: false);
+        $this->assessed(TaxType::CORPORATE_INCOME, '2016.000', isOnOdoo: false);
+        $this->link($this->entity, $this->company);
+
+        self::assertSame([ComparedLine::ON_RECORD, 'returns'], self::line($this->audited(AuditSubject::WITHHOLDING_TAX, by: 'year')));
+        self::assertSame([ComparedLine::ON_RECORD, 'returns'], self::line($this->audited(AuditSubject::PROFIT_TAX)));
+    }
+
+    #[Test]
     public function how_a_tax_on_profit_came_out_costs_what_the_report_about_it_costs(): void
     {
         $this->aYearOfProfit();
@@ -397,13 +418,14 @@ final class AuditOfEarlierYearsTest extends TestCase
     }
 
     /** Set by a letter of the authority, which one person wrote down and a second agreed to. */
-    private function assessed(string $tax, string $amount): void
+    private function assessed(string $tax, string $amount, bool $isOnOdoo = true): void
     {
         $letter = LegalDocument::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $this->entity->id, 'classification' => 'tax_certificate', 'title' => 'Fixture letter', 'title_ar' => 'خطاب تجريبي', 'state' => LegalDocument::ACTIVE,
         ]);
         $asked = $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-liability-events', [
-            'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => $tax, 'period_from' => '2025-01-01', 'period_to' => '2025-12-31',
+            ...($isOnOdoo ? ['company_id' => $this->company->id] : []),
+            'jurisdiction_id' => $this->jurisdiction->id, 'tax' => $tax, 'period_from' => '2025-01-01', 'period_to' => '2025-12-31',
             'kind' => 'assessed', 'amount' => $amount, 'currency' => 'KWD', 'happened_on' => '2026-05-08', 'reason' => 'Written in the letter of the invented authority.', 'document_id' => $letter->id,
         ])->assertCreated();
         $waiting = Approval::query()->withoutGlobalScopes()->findOrFail($asked->json('data.approval.id'));

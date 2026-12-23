@@ -13,11 +13,14 @@ use App\Domain\Sync\Support\ReferenceResolver;
 use App\Domain\Tax\TaxClassification;
 use App\Domain\Tax\TaxRate;
 use App\Models\Company;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
+use App\Models\SyncCheckpoint;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -227,6 +230,112 @@ final class TaxMirrorTest extends TestCase
         $row = $mapper->map($reversed, $connection, $resolver);
 
         $this->assertSame('-5.000000', $row['tax_amount_company']);
+    }
+
+    #[Test]
+    public function a_line_keeps_which_part_of_its_tax_it_is(): void
+    {
+        [$connection, $company] = $this->connection();
+        $billOdooId = $this->invoice($connection, $company, 'in_invoice');
+        $resolver = new ReferenceResolver($connection->id);
+        $mapper = new InvoiceTaxMapper;
+
+        // What a buyer owes and recovers is one tax on two lines, and the whole base stands on both.
+        $recovered = ['id' => 14, 'move_id' => [$billOdooId, 'BILL'], 'tax_line_id' => [414, 'Reverse charge'],
+            'tax_repartition_line_id' => [71, 'part'], 'balance' => '5.000000', 'amount_currency' => '5.000000',
+            'tax_base_amount' => '100.000000', 'write_date' => '2026-01-01 00:00:00'];
+        $owed = [...$recovered, 'id' => 15, 'tax_repartition_line_id' => [72, 'part'], 'balance' => '-5.000000', 'amount_currency' => '-5.000000'];
+        $unsaid = [...$recovered, 'id' => 16, 'tax_repartition_line_id' => false];
+
+        $mapper->preload([$recovered, $owed, $unsaid], $resolver);
+
+        $this->assertSame(
+            [[71, '100.000000', '5.000000'], [72, '100.000000', '-5.000000'], [null, '100.000000', '5.000000']],
+            array_map(static function (array $record) use ($mapper, $connection, $resolver): array {
+                $row = (array) $mapper->map($record, $connection, $resolver);
+
+                return [$row['tax_part_odoo_id'], $row['base_amount_company'], $row['tax_amount_company']];
+            }, [$recovered, $owed, $unsaid]),
+        );
+    }
+
+    /** @return iterable<string, array{string, string}> a kind of document, and the sign its tax is posted with */
+    public static function documents(): iterable
+    {
+        yield 'a sale' => ['out_invoice', '-'];
+        yield 'a sale given back' => ['out_refund', ''];
+        yield 'a receipt for a sale' => ['out_receipt', '-'];
+        yield 'a purchase' => ['in_invoice', ''];
+        yield 'a purchase given back' => ['in_refund', '-'];
+        yield 'a receipt for a purchase' => ['in_receipt', ''];
+    }
+
+    #[Test]
+    #[DataProvider('documents')]
+    public function a_base_reads_the_same_whichever_way_the_release_writes_it(string $type, string $posted): void
+    {
+        [$connection, $company] = $this->connection();
+        $odooId = $this->invoice($connection, $company, $type);
+        $resolver = new ReferenceResolver($connection->id);
+        $mapper = new InvoiceTaxMapper;
+
+        $line = static fn (int $id, array $asTheReleaseHasIt): array => [
+            'id' => $id, 'move_id' => [$odooId, 'DOC'], 'tax_line_id' => [410, 'VAT 5%'], 'balance' => $posted.'5.000000',
+            'amount_currency' => $posted.'5.000000', 'write_date' => '2026-01-01 00:00:00', ...$asTheReleaseHasIt,
+        ];
+        $lines = [
+            'from Odoo 19 on, signed as the line is' => $line(21, ['tax_base_amount' => $posted.'100.000000']),
+            'Odoo 15 to 18, as the document reads' => $line(22, ['tax_base_amount' => '100.000000', 'tax_tag_invert' => $posted === '-']),
+            'Odoo 14, the same' => $line(23, ['tax_base_amount' => '100.000000', 'exclude_from_invoice_tab' => true]),
+        ];
+
+        $mapper->preload(array_values($lines), $resolver);
+
+        foreach ($lines as $release => $record) {
+            $row = (array) $mapper->map($record, $connection, $resolver);
+
+            $this->assertSame(['100.000000', '5.000000'], [$row['base_amount_company'], $row['tax_amount_company']], $release);
+        }
+    }
+
+    /** What was copied before a line said which part it is cannot be told from here. Odoo is asked again. */
+    #[Test]
+    public function tax_lines_are_read_again_where_their_base_may_have_been_told_wrong_and_nowhere_else(): void
+    {
+        [$inParts, $company, , $older] = $this->seedTwoConnections();
+        $neither = tap($older->replicate()->forceFill(['name' => 'Third account', 'base_url' => 'https://third-account.odoo.com']))->save();
+        $documentId = DB::table('invoices')->where('odoo_id', $this->invoice($inParts, $company, 'in_invoice'))->value('id');
+
+        foreach ([801 => '3.000', 802 => '2.000'] as $odooId => $amount) {
+            DB::table('invoice_taxes')->insert([
+                'odoo_connection_id' => $inParts->id, 'odoo_id' => $odooId, 'invoice_id' => $documentId, 'move_odoo_id' => 1, 'company_id' => $company->id,
+                'tax_odoo_id' => 410, 'name' => 'VAT 5%', 'base_amount_company' => '100.000', 'tax_amount_company' => $amount, 'tax_amount' => $amount,
+                'currency_code' => 'KWD', 'move_type' => 'in_invoice', 'move_state' => 'posted', 'invoice_date' => '2026-01-01', 'sign' => 1,
+            ]);
+        }
+
+        foreach ([[$inParts, []], [$older, ['tax_tag_invert' => ['type' => 'boolean']]], [$neither, []]] as [$account, $fields]) {
+            OdooCapability::query()->create([
+                'odoo_connection_id' => $account->id, 'model' => 'account.move.line', 'available' => true, 'readable' => true,
+                'fields' => ['id' => ['type' => 'integer'], ...$fields], 'probed_at' => now(),
+            ]);
+
+            foreach (['invoice_taxes', 'invoice_items'] as $step) {
+                SyncCheckpoint::query()->create([
+                    'odoo_connection_id' => $account->id, 'model' => 'account.move.line', 'step_key' => $step,
+                    'cursor_write_date' => now(), 'backfill_complete' => true, 'full_import_completed_at' => now(),
+                ]);
+            }
+        }
+
+        $upgrade = require database_path('migrations/2027_04_08_092000_which_part_of_a_tax_a_line_is.php');
+        $upgrade->down();
+        $upgrade->up();
+
+        $again = SyncCheckpoint::query()->where('backfill_complete', false)->whereNull('cursor_write_date')->whereNull('full_import_completed_at')->get();
+        $this->assertSame(['invoice_taxes'], $again->pluck('step_key')->unique()->values()->all());
+        $this->assertEqualsCanonicalizing([$inParts->id, $older->id], $again->pluck('odoo_connection_id')->all());
+        $this->assertSame(4, SyncCheckpoint::query()->where('backfill_complete', true)->whereNotNull('cursor_write_date')->count());
     }
 
     #[Test]
