@@ -13165,6 +13165,14 @@ export default {
                         asked: 'A model asked to draft the rules of a place',
                         ended: 'Drafting of rules by a model ended',
                     },
+                    source_search: {
+                        asked: 'Search for where a law is published asked for',
+                        ended: 'Search for where a law is published ended',
+                    },
+                    source_find: {
+                        set_aside: 'Page a search found set aside',
+                        put_back: 'Page a search found put back',
+                    },
                     rule_merge_review: {
                         raised: 'Rules put forward to be merged',
                         approved: 'Merging of rules agreed',

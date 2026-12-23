@@ -200,6 +200,8 @@ final class JurisdictionRetention
         'legal_form_definitions', 'legal_taxonomies',
         // What a model was asked about its law, over which texts, and what came of it.
         'legal_rule_research_runs',
+        // And where it was looked for on the web.
+        'legal_source_searches',
     ];
 
     /**
