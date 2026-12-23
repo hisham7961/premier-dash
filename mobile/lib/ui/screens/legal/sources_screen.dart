@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/places_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
@@ -107,15 +108,24 @@ class _Registry extends StatelessWidget {
         ? null
         : RecordAct.asking(
             strings('legal.source.add'),
-            () => FormSheet(
-              title: strings('legal.source.add'),
-              action: strings('legal.source.add'),
-              asks: (_) => sourceAsks(strings, worded, known),
-              send: (answers) async {
-                final names = sourceAsks(strings, worded, known).map((ask) => ask.name);
-                await desk.law.add(sourceBody(filledIn(names, answers), known));
+            () => LoadedSheet<List<Json>>(
+              load: PlacesRepository(desk.auth.api).authorities,
+              builder: (context, authorities) {
+                List<FormAsk> asks(Json answers) =>
+                    sourceAsks(strings, worded, known, authorities, answers);
 
-                return strings('legal.source.added');
+                return FormSheet(
+                  title: strings('legal.source.add'),
+                  action: strings('legal.source.add'),
+                  asks: asks,
+                  settle: settleSource,
+                  send: (answers) async {
+                    final names = asks(answers).map((ask) => ask.name);
+                    await desk.law.add(sourceBody(filledIn(names, answers), known));
+
+                    return strings('legal.source.added');
+                  },
+                );
               },
             ),
           );

@@ -826,6 +826,7 @@ return [
         'unknown:trust_tier' => 'اختر وزن الاستشهاد به.',
         'unknown:jurisdiction' => 'هذا البلد أو المكان غير مسجَّل.',
         'unknown:authority' => 'هذه الجهة غير مسجَّلة.',
+        'authority_of_another_place' => 'هذه الجهة تتبع دولة غير الدولة التي يخصها هذا المصدر.',
         'unknown:review_state' => 'المصدر يُعتمد أو يُرفض أو يُترك.',
         'unknown:change_kind' => 'اختر نوع التغيير من القائمة.',
         'unknown:verification_state' => 'حدّد من قارنه بالنص الرسمي.',
