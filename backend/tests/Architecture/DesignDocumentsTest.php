@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-/** The design documents of V4 name every table and every port between two modules, and none that is not there. */
+/** The documents of V4 name every table, every port between two modules and the tests of each milestone, and none that is not there. */
 final class DesignDocumentsTest extends TestCase
 {
     use RefreshDatabase;
@@ -58,6 +58,28 @@ final class DesignDocumentsTest extends TestCase
         ksort($named);
         ksort($there);
         self::assertSame($there, $named, 'Section 3 of docs/v4/JOINING_SURFACE.md says something else than the service providers.');
+    }
+
+    #[Test]
+    public function every_milestone_is_closed_by_tests_that_are_there(): void
+    {
+        $tracker = (string) file_get_contents(base_path('../docs/IMPLEMENTATION_TRACKER.md'));
+        preg_match_all('/^\| (M\d+|Decisions) \|[^`]*`([^`]+)`/m', $tracker, $gates, PREG_SET_ORDER);
+        $files = [];
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path('tests'))) as $file) {
+            $files[$file->getFilename()] = ($files[$file->getFilename()] ?? 0) + 1;
+        }
+
+        self::assertSame(['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'Decisions', 'M10'], array_column($gates, 1));
+
+        foreach ($gates as [, $milestone, $command]) {
+            preg_match_all('/(?<=gate|[A-Za-z]) ([A-Z]\w+)/', $command, $names);
+
+            foreach ($names[1] as $name) {
+                self::assertSame(1, $files[$name.'Test.php'] ?? 0, "The gate of {$milestone} names {$name}Test, which is not one file.");
+            }
+        }
     }
 
     /** @return non-empty-list<string> what stands in the second column of every table headed "What | Tables" */
