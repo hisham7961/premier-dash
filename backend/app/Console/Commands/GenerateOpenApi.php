@@ -825,6 +825,10 @@ final class GenerateOpenApi extends Command
         // Its companies carry records of the legal centre that say who signed what.
         'api.v1.admin.odoo.data.purge',
         'api.v1.admin.reconciliation.run',
+        // Something is reading this account already, and two runs never go side by side.
+        'api.v1.admin.sync.discover',
+        'api.v1.admin.sync.run',
+        'api.v1.admin.sync.verify',
         // The account is being recovered, and until that is over nobody gives it another password.
         'api.v1.admin.users.password.set',
         'api.v1.admin.users.restore',
