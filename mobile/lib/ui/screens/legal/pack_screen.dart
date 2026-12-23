@@ -17,14 +17,17 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'choosing.dart' show chooseOne;
 import 'compliance_pieces.dart' show FactRow, RowTile, RowsCard;
 import 'cost_of_change.dart';
 import 'forms_of_company.dart';
 import 'law_pieces.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'rule_pairs.dart';
 import 'searched_list.dart' show bringIntoView;
-import 'source_pieces.dart' show OptionalPart;
+import 'source_pieces.dart' show SourceRights;
+import 'version_acts.dart';
 
 class PackScreen extends StatelessWidget {
   const PackScreen({super.key, required this.desk, required this.id, this.version, this.rule});
@@ -49,7 +52,7 @@ class PackScreen extends StatelessWidget {
       open: (id) => PackScreen(desk: desk, id: id),
       notFound: (title: strings('legal.law.packNotHere'), body: strings('legal.place.notHereBody')),
       regions: (context, subject, _) => [
-        _Subject(key: ObjectKey(subject), desk: desk, subject: subject, asked: version, rule: rule),
+        _Subject(desk: desk, subject: subject, asked: version, rule: rule),
       ],
     );
   }
@@ -57,7 +60,6 @@ class PackScreen extends StatelessWidget {
 
 class _Subject extends StatefulWidget {
   const _Subject({
-    super.key,
     required this.desk,
     required this.subject,
     required this.asked,
@@ -77,6 +79,41 @@ class _SubjectState extends State<_Subject> {
   late int? _open = _first();
 
   List<Json> get _versions => rowsOf(widget.subject['versions']);
+
+  /// The version the open one is held against, where the reader chose another than the server did.
+  int? _against;
+
+  /// A version that was just made, opened as soon as the page has it.
+  int? _made;
+
+  /// Read again whenever something on the page was changed.
+  int _round = 0;
+
+  @override
+  void didUpdateWidget(_Subject old) {
+    super.didUpdateWidget(old);
+    if (identical(old.subject, widget.subject)) return;
+    _round++;
+    bool isHere(int? version) => _versions.any((one) => idOf(one['id']) == version);
+    if (_made case final made? when isHere(made)) {
+      _open = made;
+      _against = null;
+      _made = null;
+    }
+    if (!isHere(_open)) _open = _first();
+  }
+
+  /// Reads the page again, and opens the version that was made where one was.
+  Future<void> _changed(Object answer) async {
+    if (answer is int) _made = answer;
+    await RecordPage.of(context).again();
+  }
+
+  void _show(int version) => setState(() {
+    _open = version;
+    _against = null;
+  });
+
   Json? get _live => _versions.where((one) => one['is_active'] == true).firstOrNull;
 
   int? _first() {
@@ -117,19 +154,36 @@ class _SubjectState extends State<_Subject> {
           title: strings('legal.source.versions'),
           empty: strings('legal.law.noVersions'),
           rows: [for (final version in _versions) _versionRow(context, strings, version)],
+          foot: [
+            if (widget.desk.keepsSources)
+              ActRow([
+                newVersion(
+                  strings,
+                  widget.desk,
+                  subject,
+                  from: _versions.where((one) => idOf(one['id']) == _open).firstOrNull,
+                ),
+              ], done: _changed),
+          ],
         ),
         if (_open case final open?)
           AsyncSection<Json>(
-            key: ValueKey(open),
+            key: ValueKey((open, _against, _round)),
             rows: 6,
             panel: true,
-            load: () => widget.desk.rules.version(idOf(subject['id']), open),
+            load: () => widget.desk.rules.version(idOf(subject['id']), open, against: _against),
             builder: (context, answer) => _Version(
               desk: widget.desk,
               subject: subject,
               detail: mapOf(answer['data']),
               held: _versions.firstWhere((one) => idOf(one['id']) == open),
               rule: widget.rule,
+              others: [
+                for (final one in _versions)
+                  if (idOf(one['id']) != open) one,
+              ],
+              onAgainst: (other) => setState(() => _against = other),
+              done: _changed,
             ),
           ),
         ExplainNotes([
@@ -163,7 +217,7 @@ class _SubjectState extends State<_Subject> {
         if (next != null) saidOf(strings, next),
         if (isOpen && _versions.length > 1) strings('legal.law.shownBelow'),
       ],
-      onTap: isOpen ? null : () => setState(() => _open = idOf(version['id'])),
+      onTap: isOpen ? null : () => _show(idOf(version['id'])),
     );
   }
 }
@@ -176,6 +230,9 @@ class _Version extends StatelessWidget {
     required this.detail,
     required this.held,
     required this.rule,
+    required this.others,
+    required this.onAgainst,
+    required this.done,
   });
 
   final Desk desk;
@@ -186,6 +243,11 @@ class _Version extends StatelessWidget {
   final Json held;
   final int? rule;
 
+  /// What it can be held against: every other version of the subject.
+  final List<Json> others;
+  final ValueChanged<int> onAgainst;
+  final Future<void> Function(Object answer) done;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -194,6 +256,8 @@ class _Version extends StatelessWidget {
     final label = named(version['version_label']);
     final summary = inLanguage(strings, version['summary'], version['summary_ar']);
     final rules = rowsOf(detail['rules']);
+    final acts = VersionActs(context, desk, subject, detail);
+    final path = mapOrNull(detail['path']);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -207,10 +271,30 @@ class _Version extends StatelessWidget {
             }),
             lines: [isolated('${held['withdrawal_reason'] ?? ''}')],
           ),
-        if (mapOrNull(detail['path']) case final path?)
-          PathCard(desk: desk, title: strings('legal.law.pathOf', {'name': label}), path: path),
+        if (version['status_note'] case final String note)
+          NoteBox(title: saidOf(strings, version['worded']), lines: [isolated(note)]),
+        if (path != null)
+          PathCard(
+            desk: desk,
+            title: strings('legal.law.pathOf', {'name': label}),
+            path: path,
+            acts: acts.steps,
+            others: acts.others(inForce: held['is_active'] == true),
+            done: done,
+          )
+        else
+          ActRow(acts.others(inForce: held['is_active'] == true), done: done),
         RowsCard(
           title: strings('legal.place.rules'),
+          action: acts.mayWrite
+              ? (
+                  strings('legal.law.writeRule'),
+                  () async {
+                    await acts.writeRule();
+                    if (context.mounted) await done(true);
+                  },
+                )
+              : null,
           empty: strings('legal.law.noRulesInIt'),
           rows: [
             for (final one in rules)
@@ -226,13 +310,44 @@ class _Version extends StatelessWidget {
             rows: formRows(context, desk, forms, inForce: false),
           ),
         if (mapOrNull(detail['compared_with']) case final other?)
-          _Changes(desk: desk, changes: rowsOf(detail['changes']), other: other),
-        _Tried(desk: desk, run: mapOrNull(detail['tried_out'])),
+          _Changes(
+            desk: desk,
+            changes: rowsOf(detail['changes']),
+            other: other,
+            onChoose: others.length > 1 ? () => _choose(context, strings, other) : null,
+          )
+        else if (others.isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => _choose(context, strings),
+              child: Text(strings('legal.law.compareWith')),
+            ),
+          ),
+        _Tried(
+          desk: desk,
+          run: mapOrNull(detail['tried_out']),
+          act: acts.mayWrite && rules.isNotEmpty
+              ? ActRow([acts.tryOut(again: true)], done: done)
+              : null,
+        ),
         if (subject['test_only'] != true && rules.isNotEmpty)
           _Effect(desk: desk, subject: idOf(subject['id']), version: idOf(version['id'])),
-        _Pairs(desk: desk, subject: idOf(subject['id'])),
+        RulePairs(desk: desk, subject: idOf(subject['id']), rules: rules, done: done),
       ],
     );
+  }
+
+  Future<void> _choose(BuildContext context, Strings strings, [Json? now]) async {
+    final chosen = await chooseOne(
+      context,
+      title: strings('legal.law.compareWith'),
+      chosen: now == null ? null : '${now['id']}',
+      choices: [
+        for (final one in others) ('${one['id']}', versionLine(strings, one), null as String?),
+      ],
+    );
+    if (chosen != null) onAgainst(int.parse(chosen.$1));
   }
 
   Widget _rule(BuildContext context, Strings strings, Json rule) {
@@ -289,11 +404,14 @@ class _InViewState extends State<_InView> {
 
 /// What this version says that the one it is held against does not, rule by rule and in words.
 class _Changes extends StatelessWidget {
-  const _Changes({required this.desk, required this.changes, required this.other});
+  const _Changes({required this.desk, required this.changes, required this.other, this.onChoose});
 
   final Desk desk;
   final List<Json> changes;
   final Json other;
+
+  /// Picks another version to hold it against. Null where there is no other.
+  final VoidCallback? onChoose;
 
   @override
   Widget build(BuildContext context) {
@@ -307,6 +425,10 @@ class _Changes extends StatelessWidget {
 
     return RowsCard(
       title: strings('legal.law.whatChanges'),
+      action: switch (onChoose) {
+        final choose? => (strings('legal.law.compareWith'), choose),
+        null => null,
+      },
       note: '${strings('legal.law.heldAgainst')} ${named(other['version_label'])}',
       empty: strings('legal.law.saysTheSame'),
       rows: [
@@ -343,10 +465,13 @@ class _Changes extends StatelessWidget {
 /// The last time the whole version was tried out: whether it still covers what the version says,
 /// each case that came out wrong, and the rules nobody wrote a case for.
 class _Tried extends StatelessWidget {
-  const _Tried({required this.desk, required this.run});
+  const _Tried({required this.desk, required this.run, required this.act});
 
   final Desk desk;
   final Json? run;
+
+  /// Trying it out again. Null for somebody who only reads it.
+  final Widget? act;
 
   @override
   Widget build(BuildContext context) {
@@ -362,6 +487,7 @@ class _Tried extends StatelessWidget {
         title: strings('legal.law.triedOut'),
         note: strings('legal.law.triedOutNote'),
         rows: [NothingYet(strings('legal.law.neverTried'))],
+        foot: act,
       );
     }
 
@@ -422,6 +548,7 @@ class _Tried extends StatelessWidget {
             for (final one in failed) CaseRow(one),
           ],
       ],
+      foot: act,
     );
   }
 }
@@ -574,63 +701,4 @@ class _EffectState extends State<_Effect> with Acts {
       ],
     );
   }
-}
-
-/// Two rules somebody thinks are one duty. They are counted once only after a second person agreed.
-class _Pairs extends StatelessWidget {
-  const _Pairs({required this.desk, required this.subject});
-
-  final Desk desk;
-  final int subject;
-
-  @override
-  Widget build(BuildContext context) => OptionalPart(
-    title: Strings.of(context)('legal.law.pairs'),
-    note: Strings.of(context)('legal.law.pairsNote'),
-    load: () => desk.rules.pairs(subject),
-    rows: (context, answer) {
-      final strings = Strings.of(context);
-      final theme = Theme.of(context);
-      final colors = PremierColors.of(context);
-
-      return [
-        for (final pair in rowsOf(answer['data']))
-          PanelRow(
-            children: [
-              FigureRow(
-                start: Text(
-                  strings('legal.law.pairOf', {
-                    'one': named(titleIn(strings, mapOf(pair['canonical_rule']))),
-                    'other': named(titleIn(strings, mapOf(pair['candidate_rule']))),
-                  }),
-                  style: theme.textTheme.bodyLarge,
-                ),
-                end: StatusChip(
-                  strings('legal.law.pair_${pair['status']}'),
-                  tone: switch (pair['status']) {
-                    'approved' => colors.positive,
-                    'pending' => colors.warning,
-                    _ => null,
-                  },
-                ),
-              ),
-              if (pair['basis'] case final String basis) QuoteText(basis),
-              ProseText(
-                inTurn([
-                  pair['raised_by'] == null
-                      ? strings('legal.law.raisedByModel')
-                      : strings('legal.law.raisedBy', {'name': named(pair['raised_by'])}),
-                  if (pair['decided_by'] != null)
-                    strings('legal.law.byOn', {
-                      'name': named(pair['decided_by']),
-                      'date': isolated(formatsOf(context).dateTime('${pair['decided_at'] ?? ''}')),
-                    }),
-                ]),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ),
-      ];
-    },
-  );
 }

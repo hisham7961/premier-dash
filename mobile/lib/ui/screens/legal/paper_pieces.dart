@@ -466,11 +466,14 @@ Future<void> shareDownload(
   AuthController auth,
   String path, [
   String? name,
-]) async {
+]) => shareKept(context, () => auth.downloads.fetch(path, filename: name), name);
+
+/// Hands over the file [make] puts on this phone.
+Future<void> shareKept(BuildContext context, Future<File> Function() make, [String? name]) async {
   final box = context.findRenderObject() as RenderBox?;
 
   try {
-    final file = await auth.downloads.fetch(path, filename: name);
+    final file = await make();
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],

@@ -78,8 +78,6 @@ enum LegalModule {
   onboarding(LegalGroup.companies, ['legal.view', 'legal.manage_entities']),
 
   jurisdictions(LegalGroup.rules, ['legal.view']),
-  // Read here. Writing a rule stays at a desk: its conditions, the text it rests on and the cases it
-  // has to pass are weighed side by side, and a slip in any of them would be every company's.
   rules(LegalGroup.rules, ['legal.view']),
   sources(LegalGroup.rules, ['legal.view']),
 

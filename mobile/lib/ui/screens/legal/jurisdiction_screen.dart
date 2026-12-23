@@ -31,6 +31,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, inTurn;
 import 'paper_pieces.dart';
+import 'place_acts.dart';
 import 'published_rates.dart';
 import 'searched_list.dart' show bothOf;
 import 'source_pieces.dart';
@@ -71,7 +72,7 @@ class JurisdictionScreen extends StatelessWidget {
               : _Place(
                   desk: desk,
                   place: mapOf(answers.$1['data']),
-                  kinds: mapOf(answers.$1['meta'])['authority_kinds'],
+                  meta: mapOf(answers.$1['meta']),
                   law: mapOf(answers.$2['data']),
                   day: subject.view[ViewPart.day.parameter],
                 ),
@@ -128,7 +129,7 @@ class _Place extends StatelessWidget {
   const _Place({
     required this.desk,
     required this.place,
-    required this.kinds,
+    required this.meta,
     required this.law,
     required this.day,
   });
@@ -136,14 +137,25 @@ class _Place extends StatelessWidget {
   final Desk desk;
   final Json place;
 
-  /// What an authority of it can be.
-  final Object? kinds;
+  /// What an authority of it can be, and how much refers to it.
+  final Json meta;
 
   /// Its law, subject by subject.
   final Json law;
 
   /// The day it is read on, or null for today.
   final String? day;
+
+  Object? get _kinds => meta['authority_kinds'];
+
+  /// Nothing refers to it, so it can still be taken off the list.
+  bool get _isFree {
+    final on = mapOf(meta['dependents']);
+
+    return on.isNotEmpty &&
+        rowsOf(place['children']).isEmpty &&
+        idOf(on['records_total']) + idOf(on['knowledge_total']) == 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +172,7 @@ class _Place extends StatelessWidget {
     ];
     final untouched = [
       for (final subject in subjects)
-        if (!isBegun(subject)) saidOf(strings, subject['name']),
+        if (!isBegun(subject)) subject,
     ];
     // Rules whose percentage is a share of something nobody here can read.
     final unread = [
@@ -237,8 +249,25 @@ class _Place extends StatelessWidget {
             title: strings('legal.place.untouched'),
             note: strings('legal.place.untouchedNote'),
             rows: [
-              PanelRow(children: [ProseText(together(strings, untouched))]),
+              PanelRow(
+                children: [
+                  ProseText(
+                    together(strings, [
+                      for (final subject in untouched) saidOf(strings, subject['name']),
+                    ]),
+                  ),
+                ],
+              ),
             ],
+            foot: desk.keepsSources
+                ? ActRow(
+                    [beginSubject(strings, desk, place, untouched)],
+                    done: (made) async {
+                      await openSubject(context, desk, made);
+                      if (context.mounted) await SectionedPage.refresh(context);
+                    },
+                  )
+                : null,
           ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -250,7 +279,7 @@ class _Place extends StatelessWidget {
         ),
         if (!desk.fromOutside) ...[
           DraftsFromTexts(desk: desk, place: idOf(place['id'])),
-          SourcesLookedFor(desk: desk, place: place, kinds: kinds),
+          SourcesLookedFor(desk: desk, place: place, kinds: _kinds),
         ],
         if (parts.isNotEmpty)
           Panel(
@@ -319,6 +348,11 @@ class _Place extends StatelessWidget {
     );
   }
 
+  static Future<void> _saved(BuildContext context, Object answer) async {
+    if (answer is String) sayDone(context, answer);
+    if (context.mounted) await SectionedPage.refresh(context);
+  }
+
   static const _yearParts = ['fiscal_year_start_month', 'fiscal_year_start_day'];
 
   /// The day its tax year opens, as "6 Apr", or null where nobody has recorded it.
@@ -341,6 +375,7 @@ class _Place extends StatelessWidget {
 
     return ActRow(
       [
+        correctPlace(strings, desk, place),
         RecordAct.asking(w('yearOpens'), () {
           final held = {for (final part in _yearParts) part: place[part]?.toString()};
 
@@ -399,8 +434,10 @@ class _Place extends StatelessWidget {
             ),
             quiet: true,
           ),
+        if (_isFree) removePlace(context, strings, desk, place),
       ],
       done: (answer) async {
+        if (answer is Removed) return Navigator.of(context).pop();
         if (answer is String) sayDone(context, answer);
         if (context.mounted) await SectionedPage.refresh(context);
       },
@@ -460,9 +497,19 @@ class _Place extends StatelessWidget {
               if (one['website'] case final String site) Text(isolated(site), style: small),
               if (one['notes'] case final String notes) ProseText(notes, style: small),
               ..._knownFrom(context, strings, one),
+              if (desk.keepsSources)
+                ActRow([
+                  writeAuthority(context, desk, place, _kinds, held: one),
+                  removeAuthority(strings, desk, place, one),
+                ], done: (answer) => _saved(context, answer)),
             ],
           ),
       ],
+      foot: desk.keepsSources
+          ? ActRow([
+              writeAuthority(context, desk, place, _kinds),
+            ], done: (answer) => _saved(context, answer))
+          : null,
     );
   }
 
