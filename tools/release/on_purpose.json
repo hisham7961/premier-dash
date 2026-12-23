@@ -39,6 +39,9 @@
   "GET v1/sales": {
     "data.top_brands[].quantity": "Pieces and kilograms were added to each other. Where what a brand sold is not counted in one unit it has no quantity now, and says why."
   },
+  "GET v1/deliveries/{shipment}": {
+    "data.lines[].quantity_done": "Said of a finished move only. Until then Odoo keeps in the same field what is set aside for it, and that was shown as moved."
+  },
   "GET v1/ai/capabilities": {
     "data.attachments.refused_extensions.": "A kind of file is refused no more once it is taken. Pictures are taken where text recognition is set up, and stand in `accepted_extensions` then."
   },
