@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Calendar;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityBooks;
@@ -38,6 +39,9 @@ final class CalendarView
     /** @var array<int, LegalEntity> */
     private array $named = [];
 
+    /** @var list<int> the companies the reader holds, whichever the page is narrowed to */
+    private array $held = [];
+
     /** @var array<int, ?Jurisdiction> */
     private array $places = [];
 
@@ -49,6 +53,7 @@ final class CalendarView
     public function __construct(
         private readonly LegalCalendar $calendar,
         private readonly LegalEntityContext $entities,
+        private readonly CompanyContext $companies,
         private readonly WorkingDays $days = new WorkingDays,
         private readonly EntityClock $clock = new EntityClock,
     ) {}
@@ -100,6 +105,7 @@ final class CalendarView
         ));
 
         $words = [...$missed, ...$within, ...$undated];
+        $this->held = $this->companies->grantedIds();
         $companies = $this->companyNames($words);
         $people = $this->peopleNames($words);
         $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $entry->tellsOfHarm ? $mayReadOfHarm : $mayNamePeople);
@@ -143,7 +149,10 @@ final class CalendarView
     {
         $entity = $entry->legalEntityId === null ? null : ($this->named[$entry->legalEntityId] ?? null);
         $place = $this->placeOf($entry);
-        $withheld = $entry->namesSomebody && ! $mayNamePeople;
+        // The day of a paper is the entity's own. Its name is for whoever holds every company it came under,
+        // and its page is closed to the others.
+        $isClosed = array_diff($entry->filedUnder, $this->held, $this->entities->givenWhole()[(int) $entry->legalEntityId] ?? []) !== [];
+        $withheld = $isClosed || ($entry->namesSomebody && ! $mayNamePeople);
         $isSomeTax = $entry->namesATax && ! $this->taxes->opensAt((int) $entry->legalEntityId);
         $day = $entry->on === null || $place === null ? null : $this->days->dayIn($place, $entry->on);
 
@@ -180,7 +189,7 @@ final class CalendarView
             // What its own rule makes of a day off: moved it, may still move it, or says nothing.
             'day_off' => DayOff::worded($entry->dayOff),
             'moved_from' => $entry->movedFrom,
-            'link' => $entry->link,
+            'link' => $isClosed ? null : $entry->link,
             'holder' => $entry->holderId === null || ! isset($people[$entry->holderId])
                 ? null
                 : ['id' => $entry->holderId, 'name' => $people[$entry->holderId]],
@@ -228,6 +237,8 @@ final class CalendarView
     }
 
     /**
+     * Only of companies this reader may be told of.
+     *
      * @param  list<CalendarEntry>  $entries
      * @return array<int, string>
      */
@@ -235,7 +246,7 @@ final class CalendarView
     {
         $ids = array_values(array_unique(array_filter(array_map(static fn (CalendarEntry $e): ?int => $e->companyId, $entries))));
 
-        return $ids === [] ? [] : Company::query()->whereKey($ids)->pluck('name', 'id')->all();
+        return $ids === [] ? [] : $this->companies->nameable($ids)->map(static fn (Company $company): string => (string) $company->name)->all();
     }
 
     /**
