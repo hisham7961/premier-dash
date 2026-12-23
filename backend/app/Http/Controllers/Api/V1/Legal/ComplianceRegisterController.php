@@ -10,9 +10,12 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Notices\NoticeDisclosure;
 use App\Domain\Legal\Modules\Records\ComplianceRecords;
+use App\Domain\Legal\Modules\Records\PaperReading;
+use App\Domain\Legal\Modules\Records\PaperReadings;
 use App\Domain\Legal\Modules\Records\RecordDecision;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
 use App\Domain\Legal\Modules\Records\RecordField;
+use App\Domain\Legal\Modules\Records\RecordFindings;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
@@ -20,12 +23,14 @@ use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Http\Support\LegalDocumentView;
 use App\Http\Support\SpokenValidator;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\Jurisdiction;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -47,6 +52,8 @@ class ComplianceRegisterController extends Controller
         private readonly EvidenceLinks $evidence,
         private readonly TaskBoard $tasks,
         private readonly AuditLogger $audit,
+        private readonly PaperReadings $readings,
+        private readonly LegalDocumentView $papers,
     ) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -100,9 +107,20 @@ class ComplianceRegisterController extends Controller
             ->paginate((int) ($data['per_page'] ?? 50));
 
         $today = (new EntityClock)->today($entity);
+        $unread = $this->readings->waitingIn(array_filter(
+            $page->items(), fn (ComplianceRecord $record): bool => $record->document !== null && $this->papers->reaches($record->document),
+        ));
 
         return response()->json([
-            'data' => array_map(static fn (ComplianceRecord $record): array => $disclosure->line($record, $today), $page->items()),
+            'data' => array_map(static function (ComplianceRecord $record) use ($disclosure, $today, $unread): array {
+                $line = $disclosure->line($record, $today);
+
+                if (isset($unread[(int) $record->id])) {
+                    $line['findings'][] = RecordFindings::readInItsPaper($unread[(int) $record->id]);
+                }
+
+                return $line;
+            }, $page->items()),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'total' => $page->total(),
@@ -140,7 +158,6 @@ class ComplianceRegisterController extends Controller
             'kind' => ['required', 'string', 'max:32'],
             'parent_record_id' => ['sometimes', 'nullable', 'integer'],
             'provenance' => ['sometimes', 'string', 'max:16'],
-            'citation' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'confidence' => ['sometimes', 'nullable', 'numeric', 'between:0,1'],
             ...self::sharedRules(),
         ]);
@@ -154,6 +171,35 @@ class ComplianceRegisterController extends Controller
         [$record, $problems] = $this->records->create($entity, $data, $this->reader($request));
 
         return $record === null ? $this->refused($problems, $kind) : $this->answer($request, $record, 201);
+    }
+
+    /**
+     * The form of an entry about a contract that is on file, with what its paper was read to say.
+     *
+     * Nothing is written. Whoever records the contract sees each value in its box and saves the
+     * entry themselves, and what else was read waits on the entry's own page.
+     */
+    public function beginFromPaper(Request $request, LegalEntity $entity, LegalDocument $document): JsonResponse
+    {
+        $this->papers->admit($entity, $document);
+
+        $reader = $this->reader($request);
+        $kind = RecordKindRegistry::get('contract');
+        abort_unless($kind !== null && $this->mayRead($this->moduleOr404($kind->module), $reader), 403);
+
+        // A paper that may name somebody is shown by its number to whoever may not read the name.
+        $mention = $this->papers->mentions([$document], $reader)[0] ?? null;
+        $people = RecordDisclosure::visibleTo($reader)->people;
+        $first = [
+            'legal_document_id' => (int) $document->id,
+            'fields' => $people ? $this->readings->toBeginWith($document, $kind, $people) : [],
+        ];
+
+        return response()->json(['data' => [
+            'definition' => $kind->toArray(),
+            'document' => $mention,
+            'begins_with' => $people && $document->title !== null ? ['label' => $document->title, 'label_ar' => $document->title_ar, ...$first] : $first,
+        ]]);
     }
 
     public function update(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
@@ -204,6 +250,37 @@ class ComplianceRegisterController extends Controller
         [$asked, $problems] = $this->records->askForDecision($record, $this->reader($request), $data['note'] ?? null);
 
         return $asked === null ? $this->refused($problems, $record->definition()) : $this->answer($request, $asked, 201);
+    }
+
+    /**
+     * Take over one thing that was read in the entry's paper, or say that the entry stays as it is.
+     *
+     * Named by the fingerprint the page was shown, so that a page left open cannot take over what
+     * the paper is no longer read to say.
+     */
+    public function compare(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+        abort_unless($record->legal_document_id !== null && $this->papers->opens((int) $record->legal_document_id), 404);
+
+        $data = $request->validate([
+            'about' => ['required', 'string', 'max:48'],
+            'reading' => ['required', 'string', 'size:64'],
+            'outcome' => ['required', 'string', 'in:taken,left'],
+            // What a clause's own entry says, as the person who read the passage puts it.
+            'label' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'label_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'owner_user_id' => ['sometimes', 'nullable', 'integer'],
+            'fields' => ['sometimes', 'array'],
+        ]);
+
+        [$compared, $problems] = $data['outcome'] === 'taken'
+            ? $this->readings->take($record, $data['about'], $data['reading'], $data, $this->reader($request))
+            : $this->readings->leave($record, $data['about'], $data['reading'], $this->reader($request));
+
+        return $compared === null
+            ? $this->refused($problems, RecordKindRegistry::get($data['about']) ?? $record->definition())
+            : $this->answer($request, $compared);
     }
 
     public function attach(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
@@ -299,6 +376,7 @@ class ComplianceRegisterController extends Controller
                 'under_it' => $children->map(static fn (ComplianceRecord $child): array => $records->line($child))->values()->all(),
                 'requirements' => $about->map(static fn (ComplianceRequirement $row): array => $requirements->line($row))->values()->all(),
                 'notices' => $drafts->map(static fn (ComplianceNotice $notice): array => $notices->payload($notice))->values()->all(),
+                'from_its_paper' => $this->fromItsPaper($record, $records->people),
                 'may' => $this->openMoves($record),
             ],
             'meta' => [
@@ -311,6 +389,33 @@ class ComplianceRegisterController extends Controller
         ];
 
         return $status === 201 ? response()->json($body, 201) : response()->json($body);
+    }
+
+    /**
+     * What was read in the paper this entry rests on, beside what the entry says.
+     *
+     * The words of a paper, and what was read out of them, are for whoever may read the names in
+     * them. Anybody else is told how much waits, and not what.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function fromItsPaper(ComplianceRecord $record, bool $people): ?array
+    {
+        $kind = $record->definition();
+
+        if ($kind === null || ! $record->isLive() || $record->legal_document_id === null
+            || $record->document === null || ! $this->papers->reaches($record->document)) {
+            return null;
+        }
+
+        $readings = $this->readings->of($record);
+
+        return [
+            'read' => $this->readings->wereRead($record),
+            'withheld' => ! $people,
+            'waiting' => PaperReadings::waiting($readings),
+            'readings' => $people ? array_map(static fn (PaperReading $one): array => $one->toArray($kind), $readings) : [],
+        ];
     }
 
     /**
@@ -349,6 +454,8 @@ class ComplianceRegisterController extends Controller
             'owner_user_id' => ['sometimes', 'nullable', 'integer'],
             'retain_until' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'legal_document_id' => ['sometimes', 'nullable', 'integer'],
+            // The words of the paper an entry was read from.
+            'citation' => ['sometimes', 'nullable', 'string', 'max:4000'],
             // Read by the register's own declaration, which is stricter than a rule here could be.
             'fields' => ['sometimes', 'array'],
         ];
