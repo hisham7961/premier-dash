@@ -104,6 +104,12 @@ class Partner extends Model
         });
     }
 
+    /** A contact in its own name, and not a person or an address filed under another one. */
+    public function scopeStandingAlone(Builder $query): Builder
+    {
+        return $query->whereRaw('coalesce(commercial_partner_odoo_id, odoo_id) = odoo_id');
+    }
+
     /**
      * The identity used to de-duplicate a contact that exists in more than one company.
      * Falls back to the row's own Odoo id when Odoo reports no commercial parent.
