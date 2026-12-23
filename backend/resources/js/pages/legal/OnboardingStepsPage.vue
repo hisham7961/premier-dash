@@ -6,7 +6,7 @@
  * Going through a part says that somebody did, and not that the record is whole: what it lacks is
  * named beside it either way.
  */
-import { computed, watch } from 'vue';
+import { computed, onBeforeUnmount, watch, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CompaniesSection from '../../components/legal/entity/CompaniesSection.vue';
 import CompanyHere from '../../components/legal/entity/CompanyHere.vue';
@@ -34,6 +34,7 @@ import { provideEntityRecord, useAbout } from '../../composables/useEntityRecord
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
+import { tabShown } from '../../composables/useWindowName.js';
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -59,6 +60,11 @@ watch([data, () => route.params.step], () => {
 }, { immediate: true });
 
 const title = computed(() => (data.value ? nameOf(data.value.entity, locale.value) : t('legal.onboarding.title')));
+
+/* Every part stands under the name of the company, so the window says which of them is open. */
+watchEffect(() => { tabShown.value = step.value ? nameOf(step.value, locale.value) : null; });
+onBeforeUnmount(() => { tabShown.value = null; });
+
 const allGone = computed(() => steps.value.length > 0 && steps.value.every(({ state }) => state !== 'open'));
 const after = computed(() => steps.value[at.value + 1] ?? null);
 const choices = computed(() => steps.value.map((one, index) => ({
