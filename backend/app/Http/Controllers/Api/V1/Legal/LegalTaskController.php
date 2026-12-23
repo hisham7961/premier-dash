@@ -399,7 +399,8 @@ class LegalTaskController extends Controller
             ],
             'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,
             'assignee_name' => $task->assignee?->name,
-            'assigned_by' => $task->assigned_by === null ? null : (int) $task->assigned_by,
+            // Nobody where the legal officer gave it out. Whoever let the officer work gave nobody anything.
+            'assigned_by' => $task->assigned_by === null || $task->wasGivenByTheOfficer() ? null : (int) $task->assigned_by,
             'assigned_at' => $task->assigned_at?->toIso8601String(),
             'target_on' => $task->target_on?->toDateString(),
 
