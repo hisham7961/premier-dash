@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Odoo\Support;
 
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
+use App\Domain\Support\PublicAddress;
 
 /**
  * SSRF guard for outbound Odoo calls.
@@ -22,84 +23,12 @@ use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
  *
  * ## One authority for the address question
  *
- * The last clause used to be decided by two different authorities: this class's own range table
- * for IPv4, and PHP's `FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE` for IPv6. The
- * IPv4-mapped prefix falls between them. `::ffff:169.254.169.254` is an IPv6 address as far as
- * `filter_var` is concerned, and those flags do not treat `::ffff:0:0/96` as private or
- * reserved — so the cloud metadata address was accepted in its mapped form and refused in its
- * plain one, and so was every RFC1918 range and loopback. The reachable form was a DNS answer
- * carrying a mapped address, which is precisely the rebinding case the paragraph above promises
- * is refused.
- *
- * So every address, in whatever encoding it arrives, is reduced to one of two comparisons here:
- * an IPv4 address against {@see self::BLOCKED_V4_RANGES}, or an IPv6 address against
- * {@see self::BLOCKED_V6_RANGES}. An address that embeds an IPv4 one — `::ffff:a.b.c.d`,
- * `::a.b.c.d` and the `64:ff9b::/96` NAT64 prefix — is unwrapped first and judged as the IPv4
- * address it reaches. `filter_var`'s flags decide nothing any more.
- *
- * Two smaller holes closed with it: `parse_url` leaves the brackets on an IPv6 literal, so
- * `https://[::1]/` reached neither the allowlist comparison nor the address check in a form
- * either could recognise; and a `dns_get_record` answer carrying neither an `ip` nor an `ipv6`
- * key was skipped silently, so a host whose every answer was of some other type passed a check
- * that had examined nothing.
+ * Whether an address is public is decided by {@see PublicAddress} and nowhere here, in whatever form it
+ * arrives. `parse_url` leaves the brackets on an IPv6 literal, so they are taken off before anything is
+ * compared, and an answer of the name service that carries no address at all is refused and not passed over.
  */
 final class HostGuard
 {
-    /** @var list<array{start:string,end:string}> */
-    private const BLOCKED_V4_RANGES = [
-        ['start' => '0.0.0.0',         'end' => '0.255.255.255'],     // this network
-        ['start' => '10.0.0.0',        'end' => '10.255.255.255'],    // RFC1918
-        ['start' => '100.64.0.0',      'end' => '100.127.255.255'],   // CGNAT
-        ['start' => '127.0.0.0',       'end' => '127.255.255.255'],   // loopback
-        ['start' => '169.254.0.0',     'end' => '169.254.255.255'],   // link-local / cloud metadata
-        ['start' => '172.16.0.0',      'end' => '172.31.255.255'],    // RFC1918
-        ['start' => '192.0.0.0',       'end' => '192.0.0.255'],       // IETF protocol assignments
-        ['start' => '192.0.2.0',       'end' => '192.0.2.255'],       // TEST-NET-1 (RFC 5737)
-        ['start' => '192.88.99.0',     'end' => '192.88.99.255'],     // 6to4 relay anycast
-        ['start' => '192.168.0.0',     'end' => '192.168.255.255'],   // RFC1918
-        ['start' => '198.18.0.0',      'end' => '198.19.255.255'],    // benchmarking
-        ['start' => '198.51.100.0',    'end' => '198.51.100.255'],    // TEST-NET-2 (RFC 5737)
-        ['start' => '203.0.113.0',     'end' => '203.0.113.255'],     // TEST-NET-3 (RFC 5737)
-        ['start' => '224.0.0.0',       'end' => '255.255.255.255'],   // multicast + reserved
-    ];
-
-    /**
-     * IPv6 ranges, as prefix and length, judged here rather than by `filter_var`'s flags.
-     *
-     * The flags are not wrong about these — they refused loopback, unique-local, link-local and
-     * the documentation range correctly — they are simply not a policy this class can state or
-     * test. Writing the ranges out means the IPv6 answer and the IPv4 answer come from the same
-     * kind of comparison, and that a range can be added without discovering whether some flag
-     * happens to cover it.
-     *
-     * `::/96` is deliberately absent: it is handled by the unwrapping below, because an address
-     * in it embeds an IPv4 address and is judged as that address. `::` itself is `::/128`.
-     *
-     * @var list<array{prefix:string,bits:int,why:string}>
-     */
-    private const BLOCKED_V6_RANGES = [
-        ['prefix' => '::1',       'bits' => 128, 'why' => 'loopback'],
-        ['prefix' => '::',        'bits' => 128, 'why' => 'unspecified'],
-        ['prefix' => '100::',     'bits' => 64,  'why' => 'discard-only'],
-        ['prefix' => '2001:db8::', 'bits' => 32, 'why' => 'documentation'],
-        ['prefix' => 'fc00::',    'bits' => 7,   'why' => 'unique local'],
-        ['prefix' => 'fe80::',    'bits' => 10,  'why' => 'link-local'],
-        ['prefix' => 'ff00::',    'bits' => 8,   'why' => 'multicast'],
-    ];
-
-    /**
-     * IPv6 prefixes whose last four bytes are an IPv4 address that the packet really reaches.
-     *
-     * `::ffff:0:0/96` is the IPv4-mapped form every dual-stack resolver and socket layer
-     * produces; `::/96` is the deprecated IPv4-compatible form, still accepted by `inet_pton`;
-     * `64:ff9b::/96` is the well-known NAT64 prefix, which a translating gateway rewrites into a
-     * plain IPv4 packet. All three are a way of naming an IPv4 host, so all three are judged as
-     * the IPv4 host they name.
-     *
-     * @var list<string>
-     */
-    private const V4_BEARING_V6_PREFIXES = ['::ffff:0:0/96', '64:ff9b::/96', '::/96'];
-
     /**
      * @param  list<string>|\Closure(): list<string>  $allowedHosts  exact hosts or '*.suffix' patterns, or how to read them now
      * @param  list<int>  $allowedPorts  open for every host
@@ -333,151 +262,38 @@ final class HostGuard
      */
     public static function pinnedTo(string $url, array $addresses): array
     {
-        if ($addresses === []) {
-            return [];
-        }
-
-        $parts = parse_url($url);
-        $host = isset($parts['host']) ? trim(strtolower($parts['host']), '[]') : '';
-
-        if ($host === '') {
-            return [];
-        }
-
-        $port = $parts['port'] ?? 443;
-
-        // cURL wants an IPv6 address bracketed in this list, and bare IPv4.
-        $pinned = array_map(
-            static fn (string $address): string => str_contains($address, ':') ? '['.$address.']' : $address,
-            $addresses,
-        );
-
-        return [CURLOPT_RESOLVE => [$host.':'.$port.':'.implode(',', $pinned)]];
+        return PublicAddress::pin($url, $addresses);
     }
 
     private function assertIpIsPublic(string $ip, string $host): void
     {
         $ip = trim($ip, '[]');
+        $refused = PublicAddress::whyNot($ip);
 
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            $this->assertV4IsPublic($ip, $ip, $host);
-
+        if ($refused === null) {
             return;
         }
 
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
-            // An address that embeds an IPv4 one is the IPv4 one, whatever it looks like.
-            $embedded = $this->embeddedV4($ip);
-
-            if ($embedded !== null) {
-                $this->assertV4IsPublic($embedded, $ip, $host);
-
-                return;
-            }
-
-            $this->assertV6IsPublic($ip, $host);
-
-            return;
-        }
-
-        throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.", messageAr: "يشير المضيف '{$host}' إلى عنوان غير صالح.");
-    }
-
-    /**
-     * @param  string  $address  the IPv4 address to judge
-     * @param  string  $asWritten  how it arrived, which is what the owner typed or DNS returned
-     */
-    private function assertV4IsPublic(string $address, string $asWritten, string $host): void
-    {
-        $long = ip2long($address);
-
-        if ($long === false) {
+        if ($refused['version'] === 0) {
             throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.", messageAr: "يشير المضيف '{$host}' إلى عنوان غير صالح.");
         }
 
-        foreach (self::BLOCKED_V4_RANGES as $range) {
-            if ($long >= ip2long($range['start']) && $long <= ip2long($range['end'])) {
-                // Both forms, because the one the owner typed is the one they will search the
-                // configuration for and the plain one is the one that says why it was refused.
-                $named = $asWritten === $address ? $address : "{$asWritten} = {$address}";
-
-                throw new UnsafeOdooHostException(
-                    "Odoo host '{$host}' resolves to a non-public address ({$named}).",
-                    ['category' => 'address_not_public'],
-                    messageAr: "يشير المضيف '{$host}' إلى عنوان غير عام ({$named}).",
-                );
-            }
-        }
-    }
-
-    private function assertV6IsPublic(string $ip, string $host): void
-    {
-        $packed = inet_pton($ip);
-
-        if ($packed === false || strlen($packed) !== 16) {
-            throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.", messageAr: "يشير المضيف '{$host}' إلى عنوان غير صالح.");
+        if ($refused['version'] === 6) {
+            throw new UnsafeOdooHostException(
+                "Odoo host '{$host}' resolves to a non-public IPv6 address ({$ip}, {$refused['why']}).",
+                ['category' => 'address_not_public'],
+                messageAr: "يشير المضيف '{$host}' إلى عنوان IPv6 غير عام ({$ip}).",
+            );
         }
 
-        foreach (self::BLOCKED_V6_RANGES as $range) {
-            if ($this->inPrefix($packed, $range['prefix'], $range['bits'])) {
-                throw new UnsafeOdooHostException(
-                    "Odoo host '{$host}' resolves to a non-public IPv6 address "
-                    ."({$ip}, {$range['why']}).",
-                    ['category' => 'address_not_public'],
-                    messageAr: "يشير المضيف '{$host}' إلى عنوان IPv6 غير عام ({$ip}).",
-                );
-            }
-        }
-    }
+        // Both forms, because the one the owner typed is the one they will search the
+        // configuration for and the plain one is the one that says why it was refused.
+        $named = $ip === $refused['address'] ? $ip : "{$ip} = {$refused['address']}";
 
-    /**
-     * The IPv4 address an IPv6 address carries in its last four bytes, where it carries one.
-     *
-     * `::` on its own is excluded: it is in `::/96` by arithmetic, but it is the unspecified
-     * address rather than a way of writing `0.0.0.0`, and it is refused by its own range entry
-     * with a message that says so.
-     */
-    private function embeddedV4(string $ip): ?string
-    {
-        $packed = inet_pton($ip);
-
-        if ($packed === false || strlen($packed) !== 16 || $packed === str_repeat("\0", 16)) {
-            return null;
-        }
-
-        foreach (self::V4_BEARING_V6_PREFIXES as $cidr) {
-            [$prefix, $bits] = explode('/', $cidr);
-
-            if ($this->inPrefix($packed, $prefix, (int) $bits)) {
-                return inet_ntop(substr($packed, 12));
-            }
-        }
-
-        return null;
-    }
-
-    /** Whether a packed 16-byte address falls inside `prefix/bits`. */
-    private function inPrefix(string $packed, string $prefix, int $bits): bool
-    {
-        $base = inet_pton($prefix);
-
-        if ($base === false || strlen($base) !== 16) {
-            return false;
-        }
-
-        $wholeBytes = intdiv($bits, 8);
-        $remainder = $bits % 8;
-
-        if ($wholeBytes > 0 && substr($packed, 0, $wholeBytes) !== substr($base, 0, $wholeBytes)) {
-            return false;
-        }
-
-        if ($remainder === 0) {
-            return true;
-        }
-
-        $mask = chr((0xFF << (8 - $remainder)) & 0xFF);
-
-        return ($packed[$wholeBytes] & $mask) === ($base[$wholeBytes] & $mask);
+        throw new UnsafeOdooHostException(
+            "Odoo host '{$host}' resolves to a non-public address ({$named}).",
+            ['category' => 'address_not_public'],
+            messageAr: "يشير المضيف '{$host}' إلى عنوان غير عام ({$named}).",
+        );
     }
 }

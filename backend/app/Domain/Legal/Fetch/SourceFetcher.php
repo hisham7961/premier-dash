@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Fetch;
 
 use App\Domain\Legal\PublicUrl;
+use App\Domain\Support\CappedBody;
+use App\Domain\Support\PublicAddress;
 use App\Domain\Support\Redactor;
 use App\Models\LegalSource;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -40,17 +43,14 @@ use Throwable;
  * allowlist, resolution and address range. A chain that leaves the allowlist is refused at the hop
  * that leaves it, not at the end.
  *
- * ## DNS rebinding, and the one gap that remains
+ * ## One answer, and one place
  *
- * Judging a host's addresses and then handing the *name* to an HTTP client judges one answer and
- * fetches another: a record that changes between the two lookups passes the check and reaches the
- * address the check would have refused. So the request is pinned with `CURLOPT_RESOLVE` to the
- * address this class actually judged.
+ * A name is looked up once for each hop. Every address in the answer is judged by {@see PublicAddress}, and
+ * the request is tied to exactly those, so a record that changes a moment later changes nothing. An
+ * outgoing proxy is left out, because it would look the name up for itself.
  *
- * That pinning is **not exercised by the tests**, and saying so is the point of this paragraph:
- * `Http::fake()` replaces the transport, so no curl option reaches curl. The checks above it are
- * driven and asserted; the pin is defence that is reasoned about rather than proven. On a transport
- * that ignores the option — and a faked one does — the name is sent and the gap is open again.
+ * The page is taken in through {@see CappedBody}: the connection is closed at the ceiling, whatever length
+ * the server declared.
  */
 class SourceFetcher
 {
@@ -90,24 +90,25 @@ class SourceFetcher
         $limit = max(0, (int) config('premier.legal.fetch.max_redirects'));
 
         while (true) {
-            $refusal = $this->problemWith($url, (string) $source->fetch_host);
+            $judged = $this->judge($url, (string) $source->fetch_host);
 
-            if ($refusal !== null) {
-                return FetchOutcome::refused($refusal, null, $url, $hops);
+            if (is_string($judged)) {
+                return FetchOutcome::refused($judged, null, $url, $hops);
             }
 
+            $page = new CappedBody(max(1, (int) config('premier.legal.fetch.max_bytes')));
+
             try {
-                $response = Http::withOptions([
-                    // Followed by hand below, so every hop is re-checked.
-                    'allow_redirects' => false,
-                    // Pinned to the address judged above. See the class docblock on what this does
-                    // and does not prove.
-                    'curl' => $this->pin($url),
-                ])
+                // Redirects are followed by hand above, so every hop is judged for itself.
+                $response = Http::withOptions(PublicAddress::pinnedTo($url, $judged) + $page->options())
                     ->withHeaders(['Accept' => implode(', ', self::DOCUMENT_TYPES)])
                     ->timeout(max(1, (int) config('premier.legal.fetch.timeout_seconds')))
                     ->get($url);
             } catch (Throwable $e) {
+                if ($page->overflowed()) {
+                    return FetchOutcome::refused('too_large', null, $url, $hops);
+                }
+
                 // A timeout, a TLS failure, a reset. The reason is the closed-vocabulary word and
                 // the message goes in the detail, with credentials stripped: a client message can
                 // quote a proxy's authority or a bearer token, and this string is stored where
@@ -141,17 +142,19 @@ class SourceFetcher
                 continue;
             }
 
-            return $this->outcomeFor($response, $url, $hops);
+            return $this->outcomeFor($response, $page, $url, $hops);
         }
     }
 
     /**
-     * Why this URL may not be fetched, or null.
+     * Why this URL may not be fetched, or the addresses it may be fetched from.
      *
      * Re-run on every hop. The order is deliberate: the cheap string checks first, then the
      * allowlist, and only then a DNS lookup — a host nobody allowed should not cause a query.
+     *
+     * @return string|non-empty-list<string>
      */
-    private function problemWith(string $url, string $authorisedHost): ?string
+    private function judge(string $url, string $authorisedHost): string|array
     {
         $host = PublicUrl::hostOf($url);
 
@@ -185,7 +188,7 @@ class SourceFetcher
         }
 
         foreach ($addresses as $address) {
-            if (! $this->isPublic($address)) {
+            if (! PublicAddress::is($address)) {
                 // Every address, not the first: a host answering with one public and one loopback
                 // address would otherwise be fetched, and which one the client picks is not this
                 // platform's decision to leave to chance.
@@ -193,23 +196,7 @@ class SourceFetcher
             }
         }
 
-        return null;
-    }
-
-    /**
-     * Whether an address is one this platform will leave the building for.
-     *
-     * `FILTER_FLAG_NO_PRIV_RANGE` covers 10/8, 172.16/12, 192.168/16 and fc00::/7;
-     * `FILTER_FLAG_NO_RES_RANGE` covers loopback, link-local — `169.254.169.254`, the cloud metadata
-     * endpoint, is here — the broadcast address and the documentation ranges. Both, for v4 and v6.
-     */
-    private function isPublic(string $address): bool
-    {
-        return filter_var(
-            $address,
-            FILTER_VALIDATE_IP,
-            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE,
-        ) !== false;
+        return array_values($addresses);
     }
 
     /**
@@ -226,31 +213,6 @@ class SourceFetcher
         );
 
         return $host !== null && in_array(mb_strtolower($host), $allowed, true);
-    }
-
-    /**
-     * Pin the host to the address that was judged, so the client does not resolve it again.
-     *
-     * @return array<int, string|list<string>>
-     */
-    private function pin(string $url): array
-    {
-        $host = PublicUrl::hostOf($url);
-
-        if ($host === null) {
-            return [];
-        }
-
-        $addresses = $this->resolver->resolve($host);
-
-        if ($addresses === []) {
-            return [];
-        }
-
-        $port = parse_url($url, PHP_URL_PORT);
-        $port = is_int($port) ? $port : 443;
-
-        return [CURLOPT_RESOLVE => [$host.':'.$port.':'.implode(',', $addresses)]];
     }
 
     /** The absolute URL a `Location` names, or null where it names nothing usable. */
@@ -293,7 +255,7 @@ class SourceFetcher
     }
 
     /** What a settled (non-redirect) response amounts to. */
-    private function outcomeFor(mixed $response, string $url, int $hops): FetchOutcome
+    private function outcomeFor(Response $response, CappedBody $page, string $url, int $hops): FetchOutcome
     {
         $status = $response->status();
 
@@ -307,18 +269,9 @@ class SourceFetcher
             return FetchOutcome::refused($reason, $status, $url, $hops);
         }
 
-        $ceiling = max(1, (int) config('premier.legal.fetch.max_bytes'));
-        $declared = (int) ($response->header('Content-Length') ?: 0);
+        $body = (int) ($response->header('Content-Length') ?: 0) > $page->ceiling ? null : $page->of($response);
 
-        if ($declared > $ceiling) {
-            return FetchOutcome::refused('too_large', $status, $url, $hops);
-        }
-
-        $body = (string) $response->body();
-
-        if (strlen($body) > $ceiling) {
-            // Checked again on the bytes actually read: a server is free to understate, or omit,
-            // the length it declared.
+        if ($body === null) {
             return FetchOutcome::refused('too_large', $status, $url, $hops);
         }
 
@@ -335,7 +288,7 @@ class SourceFetcher
     }
 
     /** The content type without its parameters, lowercased, or null where none was sent. */
-    private function contentTypeOf(mixed $response): ?string
+    private function contentTypeOf(Response $response): ?string
     {
         $header = trim((string) $response->header('Content-Type'));
 

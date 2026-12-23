@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications\Push;
 
+use App\Domain\Support\PublicRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -72,6 +73,7 @@ final class GoogleServiceAccount
         $assertion = $this->assertion($credentials);
 
         $response = Http::asForm()
+            ->withOptions(app(PublicRequest::class)->optionsFor(self::TOKEN_ENDPOINT))
             ->timeout(15)
             ->post(self::TOKEN_ENDPOINT, [
                 'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
