@@ -127,13 +127,28 @@ final class NoticeAccess
         $withheld = [];
 
         foreach (NotificationTypes::catalogue() as $type => $meta) {
-            // Not asked for the companies in view: an inbox is about every company its reader has.
-            if ($meta['permission'] !== null && ! CompanyAuthority::holdsSomewhere($user, $meta['permission'])) {
+            if (! self::isFor($user, $meta)) {
                 $withheld[] = $type;
             }
         }
 
         return $withheld;
+    }
+
+    /**
+     * Whether a person can be told of a kind at all: by its permission, or by one of several where each of
+     * the things it tells of has its own.
+     *
+     * Not asked for the companies in view: an inbox is about every company its reader has.
+     *
+     * @param  array<string, mixed>  $meta  what the catalogue says of the kind
+     */
+    public static function isFor(User $user, array $meta): bool
+    {
+        $opens = $meta['any_of'] ?? array_filter([$meta['permission']]);
+
+        return $opens === []
+            || array_filter($opens, static fn (string $one): bool => CompanyAuthority::holdsSomewhere($user, $one)) !== [];
     }
 
     /**

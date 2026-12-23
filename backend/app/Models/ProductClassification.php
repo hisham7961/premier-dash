@@ -37,7 +37,7 @@ class ProductClassification extends Model
     }
 
     /** The accepted text the class was read in. */
-    public function source(): BelongsTo
+    public function sourceVersion(): BelongsTo
     {
         return $this->belongsTo(LegalSourceVersion::class, 'legal_source_version_id');
     }

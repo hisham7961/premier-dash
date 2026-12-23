@@ -179,6 +179,7 @@ return [
         'next_review_on' => 'date of the next review',
         'none' => 'nothing to record',
         'occurred_on' => 'date it happened',
+        'of' => 'kind of dealing',
         'on' => 'day',
         'on_date' => 'date',
         'on_file' => 'having a file',
