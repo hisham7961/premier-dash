@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Support;
 
+use App\Domain\Access\Book;
 use App\Models\CalculationArtifact;
 use App\Models\User;
 use DateTimeInterface;
@@ -25,7 +26,7 @@ final class CalculationArtifacts
      * Store an answer, or hand back the one already stored for the same question.
      *
      * @param  list<string>  $metricIds  every declared metric the answer reads
-     * @param  array{company_id: ?int, legal_entity_id: ?int}|int  $book  a company's number, or the two columns that say whose books these are
+     * @param  Book|int  $book  whose books it was worked out from: a company's by its number, or an entity's own
      * @param  string  $scope  digest of the scope it was computed over
      * @param  string  $engineVersion  version of the metric definitions
      * @param  array<string, mixed>  $rulePackVersions
@@ -35,7 +36,7 @@ final class CalculationArtifacts
      */
     public function keep(
         string $kind,
-        array|int $book,
+        Book|int $book,
         string $subject,
         array $metricIds,
         string $scope,
@@ -47,14 +48,14 @@ final class CalculationArtifacts
         array $recordReferences = [],
         ?User $by = null,
     ): CalculationArtifact {
-        $whose = self::whose($book);
+        $book = Book::of($book);
         $key = self::key($kind, $book, $subject, $metricIds, $scope, $engineVersion, $rulePackVersions, $asOf);
         $bytes = CanonicalJson::encode($payload);
         $digest = hash('sha256', $bytes);
 
         // Insert first and read second, so two people asking at once end with one row.
         CalculationArtifact::query()->insertOrIgnore([
-            ...$whose,
+            ...$book->columns(),
             'kind' => $kind,
             'subject' => $subject,
             'artifact_key' => $key,
@@ -71,8 +72,7 @@ final class CalculationArtifacts
             'created_at' => now()->toIso8601String(),
         ]);
 
-        $stored = CalculationArtifact::query()
-            ->where($whose)
+        $stored = $book->narrow(CalculationArtifact::query())
             ->where('artifact_key', '=', $key)
             ->where('payload_digest', '=', $digest)
             ->first();
@@ -86,13 +86,10 @@ final class CalculationArtifacts
 
     /**
      * The artifact holding exactly these bytes, for a subject, or nothing.
-     *
-     * @param  array{company_id: ?int, legal_entity_id: ?int}|int  $book
      */
-    public function holding(array|int $book, string $subject, string $payloadDigest): ?CalculationArtifact
+    public function holding(Book|int $book, string $subject, string $payloadDigest): ?CalculationArtifact
     {
-        return CalculationArtifact::query()
-            ->where(self::whose($book))
+        return Book::of($book)->narrow(CalculationArtifact::query())
             ->where('subject', '=', $subject)
             ->where('payload_digest', '=', $payloadDigest)
             ->orderByDesc('id')
@@ -100,13 +97,12 @@ final class CalculationArtifacts
     }
 
     /**
-     * @param  array{company_id: ?int, legal_entity_id: ?int}|int  $book
      * @param  list<string>  $metricIds
      * @param  array<string, mixed>  $rulePackVersions
      */
     public static function key(
         string $kind,
-        array|int $book,
+        Book|int $book,
         string $subject,
         array $metricIds,
         string $scope,
@@ -119,7 +115,7 @@ final class CalculationArtifacts
         return CanonicalJson::digest([
             'kind' => $kind,
             // Of a company what it always said, so that nothing already stored has another key.
-            ...array_filter(self::whose($book), static fn (?int $id): bool => $id !== null),
+            ...Book::of($book)->named(),
             'subject' => $subject,
             'metric_ids' => $metricIds,
             'scope' => $scope,
@@ -127,16 +123,5 @@ final class CalculationArtifacts
             'rule_pack_versions' => $rulePackVersions,
             'as_of' => $asOf?->getTimestamp(),
         ]);
-    }
-
-    /**
-     * What a row says of whose books they are. One of the two is always empty, and is asked for as empty.
-     *
-     * @param  array{company_id: ?int, legal_entity_id: ?int}|int  $book
-     * @return array{company_id: ?int, legal_entity_id: ?int}
-     */
-    private static function whose(array|int $book): array
-    {
-        return is_int($book) ? ['company_id' => $book, 'legal_entity_id' => null] : $book;
     }
 }

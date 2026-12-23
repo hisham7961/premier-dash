@@ -373,7 +373,7 @@ final class FilingDocuments
     {
         return $this->calculations->keep(
             kind: self::KIND,
-            book: $filing->book()->columns(),
+            book: $filing->book(),
             subject: self::KIND.':'.$filing->id,
             metricIds: $content->figures(),
             scope: $content->digest(),

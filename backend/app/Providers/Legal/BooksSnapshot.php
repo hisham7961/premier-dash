@@ -119,7 +119,7 @@ final class BooksSnapshot implements ClosingSnapshot
 
         return $this->artifacts->keep(
             kind: self::KIND,
-            book: $book->columns(),
+            book: $book,
             subject: self::subject($period),
             metricIds: self::METRICS,
             scope: (string) $readiness['source_fingerprint'],
@@ -150,7 +150,7 @@ final class BooksSnapshot implements ClosingSnapshot
 
     public function kept(ClosingPeriod $period, string $figuresDigest): ?CalculationArtifact
     {
-        return $this->artifacts->holding($period->book()->columns(), self::subject($period), $figuresDigest);
+        return $this->artifacts->holding($period->book(), self::subject($period), $figuresDigest);
     }
 
     /** @return array<string, array<string, mixed>> */
