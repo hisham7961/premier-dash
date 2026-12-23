@@ -373,6 +373,7 @@ Json theirPaper([Json over = const {}]) => {
       'cited_line': 3,
     }),
   ],
+  'amounts': const <Json>[],
 };
 
 /// Our answer to letter 1, as its own page gets it.

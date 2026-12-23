@@ -117,6 +117,7 @@ class LetterScreen extends StatelessWidget {
       ] else ...[
         LetterDeadline(open),
         LetterDemand(open),
+        if (LetterAmounts.waitsOn(letter)) LetterAmounts(open),
         LetterChecklist(open),
       ],
       LetterTasks(open),

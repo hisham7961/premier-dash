@@ -356,7 +356,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.document.provenance' => LegalFactKey::PROVENANCES,
             'legal.document.runsFrom' => ['receipt', 'issue'],
             'legal.document.state' => LegalDocument::STATES,
-            'legal.document.valueKind' => [...self::kept(ValueReader::class, 'IDENTIFIERS'), ...self::kept(ValueReader::class, 'DATES'), ...self::kept(ValueReader::class, 'ROLES')],
+            'legal.document.valueKind' => [...self::kept(ValueReader::class, 'IDENTIFIERS'), ...self::kept(ValueReader::class, 'DATES'), ...self::kept(ValueReader::class, 'ROLES'), ...self::kept(ValueReader::class, 'AMOUNTS')],
             'legal.document.values.state' => LegalDocumentFinding::REVIEW_STATES,
             'legal.document.view' => array_diff(DocumentExpiry::POSITIONS, [DocumentExpiry::UNKNOWN]),
             'legal.letter.checklist.state' => LegalCorrespondenceRequirement::STATES,

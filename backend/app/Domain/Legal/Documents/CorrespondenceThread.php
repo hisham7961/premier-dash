@@ -14,7 +14,9 @@ use App\Domain\Legal\Documents\Correspondence\NoticeReading;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\Correspondence\SeverityGrade;
 use App\Domain\Legal\Documents\Correspondence\StatementSupport;
+use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\LegalFactKey;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -23,6 +25,7 @@ use App\Models\LegalCorrespondenceEvent;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -584,10 +587,14 @@ final class CorrespondenceThread
     }
 
     /**
-     * A person settles what a letter asks for, or by when.
+     * A person settles what a letter asks for, by when, or how much.
      *
      * By confirming what was read, by writing what the letter actually says, or by saying that it
      * states no deadline. Until then neither may drive a task, a reminder or a grade.
+     *
+     * An amount is not on the letter until somebody takes it over from the paper, so for that one
+     * `$sawValue` is the hash of the amount that was on the screen, and "none" says it is not what the
+     * letter wants.
      *
      * `$sawValue` is what was on the screen. Somebody confirming a value that has since changed
      * would be made to vouch for one they never saw.
@@ -599,6 +606,10 @@ final class CorrespondenceThread
     {
         if (! $this->entities->isGranted((int) $thread->legal_entity_id)) {
             return [null, ['unknown:legal_entity']];
+        }
+
+        if ($field === 'stated_amount') {
+            return $this->settleAmount($thread, (string) $sawValue, ($answer['none'] ?? false) === true, $by);
         }
 
         if (! in_array($field, ['requested_action', 'response_due_at'], true)) {
@@ -667,6 +678,63 @@ final class CorrespondenceThread
             $this->contentsChanged($held, $by);
 
             return [$held->fresh(), []];
+        });
+    }
+
+    /**
+     * Record an amount read in the letter's paper as what the letter wants, or say that it is not that.
+     *
+     * The same act settles it on the paper, so nobody is asked about one amount twice.
+     *
+     * @return array{0: LegalCorrespondence|null, 1: list<string>}
+     */
+    private function settleAmount(LegalCorrespondence $thread, string $shown, bool $none, User $by): array
+    {
+        return DB::transaction(function () use ($thread, $shown, $none, $by): array {
+            $held = LegalCorrespondence::query()->whereKey($thread->id)->lockForUpdate()->firstOrFail();
+            $paper = $held->legal_document_id === null ? null : LegalDocument::query()->find($held->legal_document_id);
+
+            if ($held->isOutgoing() || $held->isTerminal()) {
+                return [null, ['not_editable:'.(string) $held->state]];
+            }
+
+            $disclosure = DocumentDisclosure::visibleTo($by);
+            $read = $paper === null ? null : LegalEntityFact::query()
+                ->where('legal_document_id', $paper->id)
+                ->where('fact_key', LegalFactKey::DOCUMENT_AMOUNT)
+                ->whereNull('superseded_by_id')
+                ->whereNull('rejected_at')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                // One that is withheld from this person was not on their screen, whatever they send.
+                ->first(static fn (LegalEntityFact $fact): bool => ! $disclosure->withholds($fact, $paper)
+                    && hash_equals(ProposedValue::identityOf((string) $fact->fact_key, (array) $fact->value), $shown));
+
+            if ($read === null) {
+                return [null, ['stale:stated_amount']];
+            }
+
+            $papers = new DocumentReadings($this->entities, $this->audit);
+
+            if ($none) {
+                [$refused, $problems] = $papers->rejectValue($read, $shown, null, $by);
+
+                return $refused === null ? [null, $problems] : [$held, []];
+            }
+
+            // An amount somebody recorded since is theirs to change, and not to be written over from here.
+            if ($held->stated_amount !== null && ! ($held->stated_currency === $read->value['currency'] && BigDecimal::of((string) $held->stated_amount)->isEqualTo((string) $read->value['amount']))) {
+                return [null, ['stale:stated_amount']];
+            }
+
+            [$letter, $problems] = $this->amend($held, ['stated_amount' => (string) $read->value['amount'], 'stated_currency' => (string) $read->value['currency']], $by);
+
+            if ($letter !== null && $read->isProposal()) {
+                $papers->confirmValue($read, $shown, null, $by);
+            }
+
+            return [$letter, $problems];
         });
     }
 
