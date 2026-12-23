@@ -43,8 +43,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|
 | `planned` | 2 |
 | `partial` | 21 |
-| `implemented` | 401 |
-| `tested` | 254 |
+| `implemented` | 384 |
+| `tested` | 271 |
 | `verified` | 251 |
 | `externally blocked` | 6 |
 | **total** | **935** |
@@ -60,7 +60,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M7 | — | 2 | 18 | 28 | 34 | — | 82 |
 | M8 | — | 1 | 64 | 13 | 16 | — | 94 |
 | M9 | 1 | 4 | 27 | 2 | 25 | — | 59 |
-| M10 | — | 1 | 53 | 15 | — | 1 | 70 |
+| M10 | — | 1 | 36 | 32 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**7** now `partial`, **393** now `implemented`, **254** now `tested`, **251** now `verified` — 905 of 935 sub-capabilities.
+**7** now `partial`, **376** now `implemented`, **271** now `tested`, **251** now `verified` — 905 of 935 sub-capabilities.
 
 ## Index
 
@@ -13320,35 +13320,35 @@ milestones.
 
 The owner approved, on 22 December 2026, group-level consolidation as an explicitly chosen, permission-controlled reporting operation. Isolation of companies and connections stays the default. Nothing is written to Odoo and no policy, rate, ownership or match is invented.
 
-| `implemented` |
-|---|
-| 18 |
+| `implemented` | `tested` |
+|---|---|
+| 1 | 17 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R36.1` | M10 | `implemented` ⟵ | A reader chooses what is reported: one company, selected companies, one Odoo connection, selected connections, or the whole group; the choice is explicit and recorded. |
-| `R36.2` | M10 | `implemented` ⟵ | A configurable group reporting currency, changed by approval and dated. |
-| `R36.3` | M10 | `implemented` ⟵ | Approved historical exchange-rate methods: closing rate for balances, average or transaction-date rate for flows, historical rate for equity, each chosen in an approved policy; translation difference shown. |
-| `R36.4` | M10 | `implemented` ⟵ | Company-specific currencies and accounting periods: different fiscal years are aligned by the approved policy or the result says they are not. |
-| `R36.5` | M10 | `implemented` ⟵ | Mapping of each connection's chart of accounts to group accounts, local to this platform, versioned and approved. |
-| `R36.6` | M10 | `implemented` ⟵ | Identification of intercompany transactions: candidates proposed from recorded data with their basis, verified or refused by a person. |
-| `R36.7` | M10 | `implemented` ⟵ | Elimination of verified intercompany sales, purchases, receivables and payables, with unmatched differences shown. |
-| `R36.8` | M10 | `implemented` ⟵ | Prevention of duplicate revenue, expenses and balances, including one company mirrored through two connections. |
-| `R36.9` | M10 | `implemented` ⟵ | Consolidation adjustments: balanced, reasoned, evidenced, approved by a second person, reversible and local. |
-| `R36.10` | M10 | `implemented` ⟵ | Traceability from each consolidated amount to companies, accounts, entries, rates, eliminations and adjustments. |
-| `R36.11` | M10 | `implemented` ⟵ | Consolidation reconciliation: sum of the companies, less eliminations, plus adjustments and translation, equals the consolidated total, and assets equal liabilities plus equity. |
-| `R36.12` | M10 | `implemented` ⟵ | Completeness and coverage: for every company the freshness, the periods read, unmapped accounts, missing rates and unverified matches. |
-| `R36.13` | M10 | `implemented` ⟵ | Dedicated consolidation permissions for viewing, preparing and approving, separate from `reports.view_combined`. |
-| `R36.14` | M10 | `implemented` ⟵ | Simple combined management reporting is distinguished from formal accounting consolidation; the formal one needs approved policies, ownership and control, and minority interest. |
-| `R36.15` | M10 | `implemented` ⟵ | Accounting policies for consolidation are configurable, versioned, dated and approved by an authorized second person through the one approval gate. |
-| `R36.16` | M10 | `implemented` ⟵ | Isolation stays the default: no other screen, tool, export or AI answer adds figures across connections because consolidation exists. |
-| `R36.17` | M10 | `implemented` ⟵ | All consolidation work stays inside this platform: nothing is written to Odoo. |
+| `R36.1` | M10 | `tested` ⟵ | A reader chooses what is reported: one company, selected companies, one Odoo connection, selected connections, or the whole group; the choice is explicit and recorded. |
+| `R36.2` | M10 | `tested` ⟵ | A configurable group reporting currency, changed by approval and dated. |
+| `R36.3` | M10 | `tested` ⟵ | Approved historical exchange-rate methods: closing rate for balances, average or transaction-date rate for flows, historical rate for equity, each chosen in an approved policy; translation difference shown. |
+| `R36.4` | M10 | `tested` ⟵ | Company-specific currencies and accounting periods: different fiscal years are aligned by the approved policy or the result says they are not. |
+| `R36.5` | M10 | `tested` ⟵ | Mapping of each connection's chart of accounts to group accounts, local to this platform, versioned and approved. |
+| `R36.6` | M10 | `tested` ⟵ | Identification of intercompany transactions: candidates proposed from recorded data with their basis, verified or refused by a person. |
+| `R36.7` | M10 | `tested` ⟵ | Elimination of verified intercompany sales, purchases, receivables and payables, with unmatched differences shown. |
+| `R36.8` | M10 | `tested` ⟵ | Prevention of duplicate revenue, expenses and balances, including one company mirrored through two connections. |
+| `R36.9` | M10 | `tested` ⟵ | Consolidation adjustments: balanced, reasoned, evidenced, approved by a second person, reversible and local. |
+| `R36.10` | M10 | `tested` ⟵ | Traceability from each consolidated amount to companies, accounts, entries, rates, eliminations and adjustments. |
+| `R36.11` | M10 | `tested` ⟵ | Consolidation reconciliation: sum of the companies, less eliminations, plus adjustments and translation, equals the consolidated total, and assets equal liabilities plus equity. |
+| `R36.12` | M10 | `tested` ⟵ | Completeness and coverage: for every company the freshness, the periods read, unmapped accounts, missing rates and unverified matches. |
+| `R36.13` | M10 | `tested` ⟵ | Dedicated consolidation permissions for viewing, preparing and approving, separate from `reports.view_combined`. |
+| `R36.14` | M10 | `tested` ⟵ | Simple combined management reporting is distinguished from formal accounting consolidation; the formal one needs approved policies, ownership and control, and minority interest. |
+| `R36.15` | M10 | `tested` ⟵ | Accounting policies for consolidation are configurable, versioned, dated and approved by an authorized second person through the one approval gate. |
+| `R36.16` | M10 | `tested` ⟵ | Isolation stays the default: no other screen, tool, export or AI answer adds figures across connections because consolidation exists. |
+| `R36.17` | M10 | `tested` ⟵ | All consolidation work stays inside this platform: nothing is written to Odoo. |
 | `R36.18` | M10 | `implemented` ⟵ | Consolidation pages on web and phone in Arabic and English: set-up, matches, adjustments, report, reconciliation, coverage, export. |
 
 <details>
 <summary>Acceptance and evidence for §36</summary>
 
-**`R36.1` — M10 · `implemented`**
+**`R36.1` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
@@ -13358,33 +13358,29 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 *Tests.* `a_reader_chooses_what_is_added_and_the_report_keeps_what_was_chosen`, `a_question_that_names_a_company_somebody_does_not_hold_is_answered_by_nothing`, `whoever holds a part of the group is offered neither the whole nor what governs it`, `a report is offered over the months that are over`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.2` — M10 · `implemented`**
+**`R36.2` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* The report states its currency and the policy version it came from; without an approved one no consolidated amount is given.
 
-*Evidence.* The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/GroupReportView.php). On the phone the currency is chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart) and a report names the version of the policy that set it (mobile/lib/ui/screens/consolidation/report_screen.dart).
+*Evidence.* The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/GroupReportView.php). On the phone the currency is chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart) and a report names the version of the policy that set it (mobile/lib/ui/screens/consolidation/report_screen.dart). After the currency changed, an entry of the group that was written in the one before is taken back in that currency and entered again from the day of the change; until then a report that needs it has no figures and says which entry and what to do (app/Domain/Consolidation/Working/GroupEntries.php).
 
-*Tests.* `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`
+*Tests.* `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`, `entries_in_the_currency_there_was_are_taken_back_and_entered_again`, `one_that_was_taken_back_on_the_other_side_of_the_first_day_is_not_left_out`
 
-*Remaining.* Its tests are written and have not been run. What the phone does of it has no test of its own.
+*Remaining.* What the phone does of it has no test of its own.
 
-**`R36.3` — M10 · `implemented`**
+**`R36.3` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A hand-computed three-currency example agrees to the last decimal; a missing rate withholds the affected figure and names currency and date.
 
-*Evidence.* app/Domain/Consolidation/Working/CompanyFigures.php takes what is owned and owed at the rate of the last day, results at the average of their month or at the rate of their day, and equity at the rate of the day it was put in or at the closing one, as the approved policy says. app/Domain/Consolidation/Working/Rates.php reads the mirrored tables through the converter every other page uses, to twelve places; an average is of every day of the month or there is none. What the three rates differ by is worked out account by account and stated as a line of net worth, never as whatever makes two sides agree. A day without a rate leaves the figure without one and names both currencies and the day, and every rate used is kept with the report. On the phone the rates of each kind of figure are chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart); the rates a report used, and the day one is missing for, stand under its versions and rates (mobile/lib/ui/screens/consolidation/report_views.dart), and each part of a line says the rate it was taken at (mobile/lib/ui/screens/consolidation/line_screen.dart).
+*Evidence.* app/Domain/Consolidation/Working/CompanyFigures.php takes what is owned and owed at the rate of the last day, results at the average of their month or at the rate of their day, and equity at the rate of the day it was put in or at the closing one, as the approved policy says. app/Domain/Consolidation/Working/Rates.php reads the mirrored tables through the converter every other page uses, to twelve places; an average is of every day of the month or there is none. What the three rates differ by is worked out account by account and stated as a line of net worth, never as whatever makes two sides agree. A day without a rate leaves the figure without one and names both currencies and the day, and every rate used is kept with the report. On the phone the rates of each kind of figure are chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart); the rates a report used, and the day one is missing for, stand under its versions and rates (mobile/lib/ui/screens/consolidation/report_views.dart), and each part of a line says the rate it was taken at (mobile/lib/ui/screens/consolidation/line_screen.dart). What a company had on the day it joined the group is taken at the rate of that day, in this period and every later one, and the rates of the years before are not needed. A rate that was given before the day it stands for says of which day it is: on the report, in its file and on both clients.
 
-*Tests.* `three_companies_in_three_currencies_agree_to_the_last_decimal`, `a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`, `what is incomplete or does not reconcile says so over its figures`
+*Tests.* `three_companies_in_three_currencies_agree_to_the_last_decimal`, `a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`, `what is incomplete or does not reconcile says so over its figures`, `what_a_company_had_when_it_joined_is_taken_at_the_rate_of_that_day`, `the_rates_of_the_years_before_it_joined_are_not_needed`, `an_account_that_came_to_nought_before_the_period_keeps_what_currencies_did_to_it`, `a_rate_that_was_given_before_the_last_day_says_so`, `a rate says of which day it is only where it is older than what it stands for`, `a rate and a part say of which days they are only where nobody would expect them`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.4` — M10 · `implemented`**
+**`R36.4` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
@@ -13394,81 +13390,73 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 *Tests.* `years_that_end_apart_are_shown_over_the_same_dates_or_withheld_as_the_policy_says`
 
-*Remaining.* Its tests are written and have not been run. What the phone does of it has no test of its own.
+*Remaining.* What the phone does of it has no test of its own.
 
-**`R36.5` — M10 · `implemented`**
+**`R36.5` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* An account without a mapping is listed with its amount and is never dropped silently; the coverage of the mapping is a figure of the report.
 
-*Evidence.* app/Domain/Consolidation/Papers/ChartPaper.php and app/Domain/Consolidation/Papers/ChartDesk.php keep the group's own accounts and where each account of each company goes, in versions a second person approves, here and never in Odoo. An account goes only where its kind belongs. One nobody placed stands in the report on the line of its kind, is listed with its amount and makes the report incomplete, and how many are placed is a figure of the report (app/Domain/Consolidation/Working/Placing.php, app/Domain/Consolidation/Working/Coverage.php). The web places them company by company in resources/js/components/consolidation/ChartPlacings.vue. The phone writes the accounts of the group and places each company's one press at a time (mobile/lib/ui/screens/consolidation/chart_body.dart), and lists those with no place with their amounts (mobile/lib/ui/screens/consolidation/report_views.dart).
+*Evidence.* app/Domain/Consolidation/Papers/ChartPaper.php and app/Domain/Consolidation/Papers/ChartDesk.php keep the group's own accounts and where each account of each company goes, in versions a second person approves, here and never in Odoo. An account goes only where its kind belongs. One nobody placed stands in the report on the line of its kind, is listed with its amount and makes the report incomplete, and how many are placed is a figure of the report (app/Domain/Consolidation/Working/Placing.php, app/Domain/Consolidation/Working/Coverage.php). The web places them company by company in resources/js/components/consolidation/ChartPlacings.vue. The phone writes the accounts of the group and places each company's one press at a time (mobile/lib/ui/screens/consolidation/chart_body.dart), and lists those with no place with their amounts (mobile/lib/ui/screens/consolidation/report_views.dart). An account that approved entries of the group stand on keeps its code, its name and its kind in the next version, whichever of the two is approved second, and accounts begun from the types of Odoo keep the codes there are.
 
-*Tests.* `an_account_nobody_placed_is_listed_with_its_amount_and_stays_in_the_total`, `accounts are sorted as a person sorts them, and stand only among their own kind`
+*Tests.* `an_account_nobody_placed_is_listed_with_its_amount_and_stays_in_the_total`, `accounts are sorted as a person sorts them, and stand only among their own kind`, `accounts_do_not_give_an_account_that_entries_stand_on_to_something_else`, `accounts_begun_from_the_types_keep_the_ones_there_are`, `whichever_of_accounts_and_entry_is_approved_second_is_asked_again`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.6` — M10 · `implemented`**
+**`R36.6` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A candidate is never eliminated before it is verified; both sides, amounts, dates and the difference are shown.
 
-*Evidence.* app/Domain/Consolidation/Matching/MatchFinder.php proposes which documents of two companies are one dealing, each with its basis: a link a person confirmed in the registers, the same reference, or the same amount on days near each other (app/Providers/Consolidation/PairedByTheRegister.php, app/Domain/Consolidation/Matching/KnownPartners.php). app/Domain/Consolidation/Matching/MatchDesk.php records what a person said, and until then a pair changes no figure. Both documents, their days, amounts and the difference are on resources/js/pages/consolidation/GroupMatchesPage.vue, beside the documents that have nothing on the other side. A refused pair is not proposed again, and a verified one stops counting when either document changes. On the phone both documents, their days and amounts, the difference and the basis stand together and are verified or refused, one or several at a time (mobile/lib/ui/screens/consolidation/matches_screen.dart); a document with nothing beside it is put together with another by hand and then checked like any pair (mobile/lib/ui/screens/consolidation/alone_documents.dart).
+*Evidence.* app/Domain/Consolidation/Matching/MatchFinder.php proposes which documents of two companies are one dealing, each with its basis: a link a person confirmed in the registers, the same reference, or the same amount on days near each other (app/Providers/Consolidation/PairedByTheRegister.php). Which contact is a company of the group says what somebody settled, the legal register, or the tax number and the name, compared here so that a dot, a space, a capital or the way a legal form is written makes no difference (app/Domain/Consolidation/Matching/KnownPartners.php, app/Domain/Consolidation/Matching/BusinessName.php). One that fits several, or whose number and name point apart, is listed on the page of dealings and settled once by a person with a note; with another name or number it is asked about again (app/Domain/Consolidation/Matching/ContactDesk.php, resources/js/components/consolidation/GroupContacts.vue, mobile/lib/ui/screens/consolidation/group_contacts.dart). app/Domain/Consolidation/Matching/MatchDesk.php records what a person said, and until then a pair changes no figure. A pair is one only where each of the two documents is with the company the other is of. Where one contact is not known for certain, whoever verifies it says why and the report names it (app/Domain/Consolidation/Matching/WithEachOther.php). Verifying is said of the two as they were shown. Both documents, their days, amounts and the difference are on resources/js/pages/consolidation/GroupMatchesPage.vue, beside the documents that have nothing on the other side. A refused pair is not proposed again, and a verified one stops counting when either document changes or is given to somebody else. On the phone both documents, their days and amounts, the difference and the basis stand together and are verified or refused, one or several at a time (mobile/lib/ui/screens/consolidation/matches_screen.dart); a document with nothing beside it is put together with another by hand and then checked like any pair (mobile/lib/ui/screens/consolidation/alone_documents.dart).
 
-*Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_pair_somebody_refused_takes_nothing_out_and_is_not_proposed_again`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`
+*Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_pair_somebody_refused_takes_nothing_out_and_is_not_proposed_again`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`, `a_contact_that_fits_several_companies_is_named_with_its_amount_until_somebody_settles_it`, `settling_takes_the_whole_group_and_a_contact_that_waits`, `a_dot_a_capital_or_how_a_legal_form_is_written_makes_no_other_business`, `two_documents_with_somebody_outside_are_no_dealing_of_the_group`, `one_contact_nothing_recognises_takes_the_register_and_a_note`, `verifying_is_said_of_what_was_shown_and_of_nothing_else`, `verifying sends back what was on the screen`, `a contact that may be a company of the group is settled once`
 
-*Remaining.* Its tests are written and have not been run. What the phone does of it has no test of its own.
-
-**`R36.7` — M10 · `implemented`**
+**`R36.7` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A hand-computed example eliminates both sides once; a difference between the sides stays visible and is not forced to nought.
 
-*Evidence.* app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/IntercompanyDealings.php). On the phone every line and every total of a report says what the companies come to, what was taken out and what the group entered, and one that nobody can say is said to be missing (mobile/lib/models/consolidation.dart, mobile/lib/ui/screens/consolidation/report_views.dart).
+*Evidence.* app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Of what is owed no more goes than the accounts of the two still show, and what was paid and not matched in Odoo is named with its amount. A dealing from before the period counts while something is still owed on it, and a sale made before a company joined stays. Nothing else is taken out: a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/IntercompanyDealings.php), and loans, dividends, interest and what one company put into another are read from the ledgers by the contact on each line and named with their amount until an approved entry takes them out (app/Domain/Consolidation/Working/StillInside.php, app/Domain/Reporting/Statements/PartnerBalances.php). What goods are worth as they go in and out of the stock, what equipment loses in worth and what currencies did to a debt are each company's own and stay, though Odoo writes the contact on them; a bill that is spread over months is a dealing, and is named. An entry takes something out where it names both companies, or can hardly be about anything else, and not where it only moves a loan to another line; one on the same account that does not name both is listed beside the figures (app/Domain/Consolidation/Working/EntriesBetween.php). On the phone every line and every total of a report says what the companies come to, what was taken out and what the group entered, and one that nobody can say is said to be missing (mobile/lib/models/consolidation.dart, mobile/lib/ui/screens/consolidation/report_views.dart).
 
-*Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`, `a report is read from what is owned down to what the group keeps, each sum once`
+*Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`, `a report is read from what is owned down to what the group keeps, each sum once`, `a_dealing_that_is_still_open_from_before_the_period_counts_for_balances`, `no_more_is_taken_out_of_what_is_owed_than_the_accounts_of_the_two_still_show`, `a_part_that_was_paid_leaves_only_the_rest_to_be_taken_out`, `a_loan_and_a_dividend_between_companies_are_named_until_an_entry_takes_them_out`, `what_was_sold_to_a_company_before_it_joined_was_earned_and_stays`, `an_entry_that_names_one_of_two_companies_takes_out_nothing_between_them`, `what_two_companies_lent_each_other_is_told_apart`, `an_entry_about_two_companies_takes_out_nothing_of_a_third`, `what_was_paid_for_a_company_is_not_what_that_one_paid_for_another`, `a_loan_that_an_entry_only_moves_to_another_line_is_still_there`, `what_goods_cost_and_what_equipment_loses_is_a_companys_own`, `what_is_spread_over_months_is_a_dealing_and_no_worth_of_goods`, `what_currencies_did_to_a_debt_between_two_companies_stays`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
+*Remaining.* An entry in Odoo that names no contact cannot be found, and neither can goods that were delivered and are on no invoice yet. Every report of several companies says so.
 
-**`R36.8` — M10 · `implemented`**
+**`R36.8` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Two connections holding the same company are detected and block the consolidated figure until a person states which one counts.
 
-*Evidence.* app/Domain/Consolidation/Matching/Duplicates.php finds companies of two Odoo accounts that share a tax number, a name or a verified legal entity. While nobody has ruled on such a pair neither report has a figure and both name the pair (app/Domain/Consolidation/Working/Prerequisites.php). The ruling is part of the approved structure: one business, and which of the two counts, or two businesses that both do. One document stands in one verified pair at most, so nothing goes out twice. The phone names such a pair on the page of the group (mobile/lib/ui/screens/consolidation/group_screen.dart) and takes the ruling, which of the two counts, in the structure (mobile/lib/ui/screens/consolidation/structure_body.dart).
+*Evidence.* app/Domain/Consolidation/Matching/Duplicates.php finds companies of two Odoo accounts that share a tax number, a name or a verified legal entity. While nobody has ruled on such a pair neither report has a figure and both name the pair (app/Domain/Consolidation/Working/Prerequisites.php). The ruling is part of the approved structure: one business, and which of the two counts, or two businesses that both do. One document stands in one verified pair at most, so nothing goes out twice. The phone names such a pair on the page of the group (mobile/lib/ui/screens/consolidation/group_screen.dart) and takes the ruling, which of the two counts, in the structure (mobile/lib/ui/screens/consolidation/structure_body.dart). What two companies of the group still hold with each other is named with its amount and the report is not called complete, so nothing stands in it twice without a word. Nor is anything taken out twice without one: where an entry goes on taking out what was settled or taken back since, what a verified pair takes out as well, or a cost the other company did not enter, the report names the entry with the amount and is not called complete. Where the books of neither show the two with each other on that account nobody can tell, and the entry is listed beside the figures. The same is asked where a company that is only influenced paid out what the report holds a share of already (app/Domain/Consolidation/Working/StillInside.php).
 
-*Tests.* `one_business_kept_in_two_accounts_is_added_only_after_somebody_says_which_one_counts`, `two_companies_somebody_ruled_to_be_two_both_count`, `a structure goes back whole, with the one company that was put right in it`
+*Tests.* `one_business_kept_in_two_accounts_is_added_only_after_somebody_says_which_one_counts`, `two_companies_somebody_ruled_to_be_two_both_count`, `a structure goes back whole, with the one company that was put right in it`, `what_an_influenced_company_paid_out_is_not_earned_a_second_time`, `a_loan_and_a_dividend_between_companies_are_named_until_an_entry_takes_them_out`, `a_contact_that_fits_several_companies_is_named_with_its_amount_until_somebody_settles_it`, `an_entry_that_takes_out_more_than_is_left_makes_the_report_incomplete`, `a_dealing_that_an_entry_and_a_pair_both_take_out_is_out_twice_and_says_so`, `a_cost_that_the_other_company_did_not_enter_is_taken_off_and_says_so`, `an_entry_for_a_dividend_that_was_taken_back_is_named`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.9` — M10 · `implemented`**
+**`R36.9` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* An unbalanced adjustment is refused; an adjustment does not count before approval; reversing one keeps both.
 
-*Evidence.* app/Domain/Consolidation/Papers/EntryPaper.php refuses an entry whose two sides differ, that gives no reason or no evidence, or that names an account the group does not have. It counts from its day, in the formal consolidation only, once somebody other than its writer approved it (app/Domain/Consolidation/Papers/PaperDecision.php). app/Domain/Consolidation/Papers/ReversalDesk.php drafts the entry that turns it round; that one is approved in the same way and both stay. Pages: resources/js/pages/consolidation/GroupEntriesPage.vue and resources/js/pages/consolidation/PaperPage.vue. Nothing is posted in Odoo. The phone writes an entry, changes it while it is a draft and drafts the one that reverses it (mobile/lib/ui/screens/consolidation/drafting.dart), and puts up, approves and refuses each (mobile/lib/ui/screens/consolidation/paper_screen.dart, mobile/lib/ui/screens/consolidation/entries_screen.dart).
+*Evidence.* app/Domain/Consolidation/Papers/EntryPaper.php refuses an entry whose two sides differ, that gives no reason or no evidence, or that names an account the group does not have on its day or later. Each line keeps what its account was called, and that is what is shown and signed. It counts from its day, in the formal consolidation only, once somebody other than its writer approved it (app/Domain/Consolidation/Papers/PaperDecision.php), and only while a company it is about is in the report; one that waits, or whose account became another, is named (app/Domain/Consolidation/Working/GroupEntries.php), and so is one that takes out more than two companies still hold with each other (app/Domain/Consolidation/Working/StillInside.php). app/Domain/Consolidation/Papers/ReversalDesk.php drafts the entry that turns it round, in the currency and on the accounts of the first and not before its day; that one is approved in the same way and both stay. Pages: resources/js/pages/consolidation/GroupEntriesPage.vue and resources/js/pages/consolidation/PaperPage.vue. Nothing is posted in Odoo. The phone writes an entry, changes it while it is a draft and drafts the one that reverses it (mobile/lib/ui/screens/consolidation/drafting.dart), and puts up, approves and refuses each (mobile/lib/ui/screens/consolidation/paper_screen.dart, mobile/lib/ui/screens/consolidation/entries_screen.dart).
 
-*Tests.* `an_entry_has_to_balance_and_counts_only_once_a_second_person_approved_it`, `taking_an_entry_back_is_another_entry_and_both_stay_in_the_report`, `nobody_approves_what_they_wrote_and_the_owner_does_not_either`
+*Tests.* `an_entry_has_to_balance_and_counts_only_once_a_second_person_approved_it`, `taking_an_entry_back_is_another_entry_and_both_stay_in_the_report`, `nobody_approves_what_they_wrote_and_the_owner_does_not_either`, `an_entry_shows_and_signs_what_its_accounts_are_called`, `an_entry_about_a_company_that_left_goes_out_with_it`, `an_entry_that_also_names_a_company_that_is_not_there_makes_the_report_incomplete`, `an_entry_on_an_account_that_became_another_is_named_and_can_be_taken_back`, `a_reversal_is_not_moved_before_the_entry_it_takes_back`, `the_upgrade_names_the_account_of_every_line_that_is_there`, `an_entry_that_takes_out_more_than_is_left_makes_the_report_incomplete`
 
-*Remaining.* Its tests are written and have not been run. What the phone does of it has no test of its own.
+*Remaining.* What the phone does of it has no test of its own.
 
-**`R36.10` — M10 · `implemented`**
+**`R36.10` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Every line drills down to its parts, and the parts add up to the line exactly.
 
-*Evidence.* Every line of a report is kept with its parts (backend/database/migrations/2027_03_10_093000_a_consolidation_keeps_what_it_was_worked_out_from.php): the company, the account, the amount in its own currency, the rate or the rates month by month, the share taken, and the verified pair or the group entry it came from. A line is the sum of its parts to the last place; both are stored, and the reconciliation compares them once more in the database. app/Http/Controllers/Api/V1/Consolidation/ReportController.php gives the parts of a line and the journal entries behind an account's amount, and says when those have moved since the report. The web walks the same way: resources/js/pages/consolidation/GroupLinePage.vue, then resources/js/pages/consolidation/GroupPartPage.vue. The phone walks the same way: a line of the report, its parts with currency, rate, share and steps (mobile/lib/ui/screens/consolidation/line_screen.dart), the journal entries behind one (mobile/lib/ui/screens/consolidation/part_screen.dart), and from an entry to its invoice.
+*Evidence.* Every line of a report is kept with its parts (backend/database/migrations/2027_03_10_093000_a_consolidation_keeps_what_it_was_worked_out_from.php): the company, the account, the amount in its own currency, the rate or the rates month by month, the share taken, and the verified pair or the group entry it came from. A line is the sum of its parts to the last place; both are stored, and the reconciliation compares them once more in the database. app/Http/Controllers/Api/V1/Consolidation/ReportController.php gives the parts of a line and the journal entries behind an account's amount, and says when those have moved since the report. The web walks the same way: resources/js/pages/consolidation/GroupLinePage.vue, then resources/js/pages/consolidation/GroupPartPage.vue. The phone walks the same way: a line of the report, its parts with currency, rate, share and steps (mobile/lib/ui/screens/consolidation/line_screen.dart), the journal entries behind one (mobile/lib/ui/screens/consolidation/part_screen.dart), and from an entry to its invoice. Results of earlier periods and the lines of a company taken in as one line lead to their accounts and entries as well, each over the days it counts.
 
-*Tests.* `every_line_is_exactly_what_its_parts_come_to_and_the_report_agrees_with_the_books`, `the_entries_behind_an_amount_come_to_what_the_report_took`, `an address opens the page the web has under it, for whoever may open the group`
+*Tests.* `every_line_is_exactly_what_its_parts_come_to_and_the_report_agrees_with_the_books`, `the_entries_behind_an_amount_come_to_what_the_report_took`, `an address opens the page the web has under it, for whoever may open the group`, `every_amount_that_comes_from_accounts_leads_to_exactly_their_entries`, `a part and a rate say of which days they are`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.11` — M10 · `implemented`**
+**`R36.11` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
@@ -13478,57 +13466,47 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 *Tests.* `every_line_is_exactly_what_its_parts_come_to_and_the_report_agrees_with_the_books`, `what_other_owners_have_is_stated_beside_the_totals`, `what is incomplete or does not reconcile says so over its figures`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.12` — M10 · `implemented`**
+**`R36.12` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A report with an incomplete member is labelled incomplete with the reasons in both languages.
 
-*Evidence.* app/Domain/Consolidation/Working/Coverage.php says for each company when its books were read and since when they are held, from which day it counted, which accounts stand nowhere or have no type, which rates are missing and how many dealings are verified, waiting, changed or still in the figures. One reason makes the whole report incomplete, and it says so in both languages (lang/en/consolidation.php and lang/ar/consolidation.php under `backend/`; resources/js/components/consolidation/ReportCompanies.vue). On the phone an incomplete report says so over its figures, with every company's reasons, each leading to the page of the group that settles it where there is one (mobile/lib/ui/screens/consolidation/report_screen.dart, mobile/lib/ui/screens/consolidation/group_pieces.dart), and what could be read of each company is a part of the report (mobile/lib/ui/screens/consolidation/report_views.dart).
+*Evidence.* app/Domain/Consolidation/Working/Coverage.php says for each company when its books were read and since when they are held, from which day it counted, which accounts stand nowhere or have no type, which rates are missing and how many dealings are verified, waiting, changed or still in the figures. It names with its amount what the companies still hold with each other and what is with a contact that may be one of them, the days on which a company was held in another way or on which nobody had said how, and entries of the group about a company that is not there or that take out what is not there any more. That a contact is needed to find an entry between companies, and what Odoo enters with a contact that is no dealing, stands beside every report of several. One reason makes the whole report incomplete, and it says so in both languages (lang/en/consolidation.php and lang/ar/consolidation.php under `backend/`; resources/js/components/consolidation/ReportCompanies.vue). On the phone an incomplete report says so over its figures, with every company's reasons, each leading to the page of the group that settles it where there is one (mobile/lib/ui/screens/consolidation/report_screen.dart, mobile/lib/ui/screens/consolidation/group_pieces.dart), and what could be read of each company is a part of the report (mobile/lib/ui/screens/consolidation/report_views.dart).
 
-*Tests.* `a_company_whose_books_were_read_before_the_end_makes_the_report_incomplete`, `an_account_nobody_placed_is_listed_with_its_amount_and_stays_in_the_total`, `a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day`, `what is incomplete or does not reconcile says so over its figures`, `a figure that is not there is missing, and not nought`, `a reason opens the page where it is settled`
+*Tests.* `a_company_whose_books_were_read_before_the_end_makes_the_report_incomplete`, `an_account_nobody_placed_is_listed_with_its_amount_and_stays_in_the_total`, `a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day`, `what is incomplete or does not reconcile says so over its figures`, `a figure that is not there is missing, and not nought`, `a reason opens the page where it is settled`, `a_loan_and_a_dividend_between_companies_are_named_until_an_entry_takes_them_out`, `a_contact_that_fits_several_companies_is_named_with_its_amount_until_somebody_settles_it`, `a_company_that_was_taken_in_otherwise_before_makes_the_report_incomplete`, `days_before_the_first_approved_structure_are_named`, `each thing a report waits for leads to the list it is settled in`, `an_entry_that_takes_out_more_than_is_left_makes_the_report_incomplete`, `an_entry_about_what_the_books_do_not_show_between_the_two_is_to_be_looked_at`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.13` — M10 · `implemented`**
+**`R36.13` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Each door is refused without its key, and a consolidation key never opens another company's records.
 
-*Evidence.* app/Domain/Access/Permissions.php carries `finance.view_consolidation`, `finance.prepare_consolidation` and `finance.approve_consolidation`, all sensitive and held by nobody but the owner as shipped. All sixty addresses in backend/routes/api.php ask for the first; writing asks for the second as well, deciding for the third and the password; whatever states an amount also asks for every key a balance sheet takes (app/Http/Support/Consolidation/GroupAccess.php). `reports.view_combined` opens none of it. Somebody who holds part of a group sees that part and no paper or report of the whole, and none of the three opens another company's records. The phone offers the pages with the first permission only (mobile/lib/ui/screens/shell_screen.dart, mobile/lib/ui/screens/consolidation/group_links.dart), names what else an amount takes and asks for no figure without it, and gives whoever holds a part of the group no paper of the whole (mobile/lib/ui/screens/consolidation/group_pieces.dart).
+*Evidence.* app/Domain/Access/Permissions.php carries `finance.view_consolidation`, `finance.prepare_consolidation` and `finance.approve_consolidation`, all sensitive and held by nobody but the owner as shipped. All sixty-two addresses in backend/routes/api.php ask for the first; writing asks for the second as well, deciding for the third and the password; whatever states an amount also asks for every key a balance sheet takes (app/Http/Support/Consolidation/GroupAccess.php). `reports.view_combined` opens none of it. Somebody who holds part of a group sees that part and no paper or report of the whole, and none of the three opens another company's records. The phone offers the pages with the first permission only (mobile/lib/ui/screens/shell_screen.dart, mobile/lib/ui/screens/consolidation/group_links.dart), names what else an amount takes and asks for no figure without it, and gives whoever holds a part of the group no paper of the whole (mobile/lib/ui/screens/consolidation/group_pieces.dart). What a group is called, and a change of it, is read on the audit trail by whoever may see the company at its head.
 
-*Tests.* `every_address_costs_the_keys_it_should`, `every_other_key_together_opens_none_of_it`, `seeing_a_group_is_not_preparing_for_it_and_preparing_is_not_approving`, `without_every_key_of_a_balance_sheet_there_is_a_group_and_no_figure`, `the_keys_of_consolidation_open_no_other_record_and_no_other_company`, `whoever_holds_part_of_a_group_sees_that_part_and_none_of_what_the_whole_rests_on`, `the group says which, and offers nothing that would be refused`, `a report opened by its address says which, and is not asked for`, `whoever holds a part of the group is offered neither the whole nor what governs it`
+*Tests.* `every_address_costs_the_keys_it_should`, `every_other_key_together_opens_none_of_it`, `seeing_a_group_is_not_preparing_for_it_and_preparing_is_not_approving`, `without_every_key_of_a_balance_sheet_there_is_a_group_and_no_figure`, `the_keys_of_consolidation_open_no_other_record_and_no_other_company`, `whoever_holds_part_of_a_group_sees_that_part_and_none_of_what_the_whole_rests_on`, `the group says which, and offers nothing that would be refused`, `a report opened by its address says which, and is not asked for`, `whoever holds a part of the group is offered neither the whole nor what governs it`, `what_a_group_is_called_is_on_the_trail_of_its_own_companies_only`, `settling_takes_the_whole_group_and_a_contact_that_waits`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.14` — M10 · `implemented`**
+**`R36.14` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* The two are named differently everywhere; the formal one is withheld until each prerequisite is approved, and says which is missing.
 
-*Evidence.* A report is a "combined view" or a "formal consolidation", named apart in both languages on every page and in the file (app/Http/Support/Consolidation/RunFile.php, app/Domain/Reporting/ExportNames.php). The formal one is of the whole group and waits for an approved structure with ownership, control and method of every company, an approved policy with a way to measure what outside owners have where there are any, and approved group accounts; what is missing is named one by one with the page that settles it (app/Domain/Consolidation/Working/Prerequisites.php). app/Domain/Consolidation/Working/Owners.php states what belongs to outside owners beside the totals. The combined view says that it is no consolidation. On the phone the two go by their own names in the lists, in what is asked for and on the report, which says in a sentence what it is (mobile/lib/ui/screens/consolidation/reports_screen.dart, mobile/lib/ui/screens/consolidation/report_screen.dart); what the formal one waits for stands on the page of the group (mobile/lib/ui/screens/consolidation/group_screen.dart).
+*Evidence.* A report is a "combined view" or a "formal consolidation", named apart in both languages on every page and in the file (app/Http/Support/Consolidation/RunFile.php, app/Domain/Reporting/ExportNames.php). The formal one is of the whole group and waits for an approved structure with ownership, control and method of every company, an approved policy with a way to measure what outside owners have where there are any, and approved group accounts; what is missing is named one by one with the page that settles it (app/Domain/Consolidation/Working/Prerequisites.php). app/Domain/Consolidation/Working/Owners.php states what belongs to outside owners beside the totals: a result by the share of the day it was earned on, a net worth by the share of the last day and without what their company paid for another one that is in the report itself. There is no gross profit where no cost of sales was entered, a company that entered none where others did is named beside it, and the result of a company taken in as one line stands on a line of its own (app/Domain/Consolidation/Working/Sheet.php). The combined view says that it is no consolidation. On the phone the two go by their own names in the lists, in what is asked for and on the report, which says in a sentence what it is (mobile/lib/ui/screens/consolidation/reports_screen.dart, mobile/lib/ui/screens/consolidation/report_screen.dart); what the formal one waits for stands on the page of the group (mobile/lib/ui/screens/consolidation/group_screen.dart).
 
-*Tests.* `a_combined_view_is_no_consolidation_and_says_so`, `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `what_other_owners_have_is_stated_beside_the_totals`, `a combined view and a formal consolidation never share a name`, `what is withheld says what is missing and shows no figure`
+*Tests.* `a_combined_view_is_no_consolidation_and_says_so`, `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `what_other_owners_have_is_stated_beside_the_totals`, `a combined view and a formal consolidation never share a name`, `what is withheld says what is missing and shows no figure`, `what_a_company_paid_for_another_is_not_counted_for_its_other_owners_as_well`, `a_profit_taken_out_of_a_company_lessens_what_its_other_owners_have_of_both`, `what_was_earned_is_shared_by_what_was_held_on_the_day_it_was_earned`, `there_is_no_gross_profit_where_no_cost_of_sales_was_entered`, `a_result_of_a_company_taken_in_as_one_line_is_no_part_of_it`, `a_company_that_entered_no_cost_of_sales_beside_others_that_did_is_named`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.15` — M10 · `implemented`**
+**`R36.15` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A policy that is not approved governs nothing; a report names the versions it used; a later change does not alter a stored run.
 
-*Evidence.* Structure, policy, group accounts and group entries are drafted, put up and decided through the one app/Domain/Approvals/ApprovalGate.php, bound to the group they are about (app/Models/Scopes/ApprovalScope.php). Neither whoever put it up nor whoever wrote it approves it, the owner included, and what is approved is exactly what was read, by its digest (app/Domain/Consolidation/Papers/PaperDecision.php). Only an approved version governs, from its day on; a report keeps the versions it took and a later one leaves it as it was. On the phone a paper is put up, taken back, approved by the digest that was read, or refused with a reason (mobile/lib/ui/screens/consolidation/paper_screen.dart), every version stays readable (mobile/lib/ui/screens/consolidation/versions_screen.dart), and a request in the list of approvals opens its paper (mobile/lib/ui/screens/legal/legal_links.dart).
+*Evidence.* Structure, policy, group accounts and group entries are drafted, put up and decided through the one app/Domain/Approvals/ApprovalGate.php, bound to the group they are about (app/Models/Scopes/ApprovalScope.php). Neither whoever put it up nor whoever wrote it approves it, the owner included, and what is approved is exactly what was read, by its digest (app/Domain/Consolidation/Papers/PaperDecision.php). Only an approved version governs, from its day on, and every version of the structure that governed on a day of the period is asked: a share that changed is worked out stretch by stretch, and a company taken in otherwise before makes the report incomplete (app/Domain/Consolidation/Working/DayByDay.php); a report keeps the versions it took and a later one leaves it as it was. On the phone a paper is put up, taken back, approved by the digest that was read, or refused with a reason (mobile/lib/ui/screens/consolidation/paper_screen.dart), every version stays readable (mobile/lib/ui/screens/consolidation/versions_screen.dart), and a request in the list of approvals opens its paper (mobile/lib/ui/screens/legal/legal_links.dart).
 
-*Tests.* `nobody_approves_what_they_wrote_and_the_owner_does_not_either`, `whoever_wrote_it_does_not_approve_it_because_somebody_else_put_it_up`, `what_was_read_is_what_is_approved`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`, `nothing_is_added_to_a_group_that_was_put_away`, `a request in the list of approvals opens its paper, and what was read is approved`, `a report of a group that was put away is read, and not worked out again`
+*Tests.* `nobody_approves_what_they_wrote_and_the_owner_does_not_either`, `whoever_wrote_it_does_not_approve_it_because_somebody_else_put_it_up`, `what_was_read_is_what_is_approved`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`, `nothing_is_added_to_a_group_that_was_put_away`, `a request in the list of approvals opens its paper, and what was read is approved`, `a report of a group that was put away is read, and not worked out again`, `what_was_earned_is_shared_by_what_was_held_on_the_day_it_was_earned`, `a_company_that_was_taken_in_otherwise_before_makes_the_report_incomplete`, `days_before_the_first_approved_structure_are_named`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run.
-
-**`R36.16` — M10 · `implemented`**
+**`R36.16` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
@@ -13538,9 +13516,9 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 *Tests.* `the_keys_of_consolidation_open_no_other_record_and_no_other_company`, `no_figure_adds_two_accounts_and_each_says_why`, `no_detector_combines_two_accounts_for_a_reader_who_may_not_combine`, `whoever_adds_over_several_companies_asks_whether_they_may_be_added`
 
-*Remaining.* Its tests are written and have not been run. What the phone does of it has no test of its own.
+*Remaining.* What the phone does of it has no test of its own.
 
-**`R36.17` — M10 · `implemented`**
+**`R36.17` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
@@ -13550,7 +13528,7 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 *Tests.* `nothing_that_adds_a_group_up_names_what_speaks_to_odoo`, `a_mutating_method_is_refused_before_any_request_is_made`
 
-*Remaining.* Its tests are written and have not been run. What the phone does of it has no test of its own.
+*Remaining.* What the phone does of it has no test of its own.
 
 **`R36.18` — M10 · `implemented`**
 
@@ -13558,11 +13536,11 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 *Acceptance.* Both clients carry the same capabilities with real states; exports go through the one report pipeline and need the consolidation and export keys.
 
-*Evidence.* The web has all of it in Arabic and English under `/finance/consolidation`: the groups and one group with what it waits for (resources/js/pages/consolidation/GroupOverviewPage.vue), structure, policy and group accounts in versions (resources/js/pages/consolidation/VersionsPage.vue, resources/js/pages/consolidation/PaperPage.vue), dealings, group entries, reports with their statement, agreement, companies and basis (resources/js/pages/consolidation/GroupReportPage.vue), and the way down to a journal entry. A file leaves through the one report pipeline as xlsx, csv or pdf and needs the consolidation and the export keys, when it is made and whenever it is fetched (app/Http/Support/ExportContents.php). The phone has the same pages in both languages, opened from its menu and by every address of the web (mobile/lib/ui/screens/shell_screen.dart, mobile/lib/ui/screens/consolidation/group_links.dart): the groups and a group (mobile/lib/ui/screens/consolidation/groups_screen.dart, mobile/lib/ui/screens/consolidation/group_screen.dart), structure, policy and accounts in versions with drafting, putting up, approving and refusing (mobile/lib/ui/screens/consolidation/versions_screen.dart, mobile/lib/ui/screens/consolidation/drafting.dart, mobile/lib/ui/screens/consolidation/paper_screen.dart), dealings (mobile/lib/ui/screens/consolidation/matches_screen.dart), entries (mobile/lib/ui/screens/consolidation/entries_screen.dart), reports with statement, reconciliation, coverage and basis (mobile/lib/ui/screens/consolidation/reports_screen.dart, mobile/lib/ui/screens/consolidation/report_screen.dart, mobile/lib/ui/screens/consolidation/report_views.dart), and the way down to a journal entry (mobile/lib/ui/screens/consolidation/line_screen.dart, mobile/lib/ui/screens/consolidation/part_screen.dart). It takes the file from the same pipeline, and offers it only to whoever holds the export key.
+*Evidence.* The web has all of it in Arabic and English under `/finance/consolidation`: the groups and one group with what it waits for (resources/js/pages/consolidation/GroupOverviewPage.vue), structure, policy and group accounts in versions (resources/js/pages/consolidation/VersionsPage.vue, resources/js/pages/consolidation/PaperPage.vue), dealings with the contacts that may be a company of the group, group entries, reports with their statement, agreement, companies and basis (resources/js/pages/consolidation/GroupReportPage.vue), and the way down to a journal entry. A file leaves through the one report pipeline as xlsx, csv or pdf and needs the consolidation and the export keys, when it is made and whenever it is fetched (app/Http/Support/ExportContents.php). The phone has the same pages in both languages, opened from its menu and by every address of the web (mobile/lib/ui/screens/shell_screen.dart, mobile/lib/ui/screens/consolidation/group_links.dart): the groups and a group (mobile/lib/ui/screens/consolidation/groups_screen.dart, mobile/lib/ui/screens/consolidation/group_screen.dart), structure, policy and accounts in versions with drafting, putting up, approving and refusing (mobile/lib/ui/screens/consolidation/versions_screen.dart, mobile/lib/ui/screens/consolidation/drafting.dart, mobile/lib/ui/screens/consolidation/paper_screen.dart), dealings (mobile/lib/ui/screens/consolidation/matches_screen.dart), entries (mobile/lib/ui/screens/consolidation/entries_screen.dart), reports with statement, reconciliation, coverage and basis (mobile/lib/ui/screens/consolidation/reports_screen.dart, mobile/lib/ui/screens/consolidation/report_screen.dart, mobile/lib/ui/screens/consolidation/report_views.dart), and the way down to a journal entry (mobile/lib/ui/screens/consolidation/line_screen.dart, mobile/lib/ui/screens/consolidation/part_screen.dart). It takes the file from the same pipeline, and offers it only to whoever holds the export key.
 
-*Tests.* `the_file_goes_through_the_one_pipeline_and_costs_the_keys_of_both`, `a combined view and a formal consolidation never share a name`, `what is withheld says what is missing and shows no figure`, `what is incomplete or does not reconcile says so over its figures`, `the group says which, and offers nothing that would be refused`, `a report opened by its address says which, and is not asked for`, `an address opens the page the web has under it, for whoever may open the group`, `a request in the list of approvals opens its paper, and what was read is approved`
+*Tests.* `the_file_goes_through_the_one_pipeline_and_costs_the_keys_of_both`, `a combined view and a formal consolidation never share a name`, `what is withheld says what is missing and shows no figure`, `what is incomplete or does not reconcile says so over its figures`, `the group says which, and offers nothing that would be refused`, `a report opened by its address says which, and is not asked for`, `an address opens the page the web has under it, for whoever may open the group`, `a request in the list of approvals opens its paper, and what was read is approved`, `two documents go together only where each is with the company of the other`, `each thing a report waits for leads to the list it is settled in`
 
-*Remaining.* The tests of the server and of the phone are written and have not been run. No page of the phone has been opened and looked at, nor had one of the web when its half was recorded.
+*Remaining.* The tests of the server and of the phone were run and hold. On the web only what its pages reckon with has a test. No page of either client was opened and looked at.
 
 </details>
 

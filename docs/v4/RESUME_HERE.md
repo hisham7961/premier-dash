@@ -50,7 +50,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | **joined**; the run of all suites at one commit is the lead's |
 | `mend` defects named in reports that nobody owns | none of its own | **joined** |
 | `fixrec` accounts, second factor, recovery: what the review named | §37 | **joined** |
-| `fixgroup` the consolidation: what the review named | §36 | being built |
+| `fixgroup` the consolidation: what the review named | §36 | **joined** |
 | `fixadv` advisers and rooms: what the review named | R25 to R28 | **joined** |
 | `fixfiles` files that come in, lie here and leave: what the second half of the review named | R22, R24 to R26, R31 | being built |
 | `w1` the documents (its points 4 and 5 are with `w0`) | R34.4 to .6, .8 | last, after the gaps |
@@ -71,7 +71,7 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `ask` what a rule may ask | 6 | **joined**, all closed |
 | `when` the day a duty falls | 6 | **joined**, all closed |
 | `law` sources, research, what may put a rule in force | 6 | **joined**, five closed; the sixth (S6.11) waits for the owner's model, budget and hosts |
-| `lawphone` writing the law on the phone | 3 | not begun |
+| `lawphone` writing the law on the phone | 3 | being built |
 | `run` settings, guardrails and tax settings on both clients | 7 | **joined**, all closed |
 | `product` products, harm and recalls | 6 | **joined**, all closed |
 | `company` the life of a company | 7 | **joined**, all closed |

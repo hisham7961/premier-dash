@@ -32,7 +32,11 @@ What the eight readers of 23 December did not look at stands in `gaps.json` (`re
 - The data quality page compares books, rules and register for four periods of a tax at most.
 
 ## Consolidation
-Only the owner holds the three permissions as shipped and nobody approves what they wrote, so a second person needs a grant before anything can be approved. Even the combined view needs an approved policy. A group put away cannot be brought back. Goodwill, what was paid for a company, profit left in stock, loans and dividends between companies are not worked out; the report names each, and an approved entry of the group settles it. (See `reports/fixgroup.md`.)
+- Only the owner holds the three permissions as shipped and nobody approves what they wrote, so a second person needs a grant before anything can be approved. Even the combined view needs an approved policy. A group put away cannot be brought back.
+- Loans, dividends, interest and equity between companies are named with their amount until an approved entry of the group takes them out. Goodwill, what was paid for a company and profit left in stock are named and not worked out: that takes a person's judgement, carried by an approved entry.
+- An entry in Odoo that names no contact cannot be found as a dealing between companies, and goods delivered and on no invoice yet are said in words without an amount. Every report of several companies says so.
+- Contacts are recognised as companies of the group by name, tax number, register or a person's word; the unclear ones are listed with their amount and settled once.
+- Whoever tried an earlier state of this release verifies pairs once more and puts waiting entries up again (`docs/UPGRADE.md` §5). Nobody has tried any of it on a real Odoo.
 
 ## Odoo accounts
 - An account that was being read is carried over with a record of where its permission came from, one allowed only through `ODOO_ALLOWED_HOSTS` too. A first reading holds up only the alerts of its own companies; figures are as old as the oldest account in view and each account in trouble is named; any account can be compared with its own Odoo. The workers need one restart with the upgrade.
