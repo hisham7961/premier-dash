@@ -75,6 +75,7 @@ final readonly class IntercompanyLedgers
             ...self::whatIsNotKnown('theirs', $open['theirs'], $ours, $from, $to),
         ];
         $silent = array_column(array_filter($reasons, static fn (array $one): bool => $one['is_silent']), 'side');
+        $isBlank = in_array('theirs', array_column(array_filter($reasons, static fn (array $one): bool => $one['is_blank']), 'side'), true);
         $names = self::names([...$our->all(), ...$their->all()]);
         [$first, $last] = [$from->toDateString(), $to->toDateString()];
         $flows = [];
@@ -96,7 +97,7 @@ final readonly class IntercompanyLedgers
             $flows[] = [
                 'flow' => $flow,
                 'ours' => self::totals($rows, 'ours', $first, $last, $names, $open !== null && ! in_array('theirs', $silent, true), $mayReadAmounts),
-                'theirs' => $open === null || in_array('theirs', $silent, true)
+                'theirs' => $open === null || $isBlank
                     ? null : self::totals($rows, 'theirs', $first, $last, $names, ! in_array('ours', $silent, true), $mayReadAmounts),
                 'differences' => $open === null ? null : self::differences($rows, $first, $last, $silent, $mayReadAmounts),
                 'to_look_at' => count(array_filter($rows, static fn (array $row): bool => $row['why'] !== [])),
@@ -308,14 +309,17 @@ final readonly class IntercompanyLedgers
     /**
      * What has to be known before one side's silence means anything.
      *
-     * @return list<array{side: string, key: string, on: string|null, is_silent: bool}>
+     * `is_silent` where a row that stands alone on the other side proves nothing, and `is_blank`
+     * where there is nothing of this side to add up either.
+     *
+     * @return list<array{side: string, key: string, on: string|null, is_silent: bool, is_blank: bool}>
      */
     private static function whatIsNotKnown(string $side, LegalEntity $whose, LegalEntity $other, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $companies = EntityBooks::verifiedCompanies($whose);
 
         if ($companies === []) {
-            return [['side' => $side, 'key' => $side.'_has_no_books', 'on' => null, 'is_silent' => true]];
+            return [['side' => $side, 'key' => $side.'_has_no_books', 'on' => null, 'is_silent' => true, 'is_blank' => true]];
         }
 
         $isNamed = DB::table('related_parties')
@@ -326,21 +330,38 @@ final readonly class IntercompanyLedgers
             ->exists();
 
         if (! $isNamed) {
-            return [['side' => $side, 'key' => $side.'_names_nobody', 'on' => null, 'is_silent' => true]];
+            return [['side' => $side, 'key' => $side.'_names_nobody', 'on' => null, 'is_silent' => true, 'is_blank' => true]];
         }
 
-        $connections = Company::query()->whereKey($companies)->distinct()->pluck('odoo_connection_id')->all();
-        $read = SyncCheckpoint::query()->whereIn('step_key', self::READ_BY)->whereIn('odoo_connection_id', $connections)
+        $accounts = Company::query()->whereKey($companies)->distinct()->pluck('odoo_connection_id')->all();
+        $read = SyncCheckpoint::query()->whereIn('step_key', self::READ_BY)->whereIn('odoo_connection_id', $accounts)
             ->where(static fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $companies))
-            ->min('last_success_at');
+            ->whereNotNull('last_success_at')
+            ->groupBy('odoo_connection_id', 'step_key')
+            ->selectRaw('min(last_success_at) as at')
+            ->toBase()->pluck('at');
+
+        if ($read->isEmpty()) {
+            // Nothing says when these books were read. What is held of them is proof that they were.
+            return [];
+        }
+
+        $not = [];
+
+        if ($read->count() < count($accounts) * count(self::READ_BY)) {
+            // One account's reading says nothing about another's, nor its documents' about its payments'.
+            $not[] = ['side' => $side, 'key' => $side.'_is_read_in_part', 'on' => null, 'is_silent' => true, 'is_blank' => false];
+        }
+
         // Both by the clock of whoever keeps these books: the day they were read and the day it is.
         $clock = new EntityClock;
-        $readOn = $read === null ? null
-            : BusinessTime::dayOf(CarbonImmutable::parse((string) $read, 'UTC'), $clock->zoneOf($whose)['zone']);
+        $readOn = BusinessTime::dayOf(CarbonImmutable::parse((string) $read->min(), 'UTC'), $clock->zoneOf($whose)['zone']);
 
-        return $readOn === null || $readOn >= min($to->toDateString(), $clock->today($whose)->toDateString())
-            ? []
-            : [['side' => $side, 'key' => $side.'_was_read_before_the_end', 'on' => $readOn, 'is_silent' => false]];
+        if ($readOn < min($to->toDateString(), $clock->today($whose)->toDateString())) {
+            $not[] = ['side' => $side, 'key' => $side.'_was_read_before_the_end', 'on' => $readOn, 'is_silent' => false, 'is_blank' => false];
+        }
+
+        return $not;
     }
 
     /**

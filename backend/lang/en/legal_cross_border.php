@@ -289,6 +289,8 @@ return [
         'theirs_has_no_books' => 'No company\'s books are linked to the other entity, so there is nothing of its own to compare.',
         'ours_names_nobody' => 'Nobody has said which contact in this entity\'s books is the other one, so its side cannot be read.',
         'theirs_names_nobody' => 'Nobody has said which contact in the other entity\'s books is this one, so the other side cannot be read.',
+        'ours_is_read_in_part' => 'Part of this entity\'s books has not been read from Odoo to the end, so some of what they hold may be missing here.',
+        'theirs_is_read_in_part' => 'Part of the other entity\'s books has not been read from Odoo to the end, so some of what they hold may be missing here.',
         'ours_was_read_before_the_end' => 'This entity\'s books were last read on :date, before the end of the period.',
         'theirs_was_read_before_the_end' => 'The other entity\'s books were last read on :date, before the end of the period.',
         'kept_in_two_accounts' => 'One side is kept in more than one Odoo account. Each account is totalled on its own, so there is no single difference.',
