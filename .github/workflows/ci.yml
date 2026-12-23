@@ -1046,7 +1046,9 @@ jobs:
                   grep -q "Commercial licence" read.txt && grep -q "رخصة تجارية" read.txt && exit 0
                   echo "Of each word the engine saw, how sure it was; then the faces for Arabic:"
                   tesseract page.png - -l ara+eng --psm 1 -c tessedit_create_tsv=1 | cut -f 11,12
-                  fc-list ":lang=ar" family | sort -u
+                  fc-list ":lang=ar" family | cut -d, -f1 | sort -u
+                  for how in "ara 3" "ara 6" "ara 11" "ara+eng 3" "ara+eng 6" "ara+eng 11" "eng 6"; do echo "== $how"; tesseract page.png - -l "${how% *}" --psm "${how#* }" 2>&1 | grep -v "^$"; done
+                  echo "The page as it was drawn:"; ls -l page.html page.png; od -An -tx1 page.html | tail -8; base64 page.png
                   exit 1'
           echo '    read: Arabic and English'
 
