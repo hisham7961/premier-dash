@@ -18,6 +18,7 @@ import PageSection from '../../components/PageSection.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import { legalPacks, legalRules as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -174,7 +175,8 @@ const title = computed(() => (sheet.value
 
 <template>
   <LegalPage :title="title" :subtitle="into && t('legal.law.writtenInto', { name: asWritten(into.version.version_label) })">
-    <ResourceState :resource="source" :rows="8">
+    <StateBlock v-if="source.error.value?.status === 404" state="empty" :title="t(asked.correct ? 'legal.law.ruleNotHere' : 'legal.law.packNotHere')" :body="t('legal.place.notHereBody')" :retryable="false" />
+    <ResourceState v-else :resource="source" :rows="8">
       <form v-if="root" class="writing" @submit.prevent="save">
         <PageSection :title="t('legal.law.whatDecides')">
           <FormFields v-model="about" :fields="aboutFields" />

@@ -414,6 +414,8 @@ export const routes = [
                 path: '/legal/rules/packs/:pack(\\d+)/write',
                 name: 'legal.rule.write',
                 component: () => import('./pages/legal/WriteRulePage.vue'),
+                // A rule is written into one version of the law, which is chosen on the law's own page.
+                beforeEnter: ({ params, query }) => (query.version || query.correct ? true : { name: 'legal.pack', params }),
                 meta: { permission: ['legal.view', 'legal.manage_jurisdictions'], within: 'legal.pack', label: 'legal.trail.ruleForm', passing: true },
             },
             {
