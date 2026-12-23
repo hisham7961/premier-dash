@@ -665,6 +665,9 @@ numbers show what kind of thing to expect and not how often:
   source says so and asks for a text. Where only some pages of its file are pictures, the words of the
   others are kept and the text names the pages that are missing from it.
 - **HEIC**, in which some telephones keep photographs, is kept and not read. Saved as JPEG or PDF it is.
+- **A page with next to nothing on it** can lose a line altogether, and nothing marks the place. Of a page
+  with two words in English and two in Arabic, the Arabic was read in one drawing and left out in another
+  that differed by single dots. In five lines and more of each, in the same faces, none was left out.
 - Handwriting was not tried, nor a third language.
 
 **The scans from before.** What was filed while nothing read it stays unread until somebody asks:
