@@ -229,6 +229,8 @@ export const routes = [
      */
     { path: '/admin/recoveries', name: 'admin.recoveries', component: () => import('./pages/admin/RecoveriesPage.vue'), meta: { permission: admin('admin.recover_accounts') } },
     { path: '/admin/recoveries/:recovery(\\d+)', name: 'admin.recovery', component: () => import('./pages/admin/RecoveryPage.vue'), meta: { permission: admin('admin.recover_accounts') } },
+    // Whoever decides about a file a malware scan found something in may reach none of the businesses.
+    { path: '/admin/files', name: 'admin.files', component: () => import('./pages/admin/FilesSetAsidePage.vue'), meta: { permission: admin('admin.decide_files') } },
     { path: '/admin/roles', name: 'admin.roles', component: () => import('./pages/admin/RolesPage.vue'), meta: { permission: admin('admin.manage_roles') } },
     { path: '/admin/companies', name: 'admin.companies', component: () => import('./pages/admin/CompaniesPage.vue'), meta: { permission: admin('admin.manage_companies') } },
     { path: '/admin/odoo', name: 'admin.odoo', component: () => import('./pages/admin/OdooPage.vue'), meta: { permission: admin('admin.manage_odoo') } },

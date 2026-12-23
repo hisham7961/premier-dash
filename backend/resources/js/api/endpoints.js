@@ -322,6 +322,12 @@ export const recoveries = {
     terms: (body) => api.put('/admin/recoveries/terms', body),
 };
 
+/* The files a malware scan found something in: kept shut or destroyed, and never handed over. */
+export const filesAside = {
+    list: (params, signal) => api.get('/admin/files', { params, signal }),
+    decide: (id, body) => api.post(`/admin/files/${id}/decision`, body),
+};
+
 export const admin = {
     users: (params) => api.get('/admin/users', { params }),
     createUser: (payload) => api.post('/admin/users', payload),

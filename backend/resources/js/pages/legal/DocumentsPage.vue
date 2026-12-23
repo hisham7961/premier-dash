@@ -86,6 +86,7 @@ const states = computed(() => (words.read('documents')?.states ?? []).map((key) 
 const notes = computed(() => {
     const { withheld_count: withheld = 0, not_searched_count: silent = 0, without_words_count: wordless = 0 } = meta.value ?? {};
     const unscanned = rows.value.filter((row) => row.scan_state === 'not_scanned').length;
+    const waiting = rows.value.filter((row) => row.scan_state === 'waiting').length;
 
     return [
         meta.value?.parties_visible === false && rows.value.some((row) => row.masked) && t('legal.document.namesWithheldWhy'),
@@ -93,6 +94,7 @@ const notes = computed(() => {
         wordless > 0 && tn('legal.document.withoutWords', wordless),
         withheld > 0 && tn('legal.document.withheldCount', withheld),
         unscanned > 0 && tn('legal.document.notScanned', unscanned),
+        waiting > 0 && tn('legal.document.scanWaits', waiting),
     ].filter(Boolean);
 });
 
