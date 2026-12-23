@@ -81,9 +81,8 @@ final class MockChat implements ChatClient
                 .'never summed across dates. Demo mode holds no inventory snapshot.',
             'tax' => 'Tax figures are read from the tax amounts Odoo actually recorded, never '
                 .'from an assumed rate. Demo mode has no recorded tax to read.',
-            'sync' => 'Synchronisation freshness comes from the data_freshness tool, which '
-                .'reports when each dataset was last read from Odoo. Demo mode has never '
-                .'synchronised.',
+            'sync' => 'How fresh the figures are comes from the record of when each dataset was '
+                .'last read from Odoo. Demo mode has never synchronised.',
             'how are you' => 'Working, and reading nothing: this is demo mode, so no model was '
                 .'called and no business data was read.',
 
@@ -112,8 +111,8 @@ final class MockChat implements ChatClient
                 .'مخزون في وضع التجربة.',
             'ضريبة' => 'أرقام الضريبة تُقرأ من مبالغ الضريبة المسجّلة فعلاً في أودو، لا من نسبة '
                 .'مفترضة. لا ضريبة مسجّلة تُقرأ في وضع التجربة.',
-            'مزامنة' => 'حداثة المزامنة تأتي من أداة data_freshness التي تذكر آخر قراءة لكل '
-                .'مجموعة بيانات من أودو. وضع التجربة لم يُزامن قط.',
+            'مزامنة' => 'حداثة الأرقام تأتي من سجلّ آخر قراءة لكل مجموعة بيانات من أودو. '
+                .'وضع التجربة لم يُزامن قط.',
         ];
     }
 

@@ -17,6 +17,7 @@ use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\Obligations\LimitDuties;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Support\PeriodName;
 use App\Http\Controllers\Controller;
@@ -56,6 +57,12 @@ use Illuminate\Http\Request;
  *
  * The figure adds up every company of the entity, so it costs every one of those companies too. A
  * reader who holds only some of them is told so in the figure's place and still reads the limits.
+ *
+ * ## The day a limit was passed
+ *
+ * It is read out of the documents and shown with the figure it came to. By when the company has to
+ * register is another matter: an approved rule counts it, on the duty that stands on the limit, and
+ * what is shown here is that duty's own day or its own reason for having none.
  */
 class LegalThresholdController extends Controller
 {
@@ -74,8 +81,18 @@ class LegalThresholdController extends Controller
         // everybody and withhold the figures from the readers entitled to them.
         $mayReadFigures = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true;
 
-        $position = $this->thresholds->for($entity, $this->clock->date($entity), $mayReadFigures);
+        $asOf = $this->clock->date($entity);
         $everyBookIsOpen = EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) === null;
+        $position = $this->thresholds->for($entity, $asOf, $mayReadFigures, sinceWhen: $mayReadFigures && $everyBookIsOpen);
+
+        // The last day to register is the duty's own, read from it. It says that the limit was passed as
+        // plainly as the figure does, so it is told to whoever may read the figure.
+        $duties = $mayReadFigures && $everyBookIsOpen
+            ? LimitDuties::of($entity, array_column($position['thresholds'], 'rule_id'), $asOf->toDateString())
+            : [];
+        $position['thresholds'] = array_map(static fn (array $row): array => $row + [
+            'duty' => isset($duties[$row['rule_id']]) ? LimitDuties::told($duties[$row['rule_id']]) : null,
+        ], $position['thresholds']);
 
         return response()->json([
             'data' => $position,
@@ -223,6 +240,8 @@ class LegalThresholdController extends Controller
             'pack_version' => $row['pack_version'] ?? null,
             'title' => $row['title'] ?? null,
             'title_ar' => $row['title_ar'] ?? null,
+            'jurisdiction' => $row['jurisdiction'] ?? null,
+            'known_from' => $row['known_from'] ?? null,
             'measures' => $row['measures'] ?? null,
             'measures_name' => $row['measures_name'] ?? null,
             'measured_over' => $row['measured_over'] ?? null,

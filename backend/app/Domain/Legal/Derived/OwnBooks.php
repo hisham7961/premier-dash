@@ -52,6 +52,9 @@ final class OwnBooks
 
     public const PURCHASES = 'purchases';
 
+    /** What was sold or bought: goods, a service, a subscription. */
+    public const TRADED = 'traded';
+
     public const TAXABLE = 'taxable';
 
     public const JOURNALS = 'journals';
@@ -157,6 +160,25 @@ final class OwnBooks
         return [
             'buckets' => $buckets, 'currency' => $currency, 'months' => count($months),
             'quiet' => count(array_intersect($run, $quiet)), 'complete' => true,
+        ];
+    }
+
+    /**
+     * The same day by day, and the months nobody said anything about.
+     *
+     * @param  LimitCurrency|null  $in  as {@see self::over()} takes it
+     * @return array{currency: ?string, income: array<string, Metric>, without: list<string>}
+     */
+    public static function incomeByDay(LegalEntity $entity, string $from, string $to, ?LimitCurrency $in = null): array
+    {
+        [$currency, $rates] = self::addedIn($entity, $in);
+
+        return [
+            'currency' => $currency,
+            'income' => self::dayByDay($entity, $from, $to)
+                ->groupBy(static fn (object $row): string => substr((string) $row->entry_date, 0, 10))
+                ->map(static fn (Collection $rows): Metric => self::added($rows, 'income', $currency, $rates))->all(),
+            'without' => self::monthsOf($entity, $from, $to)[1],
         ];
     }
 
@@ -333,7 +355,7 @@ final class OwnBooks
     /**
      * The answer to a question no entry can answer.
      *
-     * @param  string  $what  one of the seven above
+     * @param  string  $what  one of the eight above
      */
     public static function doNotSay(string $what): Metric
     {

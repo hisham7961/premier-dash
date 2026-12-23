@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/tax_ledger.dart';
+import '../../../state/legal_scope.dart' show ownBooks;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'each_company.dart';
@@ -128,14 +129,14 @@ class BalancesOfEvery extends StatelessWidget {
         one.row,
         (_) => ledger(),
         title: strings('legal.taxLedger.title'),
-        booksOf: idOf(books['id']),
+        booksOf: books['id'] == null ? ownBooks : idOf(books['id']),
       ),
       children: [
         ProseText(taxAndPlace(strings, one.row), style: Theme.of(context).textTheme.titleMedium),
         WhoseLine(
           together(strings, [
             companyOf(strings, one.row),
-            if (books['name'] != one.row['legal_entity']) named(books['name']),
+            if (books['name'] != one.row['legal_entity']) named(nameOf(strings, books)),
           ]),
         ),
         if (kindOf(strings, one) case final kind?)

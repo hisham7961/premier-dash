@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
@@ -125,7 +126,7 @@ final class GovernanceRegistry
         $problems = [
             ...$problems,
             ...$this->subjectProblems($attributes, $entityId),
-            ...ActReferences::problemsWith($entityId, $attributes),
+            ...ActReferences::problemsWith($entityId, $attributes, $existing),
             ...$this->dateProblems($entity, $attributes),
             ...$this->relativeProblems($attributes, $entityId, $existing),
         ];
@@ -730,6 +731,12 @@ final class GovernanceRegistry
     public function requestAttestation(LegalGovernanceAct $act, array $attributes, User $by): array
     {
         $problems = $this->attestationProblemsWith($act, $attributes);
+        $paper = $attributes['evidence_document_id'] ?? null;
+
+        // Asked here and not where it is carried out: whoever does that enters what was approved, and named nothing.
+        if ($problems === [] && is_numeric($paper) && ! LegalDocument::query()->openToWhoeverAsks()->whereKey((int) $paper)->exists()) {
+            $problems = ['unknown:evidence_document_id'];
+        }
 
         if ($problems !== []) {
             return [null, $problems];
@@ -1531,8 +1538,10 @@ final class GovernanceRegistry
         }
 
         if ($payload['supersedes_registration_id'] !== null) {
+            // What it replaces is a proof of the same decision, and one that nobody has taken back.
             $exists = LegalGovernanceActRegistration::query()
-                ->where('legal_entity_id', $entityId)
+                ->where('legal_governance_act_id', $act->id)
+                ->whereNull('withdrawn_at')
                 ->whereKey($payload['supersedes_registration_id'])
                 ->exists();
 
@@ -1541,13 +1550,13 @@ final class GovernanceRegistry
             }
         }
 
-        if ($payload['outcome'] === LegalGovernanceActRegistration::REGISTERED
-            && $payload['external_party'] !== null
-            && $payload['supersedes_registration_id'] === null) {
+        if ($payload['outcome'] === LegalGovernanceActRegistration::REGISTERED && $payload['external_party'] !== null) {
             $standing = LegalGovernanceActRegistration::query()
                 ->where('legal_governance_act_id', $act->id)
                 ->where('external_party', $payload['external_party'])
                 ->standing()
+                ->whereDoesntHave('replacement')
+                ->when($payload['supersedes_registration_id'], static fn ($q, int $replaced) => $q->whereKeyNot($replaced))
                 ->exists();
 
             if ($standing) {

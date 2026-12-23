@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Attachments\AttachmentView;
+use App\Domain\Legal\Documents\Contracts\ContractStanding;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentDuties;
 use App\Domain\Legal\Documents\DocumentExpiry;
@@ -38,7 +39,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 final class LegalDocumentView
 {
     /** Everything a row reads; the presenter queries for nothing itself. */
-    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'legalEntity'];
+    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'legalEntity', 'draftedAs.text'];
 
     /** Opening the same page again within this long is one viewing of it. */
     private const ONE_VIEWING_MINUTES = 10;
@@ -79,7 +80,7 @@ final class LegalDocumentView
     {
         // A document with no stored original carries no company of its own, so the legal entity
         // grant is the whole gate. That is also the case for an entity with no company at all.
-        return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds());
+        return $document->ai_attachment_id === null || $document->stillReachedBy($this->companies->grantedIds());
     }
 
     /** Whether they could open the paper of this number, which is what naming it as proof of something costs. */
@@ -96,17 +97,24 @@ final class LegalDocumentView
      */
     public function mayHandOn(LegalDocument $document, User $reader): bool
     {
-        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->files;
+        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->files && ContractStanding::lackedForPaper($reader, $document) === null;
     }
 
     /** @return array<string, mixed> */
     public function row(LegalDocument $document, User $reader, ?int $windowDays = null): array
     {
-        if (! $this->reaches($document)) {
+        $disclosure = DocumentDisclosure::visibleTo($reader);
+
+        if (! $disclosure->reaches($document)) {
             return $this->withheld($document);
         }
 
-        return DocumentDisclosure::visibleTo($reader)->payload($document) + [
+        $shown = $disclosure->payload($document);
+
+        return [
+            ...$shown,
+            // The paper of a draft says what the draft says, a price in it included.
+            'may_download' => $shown['may_download'] && ContractStanding::lackedForPaper($reader, $document) === null,
             'jurisdiction' => self::named($document->jurisdiction),
             'authority' => self::named($document->authority),
             'expiry' => $this->expiry->of($document, null, $windowDays ?? DocumentExpiry::DEFAULT_WINDOW_DAYS),
@@ -143,6 +151,11 @@ final class LegalDocumentView
             ],
             ...$this->decisions($document, $disclosure),
             'version_chain' => $versions,
+            // The draft it is the paper of, which is where its words are changed and approved.
+            'drafted_as' => $document->draftedAs === null ? null : [
+                'id' => (int) $document->draftedAs->legal_contract_text_id,
+                'version' => (int) $document->draftedAs->version,
+            ],
             ...$this->redactions($document, $disclosure),
             'readings' => $readings->map($disclosure->reading(...))->all(),
             'values' => $this->values($document, $disclosure),
@@ -169,7 +182,7 @@ final class LegalDocumentView
      * Whether it could be read or was scanned is no longer the news about it, and advice on opening
      * it would send a reader looking for a file that is not there.
      *
-     * @return array{state: string, readable: bool, sentence: string, warnings: list<string>, scan: null}
+     * @return array{state: string, readable: bool, sentence: string, warnings: list<string>, unread: list<string>, remarks: list<string>, scan: null}
      */
     private static function removedFile(bool $arabic): array
     {
@@ -180,6 +193,8 @@ final class LegalDocumentView
                 ? 'ذهب معه ما قُرئ منه وكل ما لم يؤكّده أحد، وبقي هذا السجل.'
                 : 'What was read from it went with it, and so did whatever nobody had confirmed. This record stays.',
             'warnings' => [],
+            'unread' => [],
+            'remarks' => [],
             'scan' => null,
         ];
     }

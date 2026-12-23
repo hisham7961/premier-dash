@@ -96,6 +96,7 @@ return [
         'title' => ':title, redacted copy',
         'heading' => 'Redacted copy',
         'said' => 'Made from version :version of a document on record. Words were removed in :count places, each shown as :mark. The layout, pictures and signatures of the original are not in this copy.',
+        'recognised' => 'The words of the original were recognised from a picture, so some may be wrong or missing. :mark stands where a figure could not be read.',
         'kinds' => [
             'person' => 'A person',
             'identity' => 'An identity or account number',
@@ -105,6 +106,7 @@ return [
             'other' => 'Something else',
         ],
         'means' => 'A redacted copy is a new document made from the words of the original without the passages you name. The words are not covered over; they are not in the file. A passage is removed everywhere it stands, inside a longer word too. Read the copy before you share it: only what you named is gone.',
+        'look_twice' => 'The same name may be spelled in more than one way here, and only the spelling you choose is removed. Read the copy to its end before you share it, and compare its figures with the original.',
     ],
 
     'problems' => [
@@ -129,6 +131,7 @@ return [
         'needs_a_limit' => 'Say how many copies may be taken, from 1 to 100.',
         'paper_privileged' => 'This paper is marked privileged. It leaves only after somebody has lifted the marker and said why.',
         'paper_retired' => 'This paper has been taken out of use.',
+        'paper_is_a_draft' => 'This is the draft of a contract nobody has signed. A person takes a draft outside, once its words are approved.',
         'paper_has_no_file' => 'There is no file with this paper, so there is nothing to share.',
         'paper_set_aside' => 'The file of this paper was set aside by the virus check.',
         'paper_awaits_a_scan' => 'The file of this paper is waiting for the virus check. It can be shared once that is done.',

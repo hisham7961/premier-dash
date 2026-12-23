@@ -11,7 +11,6 @@ import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../models/records.dart' show Company;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/metrics.dart';
@@ -19,7 +18,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'each_company.dart' show deskOf;
-import 'filing_pieces.dart' show BookChoice, bookInUse, withoutBooks;
+import 'filing_pieces.dart' show Book, BookChoice, bookInUse, withoutBooks;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -38,12 +37,12 @@ class TaxDesk {
 
   /// The books the page is about, among those this reader has. Null where none stands behind the
   /// entity.
-  late final Company? book = bookInUse(desk);
+  late final Book? book = bookInUse(desk);
 
   int get entity => subject.entityId;
   FilingPeriod get period => subject.period;
 
-  /// One set of books and one period, as a request names them.
+  /// One set of books and one period, as a request names them. No company is the entity's own books.
   Json get about => {'company_id': book!.id, ...period.span};
 
   /// The ledger is turned off here: it is read as before, and takes nothing new but what ends a
@@ -68,7 +67,7 @@ class TaxDesk {
 List<Widget> ofTheBooks(
   BuildContext context,
   TaxDesk desk,
-  List<Widget> Function(Company book) regions,
+  List<Widget> Function(Book book) regions,
 ) => [BookChoice(desk.desk), if (desk.book case final book?) ...regions(book) else NoBooks(desk)];
 
 /// Nobody keeps books for this entity, or somebody does and they are not open to this reader.
@@ -141,7 +140,7 @@ List<Widget> remarksOf(BuildContext context, Iterable<String?> remarks) => [
 /// What the figure a page leads with covers: the period, and whose books.
 List<Widget> coveredBy(BuildContext context, TaxDesk desk, {String? books}) => [
   Text(desk.period.label(Strings.of(context)), style: Theme.of(context).textTheme.titleMedium),
-  if (books ?? desk.book?.displayName case final whose?)
+  if (books ?? desk.book?.called(Strings.of(context)) case final whose?)
     ProseText(isolated(whose), style: Theme.of(context).textTheme.bodySmall),
 ];
 

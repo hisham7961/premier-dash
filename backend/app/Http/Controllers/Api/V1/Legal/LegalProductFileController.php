@@ -7,21 +7,28 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Products\ProductClaims;
+use App\Domain\Legal\Products\ProductClasses;
 use App\Domain\Legal\Products\ProductComposition;
 use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductFileView;
 use App\Domain\Legal\Products\ProductSafety;
 use App\Domain\Legal\Products\ProductSupplyChain;
+use App\Domain\Legal\Products\SoldAgainstFiles;
+use App\Domain\Legal\Work\TaskTrail;
+use App\Http\Controllers\Api\V1\Legal\Concerns\GivesWork;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ProductCaseView;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
 use App\Models\Product;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
+use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductMarketParty;
 use App\Models\ProductSiteCertificate;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,9 +42,11 @@ use Illuminate\Http\Request;
  */
 final class LegalProductFileController extends Controller
 {
+    use GivesWork;
+
     private const CATALOGUE = 'legal_products';
 
-    public function __construct(private readonly ProductFileView $view, private readonly EntityClock $clock) {}
+    public function __construct(private readonly ProductFileView $view, private readonly SoldAgainstFiles $trade, private readonly EntityClock $clock) {}
 
     /** Open a file, or answer with the one already open for this product, market and role. */
     public function store(Request $request, Product $product, ProductFiles $files): JsonResponse
@@ -62,21 +71,18 @@ final class LegalProductFileController extends Controller
         }
 
         return response()->json([
-            'data' => $this->view->full($profile, $this->clock->date($entity), $request->user()),
+            'data' => $this->whole($profile, $request->user()),
             'meta' => ['already_open' => ! $profile->wasRecentlyCreated],
         ], 201);
     }
 
     public function show(Request $request, ProductComplianceProfile $profile): JsonResponse
     {
-        $profile->loadMissing(['product', 'legalEntity']);
-        $asOf = LegalProductController::asOf($request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]), $profile->legalEntity);
+        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
+        $asOf = LegalProductController::asOf($data, $profile->loadMissing('legalEntity')->legalEntity);
 
         return response()->json([
-            'data' => [
-                ...$this->view->full($profile, $asOf, $request->user()),
-                'product' => $profile->product === null ? null : LegalProductController::product($profile->product),
-            ],
+            'data' => $this->whole($profile, $request->user(), isset($data['as_of']) ? $asOf : null),
             'meta' => ['as_of' => $asOf->toDateString()],
         ]);
     }
@@ -96,6 +102,55 @@ final class LegalProductFileController extends Controller
         [$row, $problems] = $files->research($profile, $data, $request->user());
 
         return $row === null ? Refusal::because($problems, self::CATALOGUE) : $this->file($profile, $request);
+    }
+
+    /** How the market classes the product under one scheme, and since when. A wrong one is replaced and stays. */
+    public function storeClass(Request $request, ProductComplianceProfile $profile, ProductClasses $classes): JsonResponse
+    {
+        [$class, $problems] = $classes->record($profile, $request->validate([
+            'scheme' => ['required', 'string', 'max:96'],
+            'code' => ['required', 'string', 'max:96'],
+            'source_version_id' => ['sometimes', 'nullable', 'integer'],
+            'effective_from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'effective_to' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'replaces' => ['sometimes', 'nullable', 'integer'],
+        ]), $request->user());
+
+        return $class === null
+            ? Refusal::because($problems, self::CATALOGUE)
+            : response()->json(['data' => $this->fresh($profile, $request)], 201);
+    }
+
+    /** Say when a product stopped being classed that way, or take back a class that never was one. */
+    public function endClass(Request $request, ProductComplianceProfile $profile, ProductClassification $class, ProductClasses $classes): JsonResponse
+    {
+        abort_unless((int) $class->product_compliance_profile_id === (int) $profile->id, 404);
+
+        $data = $request->validate([
+            'effective_to' => ['required_without:taken_back_because', 'date_format:Y-m-d'],
+            'taken_back_because' => ['prohibits:effective_to', 'string', 'max:2000'],
+        ]);
+
+        [$row, $problems] = isset($data['effective_to'])
+            ? $classes->end($class, (string) $data['effective_to'], $request->user())
+            : $classes->takeBack($class, (string) $data['taken_back_because'], $request->user());
+
+        return $row === null ? Refusal::because($problems, self::CATALOGUE) : $this->file($profile, $request);
+    }
+
+    /** Give somebody something the file asks for. It appears on the same task board as everything else. */
+    public function storeTask(Request $request, ProductComplianceProfile $profile, ProductFiles $files, TaskTrail $trail): JsonResponse
+    {
+        [$data, $to] = self::workFrom($request);
+        [$task, $problems] = $files->assign($profile, $data, $to, $request->user());
+
+        if ($task === null) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        $trail->opened($task, $request->user(), ['product_compliance_profile_id' => (int) $profile->id]);
+
+        return response()->json(['data' => $this->fresh($profile, $request)], 201);
     }
 
     public function storeDocument(Request $request, ProductComplianceProfile $profile, ProductFiles $files): JsonResponse
@@ -277,9 +332,28 @@ final class LegalProductFileController extends Controller
     /** @return array<string, mixed> */
     private function fresh(ProductComplianceProfile $profile, Request $request): array
     {
-        $file = $profile->fresh('legalEntity') ?? $profile;
+        return $this->whole($profile->fresh() ?? $profile, $request->user());
+    }
 
-        return $this->view->full($file, $this->clock->date($file->legalEntity), $request->user());
+    /**
+     * Everything on file, what is sold and in stock where the file holds, and who has what to do about it.
+     * A country that has no file is said on the product's own page.
+     *
+     * @param  ?CarbonImmutable  $on  the day somebody asked about. Without one it is today where the entity is.
+     * @return array<string, mixed>
+     */
+    private function whole(ProductComplianceProfile $file, User $reader, ?CarbonImmutable $on = null): array
+    {
+        $file->loadMissing(['product', 'legalEntity']);
+        $product = $file->product;
+        $traded = $product === null ? null : $this->trade->beside($product, $file->newCollection([$file]), $on);
+
+        return [
+            ...$this->view->full($file, $on ?? $this->clock->date($file->legalEntity), $reader),
+            'product' => $product === null ? null : LegalProductController::product($product),
+            'trade' => $traded === null ? null : [...$traded['files'][(int) $file->id], 'sales' => $traded['sales'], 'stock_withheld' => $traded['stock']['withheld']],
+            'tasks' => ProductCaseView::work($file, $reader),
+        ];
     }
 
     /** @return array<string, list<string>> */

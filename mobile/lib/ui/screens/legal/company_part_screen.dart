@@ -21,8 +21,11 @@ import 'company_links.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
+import 'decision_dividend.dart' show DividendsPanel;
 import 'forms_of_company.dart';
+import 'listed_mark.dart';
 import 'paper_pieces.dart';
+import 'report_line.dart';
 import 'share_transfer.dart';
 import 'waiting_changes.dart';
 
@@ -115,6 +118,11 @@ class CompanyPartScreen extends StatelessWidget {
               builder: (context, register) => BehindOwners(desk, register),
             ),
             ...records.panels(),
+            AsyncSection<List<Json>>(
+              title: Strings.of(context)('legal.owners.dividends'),
+              load: desk.record.decisions,
+              builder: (context, acts) => DividendsPanel(records.forms, acts, onWritten: written),
+            ),
           ],
           'people' => [...records.panels(), SignersPanel(records.forms, onWritten: written)],
           'activities' => [...records.panels(), BooksFootprint(desk)],
@@ -122,6 +130,16 @@ class CompanyPartScreen extends StatelessWidget {
             ...records.panels(),
             BankRequests(records.forms, onWritten: written),
             ...booksOf(desk, onWritten: written),
+          ],
+          'licences' || 'registrations' => [
+            ...records.panels(),
+            ?reportLine(
+              context,
+              'legal_licences',
+              auth: desk.auth,
+              filters: desk.filters,
+              of: desk.company,
+            ),
           ],
           _ => records.panels(),
         },
@@ -196,6 +214,10 @@ class PartRecords {
       ],
       empty: strings('legal.record.none'),
       onWritten: onWritten,
+      said: (row) => switch (mapOrNull(row.record['listed'])) {
+        final mark? => ListedMark(mark, entity: desk.id, auth: desk.auth, filters: desk.filters),
+        null => null,
+      },
       acts: (row) => _mayWrite && row.record['masked'] != true ? _factActs(kind, row.record) : [],
       foot: _mayWrite && takesAnother
           ? RecordAct(strings('legal.record.add'), () => forms.addFact(context, kind))
@@ -234,6 +256,7 @@ class PartRecords {
   String? _about(Json kind) => switch (kind['key']) {
     'ultimate_beneficial_owner' => strings('legal.owners.beneficialBody'),
     'assigned_advisor' => strings('legal.record.advisorsBody'),
+    'has_none' => strings('legal.record.noneBody'),
     'fiscal_period' => _years(),
     'actual_activity' => _compared(),
     _ => null,

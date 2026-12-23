@@ -225,9 +225,10 @@ class Asking {
   };
 
   /// A version of the law somebody has read and accepted.
-  FormAsk acceptedText(String name, {String? label}) => pickAsk(
+  FormAsk acceptedText(String name, {String? label, bool required = false}) => pickAsk(
     name,
     label ?? strings('legal.shared.acceptedText'),
+    required: required,
     hint: strings('legal.shared.acceptedTextHint'),
     search: (words) async => [
       for (final row in await choices.acceptedTexts(words))

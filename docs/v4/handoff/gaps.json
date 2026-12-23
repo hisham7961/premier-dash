@@ -226,7 +226,8 @@
     "grep 'references' over the tower files of both clients: nothing"
    ],
    "where": "backend/resources/js/components/legal/tower/AmountRows.vue and mobile/lib/ui/screens/legal/tower_parts.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "An amount of the tower opens into its parts, each with the duties, tax entries, rule versions, papers and places it rests on and the page of each: GET legal/entities/{entity}/amounts/{amount}, app/Domain/Legal/Tower/MadeOf.php and app/Http/Support/AmountInWords.php. Web: components/legal/tower/AmountParts.vue under each company's amount on the tower; phone: mobile/lib/ui/screens/legal/amount_parts_screen.dart. On the company's own page its taxes lead to their lines, on both."
   },
   "S1.6": {
    "piece": "law",
@@ -249,7 +250,8 @@
     "row R7.14: 'there is no on-demand research adapter the engine can call'"
    ],
    "where": "backend/app/Domain/Legal/Officer/Steps/LawCoverage.php and backend/app/Domain/Legal/Packs/Research/PlaceResearch.php",
-   "state": "open"
+   "state": "closed",
+   "how": "The officer begins the research itself (backend/app/Domain/Legal/Officer/Steps/LawCoverage.php). Where a place of the company has an accepted text and no rules, it has the text read for draft rules, a reading for each subject and each text once (backend/app/Domain/Legal/Packs/Research/TextsToRead.php). Where no text is on file it looks for where that law is published, once for a subject. A turn begins at most two of each and leaves the rest for the next. Both only where paid research is on and its limits allow, at the cost of whoever turned it on. Its report says what it began, what it passed over and why, and the drafts say on both clients that the officer began them (DraftsFromTexts.vue, drafts_from_texts.dart). The search takes the model that S6.11 names."
   },
   "S1.7": {
    "piece": "company",
@@ -274,7 +276,8 @@
     "grep '/changes' over both clients: only /legal/changes, the changes of official sources"
    ],
    "where": "backend/resources/js/components/legal/entity/TimelineSection.vue and mobile/lib/ui/screens/legal/company_life_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Http/Support/ChangeInWords.php puts every change of the record in words of both languages: what a particular, a place, a registration, a fact, a link or a request to a bank says now and what it said before, who wrote it down, when, why, on which paper and by which decision. It is read in the life of a company and in a list of every change: backend/resources/js/components/legal/entity/ChangesSection.vue on the web, mobile/lib/ui/screens/legal/company_changes.dart on the phone. What a reader may not have (owners, a tax number, a tax registration, a warehouse out of reach) stays out, and the change says that something is kept from them. The earlier day itself is S16.14."
   },
   "S1.8": {
    "piece": "company",
@@ -297,7 +300,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md"
    ],
    "where": "mobile/lib/ui/screens/legal/company_part_screen.dart and mobile/lib/data/company_repository.dart",
-   "state": "open"
+   "state": "stood already",
+   "how": "Landed with 74021648: mobile/lib/ui/screens/legal/company_links.dart names an Odoo company out of those nobody has a record of, confirms it in a step of its own and separates it with a reason; mobile/lib/ui/screens/legal/company_part_screen.dart offers the three to whoever may write in the record. Held by the tests of mobile/test/legal_company_forms_test.dart under \"The companies it is in Odoo\". Who did it and when is also in the list of changes now."
   },
   "S1.9": {
    "piece": "wide",
@@ -320,7 +324,8 @@
     "grep legal_form over backend/resources/js and mobile/lib: nothing"
    ],
    "where": "backend/resources/js/components/legal/ViewChoices.vue, the legal_view.dart of the phone, and LegalChoiceController on the server",
-   "state": "open"
+   "state": "closed",
+   "how": "The legal form is a filter beside country, activity and day: on the list of companies and the overview of duties of both clients, and on every list over several companies. The forms offered are those the reader's own companies are recorded with; none is built in. It is kept in backend/resources/js/stores/filters.js and mobile/lib/state/legal_scope.dart, so it is there after a visit to a record. On a page of one company it is not offered."
   },
   "S1.10": {
    "piece": "center",
@@ -341,7 +346,8 @@
     "row R2.31"
    ],
    "where": "backend/app/Domain/Intelligence/MetricRegistry.php and backend/app/Domain/Budgeting",
-   "state": "open"
+   "state": "closed",
+   "how": "Legal and compliance costs are a kind of expense (app/Domain/Business/ExpenseCategory.php) the owner gives accounts to like the others, and the budget engine measures a budget on it. The page of legal costs shows budget and spending of each company of the entity: GET legal/entities/{entity}/cost-budget, app/Http/Support/LegalCostBudget.php; web components/legal/compliance/panels/CostBudget.vue, phone mobile/lib/ui/screens/legal/compliance_budget.dart."
   },
   "S6.1": {
    "piece": "taxes",
@@ -613,7 +619,8 @@
     "search web_search, live research, discover source in app, config and dictionaries: only Odoo's web_search_read"
    ],
    "where": "backend/app/Domain/Ai/Research and backend/app/Domain/Legal/Fetch",
-   "state": "open"
+   "state": "outside",
+   "how": "Built on the server, the web and the phone, up to what only the owner can give. A source is read when somebody asks (backend/app/Domain/Legal/Fetch/ReadOnRequest.php). Where a law is published and which authorities a place has is looked for by a model whose provider searches the web (backend/app/Domain/Ai/Research/SourceFinder.php, backend/app/Domain/Legal/Fetch/Search, components/legal/law/SourcesLookedFor.vue, mobile/lib/ui/screens/legal/sources_looked_for.dart): only the place, the subject and the language are sent, only the pages the provider returned are kept, and each is a proposal that a person makes a source or an authority of, or sets aside. The page and the list of what the center needs (`web_search` in Prerequisite.php) say what is missing. Needed from outside: a model that searches the web, marked as such in AI Core with the price of a search, paid research with a limit, and the authority's host on the server's list before it is read. No real provider was asked, so what one returns is untried."
   },
   "S6.12": {
    "piece": "run",
@@ -655,7 +662,8 @@
     "backend/app/Models/LegalSource.php:74 AUTHORITATIVE_TIERS, read only in Packs/Research/PlaceResearch.php:86"
    ],
    "where": "backend/app/Domain/Legal/LegalRuleRegistry.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A rule goes in force only on texts that are accepted and that somebody compared with the official original. The service names what is wrong (backend/app/Domain/Legal/LegalRuleRegistry.php, backend/app/Domain/Legal/Monitoring/TextComparisons.php) and the database refuses the same by itself, for a rule and for a pack that holds one (migration 2027_03_24_090000). A text of an authority's own source is verified by whoever compares it with the original. One a user brought or one from a secondary source also names the official place, the day and the person. Nothing in force was switched off: such rules are listed under Official sources with why, in the coverage of the place and in monitoring, and each text is work for somebody until it was compared (premier:follow-uncompared-texts, every night at 04:20). The comparison is taken and shown on both clients: components/legal/source/TextsOnRecord.vue and UncomparedTexts.vue, mobile/lib/ui/screens/legal/source_screen.dart and sources_screen.dart."
   },
   "S6.14": {
    "piece": "taxes",
@@ -796,7 +804,8 @@
     "search applicability_note, exceptions_note, translation_language, published_on in both clients"
    ],
    "where": "backend/resources/js/lib/legalSources.js, backend/resources/js/components/legal/source and mobile/lib/ui/screens/legal/source_pieces.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Both clients ask for them with a text and show them on it: the day of publication, the conditions, the exceptions, a translation with its language, an interpretation, and how sure a machine was that read it (backend/resources/js/lib/legalSources.js, components/legal/source/TextsOnRecord.vue and ReadWords.vue, mobile/lib/ui/screens/legal/source_pieces.dart and source_screen.dart). The word search looks in a translation as well as in the original, says which of the two it quotes, and shows the conditions, the exceptions and the interpretation. On the phone the page of a rule says at its head how far its texts were checked, by the least checked of them (backend/app/Domain/Legal/Packs/RuleSheet.php, mobile/lib/models/law.dart). With what each was compared, on which day and by whom is on the page of its source, which that page opens."
   },
   "S6.20": {
    "piece": "law",
@@ -822,7 +831,8 @@
     "backend/app/Domain/Legal/JurisdictionRegistry.php:435-463 (fiscal_year_start_month and day)"
    ],
    "where": "backend/resources/js/components/legal/source, backend/resources/js/pages/legal, mobile/lib/ui/screens/legal and backend/app/Domain/Legal/Rules/RulesInForce.php",
-   "state": "open"
+   "state": "closed",
+   "how": "The activities a change concerns are named on both clients (WhomItConcerns.vue, change_screen.dart), and a source asks for its authority, which has to be of the same country (sourceFields in legalSources.js, source_pieces.dart). A place is switched off and on with a reason on both; it and every place inside it then bring no new duty, what they brought stays, and every page that worked out duties there says so (backend/app/Domain/Legal/Obligations/ObligationEngine.php, JurisdictionPage.vue, jurisdiction_screen.dart). The day a tax year opens is asked for on both and shown beside the company's own year (backend/app/Http/Support/EntityTwin.php). On the web a version and a rule are marked researched, draft, verified, unavailable or unsupported, with what was looked for in the last two (PackPage.vue, RuleVersionPage.vue). On the phone they are read: marking them there is part of writing the law on the phone, S6.16, which is lawphone's."
   },
   "S11.1": {
    "piece": "when",
@@ -869,7 +879,8 @@
     "docs/v4/FILING_VALIDATION_MATRIX.md line 39"
    ],
    "where": "backend/app/Providers/Legal/BooksFilingFigures.php, backend/app/Domain/Legal/Filings/InstanceFacts.php, backend/app/Domain/Legal/Filings/TaxonomyLibrary.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Every line of the balance sheet, of profit and loss and of the cash flow, for the period and for the year before, can fill a field of an authority's form and carry a concept: 119 names in both languages, read from the statement engine by its own keys (backend/app/Providers/Legal/BooksFilingFigures.php). A figure can have one name for each part of a breakdown the taxonomy itself defines (backend/app/Domain/Legal/Filings/TaxonomyDimensions.php), each fact has its own days and part (backend/app/Domain/Legal/Filings/FilingFacts.php, InstanceFacts.php), and an amount somebody types takes a money concept (TypedAnswers.php). A line the statement does not have is left out and named, in the document and on both clients (components/legal/filings/FilingDocuments.vue, mobile/lib/ui/screens/legal/filing_screen.dart). Names are given on the web (ConceptForm.vue, ConceptPicker.vue), where forms and taxonomies are set up; documents are made and read on both. Left out on purpose: a breakdown whose parts are typed values, which the page says cannot be written here."
   },
   "S11.3": {
    "piece": "work",
@@ -892,7 +903,8 @@
     "rows.py 12: R12.5 'remains'"
    ],
    "where": "backend/app/Domain/Reporting/Statements/LiquidityJournals.php, backend/app/Providers/Legal/BooksLedgerReview.php, ClosingFigures.vue, closing_figures.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Server: backend/app/Domain/Intelligence/Audit/StatementsBesideBooks.php sets the bank's statement beside the books at the end of every month of the period, by the rules of the audit's own check, and says of an account without one why it has none. backend/app/Domain/Legal/Closing/ChecklistRegistry.php names the check for the step that bank and cash are reconciled: while something it found stands open, the step cannot be ticked and the period cannot be approved, until somebody explains it or two approvers accept it. Books whose statements are not kept in Odoo say so once and hold nothing. Web: backend/resources/js/components/legal/closing/ClosingStatements.vue and ClosingChecks.vue beside it. Phone: mobile/lib/ui/screens/legal/closing_figures.dart, mobile/lib/ui/screens/legal/closing_work.dart and mobile/lib/ui/screens/legal/closing_finding_screen.dart. The row no longer says that no statement is mirrored."
   },
   "S11.4": {
    "piece": "law",
@@ -914,7 +926,8 @@
     "legal.industries.* in both dictionaries: no word for it"
    ],
    "where": "backend/resources/js/components/legal/industries/ActivityRows.vue and mobile/lib/ui/screens/legal/activity_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Each activity shows on both clients what the law usually asks about in its trade, under a heading that says it is worth researching and that none of it is a duty, with the places where an approved rule speaks on it, those where none does, and the pages of the center that deal with it (components/legal/industries/ActivityRows.vue, mobile/lib/ui/screens/legal/activity_screen.dart, from backend/app/Http/Controllers/Api/V1/Legal/LegalIndustryController.php). The officer takes the same subjects as what to have read and looked for."
   },
   "S11.5": {
    "piece": "ask",
@@ -956,7 +969,8 @@
     "legal.calendar.subtitle in both dictionaries"
    ],
    "where": "backend/app/Domain/Legal/Calendar/Dates/ and backend/app/Providers/Legal/DatedNotices.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Calendar/Dates/AgreementDates.php and DividendDates.php beside it put the last day of an agreement with a related party, the day a dividend between companies is payable and the day the owners' dividend is to be paid into the one calendar, which both clients draw from the server's own words. backend/app/Providers/Legal/DatedNotices.php tells of an agreement before its last day and once after it, and asks about a dividend again until all of it is on record as paid. Nobody is told that a dividend entered as an agreement was not paid, because what was paid under it is on no record."
   },
   "S11.7": {
    "piece": "run",
@@ -1022,7 +1036,8 @@
     "ClosingMissing.vue, closing_acts.dart:201, closing_work.dart:221"
    ],
    "where": "backend/app/Domain/Legal/Closing/ClosingWorkspace.php (open a task through TaskBoard), ClosingMissing.vue, closing_acts.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Server: what a closing asks of a colleague is work of its own kind, given through the one board (backend/app/Domain/Legal/Closing/ClosingWorkspace.php, backend/app/Domain/Legal/Closing/InformationAsked.php). They are told, find it in \"My work\" and on the calendar, and answer it themselves. A bank or a supplier is still named in words, and its day is on the calendar too (backend/app/Domain/Legal/Calendar/Dates/ClosingDates.php). What an adviser from outside asks for names the period or is tied to it, and holds its approval until it is answered (backend/app/Domain/Legal/Closing/AdviceAwaited.php). Web: backend/resources/js/components/legal/closing/ClosingMissing.vue and backend/resources/js/components/legal/closing/ClosingAdvice.vue. Phone: mobile/lib/ui/screens/legal/closing_acts.dart, mobile/lib/ui/screens/legal/closing_work.dart and mobile/lib/ui/screens/legal/closing_advice.dart."
   },
   "S11.10": {
    "piece": "file",
@@ -1041,7 +1056,8 @@
     "backend/resources/js/components/legal/filings/CustomReportForm.vue:73, mobile/lib/ui/screens/legal/custom_report_screen.dart:367"
    ],
    "where": "backend/app/Domain/Reporting/CustomReport.php, CustomReportForm.vue, custom_report_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "A report somebody puts together is saved as XML or JSON as well, on the server (backend/app/Domain/Reporting/CustomReport.php, Files/ReportShape.php), the web (CustomReportForm.vue, CustomReportPage.vue) and the phone (mobile/lib/ui/screens/legal/custom_report_screen.dart). The file states of each figure whether it was measured, is an estimate or is missing and why, is checked against a schema that has an address of its own, and goes through the same export, permissions and sealing as every other file. A question the engine could not answer says why in the file and on both clients."
   },
   "S11.11": {
    "piece": "file",
@@ -1062,7 +1078,8 @@
     "backend/routes/console.php: premier:recheck-filings looks at figures and not at the authority"
    ],
    "where": "backend/resources/js/components/legal/filings/FilingAuthority.vue, mobile/lib/ui/screens/legal/filing_acts.dart, backend/routes/console.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Whoever may send a filing asks on both clients what became of it (FilingAuthority.vue, mobile/lib/ui/screens/legal/filing_acts.dart), and a job asks by itself while there is no decision, after an hour at first and then after as long as the filing has waited, a day at most (backend/app/Jobs/AskAboutFiling.php, premier:ask-about-filings every hour). Only an acceptance or a rejection with its day is recorded as the authority's; anything else is kept for a person to read, who gets a notice, and decides nothing. No connection to an authority is shipped, so as shipped neither client offers it and nothing is asked. Tried with a connection that was made up."
   },
   "S11.12": {
    "piece": "file",
@@ -1081,7 +1098,8 @@
     "FormSheet.vue, FormDescription.vue"
    ],
    "where": "backend/app/Domain/Legal/Filings/ and backend/app/Domain/Reporting/Files/",
-   "state": "open"
+   "state": "closed",
+   "how": "Decided to build it, because a form nobody can hand in as the authority takes it serves nobody. A layout is data beside one version of a form (backend/app/Models/LegalFormLayout.php): an XML file, a fixed-width file or an upload sheet, place by place. It is described on the web (pages/legal/FilingLayoutPage.vue), looked at out of invented figures, taken into use by a second person who did not write it and after its form, and used on both clients (MakeDocument.vue, mobile/lib/ui/screens/legal/filing_acts.dart). What does not fit stops the file and names the place (backend/app/Domain/Legal/Filings/LayoutFill.php); an XML file is held against the schema somebody put on record. One that was made up says so for good and proves nothing. The real layouts are the outside part: none is shipped and none is invented."
   },
   "S11.13": {
    "piece": "when",
@@ -1122,7 +1140,8 @@
     "backend/resources/js/api/endpoints.js (risks) and the risk acts of the phone: no such call"
    ],
    "where": "backend/app/Domain/Legal/Risk/RiskRegister.php, then backend/resources/js/pages/legal/RiskPage.vue and mobile/lib/ui/screens/legal/risk_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "A risk that is open is corrected and completed with a reason: `POST legal/entities/{entity}/risks/{risk}/corrections` (RiskRegister::correct in backend/app/Domain/Legal/Risk/RiskRegister.php). It takes the title, description, plan, severity, likelihood, confidence, legal deadline, responsible person and papers needed to close. The trail names a sentence that changed and repeats none; the history of the risk says what each particular was, why it changed and who did it. Whoever is put in charge has to be able to open the risk and is told. A suggestion of the officer asks for person, deadline, plan and papers when it is taken over. Whoever lowered a risk from critical neither asks for its closing nor closes it. Web: backend/resources/js/components/legal/risk/RiskForm.vue and backend/resources/js/components/legal/officer/OfficerSuggestions.vue. Phone: mobile/lib/ui/screens/legal/risk_form.dart and mobile/lib/ui/screens/legal/officer_screen.dart. Test, not run: backend/tests/Feature/Legal/RiskKeptUpToDateTest.php."
   },
   "S16.2": {
    "piece": "risk",
@@ -1142,7 +1161,8 @@
     "backend/resources/js/lib/legalCase.js stageAsks(), backend/resources/js/components/legal/case/CaseMove.vue, mobile/lib/ui/screens/legal/case_acts.dart"
    ],
    "where": "backend/app/Domain/Legal/Cases/CaseFile.php, then backend/resources/js/pages/legal/CasePage.vue and mobile/lib/ui/screens/legal/case_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "At any stage that is not final a case takes new dates and corrected particulars with a reason: `POST legal/entities/{entity}/cases/{case}/corrections` (CaseFile::correct in backend/app/Domain/Legal/Cases/CaseFile.php). An adjournment also needs its paper: one of the archive, a letter, or one named in words. The day it was stays in the history of the case with the reason and the paper, and the calendar, the notices, the list of what is due and the tower read the new one. Web: backend/resources/js/components/legal/case/useCaseCorrection.js on the page of the case. Phone: mobile/lib/ui/screens/legal/case_correction.dart. Test, not run: backend/tests/Feature/Legal/CaseKeptUpToDateTest.php."
   },
   "S16.3": {
    "piece": "sim",
@@ -1165,7 +1185,8 @@
     "backend/resources/js/components/legal/scenario/ScenarioPayments.vue, mobile/lib/ui/screens/legal/scenario_payments.dart"
    ],
    "where": "backend/app/Domain/Legal/Simulation/ScenarioOutflows.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Simulation/ScenarioOutflows.php gives the cash-flow statement everything a scenario takes out of the bank: the money to the owners beside the tax withheld from it, salaries and employer contributions every month, yearly fees on their day of every year. The form asks for the days. What has none is listed with its amount and the statement says its balances are too high without it; what a scenario has no payment for, such as the goods of an import, is named as left out with its amount. Both clients show it above the statement: backend/resources/js/components/legal/scenario/ScenarioPayments.vue and mobile/lib/ui/screens/legal/scenario_payments.dart."
   },
   "S16.4": {
    "piece": "sim",
@@ -1185,7 +1206,8 @@
     "search rests_on and facts_considered for a study in both clients: not used"
    ],
    "where": "backend/app/Domain/Legal/Expansion/StudyRecommendations.php and the two study pages",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Expansion/PlaceRemarks.php says of each place compared what to find out or do next, and names what each remark rests on: the question asked, the finding with its day and text, or the approved rule with its version. It does so for a company nobody has formed as well and approves of no place. The remark about markets in backend/app/Domain/Legal/Expansion/StudyRecommendations.php is now said market by market. Both study pages show it with its grounds: backend/resources/js/components/legal/expansion/NextSteps.vue and mobile/lib/ui/screens/legal/expansion_next.dart."
   },
   "S16.5": {
    "piece": "risk",
@@ -1208,7 +1230,8 @@
     "backend/resources/js/pages/legal/RiskPage.vue l.126-130, mobile/lib/ui/screens/legal/risk_acts.dart l.224-239"
    ],
    "where": "backend/app/Domain/Legal/Risk/RiskRegister.php and the confirm forms of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "What an authority decided goes on the risk that stands and on the case, with amount, currency, day, last day to pay and paper: `POST legal/entities/{entity}/risks/{risk}/fine` (backend/app/Domain/Legal/Risk/RiskFines.php). The estimate stays readable as the estimate it was. From then it counts as imposed once: in the exposure, the tower and the cash forecast. It is owed on the risk (backend/app/Domain/Legal/Risk/FinePayments.php, backend/app/Providers/Legal/LegalCostsInCash.php) or on the kept liability of the tax it was charged on (backend/app/Domain/Legal/Tax/FinesOnTaxes.php), and never on both. A later decision takes over from the one before; a lower one, or none any more, waits for a second person. Web: backend/resources/js/components/legal/risk/RiskFine.vue and useFineActs.js beside it, on the pages of the risk and of the case. Phone: mobile/lib/ui/screens/legal/fine_acts.dart and mobile/lib/ui/screens/legal/fine_pieces.dart. Test, not run: backend/tests/Feature/Legal/FineOfARiskTest.php."
   },
   "S16.6": {
    "piece": "sim",
@@ -1231,7 +1254,8 @@
     "backend/resources/js/i18n/en.js l.9412, backend/resources/js/lib/scenarioTables.js, mobile/lib/ui/screens/legal/scenario_tables.dart (searched)"
    ],
    "where": "backend/app/Http/Support/LegalSimulation.php and backend/app/Domain/Legal/Simulation/EstablishmentScenario.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Simulation/ScenarioEffect.php works out for each of the twelve kinds what changes in sales, profit, tax and what is left, for the company and for the companies together, and what nobody has stated is named and asked for in the form. backend/app/Domain/Legal/Simulation/ScenariosSideBySide.php compares scenarios on profit and on what is left too, and ranks nothing. The companies together are shown only to who may see them combined, and two currencies are added only at a rate somebody stated or one kept in Odoo. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart."
   },
   "S16.7": {
    "piece": "sim",
@@ -1254,7 +1278,8 @@
     "search liability in both clients: the reason is not printed for a move"
    ],
    "where": "backend/app/Domain/Legal/Simulation/ScenarioCosts.php and RelocationScenario.php beside it, then the scenario pages of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "A move of sales shows the tax of both sides by the approved rules of each, before and after, or says which side has none (backend/app/Domain/Legal/Simulation/ScenarioEffect.php). An activity asks for the cost of its licence and of the renewal, and a market for the cost of entering and of selling there; where nobody stated one the page says so and leads back to the question (backend/app/Domain/Legal/Simulation/ScenarioCosts.php, backend/app/Domain/Legal/Simulation/SupposedChanges.php, backend/resources/js/components/legal/scenario/CostsAndDates.vue, mobile/lib/ui/screens/legal/scenario_parts.dart)."
   },
   "S16.8": {
    "piece": "risk",
@@ -1274,7 +1299,8 @@
     "backend/app/Http/Controllers/Api/V1/Legal/LegalRiskController.php (what store accepts)"
    ],
    "where": "backend/resources/js/components/legal/risk/RiskForm.vue and mobile/lib/ui/screens/legal/risk_acts.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The forms of both clients ask for the financial impact with its currency, for the duty a risk belongs to, found by its name, and for a penalty as one amount or as a lowest and a highest, when a risk is recorded and when it is corrected. Web: backend/resources/js/components/legal/risk/RiskForm.vue. Phone: mobile/lib/ui/screens/legal/risk_form.dart. The page of the risk shows each of them and opens the duty."
   },
   "S16.9": {
    "piece": "risk",
@@ -1294,7 +1320,8 @@
     "backend/app/Http/Controllers/Api/V1/Legal/LegalRiskController.php show(): gives evidence rows, no tied documents"
    ],
    "where": "backend/resources/js/pages/legal/RiskPage.vue (evidence form) and mobile/lib/ui/screens/legal/risk_acts.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Evidence is chosen from the archive and opened from the risk. The server reads its hash off the stored file (backend/app/Domain/Legal/Risk/RiskPapers.php), whoever attaches it says which figures it affects (backend/app/Domain/Legal/Risk/AffectedFigure.php), and the page shows both. A paper tied from its own page stands on the risk and can be taken as evidence there. Nobody names a paper they could not open themselves. Web: backend/resources/js/components/legal/risk/RiskEvidence.vue. Phone: mobile/lib/ui/screens/legal/risk_evidence.dart. Test, not run: a_paper_of_the_archive_brings_its_own_hash_and_is_one_its_namer_can_open."
   },
   "S16.10": {
    "piece": "product",
@@ -1377,7 +1404,8 @@
     "backend/resources/js/components/legal/expansion/PlaceAnswer.vue l.88, mobile/lib/ui/screens/legal/expansion_subject_screen.dart l.419"
    ],
    "where": "backend/resources/js/components/legal/expansion/FindingForm.vue and mobile/lib/ui/screens/legal/expansion_forms.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Both forms ask what a finding assumes, in both languages, and which official text on file it was read in (backend/resources/js/components/legal/expansion/FindingForm.vue, mobile/lib/ui/screens/legal/expansion_forms.dart). A correction begins with both as they stand, so neither is lost. backend/resources/js/components/legal/expansion/PlaceAnswer.vue and mobile/lib/ui/screens/legal/expansion_subject_screen.dart show them, open the text and say whether it was accepted."
   },
   "S16.14": {
    "piece": "company",
@@ -1402,7 +1430,8 @@
     "backend/app/Http/Support/EntityTimeline.php l.72-90 ('fields'), backend/resources/js/components/legal/entity/TimelineSection.vue, mobile/lib/ui/screens/legal/company_life_screen.dart l.247-345"
    ],
    "where": "backend/resources/js/components/legal/entity/TimelineSection.vue, the ownership and governance pages, mobile/lib/ui/screens/legal/company_life_screen.dart and governance_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "A page of its own shows the whole company as it stood on a day: its standing and particulars, who owned it and who stood behind them, who could sign, its capital, places, activities, licences and registrations. Web: backend/resources/js/pages/legal/EntityDayPage.vue at /legal/entities/{id}/on/{day}. Phone: mobile/lib/ui/screens/legal/company_day_screen.dart, opened by the same link. The day is in the address and in view all the time, the page offers no act, a day to come is not shown, and what nobody recorded for that day is named as unknown. What each particular said before is S1.7."
   },
   "S16.15": {
    "piece": "company",
@@ -1421,7 +1450,8 @@
     "mobile/lib/ui/screens/legal/company_life_screen.dart"
    ],
    "where": "mobile/lib/ui/screens/legal/company_life_screen.dart",
-   "state": "open"
+   "state": "stood already",
+   "how": "Landed with 74021648: mobile/lib/ui/screens/legal/bank_requests.dart shows each request with what it is for, where it stands, each paper the bank asked to see and whether and when it was sent, and why it was refused; it is asked, brought up to date and answered there. Held by the tests of mobile/test/legal_company_forms_test.dart under \"A request to a bank\"."
   },
   "S16.16": {
    "piece": "company",
@@ -1441,7 +1471,8 @@
     "the decision forms of both clients"
    ],
    "where": "backend/app/Domain/Legal/Governance and backend/app/Domain/Legal/Calendar/Dates/ActDates.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Governance/Dividend.php divides a declared dividend by the owners of its record day, and gives no parts and says why where they do not come to the whole. DividendTax.php beside it takes the tax held back from the approved rules of withholding tax and leaves it unknown where none states a rate. DividendPayments.php keeps what was paid, when and on which paper; nothing is paid here. Web: backend/resources/js/components/legal/governance/DividendSection.vue. Phone: mobile/lib/ui/screens/legal/decision_dividend.dart. backend/app/Domain/Intelligence/Audit/Checks/LoansAndDistributions.php holds each distribution in the books against the decisions of the owners on record by its day. The day of payment in the calendar is S11.6."
   },
   "S16.17": {
    "piece": "product",
@@ -1501,7 +1532,8 @@
     "mobile/lib/l10n/strings.dart l.4332-4341"
    ],
    "where": "mobile/lib/ui/screens/legal/company_part_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/legal/company_behind.dart shows on the pages of ownership, of governance and of a day who stands behind an owner that is itself a company: the people at the end of each path with their share, through which companies, or that the path leads out of the reader's view, goes in a circle, or that nobody recorded who is behind it. The words are those of the web."
   },
   "S16.20": {
    "piece": "product",
@@ -1544,7 +1576,8 @@
     "backend/tests/Feature/Legal/Modules/DueAlertsTest.php: a_renewed_permit_and_a_link_nobody_verified_raise_nothing holds the present behaviour, so it has to change too"
    ],
    "where": "backend/app/Domain/Notifications/Detectors/ComplianceDateDetector.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Notifications/Detectors/ComplianceDateDetector.php no longer leaves out an entity without a confirmed company: whoever was let into the entity is told, and a company is only where the notice is filed. The notices are the ones both clients already show, so neither needed anything new."
   },
   "S22.2": {
    "piece": "work",
@@ -1565,7 +1598,8 @@
     "Tests: DueAlertsTest and LegalNoticesTest never raise a register's notice a second time"
    ],
    "where": "backend/app/Providers/Legal/CentreNotices.php, with backend/app/Domain/Legal/Modules/Due/DueNotice.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Providers/Legal/CentreNotices.php asks the register whether a date still stands (backend/app/Domain/Legal/Modules/Due/DueNotices.php), so a notice nobody answers climbs once to those who can act, and one that was settled does not. backend/app/Domain/Notifications/NoticeEscalation.php reads every unanswered notice to the end instead of the first two hundred. Both clients show who took it on, as for every other notice."
   },
   "S22.3": {
    "piece": "papers",
@@ -1608,7 +1642,8 @@
     "infrastructure/Dockerfile installs chromium and fonts and no recognition engine"
    ],
    "where": "backend/app/Domain/Ai/Attachments/Recognition and infrastructure/Dockerfile",
-   "state": "open"
+   "state": "closed",
+   "how": "Tesseract reads Arabic and English on the server itself, and pdftoppm draws the pages first (backend/app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php), each as a process without a shell, in an empty folder, with no key of ours and limits on pages, time and memory. infrastructure/Dockerfile installs both; a host installs three packages (DEPLOYMENT.md §3). It is on where the programs and both languages answer. What it reads is marked as recognised with its certainty page by page on the web, the phone and to a model, a figure it was not sure of is left out and marked, and it goes the way of extracted text: quoted, not trusted, proposals only. Older scans are read by `premier:read-scans`. Tried on invented pages in both languages with Tesseract 5.3.4. The image was not built. A figure written ٠ to ٩ is never given: what Tesseract knows of Arabic holds two of these ten signs. The file says so, and that some may be missing without a mark, so such a page needs a person."
   },
   "S22.5": {
    "piece": "papers",
@@ -1711,7 +1746,8 @@
     "Search for task in backend/app/Domain/Legal/Modules: no answer of a register entry or requirement carries the review that was asked for"
    ],
    "where": "backend/resources/js/components/legal/work/HandOver.vue and mobile/lib/ui/screens/legal/hand_over.dart, used from the letter, register, risk and recall pages or from the tower's list of work",
-   "state": "open"
+   "state": "closed",
+   "how": "Server: backend/app/Domain/Legal/Work/WorkHolder.php says for every piece of work what giving it to somebody else takes, and backend/app/Domain/Legal/Work/WorkAbout.php gives the page of a record the work about it. Web: backend/resources/js/components/legal/work/HandOn.vue stands on the pages of letters, entries, requirements, risks, incidents and recalls, recurring work, changes of the law, corrections of the audit, held operations, requests of advisers and closings, and on the list of everybody's work. Phone: mobile/lib/ui/screens/legal/work_pieces.dart on the same pages. The page of an entry and of a requirement says who was asked to review it, by when and whether they did. An adviser's own review is not handed on."
   },
   "S22.10": {
    "piece": "run",
@@ -1793,7 +1829,8 @@
     "DutyWatcher tells only of what is new since the last look; by contrast DueNotices repeats a late register date weekly for four weeks"
    ],
    "where": "backend/app/Domain/Notifications/NoticeEscalation.php and backend/app/Providers/Legal/DatedNotices.php",
-   "state": "open"
+   "state": "closed",
+   "how": "What is open after its day is asked about again: the morning after, once a week for a month and then every thirty days, first of whoever has it (backend/app/Domain/Legal/Calendar/LeadTime.php, backend/app/Providers/Legal/DatedNotices.php). Taking it on answers the question asked and not the next. Whoever is given a duty or a task, or is asked to step in, is told within the hour through every channel they chose (backend/app/Providers/Legal/GivenNotices.php). Both clients open what it is about and let it be taken on (backend/resources/js/components/notices/NoticeRow.vue, mobile/lib/ui/screens/notice_pieces.dart)."
   },
   "S22.14": {
    "piece": "papers",
@@ -1832,7 +1869,8 @@
     "PapersRepository on the phone builds every address from /legal/entities/{id}"
    ],
    "where": "backend/resources/js/pages/legal/DocumentsPage.vue and CorrespondencePage.vue; mobile/lib/ui/screens/legal/documents_screen.dart and correspondence_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Papers and letters are searched by their words over all the companies a reader may open, on their own pages: `GET legal/documents` and `GET legal/correspondence` with `entities=all` (backend/app/Domain/Legal/Documents/DocumentSearch.php and Correspondence/CorrespondenceSearch.php beside it). A hit names its company and opens under it, and how many papers the search skipped is said there too. Asked once by hand over invented records; not seen on a running page."
   },
   "S22.16": {
    "piece": "engines",
@@ -1852,7 +1890,8 @@
     "docs/V4_THREAT_MODEL.md line 115: 'nothing scans them for malware'"
    ],
    "where": "backend/app/Domain/Ai/Attachments/Scanning and infrastructure/docker-compose.prod.yml",
-   "state": "open"
+   "state": "closed",
+   "how": "ClamAV is asked over its own protocol (backend/app/Domain/Ai/Attachments/Scanning/ClamAvScanner.php) and is a service of infrastructure/docker-compose.prod.yml under the profile `scan`. Off as delivered and said so, as the brief asks. Once it is on, a file that was not scanned opens for nobody, one with a finding is set aside and never opened or downloaded, whoever decides about files is told, and a person keeps it shut or destroys it (backend/resources/js/pages/admin/FilesSetAsidePage.vue, mobile/lib/ui/screens/files_set_aside_screen.dart). No answer means waiting. Every way a file comes in passes it, held by a test that finds the ways by itself. Tried through the real addresses against ClamAV 1.5.5 with an invented phrase. The container and its full definitions were never started. The owner switches it on by docs/RUNBOOK.md §10 and needs 3 to 4 GB of memory for it."
   },
   "S22.17": {
    "piece": "lawphone",
@@ -1913,7 +1952,8 @@
     "mobile/lib/ui/screens/search_screen.dart, mobile/lib/ui/screens/legal/legal_nav.dart"
    ],
    "where": "backend/app/Domain/Legal/Workspace/LegalSearch.php",
-   "state": "open"
+   "state": "closed",
+   "how": "app/Domain/Legal/Workspace/LegalSearch.php with the files of app/Domain/Legal/Workspace/Search/ and app/Providers/Legal/FindingsInSearch.php find every kind of record that has a page and a name: 44 kinds for an owner, the business ones among them. Each is asked through its own scope and permission, a few of each, by name first; a duty recorded by hand by its own title. A kind whose page is not the reader's is neither asked nor named. Trigram indexes: migration 2027_04_04_090000. What is found opens on the phone as well; forms, layouts and taxonomies, which are set up at a desk, lead there to the page of filings. Left out because they have no name or no page of their own: officer runs, single guardrail decisions, account recoveries, compliance controls, advice reviews and requests; and everything invented for practice."
   },
   "S31.2": {
    "piece": "own",
@@ -1960,7 +2000,8 @@
     "grep encrypt|seal|Crypt over Domain/Reporting and Providers/Legal: nothing"
    ],
    "where": "backend/app/Domain/Reporting/ReportRunner.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Every file the platform makes is written in a folder that goes with the work and stored sealed: backend/app/Domain/Reporting/ReportRunner.php through backend/app/Domain/Support/KeptFile.php, a part at a time with AES-256-GCM (backend/app/Domain/Support/SealedFile.php). Downloads, scheduled reports (which arrive as a download), signed packages, filings sent through a connection and the papers an adviser takes read it through the same class, and every digest is of the content. Backup and restore take the files as they lie and work as before. The key is the one of the originals and `premier:reencrypt` brings both to a new one (backend/app/Domain/Platform/EncryptedAtRest.php). Files from before are read as they lie and sealed by `premier:seal-files` (backend/app/Domain/Platform/UnsealedFiles.php), which can be stopped and run again; `premier:upgrade` says how many are left. A file attached to a question to the assistant is sealed on arrival as well. docs/RUNBOOK.md §8, docs/UPGRADE.md, SECURITY.md and the pages in both languages say so. The database itself still needs an encrypted disk, which row R32.13 says."
   },
   "S31.4": {
    "piece": "wide",
@@ -1982,7 +2023,8 @@
     "backend/resources/js/pages/legal/GroupComparisonPage.vue and compliance/panels/ReportsPanel.vue: the two places that take several"
    ],
    "where": "backend/resources/js/composables/useLegalList.js, backend/resources/js/components/legal/EntityPicker.vue, mobile/lib/ui/screens/legal/legal_page.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The chooser offers all the companies a reader may open for papers, letters, filings, cases, risks, duties, tax registrations, the tax ledger, registers and what is asked there, agreements, engagements and rooms, on both clients (backend/resources/js/components/legal/EntityPicker.vue, mobile/lib/ui/screens/legal/legal_page.dart). backend/app/Http/Support/ListAcross.php reads them through backend/app/Http/Support/NamedEntities.php for `reports.view_combined`; each line names its company and opens under it, nothing is added up, and a page that reads one at a time says so. backend/tests/Feature/Legal/LegalEntityIsolationTest.php asks all 13 lists as a reader of two companies out of three and as one without the permission; written, not run."
   },
   "S31.5": {
    "piece": "own",
@@ -2088,7 +2130,8 @@
     "grep 'filter[' over both clients: nothing; no compliance screen among the phone's follows"
    ],
    "where": "backend/resources/js/components/legal/compliance/RegisterSection.vue, backend/resources/js/pages/legal/ComplianceModulePage.vue and ComplianceWorkspacePage.vue; mobile/lib/ui/screens/legal/compliance_area_screen.dart, compliance_lists.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The registers and what is asked there follow the chosen country and activity on both clients, and a register is narrowed by its states and up to three of its closed lists that describe no person: backend/app/Http/Controllers/Api/V1/Legal/ComplianceRegisterController.php, backend/resources/js/components/legal/compliance/RegisterSection.vue (kept in the address), mobile/lib/ui/screens/legal/compliance_register.dart. Entries that name no country or activity are left out by such a choice and said to be."
   },
   "S31.10": {
    "piece": "work",
@@ -2108,7 +2151,8 @@
     "backend/app/Domain/Legal/Tower/WorkInScope.php, References::CAP (50)"
    ],
    "where": "backend/resources/js/pages/legal/InboxPage.vue, mobile/lib/ui/screens/legal/inbox_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Everybody's work is the second page of the inbox, at /legal/inbox/everybody: by company, place, person, kind, day and state, with what nobody has and what is left with somebody whose account is closed. Server: backend/app/Domain/Legal/Work/Inbox.php. Web: backend/resources/js/pages/legal/EverybodysWorkPage.vue. Phone: mobile/lib/ui/screens/legal/everybodys_work_screen.dart. Work is given on from its row. What was finished is the latest five hundred of what was asked for, and the list says when there is more."
   },
   "S31.11": {
    "piece": "center",
@@ -2128,7 +2172,8 @@
     "backend/app/Domain/Legal/Workspace/LegalSearch.php: no pages among its kinds"
    ],
    "where": "backend/resources/js/components/legal/LegalNav.vue, LegalNavSheet.vue, mobile/lib/ui/screens/legal/legal_nav.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Pages are found by name in Arabic and English in the same box, before records, and only those the reader may open. Web: backend/resources/js/lib/pagesByName.js and composables/useNamedPages.js; phone: mobile/lib/ui/screens/named_pages.dart and mobile/lib/ui/screens/legal/legal_pages.dart; the areas of compliance come from the server (app/Domain/Legal/Workspace/Search/AreasByName.php)."
   },
   "S31.12": {
    "piece": "center",
@@ -2148,7 +2193,8 @@
     "grep for the ids of the five reports over both clients: nothing"
    ],
    "where": "backend/resources/js/pages/legal (StatusPage.vue, FilingsPage.vue, CasesPage.vue), mobile/lib/ui/screens/legal",
-   "state": "open"
+   "state": "closed",
+   "how": "Duties, filings, cases and rules lead from their pages to the report about them, licences and registrations from the company's page, under the report's own name and on the company being read. Web: components/legal/ReportLink.vue; phone: mobile/lib/ui/screens/legal/report_line.dart. Offered only to whoever may open the report center."
   },
   "S31.13": {
    "piece": "wide",
@@ -2168,7 +2214,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md: not among the exceptions"
    ],
    "where": "mobile/lib/ui/screens/legal/entities_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/legal/companies_screen.dart lists the companies with where each is registered, its number, whose books it has and how it stands, found by name, number, country and legal form. It opens from the page of the chosen company where there is more than one, and stands in its place where all companies are chosen. Not seen on a phone."
   },
   "S31.14": {
    "piece": "taxes",
@@ -2208,7 +2255,8 @@
     "backend/app/Providers/Legal/LegalCostsInCash.php: read by the cash forecast"
    ],
    "where": "backend/app/Domain/Budgeting/BudgetMeasure.php, backend/app/Domain/Intelligence/MetricRegistry.php",
-   "state": "open"
+   "state": "closed",
+   "how": "The same as S1.10. What was spent is what the books say on the accounts given to the kind; what is expected comes from the estimates the cash forecast reads and stands apart, never added. Without accounts given it says so and shows no nought. Accounts are given in the web application, as those of the other kinds are, and the phone says so."
   },
   "S31.16": {
    "piece": "center",
@@ -2229,7 +2277,8 @@
     "backend/resources/js/router.js: redirect from /admin/tax"
    ],
    "where": "backend/resources/js/components/SideNav.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "The one entry of the menu is there for whoever may open any page of the center and leads to the first that is theirs, so whoever holds what the tax settings ask for since the owner's third decision (finance.view, finance.view_tax, tax.view_registrations) is led to them. Web: components/SideNav.vue and lib/legalModules.js; phone: mobile/lib/ui/screens/shell_screen.dart and mobile/lib/ui/screens/legal/legal_modules.dart. Somebody with admin.view and admin.manage_settings alone would be refused by the page, so the entry is not offered to them."
   },
   "S31.17": {
    "piece": "center",
@@ -2249,7 +2298,8 @@
     "rows R35.1 and R35.2: say nothing of the name"
    ],
    "where": "backend/resources/js/i18n/en.js and ar.js, mobile/lib/l10n/strings.dart (nav.legal)",
-   "state": "open"
+   "state": "closed",
+   "how": "The entry is called \"Legal & Compliance Center\" and «مركز الشؤون القانونية والامتثال» on both clients (i18n/en.js, i18n/ar.js, mobile/lib/l10n/strings.dart). It stands in no bar of either client, so no short form was needed."
   },
   "P1.1": {
    "piece": "p1",
@@ -2270,7 +2320,8 @@
     "grep estimated|isEstimated|تقديري in backend/app/Domain/Reporting: nothing for analysis files"
    ],
    "where": "backend/app/Domain/Reporting/ReportFile.php and AdHocView.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Reporting/FigureStates.php is the one place where the files of figures take the state of a figure from; backend/app/Domain/Reporting/ReportFile.php and AdHocView.php both use it. A number stays a number and has its state in a column beside it (\"measured or estimate\"), and the notes name the figure and its reason, for the period it is compared with too. An Arabic file gives the Arabic reason. A file asked for by hand and one sent on a schedule come from the same writer. A file in which everything was measured has the columns it always had. Called once: a file of a comparison says it. FileOfEstimatesTest is written and has not been run."
   },
   "P1.2": {
    "piece": "p1",
@@ -2288,7 +2339,8 @@
     "mobile/lib/ui/screens/outlook_screen.dart l.154-160 (same)"
    ],
    "where": "backend/app/Domain/Intelligence/Forecast/Outlook.php, ForecastTool.php, OutlookPage.vue, outlook_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Intelligence/Forecast/DoubtfulBuckets.php goes over what Outlook.php worked out: each month of the history has its state and reason, a projection fitted on months that may hold the cost of a sale is an estimate that says how many there are, and it is withheld where more than half of them are of that kind. An outlier that is itself such a month is not named as one. ForecastTool.php says the same to the assistant. Web: pages/OutlookPage.vue and components/ForecastChart.vue. Phone: mobile/lib/ui/screens/outlook_screen.dart. OutlookOfEstimatesTest is written and has not been run."
   },
   "P1.3": {
    "piece": "p1",
@@ -2308,7 +2360,8 @@
     "backend/app/Domain/Sync/InvoiceLineRefresh.php"
    ],
    "where": "docs/UPGRADE.md (and UpgradeInstallation.php, docs/v4/DATA_INTEGRITY_REPORT_AR.md)",
-   "state": "open"
+   "state": "closed",
+   "how": "docs/UPGRADE.md section 5, \"The invoice lines that have to be read again\": every command in its order, what the first pass does not mark and how that is allowed, how many requests, how to see that it is complete, how a pass is put back, archived companies, an Odoo before 16, down payments, the lines of orders, and that nothing is written to Odoo, deleted or divided. `ops` had built the command, what premier:upgrade says under \"Left for a person\" and docs/v4/DEPLOYMENT_AND_ROLLBACK.md section 6. Every command and option named there exists. docs/v4/DATA_INTEGRITY_REPORT_AR.md is the lead's and still says that every figure is right from the moment of deployment: left/p1-docs.patch corrects it."
   },
   "P1.4": {
    "piece": "p1",
@@ -2327,7 +2380,8 @@
     "docs/v4/DATA_INTEGRITY_REPORT_AR.md section 7, last item"
    ],
    "where": "backend/app/Http/Controllers/Api/V1/InvoiceController.php, InvoiceDetailPage.vue, record_detail_screens.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Http/Controllers/Api/V1/InvoiceController.php gives each line what it counts as and the page a sentence with how many lines Odoo has not said the kind of, or whether they are a down payment. Drawn by backend/resources/js/pages/InvoiceDetailPage.vue and mobile/lib/ui/screens/record_detail_screens.dart. A down payment says that no quantity counts it. An order says the same of its lines."
   },
   "P1.5": {
    "piece": "p1",
@@ -2345,7 +2399,8 @@
     "mobile/lib/ui/screens/legal/custom_report_screen.dart _Rows._printed l.165-177 and the notes at l.201-208"
    ],
    "where": "backend/app/Http/Controllers/Api/V1/Legal/CustomReportController.php, CustomReportPage.vue, custom_report_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Http/Controllers/Api/V1/Legal/CustomReportController.php hands out each figure with its state and reason beside the row and no longer leaves out the notes. The cell of text says \"(estimate)\" as well, for a client that reads only that. Drawn by CustomReportPage.vue and custom_report_screen.dart, and the file goes through FigureStates. Called once, screen and file."
   },
   "P1.6": {
    "piece": "p1",
@@ -2364,7 +2419,8 @@
     "products.returnedLine in both dictionaries (en.js l.10796, ar.js l.11338, strings.dart l.6806 and l.18456)"
    ],
    "where": "mobile/lib/ui/widgets/performance.dart and backend/resources/js/pages/ProductDetailPage.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/widgets/performance.dart and backend/resources/js/pages/ProductDetailPage.vue: the sentence about returns marks an estimated quantity and gives the reason, a withheld quantity is left out with its reason in place of \"0 returned\", and 2.5 kg reads as 2.5. A withheld profit, margin or average price gives its reason there too."
   },
   "P1.7": {
    "piece": "p1",
@@ -2382,7 +2438,8 @@
     "grep 'estimated'|metric.estimate in backend/resources/js: marks exist only in MoneyText, FigureValue, CustomerProductsPanel and the note of analysis.js"
    ],
    "where": "backend/resources/js/components/MetricTile.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/resources/js/components/MetricTile.vue marks an estimate of every kind and not of money alone, through components/EstimateMark.vue, with the reason. The widgets of a dashboard and every other tile draw through it."
   },
   "P1.8": {
    "piece": "p1",
@@ -2402,7 +2459,8 @@
     "ChangeBadge.vue and ChangeBadge in mobile/lib/ui/widgets/primitives.dart l.243"
    ],
    "where": "backend/app/Domain/Intelligence/Delta.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Intelligence/Delta.php: a change is as sure as the less sure of its two sides and carries the reason, in value, percent and points. ComparisonEngine.php ranks and hands it on. ChangeBadge on both clients marks it as an estimate, and gives it no good or bad colour where the lines behind it may be costs. DoubtfulChangeTest is written and has not been run."
   },
   "P1.9": {
    "piece": "p1",
@@ -2421,7 +2479,8 @@
     "grep estimat|تقدير in Answer/, Agents/AgentRegistry.php and Tools/EngineReading.php; grep estimated|unclassified|invoice line in backend/resources/ai/evaluation-corpus.json: no case for it"
    ],
    "where": "backend/app/Domain/Ai/Answer/Answerer.php and Tools/Definitions/AnalyticsQueryTool.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Ai/Tools/EngineReading.php adds a remark to what AnalyticsQueryTool.php and ReportTool.php answer, with the figure, its state and its reason. The standing rules in Answerer.php demand that an estimate is called one, FigureCheck.php names an estimated number that was written as a fact, and the table beneath gives the reason. EstimatesInAnAnswerTest is written and has not been run. No model was asked, and the evaluation corpus has no case of its own for it."
   },
   "P1.10": {
    "piece": "p1",
@@ -2440,7 +2499,8 @@
     "migrations, jobs and console commands: nothing that marks stored answers"
    ],
    "where": "backend/resources/js/components/AnswerTurn.vue, assistant_screen.dart, AiChatController.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Both clients show when an answer was given (AnswerTurn.vue, assistant_screen.dart). backend/app/Domain/Ai/Chat/QuantitiesSince.php reads the evidence kept with an answer: where it names a quantity from invoices, a note stands before the answer that these quantities have been corrected since, or that the lines behind them have not been read again yet. Nothing stored is changed, and a model gets the note with the old answer. Both notes were seen once through the address of a conversation."
   },
   "P1.11": {
    "piece": "p1",
@@ -2461,7 +2521,8 @@
     "grep is_downpayment in backend/app: no reader turns a missing answer into doubt"
    ],
    "where": "backend/app/Domain/Analytics/Support/CommercialBasis.php (or the words of DownPaymentInvoiceLines.php)",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Analytics/Support/CommercialBasis.php: a quantity that counts a line Odoo has not said it of is an estimate that says how many there are. backend/app/Domain/Reconciliation/InvoiceLineRefresh.php and odoo:invoice-lines have two states for it, so \"Quantities can be counted\" is said only where it is true. The data quality page's sentence now holds. CommercialQuantityTest and InvoiceLineRefreshTest were changed and have not been run."
   },
   "P1.12": {
    "piece": "p1",
@@ -2481,7 +2542,8 @@
     "backend/resources/js/pages/legal/TaxPositionPage.vue l.126 and mobile/lib/ui/screens/legal/tax_position_screen.dart l.350"
    ],
    "where": "backend/app/Domain/Reporting/Definition/RecordSource.php, ReportCatalogue.php, RateDecision.php, TaxWorkpapers.php",
-   "state": "open"
+   "state": "closed",
+   "how": "The report of untaxed sales tells three kinds of row apart and says how many lines are of no known kind (backend/app/Domain/Reporting/Definition/RecordSource.php, ReportCatalogue.php). The lines per kind of sale carry that number from backend/app/Providers/Legal/LinesOfTrade.php through RateDecision.php to the tax position on both clients, the alternatives, the missing data, the closing's package and the working paper with its list of records (TaxWorkpapers.php). Called once: report, tax position, alternatives, package. A kept working paper was not called, because it needs an approved rule."
   },
   "P1.13": {
    "piece": "p1",
@@ -2499,7 +2561,8 @@
     "backend/app/Domain/Intelligence/StatisticsRegistry.php l.256 (the returns panel carries returned_qty)"
    ],
    "where": "backend/resources/js/components/AnalysisView.vue and lib/analysis.js",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/resources/js/lib/figureNotes.js names the column and the rows, components/RowNotes.vue says it beneath the table, and AnalysisView.vue, AnalysisChart.vue, BarList.vue, RankingPanel.vue and CustomerProductsPanel.vue mark each cell and each point. The phone says the same words (figures.dart, analysis.dart, ranking.dart)."
   },
   "P1.14": {
    "piece": "p1",
@@ -2518,7 +2581,8 @@
     "docs/v4/DATA_INTEGRITY_REPORT_AR.md section 7"
    ],
    "where": "backend/app/Domain/Odoo/ModelRegistry.php, SalesOrderLineMapper.php, MetricRegistry.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Odoo is asked for is_downpayment of sale.order.line as an optional field (backend/app/Domain/Odoo/ModelRegistry.php, SalesOrderLineMapper.php, migration 2027_04_06_090000). No ordered, delivered or invoiced quantity and no number of lines counts a down payment (SalesOrderItem::physicalQuantityPredicate). Where Odoo has not answered, the figure is an estimate if the product of the line is a service or not known (backend/app/Domain/Analytics/Support/OrderLineBasis.php), on the page of an order too. The product and brand lists of the sales overview decide a quantity like the total above them (backend/app/Domain/Analytics/Kpi/ProductMetrics.php), units that do not convert included. The check DownPaymentOrderLines says it. The comparison of the night asks for the lines already here. DownPaymentsOnOrdersTest is written and has not been run."
   },
   "P1.15": {
    "piece": "p1",
@@ -2537,7 +2601,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md l.279-300"
    ],
    "where": "mobile/lib/ui/screens (or a line in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md)",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/invoice_lines.dart on the phone's synchronisation page of an account shows where its invoice lines stand, what marking lines as gone would do to the amounts, and which act comes next. A finding about lines opens that page on both clients. The two acts, reading again and allowing the removal, stay on the web as administration of sources: docs/v3/FEATURE_PARITY_MATRIX.md section 4 says so, and left/p1-docs.patch adds the sentence to docs/v4/LEGAL_NAVIGATION_AND_PARITY.md."
   },
   "P2.1": {
    "piece": "accounts",
@@ -2561,7 +2626,8 @@
     "backend/tests/Feature/Notifications/EnginePassTest.php: one account only"
    ],
    "where": "backend/app/Domain/Notifications/NotificationEngine.php and backend/app/Domain/Sync/SyncRunner.php",
-   "state": "open"
+   "state": "closed",
+   "how": "An account whose first reading has not ended holds back only what is worked out from the books of its own companies; everybody else's alerts go out, and an alert about the law never waits. backend/app/Domain/Analytics/Support/FirstReading.php says of one account whether that reading is not begun, under way or ended and what is missing with its reason; backend/app/Domain/Notifications/WaitingAlerts.php says which alerts wait for whose companies. The schedule ends the reading by itself (backend/app/Domain/Sync/SyncRunner.php, after a reading of any mode), also where Odoo refuses a dataset for good or one fails three times while others are read; then only what rests on that dataset goes on waiting. The daily audit (backend/app/Console/Commands/AuditBooks.php) leaves out only the companies still arriving. Said on the web by components/notices/WaitingAlerts.vue and components/odoo/FirstReading.vue, on the phone by mobile/lib/ui/screens/notice_pieces.dart and account_sync_screen.dart, and by odoo:status. Test: FirstReadingOfASecondAccountTest."
   },
   "P2.2": {
    "piece": "accounts",
@@ -2581,7 +2647,8 @@
     "backend/tests: DashboardFreshnessTest, one account only"
    ],
    "where": "backend/app/Domain/Analytics/KpiService.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Analytics/KpiService.php takes the age from ProvenanceLine::freshness() for the companies in view, so Overview, Sales, Finance and Inventory are as old as the oldest account behind them, and each account that is late, fails, was never read, is demonstration data or is switched off has its own banner, with its name where several are in view. Web: components/FreshnessBanners.vue, components/FreshnessLine.vue, lib/freshness.js. Phone: mobile/lib/models/freshness.dart, mobile/lib/ui/widgets/metrics.dart. Tests: DashboardFreshnessTest (three with a second account), freshness.test.mjs, freshness_banner_test.dart."
   },
   "P2.3": {
    "piece": "accounts",
@@ -2601,7 +2668,8 @@
     "backend/tests/Feature/Odoo/AuthorizedHostTest.php::the_environment_list_keeps_working_exactly_as_it_did (tests HostGuard alone)"
    ],
    "where": "backend/database/migrations and backend/app/Domain/Odoo/OdooSetupGuide.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A host the server's own list allows counts as before: backend/app/Domain/Odoo/OdooSetupGuide.php asks both lists and says which of them allows it. backend/database/migrations/2027_04_07_090000_an_account_that_worked_goes_on_after_an_upgrade.php writes one record for each such host with the server as its origin, and marks the accounts that were being read; they go on being read, and what an upgrade newly asks of them the platform asks Odoo itself with the next reading (backend/app/Domain/Sync/AccountCheck.php). A new account, or one given another key, address or protocol, shows everything as before. Seen in components/odoo/AuthorizedHosts.vue, components/odoo/SetupGuide.vue, mobile/lib/ui/screens/odoo_accounts_screen.dart, odoo:status and premier:upgrade. Tests: AccountCarriedOverTest, AuthorizedHostTest, OdooSetupGuideTest."
   },
   "P2.4": {
    "piece": "accounts",
@@ -2622,7 +2690,8 @@
     "backend/tests/Feature/Odoo/AuthorizedHostTest.php (one process)"
    ],
    "where": "backend/app/Domain/Odoo/Support/AuthorizedHosts.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Odoo/Support/AuthorizedHosts.php keeps nothing between two requests, and backend/app/Domain/Odoo/Support/HostGuard.php reads both lists before every request to Odoo, so a worker that is running learns of a host given or taken back at its next request, without a restart. Test: AuthorizedHostTest::a_guard_that_is_already_in_use_learns_of_a_host_given_and_taken_back."
   },
   "P2.5": {
    "piece": "versions",
@@ -2664,7 +2733,8 @@
     "backend/app/Console/Commands/OdooSyncStatus.php:55-57"
    ],
    "where": "backend/app/Domain/Sync/SyncRunner.php and OdooConnectionController::present()",
-   "state": "open"
+   "state": "closed",
+   "how": "Every reading now says how the account is (backend/app/Domain/Sync/AccountHealth.php, called by SyncRunner.php and RefreshOdooCapabilities.php), beside the test somebody starts: a refused key, a server that is down, a pause after repeated failures and a recovery each show as they happen, with what to do about it. The pause is asked of the circuit breaker itself. The reason is kept as a code (migration 2027_04_07_091000). A dataset the user may not read makes no account ill. Shown by components/odoo/AccountHealth.vue on the accounts and the synchronisation page, by mobile/lib/ui/screens/account_pieces.dart, by the diagnostics and odoo:status. Test: AccountHealthTest."
   },
   "P2.7": {
    "piece": "versions",
@@ -2722,7 +2792,8 @@
     "backend/tests/Feature/Odoo/AccountSetupJourneyTest.php::the_demo_data_answers_for_no_server (does not look at health_state)"
    ],
    "where": "backend/app/Domain/Sync/AccountCheck.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Sync/AccountCheck.php writes `not asked` where demonstration data answered, and the migration 2027_04_07_091000 takes back a health such data had given. Healthy is said only after a live, authenticated read. Tests: AccountHealthTest::demonstration_data_makes_no_account_healthy, MultiConnectionScheduleTest."
   },
   "P2.10": {
    "piece": "accounts",
@@ -2742,7 +2813,8 @@
     "backend/tests/Feature/Notifications/DetectorTest.php:252-284 (one account)"
    ],
    "where": "backend/app/Domain/Notifications/Detectors/SyncFailingDetector.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Notifications/Detectors/SyncFailingDetector.php raises one alert for each account that is being read and fails, with its name in the title and a link that opens it; an account switched off raises none. It is told to those who may open that account and to nobody else (NoticeAccess.php, NotificationDispatcher.php). The finding about old figures (backend/app/Domain/Intelligence/Insights/Detectors/StaleData.php) and the legal centre's own watch (backend/app/Providers/Legal/WorkWatch.php) follow the same rule. Tests: DetectorTest, SyncHealthAccountIsolationTest."
   },
   "P2.11": {
    "piece": "accounts",
@@ -2759,7 +2831,8 @@
     "backend/app/Jobs/RunOdooSyncCycle.php:195-216 (scheduled block is only logged)"
    ],
    "where": "backend/resources/js/pages/admin/SyncPage.vue and SyncController::status()",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Http/Controllers/Api/V1/Admin/SyncController.php carries `blocking` in its status and in the refusal of a start: the step, the reason and the next act, in both languages. backend/resources/js/pages/admin/SyncPage.vue shows it before anybody presses, and mobile/lib/ui/screens/account_sync_screen.dart does the same. Called by hand with a second account: 422 with its step."
   },
   "P2.12": {
    "piece": "versions",
@@ -2797,7 +2870,8 @@
     "search ReconcileOdooFinancials and FinancialReconciler::plan: only this controller and tests; search reconciliation in mobile/lib/data: nothing"
    ],
    "where": "backend/resources/js/pages/admin/ReconciliationPage.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/resources/js/pages/admin/ReconciliationPage.vue names the account it speaks of, opens on that of the company in view and offers the others; starting, reading and the file all go to the chosen account (backend/app/Http/Support/ChosenAccount.php). Phone: mobile/lib/ui/screens/comparison_screen.dart. Command: odoo:compare-figures. An account switched off is refused with that reason, a comparison nobody carries on is ended, and where no row concerns the companies in view the page says why. Tests: three with a second account in FinancialReconciliationTest."
   },
   "P2.14": {
    "piece": "accounts",
@@ -2816,7 +2890,8 @@
     "backend/app/Domain/Quality/MirrorCheck.php:182-195 (same newest-of-all for the date of a check)"
    ],
    "where": "backend/app/Domain/Ai/Tools/Definitions/SyncStatusTool.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Ai/Tools/Definitions/SyncStatusTool.php gives the age of the oldest account in scope and, over several, each account with the companies behind it; the names reach the model as tokens. backend/app/Domain/Quality/MirrorCheck.php dates a check by its own account. Test: ToolRegistryTest::over_two_accounts_the_age_is_the_older_ones_and_the_answer_says_whose_figures_they_are."
   },
   "P2.15": {
    "piece": "versions",
@@ -2870,7 +2945,8 @@
     "backend/app/Http/Controllers/Api/V1/Admin/OdooConnectionController.php:1611 (present() sends it), 970-1110 (diagnostics does not)"
    ],
    "where": "mobile/lib/models/odoo_admin.dart and mobile/lib/ui/screens/odoo_accounts_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/models/odoo_admin.dart reads the version from the account itself, where the server sends it, and mobile/lib/ui/screens/odoo_accounts_screen.dart shows it. Analysed, not run."
   },
   "P2.18": {
    "piece": "accounts",
@@ -2886,7 +2962,8 @@
     "backend/resources/js/i18n/en.js:12124, ar.js:12752"
    ],
    "where": "backend/resources/js/pages/admin/OdooPage.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/resources/js/pages/admin/OdooPage.vue says by a call on which day the capabilities were verified, and that the date is not on record where an old test kept none; both languages (admin.odoo.capabilityAllVerified and its three neighbours). Compiled, not opened in a browser."
   },
   "P2.19": {
    "piece": "accounts",
@@ -2903,7 +2980,8 @@
     "OdooKeyReminders.php:151 (/admin/odoo?connection={id})"
    ],
    "where": "mobile/lib/ui/screens/notice_pieces.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/notice_pieces.dart opens the account a notice names: the reminder about a key opens the accounts page on it, the alert that data has stopped opens its synchronisation (mobile/lib/ui/screens/account_sync_screen.dart), for whoever may open them. The findings about an account do the same (mobile/lib/ui/screens/insights_screen.dart). Analysed, not run."
   },
   "P2.20": {
    "piece": "versions",

@@ -273,11 +273,13 @@ final class ThresholdPositionTest extends TestCase
         // owner to register on the strength of a sum.
         self::assertTrue($row['crossed']);
         self::assertSame(
-            ['amount', 'at_least', 'basis', 'because', 'because_ar', 'crossed', 'currency', 'decimals', 'figure', 'headroom', 'jurisdiction',
-                'measured_in', 'measured_over', 'measures', 'measures_name', 'pack_version', 'position', 'reason', 'reason_ar', 'rule_key', 'rule_version_id',
-                'share_used', 'tax', 'title', 'title_ar', 'unit', 'up_to', 'window_from', 'window_to'],
+            ['amount', 'at_least', 'basis', 'because', 'because_ar', 'converted', 'crossed', 'currency', 'decimals', 'figure', 'headroom', 'jurisdiction',
+                'known_from', 'measured_in', 'measured_over', 'measures', 'measures_name', 'pack_version', 'passed', 'position', 'reason', 'reason_ar',
+                // What is on record of the tax, never that it has to be: null here.
+                'registered', 'rule_id', 'rule_key', 'rule_version_id', 'share_used', 'tax', 'title', 'title_ar', 'unit', 'up_to', 'window_from', 'window_to'],
             $this->sortedKeys($row),
         );
+        self::assertNull($row['registered']);
     }
 
     #[Test]

@@ -13,12 +13,12 @@ use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\EntityBooks;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalCorrespondenceView;
 use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
 use App\Http\Support\ListAcross;
-use App\Models\Currency;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
@@ -112,7 +112,7 @@ final class LegalCorrespondenceController extends Controller
             'classification' => ['required', 'string', 'in:'.implode(',', CorrespondenceVocabulary::CLASSIFICATIONS)],
             'subject' => ['required_without:subject_ar', 'nullable', 'string', 'max:255'],
             'subject_ar' => ['required_without:subject', 'nullable', 'string', 'max:255'],
-            ...self::described(),
+            ...self::described($entity),
             'replies_to_id' => ['sometimes', 'nullable', 'integer'],
 
             'requested_action' => ['sometimes', 'nullable', 'string', 'max:5000'],
@@ -131,7 +131,7 @@ final class LegalCorrespondenceController extends Controller
 
         // An answer to a letter about a report of harm is about that report too.
         $answered = $data['direction'] === CorrespondenceVocabulary::OUTGOING && isset($data['replies_to_id'])
-            ? LegalCorrespondence::query()->where('legal_entity_id', $entity->id)->find((int) $data['replies_to_id'])
+            ? LegalCorrespondence::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->find((int) $data['replies_to_id'])
             : null;
 
         if ($answered instanceof LegalCorrespondence) {
@@ -162,10 +162,19 @@ final class LegalCorrespondenceController extends Controller
 
         $data = $request->validate([
             'classification' => ['sometimes', 'string', 'in:'.implode(',', CorrespondenceVocabulary::CLASSIFICATIONS)],
-            'subject' => ['sometimes', 'string', 'max:255'],
-            'subject_ar' => ['sometimes', 'string', 'max:255'],
-            ...self::described(),
+            'subject' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'subject_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            ...self::described($entity),
         ]);
+
+        // As when it was recorded: what is left of its two names is what it is called in both languages.
+        $called = [...$correspondence->only(['subject', 'subject_ar']), ...array_intersect_key($data, ['subject' => true, 'subject_ar' => true])];
+
+        foreach (['subject' => 'subject_ar', 'subject_ar' => 'subject'] as $one => $other) {
+            if (array_key_exists($one, $data)) {
+                $data[$one] ??= $called[$other];
+            }
+        }
 
         return $this->view->answer($this->letters->amend($correspondence, $data, $request->user()), $request->user());
     }
@@ -355,7 +364,7 @@ final class LegalCorrespondenceController extends Controller
     }
 
     /** @return array<string, list<mixed>> what is recorded about a letter, whoever wrote it */
-    private static function described(): array
+    private static function described(LegalEntity $entity): array
     {
         return [
             'company_id' => ['sometimes', 'nullable', 'integer'],
@@ -367,7 +376,7 @@ final class LegalCorrespondenceController extends Controller
             'legal_document_id' => ['sometimes', 'nullable', 'integer'],
             'requested_action_ar' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'stated_amount' => ['sometimes', 'nullable', 'decimal:0,6'],
-            'stated_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
+            'stated_currency' => ['sometimes', 'nullable', ...EntityBooks::currencyRules($entity)],
         ];
     }
 

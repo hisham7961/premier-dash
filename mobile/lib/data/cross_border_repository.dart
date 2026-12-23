@@ -45,6 +45,7 @@ class CrossBorderRepository {
 
   Future<Json> dealings(Json query) => _get('dealings', query);
   Future<Json> dealingRecords(Json query) => _get('dealings/records', query);
+  Future<Json> traded(Json query) => _get('dealings/traded', query);
 
   // ─── Who is there ───
 

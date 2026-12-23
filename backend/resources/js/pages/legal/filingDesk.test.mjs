@@ -394,7 +394,7 @@ test('a form that was made up is said to be one when it is described, and says s
 
 /* ── Taxonomies ───────────────────────────────────────────────────────────────────────── */
 
-const mapping = (id, figure, name, over = {}) => ({ id, figure, concept_namespace: 'http://example.invalid/2026', concept_name: name, period_type: 'duration', unit: 'currency', decimals: '3', sign: 1, entity_scheme: 'http://example.invalid/ids', entity_identifier: 'tax_identification_number', ...over });
+const mapping = (id, figure, name, over = {}) => ({ id, figure, concept_namespace: 'http://example.invalid/2026', concept_name: name, period_type: 'duration', unit: 'currency', decimals: '3', sign: 1, entity_scheme: 'http://example.invalid/ids', entity_identifier: 'tax_identification_number', members: [], ...over });
 const taxonomy = (id, status, over = {}) => ({
     [`/legal/taxonomies/${id}`]: { data: { ...published(id, status, over), entry_point: 'http://example.invalid/2026/return.xsd', files: [{ id: 1, path: 'return.xsd', role: 'schema', sha256: 'a' }], mappings: [mapping(1, 'entity.name', 'LegalName', { unit: 'none', decimals: null })], ...over } },
     '/legal/filing-forms/vocabulary': VOCABULARY,
@@ -405,7 +405,9 @@ const CONCEPTS = [['TaxOnSales', 'monetary', 'duration', 'currency'], ['TaxOwed'
 test('a figure is given one of the names its own kind can have, and the rest is carried over', async () => {
     const answers = {
         ...taxonomy(3, 'draft'),
-        '/legal/taxonomies/3/concepts': ({ query }) => ({ data: CONCEPTS.filter(({ name }) => name.includes(query.get('search') ?? '')), meta: { total: 140 } }),
+        // The server offers only the names that take a value like the one that is being named.
+        '/legal/taxonomies/3/concepts': ({ query }) => ({ data: CONCEPTS.filter(({ name, holds }) => name.includes(query.get('search') ?? '') && (query.get('figure') !== 'vat_return.output_tax' || holds === 'monetary')), meta: { total: 140 } }),
+        '/legal/taxonomies/3/breakdown': { data: [] },
         'PUT /legal/taxonomies/3/mappings': { data: {} },
     };
 
@@ -414,17 +416,20 @@ test('a figure is given one of the names its own kind can have, and the rest is 
         assert.equal(page.asked.find(({ path }) => path.endsWith('vocabulary')).query.get('authority_id'), '4', 'the answers its own forms ask for');
 
         await page.click('Give a figure its concept');
+        await page.fill('Comes from', 'VAT return');
         await page.fill('Figure', 'vat_return.output_tax');
         const choice = openForm(page).text();
-        inOrder(choice, 'TaxOnSales', 'over a period', 'TaxOwed', 'on one day', 'among the first 3 of 140');
+        inOrder(choice, 'TaxOnSales', 'over a period', 'TaxOwed', 'on one day', 'among the first 2 of 140');
         assert.ok(!choice.includes('LegalName'), 'a name for words cannot hold an amount');
         await page.fire(openForm(page).all('input').find((piece) => piece.props.value === 'TaxOwed'), 'change');
+        const broken = page.asked.find(({ path }) => path.endsWith('breakdown')).query;
+        assert.deepEqual([broken.get('concept_namespace'), broken.get('concept_name')], ['http://example.invalid/2026', 'TaxOwed']);
         await page.fill('Exact to how many decimal places', '3');
         await press(page, 'Save');
 
         assert.deepEqual(written(page), [['PUT /legal/taxonomies/3/mappings', {
             decimals: '3', entity_identifier: 'tax_identification_number', entity_scheme: 'http://example.invalid/ids',
-            figure: 'vat_return.output_tax', concept_namespace: 'http://example.invalid/2026', concept_name: 'TaxOwed', sign: 1,
+            figure: 'vat_return.output_tax', concept_namespace: 'http://example.invalid/2026', concept_name: 'TaxOwed', sign: 1, members: [],
         }]]);
     });
 });

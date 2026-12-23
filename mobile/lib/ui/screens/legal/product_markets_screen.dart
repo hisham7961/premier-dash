@@ -22,6 +22,7 @@ import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
+import 'product_trade.dart';
 import 'searched_list.dart' show bothOf;
 
 const _roles = ['importer', 'manufacturer', 'distributor', 'authorised_representative'];
@@ -101,6 +102,7 @@ class MarketRow extends StatelessWidget {
     final standing = mapOf(file['status'])['status'];
     final next = mapOrNull(file['next_expiry']);
     final role = strings('legal.products.role.${file['role']}');
+    final sold = besideTheFile(strings, formatsOf(context), file);
 
     return RecordRow(
       title: nameOf(strings, file['market']) ?? '',
@@ -112,6 +114,7 @@ class MarketRow extends StatelessWidget {
                 'entity': named(file['legal_entity']),
               })
             : role,
+        ...sold,
       ],
       onTap: onTap,
       children: [
@@ -135,9 +138,24 @@ class _Markets extends StatelessWidget {
   final AuthController auth;
   final FiltersController filters;
 
-  Widget _sheet(BuildContext context) {
+  /// [sold] is a line of what is sold where, for a file that is opened because of it.
+  Widget _sheet(BuildContext context, [Json? sold]) {
     final strings = Strings.of(context);
     final asking = Asking(context, auth);
+    Json held(List<Choice> holders, List<Choice> places) {
+      final sellers = [
+        for (final holder in holders)
+          if (holder.$1.endsWith(':${sold?['company_id']}')) holder,
+      ];
+      final country = places
+          .where((place) => place.$1 == '${mapOf(sold?['country'])['id']}')
+          .firstOrNull;
+
+      return {
+        ...Asking.onlyHolder(sellers.isEmpty ? holders : sellers),
+        'jurisdiction_id': ?country,
+      };
+    }
 
     return ReadySheet<(List<Choice>, List<Choice>)>(
       load: () => bothOf(asking.holders(), asking.places()),
@@ -145,7 +163,7 @@ class _Markets extends StatelessWidget {
         title: strings('legal.products.one.openFile'),
         body: strings('legal.products.one.openFileIntro'),
         action: strings('legal.products.one.openFileDo'),
-        held: Asking.onlyHolder(known.$1),
+        held: held(known.$1, known.$2),
         asks: (_) => [
           asking.holder(known.$1),
           pickAsk(
@@ -170,25 +188,49 @@ class _Markets extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final files = rowsOf(product['files']);
-    ProductFileScreen page(Object? id) =>
-        ProductFileScreen(auth: auth, filters: filters, id: idOf(id));
+    final countries = mapOf(product['trade'])['countries'];
+    final notes = tradeNotes(strings, formatsOf(context), product);
+    Future<void> open(Object? id) =>
+        openAndReturn(context, ProductFileScreen(auth: auth, filters: filters, id: idOf(id)));
+    Widget opener({Json? sold, bool primary = false}) => ActRow([
+      RecordAct.asking(
+        strings('legal.products.one.openFile'),
+        () => _sheet(context, sold),
+        primary: primary,
+        quiet: sold != null,
+      ),
+    ], done: (answer) => open((answer as Json)['id']));
+    final mayOpen = auth.may('legal.manage_documents');
 
-    return Panel(
-      title: strings('legal.products.one.markets'),
-      rows: [
-        if (files.isEmpty) NothingYet(strings('legal.products.one.marketsNone')),
-        for (final file in files)
-          MarketRow(file, onTap: () => openAndReturn(context, page(file['id']))),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        if (soldWithout(countries).isNotEmpty)
+          SoldWithoutAFile(
+            countries,
+            onFile: open,
+            open: mayOpen ? (line) => opener(sold: line) : null,
+          ),
+        Panel(
+          title: strings('legal.products.one.markets'),
+          rows: [
+            if (files.isEmpty) NothingYet(strings('legal.products.one.marketsNone')),
+            for (final file in files) MarketRow(file, onTap: () => open(file['id'])),
+          ],
+          foot: notes.isEmpty && !mayOpen
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 6,
+                  children: [
+                    for (final note in notes)
+                      ProseText(note, style: Theme.of(context).textTheme.bodySmall),
+                    if (mayOpen) opener(primary: files.isEmpty),
+                  ],
+                ),
+        ),
       ],
-      foot: !auth.may('legal.manage_documents')
-          ? null
-          : ActRow([
-              RecordAct.asking(
-                strings('legal.products.one.openFile'),
-                () => _sheet(context),
-                primary: files.isEmpty,
-              ),
-            ], done: (answer) => openAndReturn(context, page((answer as Json)['id']))),
     );
   }
 }

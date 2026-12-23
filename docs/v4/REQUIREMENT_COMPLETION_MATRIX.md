@@ -42,24 +42,24 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 3 |
-| `partial` | 153 |
-| `implemented` | 304 |
+| `partial` | 82 |
+| `implemented` | 381 |
 | `tested` | 211 |
-| `verified` | 254 |
-| `externally blocked` | 10 |
+| `verified` | 252 |
+| `externally blocked` | 6 |
 | **total** | **935** |
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | — | 25 | 39 | 40 | 31 | — | 135 |
-| M2 | — | 18 | 22 | 27 | 12 | 4 | 83 |
-| M3 | — | 28 | 35 | 25 | 19 | 1 | 108 |
-| M4 | 1 | 20 | 22 | 39 | 34 | — | 116 |
-| M5 | — | 13 | 2 | 13 | 68 | — | 96 |
-| M6 | — | 21 | 8 | 49 | 14 | — | 92 |
-| M7 | — | 10 | 31 | 2 | 35 | 4 | 82 |
+| M1 | — | 20 | 44 | 40 | 31 | — | 135 |
+| M2 | — | 6 | 34 | 27 | 12 | 4 | 83 |
+| M3 | — | 14 | 49 | 25 | 19 | 1 | 108 |
+| M4 | 1 | 13 | 30 | 39 | 33 | — | 116 |
+| M5 | — | 7 | 9 | 13 | 67 | — | 96 |
+| M6 | — | 2 | 27 | 49 | 14 | — | 92 |
+| M7 | — | 7 | 38 | 2 | 35 | — | 82 |
 | M8 | — | 2 | 63 | 13 | 16 | — | 94 |
-| M9 | 2 | 10 | 21 | 1 | 25 | — | 59 |
+| M9 | 2 | 5 | 26 | 1 | 25 | — | 59 |
 | M10 | — | 6 | 61 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**114** now `partial`, **298** now `implemented`, **211** now `tested`, **254** now `verified`, **4** now `externally blocked` — 881 of 935 sub-capabilities.
+**52** now `partial`, **375** now `implemented`, **211** now `tested`, **252** now `verified` — 890 of 935 sub-capabilities.
 
 ## Index
 
@@ -186,7 +186,7 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 | `partial` | `implemented` | `tested` |
 |---|---|---|
-| 3 | 10 | 6 |
+| 2 | 11 | 6 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -200,7 +200,7 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 | `R1.8` | M1 | `implemented` ⟵ | Give every legal entity a jurisdiction profile carrying country, sub-jurisdiction (state/emirate/free zone) and legal form (LLC, free-zone company, branch) as owner-confirmed local facts that the Odoo sync never overwrites, covering the eight named jurisdictions: US-WY, US-NJ, UAE incl. free zones, Kuwait, Oman, Saudi Arabia, Iraq and Syria. |
 | `R1.9` | M1 | `partial` ⟵ | Represent legal entities that have no Odoo connection — the two US LLCs, free-zone and planned future companies — as first-class scoped entities with the same fail-closed authorization as Odoo-linked ones, without inventing source IDs. |
 | `R1.10` | M2 | `tested` ⟵ | Make adding a further country or sub-jurisdiction a data operation: a new jurisdiction can be onboarded and its companies managed with no code change, no new class and no redeploy. |
-| `R1.11` | M3 | `partial` ⟵ | Cover the whole group and each company in it: one authorized query path returns legal, tax and regulatory obligation status for every company in scope, filterable by country, activity and legal form, with group (multi-company) reads requiring the explicit combine authorization. |
+| `R1.11` | M3 | `implemented` ⟵ | Cover the whole group and each company in it: one authorized query path returns legal, tax and regulatory obligation status for every company in scope, filterable by country, activity and legal form, with group (multi-company) reads requiring the explicit combine authorization. |
 | `R1.12` | M9 | `implemented` ⟵ | Keep Premier Dash's name, product purpose, stack and main navigation intact: V4 adds one module and removes nothing — no rename, no second backend, no duplicate user directory, AI gateway or document store, and no existing route or deep link broken. |
 | `R1.13` | M1 | `implemented` ⟵ | Keep the center from becoming an alternative accounting system: modelled statutory liability is stored as a separate, versioned legal artifact that never overwrites or re-derives posted Odoo tax and financial amounts, and the legal modules do not add a second money engine. |
 | `R1.14` | M1 | `implemented` ⟵ | Hold Odoo strictly read-only even where an approval exists: no legal module may write to Odoo by any path, and an accounting correction is emitted as a recommendation for an authorized human to perform in the source system. |
@@ -331,17 +331,15 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 *Notes.* Delivered by the owner §6 Dynamic Global Country Builder; this row is owner §1's acceptance test on it ('add other companies and countries without rebuilding the system'). Existing precedent for the shape: a company added in Odoo appears after the next discovery run with no code change (docblock of backend/app/Models/Company.php), and registries in this codebase are data in one array, not class hierarchies. Nothing jurisdictional exists yet: there is no jurisdiction, authority, rule-pack or effective-date table in any of the 80+ migrations.
 
-**`R1.11` — M3 · `partial`**
+**`R1.11` — M3 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A group-level Control Tower response and a per-company response from the same scoped service; a test asserting a reader without the combine permission is narrowed to one company rather than silently served a combined figure, and that country/activity/legal-form filters are applied server-side.
 
-*Evidence.* `GET legal/obligations` (app/Http/Controllers/Api/V1/Legal/LegalObligationController.php): one query for one company or all of them, narrowed by country with everything inside it, by activity and by legal form, on the server. The entities come from the scope of the model. Several companies at once cost `reports.view_combined` (app/Domain/Access/ScopeSelection.php).
+*Evidence.* Duties and companies are narrowed on the server by country with everything inside it, by activity and by legal form: `GET legal/obligations` (app/Http/Controllers/Api/V1/Legal/LegalObligationController.php), one query for one company or all of them; the overview of duties, `GET legal/status` and `GET legal/status/duties` (app/Http/Controllers/Api/V1/Legal/ObligationStatusController.php); and the companies themselves by country and legal form (app/Http/Controllers/Api/V1/Legal/LegalEntityController.php). Every list over several companies takes the form too (app/Http/Support/ListAcross.php). Both clients ask for it where the country is asked for: backend/resources/js/pages/legal/EntitiesPage.vue and backend/resources/js/pages/legal/StatusPage.vue; mobile/lib/ui/screens/legal/companies_screen.dart and mobile/lib/ui/screens/legal/status_screen.dart. The forms offered are those the reader's own companies are recorded with (app/Http/Controllers/Api/V1/Legal/LegalChoiceController.php), and no list of forms is built in to the filter. The choice is kept with the others in backend/resources/js/stores/filters.js and mobile/lib/state/legal_scope.dart, so it is there after a visit to a record. The entities come from the scope of the model; several companies at once cost `reports.view_combined` (app/Domain/Access/ScopeSelection.php). Asked once by hand over three invented companies as a reader of two: each list gave the company of that form, and a stranger's form was neither offered nor answered. No test holds the legal form on the server.
 
-*Tests.* `a_reader_sees_only_the_obligations_of_entities_they_reach`, `the_obligation_list_is_refused_without_legal_view`
-
-*Remaining.* [S1.9] Duties and companies cannot be narrowed by legal form (LLC, branch, free-zone company) on either client; both offer only place, activity and day.
+*Tests.* `a_reader_sees_only_the_obligations_of_entities_they_reach`, `the_obligation_list_is_refused_without_legal_view`, `a page asks for exactly what it says it is narrowed to`, `the handset narrows the same pages by the same things`
 
 *Notes.* The scope machinery to reuse exists and must not be re-derived: backend/app/Domain/Access/CompanyContext.php (request-scoped singleton, intersection of asked-for and granted, `$combined` set when more than one company is requested), ScopeSelection, and Permissions::REPORTS_VIEW_COMBINED ('reports.view_combined', line 207) with CombinedScopeNotPermitted (403). Nothing legal reads them yet. Spec §29 adds that a jurisdiction filter is never an authorization grant.
 
@@ -480,7 +478,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 | `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 4 | 18 | 9 | 1 |
+| 3 | 19 | 9 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -514,7 +512,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.28` | M8 | `implemented` ⟵ | Deliver AI executive collaboration on the existing assistant surface — the existing specialist registry server-side and the existing Ask/Answer components client-side — with no second assistant, chat renderer or conversation store. |
 | `R2.29` | M4 | `implemented` ⟵ | Produce legal and compliance reports, filing drafts and audit packages through the existing reporting engine and export lifecycle — one definition registry, one column/renderer path for screen and file, the existing export record, token download, provenance block and retention — with no second export pipeline. |
 | `R2.30` | M4 | `partial` | Diagnose legal readiness — missing evidence, source coverage gaps, reconciliation differences — as checks registered in the existing Data Quality Center rather than a second diagnostics engine, each with a bilingual remediation. |
-| `R2.31` | M6 | `partial` | Express tax and legal liabilities, their timing and estimated compliance or legal cost through the existing Cash Flow Forecast, What-if and budget engines, with no second forecasting or scenario engine in a legal module. |
+| `R2.31` | M6 | `implemented` ⟵ | Express tax and legal liabilities, their timing and estimated compliance or legal cost through the existing Cash Flow Forecast, What-if and budget engines, with no second forecasting or scenario engine in a legal module. |
 | `R2.32` | M9 | `implemented` ⟵ | Build the Control Tower and every legal screen from the existing Dashboard Builder, global design system components and mobile navigation — shared widget, chart, status, table and modal primitives — with no second widget registry, chart library or mobile shell. |
 
 <details>
@@ -896,15 +894,15 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* Registry and its coverage guard exist; no legal check is registered.
 
-**`R2.31` — M6 · `partial`**
+**`R2.31` — M6 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* A legal cost forecast and a tax-liability timing line are produced by the existing cash-flow/what-if engines from legal inputs; a legal scenario is stored as a definition with a version that is revalidated on read, as WhatIfScenario does; no second forecast table or scenario evaluator appears.
 
-*Evidence.* The cash statement (app/Domain/Intelligence/CashFlow/CashFlowEngine.php) carries the taxes still to pay (Providers/Legal/TaxDueInCash.php) and the legal costs agreed and not paid (Providers/Legal/LegalCostsInCash.php). A legal scenario is a row of what_if_scenarios with its version, checked again when it is read (app/Domain/Legal/Simulation/LegalScenarioLibrary.php).
+*Evidence.* The cash statement (app/Domain/Intelligence/CashFlow/CashFlowEngine.php) carries the taxes still to pay (Providers/Legal/TaxDueInCash.php) and the legal costs agreed and not paid (Providers/Legal/LegalCostsInCash.php). A legal scenario is a row of what_if_scenarios with its version, checked again when it is read (app/Domain/Legal/Simulation/LegalScenarioLibrary.php). A budget for legal and compliance costs is one of the budget engine there already was (app/Domain/Budgeting/BudgetProgress.php, app/Domain/Budgeting/BudgetSubject.php): legal and compliance costs are a kind of expense the owner gives accounts to like the other kinds (app/Domain/Business/ExpenseCategory.php, pages/admin/AccountCategoriesPage.vue), so what was spent comes from the books alone. `GET legal/entities/{entity}/cost-budget` (app/Http/Support/LegalCostBudget.php) sets it beside the budget of each company that keeps books for the entity, and says apart from it, never added, what the register of legal costs and fines still expects by the end of the year. Without an account given it says so and shows no nought. Web: components/legal/compliance/panels/CostBudget.vue on the page of legal costs, and pages/BudgetsPage.vue. Phone: lib/ui/screens/legal/compliance_budget.dart and lib/ui/screens/budgets_screen.dart. The tests named here that came with this have not been run.
 
-*Tests.* `a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone`, `there_is_one_place_a_baseline_is_measured_and_one_table_a_question_is_kept_in`, `neither_simulator_writes_over_a_question_saved_in_the_other`
-
-*Remaining.* [S1.10] No budget can be set for legal or compliance costs, and their forecast stands beside no budget. [S31.15] Nobody can set a budget for legal or compliance costs and see what was spent against it
+*Tests.* `a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone`, `there_is_one_place_a_baseline_is_measured_and_one_table_a_question_is_kept_in`, `neither_simulator_writes_over_a_question_saved_in_the_other`, `what_was_spent_is_what_the_books_say_and_what_is_owed_stands_apart_from_it`, `without_an_account_given_to_the_kind_what_was_spent_is_unknown_and_not_nought`, `an_account_two_companies_share_counts_for_each_with_what_it_booked_itself`, `what_is_owed_is_told_to_whoever_may_see_legal_amounts_and_to_nobody_else`, `books_a_reader_was_not_given_are_counted_and_not_shown`, `another_companys_budget_is_an_address_nobody_has_and_none_can_be_set_for_it`, `setting_it_takes_the_permission_and_leaves_a_trail`
 
 *Notes.* Engines exist and are named in the §2 reuse table for 'tax/legal liabilities, timing, estimated compliance costs and legal scenarios'; nothing legal feeds them. The uncommitted LEGAL_VIEW_FINANCIAL_EXPOSURE key already names 'the legal cost forecast' (Permissions.php:351). M6 lists the legal cost forecast.
 
@@ -997,9 +995,11 @@ The owner adopts Level 3 autonomy for the AI CLCO and draws the line exactly: ni
 
 *Acceptance.* An architecture test, e.g. tests/Architecture/AutonomyCatalogueTest::every_owner_listed_operation_is_classified_exactly_once, asserts all sixteen owner-named keys are present, that no key appears in both sets or neither, and that no second declaration of autonomy class exists in the tree.
 
-*Evidence.* app/Domain/Legal/Officer/AutonomyCatalogue.php lists sixteen operations, the owner's nine as `autonomous` and the owner's seven as `approval_required`, each with its words in both languages (backend/lang/en/officer.php, backend/lang/ar/officer.php), the approval it is spent against and the guarded operation it meets.
+*Evidence.* app/Domain/Legal/Officer/AutonomyCatalogue.php lists sixteen operations, the owner's nine as `autonomous` and the owner's seven as `approval_required`, each with its words in both languages (backend/lang/en/officer.php, backend/lang/ar/officer.php), the approval it is spent against and the guarded operation it meets. The officer now begins the research of the law itself (app/Domain/Legal/Officer/Steps/LawCoverage.php): where a place has an accepted text and no rules it has the text read for draft rules, a reading for each subject, and where no text is on file it looks for where that law is published, at most two readings and two searches in one turn (app/Domain/Legal/Packs/Research/TextsToRead.php, app/Domain/Legal/Fetch/Search/SourceSearches.php). Both run only where paid research is on, within its limits, at the cost of whoever turned it on, and end in drafts and proposals that a person decides on.
 
-*Remaining.* [S1.1] Nobody can have a contract drafted. [S1.6] The officer never looks for the law by itself. [S22.8] No contract is ever drafted
+*Tests.* `every_operation_the_owner_named_is_on_one_side_and_on_no_other`, `the_officer_has_a_text_on_file_read_once_and_does_not_look_for_another`, `the_officer_looks_once_for_a_subject_of_the_file_at_the_cost_of_whoever_turned_it_on`
+
+*Remaining.* [S1.1] Nobody can have a contract drafted. [S22.8] No contract is ever drafted. Both are the work of the piece `papers`.
 
 *Notes.* Follow the repository's registry-as-data convention (AgentRegistry::build, Permissions, NotificationTypes) rather than a class hierarchy — docs/v4/ARCHITECTURE_AND_REUSE.md:808. The six research/analysis/discovery/preparation operations are only *classified* here; their engines belong to owner §§8, 9, 11, 13, 21.
 
@@ -1317,7 +1317,7 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 | `partial` | `implemented` | `tested` |
 |---|---|---|
-| 2 | 20 | 4 |
+| 1 | 21 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -1344,7 +1344,7 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 | `R4.21` | M1 | `tested` ⟵ | Extend the existing shared Metric value object with a range (low/high) representation carrying its own basis sentence, so that an estimate expressed as a band is a first-class state beside ok/estimated/unavailable, without introducing a second money value object. |
 | `R4.22` | M3 | `implemented` ⟵ | Preserve currency, date and conversion basis on every monetary indicator: group roll-ups convert through the shared converter, state the reporting currency, the as-of date and the conversion basis (which rate date, and its age), and report the figure unavailable with a reason when a rate is missing rather than publishing a silently short total. |
 | `R4.23` | M3 | `partial` ⟵ | Make every Control Tower indicator open a drill path through group → country/jurisdiction → company → obligation → document/evidence → financial transaction → legal source, where each level is a route that revalidates permission on arrival and preserves the company, jurisdiction, as-of date and return-navigation context. |
-| `R4.24` | M3 | `partial` ⟵ | Have every indicator name the jurisdiction(s), the obligations, the evidence records, the related financial transactions and the exact rule version it was computed from, and where the reader lacks permission for one of those references return an explicit withheld marker rather than silently omitting the key. |
+| `R4.24` | M3 | `implemented` ⟵ | Have every indicator name the jurisdiction(s), the obligations, the evidence records, the related financial transactions and the exact rule version it was computed from, and where the reader lacks permission for one of those references return an explicit withheld marker rather than silently omitting the key. |
 | `R4.25` | M9 | `implemented` ⟵ | Render the Control Tower as the landing view of the single Legal & Compliance Center in Vue, showing all seventeen indicators with their state, coverage and drill affordances, in Arabic RTL and English LTR, in light, dark and system themes, with status chips that always print the word and an explicit unknown state for every uncomputable figure. |
 | `R4.26` | M9 | `implemented` ⟵ | Render a Flutter Control Tower screen with the same indicators as the web tower, every figure arriving already computed from the server, the states kept visibly apart (confirmed, estimated, unknown, healthy) with unknown never drawn as compliant, and no legal arithmetic, score or deadline resolved on the device. |
 
@@ -1647,23 +1647,23 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 *Acceptance.* Legal targets (obligation, evidence/document, rule version, case, filing) are registered in the single DrilldownRegistry with each target named by a metric or report definition, docs/v3/DRILLDOWN_ARCHITECTURE.md's count and id list are updated, and a navigation test walks group→country→company→obligation→document→transaction→source asserting scope and return context survive each hop.
 
-*Evidence.* Duties, papers, rule versions, cases and filings are targets of the one registry (app/Domain/Navigation/DrilldownRegistry.php), each named by a report; docs/v3/DRILLDOWN_ARCHITECTURE.md lists all seventeen. From the tower a reader opens the company, its duties, the duty, its paper and the source on both clients, with company, place and day kept and the way back above the title.
+*Evidence.* Duties, papers, rule versions, cases and filings are targets of the one registry (app/Domain/Navigation/DrilldownRegistry.php), each named by a report; docs/v3/DRILLDOWN_ARCHITECTURE.md lists all seventeen. From the tower a reader opens the company, its duties, the duty, its paper and the source on both clients, with company, place and day kept and the way back above the title. An amount of the tower (tax estimated, tax recorded, penalties, costs) opens into what it is made of, one company at a time: `GET legal/entities/{entity}/amounts/{amount}` (app/Domain/Legal/Tower/MadeOf.php, app/Http/Support/AmountInWords.php) reads the parts from the engines and the days the figure itself comes from, counts what is left out, and names for each part the duties, tax entries, rule versions and papers it rests on with the page each is read on. Web: components/legal/tower/AmountParts.vue under each company's amount on the tower (components/legal/tower/AmountRows.vue); on the company's own page its taxes lead to their lines (components/legal/entity/StandingPart.vue). Phone: lib/ui/screens/legal/amount_parts_screen.dart from the tower, and from the company to the lines of its taxes (lib/ui/screens/legal/entities_screen.dart). The evidence of a duty opens its paper, and a payment named as proof leads to the entry for whoever may open it (app/Http/Support/EvidenceTargets.php, app/Domain/Legal/Obligations/DutyTransactions.php, components/legal/duty/EvidencePiece.vue, lib/ui/screens/legal/duty_evidence.dart). The tests named here that came with this have not been run.
 
-*Tests.* `every_report_that_offers_a_drilldown_names_the_same_target_a_metric_would`, `every_target_opens_a_route_that_exists`, `every_target_names_the_permission_its_route_actually_enforces`, `the_architecture_document_names_every_registered_target`
+*Tests.* `every_report_that_offers_a_drilldown_names_the_same_target_a_metric_would`, `every_target_opens_a_route_that_exists`, `every_target_names_the_permission_its_route_actually_enforces`, `the_architecture_document_names_every_registered_target`, `the_parts_come_to_what_the_tower_shows_of_the_company`, `a_part_names_the_records_it_rests_on_and_the_page_each_is_read_on`, `what_a_part_of_the_centre_that_is_off_keeps_is_not_opened_from_the_side`, `a_paper_on_file_is_chosen_as_evidence_checked_against_its_hash_and_linked_to_the_duty`, `a_payment_is_named_only_from_the_books_of_the_dutys_own_companies_and_by_whoever_may_open_it`
 
-*Remaining.* [S1.4] From a duty nobody can open the paper that proves it. [S1.5] The tower's amounts (tax estimated and recorded, penalties, costs) lead only to the company's record page, which shows the same sums with no link.
+*Remaining.* [S1.4] From a duty nobody can open the paper that proves it.
 
 *Notes.* Verified: backend/app/Domain/Navigation/DrilldownRegistry.php holds exactly 12 targets (orders, subscriptions, invoices, payments, customers, suppliers, products, purchase-orders, deliveries, returns, stock, ledger-lines) and none names an obligation, entity, filing, risk or document — ledger-lines / invoices / payments are the existing 'relevant transaction' evidence links to reuse. DrilldownRegistryTest::no_target_is_registered_that_nothing_opens() means a new target must be named by a metric or ReportDefinition in the same commit. The return-context half is absent on the web: `breadcrumb` returns zero matches in resources/js, there is no meta.parent and no router.afterEach; the scope half already survives because stores/filters.js is global, though it has no jurisdiction or as-of field today.
 
-**`R4.24` — M3 · `partial`**
+**`R4.24` — M3 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A test asserts every indicator in the payload carries the five reference keys, and that a reader lacking the tax or evidence permission receives a withheld marker for that reference (with the same message whatever the reason) instead of a missing key or an unexplained shorter list.
 
-*Evidence.* app/Domain/Legal/Tower/References.php puts the five references (places, duties, evidence, transactions, rule versions) on every figure, each named, none, or withheld in the same words whatever the reason.
+*Evidence.* app/Domain/Legal/Tower/References.php puts the five references (places, duties, evidence, transactions, rule versions) on every figure, each named, none, or withheld in the same words whatever the reason. Both clients read them now: an amount of the tower opens into its parts, and each part carries the same five with names, dates and the page each is read on (app/Domain/Legal/Tower/MadeOf.php, app/Http/Support/AmountInWords.php; components/legal/tower/AmountParts.vue; lib/ui/screens/legal/amount_parts_screen.dart). An amount a reader may not see has no parts, a name they may not see is said to be withheld, and a company they were not given is an address nobody has. The tests named here that came with this have not been run.
 
-*Remaining.* [S1.5] The tower's amounts (tax estimated and recorded, penalties, costs) lead only to the company's record page, which shows the same sums with no link.
+*Tests.* `every_figure_names_what_it_rests_on_and_what_is_withheld_is_withheld_in_one_sentence`, `a_part_names_the_records_it_rests_on_and_the_page_each_is_read_on`, `an_amount_somebody_may_not_see_has_no_parts_and_a_name_they_may_not_see_is_not_given`, `an_amount_of_a_company_the_reader_was_not_given_is_an_address_nobody_has`, `several_penalties_of_which_one_applies_are_one_part_that_names_them_all`
 
 *Notes.* Reuse the existing write-time/read-time authorisation pattern — store company_ids, connection_ids and required_permissions on the artifact row and re-check all three on read, with a deliberately identical withholding message whatever the reason, because distinguishing 'you lost the company' from 'you lost the permission' is itself a disclosure. MetricContext has no jurisdiction axis: `grep -rn 'jurisdiction|sub_jurisdiction'` over app/Domain returns only Sync mappers writing partner country_code, and DimensionRegistry's `country` is the CUSTOMER's country, not the reporting entity's jurisdiction. Rule versioning is owner §7, milestone M2.
 
@@ -1729,20 +1729,20 @@ milestones.
 
 The owner wants every company to get its own independent legal setup — captured through an onboarding wizard covering nineteen named fact groups from country of incorporation and entity form through shareholders, UBO, licensed and actual activities, presence, bank accounts, tax registrations, fiscal periods, licences and advisors — and from those facts a per-company "Legal Digital Twin" representing its legal, financial, tax and regulatory position. The normative section adds the structural half: canonical identity must stretch to Odoo-linked, multi-source, standalone and not-yet-incorporated ("Planned Company") entities without fake Odoo ids, every fact must be a dated, evidenced, versioned record whose provenance (observed / asserted / AI-proposed / verified) stays distinct, and changing a material fact must re-evaluate the entity's obligations. Beneficial-owner, bank and advisor data must be protected with field-level access and masking, and non-Odoo entities must inherit the same fail-closed authorization as everything else.
 
-| `partial` | `tested` | `verified` |
-|---|---|---|
-| 6 | 3 | 19 |
+| `partial` | `implemented` | `tested` | `verified` |
+|---|---|---|---|
+| 3 | 3 | 3 | 19 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R5.1` | M1 | `partial` ⟵ | Create a canonical legal-entity record that can exist with no ERP connection at all — standalone and Planned Company entities — without writing a synthetic Odoo connection id or a placeholder odoo_id. |
 | `R5.2` | M1 | `verified` ⟵ | Model legal entity, ERP connection/company, branch, establishment, warehouse, tax registration and planned scenario as seven distinct record kinds, so a warehouse is never read as an establishment and an ERP company is never read as a legal entity. |
 | `R5.3` | M1 | `verified` ⟵ | Support a Planned Company: an entity recorded before incorporation that can be onboarded, carry facts and scenarios with no ERP data, and later be converted to an incorporated entity with the conversion recorded rather than overwritten. |
-| `R5.4` | M1 | `partial` ⟵ | Link and unlink a legal entity to an ERP connection company as an explicit, verified act with audit history, so provenance of the link is recoverable and an unlink does not orphan or silently rescope prior legal records. |
+| `R5.4` | M1 | `implemented` ⟵ | Link and unlink a legal entity to an ERP connection company as an explicit, verified act with audit history, so provenance of the link is recoverable and an unlink does not orphan or silently rescope prior legal records. |
 | `R5.5` | M1 | `verified` ⟵ | Prevent a real company from being represented twice: detect and refuse a second legal entity for the same registration number within the same jurisdiction, and the same ERP company linked to two legal entities. |
 | `R5.6` | M1 | `verified` ⟵ | Migrate every existing Odoo-linked company to the extended identity with its current links, scope grants and deep links intact, reversibly or with a documented safe rollback. |
 | `R5.7` | M1 | `partial` ⟵ | Give entities with no ERP connection the same fail-closed, server-side company scope as every other record — not an unscoped exception — and prove it with isolation tests before any legal feature ships. |
-| `R5.8` | M1 | `partial` ⟵ | Store every onboarding fact as a dated version — effective_from/effective_to, recorded_at, author, evidence reference and supersession pointer — so editing a fact creates a new version and the superseded one stays readable for historical replay. |
+| `R5.8` | M1 | `implemented` ⟵ | Store every onboarding fact as a dated version — effective_from/effective_to, recorded_at, author, evidence reference and supersession pointer — so editing a fact creates a new version and the superseded one stays readable for historical replay. |
 | `R5.9` | M1 | `tested` ⟵ | Keep four fact provenance classes distinct on every stored fact — observed from a source, asserted by a user, extracted/proposed by AI, and verified — and make promotion to verified require a recorded human act that cannot be performed by the extraction path. |
 | `R5.10` | M1 | `verified` ⟵ | Declare the minimum evidence required per fact type and run a missing-fact workflow that reports which required facts and evidence are absent per entity, as named gaps rather than as a completeness percentage that hides them. |
 | `R5.11` | M1 | `tested` ⟵ | Capture country of incorporation and sub-jurisdiction (state, emirate, free zone) as owner-asserted dated facts referencing the jurisdiction registry, not as a free-text or sync-written country code. |
@@ -1762,7 +1762,7 @@ The owner wants every company to get its own independent legal setup — capture
 | `R5.25` | M3 | `verified` ⟵ | Compose a Legal Digital Twin per entity: one addressable view of its legal, financial, tax and regulatory position assembled from the dated facts, with per-section coverage, provenance and unknowns shown rather than averaged away. |
 | `R5.26` | M3 | `tested` ⟵ | Re-evaluate an entity's applicable obligations whenever a material fact changes — ownership, activity, revenue, markets, presence, registrations or residency — as an idempotent queued re-evaluation that records which fact change triggered it. |
 | `R5.27` | M9 | `verified` ⟵ | Build the onboarding wizard as a real API-backed multi-step screen in the Vue app — resumable, per-field validation errors, provenance and effective date on every fact, masked sensitive fields, working in Arabic RTL and English LTR in both themes. |
-| `R5.28` | M9 | `partial` ⟵ | Give the Flutter app parity on the entity profile and digital twin — read plus the key edits — using the shared presentation contract, the existing scope filter and the same permission gates as the server. |
+| `R5.28` | M9 | `implemented` ⟵ | Give the Flutter app parity on the entity profile and digital twin — read plus the key edits — using the shared presentation contract, the existing scope filter and the same permission gates as the server. |
 
 <details>
 <summary>Acceptance and evidence for §5</summary>
@@ -1805,17 +1805,15 @@ The owner wants every company to get its own independent legal setup — capture
 
 *Notes.* M1's own acceptance names this: 'Odoo-linked/standalone/planned entities work'. §35 requires strict isolation for planned companies too, so a planned entity is a scoped record, not a draft blob.
 
-**`R5.4` — M1 · `partial`**
+**`R5.4` — M1 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* `POST`/`DELETE /api/v1/legal/entities/{entity}/erp-link` behind step-up auth, each writing an audit row through the existing AuditLogger, plus a test asserting the link history survives an unlink and relink.
 
-*Evidence.* legal_entity_companies keeps who proposed, confirmed or separated a company, when and why; each step asks for the password again and writes an audit line. A named company opens nothing until it is confirmed. A second live link is refused by the service and by the database, a separation keeps the row, and the page goes on reading the record through the company that was confirmed. Named, confirmed and separated on the running application.
+*Evidence.* legal_entity_companies keeps who proposed, confirmed or separated a company, when and why; each step asks for the password again and writes an audit line. A named company opens nothing until it is confirmed. A second live link is refused by the service and by the database, a separation keeps the row, and the page goes on reading the record through the company that was confirmed. Named, confirmed and separated on the running application. On the phone lib/ui/screens/legal/company_links.dart names an Odoo company out of those nobody has a record of, confirms it in a step of its own and separates it with a reason, as the web does. Who did each of these, when and why stands in the list of changes to the record on both clients: components/legal/entity/ChangesSection.vue and lib/ui/screens/legal/company_changes.dart.
 
-*Tests.* `linking_costs_reauthentication`, `a_proposal_grants_nothing_until_a_person_verifies_it`, `unlinking_keeps_the_row_as_history`, `a_company_already_claimed_by_another_entity_is_a_conflict`, `once its company in Odoo is confirmed, the record is read through that company`
-
-*Remaining.* [S1.7] Nobody can see what a company's name, form, number, place or registration said before it was changed, nor who changed it, why and on which paper. [S1.8] On the phone an Odoo company cannot be linked to a legal entity and a link cannot be undone; a proposed link can only be confirmed.
+*Tests.* `linking_costs_reauthentication`, `a_proposal_grants_nothing_until_a_person_verifies_it`, `unlinking_keeps_the_row_as_history`, `a_company_already_claimed_by_another_entity_is_a_conflict`, `once its company in Odoo is confirmed, the record is read through that company`, `one that nobody has a record of is named, and is confirmed in a step of its own`, `taking one away asks why`, `an Odoo company is confirmed by somebody who read what that means`, `a_change_says_what_a_particular_says_now_and_what_it_said_before_in_both_languages`, `the_changes_of_a_company_are_for_who_may_see_that_company`
 
 *Notes.* No link concept exists — a company IS the Odoo record. Reuse targets, both read: backend/app/Domain/Access/AuditLogger.php (already Redactor-masked, used by CompanyAdminController::update via logChange) and the connection-removal path referenced by `ConnectionRetention::LOCAL_CONFIGURATION_TABLES`. Gate it with the existing `reauth` middleware rather than a new confirmation mechanism.
 
@@ -1859,17 +1857,15 @@ The owner wants every company to get its own independent legal setup — capture
 
 *Notes.* What is missing is only the non-Odoo case: `CompanyContext::allowedIdsFor()` resolves through `companies`/`user_company_access`, so an entity with no company row has no resolved scope at all. HARD TRAP documented at docs/v4/ARCHITECTURE_AND_REUSE.md:1454 and visible in CompanyScope.php:46-66 — a model that overrides `companyColumnIsNullable()` to true without an `odoo_connection_id` column produces a SQL error on a missing column, not a closed door, and no test enforces the pairing.
 
-**`R5.8` — M1 · `partial`**
+**`R5.8` — M1 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* A fact-version table with those columns, plus a test asserting that a second save of the same fact leaves two rows, that the earlier row is unchanged, and that an as-of query returns the version effective on that date.
 
-*Evidence.* app/Domain/Legal/Profile/FactRegister.php is the one writer: a change closes the row before it on the day before and names its successor; a mistake is set apart with its reason and answers for no day. Each row has both clocks, its writer, its source, its document and the decision behind it. Recorded, changed, ended, checked and set aside on the running application, on 61 facts of every kind.
+*Evidence.* app/Domain/Legal/Profile/FactRegister.php is the one writer: a change closes the row before it on the day before and names its successor; a mistake is set apart with its reason and answers for no day. Each row has both clocks, its writer, its source, its document and the decision behind it. Recorded, changed, ended, checked and set aside on the running application, on 61 facts of every kind. What a particular, a place, a registration or a fact said before it was changed is read on both clients: app/Http/Support/ChangeInWords.php says each change in both languages, now and before, with who wrote it down, the day, the reason, the paper and the decision. It stands in the life of a company and in a list of every change (components/legal/entity/ChangesSection.vue, lib/ui/screens/legal/company_changes.dart). A tax number, a tax registration, an owner and a warehouse out of reach are told only to whoever may see them.
 
-*Tests.* `recording_a_fact_supersedes_the_one_it_replaces_rather_than_editing_it`, `an_entry_that_was_wrong_from_its_first_day_is_corrected_and_answers_for_no_day`, `a_past_day_shows_who_the_company_was_and_where_it_stood`, `a change keeps the earlier record, and a mistake says that it never held and why`
-
-*Remaining.* [S1.7] Nobody can see what a company's name, form, number, place or registration said before it was changed, nor who changed it, why and on which paper.
+*Tests.* `recording_a_fact_supersedes_the_one_it_replaces_rather_than_editing_it`, `an_entry_that_was_wrong_from_its_first_day_is_corrected_and_answers_for_no_day`, `a_past_day_shows_who_the_company_was_and_where_it_stood`, `a change keeps the earlier record, and a mistake says that it never held and why`, `a_change_says_what_a_particular_says_now_and_what_it_said_before_in_both_languages`, `the_changes_of_a_company_are_for_who_may_see_that_company`, `a_share_that_was_replaced_is_compared_with_the_one_before_it_and_only_for_who_may_read_owners`, `a_tax_number_and_a_tax_registration_are_told_to_who_may_see_registrations`, `a_warehouse_of_a_company_the_reader_does_not_hold_is_not_named_in_what_changed`
 
 *Notes.* Confirmed absent platform-wide: docs/v4/ARCHITECTURE_AND_REUSE.md:553-556 records that no immutable-version, supersession or legal-hold concept exists anywhere, with the greps behind the claim. Nearest shape to copy: backend/app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php over `cash_flow_assumptions` — immutable money, status-only transitions, withdraw-and-re-enter rather than edit.
 
@@ -2111,17 +2107,15 @@ The owner wants every company to get its own independent legal setup — capture
 
 *Notes.* Reuse `UiField`, `StateBlock.vue`, `SheetSurface`, `ReauthDialog` and `stores/filters.js`. Two documented traps: StateBlock has no `unknown` branch (docs/v4/ARCHITECTURE_AND_REUSE.md:3048, 3352) and V4's 'unknown is not compliant' rule needs one added there, not a legal-only component; and `push()` replaces the whole query string, so any `?entity=`/`?as_of=` must be declared in `defaults` or it is stripped. §3 requires exactly one legal main entry — the wizard is an internal route, not a new sidebar item. §2/:3288 forbid a second scope store.
 
-**`R5.28` — M9 · `partial`**
+**`R5.28` — M9 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* A legal entity screen in the mobile app reading the same endpoints with company scope from FiltersController, four states kept apart with unknown never drawn as healthy, tested in Arabic and English and both themes; the parity matrix lists the module with any administrative exception documented.
 
-*Evidence.* mobile/lib/ui/screens/legal/entities_screen.dart shows the twin and mobile/lib/ui/screens/legal/company_part_screen.dart each part of the record, from what the web reads. mobile/lib/ui/screens/legal/company_forms.dart adds, changes, ends, sets aside and checks a fact, a place or a registration from the server's own list of fields, and confirms a company. What is not known never looks like what is in order. Drawn from the running application in both languages and both themes.
+*Evidence.* mobile/lib/ui/screens/legal/entities_screen.dart shows the twin and mobile/lib/ui/screens/legal/company_part_screen.dart each part of the record, from what the web reads. mobile/lib/ui/screens/legal/company_forms.dart adds, changes, ends, sets aside and checks a fact, a place or a registration from the server's own list of fields, and confirms a company. What is not known never looks like what is in order. Drawn from the running application in both languages and both themes. An Odoo company is named, confirmed and separated on the phone (lib/ui/screens/legal/company_links.dart). What the record said before (company_changes.dart in the same folder) and the company as it stood on a day (company_day_screen.dart) are read there as on the web.
 
-*Tests.* `somebody who only reads is offered nothing to write`, `keeps the earlier record, says since when, and drops nothing on record`, `that is refused says why beside the field, and keeps what was typed`, `what is not known is never drawn as what is in order`, `a part that is refused says so, and is neither empty nor broken`, `an authority is one of those of the place chosen`
-
-*Remaining.* [S1.8] On the phone an Odoo company cannot be linked to a legal entity and a link cannot be undone; a proposed link can only be confirmed.
+*Tests.* `somebody who only reads is offered nothing to write`, `keeps the earlier record, says since when, and drops nothing on record`, `that is refused says why beside the field, and keeps what was typed`, `what is not known is never drawn as what is in order`, `a part that is refused says so, and is neither empty nor broken`, `an authority is one of those of the place chosen`, `one that nobody has a record of is named, and is confirmed in a step of its own`, `with none left to name, the form says so`, `a planned company is in no Odoo company, so none can be named`, `taking one away asks why`, `an Odoo company is confirmed by somebody who read what that means`
 
 *Notes.* Files to imitate, both named in the inventory: mobile/lib/ui/screens/data_quality_screen.dart (closest analogue, gets every convention right) and user_form_screen.dart (pure-function validation, per-field 422, `needsReauth` reported as 'not confirmed, nothing changed'). Extend `Company`/`CompanyAccount` in mobile/lib/models/records.dart for standalone and planned entities — do not add a parallel LegalScopeController (:3921). §32 requires real-device/iOS build verification to be reported separately when unavailable.
 
@@ -2158,29 +2152,29 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 | `partial` | `implemented` | `tested` | `externally blocked` |
 |---|---|---|---|
-| 8 | 11 | 4 | 1 |
+| 4 | 15 | 4 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R6.1` | M1 | `implemented` ⟵ | Create a data-driven jurisdiction registry table whose rows are created at runtime with no code change — stable code, bilingual name, nullable self-referencing parent_id and ISO country code — so a country, its states and its free zones are rows in one tree. |
 | `R6.2` | M1 | `tested` ⟵ | Model overlapping jurisdiction scopes as a typed kind vocabulary — at minimum country, federal, state, local/municipal, emirate, free zone and region — so one legal entity resolves to an ordered set of simultaneously applicable jurisdictions rather than to exactly one country. |
-| `R6.3` | M1 | `partial` | Carry on each jurisdiction its own tax/reporting currency, its local IANA timezone and its fiscal calendar (year start month, period lengths), resolved per jurisdiction instead of from the single global business timezone. |
+| `R6.3` | M1 | `implemented` ⟵ | Carry on each jurisdiction its own tax/reporting currency, its local IANA timezone and its fiscal calendar (year start month, period lengths), resolved per jurisdiction instead of from the single global business timezone. |
 | `R6.4` | M1 | `implemented` ⟵ | Hold per-jurisdiction public holidays and weekend definition as approved pack data, and compute a legal due date by adjusting for them under an explicit recorded adjustment rule (roll forward, roll back, or no adjustment). |
 | `R6.5` | M2 | `partial` ⟵ | Expose permission-gated admin endpoints that create, edit, deactivate and re-parent a jurisdiction and attach a pack to it, so adding a country, state or free zone needs no migration, deployment or code change. |
 | `R6.6` | M2 | `implemented` ⟵ | Forbid country-specific business branches in code: no ISO-code or country-name conditional, no per-country class, and no per-country constant carrying a rate, threshold or deadline anywhere outside approved pack data. |
 | `R6.7` | M2 | `tested` ⟵ | Model a Country Compliance Pack as a versioned aggregate — (jurisdiction, pack version) with effective-date and recorded-date semantics — whose approved content is an immutable snapshot that no later edit can alter. |
-| `R6.8` | M2 | `partial` ⟵ | Implement the pack lifecycle as an explicit state machine — draft, under review, tested, approved/active, superseded — where activation records who approved it and against which source versions, supersession points at the version it replaced, and rollback reactivates a prior version without deleting history. |
+| `R6.8` | M2 | `implemented` ⟵ | Implement the pack lifecycle as an explicit state machine — draft, under review, tested, approved/active, superseded — where activation records who approved it and against which source versions, supersession points at the version it replaced, and rollback reactivates a prior version without deleting history. |
 | `R6.9` | M2 | `tested` ⟵ | Guarantee that only an active approved pack version is readable by any applicability, calculation or obligation evaluation: a researched, draft, under-review or superseded rule must be invisible to every evaluation path and must never produce a figure. |
 | `R6.10` | M2 | `implemented` ⟵ | Support machine-readable export of a pack version and validated import of one, so a pack can move between installations and be reviewed outside the app, with a failing import refused whole rather than partially applied. |
 | `R6.11` | M2 | `implemented` ⟵ | Provide a review-and-test step that runs a candidate pack version against fixtures and reports its effects before activation: which rules differ from the active version, which obligations and figures they would move, and which rules fail their own declared test cases. |
 | `R6.12` | M2 | `partial` ⟵ | Express every approved rule in a restricted typed declarative representation (whitelisted operators, named typed inputs, decimal literals, effective dates) with a validator that rejects anything outside it, so arbitrary code, SQL, shell, template expressions and model-generated executable script are unrepresentable rather than merely discouraged. |
 | `R6.13` | M2 | `implemented` ⟵ | Evaluate a rule deterministically: the same pack version plus the same inputs yields the same output on every run and in any input order, arithmetic is exact decimal with no float anywhere, and each result carries a trace naming the pack version, rule id and effective date it used. |
-| `R6.14` | M2 | `partial` ⟵ | Track status independently per rule AND per topic inside a pack, using exactly the eight states the spec names — researched, draft, verified, reviewed, active, superseded, unavailable, unsupported — so one verified rule never makes its jurisdiction read as covered. |
+| `R6.14` | M2 | `implemented` ⟵ | Track status independently per rule AND per topic inside a pack, using exactly the eight states the spec names — researched, draft, verified, reviewed, active, superseded, unavailable, unsupported — so one verified rule never makes its jurisdiction read as covered. |
 | `R6.15` | M2 | `implemented` ⟵ | Represent as typed pack content the government authorities of a jurisdiction, the legal entity forms it offers, and the incorporation and ownership constraints of each form (minimum capital, ownership limits, residency or local-partner requirements, licence prerequisites). |
 | `R6.16` | M2 | `tested` ⟵ | Represent tax types, registration thresholds, rates, exemptions and the applicability conditions that select them, each dated effective-from/effective-to, so a historical period reads the rate that was in force then rather than the current one. |
 | `R6.17` | M2 | `partial` ⟵ | Represent periodic and event-based obligations with their due-date rules (period end plus offset, anniversary, event trigger) and licence or permit renewals with their cycles, as pack data the obligation engine reads rather than as code. |
 | `R6.18` | M2 | `implemented` ⟵ | Represent the remaining owner-named topics as typed pack content: government forms and returns, penalties and violations, accounting and audit requirements, activity/sector-specific obligations, import/export rules, and regulatory reporting requirements. |
-| `R6.19` | M2 | `partial` ⟵ | Let AI research a jurisdiction across the owner's fifteen topics and assemble a candidate pack in which every produced rule is written as draft with its source citation and a confidence, and no AI output can reach active state without the human approval of R6.8. |
+| `R6.19` | M2 | `implemented` ⟵ | Let AI research a jurisdiction across the owner's fifteen topics and assemble a candidate pack in which every produced rule is written as draft with its source citation and a confidence, and no AI output can reach active state without the human approval of R6.8. |
 | `R6.20` | M2 | `implemented` ⟵ | Prohibit invented statutory content: no seeder, factory, fixture or demo dataset may carry a real-looking statutory rate, threshold or deadline, and every non-authoritative pack must be labelled test-only and be refused activation as a real pack. |
 | `R6.21` | M2 | `implemented` ⟵ | Create registry rows and empty pack skeletons for the owner's seven initial targets — United States with federal/state/local levels including Wyoming and New Jersey, UAE mainland plus free zones, Kuwait, Oman, Saudi Arabia, Iraq with regional sub-jurisdictions, and Syria — asserting no legal content for any of them. |
 | `R6.22` | M2 | `implemented` ⟵ | Publish a coverage status per jurisdiction and per topic — counts by rule status, unknown counts, the source behind each and the date each was last verified — so adding a country never reads as legal support for it. |
@@ -2214,13 +2208,15 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Notes.* Nothing in the tree models a sub-country scope today: grep -ri 'free zone|wyoming|new jersey|emirate' over backend/ and mobile/ returns only CountryCodes::MAP['united arab emirates'], Odoo demo country ids in app/Domain/Odoo/Fixtures/DemoDatasetGenerator.php:94/262/282/298/356, and a test variable named $emirates in tests/Feature/Intelligence/FilteredMoneyMetricTest.php.
 
-**`R6.3` — M1 · `partial`**
+**`R6.3` — M1 · `implemented`**
+
+> Moved from `partial`.
 
 *Acceptance.* Columns exist and have a reader: a test asserts a per-jurisdiction zone resolver returns the jurisdiction's zone and falls back to config('premier.business_timezone'), and that a fiscal-period helper derives Q1 correctly for a jurisdiction whose year starts in a month other than January.
 
-*Evidence.* currency_code, timezone, fiscal_year_start_month and fiscal_year_start_day are columns on jurisdictions, the last two nullable because an unresearched fiscal calendar is unknown rather than January. No code reads them yet.
+*Evidence.* currency_code, timezone, fiscal_year_start_month and fiscal_year_start_day are columns on jurisdictions, the last two empty where nobody looked, because an unresearched calendar is unknown and not January. The zone is read by app/Domain/Legal/EntityClock.php: the nearest place up the chain that states one, and the business's own only where none does. The day a place's tax year opens is asked for on the page of the place on both clients (pages/legal/JurisdictionPage.vue, mobile/lib/ui/screens/legal/jurisdiction_screen.dart) and shown beside the company's own financial year (app/Http/Support/EntityTwin.php, components/legal/entity/MoneyPart.vue, mobile/lib/ui/screens/legal/company_part_screen.dart). It moves no duty: a period is cut from the company's own year (app/Domain/Legal/Profile/FiscalCalendar.php), which may open in any month, and a company with none on record has none.
 
-*Remaining.* [S6.20] Things the server holds and no page offers.
+*Tests.* `a_fiscal_year_start_is_a_month_and_a_day_or_neither`, `a_free_zone_inherits_the_timezone_of_the_jurisdiction_above_it`, `a_timezone_that_does_not_exist_is_refused_because_a_deadline_is_computed_in_it`, `a_year_that_opens_in_april_is_cut_into_its_own_quarters_and_months`
 
 *Notes.* Missing: any per-jurisdiction timezone (BusinessTime is 140 lines of timezone + week-start over one premier.business_timezone = Asia/Kuwait, with User.timezone the only override) and any fiscal calendar at all — the only fiscal_year in the tree is an integer on budget_plans that BudgetPlanner.php:49 treats as a calendar year. Caveat: Currency::codes() reads the Odoo mirror's own table, so a jurisdiction currency no connected account has mirrored is REJECTED by codeRules() — the legal module needs its own membership rule or a seeded currency row. Extend BusinessTime in place (zoneFor()); do not add a second timezone system.
 
@@ -2242,9 +2238,11 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Acceptance.* Routes under an admin legal/jurisdictions prefix gated on a new permission key; a feature test adds over HTTP a jurisdiction the codebase has never named (e.g. Syria -> Damascus), reads it back through the registry, and a reader without the key gets 403.
 
-*Evidence.* backend/routes/api.php lines 1355-1374: POST/PATCH/DELETE legal/jurisdictions{,/{id}} and the authority sub-routes, all behind middleware('permission:legal.manage_jurisdictions'); backend/app/Domain/Legal/JurisdictionRegistry.php::create/update/remove with writable() exposing parent_id (re-parenting) and update() handling is_active (deactivation), parentProblems() refusing cannot_be_its_own_parent / cannot_be_beneath_itself / a_bloc_has_no_parent; attaching a pack is POST legal/packs with jurisdiction_id (backend/app/Domain/Legal/CountryPackRegistry.php::createPack). No migration or deploy is involved in any of it.
+*Evidence.* backend/routes/api.php holds POST, PATCH and DELETE of legal/jurisdictions and of the authorities of a place, all behind permission:legal.manage_jurisdictions. backend/app/Domain/Legal/JurisdictionRegistry.php creates, corrects, gives another parent, switches off and removes, and refuses a place that would be its own parent or lie beneath itself. A pack is attached with POST legal/packs and its place (backend/app/Domain/Legal/CountryPackRegistry.php::createPack). No migration or deploy is involved in any of it. A place is switched off and on again on both clients with a reason (pages/legal/JurisdictionPage.vue, mobile/lib/ui/screens/legal/jurisdiction_screen.dart). From then on it and every place inside it bring no new duty to anybody, and the walk, the coverage and the companies there say so (backend/app/Domain/Legal/Obligations/ObligationEngine.php, backend/app/Domain/Legal/Status/UncoveredRegister.php). What it brought before stays.
 
-*Remaining.* [S6.16] On the phone nobody can add or correct a place, an authority, a weekend or a year's holidays; begin, try out, send for approval, publish or withdraw a version of a place's rules; take one in from a file or hand one out; write a rule, name its text, set its cases or put it in force; answer a rule that a model drafted; settle whether two rules are one; or see and change a company's tax settings. [S6.20] Things the server holds and no page offers.
+*Tests.* `every_write_needs_the_country_builder_permission`, `its_rules_bring_no_duty_and_the_walk_says_it_was_passed_over`, `what_it_brought_before_stays_and_no_later_period_joins_it`, `a_place_inside_it_is_off_with_it`, `it_takes_a_permission_and_a_reason_and_leaves_both_on_the_trail`, `switched_on_again_the_companies_there_are_gone_through_once_more`
+
+*Remaining.* [S6.16] On the phone nobody can add a place or correct its name, its parent or its currency, nor a weekend or a year's holidays; begin, try out, send for approval, publish, withdraw or mark a version of a place's rules; take one in from a file or hand one out; write a rule, name its text, set its cases or put it in force; answer a rule that a model drafted; or settle whether two rules are one. That is the piece `lawphone`. What the phone has: a place is switched off and on, its tax year is set, and an authority a search found is entered.
 
 *Notes.* Permissions.php holds 44 keys in 11 groups and zero legal/compliance keys (grep -c "'documents'|'legal'|'compliance'" returns 0), so a new key is required; per the reuse inventory a key that OPENS something new is granted to nobody but the owner. The route-group gate must be declared BEFORE group() (routes/api.php:1018-1020 is the correct shape; the reverse silently discards the gate — tests/Feature/Access/RouteGroupPermissionTest.php knocks on eleven doors). An administrative screen whose subject is a company asks isGranted()/grantedIds(), not allows().
 
@@ -2274,15 +2272,15 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Notes.* Reuse rather than reinvent: the sha256 payload-hash primitive for approvals already exists in the tree (same algorithm, same column width per the reuse inventory), and WhatIfScenario::DEFINITION_VERSION + ScenarioDefinition::fromRow()'s revalidate-and-name-the-problem replay (database/migrations/2026_12_18_050000_save_a_supposition_without_saving_its_answer.php) is the inventory's named precedent for a stored definition replayed under a changed vocabulary. Spec §30 additionally requires optimistic concurrency and idempotency keys on these rows.
 
-**`R6.8` — M2 · `partial`**
+**`R6.8` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* A transition test asserting every legal transition and refusing every illegal one (direct draft->active refused; an approved version is withdrawn-and-reissued, never edited), plus an AuditLogger::log('legal.pack_activated', ..., companyId) row written per activation and readable through the existing audit-log endpoint.
 
-*Evidence.* backend/app/Models/CountryPackVersion.php::STATUSES is the eight-state vocabulary, CHECK-enforced as country_pack_versions_status_known; backend/app/Domain/Legal/CountryPackRegistry.php::markVersion() restricts hand-moves to researched/draft/verified/reviewed/unavailable/unsupported and cannot reach active, publicationProblemsWith() requires verified-or-reviewed plus effective_from plus at least one rule, and publish() consumes an approval and writes approval_id, activated_by and activated_at in one transaction while closing the predecessor (supersedes_id / superseded_by_id). Tests passing: backend/tests/Feature/Legal/CountryPackRegistryTest.php::marking_a_version_cannot_reach_active, ::publishing_requires_a_review_a_start_date_and_at_least_one_rule, ::a_supersession_closes_the_predecessor_in_the_same_breath, ::a_second_live_version_must_say_what_it_replaces; backend/tests/Feature/Legal/CountryPackApiTest.php::a_version_cannot_be_marked_active_by_hand.
+*Evidence.* backend/app/Models/CountryPackVersion.php::STATUSES is the vocabulary of eight states, CHECK-enforced as country_pack_versions_status_known. backend/app/Domain/Legal/CountryPackRegistry.php::markVersion() moves by hand only to researched, draft, verified, reviewed, unavailable and unsupported and cannot reach active. publicationProblemsWith() requires verified or reviewed, a day it begins and at least one rule, each resting on texts somebody compared, and publish() spends an approval and writes who and when in one transaction while it closes the version before. The web marks a version or a rule as researched, draft, verified, unavailable or unsupported on its page, and as reviewed in a step of its way into force, and asks what was looked for where the law could not be had or is not supported (pages/legal/PackPage.vue, pages/legal/RuleVersionPage.vue, backend/app/Domain/Legal/Packs/PackSheet.php, database/migrations/2027_03_24_110000_a_version_without_law_says_what_was_looked_for.php). The phone shows the state. Marking there is part of writing the law on it, which row R6.5 names.
 
-*Remaining.* [S6.20] Things the server holds and no page offers.
+*Tests.* `marking_a_version_cannot_reach_active`, `publishing_requires_a_review_a_start_date_and_at_least_one_rule`, `a_supersession_closes_the_predecessor_in_the_same_breath`, `a_second_live_version_must_say_what_it_replaces`, `a_version_cannot_be_marked_active_by_hand`, `a_pack_is_not_published_with_an_approved_rule_on_a_text_nobody_compared`
 
 *Notes.* Build the ONE shared approval primitive here — spec §2 forbids a legal-only competing workflow engine. Existing shapes to extend or copy, not duplicate: PlanningAssumptionLog over cash_flow_assumptions (proposed -> approved/rejected/withdrawn, approved figures immutable, created by database/migrations/2026_12_18_030000_record_a_cash_plan_somebody_entered_themselves.php) and App\Domain\Intelligence\Reorder\DecisionLog; the reuse inventory calls a third differently-shaped decision log the clearest avoidable duplication in the codebase. AuditLogger exists (action naming <area>.<thing>_<pastverb>) and V4 must not add a second audit table.
 
@@ -2344,17 +2342,15 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Notes.* tests/Architecture/FinancialEngineTest.php::ENGINE lists the nine directories permitted to aggregate money and HAS NO legal entry — the new module must be added there deliberately, and ARCHITECTURE.md §2 plus tests/Architecture/ModuleBoundaryTest.php::BOUNDARIES both need its row (that test fails in both directions). Money is Brick\Math\BigDecimal + App\Domain\Money\Money at scale 6; rounding happens once, at presentation, through App\Domain\Support\Figures — note the confirmed Figures::money() null-currency TypeError the inventory records at line 41.
 
-**`R6.14` — M2 · `partial`**
+**`R6.14` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* A status enum with the eight values and bilingual labels, a status column on both the rule row and the topic row, and a test that a pack holding one active rule and seven unavailable topics reports exactly seven unavailable topics rather than a single pack-level status.
 
-*Evidence.* backend/app/Models/CountryPackVersion.php::STATUSES and backend/app/Models/LegalRuleVersion.php::STATUSES are each exactly the eight spec states (researched, draft, verified, reviewed, active, superseded, unavailable, unsupported), enforced independently by CHECK country_pack_versions_status_known and CHECK legal_rule_versions_status_known in backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php; status is per topic because country_packs is unique(jurisdiction_id, topic, test_only), and per rule because legal_rule_versions carries its own status with a one-active-per-rule partial index; backend/app/Domain/Legal/CountryPackRegistry.php::coverageFor() ranks only real packs and jurisdictions.coverage_status is derived from them, never hand-set (held to two writers by backend/tests/Architecture/CoverageIsDerivedTest.php). Tests executed and passed: backend/tests/Feature/Legal/CountryPackSchemaTest.php::a_topic_or_a_kind_outside_the_vocabulary_is_refused; backend/tests/Feature/Legal/CountryPackRegistryTest.php::coverage_is_the_highest_any_topic_reached_and_says_nothing_about_the_rest and ::a_topic_nobody_could_obtain_reads_as_that_rather_than_as_nothing; backend/tests/Feature/Legal/JurisdictionApiTest.php::has_coverage_is_not_a_synonym_for_a_status_that_is_not_unknown.
+*Evidence.* backend/app/Models/CountryPackVersion.php::STATUSES and backend/app/Models/LegalRuleVersion.php::STATUSES are each exactly the eight spec states (researched, draft, verified, reviewed, active, superseded, unavailable, unsupported), enforced independently by CHECK country_pack_versions_status_known and CHECK legal_rule_versions_status_known in backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php; status is per topic because country_packs is unique(jurisdiction_id, topic, test_only), and per rule because legal_rule_versions carries its own status with a one-active-per-rule partial index; backend/app/Domain/Legal/CountryPackRegistry.php::coverageFor() ranks only real packs and jurisdictions.coverage_status is derived from them, never hand-set (held to two writers by backend/tests/Architecture/CoverageIsDerivedTest.php). Tests: backend/tests/Feature/Legal/CountryPackSchemaTest.php::a_topic_or_a_kind_outside_the_vocabulary_is_refused; backend/tests/Feature/Legal/CountryPackRegistryTest.php::coverage_is_the_highest_any_topic_reached_and_says_nothing_about_the_rest and ::a_topic_nobody_could_obtain_reads_as_that_rather_than_as_nothing; backend/tests/Feature/Legal/JurisdictionApiTest.php::has_coverage_is_not_a_synonym_for_a_status_that_is_not_unknown. The web marks a version and a rule as researched, draft, verified, unavailable or unsupported, and as reviewed in a step of its way into force, with what was looked for where there is no law to show (pages/legal/PackPage.vue, pages/legal/RuleVersionPage.vue).
 
 *Tests.* `a_topic_or_a_kind_outside_the_vocabulary_is_refused`, `coverage_is_the_highest_any_topic_reached_and_says_nothing_about_the_rest`, `a_topic_nobody_could_obtain_reads_as_that_rather_than_as_nothing`, `has_coverage_is_not_a_synonym_for_a_status_that_is_not_unknown`
-
-*Remaining.* [S6.20] Things the server holds and no page offers.
 
 *Notes.* The nearest existing vocabularies are App\Domain\Quality's four check states and Finding's CONFIRMED/UNKNOWN severity set — reuse their presentation shape (StatusChip always prints the word, so colour is never the only channel) but do not collapse the eight states into them. A new status family needs an explicit i18n enumeration test modelled on the existing metric.reason.* test in resources/js/i18n/i18n.test.mjs, because the literal-key scan cannot see runtime-built keys; tests/Architecture/StatusVocabularyCoverageTest.php is the server-side holder.
 
@@ -2408,17 +2404,15 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Notes.* Covers النماذج والإقرارات الحكومية، الغرامات والمخالفات، متطلبات المحاسبة والتدقيق، الالتزامات الخاصة بالأنشطة، قواعد الاستيراد والتصدير، متطلبات الإبلاغ الرقابي. Reuse the existing activity vocabulary to key sector obligations on rather than inventing a second one: backend/app/Domain/Business/Profiles/ActivityRegistry.php (trading, retail, wholesale, ecommerce, services, saas, software, projects) with company_business_activities rows the owner confirms and the sync deliberately never writes; tests/Architecture/ActivityRegistryTest.php holds it. §35: 'a potential penalty is not an imposed penalty' — the penalty catalogue is reference data, not an assessment.
 
-**`R6.19` — M2 · `partial`**
+**`R6.19` — M2 · `implemented`**
 
 > Moved from `planned` (M2).
 
 *Acceptance.* A research run that writes only draft rows each with a non-null source reference; a test asserts an AI-authored rule cannot be activated, that a rule saved with no citation is refused, and that official-source text containing injected instructions does not change what is written.
 
-*Evidence.* A person asks for the draft rules of one place on one subject: app/Domain/Legal/Packs/Research/PlaceResearch.php keeps the run, app/Jobs/ResearchPlaceRules.php does it and asks for both permissions again when it begins. It reads only accepted official texts held here for that place, one part of a text at a time, through the one gateway with its budget, its privacy policy and its trail (app/Domain/Ai/Research/RuleDrafter.php). app/Domain/Legal/Packs/Research/DraftWriter.php writes each answer through LegalRuleRegistry::propose() as a model's draft with its confidence, the stored version of the text and the passage. The passage has to stand in what was sent and in the stored text; the table checks it again (database/migrations/2027_02_27_090000_a_model_may_be_asked_for_drafts_of_a_places_rules.php) and refuses a proposal without a source. A line of a text that speaks to an assistant is not sent and is counted on the run. A model changes no existing rule and writes into no version somebody checked. The run says who asked, over which texts, what came of it and why it stopped, and its table is in app/Domain/Legal/JurisdictionRetention.php. With no model to ask, the page says so and offers writing by hand. A run is one subject and not the fifteen at once: a person chooses, and each subject has its own candidate pack. Web: components/legal/law/DraftsFromTexts.vue on the page of a place. Phone: ui/screens/legal/drafts_from_texts.dart. The tests are written and have not run, and no model was asked anything: what a real one answers is untried.
+*Evidence.* A person asks for the draft rules of one place on one subject: app/Domain/Legal/Packs/Research/PlaceResearch.php keeps the run, app/Jobs/ResearchPlaceRules.php does it and asks for both permissions again when it begins. It reads only accepted official texts held here for that place, one part of a text at a time, through the one gateway with its budget, its privacy policy and its trail (app/Domain/Ai/Research/RuleDrafter.php). app/Domain/Legal/Packs/Research/DraftWriter.php writes each answer through LegalRuleRegistry::propose() as a model's draft with its confidence, the stored version of the text and the passage. The passage has to stand in what was sent and in the stored text; the table checks it again (database/migrations/2027_02_27_090000_a_model_may_be_asked_for_drafts_of_a_places_rules.php) and refuses a proposal without a source. A line of a text that speaks to an assistant is not sent and is counted on the run. A model changes no existing rule and writes into no version somebody checked. The run says who asked, over which texts, what came of it and why it stopped, and its table is in app/Domain/Legal/JurisdictionRetention.php. With no model to ask, the page says so and offers writing by hand. A run is one subject and not the fifteen at once: a person chooses, and each subject has its own candidate pack. Web: components/legal/law/DraftsFromTexts.vue on the page of a place. Phone: ui/screens/legal/drafts_from_texts.dart. The officer begins such a reading by itself where a place has an accepted text and no rules (app/Domain/Legal/Officer/Steps/LawCoverage.php). What a place lacks is looked for as well: where its law is published and which authorities it has, by a model whose provider searches the web, each a proposal a person decides on (app/Domain/Legal/Fetch/Search/SourceSearches.php, components/legal/law/SourcesLookedFor.vue, mobile/lib/ui/screens/legal/sources_looked_for.dart). A drafted rule goes in force only once somebody compared the text it quotes with the original (app/Domain/Legal/Monitoring/TextComparisons.php). No real model was asked anything: what one answers is untried.
 
-*Tests.* `every_draft_names_the_stored_text_and_the_words_it_stands_on`, `a_place_with_no_official_text_on_file_gets_no_drafts_and_no_model_is_asked`, `a_passage_that_is_not_in_the_text_is_refused_here_and_by_the_table`, `what_a_model_wrote_never_governs_until_a_person_answers_for_it`, `a_rule_that_cites_nothing_is_not_put_in_force`, `a_line_in_a_text_that_speaks_to_an_assistant_is_not_sent_and_changes_nothing`, `a_model_changes_nobodys_rule_and_writes_into_no_version_somebody_checked`
-
-*Remaining.* [S6.11] Nothing looks for laws, authorities or sources.
+*Tests.* `every_draft_names_the_stored_text_and_the_words_it_stands_on`, `a_place_with_no_official_text_on_file_gets_no_drafts_and_no_model_is_asked`, `a_passage_that_is_not_in_the_text_is_refused_here_and_by_the_table`, `what_a_model_wrote_never_governs_until_a_person_answers_for_it`, `a_rule_that_cites_nothing_is_not_put_in_force`, `a_line_in_a_text_that_speaks_to_an_assistant_is_not_sent_and_changes_nothing`, `a_model_changes_nobodys_rule_and_writes_into_no_version_somebody_checked`, `a_search_is_told_a_place_a_subject_and_a_language_and_nothing_else`, `only_a_page_the_search_returned_is_kept_and_nobody_opens_it`, `pages_a_model_names_without_having_searched_are_not_kept`, `a_source_made_of_a_find_is_as_unreviewed_as_any_other_and_is_made_once`, `the_officer_has_a_text_on_file_read_once_and_does_not_look_for_another`
 
 *Notes.* Reuse the existing AI core, never a second gateway: Router::choose() with the three-ceiling classification policy (protected mode is the default and caps non-local providers at INTERNAL), the typed read-only AiTool contract (run(array, ToolContext): ToolResult; ToolRegistry::CALL_CEILING = 12), and Quoted::envelope() for returned source text. There is no writing tool, no idempotency key and no human-in-the-loop gate anywhere in app/Domain/Ai/ today, so the draft-only write path is new. §35: 'an AI suggestion is not law'; §31 requires the prompt-injection scenario explicitly.
 
@@ -2506,16 +2500,16 @@ milestones.
 
 The owner asks for one hybrid legal engine built from seven named parts — legal knowledge base, deterministic tax/rules engine, live regulatory research, multi-model AI analysis, legal source verification, human review and approval, and rule versioning with an audit trail — rather than a model answering legal questions directly. Every approved tax figure and obligation must come from verifiable, testable, reproducible rules with an explainable trace and a cited authoritative source and version; AI is confined to research, parsing, change detection, interpretation and proposing rules it may never activate. Multi-model work must run through the project's existing LiteLLM/model-registry ecosystem (OpenAI, Claude, Gemini, local) and may use the existing AI Model Benchmark to compare legal results, while never treating model agreement as proof of correctness.
 
-| `partial` | `implemented` | `tested` |
-|---|---|---|
-| 3 | 11 | 5 |
+| `implemented` | `tested` |
+|---|---|
+| 14 | 5 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R7.1` | M1 | `implemented` ⟵ | Create one legal module directory under backend/app/Domain that composes the seven named engine components as distinct namespaces (knowledge base, deterministic rules, research, AI analysis, source verification, review/approval, versioning/audit), registered as a module so its imports are enforced. |
 | `R7.2` | M2 | `implemented` ⟵ | Provide a legal knowledge base read interface that resolves, for a (jurisdiction, topic, as-of date) triple, the single rule version in force at that date, or an explicit unavailable reason — never the newest version as a substitute and never a silent empty result. |
 | `R7.3` | M2 | `tested` ⟵ | Implement a deterministic rule execution path that runs reviewed rule versions over typed evidence using exact decimal arithmetic only (Brick\Math\BigDecimal / App\Domain\Money\Money), with explicit period boundaries and explicit units on every input and output. |
-| `R7.4` | M2 | `partial` ⟵ | Every deterministic result must carry an explainable calculation trace: the ordered steps applied, each step's inputs and intermediate decimal values with units, and the effective rule version references plus their source dates. |
+| `R7.4` | M2 | `implemented` ⟵ | Every deterministic result must carry an explainable calculation trace: the ordered steps applied, each step's inputs and intermediate decimal values with units, and the effective rule version references plus their source dates. |
 | `R7.5` | M2 | `tested` ⟵ | Every engine answer must state an explicit applicability decision (applicable / not applicable / unknown) for the entity and period, and enumerate by name the inputs that were missing when it could not conclude. |
 | `R7.6` | M2 | `tested` ⟵ | An unknown, ambiguous, draft or unavailable rule must never produce a zero liability: the engine returns an explicit unknown state with a bilingual reason instead of a figure. |
 | `R7.7` | M2 | `tested` ⟵ | Make the authoritative calculation path reproducible and model-free: the same rule-version set, evidence and period must yield a byte-identical figure and trace on re-run, and the deterministic engine must not depend on the AI layer at all. |
@@ -2524,8 +2518,8 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 | `R7.10` | M1 | `implemented` ⟵ | Build one shared approval primitive (subject type, subject id, stage, assignee, decision, decided_by/at, and the immutable SHA-256 payload hash of what the approver saw) that the legal engine uses for rule review and approval — not a legal-only workflow engine. |
 | `R7.11` | M2 | `implemented` ⟵ | Store rule versions as effective-dated, append-only records with supersession and rollback, keeping legal-effective time separate from system-recorded time, so a historical period replays under the version that governed it rather than the current one. |
 | `R7.12` | M2 | `implemented` ⟵ | Write every legal act — rule version proposed, reviewed, approved, activated, superseded, rolled back, approval refused — to the existing append-only audit log with a dotted action and an explicit company id; add no parallel legal audit table. |
-| `R7.13` | M2 | `partial` ⟵ | Gate activation on legal source verification: a rule version may not become active unless it carries a verified authoritative source reference (authority, document identifier, article/section, publication date, effective dates, checksum) and a verification state that is not 'unverified'. |
-| `R7.14` | M2 | `partial` ⟵ | Compose a live regulatory research adapter interface into the engine that is read-only, off by default, separately authorized before any outbound call, and restricted to an allowlisted set of approved official sources. |
+| `R7.13` | M2 | `implemented` ⟵ | Gate activation on legal source verification: a rule version may not become active unless it carries a verified authoritative source reference (authority, document identifier, article/section, publication date, effective dates, checksum) and a verification state that is not 'unverified'. |
+| `R7.14` | M2 | `implemented` ⟵ | Compose a live regulatory research adapter interface into the engine that is read-only, off by default, separately authorized before any outbound call, and restricted to an allowlisted set of approved official sources. |
 | `R7.15` | M8 | `implemented` ⟵ | Route all multi-model legal analysis through the existing LiteLLM gateway, model capability registry and outbound policy — OpenAI, Claude, Gemini and local models only when configured, enabled and approved — by adding one compliance specialist profile and read-only legal tools, with no new gateway, provider client or routing path. |
 | `R7.16` | M8 | `implemented` ⟵ | Forbid an unreviewed authoritative statutory calculation from the AI path: any statutory figure a model-facing tool returns must be produced by the deterministic engine from approved rule versions and labelled as modelled with its rule version, and the AI path must never derive a rate or liability itself. |
 | `R7.17` | M8 | `implemented` ⟵ | Label and store every model-drafted legal analysis as a draft that cites the approved source and version it rests on and states its uncertainty, with citations built by the application from record ids — never an href written by the model. |
@@ -2571,15 +2565,15 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 
 *Notes.* Money value object exists at backend/app/Domain/Money/Money.php (scale 6, private ctor, refuses mixed currency) and per-currency rounding at app/Domain/Money/CurrencyPrecision.php; the ENGINE directory list is backend/tests/Architecture/FinancialEngineTest.php:39. No statutory engine exists: app/Domain/Tax holds only EnabledTaxCategories, TaxCategory, TaxClassification, TaxConsistency, TaxRate, TaxReportVisibility, and TaxRate's docblock explicitly refuses to derive a rate (Odoo-recorded tax only).
 
-**`R7.4` — M2 · `partial`**
+**`R7.4` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* The engine result object exposes a trace array whose entries name step, inputs, value and rule_version_id; a test asserts that re-reading a stored result reproduces the same ordered trace and that every step cites a rule version id that resolves.
 
-*Evidence.* backend/app/Domain/Legal/Rules/RuleVerdict.php carries trace, missing, refused and unused; backend/app/Domain/Legal/Rules/RuleEvaluator.php builds the trace as an ordered node tree (op, path, answer, reason, input, op, value and the evidence value with its unit) and deliberately does not short-circuit, so every child of a settled node is present; the trace is persisted whole in legal_obligations.applicability_reason beside determined_rule_version_id (backend/app/Domain/Legal/Obligations/ObligationEngine.php:340-390), and backend/app/Domain/Legal/Obligations/DeadlineResolver.php names the rule version each date came from. Tests passing: backend/tests/Feature/Legal/RuleEvaluatorTest.php::the_trace_holds_every_child_even_once_the_answer_is_settled and ::a_node_that_could_not_be_read_says_so_in_the_trace; backend/tests/Feature/Legal/DeadlineResolverTest.php::the_date_names_the_rule_version_it_came_from.
+*Evidence.* backend/app/Domain/Legal/Rules/RuleVerdict.php carries trace, missing, refused and unused. backend/app/Domain/Legal/Rules/RuleEvaluator.php builds the trace as an ordered node tree (op, path, answer, reason, input, op, value and the evidence value with its unit) and deliberately does not stop at the first answer, so every child of a settled node is present. The trace is kept whole in legal_obligations.applicability_reason beside determined_rule_version_id (backend/app/Domain/Legal/Obligations/ObligationEngine.php), and backend/app/Domain/Legal/Obligations/DeadlineResolver.php names the rule version each date came from. Behind that version stand its texts with the day they were published and how far each was checked (backend/app/Domain/Legal/Monitoring/RuleProvenance.php, components/legal/law/TextsBehind.vue). The phone's page of a rule says at its head how far they were checked, by the least checked of them (backend/app/Domain/Legal/Packs/RuleSheet.php, mobile/lib/models/law.dart), and with what and when each was compared stands on the page of the source it opens.
 
-*Remaining.* [S6.19] With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence.
+*Tests.* `the_trace_holds_every_child_even_once_the_answer_is_settled`, `a_node_that_could_not_be_read_says_so_in_the_trace`, `the_date_names_the_rule_version_it_came_from`
 
 *Notes.* No trace mechanism exists anywhere. docs/v4/ARCHITECTURE_AND_REUSE.md:2356 records that versioned calculation artifacts and baseline snapshots are absent and proposes a shared artifact store keyed by (metric ids, context fingerprint, registry version, rule-pack version, as-of) rather than a legal-only table.
 
@@ -2679,27 +2673,27 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 
 *Notes.* The logger and table satisfy the trail mechanism, but no legal.* actions, no legal subjects and no SECURITY_ACTIONS entries for them exist yet. Note the gap recorded at docs/v4/ARCHITECTURE_AND_REUSE.md:877 — AiBenchmarkController::promote() mutates routing without writing an audit row, which is the same class of omission to avoid here.
 
-**`R7.13` — M2 · `partial`**
+**`R7.13` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* A test named for the gate (e.g. a_rule_version_without_a_verified_source_cannot_be_activated) asserts activation is refused with a named reason; the rule-version row has non-nullable source-reference and verification-state columns.
 
-*Evidence.* Activation is gated on a cited, accepted authoritative text in two independent places: the trigger legal_rule_versions_cites_its_source (premier_rule_version_cites_its_source, in backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php) refuses an active row that cites nothing or whose cited texts are none of them accepted or superseded, with two distinct messages, and backend/app/Domain/Legal/LegalRuleRegistry.php::activationProblemsWith() returns cites_no_accepted_text before the database would; the cited row itself (legal_source_versions, migration 2026_12_30_095000) carries document_identifier, article_section, published_on, effective_from/effective_to, content_digest and normalised_digest, with the authority reached through legal_sources.authority_id. Tests passing: backend/tests/Feature/Legal/CountryPackSchemaTest.php::a_draft_rule_cannot_activate_without_citing_an_accepted_text and ::a_citation_of_a_text_nobody_accepted_does_not_count; backend/tests/Feature/Legal/LegalRuleRegistryTest.php::a_rule_cannot_be_activated_without_citing_an_accepted_text.
+*Evidence.* A rule goes in force only on texts that are accepted and that somebody compared with the official original, and it is asked in two independent places. backend/app/Domain/Legal/LegalRuleRegistry.php::activationProblemsWith() names what is wrong: no accepted text, one nobody compared, one that differs, one whose official place is not named. The trigger legal_rule_versions_cites_its_source refuses the same by itself, and another one refuses to publish a pack that holds an approved rule on such a text (database/migrations/2027_03_24_090000_a_rule_enters_into_force_on_texts_somebody_compared.php). A text of an authority's own source is verified by whoever compares it with the original. One a user brought, or one from a secondary source, also names the official place, the day and the person (backend/app/Domain/Legal/Monitoring/TextComparisons.php). Every comparison is kept and never changed. The cited row carries document identifier, article, day of publication, effective days and checksums, with the authority reached through legal_sources.authority_id. What was in force before stays in force, is listed as resting on a text nobody compared, and is opened as work until somebody has (backend/app/Domain/Legal/Monitoring/UncomparedTexts.php, premier:follow-uncompared-texts every night). Both clients take the comparison and show the list: components/legal/source/TextsOnRecord.vue, components/legal/source/UncomparedTexts.vue, mobile/lib/ui/screens/legal/source_screen.dart, mobile/lib/ui/screens/legal/sources_screen.dart.
 
-*Remaining.* [S6.13] A rule goes into force on any accepted text, also on one still marked 'unverified' and on one from a source marked as supplied by a user or as secondary.
+*Tests.* `a_draft_rule_cannot_activate_without_citing_an_accepted_text`, `a_citation_of_a_text_nobody_accepted_does_not_count`, `a_rule_cannot_be_activated_without_citing_an_accepted_text`, `an_accepted_text_nobody_compared_carries_no_rule_until_somebody_does`, `a_text_somebody_brought_names_the_official_place_it_was_compared_with`, `a_text_that_differs_is_in_dispute_and_carries_nothing`, `the_database_holds_it_as_the_service_does`, `a_pack_is_not_published_with_an_approved_rule_on_a_text_nobody_compared`, `a_rule_in_force_on_such_a_text_stays_is_listed_and_is_somebodys_work_until_it_is_compared`, `only_who_keeps_the_law_says_how_a_comparison_came_out`
 
 *Notes.* The storage schema and monitoring of sources is owner §8's set of rows; this row is only the engine-side activation gate. Expect the verification state for real jurisdictions to stay blocked on human qualification (spec §33: 'AI reviewer roles are not human legal sign-off'), so synthetic test-only packs are the in-container proof.
 
-**`R7.14` — M2 · `partial`**
+**`R7.14` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* An adapter interface exists with a disabled-by-default configuration flag; a test asserts that a research call without explicit authorization is refused by name, and that no host outside the approved list is reachable.
 
-*Evidence.* backend/app/Domain/Legal/Fetch/SourceFetcher.php is the only thing that may reach a source URL: it issues GET with no method parameter and no body, so read-only is a property of the class; it is off by default because legal_sources.fetch_allowed defaults to false and config premier.legal.fetch.allowed_hosts is empty by default; the two authorisations are held by different people (PUT legal/sources/{source}/fetch-permission behind permission:legal.manage_settings plus reauth, and the operator's host allowlist), and backend/app/Domain/Legal/SourceRegistry.php::allowFetch() refuses source_not_accepted so only a source somebody approved may be read. Tests passing: backend/tests/Feature/Legal/SourceFetcherTest.php::a_source_nobody_authorised_is_not_fetched_and_nothing_leaves_the_building, ::a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed, ::the_request_is_a_get_and_there_is_no_way_to_make_it_anything_else; backend/tests/Feature/Legal/SourceRegistryTest.php::a_fetch_is_not_permitted_from_a_source_nobody_has_accepted.
+*Evidence.* backend/app/Domain/Legal/Fetch/SourceFetcher.php is the only thing that may reach a source's address: it issues GET with no method parameter and no body, so read-only is a property of the class. It is off by default, because legal_sources.fetch_allowed defaults to false and premier.legal.fetch.allowed_hosts is empty, and the two authorisations are held by different people: PUT legal/sources/{source}/fetch-permission behind legal.manage_settings with the password asked again, and the operator's list of hosts. backend/app/Domain/Legal/SourceRegistry.php::allowFetch() refuses a source nobody accepted. Whoever manages sources asks on both clients for one to be read now (backend/app/Domain/Legal/Fetch/ReadOnRequest.php, components/legal/source/SourceCare.vue, mobile/lib/ui/screens/legal/source_screen.dart): the same queue, the same fetcher, the same two authorisations, and what is missing is said where one of them is. Where a law is published is looked for through the one gateway, by a model whose provider searches the web (backend/app/Domain/Ai/Research/SourceFinder.php behind backend/app/Domain/Legal/Fetch/Search/FindsOfficialPages.php). Only the place, the subject and the language are sent. Only the addresses the provider returned as pages are kept, none is opened, and each waits for a person who makes a source or an authority of it (backend/app/Domain/Legal/Fetch/Search/SourceFinds.php). It takes a model marked as searching the web, the price of a search, paid research and a limit, and the page of the place and the list of what the center needs name what is missing. No real provider was asked.
 
-*Remaining.* [S6.11] Nothing looks for laws, authorities or sources.
+*Tests.* `a_source_nobody_authorised_is_not_fetched_and_nothing_leaves_the_building`, `a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed`, `the_request_is_a_get_and_there_is_no_way_to_make_it_anything_else`, `a_fetch_is_not_permitted_from_a_source_nobody_has_accepted`, `a_source_is_read_on_request_only_where_a_person_and_the_server_allow_it`, `an_authority_is_called_on_once_however_often_somebody_asks`, `a_search_is_told_a_place_a_subject_and_a_language_and_nothing_else`, `only_a_page_the_search_returned_is_kept_and_nobody_opens_it`, `pages_a_model_names_without_having_searched_are_not_kept`, `a_search_takes_a_model_that_searches_its_price_leave_to_spend_and_a_limit`, `asking_takes_both_permissions_and_they_are_looked_at_again_when_the_work_begins`
 
 *Notes.* No external fetch capability exists at all: `grep -rln 'Http::get|Http::post|Illuminate\\Http\\Client' app/` returns only the LiteLLM gateway files (AiChat, AiTranscribe, SpeaksToGateway, GatewayProbe) and the Odoo client/provider — and AiGateway::mayCall() requires a private address, so there is no precedent for reaching the public internet. The registry, provenance, SSRF/redirect/TLS and bounded-download controls are owner §8's rows; reuse Odoo's HostGuard + HostApprovals (app/Domain/Odoo/Support/HostGuard.php, app/Domain/Odoo/HostApprovals.php) as the per-destination approval precedent rather than inventing one. Paid or credentialed government APIs stay out of scope in a container.
 
@@ -2800,9 +2794,9 @@ milestones.
 
 The owner asks for continuous monitoring of laws, amendments and new decisions from nine named source kinds (official government sites, tax authorities, ministries and regulators, official gazettes, government APIs, legal PDFs, other official internet sources, user-uploaded documents, and rules approved by specialists), with thirteen mandatory metadata fields stored for every legal rule (source and link, law number and article, original text, translation and interpretation, publication date, effective-from, effective-to, geographic and legal scope, applicability conditions and exceptions, confidence and verification state, last review date, previous versions, and the person who approved it). When a change is detected it must run an eight-step pipeline: preserve the original source, diff new against previous, identify affected companies and activities, analyse financial and legal impact, generate procedures and recommendations, send for review, activate only after approval, then re-evaluate affected obligations. It must also monitor source outages, information staleness and conflicting laws, and it must never replace an old rule in a way that prevents recalculating historical obligations.
 
-| `partial` | `tested` | `verified` | `externally blocked` |
-|---|---|---|---|
-| 5 | 13 | 12 | 1 |
+| `partial` | `implemented` | `tested` | `verified` | `externally blocked` |
+|---|---|---|---|---|
+| 1 | 4 | 13 | 12 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -2814,14 +2808,14 @@ The owner asks for continuous monitoring of laws, amendments and new decisions f
 | `R8.6` | M2 | `tested` ⟵ | Where an official source is unavailable or access is restricted, mark the affected coverage `unknown` and raise a request for human evidence, and never store a synthesized, inferred or model-generated substitute as source text. |
 | `R8.7` | M1 | `tested` ⟵ | Store each fetched or uploaded source document as a write-once immutable evidence record carrying the original text or an immutable snapshot reference, its sha256 checksum, the retrieval timestamp and the fetch provenance, with the model layer refusing updates to the content and checksum columns and verifying the checksum on read-back. |
 | `R8.8` | M1 | `verified` ⟵ | Implement one shared approval primitive that places a proposed operation in a pending state bound to an immutable serialised payload and its digest, requires an authorised person to approve or refuse it, refuses a decision taken against a payload that has since changed, and writes an audit row on every transition. |
-| `R8.9` | M2 | `partial` ⟵ | Create a versioned legal rule record that carries every field the owner enumerates: official source and link, law/instrument number, article or section, original text reference, publication date, effective-from, effective-to, jurisdiction and sub-jurisdiction scope, applicability conditions and exceptions, last review date, the superseded previous version, and the identity of the person who approved it. |
-| `R8.10` | M2 | `partial` ⟵ | Store the translation and the interpretation of a legal text separately from the original text, each tagged with its language, so that no write path overwrites or replaces the original with a translation or an interpretation. |
+| `R8.9` | M2 | `implemented` ⟵ | Create a versioned legal rule record that carries every field the owner enumerates: official source and link, law/instrument number, article or section, original text reference, publication date, effective-from, effective-to, jurisdiction and sub-jurisdiction scope, applicability conditions and exceptions, last review date, the superseded previous version, and the identity of the person who approved it. |
+| `R8.10` | M2 | `implemented` ⟵ | Store the translation and the interpretation of a legal text separately from the original text, each tagged with its language, so that no write path overwrites or replaces the original with a translation or an interpretation. |
 | `R8.11` | M2 | `tested` ⟵ | Record a confidence degree, a verification state and a last-review date on every rule version, keeping 'unknown/unverified' distinct from 'verified as not applicable', and expose them wherever the rule or a figure derived from it is displayed. |
 | `R8.12` | M2 | `tested` ⟵ | Keep legal-effective time separate from system-recorded time on every rule version (effective_from/effective_to versus recorded_at/superseded_at) and provide one resolver that answers which version governed a given legal date as the system knew it at a given recorded instant. |
 | `R8.13` | M2 | `tested` ⟵ | Detect meaningful source changes by re-reading each registered source on its cadence and comparing a normalized content hash against the last stored hash, writing a check-run record on every pass so that 'nothing changed' and 'nobody looked' are distinguishable answers. |
-| `R8.14` | M2 | `partial` ⟵ | Produce and store an article-level or section-level diff between the new source text and the previous version on each change record, preserving both original evidence snapshots so the comparison can be re-read later. |
+| `R8.14` | M2 | `implemented` ⟵ | Produce and store an article-level or section-level diff between the new source text and the previous version on each change record, preserving both original evidence snapshots so the comparison can be re-read later. |
 | `R8.15` | M2 | `verified` ⟵ | Classify each detected change as an amendment, a repeal, a new instrument or a future-effective change, and hold a future-effective change as scheduled rather than applying it to the current period. |
-| `R8.16` | M2 | `partial` ⟵ | For each detected change, identify the companies and the business activities it affects and persist that impact set on the change record, using the existing company scope and activity profile rather than a second scope resolver. |
+| `R8.16` | M2 | `implemented` ⟵ | For each detected change, identify the companies and the business activities it affects and persist that impact set on the change record, using the existing company scope and activity profile rather than a second scope resolver. |
 | `R8.17` | M3 | `tested` ⟵ | Create review tasks for a detected change, routed to a reviewer holding the required permission, carrying a status until decided, with reminder escalation and reassignment, so a change cannot sit unseen. |
 | `R8.18` | M3 | `tested` ⟵ | Generate recommended procedures and actions from an analysed change as reviewable proposals that a person accepts or rejects, with no proposal taking effect on its own. |
 | `R8.19` | M2 | `verified` ⟵ | Record the approval decision on a change and on the rule version it produces, naming the approving person, the decision time and the note, behind step-up re-authentication, with an audit row, and with the approver configurable as necessarily different from the proposer. |
@@ -2939,31 +2933,27 @@ The owner asks for continuous monitoring of laws, amendments and new decisions f
 
 *Notes.* Shared primitive, also required by other owner sections — flag for dedupe against whoever catalogues owner §29/Approval Mode. The inventory searched exhaustively and found none (ARCHITECTURE_AND_REUSE.md gaps, line ~3800): `find app/ database/ -iname '*approv*' -o -iname '*workflow*' -o -iname '*pending*'` returns only OdooHostApproval. The two patterns to generalise are PlanningAssumptionLog::record/decide (frozen payload, explicit one-way transitions, company check in the service, 404 not 409 — but same-user self-approval and no audit row) and ReorderController::staleFigure() (409 `figure_moved` with both numbers). Spec §2: never build a legal-only competing workflow engine.
 
-**`R8.9` — M2 · `partial`**
+**`R8.9` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* Migration creating `legal_rule_versions` with a named column or relation for each of the owner's thirteen fields, plus a schema test enumerating them so a dropped field fails rather than silently defaults; `GET /api/v1/legal/rules/{id}/versions` returns them.
 
-*Evidence.* Finished before this wave and unchanged by it. `legal_rule_versions` and `legal_rule_version_sources` hold every field the owner names (database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php), and a trigger refuses to put a version in force that quotes no accepted text.
+*Evidence.* `legal_rule_versions` and `legal_rule_version_sources` hold every field the owner names (database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php), and a trigger refuses to put a version in force that quotes no accepted text. With a text both clients ask for the day it was published, the conditions it applies under, its exceptions, a translation with its language, an interpretation and, where a machine read it, how sure it was, and show each of them on the text: components/legal/source/TextsOnRecord.vue, components/legal/source/ReadWords.vue, mobile/lib/ui/screens/legal/source_screen.dart, mobile/lib/ui/screens/legal/source_pieces.dart. Original, translation and interpretation stand apart, each under its own name, and none is shown in place of the law. How far each text was checked is said beside it, with what it was compared with, on which day and by whom.
 
-*Tests.* `the_clocks_and_the_chain_survive_a_supersession`, `a_rule_cannot_be_activated_without_citing_an_accepted_text`, `activation_requires_a_review_and_a_start_date`, `a_version_cites_the_text_or_says_where_the_evidence_is`
-
-*Remaining.* [S6.19] With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence.
+*Tests.* `the_clocks_and_the_chain_survive_a_supersession`, `a_rule_cannot_be_activated_without_citing_an_accepted_text`, `activation_requires_a_review_and_a_start_date`, `a_version_cites_the_text_or_says_where_the_evidence_is`, `an_accepted_text_nobody_compared_carries_no_rule_until_somebody_does`
 
 *Notes.* The applicability-conditions payload is consumed by the owner §9 applicability engine and the §7 deterministic rule DSL — store it here, evaluate it there. Do not add effective-dating columns to the `taxes` table: it is a field-for-field Odoo mirror the mapper rewrites every sync (ARCHITECTURE_AND_REUSE.md:1339).
 
-**`R8.10` — M2 · `partial`**
+**`R8.10` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* Distinct columns or child rows for original_text/original_language, translation/translation_language and interpretation; a test asserting saving a translation leaves the original text and its checksum unchanged, and that a rule view can render original and translation side by side in Arabic and English.
 
-*Evidence.* Finished before this wave and unchanged by it. The text, its translation and its interpretation are three columns, each with its language, and an accepted text refuses every change to what it says (database/migrations/2026_12_30_095000_versioned_legal_sources_the_text_a_rule_may_cite.php).
+*Evidence.* The text, its translation and its interpretation are three columns, each with its language, and an accepted text refuses every change to what it says (database/migrations/2026_12_30_095000_versioned_legal_sources_the_text_a_rule_may_cite.php). With a text both clients ask for the day it was published, the conditions it applies under, its exceptions, a translation with its language, an interpretation and, where a machine read it, how sure it was, and show each of them on the text: components/legal/source/TextsOnRecord.vue, components/legal/source/ReadWords.vue, mobile/lib/ui/screens/legal/source_screen.dart, mobile/lib/ui/screens/legal/source_pieces.dart. Original, translation and interpretation stand apart, each under its own name, and none is shown in place of the law. A translation is asked for only where the source's terms allow a copy, because it is one.
 
 *Tests.* `a_translation_and_its_language_arrive_together_or_not_at_all`, `an_accepted_version_refuses_every_change_to_what_it_says`, `a_version_cites_the_text_or_says_where_the_evidence_is`
-
-*Remaining.* [S6.19] With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence.
 
 *Notes.* Certified translation and legal interpretation of real statutory text require qualified human review — the software stores and attributes them, it does not warrant them.
 
@@ -3003,17 +2993,15 @@ The owner asks for continuous monitoring of laws, amendments and new decisions f
 
 *Notes.* Two precedents to copy rather than reinvent: app/Domain/Sync/SubscriptionObserver.php with `subscription_observations` + `subscription_observation_runs` (the inventory calls this "THE PATTERN V4 LEGAL EVIDENCE SHOULD EXTEND" — unique on (subject, observed_on), nothing backfilled, a runs table, a coverage boundary); and the `fields_signature` + `shape_changed_at` + `shape_change` jsonb columns added by migration 2026_12_19_090000, which is hash-based shape-change detection over Odoo schema.
 
-**`R8.14` — M2 · `partial`**
+**`R8.14` — M2 · `implemented`**
 
 > Moved from `planned` (M2).
 
 *Acceptance.* `legal_rule_changes` rows each referencing the prior and the new immutable evidence snapshot plus a stored diff payload; a test asserting the diff survives and both snapshots remain readable after the new version is activated.
 
-*Evidence.* app/Domain/Legal/Monitoring/TextComparison.php compares two texts article by article, in Arabic and in English, and the comparison is kept with the change between two copies that nobody can edit. Seen on the running application on both clients: what was taken out and put in is said in words as well as drawn.
+*Evidence.* app/Domain/Legal/Monitoring/TextComparison.php compares two texts article by article, in Arabic and in English, and the comparison is kept with the change between two copies that nobody can edit. Seen on the running application on both clients: what was taken out and put in is said in words as well as drawn. A text recorded from a change is asked for with the same fields as any other, on the page of the change: components/legal/source/WhatToDo.vue, mobile/lib/ui/screens/legal/change_screen.dart.
 
 *Tests.* `a_difference_is_kept_article_by_article_between_two_copies_that_never_change`, `what was taken out and what was put in is said in words as well as drawn`
-
-*Remaining.* [S6.19] With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence.
 
 *Notes.* Owner step 2: "compare the new law with the previous." Keep the diff a stored artifact, not a value recomputed at read time, because the texts it compares are immutable and the diff is evidence.
 
@@ -3029,17 +3017,15 @@ The owner asks for continuous monitoring of laws, amendments and new decisions f
 
 *Notes.* Normative §8 names amendments, repeals and future-effective changes explicitly. A repeal must close the prior version's effective_to rather than delete it (see R8.21).
 
-**`R8.16` — M2 · `partial`**
+**`R8.16` — M2 · `implemented`**
 
 > Moved from `planned` (M2).
 
 *Acceptance.* `GET /api/v1/legal/changes/{id}/impact` returns the affected company ids and activity keys with the reason each matched; a test that a company outside the jurisdiction of the changed rule is absent from the set and that the endpoint refuses companies outside the caller's grant.
 
-*Evidence.* app/Domain/Legal/Monitoring/ChangeImpact.php names the entities a change concerns and why each of them, when it is noticed, and keeps it; a reader is shown only their own, and the page says that they are theirs and not all of them. Seen on the running application: `GET legal/changes/{change}/impact`.
+*Evidence.* app/Domain/Legal/Monitoring/ChangeImpact.php names the entities a change concerns and why each of them, when it is noticed, and keeps it; a reader is shown only their own, and the page says that they are theirs and not all of them. Seen on the running application: `GET legal/changes/{change}/impact`. The activities a change concerns are named with it, for all of them and for each company, on both clients: app/Http/Controllers/Api/V1/Legal/SourceChangeController.php, components/legal/source/WhomItConcerns.vue, mobile/lib/ui/screens/legal/change_screen.dart.
 
 *Tests.* `a_change_names_the_entities_it_concerns_and_only_to_those_who_reach_them`
-
-*Remaining.* [S6.20] Things the server holds and no page offers.
 
 *Notes.* Owner step 3. Reuse CompanyContext/CompanyScope (both fail closed with whereRaw('1 = 0') for an unresolved scope) and the existing activity registry; spec §2 and the inventory (ARCHITECTURE_AND_REUSE.md:3288) forbid a second scope store.
 
@@ -4574,7 +4560,7 @@ milestones.
 
 The owner wants one specialised centre that tells a company whether it is ready to close a financial period and file a return: a closing checklist for month, quarter and year, bank and tax reconciliations, a register of the financial data still missing, supporting documents, tax working papers, an accountant review stage, a final approval stage, and a filing-readiness state. Its two closing sentences are the point of the whole section — name the data the chartered accountant will need before the deadline, and produce one complete audit package. The normative English adds the honesty rules that make it testable: use the real accounting sources and say plainly where a balance check is unavailable or incomplete, make the evidence package reproducible from calculation traces and dated rule versions, never let a completed checklist read as a compliant filing or an audited statement, and make a reopened period or a changed source snapshot invalidate the approvals that rested on it.
 
-| `partial` | `tested` | `verified` |
+| `implemented` | `tested` | `verified` |
 |---|---|---|
 | 2 | 5 | 16 |
 
@@ -4584,9 +4570,9 @@ The owner wants one specialised centre that tells a company whether it is ready 
 | `R12.2` | M4 | `verified` ⟵ | A company-scoped closing period record carrying scope (month\|quarter\|year), exact period start and end resolved from the company's fiscal-year anchor, and a lifecycle (open, in progress, in review, approved, reopened) in which only declared transitions are accepted. |
 | `R12.3` | M4 | `verified` ⟵ | A financial closing checklist declared per period scope, each item carrying a key, bilingual label, the evidence it requires, a responsible role and a completion record (who, when); items are declared in code and never created from request input. |
 | `R12.4` | M4 | `verified` ⟵ | Run reconciliation checks for a closing period through the existing LedgerCheck interface and record the outcome against the period, so a close reports which checks ran, which found something, which were withheld and which were not checked. |
-| `R12.5` | M4 | `partial` ⟵ | A bank and cash reconciliation view for a closing period built from the mirror's liquidity journal lines and reconciliation records, which states that the figure is the balance recorded in the accounting source and not a bank statement balance, and returns a named unavailable reason rather than a zero where statement evidence is absent. |
+| `R12.5` | M4 | `implemented` ⟵ | A bank and cash reconciliation view for a closing period built from the mirror's liquidity journal lines and reconciliation records, which states that the figure is the balance recorded in the accounting source and not a bank statement balance, and returns a named unavailable reason rather than a zero where statement evidence is absent. |
 | `R12.6` | M4 | `verified` ⟵ | Reconcile, for a closing period, the taxes the accounting source actually recorded (collected, charged, recoverable, paid, outstanding) against the modelled statutory liability, presenting the two as separate figures that are never netted into one, with the difference and its reason shown. |
-| `R12.7` | M4 | `partial` ⟵ | Per closing period, a register of the financial data the accountant needs and does not have — each entry naming what is missing, the records or sub-period it affects, who it is requested from, its due date and its status — where an unanswered blocking entry holds readiness back instead of being counted as zero. |
+| `R12.7` | M4 | `implemented` ⟵ | Per closing period, a register of the financial data the accountant needs and does not have — each entry naming what is missing, the records or sub-period it affects, who it is requested from, its due date and its status — where an unanswered blocking entry holds readiness back instead of being counted as zero. |
 | `R12.8` | M4 | `tested` ⟵ | Surface and alert on outstanding missing-data entries and incomplete checklist items a declared lead time before the period's filing deadline, scoped to readers who hold both the closing permission and the company. |
 | `R12.9` | M4 | `verified` ⟵ | Attach supporting documents to a closing period or an individual checklist item, through the existing accepted-type gate and text extraction, with a withheld-copy response when the reader loses access to the company rather than a leak of the original filename. |
 | `R12.10` | M4 | `verified` ⟵ | Produce a tax working paper for a closing period in which every figure is declared (metric ids, dimensions, grain) rather than hand-queried, and each line carries the records behind it, the rate actually recorded, the currency basis and the conversion rate used. |
@@ -4655,17 +4641,15 @@ The owner wants one specialised centre that tells a company whether it is ready 
 
 *Notes.* Missing: BooksAudit is reachable only through app/Domain/Ai/Tools/Definitions/AuditTool.php — grep for BooksAudit finds no controller, no route in routes/api.php and no screen. Nothing binds a run to a period record, to an approval, or to a readiness state. Do not write a second check interface.
 
-**`R12.5` — M4 · `partial`**
+**`R12.5` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* The period view returns, per liquidity journal, the recorded balance, the unreconciled residual and an explicit unavailable marker for the statement comparison; a test asserting the response never reports a statement balance.
 
-*Evidence.* app/Http/Controllers/Api/V1/Legal/ClosingFiguresController.php gives, for each bank and cash journal of the books, the balance the ledger holds (app/Domain/Reporting/Statements/LiquidityJournals.php), what is not reconciled, and a comparison with the bank's statement that is unavailable with its reason, because no bank statement is mirrored. The page calls the balances the ledger's own. Seen on the running application on both clients.
+*Evidence.* The page of a closing sets what the bank's own statement says each account held at the end of every month beside what the books say it held, with the difference (app/Domain/Intelligence/Audit/StatementsBesideBooks.php, read by the rules of the audit's own check, app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php). An account without a statement is listed too, says why it has none, and is not said to agree. What is not reconciled yet stands there as before (app/Http/Controllers/Api/V1/Legal/ClosingFiguresController.php, app/Domain/Reporting/Statements/LiquidityJournals.php). What that check found open in the period holds the step that bank and cash are reconciled, and the approval of the period, until somebody explains it or two approvers accept it, and it leads to what was found (app/Domain/Legal/Closing/ChecklistRegistry.php, app/Providers/Legal/BooksLedgerReview.php). A step ticked earlier stays ticked and is shown as contradicted. Books whose statements are not kept in Odoo say so once, and nothing is held for that. Whoever may not see bank balances is told that something holds the period and not what. The package of a closing carries the same table (app/Providers/Legal/ClosingPackageTables.php). Web: components/legal/closing/ClosingStatements.vue. Phone: lib/ui/screens/legal/closing_figures.dart and lib/ui/screens/legal/closing_finding_screen.dart. The balances of the ledger were seen on the running application on both clients before the statement stood beside them. It was checked over filled data by hand. Its tests are written and not run, and nobody has seen the pages of it.
 
-*Tests.* `bank_and_cash_say_whose_figure_it_is_and_what_nobody_can_say`, `each_bank_journal_states_the_ledgers_balance_and_the_banks_statement_stands_apart_from_it`, `the balances are called the ledger\'s own, and tax recorded stands apart from what the rules give`
-
-*Remaining.* [S11.3] The closing page shows each bank account's balance in the books and what is not matched yet, and never the bank statement beside it, although statements entered in Odoo are now copied here and the financial audit compares them.
+*Tests.* `bank_and_cash_say_whose_figure_it_is_and_what_nobody_can_say`, `each_bank_journal_states_the_ledgers_balance_and_the_banks_statement_stands_apart_from_it`, `the balances are called the ledger\'s own, and tax recorded stands apart from what the rules give`, `every_account_is_shown_with_what_the_bank_and_the_books_say_of_it`, `books_without_a_statement_say_so_once_and_their_period_can_still_be_closed`, `the_statements_of_another_company_never_appear`, `an_open_finding_holds_its_step_and_the_close_until_somebody_explains_it`, `one_that_two_approvers_accepted_holds_the_step_no_longer`, `a_reader_without_the_bank_permission_is_told_that_something_holds_it_and_not_what`, `a_close_is_held_against_the_seven_checks_the_engine_began_with_and_the_banks_own_record`, `what the bank states stands beside the books, and an account without a statement says so`, `a step the books speak against leads to what was found and is not ticked`, `a check of what the business may not keep is said, and nobody waits for it`, `a step the books speak against leads to them and is not ticked`, `the statement of the bank stands beside the books, and a missing one says so`
 
 *Notes.* account.bank.statement and account.bank.statement.line are NOT among the 33 registered Odoo models (the account.* set is account, journal, move, move.line, payment, partial.reconcile, tax, tax.group, fiscal.position), so no statement data exists in the mirror at all: either a new SyncRunner step is added or the comparison is declared permanently unavailable. Raw material that does exist: AccountingEntryLine::LIQUIDITY_TYPES and journal_type in ('bank','cash') at app/Models/AccountingEntryLine.php:118, the accounting_reconciliations mirror table, and the exact disclaimer wording already written at app/Domain/Intelligence/CashFlow/Stratum.php:75 and app/Domain/Analytics/Kpi/FinanceMetrics.php:479.
 
@@ -4681,17 +4665,15 @@ The owner wants one specialised centre that tells a company whether it is ready 
 
 *Notes.* Every existing comparison is recorded-against-recorded — a document's header tax against its own tax lines, or a declared registration against what Odoo posted. There is no modelled statutory liability to reconcile against; that is owner §10's versioned rules engine, which does not exist, so this row is blocked on it. M4's acceptance requires 'recorded versus estimated tax separated'.
 
-**`R12.7` — M4 · `partial`**
+**`R12.7` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* A migration and endpoint listing missing-data entries for a period; a test asserting a period with an open blocking entry cannot reach ready; a test asserting a missing amount is never rendered as 0.
 
-*Evidence.* app/Models/ClosingBlocker.php is the register of what the accountant still needs: what it is in both languages, what it touches, who was asked, by when, and what was answered. It has no amount column, so nothing missing can be read as nought. An open one that the close cannot do without holds it. Seen on the running application on both clients.
+*Evidence.* app/Models/ClosingBlocker.php is the register of what the accountant still needs: what it is in both languages, what it touches, who was asked, by when, and what was answered. It has no amount column, so nothing missing can be read as nought. An open one that the close cannot do without holds it. Seen on the running application on both clients. It is asked of a colleague by name: of somebody who opens those books and has no other part in the period (app/Domain/Legal/Closing/InformationAsked.php). It is then work on their list with its day on the calendar, they are told of it, and they answer it themselves. One answer ends the entry and the work. A bank or a supplier is still named in words, and whoever asked is reminded of the day. What an adviser from outside asks for names the period it is for, or is tied to it by whoever prepares the close, and holds its approval until somebody answers (app/Domain/Legal/Closing/AdviceAwaited.php). Web: components/legal/closing/ClosingMissing.vue and components/legal/closing/ClosingAdvice.vue. Phone: lib/ui/screens/legal/closing_acts.dart, lib/ui/screens/legal/closing_work.dart and lib/ui/screens/legal/closing_advice.dart. What is said here of colleagues and advisers was built after the register was seen. It was checked over filled data by hand. Its tests are written and not run, and nobody has seen the pages of it.
 
-*Tests.* `an_unanswered_blocking_entry_holds_the_close_and_answering_it_releases_the_close`, `the_missing_data_register_holds_no_amount_column`, `an_entry_cannot_be_answered_without_an_answer`, `the_register_takes_both_languages_or_nothing`
-
-*Remaining.* [S11.9] 'Information asked for' on a closing takes the name of whoever has it as free text.
+*Tests.* `an_unanswered_blocking_entry_holds_the_close_and_answering_it_releases_the_close`, `the_missing_data_register_holds_no_amount_column`, `an_entry_cannot_be_answered_without_an_answer`, `the_register_takes_both_languages_or_nothing`, `what_a_colleague_is_asked_for_is_work_on_their_list_and_one_answer_ends_both`, `it_is_asked_only_of_somebody_who_opens_these_books_and_has_no_other_part_in_the_period`, `the_work_ends_with_its_answer_and_belongs_to_whoever_it_was_handed_to`, `its_day_stands_once_in_the_calendar_and_is_asked_about_to_whoever_has_to_watch_it`, `what_an_adviser_needs_for_a_close_holds_its_approval_until_somebody_answers`, `an_adviser_names_a_period_of_these_books_and_only_while_the_accounts_are_open_to_them`, `whoever_prepares_a_close_lets_it_wait_for_a_question_and_takes_back_only_their_own_word`, `a colleague is asked by name, and a bank is not asked for the same thing as well`, `whoever was asked answers for themselves, knowing what it gives up, and is offered nothing else`, `what an adviser asked for holds the period, and is answered where it was asked`, `a link to the closing of one company is read with that company in view, whichever others its entity has`, `a colleague is asked by name, and nobody else for the same thing`, `whoever was asked answers it, knowing what that gives up`, `what an adviser asked for is waited for until somebody answers`
 
 *Notes.* The Quality Center's 24 checks (app/Domain/Quality/QualityRegistry.php) answer 'is the mirror complete' — missing fields, missing historical periods, missing currency rates — not 'what does the accountant still need to close this period'. QualityRegistry cannot take a 25th check without failing two ordered-list assertions in tests/Architecture/DataQualityCoverageTest; compose legal checks through the existing injection point `new QualityCenter($legalChecks, app(QualityCache::class))` instead, reusing QualityCheck/Finding/QualityScope unchanged.
 
@@ -4924,9 +4906,9 @@ milestones.
 
 The owner asks for a centre that prepares government and financial returns and reports — fourteen named artifacts from Balance Sheet and General Ledger through VAT, corporate tax, related-party and transfer-pricing reports to audit packages and custom government reports — and exports them in seven formats (PDF, Excel, CSV, XML, JSON, XBRL, iXBRL). He insists XBRL/iXBRL be built properly, with real taxonomies, fact mapping, validation, taxonomy versions and per-authority/per-country forms, saying explicitly that merely exporting a file with an .xbrl extension is not enough. He also asks for a register of returns, submissions, amendments, acknowledgement receipts and acceptance/rejection status, and for future electronic submission through official government integrations only when they are available and after approval; the normative section adds that external submission defaults to disabled, that artifact classes (management report, accounting statement, workpaper, draft, official accepted submission) must be distinguished, and that a local draft is never submitted or accepted merely because it was exported.
 
-| `partial` | `tested` | `verified` | `externally blocked` |
+| `implemented` | `tested` | `verified` | `externally blocked` |
 |---|---|---|---|
-| 5 | 5 | 20 | 1 |
+| 6 | 5 | 19 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -4942,23 +4924,23 @@ The owner asks for a centre that prepares government and financial returns and r
 | `R13.10` | M5 | `verified` ⟵ | Produce a transfer-pricing report and workpaper per related-party transaction class — the transactions, the pricing method stated by the preparer, supporting evidence references and reviewer notes — changing no accounting figure and shifting no revenue between entities. |
 | `R13.11` | M4 | `verified` ⟵ | Assemble an annual report pack for a fiscal year bundling the balance sheet, profit and loss, cash-flow statement and the entity's governance facts into one reproducible downloadable artifact carrying its own index and provenance. |
 | `R13.12` | M4 | `verified` ⟵ | Produce an audit package for a period containing the statements, the reconciliations, the calculation traces, the approved rule versions in force and references to the underlying records, reproducible from the stored period snapshot, and carrying no audit opinion. |
-| `R13.13` | M4 | `verified` ⟵ | Render jurisdiction-specific regulatory forms from versioned form definitions (authority, country, form code, version, field list) populated from entity facts and computed figures, where every field with no mapping is rendered as explicitly unmapped rather than left blank. |
-| `R13.14` | M4 | `partial` ⟵ | Let an authorised user define a custom government report — chosen figures, grouping, period and output format — saved as a definition that is replayed under the reader's own permissions and company scope, and that becomes unrunnable with a named reason when a figure it names no longer exists. |
+| `R13.13` | M4 | `implemented` ⟵ | Render jurisdiction-specific regulatory forms from versioned form definitions (authority, country, form code, version, field list) populated from entity facts and computed figures, where every field with no mapping is rendered as explicitly unmapped rather than left blank. |
+| `R13.14` | M4 | `implemented` ⟵ | Let an authorised user define a custom government report — chosen figures, grouping, period and output format — saved as a definition that is replayed under the reader's own permissions and company scope, and that becomes unrunnable with a named reason when a figure it names no longer exists. |
 | `R13.15` | M4 | `tested` ⟵ | Render every §13 report to PDF, Excel and CSV through the single existing export writer and the single export lifecycle — row, download token, audit entry, expiry, cancellation — with no second PDF or spreadsheet library, and with a filing-grade provenance block naming the period, entity, currency, rule-pack version and taxonomy version. |
 | `R13.16` | M4 | `verified` ⟵ | Add xml and json as export formats on the shared writer, each with a declared per-report shape (an XSD or a documented JSON schema) that the generated file is validated against before the export may be marked complete. |
 | `R13.17` | M2 | `verified` ⟵ | Store taxonomies as versioned records scoped to jurisdiction and authority, holding the schema and linkbase files, the entry point, the effective dates and an approval status, so several versions of one authority's taxonomy coexist and a draft version can never be used to produce a filing. |
-| `R13.18` | M4 | `partial` ⟵ | Map each report figure to a taxonomy concept with its context (entity identifier and scheme, instant or duration period), unit, decimals or precision and sign convention, stored per taxonomy version so a mapping is never silently carried across versions. |
-| `R13.19` | M4 | `partial` ⟵ | Generate an XBRL instance document and an iXBRL document (inline, human-readable HTML with embedded facts) from the mapped facts, writing contexts, units, periods and decimals from the mapping record and inventing nothing that the mapping does not supply. |
+| `R13.18` | M4 | `implemented` ⟵ | Map each report figure to a taxonomy concept with its context (entity identifier and scheme, instant or duration period), unit, decimals or precision and sign convention, stored per taxonomy version so a mapping is never silently carried across versions. |
+| `R13.19` | M4 | `implemented` ⟵ | Generate an XBRL instance document and an iXBRL document (inline, human-readable HTML with embedded facts) from the mapped facts, writing contexts, units, periods and decimals from the mapping record and inventing nothing that the mapping does not supply. |
 | `R13.20` | M4 | `tested` ⟵ | Validate every generated instance against its taxonomy's schema and linkbases and against the authority's business rules before the artifact may be marked valid, using a maintained validator, and record the validator name, version and the full result alongside the artifact. |
 | `R13.21` | M4 | `verified` ⟵ | Add a filing register holding one row per filing obligation instance — entity, jurisdiction, authority, form, period, due date and status — with its status vocabulary declared as constants on one class, linked to the obligation it discharges and to the artifacts rendered for it. |
 | `R13.22` | M4 | `tested` ⟵ | Preserve the exact rendered bytes of every filing draft, amendment and submitted artifact for as long as the filing is retained, exempt from the 48-hour export pruner, so a filing can be re-read months later precisely as it was rendered. |
 | `R13.23` | M4 | `verified` ⟵ | Record an amendment as a new filing version naming the filing it supersedes and the reason for the amendment, keeping every earlier version and its artifact readable, so the register shows the original and each amendment rather than an overwritten row. |
 | `R13.24` | M4 | `tested` ⟵ | Bind each filing's review and approval to the exact artifact it was taken on via a content hash of the rendered bytes, recording who reviewed, who approved and when, and invalidate the approval whenever the artifact or its source snapshot changes. |
-| `R13.25` | M4 | `partial` ⟵ | Store, per submission attempt, the authority's submission or reference identifier, the acknowledgement receipt as received, the acceptance or rejection outcome with the authority's own stated reason, and the timestamp, as evidence attached to the filing and never derived from the platform's own actions. |
+| `R13.25` | M4 | `implemented` ⟵ | Store, per submission attempt, the authority's submission or reference identifier, the acknowledgement receipt as received, the acceptance or rejection outcome with the authority's own stated reason, and the timestamp, as evidence attached to the filing and never derived from the platform's own actions. |
 | `R13.26` | M4 | `verified` ⟵ | Classify every artifact this centre produces as exactly one of management report, accounting statement, workpaper, draft, or official accepted submission; carry that class on the stored row and print it on the rendered file, so a management figure can never be read as a filed statement. |
 | `R13.27` | M4 | `verified` ⟵ | Produce a §13 report only where its evidence and required mappings are complete; where they are not, answer with the named reason for each missing input, in both languages, instead of a zero, a blank or an error. |
 | `R13.28` | M4 | `verified` ⟵ | Default external submission to disabled so that under default configuration no §13 artifact can leave the platform: enabling requires a configuration flag, the legal.approve_actions permission and an explicit per-submission approval, and completing an export never changes a filing's status. |
-| `R13.29` | M4 | `partial` ⟵ | Define a connector interface for official government filing APIs — an authority endpoint record, a declared submit/poll/receipt workflow and a connection state — shipped with no live endpoint configured, so that a connector exists to be enabled rather than a submission path that is always open, and provide a working local workflow (render, validate, approve, record) with external execution disabled. |
+| `R13.29` | M4 | `implemented` ⟵ | Define a connector interface for official government filing APIs — an authority endpoint record, a declared submit/poll/receipt workflow and a connection state — shipped with no live endpoint configured, so that a connector exists to be enabled rather than a submission path that is always open, and provide a working local workflow (render, validate, approve, record) with external execution disabled. |
 | `R13.30` | M9 | `verified` ⟵ | Render the §13 filings pages as internal routes inside the single Legal & Compliance Center on web and Flutter — report catalogue, rendered draft, filing register with status, amendment history, validation result and submission evidence — in Arabic RTL and English LTR, light and dark, with no second tax or reports workspace and with existing report and export deep links still working. |
 | `R13.31` | M10 | `externally blocked` | Before a taxonomy or an authority form is listed anywhere as supported, validate representative real filings for that authority and version through the maintained validator and record the evidence; until then the taxonomy and the form are listed as not certified. |
 
@@ -5115,31 +5097,29 @@ The owner asks for a centre that prepares government and financial returns and r
 
 *Notes.* Overlaps §12's 'exportable, reproducible evidence packages including calculation traces, historical rule versions and underlying record references' — one implementation must serve both. §11 forbids claiming an audit opinion; §12 requires that reopening a period invalidates affected approvals.
 
-**`R13.13` — M4 · `verified`**
+**`R13.13` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a form-definition registry answers 'which forms exist for this authority and version' with effective dates; rendering a form whose field has no mapping marks that field 'unmapped' in both the rendered draft and the validation result, and blocks the form from being marked ready to file.
 
-*Evidence.* app/Models/LegalFormDefinition.php and app/Domain/Legal/Filings/PublishedLibrary.php keep an authority's forms, version by version, each with the days it is used for and its fields; app/Domain/Legal/Filings/FormField.php fills a field from a figure, a fact on record or an answer. One that nothing fills is marked as such in the document and in what the filing still needs, and holds it. A version is approved whole and never edited after. Seen on the running application with invented forms.
+*Evidence.* app/Models/LegalFormDefinition.php and app/Domain/Legal/Filings/PublishedLibrary.php keep an authority's forms, version by version, each with the days it is used for and its fields; app/Domain/Legal/Filings/FormField.php fills a field from a figure, a fact on record or an answer. One that nothing fills is marked as such in the document and in what the filing still needs, and holds it. A version is approved whole and never edited after. Seen on the running application with invented forms. An authority that takes a file of its own making has its layout described beside the form, version by version (app/Models/LegalFormLayout.php): app/Domain/Legal/Filings/LayoutPlace.php and app/Domain/Legal/Filings/LayoutRules.php say of an XML file, a fixed-width file or an upload sheet what stands where and how it is written. app/Domain/Legal/Filings/LayoutFill.php fills it from the filing's own figures. A value that does not fit, a character the file cannot hold or a minus nobody described stops the file and names the place, and where there is no value the layout says whether the place is left out, stays blank or stops the file: it is never written as nought. A layout is taken into use after its form and by somebody who did not write it (app/Domain/Legal/Filings/LayoutLibrary.php, app/Domain/Legal/Filings/AdoptionDecision.php), is not edited afterwards, and can be looked at before out of invented figures of which nothing is kept (app/Providers/Legal/LaidOutFilings.php). An XML file is held against the schema on record for its layout, and one that departs nowhere is still not called valid. Documents in a layout are made on both clients (components/legal/filings/MakeDocument.vue, mobile/lib/ui/screens/legal/filing_acts.dart); a layout is described on the web (pages/legal/FilingLayoutPage.vue). The layouts were called over HTTP with invented ones, and nobody has looked at their pages.
 
-*Tests.* `the_registry_says_which_forms_an_authority_has_and_from_when_each_is_used`, `an_unmapped_field_is_marked_in_the_document_and_holds_the_filing`, `a_form_is_approved_whole_and_does_not_change_afterwards`, `describing_a_form_and_approving_one_are_two_permissions`
+*Tests.* `the_registry_says_which_forms_an_authority_has_and_from_when_each_is_used`, `an_unmapped_field_is_marked_in_the_document_and_holds_the_filing`, `a_form_is_approved_whole_and_does_not_change_afterwards`, `describing_a_form_and_approving_one_are_two_permissions`, `an_amount_stands_where_and_how_the_layout_says`, `what_does_not_fit_stops_the_file_and_is_named_by_its_place`, `a_sign_of_its_own_speaks_of_the_amount_beside_it`, `what_is_repeated_is_repeated_for_what_is_there`, `a_text_that_would_be_a_formula_stops_a_sheet`, `a_layout_that_would_put_one_figure_over_another_is_refused`, `a_layout_is_taken_into_use_by_somebody_who_did_not_write_it_and_after_its_form`, `a_filing_is_written_the_way_the_authority_lays_it_out`, `an_xml_file_is_held_against_the_schema_somebody_put_on_record`, `a_file_in_an_invented_layout_is_not_sent_and_its_acceptance_proves_nothing`
 
 *Remaining.* The real layouts and field codes of an authority are an outside prerequisite. None is shipped and none is invented.
 
 *Notes.* Synthetic form definitions are fully testable in a container; the real field codes, layouts and submission schemas per authority are an external prerequisite. Reuse §6's Country Builder jurisdiction/authority registry (migration 2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php already exists) rather than a filing-only authority table.
 
-**`R13.14` — M4 · `partial`**
+**`R13.14` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a saved custom-report definition replays correctly for a second reader with that reader's narrower scope; a test asserts a definition naming a withdrawn figure answers 'unrunnable' with the reason rather than silently dropping the figure.
 
-*Evidence.* app/Domain/Reporting/CustomReport.php: the figures, what they are split by, the days and the format, kept as a definition and answered for whoever opens it with their own companies and permissions. A figure that was withdrawn stops the report and is named; one the reader may not see is not named to them. Seen on the running application on both clients.
+*Evidence.* app/Domain/Reporting/CustomReport.php: the figures, what they are split by, the days and the format, kept as a definition and answered for whoever opens it with their own companies and permissions. A figure that was withdrawn stops the report and is named; one the reader may not see is not named to them. Seen on the running application on both clients. It can be saved as XML or JSON as well as PDF, Excel and CSV. The fields follow from the question and never from the answer, each figure says whether it was measured, is an estimate or is missing and why, and app/Domain/Reporting/Files/ReportShape.php holds the written file against its schema, which has an address of its own. A question the engine could not answer says why in the file and on the screens, and does not read as a report with nothing in it. Chosen on both clients: components/legal/filings/CustomReportForm.vue, pages/legal/CustomReportPage.vue, mobile/lib/ui/screens/legal/custom_report_screen.dart.
 
-*Tests.* `a_colleague_is_answered_for_their_own_companies`, `a_figure_that_was_withdrawn_stops_the_report_and_is_named`, `a_figure_a_reader_may_not_see_is_not_named_to_them`, `the_file_is_the_same_table_and_says_it_is_a_draft`
-
-*Remaining.* [S11.10] A report somebody puts together for an authority can be saved as PDF, Excel or CSV only.
+*Tests.* `a_colleague_is_answered_for_their_own_companies`, `a_figure_that_was_withdrawn_stops_the_report_and_is_named`, `a_figure_a_reader_may_not_see_is_not_named_to_them`, `the_file_is_the_same_table_and_says_it_is_a_draft`, `a_program_is_told_which_figures_are_estimates_and_which_are_missing`, `a_report_nobody_could_answer_does_not_read_as_one_with_nothing_in_it`, `a_custom_report_says_the_state_of_each_quantity_on_the_screen_and_in_its_file`
 
 *Notes.* Reuse the existing precedents rather than a new table: SavedReport / saved_analyses, WhatIfScenario::DEFINITION_VERSION plus ScenarioDefinition::fromRow()'s revalidate-and-report mechanism (ARCHITECTURE_AND_REUSE.md:2148), and the write-time company_ids / connection_ids / required_permissions re-check on read (:1619), whose withholding message is deliberately identical whatever the reason.
 
@@ -5181,31 +5161,27 @@ The owner asks for a centre that prepares government and financial returns and r
 
 *Notes.* Nothing exists — grep for 'xbrl' across backend/, mobile/ and docs/ returns only the two gap entries in ARCHITECTURE_AND_REUSE.md (:245, :548). Placed in M2 because a published taxonomy is versioned jurisdiction knowledge with an approval gate, which is exactly M2's shape; it must use §6/§7's shared rule-approval primitive, not a taxonomy-only approval path. The taxonomy FILES themselves are an external prerequisite (see external blockers).
 
-**`R13.18` — M4 · `partial`**
+**`R13.18` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a mapping record exists per (taxonomy version, report figure, concept) with context, unit and decimals; a test asserts a figure with no mapping for the selected version blocks generation and is listed as unmapped, and that a mapping made for one version is not inherited by another.
 
-*Evidence.* app/Models/LegalTaxonomyMapping.php ties one figure to one concept of one version, with its context, unit, decimals and sign; app/Domain/Legal/Filings/TaxonomyLibrary.php refuses one the taxonomy's own files do not allow. Carrying the names over to a new version is an act somebody takes, and a figure without a name in the version used is listed and stops the document. Seen on the running application.
+*Evidence.* app/Models/LegalTaxonomyMapping.php ties one figure to one concept of one version, with its context, unit, decimals and sign; app/Domain/Legal/Filings/TaxonomyLibrary.php refuses one the taxonomy's own files do not allow. Carrying the names over to a new version is an act somebody takes, and a figure without a name in the version used is listed and stops the document. Seen on the running application. Every line of the balance sheet, of profit and loss and of the cash flow can be named, for the period and for the year before, by the key the statement gives it (app/Providers/Legal/BooksFilingFigures.php): the figure is read from the statement and never worked out again. A figure can have one name for each part of a breakdown the taxonomy itself defines (app/Domain/Legal/Filings/TaxonomyDimensions.php), and only for a part it allows. An amount somebody types can take a concept for money (app/Domain/Legal/Filings/TypedAnswers.php). Chosen in components/legal/filings/ConceptForm.vue. A breakdown whose parts are typed values and not a list cannot be named, and the page says so.
 
-*Tests.* `a_figure_without_a_name_in_this_version_is_listed_and_stops_the_document`, `a_mapping_has_to_fit_what_the_taxonomy_declares`, `a figure is given one of the names its own kind can have, and the rest is carried over`
-
-*Remaining.* [S11.2] Annual accounts filed as XBRL or iXBRL, or on an authority's form, can carry eight totals only
+*Tests.* `a_figure_without_a_name_in_this_version_is_listed_and_stops_the_document`, `a_mapping_has_to_fit_what_the_taxonomy_declares`, `a figure is given one of the names its own kind can have, and the rest is carried over`, `a_form_takes_a_line_of_a_statement_as_the_statement_gives_it`, `a_concept_is_broken_down_as_the_definition_links_state`, `only_what_the_taxonomy_allows_can_be_said`
 
 *Notes.* The owner names Mapping as its own requirement alongside Taxonomies and Validation. Sign convention matters: the spec requires exact decimal arithmetic, and the repository's convention is BigDecimal money with per-currency scale (see the migration 'convert money without a division postgres chooses the scale of').
 
-**`R13.19` — M4 · `partial`**
+**`R13.19` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* xbrl and ixbrl appear in the format vocabulary; a generated instance's facts, contexts and units correspond one-for-one with the mapping records; a test asserts the iXBRL document renders the same figures as the PDF of the same report for the same period.
 
-*Evidence.* app/Domain/Reporting/Files/XbrlDocument.php writes the instance and the readable page with the facts in it from app/Domain/Legal/Filings/InstanceFacts.php, which supplies nothing the mapping does not state. Each mapped figure is reported once, and the readable page holds the figures of the printed document.
+*Evidence.* app/Domain/Reporting/Files/XbrlDocument.php writes the instance and the readable page with the facts in it from app/Domain/Legal/Filings/InstanceFacts.php, which supplies nothing the mapping does not state. Each mapped figure is reported once, and the readable page holds the figures of the printed document. Each fact is reported for its own days and its own part (app/Domain/Legal/Filings/FilingFacts.php, app/Domain/Reporting/Files/XbrlFacts.php), so a line of the year before stands beside the one of this year. A line the statement does not have is left out and named, never stated as nought. app/Domain/Legal/Filings/InstanceCheck.php reads the finished document back and names the concept, the days and the part that are wrong.
 
-*Tests.* `an_instance_reports_each_mapped_figure_once`, `the_readable_document_holds_the_same_figures_as_the_printed_one`
-
-*Remaining.* [S11.2] Annual accounts filed as XBRL or iXBRL, or on an authority's form, can carry eight totals only
+*Tests.* `an_instance_reports_each_mapped_figure_once`, `the_readable_document_holds_the_same_figures_as_the_printed_one`, `each_line_is_reported_for_its_own_days_and_one_without_a_figure_is_left_out_and_named`, `what_is_written_for_each_part_and_each_year_is_read_back_with_nothing_wrong`, `what_is_wrong_names_the_concept_the_days_and_the_part`
 
 *Notes.* Only meaningful together with R13.20 — an unvalidated instance must never be offered or labelled as a filing. Both formats are new ReportWriter arms plus FORMATS entries, like R13.16.
 
@@ -5271,17 +5247,15 @@ The owner asks for a centre that prepares government and financial returns and r
 
 *Notes.* Must be built on the shared approval primitive M1 owes ('approval primitives'), not a filing-only workflow: §2 forbids a legal-only workflow engine and ARCHITECTURE_AND_REUSE.md:2335/:2396-2399 record that the only propose-decide state machines today are PlanningAssumptionLog over cash_flow_assumptions (one company, one amount, one date, no assignee, no stages, same user may approve their own row) and Intelligence\Reorder\DecisionLog; a third would be the clearest avoidable duplication in the inventory. The hashing primitive of the right algorithm and column width already exists (:131).
 
-**`R13.25` — M4 · `partial`**
+**`R13.25` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a submission row holds submission_reference, the receipt artifact, the outcome and the outcome reason; a test asserts the outcome can be set only from recorded authority evidence or an authorised person's manual entry marked as such, and never by an export completing or a job finishing.
 
-*Evidence.* app/Models/LegalFilingSubmission.php keeps each attempt: the authority's reference, the receipt as a file, what was decided with the authority's own reason and when, and where that was learned. app/Domain/Legal/Filings/FilingSubmissions.php is the only place a filing becomes submitted, accepted or rejected, and what somebody was only told stays marked as that. Seen on the running application on both clients.
+*Evidence.* app/Models/LegalFilingSubmission.php keeps each attempt: the authority's reference, the receipt as a file, what was decided with the authority's own reason and when, and where that was learned. app/Domain/Legal/Filings/FilingSubmissions.php is the only place a filing becomes submitted, accepted or rejected, and what somebody was only told stays marked as that. Seen on the running application on both clients. What became of a filing that was sent from here is asked of the authority's own system: by hand on both clients (components/legal/filings/FilingAuthority.vue, mobile/lib/ui/screens/legal/filing_acts.dart) and by itself, with growing pauses, while there is no decision (app/Jobs/AskAboutFiling.php, app/Console/Commands/AskAboutFilings.php). Only an acceptance or a rejection with its day, and a reason for a rejection, is recorded as the authority's. Any other answer is kept as it came for a person to read and decides nothing, silence leaves the filing where it was, and that the job ran decides nothing either. A filing that has left is written down as handed in, however long the authority's number is and in whatever letters it answered.
 
-*Tests.* `a_submission_somebody_made_is_written_down_with_its_reference_and_receipt`, `what_the_authority_decided_is_recorded_with_where_it_was_learned`, `what_somebody_was_only_told_stays_marked_as_that`, `only_a_recorded_submission_can_say_submitted`
-
-*Remaining.* [S11.11] Once a filing was sent from the platform, nobody can ask the authority's system what became of it.
+*Tests.* `a_submission_somebody_made_is_written_down_with_its_reference_and_receipt`, `what_the_authority_decided_is_recorded_with_where_it_was_learned`, `what_somebody_was_only_told_stays_marked_as_that`, `only_a_recorded_submission_can_say_submitted`, `this_platform_asks_by_itself_after_growing_pauses_until_there_is_a_decision`, `an_answer_that_is_no_decision_is_kept_as_it_came_and_a_person_reads_it`, `an_answer_nobody_can_read_is_told_once_to_whoever_can_record_what_it_says`, `an_answer_this_database_cannot_take_whole_still_says_that_the_filing_left`, `silence_is_told_and_leaves_the_filing_where_it_was`, `only_whoever_may_send_a_filing_asks_about_one_and_elsewhere_it_does_not_exist`, `two_pieces_of_work_ask_once_and_one_for_another_entity_asks_nothing`
 
 *Notes.* Manual entry is the normal path while electronic submission is disabled: a filer who files on an authority portal records the reference and uploads the receipt. Receipt uploads need the document intake of §22 — note that image files are currently refused outright at the door with reason no_text_recognition (ARCHITECTURE_AND_REUSE.md:61-63), so a photographed receipt cannot be ingested until that list changes.
 
@@ -5321,17 +5295,15 @@ The owner asks for a centre that prepares government and financial returns and r
 
 *Notes.* The permission key already exists and is catalogued: Permissions::LEGAL_APPROVE_ACTIONS = 'legal.approve_actions' at app/Domain/Access/Permissions.php:416, catalogued at :569 as 'Approve an act with an effect outside this platform: a filing, a submission, a correspondence. Nothing leaves without it', and migration 2026_12_30_090000_the_eleven_legal_permissions_on_a_live_database.php puts the key on a deployed database. The flag, the refusal path and the payload-bound approval binding are not built. §35: 'A local draft is never submitted or accepted merely because it was exported.'
 
-**`R13.29` — M4 · `partial`**
+**`R13.29` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a connector registry lists authorities with state 'no verified endpoint'; a test asserts no connector can make an outbound request without a verified endpoint record, a host approval and an explicit approval, and that a mock connector exercises the entire local workflow with no network access.
 
-*Evidence.* app/Domain/Legal/Filings/FilingConnector.php is what a connection to an authority has to do, app/Domain/Legal/Filings/FilingConnectors.php lists them (none is shipped) and app/Domain/Legal/Filings/FilingEndpoints.php keeps the addresses, each confirmed with where that was seen and allowed separately. The whole of the local work runs without one, and a stand-in connection takes a filing all the way in the tests with no network. No answer is not a submission. Seen on the running application: every authority with how far a connection has come.
+*Evidence.* app/Domain/Legal/Filings/FilingConnector.php is what a connection to an authority has to do, app/Domain/Legal/Filings/FilingConnectors.php lists them (none is shipped) and app/Domain/Legal/Filings/FilingEndpoints.php keeps the addresses, each confirmed with where that was seen and allowed separately. The whole of the local work runs without one, and a stand-in connection takes a filing all the way in the tests with no network. No answer is not a submission. Seen on the running application: every authority with how far a connection has come. A connection also answers what became of a filing (app/Domain/Legal/Filings/FilingConnector.php), and is asked only about one that was sent through it (app/Domain/Legal/Filings/SubmissionGate.php). As shipped there is none, so neither client offers to ask and the job asks nothing.
 
-*Tests.* `every_authority_is_listed_with_how_far_a_connection_has_come`, `a_filing_goes_out_once_on_an_approval_of_its_own`, `no_answer_is_not_a_submission`, `as_shipped_every_way_of_sending_refuses_and_says_why`
-
-*Remaining.* [S11.11] Once a filing was sent from the platform, nobody can ask the authority's system what became of it.
+*Tests.* `every_authority_is_listed_with_how_far_a_connection_has_come`, `a_filing_goes_out_once_on_an_approval_of_its_own`, `no_answer_is_not_a_submission`, `as_shipped_every_way_of_sending_refuses_and_says_why`, `without_a_connection_nothing_is_offered_and_nothing_is_asked`, `one_that_was_handed_in_by_hand_is_not_asked_about`, `it_is_asked_only_through_the_connection_it_was_sent_through`, `a_register_that_is_off_is_not_worked_on_and_still_hears_what_is_asked`
 
 *Notes.* Reuse the existing outbound precedents rather than inventing one: HostGuard's SSRF guard with request-time DNS re-resolution plus per-connection HostApprovals and the odoo_host_approvals row (app/Domain/Odoo/Support/HostGuard.php, app/Domain/Odoo/HostApprovals.php), and AiProvider's approved_at/approved_by with OutboundPolicy's fail-closed ceiling (an unknown ceiling refuses outright, nothing is silently downgraded). tests/Architecture/LayeringTest.php restricts which layers may make an outbound request, so the connector needs its own row in ModuleBoundaryTest::BOUNDARIES and in the ARCHITECTURE.md §2 table. Actually enabling a connector against a real authority is externally blocked — see external blockers.
 
@@ -5396,9 +5368,9 @@ milestones.
 
 The owner requires that compliance stop at no single country: every transaction must be analysed against the company's country, the customer's country, the country where the service is supplied, the product/service type, the place of storage and supply, B2B vs B2C, digital services, and import/export — and then against the whole intercompany/related-party set (transfer pricing, intercompany loans, shared expenses, management fees, royalties, dividends, double taxation, permanent establishment, tax treaties), with the contracts, invoices, documents and settlements between the companies followed. The normative English section adds the governing constraints: determinations come from verified transaction facts and dated approved rules, uncertain legal interpretations are review-required, records and contracts may be linked across two companies only through a specific authorised intercompany relationship held by a viewer with access to both sides, and transfer-pricing workpapers and reconciliation must produce evidence without touching the accounting or shifting revenue. Legal liability stays attributed per entity even when a group comparison is on screen.
 
-| `partial` | `verified` |
-|---|---|
-| 3 | 21 |
+| `partial` | `implemented` | `verified` |
+|---|---|---|
+| 2 | 1 | 21 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -5424,7 +5396,7 @@ The owner requires that compliance stop at no single country: every transaction 
 | `R14.20` | M5 | `verified` ⟵ | Store every cross-border/intercompany determination with a reproducible trace — the ids of the facts used, the rule and treaty version ids, the as-of date and the engine version — such that recomputing from the same stored inputs yields the same answer, and a later change to a source version is visible as a new determination rather than a silent rewrite of the old one. |
 | `R14.21` | M5 | `verified` ⟵ | Keep legal liability attributed to a single entity in every group or cross-entity view: each obligation, liability, determination and finding names the one entity that owes it, no group-level liability figure is published that erases that attribution, and a combined reading continues to disclose that it is management aggregation and not consolidation. |
 | `R14.22` | M5 | `verified` ⟵ | Feed cross-border determinations into the shared obligation lifecycle, so that a registration, filing or reporting duty found in a jurisdiction other than the country of incorporation becomes an obligation with status, evidence, calendar entry and alerts in the one obligation engine — not a list local to the cross-border module. |
-| `R14.23` | M7 | `partial` ⟵ | Link the contracts, invoices, documents and settlement records that evidence an intercompany arrangement to that arrangement's record, with each attachment re-authorised against the reader's current companies, connections and permissions on every read, and with no counterparty-side document reachable by a viewer who holds only one side. |
+| `R14.23` | M7 | `implemented` ⟵ | Link the contracts, invoices, documents and settlement records that evidence an intercompany arrangement to that arrangement's record, with each attachment re-authorised against the reader's current companies, connections and permissions on every read, and with no counterparty-side document reachable by a viewer who holds only one side. |
 | `R14.24` | M9 | `verified` ⟵ | Render the cross-border and intercompany screens as internal pages of the single Legal & Compliance Center — nexus analysis per transaction and period, related-party register, intercompany relationships and their reconciliation, transfer-pricing workpapers, permanent-establishment status — in Arabic RTL and English LTR, light and dark, with the shared six-state block (loading/empty/error/forbidden/offline) and web/Flutter parity, adding no new main sidebar entry. |
 
 <details>
@@ -5696,17 +5668,15 @@ The owner requires that compliance stop at no single country: every transaction 
 
 *Notes.* This is the owner's headline sentence ('compliance is not confined to the country of incorporation only') expressed as behaviour. Depends on M3's applicability engine. §2/§35 forbid a parallel system, so the obligation must be created through the shared engine; the existing registration evidence to reconcile against is fiscal_positions.foreign_vat (database/migrations/2026_12_14_100000_create_tax_tables.php:137, read by app/Domain/Tax/TaxConsistency.php:173-174 and described in app/Models/FiscalPosition.php as the mirror's only evidence of a foreign registration).
 
-**`R14.23` — M7 · `partial`**
+**`R14.23` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* An arrangement renders its evidence list with mirrored invoices and uploaded documents side by side; test `an_intercompany_document_is_withheld_when_the_relationship_is_revoked` asserts revocation takes effect on the next read, and the withheld response keeps its shape and drops its content.
 
-*Evidence.* app/Domain/Legal/CrossBorder/ArrangementEvidence.php lists the invoices, contracts, documents and settlements behind an arrangement side by side, each asked for again on every read with this reader's companies, accounts and permissions. The other side's papers keep their place and lose their content once the relationship is revoked or for whoever holds one side. Seen on the running application.
+*Evidence.* app/Domain/Legal/CrossBorder/ArrangementEvidence.php lists the invoices, contracts, documents and settlements behind an arrangement side by side, each asked for again on every read with this reader's companies, accounts and permissions. The other side's papers keep their place and lose their content once the relationship is revoked or for whoever holds one side. Seen on the running application. The last day of an agreement between related parties and the day a dividend is payable stand in the one calendar of both clients: app/Domain/Legal/Calendar/Dates/AgreementDates.php and DividendDates.php beside it. app/Providers/Legal/DatedNotices.php tells of an agreement before its last day and once after it, without its name, and asks about a dividend again until all of it is on record as paid. A day that was over before it was recorded is neither missed nor told of.
 
-*Tests.* `invoices_and_documents_stand_side_by_side`, `an_intercompany_document_is_withheld_when_the_relationship_is_revoked`, `a_reader_who_holds_one_side_sees_the_same_withheld_row`, `what_the_other_side_did_with_somebody_else_cannot_be_attached`
-
-*Remaining.* [S11.6] The calendar page says 'Every date on record', and two kinds of date between companies are not in it
+*Tests.* `invoices_and_documents_stand_side_by_side`, `an_intercompany_document_is_withheld_when_the_relationship_is_revoked`, `a_reader_who_holds_one_side_sees_the_same_withheld_row`, `what_the_other_side_did_with_somebody_else_cannot_be_attached`, `an_agreement_is_told_of_before_its_last_day_and_once_after_it_and_never_by_its_name`, `a_dividend_stays_open_past_its_day_until_all_of_it_is_on_record_as_paid`, `a_dividend_whose_day_was_over_when_it_was_put_on_record_is_neither_missed_nor_told_of`, `the_days_of_a_company_out_of_reach_are_neither_shown_nor_told_of_here`
 
 *Notes.* The document half is M7's to build; the hooks already exist — the file intake pipeline, SHA-256 content hash, authenticated download with live-scope re-authorisation and the allowlist-shaped withholding response (docs/v4/ARCHITECTURE_AND_REUSE.md:37-163 over app/Domain/Ai/Attachments/ and app/Models/AiAttachment.php). Invoices and payments are already mirrored; no contract entity exists (SubscriptionPlan is the Odoo subscription mirror, not a contract record).
 
@@ -5756,14 +5726,14 @@ milestones.
 
 The owner asks that compliance profiles vary by what a company actually does, not only by the country it sits in, and names thirteen activities (SaaS/subscriptions, software, e-commerce, retail & wholesale, cosmetics, food supplements, general trading, import & export, hosting & data centres, mobile applications, logistics & delivery, digital services, professional services). One company must be able to hold several of those at once, and the obligations the activities produce must be merged without duplication. The normative English section binds this to the existing V3 business-profile machinery rather than a parallel system: add legal compliance activity tags to it, resolve rule applicability from the entity's actual verified activity and market (never from the cosmetic dashboard profile), deduplicate overlapping obligations with explicit rule provenance and exceptions, never treat merely similar rules as identical without human review, and leave every other business-profile behaviour intact.
 
-| `partial` | `tested` | `verified` |
+| `implemented` | `tested` | `verified` |
 |---|---|---|
 | 3 | 9 | 6 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R15.1` | M1 | `verified` ⟵ | Extend ActivityRegistry so every one of the thirteen activities owner §15 names is a selectable key — adding cosmetics, food supplements, import/export, hosting & data centres, mobile applications, logistics & delivery and digital services alongside the existing trading, retail, wholesale, ecommerce, services, saas and software — in the one registry, with no second activity table. |
-| `R15.2` | M5 | `partial` ⟵ | Give BusinessActivity its legal dimension on the same declaration it already uses for metric groups, sections, dimensions and bilingual terminology: each activity declares the Legal Center sections it opens, the obligation families it implies and its legal terminology — not a parallel industry-profile registry or table. |
+| `R15.2` | M5 | `implemented` ⟵ | Give BusinessActivity its legal dimension on the same declaration it already uses for metric groups, sections, dimensions and bilingual terminology: each activity declares the Legal Center sections it opens, the obligation families it implies and its legal terminology — not a parallel industry-profile registry or table. |
 | `R15.3` | M1 | `verified` ⟵ | Record each legal entity's activities as dated legal_entity_facts rows under declared fact keys that keep licensed activity and actual activity apart, each carrying provenance (observed / asserted / ai_proposed / verified), effective_from/effective_to and a separate recorded_at system clock. |
 | `R15.4` | M1 | `verified` ⟵ | Record the markets an entity actually sells into — customer and supply countries, sub-jurisdictions — as dated facts distinct from the entity's own country of registration, so applicability can key on activity multiplied by market rather than on country alone. |
 | `R15.5` | M1 | `verified` ⟵ | One company and one legal entity may each hold several activities at once, stored as a set with no permanent binding to a preset, and a multi-company or multi-entity scope resolves to the union of its members' activities with each applicable obligation attributable to the activity that produced it. |
@@ -5777,8 +5747,8 @@ The owner asks that compliance profiles vary by what a company actually does, no
 | `R15.13` | M5 | `tested` ⟵ | An entity with several activities operating in several jurisdictions resolves to a per-(jurisdiction, activity) applicability matrix, scoped so a reader sees only the legal entities their existing company and connection access reaches. |
 | `R15.14` | M2 | `verified` ⟵ | Publish a coverage matrix per activity multiplied by jurisdiction showing whether researched, officially sourced and approved rules exist for that pair, so an activity being selectable is never reported as an activity being covered or certified. |
 | `R15.15` | M1 | `tested` ⟵ | Every approved V3 business-profile behaviour survives the extension: a profile narrows and never widens, relevance is not permission, an unclassified company still sees everything, no sync writes the profile, and the terminology, dashboard-template and budget-scope wiring keep working. |
-| `R15.16` | M9 | `partial` ⟵ | An Industry Compliance view inside the single Legal & Compliance Center (the 'Industry, product & technology compliance' group of spec section 3) renders each of the entity's activities with its obligations, contributing rules, deduplicated merges, exceptions and coverage status, in Arabic RTL and English, light and dark, without creating a second tax or legal workspace. |
-| `R15.17` | M9 | `partial` ⟵ | The Flutter client shows the same industry compliance view for the same scope from the same API payload, using the shared terminology registry rather than a second word table, with Arabic RTL parity. |
+| `R15.16` | M9 | `implemented` ⟵ | An Industry Compliance view inside the single Legal & Compliance Center (the 'Industry, product & technology compliance' group of spec section 3) renders each of the entity's activities with its obligations, contributing rules, deduplicated merges, exceptions and coverage status, in Arabic RTL and English, light and dark, without creating a second tax or legal workspace. |
+| `R15.17` | M9 | `implemented` ⟵ | The Flutter client shows the same industry compliance view for the same scope from the same API payload, using the shared terminology registry rather than a second word table, with Arabic RTL parity. |
 | `R15.18` | M5 | `tested` ⟵ | Reclassifying an entity's activity supersedes rather than overwrites: the prior activity fact is closed with effective_to, a new row opens, superseded_by_id chains them, and obligations already generated or filed under the prior classification stay resolvable against the facts that were effective then. |
 
 <details>
@@ -5796,17 +5766,15 @@ The owner asks that compliance profiles vary by what a company actually does, no
 
 *Notes.* Six owner activities already map to existing keys (saas, software, ecommerce, retail+wholesale, trading, and `services` loosely for Professional Services); seven have no key at all. ActivityRegistryTest::the_nine_profiles_section_fifteen_names_are_all_offered is pinned to V3 §15's nine and must be rewritten rather than deleted, and each new key must name real MetricRegistry / DimensionRegistry / AgentRegistry ids or that suite fails by design.
 
-**`R15.2` — M5 · `partial`**
+**`R15.2` — M5 · `implemented`**
 
 > Moved from `planned` (M5).
 
 *Acceptance.* BusinessActivity::toArray() publishes legal_sections and obligation_families, and an architecture test resolves every obligation family named against the obligation-type catalogue and every legal section against the Legal Center route table, failing on an unknown id exactly as ActivityRegistryTest does for metrics.
 
-*Evidence.* app/Domain/Business/Profiles/BusinessActivity.php carries obligation families, legal pages and legal words on the one declaration beside the metrics; app/Domain/Business/Profiles/ActivityRegistry.php fills the families and the pages for every activity, and the pages named are ones the center draws.
+*Evidence.* app/Domain/Business/Profiles/BusinessActivity.php carries obligation families, legal pages and legal words on the one declaration beside the metrics; app/Domain/Business/Profiles/ActivityRegistry.php fills the families and the pages for every activity, and the pages named are ones the center draws. Both are read: the list of activities on both clients shows for each what the law usually asks about in that trade, as subjects to research and never as duties, with the places where an approved rule speaks on each and those where none does, and the pages of the center it opens (app/Http/Controllers/Api/V1/Legal/LegalIndustryController.php, components/legal/industries/ActivityRows.vue, mobile/lib/ui/screens/legal/activity_screen.dart). The officer takes the same subjects as what to have read and looked for (app/Providers/Legal/SubjectsOfActivities.php).
 
 *Tests.* `every_obligation_family_named_is_one_an_obligation_can_actually_carry`, `every_legal_section_named_is_a_module_the_legal_center_draws`, `an_activity_opens_the_pages_that_answer_for_what_it_deals_in`, `no_activity_names_a_legal_word_the_clients_cannot_resolve`
-
-*Remaining.* [S11.4] What the law usually asks about for each activity (sector rules, licensing, customs, data protection and so on) is declared for every activity and sent by the server with each one, and neither client shows it.
 
 *Notes.* docs/v4/ARCHITECTURE_AND_REUSE.md:2176 is explicit that V4 §15 extends this class, not a new table. Depends on an obligation-type catalogue (M2/M3) existing to resolve against. Any new legal terminology key must extend mobile `kTermKeys` and the server registry together (ARCHITECTURE_AND_REUSE.md:4150), never a second word table.
 
@@ -5966,31 +5934,27 @@ The owner asks that compliance profiles vary by what a company actually does, no
 
 *Notes.* The guards cover the eight V3 keys only, and nothing has been re-proven against a V4 extension because none has been written. terminologyCoverage.test.mjs compares the term call sites to a frozen table and fails until that table and docs/v3/BUSINESS_PROFILES.md section 8 are updated together. docs/v3/BUSINESS_PROFILES.md section 9 also records what V3 deliberately left unbuilt (no client reads the declared `sections`, no profile-aware insights, no default reports per profile) — V4 must not report those as finished.
 
-**`R15.16` — M9 · `partial`**
+**`R15.16` — M9 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A route under the one legal main entry renders the activity list and its obligation families for a scoped entity in both locales and both themes, and resources/js/router.test.mjs asserts there is still exactly one legal main navigation entry.
 
-*Evidence.* resources/js/pages/legal/IndustriesPage.vue and resources/js/pages/legal/IndustryCoveragePage.vue, inside the one legal center: what each activity and market asks for, the rule that says so with its version, duties that several rules ask for counted once, exemptions beside what they let off, and what nobody researched. resources/js/lib/layout.test.mjs holds the menu to one legal entry. Looked at in Arabic and English, light and dark, on a desk and at a phone's width.
+*Evidence.* resources/js/pages/legal/IndustriesPage.vue and resources/js/pages/legal/IndustryCoveragePage.vue, inside the one legal center: what each activity and market asks for, the rule that says so with its version, duties that several rules ask for counted once, exemptions beside what they let off, and what nobody researched. resources/js/lib/layout.test.mjs holds the menu to one legal entry. Looked at in Arabic and English, light and dark, on a desk and at a phone's width. Since then each activity also names the subjects the law usually asks about in its trade, set apart from requirements and said to be worth researching (resources/js/components/legal/industries/ActivityRows.vue). That part has not been looked at.
 
 *Tests.* `a requirement names the activity that brings it and every rule that asks for it, and is counted once`, `an exemption stands beside the requirement it lets off, and says when it ended`, `both pages read in Arabic, with their figures where they were written`, `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`
 
-*Remaining.* [S11.4] What the law usually asks about for each activity (sector rules, licensing, customs, data protection and so on) is declared for every activity and sent by the server with each one, and neither client shows it.
-
 *Notes.* No web UI exists even for the V3 profile: grep -i profile over backend/resources/js/pages/admin/CompaniesPage.vue returns nothing and backend/resources/js/router.js has no legal route — the profile is reachable only through CompanyAdminController's two endpoints. Read the premier-ui-excellence skill before building the screen.
 
-**`R15.17` — M9 · `partial`**
+**`R15.17` — M9 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A widget test renders the activity-and-obligation view from a fixture of the same API payload the web consumes, and the section 15 row of the parity matrix lists web and mobile as both present.
 
-*Evidence.* mobile/lib/ui/screens/legal/industries_screen.dart and mobile/lib/ui/screens/legal/industry_coverage_screen.dart read the same answers as the web, with the same words and the same acts, inside the shared frame of the center. Looked at from the running application in Arabic and English, light and dark, and at one and a half times the text. Real devices are the owner's to provide, and the parity matrix is the lead architect's document.
+*Evidence.* mobile/lib/ui/screens/legal/industries_screen.dart and mobile/lib/ui/screens/legal/industry_coverage_screen.dart read the same answers as the web, with the same words and the same acts, inside the shared frame of the center. Looked at from the running application in Arabic and English, light and dark, and at one and a half times the text. Real devices are the owner's to provide, and the parity matrix is the lead architect's document. Since then the phone names the same subjects of each activity from the same answer (mobile/lib/ui/screens/legal/activity_screen.dart). That part has not been looked at.
 
 *Tests.* `a requirement names what brings it and every rule that asks for it, and counts once`, `a record is confirmed with what it was checked against, and ended on its last day`, `one activity is read across every country`, `names every page and every group in both languages`, `every English key has an Arabic sentence`
-
-*Remaining.* [S11.4] What the law usually asks about for each activity (sector rules, licensing, customs, data protection and so on) is declared for every activity and sent by the server with each one, and neither client shows it.
 
 *Notes.* Mobile terminology must route through widget.auth.terminology.term(...) as mobile/lib/ui/screens/shell_screen.dart:178-190 does, extending kTermKeys in mobile/lib/state/terminology.dart and the server registry together (ARCHITECTURE_AND_REUSE.md:4150). Real-device verification stays a section 33 external prerequisite.
 
@@ -6747,48 +6711,48 @@ milestones.
 
 Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle inside the Legal Center: pre-incorporation country study, incorporation, government registrations, bank-account opening, licences and activities, shareholders and ownership, UBO, capital, management resolutions, delegations, authorized signatories, partner meetings, dividend distributions, company amendments, branch opening, expansion, mergers and acquisitions when needed, and liquidation with deregistration — plus a preserved dated history of every amendment, decision, ownership change and document. The normative English section adds the limits: a local governance workflow or draft resolution never legally incorporates, authorizes, transfers ownership or dissolves a company; every act needs versioned supporting documents, a legal approval gate and proof of external registration; prior company records and authority changes must be preserved historically. The M1 identity layer this section builds on already landed in this repository (legal_entities with its lifecycle statuses, dated legal facts including shareholder/UBO/director/licence keys, establishments, registrations, LegalEntityScope/Context and eleven legal permissions), so the bulk of §18 is the governance-act layer above it — resolutions, meetings, delegations, signatory authority, capital, dividends, amendments, M&A, liquidation process — none of which exists, along with every route and screen.
 
-| `partial` | `implemented` | `tested` | `verified` |
-|---|---|---|---|
-| 8 | 1 | 4 | 10 |
+| `implemented` | `tested` | `verified` |
+|---|---|---|
+| 10 | 4 | 9 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R18.1` | M5 | `partial` | Record every corporate lifecycle transition of a legal entity (planning, incorporation, active, dormant/suspended, liquidating, dissolved) as an append-only dated and attributed event row rather than by overwriting the current status, so the entity's lifecycle is replayable as of any past date. |
+| `R18.1` | M5 | `implemented` ⟵ | Record every corporate lifecycle transition of a legal entity (planning, incorporation, active, dormant/suspended, liquidating, dissolved) as an append-only dated and attributed event row rather than by overwriting the current status, so the entity's lifecycle is replayable as of any past date. |
 | `R18.2` | M5 | `tested` ⟵ | Let a legal entity of kind 'planned' carry a dated pre-incorporation study record (target jurisdiction, entity form, foreign-ownership constraint, estimated formation cost with currency and as-of date, source references, open unknowns) without creating or modifying any registered entity. |
 | `R18.3` | M5 | `verified` ⟵ | Provide an incorporation case for a planned entity with ordered stages (name reservation, constitutional documents, capital deposit, commercial registration, licence, tax registration, bank opening), each with owner, due date, status and evidence, where promoting the entity to registered requires a recorded proof-of-external-registration document and a recorded approval. |
 | `R18.4` | M5 | `verified` ⟵ | Maintain each government registration of an entity (authority, kind including commercial licence / VAT / corporate tax / withholding / payroll / customs, number, status pending\|active\|suspended\|deregistered\|expired, registered and effective dates, filing cycle) behind scoped read and write endpoints, and render a registration whose filing cycle has not been researched as unknown rather than as annual. |
-| `R18.5` | M5 | `partial` | Track bank-account opening as its own governance step (target bank, jurisdiction, required-document checklist, status requested\|in_review\|opened\|refused, dates, refusal reason), kept separate from the masked bank_account fact that records an account once it exists. |
+| `R18.5` | M5 | `implemented` ⟵ | Track bank-account opening as its own governance step (target bank, jurisdiction, required-document checklist, status requested\|in_review\|opened\|refused, dates, refusal reason), kept separate from the masked bank_account fact that records an account once it exists. |
 | `R18.6` | M5 | `verified` ⟵ | Maintain licensed activities, actual activities, licences and certificates as dated facts with authority, number, issue and expiry dates, distinguish licensed from actually-performed activity, and raise a renewal obligation plus an alert through the shared obligation and notification funnels when a licence approaches expiry. |
-| `R18.7` | M1 | `partial` | Store shareholders as dated facts (name, percentage, share class, optional identifier and country), expose an as-of reader that returns the ownership table effective on a given date from effective_from/effective_to and the supersede chain, and validate with exact decimal arithmetic that percentages per share class on any one date do not exceed 100. |
+| `R18.7` | M1 | `implemented` ⟵ | Store shareholders as dated facts (name, percentage, share class, optional identifier and country), expose an as-of reader that returns the ownership table effective on a given date from effective_from/effective_to and the supersede chain, and validate with exact decimal arithmetic that percentages per share class on any one date do not exceed 100. |
 | `R18.8` | M5 | `verified` ⟵ | Record a share or ownership transfer as a governance act that closes the transferor's shareholding row and opens the transferee's with the same legal effective date, carries supporting evidence and an approval, and never deletes or rewrites the prior rows. |
-| `R18.9` | M1 | `partial` | Maintain ultimate beneficial owners as dated facts with name, percentage, nationality, identifier and basis of control, and mask every UBO value — together with bank-account and advisor values — from any reader holding legal.view without legal.view_sensitive_parties. |
-| `R18.10` | M5 | `partial` ⟵ | Record authorised, issued and paid-up capital per entity and per share class as dated amounts in the entity's functional currency using exact decimal arithmetic, and record each capital change (increase, reduction, new class) as a dated event linked to the resolution that decided it. |
+| `R18.9` | M1 | `implemented` ⟵ | Maintain ultimate beneficial owners as dated facts with name, percentage, nationality, identifier and basis of control, and mask every UBO value — together with bank-account and advisor values — from any reader holding legal.view without legal.view_sensitive_parties. |
+| `R18.10` | M5 | `implemented` ⟵ | Record authorised, issued and paid-up capital per entity and per share class as dated amounts in the entity's functional currency using exact decimal arithmetic, and record each capital change (increase, reduction, new class) as a dated event linked to the resolution that decided it. |
 | `R18.11` | M5 | `verified` ⟵ | Provide corporate resolutions with a draft to proposed to approved to superseded lifecycle over a frozen payload, carrying subject, decision text in Arabic and English, decision date, signatories, attachments, and an explicit bilingual marker that the resolution has no legal effect until externally registered where registration is required. |
 | `R18.12` | M5 | `verified` ⟵ | Record shareholder and partner meetings with type (ordinary, extraordinary, board), notice date, agenda, attendance with represented ownership, quorum outcome, minutes document and the resolutions passed. |
-| `R18.13` | M5 | `partial` ⟵ | Record delegations of authority — delegator, delegate, scope of powers, monetary or transactional limit with currency, start and end date, governing resolution, revocation date and reason — and answer which delegations were in force on any given date. |
-| `R18.14` | M5 | `verified` ⟵ | Maintain authorized signatories per entity with role, signing authority and monetary limits, joint-or-sole basis, appointing resolution, specimen or evidence reference and effective dates, so the signatories valid on any past date can be produced. |
-| `R18.15` | M5 | `partial` ⟵ | Record constitutional amendments (name, entity form, capital, activities, registered address, articles) with a before and after snapshot of the changed fields, the deciding resolution, the filing reference and proof of external registration, applying the change to the entity only once the proof is recorded. |
+| `R18.13` | M5 | `implemented` ⟵ | Record delegations of authority — delegator, delegate, scope of powers, monetary or transactional limit with currency, start and end date, governing resolution, revocation date and reason — and answer which delegations were in force on any given date. |
+| `R18.14` | M5 | `implemented` ⟵ | Maintain authorized signatories per entity with role, signing authority and monetary limits, joint-or-sole basis, appointing resolution, specimen or evidence reference and effective dates, so the signatories valid on any past date can be produced. |
+| `R18.15` | M5 | `implemented` ⟵ | Record constitutional amendments (name, entity form, capital, activities, registered address, articles) with a before and after snapshot of the changed fields, the deciding resolution, the filing reference and proof of external registration, applying the change to the entity only once the proof is recorded. |
 | `R18.16` | M5 | `verified` ⟵ | Open and close branches, offices, warehouses, factories, retail outlets and representative offices as governance acts with jurisdiction, licence number and dates, keep a closed establishment readable, and re-evaluate the entity's applicable obligations when an establishment opens or closes in a jurisdiction. |
 | `R18.17` | M5 | `verified` ⟵ | Record an expansion decision as a lifecycle act naming the target jurisdiction, the chosen vehicle (new planned entity, branch, or registration only), the decision date and the evidence relied upon, linked to the resulting planned entity or establishment once created. |
 | `R18.18` | M5 | `verified` ⟵ | Record a merger or acquisition with its parties, structure (share purchase, asset purchase, merger by absorption), effective date, consideration with currency and date, conditions precedent, and successor/predecessor links between legal entities, preserving every predecessor record after the transaction. |
 | `R18.19` | M5 | `tested` ⟵ | Run dissolution as a staged process (resolution to liquidate, liquidator appointment, creditor and tax clearances, per-registration deregistration each with its own proof, final deregistration) where an entity may only reach status dissolved once every active registration is deregistered or explicitly excepted, with the entity's historical records still readable afterwards. |
 | `R18.20` | M5 | `tested` ⟵ | Prove structurally that no governance workflow legally incorporates, authorizes, transfers ownership or dissolves anything: every consequential governance act is approval-bound, performs no external submission by default, and writes nothing to Odoo. |
 | `R18.21` | M5 | `tested` ⟵ | Attach versioned supporting documents (constitutional documents, resolutions, minutes, powers of attorney, licences, registration and deregistration certificates) to governance records, so superseding a document keeps the prior version retrievable, and every download is authorised by legal-entity scope and written to the audit log. |
-| `R18.22` | M9 | `partial` ⟵ | Render Companies and governance as internal pages of the single Legal & Compliance Center entry: an entity list behind the unified company/entity selector, and an entity detail with a lifecycle timeline and tabs for ownership, UBO, directors and signatories, registrations, licences and activities, establishments, resolutions, meetings, delegations, capital, dividends and amendments — in Arabic RTL and English LTR, light and dark, with loading, empty, error, forbidden and unknown states. |
+| `R18.22` | M9 | `implemented` ⟵ | Render Companies and governance as internal pages of the single Legal & Compliance Center entry: an entity list behind the unified company/entity selector, and an entity detail with a lifecycle timeline and tabs for ownership, UBO, directors and signatories, registrations, licences and activities, establishments, resolutions, meetings, delegations, capital, dividends and amendments — in Arabic RTL and English LTR, light and dark, with loading, empty, error, forbidden and unknown states. |
 | `R18.23` | M9 | `implemented` ⟵ | Give the handset a read-only governance view of the selected entity (identity, lifecycle status, ownership summary, licences with expiry, signatories) in Arabic and English with both themes, or record governance editing as a documented narrow administrative web-only exception in the parity matrix. |
 
 <details>
 <summary>Acceptance and evidence for §18</summary>
 
-**`R18.1` — M5 · `partial`**
+**`R18.1` — M5 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* A legal_entity_lifecycle_events table exists carrying (legal_entity_id, from_status, to_status, effective_on, recorded_at, actor, evidence reference); a feature test asserts the status as of a past date is derivable from the log alone, and that a status write with no event row is refused.
 
-*Evidence.* legal_entity_changes is the log: what a company was and became, the day it took effect, when it was written down, by whom, the decision behind it and its document; the database lets nothing in it be changed or taken away. app/Domain/Legal/Profile/EntityOnADay.php reads the standing of any past day from it alone. A standing is never chosen from a list: it moves only with a recorded decision that names that move.
+*Evidence.* legal_entity_changes is the log: what a company was and became, the day it took effect, when it was written down, by whom, the decision behind it and its document; the database lets nothing in it be changed or taken away. app/Domain/Legal/Profile/EntityOnADay.php reads the standing of any past day from it alone. A standing is never chosen from a list: it moves only with a recorded decision that names that move. The log is read on both clients: the list of changes says what the standing was before, who changed it, when and by which decision, and pages/legal/EntityDayPage.vue and lib/ui/screens/legal/company_day_screen.dart show the standing of any past day. The day is in the address, stays in view, and nothing on the page can be changed.
 
-*Tests.* `the_standing_a_company_had_on_a_past_day_is_read_from_its_changes`, `a_company_is_not_dissolved_or_formed_by_choosing_it_from_a_list`, `the_lifecycle_moves_only_where_an_act_says_this_move`, `a_companys_life_is_told_in_order_and_what_has_no_day_is_set_apart`
-
-*Remaining.* [S16.14] The history is kept but cannot be asked.
+*Tests.* `the_standing_a_company_had_on_a_past_day_is_read_from_its_changes`, `a_company_is_not_dissolved_or_formed_by_choosing_it_from_a_list`, `the_lifecycle_moves_only_where_an_act_says_this_move`, `a_companys_life_is_told_in_order_and_what_has_no_day_is_set_apart`, `a_change_says_what_a_particular_says_now_and_what_it_said_before_in_both_languages`, `the_changes_of_a_company_are_for_who_may_see_that_company`
 
 *Notes.* Only the current status exists. No transition log, no state-machine service, no guard against an unattributed status write. Reuse App\Domain\Access\AuditLogger::logChange() (backend/app/Domain/Access/AuditLogger.php:116) for attribution instead of a governance-only audit table.
 
@@ -6832,15 +6796,15 @@ Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle in
 
 *Notes.* Schema and model only. `grep -n legal backend/routes/api.php` returns nothing — there is no route, API resource, form request or UI for registrations, and nothing turns an expiry or filing cycle into an obligation or an alert.
 
-**`R18.5` — M5 · `partial`**
+**`R18.5` — M5 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* An opening record moves through its statuses; on 'opened' the operator records a bank_account fact and a test asserts that value is masked from a reader holding legal.view without legal.view_sensitive_parties; a refused opening keeps its reason and produces no bank_account fact.
 
-*Evidence.* app/Domain/Legal/Governance/BankOpenings.php keeps a request to a bank apart from an account: which bank and where, the documents it wants and which were handed over, asked, in review, opened or refused, each with its day. Only an answer that opened one records the account, covered from a reader without the names. A refusal keeps its reason and leaves no account. Nothing calls an account likely.
+*Evidence.* app/Domain/Legal/Governance/BankOpenings.php keeps a request to a bank apart from an account: which bank and where, the documents it wants and which were handed over, asked, in review, opened or refused, each with its day. Only an answer that opened one records the account, covered from a reader without the names. A refusal keeps its reason and leaves no account. Nothing calls an account likely. On the phone lib/ui/screens/legal/bank_requests.dart shows each request with what it is for, that it is still being looked at, each paper the bank asked to see and whether and when it was sent, and why it was refused. It is entered, brought up to date and answered there as well.
 
-*Tests.* `a_request_goes_from_asked_to_opened_and_leaves_an_account_only_its_readers_can_read`, `a_refusal_keeps_its_reason_and_leaves_no_account`, `which_bank_was_asked_and_what_it_said_are_protected_everywhere_they_could_be_read`, `a request to a bank is not an account, and only an answer that opened one sends what the account is`
-
-*Remaining.* [S16.15] On the phone a request to a bank is only a line in the timeline
+*Tests.* `a_request_goes_from_asked_to_opened_and_leaves_an_account_only_its_readers_can_read`, `a_refusal_keeps_its_reason_and_leaves_no_account`, `which_bank_was_asked_and_what_it_said_are_protected_everywhere_they_could_be_read`, `a request to a bank is not an account, and only an answer that opened one sends what the account is`, `is kept with each document the bank wants`, `keeps what was handed over when another document is asked for`, `names an account only where the bank opened one, and a reason where it did not`, `is offered only to whoever may write about a bank and read its name`
 
 *Notes.* Only the end-state fact key exists; there is no opening workflow and no checklist. The masking rule is declared but applied nowhere, because no controller or resource reads legal facts yet. Must never present account opening as guaranteed.
 
@@ -6856,15 +6820,15 @@ Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle in
 
 *Notes.* Facts are storable but nothing reads them: no licensed-vs-actual divergence check, no renewal sweep command, no alert. The alert must pass through the single recipient/permission/threshold/quiet-hours/dedupe funnel described at docs/v4/ARCHITECTURE_AND_REUSE.md:3390-3400, not by writing Notification rows directly, and must carry a company_id (null means platform-wide and leaks across companies — caveat at line 3486). Obligation generation depends on the applicability engine (M3).
 
-**`R18.7` — M1 · `partial`**
+**`R18.7` — M1 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* The as-of reader returns March's holders for a March date even though the rows were entered in December (legal-effective time, not recorded time); a test asserts a set of shareholdings summing above 100% on one date is refused reporting both the total and the limit; no float type-hint or cast appears in the percentage path.
 
-*Evidence.* Shareholders are dated facts with name, share, class, number and country. The reader of a day goes by the legal dates and the chain of changes, so March is answered with March's holders though they were typed in December. Each class is its own hundred, added in exact decimals; a total past it is refused with the total and the limit, and only to a writer who may read the holdings.
+*Evidence.* Shareholders are dated facts with name, share, class, number and country. The reader of a day goes by the legal dates and the chain of changes, so March is answered with March's holders though they were typed in December. Each class is its own hundred, added in exact decimals; a total past it is refused with the total and the limit, and only to a writer who may read the holdings. Both clients ask for a day: pages/legal/EntityDayPage.vue and lib/ui/screens/legal/company_day_screen.dart list the owners of that day, class by class, and a share that was replaced says what it was before. Who stands behind an owner that is itself a company is on the phone as well (lib/ui/screens/legal/company_behind.dart): the people at the end of each path with their share, or that the path leads out of the reader's view, goes in a circle, or that nobody recorded who is behind it.
 
-*Tests.* `a_day_in_march_is_answered_with_marchs_holders_though_they_were_entered_in_december`, `holdings_past_one_hundred_on_any_day_are_refused_with_the_total_and_the_limit`, `each_class_is_its_own_hundred`, `a_writer_who_may_not_read_the_holdings_is_not_told_what_they_come_to`
-
-*Remaining.* [S16.14] The history is kept but cannot be asked. [S16.19] Who stands behind an owner that is itself a company is shown on the web only.
+*Tests.* `a_day_in_march_is_answered_with_marchs_holders_though_they_were_entered_in_december`, `holdings_past_one_hundred_on_any_day_are_refused_with_the_total_and_the_limit`, `each_class_is_its_own_hundred`, `a_writer_who_may_not_read_the_holdings_is_not_told_what_they_come_to`, `a_share_that_was_replaced_is_compared_with_the_one_before_it_and_only_for_who_may_read_owners`, `a_chain_stops_at_a_company_the_reader_may_not_open_and_at_a_circle`
 
 *Notes.* Schema and per-key value validation exist; the as-of reader, the percentage-sum validation and every endpoint are missing. This row overlaps owner §5 (also M1) deliberately — §18 restates it as the ownership history requirement. Percentage and money arithmetic must use Brick\Math\BigDecimal / App\Domain\Money\Money or tests/Architecture/FinancialEngineTest fails.
 
@@ -6880,29 +6844,27 @@ Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle in
 
 *Notes.* §18: a local governance workflow does not legally transfer ownership. The act must be labelled an internal record pending proof of external registration, and must not claim the transfer is effective in law.
 
-**`R18.9` — M1 · `partial`**
+**`R18.9` — M1 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* An API resource returns UBO values masked for a reader lacking legal.view_sensitive_parties and unmasked with it; a test asserts no serializer emits a sensitive fact value unmasked and that an undeclared fact key is treated as sensitive.
 
-*Evidence.* Beneficial owners are dated facts with share, nationality, number and what their control rests on. Every value is covered for a reader without legal.view_sensitive_parties, as bank accounts, advisers and related parties are, and the reader is told that something is covered and how much. A kind nobody declared is covered. Looked at as both readers on both clients.
+*Evidence.* Beneficial owners are dated facts with share, nationality, number and what their control rests on. Every value is covered for a reader without legal.view_sensitive_parties, as bank accounts, advisers and related parties are, and the reader is told that something is covered and how much. A kind nobody declared is covered. Looked at as both readers on both clients. lib/ui/screens/legal/company_behind.dart shows on the phone who stands behind an owner that is itself a company, as components/legal/entity/OwnershipPart.vue does on the web. It is what the register says and names no beneficial owner. A name the reader may not see keeps its place and is withheld.
 
-*Tests.* `every_page_that_lists_them_masks_them_and_keeps_its_shape`, `a_protected_value_is_in_no_log_no_trail_no_search_and_nothing_a_model_reads`, `a_reader_without_the_names_learns_that_there_are_holders_and_nothing_they_could_work_out`, `withheld owners and signatories keep their place`
-
-*Remaining.* [S16.19] Who stands behind an owner that is itself a company is shown on the web only.
+*Tests.* `every_page_that_lists_them_masks_them_and_keeps_its_shape`, `a_protected_value_is_in_no_log_no_trail_no_search_and_nothing_a_model_reads`, `a_reader_without_the_names_learns_that_there_are_holders_and_nothing_they_could_work_out`, `withheld owners and signatories keep their place`, `a_chain_stops_at_a_company_the_reader_may_not_open_and_at_a_circle`
 
 *Notes.* The rule is declared but unenforced: nothing in the HTTP layer reads legal facts, so masking has no application yet. UBO reporting thresholds are statutory and require real authoritative sources plus qualified approval (M2) before any UBO filing obligation may activate.
 
-**`R18.10` — M5 · `partial`**
+**`R18.10` — M5 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* A capital register renders current and historical figures for an entity; a test asserts the amounts flow through App\Domain\Money\Money / BigDecimal with tests/Architecture/FinancialEngineTest still passing, and that a capital change with no linked resolution is refused.
 
-*Evidence.* app/Domain/Legal/Profile/CapitalRegister.php answers authorised, issued and paid-up capital for any day, class by class, and says of each change by how much it moved and which decision it came of. Capital is held in the currency of the company's own books, in exact decimals; a changed capital with no decision on record is refused. Entered, changed and read on both clients.
+*Evidence.* app/Domain/Legal/Profile/CapitalRegister.php answers authorised, issued and paid-up capital for any day, class by class, and says of each change by how much it moved and which decision it came of. Capital is held in the currency of the company's own books, in exact decimals; a changed capital with no decision on record is refused. Entered, changed and read on both clients. Both clients show the capital of a day on the page of that day (pages/legal/EntityDayPage.vue, lib/ui/screens/legal/company_day_screen.dart), and the list of changes says of each new capital what it was before, by whom it was written down and by which decision.
 
-*Tests.* `capital_is_read_as_of_a_day_class_by_class_and_every_change_says_by_how_much`, `capital_waits_for_the_currency_the_company_keeps_its_books_in`, `what_was_asked_for_is_on_the_decision_and_is_carried_out_as_it_was_asked`
-
-*Remaining.* [S16.14] The history is kept but cannot be asked.
+*Tests.* `capital_is_read_as_of_a_day_class_by_class_and_every_change_says_by_how_much`, `capital_waits_for_the_currency_the_company_keeps_its_books_in`, `what_was_asked_for_is_on_the_decision_and_is_carried_out_as_it_was_asked`, `a_share_that_was_replaced_is_compared_with_the_one_before_it_and_only_for_who_may_read_owners`
 
 *Notes.* legal_entities.functional_currency already carries the currency. Presentation must not hit the confirmed Figures::money() null-currency TypeError recorded at docs/v4/ARCHITECTURE_AND_REUSE.md:1044 — fix it in Figures rather than working around it in the legal module. Statutory minimum capital is jurisdiction law and needs an approved rule version (M2).
 
@@ -6934,27 +6896,25 @@ Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle in
 
 *Notes.* Quorum and notice-period thresholds are statutory and must come from an approved rule version (owner §6, M2); until then the field must stay unknown, per §35 'Unknown is not compliant'. Depends on R18.7's as-of ownership reader.
 
-**`R18.13` — M5 · `partial`**
+**`R18.13` — M5 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* An as-of query returns only the delegations in force on that date; a test asserts a revoked delegation is excluded from the revocation date onward and still retrievable as history.
 
-*Evidence.* app/Domain/Legal/Governance/AuthorityRegister.php answers who could act for a company on any day: who gave it, to whom, for what, up to how much and in which currency, by which resolution, from its first day to the day before it was taken back, with the reason. One that is over stays in the history. Holding one opens nothing on this platform. Asked, approved, recorded, in force and taken back on the running application.
+*Evidence.* app/Domain/Legal/Governance/AuthorityRegister.php answers who could act for a company on any day: who gave it, to whom, for what, up to how much and in which currency, by which resolution, from its first day to the day before it was taken back, with the reason. One that is over stays in the history. Holding one opens nothing on this platform. Asked, approved, recorded, in force and taken back on the running application. Both clients ask it for a day: components/legal/governance/AuthorityRows.vue on pages/legal/EntityDayPage.vue, and lib/ui/screens/legal/company_signers.dart on company_day_screen.dart, list who could act on that day, or say that nobody is on record as able to.
 
 *Tests.* `an_authority_stands_from_its_first_day_to_the_day_before_it_was_revoked`, `a_limit_is_exact_and_says_in_which_currency`, `being_named_in_a_mandate_opens_nothing_here`, `an authority is taken back by naming it, and nothing offers to where none runs`
 
-*Remaining.* [S16.14] The history is kept but cannot be asked.
-
 *Notes.* Distinct from platform permissions: App\Domain\Access\EffectivePermissions governs who may use Premier Dash, not who may bind the company in law. Do not model one with the other, and do not let a delegation row grant any application permission.
 
-**`R18.14` — M5 · `verified`**
+**`R18.14` — M5 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* An as-of signatory list renders for a past date; a test asserts a signatory whose appointment was superseded is absent from today's list and present in the historical one, and that the limit is stored as an exact decimal amount with a currency.
 
-*Evidence.* Who signs for a company is in the same register, with the role, alone or with whom, the limit as an exact amount in its currency, the resolution that appointed them and the specimen as a document. A signatory who was replaced is off today's list and on the list of the day they signed. Names are covered from a reader who may not see them, who still learns that somebody can sign. Read on both clients.
+*Evidence.* Who signs for a company is in the same register, with the role, alone or with whom, the limit as an exact amount in its currency, the resolution that appointed them and the specimen as a document. A signatory who was replaced is off today's list and on the list of the day they signed. Names are covered from a reader who may not see them, who still learns that somebody can sign. Read on both clients. Both clients now ask it for a past day: components/legal/governance/AuthorityRows.vue on pages/legal/EntityDayPage.vue, and lib/ui/screens/legal/company_signers.dart on company_day_screen.dart. This part is new since the row was verified, and no test has been run on it.
 
 *Tests.* `it_ends_with_its_term_or_with_the_one_that_replaced_it_whichever_came_first`, `what_is_not_on_record_gives_nobody_authority`, `a_reader_who_may_not_read_names_is_told_that_somebody_can_sign_and_not_who`, `a_limit_is_exact_and_says_in_which_currency`
 
@@ -6962,17 +6922,15 @@ Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle in
 
 *Notes.* A director is not a signatory: the existing key carries no signing authority, no limit and no joint/sole basis. Choose one home — extend LegalFactKey with a 'signatory' key (the catalogue is enforced by a test, not a database CHECK, so adding one is not a migration) or add a governance table — not both. Specimen-signature verification and notarisation are physical evidence the container cannot verify.
 
-**`R18.15` — M5 · `partial`**
+**`R18.15` — M5 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* An amendment in pending_registration leaves legal_entities unchanged; recording the proof applies the change and writes an AuditLog row naming actor and before-state; a test asserts the pre-amendment values are still readable as of a date before the amendment's effective date.
 
-*Evidence.* An amendment names each part it changes, as it was and as it will be. app/Domain/Legal/Profile/RegisteredAmendments.php carries it onto the company only when the registrar's proof is recorded, from the day it was registered, all of it or none, and writes who and what. Until then the company is what it was, and a day before still reads so. A change of name, of capital and of address were registered on the running application, and one was taken back.
+*Evidence.* An amendment names each part it changes, as it was and as it will be. app/Domain/Legal/Profile/RegisteredAmendments.php carries it onto the company only when the registrar's proof is recorded, from the day it was registered, all of it or none, and writes who and what. Until then the company is what it was, and a day before still reads so. A change of name, of capital and of address were registered on the running application, and one was taken back. What each part said before is read on both clients, in the life of the company and in the list of changes, with the decision and the paper behind it, and the page of the day before shows the company as it was (components/legal/entity/ChangesSection.vue, lib/ui/screens/legal/company_changes.dart).
 
-*Tests.* `an_amendment_changes_the_company_on_the_day_it_is_registered_and_not_before`, `a_refusal_by_the_authority_changes_nothing_and_is_kept`, `all_of_it_is_applied_or_none_and_the_reason_is_said`, `a_registered_companys_name_changes_by_a_decision_the_registrar_has_recorded`
-
-*Remaining.* [S16.14] The history is kept but cannot be asked.
+*Tests.* `an_amendment_changes_the_company_on_the_day_it_is_registered_and_not_before`, `a_refusal_by_the_authority_changes_nothing_and_is_kept`, `all_of_it_is_applied_or_none_and_the_reason_is_said`, `a_registered_companys_name_changes_by_a_decision_the_registrar_has_recorded`, `a_change_says_what_a_particular_says_now_and_what_it_said_before_in_both_languages`, `the_changes_of_a_company_are_for_who_may_see_that_company`
 
 *Notes.* AuditLogger::logChange(string $action, Model $subject, array $before, ?User $actor) at backend/app/Domain/Access/AuditLogger.php:116 already captures the before-state and is the attribution mechanism to reuse; audit_logs is created by database/migrations/2026_01_01_000900_create_ops_tables.php.
 
@@ -7050,17 +7008,15 @@ Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle in
 
 *Notes.* No document table exists at all: docs/v4/ARCHITECTURE_AND_REUSE.md:1948-1950 records that the full table census over database/migrations finds no documents, files, attachments, contracts, licences or policies table. Reuse the authenticated-download pattern at backend/routes/api.php:545 but replace its `user_id === $request->user()->id` ownership test, which is the wrong shape for an entity-owned document (caveat at inventory line 147), and add the audit row that path currently omits. Do not create a second export/download lifecycle (inventory line 487). The shared evidence store is M1 foundation work (scoped storage, immutable evidence records) and the full document centre is M7.
 
-**`R18.22` — M9 · `partial`**
+**`R18.22` — M9 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* Exactly one legal main-menu entry exists; the selected entity persists across the module's internal routes; sensitive tabs are hidden or masked for a reader without legal.view_sensitive_parties; rendered screenshots of the entity detail exist in both languages and both themes.
 
-*Evidence.* /legal/entities and /legal/entities/{entity}/{part} are pages of the one legal entry: a list, and for each company its standing, identity and places, ownership, people, activities and licences, year and accounts, decisions, and its life in order, with what has no day set apart. The company is the one in the address. Protected parts keep their place and are covered. Looked at in both languages and both themes, as the owner and as a reader.
+*Evidence.* /legal/entities and /legal/entities/{entity}/{part} are pages of the one legal entry: a list, and for each company its standing, identity and places, ownership, people, activities and licences, year and accounts, decisions, and its life in order, with what has no day set apart. The company is the one in the address. Protected parts keep their place and are covered. Looked at in both languages and both themes, as the owner and as a reader. A dividend shows what each owner is due by the ownership of its record day, what an approved rule of withholding tax has held back from it, and what was paid and when: app/Domain/Legal/Governance/Dividend.php with DividendSplit.php, DividendTax.php and DividendPayments.php beside it, components/legal/governance/DividendSection.vue and lib/ui/screens/legal/decision_dividend.dart. Owners that do not come to the whole get no parts and the reason is said; a tax no rule states is unknown and never nought; a payment is written down and never made here. app/Domain/Intelligence/Audit/Checks/LoansAndDistributions.php holds each distribution in the books against the decisions on record by its day. A company has a page for any past day and a list of what its record said before.
 
-*Tests.* `a_companys_life_is_told_in_order_and_what_has_no_day_is_set_apart`, `a protected record keeps its place and its dates and gives up nothing else`, `one reason that holds for every change of standing is said once`, `what is missing is named and counted, and a part nobody filled in reads as not known`
-
-*Remaining.* [S16.16] A dividend is only a decision with one total.
+*Tests.* `a_companys_life_is_told_in_order_and_what_has_no_day_is_set_apart`, `a protected record keeps its place and its dates and gives up nothing else`, `one reason that holds for every change of standing is said once`, `what is missing is named and counted, and a part nobody filled in reads as not known`, `each_owner_is_due_the_share_they_held_on_the_record_day_and_the_parts_add_up`, `owners_that_do_not_come_to_the_whole_company_are_given_no_part_and_the_reason_is_said`, `a_decision_that_names_no_record_day_is_divided_only_where_the_owners_never_changed`, `what_is_held_back_comes_from_the_rule_of_the_day_it_is_paid_and_is_unknown_without_one`, `a_payment_is_written_down_once_and_never_for_more_than_its_owner_still_has_to_come`, `a_payment_taken_back_stays_on_record_and_what_it_paid_is_open_again`, `who_may_not_read_the_owners_is_told_neither_their_parts_nor_what_was_paid`, `a_distribution_before_any_decision_of_the_owners_is_said_to_have_none`, `a_draft_and_a_decision_that_was_taken_back_allow_nothing`, `amounts_in_two_currencies_are_not_compared_and_it_is_said`, `a_company_is_held_only_against_the_decisions_of_its_own_owners`
 
 *Notes.* No Vue page, route or component names a legal concept — backend/resources/js/pages has no Legal or Compliance page and the only 'legal' hits in resources/js are company.legal_name in pages/admin/CompaniesPage.vue:141 and the /legal/privacy link in pages/SettingsPage.vue:263. StateBlock.vue has no 'unknown' branch and neither i18n dictionary has states.unknownTitle/unknownBody — add them there, not as a legal-only empty state (inventory lines 3351-3352). Every new string goes in both resources/js/i18n/en.js and ar.js.
 
@@ -7111,17 +7067,17 @@ milestones.
 
 Owner §19 asks for an intelligent advisor that studies expansion and the formation of new companies by comparing countries across sixteen named dimensions: formation cost, foreign ownership, permitted activities, residence, taxes, reliefs/exemptions, banking, payment gateways, import/export, domestic and international sales, operating and renewal costs, audit requirements, warehouses and employees, legal restrictions, dissolution procedures and risks. Recommendations must be tied to the owner's own user, company and activity data, with the legal source of every statement documented. The normative English section adds that each figure must carry an explicit as-of date, currency, range, source and assumptions, that unknowns and the expert verification still required must be visible, that nothing (eligibility, account opening, licensing, tax outcome) may be guaranteed, and that planned companies must be supported without modifying any live entity, across several jurisdictions whose applicability conditions differ.
 
-| `partial` | `implemented` | `tested` | `verified` | `externally blocked` |
-|---|---|---|---|---|
-| 3 | 2 | 18 | 2 | 1 |
+| `implemented` | `tested` | `verified` | `externally blocked` |
+|---|---|---|---|
+| 5 | 18 | 2 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R19.1` | M6 | `tested` ⟵ | Store an expansion study as a scoped, versioned record holding the user-defined business profile (intended activities, target markets, owner nationalities and intended ownership percentage, residence need, headcount, premises/warehousing, expected turnover band, reporting currency) plus the list of jurisdiction ids being compared; the stored row holds the question only, never the computed figures. |
 | `R19.2` | M6 | `tested` ⟵ | Declare the owner's sixteen comparison dimensions exactly once as a closed bilingual catalogue: formation_cost, foreign_ownership, permitted_activities, residence, taxes, reliefs, banking, payment_gateways, import_export, domestic_and_international_sales, operating_and_renewal_costs, audit_requirements, warehouses_and_employment, legal_restrictions, dissolution, risks. |
 | `R19.3` | M6 | `tested` ⟵ | Compute a comparison matrix of dimension x jurisdiction for a study over two or more jurisdictions, where every cell is an honest envelope — available, estimated with a stated basis, or unavailable with a reason — and an unresearched cell is never rendered as blank, zero or compliant. |
-| `R19.4` | M2 | `partial` ⟵ | Persist the comparison content per jurisdiction and dimension with, on every row: an as-of date, the currency for money values, a low/high range where the figure is a range, the assumptions it rests on in both languages, the applicability conditions it holds under, and a reference to the legal source version it was taken from. |
-| `R19.5` | M2 | `partial` ⟵ | Gate authority on source approval: a comparison cell may be presented as authoritative only when the source version behind it is approved/reviewed; a draft, researched-but-unapproved or AI-proposed value is labelled with its status and excluded from the authoritative view of the comparison. |
+| `R19.4` | M2 | `implemented` ⟵ | Persist the comparison content per jurisdiction and dimension with, on every row: an as-of date, the currency for money values, a low/high range where the figure is a range, the assumptions it rests on in both languages, the applicability conditions it holds under, and a reference to the legal source version it was taken from. |
+| `R19.5` | M2 | `implemented` ⟵ | Gate authority on source approval: a comparison cell may be presented as authoritative only when the source version behind it is approved/reviewed; a draft, researched-but-unapproved or AI-proposed value is labelled with its status and excluded from the authoritative view of the comparison. |
 | `R19.6` | M6 | `tested` ⟵ | A jurisdiction whose coverage status is not verified, reviewed or active yields 'unknown' for every dimension and may not contribute to any ranking, score or recommendation ordering in the comparison. |
 | `R19.7` | M1 | `tested` ⟵ | Represent a cost range (low..high in one currency) end to end — engine, JSON response and screen — without introducing a second money value object, so §19's required 'range' can actually be stated rather than collapsed to a point estimate. |
 | `R19.8` | M6 | `tested` ⟵ | Total formation cost and operating/renewal cost per jurisdiction from itemised components using exact decimal arithmetic, and return an explainable trace naming every item with its amount, currency, as-of date and source. |
@@ -7135,7 +7091,7 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 | `R19.16` | M6 | `implemented` ⟵ | Provide the dissolution/liquidation dimension: the statutory exit steps, their cost and expected duration per jurisdiction, each with an as-of date and source, reported as unavailable where unresearched. |
 | `R19.17` | M6 | `implemented` ⟵ | Provide the risk dimension: per-jurisdiction risk entries with category, severity, bilingual description and a source reference, surfaced in the comparison and always labelled as potential rather than as an imposed penalty or the result of a live enforcement check. |
 | `R19.18` | M6 | `tested` ⟵ | Attach a bilingual no-guarantee and expert-verification notice to every expansion-advisor response, and allow any cell to be marked as requiring expert verification so the requirement is visible per figure and not only once per screen. |
-| `R19.19` | M6 | `partial` ⟵ | Derive recommendations from the study's own user, company and activity facts and cite them: the response lists the fact keys and ids it rested on, and facts whose provenance is ai_proposed are excluded from the derivation. |
+| `R19.19` | M6 | `implemented` ⟵ | Derive recommendations from the study's own user, company and activity facts and cite them: the response lists the fact keys and ids it rested on, and facts whose provenance is ai_proposed are excluded from the derivation. |
 | `R19.20` | M1 | `tested` ⟵ | Let a study target a planned legal entity, and guarantee that creating or running a study writes nothing to a registered legal entity, to `companies`, or to any Odoo-mirrored table. |
 | `R19.21` | M1 | `tested` ⟵ | Keep the study scoped while the jurisdiction registry stays public: study and profile rows are reachable only through the legal-entity scope, and narrowing by jurisdiction never widens which entities a reader can see. |
 | `R19.22` | M6 | `tested` ⟵ | Expose the advisor over scoped, permissioned HTTP routes inside the Legal & Compliance Center API: list/create/read a study and run a comparison, behind legal.view, with money cells additionally behind legal.view_financial_exposure and withheld (not zeroed) for readers who lack it. |
@@ -7183,31 +7139,27 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 *Notes.* Reuse backend/app/Domain/Analytics/Support/Metric.php (ok/estimated/unavailable) and Unavailable.php; a new reason constant must be added to Unavailable or tests/Architecture/UnavailableReasonCoverageTest.php fails. §35: unknown is not compliant, missing is not zero.
 
-**`R19.4` — M2 · `partial`**
+**`R19.4` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* Migration creating the jurisdiction profile/comparison fact table with NOT NULL as_of_date and source reference, a CHECK that a money value carries a currency and that low <= high; a test refusing a fact submitted with no source reference and a test refusing one with no as-of date.
 
-*Evidence.* backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php creates expansion_facts unique on (jurisdiction_id, dimension) carrying every element the requirement names: as_of NOT NULL, currency with the CHECK expansion_facts_money_names_its_currency, amount_low/amount_high with expansion_facts_a_band_has_two_ends_in_order and expansion_facts_a_figure_is_a_point_or_a_band, statement + statement_ar held non-blank by expansion_facts_statements_are_not_blank, the `assumptions` jsonb in both languages, the `applicability` jsonb of conditions, and legal_source_version_id (restrictOnDelete) with source_locator and legal_rule_version_id; backend/app/Domain/Legal/Expansion/ComparisonMatrix.php carries all of it onto the wire, and recorded_at is kept apart from as_of. Findings are written by backend/app/Domain/Legal/Expansion/PlaceResearch.php behind `legal.manage_jurisdictions` (backend/app/Http/Controllers/Api/V1/Legal/ExpansionResearchController.php), which refuses one with no day, no source or no place in the source.
+*Evidence.* backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php creates expansion_facts unique on (jurisdiction_id, dimension) carrying every element the requirement names: as_of NOT NULL, currency with the CHECK expansion_facts_money_names_its_currency, amount_low/amount_high with expansion_facts_a_band_has_two_ends_in_order and expansion_facts_a_figure_is_a_point_or_a_band, statement + statement_ar held non-blank by expansion_facts_statements_are_not_blank, the `assumptions` jsonb in both languages, the `applicability` jsonb of conditions, and legal_source_version_id (restrictOnDelete) with source_locator and legal_rule_version_id; backend/app/Domain/Legal/Expansion/ComparisonMatrix.php carries all of it onto the wire, and recorded_at is kept apart from as_of. Findings are written by backend/app/Domain/Legal/Expansion/PlaceResearch.php behind `legal.manage_jurisdictions` (backend/app/Http/Controllers/Api/V1/Legal/ExpansionResearchController.php), which refuses one with no day, no source or no place in the source. Whoever writes a finding down is asked, in both languages, what it assumes and which official text on file it was read in (backend/resources/js/components/legal/expansion/FindingForm.vue, mobile/lib/ui/screens/legal/expansion_forms.dart). A correction begins with both as they are and keeps them. backend/resources/js/components/legal/expansion/PlaceAnswer.vue and mobile/lib/ui/screens/legal/expansion_subject_screen.dart show them and open the text.
 
-*Tests.* `an_unresearched_cell_says_nobody_has_looked_rather_than_nothing`, `a_money_cell_is_normalised_and_carries_the_figure_in_its_own_currency_too`, `a_cost_range_stays_a_range_from_the_table_to_the_envelope`, `two_cells_under_different_conditions_are_not_compared_head_to_head`, `a_total_is_only_as_current_as_its_oldest_item`, `a_cell_whose_rate_is_missing_is_refused_and_never_dropped`, `what_was_found_is_kept_with_its_day_and_its_source_and_a_later_finding_replaces_it`, `a_finding_that_could_not_be_relied_on_is_refused`, `it_costs_the_key_that_writes_public_legal_knowledge`
-
-*Remaining.* [S16.13] Whoever writes down a finding about a country cannot say what it assumes, nor choose the official source on file it was read from.
+*Tests.* `an_unresearched_cell_says_nobody_has_looked_rather_than_nothing`, `a_money_cell_is_normalised_and_carries_the_figure_in_its_own_currency_too`, `a_cost_range_stays_a_range_from_the_table_to_the_envelope`, `two_cells_under_different_conditions_are_not_compared_head_to_head`, `a_total_is_only_as_current_as_its_oldest_item`, `a_cell_whose_rate_is_missing_is_refused_and_never_dropped`, `what_was_found_is_kept_with_its_day_and_its_source_and_a_later_finding_replaces_it`, `a_finding_that_could_not_be_relied_on_is_refused`, `it_costs_the_key_that_writes_public_legal_knowledge`, `a finding can say what it assumes and which official text it was read in`, `correcting an answer keeps what it assumes and the text it was read in, and both are shown`, `a correction keeps what the answer assumes and the text it was read in`
 
 *Notes.* Depends on M2's source registry and versioned packs, which do not exist in the repo yet; the public jurisdiction registry it hangs off does (table `jurisdictions`, backend/database/migrations/2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php). This table is also where the owner's 'warehouses and employees' and 'legal restrictions' dimensions live as sourced content rather than as prose.
 
-**`R19.5` — M2 · `partial`**
+**`R19.5` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* Test that a cell built from a draft source carries source_status 'draft' and is omitted by the authoritative-only projection, and an architecture test that no §19 code path reads an unapproved source version when building an authoritative figure.
 
-*Evidence.* backend/app/Domain/Legal/Expansion/ComparisonMatrix.php publishes an `authoritative` flag per cell and ::isAuthoritative() is R19.5's rule in one place — a proposal is never authoritative, and a cell citing a source version is authoritative only while that version's status is in LegalSourceVersion::CITABLE; the status itself travels with the cell (`provenance`, `needs_expert_verification`) so a draft or AI-proposed value is labelled rather than hidden, and backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php enforces the mark at the schema with the CHECK expansion_facts_a_proposal_needs_an_expert.
+*Evidence.* backend/app/Domain/Legal/Expansion/ComparisonMatrix.php publishes an `authoritative` flag per cell and ::isAuthoritative() is R19.5's rule in one place — a proposal is never authoritative, and a cell citing a source version is authoritative only while that version's status is in LegalSourceVersion::CITABLE; the status itself travels with the cell (`provenance`, `needs_expert_verification`) so a draft or AI-proposed value is labelled rather than hidden, and backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php enforces the mark at the schema with the CHECK expansion_facts_a_proposal_needs_an_expert. A cell read in a text on file names it (`source`: its name, version, article, where it opens, whether it was accepted, and that standing in words), and both clients show and open it. A figure read in a text nobody has accepted is named among what to find out next (backend/app/Domain/Legal/Expansion/PlaceRemarks.php).
 
-*Tests.* `a_cell_is_authoritative_only_where_somebody_has_looked`, `a_models_cell_must_carry_the_expert_mark`, `an_evaluated_cell_says_which_of_the_profiles_fields_it_was_answered_against`
-
-*Remaining.* [S16.13] Whoever writes down a finding about a country cannot say what it assumes, nor choose the official source on file it was read from.
+*Tests.* `a_cell_is_authoritative_only_where_somebody_has_looked`, `a_models_cell_must_carry_the_expert_mark`, `an_evaluated_cell_says_which_of_the_profiles_fields_it_was_answered_against`, `a_share_over_the_limit_names_the_question_the_finding_and_the_text_it_was_read_in`, `correcting an answer keeps what it assumes and the text it was read in, and both are shown`, `a correction keeps what the answer assumes and the text it was read in`
 
 *Notes.* §35: 'an AI suggestion is not law, a draft is not a filing'; M2 acceptance: 'draft rules cannot activate'. Existing filter to imitate: LegalFactKey::AUTHORITATIVE in backend/app/Domain/Legal/LegalFactKey.php, which excludes ai_proposed from anything an engine computes from.
 
@@ -7367,17 +7319,15 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 *Notes.* Imitate SimulationEngine::BASIS / ::BASIS_AR in backend/app/Domain/Intelligence/WhatIf/SimulationEngine.php — the existing 'this is a simulation' sentence carried on every estimated figure. Arabic is the product's default language, not a translation layer: a null Arabic string is incomplete, never silent.
 
-**`R19.19` — M6 · `partial`**
+**`R19.19` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* Test that a recommendation response enumerates the legal_entity_facts rows it used with their provenance, and that a fact recorded as 'ai_proposed' is absent from that list and from the computation.
 
-*Evidence.* backend/app/Domain/Legal/Expansion/StudyRecommendations.php reads the recorded facts of the company a study is about, cites each by its key, its number and where it came from, never repeats its value, and leaves out whatever a model proposed. A study about a company nobody has formed says that it has no file. Served by /legal/expansion-studies/{study}/recommendations and shown on both clients as "What the file on this company says".
+*Evidence.* backend/app/Domain/Legal/Expansion/PlaceRemarks.php says of each place compared, and of the places together, what to find out or do next: what nobody has looked up or reviewed, a share of the owners that a finding or a kind of company does not allow, an activity that is closed or open under a condition, residence, an audit, tax rules or rates that are missing, a relief to ask about, what the markets ask for, a serious risk, and a finding no expert has checked or whose text is not accepted. Each remark names what it rests on: the question the study asks, the finding with its day and text, or the approved rule with its version. It is drawn from the comparison this reader is given, never from what a model proposed, is said of a company nobody has formed as well, and calls no place legal, safe or best. backend/app/Domain/Legal/Expansion/StudyRecommendations.php adds what the file of a company on record has to do with it, market by market, and cites each fact by its key, its number and where it came from, never its value. Served by /legal/expansion-studies/{study}/recommendations for the day chosen and shown with what each rests on by backend/resources/js/components/legal/expansion/NextSteps.vue and mobile/lib/ui/screens/legal/expansion_next.dart.
 
-*Tests.* `a_verified_fact_is_read_and_cited_by_id_key_and_provenance`, `a_fact_a_model_proposed_is_in_neither_the_derivation_nor_the_citations`, `a_citation_carries_no_value`, `no_recommendation_asserts_what_a_law_requires`, `the_route_answers_the_recommendations_with_their_notes`
-
-*Remaining.* [S16.4] The advisor recommends nothing about the places it compares.
+*Tests.* `a_verified_fact_is_read_and_cited_by_id_key_and_provenance`, `a_fact_a_model_proposed_is_in_neither_the_derivation_nor_the_citations`, `a_citation_carries_no_value`, `no_recommendation_asserts_what_a_law_requires`, `the_route_answers_the_recommendations_with_their_notes`, `a_company_nobody_has_formed_is_told_what_to_find_out_about_each_place`, `a_share_over_the_limit_names_the_question_the_finding_and_the_text_it_was_read_in`, `a_remark_drawn_from_an_approved_rule_names_the_rule_and_its_text`, `what_a_model_proposed_about_a_place_is_not_reasoned_from`, `a_reader_who_may_not_see_costs_learns_nothing_of_the_currency_one_is_quoted_in`, `the_companys_own_file_is_cited_where_somebody_checked_it_and_nowhere_else`, `every_remark_has_words_in_both_languages_and_none_of_them_approves_of_a_place`, `a_verified_market_fact_settles_its_own_market_and_no_other`, `a company not yet formed is told what to find out about each place, with what every remark rests on`, `what follows is worked out by the rules of the day chosen, as the comparison is`, `what is said of the file of the company names the facts it rests on, and never what they hold`, `a company not yet formed is told what to find out about each place, and on what`, `where one place is read alone, so is what follows for it`, `a study about a company on file says what that file has on it`
 
 *Notes.* Owner §19: 'link recommendations to user, company and activity data, with documentation of legal sources'. The filter already exists as LegalFactKey::AUTHORITATIVE (observed|asserted|verified) in backend/app/Domain/Legal/LegalFactKey.php, and `legal_entity_facts` already holds ACTUAL_ACTIVITY, MARKET, CUSTOMER_COUNTRY, SUPPLIER_COUNTRY, EMPLOYEE_COUNT and TAX_CLASSIFICATION — nothing in §19 reads them yet.
 
@@ -7493,7 +7443,7 @@ milestones.
 
 The owner asks for one integrated legal-and-tax simulation engine with What-if Analysis that can study twelve named decisions — sales growth, forming a company, opening a branch, adding an activity, entering a market, moving activity or revenue between companies, importing products, selling SaaS abroad, hiring in a new country, distributing dividends, changing legal or tax structure, and crossing a tax registration threshold — and show, for each, the financial, legal and tax impact together with the risks and the costs. It must also support Legal Tax Optimization: surfacing the lawful options, reliefs and exemptions actually available, and never suggesting tax evasion or illegitimate structures. The normative section binds this to extending the existing V3 What-if and cash-flow engines rather than building a second one, versioning every assumption, baseline snapshot and legal rule pack, giving evidence and sensitivity ranges where feasible, never treating a simulation as a filing, liability or ledger change, and keeping approved planning scenarios distinct from verified facts.
 
-| `partial` | `tested` | `verified` |
+| `implemented` | `tested` | `verified` |
 |---|---|---|
 | 8 | 18 | 2 |
 
@@ -7502,19 +7452,19 @@ The owner asks for one integrated legal-and-tax simulation engine with What-if A
 | `R20.1` | M6 | `tested` ⟵ | The V4 legal and tax simulator runs through the existing V3 engines extended in place — SimulationEngine, Lever, ScenarioLibrary/ScenarioDefinition and CashFlowEngine — with no second simulator class, no legal-only baseline and no separate legal_scenarios table. |
 | `R20.2` | M6 | `tested` ⟵ | Declare every §20 scenario type in a bilingual catalogue alongside Lever::catalogue() — id, group, what it touches, English and Arabic label, a `modelled` flag derived from one single list, and a stated reason in both languages where it is not modelled — and refuse an unmodelled scenario type by name rather than accepting it and ignoring it. |
 | `R20.3` | M6 | `tested` ⟵ | Simulate a rise in sales (owner: ارتفاع المبيعات) through the existing selling_price / discount / sales_volume levers and carry its legal and tax consequences — change in statutory liability, registration thresholds approached or crossed — into the same result payload. |
-| `R20.4` | M6 | `partial` ⟵ | Simulate forming a new company (owner: تأسيس شركة جديدة) in a chosen jurisdiction and entity form: formation cost, required registrations, resulting tax types and obligations, and the group-level financial effect — computed against a planned legal entity without creating or modifying any live entity, Odoo record or registration. |
-| `R20.5` | M6 | `partial` ⟵ | Simulate opening a branch or establishment (owner: فتح فرع), distinguished from a subsidiary: permanent-establishment consequence, local registrations, establishment-level obligations and one-off plus recurring cost. |
-| `R20.6` | M6 | `partial` ⟵ | Simulate adding a business activity (owner: إضافة نشاط) to an existing entity: licence and permit requirements, activity-specific obligations, the industry profile and regulator engaged, and the cost of the licence and its renewal. |
-| `R20.7` | M6 | `partial` ⟵ | Simulate entering a new market (owner: دخول سوق جديد) — selling into a jurisdiction without establishing there: nexus and registration tests, indirect-tax and withholding consequences, market-entry obligations, cost and risk, per jurisdiction. |
-| `R20.8` | M6 | `partial` ⟵ | Simulate relocating an activity or a stream of revenue between group companies (owner: نقل نشاط أو إيرادات بين الشركات): the before-and-after figures for both entities, the intercompany and transfer-pricing documentation obligations raised, and the tax effect in each jurisdiction. |
+| `R20.4` | M6 | `implemented` ⟵ | Simulate forming a new company (owner: تأسيس شركة جديدة) in a chosen jurisdiction and entity form: formation cost, required registrations, resulting tax types and obligations, and the group-level financial effect — computed against a planned legal entity without creating or modifying any live entity, Odoo record or registration. |
+| `R20.5` | M6 | `implemented` ⟵ | Simulate opening a branch or establishment (owner: فتح فرع), distinguished from a subsidiary: permanent-establishment consequence, local registrations, establishment-level obligations and one-off plus recurring cost. |
+| `R20.6` | M6 | `implemented` ⟵ | Simulate adding a business activity (owner: إضافة نشاط) to an existing entity: licence and permit requirements, activity-specific obligations, the industry profile and regulator engaged, and the cost of the licence and its renewal. |
+| `R20.7` | M6 | `implemented` ⟵ | Simulate entering a new market (owner: دخول سوق جديد) — selling into a jurisdiction without establishing there: nexus and registration tests, indirect-tax and withholding consequences, market-entry obligations, cost and risk, per jurisdiction. |
+| `R20.8` | M6 | `implemented` ⟵ | Simulate relocating an activity or a stream of revenue between group companies (owner: نقل نشاط أو إيرادات بين الشركات): the before-and-after figures for both entities, the intercompany and transfer-pricing documentation obligations raised, and the tax effect in each jurisdiction. |
 | `R20.9` | M6 | `tested` ⟵ | Simulate importing products (owner: استيراد المنتجات): customs duty, import VAT and the registrations or permits an importer needs, each from approved rule versions, in exact decimal, with an explicit unknown where a tariff classification is not held. |
 | `R20.10` | M6 | `tested` ⟵ | Simulate supplying SaaS or digital services to other countries (owner: تقديم خدمات SaaS لدول أخرى): digital-services registration thresholds, place-of-supply treatment and withholding, per destination jurisdiction. |
 | `R20.11` | M6 | `tested` ⟵ | Simulate employing people in a new country (owner: توظيف موظفين في دولة جديدة): employer registrations, payroll and social-contribution cost, permanent-establishment risk and the recurring cost by headcount and salary band. |
-| `R20.12` | M6 | `partial` ⟵ | Simulate distributing profits (owner: توزيع الأرباح): withholding tax on the distribution, the treaty position where a reviewed source holds one, the distributable-reserve constraint, and the cash effect on the group. |
-| `R20.13` | M6 | `partial` ⟵ | Simulate a change of legal or tax structure (owner: تغيير الهيكل القانوني أو الضريبي) — entity-form conversion, group or consolidated tax regime, interposing a holding company: the obligations the change creates and ends, the change in tax rate and base, and the one-off cost. |
+| `R20.12` | M6 | `implemented` ⟵ | Simulate distributing profits (owner: توزيع الأرباح): withholding tax on the distribution, the treaty position where a reviewed source holds one, the distributable-reserve constraint, and the cash effect on the group. |
+| `R20.13` | M6 | `implemented` ⟵ | Simulate a change of legal or tax structure (owner: تغيير الهيكل القانوني أو الضريبي) — entity-form conversion, group or consolidated tax regime, interposing a holding company: the obligations the change creates and ends, the change in tax rate and base, and the one-off cost. |
 | `R20.14` | M6 | `tested` ⟵ | Simulate crossing a tax registration threshold (owner: تجاوز حدود التسجيل الضريبي): compute the rolling measure against the threshold amount from the approved rule version, name the period in which it would be crossed, and list the registration obligations and their deadlines that follow. |
 | `R20.15` | M6 | `tested` ⟵ | Introduce a statutory tax and liability term into SimulationEngine::scenario(), computed from approved rule versions in exact decimal (Money / BigDecimal) and propagated through net profit, with a per-component explainable trace naming each rule applied; move Lever::TAX out of declared-and-not-modelled only once that term genuinely exists. |
-| `R20.16` | M6 | `partial` ⟵ | Extend CashFlowEngine and CashFlowStatement with a legal-and-tax schedule so simulated statutory liabilities and estimated compliance costs appear on the cash-flow statement, carrying Stratum::ASSUMED when modelled and Stratum::CONFIRMED only when filed and dated — rather than a legal-only cash engine. |
+| `R20.16` | M6 | `implemented` ⟵ | Extend CashFlowEngine and CashFlowStatement with a legal-and-tax schedule so simulated statutory liabilities and estimated compliance costs appear on the cash-flow statement, carrying Stratum::ASSUMED when modelled and Stratum::CONFIRMED only when filed and dated — rather than a legal-only cash engine. |
 | `R20.17` | M6 | `tested` ⟵ | Every simulation run records the assumptions it used, the baseline source snapshot it read and the legal rule-pack versions it applied, so a run can be replayed and reproduced; a replay under a changed lever vocabulary or a superseded rule pack reports the scenario unrunnable with the reason named instead of silently dropping an assumption. |
 | `R20.18` | M6 | `tested` ⟵ | Every scenario result publishes the legal consequences it implies — obligations created or ended, registrations and licences required, authorities involved and resulting deadlines — each linked to the jurisdiction, the rule id and version and the source evidence, with unknown shown wherever coverage is absent. |
 | `R20.19` | M6 | `tested` ⟵ | Publish the risks a scenario raises with severity, and the potential penalty exposure it implies, drawn from §21's risk vocabulary — keeping potential exposure distinct from any imposed penalty and asserting no probability the facts do not support. |
@@ -7567,73 +7517,63 @@ The owner asks for one integrated legal-and-tax simulation engine with What-if A
 
 *Notes.* The financial half of this scenario is real V3 behaviour. Nothing in the payload is legal or tax: there is no tax term in the profit chain and no threshold data (see R20.15, R20.14).
 
-**`R20.4` — M6 · `partial`**
+**`R20.4` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind new_entity with jurisdiction and entity form returns formation cost, required registrations and obligation counts each carrying a rule version and source citation; a test asserts the run writes no row to legal_entities, legal_entity_registrations or any mirror table.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/EstablishmentScenario.php: the duties, registrations and licences the rules of the place would ask of a company of that form, each with its rule version and source, the researched cost with its day and source, and what no rule answers in words. Nothing is written to a legal entity, a registration or a mirrored table.
+*Evidence.* backend/app/Domain/Legal/Simulation/EstablishmentScenario.php: the duties, registrations and licences the rules of the place would ask of a company of that form, each with its rule version and source, the researched cost with its day and source, and what no rule answers in words. Nothing is written to a legal entity, a registration or a mirrored table. What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. For a company nobody has formed: its sales, each cost with who stated it, the profit of its first year, the tax by the rules of its place, what is left, and the years after. A profit is given only where no cost it needs is missing; the missing one is named and asked for in the form. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `a_new_company_is_told_what_it_would_cost_and_what_it_would_have_to_hold`, `asking_any_type_of_scenario_changes_no_other_record`, `a_place_with_no_rules_is_not_a_place_that_asks_for_nothing`
-
-*Remaining.* [S16.6] Ten of the twelve kinds of scenario never show what the decision does to the sales or the profit of the company or the group.
+*Tests.* `a_new_company_is_told_what_it_would_cost_and_what_it_would_have_to_hold`, `asking_any_type_of_scenario_changes_no_other_record`, `a_place_with_no_rules_is_not_a_place_that_asks_for_nothing`, `a_company_nobody_has_formed_is_given_a_profit_only_where_nothing_it_needs_is_missing`, `the_group_is_shown_only_to_who_may_see_companies_as_one_figure_and_the_books_to_who_may_see_them`, `a_run_that_shows_companies_together_closes_when_its_reader_loses_one_of_them`, `scenarios_beside_each_other_compare_profit_and_what_is_left_and_rank_nothing`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Reuse target: LegalEntity::KIND_PLANNED already exists (backend/app/Models/LegalEntity.php:47) and a planned entity is deliberately excluded from every compliance count (same file, ~line 105-121). Entity forms, formation costs and the jurisdiction rule packs this reads are M1/M2 prerequisites that do not exist yet.
 
-**`R20.5` — M6 · `partial`**
+**`R20.5` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind new_branch returns a result that differs from new_entity for the same jurisdiction and names the permanent-establishment and registration difference; a test asserts the two kinds do not return an identical obligation set.
 
-*Evidence.* A branch is put to the same rules as a company beside it (backend/app/Domain/Legal/Simulation/ScenarioComparison.php) and only what differs is listed. Whether it is a taxable presence is always answered, by a rule or as unknown.
+*Evidence.* A branch is put to the same rules as a company beside it (backend/app/Domain/Legal/Simulation/ScenarioComparison.php) and only what differs is listed. Whether it is a taxable presence is always answered, by a rule or as unknown. What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. What the branch sells and costs is set against the books of its company and taxed by the rules of the place of the branch; at home it is one profit with the rest. Whether the company's own country charges a branch abroad as well is said not to be worked out. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `a_branch_is_set_beside_a_company_and_its_taxable_presence_is_always_answered`, `two_situations_are_compared_by_what_differs`
-
-*Remaining.* [S16.6] Ten of the twelve kinds of scenario never show what the decision does to the sales or the profit of the company or the group.
+*Tests.* `a_branch_is_set_beside_a_company_and_its_taxable_presence_is_always_answered`, `two_situations_are_compared_by_what_differs`, `a_branch_is_taxed_by_the_rules_of_its_place_and_at_home_on_top_of_what_the_company_makes`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Reuse target: backend/app/Models/LegalEntityEstablishment.php and the dated-facts migration 2026_12_30_093000 already model establishments separately from entities. Branch-versus-subsidiary tax treatment needs approved per-jurisdiction rules (M2) and human legal review.
 
-**`R20.6` — M6 · `partial`**
+**`R20.6` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind new_activity naming an activity returns required licences and obligations each with a rule id and version; a test asserts that an activity with no reviewed rule coverage returns an explicit unknown rather than an empty list that reads as 'no requirements'.
 
-*Evidence.* An activity is added to what the business is recorded as doing, and each duty names the activity that brings it and the authority whose text it was read from. An activity no approved rule names is said to be named by none, never to need nothing. The activity's name comes from the platform, then from the reader's own records (backend/app/Domain/Legal/ActivityNames.php).
+*Evidence.* An activity is added to what the business is recorded as doing, and each duty names the activity that brings it and the authority whose text it was read from. An activity no approved rule names is said to be named by none, never to need nothing. The activity's name comes from the platform, then from the reader's own records (backend/app/Domain/Legal/ActivityNames.php). The cost of the licence and of its renewal come from the author or from an approved rule that states a fee, and otherwise are said to be unknown and asked for in the form (backend/app/Domain/Legal/Simulation/ScenarioCosts.php, backend/app/Domain/Legal/Simulation/SupposedChanges.php). What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `an_added_activity_names_its_licence_or_says_that_no_rule_names_it`, `an_activity_goes_by_its_name_and_a_duty_by_the_authority_whose_text_it_was_read_from`, `a_rule_about_another_subject_asks_nothing_and_does_not_hold_the_plan`
-
-*Remaining.* [S16.7] Moving revenue between two companies says nothing about tax
+*Tests.* `an_added_activity_names_its_licence_or_says_that_no_rule_names_it`, `an_activity_goes_by_its_name_and_a_duty_by_the_authority_whose_text_it_was_read_from`, `a_rule_about_another_subject_asks_nothing_and_does_not_hold_the_plan`, `an_activity_names_what_its_licence_and_the_renewal_cost_or_says_that_nobody_has`, `what an activity does to profit is shown with who stated each cost, the tax by its rule, and the years after the first`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what an activity does to profit names each cost, the rules of the tax and later years`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Depends on §15 industry/activity profiles (M5) for the activity vocabulary. §35: unknown is not compliant and missing is not zero.
 
-**`R20.7` — M6 · `partial`**
+**`R20.7` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind new_market returns a per-jurisdiction registration verdict with its evidence, and an explicit unknown for any jurisdiction with no approved rule pack; a test asserts a jurisdiction that was merely added to the registry is not reported as covered.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/TradeScenario.php answers each destination for itself: its registration limit against the sales supposed there, its taxes and its duties. A destination with no approved rules is "no coverage" and is never counted among those that ask for nothing.
+*Evidence.* backend/app/Domain/Legal/Simulation/TradeScenario.php answers each destination for itself: its registration limit against the sales supposed there, its taxes and its duties. A destination with no approved rules is "no coverage" and is never counted among those that ask for nothing. What entering each market costs once and what selling there costs in a year are asked for market by market, and the ones that lack an amount are named (backend/app/Domain/Legal/Simulation/SupposedChanges.php). What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. The tax is the one of the company's own place; whether a market charges this profit as well is answered with its duties and no amount is worked out for it. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `each_destination_answers_for_itself_and_adding_one_does_not_cover_it`, `a_place_nobody_has_rules_for_is_never_counted_as_one_that_asks_for_nothing`
-
-*Remaining.* [S16.7] Moving revenue between two companies says nothing about tax
+*Tests.* `each_destination_answers_for_itself_and_adding_one_does_not_cover_it`, `a_place_nobody_has_rules_for_is_never_counted_as_one_that_asks_for_nothing`, `markets_are_given_a_profit_only_where_every_one_of_them_has_its_costs`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Reuse §19's jurisdiction comparison rather than writing a second comparator. §34: a country added is not a country certified.
 
-**`R20.8` — M6 · `partial`**
+**`R20.8` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind relocation naming a source and a target company returns a two-sided impact carrying both entities' simulated figures and the intercompany obligations created; an isolation test asserts both legs resolve only against companies and legal entities the reader may reach.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/RelocationScenario.php shows both companies before and after under the rules of each, with what the rules ask of a dealing between them. A reader who reaches one side is shown nothing of the other, companies of two Odoo databases are never added, and nothing is converted between books in two currencies.
+*Evidence.* backend/app/Domain/Legal/Simulation/RelocationScenario.php shows both companies before and after under the rules of each, with what the rules ask of a dealing between them. A reader who reaches one side is shown nothing of the other, and companies of two Odoo databases are never added. The profit of each side is taxed by the approved rules of its own place before and after the move, as the difference of two charges and never a rate on the amount that moved; where one side has no approved rule, that is said and no tax is given for the two together (backend/app/Domain/Legal/Simulation/ScenarioEffect.php). Between books in two currencies an amount is converted only at the rate the author states or one kept in Odoo, which is shown with its day (backend/app/Domain/Legal/Simulation/StatedRate.php).
 
-*Tests.* `moving_sales_shows_both_companies_before_and_after`, `a_reader_of_one_company_is_shown_nothing_of_the_other`, `two_odoo_databases_are_never_added_together`, `untaxed_sales_that_move_are_counted_on_both_sides`, `a_question_that_names_two_entities_opens_only_for_a_reader_of_both`
-
-*Remaining.* [S16.7] Moving revenue between two companies says nothing about tax
+*Tests.* `moving_sales_shows_both_companies_before_and_after`, `a_reader_of_one_company_is_shown_nothing_of_the_other`, `two_odoo_databases_are_never_added_together`, `untaxed_sales_that_move_are_counted_on_both_sides`, `a_question_that_names_two_entities_opens_only_for_a_reader_of_both`, `sales_that_move_are_taxed_on_both_sides_by_the_rules_of_each`, `two_currencies_are_added_only_on_a_rate_somebody_stated`, `a_run_is_worked_out_again_from_what_it_kept_and_an_older_one_is_not_called_different`
 
 *Notes.* Depends on §14 cross-border and intercompany records (M5). MetricContext::withCompanies() narrowing is the scoping primitive to reuse; it never widens.
 
@@ -7673,31 +7613,27 @@ The owner asks for one integrated legal-and-tax simulation engine with What-if A
 
 *Notes.* Payroll is not in the V3 mirror; the salary input is an assumption, not a measured figure, and must be versioned with the scenario (R20.17).
 
-**`R20.12` — M6 · `partial`**
+**`R20.12` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind dividends with an amount returns withholding and net-to-shareholder as exact decimal carrying the rule version applied; a test asserts a missing treaty or rate returns unknown rather than a 0% withholding.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/DistributionScenario.php: what is withheld and what arrives, exactly, with the rule version. No rule, or two that both claim the day, is unknown and never nought. backend/app/Domain/Legal/Simulation/TreatyPosition.php sets a treaty on record beside it as what could be claimed and what would have to be shown, and lowers nothing by itself; none on record is said as that. Whether there are reserves to pay from was not tested, and the answer says so.
+*Evidence.* backend/app/Domain/Legal/Simulation/DistributionScenario.php: what is withheld and what arrives, exactly, with the rule version. No rule, or two that both claim the day, is unknown and never nought. backend/app/Domain/Legal/Simulation/TreatyPosition.php sets a treaty on record beside it as what could be claimed and what would have to be shown, and lowers nothing by itself; none on record is said as that. Whether there are reserves to pay from was not tested, and the answer says so. The money that goes to the owners leaves the balance of the cash-flow statement with the tax withheld from it, on the day the author gives, or is listed there with its amount and no day (backend/app/Domain/Legal/Simulation/ScenarioOutflows.php). It is neither sales nor a cost: the company is left with all of it less, and the companies together only with what is withheld where the shareholder is one of them, which is asked for where it is not stated (backend/app/Domain/Legal/Simulation/ScenarioEffect.php).
 
-*Tests.* `a_distribution_is_withheld_from_exactly_and_an_unknown_rate_is_not_nought`, `withholding_on_a_distribution_is_exact_and_cites_the_rule_it_came_from`, `a_distribution_with_no_withholding_rule_in_force_is_unknown_and_not_nought`, `two_withholding_rates_in_force_are_refused_rather_than_chosen_between`, `a_distribution_reports_that_distributable_reserves_were_not_tested`, `a_treaty_is_offered_with_what_would_have_to_be_shown_and_lowers_nothing_by_itself`, `a_treaty_nobody_recorded_is_unknown_and_is_not_said_to_be_missing`, `two_texts_that_claim_one_day_are_not_chosen_between_and_an_unknown_rate_is_not_lowered`
-
-*Remaining.* [S16.3] A scenario of distributing profits, laid on the cash-flow statement, takes only the tax withheld out of the balance.
+*Tests.* `a_distribution_is_withheld_from_exactly_and_an_unknown_rate_is_not_nought`, `withholding_on_a_distribution_is_exact_and_cites_the_rule_it_came_from`, `a_distribution_with_no_withholding_rule_in_force_is_unknown_and_not_nought`, `two_withholding_rates_in_force_are_refused_rather_than_chosen_between`, `a_distribution_reports_that_distributable_reserves_were_not_tested`, `a_treaty_is_offered_with_what_would_have_to_be_shown_and_lowers_nothing_by_itself`, `a_treaty_nobody_recorded_is_unknown_and_is_not_said_to_be_missing`, `two_texts_that_claim_one_day_are_not_chosen_between_and_an_unknown_rate_is_not_lowered`, `profits_paid_out_leave_the_bank_whole_and_not_only_the_tax_on_them`, `profits_paid_out_leave_the_companies_together_only_as_far_as_the_shareholder_is_none_of_them`
 
 *Notes.* Shareholder and beneficial-owner data sits behind Permissions::LEGAL_VIEW_SENSITIVE_PARTIES and the amounts behind LEGAL_VIEW_FINANCIAL_EXPOSURE (backend/app/Domain/Access/Permissions.php:336, 351) — the simulator must withhold, not omit silently.
 
-**`R20.13` — M6 · `partial`**
+**`R20.13` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind structure_change naming a from-form and a to-form returns the delta in obligations and in tax treatment with rule-version evidence; a test asserts the scenario has no path that mutates a live entity's form, registrations or tax settings.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/EstablishmentScenario.php puts the form it has and the form it would have to the same rules, and lists what would begin, what would end and which rates would change. The entity's own form, registrations and tax settings have no path to be written from here.
+*Evidence.* backend/app/Domain/Legal/Simulation/EstablishmentScenario.php puts the form it has and the form it would have to the same rules, and lists what would begin, what would end and which rates would change. The entity's own form, registrations and tax settings have no path to be written from here. What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. One profit is charged under both forms, the one in the books or one whose sales and costs the author states, and what the change costs once is taken off. What winding up costs, where somebody read it, is listed and said not to be taken off. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `a_change_of_form_says_what_would_begin_and_what_would_end_and_touches_no_entity`, `only_the_scenario_and_its_run_are_ever_written`
-
-*Remaining.* [S16.6] Ten of the twelve kinds of scenario never show what the decision does to the sales or the profit of the company or the group.
+*Tests.* `a_change_of_form_says_what_would_begin_and_what_would_end_and_touches_no_entity`, `only_the_scenario_and_its_run_are_ever_written`, `one_profit_is_charged_under_both_forms_and_the_change_is_paid_for_once`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Must not become a migration tool for real entities: the owner asked to study the change, §20 forbids treating a simulation as a change.
 
@@ -7725,17 +7661,15 @@ The owner asks for one integrated legal-and-tax simulation engine with What-if A
 
 *Notes.* Lever::TAX exists today only as declared-and-not-modelled with the stated reason 'Needs tax to be a line in the profit chain, which it is not' (backend/app/Domain/Intelligence/WhatIf/Lever.php), and scenario() has no tax term. The tax calculation engine itself is M4 — this row is the simulator's use of it, and must not fork a second tax calculator.
 
-**`R20.16` — M6 · `partial`**
+**`R20.16` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A cash-flow statement requested with a §20 scenario attached shows the legal and tax outflows inside the existing strata breakdown; a test asserts a modelled liability is reported as ASSUMED and never as ACTUAL or CONFIRMED.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/ScenarioOutflows.php and backend/app/Http/Support/ScenarioCash.php give the cash-flow statement the payments of one chosen scenario. They stand as assumed in their own column of the closing balance, never as recorded. A payment with no day is listed and put in no month; a scenario out of reach or whose rules have moved is refused and not left out in silence. Both clients show it above the statement. What the law already owes is the tax schedule of the statement itself.
+*Evidence.* backend/app/Domain/Legal/Simulation/ScenarioOutflows.php and backend/app/Http/Support/ScenarioCash.php give the cash-flow statement the payments of one chosen scenario. They stand as assumed in their own column of the closing balance, never as recorded. A payment with no day is listed and put in no month; a scenario out of reach or whose rules have moved is refused and not left out in silence. Both clients show it above the statement. What the law already owes is the tax schedule of the statement itself. Everything the scenario would take out of the bank is there and not only the tax: money to the owners, salaries and employer contributions every month, yearly fees on their day of every year, each from the day the author gives (backend/app/Domain/Legal/Simulation/ScenarioOutflows.php, backend/app/Domain/Intelligence/CashFlow/SupposedCashSchedule.php). What has no day is listed with its amount, and the statement says that its balances are too high without it. What a scenario has no payment for, the goods of an import or the running of a new company, is named with its amount as left out (backend/resources/js/components/legal/scenario/ScenarioPayments.vue, mobile/lib/ui/screens/legal/scenario_payments.dart).
 
-*Tests.* `what_a_scenario_would_have_the_business_pay_is_assumed_and_never_recorded`, `a_payment_nobody_dated_is_listed_and_put_in_no_month`, `a_scenario_out_of_reach_or_out_of_date_is_refused_and_not_left_out`, `a scenario is laid beside the bills with what is counted of it, and can be taken off`, `a scenario is laid beside the bills with what is counted of it, and taken off`
-
-*Remaining.* [S16.3] A scenario of distributing profits, laid on the cash-flow statement, takes only the tax withheld out of the balance.
+*Tests.* `what_a_scenario_would_have_the_business_pay_is_assumed_and_never_recorded`, `a_payment_nobody_dated_is_listed_and_put_in_no_month`, `a_scenario_out_of_reach_or_out_of_date_is_refused_and_not_left_out`, `a scenario is laid beside the bills with what is counted of it, and can be taken off`, `a scenario is laid beside the bills with what is counted of it, and taken off`, `profits_paid_out_leave_the_bank_whole_and_not_only_the_tax_on_them`, `people_who_would_be_hired_are_paid_every_month_from_the_day_their_author_gives`, `a_fee_paid_every_year_is_counted_on_its_day_and_only_there`, `what_two_places_would_cost_is_not_paid_twice_and_the_goods_of_an_import_are_named`
 
 *Notes.* Reuse targets: backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php assembles exactly six named schedules with no contributor list, and Stratum.php already publishes the ACTUAL/CONFIRMED/EXPECTED/ASSUMED claim-strength vocabulary with definitions, labels and rank. docs/v4/ARCHITECTURE_AND_REUSE.md:2371 proposes adding the schedule as a seventh dependency, or a CashSchedule interface if more than one is needed.
 
@@ -7917,30 +7851,30 @@ milestones.
 
 The owner asks for a file on every risk or potential violation carrying fourteen named fields — the company, a description, severity, the legal source, the conditions under which the violation applies, the data and evidence, the confirmed or potential fine, the financial impact, the discovery date, the statutory deadline, corrective actions, the responsible person, the remediation status and the documents required for closure — plus Risk Forecasting, a Risk Heatmap, Penalty Exposure and a Risk Register, and management of legal cases, disputes, claims, objections, appeals and violations. The normative section adds history on every risk, explainability for the forecasting, a rule against summing mutually exclusive or unverified penalties, document and privilege controls with review gates on cases, severity recorded independently of likelihood and confidence, and a hard separation between possible risks, established findings and legally determined penalties. Almost none of this exists: the repository holds the V4 M1 legal foundation (eleven legal.* permissions, jurisdictions, authorities, legal entities, dated facts, and a fail-closed legal-entity scope) and strong reusable primitives (Money, Finding, ForecastEngine, AuditLog, the detector and approval patterns), but no risk, penalty or case table, no rule-pack tables to cite, and no legal UI on web or Flutter.
 
-| `partial` | `implemented` | `tested` | `verified` |
-|---|---|---|---|
-| 7 | 2 | 13 | 2 |
+| `implemented` | `tested` | `verified` |
+|---|---|---|
+| 9 | 13 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R21.1` | M6 | `partial` ⟵ | Create a risk register table and model holding one row per risk or potential violation, carrying all fourteen fields the owner enumerates: legal entity, description (bilingual), severity, legal source, applicability conditions, evidence, confirmed/potential penalty, financial impact, detection date, statutory deadline, remediation, responsible person, remediation status and required closure documents. |
+| `R21.1` | M6 | `implemented` ⟵ | Create a risk register table and model holding one row per risk or potential violation, carrying all fourteen fields the owner enumerates: legal entity, description (bilingual), severity, legal source, applicability conditions, evidence, confirmed/potential penalty, financial impact, detection date, statutory deadline, remediation, responsible person, remediation status and required closure documents. |
 | `R21.2` | M6 | `tested` ⟵ | Scope every risk and case table fail-closed to the reader's authorised legal entities, with a NOT NULL scope column and no nullable variant, so a reader with no legal entities reads nothing. |
 | `R21.3` | M6 | `tested` ⟵ | Make every risk cite the legal source that makes the conduct a violation as a reference to a specific approved rule version or source-document snapshot, pinned at detection time, so a later rule change never silently rewrites an existing risk. |
 | `R21.4` | M2 | `tested` ⟵ | Express penalty schedules — amount, rate, day-count basis and cap — as versioned approved rule content rather than constants in the risk module, and refuse to produce a penalty figure from a draft or unapproved rule version. |
 | `R21.5` | M6 | `implemented` ⟵ | Store the conditions under which the violation applies as a machine-evaluable expression, not free text, and record an evaluation trace naming each condition and whether it matched, did not match, or could not be determined. |
-| `R21.6` | M6 | `partial` ⟵ | Link each risk to the data and documents that evidence it, each evidence item carrying its hash and provenance, and record which stored figures the risk affects. |
-| `R21.7` | M6 | `partial` ⟵ | Carry the penalty as an explicit confirmed-versus-potential discriminator with its own amount and currency, so a potential penalty is never rendered, exported or summed as an imposed one. |
-| `R21.8` | M6 | `partial` ⟵ | Keep possible risks, established findings and legally determined penalties as three distinct record classes, with promotion between them refused unless linked evidence and a recorded authorised reviewer attestation (identity, date, and the determining document) are present, and every promotion audited. |
+| `R21.6` | M6 | `implemented` ⟵ | Link each risk to the data and documents that evidence it, each evidence item carrying its hash and provenance, and record which stored figures the risk affects. |
+| `R21.7` | M6 | `implemented` ⟵ | Carry the penalty as an explicit confirmed-versus-potential discriminator with its own amount and currency, so a potential penalty is never rendered, exported or summed as an imposed one. |
+| `R21.8` | M6 | `implemented` ⟵ | Keep possible risks, established findings and legally determined penalties as three distinct record classes, with promotion between them refused unless linked evidence and a recorded authorised reviewer attestation (identity, date, and the determining document) are present, and every promotion audited. |
 | `R21.9` | M6 | `tested` ⟵ | Compute and store financial impact and penalty amounts as exact-decimal Money in a named currency, with an unavailable reason code instead of a zero when a rate or input is missing, and bring the legal module under the repository's float ban. |
 | `R21.10` | M6 | `tested` ⟵ | Record the discovery date and the statutory deadline as separate dated fields, and raise an alert through the existing notification path as a deadline approaches or passes, without putting the penalty amount in the push body. |
-| `R21.11` | M6 | `partial` ⟵ | Record corrective actions for each risk as tasks, each with a named responsible user, and show the open actions and their assignees on the risk. |
+| `R21.11` | M6 | `implemented` ⟵ | Record corrective actions for each risk as tasks, each with a named responsible user, and show the open actions and their assignees on the risk. |
 | `R21.12` | M6 | `tested` ⟵ | Give the remediation status an explicit lifecycle with declared allowed transitions, so a risk cannot be moved to a resolved or accepted state by an undeclared path. |
 | `R21.13` | M6 | `tested` ⟵ | Gate closure of a risk: it cannot be closed until every document on its required-closure-document list is attached and an authorised reviewer has approved, with the approval recording who approved, when, and the evidence set they saw. |
 | `R21.14` | M6 | `tested` ⟵ | Keep an append-only history of every change to a risk, readable per risk, showing who changed which field and when. |
 | `R21.15` | M6 | `tested` ⟵ | Compute a risk heatmap server-side as a matrix (severity against likelihood, and against jurisdiction or entity) returning each cell's count and the filter that drills into it, scoped to the reader. |
-| `R21.16` | M6 | `partial` ⟵ | Roll penalty exposure up per legal entity, jurisdiction and period, excluding unverified penalties and never adding two mutually exclusive penalties together, and gate the figures behind the financial-exposure permission. |
+| `R21.16` | M6 | `implemented` ⟵ | Roll penalty exposure up per legal entity, jurisdiction and period, excluding unverified penalties and never adding two mutually exclusive penalties together, and gate the figures behind the financial-exposure permission. |
 | `R21.17` | M6 | `tested` ⟵ | Store severity, likelihood and confidence as three independent values, with severity never derived from or overwritten by the other two. |
-| `R21.18` | M6 | `partial` ⟵ | Build a legal case file covering disputes, claims, objections, appeals, proceedings and violations, with case type, authority or forum, counterparty, stage, hearing and deadline dates, and links to the risks and penalties it concerns, so an objection records the penalty it contests. |
+| `R21.18` | M6 | `implemented` ⟵ | Build a legal case file covering disputes, claims, objections, appeals, proceedings and violations, with case type, authority or forum, counterparty, stage, hearing and deadline dates, and links to the risks and penalties it concerns, so an objection records the penalty it contests. |
 | `R21.19` | M6 | `tested` ⟵ | Gate any drafted or AI-produced risk narrative, legal position or penalty figure behind a named authorised human review: it is marked draft, is excluded from authoritative reads, and no act with an effect outside the platform can be triggered from a risk or case without the external-action approval. |
 | `R21.20` | M7 | `implemented` ⟵ | Apply privilege and confidentiality controls to case documents: a privileged marker that restricts the document to holders of the right key, every access recorded, and the marker honoured by export and by advisor or data-room sharing. |
 | `R21.21` | M6 | `tested` ⟵ | Make risk and penalty-exposure forecasting explainable: publish the input series, the chosen method, the competing methods with their backtest errors and the rule versions used, and label the result an estimate rather than a probability of legal fault. |
@@ -7951,17 +7885,15 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 <details>
 <summary>Acceptance and evidence for §21</summary>
 
-**`R21.1` — M6 · `partial`**
+**`R21.1` — M6 · `implemented`**
 
 > Moved from `planned` (M6a).
 
 *Acceptance.* A migration creates `legal_risks` and an `App\Models\LegalRisk` model exists; a schema test asserts every one of the fourteen owner fields is present, with the scope column and the dated fields NOT NULL.
 
-*Evidence.* `legal_risks` carries all fourteen fields the owner enumerates, with nineteen CHECKs and `RiskRegister` as the only writer. M6b added the band, the exclusivity group, the triggering obligation and the citations.
+*Evidence.* `legal_risks` carries all fourteen fields the owner enumerates, with the checks of its table, and app/Domain/Legal/Risk/RiskRegister.php is their only writer. It also keeps the band of a penalty, what excludes what, the duty that started it and the citations. A risk that is open is corrected and completed with a reason (`POST legal/entities/{entity}/risks/{risk}/corrections`): title, description, plan, severity, likelihood, confidence, legal deadline, responsible person, papers needed to close, the duty it belongs to, the financial impact, and the penalty as one amount or as a lowest and a highest. Every change is kept with what was there before, why and by whom (app/Models/LegalRiskChange.php) and stands in the history of the risk (app/Http/Support/CorrectionInWords.php). The trail names a sentence that was changed and repeats none, and says of an amount only that it changed. Nobody corrects what they may not read. Web: components/legal/risk/RiskForm.vue, opened from pages/legal/RiskPage.vue and pages/legal/RisksPage.vue. Phone: ui/screens/legal/risk_form.dart, opened from ui/screens/legal/risk_screen.dart and ui/screens/legal/risks_screen.dart. A suggestion of the officer asks for the responsible person, the deadline, the plan and the papers when it is taken over (app/Domain/Legal/Officer/OfficerProposals.php).
 
-*Tests.* `a_risk_starts_as_a_suspicion_whoever_writes_it`, `a_risk_is_never_deleted`, `one_risk_carries_its_evidence_and_the_moves_open_from_where_it_stands`
-
-*Remaining.* [S16.1] A risk already on the register can never be corrected or completed. [S16.8] The financial impact of a risk cannot be entered on either client.
+*Tests.* `a_risk_starts_as_a_suspicion_whoever_writes_it`, `a_risk_is_never_deleted`, `one_risk_carries_its_evidence_and_the_moves_open_from_where_it_stands`, `the_trail_says_what_a_correction_changed_and_repeats_no_sentence_and_no_amount`, `nobody_corrects_what_they_may_not_read`, `whoever_takes_a_confirmed_breach_out_of_what_is_critical_does_not_close_it`
 
 *Notes.* No risk table exists — `ls backend/database/migrations | grep -i risk` is empty and the four V4 migrations present create only jurisdictions, legal_authorities, legal_entities, legal_entity_companies, user_legal_entity_access, legal_entity_facts, legal_entity_establishments and legal_entity_registrations. Copy the column conventions of backend/database/migrations/2026_12_30_093000_dated_legal_facts_establishments_and_registrations.php (provenance, confidence, effective dating, superseded_by_id, verified_by/verified_at, source_note) and the severity vocabulary of App\Domain\Quality\Finding (CRITICAL/HIGH/MEDIUM/LOW/NONE) rather than inventing either.
 
@@ -8013,45 +7945,39 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 
 *Notes.* No deterministic rule DSL exists yet (M2 owns it). §35: 'Unknown is not compliant, missing is not zero.' `Finding`'s four-state vocabulary (CONFIRMED/WARNING/UNKNOWN/HEALTHY) already encodes the unknown state and should be reused rather than a new enum.
 
-**`R21.6` — M6 · `partial`**
+**`R21.6` — M6 · `implemented`**
 
 > Moved from `planned` (M6a).
 
 *Acceptance.* A risk-evidence join exists carrying document and record references plus a hash; the risk detail payload lists each evidence item with its provenance and the metrics it affects.
 
-*Evidence.* `legal_risk_evidence` with `content_digest`, `provenance` and `affects`, one row per item, attached by its own act before any promotion.
+*Evidence.* `legal_risk_evidence` with `content_digest`, `provenance` and `affects`, one row per item, attached by its own act before any promotion. A paper is chosen from the archive: app/Domain/Legal/Risk/RiskPapers.php reads the hash off the stored file, refuses a file that no longer matches the one that arrived, and ties the paper to the risk, so that the page of the paper says what it is used for. A hash typed beside a paper of the archive is refused. Nobody names a paper they could not open themselves (app/Http/Support/NamedAsProof.php). Each item says which figures it affects (app/Domain/Legal/Risk/AffectedFigure.php). A paper tied from its own page stands on the risk as well and can be taken as evidence there. Web: components/legal/risk/RiskEvidence.vue. Phone: ui/screens/legal/risk_evidence.dart. Both open the paper from the risk and show its hash.
 
-*Tests.* `one_risk_carries_its_evidence_and_the_moves_open_from_where_it_stands`, `a_closure_records_the_evidence_set_it_was_made_against`, `a_determination_cites_the_authoritys_own_document`
-
-*Remaining.* [S16.9] Evidence of a risk is only a reference somebody types.
+*Tests.* `one_risk_carries_its_evidence_and_the_moves_open_from_where_it_stands`, `a_closure_records_the_evidence_set_it_was_made_against`, `a_determination_cites_the_authoritys_own_document`, `a_paper_of_the_archive_brings_its_own_hash_and_is_one_its_namer_can_open`
 
 *Notes.* Reuse the existing file intake pipeline (size check, extension allowlist, fileinfo byte-sniff, private-disk write under a generated name, hash recorded on the `ai_attachments` row) and the `Finding::$evidence` / `$affectedMetrics` shape. The inventory records that attachments carry no classification column and no extracted-fact table with page citations or confidence, so document-side metadata is §22/M7 work this row depends on.
 
-**`R21.7` — M6 · `partial`**
+**`R21.7` — M6 · `implemented`**
 
 > Moved from `planned` (M6a/M6b).
 
 *Acceptance.* Separate penalty basis, amount and currency columns exist; a test asserts a potential penalty is excluded from any imposed-penalty total and is labelled as potential in both Arabic and English.
 
-*Evidence.* `penalty_basis` is the discriminator — only `actual` means an authority imposed it — and `isImposedPenalty()` is what every total filters on. M6b's roll-up publishes the imposed and the potential as two figures and never adds them, and the guardrail commit stopped a model writing the imposed basis at all.
+*Evidence.* `penalty_basis` is the discriminator: only `actual` means that an authority imposed it, and `isImposedPenalty()` is what every total filters on. The imposed and the potential are published as two figures and never added, and no model writes the imposed basis. When an authority decides a fine, its amount, currency, day, last day to pay and paper go on the risk that stands and on the case the decision was made in (app/Domain/Legal/Risk/RiskFines.php, app/Models/LegalRiskFine.php). What was estimated before stays readable as the estimate it was. One decision stands at a time. A lower one, or none any more, waits for a second person who may see amounts (app/Domain/Legal/Risk/RiskFineDecision.php), and an imposed amount is never typed over. Web: components/legal/risk/RiskFine.vue with components/legal/risk/useFineActs.js on the risk and on pages/legal/CasePage.vue. Phone: ui/screens/legal/fine_acts.dart and ui/screens/legal/fine_pieces.dart on both pages. The form for a new risk no longer offers an imposed penalty: it is recorded with its day and its paper.
 
-*Tests.* `a_potential_penalty_is_never_an_imposed_one`, `an_imposed_penalty_is_never_summed_with_a_potential_one`, `only_one_basis_may_be_summed_as_imposed`, `the_amount_on_a_risk_says_what_kind_of_figure_it_is`, `an_imposed_penalty_and_an_estimated_one_do_not_read_alike`
-
-*Remaining.* [S16.5] When an authority decides a fine, its amount cannot be put on the risk that is already on the register.
+*Tests.* `a_potential_penalty_is_never_an_imposed_one`, `an_imposed_penalty_is_never_summed_with_a_potential_one`, `only_one_basis_may_be_summed_as_imposed`, `the_amount_on_a_risk_says_what_kind_of_figure_it_is`, `an_imposed_penalty_and_an_estimated_one_do_not_read_alike`, `a_decided_fine_counts_once_and_the_estimate_stays_readable_as_one`, `asking_for_less_waits_for_somebody_else_who_may_see_the_amount`, `each_part_of_it_costs_its_own_permission_and_another_companys_risk_is_not_found`
 
 *Notes.* Reuse App\Domain\Intelligence\CashFlow\Stratum (ACTUAL/CONFIRMED/EXPECTED/ASSUMED with definitions(), labels(), rank(), weakest()) rather than inventing a confidence enum — the inventory names it as already matching V4's 'separate confirmed amounts, estimates, ranges and potential penalties'. §35: 'a potential penalty is not an imposed penalty.'
 
-**`R21.8` — M6 · `partial`**
+**`R21.8` — M6 · `implemented`**
 
 > Moved from `planned` (M6a/M6b).
 
 *Acceptance.* A determination column with the three values exists; a transition guard refuses promotion without evidence and an approver; a test proves an AI-provenance row can never reach the legally-determined class.
 
-*Evidence.* Three classes with promotion refused without linked evidence and a recorded reviewer attestation; a determination additionally names the authority's own document. M6b made every promotion audited, which is the clause M6a left open.
+*Evidence.* Three classes, with promotion refused without linked evidence and a recorded attestation of a reviewer; a determination also names the authority's own document. Every promotion is on the trail. The amount an authority decided is an act of its own beside the promotion (app/Domain/Legal/Risk/RiskFines.php). It needs a paper of the archive, a letter or a named paper that whoever records it could open, that paper becomes evidence of the risk, and a model's proposal takes no fine. The severity of a confirmed breach leaves critical only with a reason, and whoever lowered it neither asks for its closing nor closes it, the owner included (app/Domain/Legal/Risk/RiskClosure.php). Closing goes on needing a second person.
 
-*Tests.* `a_promotion_costs_evidence_and_a_named_reviewer`, `a_promotion_is_one_step_and_never_two`, `a_model_proposal_is_never_promoted`, `the_database_refuses_a_promoted_proposal_too`, `a_promotion_is_refused_without_evidence_and_named_for_what_is_missing`, `a_writer_cannot_type_a_determination`
-
-*Remaining.* [S16.5] When an authority decides a fine, its amount cannot be put on the risk that is already on the register.
+*Tests.* `a_promotion_costs_evidence_and_a_named_reviewer`, `a_promotion_is_one_step_and_never_two`, `a_model_proposal_is_never_promoted`, `the_database_refuses_a_promoted_proposal_too`, `a_promotion_is_refused_without_evidence_and_named_for_what_is_missing`, `a_writer_cannot_type_a_determination`, `whoever_takes_a_confirmed_breach_out_of_what_is_critical_does_not_close_it`, `each_part_of_it_costs_its_own_permission_and_another_companys_risk_is_not_found`
 
 *Notes.* Copy the existing pattern from `LegalEntityFact::authoritative()`, which excludes `ai_proposed` so engines never compute from a proposal, and its test `a_proposal_is_never_authoritative` in tests/Feature/Legal/LegalEntityIsolationTest.php. The attestation can be recorded in the container, but the qualified legal review it records is external — §33: 'AI reviewer roles are not human legal sign-off.'
 
@@ -8079,17 +8005,15 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 
 *Notes.* Reuse the `Detector` interface and `InsightEngine` (detectors are wired in app/Providers/NotificationServiceProvider.php) and `NotificationRule`'s day thresholds with `daysComparison: 'at_most'` for a count-down. PushMessage already enforces the rule that the figure stays behind the lock screen. Note the inventory's finding that the notifications table has `read_at` and nothing else — no acknowledged_at, assigned_to, escalated_at or closed_at, and no reminder-escalation mechanism exists.
 
-**`R21.11` — M6 · `partial`**
+**`R21.11` — M6 · `implemented`**
 
 > Moved from `planned` (M6b).
 
 *Acceptance.* A risk-action child table with an assignee column exists and the risk detail lists open corrective actions by assignee; a test proves an action cannot be created without a responsible user.
 
-*Evidence.* Corrective actions are tasks on the shared board: `Task::RISK_CORRECTIVE_ACTION`, the one kind a subject may hold several live ones of and the only kind the database requires an assignee for (`tasks_a_corrective_action_names_somebody`). `TaskBoard::openCorrectiveAction()` opens and assigns in one INSERT, because a CHECK cannot be deferred. The risk detail lists the open actions with who holds each. Work is offered and given only to somebody who can open the risk.
+*Evidence.* Corrective actions are tasks on the shared board: `Task::RISK_CORRECTIVE_ACTION`, the one kind a subject may hold several live ones of and the only kind the database requires an assignee for (`tasks_a_corrective_action_names_somebody`). `TaskBoard::openCorrectiveAction()` opens and assigns in one statement. The risk lists the open actions with who holds each. Work is offered and given only to somebody who can open the risk. The responsible person, the plan and the papers needed to close are set and changed while the risk is open (app/Domain/Legal/Risk/RiskRegister.php). Whoever becomes responsible has to be able to open it, and is told, and nobody else (app/Providers/Legal/GivenNotices.php). Web: components/legal/risk/RiskForm.vue. Phone: ui/screens/legal/risk_form.dart.
 
-*Tests.* `a_corrective_action_cannot_be_opened_without_somebody_responsible`, `a_risk_holds_as_many_live_corrective_actions_as_its_plan_has_steps`, `a_corrective_action_moves_along_the_board_and_stops_when_it_is_settled`, `work_is_offered_and_given_only_to_somebody_who_can_open_it`
-
-*Remaining.* [S16.1] A risk already on the register can never be corrected or completed.
+*Tests.* `a_corrective_action_cannot_be_opened_without_somebody_responsible`, `a_risk_holds_as_many_live_corrective_actions_as_its_plan_has_steps`, `a_corrective_action_moves_along_the_board_and_stops_when_it_is_settled`, `work_is_offered_and_given_only_to_somebody_who_can_open_it`, `it_is_given_only_to_somebody_who_can_open_it_and_put_only_under_a_duty_of_the_same_company`
 
 *Notes.* There is no assignment mechanism anywhere in the schema today — the inventory records that `grep -rliE 'assigned_to|assignee' app/ database/migrations/` returns nothing, and there is no task engine. `InsightDecision::FOLLOW_UP` with `follow_up_on` and its `(user_id, follow_up_on)` index is the only existing due-date list, and it is a per-reader dismissal rather than an assignment, so it can be modelled on but not reused as-is.
 
@@ -8141,17 +8065,15 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 
 *Notes.* The design tokens `--heat-1..4` already exist, but `resources/js/components/CalendarHeatmap.vue` is a day-by-day calendar, not a severity matrix, so a matrix component is new work (R21.23). The inventory records that `DrilldownRegistry`'s twelve targets are all V3 record lists and none names a risk, so a risk drill-down target must be added to that registry rather than to a second one.
 
-**`R21.16` — M6 · `partial`**
+**`R21.16` — M6 · `implemented`**
 
 > Moved from `planned` (M6b).
 
 *Acceptance.* Each penalty estimate carries an exclusivity group; a test with two mutually exclusive penalties returns the greater and names the excluded one rather than their sum; a reader without `legal.view_financial_exposure` receives the exposure withheld by name.
 
-*Evidence.* `PenaltyExposure::for()` rolls exposure up per entity, jurisdiction and period through `MoneySum`, keeping imposed money and modelled money as two figures, excluding and counting a model's proposals and closed risks, resolving every exclusivity group, and refusing the total rather than shrinking it when a rate is missing. Every figure is withheld by name without `legal.view_financial_exposure`. A rule can say which penalties exclude each other, and a risk priced from it inherits that.
+*Evidence.* `PenaltyExposure::for()` rolls exposure up by entity, jurisdiction and period through `MoneySum`, keeping imposed money and modelled money as two figures, leaving out a model's proposals and closed risks and saying how many, resolving every exclusivity group, and refusing the total rather than shrinking it when a rate is missing. Every figure is withheld by name without `legal.view_financial_exposure`. A rule can say which penalties exclude each other, and a risk priced from it inherits that. A decided fine counts as imposed from the day it was decided and leaves what may still come: once in the exposure, once in the control tower and once in the cash forecast. It is owed either on its risk, where it lowers the forecast with assumptions until it is paid (app/Providers/Legal/LegalCostsInCash.php, app/Domain/Legal/Risk/FinePayments.php), or on the register of the tax it was charged on (app/Domain/Legal/Tax/FinesOnTaxes.php), and never on both: the register refuses to take the same penalty again, and a fine recorded on the risk can be moved to its tax whole. One owed on no known day is named and is in no balance.
 
-*Tests.* `two_penalties_that_cannot_both_apply_are_not_added_together`, `an_imposed_penalty_is_never_summed_with_a_potential_one`, `a_risk_inherits_the_exclusion_its_rule_declares`, `where_one_alternative_has_been_settled_it_governs_and_the_rest_are_named`, `a_penalty_in_a_currency_with_no_rate_refuses_the_total_rather_than_shrinking_it`, `a_reader_without_the_exposure_grant_is_refused_every_figure_by_name`
-
-*Remaining.* [S16.5] When an authority decides a fine, its amount cannot be put on the risk that is already on the register.
+*Tests.* `two_penalties_that_cannot_both_apply_are_not_added_together`, `an_imposed_penalty_is_never_summed_with_a_potential_one`, `a_risk_inherits_the_exclusion_its_rule_declares`, `where_one_alternative_has_been_settled_it_governs_and_the_rest_are_named`, `a_penalty_in_a_currency_with_no_rate_refuses_the_total_rather_than_shrinking_it`, `a_reader_without_the_exposure_grant_is_refused_every_figure_by_name`, `a_decided_fine_counts_once_and_the_estimate_stays_readable_as_one`, `asking_for_less_waits_for_somebody_else_who_may_see_the_amount`, `a_fine_on_a_tax_is_owed_on_the_register_of_that_tax_and_nowhere_beside_it`, `one_fine_is_not_typed_on_a_tax_as_well_and_moves_there_whole`
 
 *Notes.* The permission is already catalogued and deployed — `Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE` ('legal.view_financial_exposure', Permissions.php:351, catalogue entry :564, narrows to LEGAL_VIEW at :494) is described as covering 'potential penalty exposure', and migration 2026_12_30_090000 inserts it on a live database — but no engine, route or roll-up exists. Use MoneySum and report `Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary())` when `isComplete()` is false; never loop adding Money directly.
 
@@ -8167,17 +8089,15 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 
 *Notes.* `App\Domain\Quality\Finding` already follows exactly this rule — its severity is set from what the condition does to the figures and is explicitly never scaled by row count — and `legal_entity_facts.confidence` (decimal(5,4), nullable, cast `decimal:4`) is the existing confidence column shape to copy.
 
-**`R21.18` — M6 · `partial`**
+**`R21.18` — M6 · `implemented`**
 
 > Moved from `planned` (M6b).
 
 *Acceptance.* A `legal_cases` table supports all six case types and a case-to-risk link; the case detail renders the chain violation to penalty to objection to appeal without losing the link at any step.
 
-*Evidence.* `legal_cases` carries all six types with the forum, the counterparty, the posture, the stage and four dated columns; `legal_case_risks` carries `concerns`, `contests_penalty` and `arose_from`; and `contests_case_id` carries the objection-to-appeal step. The chain renders in both directions and sideways to each risk's penalty, read off the risk rather than copied. A contesting type that names nothing it contests is refused, and a cycle is refused by a walk rather than by a CHECK, which sees only one hop.
+*Evidence.* `legal_cases` carries all six types with the forum, the counterparty, the posture, the stage and four dated columns; `legal_case_risks` carries `concerns`, `contests_penalty` and `arose_from`; and `contests_case_id` carries the step from objection to appeal. The chain renders in both directions and sideways to the penalty of each risk, read off the risk rather than copied. A contesting type that names nothing it contests is refused, and so is a circle. At any stage that is not final a case takes new dates and corrected particulars with a reason (`POST legal/entities/{entity}/cases/{case}/corrections`, app/Domain/Legal/Cases/CaseFile.php): the hearing, the last day to act, the day it was filed, the responsible person, the other side, the authority, the court and its words. An adjournment also needs a paper of the archive, a letter or a named paper. The day it was stays in the history of the case with the reason and the paper (app/Models/LegalCaseChange.php), and the calendar, the notices, the list of what is due and the tower read the new one. What its decision set as a fine is recorded from the case and shown on it. Web: pages/legal/CasePage.vue with components/legal/case/useCaseCorrection.js. Phone: ui/screens/legal/case_screen.dart with ui/screens/legal/case_correction.dart.
 
-*Tests.* `the_chain_runs_from_the_violation_to_the_penalty_to_the_objection_to_the_appeal`, `all_six_kinds_of_matter_can_be_opened`, `an_objection_is_refused_unless_it_names_the_penalty_it_contests`, `a_case_cannot_contest_itself_or_close_a_loop`, `a_case_tells_what_happened_to_it_and_never_repeats_its_words`
-
-*Remaining.* [S16.2] The dates of a case that has left the draft stage cannot be changed except by moving it to a later stage.
+*Tests.* `the_chain_runs_from_the_violation_to_the_penalty_to_the_objection_to_the_appeal`, `all_six_kinds_of_matter_can_be_opened`, `an_objection_is_refused_unless_it_names_the_penalty_it_contests`, `a_case_cannot_contest_itself_or_close_a_loop`, `a_case_tells_what_happened_to_it_and_never_repeats_its_words`, `an_adjourned_hearing_is_read_on_its_new_day_and_the_history_keeps_the_day_it_was`, `a_day_moves_with_its_paper_and_nothing_moves_once_the_case_is_over`, `nobody_corrects_what_they_may_not_read_or_shows_a_paper_they_could_not_open`, `the_trail_names_what_was_corrected_and_repeats_no_name`
 
 *Notes.* Nothing in the repository names a case, dispute, objection or appeal — the only matches for 'case' under backend/app are AiBenchmarkCase (AI evaluation corpus) and test scaffolding. `legal_authorities` is the forum anchor. The inventory proposes one shared `components/FactList.vue` for obligation, rule, evidence and case detail views rather than a tenth copy of the existing `.facts` block.
 
@@ -8287,9 +8207,9 @@ milestones.
 
 Owner §22 asks for one secure, intelligent legal document centre covering twelve named categories (commercial licences, incorporation records, tax certificates, contracts, bank documents, government correspondence, shareholder records, product certificates, financial statements, audit reports, regulatory approvals and legal opinions), with OCR and extraction of names, numbers, dates and document expiry dates, contract analysis that flags risky clauses, obligations, auto-renewal, penalties and termination, plus automatic classification, search, version management, permissions and access history. The owner's closing rule is that extracted data must be approved before it is used in sensitive legal decisions. Normative §22 adds the security envelope: immutable originals, hashes, byte-level file verification, malware quarantine, extraction versions with page citations and confidence, retention and legal holds, encryption with controlled keys, authenticated downloads or short-lived revocable scoped links, no public buckets, and a strict separation between public legal knowledge and company-private evidence indexes.
 
-| `partial` | `verified` | `externally blocked` |
+| `partial` | `implemented` | `verified` |
 |---|---|---|
-| 5 | 17 | 2 |
+| 4 | 3 | 17 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -8297,16 +8217,16 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 | `R22.2` | M7 | `verified` ⟵ | Declare the twelve owner document categories (commercial licence, incorporation document, tax certificate, contract, bank document, government correspondence, shareholder document, product certificate, financial statement, audit report, regulatory approval, legal opinion) as one public const vocabulary on the document model, with bilingual labels and a document classification column. |
 | `R22.3` | M7 | `verified` ⟵ | Route all legal document ingestion through the single existing upload pipeline App\Domain\Ai\Attachments\Attachments::store(), widened in signature, preserving its ordering: count ceiling, size check, extension allowlist, fileinfo byte-sniff, private-disk write under a generated name, reader dispatch, injection scan, one row recording state/hash/counts/flags. |
 | `R22.4` | M7 | `verified` ⟵ | Classify an ingested document automatically into one of the twelve categories from its extracted text and metadata, recording the classifier's method, its version and a confidence, and storing it as unclassified when nothing matches rather than defaulting to a category. |
-| `R22.5` | M7 | `externally blocked` ⟵ | Accept image-bearing and scanned documents: add an image reader implementing the existing App\Domain\Ai\Attachments\Reader interface, register it in AppServiceProvider, move the nine image extensions from AcceptedTypes::REFUSED to ::ACCEPTED with ::SNIFFED rows, and have PdfReader's no_text_layer branch hand off to the same extractor instead of terminating. Record the extractor's identity and version, and keep no_text_layer/unreadable_text as states when OCR itself yields nothing. |
+| `R22.5` | M7 | `implemented` ⟵ | Accept image-bearing and scanned documents: add an image reader implementing the existing App\Domain\Ai\Attachments\Reader interface, register it in AppServiceProvider, move the nine image extensions from AcceptedTypes::REFUSED to ::ACCEPTED with ::SNIFFED rows, and have PdfReader's no_text_layer branch hand off to the same extractor instead of terminating. Record the extractor's identity and version, and keep no_text_layer/unreadable_text as states when OCR itself yields nothing. |
 | `R22.6` | M7 | `partial` ⟵ | Extract names, identifiers (licence, registration and tax numbers), dates, deadlines and document expiry dates into typed fact rows, one row per extracted value, each carrying its value, key, page or section citation, confidence and the extraction version that produced it. |
 | `R22.7` | M7 | `verified` ⟵ | Allow a document to be re-extracted as a new extraction version against the same immutable original, recording the extractor name and version on each pass and retaining earlier versions rather than overwriting them. |
 | `R22.8` | M7 | `verified` ⟵ | Enforce that a value a model extracted from a document is not authoritative until a person verifies it: the value carries provenance and a verifier with a timestamp, every engine reads only the authoritative provenances, and a consumer that feeds a statutory calculation, an obligation deadline or a filing refuses an unverified extracted value by name. |
 | `R22.9` | M7 | `verified` ⟵ | Keep the original of every document immutable and give it a version chain: a re-upload of the same document supersedes rather than replaces, with a document identity plus version (or a self-referencing supersedes reference), and the model blocks any update to path or sha256 once written. |
 | `R22.10` | M7 | `verified` ⟵ | Verify a stored document's bytes against its recorded sha256 on download and whenever it is used as evidence, refuse with a named integrity failure on mismatch, and expose the hash in the document API payload. |
 | `R22.11` | M7 | `verified` ⟵ | Decide a document's type from a fileinfo byte-sniff against one central allowlist, never from the client's claimed content type, and refuse a type/extension mismatch by name with a bilingual reason. |
-| `R22.12` | M7 | `externally blocked` ⟵ | Quarantine a document that fails a malware scan: scan between the disk write and extraction, add a quarantined state to the document state vocabulary and an AttachmentRefused::quarantined() factory, and withhold the bytes, the text and the extraction of a quarantined document from every reader, export and AI tool. |
+| `R22.12` | M7 | `implemented` ⟵ | Quarantine a document that fails a malware scan: scan between the disk write and extraction, add a quarantined state to the document state vocabulary and an AttachmentRefused::quarantined() factory, and withhold the bytes, the text and the extraction of a quarantined document from every reader, export and AI tool. |
 | `R22.13` | M7 | `verified` ⟵ | Treat all document text as untrusted: defuse structural markers and injection attempts on ingest, and read it back to any model only inside the single quoted-material envelope, with detected attempts surfaced to the reader. |
-| `R22.14` | M7 | `partial` ⟵ | Make documents searchable by content and by metadata (classification, counterparty, identifier, dates) within the reader's live company scope, using the established pg_trgm plus GIN pattern, with results that never cross company scope. |
+| `R22.14` | M7 | `implemented` ⟵ | Make documents searchable by content and by metadata (classification, counterparty, identifier, dates) within the reader's live company scope, using the established pg_trgm plus GIN pattern, with results that never cross company scope. |
 | `R22.15` | M7 | `verified` ⟵ | Gate every document read on the legal document permission plus the reader's live company/entity scope, evaluated on each read, so that a revoked grant withholds the document from listings, old conversations, links, exports and any index — with the withheld payload built as an allowlist of fields that are safe to keep. |
 | `R22.16` | M7 | `verified` ⟵ | Record access history for every document event — view, download, share-link use, classification change, extraction approval, hold and retirement — as document.* actions through the existing AuditLogger, with the security-relevant ones registered in SECURITY_ACTIONS, and show that history on the document. |
 | `R22.17` | M7 | `verified` ⟵ | Give each document a retention policy and a legal-hold flag: a prune command deletes the bytes and keeps the row marked expired, and refuses to delete while a hold is set; discard() and the model's deleting hook also refuse under hold. |
@@ -8369,17 +8289,15 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 
 *Notes.* Nothing classifies documents today. ARCHITECTURE_AND_REUSE.md:540 confirms ai_attachments has no classification column; the summary JSON is reader-structural only (sheet names, headers, row counts, formula-shaped cells).
 
-**`R22.5` — M7 · `externally blocked`**
+**`R22.5` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* A PNG and a scanned PDF upload reach state extracted with the extractor name and version recorded in summary; a separate test proves that when the extractor returns nothing the row stays no_text_layer and no text is claimed.
 
-*Evidence.* Pictures and scans are accepted, sealed and kept: app/Domain/Ai/Attachments/Readers/ImageReader.php and the PDF reader hand a page without words to app/Domain/Ai/Attachments/Recognition/TextRecognition.php. With a test engine behind that contract a PNG and a scanned PDF are read and the reading names the engine and its version; an engine that finds nothing leaves the paper unread.
+*Evidence.* Photographs and scans are read in Arabic and English on the server itself. app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php stands behind the contract TextRecognition: Tesseract reads, and `pdftoppm` draws the pages of a PDF and of a photograph first. Each program runs without a shell, in an empty folder that is removed, with none of the platform's settings and keys, and with a limit on pages, time and memory (app/Domain/Ai/Attachments/Recognition/BoundedProgram.php). It is on wherever the programs and both languages answer. infrastructure/Dockerfile installs them, DEPLOYMENT.md names the three packages a host installs, and TEXT_RECOGNITION=false switches it off. A reading names engine and version and how sure it was of each page, on the web (components/PageCertainty.vue), on the phone (mobile/lib/ui/widgets/page_certainty.dart) and to a model. A figure the engine was not sure of is left out and marked. One written ٠ to ٩ is never given, because the engine knows two of these ten signs, and the file says that some may be missing without a mark. A page that gave nothing or was not got through is named, and a law is never read from a picture: where a page of it is one, its text names that page. The words go the way of extracted text: quoted, not trusted, proposals only. Scans kept unread from before are read by app/Console/Commands/ReadScans.php (`premier:read-scans`). Tried on this machine with Tesseract 5.3.4 on invented pages in both languages. The image with the new packages was not built.
 
-*Tests.* `a_picture_is_kept_and_said_not_to_have_been_read`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`
-
-*Remaining.* No recognition engine is installed or approved, so no picture is read today and both clients say so. It needs an engine in the container or a service the owner approves, bound in place of `NoTextRecognition`.
+*Tests.* `a_picture_is_kept_and_said_not_to_have_been_read`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`, `a_figure_is_given_only_where_the_engine_was_sure_of_it`, `a_program_is_given_no_key_of_ours_and_no_more_time_and_memory_than_it_may_have`, `what_is_read_from_a_picture_is_a_proposal_no_surer_than_its_page`, `a_figure_that_was_left_out_is_not_made_up_for_by_the_next_one`, `no_copy_is_made_from_a_paper_with_a_page_nobody_read_and_the_others_carry_a_warning`, `a_model_is_told_which_words_came_out_of_a_picture_and_what_nobody_read`, `the_text_of_a_law_is_never_taken_from_a_picture`, `scans_kept_unread_are_read_once_there_is_an_engine_and_not_while_a_scan_for_malware_holds_them`
 
 *Notes.* Today all nine image extensions are refused at the door with reason no_text_recognition (backend/app/Domain/Ai/Attachments/AcceptedTypes.php:63 onward) and the only OCR reference in the backend is the comment at AcceptedTypes.php:22 ('Premier has no OCR and no vision model wired into this path'). No OCR package in composer and no image reader under app/Domain/Ai/Attachments/Readers/. Needs an engine installed in the container or an owner-approved vision API before any of this can pass.
 
@@ -8457,17 +8375,17 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 
 *Notes.* The verification engine exists and is the one to reuse, but no document route is wired to it yet, and its current allowlist is exactly what refuses the scanned documents owner §22 needs — that change is R22.5, not a second allowlist. ARCHITECTURE_AND_REUSE.md:479 names a second allowlist as a top duplication risk.
 
-**`R22.12` — M7 · `externally blocked`**
+**`R22.12` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* An EICAR test upload lands in state quarantined, no text is extracted, the download route refuses by name, and AttachmentView::detail() reports the state in Arabic and English.
 
-*Evidence.* app/Domain/Ai/Attachments/Scanning/FileScanner.php stands between the disk and the reader. A file a scanner objects to is set aside: not read, not downloadable, not given to the assistant, and said so in both languages. A file nobody scanned says it was not scanned, on both clients, and is never called safe.
+*Evidence.* A malware scanner stands between the disk and the reader. app/Domain/Ai/Attachments/Scanning/ClamAvScanner.php asks ClamAV over its own protocol, and infrastructure/docker-compose.prod.yml has it as a service under the profile `scan`, on a network of its own. Off as delivered, and then every file says that nobody scanned it. Once it is on, a file that was not scanned opens for nobody, older ones included, until app/Console/Commands/ScanFiles.php (every five minutes) has been round. One with a finding is set aside: not read, not opened, not downloaded, not given to the assistant. Whoever decides about files is told (app/Domain/Notifications/Detectors/MalwareScanDetector.php), and a person with the permission `admin.decide_files` keeps it shut or destroys it with a reason and the password, on the web (pages/admin/FilesSetAsidePage.vue) and the phone (mobile/lib/ui/screens/files_set_aside_screen.dart). A scanner that does not answer means waiting and never clean. A file that is read once and not kept as a file is looked at at the door (app/Http/Middleware/ScanUploads.php), and a test finds every way a file comes in. Tried through the real addresses against ClamAV 1.5.5 that knew one invented phrase: a clean file, one with the phrase, both decisions, and no answer.
 
-*Tests.* `a_file_a_scanner_objects_to_is_kept_aside_unread_and_undeliverable`, `a_file_nobody_scanned_is_never_called_safe`, `a_file_a_scanner_passed_says_which_scanner_and_when`, `a_file_set_aside_and_a_paper_whose_words_were_removed_are_not_read_out`
+*Tests.* `a_file_a_scanner_objects_to_is_kept_aside_unread_and_undeliverable`, `a_file_nobody_scanned_is_never_called_safe`, `a_file_a_scanner_passed_says_which_scanner_and_when`, `a_file_set_aside_and_a_paper_whose_words_were_removed_are_not_read_out`, `a_file_that_was_not_scanned_is_held_and_is_read_once_it_was`, `a_file_from_before_the_scanner_is_held_until_it_was_scanned_too`, `a_finding_is_decided_with_the_permission_the_password_and_a_reason`, `a_file_of_a_document_under_a_legal_hold_is_not_destroyed`, `a_file_that_is_not_kept_is_scanned_before_anything_reads_it`, `every_way_a_file_comes_in_is_scanned`, `what_clamav_says_is_taken_as_it_says_it_and_silence_as_no_answer`
 
-*Remaining.* No scanner is installed, so no file is scanned today. It needs a scanner binary or service, bound in place of `NoFileScanner`; the standard harmless test file has been tried against a test scanner only.
+*Remaining.* It is off until the owner starts it: the profile `scan` and CLAMAV_ADDRESS, with 3 to 4 GB of memory more, step by step in docs/RUNBOOK.md §10. The container and ClamAV's full definitions were never started here, and the standard harmless test file was not tried.
 
 *Notes.* ARCHITECTURE_AND_REUSE.md:505 records zero hits for clamav/virus/malware/antivirus/scan_file/quarantin across backend/app, backend/config and backend/database; Attachments::store() does count, size, extension, sniff, hash and reader dispatch and nothing else, and AiAttachment's seven states (model :31-48) include nothing meaning held. Requires a scanner binary or service in the container, which is not present.
 
@@ -8483,17 +8401,15 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 
 *Notes.* scan() only detects — nothing is removed on its account — so a V4 document screen that does not render the flags wastes the detection (ARCHITECTURE_AND_REUSE.md:119). ARCHITECTURE_AND_REUSE.md:483 warns that a second fence string would let a document forge the application's own voice.
 
-**`R22.14` — M7 · `partial`**
+**`R22.14` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* A migration adds the document text and metadata columns to the searched set following the existing trigram pattern; a legal search endpoint returns document hits with their classification; an isolation test proves company A's document never appears in company B's results.
 
-*Evidence.* app/Domain/Legal/Documents/DocumentSearch.php searches the title, the number, the confirmed and the read values and the words through trigram indexes, folding Arabic letters and digits, inside the reader's live scope. A hit says where it matched and never repeats the words. How many papers were not searched, because this reader may not see their words or because they have none, is said with the result. Seen on the running application by the owner and by the reader.
+*Evidence.* app/Domain/Legal/Documents/DocumentSearch.php searches the title, the number, the confirmed and the read values and the words through trigram indexes, folding Arabic letters and digits, inside the reader's live scope; app/Domain/Legal/Documents/Correspondence/CorrespondenceSearch.php does it for letters. Both search one company or every company the reader may open: a hit names its company, opens under it, says where it matched and never repeats the words. How many papers were not searched, because this reader may not see their words or because they have none, is said with the result in both cases (backend/resources/js/pages/legal/DocumentsPage.vue, backend/resources/js/pages/legal/CorrespondencePage.vue; mobile/lib/ui/screens/legal/searched_list.dart). Several companies cost `reports.view_combined`. The search inside one company was seen on the running application by the owner and by the reader; over several it was asked once by hand over invented records, and nobody has looked at the page yet.
 
-*Tests.* `a_word_inside_a_document_finds_it_and_the_answer_does_not_repeat_the_words`, `a_name_is_found_however_its_letters_and_digits_were_written`, `another_legal_persons_documents_are_not_there_at_all`, `a_reader_who_may_not_see_the_words_is_told_the_search_skipped_them`, `a_search_says_how_many_papers_have_no_words_to_look_through`
-
-*Remaining.* [S22.15] Papers and letters can be searched by their words only inside one company at a time.
+*Tests.* `a_word_inside_a_document_finds_it_and_the_answer_does_not_repeat_the_words`, `a_name_is_found_however_its_letters_and_digits_were_written`, `another_legal_persons_documents_are_not_there_at_all`, `a_reader_who_may_not_see_the_words_is_told_the_search_skipped_them`, `a_search_says_how_many_papers_have_no_words_to_look_through`, `a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other`, `without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone`
 
 *Notes.* The existing trigram migration backend/database/migrations/2026_12_17_010000_trigram_indexes_for_global_search.php:65-71 lists exactly sales_orders, invoices, partners, purchase_orders and products; ai_attachments is absent and its longText text column has no index of any kind (that migration indexes only [ai_conversation_id, id] and [user_id, created_at]). Search lives in backend/app/Domain/Business/GlobalSearch.php over those five mirror tables. The migration's own docblock states the 'nobody searches it, it gets no index' rule — follow it.
 
@@ -8661,16 +8577,16 @@ milestones.
 
 The owner asks for one centre that manages incoming government correspondence and notices end to end: upload the letter, read and analyse it, work out what is being demanded, pull out the statutory deadline, grade how serious it is, prepare a draft reply and the attachments it needs, raise handling tasks, track the transaction's status, and keep proof that the reply was sent and received. He also asks that each company's mailbox be connectable later, subject to permissions. The one hard prohibition he states himself is that official replies must never go out without approval; the normative English section adds that the lifecycle must distinguish internal draft, approved, sent, received, rejected, accepted and closed, that external statuses need proof, that message and attachment content is untrusted instruction material, and that no email integration may be promised where none exists.
 
-| `partial` | `verified` | `externally blocked` |
+| `partial` | `implemented` | `verified` |
 |---|---|---|
-| 1 | 21 | 1 |
+| 1 | 1 | 21 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R23.1` | M7 | `verified` ⟵ | Create a government-correspondence register: a scoped table and model holding one row per incoming or outgoing official item, with direction, issuing authority, jurisdiction, the authority's own reference number, received/issued dates, classification and lifecycle status, isolated per company and per legal entity. |
 | `R23.2` | M7 | `verified` ⟵ | Define a centralised bilingual classification vocabulary for official items (tax assessment, licence/renewal demand, inspection notice, penalty notice, information request, summons, approval, other) held on the model as the platform's other status vocabularies are, not as free text in a controller. |
 | `R23.3` | M7 | `verified` ⟵ | Ingest uploaded notices through the single existing file-intake pipeline (count ceiling, size, extension allowlist, fileinfo byte-sniff, private-disk write under a generated name, sha256, reader dispatch, injection scan) extended so a document can be owned by a legal entity instead of an AI conversation. |
-| `R23.4` | M7 | `externally blocked` ⟵ | Accept scanned and photographed notices by adding an image reader kind and text recognition to the one intake pipeline, recording the extractor's identity and version, while keeping the honest no-text-layer and unreadable states for when recognition yields nothing. |
+| `R23.4` | M7 | `implemented` ⟵ | Accept scanned and photographed notices by adding an image reader kind and text recognition to the one intake pipeline, recording the extractor's identity and version, while keeping the honest no-text-layer and unreadable states for when recognition yields nothing. |
 | `R23.5` | M7 | `verified` ⟵ | Keep the original notice bytes immutable and verifiable: a version chain so a re-upload supersedes rather than orphans, re-verification of the stored bytes against the recorded hash, and refusal to discard bytes while a legal hold or retention period is set. |
 | `R23.6` | M7 | `verified` ⟵ | Treat every notice body and attachment text as untrusted instruction material: defuse structural markers on ingest, read it back to any model only inside the quoted-material envelope, and surface the injection-scan flags to the human reader. |
 | `R23.7` | M7 | `verified` ⟵ | Extract and store what the notice demands ('تحديد المطلوب') as a reviewable field carrying the page/section citation and a confidence value, flagged as unreviewed until a person confirms it, and never consumed as an authoritative value while unreviewed. |
@@ -8730,17 +8646,15 @@ The owner asks for one centre that manages incoming government correspondence an
 
 *Notes.* Missing: `store()` requires an AiConversation and `ai_attachments.ai_conversation_id` is a NOT NULL FK (Attachments.php:123); storage layout is hardcoded to `ai-attachments/{user_id}/{conversation_id}/...` at :99-105, keyed by uploader not company; `Limits::perConversation()` (20) would cap a notice set. Extend this class, do not write a second uploader.
 
-**`R23.4` — M7 · `externally blocked`**
+**`R23.4` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* A PNG/JPEG/TIFF scan uploads without refusal, its extraction row records extractor name and version, and a deliberately blank scan still ends in `no_text_layer`/`unreadable_text` rather than an empty success.
 
-*Evidence.* A photographed or scanned letter is accepted, kept, and said on both clients not to have been read. Where an engine is connected it is read through the same contract as any document, and one that finds nothing leaves the letter unread.
+*Evidence.* A photographed or scanned letter is accepted, kept and read by the same engine as every other paper (app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php, row R22.5), in the background. What it asks for and by when is then proposed with the passage it came from, never surer than the page it stands on, and a person confirms it. A letter that was filed before anything could read it gets its proposals once it is read (app/Domain/Legal/Documents/CorrespondenceThread.php), and what a person wrote stays. The page of a letter says on both clients that its words came out of a picture, that a wrong figure looks like a right one, and where a figure was left out. One an engine finds nothing on stays unread and says so. Tried on invented letters in both languages; the image with the new packages was not built.
 
-*Tests.* `a_photograph_is_filed_and_the_letter_says_nobody_has_read_it`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`
-
-*Remaining.* No recognition engine is installed or approved, so what such a letter asks for and by when is entered by a person.
+*Tests.* `a_photograph_is_filed_and_the_letter_says_nobody_has_read_it`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`, `what_is_read_from_a_picture_is_a_proposal_no_surer_than_its_page`, `a_figure_that_was_left_out_is_not_made_up_for_by_the_next_one`, `scans_kept_unread_are_read_once_there_is_an_engine_and_not_while_a_scan_for_malware_holds_them`
 
 *Notes.* Blocked today by design: all nine image extensions sit in AcceptedTypes::REFUSED with reason `no_text_recognition` (backend/app/Domain/Ai/Attachments/AcceptedTypes.php:63-71), and the file's own comment at :22 states Premier has no OCR or vision model wired in. PdfReader returns `no_text_layer` for a scan. Government notices arrive as scans, so this gates most of section 23's analysis chain.
 
@@ -9014,16 +8928,16 @@ milestones.
 
 Owner §24 asks for nineteen named compliance modules to be added inside the one Legal & Compliance Center — Banking/KYC/KYB, AML when applicable, sanctions screening, customs, employment and labour, IP and trademarks, insurance, privacy, e-invoicing, licences and permits, contracts, legal cases, regulatory change impact, a compliance workflow builder, legal knowledge search, a compliance report builder, legal cost forecast, internal controls and compliance evidence management — and closes by requiring that obligations activate according to their applicability to each company, activity and country. The normative English §24 makes each module a real, scoped, capability-aware record store with applicability, evidence, tasks and review, status, audit and reports rather than a menu entry, built on the existing workflow, report, search, forecast, document and notification primitives. Where an external source is required it must come through a typed authorized adapter that shows blocked states honestly, with named human adjudication for sanctions matches and no automated suspicion or identity conclusions.
 
-| `partial` | `tested` | `verified` |
-|---|---|---|
-| 6 | 4 | 18 |
+| `partial` | `implemented` | `tested` | `verified` |
+|---|---|---|---|
+| 3 | 3 | 4 | 18 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R24.1` | M3 | `tested` ⟵ | Declare all nineteen §24 modules in one server-side registry (key, English and Arabic label, required permission, the record model behind it, and the applicability inputs that switch it on), so "which compliance modules exist" has a single answer in code. |
 | `R24.2` | M1 | `tested` ⟵ | Give every §24 module table the company and legal-entity scope columns with the fail-closed global scopes, and write an append-only audit row through AuditLogger on every status transition of every module record. |
 | `R24.3` | M3 | `verified` ⟵ | Resolve each module's applicability per company × business activity × jurisdiction from the entity's dated legal facts and registrations, and expose three distinct states — applicable, not applicable, unknown — so an unresearched obligation can never present as not applicable or as compliant. |
-| `R24.4` | M6 | `partial` ⟵ | Every §24 module record must carry linked evidence documents, an assignable review task with an owner and due date, an explicit status, and a named human decision taken through the shared approval primitive — a module may not ship as a menu entry with nothing behind it. |
+| `R24.4` | M6 | `implemented` ⟵ | Every §24 module record must carry linked evidence documents, an assignable review task with an owner and due date, an explicit status, and a named human decision taken through the shared approval primitive — a module may not ship as a menu entry with nothing behind it. |
 | `R24.5` | M6 | `verified` ⟵ | Where a module needs a specialized external source (sanctions lists, official registries, e-invoicing networks, insurance or payroll data), supply one typed authorized adapter per source with an explicit unavailable/blocked result, and never fabricate a live screening, filing or official-verification outcome in its absence. |
 | `R24.6` | M6 | `tested` ⟵ | No §24 module may introduce a second workflow engine, report writer, search index, forecast engine, file uploader or notification channel; each must consume the existing primitive. |
 | `R24.7` | M9 | `verified` ⟵ | Surface all nineteen modules as internal routes, tabs or pages inside the single Legal & Compliance Center in both the Vue web app and the Flutter app, in Arabic RTL and English, light and dark, with no second main-menu entry for any of them. |
@@ -9032,7 +8946,7 @@ Owner §24 asks for nineteen named compliance modules to be added inside the one
 | `R24.10` | M6 | `partial` ⟵ | A sanctions-screening module that records, per screening run, which list was used, that list's provenance and publication/update date, the match criteria applied, and every potential match produced — screening against a list whose update date is unknown must be refused or reported stale, never reported clear. |
 | `R24.11` | M6 | `partial` ⟵ | Every potential sanctions match must be adjudicated by a named human to a recorded outcome with a reason; the system must publish no definitive identity conclusion of its own, and must not screen or score on any protected characteristic. |
 | `R24.12` | M6 | `verified` ⟵ | A customs-compliance module holding the entity's customs and excise registrations, its import/export declarations with goods classification codes and declared values, the supporting evidence for each, and the duty/obligation status per declaration period. |
-| `R24.13` | M6 | `partial` ⟵ | An employment and labour compliance module tracking per-entity workforce obligations — employment contracts, work permits and visas with expiry, wage-protection and social-insurance registrations, and statutory filing deadlines — each with jurisdiction applicability and attached evidence. |
+| `R24.13` | M6 | `implemented` ⟵ | An employment and labour compliance module tracking per-entity workforce obligations — employment contracts, work permits and visas with expiry, wage-protection and social-insurance registrations, and statutory filing deadlines — each with jurisdiction applicability and attached evidence. |
 | `R24.14` | M6 | `verified` ⟵ | An intellectual-property module holding trademarks, patents, copyrights and domain names per entity with jurisdiction, registration number, filing and renewal dates, class or category, owning entity and status, whose renewal deadlines reach the legal calendar. |
 | `R24.15` | M6 | `verified` ⟵ | An insurance-compliance module recording the policies required and the policies held per entity and activity — insurer, policy number, cover type, limits, period and premium — and flagging mandatory cover that is missing, lapsed or unresearched for that jurisdiction and activity. |
 | `R24.16` | M5 | `verified` ⟵ | A privacy-compliance module holding the record of processing activities, lawful basis, data categories and cross-border transfers per entity, plus data-subject-request and breach-notification records with their statutory clocks derived from approved rule versions. |
@@ -9047,7 +8961,7 @@ Owner §24 asks for nineteen named compliance modules to be added inside the one
 | `R24.25` | M6 | `verified` ⟵ | Forecast legal and compliance cost per company and period from recorded legal spend, open matters, filing fees and renewal schedules, with exact decimal arithmetic, an inspectable method choice, and estimated/unavailable states rather than a zero where history is missing. |
 | `R24.26` | M6 | `verified` ⟵ | Define each internal control with its objective, the risk and obligation it addresses, a named owner, the evidence it requires and a test frequency — a control missing any of these five is incomplete and must report itself as incomplete. |
 | `R24.27` | M6 | `verified` ⟵ | Record each internal-control test as performed — tester, date, period covered, evidence examined and result — and open an exception with a severity, owner, remediation plan and target date for every failure, closing it only against recorded remediation evidence. |
-| `R24.28` | M7 | `partial` | Hold every piece of compliance evidence as an immutable original with its hash, version history, classification, retention and legal hold, linked to the module record and obligation it proves, with access history on every download and an exportable evidence package. |
+| `R24.28` | M7 | `implemented` ⟵ | Hold every piece of compliance evidence as an immutable original with its hash, version history, classification, retention and legal hold, linked to the module record and obligation it proves, with access history on every download and an exportable evidence package. |
 
 <details>
 <summary>Acceptance and evidence for §24</summary>
@@ -9088,17 +9002,15 @@ Owner §24 asks for nineteen named compliance modules to be added inside the one
 
 *Notes.* This is the owner's own closing sentence of §24 (activate obligations by their applicability to each company, activity and country). Reuse BusinessProfile/ActivityRegistry/ActivityDetector in backend/app/Domain/Business/Profiles/ (already narrows-only), the CompanyBusinessActivity model, and the fact keys LICENSED_ACTIVITY, ACTUAL_ACTIVITY, MARKET, CUSTOMER_COUNTRY, SUPPLIER_COUNTRY, EMPLOYEE_COUNT in backend/app/Domain/Legal/LegalFactKey.php. No applicability engine exists.
 
-**`R24.4` — M6 · `partial`**
+**`R24.4` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* For each module: a POST route that creates a record, a GET route that lists it under the reader's scope, an enumerated status column with a transition test, and a test asserting the approve verb is refused when the decider is the requester for kinds that forbid self-approval.
 
-*Evidence.* Every area that holds records has an address that writes one, a list, a closed set of statuses, papers, and work given to somebody by a day on the one task board. Eight registers wait for a decision on the one approval list, by somebody other than whoever asked, and do not count until it is given (app/Domain/Legal/Modules/Records/RecordDecision.php). Two of the nineteen hold no record of their own and say why: the search and the changes of the law. Seen on the running application: a lease that did not count was put to a decision, which was refused to whoever had asked for it and given by somebody else, and it counted from then on.
+*Evidence.* Every area that holds records has an address that writes one, a list, a closed set of statuses, papers, and work given to somebody by a day on the one task board. Eight registers wait for a decision on the one approval list, by somebody other than whoever asked, and do not count until it is given (app/Domain/Legal/Modules/Records/RecordDecision.php). Two of the nineteen hold no record of their own and say why: the search and the changes of the law. Seen on the running application: a lease that did not count was put to a decision, which was refused to whoever had asked for it and given by somebody else, and it counted from then on. The page of an entry and of a requirement says who was asked to review it, by whom and by when, and whether they did (app/Domain/Legal/Work/WorkAbout.php). Work of every kind is given to somebody else by whoever gives it out, on the page it is about and on the list of everybody's work (components/legal/work/HandOn.vue, on the phone lib/ui/screens/legal/work_pieces.dart). app/Domain/Legal/Work/WorkHolder.php says who may give it and who can have it, and what one adviser was asked to judge stays theirs. It was checked over filled data by hand. Its tests are written and not run, and nobody has seen the pages of it.
 
-*Tests.* `every_module_with_a_register_answers_its_page`, `what_a_register_declares_is_what_it_takes_and_gives_back`, `whoever_asks_for_a_decision_cannot_give_it`, `a_party_is_confirmed_by_somebody_else_and_a_change_undoes_it`, `the_review_of_a_requirement_is_somebodys_task`, `every_closed_list_a_page_offers_comes_with_its_words`
-
-*Remaining.* [S22.9] Work somebody else holds can be given to another person only when it is about a duty.
+*Tests.* `every_module_with_a_register_answers_its_page`, `what_a_register_declares_is_what_it_takes_and_gives_back`, `whoever_asks_for_a_decision_cannot_give_it`, `a_party_is_confirmed_by_somebody_else_and_a_change_undoes_it`, `the_review_of_a_requirement_is_somebodys_task`, `every_closed_list_a_page_offers_comes_with_its_words`, `the_page_says_who_was_asked_to_review_it_by_when_and_whether_they_did`
 
 *Notes.* Blocked on two M1 primitives that do not exist: a shared approvals table and an obligation/task record with assigned_to and a closure. Both are documented as absent after an exhaustive search in the "Gaps in this area" section for approvals/workflow in docs/v4/ARCHITECTURE_AND_REUSE.md; PlanningAssumptionLog::decide() is the nearest existing proposed-to-decided lifecycle and compares the decider against nothing.
 
@@ -9202,17 +9114,15 @@ Owner §24 asks for nineteen named compliance modules to be added inside the one
 
 *Notes.* Only the taxonomy exists: LegalAuthority::KINDS includes 'customs' and LegalEntityRegistration::COMMON_KINDS includes 'customs' and 'excise'. There is no declaration record, no HS/tariff data and no duty computation — 'tariff' returns nothing across the repository. Official customs-system verification is externally blocked.
 
-**`R24.13` — M6 · `partial`**
+**`R24.13` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A labour-obligation list route per company whose rows carry an expiry date that feeds the legal calendar, and a test proving an expired work permit raises a deadline alert through the existing NotificationDispatcher funnel rather than a new alerting path.
 
-*Evidence.* Contracts of employment, permits, visas and the rest of a workforce are a register with a person's name kept encrypted and for as long as the entry says, beside the entity's wage and insurance registrations and what each country asks for. app/Domain/Legal/Modules/Due/DueNotices.php announces a last day through the shared dispatcher, once at each step and without a name. Seen on the running application: an expired permit six days past and another that runs out in 25 days, called "Employee document" on every list. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the two permits and the residence were seen on their days.
+*Evidence.* Contracts of employment, permits, visas and the rest of a workforce are a register with a person's name kept encrypted and for as long as the entry says, beside the entity's wage and insurance registrations and what each country asks for. app/Domain/Legal/Modules/Due/DueNotices.php announces a last day through the shared dispatcher, once at each step and without a name. Seen on the running application: an expired permit six days past and another that runs out in 25 days, called "Employee document" on every list. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the two permits and the residence were seen on their days. An entity on no Odoo company is told like every other: whoever was let into it hears of the day (app/Domain/Notifications/Detectors/ComplianceDateDetector.php). This was tried over filled data by hand, and its test is written and not run.
 
-*Tests.* `a_visa_and_a_trademark_and_a_breach_each_say_which_register_it_is`, `what_runs_out_is_said_through_the_shared_path_and_names_nobody`, `it_is_said_as_each_step_is_reached_and_not_every_day`, `what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page`, `a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so`
-
-*Remaining.* [S22.1] A registered company that has no confirmed Odoo company is never told that a permit, visa, trademark, insurance policy, contract notice day, breach clock, control test or workflow step is near or past.
+*Tests.* `a_visa_and_a_trademark_and_a_breach_each_say_which_register_it_is`, `what_runs_out_is_said_through_the_shared_path_and_names_nobody`, `it_is_said_as_each_step_is_reached_and_not_every_day`, `what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page`, `a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so`, `the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it`
 
 *Notes.* Adjacent pieces only: LegalAuthority::KINDS has 'labor'; LegalEntityRegistration::COMMON_KINDS has 'payroll' and 'social_insurance'; LegalFactKey::EMPLOYEE_COUNT exists. No employee, contract, permit or visa record. Payroll/HR data is an external prerequisite — no hr.* model appears in backend/app/Domain/Odoo/ModelRegistry.php, and Odoo is strictly read-only. No legal notification type is declared in NotificationTypes yet.
 
@@ -9282,11 +9192,11 @@ Owner §24 asks for nineteen named compliance modules to be added inside the one
 
 *Acceptance.* A contracts route per company; a renewal/expiry view feeding the legal calendar; extracted obligations each carrying a page or section citation and a confidence, with a review flag that blocks use of an unreviewed critical value.
 
-*Evidence.* A contract names the other party, its type, value, days, notice, renewal and governing law, rests on its document, and does not count until somebody other than whoever recorded it approves it. A duty read out of a contract by a machine carries its passage and how sure the reading was, and nothing relies on it until a person confirms it. Seen on the running application: a lease awaiting its decision, a duty marked "Read from a document by a machine and not confirmed by a person", and the last day to give notice on the list of what is due. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the last day to give notice and the end of the lease were seen, and a duty without a day was listed as having none.
+*Evidence.* A contract names the other party, its type, value, days, notice, renewal and governing law, rests on its document, and does not count until somebody other than whoever recorded it approves it. A duty read out of a contract by a machine carries its passage and how sure the reading was, and nothing relies on it until a person confirms it. Seen on the running application: a lease awaiting its decision, a duty marked "Read from a document by a machine and not confirmed by a person", and the last day to give notice on the list of what is due. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the last day to give notice and the end of the lease were seen, and a duty without a day was listed as having none. An entity on no Odoo company is told like every other: whoever was let into it hears of the day (app/Domain/Notifications/Detectors/ComplianceDateDetector.php). This was tried over filled data by hand, and its test is written and not run. What was read in a contract's paper stands beside its entry with the words it was read from: its days, its renewal and each duty. A person takes each one over or leaves it out, and either is on record with their name (app/Domain/Legal/Modules/Records/PaperReadings.php; on the web components/legal/compliance/ReadInItsPaper.vue, on the phone lib/ui/screens/legal/compliance_paper.dart). A passage typed with an obligation stays through every change and every new version, and is shown to whoever may read the names in it (app/Domain/Legal/Modules/Records/ComplianceRecords.php). This part was read in the code and not tried here.
 
-*Tests.* `a_date_read_by_a_machine_is_not_relied_on_until_a_person_confirms_it`, `whoever_asks_for_a_decision_cannot_give_it`, `money_says_it_is_withheld_and_is_not_a_nought`, `what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page`, `a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so`, `a_closed_area_keeps_its_name_and_a_neighbour_is_not_on_it`
+*Tests.* `a_date_read_by_a_machine_is_not_relied_on_until_a_person_confirms_it`, `whoever_asks_for_a_decision_cannot_give_it`, `money_says_it_is_withheld_and_is_not_a_nought`, `what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page`, `a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so`, `a_closed_area_keeps_its_name_and_a_neighbour_is_not_on_it`, `the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it`, `a_duty_taken_over_keeps_the_words_it_was_read_from_through_every_version`, `a_passage_typed_by_hand_is_kept_and_shown_only_to_whoever_may_read_the_names_in_it`
 
-*Remaining.* [S22.1] A registered company that has no confirmed Odoo company is never told that a permit, visa, trademark, insurance policy, contract notice day, breach clock, control test or workflow step is near or past. [S22.6] For an obligation of a contract both clients ask for 'The passage it was read from'. [S22.7] Nothing carries what was read from a contract's paper into the contract's entry
+*Remaining.* [S22.6] For an obligation of a contract both clients ask for 'The passage it was read from'. [S22.7] Nothing carries what was read from a contract's paper into the contract's entry
 
 *Notes.* Spec §22 (which cites owner §§22, 24) governs the document half: no inventing missing clauses, and authorized review before official use. The file-intake pipeline exists at backend/app/Domain/Ai/Attachments/ but its rows are bound to a NOT NULL ai_conversation_id and have no version, hold, classification or extracted-fact columns — see the Documents "Gaps in this area" in docs/v4/ARCHITECTURE_AND_REUSE.md. No contract table exists. Extend that table rather than adding a second document store.
 
@@ -9386,15 +9296,15 @@ Owner §24 asks for nineteen named compliance modules to be added inside the one
 
 *Notes.* Depends on the approval primitive and the obligation/task record, both absent today (see R24.4). No control, test, exception or remediation table exists in backend/database/migrations.
 
-**`R24.28` — M7 · `partial`**
+**`R24.28` — M7 · `implemented`**
+
+> Moved from `partial` (M7).
 
 *Acceptance.* A document row carrying sha256, a version/supersedes link and hold/retain_until columns; a discard path that refuses while a hold is set; a document.downloaded audit row on every retrieval; and an evidence package produced through the existing export pipeline rather than a new file writer.
 
-*Evidence.* app/Domain/Legal/Modules/Evidence/EvidenceLinks.php keeps every paper relied on in one list, whatever it was relied on for: an entry, a requirement, an assessment, a step, a test of a control, a failure put right or a notice given, with the version and the fingerprint of that day. The papers themselves are in the shared document register, with their versions, class, last day, legal hold and a line for every opening. Seen on the running application: the list with each paper, what it proves and its fingerprint, on web and phone. app/Providers/Legal/EvidencePackages.php makes the package through the shared runner: seven tables and a copy to read, with what each paper proves, every assessment, every test of a control with what became of a failure, and every opening of a paper with the fingerprint handed over. The originals are not in it, and it says so. It is whole or refused. Seen on the running application: held by a policy of the entity, let through by a second person, taken, and read; a reader without the permissions for all of it was refused.
+*Evidence.* app/Domain/Legal/Modules/Evidence/EvidenceLinks.php keeps every paper relied on in one list, whatever it was relied on for: an entry, a requirement, an assessment, a step, a test of a control, a failure put right or a notice given, with the version and the fingerprint of that day. The papers themselves are in the shared document register, with their versions, class, last day, legal hold and a line for every opening. Seen on the running application: the list with each paper, what it proves and its fingerprint, on web and phone. app/Providers/Legal/EvidencePackages.php makes the package through the shared runner: seven tables and a copy to read, with what each paper proves, every assessment, every test of a control with what became of a failure, and every opening of a paper with the fingerprint handed over. The originals are not in it, and it says so. It is whole or refused. Seen on the running application: held by a policy of the entity, let through by a second person, taken, and read; a reader without the permissions for all of it was refused. An entity on no Odoo company is told like every other: whoever was let into it hears of the day (app/Domain/Notifications/Detectors/ComplianceDateDetector.php). This was tried over filled data by hand, and its test is written and not run.
 
-*Tests.* `every_paper_relied_on_is_listed_with_what_it_was_relied_on_for`, `the_paper_an_entry_is_read_from_counts_as_its_document_and_is_said_once`, `the_evidence_report_gives_the_version_relied_on_and_masks_the_title`, `a_file_relied_on_as_evidence_is_handed_over_by_its_own_entity_only`, `it_holds_what_the_page_shows_and_the_history_behind_it`, `a_test_that_failed_is_told_with_what_it_looked_at_and_what_became_of_it`, `a_file_put_in_the_place_of_the_one_relied_on_shows_in_the_fingerprints`, `it_is_whole_or_not_at_all_and_about_one_entity_only`, `whoever may see all of it takes what the registers rest on as one package`, `a_held_document_survives_the_prune_with_its_bytes_and_an_unheld_one_does_not`, `deleting_the_attachment_of_a_held_document_is_refused_too`, `one_download_writes_exactly_one_audit_row_naming_the_document`, `the_download_refuses_bytes_that_no_longer_match_the_recorded_hash`, `every_version_is_listed_from_whichever_one_was_opened_and_each_still_downloads`
-
-*Remaining.* [S22.1] A registered company that has no confirmed Odoo company is never told that a permit, visa, trademark, insurance policy, contract notice day, breach clock, control test or workflow step is near or past.
+*Tests.* `every_paper_relied_on_is_listed_with_what_it_was_relied_on_for`, `the_paper_an_entry_is_read_from_counts_as_its_document_and_is_said_once`, `the_evidence_report_gives_the_version_relied_on_and_masks_the_title`, `a_file_relied_on_as_evidence_is_handed_over_by_its_own_entity_only`, `it_holds_what_the_page_shows_and_the_history_behind_it`, `a_test_that_failed_is_told_with_what_it_looked_at_and_what_became_of_it`, `a_file_put_in_the_place_of_the_one_relied_on_shows_in_the_fingerprints`, `it_is_whole_or_not_at_all_and_about_one_entity_only`, `whoever may see all of it takes what the registers rest on as one package`, `a_held_document_survives_the_prune_with_its_bytes_and_an_unheld_one_does_not`, `deleting_the_attachment_of_a_held_document_is_refused_too`, `one_download_writes_exactly_one_audit_row_naming_the_document`, `the_download_refuses_bytes_that_no_longer_match_the_recorded_hash`, `every_version_is_listed_from_whichever_one_was_opened_and_each_still_downloads`, `the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it`
 
 *Notes.* Confirmed absent by the Documents "Gaps in this area" in docs/v4/ARCHITECTURE_AND_REUSE.md, each with its own search: no immutable-version or supersedes column, no legal hold, no retention policy or prune command for ai_attachments, no encryption at rest for files, no audit row on attachment download, no classification column, no extracted-fact table, no OCR, no malware quarantine, and ai_conversation_id is NOT NULL so a document cannot yet belong to a legal entity. Extend that one table and pipeline — §22 and §4 forbid a redundant document store.
 
@@ -9437,7 +9347,7 @@ The owner asks for one smart legal and tax calendar with customizable recurring 
 
 | `partial` | `implemented` | `tested` | `verified` | `externally blocked` |
 |---|---|---|---|---|
-| 4 | 1 | 13 | 7 | 1 |
+| 1 | 4 | 13 | 7 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -9452,9 +9362,9 @@ The owner asks for one smart legal and tax calendar with customizable recurring 
 | `R25.9` | M8 | `tested` ⟵ | Run a quarterly monitoring pass over risk, tax and international/intercompany transactions. |
 | `R25.10` | M8 | `tested` ⟵ | Run an annual monitoring pass over filings, renewals and the annual audit. |
 | `R25.11` | M3 | `tested` ⟵ | Declare every legal alert type in the single notification catalogue with its name, Arabic name, the legal permission a recipient must hold, whether it may be silenced and its push sentence, so the existing settings screen and rules endpoint configure it with no further wiring. |
-| `R25.12` | M3 | `partial` | Route every legal alert through the one dispatcher as a Candidate carrying a non-null company_id and a stable dedupe key, so company isolation, permission gating, quiet hours, the daily cap and the database-enforced idempotency all apply; no legal code writes a Notification row directly. |
-| `R25.13` | M3 | `partial` ⟵ | Escalate an unacknowledged legal reminder up a defined ladder: record acknowledgement (who and when) and an escalation level on the alert, and re-raise at the next level when the window passes without acknowledgement, with the dedupe key suffixed per level so the unique index still prevents duplicates. |
-| `R25.14` | M3 | `partial` ⟵ | Support reassignment and follow-through to closure: a legal task or obligation can be reassigned to another authorized person, and the raise → acknowledge → reassign → close trail is written to the append-only audit log with an explicit company id, not held only in a mutable column. |
+| `R25.12` | M3 | `implemented` ⟵ | Route every legal alert through the one dispatcher as a Candidate carrying a non-null company_id and a stable dedupe key, so company isolation, permission gating, quiet hours, the daily cap and the database-enforced idempotency all apply; no legal code writes a Notification row directly. |
+| `R25.13` | M3 | `implemented` ⟵ | Escalate an unacknowledged legal reminder up a defined ladder: record acknowledgement (who and when) and an escalation level on the alert, and re-raise at the next level when the window passes without acknowledgement, with the dedupe key suffixed per level so the unique index still prevents duplicates. |
+| `R25.14` | M3 | `implemented` ⟵ | Support reassignment and follow-through to closure: a legal task or obligation can be reassigned to another authorized person, and the raise → acknowledge → reassign → close trail is written to the append-only audit log with an explicit company id, not held only in a mutable column. |
 | `R25.15` | M3 | `tested` ⟵ | Compute every legal date in the company's own local time: resolve a timezone per legal entity from its jurisdiction, falling back to the existing global business timezone, and use it for every due-date comparison and cadence boundary — without adding a third timezone system. |
 | `R25.16` | M2 | `partial` ⟵ | Record official holidays per jurisdiction (date, name, Arabic name, and the official source the date came from) and add working-day arithmetic over them, so a deadline landing on a non-working day can be reasoned about. |
 | `R25.17` | M3 | `verified` ⟵ | Make every legal deadline carry its provenance — the legal source, the applicable local calendar/timezone and the rule version it was computed from — and allow an adjusted due date only where a reviewed, approved rule moved it, recording which rule version did so; a deadline falling on a holiday with no approved adjustment rule keeps its statutory date and is flagged for review rather than silently shifted. |
@@ -9603,43 +9513,39 @@ The owner asks for one smart legal and tax calendar with customizable recurring 
 
 *Notes.* No legal type is in the catalogue yet. Two hard constraints: the type key must be <= 48 chars (notifications.type and notification_rules.type are both string(48)), and Candidate::$titleAr is non-nullable so every legal candidate must carry Arabic. announceOnFirstRun defaults to false, so a new legal detector raises nothing on its first pass unless set true.
 
-**`R25.12` — M3 · `partial`**
+**`R25.12` — M3 · `implemented`**
+
+> Moved from `partial` (M3).
 
 *Acceptance.* Running a legal monitoring pass twice over one fixture leaves exactly one notification row (M3's own acceptance that scheduled evaluations are idempotent); an architecture test asserts no file under the legal module calls Notification::create() or updateOrCreate(); a test asserts a legal candidate with a null company_id is refused.
 
-*Evidence.* Everything the centre has to say is a candidate handed to the one dispatcher by app/Providers/Legal/CentreNotices.php. One that names no entity is refused and not delivered more widely. Seen on the running application: the same pass run twice wrote its notices once.
+*Evidence.* Everything the centre has to say is a candidate handed to the one dispatcher by app/Providers/Legal/CentreNotices.php. One that names no entity is refused and not delivered more widely. Seen on the running application: the same pass run twice wrote its notices once. An entity on no Odoo company is told like every other: whoever was let into it hears of the day (app/Domain/Notifications/Detectors/ComplianceDateDetector.php). This was tried over filled data by hand, and its test is written and not run.
 
-*Tests.* `nothing_in_the_centre_writes_a_notice_itself`, `a_notice_that_names_no_entity_is_refused_and_not_delivered_widely`, `a_day_is_told_of_as_it_comes_closer_and_not_every_morning`, `a_reader_of_the_entitys_other_company_is_told_and_is_not_shown_the_first_one`, `a_notice_says_which_of_the_readers_companies_show_what_it_is_about`
-
-*Remaining.* [S22.1] A registered company that has no confirmed Odoo company is never told that a permit, visa, trademark, insurance policy, contract notice day, breach clock, control test or workflow step is near or past.
+*Tests.* `nothing_in_the_centre_writes_a_notice_itself`, `a_notice_that_names_no_entity_is_refused_and_not_delivered_widely`, `a_day_is_told_of_as_it_comes_closer_and_not_every_morning`, `a_reader_of_the_entitys_other_company_is_told_and_is_not_shown_the_first_one`, `a_notice_says_which_of_the_readers_companies_show_what_it_is_about`, `the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it`
 
 *Notes.* A notification row with company_id = null is treated as platform-wide and is visible to ANY holder of the type's permission (Notification::scopeVisibleTo), so a legal alert without a company_id leaks across companies. There is no odoo_connection_id on notifications, so connection isolation can only be achieved through company_id. The existing bad example to not copy is DeliverScheduledReports::notify() :242-259, which writes the row directly, queues no push, and uses a type absent from the catalogue.
 
-**`R25.13` — M3 · `partial`**
+**`R25.13` — M3 · `implemented`**
 
 > Moved from `planned` (M3).
 
 *Acceptance.* A test asserts a reminder left unacknowledged past its window produces one level-2 row with the suffixed dedupe key and no second level-1 row, and that acknowledging it stops further escalation.
 
-*Evidence.* app/Domain/Notifications/NoticeEscalation.php raises a matter once more, to those who can act on it, when nobody answered in time; whoever takes it on answers for everybody. Reading a notice does not answer it, and a matter settled meanwhile is not raised.
+*Evidence.* app/Domain/Notifications/NoticeEscalation.php raises a matter once more, to those who can act on it, when nobody answered in time; whoever takes it on answers for everybody. Reading a notice does not answer it, and a matter settled meanwhile is not raised. A date of a register climbs like every other, because the register says whether it still stands (app/Domain/Legal/Modules/Due/DueNotices.php), and every notice nobody answered is looked at, however many there are. What is still open after its day is asked about again until it is closed: the morning after, once a week for a month and then every thirty days, first of whoever has it (app/Domain/Legal/Calendar/LeadTime.php, app/Providers/Legal/DatedNotices.php). Taking it on answers the question that was asked and not the next one. Whoever is given a duty or a task, or is asked to step in, is told once (app/Providers/Legal/GivenNotices.php), and a request to step in climbs when nobody answers it. It was checked over filled data by hand. Its tests are written and not run, and nobody has seen the pages of it.
 
-*Tests.* `an_unanswered_notice_is_raised_once_more_to_the_people_who_can_act`, `answering_it_stops_the_escalation_for_everybody_who_was_told`, `reading_a_notice_is_not_answering_it`, `a_matter_that_was_settled_is_not_escalated_because_nobody_pressed_a_button`, `silence_is_raised_only_once_the_day_is_near_and_only_for_the_latest_reminder`, `a matter that waits for somebody is taken on for everybody, and then says by whom`
-
-*Remaining.* [S22.2] A notice about a permit, visa, trademark, insurance policy, contract notice day, breach clock, control test or workflow step shows 'Take it on' like every other deadline. [S22.13] Following a duty stops before it is closed.
+*Tests.* `an_unanswered_notice_is_raised_once_more_to_the_people_who_can_act`, `answering_it_stops_the_escalation_for_everybody_who_was_told`, `reading_a_notice_is_not_answering_it`, `a_matter_that_was_settled_is_not_escalated_because_nobody_pressed_a_button`, `silence_is_raised_only_once_the_day_is_near_and_only_for_the_latest_reminder`, `a matter that waits for somebody is taken on for everybody, and then says by whom`, `a_date_nobody_answers_climbs_to_those_who_can_act_and_one_that_was_settled_does_not`, `whoever_takes_a_register_date_on_has_answered_its_reminders_and_not_the_day_passing`, `every_unanswered_notice_is_looked_at_however_many_there_are`, `what_is_still_open_is_asked_about_again_first_of_whoever_has_it_until_it_is_closed`, `whoever_is_given_a_duty_is_told_once_and_silence_climbs_only_where_no_day_will_ask_again`, `whoever_is_asked_to_step_in_is_told_and_answers_by_taking_the_notice_on`
 
 *Notes.* Nothing exists. Verified `grep -rniE 'escalat' backend/app backend/routes backend/database --include=*.php` returns only backend/app/Domain/Access/Escalation.php (privilege escalation) and its two admin callers. The notifications table carries read_at and nothing else — no acknowledged_at, acknowledged_by, escalated_at or closed_at (migration read in full). A quiet-hours push is explicitly never re-queued (NotificationDispatcher.php:235-242), so quiet hours must not be mistaken for escalation.
 
-**`R25.14` — M3 · `partial`**
+**`R25.14` — M3 · `implemented`**
 
 > Moved from `planned` (M3).
 
 *Acceptance.* A test asserts reassignment to a user without the target company grant is refused; closing writes a legal.* audit row carrying companyId, and a test asserts the audit row survives a notification prune.
 
-*Evidence.* Work and duties are handed only to somebody who may open them (app/Domain/Legal/Work/WorkHolder.php), and raising, answering, handing over and closing each leave an audit row with the company and what it said before.
+*Evidence.* Work and duties are handed only to somebody who may open them (app/Domain/Legal/Work/WorkHolder.php), and raising, answering, handing over and closing each leave an audit row with the company and what it said before. Work of every kind is given to somebody else by whoever gives it out, on the page it is about and on the list of everybody's work (components/legal/work/HandOn.vue, on the phone lib/ui/screens/legal/work_pieces.dart). app/Domain/Legal/Work/WorkHolder.php says who may give it and who can have it, and what one adviser was asked to judge stays theirs. What is still open after its day is asked about again until it is closed: the morning after, once a week for a month and then every thirty days, first of whoever has it (app/Domain/Legal/Calendar/LeadTime.php, app/Providers/Legal/DatedNotices.php). It was checked over filled data by hand. Its tests are written and not run, and nobody has seen the pages of it.
 
-*Tests.* `a_duty_is_given_only_to_somebody_who_may_read_it`, `the_board_leaves_the_same_trail_with_the_company_and_what_it_said_before`, `the_trail_outlives_the_notices_it_is_about`, `whoever_holds_a_task_says_how_far_along_it_is_and_nobody_else_does`
-
-*Remaining.* [S22.9] Work somebody else holds can be given to another person only when it is about a duty. [S22.13] Following a duty stops before it is closed.
+*Tests.* `a_duty_is_given_only_to_somebody_who_may_read_it`, `the_board_leaves_the_same_trail_with_the_company_and_what_it_said_before`, `the_trail_outlives_the_notices_it_is_about`, `whoever_holds_a_task_says_how_far_along_it_is_and_nobody_else_does`, `everybodys_work_is_listed_by_person_kind_day_and_state_with_what_nobody_has`, `finished_work_is_narrowed_before_it_is_cut_and_the_list_says_that_it_was`, `everybodys_work_leaves_out_other_companies_and_withholds_what_may_name_somebody`, `work_is_handed_on_by_whoever_may_give_it_out_and_offered_to_nobody_else`, `what_is_still_open_is_asked_about_again_first_of_whoever_has_it_until_it_is_closed`, `whoever_is_given_a_duty_is_told_once_and_silence_climbs_only_where_no_day_will_ask_again`, `work_about_a_company_is_told_only_to_somebody_who_may_still_open_it`
 
 *Notes.* audit_logs already enforces append-only at the model layer — backend/app/Models/AuditLog.php booted() throws LogicException on updating and deleting — redacts secrets before the write and is indexed on (subject_type, subject_id), which IS the 'every entry about this obligation' read. Extend the action vocabulary with legal.* rather than creating legal_audit_logs. Notification rows are NOT durable evidence: PruneNotifications deletes them at premier.notifications.retention_days (90).
 
@@ -11544,7 +11450,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* The entry appears in backend/routes/console.php with a name and description, and a test proves a second firing in the same slot does no duplicate work and raises no duplicate notification.
 
-*Evidence.* The executives' review is a step of the officer's run (app/Domain/Legal/Officer/Steps/Review.php), so it stands on the same entry of backend/routes/console.php and the same slot. app/Domain/Ai/Executives/ExecutiveReview.php keeps one review for an entity and a month, which the database holds, and app/Jobs/RunExecutiveReview.php does it.
+*Evidence.* The executives' review is a step of the officer's run (app/Domain/Legal/Officer/Steps/Review.php), so it stands on the same entry of backend/routes/console.php and the same slot. app/Domain/Ai/Executives/ExecutiveReview.php keeps one review for an entity and a month, which the database holds, and app/Jobs/RunExecutiveReview.php does it. A second firing for the same turn repeats no work and no notice.
+
+*Tests.* `a_second_firing_for_the_same_turn_does_nothing_twice_and_tells_nobody_twice`
 
 *Notes.* The scheduler holds eleven named entries and none invokes the AI layer — grep for Answers across app/Jobs/, app/Console/Commands/ and app/Domain/Notifications/ returns nothing relevant. This is what makes the CLCO 'not merely a chatbot' (owner appendix §1) testable. Reuse DeliverScheduledReports::claim()'s one-conditional-UPDATE idiom (lines 114-126) rather than inventing a lock or a second cadence model. Known trap, confirmed live: a notification type with no --type flag on a scheduler entry never runs — budget_overspent is registered and documented but never fires.
 
@@ -11623,7 +11531,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 | `partial` | `implemented` | `tested` |
 |---|---|---|
-| 4 | 18 | 4 |
+| 2 | 20 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11640,7 +11548,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.11` | M1 | `partial` ⟵ | Provide Excel and CSV import of legal facts and evidence for companies with no Odoo link, with per-row validation reported in full rather than stopping at the first bad row, a preview before commit, recorded provenance for the imported file, deduplication against rows already present, and a hard refusal to assign a row to a legal entity the importer cannot reach. |
 | `R31.12` | M1 | `tested` ⟵ | Write every legal state change through the existing audit logger with its secret redaction, actor, subject, company and IP capture, rather than a legal-only audit table, and keep private record content out of the audit payload. |
 | `R31.13` | M3 | `implemented` ⟵ | Add legal evidence-coverage, source-coverage and legal-readiness diagnostics as new declarative checks inside the existing Data Quality Center registry, returning the same nine-field finding shape with bilingual remediation, instead of a separate compliance-diagnostics module. |
-| `R31.14` | M3 | `partial` ⟵ | Raise every legal alert — deadline approaching, obligation overdue, licence renewal, regulatory change, pending approval — as a Candidate yielded by a new Detector registered in the existing notification provider binding, so it passes the one funnel that already enforces per-type permission, per-company access, thresholds, daily caps, quiet hours and database-enforced deduplication. |
+| `R31.14` | M3 | `implemented` ⟵ | Raise every legal alert — deadline approaching, obligation overdue, licence renewal, regulatory change, pending approval — as a Candidate yielded by a new Detector registered in the existing notification provider binding, so it passes the one funnel that already enforces per-type permission, per-company access, thresholds, daily caps, quiet hours and database-enforced deduplication. |
 | `R31.15` | M4 | `implemented` ⟵ | Read every recorded business or financial fact a legal, tax or audit artifact needs by metric id through the existing metric registry and query engine, with the reader's own permission filter applied, and recompute none of them inside the legal module. |
 | `R31.16` | M4 | `implemented` ⟵ | Keep modelled statutory liability and posted accounting fact in separate stores and separate presentation, so a legal rule's computed amount can never overwrite, correct or stand in for a tax amount Odoo actually posted, and a figure is labelled recorded or estimated at every point it is shown. |
 | `R31.17` | M4 | `implemented` ⟵ | Deliver legal and compliance reports, filing drafts and audit packages as entries in the existing report catalogue running through the existing export lifecycle, inheriting its permission gate, paging, column contract, provenance block, download token, re-authorisation at download time, expiry and pruner. |
@@ -11651,7 +11559,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.22` | M8 | `implemented` ⟵ | Register the AI Chief Legal & Compliance Officer as one profile in the existing agent registry with typed read-only tools declaring their privacy ceiling, answering through the existing orchestrator, gateway, routing, privacy layer, budget ledger and conversation store, with no second AI gateway, orchestrator, masking layer or conversation/document store. |
 | `R31.23` | M8 | `implemented` ⟵ | Add legal and compliance evaluation cases to the existing AI benchmark corpus and its categories and measures, so CLCO answer quality, citation discipline and privacy compliance are scored by the machinery that already scores the other specialists, rather than a separate legal evaluation harness. |
 | `R31.24` | M9 | `implemented` ⟵ | Render the Global Legal Control Tower and any authorised legal widget on shared dashboards through the existing dashboard builder, widget catalogue, renderer and chart components, adding legal widget kinds to the existing catalogue rather than a legal-only dashboard engine. |
-| `R31.25` | M9 | `partial` ⟵ | Keep every existing finance, sales, reporting, tax, AI and business screen and deep link working, with authorised summary widgets and alerts in those screens deep-linking into the legal center through the shared drilldown vocabulary and permission system, and no duplicate legal or tax workspace implemented outside the center. |
+| `R31.25` | M9 | `implemented` ⟵ | Keep every existing finance, sales, reporting, tax, AI and business screen and deep link working, with authorised summary widgets and alerts in those screens deep-linking into the legal center through the shared drilldown vocabulary and permission system, and no duplicate legal or tax workspace implemented outside the center. |
 | `R31.26` | M10 | `implemented` ⟵ | Publish an updated Odoo compatibility matrix covering, per transport, which Odoo series, editions, hosting types and custom-domain configurations the platform has actually been run against plus which legal source modes depend on each, and show that V4 regresses none of the approved V3 integration. |
 
 <details>
@@ -11821,17 +11729,15 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* Extension point confirmed: backend/app/Domain/Quality/QualityRegistry.php maps check ids to class-strings and instantiates them, with app/Domain/Quality/QualityCheck.php as the interface, MirrorCheck.php as the abstract base and Finding.php as the nine-field result. The registry currently carries 24-26 checks (the inventory and tests/Architecture/DataQualityCoverageTest.php disagree by two — resolve against the code, not the doc). None of the existing checks calls Odoo; keep that property.
 
-**`R31.14` — M3 · `partial`**
+**`R31.14` — M3 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Legal detectors are appended to the variadic Detector list in app/Providers/NotificationServiceProvider.php, no second notification engine or dispatcher is constructed, each legal Candidate carries titleAr, and a feature test shows a user without the alert's permission or company access receives nothing.
 
-*Evidence.* Days coming and gone, a permit about to end, a change in the law, a decision waiting, a reading that failed and what a look found are candidates of the one detector (app/Domain/Notifications/Detectors/LegalNoticeDetector.php), told by app/Providers/Legal/CentreNotices.php and sent by the one dispatcher.
+*Evidence.* Days coming and gone, a permit about to end, a change in the law, a decision waiting, a reading that failed and what a look found are candidates of the one detector (app/Domain/Notifications/Detectors/LegalNoticeDetector.php), told by app/Providers/Legal/CentreNotices.php and sent by the one dispatcher. The first reading of an Odoo account holds back only what is worked out from the books of its own companies (app/Domain/Analytics/Support/FirstReading.php, app/Domain/Notifications/WaitingAlerts.php), and no alert about the law waits for it. The schedule ends that reading by itself (app/Domain/Sync/SyncRunner.php), also where Odoo refuses a dataset for good. Both clients say which alerts wait, for which companies and why: components/notices/WaitingAlerts.vue and components/odoo/FirstReading.vue on the web, ui/screens/notice_pieces.dart and ui/screens/account_sync_screen.dart on the phone.
 
-*Tests.* `a_day_is_told_of_as_it_comes_closer_and_not_every_morning`, `a_licence_on_record_is_told_of_before_it_ends_and_its_name_is_not_in_the_notice`, `a_change_in_the_law_nobody_took_on_is_raised_to_whoever_decides_it`, `a_decision_is_told_to_whoever_can_give_it_and_not_to_the_one_who_asked_where_two_are_needed`
-
-*Remaining.* [P2.1] One account whose first complete reading has not ended silences every business and legal alert of every company of every account.
+*Tests.* `a_day_is_told_of_as_it_comes_closer_and_not_every_morning`, `a_licence_on_record_is_told_of_before_it_ends_and_its_name_is_not_in_the_notice`, `a_change_in_the_law_nobody_took_on_is_raised_to_whoever_decides_it`, `a_decision_is_told_to_whoever_can_give_it_and_not_to_the_one_who_asked_where_two_are_needed`, `an_account_that_is_still_arriving_silences_nobody_elses_alerts`, `an_alert_that_is_not_read_from_odoo_waits_for_no_account`, `what_is_added_up_over_both_accounts_waits_for_both`, `a_dataset_odoo_refuses_ends_the_first_reading_and_only_what_rests_on_it_goes_on_waiting`, `whoever_reads_their_notices_is_told_what_waits_for_the_companies_they_hold`
 
 *Notes.* Extension point and its traps are documented: backend/app/Domain/Notifications/NotificationEngine.php is `final` with a variadic `Detector ...$detectors` constructor, so the provider binding (NotificationServiceProvider.php:48-65) is the only hook; a detector that throws does not advance its watermark, so legal detectors must be idempotent across a repeated window; Candidate::$titleAr is required, not nullable; announceOnFirstRun defaults to false, so a new legal detector raises nothing on its first pass unless set true. Quiet hours suppress the push with no later re-send — a statutory deadline may need a different path, and that is a decision to record, not to assume.
 
@@ -11971,17 +11877,15 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* Reuse targets: backend/app/Domain/Dashboards/ (DashboardLayout.php, DashboardRenderer.php, DashboardTemplates.php, WidgetKind.php, InvalidWidget.php), app/Models/Dashboard.php, migration 2026_12_23_090000_let_the_owner_build_their_own_dashboards.php, and the web six-state block, one-table component and figure-rendering honesty rules described in the Vue area of the inventory. The Vue shell has no legal route or sidebar entry yet (grep for 'legal' under backend/resources/js hits only CompaniesPage.vue and SettingsPage.vue).
 
-**`R31.25` — M9 · `partial`**
+**`R31.25` — M9 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Existing routes and deep links resolve unchanged or via a compatibility redirect, legal targets are registered in app/Domain/Navigation/DrilldownRegistry.php and asserted by tests/Architecture/DrilldownRegistryTest.php, the full web and Flutter regression suites pass, and exactly one main-menu legal entry exists in SideNav.vue.
 
-*Evidence.* The old tax address leads to the page in the centre (resources/js/router.js), five legal targets are in the one registry of what opens what (app/Domain/Navigation/DrilldownRegistry.php), and the main menu has one legal entry (resources/js/components/SideNav.vue).
+*Evidence.* The old tax address leads to the page in the centre (resources/js/router.js), five legal targets are in the one registry of what opens what (app/Domain/Navigation/DrilldownRegistry.php), and the main menu has one legal entry (resources/js/components/SideNav.vue). That entry is there for whoever may open any page of the center. It leads to the overview, and somebody who may not open that but keeps the tax settings is led to those, as before the center (`leadsTo` in components/SideNav.vue and `wayIntoTheCenter` in lib/legalModules.js; lib/ui/screens/shell_screen.dart and lib/ui/screens/legal/legal_modules.dart on the phone). Nobody is offered an entry that would refuse them. The tests named here that came with this have not been run.
 
-*Tests.* `every_target_opens_a_route_that_exists`, `every redirect lands on a route that exists and declares its own requirement`, `the main navigation has one way in, and no second place for tax or audit work`, `the_migrated_tax_routes_keep_their_own_gate`
-
-*Remaining.* [S31.16] Somebody who holds admin.manage_settings and admin.view without legal.view no longer has any way in the menu to the tax settings they had
+*Tests.* `every_target_opens_a_route_that_exists`, `every redirect lands on a route that exists and declares its own requirement`, `the main navigation has one way in, and no second place for tax or audit work`, `the_migrated_tax_routes_keep_their_own_gate`, `the one entry of the main menu is there for whoever may open any page of the center, and leads to one of theirs`, `the one entry of the main menu leads to the first page its reader may open`, `whoever may read the tax settings alone is led to them by the same entry`
 
 *Notes.* The single-entry rule itself is owner §35's and is catalogued there; what belongs to §31 is that reuse must not cost an existing feature. Reuse targets: backend/app/Domain/Navigation/DrilldownRegistry.php and DrilldownTarget.php (12 targets today), backend/resources/js/components/SideNav.vue, and the single global permission beforeEach guard described in the Vue area. Existing tax routes keep finance.view_tax deliberately — routes/api.php records that re-gating a screen a reader already holds would be a silent revocation dressed as a reorganisation.
 
@@ -12031,9 +11935,9 @@ milestones.
 
 The owner declares strict isolation between companies non-negotiable and binding on every detail of the project, then enumerates 27 surfaces it must hold at — database rows, tenant/company context, API, auth, RBAC, financial data, legal documents, object storage, AI context/conversations/memory, vector stores, embeddings, RAG, search indexes, cache, background jobs, scheduled tasks, queues, webhooks, notifications, reports and exports, API keys, external integrations, backups and restore, and logs and audit trails. Public legal knowledge may be shared but must carry no private company facts; group-level aggregate analysis is for authorized people only and never dissolves isolation between legal entities; encryption at rest and in transit, secret management, retention policy and sensitive-document protection are required; AI agents must be defended against prompt injection in documents and external sites, and sensitive financial or legal data must not reach AI providers without an explicit policy and permission. Mandatory tests must prove no cross-tenant leakage, no IDOR, no permission bypass and no leakage through reports, search or AI. The normative English counterpart is spec section 29, which adds fail-closed scope for non-Odoo entities, "a jurisdiction filter is not an authorization grant", both-sides access for intercompany links, scoped restore behaviour, expiring and revocable grants, revalidation on delayed jobs and downloads, egress restrictions for sources, a named threat-model list, and tamper-evident event history.
 
-| `partial` | `tested` | `verified` | `externally blocked` |
+| `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 1 | 16 | 10 | 1 |
+| 1 | 1 | 16 | 10 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -12049,7 +11953,7 @@ The owner declares strict isolation between companies non-negotiable and binding
 | `R32.10` | M1 | `tested` ⟵ | Every cache entry holding a legal figure is keyed by a scope fingerprint, so two readers resolving the same entity set, or one reader in two scopes, never share a cached answer. |
 | `R32.11` | M1 | `tested` ⟵ | Background jobs, scheduled commands and queued work restore the legal and company scope of the person they act for and revalidate that person's permissions before producing output, rather than running with the worker's empty scope. |
 | `R32.12` | M7 | `verified` ⟵ | Legal documents and obligation evidence live under entity scope and are served only through an authenticated controller that re-authorizes against the reader's current scope and permissions and writes an audit row; no signed, public or storage-direct URL exists. |
-| `R32.13` | M7 | `externally blocked` ⟵ | Sensitive legal records and files are encrypted at rest, with documented key custody and a rotation path. |
+| `R32.13` | M7 | `implemented` ⟵ | Sensitive legal records and files are encrypted at rest, with documented key custody and a rotation path. |
 | `R32.14` | M1 | `tested` ⟵ | Encryption in transit is enforced in code for every outbound legal or source connection and for the application's own session, not left to deployment configuration alone. |
 | `R32.15` | M7 | `tested` ⟵ | Legal records and documents carry a retention policy and a legal hold, and the existing pruners honour the hold instead of deleting held material. |
 | `R32.16` | M8 | `tested` ⟵ | AI agents are defended against prompt injection carried inside uploaded documents and inside external source text: the untrusted span is fenced and flagged as data, and injection attempts are detected rather than obeyed. |
@@ -12217,15 +12121,15 @@ The owner declares strict isolation between companies non-negotiable and binding
 
 *Notes.* No legal_documents table and no legal download route exist. The nearest pattern is AiChatController::download() + AiAttachment::stillReadableBy(), but docs/v4/ARCHITECTURE_AND_REUSE.md records two defects to fix rather than copy: its guard is uploader ownership (`user_id === $request->user()->id`), which is the wrong shape for an entity-owned document, and it writes no audit row at all (grep for AuditLogger in that controller returns zero). The sequence to reuse is ExportController::download():281 — token → owner → noLongerPermitted() → status → expiry → disk → AuditLogger::log('export.downloaded') → download. The inventory also proposes extending `ai_attachments` rather than creating a second document store, because §2 forbids a redundant document store.
 
-**`R32.13` — M7 · `externally blocked`**
+**`R32.13` — M7 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A stored legal document's bytes on disk do not contain its plaintext; the decrypt happens in the download controller; config names the key source and a rotation procedure is documented and exercised.
 
-*Evidence.* Stored files, credentials and what a judgement read are encrypted by the application. app/Domain/Platform/EncryptedAtRest.php lists everything that is, and app/Console/Commands/Reencrypt.php (`premier:reencrypt`) brings it to a new key while the old one still opens it; docs/RUNBOOK.md gives custody and the rotation step by step. Seen on the running application: the key of the demonstration was replaced: 74 values were brought over and 54 judgements stay readable under the old one.
+*Evidence.* Every stored file, credentials and what a judgement read are encrypted by the application. app/Domain/Platform/EncryptedAtRest.php lists everything that is, and app/Console/Commands/Reencrypt.php (`premier:reencrypt`) brings it to a new key while the old one still opens it; docs/RUNBOOK.md §8 gives custody and the rotation step by step. What the platform makes (reports, returns, closing packages, evidence, exports) is sealed before it reaches the disk: app/Domain/Reporting/ReportRunner.php writes into a folder that goes with the work, and app/Domain/Support/KeptFile.php stores it sealed, a part at a time (app/Domain/Support/SealedFile.php), and reads it back. A download compares the digest of the content and then streams it (app/Http/Controllers/Concerns/SendsExportedFiles.php). A file attached to a question to the assistant is sealed on arrival as well. Files from before are read as they lie and sealed by app/Console/Commands/SealFiles.php (`premier:seal-files`), which can be stopped and run again. Seen on the running application, before the files it makes were sealed as well: the key of the demonstration was replaced: 74 values were brought over and 54 judgements stay readable under the old one.
 
-*Tests.* `whatever_is_encrypted_is_on_the_list_a_new_key_is_brought_to`, `everything_opens_under_a_new_key_and_the_old_one_can_then_be_taken_away`, `what_was_decided_stays_under_the_key_it_was_written_with_and_that_is_said`, `what_no_key_opens_is_left_as_it_is_and_is_not_passed_over`, `the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived`, `the_audit_trail_is_checked_across_the_change`
+*Tests.* `whatever_is_encrypted_is_on_the_list_a_new_key_is_brought_to`, `everything_opens_under_a_new_key_and_the_old_one_can_then_be_taken_away`, `what_was_decided_stays_under_the_key_it_was_written_with_and_that_is_said`, `what_no_key_opens_is_left_as_it_is_and_is_not_passed_over`, `the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived`, `the_audit_trail_is_checked_across_the_change`, `a_file_that_was_made_is_not_readable_on_the_disk_and_is_handed_over_whole`, `nothing_is_left_of_what_was_not_sealed_yet`, `a_sealed_file_that_is_not_the_one_that_was_made_is_refused`, `what_was_stored_before_is_read_as_it_is_and_sealed_by_a_command_that_can_be_run_again`, `a_run_that_was_stopped_halfway_is_finished_by_the_next`, `what_a_stopped_worker_left_goes_with_the_next_clearing_and_nothing_else_does`
 
 *Remaining.* Names, figures and the words read out of a paper lie in the database as they are, so the disk under it has to be encrypted by the server; holding the key in a KMS or HSM needs one, and is the owner's decision.
 
@@ -13130,25 +13034,25 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 1 | 10 | 12 | 2 |
+| 1 | 2 | 20 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R35.1` | M3 | `partial` ⟵ | The Vue sidebar gains exactly one legal destination — `{ to: '/legal', label: t('nav.legal'), icon: …, permission: 'legal.view' }` — added to the existing `groups` array in SideNav.vue, and no second legal, tax or compliance link is added to the main sidebar. |
+| `R35.1` | M3 | `implemented` ⟵ | The Vue sidebar gains exactly one legal destination — `{ to: '/legal', label: t('nav.legal'), icon: …, permission: 'legal.view' }` — added to the existing `groups` array in SideNav.vue, and no second legal, tax or compliance link is added to the main sidebar. |
 | `R35.2` | M3 | `implemented` ⟵ | The `/legal` route's landing view is the Global Legal Control Tower — opening the centre with no sub-route selected renders the Control Tower, not a blank shell or a module list. |
 | `R35.3` | M3 | `tested` ⟵ | All internal module routes are children of one `/legal` parent record in the single existing `routes` array in router.js, each child declaring its own `meta.permission`, with no second `router.beforeEach` added. |
-| `R35.4` | M3 | `partial` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
+| `R35.4` | M3 | `implemented` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
 | `R35.5` | M9 | `partial` ⟵ | Every module of owner §§1–34 has one navigation entry inside the centre and one feature-parity entry in a published matrix, so that consolidation can be shown not to have dropped a capability. |
-| `R35.6` | M3 | `partial` | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
-| `R35.7` | M3 | `partial` ⟵ | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
-| `R35.8` | M3 | `partial` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
+| `R35.6` | M3 | `implemented` ⟵ | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
+| `R35.7` | M3 | `implemented` ⟵ | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
+| `R35.8` | M3 | `implemented` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
 | `R35.9` | M9 | `implemented` ⟵ | Return-navigation context is preserved across legal drilldowns: a detail view reached from the Control Tower, a list or another module offers a trail back to where the reader came from, carried in the URL so a reload keeps it. |
 | `R35.10` | M3 | `implemented` ⟵ | Requests in flight when the reader switches company, jurisdiction or period are cancelled or segregated, so a late answer for the previous scope can never paint into the new one. |
-| `R35.11` | M3 | `partial` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
-| `R35.12` | M3 | `partial` ⟵ | One unified legal alerts, tasks and approvals centre inside the section: deadline and change alerts, assigned obligation tasks, and pending approvals in a single internal destination rather than three scattered surfaces. |
+| `R35.11` | M3 | `implemented` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
+| `R35.12` | M3 | `implemented` ⟵ | One unified legal alerts, tasks and approvals centre inside the section: deadline and change alerts, assigned obligation tasks, and pending approvals in a single internal destination rather than three scattered surfaces. |
 | `R35.13` | M9 | `implemented` ⟵ | Exactly one AI Legal Workspace, reachable as an internal route of the centre and not as a second main-menu assistant, and the existing general assistant keeps working and may link into the legal artifacts. |
 | `R35.14` | M9 | `implemented` ⟵ | Legal and tax settings for the centre live at `/legal/settings` inside the centre, and no legal route is placed under `/admin`, so the persistent company selector does not vanish on the settings screen. |
-| `R35.15` | M3 | `partial` ⟵ | The centre becomes the canonical destination for tax-compliance workflows and reports while every pre-V4 tax deep link keeps working through compatibility redirects — existing tax functionality is migrated, never removed or re-gated. |
+| `R35.15` | M3 | `implemented` ⟵ | The centre becomes the canonical destination for tax-compliance workflows and reports while every pre-V4 tax deep link keeps working through compatibility redirects — existing tax functionality is migrated, never removed or re-gated. |
 | `R35.16` | M9 | `implemented` ⟵ | Other sections (sales, finance, reporting, dashboards) may show brief legal indicators, authorized summary widgets or alerts that deep-link into the centre, and must not implement any duplicate legal workflow — enforced on the client side as it already is on the API side. |
 | `R35.17` | M3 | `implemented` ⟵ | A direct or saved legal URL revalidates permissions on arrival: the single client guard refuses it and the server refuses the same request independently, so a bookmarked deep link grants nothing. |
 | `R35.18` | M9 | `implemented` ⟵ | Every string of the centre exists in both dictionaries on both clients — one `legal:` section in resources/js/i18n/en.js mirrored in ar.js, and every key in both `_en` and `_ar` of mobile/lib/l10n/strings.dart — including enumerated runtime-built key families such as status and reason codes. |
@@ -13163,17 +13067,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 <details>
 <summary>Acceptance and evidence for §35</summary>
 
-**`R35.1` — M3 · `partial`**
+**`R35.1` — M3 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* A test (e.g. resources/js/lib/layout.test.mjs extended, or a new legalCenterNavigation.test.mjs) reads SideNav.vue's source and asserts exactly one item whose `to` starts with `/legal`, and that no other sidebar item matches the legal/compliance/obligation/jurisdiction/filing vocabulary; the entry is absent (not disabled) for a reader without `legal.view`.
 
-*Evidence.* backend/resources/js/components/SideNav.vue:83 holds exactly `{ to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view' }` inside the existing groups computed array (:27), as a groupCompliance group of one. No second legal, tax or compliance link survives anywhere in the array — the admin group has no /admin/tax (it redirects at router.js:215) and /admin/thresholds is inventory, /admin/audit is the audit log. The test at backend/resources/js/lib/layout.test.mjs:159 asserts the nav regex, that the count of occurrences of "to: '/legal" in SideNav.vue is exactly 1, and that the admin group no longer links to the tax screen. I EXECUTED it with `node --test` and it passed (26/26 in that run).
+*Evidence.* The list of the main menu (`menuOf` in components/SideNav.vue) holds one legal entry, /legal, in a group of its own under the overview, and no second link to law, tax, filings or audits. It carries the name the owner gave it, "Legal & Compliance Center" and «مركز الشؤون القانونية والامتثال» (i18n/en.js, i18n/ar.js; lib/l10n/strings.dart). No bar of either client carries the entry, so there is no short form of it. The phone has the same one row (lib/ui/screens/shell_screen.dart). The tests named here that came with this have not been run.
 
-*Tests.* `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`
-
-*Remaining.* [S31.17] The main menu calls it 'Legal & Compliance' and 'القانون والامتثال' on both clients.
+*Tests.* `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`, `the main navigation has one way in, and no second place for tax or audit work`, `the one entry of the main menu is there for whoever may open any page of the center, and leads to one of theirs`
 
 *Notes.* The permission key already exists: backend/app/Domain/Access/Permissions.php:320 `LEGAL_VIEW = 'legal.view'` (uncommitted M1 work), with a grant migration at backend/database/migrations/2026_12_30_090000_the_eleven_legal_permissions_on_a_live_database.php. SideNav.vue's `groups` computed is a hardcoded array with no nesting, no collapse and no badge slot; `visibleGroups` already filters by `auth.can(item.permission)`. Group legends render as `t('nav.' + group.key)`, so a new group key needs `nav.<key>` in both dictionaries.
 
@@ -13201,17 +13103,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* `grep -n 'children:' backend/resources/js/router.js` → zero; all 59 records are flat siblings and the only nested `<router-view>` is in App.vue. `requirementsOf(to.meta)` (router.js:47) reads `to.meta` only — vue-router 4.6 does merge matched records' meta into `to.meta`, but docs/v4/ARCHITECTURE_AND_REUSE.md asserts the opposite; verify empirically before relying on parent-gate inheritance, else repeat the section key per child the way the private `admin(permission)` helper does. Route keys must match `[a-z_]+\.[a-z_]+` (router.test.mjs regex over Permissions.php).
 
-**`R35.4` — M3 · `partial`**
+**`R35.4` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A sub-navigation component inside the centre renders every group legend from i18n keys and marks the active route; a test asserts each of the thirteen group keys has a label in both en.js and ar.js and that every declared child route of `/legal` appears in exactly one group.
 
-*Evidence.* backend/resources/js/lib/legalModules.js holds the thirteen groups of spec §3 in LEGAL_GROUPS and every page with its group in LEGAL_MODULES; backend/resources/js/components/legal/LegalNav.vue draws both from that one list, marks the group and the page being read, and leaves out a group with nothing this reader may open, so another page is a line in the list and no new component. The handset draws the same groups and pages from mobile/lib/ui/screens/legal/legal_modules.dart, held to the web's list by a test.
+*Evidence.* backend/resources/js/lib/legalModules.js holds the thirteen groups of spec §3 in LEGAL_GROUPS and every page with its group in LEGAL_MODULES; backend/resources/js/components/legal/LegalNav.vue draws both from that one list, marks the group and the page being read, and leaves out a group with nothing this reader may open, so another page is a line in the list and no new component. The handset draws the same groups and pages from mobile/lib/ui/screens/legal/legal_modules.dart, held to the web's list by a test. A page is found by its name in the box above the list and in the one of the whole application, in Arabic and in English whichever language is being read, before any record, and only where the reader may open it. The areas of compliance are found the same way by the names the server has for them (app/Domain/Legal/Workspace/Search/AreasByName.php). Web: lib/pagesByName.js and composables/useNamedPages.js. Phone: lib/ui/screens/named_pages.dart and lib/ui/screens/legal/legal_pages.dart. The tests named here that came with this have not been run.
 
-*Tests.* `every page is in a group the center draws, and nothing is listed twice`, `every page and every group has a name in both languages`, `one page and one group are marked, and they are the ones being read`, `a reader is offered what they may open and nothing else`, `is the web’s, but for the pages that stay at a desk by name`
-
-*Remaining.* [S31.11] The center has 39 pages in thirteen groups and none can be found by typing its name
+*Tests.* `every page is in a group the center draws, and nothing is listed twice`, `every page and every group has a name in both languages`, `one page and one group are marked, and they are the ones being read`, `a reader is offered what they may open and nothing else`, `is the web’s, but for the pages that stay at a desk by name`, `a page is found by its name in either language, however it is spelled`, `the closest name comes first, and one page is named once`, `a page behind another that is found by its name has a route, and that name in both languages`, `an_area_is_found_by_either_of_its_names_by_whoever_may_open_it`, `a page is found by either of its names, by whoever may open it`
 
 *Notes.* The precedent for one destination with many internal modules is backend/resources/js/pages/ReportsPage.vue's in-page `<nav class="rail">` plus `router.replace({ query })` deep links — but §35 asks for real internal routes, so the rail pattern supplies the look, not the routing.
 
@@ -13229,37 +13129,39 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* Only docs/v4/ARCHITECTURE_AND_REUSE.md exists under docs/v4/. LEGAL_NAVIGATION_AND_PARITY.md is one of the fifteen documents required by spec §34. docs/IMPLEMENTATION_TRACKER.md has no V4 section yet (grep for 'v4' returns nothing).
 
-**`R35.6` — M3 · `partial`**
+**`R35.6` — M3 · `implemented`**
+
+> Moved from `partial` (reconciliation).
 
 *Acceptance.* Every legal page renders `<PageHeader>` and the existing ScopePill appears on it; a source-scan test asserts no file under resources/js/pages/legal/ defines its own company dropdown or calls `defineStore` for scope; switching to two companies without `reports.view_combined` is refused.
 
-*Evidence.* backend/resources/js/pages/legal/ControlTowerPage.vue:42 imports useFilterStore from the one existing stores/filters.js and :58 passes filters.companies straight into api.controlTower(). There is no second selector component and no second scope store — backend/resources/js/stores/ holds only auth, filters, readerScoped, terminology and ui — and the store already persists and restores the company selection.
+*Evidence.* One chooser stands on every page of one company, on the web (backend/resources/js/components/legal/EntityPicker.vue) and on the phone (mobile/lib/ui/screens/legal/legal_page.dart). It offers all the companies the reader may open where the list behind it can be read over them, one company stays the default, and a page that reads one at a time says so in the chooser and, where all were asked for, names the company it shows. The choice is kept where the others are (backend/resources/js/stores/filters.js, mobile/lib/state/legal_scope.dart) and stands in the web's address as `?entity=all`. Thirteen lists answer over several companies: papers, letters, filings, risks, cases, agreements, registers, what is asked there, tax registrations, tax ledger, engagements, rooms and duties (app/Http/Support/ListAcross.php over app/Http/Support/NamedEntities.php, which asks for `reports.view_combined` again behind the door). Each line names its company and opens under it, each company keeps its own counts (backend/resources/js/components/legal/EachCompany.vue), and nothing is added up across companies or currencies. A stranger's number is refused in the words of a number nobody has. What works out figures (exposure, forecast, comparison with the books) stays one company at a time and says so. Asked once by hand over three invented companies as a reader of two; no test was run.
 
-*Remaining.* [S31.4] With all authorised companies chosen, documents, letters, filings, cases, risks, duties, tax registrations, tax ledger, compliance registers, agreements, engagements and rooms are still shown for one legal entity at a time, and the chooser of the legal entity has no 'all' on either client.
+*Tests.* `a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other`, `without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone`, `naming_several_entities_or_all_of_them_costs_the_permission_to_combine`, `a_group_view_reaches_nothing_its_reader_was_not_granted_one_by_one`, `what a reader narrowed the center to is kept in the one scope store`, `the late answer of the entity just left is dropped`
 
 *Notes.* What exists is the V3 selector, app-wide; what is missing is the legal pages that inherit it plus a guard against a legal-only duplicate. Trap: ScopePill renders nothing when `route.path` starts with `/admin`, and nothing for a reader granted one company. Persistence is sessionStorage (per tab), not the account.
 
-**`R35.7` — M3 · `partial`**
+**`R35.7` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* resources/js/stores/filters.test.mjs asserts jurisdiction/sub-jurisdiction/activity/as-of round-trip through sessionStorage, fall back when unrecognised, and appear in the emitted query; DateFilterSheet gains a `'jurisdiction'` section reachable from its existing `section` prop.
 
-*Evidence.* A country, a part of it, an activity and a day are four values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Handset: mobile/lib/state/legal_scope.dart holds the same three beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The tests are written in stores/filters.test.mjs, stores/legalPlaces.test.mjs, legal_view_test.dart and LegalViewTest.php and wait for the run at the end of V4.
+*Evidence.* A country, a part of it, an activity, a day and a legal form are values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (backend/resources/js/components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Phone: mobile/lib/state/legal_scope.dart holds the same beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The registers under Controls & registers and Digital & technology, and what is asked there, follow country and activity too (app/Http/Controllers/Api/V1/Legal/ComplianceRegisterController.php), and a register is narrowed by its states and its closed lists: backend/resources/js/components/legal/compliance/RegisterSection.vue, where they stand in the address, and mobile/lib/ui/screens/legal/compliance_register.dart. An entry that names no country or no activity is left out by such a choice and is said to be (backend/resources/js/components/legal/LeftOut.vue).
 
-*Remaining.* [S31.9] The registers under Controls & registers and Digital & technology, and what is asked there, cannot be narrowed by country or activity on either client, nor by the choices of a register (its kinds and states).
+*Tests.* `a_register_asked_for_a_country_answers_with_its_parts_too`, `a_place_holds_everything_inside_it_however_deep_and_nothing_beside_it`, `a country, an activity and a day are sent under the names the server narrows by`, `what was chosen is there when the page is opened again, and what is not a choice is dropped`, `a place taken off the register, or an activity off the list, stops being a choice`, `sends the parts a page follows, under the names the server narrows by`
 
 *Notes.* `grep -rn jurisdiction backend/resources/js` → zero; `as_of|asOf` matches only `freshness.data_as_of` and `plan.horizon.as_of`. Store state today is exactly {range, start, end, companies, currency, taxBasis, tax} (filters.js:190-206). Server side already has the registry to populate it: backend/app/Models/Jurisdiction.php and the migration 2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php. Spec §29: a jurisdiction filter is not an authorization grant.
 
-**`R35.8` — M3 · `partial`**
+**`R35.8` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* Each legal page declares `watch(() => filters.query, () => load(), { deep: true })` (or folds `filters.query` into a shared list composable), asserted by a source-scan test over resources/js/pages/legal/; a scope switch on a legal list issues a new request and the rendered scope naming changes.
 
-*Evidence.* Fifteen registers on the web and fourteen on the handset follow the place, and the activity or the day where their answer has one: the calendar, the inbox, cases, risks with their exposure and grid, documents, letters, filings, entities, the status report, activities, their coverage, presence abroad, products and tax registrations; treaties are seen from the chosen country. `useLegalView` and `useLegalList` ask again when a part changes and clear the old answer first; `LegalPage` on the handset builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ. That test and those of the pages are written and wait for the run at the end of V4.
+*Evidence.* Twenty-eight pages on each client follow the choice, the same by the same things: 22 the place, 7 the activity, 8 the day and 14 the legal form, among them the registers and what is asked there; treaties are seen from the chosen country. backend/resources/js/composables/useLegalScope.js and backend/resources/js/composables/useLegalList.js ask again when a part changes and clear the old answer first; mobile/lib/ui/screens/legal/legal_page.dart builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. The phone has its list of companies (mobile/lib/ui/screens/legal/companies_screen.dart): where each is registered, its number, whose books it has and how it stands, found by name, number, country and legal form. Whoever may not read several companies at once sees there those of the books chosen at the top, as on the web. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ; it now holds the list of companies on the phone too. Written and not run.
 
-*Remaining.* [S31.9] The registers under Controls & registers and Digital & technology, and what is asked there, cannot be narrowed by country or activity on either client, nor by the choices of a register (its kinds and states). [S31.13] The phone has no list of the companies.
+*Tests.* `a page asks for exactly what it says it is narrowed to`, `the handset narrows the same pages by the same things`, `a_register_asked_for_a_country_answers_with_its_parts_too`
 
 *Notes.* Do not copy the seven V3 record pages (InvoicesPage, OrdersPage, PaymentsPage, DeliveriesPage, ProductsPage, StockPage, PurchaseOrdersPage): they never read `useFilterStore`, so a company switch does not refetch them — App.vue keys `<router-view>` on `current.path`, so a query-only change does not remount. The reacting pattern to copy is pages/SalesPage.vue:98, FinancePage.vue:119, CustomersPage.vue:148.
 
@@ -13289,31 +13191,27 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The mechanism exists and only needs to be used: backend/resources/js/composables/useResource.js:20-33 creates an AbortController per load and discards an aborted answer, and api/client.js accepts `{signal}`. On Flutter the equivalent is a generation guard rather than true cancellation (all 16 repositories share one api_client), which must be stated as the mobile answer rather than solved inside the legal module.
 
-**`R35.11` — M3 · `partial`**
+**`R35.11` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A search endpoint under `api/v1/legal/` returns grouped legal results with a meta block naming the groups searched and skipped; a search box inside the centre renders them; tests/Architecture/SearchIndexCoverageTest.php still passes (every new leading-wildcard ILIKE column has a GIN trigram index).
 
-*Evidence.* app/Domain/Legal/Workspace/LegalSearch.php searches the registers of the center: companies, places, duties, filings, documents, letters, cases, risks and the others that have a page. `GET /api/v1/legal/search` answers them grouped, and its `meta` names the groups that were searched and those that were not, with the reason: a permission that is missing, or a part of the center that is turned off. A group a reader may not open is not searched at all, and words a register withholds cannot be found by typing them. The box is in components/legal/LegalNav.vue on the web and in mobile/lib/ui/screens/legal/legal_nav.dart on the handset, and each hit opens its record.
+*Evidence.* app/Domain/Legal/Workspace/LegalSearch.php finds every kind of record of the center that has a page of its own and a name: beside companies, places, duties, filings, documents, letters, decisions, cases and risks also registrations, entries of the compliance registers and what they ask for, product files, recalls and reports of harm, related parties, agreements between companies, pricing files, studies, scenarios, tasks, closings, audits of past periods and their findings, executive reviews, advisers, engagements, data rooms, rules, packs, sources and what changed in them, treaties, forms, layouts, taxonomies and guardrail policies (the files under app/Domain/Legal/Workspace/Search/ and Providers/Legal/FindingsInSearch.php). An owner is answered from 44 kinds, those of the business among them. Each kind is asked through its own scope and permission, a few of each, with what is called by the words before what only holds them. A duty somebody recorded by hand is found by the name they gave it. A kind whose page is not the reader's is neither asked nor named; one whose words alone are kept from them is said not to have been searched. What was invented for practice is never found. Every column that is looked through has a trigram index (database/migrations/2027_04_04_090000_every_record_with_a_name_can_be_searched.php). The box in the center and the one of the whole application read the same definitions, on the web (components/SearchBox.vue, components/legal/LegalNav.vue) and on the phone (lib/ui/screens/search_screen.dart, lib/ui/screens/legal/legal_nav.dart), and a hit opens its record on both. Forms, layouts and taxonomies are set up at a desk, so on the phone those lead to the page of filings. The tests named here that came with this have not been run.
 
-*Tests.* `the_centres_own_box_searches_its_records_and_nothing_else`, `every_register_answers_somebody_who_may_read_its_words_and_opens_the_record`, `words_a_register_keeps_back_cannot_be_found_by_typing_them`, `another_legal_persons_records_are_neither_found_nor_counted`, `a_filing_is_found_by_its_form_and_by_nobody_who_does_not_reach_it`, `a_part_of_the_centre_that_is_turned_off_is_not_searched`, `both_clients_have_a_name_for_every_kind_of_legal_record`
-
-*Remaining.* [S31.1] The search of the center, and the app-wide one built on the same definitions, finds nine kinds of record only
+*Tests.* `the_centres_own_box_searches_its_records_and_nothing_else`, `every_register_answers_somebody_who_may_read_its_words_and_opens_the_record`, `words_a_register_keeps_back_cannot_be_found_by_typing_them`, `another_legal_persons_records_are_neither_found_nor_counted`, `a_filing_is_found_by_its_form_and_by_nobody_who_does_not_reach_it`, `a_part_of_the_centre_that_is_turned_off_is_not_searched`, `both_clients_have_a_name_for_every_kind_of_legal_record`, `each_kind_is_found_by_whoever_reaches_it_and_nobody_is_told_of_anybody_elses`, `a_kind_somebody_may_not_read_is_not_searched_for_them`, `nothing_is_asked_of_a_kind_the_reader_may_not_open`, `words_that_cost_more_are_not_found_within_a_kind_that_is_open`, `a_company_of_the_owners_own_that_a_reader_does_not_hold_is_not_found_as_a_related_party`, `a_scenario_is_its_makers_until_it_is_shared`, `a_duty_somebody_recorded_by_hand_is_found_by_the_name_they_gave_it`, `what_is_called_by_the_words_comes_before_what_only_holds_them`, `what_the_law_says_is_found_in_either_language_and_what_was_invented_for_practice_is_not`, `every_kind_leads_to_a_page_under_the_address_it_names`
 
 *Notes.* backend/app/Domain/.../GlobalSearch (reached by app/Http/Controllers/Api/V1/SearchController.php, route `api/v1/search`, throttle:search) holds seven definitions — sales orders, invoices, customers, suppliers, purchase orders, products, ledger lines — and none is legal. Decide deliberately whether legal records join the global box, the centre's scoped box, or both; SearchIndexCoverageTest reads `ilike` call sites out of the source, so an unindexed legal search column fails CI.
 
-**`R35.12` — M3 · `partial`**
+**`R35.12` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* An internal route inside the centre lists legal notifications, tasks and pending approvals with their counts; each row deep-links to the record it concerns; a pending count is surfaced on the one sidebar entry.
 
-*Evidence.* pages/legal/InboxPage.vue and mobile/lib/ui/screens/legal/inbox_screen.dart hold in one list the tasks given to the reader, the decisions they may take and what they were asked to step in on, with the unread alerts of the center above them (components/legal/work/CenterAlerts.vue). Each row opens the record it is about: app/Domain/Legal/RecordPage.php holds the address of every record, and app/Domain/Legal/Work/RequestedRecords.php leads a request to what was asked about where the reader may open it. The one entry of each menu shows how much waits, from app/Domain/Legal/Work/Inbox.php, counted over what the reader may open and over nothing else; a part that is turned off waits for nobody, and no nought is shown. pages/legal/ApprovalsPage.vue keeps every request with its history, and which alerts arrive is chosen on both clients.
+*Evidence.* pages/legal/InboxPage.vue and mobile/lib/ui/screens/legal/inbox_screen.dart hold in one list the tasks given to the reader, the decisions they may take and what they were asked to step in on, with the unread alerts of the center above them (components/legal/work/CenterAlerts.vue). Each row opens the record it is about: app/Domain/Legal/RecordPage.php holds the address of every record, and app/Domain/Legal/Work/RequestedRecords.php leads a request to what was asked about where the reader may open it. The one entry of each menu shows how much waits, from app/Domain/Legal/Work/Inbox.php, counted over what the reader may open and over nothing else; a part that is turned off waits for nobody, and no nought is shown. pages/legal/ApprovalsPage.vue keeps every request with its history, and which alerts arrive is chosen on both clients. Everybody's work is the second page of the same inbox (pages/legal/EverybodysWorkPage.vue, lib/ui/screens/legal/everybodys_work_screen.dart): by person, kind, day, state, company and place, with what nobody has, what is on the list of somebody whose account is closed, and what was finished, the latest first and marked where there is more. Work is given on from its row. It is of the companies the reader may open, and a title that may name somebody is withheld from whoever may not read it. It was checked over filled data by hand. Its tests are written and not run, and nobody has seen the pages of it.
 
-*Tests.* `the_menu_counts_what_waits_in_all_a_reader_may_open_and_in_nothing_else`, `the_alerts_of_the_centre_stand_beside_the_work_until_they_are_read`, `a_request_leads_to_what_it_is_about_where_the_reader_may_open_that`, `work_of_an_entity_they_are_not_looking_at_is_counted_and_not_shown`, `what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again`, `a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere`, `only_what_is_about_the_reader_is_read_over_all_they_may_open`, `every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page`, `the_legal_inbox_is_one_place_and_the_notifications_page_is_still_its_own`
-
-*Remaining.* [S31.10] The inbox holds the reader's own work only.
+*Tests.* `the_menu_counts_what_waits_in_all_a_reader_may_open_and_in_nothing_else`, `the_alerts_of_the_centre_stand_beside_the_work_until_they_are_read`, `a_request_leads_to_what_it_is_about_where_the_reader_may_open_that`, `work_of_an_entity_they_are_not_looking_at_is_counted_and_not_shown`, `what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again`, `a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere`, `only_what_is_about_the_reader_is_read_over_all_they_may_open`, `every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page`, `the_legal_inbox_is_one_place_and_the_notifications_page_is_still_its_own`, `everybodys_work_is_listed_by_person_kind_day_and_state_with_what_nobody_has`, `finished_work_is_narrowed_before_it_is_cut_and_the_list_says_that_it_was`, `everybodys_work_leaves_out_other_companies_and_withholds_what_may_name_somebody`
 
 *Notes.* `grep -rn 'approval|Approval' backend/resources/js` → zero (server-side `OdooHostApproval` is an outbound-host allowlist, not a business approval). No unread or badge affordance exists anywhere in the shell: SideNav's notifications entry is a plain router-link and TopBar has no bell. The approval primitive itself is spec §28/M8 — the client side must be one dialog layered on UiModal reusing the existing `403 / error: 'reauth_required'` step-up, not a second password prompt.
 
@@ -13343,15 +13241,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The trap is real and measured: ScopePill.vue computes `shown` as `auth.companies.length > 1 && !String(route?.path ?? '').startsWith('/admin')`, so legal settings under /admin/legal would silently lose the selector §35 mandates. Pre-V4 tax settings stay where they are at `/admin/tax` (pages/admin/TaxPage.vue, `admin.manage_settings`) — see R35.15.
 
-**`R35.15` — M3 · `partial`**
+**`R35.15` — M3 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* router.js carries redirect records from the pre-V4 tax paths to their new names inside the centre; router.test.mjs asserts a redirect record declares no `meta.permission`; `/admin/tax` and the fourteen `finance.view_tax` tax reports still resolve for a reader holding only their original keys.
 
-*Evidence.* backend/resources/js/router.js:215 keeps `{ path: '/admin/tax', redirect: { name: 'legal.tax' } }` so the pre-V4 deep link still arrives, and /legal/tax keeps the admin('admin.manage_settings') pair it had rather than being re-gated. The four pre-V4 tax API routes are deliberately reused, not duplicated, and pinned by backend/tests/Architecture/LegalBoundaryTest.php::the_migrated_tax_routes_keep_their_own_gate with OUTSIDE_THE_CENTRE (:36-63) recording why they stay. The tax-compliance screens — tax settings, tax position, thresholds — all sit inside the centre. layout.test.mjs:159, which asserts the redirect and the unchanged gate, EXECUTED and passed under `node --test`.
+*Evidence.* backend/resources/js/router.js leads the old address /admin/tax to the page in the center, so a saved link still arrives. The page asks what its answer asks for since the owner gave tax permissions of its own: finance.view, finance.view_tax and tax.view_registrations, which whoever could read it before was given (docs/UPGRADE.md, "Who may do what with tax"). The four addresses of tax from before the center are used and not repeated, and backend/tests/Architecture/LegalBoundaryTest.php says why they stay where they are. Whoever may open the tax settings and nothing else of the center is led to them by the one entry of the main menu, on the web (components/SideNav.vue with lib/legalModules.js) and on the phone (lib/ui/screens/shell_screen.dart with lib/ui/screens/legal/legal_modules.dart). The five legal reports are one step from the registers they are about, under the name each has in the report center and on the company that was being read: duties, filings, cases and rules on their pages, licences and registrations on the company's page (components/legal/ReportLink.vue; lib/ui/screens/legal/report_line.dart). They are offered only to whoever may open the report center. The tests named here that came with this have not been run.
 
-*Remaining.* [S31.12] The five legal reports (duties and where they stand, licences and registrations, filings and what became of them, open cases, rules the duties rest on) stand only in the Reports Center of the main menu. [S31.16] Somebody who holds admin.manage_settings and admin.view without legal.view no longer has any way in the menu to the tax settings they had
+*Tests.* `the_migrated_tax_routes_keep_their_own_gate`, `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`, `each register that has a report is one step from it on both clients, under the name the report has`, `the report opens on the company whose register was being read, and not on the one chosen at the top`, `nobody is led to a report centre that would turn them away`, `whoever may read the tax settings alone is led to them by the same entry`
 
 *Notes.* `grep -n redirect backend/resources/js/router.js` → zero. The server-side bookkeeping of which pre-V4 surfaces legitimately sit outside the centre already exists, each with its reason: tests/Architecture/LegalBoundaryTest.php `OUTSIDE_THE_CENTRE` lists api.v1.tax.summary, api.v1.tax.registrations and the four admin tax settings/categories routes. Tax reports are in backend/app/Domain/Reporting/Definition/ReportCatalogue.php behind Permissions::FINANCE_VIEW_TAX (tax_summary, tax_over_time, tax_by_rate, tax_by_group, …). Re-gating any of them behind `legal.view` is a silent revocation.
 

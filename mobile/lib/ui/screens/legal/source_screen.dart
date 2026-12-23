@@ -112,7 +112,7 @@ class _Source {
     _texts(),
     _Copies(key: ValueKey((answer, 'copies')), desk: desk, source: source, done: _brought),
     _care(),
-    _about(),
+    _About(this),
     if (!desk.fromOutside)
       FoldedParts([
         (
@@ -224,6 +224,7 @@ class _Source {
               child: SelectableText(url, style: _text.bodySmall),
             ),
         ],
+        if (picturesIn(strings, text) case final missing?) _quiet(missing),
         if (text['original_text'] == null)
           if (text['evidence_reference'] case final String where)
             Text(isolated(where), style: _text.bodySmall),
@@ -324,6 +325,7 @@ class _Source {
               parts: beside,
               load: () async => {
                 'words': words,
+                'picture_pages': text['picture_pages'],
                 if (text['confidence'] case final sure?)
                   'note': _w('readBySoSure', {'sure': isolated('${sureness(sure)}%')}),
               },
@@ -526,10 +528,21 @@ class _Source {
       ],
     );
   }
+}
 
-  // ─── What it is ───
+/// What it is, and putting that right.
+class _About extends StatelessWidget {
+  const _About(this.page);
 
-  Widget _about() {
+  final _Source page;
+
+  Json get source => page.source;
+  Strings get strings => page.strings;
+  String _w(String key, [Map<String, Object?>? args]) => page._w(key, args);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
     final authority = nameOf(strings, source['authority']);
 
     return Panel(
@@ -541,7 +554,7 @@ class _Source {
             if (source['document_identifier'] case final String number)
               Fact(_w('document'), isolated(number)),
             Fact(_w('language'), languageName(strings, source['original_language'])),
-            Fact(_w('weight'), saidOf(strings, worded['trust_tier']) ?? ''),
+            Fact(_w('weight'), saidOf(strings, page.worded['trust_tier']) ?? ''),
             Fact(
               _w('copies'),
               _w(source['text_is_permitted'] == true ? 'copyAllowed' : 'fingerprintOnly'),
@@ -552,18 +565,18 @@ class _Source {
             ),
             if (source['url'] case final String url) ...[
               const SizedBox(height: 2),
-              Text(_w('address'), style: _text.bodyMedium),
+              Text(_w('address'), style: theme.bodyMedium),
               // An address is held to be copied, and runs from left to right in either language.
               Directionality(
                 textDirection: TextDirection.ltr,
-                child: SelectableText(url, style: _text.bodyLarge),
+                child: SelectableText(url, style: theme.bodyLarge),
               ),
             ],
           ],
         ),
       ],
-      foot: desk.keepsSources
-          ? ActRow([RecordAct.asking(_w('correct'), _correctSheet)], done: _done)
+      foot: page.desk.keepsSources
+          ? ActRow([RecordAct.asking(_w('correct'), _correctSheet)], done: page._done)
           : null,
     );
   }
@@ -571,11 +584,11 @@ class _Source {
   /// The places a source can speak for, and their authorities, are asked for only when somebody
   /// opens the form.
   Widget _correctSheet() => LoadedSheet<(Json, List<Json>)>(
-    load: () => (desk.law.places(), PlacesRepository(desk.auth.api).authorities()).wait,
+    load: () => (page.desk.law.places(), PlacesRepository(page.desk.auth.api).authorities()).wait,
     builder: (context, known) {
       final places = [for (final row in rowsOf(known.$1['data'])) mapOf(row['jurisdiction'])];
       List<FormAsk> asks(Json answers) =>
-          sourceAsks(strings, mapOf(meta['worded']), places, known.$2, answers);
+          sourceAsks(strings, mapOf(page.meta['worded']), places, known.$2, answers);
       final held = {
         ...source,
         'jurisdiction_id': mapOf(source['jurisdiction'])['id']?.toString(),
@@ -583,7 +596,7 @@ class _Source {
       };
 
       return FormSheet(
-        title: _w('correctOf', {'name': named(name)}),
+        title: _w('correctOf', {'name': named(page.name)}),
         action: strings('app.save'),
         held: held,
         asks: asks,
@@ -591,8 +604,8 @@ class _Source {
         // A new address is a new place to read, so the permission to read the old one is gone, and
         // the server says so.
         send: (answers) async =>
-            await desk.law.correct(
-              id,
+            await page.desk.law.correct(
+              page.id,
               sourceBody(filledIn(asks(answers).map((ask) => ask.name), answers, held), places),
             ) ??
             strings('app.saved'),

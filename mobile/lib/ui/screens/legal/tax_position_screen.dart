@@ -3,6 +3,9 @@
 ///
 /// The two are never one group of figures. The first is a record and the second is this platform's
 /// arithmetic, and a reader who took one for the other would copy an estimate onto a return.
+///
+/// An entry of a company's own books says nothing of tax. There both are one reason and no table of
+/// empty places, with the way to where the amounts are put in from its papers.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -18,16 +21,20 @@ import '../../../models/metric.dart';
 import '../../../models/other_taxes.dart' show TaxCredits;
 import '../../../models/papers.dart' show counted, rowsOf, titleOf;
 import '../../../state/app_state.dart';
+import '../../../state/legal_scope.dart' show isNotOnOdoo;
 import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'act_sheet.dart' show openPage;
+import 'filing_pieces.dart' show bookInUse;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
 import 'market_pieces.dart' show Rights, WaysOn;
+import 'paper_pieces.dart' show LinkText;
 import 'tax_alternatives_screen.dart';
 import 'tax_credit_pieces.dart';
 import 'tax_pieces.dart';
@@ -69,8 +76,9 @@ class TaxPositionScreen extends StatelessWidget {
           builder: (context, payload) =>
               _Position(desk: desk, data: mapOf(payload['data']), meta: mapOf(payload['meta'])),
         ),
-        // The platform's own reports are no part of an engagement.
-        if (desk.book case final book? when !auth.fromOutside) TaxReports(desk, book),
+        // The platform's own reports are no part of an engagement, and all of them read Odoo.
+        if (bookInUse(desk.desk, onOdoo: true) case final book? when !auth.fromOutside)
+          TaxReports(desk, book),
         WaysOn([
           for (final (title, page) in [
             (
@@ -119,6 +127,7 @@ class _Position extends StatelessWidget {
       for (final key in listOf(basis['sale_attributes_read'])) strings('legal.tax.attribute.$key'),
     ];
 
+    final saysTax = !isNotOnOdoo(desk.subject.entity);
     final relieved = Metric.from(figures['base_relieved']);
     final yours = mapOf(data['in_your_currency']);
     final missing = rowsOf(data['missing_data']);
@@ -133,36 +142,50 @@ class _Position extends StatelessWidget {
         LeadFigure(
           label: strings('legal.tax.netLabel'),
           metric: Metric.from(figures['tax_net']),
+          answer: [
+            if (!saysTax) ...[
+              ProseText(strings('legal.tax.own.body')),
+              if (desk.auth.opens(LegalModule.filings))
+                LinkText(
+                  strings('legal.tax.own.returns'),
+                  onTap: () =>
+                      openPage<void>(context, LegalModule.filings.screen(desk.auth, desk.filters)),
+                ),
+            ],
+          ],
           scope: [
             Text(desk.period.label(strings), style: theme.textTheme.titleMedium),
-            for (final line in _scope(strings, formats, basis))
-              ProseText(line, style: theme.textTheme.bodySmall),
+            if (saysTax)
+              for (final line in _scope(strings, formats, basis))
+                ProseText(line, style: theme.textTheme.bodySmall),
           ],
         ),
         if (contested.isNotEmpty) ContestedRules(contested),
-        FigureStrip(
-          title: strings('legal.tax.whatWasRecorded'),
-          figures: [
-            figure('tax_collected', 'collected'),
-            figure('tax_paid', 'paid'),
-            figure('taxable_base', 'taxableBase'),
-            figure('sales_base', 'salesBase'),
-          ],
-        ),
-        FigureStrip(
-          title: strings('legal.tax.whatARuleSays'),
-          basis: true,
-          figures: [
-            figure('tax_estimated', 'estimated'),
-            figure('estimate_difference', 'difference'),
-            figure('base_at_a_decided_rate', 'baseDecided'),
-            if (relieved.isAvailable && !(Decimal.tryParse(relieved.raw)?.isZero ?? true))
-              figure('base_relieved', 'baseRelieved'),
-            figure('base_without_a_decided_rate', 'baseUndecided'),
-          ],
-        ),
-        if (TaxCredits.from(data['credits']) case final credits?)
-          CreditsHeld(credits, open: registerOfCredits(context, desk.auth, desk.filters)),
+        if (saysTax) ...[
+          FigureStrip(
+            title: strings('legal.tax.whatWasRecorded'),
+            figures: [
+              figure('tax_collected', 'collected'),
+              figure('tax_paid', 'paid'),
+              figure('taxable_base', 'taxableBase'),
+              figure('sales_base', 'salesBase'),
+            ],
+          ),
+          FigureStrip(
+            title: strings('legal.tax.whatARuleSays'),
+            basis: true,
+            figures: [
+              figure('tax_estimated', 'estimated'),
+              figure('estimate_difference', 'difference'),
+              figure('base_at_a_decided_rate', 'baseDecided'),
+              if (relieved.isAvailable && !(Decimal.tryParse(relieved.raw)?.isZero ?? true))
+                figure('base_relieved', 'baseRelieved'),
+              figure('base_without_a_decided_rate', 'baseUndecided'),
+            ],
+          ),
+          if (TaxCredits.from(data['credits']) case final credits?)
+            CreditsHeld(credits, open: registerOfCredits(context, desk.auth, desk.filters)),
+        ],
         // The same figures in the reader's own currency, where the law works the tax out in another.
         if (yours.isNotEmpty)
           FigureStrip(
@@ -192,14 +215,16 @@ class _Position extends StatelessWidget {
               ? Text(strings('legal.tax.noRates'), style: theme.textTheme.bodySmall)
               : RatesInForce(rates),
         ),
-        _Kinds(classification: mapOf(data['classification']), dated: changed.isNotEmpty),
+        if (saysTax)
+          _Kinds(classification: mapOf(data['classification']), dated: changed.isNotEmpty),
         if (listOf(data['registered_abroad']).isNotEmpty) TaxesAbroad(desk),
-        ExplainNotes([
-          meta['recorded_note'],
-          meta['base_note'],
-          meta['estimate_note'],
-          if (read.isNotEmpty) strings('legal.tax.attributesRead', {'list': formats.list(read)}),
-        ]),
+        if (saysTax)
+          ExplainNotes([
+            meta['recorded_note'],
+            meta['base_note'],
+            meta['estimate_note'],
+            if (read.isNotEmpty) strings('legal.tax.attributesRead', {'list': formats.list(read)}),
+          ]),
       ],
     );
   }

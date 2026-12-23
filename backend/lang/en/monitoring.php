@@ -88,6 +88,10 @@ return [
             'ahead' => 'A task reaches its target date :when',
             'passed' => 'A task has passed its target date',
         ]],
+        'closing' => ['needed_by' => [
+            'ahead' => 'What a closing is waiting for is needed :when',
+            'passed' => 'What a closing is waiting for has not arrived in time',
+        ]],
         'registration' => ['runs_out' => [
             'ahead' => 'A licence or registration runs out :when',
             'passed' => 'A licence or registration has run out',
@@ -102,6 +106,17 @@ return [
         ]],
         'act' => ['ends' => ['ahead' => 'A company decision or authority ends :when']],
         'change' => ['takes_effect' => ['ahead' => 'An announced change in the law takes effect :when']],
+        'agreement' => [
+            'ends' => [
+                'ahead' => 'An agreement with a related party ends :when',
+                'passed' => 'An agreement with a related party has ended',
+            ],
+            'payable' => ['ahead' => 'A dividend agreed with a related party is payable :when'],
+        ],
+        'dividend' => ['pay_by' => [
+            'ahead' => 'A dividend is to be paid to the owners :when',
+            'passed' => 'The day to pay a dividend has passed, and not all of it is on record as paid',
+        ]],
     ],
 
     'notice_about' => [
@@ -124,10 +139,30 @@ return [
     ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
+    'limit_passed' => [
+        'elsewhere' => ':limit, :place',
+        'on' => ':limit, passed on :day',
+        'by' => ':limit, passed on :day or before',
+        'register' => ':passed, last day to register :day',
+    ],
     'notice_decision' => [
         'title' => 'A decision is waiting',
         'whose' => ':what, for :whose, asked for on :on.',
         'law' => ':what. Asked for on :on.',
+    ],
+    'notice_filing' => [
+        'accepted' => [
+            'title' => 'An authority accepted a filing',
+            'body' => ':whose: :what, for :period. The decision is dated :on.',
+        ],
+        'rejected' => [
+            'title' => 'An authority rejected a filing',
+            'body' => ':whose: :what, for :period. The decision is dated :on. The reason given is on the page of the filing.',
+        ],
+        'not_understood' => [
+            'title' => 'An answer about a filing has to be read',
+            'body' => ':whose: :what, for :period. The authority\'s system answered something this platform cannot take for a decision. No decision is recorded.',
+        ],
     ],
     'notice_source' => [
         'overdue' => 'An official source was not read in time',
@@ -226,6 +261,16 @@ return [
         'an_entry_of_its_own_books_does_not_say_this' => 'The entity is not on Odoo, and the entries of its own books do not say what this rule asks.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this entity.',
         'no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this entity.',
+        'nothing_on_record_answers_this_of_a_company' => 'This is not something the record of a company answers.',
+        'no_legal_form_is_recorded' => 'No legal form is recorded for this entity.',
+        'it_was_formed_under_the_law_of_another_country' => 'The entity was formed under the law of another country, so its form is none of those this law names.',
+        'two_forms_answer_to_that_name' => 'Two rules use the name on its record for two different forms.',
+        'two_rules_on_forms_claim_the_day' => 'Two versions of a rule on forms of company are in force on that day.',
+        'no_rule_in_force_names_the_forms_of_company' => 'No approved rule describes the forms of company where it was formed, so its form cannot be matched to one.',
+        'no_rule_in_force_names_this_form' => 'No approved rule describes the form on its record.',
+        'its_registration_is_suspended' => 'Its registration is suspended, and nobody has said what is still asked of it.',
+        'the_register_and_the_tax_settings_disagree' => 'Its record says that the registration ended or has not begun, and its tax settings say that it is registered.',
+        'it_is_recorded_only_for_a_wider_place' => 'It is recorded for a wider place than the one asked about, so nobody can say it of this one.',
         'this_entity_records_no_country' => 'No country is recorded for this entity, so nothing can be told to be abroad.',
         'nobody_has_recorded_who_owns_it' => 'Nobody has recorded who owns this entity.',
         'the_holdings_are_in_several_classes' => 'The holdings are in several classes of shares, and each percentage is of its own class.',
@@ -243,14 +288,23 @@ return [
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
         'no_other_entity_is_named_among_the_related_parties' => 'None of the owner\'s other legal entities is named among this one\'s related parties with its contact in Odoo.',
         'only_entities_named_among_the_related_parties_are_counted' => 'Only the entities named among the related parties are counted, so there may be more.',
+        'some_lines_do_not_say_what_was_traded' => 'Some of the lines name no product and nobody described their document, so part of the amount may be of what the rule asks about.',
+        'nobody_said_which_services_are_supplied_online' => 'Nobody has said of some of the services whether they are supplied online, so part of the amount may be of what the rule asks about.',
+        'some_lines_have_no_product_category' => 'Some of the lines have no product category in Odoo, so part of the amount may be of what the rule asks about.',
+        'nobody_said_where_some_goods_were_sent_from' => 'Nobody has said where some of the goods were sent from and where they arrived, so more of them may be imports.',
+        'some_suppliers_have_no_country_on_record' => 'Some of the suppliers have no country on record, so part of these purchases may be of what the rule asks about.',
+        'some_purchases_from_abroad_carry_no_tax_in_the_books' => 'Some purchases from abroad carry no tax in the books, and nobody has said whether the buyer owes any on them.',
+        'some_documents_are_missing_their_tax_lines' => 'Some of the documents charged a tax and its lines have not arrived from Odoo, so what was taxed is not known.',
+        'only_subscriptions_kept_in_odoo_are_counted' => 'Only subscriptions kept in Odoo are counted, so there may be more.',
+        'this_odoo_account_keeps_no_subscriptions' => 'No subscriptions were found in this Odoo account, and that does not mean that the company sells none.',
     ],
 
     // Why a duty that applies has no due date.
     'no_date' => [
         'the_filing_rule_names_no_dating_rule' => 'The filing rule does not name the rule that dates it.',
-        'the_dating_rule_has_no_version_in_force' => 'The rule that dates this filing has no approved version for the period.',
-        'the_dating_rule_does_not_cover_this_entity' => 'The rule that dates this filing does not cover this entity.',
-        'the_dating_rule_is_undecidable' => 'The rule that dates this filing needs something nobody has recorded.',
+        'the_dating_rule_has_no_version_in_force' => 'The rule that says when it is due has no approved version for those days.',
+        'the_dating_rule_does_not_cover_this_entity' => 'The rule that says when it is due does not cover this entity.',
+        'the_dating_rule_is_undecidable' => 'The rule that says when it is due needs something nobody has recorded.',
         'the_anchor_is_not_one_this_platform_can_place' => 'The rule counts from an event this platform cannot place on a date.',
         'the_anchor_date_is_not_on_record' => 'The date the rule counts from is not recorded.',
         'no_jurisdiction_in_the_chain_states_a_timezone' => 'No time zone is recorded for the jurisdiction or for those above it.',
@@ -261,6 +315,16 @@ return [
         'the_entity_has_no_recorded_formation_date' => 'The rule counts from the formation date, and none is recorded for this entity.',
         'nobody_gave_its_date' => 'Nobody gave it a date when it was added.',
         'nobody_recorded_when_its_periods_begin' => 'The authority gave this registration periods of its own, and nobody has recorded a day one of them begins.',
+        'the_limit_names_no_dating_rule' => 'The rule that sets this limit does not say how long there is to register.',
+        'the_limit_does_not_say_what_it_is_measured_on' => 'The rule that sets this limit does not say which figure it is held against, so the day it was passed cannot be found.',
+        'the_books_do_not_show_the_limit_as_passed' => 'The books do not show this limit as passed, so there is no day to count from.',
+        'the_day_it_was_passed_is_in_books_not_read_yet' => 'Some documents of the time before are still to be read from Odoo, so the day the limit was passed cannot be told.',
+        'the_day_it_was_passed_turns_on_months_without_entries' => 'Nobody recorded anything for some of the months before, so the limit may have been passed earlier than the entries show.',
+        'the_day_it_was_passed_turns_on_customers_without_an_address' => 'Some of the customers have no country, no state or no kind in Odoo, so the limit may have been passed earlier than what is certain shows.',
+        'the_day_it_was_passed_turns_on_an_exchange_rate' => 'An exchange rate is missing for some of the days before, so the day the limit was passed cannot be told.',
+        'the_day_it_was_passed_turns_on_sales_without_a_tax' => 'No sale of the time before carries a tax, so how much of it counted towards the limit is not known.',
+        'the_law_of_the_days_before_is_not_settled' => 'Two approved versions of this limit cover the days before, so the day it was passed cannot be told.',
+        'a_registration_ended_after_the_limit_was_passed' => 'The entity was registered for this tax after it passed the limit, and that registration has ended. From which day the time to register runs again is not recorded.',
     ],
 
     // Whose move it is.
@@ -285,6 +349,12 @@ return [
         'name_the_party' => 'Name the entity among the related parties, and choose its contact in Odoo.',
         'bring_in_its_entries' => 'Bring in the entries of those months, or record that nothing was booked in them.',
         'ask_who_keeps_its_books' => 'Ask whoever keeps the entity\'s books, or a tax adviser, and add the duty by hand where it applies.',
+        'ask_the_authority' => 'Ask the authority that suspended it, or an adviser, what is still asked of it.',
+        'say_what_it_sells' => 'Say of each of these services whether it is supplied online.',
+        'describe_the_documents' => 'Describe these documents: what they were for, and where the goods were sent from and arrived. A line without a product can also be given one in Odoo.',
+        'file_the_products_in_odoo' => 'Give these lines a product in Odoo, and each product its category.',
+        'complete_the_suppliers_in_odoo' => 'Complete the address of these suppliers in Odoo.',
+        'ask_who_owes_the_tax' => 'Check the taxes on these documents in Odoo, or ask a tax adviser whether the buyer owes any.',
     ],
 
     // How far a source can still be relied on.
@@ -420,7 +490,7 @@ return [
     'text_state' => [
         'read' => 'The words were read and are kept.',
         'not_kept' => 'The words were read. The source does not allow a copy, so only their fingerprint is kept.',
-        'no_text_layer' => 'The file is a picture of a page, so there are no words to read in it.',
+        'no_text_layer' => 'The file is a picture of a page. No law is read from a picture, because one digit read wrong would change what it says.',
         'unreadable_text' => 'The file holds text that cannot be made out.',
         'empty' => 'The file holds no words.',
         'unsupported' => 'There is no reader here for this kind of file.',
@@ -444,7 +514,7 @@ return [
         'too_large' => 'The page is larger than this platform reads.',
         'not_a_document' => 'What came back is not a document.',
         'did_not_complete' => 'The reading did not finish.',
-        'no_text_layer' => 'What came back is a picture of a page, with no words to read.',
+        'no_text_layer' => 'What came back is a picture of a page. No law is read from a picture, because one digit read wrong would change what it says.',
         'unreadable_text' => 'What came back holds text that cannot be made out.',
         'empty' => 'What came back holds no words.',
         'unsupported' => 'There is no reader here for what came back.',
@@ -584,6 +654,7 @@ return [
     'not_looked' => [
         'the_books_could_not_be_read' => 'The books of this company could not be read.',
         'a_limit_could_not_be_compared' => 'At least one limit could not be compared with a figure.',
+        'a_limit_elsewhere_may_be_missing' => 'Where the company sells is not fully known from its books, so a limit of another place may not have been looked at.',
         'two_versions_of_a_limit_claim_today' => 'Two approved versions of a limit claim the same day, so neither was used.',
         'some_ledger_checks_could_not_run' => 'Some ledger checks could not run on what is recorded.',
         'orders_were_never_read' => 'Orders have never been read from Odoo for this company.',
@@ -594,6 +665,9 @@ return [
         'invoices_were_never_read' => 'Invoices or contacts have never been read from Odoo for this company.',
         'the_sales_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the two stretches of sales could not be compared.',
         'there_were_no_sales_to_compare_with' => 'There were no confirmed orders in the days before to compare with.',
+        'its_entries_name_no_document' => 'This entity is not on Odoo. The entries of its own books name no order, invoice, bank line or party, so what rests on one could not be looked at.',
+        'there_are_no_books_to_read' => 'No company on Odoo is confirmed as this entity\'s and no entry of its own books is on record, so there were no books to look at.',
+        'a_month_of_its_own_books_is_unknown' => 'A month of these days has no entry in its own books and nobody said it was quiet, so what happened in it is not known.',
     ],
 
     'left_out' => [
@@ -631,6 +705,7 @@ return [
         'case' => 'Case',
         'letter' => 'Letter',
         'registration' => 'Registration or licence',
+        'product' => 'Product',
         'register' => 'Register entry',
         'requirement' => 'Requirement',
         'control' => 'Internal control',
@@ -643,6 +718,8 @@ return [
         'closing' => 'Accounting period',
         'task' => 'Task',
         'approval' => 'Approval',
+        'agreement' => 'Agreement with a related party',
+        'dividend' => 'Dividend',
     ],
 
     'calendar_moment' => [
@@ -662,7 +739,9 @@ return [
         'ceases' => 'Last day it applies',
         'period_ends' => 'Period ends',
         'aimed_for' => 'Target',
+        'needed_by' => 'Needed by',
         'lapses' => 'Approval lapses',
+        'payable' => 'Payable',
     ],
 
     'date_standing' => [
@@ -696,9 +775,11 @@ return [
         'the_letter_states_no_date' => 'The letter states no date to answer by.',
         'the_books_own_calendar' => 'The last day of this accounting period.',
         'the_team_chose_it' => 'Your own target. Missing it breaks no rule.',
+        'the_closing_waits_for_it' => 'The day by which a closing needs it. Whoever asked for it chose the day.',
         'an_approval_is_good_for_a_time' => 'It was approved and has not been used. After this day it has to be asked for again.',
         'the_evidence_says_so' => 'After this day the evidence proves nothing.',
         'no_approved_rule_follows_it_yet' => 'Somebody read this day in the new text. No approved rule follows it yet.',
+        'nothing_says_whether_it_was_paid' => 'This day was over when the dividend was put on record. Nothing says whether it was paid.',
     ],
 
     // What kind of day a date is where it falls.
@@ -777,6 +858,7 @@ return [
         'lifecycle_stage' => 'Take a step in forming or closing an entity',
         'adviser_review' => 'Give a verdict as an outside adviser',
         'adviser_request' => 'Answer what an adviser asked for',
+        'closing_information' => 'Send what a closing is waiting for',
         'general' => 'Other legal work',
     ],
     'cadence' => [
@@ -828,6 +910,7 @@ return [
         'integrity:no_original' => 'That document has no file, so it can prove nothing.',
         'integrity' => 'The stored file does not match what was filed, so it can prove nothing. Tell whoever runs the platform.',
         'quarantined' => 'The virus check set this file aside, so it can prove nothing.',
+        'waiting:scan' => 'This file is still waiting for the virus check. It can be put forward once that is done.',
         'transaction_not_found' => 'That payment or invoice is not in the books of this entity, or you may not open it.',
         'only_a_transaction_names_an_entry' => 'A payment or an invoice is named by evidence of the kind "Transaction". Choose that kind.',
         'the_version_it_replaces_was_not_found' => 'The evidence it corrects is not on this duty.',
@@ -853,6 +936,9 @@ return [
         'the_person_may_not_read_legal_work' => 'That person may not open the legal centre.',
         'the_person_does_not_reach_this_entity' => 'That person has not been granted this entity.',
         'the_person_does_not_reach_this_company' => 'That person has not been granted this company.',
+        'they_are_to_review_it' => 'That person is named as the reviewer of this accounting period, and whoever answers has worked on it. Give it to somebody else.',
+        'they_reviewed_it' => 'That person reviewed this accounting period, and whoever answers has worked on it. Give it to somebody else.',
+        'they_approved_it' => 'That person approved this accounting period, and whoever answers has worked on it. Give it to somebody else.',
         'an_override_says_why' => 'Say why the worked-out status should be replaced.',
         'an_override_cannot_say' => 'A judgement cannot say that. Met takes evidence, and not applicable takes a rule.',
         'the_status_already_says_that' => 'The worked-out status already says that.',

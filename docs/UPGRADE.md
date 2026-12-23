@@ -29,14 +29,21 @@ accounts and the invoice lines that have to be read again.
 | A directory for the stored files that the application can write to | Papers, receipts and exports | `premier:upgrade` notes it and goes on |
 | Up to 1 GB of memory for each container that makes or reads files, while it does | What is not encrypted yet lies in memory and not on the disk. The Compose file sets it; on a host `/tmp` has to be mounted in memory, as [RUNBOOK.md](RUNBOOK.md) §8 says | A file that does not fit is not made, and its report says that it failed |
 
+| Tesseract with Arabic and English, and poppler | They read the words on photographs and scanned pages, on the server itself. The images bring them, about 48 MB more. On a host they are installed, as section 3 says | Nothing stops. `php artisan premier:read-scans --check` says whether they are there, and without them every such file says that nobody has read it |
+
+Uploaded files can be scanned for malware from this release on. That is off as delivered, and it takes 3
+to 4 GB of memory more: [RUNBOOK.md](RUNBOOK.md) §10.
+
 Keep a copy of `APP_KEY` and `AUDIT_SEAL_KEY` away from the backups. Neither is in one, and without
 the first the papers in it do not open.
 
 New in `.env.prod` since the release before the legal centre: `AUDIT_SEAL_KEY`,
-`AUDIT_PREVIOUS_SEAL_KEYS`, `APP_PREVIOUS_KEYS`, `LEGAL_FETCH_ALLOWED_HOSTS`, and the push and mail
-settings. Compare your file with `infrastructure/.env.prod.example`. Empty, each leaves off what it is
-for. The three settings of the model gateway are another matter: with one of them empty Compose refuses
-every command, also where the gateway is never started.
+`AUDIT_PREVIOUS_SEAL_KEYS`, `APP_PREVIOUS_KEYS`, `LEGAL_FETCH_ALLOWED_HOSTS`, `CLAMAV_ADDRESS` and
+`CLAMAV_SECONDS`, `TEXT_RECOGNITION` and the three that begin with it, and the push and mail settings.
+Compare your file with `infrastructure/.env.prod.example`. Empty, each leaves off what it is for, apart
+from `TEXT_RECOGNITION`: scans are read unless it says `false`. The three settings of the model gateway are
+another matter: with one of them empty Compose refuses every command, also where the gateway is never
+started.
 
 ## 2. The order, with Docker
 
@@ -88,6 +95,9 @@ between, and says so every time it is run. The entries' times tell which those a
 cd /var/www/premier
 BACKUP_PUBLIC_KEY=age1... scripts/backup.sh
 BACKUP_IDENTITY=premier-backup.key scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
+
+# What reads photographs and scans. Once, and the page can stay open meanwhile.
+sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara poppler-utils
 
 cd backend
 php artisan down --render="errors::503"
@@ -153,18 +163,40 @@ then the old containers may already have been replaced. That is why section 2 ru
   with every kind of record, the platform asks by itself with the next readings, with the workers running.
   It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
-- **Invoice lines that were copied before quantities were corrected.** Whether they have to be read
-  again, and with which command, `php artisan odoo:invoice-lines --all` says for each account. Until then
-  the quantities counted from them are shown as not available. The same document, §6. The lines of orders
-  are asked about down payments by the first comparison of the night, and nobody has to do anything.
-- **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
-  given theirs under Administration. Tax has permissions of its own from this release on, and those are
-  the one exception: whoever worked on tax before is given what opens the same, as the table below says.
+- **Invoice lines that were copied before quantities were corrected.** They have to be read from Odoo
+  once more, account by account, and `php artisan odoo:invoice-lines --all` says for each account with
+  which command. Until then every quantity counted from them is not available or an estimate, and says so
+  wherever it stands. The steps are below, and `premier:upgrade` names the accounts that wait for them.
+  What each step does stands in [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6. The
+  lines of orders are asked about down payments by the first comparison of the night, and nobody has to
+  do anything.
+- **Permissions.** `premier:upgrade` names the ones that are new. The owner holds them all; everybody else
+  keeps what they had and is given the new ones under Administration. Where the legal centre itself is new,
+  every `legal.*` permission is one of them. Tax has permissions of its own from this release on, and those
+  are the one exception: whoever worked on tax before is given what opens the same, as the table below says.
 - **Companies.** `php artisan premier:bring-in-companies` says which legal record it would make for each
   company already here, and `--write` makes them. Each link waits for somebody to confirm it.
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
   qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
   say so.
+- **Duties that were marked as met.** Entering evidence used to be enough for that. From this release on
+  somebody has to accept the evidence first, so such a duty is under review after the upgrade and says
+  what it waits for. Its evidence, its owner and its history stay, and accepting the evidence on the page
+  of the duty makes it met again. `premier:upgrade` says how many there are. One that was closed stays
+  as it was closed.
+- **Rules that were in force before.** From this release on a rule goes in force only on texts that
+  somebody compared with the official original. A rule that is in force already stays in force and goes on
+  deciding. Each text it rests on that nobody compared is listed under Legal, Official sources, and the
+  night opens the work of comparing it. `php artisan premier:follow-uncompared-texts --dry-run` says how
+  many there are.
+- **Places marked as not in use.** Until now that only left a place out of some lists. From this release
+  on it brings no new duty to any company, and neither does a place inside it. Its pages, the coverage and
+  the companies registered there say so. Look through Legal, Countries & places before the first
+  evaluation is relied on, and switch on again what is in use.
+- **Looking for where a law is published.** It takes a model whose provider searches the web. Whoever
+  administers the assistant marks it under Administration, AI Core, with what one search costs. Until then
+  the page of a place says that this is missing. Pages that are found are proposals: a person makes a
+  source of one, and its host is allowed in `LEGAL_FETCH_ALLOWED_HOSTS` before it is read.
 - **Duties of periods that are over.** Where rules are in force, each company is looked back at once, over
   24 months unless `LEGAL_LOOK_BACK_MONTHS` says another number. What the law of then asked for and nobody
   recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was
@@ -183,7 +215,75 @@ then the old containers may already have been replaced. That is why section 2 ru
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
   encrypts them once a backup has been taken: [RUNBOOK.md](RUNBOOK.md) §8.
+- **Photographs and scans.** From this release on the words on them are read, in Arabic and in English. What
+  was kept before stays unread until somebody asks for it: `premier:upgrade` says how many there are, and
+  `php artisan premier:read-scans` has them read. [RUNBOOK.md](RUNBOOK.md) §11 says what is read well and
+  what is not.
+- **Malware.** Nothing scans what people upload until the scanner is switched on:
+  [RUNBOOK.md](RUNBOOK.md) §10. What it finds something in is decided about by whoever holds
+  `admin.decide_files`. That permission is new and given to nobody, so it is the owner until somebody else
+  is given it.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
+
+### The invoice lines that have to be read again
+
+Where Odoo values stock as it sells, an invoice holds the cost of a sale as two further lines with the
+same product and the same quantity. Earlier releases copied them as if they were sales, so a quantity
+could be counted several times. Amounts were never touched by it: the two halves add up to nothing.
+
+An ordinary synchronisation does not reach these lines, because nothing about them changed in Odoo, and
+neither does a historical import. The comparison of the night does read them, and stops before step 4,
+which is a person's to decide.
+
+```bash
+# 1. Where each account stands, and the next command with everything filled in. It asks Odoo nothing.
+php artisan odoo:invoice-lines --all
+
+# 2. Read the lines of one account again.
+php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile
+
+# 3. What would go. Where it names documents whose amount would change, stop and open one of them in Odoo.
+php artisan odoo:invoice-lines --connection=<id>
+
+# 4. Allow exactly the number that step 3 named.
+php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile --allow-large-removal --at-most=<number>
+
+# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's.
+php artisan odoo:invoice-lines --connection=<id>
+php artisan odoo:verify-completeness --connection=<id> --step=invoice_items
+
+# To put a pass back: which there were, what would come back, and doing it.
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<marked at>"
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<marked at>" --apply
+```
+
+Administration, Synchronisation shows the same for an account under "Invoice lines", with a button for
+step 2 and one for step 4. The phone's page of that name shows it too, and leaves both to the web.
+
+What to compare with Odoo afterwards stands in
+[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6.4.
+
+- **Nothing is written to Odoo, nothing is deleted, and no quantity is divided by anything.** Odoo says
+  what each line is. A line it does not return is marked as gone: it stays here and no figure counts it.
+- **Step 2 usually marks nothing.** The cost lines are more than a quarter of what is held, and so many
+  are never marked without being told. That is why there are steps 3 and 4.
+- **How long it takes.** One request for each page of 200 lines, and one more: 501 for 100,000 lines.
+  Step 1 names the number for the account and says how long an earlier pass took. It was never measured
+  on a real Odoo.
+- **A company that is archived.** Odoo is not asked for its lines, so a pass takes them for gone. Step 1
+  names such a company and how many lines it has.
+- **An Odoo before version 16** does not say what kind of line each one is. Step 1 says so, the quantities
+  stay unavailable, and the amounts are right all the same.
+- **Down payments.** The same reading asks whether a line is a down payment, which is no goods. Until Odoo
+  has answered, the quantities count every line and are estimates. An Odoo without the sales application
+  has no such field: there step 1 says that nothing is left to do, and they stay estimates.
+- **The lines of orders** are asked the same from this release on. The comparison of the next night brings
+  the answer. To have it at once:
+  `php artisan odoo:sync --connection=<id> --step=sales_order_lines --mode=reconcile`.
+- **What was made before.** An answer of the assistant that names a quantity from invoices says by itself
+  that quantities have been corrected since. A file that was made before the lines were read again keeps
+  the quantities of its day. Make it again.
 
 ### Who may do what with tax
 
@@ -266,6 +366,11 @@ report made and every file sent to the assistant since the upgrade, and the olde
 opens it. Make the report again, or put the files back from the backup of step 1, which leaves a file
 that is there as it is: delete the encrypted one first. When this release comes back they open as before.
 
+An older release has no malware scanner either. It offers a file that waits for one, or was set aside,
+for download like any other. What this release had encrypted opens in no program there, but a file from
+before the upgrade does unless `premier:seal-files` was run. So where a scanner has found something, destroy
+it before you go back, under Administration, Files set aside.
+
 On a host the same two commands follow `php artisan down` and `systemctl stop premier-horizon`, and
 `php artisan config:clear && php artisan route:clear && php artisan view:clear` comes after them.
 
@@ -293,23 +398,36 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_03_15_090000` | Nothing of what the demo data had answered under the name of a server | Nothing. The account is tested once more |
 | `2027_03_03_090000` | The requests about planned cash that were answered, and those about what to buy. The plan or the decision no longer says which of them stands behind it | Nothing. What was decided stands. Coming forward again, a plan that still waits is asked about anew |
 | `2027_03_10_092000` | Nothing: an approval about a group of companies is deleted, because the older release has no groups | Restore the backup to have it |
+| `2027_03_24_090000` | A text that was compared since goes on reading as compared. With what, on which day and by whom is deleted | Restore the backup to have it, or compare the text again after coming forward |
+| `2027_03_24_100000` | A place that was switched off stays marked as not in use, without who did it and why. The older release works out duties there as before | Nothing |
+| `2027_03_24_150000` | Nothing: what was looked for and found is deleted. A source that was made of a page found stays, and no longer says so | Restore the backup to have both |
 | `2027_03_14_091000` | A duty that came from a file, which now reads as entered by hand and has lost the title it was given | Restore the backup to have both |
 | `2027_03_12_090000` | Nothing: what was given to somebody for named companies only is deleted | Give it again after coming forward. The audit trail says who was given what |
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |
 | `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
 | `2027_01_29_090000`, `2027_02_01_091000`, `2027_02_08_092000` | Stored files whose records went with the legal tables | They stay on the disk, sealed, with nothing naming them. Restore the backup to have both |
+| `2027_04_02_090000` | Nothing: a name a taxonomy has for one part of a figure is deleted, because the older release gives a figure one name | Give it again after coming forward |
+| `2027_04_02_091000` | Nothing: the layouts of an authority's own files are deleted. A file made in one stays, and no longer says which layout it is in | Restore the backup to have both |
+| `2027_04_02_093000` | Nothing: what an authority's system answered about a filing and nobody had recorded as a decision is deleted. A decision on record stays | Nothing. The older release does not ask by itself |
+| `2027_04_02_094000` | Room for a number of any length that an authority gave a filing. Cut short it would be the number of something else | Nothing. The older release reads it as it is |
 | `2027_04_03_090000` | Files that were encrypted since, which now say nothing of it | The older release does not open them. This one knows them by how they begin, and `premier:seal-files` writes it down again |
-| `2027_04_03_091000` | A file a scanner found something in and whoever brought it had let go of. Its record is deleted, because the older release knows no file that belongs to nobody | Nothing. The file stays on the disk with nothing naming it |
+| `2027_04_03_091000` | A file a scanner found something in and whoever brought it had let go of. Its record is deleted, because the older release knows no file that belongs to nobody. What a person decided about any such file is deleted too | Nothing. The file stays on the disk with nothing naming it, and the audit trail says who decided what, and when |
+| `2027_04_03_092000` | Nothing: what each reading of a scanned legal paper noted about its pages is deleted. The words stay, and the file itself goes on saying which of its pages came from a picture and how sure each was | Nothing. Whoever wants it in the paper's list of readings has the paper read again after coming forward |
+| `2027_04_03_093000` | Nothing: which pages of an official text are pictures is deleted, so nothing says any longer that they are missing from its words | Bring the file again after coming forward |
 | `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
-| `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet is deleted, because the older release would open it at once | Record it again after coming forward |
+| `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
+| `2027_03_20_092000` | All that it made, where a company that is not on Odoo has a return, a payment, a closing or a calculation of its own. It goes with those tables when they are taken back as well, up to one function nothing calls any more | Nothing |
 | `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
 | `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |
 | `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000`, `2027_03_27_090000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
 
-Four lists of allowed words in the older legal tables may also stay as long as this release made them: the
-kinds of task, the kinds of rule, what a look at a source came to, and what happens to an approval. The
-older release uses the words it knows and works with each of them.
+After going back to `main` the schema is the older one but for this. The extension `btree_gist` and the
+function `premier_a_part_is_of_the_same_books` may stay, and do nothing. Three lists of allowed words stay as
+long as this release made them, because records with the new words may stand there: the kinds of task, the
+kinds of rule, and what happens to an approval. Three more are asked of new records and not of those that
+are there: the topic of a pack, the kind of a source and what a look at it came to. The older release uses
+the words it knows and works with each of them.
 
 ## 7. What was rehearsed, and what was not
 
@@ -322,8 +440,10 @@ On 22 and 23 December 2026, on PostgreSQL 16, on one development machine and wit
 | Back with the legal tables full: 153 of the 169 new tables held records, 6,275 rows | `migrate:rollback --batch=2`, `premier:upgrade` | At first six migrations could not be undone with records in place and stopped the rollback half way. They were repaired, and then all 126 went back in 1.2 seconds and forward again in 3.3 |
 | Backup and restore drill of a database with the legal centre in use | `scripts/backup.sh`, `scripts/restore.sh` | Taken in 1.7 seconds and verified in 8: 272 tables and 97 stored files |
 | What a restore leaves behind: 6 jobs, 7 held places, 2 sessions, 226 telephones signed in, 3 pieces of work under way | `premier:after-restore`, `premier:after-restore --write`, `premier:after-restore` | The first changed nothing. The second put all of it away in half a second and left the workers' own records. The third found nothing |
-| From `main` at `d61d8c7`, filled with invented records in 123 of its 129 tables: 44,459 rows | `premier:upgrade --dry-run`, `premier:upgrade`, `migrate:rollback --batch=2`, `premier:upgrade` | 134 migrations in 5.0 seconds, back in 2.1 with records in 311 of 321 tables, forward again in 3.7. Every row of `main` read the same after the upgrade |
-| From the same with trading of six years in two Odoo accounts: 7.9 million rows, 3.3 GB | the same, `scripts/backup.sh`, `scripts/restore.sh` | 2.9 seconds, back in 1.3, forward again in 2.9: no migration works through the sales or ledger lines. The backup took 2 minutes 39 seconds and 254 MB, the drill 1 minute 46 seconds |
+| From `main` at `d61d8c7`, with invented records in 127 of its 128 tables: 44,358 records | [`tools/upgrade/rehearse.sh`](../tools/upgrade/rehearse.sh): `premier:upgrade --dry-run`, `premier:upgrade` twice, `migrate:rollback --batch=2`, `premier:upgrade` | 174 migrations in 4 to 7 seconds, back in 2 to 5 with records in 327 of 331 tables, forward again in 4 to 6. After every step each record of `main` was the same, apart from two duties that are worked out again and the description of one permission |
+| From the same with trading of six years in two Odoo accounts: 8.0 million records, 3.4 GB | the same | 28 seconds, 9 of them for the migrations and the rest for the first evaluation of 24 legal entities, which a server leaves to its workers. Back in 3, forward again in 29. Two migrations build an index over ledger lines and lines of orders, in 1 or 2 seconds each. No other works through the lines of trade |
+| A backup of that database, at an earlier state of this release | `scripts/backup.sh`, `scripts/restore.sh` | 2 minutes 39 seconds and 254 MB, and the drill 1 minute 46 seconds |
+| What everybody could do before, asked again afterwards: each of the 370 addresses of `main` at `d61d8c7`, by the owner, by one person of each role, by one who holds every permission, by one who holds none and by one who holds only what the address asks | `tools/release/walk.sh` | Nobody is shut out of an address or refused what they were given before, and nothing they were told is gone, but for 49 differences that were decided. Each stands in `tools/release/on_purpose.json` with its reason. One table of the older release held no record to ask for: what an authority registered of a decision |
 
 [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §8 has every rehearsal from `main`, and
 what of it could not be tried.

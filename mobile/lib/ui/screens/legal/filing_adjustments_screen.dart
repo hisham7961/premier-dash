@@ -14,7 +14,6 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../models/records.dart' show Company;
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -63,7 +62,7 @@ class FilingAdjustmentsScreen extends StatelessWidget {
       return [
         BookChoice(desk),
         AsyncSection<Json>(
-          key: ValueKey(book.id),
+          key: ValueKey(book.key),
           panel: true,
           rows: 5,
           load: () => desk.filings.adjustments(desk.entityId, {
@@ -88,7 +87,7 @@ class _Adjustments extends StatelessWidget {
 
   final Json found;
   final Desk desk;
-  final Company book;
+  final Book book;
   final FilingPeriod period;
 
   List<Json> _rules(String direction) => rowsOf(mapOf(found['rules'])[direction]);
@@ -168,7 +167,7 @@ class _Adjustments extends StatelessWidget {
                     '',
               ),
             ),
-            Fact(strings('legal.filing.books'), isolated(book.displayName)),
+            Fact(strings('legal.filing.books'), isolated(book.called(strings))),
             ..._elsewhere(context, strings),
           ],
         ),
@@ -346,7 +345,10 @@ class _Adjustments extends StatelessWidget {
             ], hint: said('ruleUnknown')),
           FormAsk.words(
             'amount',
-            '${said('amount')} (${isolated(book.currency ?? '')})',
+            switch (book.currency) {
+              final currency? => '${said('amount')} (${isolated(currency)})',
+              null => said('amount'),
+            },
             hint: said('amountHint'),
             number: true,
           ),

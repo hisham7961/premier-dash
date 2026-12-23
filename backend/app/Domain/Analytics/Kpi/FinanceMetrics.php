@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
@@ -31,7 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * Every figure here is guarded twice: once for permission, and once for whether the table it
  * reads has ever been synchronised at all. The second guard exists because a sum over an
- * empty mirror is 0.000, and 0.000 is a claim about the business. See neverSynced().
+ * empty mirror is 0.000, and 0.000 is a claim about the business. See `WhatWasRead`.
  *
  * Where several of the owner's companies are read at once, a cash transfer between two of them
  * is eliminated from the figures that would otherwise count it twice — `collections`,
@@ -41,26 +40,10 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class FinanceMetrics
 {
-    /** The synchronisation step that fills `accounting_entry_lines`. */
-    private const LEDGER_STEP = 'ledger_lines';
-
-    /** The synchronisation step that fills `invoices`. */
-    private const INVOICE_STEP = 'invoices';
-
-    /**
-     * Per-instance memo for neverSynced(), keyed by company scope and step.
-     *
-     * One finance view asks the same question of the ledger eight times. The answer cannot
-     * change inside a single request — the sync runs in another process — so it is looked up
-     * once.
-     *
-     * @var array<string, bool>
-     */
-    private array $mirrored = [];
-
     public function __construct(
         private readonly MoneyAggregator $aggregator,
         private readonly IntercompanyTransfers $intercompany,
+        private readonly WhatWasRead $read,
     ) {}
 
     /**
@@ -80,16 +63,16 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::INVOICE_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::INVOICES)) !== null) {
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::INVOICES,
             $this->invoiceQuery($context, Invoice::INVOICED_SALES_TYPES),
             $context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed',
-            'company_currency_code',
             'invoice_date',
-            $context->reportingCurrency,
         );
     }
 
@@ -107,16 +90,16 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::INVOICE_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::INVOICES)) !== null) {
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::INVOICES,
             $this->invoiceQuery($context, ['out_refund']),
             'ABS('.($context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed').')',
-            'company_currency_code',
             'invoice_date',
-            $context->reportingCurrency,
         );
     }
 
@@ -133,16 +116,16 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::LEDGER,
             $this->ledgerQuery($context)->income(),
             'credit - debit',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -172,7 +155,7 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
@@ -186,12 +169,12 @@ class FinanceMetrics
             );
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::LEDGER,
             $query,
             'debit - credit',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -229,7 +212,7 @@ class FinanceMetrics
         return Metric::ok($revenueMoney->minus($costMoney), [
             'revenue' => $revenueMoney->toResponseString(),
             'cost_of_sales' => $costMoney->toResponseString(),
-        ]);
+        ])->asSureAs($revenue, $cost);
     }
 
     /**
@@ -277,7 +260,7 @@ class FinanceMetrics
             ->multipliedBy(100)
             ->toScale(2, RoundingMode::HalfUp);
 
-        return Metric::ok($percent, ['unit' => 'percent']);
+        return Metric::ok($percent, ['unit' => 'percent'])->asSureAs($gross, $revenue);
     }
 
     /**
@@ -292,18 +275,18 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::LEDGER,
             $this->ledgerQuery($context)
                 ->expense()
                 ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES),
             'debit - credit',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -336,7 +319,7 @@ class FinanceMetrics
         return Metric::ok($grossMoney->minus($expenseMoney), [
             'gross_profit' => $grossMoney->toResponseString(),
             'operating_expenses' => $expenseMoney->toResponseString(),
-        ]);
+        ])->asSureAs($gross, $expenses);
     }
 
     /**
@@ -383,19 +366,19 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::LEDGER,
             $this->withoutIntercompanyLegs(
                 $this->ledgerQuery($context)->liquidity()->fromCustomer()->where('debit', '>', 0),
                 $context,
             ),
             'debit',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -428,21 +411,21 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
         $asOf ??= $context->range->end;
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::LEDGER,
             $this->ledgerWithResidualAsOfQuery($context, $asOf)->receivable(),
             AccountingEntryLine::residualAsOfSql(
                 $this->quoteDate($asOf).'::date',
                 AccountingEntryLine::RECONCILED_ALIAS,
             ),
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -453,7 +436,7 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
@@ -462,15 +445,15 @@ class FinanceMetrics
         // Negated, because a payable's residual is negative in the same sense a receivable's
         // is positive: the account is credited when the bill arrives. Same reasoning as
         // receivablesAsOf() for why this is residual rather than `credit - debit`.
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::LEDGER,
             $this->ledgerWithResidualAsOfQuery($context, $asOf)->payable(),
             '-('.AccountingEntryLine::residualAsOfSql(
                 $this->quoteDate($asOf).'::date',
                 AccountingEntryLine::RECONCILED_ALIAS,
             ).')',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -514,18 +497,18 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
         $asOf ??= $context->range->end;
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            WhatWasRead::LEDGER,
             $this->ledgerAsOfQuery($context, $asOf)->liquidity(),
             'debit - credit',
-            'company_currency_code',
             $this->quoteDate($asOf).'::date',
-            $context->reportingCurrency,
         );
     }
 
@@ -571,7 +554,7 @@ class FinanceMetrics
         // Every bucket, and the total, rather than one: an ageing table with five zeros and
         // a zero total is a statement that nothing is overdue, and over a ledger that has
         // never been read it is a statement nobody made.
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return [
                 'current' => $missing,
                 'overdue_1_30' => $missing,
@@ -614,13 +597,7 @@ class FinanceMetrics
                 $query->whereRaw("{$ageExpression} BETWEEN ? AND ?", [$from, $to]);
             }
 
-            $result[$key] = $this->aggregator->sum(
-                $query,
-                $residual,
-                'company_currency_code',
-                'date',
-                $context->reportingCurrency,
-            );
+            $result[$key] = $this->summed($context, WhatWasRead::LEDGER, $query, $residual, 'date');
         }
 
         $total = Money::zero($context->reportingCurrency);
@@ -644,7 +621,7 @@ class FinanceMetrics
                 'One or more ageing buckets could not be converted, so the total would be understated.',
                 detailAr: 'تعذّر تحويل عملة شريحة واحدة على الأقل من شرائح الأعمار، فلو جُمعت الشرائح لجاء المجموع أقل من الحقيقة.',
             )
-            : Metric::ok($total, ['basis' => 'sum_of_displayed_buckets']);
+            : Metric::ok($total, ['basis' => 'sum_of_displayed_buckets'])->asSureAs(...array_values($result));
 
         return $result;
     }
@@ -784,47 +761,17 @@ class FinanceMetrics
     }
 
     /**
-     * Unavailable when the table this figure reads has never been synchronised from Odoo.
+     * One figure over the companies in scope, in the reporting currency. A sum that misses the books of an
+     * account nobody has read says so.
      *
-     * The distinction this draws is the whole point of the guard, and it is not a formality:
-     *
-     *   - "No invoices were posted in this period" is a verified zero. A business that
-     *     invoiced nothing in a week invoiced nothing, and that zero must stay a zero.
-     *   - "The ledger has never been read from Odoo" is not a measurement. A sum over an
-     *     empty mirror produces 0.000, and printing it next to a currency code states that
-     *     the business holds no cash, is owed nothing and owes nothing.
-     *
-     * The sync checkpoint is what tells the two apart, which is why it, and not the row
-     * count alone, decides. The probe is deliberately the WHOLE mirror for the companies in
-     * scope rather than this metric's own filtered query: a company with sales but no
-     * receivables has a real zero receivable, and the ledger plainly arrived.
-     *
-     * @param  'ledger_lines'|'invoices'  $stepKey
+     * @param  Builder<Invoice>|Builder<AccountingEntryLine>  $query
      */
-    private function neverSynced(MetricContext $context, string $stepKey): ?Metric
+    private function summed(MetricContext $context, string $dataset, Builder $query, string $amount, string $on): Metric
     {
-        $ids = $context->companyIds;
-        sort($ids);
-        $memo = $stepKey.'|'.implode(',', $ids);
-
-        $this->mirrored[$memo] ??= $this->mirrorExists($context, $stepKey)
-            || Freshness::hasEverSynced([$stepKey], $context->companyIds);
-
-        return $this->mirrored[$memo]
-            ? null
-            : Metric::unavailable(Unavailable::NEVER_SYNCED);
-    }
-
-    /** Has anything at all landed in this mirror for the companies in scope? */
-    private function mirrorExists(MetricContext $context, string $stepKey): bool
-    {
-        $query = $stepKey === self::INVOICE_STEP
-            ? Invoice::query()
-            : AccountingEntryLine::query();
-
-        return $query
-            ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('company_id', $context->companyIds)
-            ->exists();
+        return $this->read->marked(
+            $this->aggregator->sum($query, $amount, 'company_currency_code', $on, $context->reportingCurrency),
+            $context,
+            $dataset,
+        );
     }
 }

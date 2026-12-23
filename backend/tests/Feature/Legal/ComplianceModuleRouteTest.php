@@ -299,8 +299,9 @@ final class ComplianceModuleRouteTest extends TestCase
         $response->assertJsonPath('data.incurred', null);
         $response->assertJsonPath('data.committed', null);
         $response->assertJsonPath('data.forecast', null);
-        self::assertNotSame('', trim((string) $response->json('meta.reason')));
-        self::assertNotSame('', trim((string) $response->json('meta.reason_ar')));
+        // Both links are verified, and the answer says so: what is missing is one currency, and not the books.
+        self::assertStringContainsString('its companies do not agree on one', (string) $response->json('meta.reason'));
+        self::assertStringContainsString('ولا تتفق شركاته على واحدة', (string) $response->json('meta.reason_ar'));
     }
 
     // -----------------------------------------------------------------------------------

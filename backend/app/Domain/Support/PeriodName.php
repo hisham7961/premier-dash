@@ -46,9 +46,21 @@ final class PeriodName
             .$say($to, $full);
     }
 
+    /** The month a day lies in. */
+    public static function month(string $day, string $locale): string
+    {
+        return CarbonImmutable::parse($day)->locale($locale)->isoFormat('MMMM YYYY');
+    }
+
     /** One day, inside a sentence. */
     public static function day(string $day, string $locale): string
     {
         return CarbonImmutable::parse($day)->locale($locale)->isoFormat('D MMMM YYYY');
+    }
+
+    /** What somebody typed in a field for words, where it is often a day: a day as a day, and the rest as they wrote it. */
+    public static function dayOrWords(string $typed, string $locale): string
+    {
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $typed) === 1 ? self::day($typed, $locale) : $typed;
     }
 }

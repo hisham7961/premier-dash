@@ -27,6 +27,11 @@ interface DealingsInTheBooks
 
     public const BY_STATE = 'state';
 
+    /** What each row may be of, where it is not of the whole of the days asked about. */
+    public const EVERY_MONTH = 'month';
+
+    public const EVERY_DAY = 'day';
+
     /**
      * What customers in each country were invoiced, and what was credited back to them.
      *
@@ -37,11 +42,11 @@ interface DealingsInTheBooks
      * @param  list<int>  $companies
      * @param  User|null  $reader  who is to be shown it, or null where a rule asks and nobody is
      * @param  string|null  $by  one of the two above, or null for the country alone
-     * @param  bool  $byMonth  whether each month is a row of its own
+     * @param  string|null  $every  whether each month or each day is a row of its own, named in `on`
      * @param  ExchangeRates|null  $at  the rates of each document's own day where they are not those of the books
-     * @return list<array{country: string|null, state?: string|null, customer?: string, month?: string, invoices: int, credit_notes: int, invoiced: Metric, credited: Metric}>|Metric why there is none
+     * @return list<array{country: string|null, state?: string|null, customer?: string, on?: string, invoices: int, credit_notes: int, invoiced: Metric, credited: Metric}>|Metric why there is none
      */
-    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, bool $byMonth = false, ?ExchangeRates $at = null): array|Metric;
+    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, ?string $every = null, ?ExchangeRates $at = null): array|Metric;
 
     /**
      * What was paid and received, by the country of the other party, cash apart.

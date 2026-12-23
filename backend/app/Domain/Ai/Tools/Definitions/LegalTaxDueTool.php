@@ -162,7 +162,8 @@ final class LegalTaxDueTool implements AiTool, OpensMore
             classification: Classification::CONFIDENTIAL,
             entities: [
                 ...LegalGround::identities($entities, $arabic),
-                ...$read->flatMap(static fn (array $one): array => $one['owed'])->unique('book_id')
+                // Books an entity keeps itself are no company, and the entity is named already.
+                ...$read->flatMap(static fn (array $one): array => $one['owed'])->whereNotNull('book_id')->unique('book_id')
                     ->map(static fn (array $row): array => ['kind' => 'company', 'id' => $row['book_id'], 'name' => $row['book']])->values()->all(),
             ],
             sources: $this->citations($read, $versions, $arabic),
@@ -251,7 +252,9 @@ final class LegalTaxDueTool implements AiTool, OpensMore
      */
     private function rows(array $read, Collection $versions, string $from, string $to, bool $arabic): array
     {
-        $oneBook = count($read['companies']) === 1;
+        // Books an entity keeps itself are one set too, and what was recorded over them stays with them
+        // once a company on Odoo is confirmed.
+        $oneBook = count(array_unique([...$read['companies'], ...array_column($read['owed'], 'book_id')])) <= 1;
         $lines = [];
 
         $lines[$read['sales']['tax'].'|'.$from.'|'.$to] = [
@@ -276,14 +279,18 @@ final class LegalTaxDueTool implements AiTool, OpensMore
             $stated = in_array($row['basis'], ['filed', 'assessed'], true);
             $lines[$same] = [
                 ...($lines[$same] ?? ['posted' => null, 'worked_out' => null, 'rules' => []]),
-                'tax' => ($arabic ? $row['label_ar'].'، '.$row['place_ar'] : $row['label'].', '.$row['place']).($oneBook ? '' : ' ('.$row['book'].')'),
+                'tax' => ($arabic ? $row['label_ar'].'، '.$row['place_ar'] : $row['label'].', '.$row['place']).($oneBook ? '' : ' ('.match (true) {
+                    $row['book_id'] !== null => $row['book'],
+                    default => $arabic ? 'دفاتره الخاصة' : 'its own books',
+                }.')'),
                 'from' => $row['from'], 'to' => $row['to'], 'due_on' => $row['due_on'],
                 'kind' => $arabic ? $row['kind_label_ar'] : $row['kind_label'],
                 'on_the_return' => $stated ? $row['due'] : null,
                 'left' => $row['outstanding'],
             ];
 
-            if (! $stated && $lines[$same]['worked_out'] === null) {
+            // The register works out some taxes that the position of the period does not, such as one on profit.
+            if (! $stated && ($lines[$same]['worked_out'] === null || (! $lines[$same]['worked_out']->isAvailable() && $row['due']->isAvailable()))) {
                 $lines[$same]['worked_out'] = $row['due'];
                 $lines[$same]['rules'] = $read['rules'][$row['tax'] === $read['sales']['tax'] ? 'sales' : $row['tax']] ?? [];
             }

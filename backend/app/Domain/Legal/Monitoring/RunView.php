@@ -86,6 +86,7 @@ final readonly class RunView
     public function whole(LegalMonitoringRun $run): array
     {
         $shown = $run->findings->filter($this->mayRead(...))->sortBy('id')->values();
+        $limits = LimitsPassed::in($shown);
         $gap = fn (string $group): \Closure => fn (array $gap): array => [
             'why' => array_key_exists('rule_id', $gap)
                 ? NotWorkedOut::say($gap['why'], $this->rules->get((int) $gap['rule_id']))
@@ -100,6 +101,8 @@ final readonly class RunView
                 'what' => Worded::of('finding', $finding->code),
                 'how_many' => $finding->how_many,
                 'how_many_new' => $finding->how_many_new,
+                // What there is to say of each of them, for the few kinds that have more to say than their name.
+                'said' => $limits[(int) $finding->id] ?? [],
                 'company' => $this->company($finding->company_id),
                 'about' => $finding->about,
                 'link' => $finding->link,
@@ -107,6 +110,7 @@ final readonly class RunView
             'findings_withheld' => $run->findings->count() - $shown->count(),
             'companies_read' => array_values(array_filter(array_map($this->company(...), $run->company_ids))),
             'companies_read_count' => count($run->company_ids),
+            'read_own_entries' => $run->read_own_entries,
             'left_out' => array_map($gap('left_out'), $run->left_out),
             'not_looked' => array_map($gap('not_looked'), $run->not_looked),
         ];

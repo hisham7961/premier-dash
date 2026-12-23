@@ -5,6 +5,7 @@
 import { asWritten } from './bilingual.js';
 import { formatDate, formatNumber } from './format.js';
 import { formatPercent } from './money.js';
+import { today } from './legalRisk.js';
 
 const STATE_TONES = {
     registered: 'positive',
@@ -60,6 +61,12 @@ export function daysText(days, { t, tn }) {
 
 export const daysTone = (days) => (days < 0 ? 'danger' : days <= 30 ? 'warning' : 'neutral');
 
+/** Three months to renew something in, which is also how far ahead the list of what runs out looks. */
+const SOON = 90;
+
+/** What ended, or ends soon enough for somebody to be asked for the next one, by the number of its row. */
+export const endingSoon = ({ expiry }, what) => new Map(expiry.filter((row) => row.what === what && row.days <= SOON).map((row) => [row.id, row]));
+
 /** What runs out, by its own name where it has one and by its family where it has not. */
 export function paperName({ what, kind }, t) {
     const words = { document: 'file.paperKind', safety_document: 'file.safetyKind', site_certificate: 'parties.kind', party: 'role', import_restriction: 'file.limitKind' };
@@ -67,11 +74,28 @@ export function paperName({ what, kind }, t) {
     return t(`legal.products.${words[what]}.${kind}`, {}, t(`legal.products.what.${what}`));
 }
 
+/** For how long a role or a class holds, as far as anybody knows its days. */
+export function holdsFor({ effective_from: from, effective_to: to }, { t, locale }) {
+    const on = (day) => formatDate(day, locale);
+    if (from && to) return t('legal.products.file.between', { from: on(from), to: on(to) });
+    if (from) return t(from > today() ? 'legal.shared.starting' : 'legal.products.file.since', { on: on(from) });
+
+    return to ? t('legal.products.file.untilDay', { on: on(to) }) : t('legal.shared.notRecorded');
+}
+
+/** The schemes the approved rules of a market name in which this product has no class today. */
+export function schemesWithoutAClass({ classifications, schemes_asked_for: asked }) {
+    const held = new Set(classifications.filter(({ standing }) => standing === 'now').map(({ scheme }) => scheme.toLowerCase()));
+
+    return asked.filter((scheme) => !held.has(scheme.toLowerCase()));
+}
+
 /** `70.000000` as it was meant: `70`. */
 export const plainDecimal = (value) => (value === null || value === undefined ? null : String(value).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''));
 
 /** What a market file lacks, in the words and the tone the file itself has for it. */
-export function lackState({ status, state }, t) {
+export function lackState({ file_id: file, status, state }, t) {
+    if (file === null) return { tone: 'danger', label: t('legal.products.trade.soldNoFile') };
     if (status !== null) return { tone: stateTone(status), label: t(`legal.products.state.${status}`) };
     if (state !== null) return { tone: requirementTone(state), label: t(`legal.products.file.states.${state}`) };
 

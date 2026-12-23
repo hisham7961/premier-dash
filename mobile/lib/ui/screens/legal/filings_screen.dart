@@ -28,6 +28,7 @@ import 'legal_page.dart';
 import 'market_pieces.dart' show RecordRow, Rights, WaysOn;
 import 'paper_pieces.dart';
 import 'register_at_rest.dart' show StillTakes;
+import 'report_line.dart';
 import 'searched_list.dart' show FoundList, PagedRows;
 import 'signing_pieces.dart' show daysAway;
 
@@ -241,6 +242,14 @@ class _RegisterState extends State<_Register> with Acts {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         if (closed) ProseText(said('notOpen'), style: Theme.of(context).textTheme.bodySmall),
+        ?reportLine(
+          context,
+          'legal_filings',
+          auth: widget.desk.auth,
+          filters: widget.desk.filters,
+          of: widget.desk.entity,
+          every: every,
+        ),
         ProseText(
           inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '',
           style: Theme.of(context).textTheme.bodySmall,
@@ -308,7 +317,8 @@ class _RegisterState extends State<_Register> with Acts {
           if (version > 1) strings('legal.filing.versionOf', {'n': isolated('$version')}),
         ]),
         isolated(inLanguage(strings, row['authority'], row['authority_ar']) ?? ''),
-        if (several && !widget.desk.every) isolated('${row['company']}'),
+        if (several && !widget.desk.every)
+          isolated(inLanguage(strings, row['company'], row['company_ar']) ?? ''),
         if (due == null) strings('legal.filing.${version > 1 ? 'amendmentUndated' : 'noDate'}'),
       ],
       children: [

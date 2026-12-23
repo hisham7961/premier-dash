@@ -375,7 +375,7 @@ final class ProfitTaxByPlaceTest extends TestCase
 
         $places = $this->taxPage($this->owner)['places'];
         self::assertSame(['1250.000', '480.000'], [$places[0]['after_credits']['value'], $places[1]['after_credits']['value']]);
-        self::assertStringNotContainsString('1730', (string) json_encode($this->taxPage($this->owner)));
+        self::assertFigureNowhere('1730', $this->taxPage($this->owner));
 
         $this->carried(self::CREDITS, '200', [
             'jurisdiction_id' => (int) $this->country->id, 'tax_type' => TaxType::CORPORATE_INCOME,
@@ -396,7 +396,7 @@ final class ProfitTaxByPlaceTest extends TestCase
         $row = $this->taxPage($this->userWith($grants, [(int) $this->company->id]));
 
         self::assertSame([Unavailable::NOT_PERMITTED, Unavailable::NOT_PERMITTED], [$row['base']['reason'], $row['estimated']['reason']]);
-        self::assertStringNotContainsString('1200', (string) json_encode($row));
+        self::assertFigureNowhere('1200', $row);
         self::assertArrayNotHasKey('places', $row);
     }
 

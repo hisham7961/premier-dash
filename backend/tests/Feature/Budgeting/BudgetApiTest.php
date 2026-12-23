@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Budgeting;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\Profiles\ActivityRegistry;
@@ -172,6 +173,22 @@ final class BudgetApiTest extends TestCase
         self::assertStringContainsString('It can be budgeted by: company', $this->errorOn($response, 'scope'));
     }
 
+    /** The sentence stands under the field as it comes, so it is written for whoever filled the form in. */
+    #[Test]
+    public function why_a_budget_cannot_be_set_is_said_in_the_language_of_the_reader(): void
+    {
+        $ask = fn (array $of): string => $this->errorOn(
+            $this->postJson('/api/v1/budgets', [...$this->marketingBudget(), ...$of], ['X-Locale' => 'ar'])->assertStatus(422),
+            'scope',
+        );
+
+        self::assertStringContainsString('«العلامة التجارية»', $ask(['scope' => BudgetScope::BRAND, 'member_key' => '1']));
+        self::assertSame('تُوضع ميزانية الشركة على الشركة التي تخصها.', $ask(['scope' => BudgetScope::COMPANY, 'member_key' => '999999']));
+        self::assertStringNotContainsString('crypto_mining', $ask([
+            'measure' => 'ledger_revenue', 'scope' => BudgetScope::REVENUE_CATEGORY, 'member_key' => 'crypto_mining',
+        ]));
+    }
+
     /**
      * A revenue-category budget is measured against the ledger, so it needs the ledger's own figure.
      *
@@ -262,11 +279,16 @@ final class BudgetApiTest extends TestCase
 
         $period = $this->getJson(self::INDEX)->assertOk()->json('data.0.periods.0');
 
-        // Nothing is classified in this test, so the whole 11,000 is `other` and none of it is
-        // product sales. A measured nought, not a missing figure: the question was asked and the
-        // answer is none.
-        self::assertSame('0.000', $period['actual']['value']);
-        self::assertSame('ok', $period['actual']['state']);
+        // Nothing is classified in this test, so the whole 11,000 is `other` and nobody has said how
+        // much of it is product sales. Not known, which is not the same as nothing sold.
+        self::assertNull($period['actual']['value']);
+        self::assertSame(['unavailable', Unavailable::ACCOUNTS_NOT_CLASSIFIED], [$period['actual']['state'], $period['actual']['reason']]);
+        self::assertSame(['unknown', null], [$period['status'], $period['favourable']]);
+
+        // Once an account is given to it, what the others earned is still not counted, and nothing is an answer.
+        $this->classifyRevenue($this->budgetAccount(6002, '4100', 'Sales by post', 'income'), RevenueCategory::PRODUCT_SALES);
+        $period = $this->getJson(self::INDEX)->assertOk()->json('data.0.periods.0');
+        self::assertSame(['ok', '0.000'], [$period['actual']['state'], $period['actual']['value']]);
     }
 
     #[Test]

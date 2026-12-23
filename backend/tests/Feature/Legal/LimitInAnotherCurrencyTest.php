@@ -63,13 +63,7 @@ final class LimitInAnotherCurrencyTest extends TestCase
         $this->openBook($this->company);
         $this->booksRead($this->company, '2027-01-09 22:00:00');
 
-        foreach (['2026-03-10' => '12', '2026-11-20' => '11', '2026-06-30' => '10.5', '2027-01-09' => '10'] as $day => $rate) {
-            CurrencyRate::query()->create([
-                'odoo_connection_id' => $this->company->odoo_connection_id, 'odoo_id' => 71_000 + (int) CarbonImmutable::parse($day)->dayOfYear, 'company_id' => null,
-                'currency_code' => 'AED', 'base_currency_code' => 'KWD', 'rate' => $rate, 'inverse_rate' => bcdiv('1', $rate, 12),
-                'rate_date' => $day, 'source' => 'odoo', 'synced_at' => now(),
-            ]);
-        }
+        $this->oneDinarWas(['2026-03-10' => '12', '2026-11-20' => '11', '2026-06-30' => '10.5', '2027-01-09' => '10']);
 
         $this->document($this->company, '2026-03-10', '20000.000', '0.000');
         $this->document($this->company, '2026-11-20', '15000.000', '0.000');
@@ -152,7 +146,7 @@ final class LimitInAnotherCurrencyTest extends TestCase
     public function the_duty_is_decided_on_the_figure_the_page_shows(): void
     {
         $this->limits([
-            'passed' => ['conversion_basis' => 'transaction_date'],
+            'is.passed' => ['conversion_basis' => 'transaction_date'],
             'not.passed' => ['conversion_basis' => 'period_end'],
             'says.nothing' => [],
         ], [
@@ -164,11 +158,38 @@ final class LimitInAnotherCurrencyTest extends TestCase
         ]);
 
         app(ObligationEngine::class)->evaluateEntity($this->entity, CarbonImmutable::parse('2027-01-10'));
-        $answers = LegalObligation::query()->where('legal_entity_id', $this->entity->id)->pluck('applicability', 'obligation_key')->all();
+        $answers = LegalObligation::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->entity->id)->pluck('applicability', 'obligation_key')->all();
 
-        self::assertSame('yes', $answers['value_added_tax:passed']);
+        self::assertSame('yes', $answers['value_added_tax:is.passed']);
         self::assertSame('no', $answers['value_added_tax:not.passed']);
         self::assertSame('unknown', $answers['value_added_tax:says.nothing']);
+    }
+
+    #[Test]
+    public function the_day_a_limit_was_passed_is_found_at_the_rate_its_rule_names(): void
+    {
+        $this->limits([
+            'by.day' => ['conversion_basis' => 'transaction_date'],
+            'by.last.day' => ['conversion_basis' => 'period_end'],
+            'by.named.day' => ['conversion_basis' => 'named_day', 'conversion_day' => '2026-06-30'],
+            'says.nothing' => [],
+        ]);
+        // The books take no rate that is more than a month old, so the days around it need one of their own.
+        $this->oneDinarWas(['2026-11-19' => '10.5', '2026-12-20' => '11']);
+
+        $position = (new ThresholdPosition)->for($this->entity, CarbonImmutable::parse('2027-01-10'), sinceWhen: true);
+        $passed = collect($position['thresholds'])->keyBy('rule_key')->map(static fn (array $row): array => (array) $row['passed']);
+
+        // 240,000 in March, and 165,000 more on 20 November.
+        self::assertSame(['2026-11-20', true, '405000.00', 'AED'], [
+            $passed['by.day']['on'], $passed['by.day']['is_exact'], $passed['by.day']['figure']->money()?->toResponseString(), $passed['by.day']['figure']->money()?->currency,
+        ]);
+        // At 11 all of it came to 385,000 from that day on. At 10 it has been 350,000 since yesterday.
+        self::assertNull($passed['by.last.day']['on']);
+        self::assertSame([['from' => '2026-11-20', 'to' => '2027-01-08', 'from_is_exact' => true, 'to_is_exact' => true]], $passed['by.last.day']['earlier']);
+        // At 10.5 it never was more than 367,500.
+        self::assertSame([null, []], [$passed['by.named.day']['on'], $passed['by.named.day']['earlier']]);
+        self::assertSame([null, []], [$passed['says.nothing']['on'], $passed['says.nothing']['earlier']]);
     }
 
     #[Test]
@@ -198,7 +219,7 @@ final class LimitInAnotherCurrencyTest extends TestCase
 
         $row = $this->callAs($reader, 'GET', '/api/v1/legal/entities/'.$this->entity->id.'/thresholds')->assertOk()->json('data.thresholds.0');
 
-        self::assertSame('375000', rtrim(rtrim((string) $row['amount'], '0'), '.'));
+        self::assertSame(0, bccomp('375000', (string) $row['amount'], 6));
         self::assertSame(Unavailable::NOT_PERMITTED, $row['figure']['reason']);
         self::assertNull($row['crossed']);
         self::assertStringContainsString('30 June 2026', $row['converted']['en']);
@@ -271,6 +292,18 @@ final class LimitInAnotherCurrencyTest extends TestCase
         $this->pack($this->home, 'value_added_tax', array_map(static fn (array $of): array => [RuleOutcome::REGISTRATION_THRESHOLD, [
             'amount' => '375000', 'unit' => 'currency:AED', 'measures' => DerivedFigure::TURNOVER, 'measured_over' => 'rolling_12_months', ...$of,
         ], ...$asks], $says));
+    }
+
+    /** @param  array<string, string>  $rates  how much of the other currency, by the day the books have it for */
+    private function oneDinarWas(array $rates): void
+    {
+        foreach ($rates as $day => $rate) {
+            CurrencyRate::query()->create([
+                'odoo_connection_id' => $this->company->odoo_connection_id, 'odoo_id' => 71_000 + (int) CarbonImmutable::parse($day)->dayOfYear, 'company_id' => null,
+                'currency_code' => 'AED', 'base_currency_code' => 'KWD', 'rate' => $rate, 'inverse_rate' => bcdiv('1', $rate, 12),
+                'rate_date' => $day, 'source' => 'odoo', 'synced_at' => now(),
+            ]);
+        }
     }
 
     /** @return array<string, mixed> */

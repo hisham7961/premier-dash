@@ -28,6 +28,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/tax_settings_screen.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -58,10 +59,13 @@ class _FakeStore extends SecureStore {
 /// Answers from the recorded fixtures, with the reader's permissions under this test's
 /// control: the whole point of several of these is what a narrower role is shown.
 class _NavClient extends http.BaseClient {
-  _NavClient({this.without = const []});
+  _NavClient({this.without = const [], this.also = const []});
 
   /// Permissions to take away from the recorded owner before answering `/auth/me`.
   final List<String> without;
+
+  /// Permissions to give them besides the recorded ones.
+  final List<String> also;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -74,6 +78,7 @@ class _NavClient extends http.BaseClient {
       user['permissions'] = [
         for (final permission in (user['permissions'] as List).cast<String>())
           if (!without.contains(permission)) permission,
+        ...also,
       ];
       body = {...body, 'user': user};
     } else if (path == '/companies') {
@@ -122,6 +127,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     List<String> without = const [],
+    List<String> also = const [],
     String locale = 'en',
     double textScale = 1,
     Size size = const Size(390, 1200),
@@ -137,7 +143,7 @@ void main() {
 
     auth = AuthController(
       store: _FakeStore(),
-      httpClient: _NavClient(without: without),
+      httpClient: _NavClient(without: without, also: also),
     );
     filters = FiltersController();
     settings = SettingsController();
@@ -324,7 +330,7 @@ void main() {
         // §3's single entry for the Legal & Compliance Center. One, not several: the centre is
         // the one place an owner goes to find out what the business owes, and the specification
         // forbids the same subject being reachable from two menu items.
-        'Legal & Compliance',
+        'Legal & Compliance Center',
         'Assistant',
         'Search',
         'Reports Centre',
@@ -338,17 +344,32 @@ void main() {
       }
     });
 
-    /// The centre is gated on `legal.view` and the gate is the whole of what makes one entry
-    /// safe: a menu item a reader cannot open teaches them the product is broken, and one they
-    /// can open without the permission is a hole. Probed by granting it back — the entry then
-    /// appears, which is what makes this assertion mean something.
+    /// The centre is gated on `legal.view`, but for its tax settings, and the gate is the whole of
+    /// what makes one entry safe: a menu item a reader cannot open teaches them the product is
+    /// broken, and one they can open without the permission is a hole. Probed by granting it back —
+    /// the entry then appears, which is what makes this assertion mean something.
     testWidgets('the compliance centre is absent without the permission that opens it', (
       tester,
     ) async {
       await open(tester, without: ['legal.view']);
       await openMore(tester);
 
-      expect(inSheet('Legal & Compliance'), findsNothing);
+      expect(inSheet('Legal & Compliance Center'), findsNothing);
+    });
+
+    testWidgets('whoever may read the tax settings alone is led to them by the same entry', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        without: ['legal.view'],
+        also: ['finance.view_tax', 'tax.view_registrations'],
+      );
+      await openMore(tester);
+      await tester.tap(inSheet('Legal & Compliance Center'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 80));
+
+      expect(find.byType(TaxSettingsScreen), findsOneWidget);
     });
 
     testWidgets('a destination the role cannot open is absent rather than refused', (tester) async {

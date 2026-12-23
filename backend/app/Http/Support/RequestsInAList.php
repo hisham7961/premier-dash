@@ -79,6 +79,7 @@ final readonly class RequestsInAList
         ApprovalOperation::PAYMENT_AUTHORISE => [['amount', 'money', 'amount', 'currency'], ['to', 'typed', 'pay_to'], ['due', 'day', 'due_on']],
         ApprovalOperation::PROCEDURE_PERFORM => [['what', 'typed', 'what'], ['with', 'typed', 'with_whom'], ['due', 'day', 'due_on']],
         ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [['to', 'typed', 'recipient'], ['until', 'day', 'until']],
+        ApprovalOperation::CONTRACT_TEXT_APPROVE => [['what', 'code', 'kind', 'legal_contracts.kinds'], ['version', 'typed', 'version']],
 
         ApprovalOperation::RULE_ACTIVATE => self::A_VERSION,
         ApprovalOperation::COUNTRY_PACK_PUBLISH => self::A_VERSION,

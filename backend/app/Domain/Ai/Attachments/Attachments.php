@@ -6,10 +6,15 @@ namespace App\Domain\Ai\Attachments;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Attachments\Recognition\NoTextRecognition;
+use App\Domain\Ai\Attachments\Recognition\Pictures;
+use App\Domain\Ai\Attachments\Recognition\PicturesOfPages;
+use App\Domain\Ai\Attachments\Recognition\TextRecognition;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use App\Domain\Ai\Attachments\Scanning\SetAside;
 use App\Domain\Ai\Chat\ReadScope;
+use App\Domain\Support\TemporaryFolder;
 use App\Jobs\ReadAttachment;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
@@ -36,7 +41,8 @@ use Throwable;
  *  5. **Scanned**, where a scanner is connected. What it refuses is kept aside unread, and what it
  *     gives no answer about is held unread until it does; where none is connected the row says that
  *     nobody looked.
- *  6. **Read by the reader for its kind**, which executes nothing.
+ *  6. **Read by the reader for its kind**, which executes nothing. Pages that are pictures are looked at
+ *     by text recognition where there is one, in the background, and what it reads is kept as recognised.
  *  7. **Defused**, so the application's own markers cannot be forged and the reader is told if
  *     the file tried to address the assistant.
  *
@@ -50,11 +56,16 @@ final class Attachments
     /** @var array<string, Reader> keyed by kind */
     private array $readers = [];
 
+    private readonly PicturesOfPages $pictures;
+
     /** @param iterable<Reader> $readers */
     public function __construct(
         iterable $readers = [],
         private readonly FileScanner $scanner = new NoFileScanner,
+        TextRecognition $recognition = new NoTextRecognition,
     ) {
+        $this->pictures = new PicturesOfPages($recognition);
+
         foreach ($readers as $reader) {
             $this->readers[$reader->kind()] = $reader;
         }
@@ -170,20 +181,13 @@ final class Attachments
             return null;
         }
 
-        // A reader needs a file to open. This is the one moment the plain bytes are on a disk after
-        // the upload itself, in this process's own temporary file, removed whatever happens next.
-        $path = tempnam(sys_get_temp_dir(), 'premier-read-');
+        // A reader needs a file to open. This is the one moment the plain bytes are outside the stored
+        // files after the upload itself, and they are gone whatever happens next.
+        $extraction = TemporaryFolder::during(function (string $folder) use ($bytes, $attachment): Extraction {
+            file_put_contents($path = $folder.'/file', $bytes);
 
-        if ($path === false) {
-            return null;
-        }
-
-        try {
-            file_put_contents($path, $bytes);
-            $extraction = $this->extract($path, (string) $attachment->kind, (string) $attachment->extension);
-        } finally {
-            @unlink($path);
-        }
+            return $this->extract($path, (string) $attachment->kind, (string) $attachment->extension, Pictures::Now);
+        });
 
         [$text, $flags] = $this->inspect($extraction->text);
 
@@ -211,6 +215,7 @@ final class Attachments
             [],
             sprintf('legal-sources/%d', $legalSourceId),
             ['legal_source_id' => $legalSourceId],
+            pictures: Pictures::Never,
         );
     }
 
@@ -245,7 +250,8 @@ final class Attachments
      * nothing deletes, and a row with both would be a file reachable through two grants.
      *
      * `$asRecord` marks a file kept as an original rather than carried on a question. A picture is
-     * accepted then, because the photograph of a notice is the notice even where nothing can read it.
+     * accepted then, because the photograph of a notice is the notice even where nothing can read it. On
+     * a question it is accepted only where its words can be recognised.
      *
      * @param  list<int>  $companyIds
      * @param  array<string, mixed>  $owner
@@ -259,6 +265,7 @@ final class Attachments
         string $directory,
         array $owner,
         bool $asRecord = false,
+        Pictures $pictures = Pictures::Later,
     ): AiAttachment {
         if (! $file->isValid()) {
             throw AttachmentRefused::upload();
@@ -277,16 +284,15 @@ final class Attachments
         $name = $this->safeName($file->getClientOriginalName());
         $extension = mb_strtolower($file->getClientOriginalExtension() ?: (string) pathinfo($name, PATHINFO_EXTENSION));
 
-        $refusal = AcceptedTypes::refusalFor($extension, $asRecord);
+        $recognised = ! $asRecord && $pictures !== Pictures::Never && $this->pictures->areRead();
+        $refusal = AcceptedTypes::refusalFor($extension, $asRecord, $recognised);
+        $kind = AcceptedTypes::kindFor($extension, $asRecord, $recognised);
 
-        if ($refusal !== null) {
-            throw AttachmentRefused::type($extension, $refusal, $asRecord);
-        }
+        if ($refusal !== null || $kind === null) {
+            // Turned away for what it is, and not because nothing here could read it.
+            $why = $refusal === 'no_text_recognition' && $pictures === Pictures::Never ? 'law_in_a_picture' : $refusal;
 
-        $kind = AcceptedTypes::kindFor($extension, $asRecord);
-
-        if ($kind === null) {
-            throw AttachmentRefused::type($extension, 'not_accepted', $asRecord);
+            throw AttachmentRefused::type($extension, $why ?? 'not_accepted', AcceptedTypes::extensions($asRecord, $recognised));
         }
 
         // What the bytes are, not what the client said they are.
@@ -312,7 +318,7 @@ final class Attachments
         $extraction = match (true) {
             $verdict->isQuarantined() => Extraction::unread(AiAttachment::QUARANTINED, 'malware_found'),
             $verdict->isWaiting() => Extraction::unread(AiAttachment::WAITING, AiAttachment::SCAN_AWAITED),
-            default => $this->extract($file->getRealPath(), $kind, $extension),
+            default => $this->extract($file->getRealPath(), $kind, $extension, $pictures),
         };
 
         [$text, $flags] = $this->inspect($extraction->text);
@@ -345,14 +351,22 @@ final class Attachments
         return $attachment;
     }
 
+    /** Whether the words on a photograph or a scan can be read here. */
+    public function readsPictures(): bool
+    {
+        return $this->pictures->areRead();
+    }
+
     /**
      * Read one file with the reader for its kind.
      *
      * A reader that throws produces `failed`, not an exception that reaches the request: a
      * malformed file is an ordinary thing for a reader to meet, and the reader uploading it
      * is better served by "this file could not be read" than by a 500.
+     *
+     * @param  Pictures  $pictures  what is done about pages that are pictures
      */
-    public function extract(string $path, string $kind, string $extension): Extraction
+    public function extract(string $path, string $kind, string $extension, Pictures $pictures = Pictures::Never): Extraction
     {
         $reader = $this->readers[$kind] ?? null;
 
@@ -361,7 +375,12 @@ final class Attachments
         }
 
         try {
-            return $reader->read($path, $extension)->readBy($reader->kind(), $reader->version());
+            return $this->pictures->after(
+                $reader->read($path, $extension)->readBy($reader->kind(), $reader->version()),
+                $path,
+                $extension,
+                $pictures,
+            );
         } catch (Throwable $e) {
             report($e);
 

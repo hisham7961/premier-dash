@@ -23,13 +23,13 @@ final class BooksOfTwoAccountsAreKeptApartTest extends TestCase
         'Domain/Legal/CrossBorder/IntercompanyLedgers.php' => 'It totals each account by itself and sets no two against each other.',
         'Domain/Legal/Derived/OwnBooks.php' => 'It adds the entries of one entity that has no books on Odoo at all.',
         'Domain/Legal/Modules/Cost/LegalCostLedger.php' => 'Its amounts are those people typed on the register of legal costs.',
-        'Domain/Legal/Monitoring/ImpactFigure.php' => 'It adds the taxes of one entity, each worked out by `TaxesByRule`, which has asked.',
         'Domain/Legal/Obligations/EarlierPeriods.php' => 'It counts periods, and adds no amount.',
         'Domain/Legal/Risk/PenaltyExposure.php' => 'Its amounts are those of the risk register.',
         'Domain/Legal/Simulation/ScenarioEffect.php' => 'It is handed what the companies in view come to by `LegalSimulation::baseline()`, which has asked.',
         'Domain/Legal/Tax/TaxProvisions.php' => 'Its amounts are those of the register of tax provisions.',
         'Domain/Legal/Tax/VatReturn.php' => self::ONE_BOOK,
         'Domain/Legal/Tower/TaxInScope.php' => 'It adds the taxes of one entity, and each of them has asked.',
+        'Http/Support/LegalCostBudget.php' => 'What was spent is of one set of books at a time, and what is expected are amounts of the register of legal costs.',
         'Providers/Legal/BooksOfDealings.php' => self::HANDED,
         'Providers/Legal/DocumentsOfSuppliers.php' => self::HANDED,
         'Providers/Legal/LinesOfTrade.php' => self::HANDED,
@@ -48,6 +48,7 @@ final class BooksOfTwoAccountsAreKeptApartTest extends TestCase
     /** Those of its callers that hold one set of books, or stand between it and a reader that asks. */
     private const CALLS_WITHOUT_ASKING = [
         'Domain/Legal/Derived/Dealings.php' => 'It is asked by `DerivedFigures`, which has asked.',
+        'Domain/Legal/Derived/Traded.php' => 'It is asked by `DerivedFigures` and by `TradeShown`, which have asked.',
         'Domain/Legal/Tax/PostedTax.php' => self::HANDED,
         'Domain/Legal/Tax/RateDecision.php' => self::HANDED,
         'Domain/Legal/Tax/ReliefOnSales.php' => self::ONE_BOOK,

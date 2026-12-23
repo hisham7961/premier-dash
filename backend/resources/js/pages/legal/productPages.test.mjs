@@ -21,18 +21,30 @@ const requirement = (over = {}) => ({
     finding: 'held', finding_text: 'The document is in the file.', finding_text_ar: 'الوثيقة في الملف.', evidence: null, gaps: [], ...over,
 });
 
+/** What the reports say of a product beside its files: nothing sold and nothing held, and the reader may see it. */
+const quantity = (value, over = {}) => ({ state: 'ok', value, meta: { units: ['Units'] }, ...over });
+const sales = (over = {}) => ({ from: '2025-12-23', to: '2026-12-22', read_from: null, withheld: null, unread: [], ...over });
+const traded = (over = {}) => ({ sold: quantity('0'), flag: null, country: null, stock: quantity('0'), warehouses: [], ...over });
+const trade = (over = {}) => ({ sales: sales(), stock: { withheld: null }, countries: [], ...over });
+
 const SAFETY = ['safety_assessment', 'safety_data_sheet', 'stability_report', 'challenge_test', 'clinical_evidence', 'hazard_and_warning_data', 'product_information_file'];
+
+const classed = (over = {}) => ({
+    id: 11, scheme: 'EXAMPLE', code: 'EX-1', source_version_id: 3, source: 'Example text', source_url: null, effective_from: null, effective_to: null,
+    standing: 'now', replaced_by_id: null, taken_back_because: null, recorded_at: null, ...over,
+});
 
 const file = (over = {}) => ({
     data: {
         id: 7, product_id: 39, company_id: 1, legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', role: 'importer', market: KUWAIT,
-        status: status(), supports_selling: 'yes', restrictions: [], classification: { scheme: 'EXAMPLE', code: 'EX-1', source_version_id: 3, source: 'Example text', source_url: null },
+        status: status(), supports_selling: 'yes', restrictions: [], schemes_asked_for: [], classifications: [classed()],
         research: { state: 'researched', note: 'Read in the example register.', note_ar: 'قُرئ في السجل.', researched_at: '2026-12-01' },
         requirements: { researched: true, rows: [requirement()], outstanding: 0, ambiguous: [] },
         documents: [], parties: [], site_certification: { state: 'not_recorded', finding_text: 'No site.', finding_text_ar: 'لا موقع.', certificates: [] },
         formulation: null, label: { edition: null, languages: [], describes_the_current_formulation: null, reviewed_against: 0, findings: [], faces: [] },
         claims: [], safety: SAFETY.map((kind) => ({ kind, state: 'absent', document_id: null, reviewed_on: null, review_due_on: null, required_by: null, title: null, summary: null, reviewed_by: null, document: null })),
-        expiry: [], parties_withheld: false, product: { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39' }, ...over,
+        expiry: [], tasks: [], parties_withheld: false, product: { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39' },
+        trade: { ...traded(), sales: sales(), stock_withheld: null }, ...over,
     },
 });
 
@@ -45,10 +57,10 @@ const summary = (over = {}) => ({
 const paging = { total: 2, per_page: 25, current_page: 1, last_page: 1, from: 1, to: 2, sort: 'name', direction: 'asc' };
 const products = {
     data: [
-        { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39', markets: [{ jurisdiction_id: 1, state: 'registered', files: [] }] },
-        { id: 40, name: 'Example Gauze', reference: 'EX-40', markets: [] },
+        { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39', markets: [{ jurisdiction_id: 1, state: 'registered', files: [] }], sold_without: [] },
+        { id: 40, name: 'Example Gauze', reference: 'EX-40', markets: [], sold_without: [] },
     ],
-    meta: { ...paging, markets: [KUWAIT, OMAN], markets_total: 2 },
+    meta: { ...paging, markets: [KUWAIT, OMAN], markets_total: 2, sales: sales() },
 };
 
 const READER = ['legal.view'];
@@ -383,10 +395,10 @@ test('work is offered only to those who can open the case, and a closed case tak
 /* ── On the product's own page ────────────────────────────────────────────────────────── */
 
 const inTheBooks = { '/products/39': { data: { id: 39, name: 'Example Hand Gel 50ml', sku: 'EX-39', active: true, currency: 'KWD', performance: { state: 'unavailable', reason: 'not_permitted' } }, meta: {} } };
-const aboutIt = (files) => ({ '/legal/products/39': { data: { id: 39, name: 'Example Hand Gel 50ml', files } } });
+const aboutIt = (files) => ({ '/legal/products/39': { data: { id: 39, name: 'Example Hand Gel 50ml', files, trade: trade() } } });
 
 test('a product’s own page says where it stands in each market, and leads to the file', async () => {
-    const held = { id: 7, role: 'importer', market: KUWAIT, status: status(), next_expiry: { what: 'document', id: 1, kind: 'market_registration', on: '2027-01-24', days: 33 } };
+    const held = { id: 7, role: 'importer', market: KUWAIT, status: status(), next_expiry: { what: 'document', id: 1, kind: 'market_registration', on: '2027-01-24', days: 33 }, trade: traded() };
     const text = await visit('/products/39', { ...inTheBooks, ...aboutIt([held]) }, {}, (page) => {
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/products/files/7'));
     });
@@ -414,10 +426,10 @@ const version = (number, over = {}) => ({
 const whole = {
     data: {
         id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39', barcode: null, brand: null, category: 'Consumables', company_id: 1, odoo_connection_id: 1,
-        files: [{ id: 7, product_id: 39, company_id: 1, legal_entity_id: 1, legal_entity: 'First Trading', role: 'importer', market: place, status: status(), restrictions: [], next_expiry: { what: 'safety_document', id: 1, kind: 'safety_data_sheet', on: '2026-12-02', days: -20 } }],
+        files: [{ id: 7, product_id: 39, company_id: 1, legal_entity_id: 1, legal_entity: 'First Trading', role: 'importer', market: place, status: status(), restrictions: [], next_expiry: { what: 'safety_document', id: 1, kind: 'safety_data_sheet', on: '2026-12-02', days: -20 }, trade: traded() }],
         formulations: [version(2), version(1)],
         claims: [{ id: 3, legal_entity_id: 1, text: 'Gentle on the skin', text_ar: 'لطيف على البشرة', retired_at: null, markets: [{ file_id: 7, jurisdiction_id: 5, verdict: 'not_researched' }] }],
-        adverse_events: [], recalls: [],
+        adverse_events: [], recalls: [], trade: trade(),
     },
 };
 const batches = (over) => ({ data: { state: 'tracked', state_text: null, state_text_ar: null, batches: [{ id: 1, name: 'LOT-1', expires_on: '2027-08-23', on_hand: '1719.0000', places: [{ location: 'WH2/Returns', quantity: '1719.0000' }], recalls: [] }], history: { available: false, reason: 'not_mirrored', text: 'How a batch moved is not copied here.', text_ar: 'لا يُنسخ هنا مسار الدفعة.' }, ...over } });

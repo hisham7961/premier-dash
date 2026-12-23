@@ -16,10 +16,12 @@ declare(strict_types=1);
  *   php tools/bench/currency-months.php --database=premier_bench
  */
 
-$backend = '/home/user/premier-dash/backend';
+$backend = dirname(__DIR__, 2).'/backend';
 require $backend.'/vendor/autoload.php';
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+// Laravel's own prints what broke and lets the script end with 0, as if nothing had.
+restore_exception_handler();
 
 $database = 'premier_bench';
 

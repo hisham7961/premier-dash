@@ -62,6 +62,12 @@ return [
         'it_was_already_absorbed' => 'This company has already been absorbed by another.',
         'they_would_follow_each_other' => 'The record already says that company\'s business went to this one. Take that back first if it is wrong.',
 
+        // What was paid of a dividend.
+        'that_decision_declares_no_dividend' => 'This decision declares no dividend, so nothing can have been paid of it.',
+        'not_an_owner_that_day' => 'This owner was not on record for the day the dividend goes by. Choose one of the owners it is divided between.',
+        'more_than_is_left' => 'That is more than this owner is still due. Count what was already paid and the tax held back.',
+        'more_than_was_declared' => 'That is more than what is left of the dividend that was declared.',
+
         // The proof an authority gave.
         'reference_needs_a_registered_outcome' => 'Only what an authority has registered has its number and its date.',
         'not_required_states_no_ground' => 'Say why no registration is needed, or name the rule that says so.',
@@ -69,7 +75,7 @@ return [
         // Two notices and no refusal: it was asked for, and it was done.
         'it_would_be_the_last_proof_holding_the_entity_in_existence' => 'This is the last proof that the company exists. Once it is taken back, the company\'s record will still say it is registered, and nothing here will change that by itself.',
         'this_is_the_last_proof_holding_the_entity_in_existence' => 'This was the last proof that the company exists. Its record still says it is registered, and nothing here changes that by itself.',
-        'another_proof_from_this_counterpart_stands' => 'A proof from the same authority is already on record for this decision.',
+        'another_proof_from_this_counterpart_stands' => 'A proof from the same authority is already on record for this decision. Say that this one takes its place, or take that one back.',
 
         // A second person's answer.
         'not_approved' => 'Nobody has approved this yet.',
@@ -177,6 +183,28 @@ return [
         'unknown' => 'Whether notice was given in time is not known',
     ],
 
+    /** Why nobody is given a part of a dividend, and what to know before relying on the parts. */
+    'dividend' => [
+        'because' => [
+            'no_day' => 'The decision says neither the record day nor the day it was taken, so which owners it is for cannot be told.',
+            'owners_changed' => 'The decision names no record day, and the owners on record changed between the decision and the payment. Which of them it is for has to be decided: write a decision that names the record day and replaces this one.',
+            'no_owners_recorded' => 'No owner is on record for that day, so there is nobody to divide it between.',
+            'owners_over_one_hundred' => 'The owners on record for that day come to more than the whole company, so it is not divided between them. Correct the register of owners first.',
+            'several_classes' => 'There is more than one class of shares, and how the dividend is divided between them is not on record.',
+            'owners_incomplete' => 'Nobody is on record for :share% of the company on that day, so it is not divided between the others. Complete the register of owners first.',
+        ],
+        'notes' => [
+            'only_a_draft' => 'This is still a draft. Nobody is due anything until it is on record.',
+            'no_longer_stands' => 'This decision no longer stands, so nothing is due under it. What was paid under it is kept.',
+            'any_day_would_do' => 'The decision names no record day. The owners on record are the same on every day from the decision to the payment, so the day makes no difference.',
+            'record_day_to_come' => 'The record day has not come yet. These are the owners on record for it today, and they may change until then.',
+            'by_the_rules_of_today' => 'The decision names no day of payment, so tax is worked out by the rules in force today.',
+            'a_treaty_is_on_record' => 'A tax treaty with the country of one of these owners is on record. Its rate is not used here until it has been settled that it applies.',
+            'day_of_payment_passed' => 'The day of payment has passed, and not all of it is on record as paid.',
+            'paid_to_somebody_else' => 'Something is on record as paid to somebody who was not an owner on that day, or in another currency. It is listed apart and not counted for any owner.',
+        ],
+    ],
+
     /** Why a question about a meeting has no answer. */
     'unanswered' => [
         'no_date' => 'The day of the meeting is not on record.',
@@ -281,7 +309,7 @@ return [
     ],
 
     'choices' => [
-        'draft' => 'Draft',
+        'draft' => 'Being prepared',
         'active' => 'Active',
         'dormant' => 'Dormant',
         'suspended' => 'Suspended',

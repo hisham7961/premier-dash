@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
@@ -16,6 +17,7 @@ import 'adviser_pieces.dart';
 import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'filing_screen.dart';
+import 'legal_links.dart';
 import 'paper_pieces.dart';
 import 'portal_acts.dart';
 import 'rule_version_screen.dart';
@@ -89,6 +91,7 @@ class ReviewScreen extends StatelessWidget {
           lines: [subjectLine(context, review['subject'])],
         ),
         ?_moved(strings, review),
+        ?_closed(strings, review),
         _asked(context, review),
         _said(context, review),
         FoldedParts([
@@ -148,6 +151,16 @@ class ReviewScreen extends StatelessWidget {
       title: strings(title),
       lines: [if (body != null) strings(body)],
     );
+  }
+
+  /// Why it is no longer theirs to answer: the engagement it was asked under is over, or the one they
+  /// have now does not open what it is about.
+  Widget? _closed(Strings strings, Json review) {
+    final why = [for (final one in rowsOf(review['cannot_answer'])) ?saidIn(strings, one)];
+
+    return why.isEmpty
+        ? null
+        : NoteBox(tone: Urgency.warning, title: strings('legal.portal.review.closed'), lines: why);
   }
 
   Widget _asked(BuildContext context, Json review) {
@@ -252,6 +265,9 @@ class ReviewScreen extends StatelessWidget {
                 )
                 case final line?)
               ProseText(line, style: Theme.of(context).textTheme.bodySmall),
+            // Why it was taken back, or that nothing opened the record to them when they answered.
+            for (final note in [review['taken_back_because'], review['given_outside']])
+              if (saidIn(strings, note) case final said?) ProseText(said),
             if (open)
               for (final why in cannot) ProseText(why),
           ],
@@ -362,6 +378,7 @@ class RequestScreen extends StatelessWidget {
                   'line': subjectLine(context, about),
                 }),
               ),
+            if (request['is_for_a_closing'] == true) _closing(context, request),
             if (needed != null)
               wantedBy(
                 context,
@@ -392,6 +409,23 @@ class RequestScreen extends StatelessWidget {
     );
   }
 
+  /// The closing of the books that waits for it, by name to whoever may open those.
+  Widget _closing(BuildContext context, Json request) {
+    final strings = Strings.of(context);
+    final one = mapOrNull(request['closing']);
+    if (one == null) return ProseText(strings('legal.adviser.forAClosing'));
+
+    return LinkText(
+      strings('legal.adviser.forClosing', {
+        'what': together(strings, [
+          saidOf(strings, one['name']),
+          named(saidOf(strings, one['books'])),
+        ]),
+      }),
+      onTap: legalLink(context, one['link'] as String?, auth: desk.auth, filters: desk.filters),
+    );
+  }
+
   Widget _said(BuildContext context, Json request) {
     final strings = Strings.of(context);
     String t(String key) => strings('legal.adviser.request.$key');
@@ -400,7 +434,7 @@ class RequestScreen extends StatelessWidget {
 
     return Panel(
       title: t('answerIs'),
-      note: answered ? null : t('noAnswer'),
+      note: answered ? null : saidIn(strings, request['taken_back_because']) ?? t('noAnswer'),
       rows: [
         if (answered)
           PanelRow(

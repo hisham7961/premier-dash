@@ -78,7 +78,7 @@ final class Dealings
 
         if ($asked['reads'] === DealingFigure::FROM_SALES) {
             return self::outOfSales(
-                $this->sales($companies, $from, $to, $currency, $asked['where'] === 'state', $at), self::isMeant($asked, $entity, $country, $state), $currency, $asked['takes'] === 'number',
+                $this->sales($companies, $from, $to, $currency, $asked['where'] === 'state', at: $at), self::isMeant($asked, $entity, $country, $state), $currency, $asked['takes'] === 'number',
             );
         }
 
@@ -102,40 +102,81 @@ final class Dealings
      */
     public function byMonth(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null, ?ExchangeRates $at = null): array|Metric
     {
+        return $this->apart(DealingsInTheBooks::EVERY_MONTH, $figure, $entity, $companies, $from, $to, $currency, $country, $state, $at);
+    }
+
+    /**
+     * The same day by day, for whoever has to find the day a limit was passed.
+     *
+     * @param  list<int>  $companies
+     * @return array<string, KnownAmount>|Metric by day, for the days with a sale in them
+     */
+    public function byDay(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null, ?ExchangeRates $at = null): array|Metric
+    {
+        return $this->apart(DealingsInTheBooks::EVERY_DAY, $figure, $entity, $companies, $from, $to, $currency, $country, $state, $at);
+    }
+
+    /**
+     * What was sold into each country and state, by the address of the customer.
+     *
+     * @param  list<int>  $companies
+     * @return list<array{country: string|null, state: string|null, invoices: int, ...}>|Metric
+     */
+    public function places(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): array|Metric
+    {
+        return $this->sales($companies, $from, $to, $currency, byState: true);
+    }
+
+    /**
+     * @param  list<int>  $companies
+     * @return array<string, KnownAmount>|Metric
+     */
+    private function apart(string $every, string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country, ?string $state, ?ExchangeRates $at): array|Metric
+    {
         $asked = DealingFigure::catalogue()[$figure];
-        $rows = $this->books->sales(
-            $companies, $from, $to, $currency, $this->reader, $asked['where'] === 'state' ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER, true, $at,
-        );
+        $rows = $this->sales($companies, $from, $to, $currency, $asked['where'] === 'state', $every, $at);
 
         if ($rows instanceof Metric) {
             return $rows;
         }
 
         $isMeant = self::isMeant($asked, $entity, $country, $state);
-        $months = [];
+        $apart = [];
 
         foreach ($rows as $row) {
-            $months[$row['month']][] = $row;
+            $apart[$row['on']][] = $row;
         }
 
-        return array_map(static fn (array $of): KnownAmount => self::outOfSales($of, $isMeant, $currency, $asked['takes'] === 'number'), $months);
+        return array_map(static fn (array $of): KnownAmount => self::outOfSales($of, $isMeant, $currency, $asked['takes'] === 'number'), $apart);
     }
 
     /**
+     * What is too much for one answer, as every day of some years can be, is asked for in halves.
+     *
      * @param  list<int>  $companies
      * @return list<array<string, mixed>>|Metric
      */
-    private function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, bool $byState, ?ExchangeRates $at = null): array|Metric
+    private function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, bool $byState, ?string $every = null, ?ExchangeRates $at = null): array|Metric
     {
         $by = $byState ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER;
 
         // Kept for the rates of the books only: those of an authority are of the place whose rule asks.
         if ($at !== null) {
-            return $this->books->sales($companies, $from, $to, $currency, $this->reader, $by, false, $at);
+            return $this->books->sales($companies, $from, $to, $currency, $this->reader, $by, $every, $at);
         }
 
-        return $this->sales[implode('|', [$by, $from->toDateString(), $to->toDateString(), $currency, ...$companies])]
-            ??= $this->books->sales($companies, $from, $to, $currency, $this->reader, $by);
+        $rows = $this->sales[implode('|', [$by, $every, $from->toDateString(), $to->toDateString(), $currency, ...$companies])]
+            ??= $this->books->sales($companies, $from, $to, $currency, $this->reader, $by, $every);
+
+        if ($every === null || ! $rows instanceof Metric || $rows->reason !== Unavailable::RESULT_TOO_LARGE || ! $from->lessThan($to)) {
+            return $rows;
+        }
+
+        $middle = $from->addDays(intdiv((int) $from->diffInDays($to), 2));
+        $first = $this->sales($companies, $from, $middle, $currency, $byState, $every);
+        $then = $first instanceof Metric ? $first : $this->sales($companies, $middle->addDay(), $to, $currency, $byState, $every);
+
+        return $first instanceof Metric || $then instanceof Metric ? $then : [...$first, ...$then];
     }
 
     /**
@@ -216,7 +257,8 @@ final class Dealings
         }
 
         // One reason is told at a time, and the widest comes first: a customer with no country has no state either.
-        $why = array_values(array_filter([self::NO_COUNTRY_ON_SOME, self::NO_STATE_ON_SOME, self::NO_CHARACTER_ON_SOME, self::NO_SUCH_STATE], static fn (string $one): bool => isset($because[$one])))[0] ?? '';
+        $why = array_values(array_filter([self::NO_COUNTRY_ON_SOME, self::NO_STATE_ON_SOME, self::NO_CHARACTER_ON_SOME, self::NO_SUCH_STATE], static fn (string $one): bool => isset($because[$one])))[0]
+            ?? array_key_first($because) ?? '';
 
         if ($counted) {
             [$certain, $more] = [array_sum(array_column($there, 'invoices')), array_sum(array_column($unplaced, 'invoices'))];

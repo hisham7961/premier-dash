@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\ActField;
+use App\Domain\Legal\Governance\Dividend;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\Approval;
@@ -20,6 +21,7 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGovernanceOutcome;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -40,7 +42,10 @@ use Illuminate\Support\Collection;
 final readonly class EntityActs
 {
     /** What a request to enter a proof says it will enter, for whoever decides or carries it out. */
-    private const SAID_BY_A_PROOF = ['outcome', 'external_party', 'filed_on', 'registered_on', 'authority_reference', 'instrument_kind', 'requirement'];
+    private const SAID_BY_A_PROOF = [
+        'outcome', 'external_party', 'filed_on', 'registered_on', 'authority_reference', 'instrument_kind', 'requirement', 'requirement_basis',
+        'supersedes_registration_id',
+    ];
 
     private function __construct(private bool $mayReadParties, private EntityRecords $records) {}
 
@@ -64,11 +69,16 @@ final readonly class EntityActs
     public function all(iterable $acts): array
     {
         $acts = LegalGovernanceAct::query()->getModel()->newCollection([...$acts])
-            ->load(['registrations.evidenceDocument']);
+            ->load(['registrations.evidenceDocument.'.LegalDocument::FILED_UNDER]);
         $approvals = self::askedFor($acts->toBase());
         $papers = $this->papersOf($acts->toBase());
+        // Of a dividend, what is on record as paid and what is not, so that a list says where each one stands.
+        $paid = Dividend::paidOf($acts->toBase()->reject($this->isMasked(...)));
 
-        return $acts->toBase()->map(fn (LegalGovernanceAct $act): array => $this->present($act, $approvals->get($act->id), $papers))->all();
+        return $acts->toBase()->map(fn (LegalGovernanceAct $act): array => [
+            ...$this->present($act, $approvals->get($act->id), $papers),
+            'dividend_paid' => isset($paid[(int) $act->id]) ? Arr::only($paid[(int) $act->id], ['paid', 'left']) : null,
+        ])->all();
     }
 
     /** @return array<string, mixed> */
@@ -499,6 +509,7 @@ final readonly class EntityActs
         return $ids->isEmpty() ? collect() : LegalDocument::query()
             ->whereIn('legal_entity_id', $acts->pluck('legal_entity_id')->unique()->all())
             ->whereKey($ids->all())
+            ->with(LegalDocument::FILED_UNDER)
             ->get()->toBase()
             ->keyBy('id');
     }

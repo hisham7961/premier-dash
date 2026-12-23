@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\ShareOf;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
@@ -121,6 +122,7 @@ final class ScenarioRates
     {
         $outcome = $reading->outcome();
         $becomes = $reading->kind() === RuleOutcome::EXEMPTION ? TaxRelief::called($outcome['treatment'] ?? null) : null;
+        $on = $reading->kind() === RuleOutcome::RATE ? ShareOf::said($outcome) : null;
 
         return [
             ...ScenarioEntries::cite($reading),
@@ -130,7 +132,9 @@ final class ScenarioRates
             'side' => $side,
             'applies' => $reading->answer(),
             'rate_percent' => ($outcome['unit'] ?? null) === 'percent' && isset($outcome['rate']) ? (string) $outcome['rate'] : null,
-            'charged_on' => $outcome['basis'] ?? null,
+            'charged_on' => $outcome['basis'] ?? $outcome['taxable_base'] ?? null,
+            'charged_on_label' => $on['en'] ?? null,
+            'charged_on_label_ar' => $on['ar'] ?? null,
             ...self::fixed($outcome),
             'relief' => $reading->kind() === RuleOutcome::EXEMPTION ? (TaxRelief::takesAllOfIt($outcome) ? 'full' : 'part') : null,
             'relief_label' => $becomes['en'] ?? null,

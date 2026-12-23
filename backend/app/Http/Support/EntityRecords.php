@@ -13,6 +13,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Modules\Sanctions\ListedParties;
 use App\Domain\Legal\Profile\CapitalRegister;
 use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
@@ -50,6 +51,7 @@ final readonly class EntityRecords
         private DocumentDisclosure $papers,
         private RegistrationDisclosure $taxes,
         private array $held,
+        private ListedParties $listed = new ListedParties,
     ) {}
 
     public static function for(?User $reader): self
@@ -86,7 +88,9 @@ final readonly class EntityRecords
     public function fact(LegalEntityFact $fact, ?array $names = null): array
     {
         $names ??= $this->namesIn([$fact->loadMissing(['legalEntity', 'recordedBy', 'verifiedBy', 'evidenceDocument'])]);
-        $masked = $fact->isSensitive() && ! $this->mayReadParties;
+        // That it is registered for no such tax is as much about its taxes as a registration is.
+        $aTax = $fact->fact_key === LegalFactKey::HAS_NONE && ! $this->taxes->opens((int) $fact->legal_entity_id, $fact->value['what'] ?? null);
+        $masked = $aTax || ($fact->isSensitive() && ! $this->mayReadParties);
         $written = static fn (?string $note): bool => $note !== null && $note !== '';
 
         return [
@@ -94,6 +98,7 @@ final readonly class EntityRecords
             'fact_key' => $fact->fact_key,
             'sensitive' => $fact->isSensitive(),
             'masked' => $masked,
+            'withheld_because' => $aTax ? $this->taxes->why((int) $fact->legal_entity_id) : null,
             'source_note_masked' => $masked && $written($fact->source_note),
             'value' => $masked ? $fact->maskedValue() : $fact->value,
             'names' => $masked ? [] : $this->namesFor($fact, $names),
@@ -116,6 +121,10 @@ final readonly class EntityRecords
             'withdrawn_at' => $fact->withdrawn_at?->toIso8601String(),
             'closing_note' => $masked ? null : $fact->closing_note,
             'closing_note_masked' => $masked && $written($fact->closing_note),
+            // Somebody confirmed that this party is on a sanctions list. Said only beside its name.
+            'listed' => $fact->isSensitive() && ! $masked
+                ? $this->listed->markOf((int) $fact->legal_entity_id, $fact->value['name'] ?? $fact->value['bank_name'] ?? null)
+                : null,
         ];
     }
 
@@ -481,7 +490,8 @@ final readonly class EntityRecords
      */
     private static function loaded(iterable $rows, array $with): EloquentCollection
     {
-        return EloquentCollection::make($rows)->values()->loadMissing($with);
+        // Whether a paper behind one of them is named depends on the companies its file arrived under.
+        return EloquentCollection::make($rows)->values()->loadMissing([...$with, 'evidenceDocument.'.LegalDocument::FILED_UNDER]);
     }
 
     /**

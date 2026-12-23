@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -127,6 +128,42 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
         }
     }
 
+    /**
+     * What is wrong with one field of a form stands under that field as it comes, in one language: the one
+     * the reader chose. A sentence written where the form is read is in English for all of them.
+     */
+    #[Test]
+    public function what_is_said_of_a_field_is_said_in_the_language_of_the_reader(): void
+    {
+        $alone = [];
+
+        foreach ($this->sources('app') as $path => $code) {
+            foreach (self::saidOfFields($code) as [$line, $sentence]) {
+                if (self::isWrittenOut($sentence) && ! self::hasArabicBesideIt($sentence)) {
+                    $alone[] = $path.':'.$line;
+                }
+            }
+        }
+
+        self::assertSame([], $alone, 'Take each of these from a language file.');
+    }
+
+    #[Test]
+    public function the_check_reads_every_way_of_speaking_of_a_field(): void
+    {
+        foreach ([
+            '$validator->errors()->add("scope", "Not that one.");' => 1,
+            'throw ValidationException::withMessages(["to" => ["Not that late."], "from" => __("requests.early")]);' => 1,
+            'return response()->json(["errors" => ["name" => ["Not that name."]]], 422);' => 1,
+            '$validator->errors()->add("scope", __("requests.scope"));' => 0,
+            'throw ValidationException::withMessages(["file" => $locale === "ar" ? "ليس هذا الملف." : "Not that file."]);' => 0,
+        ] as $code => $alone) {
+            $found = array_filter(self::saidOfFields('<?php '.$code), static fn (array $one): bool => self::isWrittenOut($one[1]) && ! self::hasArabicBesideIt($one[1]));
+
+            self::assertCount($alone, $found, $code);
+        }
+    }
+
     /** One that has nothing by that name turns the refusal into a fault of the server. */
     #[Test]
     public function what_is_read_of_a_refusal_that_was_caught_is_there(): void
@@ -231,6 +268,52 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
     private static function saidByThePlatform(): array
     {
         return [404, ...(new ReflectionClassConstant(Refusal::class, 'NOT_FOR_A_READER'))->getValue()];
+    }
+
+    /** @return list<array{0: int, 1: Node\Expr}> the line, and what is said of a field there */
+    private static function saidOfFields(string $code): array
+    {
+        if (! str_contains($code, 'errors') && ! str_contains($code, 'withMessages')) {
+            return [];
+        }
+
+        $found = [];
+
+        foreach ((new NodeFinder)->find((new ParserFactory)->createForHostVersion()->parse($code) ?? [], static fn (Node $node): bool => $node instanceof MethodCall || $node instanceof StaticCall) as $call) {
+            $name = $call->name instanceof Identifier ? $call->name->name : null;
+            $given = match (true) {
+                $name === 'add' && $call instanceof MethodCall && $call->var instanceof MethodCall && $call->var->name instanceof Identifier && $call->var->name->name === 'errors' => $call->args[1]->value ?? null,
+                $name === 'withMessages' => $call->args[0]->value ?? null,
+                default => null,
+            };
+
+            foreach (self::each($given) as $said) {
+                $found[] = [$said->getStartLine(), $said];
+            }
+        }
+
+        foreach (self::answers($code) as [, $entries]) {
+            foreach (self::each($entries['errors'] ?? null) as $said) {
+                $found[] = [$said->getStartLine(), $said];
+            }
+        }
+
+        return $found;
+    }
+
+    /** @return list<Node\Expr> each sentence of a list of them, however deep the list goes */
+    private static function each(?Node\Expr $given): array
+    {
+        return match (true) {
+            $given === null => [],
+            $given instanceof Array_ => array_merge([], ...array_map(static fn ($item): array => self::each($item?->value), $given->items)),
+            default => [$given],
+        };
+    }
+
+    private static function hasArabicBesideIt(Node\Expr $said): bool
+    {
+        return (new NodeFinder)->findFirst($said, static fn (Node $node): bool => $node instanceof String_ && preg_match('/\p{Arabic}/u', $node->value) === 1) !== null;
     }
 
     private static function whole(Node\Expr $said): ?string

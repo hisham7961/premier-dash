@@ -10,6 +10,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\Traded;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Status\MissingFacts;
 use PHPUnit\Framework\Attributes\Test;
@@ -67,7 +68,10 @@ final class DerivedFigureCoverageTest extends TestCase
      *
      * A rule's answer is the entity's and may not depend on who asked for it, so the one reader that
      * puts evidence to a rule does not ask who is reading, and what it read is masked in the trace.
-     * Anywhere else that way in would answer somebody who does not hold every company.
+     * Beside it the engine finds the day a limit of a rule was passed, which is the day a duty began.
+     * The look back over past years finds that day for each of them, tells no amount with it, and opens
+     * for nobody who may not read every company of it. Anywhere else that way in would answer somebody
+     * who does not hold every company.
      */
     #[Test]
     public function only_the_evidence_of_a_rule_is_read_without_asking_who_reads_it(): void
@@ -80,7 +84,10 @@ final class DerivedFigureCoverageTest extends TestCase
             }
         }
 
-        self::assertSame(['Domain/Legal/Obligations/FactEvidence.php'], $asking);
+        sort($asking);
+        self::assertSame([
+            'Domain/Legal/Audit/LimitsOfAYear.php', 'Domain/Legal/Obligations/FactEvidence.php', 'Domain/Legal/Obligations/ObligationEngine.php',
+        ], $asking);
     }
 
     #[Test]
@@ -166,9 +173,11 @@ final class DerivedFigureCoverageTest extends TestCase
     #[Test]
     public function whatever_keeps_a_dealing_uncertain_says_whose_move_it_is(): void
     {
-        $codes = array_values(array_filter((new ReflectionClass(Dealings::class))->getConstants(), is_string(...)));
+        foreach ([Dealings::class, Traded::class] as $reads) {
+            $codes = array_values(array_filter((new ReflectionClass($reads))->getConstants(), is_string(...)));
 
-        self::assertNotSame([], $codes);
-        self::assertSame([], array_values(array_diff($codes, array_keys(MissingFacts::GAPS))));
+            self::assertNotSame([], $codes, $reads);
+            self::assertSame([], array_values(array_diff($codes, array_keys(MissingFacts::GAPS))), $reads);
+        }
     }
 }

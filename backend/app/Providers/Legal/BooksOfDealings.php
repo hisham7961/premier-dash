@@ -51,6 +51,9 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
     /** The engine's grouping for each way of setting the rows apart. */
     private const CUTS = [self::BY_CUSTOMER => 'customer_kind', self::BY_STATE => 'customer_state'];
 
+    /** Its grain for each way of setting them apart by time, and how much of a moment names one. */
+    private const GRAINS = [self::EVERY_MONTH => [Grain::MONTH, 7], self::EVERY_DAY => [Grain::DAY, 10]];
+
     /** Who the customer is, in this module's words. */
     private const CUSTOMERS = [
         CustomerKind::BUSINESS => DealingFigure::A_BUSINESS,
@@ -63,19 +66,19 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
 
     public function __construct(private QueryEngine $engine, private RecordSets $books) {}
 
-    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, bool $byMonth = false, ?ExchangeRates $at = null): array|Metric
+    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, ?string $every = null, ?ExchangeRates $at = null): array|Metric
     {
         if ($reader !== null && MetricRegistry::readableBy($reader, [self::SOLD]) === []) {
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 
         if ($at !== null) {
-            return self::salesAt($at, $companies, $from, $to, $currency, $by, $byMonth);
+            return $this->salesAt($at, $companies, $from, $to, $currency, $by, $every);
         }
 
         $result = $this->books->ask(
             $companies, $from, $to,
-            fn (MetricContext $over): QueryResult => $this->engine->run(AnalyticsQuery::forTheBooks(self::panel($by, $byMonth), $over)->overWholeSet(), $over),
+            fn (MetricContext $over): QueryResult => $this->engine->run(AnalyticsQuery::forTheBooks(self::panel($by, $every), $over)->overWholeSet(), $over),
             $currency,
         );
 
@@ -99,7 +102,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
                 'country' => $code === '' ? null : $code,
                 ...($by === self::BY_STATE ? ['state' => $state === '' ? null : $state] : []),
                 ...($by === self::BY_CUSTOMER ? ['customer' => self::CUSTOMERS[$row->keys['customer_kind'] ?? CustomerKind::NOT_KNOWN]] : []),
-                ...($byMonth ? ['month' => substr((string) $row->bucket, 0, 7)] : []),
+                ...($every === null ? [] : ['on' => substr((string) $row->bucket, 0, self::GRAINS[$every][1])]),
             ];
             $line = &$lines[implode('|', $about)];
             $line ??= [
@@ -116,39 +119,44 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
     }
 
     /**
-     * The same rows out of the documents themselves, where each is brought in at a rate the engine does
-     * not know: the one an authority published for its day.
+     * The same rows, with each day brought in at a rate the engine does not know: the one an authority
+     * published for it. The engine adds each day up in the currency its books are kept in, so nothing is
+     * counted here on other terms than everywhere else.
      *
      * @param  list<int>  $companies
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>>|Metric
      */
-    private static function salesAt(ExchangeRates $at, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $by, bool $byMonth): array
+    private function salesAt(ExchangeRates $at, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $by, ?string $every): array|Metric
     {
-        $groups = self::invoices($companies, $from, $to)
-            ->selectRaw("nullif(upper(trim(coalesce(business.country_code, ''))), '') as country")
-            ->selectRaw($by === self::BY_STATE ? "nullif(trim(business.state_name), '') as customer_state" : 'null::text as customer_state')
-            ->selectRaw(($by === self::BY_CUSTOMER ? CustomerKind::sql('business') : 'null::text').' as customer_kind')
-            ->selectRaw("moved.move_type = 'out_refund' as is_credit, moved.company_currency_code, moved.invoice_date as on_day")
-            ->selectRaw('count(*) as documents, sum(moved.amount_untaxed_signed)::text as amount')
-            ->groupByRaw('1, 2, 3, 4, 5, 6')->orderByRaw('1, 2, 3, 6, 4, 5')
-            ->get();
-
         $lines = [];
 
-        foreach ($groups as $group) {
-            $about = [
-                'country' => $group->country,
-                ...($by === self::BY_STATE ? ['state' => $group->customer_state] : []),
-                ...($by === self::BY_CUSTOMER ? ['customer' => self::CUSTOMERS[$group->customer_kind]] : []),
-                ...($byMonth ? ['month' => substr((string) $group->on_day, 0, 7)] : []),
-            ];
-            $line = &$lines[implode('|', $about)];
-            $line ??= [
-                ...$about, 'invoices' => 0, 'credit_notes' => 0, 'invoiced' => new MoneySum($currency, $at), 'credited' => new MoneySum($currency, $at),
-            ];
-            $line[$group->is_credit ? 'credit_notes' : 'invoices'] += (int) $group->documents;
-            $line[$group->is_credit ? 'credited' : 'invoiced']->add((string) $group->amount, (string) $group->company_currency_code, CarbonImmutable::parse((string) $group->on_day));
-            unset($line);
+        foreach (DB::table('companies')->whereIn('id', $companies)->orderBy('id')->get(['id', 'currency_code'])->groupBy('currency_code') as $own => $some) {
+            $days = $this->sales($some->pluck('id')->map(intval(...))->all(), $from, $to, (string) $own, null, $by, self::EVERY_DAY);
+
+            if ($days instanceof Metric) {
+                return $days;
+            }
+
+            foreach ($days as $day) {
+                $about = [
+                    ...array_intersect_key($day, ['country' => true, 'state' => true, 'customer' => true]),
+                    ...($every === null ? [] : ['on' => substr($day['on'], 0, self::GRAINS[$every][1])]),
+                ];
+                $key = implode('|', $about);
+                $lines[$key] ??= [
+                    ...$about, 'invoices' => 0, 'credit_notes' => 0, 'invoiced' => new MoneySum($currency, $at), 'credited' => new MoneySum($currency, $at),
+                ];
+
+                // A day with none of them needs no rate, and is no reason to say that one is missing.
+                foreach (array_filter(['invoiced' => $day['invoices'], 'credited' => $day['credit_notes']]) as $which => $documents) {
+                    if (! $day[$which]->isAvailable()) {
+                        return $day[$which];
+                    }
+
+                    $lines[$key][$which === 'invoiced' ? 'invoices' : 'credit_notes'] += $documents;
+                    $lines[$key][$which]->add((string) $day[$which]->decimal(), (string) $own, CarbonImmutable::parse($day['on']));
+                }
+            }
         }
 
         return array_map(static fn (array $line): array => [
@@ -269,14 +277,14 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
     }
 
     /** By country and by kind of document, because a credit note may have been for a sale of another period. */
-    private static function panel(?string $by, bool $byMonth): StatisticsPanel
+    private static function panel(?string $by, ?string $every): StatisticsPanel
     {
         return new StatisticsPanel(
             id: 'legal_sales_by_country', section: 'legal', label: 'Sales by country', labelAr: 'المبيعات حسب الدولة',
             description: 'What customers in each country were invoiced.', descriptionAr: 'ما فُوتر على العملاء في كل دولة.',
             metrics: [self::SOLD, self::HOW_MANY],
             dimensions: ['country', ...($by === null ? [] : [self::CUTS[$by]]), 'document_type'],
-            grain: $byMonth ? Grain::MONTH : null, limit: AnalyticsQuery::MAX_LIMIT,
+            grain: $every === null ? null : self::GRAINS[$every][0], limit: AnalyticsQuery::MAX_LIMIT,
         );
     }
 

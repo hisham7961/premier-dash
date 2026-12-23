@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationTypes;
@@ -146,7 +147,7 @@ final class LegalInboxTest extends TestCase
     public function work_that_can_name_somebody_is_listed_and_dated_with_its_words_withheld(): void
     {
         $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
-        $readers = [[$this->person(), false], [$this->person([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]), true]];
+        $readers = [[$this->person(), false], [$this->person([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_ADVERSE_EVENTS]), true]];
 
         foreach (Task::NAMES_PARTIES as $month => $kind) {
             foreach ($readers as $day => [$holder]) {
@@ -412,6 +413,28 @@ final class LegalInboxTest extends TestCase
         $done = $list($manager, '?state=done')['data'];
         self::assertSame([[$review->id], $manager->name, null], [array_column($done, 'id'), $done[0]['finished']['by'], $done[0]['hand_on']]);
         self::assertSame(2, $list($manager)['meta']['counts']['total']);
+    }
+
+    /** What is finished has no end, so the latest of it is read. One person's is looked for among all of it. */
+    #[Test]
+    public function finished_work_is_narrowed_before_it_is_cut_and_the_list_says_that_it_was(): void
+    {
+        $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        [$first, $second] = [$this->person(), $this->person()];
+        $old = $this->given($this->owedOn('2027-01-10'), $first, $manager, 'Prepare the return');
+        $over = static fn (User $by): array => ['state' => Task::DONE, 'assigned_to' => $by->id, 'completed_by' => $by->id];
+        DB::table('tasks')->where('id', $old->id)->update([...$over($first), 'completed_at' => now()->subYear(), 'updated_at' => now()->subYear()]);
+        $newer = [...array_diff_key((array) DB::table('tasks')->where('id', $old->id)->first(), ['id' => true]), ...$over($second), 'completed_at' => now(), 'updated_at' => now()];
+        DB::table('tasks')->insert(array_fill(0, Inbox::LIMIT, $newer));
+
+        $done = fn (string $query): array => $this->actingAs($manager)->getJson('/api/v1/legal/inbox/everybody?state=done'.$query)->assertOk()->json();
+        self::assertSame([Inbox::LIMIT, true], [$done('')['meta']['total'], $done('')['meta']['is_cut']]);
+
+        foreach (['&assigned_to='.$first->id => false, '&company='.$this->company->id => true, '&jurisdiction_id='.$this->place->id => true, '&work='.Task::OBLIGATION_EVIDENCE => false] as $query => $isCut) {
+            self::assertSame($isCut, $done($query)['meta']['is_cut'], $query);
+        }
+        self::assertSame([(int) $old->id], array_column($done('&assigned_to='.$first->id)['data'], 'id'));
+        self::assertFalse($this->getJson('/api/v1/legal/inbox/everybody')->assertOk()->json('meta.is_cut'));
     }
 
     #[Test]

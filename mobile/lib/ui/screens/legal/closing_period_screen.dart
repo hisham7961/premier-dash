@@ -47,7 +47,10 @@ class ClosingPeriodScreen extends StatelessWidget {
         final disclaimer = mapOf(mapOf(one['readiness'])['disclaimer']);
 
         return [
-          RecordHead(title: periodName(strings, one), lines: ['${one['company']}']),
+          RecordHead(
+            title: periodName(strings, one),
+            lines: [inLanguage(strings, one['company'], one['company_ar'])],
+          ),
           _Standing(desk: desk, one: one),
           _Parts(desk: desk, one: one, start: view),
           ProseText(

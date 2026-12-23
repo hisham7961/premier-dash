@@ -37,6 +37,18 @@ export const choicesFrom = (list, locale) => (list ?? []).map((one) => ({ value:
 /** The words for one value of such a list. */
 export const wordFor = (list, value, locale) => said((list ?? []).find((one) => one.value === value), locale) || String(value ?? '');
 
+/** A sanctions list by who publishes it and the date it bears, which says how far to trust it. */
+export const listCalled = (list, { t, locale }) => (list ? together([
+    said(list, locale, 'publisher'),
+    list.published_on ? formatDate(list.published_on, locale) : t('legal.compliance.screening.undatedList'),
+], locale) : '');
+
+/** As whom a list names a party somebody confirmed, and who confirmed it when. */
+export const listedAs = (mark, { t, locale }) => t('legal.compliance.listed.as', {
+    name: quoted(mark.name_on_list), reference: quoted(mark.reference), list: listCalled(mark, { t, locale }),
+    who: quoted(mark.confirmed_by), when: formatDate(mark.confirmed_at, locale),
+});
+
 /* ── Colours, which only ever repeat a word that is beside them ───────────────────────── */
 
 const TONES = {
@@ -73,8 +85,10 @@ export function standingOf(by, statuses) {
     };
 }
 
-/** The same duty falls due every quarter, so its period is part of its name. */
-export const forPeriod = (title, { period_start: from, period_end: to }, locale) => together([title, from && to && formatDateRange(from, to, locale)], locale);
+/** The same duty falls due every quarter, so its period is part of its name, or its day where it has none. */
+export const forPeriod = (title, { period_start: from, period_end: to, due_on: due }, locale) => together([
+    title, from && to ? formatDateRange(from, to, locale) : due && formatDate(due, locale),
+], locale);
 
 /** What one time through a workflow is for, or that the reader may not open the area it is in. */
 export const runIsFor = (t, about, locale) => (about.withheld
@@ -145,10 +159,10 @@ export function momentToType(value, zone = ZONE) {
 
 const SEVERAL = new Set(['choices', 'places', 'records', 'jurisdictions', 'documents', 'words']);
 /** Chosen by the id of a row, which a select holds as text and the server wants as a number. */
-const BY_ID = new Set(['person', 'document', 'jurisdiction', 'control', 'duty', 'risk', 'record', 'records', 'jurisdictions', 'documents']);
+const BY_ID = new Set(['person', 'document', 'jurisdiction', 'control', 'duty', 'risk', 'record', 'entry', 'requirement', 'workflow', 'records', 'jurisdictions', 'documents']);
 
 /** A step of a workflow before anybody has written in it. */
-export const blankStep = () => ({ title: '', title_ar: '', due_offset_days: '', evidence_wanted: '', needs_approval: false });
+export const blankStep = () => ({ title: '', title_ar: '', due_offset_days: '', evidence_wanted: '', needs_approval: false, owner_user_id: '' });
 
 function blank(type) {
     if (SEVERAL.has(type)) return [];
@@ -324,6 +338,17 @@ export function entryName(kind, record, words) {
     const summary = record.names_people ? entrySummary(kind, record, words, 2) : '';
 
     return summary || quoted(said(record, words.locale));
+}
+
+/**
+ * An entry among others to choose from: its title, its own number, the day of something that
+ * happened, and what kind it is where the title does not say so.
+ */
+export function entryChoice(record, locale) {
+    const [name, kind, day] = [said(record, locale), said(record, locale, 'kind_label'), record.occurred_at ?? record.known_at];
+    const words = together([name, record.reference, day && formatDate(day, locale)], locale);
+
+    return name === kind ? words : `${words} (${kind})`;
 }
 
 /** The page facts of these lists, under the names the shared pager reads. */

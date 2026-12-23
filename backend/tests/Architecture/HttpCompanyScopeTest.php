@@ -206,6 +206,9 @@ final class HttpCompanyScopeTest extends TestCase
             'Providers/Legal/RecordSets.php',
             // The same for one filing, over the one company and the one entity it is of.
             'Jobs/RecheckFiling.php',
+            // Asks an authority about one filing, in the one company and the one entity it is of, and writes
+            // down what it hears. It reads no figure and answers nobody.
+            'Jobs/AskAboutFiling.php',
             // Writes notices. Each names what it costs to be told, which the dispatcher asks of every
             // recipient and the notification centre asks again of whoever opens it.
             'Providers/Legal/CentreNotices.php',
@@ -221,6 +224,12 @@ final class HttpCompanyScopeTest extends TestCase
             // Counts for the log what waits, one entity after another, and adds the counts. No line of it
             // says whose anything is.
             'Console/Commands/WatchLegalWork.php',
+            // Writes down the duties of earlier periods for the one entity it was given. A duty holds no
+            // figure, and is read through the scope of its entity like every other.
+            'Domain/Legal/Obligations/EarlierPeriods.php',
+            // Carries an audit of the past over the companies it was asked about by somebody who held them
+            // all. `LegalAuditController` withholds its figures from whoever may not see them.
+            'Jobs/CarryLegalAudit.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

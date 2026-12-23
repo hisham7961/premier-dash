@@ -10,6 +10,7 @@ use App\Domain\Legal\Derived\KnownAmount;
 use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
@@ -153,12 +154,15 @@ final class ScenarioRecord
 
         $factKey = $spec['fact_key'] ?? null;
 
-        if (is_string($factKey) && LegalFactKey::isSensitive($factKey)) {
+        // Neither is written into a run, which everybody it is shared with may open.
+        if ((is_string($factKey) && LegalFactKey::isSensitive($factKey)) || EntityAttribute::isProtected($spec)) {
             return $now();
         }
 
         // Everything that decides the answer, and none of the wording around it.
-        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'country', 'state', 'period', 'reads', 'unit', 'order_unit']));
+        $asked = array_intersect_key($spec, array_flip([
+            'type', 'source', 'fact_key', 'derived_key', 'entity_key', 'registration', 'where', 'country', 'state', 'of', 'category', 'period', 'reads', 'unit', 'order_unit',
+        ]));
         ksort($asked);
 
         // A figure asked for in the currency of a limit is the figure at a rate, and which one is part of it.

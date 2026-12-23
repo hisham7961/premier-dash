@@ -59,7 +59,7 @@ class TaxWithholdingScreen extends StatelessWidget {
         desk,
         (book) => [
           AsyncSection<Json>(
-            key: ValueKey(book.id),
+            key: ValueKey(book.key),
             rows: 5,
             panel: true,
             load: () => desk.api.withholding(desk.about),
@@ -82,6 +82,9 @@ class _Withholding extends StatelessWidget {
     final strings = Strings.of(context);
     final (data, meta) = (mapOf(answer['data']), mapOf(answer['meta']));
     final figures = mapOf(data['figures']);
+    // Entries of a company's own books name no supplier and no document, so there are none to go
+    // through.
+    final byDocument = data['at_home'] != null;
     String said(String key) => strings('legal.taxWork.withholding.$key');
 
     return Column(
@@ -90,23 +93,25 @@ class _Withholding extends StatelessWidget {
       children: [
         LeadFigure(
           label: said('lead'),
-          metric: Metric.from(figures['to_withhold']),
+          metric: Metric.from(figures[byDocument ? 'to_withhold' : 'base']),
           scope: coveredBy(context, desk),
         ),
-        FigureStrip(
-          basis: true,
-          figures: [
-            Figure(said('base'), Metric.from(figures['base'])),
-            Figure(said('taken'), Metric.from(figures['withheld_on_documents'])),
-            if (figures['left_out'] != null)
-              Figure(
-                said('leftOut'),
-                Metric.from(figures['left_out']),
-                tone: PremierColors.of(context).warning,
-              ),
-          ],
-        ),
-        _Documents(desk, answer),
+        if (byDocument) ...[
+          FigureStrip(
+            basis: true,
+            figures: [
+              Figure(said('base'), Metric.from(figures['base'])),
+              Figure(said('taken'), Metric.from(figures['withheld_on_documents'])),
+              if (figures['left_out'] != null)
+                Figure(
+                  said('leftOut'),
+                  Metric.from(figures['left_out']),
+                  tone: PremierColors.of(context).warning,
+                ),
+            ],
+          ),
+          _Documents(desk, answer),
+        ],
         WaysOn([
           if (desk.auth.opens(LegalModule.taxLedger))
             (

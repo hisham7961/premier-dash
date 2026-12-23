@@ -30,6 +30,9 @@ final readonly class CalendarEntry
      * @param  string|null  $needs  a permission beyond the calendar's own that somebody has to hold to be told of it
      * @param  bool  $namesATax  its title says which tax the entity is registered for
      * @param  bool  $untold  its day was over before anybody looked, and nothing says whether it was met
+     * @param  bool  $tellsOfHarm  whom its title can name is somebody a product hurt, and that has a permission of its own
+     * @param  list<int>  $filedUnder  the companies the paper or the letter came under, all of which somebody has to hold to be told its title
+     * @param  string|null  $part  which of the lists its number is from, where records of one kind are kept in several
      */
     public function __construct(
         public string $kind,
@@ -54,6 +57,9 @@ final readonly class CalendarEntry
         public ?string $needs = null,
         public bool $namesATax = false,
         public bool $untold = false,
+        public bool $tellsOfHarm = false,
+        public array $filedUnder = [],
+        public ?string $part = null,
     ) {
         $this->link = RecordPage::of($link, $legalEntityId);
     }
@@ -61,6 +67,6 @@ final readonly class CalendarEntry
     /** What tells this day from every other, across records and across one record's several days. */
     public function key(): string
     {
-        return $this->kind.':'.$this->id.':'.$this->moment;
+        return $this->kind.':'.($this->part === null ? '' : $this->part.'.').$this->id.':'.$this->moment;
     }
 }

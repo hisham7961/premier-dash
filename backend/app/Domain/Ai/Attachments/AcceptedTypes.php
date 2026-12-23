@@ -19,11 +19,13 @@ namespace App\Domain\Ai\Attachments;
  *    execute a macro is not to accept the container built to hold one.
  *  - `legacy_binary` — `.xls` and `.doc`. There is no safe reader for them here, and a
  *    half-working one that guesses at OLE streams is worse than a clear no.
- *  - `no_text_recognition` — an image, on a question to the assistant. No text recognition is
- *    connected, so its content cannot be read at all, and a file nobody can read answers no
+ *  - `no_text_recognition` — an image, on a question to the assistant, where no text recognition
+ *    is connected. Its content cannot be read at all then, and a file nobody can read answers no
  *    question. Saying that at the door beats storing it and saying it afterwards. A legal
  *    document is the other case: the photograph of a notice is the notice, and it is kept as the
- *    original whether or not anything can read it. See `KEPT_AS_ORIGINALS`.
+ *    original whether or not anything can read it. See `PICTURES`.
+ *  - `picture_kind_not_read` — a kind of photograph text recognition cannot open.
+ *  - `law_in_a_picture` — the photograph of a law, which is read as it is written or not at all.
  *  - `archive` — a zip or tar. Opening one means deciding what to do with what is inside,
  *    which is a second type gate and a decompression-bomb question; neither is worth it for a
  *    format nobody needs to attach.
@@ -45,12 +47,13 @@ final class AcceptedTypes
     ];
 
     /**
-     * Pictures of pages, accepted only where the original is being kept as a record.
+     * Pictures of pages, accepted where the original is being kept as a record, and on a question where
+     * the words on them can be recognised.
      *
      * On the same list and through the same byte-sniff as everything else, so a second allow list
      * never appears beside this one.
      */
-    public const KEPT_AS_ORIGINALS = [
+    public const PICTURES = [
         'png' => Kinds::IMAGE,
         'jpg' => Kinds::IMAGE,
         'jpeg' => Kinds::IMAGE,
@@ -61,6 +64,9 @@ final class AcceptedTypes
         'tiff' => Kinds::IMAGE,
         'bmp' => Kinds::IMAGE,
     ];
+
+    /** Among them the kinds text recognition cannot open. */
+    private const NOT_RECOGNISED = ['heic'];
 
     /**
      * Extensions refused by name, each with the reason the reader is given.
@@ -131,31 +137,50 @@ final class AcceptedTypes
     /**
      * The extensions a reader may pick, for the client's own file dialogue.
      *
+     * @param  bool  $picturesAreRead  whether text recognition is connected
      * @return list<string>
      */
-    public static function extensions(bool $asRecord = false): array
+    public static function extensions(bool $asRecord = false, bool $picturesAreRead = false): array
     {
-        return array_keys($asRecord ? [...self::ACCEPTED, ...self::KEPT_AS_ORIGINALS] : self::ACCEPTED);
+        return array_keys([...self::ACCEPTED, ...self::pictures($asRecord, $picturesAreRead)]);
     }
 
     /** Which reader handles this extension, or null if none does. */
-    public static function kindFor(string $extension, bool $asRecord = false): ?string
+    public static function kindFor(string $extension, bool $asRecord = false, bool $picturesAreRead = false): ?string
     {
         $extension = mb_strtolower($extension);
 
-        return self::ACCEPTED[$extension] ?? ($asRecord ? self::KEPT_AS_ORIGINALS[$extension] ?? null : null);
+        return self::ACCEPTED[$extension] ?? self::pictures($asRecord, $picturesAreRead)[$extension] ?? null;
     }
 
     /** Why this extension is refused, or null if it is not refused by name. */
-    public static function refusalFor(string $extension, bool $asRecord = false): ?string
+    public static function refusalFor(string $extension, bool $asRecord = false, bool $picturesAreRead = false): ?string
     {
-        $extension = mb_strtolower($extension);
+        return self::refused($asRecord, $picturesAreRead)[mb_strtolower($extension)] ?? null;
+    }
 
-        if ($asRecord && isset(self::KEPT_AS_ORIGINALS[$extension])) {
-            return null;
-        }
+    /**
+     * Every extension refused by name, with why.
+     *
+     * @return array<string, string>
+     */
+    public static function refused(bool $asRecord = false, bool $picturesAreRead = false): array
+    {
+        $refused = array_diff_key(self::REFUSED, self::pictures($asRecord, $picturesAreRead));
 
-        return self::REFUSED[$extension] ?? null;
+        return $picturesAreRead
+            ? [...$refused, ...array_intersect_key(array_fill_keys(self::NOT_RECOGNISED, 'picture_kind_not_read'), $refused)]
+            : $refused;
+    }
+
+    /** @return array<string, string> the pictures taken, with the kind that reads them */
+    private static function pictures(bool $asRecord, bool $picturesAreRead): array
+    {
+        return match (true) {
+            $asRecord => self::PICTURES,
+            $picturesAreRead => array_diff_key(self::PICTURES, array_flip(self::NOT_RECOGNISED)),
+            default => [],
+        };
     }
 
     /** Whether a file is a table, as separated values or as a workbook, by its name and by its bytes. */

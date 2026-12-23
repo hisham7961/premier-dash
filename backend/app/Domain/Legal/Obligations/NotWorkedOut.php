@@ -23,6 +23,9 @@ final class NotWorkedOut
     /** What was filed stands as it was filed. That is a decision and not something missed. */
     private const NOT_A_GAP = 'already_filed';
 
+    /** A rule asks about selling into a place, and the books do not show for certain whether the entity does. */
+    public const WHERE_IT_SELLS = 'where_it_sells_is_not_fully_known';
+
     /** Somebody switched the place off, or one it lies in, so its rules are put to nobody. */
     public const SWITCHED_OFF = 'the_place_is_switched_off';
 

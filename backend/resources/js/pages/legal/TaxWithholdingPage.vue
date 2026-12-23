@@ -66,10 +66,12 @@ const said = (row, key = 'label') => inLocale(row, key, locale.value);
 const count = (n) => formatNumber(n, { locale: locale.value });
 const percent = (rate) => formatPercent(rate, { locale: locale.value, decimals: decimalsOf(rate, 0) });
 
+/** Entries of a company's own books name no supplier and no document, so there are none to go through. */
+const byDocument = computed(() => found.value.at_home !== null);
 const facts = computed(() => [
     { key: 'period', label: t('legal.filing.period'), value: filingPeriodLabel(period.value, t) },
     { key: 'books', label: t('legal.filing.books'), value: book.value.name },
-    { key: 'home', label: word('atHome'), value: count(found.value.at_home) },
+    ...(byDocument.value ? [{ key: 'home', label: word('atHome'), value: count(found.value.at_home) }] : []),
 ]);
 const figures = computed(() => {
     const { base, withheld_on_documents: taken, left_out: leftOut } = found.value.figures;
@@ -129,13 +131,13 @@ const acts = useStandingActs(dialog, entityId);
     <ResourceState :resource="schedule" :rows="8">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
-        <LeadFigure :label="word('lead')" :metric="found.figures.to_withhold">
+        <LeadFigure :label="word('lead')" :metric="byDocument ? found.figures.to_withhold : found.figures.base">
           <FactList :facts="facts" />
           <OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink>
         </LeadFigure>
-        <FigureStrip :figures="figures" basis />
+        <FigureStrip v-if="byDocument" :figures="figures" basis />
 
-        <PageSection :title="word('documents')" :subtitle="meta.names_withheld ? t('legal.shared.namesWithheld') : null" :framed="rows.length > 0">
+        <PageSection v-if="byDocument" :title="word('documents')" :subtitle="meta.names_withheld ? t('legal.shared.namesWithheld') : null" :framed="rows.length > 0">
           <template #actions>
             <UiField :label="word('which')" for-id="which-documents"><UiSelect id="which-documents" v-model="state" :options="options" /></UiField>
           </template>

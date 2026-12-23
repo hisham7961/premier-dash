@@ -1,6 +1,7 @@
 <script setup>
 /*
- * How near one legal entity is to each registration limit an approved rule states — V4 §10.
+ * How near one legal entity is to each registration limit an approved rule states, wherever it is,
+ * deals or sells, and since when it is over one it has passed.
  *
  * A figure over a limit is not a duty to register: residency, activities and exemptions decide
  * that, and the page says so wherever a limit was passed. A projected month is an estimate from
@@ -13,6 +14,8 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LimitsLeftOut from '../../components/legal/tax/LimitsLeftOut.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import PageSection from '../../components/PageSection.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
@@ -25,14 +28,15 @@ import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { figureNotes } from '../../lib/figureNotes.js';
-import { formatBucket, formatDateRange } from '../../lib/format.js';
+import { formatBucket, formatDate, formatDateRange, formatList } from '../../lib/format.js';
 import { formatDecimal, formatPercent } from '../../lib/money.js';
 import { windowText } from '../../lib/measuredOver.js';
 import { broughtIn } from '../../lib/publishedRates.js';
-import { limitRows, nearestLimit } from '../../lib/thresholds.js';
+import { limitDays, limitRows, nearestLimit } from '../../lib/thresholds.js';
 
 const { t, tn, locale } = useI18n();
-const registrations = useOpenable()({ name: 'legal.taxRegistrations' });
+const opens = useOpenable();
+const registrations = opens({ name: 'legal.taxRegistrations' });
 
 const position = useEntityResource((entity, signal) => api.thresholds(entity, signal));
 const forecast = useEntityResource((entity, signal) => api.thresholdForecast(entity, signal));
@@ -54,6 +58,32 @@ function whose({ tax, jurisdiction: place }) {
 
     return names.length === 2 ? t('legal.threshold.ofTax', { tax: names[0], place: names[1] }) : (names[0] ?? null);
 }
+/** Why a limit of another place than the company's own is listed. */
+const whyHere = ({ known_from: from }) => (from && from.code !== 'the_entity_answers_to_it' ? inThisLanguage(from.en, from.ar) : null);
+const leftOut = computed(() => (payload.value?.left_out ?? []).map((row) => ({
+    rule_version_id: row.rule_version_id, title: titleOf(row), of: whose(row), why: inThisLanguage(row.because.en, row.because.ar),
+})));
+/** That a limit may be missing, which a list without the sentence would hide. */
+const mayMiss = computed(() => [payload.value?.may_miss].filter(Boolean).map(({ en, ar }) => inThisLanguage(en, ar)));
+
+/** One stretch of days over the limit. A day in the books' dark is the first or the last one known. */
+const stretch = ({ from, to, from_is_exact: starts, to_is_exact: ends }) => (starts && ends
+    ? formatDateRange(from, to, locale.value)
+    : t('legal.threshold.atLeastFor', { days: formatDateRange(from, to, locale.value) }));
+const daysOf = (row) => limitDays(row).map((day) => ({
+    ...day,
+    label: t(`legal.threshold.${day.key}`),
+    said: day.on ? formatDate(day.on, locale.value)
+        : day.times ? formatList(day.times.map(stretch), locale.value)
+        : day.why ? inThisLanguage(...day.why)
+        : day.isUndated ? t('legal.threshold.noFirstDay')
+        : null,
+    because: day.because ? inThisLanguage(...day.because) : null,
+}));
+/** What a row of the table has room for: since when it is over the limit, and by when to register. */
+const shortly = (row) => daysOf(row).filter(({ on }) => on);
+const dutyOf = (row) => (row.duty ? opens(row.duty.link) : null);
+
 const reasonFor = (row) => inThisLanguage(row.reason, row.reason_ar);
 /** The server words one refusal for the figure and for the limit; the figure has said it already. */
 const saidByFigure = (row) => !row.atLeast && figureNotes([{ label: '', metric: row.figure }], { t, locale: locale.value }).length > 0;
@@ -145,7 +175,7 @@ const method = computed(() => {
             <p class="limit__name"><bdi>{{ titleOf(nearest) }}</bdi></p>
             <StatusChip :tone="TONES[nearest.state]" :label="t(`legal.threshold.state.${nearest.state}`)" />
           </div>
-          <p v-if="whose(nearest)" class="limit__of">{{ whose(nearest) }}</p>
+          <p v-if="whose(nearest)" class="limit__of">{{ [whose(nearest), whyHere(nearest)].filter(Boolean).join('. ') }}</p>
           <dl class="limit">
             <dt>{{ t('legal.threshold.limit') }}</dt>
             <dd><MoneyText :metric="nearest.limit" /></dd>
@@ -157,6 +187,14 @@ const method = computed(() => {
               <dt>{{ t('legal.threshold.windowLabel') }}</dt>
               <dd class="figures">{{ windowOf(nearest) }}</dd>
             </template>
+            <template v-for="day in daysOf(nearest)" :key="day.key">
+              <dt>{{ day.label }}</dt>
+              <dd :class="day.why ? 'limit__words' : 'figures'">
+                <MoneyText v-if="day.metric" :metric="day.metric" />
+                <template v-else>{{ isolateFigures(day.said) }}</template>
+                <span v-if="day.because" class="note">{{ isolateFigures(day.because) }}</span>
+              </dd>
+            </template>
             <dt>{{ t('legal.tax.packVersion') }}</dt>
             <dd><bdi>{{ nearest.pack_version }}</bdi></dd>
           </dl>
@@ -164,14 +202,17 @@ const method = computed(() => {
           <p v-if="nearest.crossed" class="limit__line">{{ meta.crossing_note }}</p>
           <p v-else-if="nearest.state === 'near'" class="limit__line">{{ isolateFigures(meta.near_note) }}</p>
           <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
-          <p v-if="registrations" class="limit__line"><router-link class="limit__link" :to="registrations">{{ t('legal.threshold.openRegistrations') }}</router-link></p>
+          <p v-if="dutyOf(nearest) || registrations" class="limit__line limit__ways">
+            <router-link v-if="dutyOf(nearest)" class="limit__link" :to="dutyOf(nearest)">{{ t('legal.threshold.openDuty') }}</router-link>
+            <router-link v-if="registrations" class="limit__link" :to="registrations">{{ t('legal.threshold.openRegistrations') }}</router-link>
+          </p>
         </LeadFigure>
 
         <PageSection v-if="others.length > 0" :title="t('legal.threshold.others')" framed>
           <DataTable :columns="columns" :rows="others" row-key="rule_version_id">
             <template #cell-title="{ row }">
               <bdi>{{ titleOf(row) }}</bdi>
-              <p v-if="whose(row)" class="note">{{ whose(row) }}</p>
+              <p v-if="whose(row)" class="note">{{ [whose(row), whyHere(row)].filter(Boolean).join('. ') }}</p>
               <p class="note">{{ measured(row) }}</p>
               <p v-if="row.upTo" class="note">{{ inThisLanguage(row.because, row.because_ar) }}</p>
               <p v-if="reasonFor(row)" class="note">{{ reasonFor(row) }}</p>
@@ -186,10 +227,16 @@ const method = computed(() => {
             <template #cell-share="{ row }">{{ row.share === null ? '—' : shareOf(row) }}</template>
             <template #cell-state="{ row }">
               <StatusChip :tone="TONES[row.state]" :label="t(`legal.threshold.state.${row.state}`)" />
+              <p v-for="day in shortly(row)" :key="day.key" class="note">{{ isolateFigures(t('legal.threshold.dated', { what: day.label, day: day.said })) }}</p>
+              <p v-if="dutyOf(row)" class="note"><router-link class="limit__link" :to="dutyOf(row)">{{ t('legal.threshold.openDuty') }}</router-link></p>
             </template>
           </DataTable>
         </PageSection>
       </template>
+
+      <ListNotes :notes="mayMiss" />
+
+      <LimitsLeftOut :rows="leftOut" />
 
       <ExplainNotes
         :notes="[
@@ -251,9 +298,12 @@ const method = computed(() => {
     color: var(--text);
 }
 .limit__of { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+.limit .limit__words { font-weight: 450; line-height: 1.6; }
 .limit__line { margin: 10px 0 0; }
+.limit__ways { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .limit__link { font-weight: 600; color: var(--brand-ink); }
 .note {
+    display: block;
     margin: 2px 0 0;
     font-size: 13px;
     line-height: 1.6;

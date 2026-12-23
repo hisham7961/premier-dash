@@ -15,7 +15,9 @@ BEFORE=d61d8c7 PUBLISH=1 bash tools/bench/all.sh large    # the size V3 was meas
 ```
 
 `BEFORE` asks the release at that commit the same questions on the same data, and `PUBLISH=1` writes
-the tables into the document. Its other switches stand at the top of the script.
+the tables into the document. Most of the hours go into loading. `KEEP=1` leaves the database of a run
+where it is, and `LOADED=premier_bench_all` measures it again without loading. Its other switches stand at
+the top of the script.
 
 The scripts are separate on purpose. One builds a dataset big enough for the question to mean
 anything, one copies it into a second Odoo connection, one puts a legal centre's records over both, and
@@ -41,6 +43,11 @@ Without a size each works on a small dataset and is over in about a minute. That
 works and catches a page that asks once for every line it draws; it says nothing about the size a
 business has. Set `CACHE_STORE=array` where the Redis of the installation holds something of value, and
 always for `--cold`, which empties the store it is given.
+
+A restored copy has the people of the business, their telephones and its keys in it. While one of the
+scripts that ask the platform runs, no mail and no notice is sent, no request reaches another machine and
+no job waits where the workers of the installation would take it: `quiet.php`, and `beside-evaluation.php`
+for the workers it starts.
 
 V3 §48 asks for the benchmark to be run "with multiple Odoo connections and companies" against
 "synthetic datasets containing overlapping Odoo IDs between connections". That is what
@@ -188,7 +195,7 @@ bash tools/bench/scope-selfcheck.sh storage/bench
 | `--part` | `all` | `business` asks what V2 and V3 asked, `legal` the legal centre |
 | `--runs` | 3 | Timed runs per case, and the fewest it takes. The published passes used 15 |
 | `--cold` | off | Flush the whole cache before **every** run |
-| `--user` | 1 | Whose permissions the requests carry |
+| `--user` | the first owner who can sign in | Whose permissions the requests carry |
 | `--filter` | — | Substrings of case names, comma-separated; a case matching any is kept |
 | `--reverse` | off | Run the kept cases back to front |
 | `--json` | — | Write the results as JSON as well |
@@ -198,7 +205,7 @@ stopped last year is still measured over months that have something in them. The
 is clamped to five years, because `AnalyticsRequest` refuses a longer range with a 422 and a
 benchmark case that measures a validation failure measures nothing.
 
-### Reading `p50` and `p95`
+### Reading `p50`, `p95` and `work`
 
 `p95` is the nearest-rank 95th percentile, which at any `--runs` below 20 is simply the slowest
 run observed. Read it as the worst case seen, not as a tail estimate: at 15 runs it is one sample,
@@ -207,6 +214,12 @@ passes** — it is the figure that moves when the code moves. **Compare `p95` ag
 a target the slowest run clears is a target the endpoint clears. A pass with more `--runs` has
 more chances to catch an outlier, so two passes with different run counts are comparable on `p50`
 and not on `p95`.
+
+`work` is how long the processors were busy with the middle request: this script and the process of the
+database that answers it, together. A request that waits behind somebody else's work takes longer and
+works no longer. **So compare `work` between two releases on a machine that others use**, where the times
+say as much about them. It does not say how long the disk was waited for, a query that the database divides
+among several processes is counted in part, and there is none where the database runs on another machine.
 
 ---
 
@@ -219,9 +232,10 @@ the second over the second, `--depth` times inside each, and `--package` times d
 whose package of evidence is timed. How to fill a world stands at the top of that script; `all.sh` does it.
 
 `legal-cases.php` holds the cases and a budget for each, which `api.php --part=legal` asks like any other:
-the control tower, the registers, the calendar, search, what is found of law, rules and papers on a question, the tax
-pages of each account, the files and a large package of evidence. A case that makes a file is timed to the
-answer, and what it wrote is taken back.
+the control tower, the registers, the calendar, products and their markets, search, what is found of law,
+rules and papers on a question, the tax pages and the audit of the books of each account, the files and a
+large package of evidence. A case that makes a file is timed to the answer, and what it wrote is taken
+back.
 
 `every-address.php` asks every address of the centre once, with a record found for each number in it, and
 names those that break, that ask the database more often than `--over`, or that answer with more than

@@ -108,7 +108,7 @@ const recordLicence = async () => ({
     fields: [
         { key: 'discipline', type: 'choice', label: t('legal.adviser.engage.field'), options: meta.value.choices.disciplines.map((row) => ({ value: row.key, label: name(row) })), required: true },
         await offered.place({ label: t('legal.adviser.licence.place'), required: true }),
-        { key: 'body', type: 'both', label: t('legal.adviser.licence.body'), required: true },
+        { key: 'body', type: 'both', label: t('legal.adviser.licence.body'), required: 'english' },
         { key: 'number', type: 'text', label: t('legal.adviser.licence.numberLabel'), required: true },
         { key: 'valid_from', type: 'date', label: t('legal.adviser.licence.from'), required: true },
         { key: 'valid_until', type: 'date', label: t('legal.adviser.licence.until'), hint: t('legal.adviser.licence.untilHint') },

@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\Governance\Promotion;
 use App\Domain\Legal\LegalFactKey;
 use App\Jobs\ReevaluateAfterChange;
 use App\Models\Approval;
@@ -13,6 +14,7 @@ use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
+use App\Models\LegalGovernanceAct;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -146,6 +148,48 @@ final class RegisteredAmendmentTest extends TestCase
 
         $this->prove($act, '2024-06-20', ['external_party' => 'Example Chamber'])->assertCreated()->assertJsonPath('meta.applied.state', 'already');
         $this->assertSame(1, AuditLog::query()->where('action', 'legal.entity.amended')->count());
+    }
+
+    /** A certificate that is issued again stands in the place of the first, and whoever agrees to it reads which that is. */
+    #[Test]
+    public function a_second_certificate_names_the_one_it_replaces_and_stands_in_its_place(): void
+    {
+        [$act, $other] = array_map(function (string $title): int {
+            $id = (int) $this->draft(['kind' => GovernanceActKind::NAME_CHANGE, 'title' => $title, 'particulars' => ['previous_name' => 'A', 'new_name' => 'B']])['id'];
+            $this->putOnRecord($id);
+
+            return $id;
+        }, ['New name', 'Another name']);
+        $first = (int) $this->prove($act, '2024-05-20')->assertCreated()->json('data.id');
+        $elsewhere = (int) $this->prove($other, '2024-05-20')->assertCreated()->json('data.id');
+        $again = [
+            'outcome' => 'registered', 'external_party' => 'Example Registrar', 'requirement' => 'not_required', 'requirement_basis' => 'Advice of 3 May',
+            'filed_on' => '2024-05-10', 'registered_on' => '2024-05-20', 'authority_reference' => 'EX-REG-2', 'instrument_kind' => 'certificate',
+        ];
+        $asked = fn (array $more = []): TestResponse => $this->write($act, 'registrations/attestation', $more + $again);
+        $stands = 'another_proof_from_this_counterpart_stands';
+
+        $asked()->assertUnprocessable()->assertJsonPath('problems', [$stands]);
+        // A proof of another decision is not what this one replaces.
+        $asked(['supersedes_registration_id' => $elsewhere])->assertUnprocessable()->assertJsonPath('problems', ['unknown:superseded_registration', $stands]);
+
+        $waiting = (int) $asked(['supersedes_registration_id' => $first])->assertStatus(202)->json('data.approval_id');
+        $lines = collect($this->actingAs($this->clerk)->getJson('/api/v1/legal/approvals/'.$waiting)->assertOk()->json('data.summary'))
+            ->mapWithKeys(fn (array $line): array => [$line['label']['en'] => $line['text']['en'] ?? $line['on'] ?? null]);
+        $this->assertSame(['EX-REG-1', 'Advice of 3 May'], [$lines['It replaces'], $lines['Reason given']]);
+        $this->assertStringContainsString('does not have to be registered', $lines['Registering it']);
+        $says = $this->read($act)['requests'][0]['says'];
+        $this->assertSame([$first, 'Advice of 3 May'], [$says['supersedes_registration_id'], $says['requirement_basis']]);
+
+        $this->agreeTo($waiting, $this->entity);
+        $this->write($act, 'registrations/attest', ['approval_id' => $waiting])->assertCreated()->assertJsonPath('data.supersedes_registration_id', $first);
+
+        // A third replaces the second. Naming the first would leave the second standing beside it.
+        $asked(['authority_reference' => 'EX-REG-3', 'supersedes_registration_id' => $first])->assertUnprocessable()->assertJsonPath('problems', [$stands]);
+        $second = (int) $this->read($act)['registrations'][1]['id'];
+        $this->prove($act, '2024-05-20', ['authority_reference' => 'EX-REG-3', 'supersedes_registration_id' => $second])->assertCreated();
+        $decision = LegalGovernanceAct::query()->withoutLegalEntityScope()->findOrFail($act);
+        $this->assertSame('EX-REG-3', Promotion::provenBy($decision)?->authority_reference, 'the paper that is shown is that of the one that stands');
     }
 
     #[Test]

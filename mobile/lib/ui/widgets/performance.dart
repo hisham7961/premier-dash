@@ -459,7 +459,8 @@ class _Facts extends StatelessWidget {
   }
 }
 
-/// What is left of the revenue once cost and discount are taken off it.
+/// What is left of the revenue once cost and discount are taken off it. One that is not there is not
+/// drawn, and why is said beneath.
 class _Earnings extends StatelessWidget {
   const _Earnings({required this.performance});
 
@@ -522,7 +523,7 @@ class _Earnings extends StatelessWidget {
             ),
           ],
           RowNotes.single(
-            _noted(context, performance, [...shown, if (!_nothingReturned) ..._returned]),
+            _noted(context, performance, [..._ids, if (!_nothingReturned) ..._returned]),
           ),
         ],
       ),

@@ -33,6 +33,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber } from '../lib/format.js';
+import { emptyText } from '../lib/metric.js';
 
 // ECharts is a third of the bundle. Loading it as its own chunk keeps the first paint of
 // the dashboard — the figures, which is what the hero is for — ahead of the chart.
@@ -240,7 +241,12 @@ watch(() => filters.query, () => load(), { deep: true });
                             :grain="payload.trend.granularity"
                             :label="t('dashboard.trend')"
                         />
-                        <StateBlock v-else state="empty" :retryable="false" :body="t('table.noResults')" />
+                        <StateBlock
+                            v-else
+                            state="empty"
+                            :retryable="false"
+                            :body="emptyText(payload?.trend?.total, t('table.noResults'), t, locale)"
+                        />
 
                         <!--
                             `confirmed_orders`, not `net_invoiced_sales`. This series is

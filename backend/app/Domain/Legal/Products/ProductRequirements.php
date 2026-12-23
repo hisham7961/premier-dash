@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Products;
 
-use App\Domain\Legal\Rules\RecordAttribute;
-use App\Domain\Legal\Rules\RecordQuestion;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\Jurisdiction;
@@ -71,8 +69,9 @@ final readonly class ProductRequirements
      * @return array{
      *     researched: bool,
      *     requirements: list<array<string, mixed>>,
-     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>
-     * }
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>,
+     *     schemes: list<string>
+     * } `schemes` are the ways of classing a product that these rules name
      */
     public function of(ProductComplianceProfile $file, CarbonImmutable $asOf): array
     {
@@ -80,13 +79,15 @@ final readonly class ProductRequirements
 
         $file->loadMissing([
             'legalEntity', 'records', 'parties', 'siteCertificateCoverages', 'labels', 'safetyDocuments',
-            'importRestrictions', 'formulation.ingredients',
+            'importRestrictions', 'formulation.ingredients', 'classifications',
         ]);
 
         return [
             'researched' => $governing !== [] || $ambiguous !== [],
             'requirements' => array_map(fn (array $pair): array => $this->ask($file, $pair[0], $pair[1], $asOf), $governing),
             'ambiguous' => $ambiguous,
+            'schemes' => collect($governing)->flatMap(static fn (array $pair): array => ClassARuleReads::schemesNamedBy($pair[1]))
+                ->unique(static fn (string $scheme): string => mb_strtolower($scheme))->values()->all(),
         ];
     }
 
@@ -157,11 +158,7 @@ final readonly class ProductRequirements
     /** @return array<string, mixed> */
     private function ask(ProductComplianceProfile $file, LegalRule $rule, LegalRuleVersion $version, CarbonImmutable $asOf): array
     {
-        $asked = RecordQuestion::ask($version, [
-            RecordAttribute::CLASSIFICATION_SCHEME => $file->classification_scheme,
-            RecordAttribute::CLASSIFICATION_CODE => $file->classification_code,
-            RecordAttribute::PRODUCT_ROLE => $file->role,
-        ], $file->legalEntity, $asOf);
+        $asked = ClassARuleReads::ask($version, $file, $asOf);
 
         /** @var array<string, mixed> $outcome */
         $outcome = is_array($version->outcome) ? $version->outcome : [];

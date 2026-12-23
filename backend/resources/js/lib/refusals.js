@@ -60,6 +60,18 @@ export const reasonOf = (error, otherwise, field = null) =>
     (error?.status === undefined ? null : error.errors?.[field]?.[0] ?? error.message) || otherwise;
 
 /**
+ * What a form with a line under each of its fields shows of a refusal: the first sentence for every
+ * field the server named, or under `_` what it said about the whole, where it named none.
+ *
+ * @returns {Record<string, string>}
+ */
+export function linesOf(error) {
+    const lines = Object.entries(error?.errors ?? {}).map(([field, said]) => [field, [said].flat()[0]]).filter(([, said]) => said);
+
+    return lines.length > 0 ? Object.fromEntries(lines) : { _: error?.message ?? '' };
+}
+
+/**
  * Why each box of a form was not taken, by its key, and what is left to say about the whole of it.
  *
  * The server names the field after the reason (`missing:percentage`), or gives a line for each field.

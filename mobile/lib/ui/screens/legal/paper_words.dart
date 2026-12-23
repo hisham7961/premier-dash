@@ -48,10 +48,12 @@ class PaperWords {
   String clause(Strings strings, Object? key) =>
       labelOf(strings, mapOf(vocabulary['clause_labels'])['$key'], '$key');
 
-  /// A kind of paper that never ends has nothing to count, and is not told that it lacks a date.
+  /// A kind of paper that never ends has nothing to count, and is not told that it lacks a date. Nor
+  /// is the paper of a contract nobody signed.
   bool mayEnd(Json paper) =>
-      mapOf(paper['expiry'])['expires_on'] != null ||
-      listed('expirable_categories').contains('${paper['classification']}');
+      paper['state'] != 'draft' &&
+      (mapOf(paper['expiry'])['expires_on'] != null ||
+          listed('expirable_categories').contains('${paper['classification']}'));
 
   /// How near its end a paper is before the list says so.
   int get horizon => (vocabulary['default_expiry_window_days'] as num?)?.toInt() ?? 60;

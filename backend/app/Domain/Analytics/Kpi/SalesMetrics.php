@@ -23,26 +23,19 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class SalesMetrics
 {
-    public function __construct(private readonly MoneyAggregator $aggregator) {}
+    public function __construct(
+        private readonly MoneyAggregator $aggregator,
+        private readonly WhatWasRead $read,
+    ) {}
 
     /** The value of orders confirmed in the period, excluding tax. */
     public function confirmedOrderValue(MetricContext $context): Metric
     {
-        if (! $context->hasCompanies()) {
-            return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
+        if (($guard = $this->guard($context)) !== null) {
+            return $guard;
         }
 
-        if (! $context->can(Permissions::SALES_VIEW)) {
-            return Metric::unavailable(Unavailable::NOT_PERMITTED);
-        }
-
-        return $this->aggregator->sum(
-            $this->baseQuery($context),
-            $context->includeTax ? 'amount_total' : 'amount_untaxed',
-            'currency_code',
-            BusinessTime::local('date_order'),
-            $context->reportingCurrency,
-        );
+        return $this->summed($context, $this->baseQuery($context), $context->includeTax ? 'amount_total' : 'amount_untaxed');
     }
 
     /**
@@ -56,36 +49,24 @@ class SalesMetrics
      */
     public function confirmedOrderValueBoth(MetricContext $context): array
     {
-        if (! $context->hasCompanies()) {
-            $unavailable = Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
-
-            return ['excluding_tax' => $unavailable, 'including_tax' => $unavailable, 'tax' => $unavailable];
-        }
-
-        if (! $context->can(Permissions::SALES_VIEW)) {
-            $unavailable = Metric::unavailable(Unavailable::NOT_PERMITTED);
-
-            return ['excluding_tax' => $unavailable, 'including_tax' => $unavailable, 'tax' => $unavailable];
+        if (($guard = $this->guard($context)) !== null) {
+            return ['excluding_tax' => $guard, 'including_tax' => $guard, 'tax' => $guard];
         }
 
         return [
-            'excluding_tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_untaxed', 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
-            'including_tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_total', 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
-            'tax' => $this->aggregator->sum($this->baseQuery($context), 'amount_tax', 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
+            'excluding_tax' => $this->summed($context, $this->baseQuery($context), 'amount_untaxed'),
+            'including_tax' => $this->summed($context, $this->baseQuery($context), 'amount_total'),
+            'tax' => $this->summed($context, $this->baseQuery($context), 'amount_tax'),
         ];
     }
 
     public function confirmedOrderCount(MetricContext $context): Metric
     {
-        if (! $context->hasCompanies()) {
-            return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
+        if (($guard = $this->guard($context)) !== null) {
+            return $guard;
         }
 
-        if (! $context->can(Permissions::SALES_VIEW)) {
-            return Metric::unavailable(Unavailable::NOT_PERMITTED);
-        }
-
-        return Metric::ok($this->baseQuery($context)->count());
+        return $this->read->marked(Metric::ok($this->baseQuery($context)->count()), $context, WhatWasRead::ORDERS);
     }
 
     /**
@@ -121,18 +102,14 @@ class SalesMetrics
         return Metric::ok(
             $money->dividedBy((string) $count->value),
             ['order_count' => $count->value],
-        );
+        )->asSureAs($value, $count);
     }
 
     /** Quotations still open: pipeline, clearly separated from confirmed business. */
     public function openQuotationValue(MetricContext $context): Metric
     {
-        if (! $context->hasCompanies()) {
-            return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
-        }
-
-        if (! $context->can(Permissions::SALES_VIEW)) {
-            return Metric::unavailable(Unavailable::NOT_PERMITTED);
+        if (($guard = $this->guard($context)) !== null) {
+            return $guard;
         }
 
         $query = SalesOrder::query()
@@ -143,7 +120,7 @@ class SalesMetrics
             ->where('date_order', '>=', $context->range->utcStart())
             ->where('date_order', '<', $context->range->utcEndExclusive());
 
-        return $this->aggregator->sum($query, 'amount_untaxed', 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency);
+        return $this->summed($context, $query, 'amount_untaxed');
     }
 
     /**
@@ -157,13 +134,9 @@ class SalesMetrics
      */
     public function trend(MetricContext $context): array
     {
-        if (! $context->hasCompanies() || ! $context->can(Permissions::SALES_VIEW)) {
-            return [
-                'points' => [],
-                'total' => Metric::unavailable(
-                    $context->hasCompanies() ? Unavailable::NOT_PERMITTED : Unavailable::NO_COMPANY_IN_SCOPE,
-                ),
-            ];
+        // No line of zeros over orders nobody has read either.
+        if (($guard = $this->guard($context)) !== null) {
+            return ['points' => [], 'total' => $guard];
         }
 
         // Every rung the ladder can return, named. Letting quarter and year fall to `default`
@@ -210,7 +183,7 @@ class SalesMetrics
 
         return [
             'points' => $points,
-            'total' => $this->aggregator->fold($allRows, $context->reportingCurrency),
+            'total' => $this->read->marked($this->aggregator->fold($allRows, $context->reportingCurrency), $context, WhatWasRead::ORDERS),
             'granularity' => $granularity,
         ];
     }
@@ -253,6 +226,30 @@ class SalesMetrics
         }
 
         return $buckets;
+    }
+
+    /** Why there is no figure over the orders, or null where there is one. */
+    private function guard(MetricContext $context): ?Metric
+    {
+        return match (true) {
+            ! $context->hasCompanies() => Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE),
+            ! $context->can(Permissions::SALES_VIEW) => Metric::unavailable(Unavailable::NOT_PERMITTED),
+            default => $this->read->missing($context, WhatWasRead::ORDERS),
+        };
+    }
+
+    /**
+     * One amount of these orders in the reporting currency, each at the rate of its own day.
+     *
+     * @param  Builder<SalesOrder>  $orders
+     */
+    private function summed(MetricContext $context, Builder $orders, string $amount): Metric
+    {
+        return $this->read->marked(
+            $this->aggregator->sum($orders, $amount, 'currency_code', BusinessTime::local('date_order'), $context->reportingCurrency),
+            $context,
+            WhatWasRead::ORDERS,
+        );
     }
 
     /**

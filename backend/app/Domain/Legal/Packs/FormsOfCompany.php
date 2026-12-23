@@ -14,6 +14,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -92,6 +93,61 @@ final readonly class FormsOfCompany
         }
 
         return ['named' => $named, 'settled' => $found['ambiguous'] === []];
+    }
+
+    /**
+     * Every form that a rule on file describes, in force or still being written, with the country whose
+     * law it is. For whoever writes a rule that speaks of one: the two may well be written together.
+     *
+     * One that only an invented rule describes says so. No other rule than an invented one may name it.
+     *
+     * @return list<array{code: string, name: string, name_ar: string, country: string, is_invented: bool}>
+     */
+    public static function onFile(): array
+    {
+        $found = [];
+
+        $versions = LegalRuleVersion::query()
+            ->whereNotIn('status', [LegalRuleVersion::UNAVAILABLE, LegalRuleVersion::UNSUPPORTED])
+            ->whereHas('rule', static fn (Builder $rule) => $rule->where('kind', RuleOutcome::ENTITY_FORM))
+            ->with(['rule', 'packVersion.pack.jurisdiction'])
+            // The version in force names a form, and where none is, the latest one written.
+            ->orderByRaw('case when status = ? then 0 else 1 end', [LegalRuleVersion::ACTIVE])->orderByDesc('id')
+            ->get();
+
+        foreach ($versions as $version) {
+            $form = self::called($version->rule, $version) + [
+                'country' => mb_strtoupper((string) $version->packVersion?->pack?->jurisdiction?->country_code),
+                'is_invented' => $version->packVersion?->pack?->isSynthetic() ?? false,
+            ];
+            $key = $form['country'].'|'.$form['code'];
+
+            if ($form['code'] !== '' && $form['country'] !== '' && (! isset($found[$key]) || ($found[$key]['is_invented'] && ! $form['is_invented']))) {
+                $found[$key] = $form;
+            }
+        }
+
+        ksort($found);
+
+        return array_values($found);
+    }
+
+    /**
+     * What the rules on file call a form, for reading out a rule that names it by its code. Where the
+     * laws of two countries use one code for forms of two names, the code is what they agree on.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    public static function nameOf(string $code): ?array
+    {
+        return once(static function () use ($code): ?array {
+            $named = array_values(array_unique(array_map(
+                static fn (array $form): array => ['en' => $form['name'], 'ar' => $form['name_ar']],
+                array_filter(self::onFile(), static fn (array $form): bool => $form['code'] === $code),
+            ), SORT_REGULAR));
+
+            return count($named) === 1 ? $named[0] : null;
+        });
     }
 
     /**

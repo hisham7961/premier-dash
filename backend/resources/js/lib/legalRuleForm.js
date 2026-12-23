@@ -30,6 +30,58 @@ function unitFields(key, { label, offers, required, start, when = () => true }, 
 const NUMBERS = ['decimal', 'integer', 'years', 'period_days', 'day'];
 const WHOLE = ['integer', 'years', 'period_days', 'day', 'month'];
 
+/* What a percentage is a share of is asked for once. The answer says which field of the rule it is kept
+   in, and what it asks for beside it stands in braces: `taxable_profit:{from}-{to}:{currency}`. */
+
+const PART = /\{(\w+)\}/g;
+const asksFor = ({ sets }, part) => Object.values(sets).some((said) => said.includes(`{${part}}`));
+
+/** The answers that go with the tax and the unit already given. Words on record stay on offer, or they would be lost unseen. */
+const sharesFor = (answers, { tax, unit, share_words: words }) => answers.filter((one) => (!tax || !one.taxes || one.taxes.includes(tax))
+    && (!unit || !one.in || one.in === (unit === CURRENCY ? 'money' : unit) || (Boolean(words) && asksFor(one, 'words'))));
+
+const shareIn = (answers, values) => sharesFor(answers, values).find(({ code }) => code === values.share_of);
+
+function shareFields(field, answers, { t, locale }) {
+    const asks = (part) => (values) => { const one = shareIn(answers, values); return one !== undefined && asksFor(one, part); };
+
+    return [
+        { ...field, type: 'choice', options: (values) => offered(sharesFor(answers, values), locale) },
+        { key: 'share_from', type: 'number', label: t('legal.law.shareFrom'), required: true, when: asks('from') },
+        { key: 'share_to', type: 'number', label: t('legal.law.shareTo'), hint: t('legal.law.shareToHint'), when: asks('to') },
+        { key: 'share_currency', type: 'text', label: t('legal.place.currency'), hint: t('legal.place.currencyHint'), required: true, when: asks('currency') },
+        { key: 'share_words', type: 'text', label: t('legal.law.shareWords'), required: true, when: asks('words') },
+    ];
+}
+
+/** The parts of `said` where it is written the way `pattern` is, by name, or null. */
+function partsOf(pattern, said) {
+    const names = [...pattern.matchAll(PART)].map(([, name]) => name);
+    const shape = pattern.split(/\{\w+\}/).map((plain) => plain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*)');
+    const found = new RegExp(`^${shape}$`, 's').exec(said);
+
+    return found && Object.fromEntries(names.map((name, at) => [`share_${name}`, found[at + 1]]));
+}
+
+function shareHeld({ writes }, answers, outcome) {
+    const field = writes.find((one) => outcome[one]);
+    if (!field) return {};
+
+    for (const { code, sets, was } of answers) {
+        const parts = [sets, was].map((one) => (one?.[field] ? partsOf(one[field], outcome[field]) : null)).find(Boolean);
+        if (parts) return { share_of: code, ...parts };
+    }
+
+    return {};
+}
+
+function shareOf(answers, body) {
+    const sets = answers.find(({ code }) => code === body.share_of)?.sets ?? {};
+    const part = (_, name) => (name === 'currency' ? String(body.share_currency ?? '').toUpperCase() : body[`share_${name}`] ?? '');
+
+    return Object.fromEntries(Object.entries(sets).map(([field, pattern]) => [field, pattern.replace(PART, part)]));
+}
+
 /**
  * The boxes for what one kind of rule states where it applies.
  *
@@ -45,12 +97,12 @@ export function outcomeFields(kind, offers, rules, { t, locale }) {
         };
 
         if (type === 'unit') return unitFields(key, { label: field.label, offers, required }, { t, locale });
+        if (type === 'share_of') return shareFields(field, offers.lists[list], { t, locale });
         if (type === 'boolean') return [{ ...field, type: 'yes_no' }];
         if (type === 'month') return [{ ...field, type: 'choice', options: months(locale) }];
         if (type === 'rule_key') return [{ ...field, type: 'choice', options: rules.filter((rule) => rule.kind.code === 'due_date').map((rule) => ({ value: rule.key, label: said({ en: rule.title, ar: rule.title_ar }, locale) })) }];
         if (list === 'answers') return [{ ...field, type: 'choice', options: ({ question }) => offered(offers.answers[question], locale) }];
         if (list === 'demands') return [{ ...field, type: 'choice', options: ({ subject }) => offered(offers.demands[subject], locale) }];
-        if (list === 'taxable_base') return [{ ...field, type: 'choice', options: ({ tax }) => offered(offers.lists[list].filter(({ taxes }) => !tax || taxes.includes(tax)), locale) }];
         if (list) return [{ ...field, type: 'choice', options: offered(offers.lists[list], locale) }];
         if (NUMBERS.includes(type)) return [{ ...field, type: 'number' }];
         // A day is asked for beside an exchange rate that is of one day, and beside no other.
@@ -63,19 +115,25 @@ export function outcomeFields(kind, offers, rules, { t, locale }) {
 }
 
 /** What is on record, as those boxes show it. */
-export function outcomeHeld(kind, outcome = {}) {
-    return Object.assign({}, outcome, ...kind.fields.map(({ field, type }) => {
+export function outcomeHeld(kind, outcome, offers) {
+    return Object.assign({}, outcome, ...kind.fields.map(({ field, type, list, writes }) => {
         if (type === 'unit') return unitHeld(field, outcome[field]);
+        if (type === 'share_of') return shareHeld({ writes }, offers.lists[list], outcome);
 
         return outcome[field] !== undefined && WHOLE.includes(type) ? { [field]: String(outcome[field]) } : {};
     }));
 }
 
 /** And what they say, as the rule holds it. */
-export function outcomeOf(kind, body) {
+export function outcomeOf(kind, body, offers) {
     const outcome = {};
 
-    for (const { field, type } of kind.fields) {
+    for (const { field, type, list } of kind.fields) {
+        if (type === 'share_of') {
+            Object.assign(outcome, shareOf(offers.lists[list], body));
+            continue;
+        }
+
         const given = type === 'unit' ? unitOf(field, body) : body[field];
         if (given !== undefined && given !== null) outcome[field] = WHOLE.includes(type) && /^-?\d+$/.test(given) ? Number(given) : given;
         if (body[`${field}_ar`]) outcome[`${field}_ar`] = body[`${field}_ar`];
@@ -87,7 +145,7 @@ export function outcomeOf(kind, body) {
 /* ── What it looks at ──────────────────────────────────────────────────────────────────── */
 
 const recordOf = (offers, source, code) => (offers.records[source] ?? []).find((one) => one.code === code);
-const KEYS = { fact: 'fact_key', derived: 'derived_key', sale: 'sale_key', record: 'record_key' };
+const KEYS = { fact: 'fact_key', derived: 'derived_key', sale: 'sale_key', record: 'record_key', entity: 'entity_key' };
 
 /** What kind of answer it can give: a record says it itself, and a question put to somebody says what is wanted. */
 function typesOf(offers, { source, ...values }) {
@@ -100,10 +158,26 @@ function typesOf(offers, { source, ...values }) {
 const mayBeMany = (offers, { source, type, ...values }) => WORDS.includes(type)
     && (source === 'supplied' || (source === 'fact' && recordOf(offers, 'fact', values.fact_key)?.many === true));
 
-/** Whether it is a figure of one country, or of one state, which is nothing until somebody says which. */
-const names = (place, offers, { source, derived_key: figure }) => source === 'derived' && recordOf(offers, 'derived', figure)?.[place] === true;
+/** What is asked of the company itself says more: which registration, or where. */
+const ofTheCompany = (asks, offers, { source, entity_key: key }) => source === 'entity' && recordOf(offers, 'entity', key)?.[asks] === true;
+
+/** Whether it is of one country, or of one state, which is nothing until somebody says which. */
+const names = (place, offers, values) => (values.source === 'derived' && recordOf(offers, 'derived', values.derived_key)?.[place] === true)
+    || (ofTheCompany('somewhere', offers, values) && values.where === place);
 
 const stateOf = (offers, code) => offers.states.find((one) => one.code === code) ?? { code, en: code, ar: code };
+
+/** What was sold or bought can be kept to a part of it. The whole is said by naming none. */
+const ALL_OF_IT = 'all';
+const ONE_CATEGORY = 'category';
+const partsFor = (offers, { source, derived_key: key }) => (source === 'derived' ? recordOf(offers, 'derived', key)?.parts ?? [] : []);
+const isOfACategory = (offers, values) => values.of === ONE_CATEGORY && partsFor(offers, values).includes(ONE_CATEGORY);
+
+function partOptions(offers, values, { t, locale }) {
+    const parts = partsFor(offers, values);
+
+    return [{ value: ALL_OF_IT, label: t('legal.law.allOfIt') }, ...offered(offers.parts.filter(({ code }) => parts.includes(code)), locale)];
+}
 
 /** The states on record, each with the country it is in. */
 const stateOptions = (offers, locale) => offers.states.map((state) => ({ value: state.code, label: `${said(state, locale)} (${countryName(state.country, locale)})` }));
@@ -119,10 +193,14 @@ export function inputFields(offers, { t, locale }) {
     return [
         { key: 'source', type: 'choice', label: t('legal.law.takenFrom'), options: offered(offers.sources, locale), required: true },
         ...Object.keys(KEYS).map(from),
-        { key: 'label', type: 'both', label: t('legal.law.question'), hint: t('legal.law.questionHint'), required: true, when: ({ source }) => source === 'supplied' },
+        { key: 'label', type: 'both', label: t('legal.law.question'), hint: t('legal.law.questionHint'), required: 'english', when: ({ source }) => source === 'supplied' },
         { key: 'type', type: 'choice', label: t('legal.law.kindOfAnswer'), required: true, options: (values) => offered(typesOf(offers, values), locale), when: ({ source }) => ['fact', 'supplied'].includes(source) },
+        { key: 'registration', type: 'choice', label: t('legal.law.whichRegistration'), required: true, options: offered(offers.registrations, locale), when: (values) => ofTheCompany('registration', offers, values) },
+        { key: 'where', type: 'choice', label: t('legal.law.where'), required: true, options: offered(offers.wheres, locale), when: (values) => ofTheCompany('somewhere', offers, values) },
         { key: 'country', type: 'choice', label: t('legal.law.whichCountry'), required: true, options: countryOptions(locale), when: (values) => names('country', offers, values) },
         { key: 'state', type: 'choice', label: t('legal.law.whichState'), hint: t('legal.law.whichStateHint'), required: true, options: stateOptions(offers, locale), when: (values) => names('state', offers, values) },
+        { key: 'of', type: 'choice', label: t('legal.law.whichPart'), required: true, start: ALL_OF_IT, options: (values) => partOptions(offers, values, context), when: (values) => partsFor(offers, values).length > 0 },
+        { key: 'category', type: 'text', label: t('legal.law.whichCategory'), hint: t('legal.law.whichCategoryHint'), required: true, when: (values) => isOfACategory(offers, values) },
         { key: 'period', type: 'choice', label: t('legal.law.over'), required: true, options: offered(offers.windows, locale), when: (values) => values.source === 'derived' && recordOf(offers, 'derived', values.derived_key)?.over === true },
         ...unitFields('unit', { label: t('legal.law.countedIn'), offers, required: true, when: needsUnit }, context),
         { key: 'reads', type: 'choice', label: t('legal.law.howMany'), start: 'one', options: offered(offers.readings, locale), when: (values) => mayBeMany(offers, values) },
@@ -147,9 +225,13 @@ export function inputOf(offers, body) {
         [KEYS[source] ?? 'label']: KEYS[source] ? body[KEYS[source]] : body.label,
         label_ar: source === 'supplied' ? body.label_ar : undefined,
         unit,
+        registration: ofTheCompany('registration', offers, body) ? body.registration : undefined,
+        where: ofTheCompany('somewhere', offers, body) ? body.where : undefined,
         country: names('country', offers, body) ? body.country : undefined,
         state: names('state', offers, body) ? body.state : undefined,
-        period: source === 'derived' ? body.period : undefined,
+        of: partsFor(offers, body).includes(body.of) ? body.of : undefined,
+        category: isOfACategory(offers, body) ? body.category : undefined,
+        period: source === 'derived' && record?.over ? body.period : undefined,
         values: body.values?.length > 0 ? body.values : undefined,
         reads,
         order_unit: reads === 'ordered_set' ? unitOf('order_unit', body) : undefined,
@@ -158,12 +240,23 @@ export function inputOf(offers, body) {
 
 /** A name for it that no other has: the rule refers to it by this, and nobody reads it. */
 export function nameFor(input, taken) {
-    const words = input[KEYS[input.source]] ? [input[KEYS[input.source]], input.country, input.state, input.type].filter(Boolean).join('_') : input.label;
+    const words = input[KEYS[input.source]] ? [input[KEYS[input.source]], input.registration, input.where, input.country, input.state, input.of, input.type].filter(Boolean).join('_') : input.label;
     const plain = String(words).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^[^a-z]+|_+$/g, '').slice(0, 48) || 'answer';
     let name = plain.length < 2 ? `${plain}_1` : plain;
     for (let n = 2; taken.includes(name); n += 1) name = `${plain}_${n}`;
 
     return name;
+}
+
+/** The words of a menu, as they stand inside another sentence. */
+const amid = ({ en, ar }) => ({ en: en.charAt(0).toLowerCase() + en.slice(1), ar });
+
+/** The name of a figure with the part of it a rule keeps to. */
+function keptTo({ en, ar }, { of, category }, offers) {
+    const only = offers.parts.find(({ code }) => code === of)?.named ?? { en: of, ar: of };
+    const whole = (words) => words.replace(':category', () => category);
+
+    return { en: `${en}, ${whole(only.en)}`, ar: `${ar}، ${whole(only.ar)}` };
 }
 
 /** One of them as the server words it on the rule's own page. */
@@ -172,9 +265,12 @@ export function readOf(name, input, offers) {
     const record = recordOf(offers, input.source, input[KEYS[input.source]]);
     const typed = record?.types?.find(({ code }) => code === input.type) ?? record;
     const window = input.period ? find(offers.windows, input.period) : null;
-    const called = input.label ? { en: input.label, ar: input.label_ar || input.label } : typed ?? { en: name, ar: name };
-    const place = input.country ? { en: countryName(input.country, 'en'), ar: countryName(input.country, 'ar') } : input.state ? stateOf(offers, input.state) : null;
-    const label = place ? { en: `${called.en} (${place.en})`, ar: `${called.ar} (${place.ar})` } : called;
+    const called = input.label ? { en: input.label, ar: input.label_ar || input.label }
+        : input.registration ? find(offers.registrations, input.registration) : typed ?? { en: name, ar: name };
+    const place = input.country ? { en: countryName(input.country, 'en'), ar: countryName(input.country, 'ar') }
+        : input.state ? stateOf(offers, input.state) : input.where ? amid(find(offers.wheres, input.where)) : null;
+    const placed = place ? { en: `${called.en} (${place.en})`, ar: `${called.ar} (${place.ar})` } : called;
+    const label = input.of ? keptTo(placed, input, offers) : placed;
     const unitName = (unit) => (unit === undefined ? null : inMoney(unit) ? { en: unit.slice(9), ar: unit.slice(9) } : find(offers.units, unit));
 
     return {
@@ -187,7 +283,8 @@ export function readOf(name, input, offers) {
         unit_name: unitName(input.unit),
         order_unit: input.order_unit ?? null,
         order_unit_name: unitName(input.order_unit),
-        values: record?.values?.length > 0 ? record.values : (input.values ?? []).map((value) => ({ code: value, en: value, ar: value })),
+        values: input.entity_key === 'legal_form' ? offers.forms
+            : record?.values?.length > 0 ? record.values : (input.values ?? []).map((value) => ({ code: value, en: value, ar: value })),
         may_be_whole: input.source === 'supplied',
         is_protected: record?.protected === true,
     };

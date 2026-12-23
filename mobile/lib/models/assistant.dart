@@ -236,6 +236,7 @@ class Attachment {
     this.detail = '',
     this.warnings = const [],
     this.failure,
+    this.recognition,
   });
 
   final int id;
@@ -248,6 +249,10 @@ class Attachment {
 
   /// Why nothing was read, as a code.
   final String? failure;
+
+  /// Who recognised its words from a picture and how sure of each page, or null where they are the
+  /// file's own.
+  final Map<String, dynamic>? recognition;
 
   /// Whether anything was read out of it. A file that is not readable cannot be carried on
   /// a question: there would be nothing to carry.
@@ -293,6 +298,9 @@ class Attachment {
     detail: '${map['detail'] ?? ''}',
     warnings: ((map['warnings'] as List?) ?? const []).map((line) => '$line').toList(),
     failure: map['failure'] as String?,
+    recognition: map['recognition'] is Map
+        ? Map<String, dynamic>.from(map['recognition'] as Map)
+        : null,
   );
 }
 
@@ -313,8 +321,8 @@ class AttachmentLimits {
   final int perConversation;
   final int perQuestion;
 
-  /// Whether the server can read a scan. False here today, and the screen says so rather
-  /// than letting a reader upload a photograph of an invoice and wait for an answer.
+  /// Whether the server can read a photograph or a scan. Where it cannot, pictures are not among
+  /// [accepted], and one that is sent all the same is refused with the reason.
   final bool textRecognition;
 
   static const none = AttachmentLimits(

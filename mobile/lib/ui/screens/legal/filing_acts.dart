@@ -5,6 +5,7 @@ import 'dart:math' show max;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart' show ApiException;
 import '../../../core/formats.dart';
 import '../../../data/file_source.dart' show ChosenFile;
 import '../../../data/filings_repository.dart';
@@ -13,6 +14,7 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../state/legal_scope.dart' show ownBooks;
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -54,7 +56,10 @@ Json? _find(List<Json> rows, Object? id) =>
 /// narrows the next, and one that leaves nothing to choose is not asked for.
 Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options) {
   String said(String key, [Json? args]) => strings('legal.filing.open.$key', args);
-  final books = rowsOf(options['books']);
+  // The books an entity keeps by itself have no number, so the form chooses them by the one of nobody.
+  final books = [
+    for (final book in rowsOf(options['books'])) {...book, 'id': book['id'] ?? ownBooks},
+  ];
   // What is owed and has not been opened for every one of the books.
   final owed = [
     for (final duty in rowsOf(options['obligations']))
@@ -82,7 +87,9 @@ Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options
   List<Json> takers(Json answers) => rowsOf(duty(answers)?['authorities']);
   List<Json> forms(Json answers) => rowsOf(_find(takers(answers), answers['authority'])?['forms']);
   List<Json> left(Json answers) {
-    final taken = {for (final filing in rowsOf(duty(answers)?['filings'])) filing['company_id']};
+    final taken = {
+      for (final filing in rowsOf(duty(answers)?['filings'])) filing['company_id'] ?? ownBooks,
+    };
 
     return [
       for (final book in books)
@@ -147,7 +154,7 @@ Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options
             FormAsk.choice(
               'book',
               said('books'),
-              choices(left(answers), (row) => isolated('${row['name']}')),
+              choices(left(answers), (row) => called(row, 'name')),
               required: true,
             ),
           if (forms(answers).length > 1)
@@ -169,7 +176,10 @@ Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options
     send: (answers) => desk.filings.open({
       'legal_obligation_id': int.parse('${answers['duty']}'),
       'authority_id': int.parse('${answers['authority']}'),
-      'company_id': int.tryParse('${answers['book']}'),
+      'company_id': switch (int.parse('${answers['book']}')) {
+        ownBooks => null,
+        final company => company,
+      },
       if (answers['form'] != null) 'form_definition_id': int.parse('${answers['form']}'),
       if (duty(answers)?['period_from'] == null) ...{
         'period_from': answers['from'],
@@ -548,12 +558,28 @@ class FilingActs {
     send: (_, paper) => _api.addReceipt(idOf(submission['id']), paper!),
   );
 
-  /// What the authority answered, to the last filing it has not answered or to [submission].
+  /// Asking the authority's own system what became of one that was sent from here. That it was asked
+  /// is written on the filing whatever came of it, so the filing is read again either way.
+  RecordAct askAbout(Json submission) => RecordAct(_said('authorityPart.asking.ask'), () async {
+    final page = RecordPage.of(context);
+
+    try {
+      return await _api.askAbout(idOf(submission['id']));
+    } on ApiException {
+      if (page.mounted) await page.again();
+      rethrow;
+    }
+  });
+
+  /// What the authority answered, to the last filing it has not answered or to [submission]. Where
+  /// its system answered and this platform could take that for no decision, whoever read it says what
+  /// it means.
   RecordAct recordAnswer({Json? submission, bool primary = false}) {
     final about =
         submission ??
         rowsOf(one['submissions']).where((row) => row['outcome'] == null).firstOrNull ??
         const {};
+    final read = answerToRead(about) != null;
     String said(String key) => _said('authorityPart.outcome.$key');
     bool onPaper(Json answers) => answers['source'] == 'authority_evidence';
 
@@ -561,7 +587,7 @@ class FilingActs {
       said('record'),
       _said('paper.answer'),
       body: said('body'),
-      held: {'outcome_on': today, 'source': 'authority_evidence'},
+      held: {'outcome_on': today, 'source': read ? 'its_system' : 'authority_evidence'},
       asks: (answers) => [
         FormAsk.choice('outcome', said('label'), [
           for (final value in const ['accepted', 'rejected']) (value, said(value), null),
@@ -570,7 +596,7 @@ class FilingActs {
         if (answers['outcome'] == 'rejected')
           FormAsk.words('outcome_reason', said('reason'), required: true, lines: 3),
         FormAsk.choice('source', said('source'), [
-          for (final value in const ['authority_evidence', 'manual_entry'])
+          for (final value in [if (read) 'its_system', 'authority_evidence', 'manual_entry'])
             (value, said('from.$value'), null),
         ], required: true),
       ],
@@ -578,7 +604,7 @@ class FilingActs {
       send: (answers, paper) => _api.recordOutcome(idOf(about['id']), {
         'outcome': answers['outcome'],
         'outcome_on': answers['outcome_on'],
-        'source': answers['source'],
+        'source': answers['source'] == 'its_system' ? 'authority_evidence' : answers['source'],
         if (answers['outcome'] == 'rejected') 'outcome_reason': _filled(answers['outcome_reason']),
         'document_id': ?paper,
       }),

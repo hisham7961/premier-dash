@@ -9,7 +9,6 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Exchange\PublishedRates;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateTerms;
-use App\Domain\Money\AtOneDay;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\ExchangeRates;
 use App\Domain\Money\Money;
@@ -88,7 +87,14 @@ final readonly class LimitCurrency
             ? $version->loadMissing('packVersion.pack.jurisdiction')->packVersion?->pack?->jurisdiction : null;
         $rates = in_array($conversion, self::BY_THE_AUTHORITY, true) ? PublishedRates::of($place) : CurrencyConverter::make();
 
-        return new self(strtoupper(substr($unit, 9)), $conversion, $day, $day === null ? $rates : new AtOneDay($rates, $day), $place?->id);
+        return new self(strtoupper(substr($unit, 9)), $conversion, $day, $rates, $place?->id);
+    }
+
+    /** What the rule says of a period that ends on another day: a rate of its last day is then another one. */
+    public function endingOn(CarbonImmutable $day): self
+    {
+        return in_array($this->conversion, RateTerms::ON_THE_LAST_DAY, true)
+            ? new self($this->code, $this->conversion, $day, $this->rates, $this->publishedFor) : $this;
     }
 
     /** One name for every rule that says the same of it, for whoever keeps what was read. */

@@ -201,6 +201,7 @@ final class FilingWords
         'outcome_already_recorded' => ['The authority\'s answer to this is already on record.', 'رد الجهة على هذا مسجَّل من قبل.'],
         'rejection_without_a_reason' => ['Write down the reason the authority gave.', 'اكتب السبب الذي ذكرته الجهة.'],
         'evidence_not_named' => ['An answer recorded from the authority\'s own document names that document.', 'الرد المأخوذ من مستند الجهة يذكر ذلك المستند.'],
+        'its_system_said_otherwise' => ['The authority\'s system answered the opposite. If it has decided otherwise since, name the document that says so.', 'ردّ نظام الجهة بعكس ذلك. إن كانت الجهة قد غيّرت قرارها فاذكر المستند الذي يثبت ذلك.'],
 
         // Sending it from here.
         'sending_is_off' => ['Sending filings from this platform is switched off.', 'إرسال الإقرارات من هذه المنصة متوقف.'],
@@ -212,8 +213,13 @@ final class FilingWords
         'address_not_public' => ['The address on record is not one a public authority would use.', 'العنوان المسجَّل ليس مما تستخدمه جهة عامة.'],
         'no_connector' => ['This platform has no connection to that authority.', 'لا يوجد في هذه المنصة ربط بتلك الجهة.'],
         'no_answer' => ['The authority\'s system did not answer, so nobody knows whether it arrived. Ask the authority before trying again.', 'لم يردّ نظام الجهة، فلا يُعرف إن كان الإقرار قد وصل. اسأل الجهة قبل المحاولة من جديد.'],
+        'not_sent_from_here' => ['It was not sent from this platform, so there is no system to ask about it.', 'لم يُرسل من هذه المنصة، فلا يوجد نظام يُسأل عنه.'],
         'no_reference_to_ask_about' => ['The authority gave no number to ask about it by.', 'لم تعطِ الجهة رقماً يُستفسر به عنه.'],
-        'answer_not_understood' => ['The authority\'s system answered something this platform does not understand. Nothing was recorded.', 'ردّ نظام الجهة بما لا تفهمه هذه المنصة. ولم يُسجَّل شيء.'],
+        'asked_and_not_answered' => ['The authority\'s system did not answer. What became of the filing is still not known.', 'لم يردّ نظام الجهة، ولا يزال مصير الإقرار غير معروف.'],
+        'answer_not_understood' => [
+            'The authority\'s system answered something this platform cannot take for a decision. It is kept as it came, and no decision is recorded.',
+            'ردّ نظام الجهة بما لا يمكن لهذه المنصة أن تعدّه قراراً. حُفظ الرد كما ورد ولم يُسجَّل قرار.',
+        ],
         'sending_not_approved' => ['Nobody has approved sending this document.', 'لم يعتمد أحد إرسال هذا المستند.'],
         'invented_is_not_sent' => ['It is written on a form or in a taxonomy that was invented for trying the software. Nothing of that kind is sent to an authority.', 'أُعدّ على نموذج أو تصنيف مخترع لتجربة البرنامج، ولا يُرسل شيء من ذلك إلى جهة.'],
     ];

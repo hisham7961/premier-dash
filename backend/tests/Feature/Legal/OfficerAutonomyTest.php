@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Executives\ExecutiveReview;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\OfficerCycle;
 use App\Domain\Legal\Officer\OfficerRuns;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\OnBehalfOf;
+use App\Domain\Notifications\NotificationTypes;
 use App\Jobs\RunExecutiveReview;
 use App\Models\Approval;
 use App\Models\AuditLog;
+use App\Models\LegalExecutiveRun;
 use App\Models\LegalOfficerItem;
 use App\Models\LegalOfficerMandate;
 use App\Models\LegalOfficerProposal;
@@ -21,10 +24,12 @@ use App\Models\LegalOfficerStep;
 use App\Models\LegalOutwardAttempt;
 use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRule;
+use App\Models\Notification;
 use App\Models\Permission;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -212,6 +217,47 @@ final class OfficerAutonomyTest extends TestCase
         $this->runNow()->assertAccepted();
         self::assertSame(1, LegalOfficerProposal::query()->withoutGlobalScopes()->count());
         self::assertSame(0, LegalRule::query()->count());
+    }
+
+    /** By the clock and not because somebody asked, with the month's review of the executives in it. */
+    #[Test]
+    public function a_second_firing_for_the_same_turn_does_nothing_twice_and_tells_nobody_twice(): void
+    {
+        $entry = collect(app(Schedule::class)->events())
+            ->filter(static fn ($event): bool => str_contains((string) $event->command, 'premier:run-legal-officer'))->sole();
+        self::assertNotEmpty($entry->description);
+        self::assertSame([config('premier.business_timezone'), true, true], [$entry->timezone, $entry->withoutOverlapping, $entry->onOneServer]);
+
+        $this->leave([AutonomyCatalogue::PROPOSE_REMEDIES])->assertOk();
+        $this->travelTo(CarbonImmutable::parse('2026-06-16 06:08', 'Asia/Kuwait'));
+        $fire = function (): array {
+            $this->artisan('premier:run-legal-officer')->assertSuccessful();
+            $this->artisan('notifications:evaluate --type='.NotificationTypes::LEGAL_OFFICER)->assertSuccessful();
+
+            return [
+                LegalOfficerRun::query()->withoutGlobalScopes()->pluck('slot')->all(),
+                LegalOfficerProposal::query()->withoutGlobalScopes()->count(),
+                LegalExecutiveRun::query()->withoutGlobalScopes()->pluck('slot')->all(),
+                Notification::query()->withoutGlobalScopes()->where('type', NotificationTypes::LEGAL_OFFICER)->where('user_id', $this->owner->id)->count(),
+            ];
+        };
+
+        self::assertSame([['2026-06-16'], 1, ['month:2026-06'], 1], $fire());
+        self::assertSame([['2026-06-16'], 1, ['month:2026-06'], 1], $fire(), 'the second firing did something again');
+        Queue::assertPushed(RunExecutiveReview::class, 1);
+
+        // The queue may hand the same review out twice. It is carried out once.
+        $review = LegalExecutiveRun::query()->withoutGlobalScopes()->sole();
+
+        foreach ([1, 2] as $time) {
+            $this->app->forgetScopedInstances();
+            $this->app->call([new RunExecutiveReview((int) $review->legal_entity_id, (int) $review->id), 'handle']);
+            self::assertSame(1, AuditLog::query()->where('action', ExecutiveReview::THROUGH)->count(), 'handed out '.$time.' times');
+        }
+
+        // The next day is a turn of its own, in the same month.
+        $this->travelTo(CarbonImmutable::parse('2026-06-17 06:08', 'Asia/Kuwait'));
+        self::assertSame([['2026-06-16', '2026-06-17'], 1, ['month:2026-06'], 1], $fire());
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────────────

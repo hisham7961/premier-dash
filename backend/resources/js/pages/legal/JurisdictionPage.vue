@@ -20,6 +20,7 @@ import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
 import PublishedRates from '../../components/legal/law/PublishedRates.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import RowList from '../../components/legal/RowList.vue';
 import RulesOfPlace from '../../components/legal/law/RulesOfPlace.vue';
 import SourcesLookedFor from '../../components/legal/law/SourcesLookedFor.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -58,6 +59,13 @@ const above = computed(() => place.value?.lineage.slice(1) ?? []);
 
 const begun = computed(() => held.value.topics.filter((subject) => subject.standing.code !== 'nothing' || subject.waiting || subject.test_only));
 const untouched = computed(() => held.value.topics.filter((subject) => !begun.value.includes(subject)));
+/** Rules whose percentage is a share of something nobody here can read. */
+const unread = computed(() => held.value.topics.flatMap((subject) => subject.unread_shares.map((rule) => ({
+    key: rule.version_id,
+    name: asWritten(inLocale(rule, 'title', locale.value)),
+    to: { name: 'legal.rule', params: { version: rule.version_id } },
+    about: [said(subject.name, locale.value), t('legal.place.takenOn', { words: asWritten(rule.words) })],
+}))));
 const scope = computed(() => [
     t('legal.place.ofSubjects', { n: formatNumber(held.value.summary.of, { locale: locale.value }) }),
     held.value.summary.in_preparation > 0 && tn('legal.place.inPreparation', held.value.summary.in_preparation),
@@ -183,6 +191,10 @@ function done(answer) {
         <PageSection :title="t('legal.place.bySubject')" :framed="begun.length > 0">
           <SubjectTable v-if="begun.length > 0" :subjects="begun" />
           <NothingYet v-else :text="t('legal.place.nothingBegun')" />
+        </PageSection>
+
+        <PageSection v-if="unread.length > 0" :title="t('legal.place.unreadShares')" :subtitle="t('legal.place.unreadSharesNote')">
+          <RowList :rows="unread" />
         </PageSection>
 
         <PageSection v-if="untouched.length > 0" :title="t('legal.place.untouched')" :subtitle="t('legal.place.untouchedNote')">

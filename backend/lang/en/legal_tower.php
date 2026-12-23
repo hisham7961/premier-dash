@@ -63,6 +63,21 @@ return [
         'basis' => 'What approved rules would charge for the risks still open. Nobody has imposed it, and where only one of several penalties can apply only that one is counted.',
     ],
 
+    // What an amount is made of, part by part.
+    'made_of' => [
+        'collected' => 'Tax collected on sales',
+        'paid' => 'Tax paid on purchases, taken off',
+        'possible' => 'Possible penalty',
+        'imposed' => 'Penalty imposed or agreed',
+        'one_of_several' => 'One of several penalties',
+        'nobody_decided' => 'The law lets only one of these penalties apply, and nobody has decided which.',
+        'spent' => 'Spent on',
+        'falls_due' => 'Falls due on',
+        'found' => 'Found on',
+        'imposed_on' => 'Imposed on',
+        'a_projection' => 'These amounts were spent. The projection was worked out from them, and none of them is part of it.',
+    ],
+
     'licences' => [
         'none_on_record' => 'No licence, certificate or registration is on record. That does not show that none is needed.',
     ],
@@ -86,6 +101,7 @@ return [
         'no_books' => 'No company\'s books are linked to this legal entity.',
         'no_close_opened' => 'No close has been opened for a period that has ended.',
         'period_not_approved' => 'The close of :period has not been approved.',
+        'asked_by_an_adviser' => 'What :name, an adviser from outside, asked for',
     ],
 
     'coverage' => [
@@ -106,9 +122,11 @@ return [
     'attention' => [
         'duties_late' => '{1} One duty is past its day, and nothing shows it was met.|[2,*] :count duties are past their day, and nothing shows they were met.',
         'licences_expired' => '{1} One licence has run out.|[2,*] :count licences have run out.',
+        'product_papers_expired' => '{1} One registration or certificate of a product has run out.|[2,*] :count registrations and certificates of products have run out.',
         'cases_late' => '{1} One open case is past its next date.|[2,*] :count open cases are past their next date.',
         'risks_suspected' => '{1} One critical risk is suspected, and nobody has confirmed it or ruled it out.|[2,*] :count critical risks are suspected, and nobody has confirmed them or ruled them out.',
         'licences_due' => '{1} One licence runs out within :days days.|[2,*] :count licences run out within :days days.',
+        'product_papers_due' => '{1} One registration or certificate of a product runs out within :days days.|[2,*] :count registrations and certificates of products run out within :days days.',
         'changes' => '{1} One change in an official text waits for a decision.|[2,*] :count changes in official texts wait for a decision.',
         'pages_unread' => '{1} One official page no longer reads as it did, and nobody has looked at it.|[2,*] :count official pages no longer read as they did, and nobody has looked at them.',
         'cross_border' => '{1} One question about business across borders has to be settled.|[2,*] :count questions about business across borders have to be settled.',
@@ -121,9 +139,11 @@ return [
             'breaches' => 'confirmed breaches',
             'duties_late' => 'duties past their day',
             'licences_expired' => 'licences that have run out',
+            'product_papers_expired' => 'registrations of products that have run out',
             'cases_late' => 'cases past their next date',
             'risks_suspected' => 'suspected critical risks',
             'licences_due' => 'licences about to run out',
+            'product_papers_due' => 'registrations of products about to run out',
             'changes' => 'changes in official texts to decide',
             'pages_unread' => 'official pages to look at again',
             'cross_border' => 'questions about business across borders',

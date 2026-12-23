@@ -18,8 +18,10 @@ import 'compliance_pieces.dart' show FactRow, StateChip;
 import 'dated_records.dart' show periodOf;
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'product_case_parts.dart' show CaseWork;
 import 'product_file_acts.dart';
 import 'product_markets_screen.dart';
+import 'product_trade.dart';
 
 class ProductFileScreen extends StatelessWidget {
   const ProductFileScreen({super.key, required this.auth, required this.filters, required this.id});
@@ -66,9 +68,18 @@ class ProductFileScreen extends StatelessWidget {
                 title: strings('legal.products.file.limitKind.${limit['kind']}'),
                 lines: [named(inLanguage(strings, limit['summary'], limit['summary_ar']))],
               ),
+          ?soldHere(context, file),
           _Standing(file, acts: acts),
-          _Asks(file),
+          _Asks(file, acts: acts),
+          if (acts.mayAssign || rowsOf(file['tasks']).isNotEmpty)
+            CaseWork(
+              strings('legal.products.file.work'),
+              rowsOf(file['tasks']),
+              auth: auth,
+              add: acts.mayAssign ? acts.assign : null,
+            ),
           FoldedParts([
+            _classes(context, file, acts),
             _papers(context, file, acts),
             _people(context, file, acts),
             if (rowsOf(mapOf(file['site_certification'])['certificates']).isNotEmpty ||
@@ -108,7 +119,10 @@ class _Standing extends StatelessWidget {
     final theme = Theme.of(context);
     final status = mapOf(file['status']);
     final research = mapOf(file['research']);
-    final held = mapOrNull(file['classification']);
+    final classes = [
+      for (final row in rowsOf(file['classifications']))
+        if (row['standing'] == 'now') isolated('${row['scheme']} ${row['code']}'),
+    ];
     final answer = 'legal.products.file.selling.${file['supports_selling']}';
     final open = (mapOf(file['requirements'])['outstanding'] as num?)?.toInt() ?? 0;
     final holder = file['parties_withheld'] == true && status['holder_is_recorded'] == true
@@ -137,13 +151,8 @@ class _Standing extends StatelessWidget {
           Fact(said('until'), formatsOf(context).date(on)),
         Fact(
           said('class'),
-          held == null
-              ? strings('legal.shared.notRecorded')
-              : isolated('${held['scheme']} ${held['code']}'),
-          quiet: held == null,
-          note: held?['source'] == null
-              ? null
-              : strings('legal.products.file.classSource', {'source': named(held!['source'])}),
+          classes.isEmpty ? strings('legal.shared.notRecorded') : together(strings, classes),
+          quiet: classes.isEmpty,
         ),
         Fact(
           said('research'),
@@ -153,6 +162,7 @@ class _Standing extends StatelessWidget {
             null => null,
           },
         ),
+        ...tradeFacts(context, file),
         ActRow([if (acts.mayWrite) RecordAct.asking(said('updateResearch'), acts.research)]),
       ],
     );
@@ -162,9 +172,24 @@ class _Standing extends StatelessWidget {
 /// What the approved rules of this market ask of the product, and what its file shows for each: what
 /// is still open first.
 class _Asks extends StatelessWidget {
-  const _Asks(this.file);
+  const _Asks(this.file, {required this.acts});
 
   final Json file;
+  final ProductFileActs acts;
+
+  /// Somebody is asked to see to it. What it is and what was found are proposed.
+  Widget _assign(Strings strings, Json ask) {
+    final title = [
+      ?inLanguage(strings, ask['title'], ask['title_ar']),
+      ?asksAbout(strings, ask),
+    ].join(': ');
+    final found = [
+      ?inLanguage(strings, ask['finding_text'], ask['finding_text_ar']),
+      ...whyOpen(strings, ask),
+    ].join(' ');
+
+    return acts.assign({'title': asTyped(title), 'detail': asTyped(found)});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -193,8 +218,21 @@ class _Asks extends StatelessWidget {
               lines: [
                 asksAbout(strings, ask),
                 inLanguage(strings, ask['finding_text'], ask['finding_text_ar']),
+                ...whyOpen(strings, ask),
+              ],
+              children: [
+                if (acts.mayAssign && isOpen(ask))
+                  ActRow([
+                    RecordAct.asking(
+                      strings('legal.products.file.assign'),
+                      () => _assign(strings, ask),
+                      quiet: true,
+                    ),
+                  ]),
               ],
             ),
+        for (final scheme in schemesWithoutAClass(file))
+          NothingYet(strings('legal.products.file.classAsked', {'scheme': named(scheme)})),
         for (final rule in rowsOf(asks['ambiguous']))
           NothingYet(strings('legal.products.file.contested', {'rules': named(rule['rule_key'])})),
       ],
@@ -203,6 +241,10 @@ class _Asks extends StatelessWidget {
 }
 
 typedef _Part = ({String title, String? said, List<Widget> children});
+
+/// What of these somebody can be asked to renew, by its number, each with its day.
+Map<int, Json> _endsOf(Json file, String what, ProductFileActs acts) =>
+    acts.mayAssign ? endingSoon(file, what) : const {};
 
 List<Widget> _divided(List<Widget> rows) => [
   for (final (index, row) in rows.indexed) ...[if (index > 0) const Divider(), row],
@@ -238,11 +280,67 @@ class _Row extends StatelessWidget {
   }
 }
 
+/// How the market classes it, one class for each scheme on any day. What it was before stays, and so
+/// does a class recorded by mistake, with what became of it in place of its days.
+_Part _classes(BuildContext context, Json file, ProductFileActs acts) {
+  final strings = Strings.of(context);
+  final classes = rowsOf(file['classifications']);
+  String said(String key) => strings('legal.products.file.$key');
+
+  Widget one(Json row) {
+    final counts = row['standing'] != 'put_right' && row['standing'] != 'taken_back';
+    final since = switch (periodOf(context, row)) {
+      '' => '${said('holds')}: ${strings('legal.shared.notRecorded')}',
+      final period => period,
+    };
+
+    return _Row(
+      title: isolated('${row['scheme']} ${row['code']}'),
+      lines: [
+        if (counts)
+          since
+        else if (row['standing'] == 'put_right')
+          said('classPutRight')
+        else if (row['taken_back_because'] == null)
+          said('classTaken')
+        else
+          strings('legal.products.file.classTakenBecause', {
+            'why': named(row['taken_back_because']),
+          }),
+        if (row['source'] != null) '${said('readIn')}: ${named(row['source'])}',
+      ],
+      children: [
+        ActRow([
+          if (acts.mayWrite && counts)
+            RecordAct.asking(
+              strings('legal.shared.correct'),
+              () => acts.correctClass(row),
+              quiet: true,
+            ),
+          if (acts.mayWrite && counts && row['effective_to'] == null)
+            RecordAct.asking(strings('legal.shared.end'), () => acts.endClass(row), quiet: true),
+        ]),
+      ],
+    );
+  }
+
+  return (
+    title: said('classes'),
+    said: recorded(strings, classes.length),
+    children: [
+      if (classes.isEmpty) ProseText(said('classesNone')),
+      ..._divided([for (final row in classes) one(row)]),
+      ActRow([if (acts.mayWrite) RecordAct.asking(said('addClass'), acts.addClass)]),
+    ],
+  );
+}
+
 /// The registrations, licences and certificates kept for it here.
 _Part _papers(BuildContext context, Json file, ProductFileActs acts) {
   final strings = Strings.of(context);
   final formats = formatsOf(context);
   final papers = rowsOf(file['documents']);
+  final ends = _endsOf(file, 'document', acts);
   String said(String key) => strings('legal.products.file.$key');
 
   Widget paper(Json row) {
@@ -274,6 +372,12 @@ _Part _papers(BuildContext context, Json file, ProductFileActs acts) {
         ActRow([
           if (acts.mayWrite)
             RecordAct.asking(said('changePaper'), () => acts.changePaper(row), quiet: true),
+          if (ends[row['id']] case final end?)
+            RecordAct.asking(
+              said('assignRenewal'),
+              () => acts.renew(end, row['number']),
+              quiet: true,
+            ),
         ]),
       ],
     );
@@ -294,6 +398,7 @@ _Part _papers(BuildContext context, Json file, ProductFileActs acts) {
 _Part _people(BuildContext context, Json file, ProductFileActs acts) {
   final strings = Strings.of(context);
   final held = rowsOf(file['parties']);
+  final ends = _endsOf(file, 'party', acts);
   String said(String key) => strings('legal.products.file.$key');
 
   Widget person(Json row) {
@@ -314,6 +419,8 @@ _Part _people(BuildContext context, Json file, ProductFileActs acts) {
         ActRow([
           if (acts.mayWrite && row['in_force'] == true && row['effective_to'] == null)
             RecordAct.asking(said('endRole'), () => acts.endRole(row), quiet: true),
+          if (ends[row['id']] case final end?)
+            RecordAct.asking(said('assignRenewal'), () => acts.renew(end), quiet: true),
         ]),
       ],
     );
@@ -341,6 +448,7 @@ _Part _siteCertificates(BuildContext context, Json file, ProductFileActs acts) {
   final formats = formatsOf(context);
   final site = mapOf(file['site_certification']);
   final certificates = rowsOf(site['certificates']);
+  final ends = _endsOf(file, 'site_certificate', acts);
   String said(String key) => strings('legal.products.file.$key');
 
   return (
@@ -370,6 +478,16 @@ _Part _siteCertificates(BuildContext context, Json file, ProductFileActs acts) {
                 },
               ]),
               if (row['note'] != null) '${said('whatWasRead')}: ${named(row['note'])}',
+            ],
+            children: [
+              if (ends[row['id']] case final end?)
+                ActRow([
+                  RecordAct.asking(
+                    said('assignRenewal'),
+                    () => acts.renew(end, row['number']),
+                    quiet: true,
+                  ),
+                ]),
             ],
           ),
       ]),
@@ -503,6 +621,7 @@ _Part _safety(BuildContext context, Json file, ProductFileActs acts) {
   final strings = Strings.of(context);
   final formats = formatsOf(context);
   final kinds = safetyInOrder(file['safety']);
+  final ends = _endsOf(file, 'safety_document', acts);
   String said(String key) => strings('legal.products.file.$key');
 
   return (
@@ -535,6 +654,12 @@ _Part _safety(BuildContext context, Json file, ProductFileActs acts) {
                 strings('legal.products.file.nextReview', {
                   'on': formats.date('${row['review_due_on']}'),
                 }),
+            ],
+            children: [
+              if (ends[row['document_id']] case final end?)
+                ActRow([
+                  RecordAct.asking(said('assignReview'), () => acts.renew(end), quiet: true),
+                ]),
             ],
           ),
       ]),

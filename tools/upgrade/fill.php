@@ -5,12 +5,12 @@ declare(strict_types=1);
 /**
  * Put invented records into every table that has none, so that a migration meets some.
  *
- *   php tools/upgrade/fill.php DATABASE
+ *   php tools/upgrade/fill.php DATABASE [SEED]      another number fills it with other records
  *
  * A migration that runs over empty tables has shown little: what stops one is a record. These obey the
  * database and nothing else. Its types, keys and checks are read from it, a record is tried, and where the
  * database refuses it, what the refusal is about is changed and the rest stays. So they mean nothing, and
- * nobody is meant to look at them. The same database is filled the same way each time.
+ * nobody is meant to look at them. The same database and the same number give the same records.
  *
  * It ends by naming the tables no record was found for, because those the rehearsal says nothing about.
  */
@@ -93,10 +93,13 @@ $plain = static function (string $table, string $name, array $c) use (&$number, 
         in_array($c['data_type'], ['json', 'jsonb', 'ARRAY'], true) => '{}',
         $c['data_type'] === 'uuid' => sprintf('%08x-0000-4000-8000-%012x', $number, $number),
         $c['data_type'] === 'inet' => '127.0.0.1',
+        // A rate is one of two currencies.
+        $name === 'of_currency' => 'USD',
         str_contains($name, 'currency') => 'KWD',
         in_array($name, ['country_code', 'jurisdiction_code', 'jurisdiction'], true) => 'KW',
         preg_match('/hash|sha256|digest|fingerprint/', $name) === 1 => hash('sha256', (string) $number),
         str_contains($name, 'email') => "invented{$number}@example.test",
+        $name === 'address' => "https://example.test/{$number}",
         default => "invented_{$number}",
     });
 };

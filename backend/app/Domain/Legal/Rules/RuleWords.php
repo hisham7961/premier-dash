@@ -9,7 +9,6 @@ use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Simulation\SuppositionName;
-use App\Domain\Legal\Tax\ProfitBand;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Worded;
@@ -228,6 +227,12 @@ final class RuleWords
             return self::say('record.'.$key);
         }
 
+        $asked = EntityAttribute::called($spec);
+
+        if ($asked !== null) {
+            return $asked;
+        }
+
         $called = FigureName::read($spec);
 
         if ($called !== null) {
@@ -400,11 +405,12 @@ final class RuleWords
      * What a rule gives, part by part.
      *
      * @param  array<string, mixed>  $outcome
-     * @return list<array{field: string, label: array{en: string, ar: string}, value: array{en: string, ar: string}, rule_key?: string}>
+     * @return list<array{field: string, label: array{en: string, ar: string}, value: array{en: string, ar: string}, rule_key?: string, note?: array{en: string, ar: string}}>
      */
     public static function outcome(string $kind, array $outcome): array
     {
         $fields = RuleOutcome::fieldsFor($kind);
+        $unread = ShareOf::unread($kind, $outcome) !== null;
         $figures = array_intersect(self::COUNTED_IN_THE_UNIT, array_keys(array_filter($outcome, static fn (mixed $value): bool => $value !== null)));
         $said = [];
 
@@ -420,6 +426,7 @@ final class RuleWords
                 'label' => self::field($field, (string) $declared['type']),
                 'value' => self::part($field, (string) $declared['type'], $value, $outcome),
                 ...($declared['type'] === 'rule_key' ? ['rule_key' => (string) $value] : []),
+                ...($declared['type'] === 'rate_share' && $unread ? ['note' => self::say('share.unread')] : []),
             ];
         }
 
@@ -450,10 +457,6 @@ final class RuleWords
             return self::figure($value, 'percent');
         }
 
-        if ($field === 'basis' && ProfitBand::isNamedIn($value) && ($band = ProfitBand::read($value)) !== null) {
-            return ['en' => ucfirst($band->inWords()[0]), 'ar' => $band->inWords()[1]];
-        }
-
         // The same words in the other language, where the rule carries both.
         if (is_string($outcome[$field.'_ar'] ?? null)) {
             return ['en' => (string) $value, 'ar' => $outcome[$field.'_ar']];
@@ -482,6 +485,9 @@ final class RuleWords
             'division_moment' => self::say('division_moment.'.$value),
             'relief_method', 'credit_limit', 'income_counted', 'limited_for' => self::say($type.'.'.$value),
             'taxable_base' => ['en' => ucfirst(RateTerms::nameOf((string) $value)[0]), 'ar' => RateTerms::nameOf((string) $value)[1]],
+            'rate_share', 'penalty_share' => ($name = ShareOf::nameOf($value, $type === 'rate_share' ? RuleOutcome::RATE : RuleOutcome::PENALTY)) === null
+                ? self::same($value)
+                : ['en' => ucfirst($name[0]), 'ar' => $name[1]],
             'tax_type' => RuleCitation::taxes()[$value] ?? self::same($value),
             'derived_key' => FigureName::ofTheLaw((string) $value) ?? self::same($value),
             'month' => self::month((int) $value),

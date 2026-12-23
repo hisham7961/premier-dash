@@ -12,12 +12,15 @@ import DeclaredForm from '../../components/legal/compliance/DeclaredForm.vue';
 import DeclaredValue from '../../components/legal/compliance/DeclaredValue.vue';
 import EntryDates from '../../components/legal/compliance/EntryDates.vue';
 import EvidenceList from '../../components/legal/compliance/EvidenceList.vue';
+import ItsDraft from '../../components/legal/contracts/ItsDraft.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListedMark from '../../components/legal/compliance/ListedMark.vue';
 import NoticeList from '../../components/legal/compliance/NoticeList.vue';
 import PageSection from '../../components/PageSection.vue';
 import QuoteText from '../../components/legal/QuoteText.vue';
 import ReadInItsPaper from '../../components/legal/compliance/ReadInItsPaper.vue';
 import RecordDeadlines from '../../components/legal/compliance/RecordDeadlines.vue';
+import RunRows from '../../components/legal/compliance/RunRows.vue';
 import RequirementGroups from '../../components/legal/compliance/RequirementGroups.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import StatusChip from '../../components/StatusChip.vue';
@@ -27,6 +30,7 @@ import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useStepsAbout } from '../../components/legal/compliance/useStepsAbout.js';
 import { entryName, quoted, recordPlace, referenceOf, said, toneOf, wordFor } from '../../lib/compliance.js';
 import { decisionFields, entryFields, entryHeld, entryPayload, evidenceFields, reviewFields } from '../../lib/complianceForms.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
@@ -123,6 +127,7 @@ const askReview = () => actions.ask({
     save: (values) => api.askForReview(entityId.value, subject.value, values),
     saveLabel: t('legal.compliance.review.ask'),
 });
+const { shown, begin } = useStepsAbout(actions, entityId, () => ({ compliance_record_id: record.value.id }));
 const attach = () => actions.ask({
     title: t('legal.compliance.evidence.add'),
     note: t('legal.compliance.evidence.onFile'),
@@ -157,12 +162,14 @@ const addUnder = (child) => actions.ask({
         </p>
         <EntryDates :record="record" :kind="kind" />
         <ul v-if="wrong.length > 0" class="wrong"><li v-for="sentence in wrong" :key="sentence">{{ sentence }}</li></ul>
+        <ListedMark v-for="mark in record.listed ?? []" :key="mark.name" :mark="mark" :name="mark.name" :entity="entityId" />
         <p v-if="mayWrite" class="do">
           <UiButton v-if="record.may.confirm" size="sm" variant="primary" :loading="busy === 'confirm'" @click="confirm">{{ t('legal.compliance.entry.confirm') }}</UiButton>
           <UiButton v-if="record.may.ask_for_decision" size="sm" variant="primary" @click="askDecision">{{ t('legal.compliance.decision.ask') }}</UiButton>
           <UiButton v-if="record.may.revise" size="sm" @click="revise">{{ t('legal.compliance.revise') }}</UiButton>
           <UiButton v-if="record.may.supersede" size="sm" @click="replace()">{{ t('legal.compliance.entry.newVersion') }}</UiButton>
           <UiButton v-if="!isAsked" size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
+          <UiButton v-if="record.standing !== 'ended'" size="sm" @click="begin">{{ t('legal.compliance.workflow.begin') }}</UiButton>
           <UiButton v-for="status in record.may.move_to" :key="status" size="sm" variant="ghost" :loading="busy === `move-${status}`" @click="move(status)">
             {{ t('legal.compliance.entry.markAs', { status: wordFor(kind.statuses, status, locale) }) }}
           </UiButton>
@@ -171,6 +178,10 @@ const addUnder = (child) => actions.ask({
 
       <PageSection v-if="record.work.length > 0" :title="t('legal.workOn.title')">
         <WorkOn :work="record.work" @changed="answer.load()" />
+      </PageSection>
+
+      <PageSection v-if="record.runs.length > 0" :title="t('legal.compliance.workflow.about')">
+        <RunRows v-model:shown="shown" :runs="record.runs" :entity="entityId" :actions="actions" :version="version" />
       </PageSection>
 
       <PageSection v-if="record.deadlines.length > 0" :title="t('legal.compliance.deadline.title')">
@@ -206,6 +217,8 @@ const addUnder = (child) => actions.ask({
           <div v-for="[label, words] in about" :key="label"><dt>{{ label }}</dt><dd>{{ words }}</dd></div>
         </dl>
       </PageSection>
+
+      <ItsDraft v-if="record.kind === 'contract'" :key="record.id" :record="record" :entity="entityId" />
 
       <ReadInItsPaper v-if="record.from_its_paper" :record="record" :entity="entityId" :workspace="workspace" :actions="actions" @replace="replace" />
 

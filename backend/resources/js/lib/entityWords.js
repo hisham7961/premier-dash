@@ -72,6 +72,7 @@ const BESIDE = {
     certificate: ['number'],
     director: ['role'],
     employee_count: ['jurisdiction_code'],
+    has_none: ['jurisdiction_code', 'country', 'where'],
     licence: ['number'],
     licensed_activity: ['classification', 'code'],
     market: ['channel'],
@@ -129,11 +130,16 @@ export function standingOf(record, { t, tn, today, day = null }) {
         : { label: t('legal.record.notChecked'), tone: 'neutral' };
 }
 
-const paperOf = (paper, { t, locale }) => {
+/** What a paper on file is called, or that its title is withheld. */
+export const paperName = (paper, { t, locale }) => {
     if (!paper) return null;
 
     return paper.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale, paper.title, paper.title_ar);
 };
+
+/** A registration in a few words: what it is and its number, or that more is not for this reader. */
+export const registrationName = (row, { t, locale }) => [nameOf(row.kind_name, locale), row.masked ? t('legal.shared.withheld') : nameIn(row.number)]
+    .filter(Boolean).join(' ');
 
 /** Who did something, and when. */
 const byWhom = (name, at, { t, locale }) => {
@@ -149,10 +155,14 @@ export function behind(record, { t, locale }) {
         { key: 'recorded', label: t('legal.record.writtenDown'), value: byWhom(record.recorded_by, record.recorded_at, { t, locale }), sentence: true },
         { key: 'checked', label: t('legal.record.checkedBy'), value: byWhom(record.verified_by, record.verified_at, { t, locale }), sentence: true },
         { key: 'source', label: t('legal.record.source'), value: record.source_note_masked ? t('legal.record.noteWithheld') : record.source_note },
-        { key: 'paper', label: t('legal.record.paper'), value: paperOf(record.evidence, { t, locale }) },
+        { key: 'paper', label: t('legal.record.paper'), value: paperName(record.evidence, { t, locale }) },
         { key: 'closing', label: t('legal.record.whyOver'), value: record.closing_note_masked ? t('legal.record.noteWithheld') : record.closing_note },
     ];
 }
+
+/** On an earlier day it is said only where it was known by then. */
+const knownToBeListed = (fact, { day = null }) => Boolean(fact.listed)
+    && (day ? Boolean(fact.listed.confirmed_at) && fact.listed.confirmed_at.slice(0, 10) <= day : fact.state === 'in_force');
 
 /**
  * One fact as a row that opens.
@@ -170,7 +180,11 @@ export function factRow(fact, kind, words) {
         return field ? valueText(field, value[key], { value, names: fact.names, locale, t: words.t }) : null;
     };
     const [first] = kind.fields;
-    const { label, tone } = standingOf(fact, words);
+    // Somebody confirmed the party to be on a sanctions list: said before anything else about it.
+    const isListed = knownToBeListed(fact, words);
+    const { label, tone } = isListed
+        ? { label: words.t('legal.compliance.listed.is'), tone: 'danger' }
+        : standingOf(fact, words);
     const name = fact.masked && isWithheld(value[first.key])
         ? words.t(first.type === 'text' ? 'legal.record.nameWithheld' : 'legal.shared.withheld')
         : nameOfFact(kind, value, said, words) ?? '';
@@ -188,11 +202,14 @@ export function factRow(fact, kind, words) {
         aside: fact.masked && isWithheld(beside) ? null : beside,
         state: label,
         tone,
+        open: isListed,
         record: fact,
         facts: [
             // The row is already called by its first field, or says that it is withheld.
-            ...kind.fields.filter(({ key }) => !again(key) && (key !== first.key || (said(key) !== name && !isWithheld(value[key]))))
-                .map((field) => ({ key: field.key, label: nameOf(field, locale), value: said(field.key) })),
+            ...(fact.withheld_because
+                ? [{ key: 'why', label: words.t('legal.shared.withheld'), value: saidIn(fact.withheld_because, locale), sentence: true }]
+                : kind.fields.filter(({ key }) => !again(key) && (key !== first.key || (said(key) !== name && !isWithheld(value[key]))))
+                    .map((field) => ({ key: field.key, label: nameOf(field, locale), value: said(field.key) }))),
             ...behind(fact, words),
         ],
     };
@@ -335,7 +352,7 @@ export function changeRow(change, { t, tn, locale }) {
             })),
             { key: 'recorded', label: t('legal.record.writtenDown'), value: byWhom(change.recorded_by, change.recorded_at, { t, locale }), sentence: true },
             { key: 'why', label: t('legal.changes.why'), value: change.source_note_masked ? t('legal.record.noteWithheld') : change.source_note },
-            { key: 'paper', label: t('legal.record.paper'), value: paperOf(change.evidence, { t, locale }) },
+            { key: 'paper', label: t('legal.record.paper'), value: paperName(change.evidence, { t, locale }) },
         ],
     };
 }

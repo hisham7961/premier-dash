@@ -35,14 +35,21 @@ final class WantsAttention
         $suspected = array_column($figures['critical_legal_risks']->meta['suspected_by_company'] ?? [], 'count', 'id');
         $at = static fn (string $page): Closure => static fn (array $company): string => (string) RecordPage::of($page, $company['id']);
         $licencesAt = static fn (array $company): string => (string) RecordPage::of(RecordPage::PAGES[LegalEntity::class].$company['id'].'/activities', $company['id']);
+        // A company's own papers and those of its products are put right in two places. With none of a kind
+        // on record nothing is said of it: that nobody recorded one does not say that none has run out.
+        $papers = static fn (string $whose, string $which): ?Metric => ($licences->meta[$whose]['on_record'] ?? 0) > 0 ? self::counting($licences, $which, $whose) : null;
+        $soon = ['days' => $licences->meta['window_days'] ?? 0];
         $waiting = $changes->isAvailable() ? (int) $changes->value : 0;
 
         $found = [
             self::row('duties_late', self::LATE, $figures['obligations_overdue'], self::among(
                 $companies, static fn (array $company): int => $company['duties']['overdue'], static fn (array $company): string => $company['duties']['links']['overdue'],
             )),
-            self::row('licences_expired', self::LATE, self::counting($licences, 'expired'), self::among(
-                $companies, static fn (array $company): int => $company['licences']['expired'] ?? 0, $licencesAt,
+            self::row('licences_expired', self::LATE, $papers('own', 'expired'), self::among(
+                $companies, static fn (array $company): int => $company['licences']['own']['expired'] ?? 0, $licencesAt,
+            )),
+            self::row('product_papers_expired', self::LATE, $papers('of_products', 'expired'), self::among(
+                $companies, static fn (array $company): int => $company['licences']['of_products']['expired'] ?? 0, $at('/legal/products'),
             )),
             self::row('cases_late', self::LATE, self::counting($figures['cases_open'], 'late'), self::among(
                 $companies, static fn (array $company): int => $company['cases']['late'] ?? 0, $at('/legal/cases?passed=1'),
@@ -50,9 +57,12 @@ final class WantsAttention
             self::row('risks_suspected', self::LATE, self::counting($figures['critical_legal_risks'], 'modelled'), self::among(
                 $companies, static fn (array $company): int => $suspected[$company['id']] ?? 0, $at('/legal/risks?severity=critical&determination=possible'),
             )),
-            self::row('licences_due', self::SOON, self::counting($licences, 'due'), self::among(
-                $companies, static fn (array $company): int => $company['licences']['due'] ?? 0, $licencesAt,
-            ), ['days' => $licences->meta['window_days'] ?? 0]),
+            self::row('licences_due', self::SOON, $papers('own', 'due'), self::among(
+                $companies, static fn (array $company): int => $company['licences']['own']['due'] ?? 0, $licencesAt,
+            ), $soon),
+            self::row('product_papers_due', self::SOON, $papers('of_products', 'due'), self::among(
+                $companies, static fn (array $company): int => $company['licences']['of_products']['due'] ?? 0, $at('/legal/products'),
+            ), $soon),
             self::row('changes', self::SOON, $changes, link: $waiting === 1 ? $changes->meta['changes'][0]['link'] : '/legal/sources'),
             // A page that no longer reads as it did is on record as a change. One that is not yet is
             // said here rather than nowhere.
@@ -98,9 +108,9 @@ final class WantsAttention
     }
 
     /** One of the counts a figure was made of, where the figure could be made at all. */
-    private static function counting(Metric $figure, string $which): ?Metric
+    private static function counting(Metric $figure, string $which, ?string $within = null): ?Metric
     {
-        return $figure->isAvailable() ? Metric::ok((int) $figure->meta[$which]) : null;
+        return $figure->isAvailable() ? Metric::ok((int) ($within === null ? $figure->meta : $figure->meta[$within])[$which]) : null;
     }
 
     /**

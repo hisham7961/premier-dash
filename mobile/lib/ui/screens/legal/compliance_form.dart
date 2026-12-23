@@ -13,6 +13,7 @@ import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show calledApart;
 import '../../../theme/app_theme.dart';
@@ -28,10 +29,13 @@ typedef Option = (String, String);
 /// The list a question chooses from, or null for one that carries its own options.
 String? _listOf(Question question) => switch (question.type) {
   'record' || 'records' => 'records:${question.recordKind}',
+  'entry' || 'requirement' => '${question.type}:${question.area ?? ''}',
   'place' || 'places' => 'place',
   'jurisdiction' || 'jurisdictions' => 'jurisdiction',
   'document' || 'documents' => 'document',
-  'person' || 'control' || 'duty' || 'risk' || 'area' => question.type,
+  // Each step is given to one of them.
+  'steps' => 'person',
+  'person' || 'control' || 'duty' || 'risk' || 'area' || 'workflow' => question.type,
   _ => null,
 };
 
@@ -50,11 +54,18 @@ Future<Map<String, List<Option>>> _choices(
   ];
 
   Future<List<Option>> ask(String list) async {
-    if (list.startsWith('records:')) {
-      return named((await repository.records(list.substring(8), most: 200))['data'], 'label');
-    }
+    final [name, ...of] = list.split(':');
+    final among = of.where((one) => one.isNotEmpty).firstOrNull;
 
-    return switch (list) {
+    return switch (name) {
+      'records' => named((await repository.records('$among', most: 200))['data'], 'label'),
+      // Whatever is on the registers of one area, so each says what kind of entry it is.
+      'entry' => [
+        for (final row in rowsOf((await repository.entriesOf(among))['data']))
+          ('${row['id']}', entryChoice(strings, formats, row)),
+      ],
+      'requirement' => named((await repository.requirements(area: among))['data'], 'title'),
+      'workflow' => named((await repository.workflows())['data'], 'title'),
       'person' => [
         for (final person in await repository.people()) ('${person['id']}', calledApart(person)),
       ],
@@ -80,7 +91,7 @@ Future<Map<String, List<Option>>> _choices(
       ], 'title'),
       _ => [
         for (final row in rowsOf((await repository.duties())['data']))
-          ('${row['id']}', forPeriod(strings, formats, said(strings, row, 'rule_title'), row)),
+          ('${row['id']}', forPeriod(strings, formats, saidOf(strings, row['title']) ?? '', row)),
       ],
     };
   }
@@ -297,6 +308,9 @@ class _Asked extends StatelessWidget {
       'duty' ||
       'risk' ||
       'area' ||
+      'entry' ||
+      'requirement' ||
+      'workflow' ||
       'record' => _PickField(
         label: label,
         options: options,
@@ -337,6 +351,7 @@ class _Asked extends StatelessWidget {
       'steps' => _StepsField(
         label: label,
         steps: rowsOf(answer),
+        people: options,
         repository: repository,
         error: error,
         onChanged: onChanged,
@@ -454,6 +469,7 @@ class _StepsField extends StatelessWidget {
   const _StepsField({
     required this.label,
     required this.steps,
+    required this.people,
     required this.repository,
     required this.onChanged,
     this.error,
@@ -461,6 +477,9 @@ class _StepsField extends StatelessWidget {
 
   final String label;
   final List<Json> steps;
+
+  /// Who a step can be given to.
+  final List<Option> people;
   final ComplianceRepository repository;
   final ValueChanged<List<Json>> onChanged;
   final String? error;
@@ -519,7 +538,17 @@ class _StepsField extends StatelessWidget {
                           '${formats.count(index + 1)}. ${isolated(said(strings, step, 'title'))}',
                           style: text.bodyMedium?.copyWith(color: colors.text),
                         ),
-                        ProseText(stepTerms(strings, step), style: text.bodySmall),
+                        ProseText(
+                          stepTerms(
+                            strings,
+                            step,
+                            who: people
+                                .where((one) => one.$1 == '${step['owner_user_id']}')
+                                .firstOrNull
+                                ?.$2,
+                          ),
+                          style: text.bodySmall,
+                        ),
                       ],
                     ),
                   ),
@@ -553,8 +582,9 @@ class _StepsField extends StatelessWidget {
   }
 }
 
-/// When a step is due and whether somebody else approves it, in one line.
-String stepTerms(Strings strings, Json step) => [
+/// Who does a step, when it is due and whether somebody else approves it, in one line.
+String stepTerms(Strings strings, Json step, {String? who}) => [
+  ?who,
   if (step['due_offset_days'] case final days?)
     strings.plural('legal.compliance.workflow.afterDays', countOf(days)),
   if (step['needs_approval'] == true) strings('legal.compliance.workflow.needsApproval'),

@@ -8,7 +8,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\FiscalAnchor;
-use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Packs\DraftEvidence;
 use App\Domain\Legal\Rules\LawOfAPlace;
@@ -28,7 +27,6 @@ use App\Domain\Legal\Tax\TaxesByRule;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
-use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalChangeRecommendation;
 use App\Models\LegalEntity;
@@ -185,8 +183,7 @@ final readonly class ImpactFigure
      */
     private static function lastYearOf(LegalEntity $entity, CarbonImmutable $today): ?array
     {
-        $book = Company::query()->whereKey(EntityBooks::verifiedCompanies($entity))->orderBy('id')->first();
-        $anchor = $book instanceof Company ? FiscalAnchor::for($book, $today) : null;
+        $anchor = FiscalAnchor::ofEntity((int) $entity->id, $today);
 
         if ($anchor === null) {
             return null;

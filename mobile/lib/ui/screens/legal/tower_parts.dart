@@ -371,7 +371,7 @@ class CompaniesOwing extends StatelessWidget {
 
 /// An amount of one kind: what it is, in which currency and as at which day. Opened, it says what it
 /// rests on, how the companies were brought into one currency, and each company's own amount or why
-/// it has none.
+/// it has none. Each of those leads on to what it is made of.
 ///
 /// No two of them are ever added. A tax the books recorded and a tax a rule works out are two answers
 /// to two questions, and so are a penalty somebody imposed and one that is only possible.
@@ -382,12 +382,16 @@ class AmountFold extends StatelessWidget {
     required this.metric,
     required this.companies,
     required this.link,
+    required this.onParts,
   });
 
   final TowerFigure amount;
   final Metric metric;
   final List<Json> companies;
   final TowerLink link;
+
+  /// Opens what this amount is made of for one company.
+  final void Function(Json company, TowerFigure amount) onParts;
 
   @override
   Widget build(BuildContext context) {
@@ -425,12 +429,28 @@ class AmountFold extends StatelessWidget {
               if (words.isNotEmpty) words,
           ]),
         for (final company in companies)
-          if (partOf(company, amount) case final Metric own)
-            NamedFigure(
-              nameOf(strings, company) ?? '',
-              end: isShown(own) ? MetricText(own, strong: true) : null,
-              why: isShown(own) ? null : whyMissing(strings, own),
-              onTap: link(company['link']),
+          if (partOf(company, amount) != null || opensOn(company, amount))
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NamedFigure(
+                  nameOf(strings, company) ?? '',
+                  end: switch (partOf(company, amount)) {
+                    final own? when isShown(own) => MetricText(own, strong: true),
+                    _ => null,
+                  },
+                  why: switch (partOf(company, amount)) {
+                    final own? when !isShown(own) => whyMissing(strings, own),
+                    _ => null,
+                  },
+                  onTap: link(company['link']),
+                ),
+                if (opensOn(company, amount))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: LinkLine(openingWords(strings, amount), () => onParts(company, amount)),
+                  ),
+              ],
             ),
       ],
     );

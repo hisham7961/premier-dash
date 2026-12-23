@@ -19,6 +19,7 @@ use App\Domain\Legal\Advisers\AdviserActivity;
 use App\Domain\Legal\Advisers\EngagementTerms;
 use App\Domain\Legal\Advisers\Reviews;
 use App\Domain\Legal\Advisers\Standings;
+use App\Domain\Legal\Closing\AdviceAwaited;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\EntityBooks;
@@ -101,6 +102,8 @@ final class AdviserPortalController extends Controller
                 'contacts' => $this->requests->contacts($engagement)
                     ->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => (string) $person->name])
                     ->all(),
+                // The periods being closed now, for a question whose answer one of them waits for.
+                'closings' => AdviceAwaited::offeredTo($entity, $engagement)->map(AdviceAwaited::named(...))->values()->all(),
                 // What a signature given today would rest on.
                 'signs_as' => $standing === null ? null : EngagementView::standing($standing, EngagementTerms::today()),
             ],
@@ -280,6 +283,7 @@ final class AdviserPortalController extends Controller
             'asked_of' => ['nullable', 'integer'],
             'subject_kind' => ['nullable', 'required_with:subject_id', Rule::in(array_keys(AdviceSubject::AREA))],
             'subject_id' => ['nullable', 'required_with:subject_kind', 'integer', 'min:1'],
+            'closing_period_id' => ['nullable', 'integer', 'min:1'],
         ]);
         $about = isset($asked['subject_kind']) ? AdviceSubject::find($asked['subject_kind'], (int) $asked['subject_id'], (int) $entity->id) : null;
 
@@ -288,7 +292,15 @@ final class AdviserPortalController extends Controller
             return Refusal::because(['subject_unknown'], self::WORDS);
         }
 
-        [$made, $problems] = $this->requests->raise($adviser, $engagement, $about, $asked);
+        $closing = isset($asked['closing_period_id'])
+            ? AdviceAwaited::offeredTo($entity, $engagement)->find((int) $asked['closing_period_id'])
+            : null;
+
+        if (isset($asked['closing_period_id']) && $closing === null) {
+            return Refusal::because(['closing_unknown'], self::WORDS);
+        }
+
+        [$made, $problems] = $this->requests->raise($adviser, $engagement, $about, $asked, $closing);
 
         return $made === null
             ? Refusal::because($problems, self::WORDS)

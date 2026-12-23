@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Legal\Derived\FigureName;
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -69,22 +70,40 @@ final class MissingFacts
 
     public const ASK_WHO_KEEPS_THEM = 'ask_who_keeps_its_books';
 
+    public const ASK_THE_AUTHORITY = 'ask_the_authority';
+
+    public const SAY_WHAT_IT_SELLS = 'say_what_it_sells';
+
+    public const DESCRIBE_THE_DOCUMENTS = 'describe_the_documents';
+
+    public const FILE_THE_PRODUCTS = 'file_the_products_in_odoo';
+
+    public const COMPLETE_SUPPLIERS = 'complete_the_suppliers_in_odoo';
+
+    public const ASK_WHO_OWES_THE_TAX = 'ask_who_owes_the_tax';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
         self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
-        self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM,
+        self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
+        self::SAY_WHAT_IT_SELLS, self::DESCRIBE_THE_DOCUMENTS, self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS,
+        self::ASK_WHO_OWES_THE_TAX,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
     private const ASKED_OF_A_PERSON = [RuleInputs::FROM_SUPPLIED, RuleInputs::FROM_SALE, RuleInputs::FROM_RECORD];
 
+    /** Where a rule may name the country or the state it asks about. */
+    private const OF_A_PLACE = [RuleInputs::FROM_DERIVED, RuleInputs::FROM_ENTITY];
+
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
     private const ELSEWHERE = [
         self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
-        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM,
+        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
+        self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS, self::ASK_WHO_OWES_THE_TAX,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -123,6 +142,17 @@ final class MissingFacts
         'an_entry_of_its_own_books_does_not_say_this' => self::ASK_WHO_KEEPS_THEM,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,
         'no_formation_date_is_recorded_for_this_entity' => self::RECORD,
+        // What the entity itself is.
+        'no_legal_form_is_recorded' => self::RECORD,
+        'it_is_recorded_only_for_a_wider_place' => self::COMPLETE,
+        'the_register_and_the_tax_settings_disagree' => self::COMPLETE,
+        'its_registration_is_suspended' => self::ASK_THE_AUTHORITY,
+        'no_rule_in_force_names_the_forms_of_company' => self::APPROVE_RULE,
+        'no_rule_in_force_names_this_form' => self::APPROVE_RULE,
+        'two_rules_on_forms_claim_the_day' => self::CORRECT_RULE,
+        'two_forms_answer_to_that_name' => self::CORRECT_RULE,
+        'it_was_formed_under_the_law_of_another_country' => self::CORRECT_RULE,
+        'nothing_on_record_answers_this_of_a_company' => self::CORRECT_RULE,
         // Who owns the entity, and from where.
         'this_entity_records_no_country' => self::RECORD,
         'nobody_has_recorded_who_owns_it' => self::RECORD,
@@ -142,6 +172,16 @@ final class MissingFacts
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => self::CHECK_THE_BANK,
         'no_other_entity_is_named_among_the_related_parties' => self::NAME_THE_PARTY,
         'only_entities_named_among_the_related_parties_are_counted' => self::NAME_THE_PARTY,
+        // What it sold and bought.
+        'some_lines_do_not_say_what_was_traded' => self::DESCRIBE_THE_DOCUMENTS,
+        'nobody_said_which_services_are_supplied_online' => self::SAY_WHAT_IT_SELLS,
+        'some_lines_have_no_product_category' => self::FILE_THE_PRODUCTS,
+        'nobody_said_where_some_goods_were_sent_from' => self::DESCRIBE_THE_DOCUMENTS,
+        'some_suppliers_have_no_country_on_record' => self::COMPLETE_SUPPLIERS,
+        'some_purchases_from_abroad_carry_no_tax_in_the_books' => self::ASK_WHO_OWES_THE_TAX,
+        'some_documents_are_missing_their_tax_lines' => self::WAIT_FOR_ODOO,
+        'only_subscriptions_kept_in_odoo_are_counted' => self::ASK_WHO_KEEPS_THEM,
+        'this_odoo_account_keeps_no_subscriptions' => self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** Why an obligation that applies has no date, and whose move that is. */
@@ -160,6 +200,17 @@ final class MissingFacts
         'the_entity_has_no_recorded_formation_date' => self::RECORD,
         self::NOBODY_GAVE_ONE => self::ADD_AGAIN,
         FilingCycles::NO_FIRST_DAY => self::RECORD,
+        // Of a limit to register at: the last day is counted from the day it was passed.
+        'the_limit_names_no_dating_rule' => self::CORRECT_RULE,
+        'the_limit_does_not_say_what_it_is_measured_on' => self::CORRECT_RULE,
+        'the_books_do_not_show_the_limit_as_passed' => self::ASK_WHO_KEEPS_THEM,
+        'the_day_it_was_passed_is_in_books_not_read_yet' => self::WAIT_FOR_ODOO,
+        'the_day_it_was_passed_turns_on_months_without_entries' => self::BRING_ENTRIES,
+        'the_day_it_was_passed_turns_on_customers_without_an_address' => self::COMPLETE_IN_ODOO,
+        'the_day_it_was_passed_turns_on_an_exchange_rate' => self::ADD_RATE,
+        'the_day_it_was_passed_turns_on_sales_without_a_tax' => self::CHECK_TAXES,
+        'the_law_of_the_days_before_is_not_settled' => self::APPROVE_RULE,
+        'a_registration_ended_after_the_limit_was_passed' => self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** No rule describes the duty, and whoever added it named no day. */
@@ -167,6 +218,12 @@ final class MissingFacts
 
     /** A duty of this kind runs on and is not missing a date. */
     public const RUNS_ON = 'this_kind_of_obligation_does_not_fall_due_on_a_date';
+
+    /** Nor is one to register for a tax by somebody who is registered for it. */
+    public const REGISTERED = 'it_is_registered_for_this_tax_there';
+
+    /** Why a duty has no date, where nobody has to do anything about that. */
+    public const NOTHING_IS_MISSING = [self::RUNS_ON, self::REGISTERED];
 
     private const ON_THE_ENTITY = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
@@ -191,7 +248,7 @@ final class MissingFacts
 
         $undated = is_string($reason['deadline'] ?? null) ? $reason['deadline'] : null;
 
-        if ($obligation->appliesTo() && $obligation->due_on === null && $undated !== null && $undated !== self::RUNS_ON) {
+        if ($obligation->appliesTo() && $obligation->due_on === null && $undated !== null && ! in_array($undated, self::NOTHING_IS_MISSING, true)) {
             [$code, $input] = [...explode(':', $undated, 2), null];
             $found[] = self::entry(self::DATE, $input, null, 'no_date', $code, self::NO_DATE, $entity);
         }
@@ -227,6 +284,16 @@ final class MissingFacts
     }
 
     /**
+     * What would settle one of {@see self::GAPS}, for a page that shows a figure and asks no rule.
+     *
+     * @return array{code: string, en: string, ar: string, path: string|null}
+     */
+    public static function whatToDo(string $gap, int $entity): array
+    {
+        return self::cure(self::GAPS[$gap] ?? self::CORRECT_RULE, $entity);
+    }
+
+    /**
      * Everything one entity's obligations are waiting for, the most-blocking piece first.
      *
      * @return array{obligations_unknown: int, obligations_undated: int, pieces_missing: int, items: list<array<string, mixed>>}
@@ -255,7 +322,9 @@ final class MissingFacts
 
             foreach ($missing as $piece) {
                 // One missing headcount can hold up nine filings. It is one thing to go and find.
-                $key = implode('|', [$piece['stops'], $piece['fact_key'] ?? $piece['derived_key'] ?? $piece['input'] ?? '', $piece['country'] ?? $piece['state'] ?? '', $piece['why']['code']]);
+                // A registration for one tax and one for another are two things to find, and only their names differ.
+                $about = $piece['fact_key'] ?? $piece['derived_key'] ?? ($piece['entity_key'] === null ? $piece['input'] : $piece['called']['en']) ?? '';
+                $key = implode('|', [$piece['stops'], $about, $piece['country'] ?? $piece['state'] ?? '', $piece['kept_to'] ?? '', $piece['why']['code']]);
                 $items[$key] ??= [...$piece, 'obligations' => []];
                 $items[$key]['obligations'][] = [
                     'id' => (int) $row->id,
@@ -298,23 +367,35 @@ final class MissingFacts
             'input' => $input,
             'fact_key' => $source === RuleInputs::FROM_FACT ? ($declared['fact_key'] ?? null) : null,
             'derived_key' => $source === RuleInputs::FROM_DERIVED ? ($declared['derived_key'] ?? null) : null,
+            'entity_key' => $source === RuleInputs::FROM_ENTITY ? ($declared['entity_key'] ?? null) : null,
             // Sales to one country and sales to another are two figures, and two things to find.
-            'country' => $source === RuleInputs::FROM_DERIVED ? ($declared['country'] ?? null) : null,
-            'state' => $source === RuleInputs::FROM_DERIVED ? ($declared['state'] ?? null) : null,
+            'country' => in_array($source, self::OF_A_PLACE, true) ? ($declared['country'] ?? null) : null,
+            'state' => in_array($source, self::OF_A_PLACE, true) ? ($declared['state'] ?? null) : null,
+            // And so are the sales of goods and those of services.
+            'kept_to' => $source === RuleInputs::FROM_DERIVED ? PartOfTrade::read($declared)?->code() : null,
             'called' => self::called($declared)
-                // What a person is asked has no page of its own whose words could be used instead.
-                ?? (in_array($source, self::ASKED_OF_A_PERSON, true) ? RuleWords::input((string) $input, $declared) : null),
+                // What a person is asked has no page of its own whose words could be used instead, and
+                // what is asked of the company is told apart by what it is registered for and where.
+                ?? (in_array($source, [...self::ASKED_OF_A_PERSON, RuleInputs::FROM_ENTITY], true) ? RuleWords::input((string) $input, $declared) : null),
             'why' => ['code' => $code] + self::said($sentences.'.'.$code),
-            'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
-                'path' => match (true) {
-                    in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
-                    $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
-                    in_array($remedy, self::ELSEWHERE, true) => null,
-                    $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
-                    $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',
-                    default => '/legal/rules',
-                },
-            ],
+            'remediation' => self::cure($remedy, $entity),
+        ];
+    }
+
+    /** @return array{code: string, en: string, ar: string, path: string|null} what to do, and the page it is done on where there is one */
+    private static function cure(string $remedy, int $entity): array
+    {
+        return ['code' => $remedy] + self::said('remedy.'.$remedy) + [
+            'path' => match (true) {
+                in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
+                $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
+                in_array($remedy, self::ELSEWHERE, true) => null,
+                $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
+                $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',
+                $remedy === self::SAY_WHAT_IT_SELLS => '/legal/cross-border/classifications',
+                $remedy === self::DESCRIBE_THE_DOCUMENTS => '/legal/cross-border',
+                default => '/legal/rules',
+            },
         ];
     }
 

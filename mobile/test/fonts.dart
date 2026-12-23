@@ -75,13 +75,7 @@ Future<void> loadTestFonts() async {
   };
 
   for (final face in faces.entries) {
-    final loader = FontLoader(face.key);
-    for (final path in face.value) {
-      loader.addFont(
-        File(path).readAsBytes().then((bytes) => ByteData.view(Uint8List.fromList(bytes).buffer)),
-      );
-    }
-    await loader.load();
+    await _load(face.key, face.value);
   }
 
   if (icons == null) {
@@ -91,17 +85,42 @@ Future<void> loadTestFonts() async {
   }
 }
 
+/// The letters an Android handset is drawn with, for whoever measures what a reader would see there.
+/// Apart from [loadTestFonts], whose letters every layout test was written against.
+Future<void> loadHandsetFont() async {
+  final folder = '${flutterRoot()}/bin/cache/artifacts/material_fonts';
+
+  await _load(handsetFont, [
+    for (final weight in ['Regular', 'Medium', 'Bold'])
+      if (File('$folder/Roboto-$weight.ttf').existsSync()) '$folder/Roboto-$weight.ttf',
+  ]);
+}
+
+Future<void> _load(String family, Iterable<String> files) async {
+  final loader = FontLoader(family);
+  for (final path in files) {
+    loader.addFont(
+      File(path).readAsBytes().then((bytes) => ByteData.view(Uint8List.fromList(bytes).buffer)),
+    );
+  }
+  await loader.load();
+}
+
 /// The test runner ships no fonts, so anything left on the default family draws as empty
 /// boxes. `textTheme.apply` reaches the body text but not the styles the theme spells out
 /// itself — the app bar title, the button label, the navigation bar label — so those are
 /// re-stated here. On a real device all of them inherit the platform font and none of this
 /// applies; it is the photograph that needs the help, not the app.
-ThemeData withTestFont(ThemeData base) {
-  TextStyle? named(TextStyle? style) => style?.copyWith(fontFamily: testFont);
+///
+/// In another [font], what that one has no letters for is drawn in [testFont].
+ThemeData withTestFont(ThemeData base, {String font = testFont}) {
+  final others = font == testFont ? null : const [testFont];
+  TextStyle? named(TextStyle? style) =>
+      style?.copyWith(fontFamily: font, fontFamilyFallback: others);
 
   return base.copyWith(
-    textTheme: base.textTheme.apply(fontFamily: testFont),
-    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: testFont),
+    textTheme: base.textTheme.apply(fontFamily: font, fontFamilyFallback: others),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: font, fontFamilyFallback: others),
     appBarTheme: base.appBarTheme.copyWith(
       titleTextStyle: named(base.appBarTheme.titleTextStyle),
       toolbarTextStyle: named(base.appBarTheme.toolbarTextStyle),
@@ -122,3 +141,6 @@ ThemeData withTestFont(ThemeData base) {
 }
 
 const testFont = 'DejaVu';
+
+/// What an Android handset draws Latin letters and figures with. The SDK keeps it beside the icons.
+const handsetFont = 'Roboto';

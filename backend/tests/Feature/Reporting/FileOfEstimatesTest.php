@@ -4,15 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reporting;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\CommercialBasis;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Delta;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
+use App\Domain\Reporting\AdHocView;
 use App\Domain\Reporting\FigureStates;
+use App\Domain\Reporting\Files\JsonShape;
 use App\Models\Company;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
+use DOMDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -101,6 +109,51 @@ final class FileOfEstimatesTest extends TestCase
         self::assertStringContainsString('لا رقم للمجموع', $file, 'and above the rows, that the whole has no figure either');
     }
 
+    /** A program has no eye to notice a word with, so what is an estimate and what is missing are fields. */
+    #[Test]
+    public function a_program_is_told_which_figures_are_estimates_and_which_are_missing(): void
+    {
+        $id = $this->report('json');
+        $read = json_decode($this->fileOf($id), true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertSame(['company' => 'First Company', 'invoiced_qty' => '1', 'invoiced_qty_state' => 'measured', 'invoiced_qty_note' => null], $read['rows'][0]);
+        self::assertSame(['Second Company', '3', 'estimated'], array_slice(array_values($read['rows'][1]), 0, 3));
+        self::assertStringContainsString('1 of the 3 invoice lines', $read['rows'][1]['invoiced_qty_note']);
+        self::assertStringContainsString('is an estimate for this period', implode(' ', $read['about']));
+        self::assertSame('draft', $read['class']);
+        self::assertSame([], JsonShape::problems($this->getJson("/api/v1/legal/custom-reports/{$id}/schema/json")->assertOk()->json(), $read));
+
+        // Nobody knows what any of the three lines is, so there is no number, and no nought either.
+        $this->forgetTheKindOf(3);
+        self::assertSame($id, $this->report('xml'));
+        $written = new DOMDocument;
+        $written->loadXML($file = $this->fileOf($id));
+
+        self::assertStringContainsString('<invoiced_qty xsi:nil="true"/>', $file);
+        self::assertStringContainsString('<invoiced_qty_state>unavailable</invoiced_qty_state>', $file);
+        self::assertMatchesRegularExpression('/<invoiced_qty_note>None of the/', $file);
+        self::assertTrue($written->schemaValidateSource((string) $this->get("/api/v1/legal/custom-reports/{$id}/schema/xml")->assertOk()->getContent()));
+    }
+
+    /** Both come back without a row, and only one of them means that nothing was sold. */
+    #[Test]
+    public function a_report_nobody_could_answer_does_not_read_as_one_with_nothing_in_it(): void
+    {
+        $view = app(AdHocView::class);
+        $quiet = DateRange::of(CarbonImmutable::parse('2026-10-01'), CarbonImmutable::parse('2026-10-31'), 'custom');
+        $asked = AnalyticsQuery::fromArray(['metrics' => ['invoiced_qty'], 'dimensions' => ['company']], $this->reader, $quiet);
+        $noCompany = MetricContext::from(app(CompanyContext::class)->resolve(null, []), $quiet, 'KWD');
+
+        self::assertSame([], $view->firstRows($asked, $noCompany, 'en', 200)['rows']);
+        self::assertNotNull($view->firstRows($asked, $noCompany, 'en', 200)['unanswered']);
+        self::assertStringContainsString('does not mean that nothing was recorded', $view->records($asked, $noCompany, 'fixture')['notes'][0]);
+
+        $both = MetricContext::from(app(CompanyContext::class)->resolve($this->reader, [$this->first->id, $this->second->id]), $quiet, 'KWD');
+
+        self::assertSame([], $view->firstRows($asked, $both, 'en', 200)['rows']);
+        self::assertNull($view->firstRows($asked, $both, 'en', 200)['unanswered']);
+    }
+
     #[Test]
     public function an_estimate_further_on_than_the_columns_were_decided_from_still_says_what_it_is(): void
     {
@@ -138,11 +191,11 @@ final class FileOfEstimatesTest extends TestCase
         DB::table('invoice_items')->whereIn('id', $ids)->update(['display_type' => null]);
     }
 
-    private function report(): int
+    private function report(string $format = 'csv'): int
     {
         return (int) $this->actingAs($this->reader)->postJson('/api/v1/legal/custom-reports', [
             'name' => 'Units invoiced', 'figures' => ['invoiced_qty'], 'grouping' => ['company'],
-            'range' => 'custom', 'start' => '2026-11-01', 'end' => '2026-11-30', 'format' => 'csv',
+            'range' => 'custom', 'start' => '2026-11-01', 'end' => '2026-11-30', 'format' => $format,
         ])->assertCreated()->json('data.id');
     }
 

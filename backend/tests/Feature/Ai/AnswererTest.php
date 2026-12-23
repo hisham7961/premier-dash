@@ -951,7 +951,7 @@ final class AnswererTest extends TestCase
         $this->assertSame([], $answer->unverifiedFigures);
         $this->assertSame([$this->alpha->id], $answer->companyIds);
         $this->assertStringNotContainsString('9,999', $this->text($answer));
-        $this->assertStringNotContainsString('9999', json_encode($answer->evidence));
+        self::assertFigureNowhere('9999', $answer->evidence);
     }
 
     /** No answer is kept to be given again: each reader's is worked out for them, whoever asked first. */

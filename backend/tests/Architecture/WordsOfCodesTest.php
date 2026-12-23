@@ -16,6 +16,7 @@ use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\CrossBorder\Arrangements;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\IntercompanyMatching;
+use App\Domain\Legal\CrossBorder\OnTheGround;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\CrossBorder\Treaties;
 use App\Domain\Legal\Derived\DealingFigure;
@@ -171,6 +172,7 @@ final class WordsOfCodesTest extends TestCase
         'legal.shared',
         'legal.source',
         'legal.taxEntry.status',
+        'legal.threshold',
         'legal.threshold.state',
         // What a button does.
         'legal.duty.work',
@@ -240,7 +242,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.topic' => CountryPack::TOPICS,
             'legal.change.passage' => self::written('Domain/Legal/Monitoring/TextComparison.php', '/\'(changed|added|removed)\' => \$count/'),
             'legal.change.*By' => array_diff(LegalSourceChange::STATES, [LegalSourceChange::OPEN]),
-            'legal.tower.paperKind' => self::written('Domain/Legal/Tower/LicencesInScope.php', '/\'(licence|certificate|registration)\'/'),
+            'legal.tower.paperKind' => self::written('Domain/Legal/Tower/LicencesInScope.php', '/\'(licence|certificate|registration|product_paper|site_certificate)\'/'),
             'legal.twin.duty' => LegalObligation::STATUSES,
 
             // Approvals and guardrails
@@ -345,7 +347,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.crossBorder.party.factKind' => CrossBorderVocabulary::PARTY_FACTS,
             'legal.crossBorder.payment' => CrossBorderVocabulary::PAYMENT_KINDS,
             'legal.crossBorder.presence.conclusion' => CrossBorderVocabulary::CONCLUSIONS,
-            'legal.crossBorder.presence.kind' => CrossBorderVocabulary::PRESENCE_KINDS,
+            'legal.crossBorder.presence.kind' => OnTheGround::KINDS,
             'legal.crossBorder.pricing.category' => CrossBorderVocabulary::WORKPAPER_CATEGORIES,
             'legal.crossBorder.pricing.method' => CrossBorderVocabulary::PRICING_METHODS,
             'legal.crossBorder.pricing.state' => CrossBorderVocabulary::WORKPAPER_STATES,
@@ -458,6 +460,7 @@ final class WordsOfCodesTest extends TestCase
             // Plans: new countries and scenarios
             'legal.expansion.changes' => self::kept(ExpansionProfile::class, 'DECLARED'),
             'legal.expansion.group' => self::written('Domain/Legal/Expansion/ExpansionDimension.php', '/\'group\' => \'(\w+)\'/'),
+            'legal.expansion.next' => self::written(['Domain/Legal/Expansion/AskedFor.php', 'Domain/Legal/Expansion/PlaceRemarks.php'], '/\'kind\' => \'(\w+)\'/'),
             'legal.expansion.none' => [ExpansionDimension::TAXES, ExpansionDimension::RELIEFS, Unavailable::NOT_YET_MEASURED, Unavailable::NO_LEGAL_COVERAGE, Unavailable::NOT_PERMITTED],
             'legal.expansion.standing' => LegalFactKey::PROVENANCES,
             'legal.expansion.zone' => array_keys(Conditions::ZONES),

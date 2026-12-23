@@ -584,15 +584,14 @@ final class CorrespondenceThread
 
     /**
      * Whether the person asking reaches the letter's own company, and every company its paper arrived
-     * under. `CorrespondenceSearch::reached()` asks the same of the database.
+     * under ({@see LegalCorrespondence::stillReachedBy()}).
      */
     public function reaches(LegalCorrespondence $letter): bool
     {
         $letter->loadMissing('document.attachment');
 
-        return ($letter->company_id === null || $this->companies->isGranted((int) $letter->company_id)
-                || in_array((int) $letter->company_id, $this->entities->givenWhole()[(int) $letter->legal_entity_id] ?? [], true))
-            && ($letter->document?->attachment === null || $letter->document->attachment->stillReadableBy($this->companies->grantedIds()));
+        return ($letter->company_id === null && $letter->document?->attachment === null)
+            || $letter->stillReachedBy($this->companies->grantedIds());
     }
 
     /**
@@ -1018,7 +1017,7 @@ final class CorrespondenceThread
 
         return match (true) {
             $approval === null => [null, ['not_approved']],
-            ! hash_equals((string) $approval->payload_digest, ApprovalDigest::of($this->payloadFor($letter))) => [null, ['digest_mismatch']],
+            ! $this->approvals->covers((string) $approval->payload_digest, $this->payloadFor($letter)) => [null, ['digest_mismatch']],
             default => [$approval, []],
         };
     }

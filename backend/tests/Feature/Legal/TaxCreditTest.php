@@ -275,7 +275,7 @@ final class TaxCreditTest extends TestCase
             JSON_THROW_ON_ERROR,
         );
 
-        self::assertStringNotContainsString('333', $body);
+        self::assertFigureNowhere('333', $body);
         self::assertStringContainsString(Unavailable::NO_CREDIT_ON_REGISTER, $body);
     }
 

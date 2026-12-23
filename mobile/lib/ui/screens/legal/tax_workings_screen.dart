@@ -8,13 +8,13 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../models/records.dart' show Company;
 import '../../../state/app_state.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
+import 'filing_pieces.dart' show Book;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -60,7 +60,7 @@ class TaxWorkingsScreen extends StatelessWidget {
           context,
           desk,
           (book) => [
-            _Working(desk, book, kind: kind, place: place, key: ValueKey((book.id, desk.entity))),
+            _Working(desk, book, kind: kind, place: place, key: ValueKey((book.key, desk.entity))),
           ],
         ),
         AsyncSection<Json>(
@@ -78,7 +78,7 @@ class _Working extends StatefulWidget {
   const _Working(this.desk, this.book, {super.key, this.kind, this.place});
 
   final TaxDesk desk;
-  final Company book;
+  final Book book;
   final String? kind;
   final int? place;
 
@@ -191,7 +191,7 @@ class _WorkingState extends State<_Working> {
         ),
         WorkingBody(
           working: working,
-          company: widget.book.displayName,
+          company: widget.book.called(strings),
           rules: rowsOf(working['rules']),
         ),
       ],

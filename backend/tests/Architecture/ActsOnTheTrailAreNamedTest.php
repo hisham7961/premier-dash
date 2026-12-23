@@ -10,6 +10,7 @@ use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Cases\CaseFile;
+use App\Domain\Legal\Closing\AdviceAwaited;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingDocuments;
 use App\Domain\Legal\Closing\ClosingExceptions;
@@ -23,6 +24,7 @@ use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
 use App\Domain\Legal\CrossBorder\IntercompanyRelationships;
 use App\Domain\Legal\CrossBorder\Treaties;
 use App\Domain\Legal\CrossBorder\Workpapers;
+use App\Domain\Legal\Documents\Contracts\ContractTexts;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Legal\Exchange\RateLists;
@@ -72,7 +74,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.governance_act.drafted', 'legal.governance_act.revised', 'legal.governance_act.discarded', 'legal.governance_act.recorded',
             'legal.governance_act.withdrawn', 'legal.governance_act.superseded', 'legal.governance_act.proof_recorded',
         ],
-        ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn'],
+        ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn', AdviceAwaited::TIED, AdviceAwaited::UNTIED],
         ClosingExplanations::class => ['legal.closing_finding_explained_withdrawn'],
         ClosingDocuments::class => ['legal.closing_document_attached_withdrawn'],
         ClosingReopening::class => [ClosingWorkspace::REOPENED],
@@ -81,6 +83,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn', 'legal.books.nothing_booked_withdrawn'],
         TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
         Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
+        ContractTexts::class => [
+            'legal.contract_text.written', 'legal.contract_text.composed', 'legal.contract_text.filled', 'legal.contract_text.worded', 'legal.contract_text.taken_over',
+            'legal.contract_text.approval_requested', 'legal.contract_text.put_aside', 'legal.contract_text.signed_paper_named',
+        ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
         SourceChanges::class => ['legal.source_change.accepted', 'legal.source_change.refused'],
         EngagementDecision::class => [EngagementDesk::GIVEN],

@@ -48,6 +48,11 @@ return [
         'no_authority_has_registered_it' => 'No authority has registered this decision yet, so what stood before still stands.',
         'not_what_was_decided' => 'The decision you chose says something different.',
 
+        // That there is none of something.
+        'it_is_on_record' => 'There is one on its record for that day. Put that right first, or give another day.',
+        'a_place_is_for_one_country' => 'Name a country or a place only where you say it of one country.',
+        'takes_the_right_to_manage_tax_registrations' => 'Only somebody who manages tax registrations can say that there is none.',
+
         // Following, correcting and ending.
         'already_replaced' => 'Something later has already replaced this.',
         'already_withdrawn' => 'This was already taken back.',
@@ -159,6 +164,7 @@ return [
         'fiscal_period' => 'Financial year',
         'bank_account' => 'Bank accounts',
         'accounting_source' => 'Where its accounts are kept',
+        'has_none' => 'What it does not have',
     ],
 
     'gaps' => [
@@ -207,7 +213,7 @@ return [
         'name' => 'Name',
         'name_ar' => 'Name in Arabic',
         'kind' => 'Planned or registered',
-        'status' => 'State',
+        'status' => 'Standing',
         'country_code' => 'Country',
         'jurisdiction_id' => 'Place of registration',
         'entity_form' => 'Legal form',
@@ -350,6 +356,8 @@ return [
         'nominal_value' => 'Nominal value of a share',
         'address' => 'Address',
         'address_ar' => 'Address in Arabic',
+        'what' => 'What there is none of',
+        'where' => 'Where',
     ],
 
     'choices' => [
@@ -378,6 +386,28 @@ return [
         'in_progress' => 'In progress',
         'renewed' => 'Renewed',
         'not_renewing' => 'Not being renewed',
+
+        // What a company can be said not to have, and where.
+        'vat' => 'A registration for value added tax',
+        'gst' => 'A registration for goods and services tax',
+        'sales_tax' => 'A registration for sales tax',
+        'corporate_tax' => 'A registration for corporate tax',
+        'income_tax' => 'A registration for income tax',
+        'withholding' => 'A registration for withholding tax',
+        'excise' => 'A registration for excise tax',
+        'customs' => 'A registration with customs',
+        'digital_services' => 'A registration for digital services tax',
+        'payroll' => 'A registration as an employer for payroll',
+        'social_insurance' => 'A registration as an employer for social insurance',
+        'commercial_licence' => 'An entry on the commercial register',
+        'chamber_of_commerce' => 'A membership of a chamber of commerce',
+        'economic_substance' => 'A registration for economic substance',
+        'branch' => 'A branch',
+        'warehouse' => 'A warehouse',
+        'place_of_business' => 'A place it works from, of any kind',
+        'in_one_country' => 'In one country, or in one place of it',
+        'abroad' => 'Outside the country it was formed in',
+        'anywhere' => 'Anywhere',
     ],
 
     // What a place is, what a company is registered for, and how a registration stands.

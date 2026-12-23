@@ -143,22 +143,9 @@ final class PenaltyExposure
             // No single currency to state a total in. An entity whose verified companies disagree
             // and which declares no functional currency has no answer to "how much", and inventing
             // one by picking a company's currency would publish a figure in a unit nobody chose.
-            $answer = [
-                'currency' => null,
-                'potential' => Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    'This legal entity declares no functional currency and its verified companies do not agree on one, so there is no currency to total the exposure in.',
-                    ['verified_companies' => count($companies)],
-                    'لا تُعلن هذه الجهة القانونية عملةً وظيفية، ولا تتفق شركاتها المُوثَّقة على عملة واحدة، فلا توجد عملة يُجمَع بها التعرُّض.',
-                ),
-                'imposed' => Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    'This legal entity declares no functional currency and its verified companies do not agree on one.',
-                    ['verified_companies' => count($companies)],
-                    'لا تُعلن هذه الجهة القانونية عملةً وظيفية، ولا تتفق شركاتها المُوثَّقة على عملة واحدة.',
-                ),
-                'by_jurisdiction' => [],
-            ];
+            $why = EntityBooks::whyNoCurrency($entity, $companies);
+            $unstated = Metric::missing(Unavailable::DATA_NOT_AVAILABLE, $why['en'], $why['ar'], ['verified_companies' => count($companies)]);
+            $answer = ['currency' => null, 'potential' => $unstated, 'imposed' => $unstated, 'by_jurisdiction' => []];
         } else {
             $groups = $this->resolveExclusivity($counted, $currency, $disclosure);
             $excluded['mutually_exclusive'] = $groups['excluded'];
@@ -206,6 +193,37 @@ final class PenaltyExposure
             'caveat' => 'A potential penalty is an estimate from an approved rule. It is not an imposed penalty, an assessment, or an admission of fault.',
             'caveat_ar' => 'الغرامة المحتملة تقدير مبني على قاعدة معتمدة. وهي ليست غرامة مفروضة ولا ربطًا ولا إقرارًا بالمخالفة.',
         ];
+    }
+
+    /**
+     * What the two totals are added up from, for one legal entity and one period.
+     *
+     * One entry for each penalty that counts, with its bounds, the day it is dated on and the risks
+     * it came from. Several risks stand behind one entry where only one of their penalties can apply
+     * and nobody has decided which. Without a currency to state a total in there is no total, and so
+     * nothing it is made of.
+     *
+     * Whoever asks has to have settled first that the reader may see the amounts.
+     *
+     * @return array{potential: list<array<string, mixed>>, imposed: list<array<string, mixed>>}
+     */
+    public function counted(LegalEntity $entity, string $from, string $to, ?int $jurisdictionId = null): array
+    {
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
+
+        if ($currency === null) {
+            return ['potential' => [], 'imposed' => []];
+        }
+
+        $this->ratesOf = EntityBooks::ratesOf($companies, $currency);
+        $resolved = $this->resolveExclusivity(
+            $this->risks($entity, $from, $to, $jurisdictionId)->reject(static fn (LegalRisk $r): bool => $r->isProposal() || $r->isClosed()),
+            $currency,
+            new RiskDisclosure(exposure: false, parties: false),
+        );
+
+        return ['potential' => $resolved['potential'], 'imposed' => $resolved['imposed']];
     }
 
     /**

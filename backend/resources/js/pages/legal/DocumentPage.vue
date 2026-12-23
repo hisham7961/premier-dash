@@ -20,6 +20,7 @@ import DocumentUses from '../../components/legal/documents/DocumentUses.vue';
 import DocumentValues from '../../components/legal/documents/DocumentValues.vue';
 import DocumentVersions from '../../components/legal/documents/DocumentVersions.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -33,6 +34,7 @@ import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCopies } from '../../composables/useCopies.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useFollowing, WHILE_A_FILE_WAITS } from '../../composables/useBooks.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -45,6 +47,7 @@ words.ensure('documents');
 const id = useRecordId('document');
 const record = useEntityResource((entity, signal) => api.document(entity, id.value, signal), () => id.value);
 const paper = computed(() => record.data.value?.data ?? null);
+useFollowing(record, () => paper.value?.file?.state === 'waiting', WHILE_A_FILE_WAITS);
 
 /** The paper as an act left it, or read again where the act answered with something else. */
 function changed(detail) {
@@ -60,12 +63,23 @@ const title = computed(() => {
 const kind = computed(() => (paper.value
     ? (paper.value.masked && t('legal.document.namesWithheldWhy')) || words.label('documents', 'category_labels', paper.value.classification)
     : null));
-/** A kind of paper that never ends has nothing to count, and is not told that it lacks a date. */
-const ends = computed(() => paper.value.expires_on !== null
-    || (words.read('documents')?.expirable_categories ?? []).includes(paper.value.classification));
+/** A kind of paper that never ends has nothing to count, and is not told that it lacks a date. Nor is a draft. */
+const ends = computed(() => !paper.value.drafted_as && (paper.value.expires_on !== null
+    || (words.read('documents')?.expirable_categories ?? []).includes(paper.value.classification)));
 
 /** Whether anything was read off it. A paper that gave nothing is its details, across the page. */
 const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.length > 0);
+
+/** Where what follows can be wrong or is not all there: words out of a picture, pages nobody read. */
+const doubt = computed(() => {
+    const { recognition, sentence, unread = [] } = paper.value.file ?? {};
+    if (!recognition && unread.length === 0) return null;
+
+    return {
+        title: t(`legal.document.file.${recognition ? 'recognised' : 'inPart'}`),
+        body: isolateFigures([recognition && sentence, ...unread].filter(Boolean).join(' ')),
+    };
+});
 
 const newest = computed(() => paper.value.version_chain.at(-1));
 /** Who took it out of use, and why. */
@@ -81,8 +95,8 @@ const hidden = computed(() => t('legal.document.privileged.by', {
     who: named(paper.value.privilege.by), date: formatDate(paper.value.privilege.at, locale.value), reason: named(paper.value.privilege.reason),
 }));
 const maySave = computed(() => auth.can('legal.manage_documents'));
-/** A contract can be asked about. One that is privileged is given to no assistant. */
-const isAskedAbout = computed(() => paper.value.classification === 'contract' && !paper.value.privilege);
+/** A contract can be asked about. One that is privileged is given to no assistant, and a draft is no contract yet. */
+const isAskedAbout = computed(() => paper.value.classification === 'contract' && !paper.value.privilege && !paper.value.drafted_as);
 
 const fetching = useAct();
 const { fileOf } = useCopies();
@@ -110,6 +124,11 @@ function replaced(document) {
     <RecordState :resource="record" :title="t('legal.document.notFoundTitle')" :body="t('legal.document.notFoundBody')">
       <RefusalNote :reasons="fetching.refusals.value" />
 
+      <AlertBanner v-if="paper.drafted_as" tone="info" icon="i" :title="t('legal.contractText.onItsPaper')">
+        <template #actions>
+          <OpenableLink class="newest" :to="{ name: 'legal.contractText', params: { text: paper.drafted_as.id }, query: { entity: paper.legal_entity_id } }">{{ t('legal.contractText.openDraft') }}</OpenableLink>
+        </template>
+      </AlertBanner>
       <AlertBanner v-if="paper.state === 'superseded'" tone="info" icon="i" :title="t('legal.document.supersededNote')">
         <template #actions>
           <router-link class="newest" :to="{ name: 'legal.document', params: { document: newest.id }, query: { entity: paper.legal_entity_id } }">
@@ -127,6 +146,7 @@ function replaced(document) {
 
       <AlertBanner v-if="paper.scan_state === 'waiting'" v-bind="FILE_NOTE.waiting" :title="t('legal.document.file.unscanned')" :body="paper.file.scan.sentence" />
       <AlertBanner v-else-if="paper.file && !paper.file.readable" v-bind="FILE_NOTE[paper.file.state] ?? {}" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
+      <AlertBanner v-if="doubt" v-bind="doubt" />
       <AlertBanner v-for="warning in paper.file?.warnings ?? []" :key="warning" :title="t('legal.document.file.instructions')" :body="warning" />
 
       <DocumentStanding v-if="ends" :document="paper" @changed="changed" />

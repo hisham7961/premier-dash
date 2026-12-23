@@ -17,13 +17,13 @@ export function useChoices() {
     const named = (row) => inLocale(row, 'name', locale.value);
     const dayOf = (on) => (on ? formatDate(on, locale.value) : null);
 
-    /** A paper kept in this entity's archive. */
-    const paper = (entity, more = {}) => ({
+    /** A paper kept in this entity's archive. `among` narrows which are offered, as the archive's own filters do. */
+    const paper = (entity, more = {}, among = {}) => ({
         key: 'legal_document_id',
         type: 'pick',
         label: t('legal.shared.paper'),
         hint: t('legal.shared.paperHint'),
-        search: async (words) => (words.length < 2 ? [] : (await api.documents(entity, { q: words })).data)
+        search: async (words) => (words.length < 2 ? [] : (await api.documents(entity, { ...among, q: words })).data)
             .filter((row) => !row.withheld)
             .slice(0, MOST)
             .map((row) => ({ value: row.id, label: inLocale(row, 'title', locale.value), note: dayOf(row.issued_on) })),

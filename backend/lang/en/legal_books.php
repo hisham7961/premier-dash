@@ -19,6 +19,7 @@ return [
     'figures' => [
         'from_entries' => 'From the entries of this company\'s own books, dated :days.',
         'nothing_was_booked' => 'Somebody recorded that nothing was booked in this company\'s own books in :period.',
+        'before_the_company' => 'Nothing is booked in :period, which is before this company was formed.',
         'all_income_counts' => 'All of their income is counted, because an entry does not say which of it is a sale.',
         'nothing_of' => 'The entries of its own books say nothing of :months.',
         'nothing_of_many' => 'The entries of its own books say nothing of :count of these :of months, the first of them :first.',
@@ -30,6 +31,7 @@ return [
         'taxes' => 'This company is not on Odoo, and an entry of its own books does not say what tax was charged on a sale or paid on a purchase.',
         'dealings' => 'This company is not on Odoo, and an entry of its own books does not say whom it was with or where they are.',
         'purchases' => 'This company is not on Odoo, and an entry of its own books says that something was an expense and not that it was bought.',
+        'traded' => 'This company is not on Odoo, and an entry of its own books does not say what was sold or bought.',
         'taxable' => 'This company is not on Odoo, and an entry of its own books does not say whether an amount was taxable.',
         'journals' => 'This company is not on Odoo, so there is no journal or bank line there to read this from.',
         'costs' => 'This company is not on Odoo, and an entry of its own books does not say whether an expense was a cost of what was sold.',
@@ -117,8 +119,6 @@ return [
     // Closing a period of them.
     'closing' => [
         'never' => 'No entry of this company\'s own books was ever brought in, so there are no books to close.',
-        'on_odoo' => 'This company\'s books are read from Odoo. Close the period of its Odoo company instead.',
-        'planned' => 'This company has not been formed yet, so it has no period to close.',
     ],
 
     // What is known of one month of them.
@@ -190,6 +190,8 @@ return [
         'a_typed_entry_is_reversed' => 'An entry somebody typed is never taken away. Reverse it with a second one.',
         'not_a_month' => 'Write the month as 2026-01.',
         'ends_before_it_starts' => 'The last month comes before the first.',
+        'the_last_day_comes_first' => 'The last day comes before the first.',
+        'more_than_three_years' => 'Choose three years or less.',
         'that_month_is_not_over' => 'This month is not over, so something can still be booked in it.',
         'something_was_booked_then' => 'Something is booked in one of these months.',
         'that_period_is_closed' => 'That day is in a period somebody approved as closed. Ask for the period to be opened again, or use a later day.',

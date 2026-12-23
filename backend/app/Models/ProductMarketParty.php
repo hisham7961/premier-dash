@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Concerns\RenewedByAnother;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ProductMarketParty extends Model
 {
     use LegalEntityScoped;
+    use RenewedByAnother;
 
     protected $guarded = ['id'];
 
@@ -24,6 +26,27 @@ class ProductMarketParty extends Model
             'effective_from' => 'date',
             'effective_to' => 'date',
         ];
+    }
+
+    /** Somebody else in the same role is another appointment, and theirs says nothing about this one. */
+    protected static function forTheSame(): array
+    {
+        return ['@.product_compliance_profile_id', '@.role', '@.product_party_id'];
+    }
+
+    protected static function firstDay(): string
+    {
+        return '@.effective_from';
+    }
+
+    protected static function lastDay(): string
+    {
+        return '@.effective_to';
+    }
+
+    protected static function holds(): string
+    {
+        return 'true';
     }
 
     public function profile(): BelongsTo

@@ -179,7 +179,6 @@ final readonly class DutiesByHand
             return [[], [], ['no_such_period:period']];
         }
 
-        $place = $rule->pack->jurisdiction()->firstOrFail();
         [$period, $version, $wrong] = $this->lawOf($rule, (int) $place->id, new FilingCycles($entity, $this->rules), $day, $today);
 
         // A period goes by its name or by any day of it, which is what a spreadsheet makes of `2026-12`.
@@ -244,7 +243,7 @@ final readonly class DutiesByHand
         [$title, $arabic] = $title === '' ? [$arabic, ''] : [$title, $arabic];
         $place = is_numeric($said['jurisdiction_id'] ?? null) ? Jurisdiction::query()->find((int) $said['jurisdiction_id']) : null;
         $paper = is_numeric($said['legal_document_id'] ?? null)
-            ? LegalDocument::query()->where('legal_entity_id', $entity->id)->where('state', LegalDocument::ACTIVE)->find((int) $said['legal_document_id'])
+            ? LegalDocument::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->where('state', LegalDocument::ACTIVE)->find((int) $said['legal_document_id'])
             : null;
         $topic = (string) ($said['topic'] ?? '');
 

@@ -320,7 +320,7 @@ final class ReviewRead
         }
 
         $ids = static fn (string $kind): array => array_column(array_filter($made, static fn (array $one): bool => $one['kind'] === $kind), 'id');
-        $tasks = Task::query()->with(['subject' => static fn (MorphTo $about): MorphTo => $about->morphWith([LegalObligation::class => ['jurisdiction']])])
+        $tasks = Task::query()->with(['subject' => static fn (MorphTo $about): MorphTo => $about->morphWith([LegalObligation::class => ['jurisdiction', 'rule:id,kind']])])
             ->whereKey($ids('task'))->get()->keyBy('id');
         $approvals = Approval::query()->whereKey($ids('approval'))->get()->keyBy('id');
 
@@ -380,7 +380,7 @@ final class ReviewRead
         $state = (string) $step->words;
         $said = match (true) {
             $state === SpecialistWords::SAID && ! $mine => self::said('words.yours_only'),
-            in_array($state, [SpecialistWords::NOT_ASKED, SpecialistWords::SAID, SpecialistWords::NOT_PERMITTED, SpecialistWords::NOT_ONE_BOOK], true) => self::said('words.'.$state),
+            in_array($state, [SpecialistWords::NOT_ASKED, SpecialistWords::SAID, SpecialistWords::NOT_PERMITTED, SpecialistWords::NOT_ONE_BOOK, SpecialistWords::OWN_BOOKS], true) => self::said('words.'.$state),
             default => self::sentence('words.failed', ['why' => AiFailure::describe($state)]),
         };
 

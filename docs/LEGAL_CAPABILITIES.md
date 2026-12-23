@@ -27,9 +27,9 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | Entities (الكيانات) | nothing | an Odoo account that has been read once in full, a commercial or ownership register |
 | **Governance** (الحوكمة) | nothing | an approved rule, a qualified person’s judgement, the document the authority issued |
 | **Add a company** (إضافة شركة) | nothing | an Odoo account that has been read once in full |
-| Countries & places (الدول والأماكن) | the official text, an approved rule | a qualified person’s judgement, a language model |
+| Countries & places (الدول والأماكن) | the official text, an approved rule | a qualified person’s judgement, a language model, a model that searches the web |
 | Rules (القواعد) | the official text, a qualified person’s judgement | a language model |
-| Official sources (المصادر الرسمية) | the official text, a qualified person’s judgement | permission to read a source over the network, a language model |
+| Official sources (المصادر الرسمية) | the official text, a qualified person’s judgement | permission to read a source over the network, a language model, a model that searches the web |
 | **Tax position** (الموقف الضريبي) | an Odoo account that has been read once in full, an approved rule | a qualified person’s judgement |
 | **Other taxes** (ضرائب أخرى) | an Odoo account that has been read once in full, an approved rule | a qualified person’s judgement |
 | **Tax ledger** (دفتر الضرائب) | nothing | an Odoo account that has been read once in full, an approved rule, the document the authority issued |
@@ -72,6 +72,7 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | An official sanctions list (قائمة عقوبات رسمية) | A paid service | Somebody who uploads the list, or a service that supplies it. | Nobody is compared with anything, and nobody is said to be clear. |
 | A maintained checker for tagged reports (مدقّق محدَّث للتقارير الموسومة) | A paid service | Somebody who installs one that is licensed and kept up to date. | A tagged report is prepared and is not said to be valid. |
 | A language model (نموذج لغوي) | A paid service | Whoever administers the assistant, with a provider’s key and a spending limit. | Documents and changed texts are read by a person. Nothing is put into plain words. |
+| A model that searches the web (نموذج يبحث في الإنترنت) | A paid service | Whoever administers the assistant, with a provider that searches the web for its model and what each search costs. | Nobody looks for where a law is published. Sources and authorities are the ones somebody adds by hand. |
 | The document the authority issued (المستند الصادر عن الجهة) | An authority | Whoever applied to the authority, by adding its certificate, licence or receipt. | It is shown as asked for, and never as granted. |
 | A connection to the authority’s system (اتصال بنظام الجهة) | An authority | The authority, which grants the access, and somebody who builds and proves the connection. None is supplied. | Nothing is sent from here. A person hands it in and records the receipt. |
 | A commercial or ownership register (سجل تجاري أو سجل ملكية) | An authority | The authority that keeps the register, which grants access to it. | What is recorded was checked by a person and not by the register. |

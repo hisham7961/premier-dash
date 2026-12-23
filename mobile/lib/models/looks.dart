@@ -63,6 +63,11 @@ String findingLine(Strings strings, Json finding) {
   };
 }
 
+/// What is said of each record of a finding, where the server says more of one than that it was found.
+List<String> saidOfEach(Strings strings, Json finding) => [
+  for (final one in listOf(finding['said'])) ?saidOf(strings, one),
+];
+
 /// What was left out and why, with whose it was.
 String gapLine(Strings strings, Json gap) {
   final why = saidOf(strings, gap['why']) ?? '';
@@ -95,10 +100,15 @@ String emptyHanded(Strings strings, Json look) => switch (_subjectOf(look)) {
   _ => strings('legal.monitoring.nothing'),
 };
 
-/// The books a look opened, and how many more there were that this reader may not name.
+/// The books a look opened, its own among them, and how many more there were that this reader may
+/// not name.
 String booksRead(Strings strings, Json look) {
-  final names = [for (final one in rowsOf(look['companies_read'])) named(one['name'])];
-  final hidden = ((look['companies_read_count'] as num?)?.toInt() ?? 0) - names.length;
+  final read = rowsOf(look['companies_read']);
+  final names = [
+    if (look['read_own_entries'] == true) strings('legal.monitoring.ownBooks'),
+    for (final one in read) named(one['name']),
+  ];
+  final hidden = ((look['companies_read_count'] as num?)?.toInt() ?? 0) - read.length;
   if (names.isEmpty && hidden <= 0) return strings('legal.monitoring.noCompanies');
 
   return Formats(strings.locale.languageCode)

@@ -27,6 +27,10 @@ final class ApprovalWords
         'needs_a_stated_qualification' => ['State in what capacity you are deciding.', 'اذكر الصفة التي تقرّر بها.'],
         'needs_a_second_person' => ['Somebody other than whoever asked has to decide this.', 'يجب أن يبتّ في هذا شخص غير الذي طلبه.'],
         'you_prepared_it' => ['You prepared this, so somebody else has to decide it.', 'أنت من أعدّ هذا، فيبتّ فيه شخص غيرك.'],
+        'they_made_your_account' => ['Your account was made by somebody who asked for this or prepared it. Somebody else has to decide it.', 'أنشأ حسابك شخص طلب هذا أو أعدّه، فيبتّ فيه شخص غيرك.'],
+        'you_made_their_account' => ['You made the account of somebody who asked for this or prepared it. Somebody else has to decide it.', 'أنت من أنشأ حساب من طلب هذا أو أعدّه، فيبتّ فيه شخص غيرك.'],
+        'they_set_your_password' => ['You sign in with a password that somebody who asked for this or prepared it gave you. Choose one of your own in the settings, then decide.', 'تسجّل الدخول بكلمة مرور أعطاك إياها من طلب هذا أو أعدّه. اختر كلمة مرور خاصة بك من الإعدادات، ثم قرّر.'],
+        'you_set_their_password' => ['Somebody who asked for this or prepared it signs in with a password you gave them. Once they have chosen one of their own you can decide, or somebody else decides.', 'يسجّل الدخول من طلب هذا أو أعدّه بكلمة مرور أعطيته إياها. تستطيع أن تقرّر بعد أن يختار كلمة مرور خاصة به، أو يقرّر شخص غيرك.'],
         'not_approved' => ['This has not been approved.', 'لم يُعتمد هذا الأمر.'],
         'already_consumed' => ['This approval has already been used.', 'استُخدم هذا الاعتماد من قبل.'],
         // Kept on its history only. Whoever tried is told that there is no such request.

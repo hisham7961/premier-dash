@@ -69,6 +69,15 @@ Future<LegalScreen> _period(
   return page;
 }
 
+/// Says in the open form what is missing and what it is for, in both languages.
+Future<void> _sayWhat(WidgetTester tester) async {
+  final fields = find.byType(TextField);
+  await tester.enterText(fields.at(0), 'The stock count');
+  await tester.enterText(fields.at(1), 'جرد المخزون');
+  await tester.enterText(fields.at(2), 'The cost of sales');
+  await tester.enterText(fields.at(3), 'تكلفة المبيعات');
+}
+
 void main() {
   group('the periods', () {
     testWidgets('lead with the filing whose books are still open', (tester) async {
@@ -197,7 +206,15 @@ void main() {
     testWidgets('a step the server does not offer is not a button', (tester) async {
       final page = await _period(
         tester,
-        wholePeriod(november, may: {'work': false, 'steps': <String>[]}),
+        wholePeriod(
+          november,
+          may: {'work': false, 'steps': <String>[]},
+          readiness: {
+            'missing_data': [
+              {...question, 'may_answer': false, 'may_withdraw': false},
+            ],
+          },
+        ),
         permissions: const ['legal.view'],
       );
       await page.tap('Stock is counted');
@@ -212,6 +229,7 @@ void main() {
         tester,
         wholePeriod(november),
         more: {
+          '$closingPath/11/missing-data/people': {'data': <Object>[]},
           'POST $closingPath/11/missing-data': (201, {'data': <String, Object>{}}),
           'POST /legal/closing/missing-data/41': {'data': <String, Object>{}},
         },
@@ -228,17 +246,163 @@ void main() {
       });
 
       await page.tap('Ask for something');
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), 'The stock count');
-      await tester.enterText(fields.at(1), 'جرد المخزون');
-      await tester.enterText(fields.at(2), 'The cost of sales');
-      await tester.enterText(fields.at(3), 'تكلفة المبيعات');
+      expect(page.says('Ask a colleague'), isFalse, reason: 'there is nobody to ask here');
+      await _sayWhat(tester);
       await page.tap('Add to the list');
 
       final sent = page.last('$closingPath/11/missing-data').body! as Map;
       expect(sent['blocking'], isTrue);
       expect(sent['subject_ar'], 'جرد المخزون');
       expect(sent.containsKey('requested_from'), isFalse, reason: 'nobody said who has it');
+      expect(sent.containsKey('asked_of'), isFalse);
+    });
+
+    testWidgets('a colleague is asked by name, and nobody else for the same thing', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(november),
+        more: {
+          '$closingPath/11/missing-data/people': {
+            'data': [
+              {'id': 2, 'name': 'First colleague'},
+              {'id': 3, 'name': 'Second colleague'},
+            ],
+          },
+          'POST $closingPath/11/missing-data': (201, {'data': <String, Object>{}}),
+        },
+      );
+      await page.tap('Ask for something');
+      expect(page.says('Or who else has it'), isTrue, reason: '${page.lines}');
+      await _sayWhat(tester);
+      await page.tap('Ask a colleague');
+      await page.tap('Second colleague');
+      expect(page.says('Or who else has it'), isFalse, reason: 'it is asked of one of them');
+      await page.tap('Add to the list');
+
+      final sent = page.last('$closingPath/11/missing-data').body! as Map;
+      expect((sent['asked_of'], sent['blocking']), (3, true));
+      expect(sent.containsKey('requested_from'), isFalse);
+    });
+
+    testWidgets('whoever was asked answers it, knowing what that gives up', (tester) async {
+      Map<String, dynamic> seen(Map<String, dynamic> row) => wholePeriod(
+        november,
+        steps: [
+          for (final part in closingParts) {...part, 'why_not': null},
+        ],
+        may: {'work': false, 'steps': <String>[]},
+        readiness: {
+          'missing_data': [row],
+        },
+      );
+      final page = await _period(
+        tester,
+        seen(askedOfTheReader),
+        more: {
+          'POST /legal/closing/missing-data/41': {'data': <String, Object>{}},
+        },
+        permissions: const ['legal.view'],
+      );
+      expect(page.says('Asked of Test reader'), isTrue, reason: '${page.lines}');
+      expect(page.says('No longer needed'), isFalse, reason: 'that is for whoever asked');
+      expect(page.says('Ask for something'), isFalse);
+
+      await page.tap('Answer');
+      expect(page.says('neither review nor approve it'), isTrue, reason: '${page.lines}');
+      await page.enter('The answer', 'It is in folder 12.');
+      await page.tap('Answer');
+      expect(page.last('/legal/closing/missing-data/41').body, {
+        'status': 'answered',
+        'answer': 'It is in folder 12.',
+      });
+
+      const why = 'You are named as the reviewer of this period, so somebody else answers this.';
+      final reviewer = await _period(
+        tester,
+        seen({
+          ...askedOfTheReader,
+          'may_answer': false,
+          'why_not': {'code': 'you_are_to_review_it', 'en': why, 'ar': 'أنت المراجع المعيّن.'},
+        }),
+        permissions: const ['legal.view'],
+      );
+      expect(reviewer.says(why), isTrue, reason: '${reviewer.lines}');
+      expect(
+        reviewer.lines.contains('Answer'),
+        isFalse,
+        reason: 'they are told and not offered it',
+      );
+    });
+
+    testWidgets('what an adviser asked for is waited for until somebody answers', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(
+          november,
+          readiness: {
+            'missing_data': <Object>[],
+            'holding_the_close': [
+              {
+                'reason': 'adviser_request_unanswered',
+                'subject': 'request:21',
+                'detail': 'What Lantern Adviser asked for has not been answered.',
+                'detail_ar': 'لم يُجب عما طلبه Lantern Adviser.',
+                'digest': 'h3',
+                'may_be_accepted': true,
+              },
+            ],
+            'adviser_requests': [
+              adviceFor(21),
+              adviceFor(22, {
+                'title': null,
+                'is_title_withheld': true,
+                'asked_by': 'Birch Adviser',
+                'may_untie': true,
+              }),
+              adviceFor(23, {
+                'title': 'Letter of the bank',
+                'state': 'answered',
+                'state_said': {'en': 'Answered', 'ar': 'رُدَّ عليه'},
+                'answered_by': 'Example manager',
+                'answered_at': '2026-12-14T06:00:00Z',
+              }),
+            ],
+            'adviser_requests_to_tie': [
+              adviceFor(24, {'title': 'Agreement of a loan', 'needed_on': null}),
+            ],
+          },
+        ),
+        more: {
+          'DELETE $closingPath/11/adviser-requests/22': {'data': <String, Object>{}},
+          'PUT $closingPath/11/adviser-requests/24': {'data': <String, Object>{}},
+        },
+      );
+
+      expect(page.says('What advisers asked for'), isTrue, reason: '${page.lines}');
+      expect(page.reads(['Lease of the warehouse']), isTrue);
+      expect(page.says('Asked by Lantern Adviser on 11 Dec 2026'), isTrue, reason: '${page.lines}');
+      expect(page.says('A request of Birch Adviser'), isTrue);
+      expect(page.says('You may not read what was asked for.'), isTrue);
+      expect(page.says('Answered by Example manager on 14 Dec 2026'), isTrue);
+      expect(page.times('Holds the close'), 2, reason: 'one that was answered holds nothing');
+      expect(
+        page.says('What Lantern Adviser asked for has not been answered.'),
+        isFalse,
+        reason: 'its own row says that',
+      );
+      expect(page.times('Do not wait for it'), 1);
+
+      await page.tap('Do not wait for it');
+      await page.tap('Do not wait for it');
+      await page.tap('Add what an adviser asked for');
+      await page.tap('Wait for it');
+      expect(
+        [
+          for (final one in page.asked)
+            if (one.method != 'GET') '${one.method} ${one.path}',
+        ],
+        ['DELETE $closingPath/11/adviser-requests/22', 'PUT $closingPath/11/adviser-requests/24'],
+      );
     });
 
     testWidgets('one that is not there says so', (tester) async {

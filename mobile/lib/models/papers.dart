@@ -37,6 +37,9 @@ String named(Object? name) => name == null || '$name'.isEmpty
     ? ''
     : '${Formats.firstStrongIsolate}$name${Formats.popDirectionalIsolate}';
 
+/// Words to be kept as if they had been typed: without the marks that hold a name together in a sentence.
+String asTyped(String words) => words.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
 /// Somebody in a list of people. Where two have one name, the server sends what each signs in with.
 String calledApart(Json person) => person['sign_in'] == null
     ? named(person['name'])
@@ -186,6 +189,17 @@ String? placeOf(Strings strings, Json at) {
   return section != null && place != null
       ? strings('legal.document.place.section', {'section': named(section), 'place': place})
       : place;
+}
+
+/// What stands under words copied from a paper: where they are in it, and what the mark in them means
+/// where a figure could not be read from a picture.
+String? aboutQuote(Strings strings, String quote, Json at) {
+  final said = [
+    ?placeOf(strings, at),
+    if (quote.contains('[?]')) strings('legal.document.leftOut'),
+  ].join('. ');
+
+  return said.isEmpty ? null : said;
 }
 
 /// A form as the fields a file goes up with. What was left blank is not sent, so the server reads it

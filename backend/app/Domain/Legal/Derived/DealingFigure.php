@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Legal\EntityBooks;
+
 /**
- * What an entity's books say about whom it dealt with: how much was sold and how often, by country,
- * by state and by whether the customer is a business, payments by country and size, and dealings with
- * the owner's other entities.
+ * What an entity's books say about whom it dealt with and in what: how much was sold and how often, by
+ * country, by state and by whether the customer is a business, what was bought abroad, brought in and
+ * taxed by the buyer, subscriptions, expenses, payments by country and size, and dealings with the
+ * owner's other entities.
  *
  * A catalogue beside {@see DerivedFigure} and not more of it. Those four are the two sides of trade as
  * a whole. Which country matters, which customers and which amount is large is what a rule asks here.
@@ -45,6 +48,21 @@ final class DealingFigure
 
     public const SALES_TO_INDIVIDUALS_ABROAD = 'sales_to_individuals_abroad';
 
+    public const PURCHASES_FROM_COUNTRY = 'purchases_from_country';
+
+    public const PURCHASES_FROM_ABROAD = 'purchases_from_abroad';
+
+    /** Goods bought that came into the entity's own country, wherever the supplier is. */
+    public const GOODS_BROUGHT_IN = 'goods_brought_in';
+
+    public const UNDER_REVERSE_CHARGE = 'purchases_under_reverse_charge';
+
+    public const PURCHASES_ORDERED = 'purchases_ordered';
+
+    public const OPERATING_EXPENSES = 'operating_expenses';
+
+    public const LIVE_SUBSCRIPTIONS = 'live_subscriptions';
+
     public const PAID_TO_COUNTRY = 'paid_to_country';
 
     public const PAID_ABROAD = 'paid_abroad';
@@ -76,6 +94,17 @@ final class DealingFigure
 
     public const FROM_SALES = 'sales';
 
+    /** The lines of suppliers' documents, with what each was for. */
+    public const FROM_PURCHASES = 'purchases';
+
+    /** The tax Odoo posted on suppliers' documents. */
+    public const FROM_TAXES = 'taxes';
+
+    public const FROM_SUBSCRIPTIONS = 'subscriptions';
+
+    /** What the rest of the platform publishes under the same name, taken from there: {@see self::PUBLISHED}. */
+    public const FROM_PUBLISHED = 'published';
+
     public const FROM_PAYMENTS = 'payments';
 
     public const FROM_OWN = 'own_entities';
@@ -91,6 +120,12 @@ final class DealingFigure
 
     /** @var list<string> */
     public const CUSTOMERS = [self::A_BUSINESS, self::AN_INDIVIDUAL, self::NOT_KNOWN];
+
+    /** Under which name the platform publishes each figure taken from there. */
+    public const PUBLISHED = [
+        self::OPERATING_EXPENSES => 'operating_expenses',
+        self::PURCHASES_ORDERED => 'purchase_cost',
+    ];
 
     /**
      * Every figure: what it is read from, and which part of that.
@@ -117,6 +152,13 @@ final class DealingFigure
             self::SALES_TO_INDIVIDUALS => self::one(self::FROM_SALES, null, 'any', 'all', 'Sales to individuals', 'المبيعات لأفراد', who: self::AN_INDIVIDUAL),
             self::SALES_TO_INDIVIDUALS_IN_COUNTRY => self::one(self::FROM_SALES, null, 'country', 'all', 'Sales to individuals in :country', 'المبيعات لأفراد في :country', who: self::AN_INDIVIDUAL),
             self::SALES_TO_INDIVIDUALS_ABROAD => self::one(self::FROM_SALES, null, 'abroad', 'all', 'Sales to individuals outside its country', 'المبيعات لأفراد خارج دولته', who: self::AN_INDIVIDUAL),
+            self::PURCHASES_FROM_COUNTRY => self::one(self::FROM_PURCHASES, null, 'country', 'all', 'Purchases from suppliers in :country', 'المشتريات من موردين في :country'),
+            self::PURCHASES_FROM_ABROAD => self::one(self::FROM_PURCHASES, null, 'abroad', 'all', 'Purchases from suppliers outside its country', 'المشتريات من موردين خارج دولته'),
+            self::GOODS_BROUGHT_IN => self::one(self::FROM_PURCHASES, null, 'abroad', 'all', 'Goods imported into its country', 'السلع المستوردة إلى دولته'),
+            self::UNDER_REVERSE_CHARGE => self::one(self::FROM_TAXES, null, 'abroad', 'all', 'Purchases whose tax the buyer owes (reverse charge)', 'المشتريات التي يستحق ضريبتَها المشتري (الاحتساب العكسي)'),
+            self::PURCHASES_ORDERED => self::one(self::FROM_PUBLISHED, null, 'any', 'all', 'Purchases ordered from suppliers', 'المشتريات المطلوبة من الموردين'),
+            self::OPERATING_EXPENSES => self::one(self::FROM_PUBLISHED, null, 'any', 'all', 'Operating expenses', 'المصروفات التشغيلية'),
+            self::LIVE_SUBSCRIPTIONS => self::one(self::FROM_SUBSCRIPTIONS, null, 'any', 'number', 'Number of live customer subscriptions', 'عدد اشتراكات العملاء القائمة'),
             self::PAID_TO_COUNTRY => self::one(self::FROM_PAYMENTS, 'paid', 'country', 'all', 'Payments made to parties in :country', 'المدفوعات لأطراف في :country'),
             self::PAID_ABROAD => self::one(self::FROM_PAYMENTS, 'paid', 'abroad', 'all', 'Payments made to parties outside its country', 'المدفوعات لأطراف خارج دولته'),
             self::RECEIVED_FROM_COUNTRY => self::one(self::FROM_PAYMENTS, 'received', 'country', 'all', 'Payments received from parties in :country', 'المقبوضات من أطراف في :country'),
@@ -184,10 +226,42 @@ final class DealingFigure
         return in_array($key, self::limits(), true);
     }
 
+    /** Whether it says what is sold into one country or one state. */
+    public static function isSoldThere(string $key): bool
+    {
+        return self::isALimit($key) && (self::namesACountry($key) || self::namesAState($key));
+    }
+
     /** Whether it turns on which country is the entity's own. */
     public static function isAbroad(string $key): bool
     {
         return (self::catalogue()[$key]['where'] ?? null) === 'abroad';
+    }
+
+    /** Whether it says how things stand on a day, so that no days before it are asked for. */
+    public static function isOfADay(string $key): bool
+    {
+        return (self::catalogue()[$key]['reads'] ?? null) === self::FROM_SUBSCRIPTIONS;
+    }
+
+    /** What has to have been read back to the first of its days: one of the kinds {@see EntityBooks} tells apart. */
+    public static function madeOf(string $key): string
+    {
+        return match (true) {
+            $key === self::OPERATING_EXPENSES => EntityBooks::LEDGER,
+            $key === self::PURCHASES_ORDERED => EntityBooks::PURCHASE_ORDERS,
+            default => match (self::catalogue()[$key]['reads'] ?? null) {
+                self::FROM_PAYMENTS => EntityBooks::PAYMENTS,
+                self::FROM_SUBSCRIPTIONS => EntityBooks::SUBSCRIPTIONS,
+                default => EntityBooks::DOCUMENTS,
+            },
+        };
+    }
+
+    /** Whether it is read by {@see Traded}, and not by {@see Dealings}. */
+    public static function isOfTrade(string $key): bool
+    {
+        return in_array(self::catalogue()[$key]['reads'] ?? null, [self::FROM_PURCHASES, self::FROM_TAXES, self::FROM_SUBSCRIPTIONS, self::FROM_PUBLISHED], true);
     }
 
     /**

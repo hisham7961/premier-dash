@@ -123,6 +123,12 @@ return [
         'put_out' => 'Published',
     ],
 
+    // Why a step stands open on something that is in force, or was.
+    'not_asked_then' => [
+        'compared' => 'Not all of them have been compared.',
+        'tested' => 'No case is written for it.',
+    ],
+
     'next' => [
         'claimed' => 'A model wrote this. Read it against its text, then answer for it or leave it as it is.',
         'cited' => 'Name the accepted text it rests on.',
@@ -155,6 +161,17 @@ return [
         'imported' => 'Came in from a file',
     ],
 
+    // After a version's name and its days: how far the texts it rests on were checked.
+    'texts' => [
+        'human_verified' => 'its texts compared with the original',
+        'machine_checked' => 'its texts compared by a machine and by no person',
+        'no_official_place' => 'resting on a text compared with an original nobody named',
+        'unverified' => 'resting on a text nobody compared with the original',
+        'unknown' => 'resting on a text of unknown origin',
+        'disputed' => 'resting on a text somebody disputes',
+        'no_longer_stands' => 'resting on a text that no longer stands',
+    ],
+
     // The kinds of answer a question may have.
     'unit' => [
         'percent' => 'Percent',
@@ -180,6 +197,7 @@ return [
         'supplied' => 'Told by whoever asks',
         'sale' => 'The sale itself',
         'record' => 'One recorded item',
+        'entity' => 'The company itself',
     ],
 
     'reads' => [
@@ -243,6 +261,72 @@ return [
         'recipient_is_beneficial_owner' => 'Whoever is paid keeps the money',
     ],
 
+    // What a rule asks of the company itself: as it reads in a rule, and as it stands in a list.
+    'entity' => [
+        'legal_form' => 'Legal form',
+        'formation_date' => 'Day it was formed',
+        'months_since_formation' => 'Whole months since it was formed',
+        'country_of_formation' => 'Country it was formed in',
+        'is_registered' => ':registration :where',
+        'branches' => 'Branches :where',
+        'warehouses' => 'Warehouses :where',
+        'places_of_business' => 'Places it works from :where',
+    ],
+    'entity_asked' => [
+        'legal_form' => 'Its legal form',
+        'formation_date' => 'The day it was formed',
+        'months_since_formation' => 'How many months ago it was formed',
+        'country_of_formation' => 'The country it was formed in',
+        'is_registered' => 'Whether it is registered',
+        'branches' => 'How many branches it has',
+        'warehouses' => 'How many warehouses it has',
+        'places_of_business' => 'How many places it works from',
+    ],
+    'entity_where' => [
+        'here' => 'in this place',
+        'country' => 'in :place',
+        'state' => 'in :place',
+        'abroad' => 'outside the country it was formed in',
+        'anywhere' => 'anywhere',
+    ],
+    'entity_where_asked' => [
+        'here' => 'In the place this law is of',
+        'country' => 'In one country',
+        'state' => 'In one state or emirate',
+        'abroad' => 'Outside the country it was formed in',
+        'anywhere' => 'Anywhere',
+    ],
+    // The part of what was sold or bought a figure is kept to: as it is chosen, and as it is then read.
+    'part_of_trade' => [
+        'goods' => 'Goods',
+        'services' => 'Services, those supplied online among them',
+        'services_online' => 'Services supplied online',
+        'category' => 'One category of products',
+    ],
+    'kept_to' => [
+        'named' => ':what, :only',
+        'goods' => 'goods only',
+        'services' => 'services only',
+        'services_online' => 'services supplied online only',
+        'category' => 'only the category :category',
+    ],
+    'registered_for' => [
+        'vat' => 'Registered for value added tax',
+        'gst' => 'Registered for goods and services tax',
+        'sales_tax' => 'Registered for sales tax',
+        'corporate_tax' => 'Registered for corporate tax',
+        'income_tax' => 'Registered for income tax',
+        'withholding' => 'Registered for withholding tax',
+        'excise' => 'Registered for excise tax',
+        'customs' => 'Registered with customs',
+        'digital_services' => 'Registered for digital services tax',
+        'payroll' => 'Registered as an employer for payroll',
+        'social_insurance' => 'Registered as an employer for social insurance',
+        'commercial_licence' => 'On the commercial register',
+        'chamber_of_commerce' => 'Member of a chamber of commerce',
+        'economic_substance' => 'Registered for economic substance',
+    ],
+
     // What each part of a rule's answer is called.
     'field' => [
         'tax' => 'Tax',
@@ -262,6 +346,7 @@ return [
         'rate' => 'Rate',
         'applies_per' => 'Charged per',
         'taxable_base' => 'Charged on',
+        'share_of' => 'What it is taken on',
         'price_treatment' => 'Prices are stated',
         'tax_currency' => 'Currency of the tax',
         'conversion_basis' => 'Exchange rate used',
@@ -340,12 +425,22 @@ return [
         'abroad_too' => 'Leave it out where the text speaks only of what happens in its own country.',
         'most_held_from_abroad' => 'Between people and companies from outside, together. Leave it out where no text says.',
         'least_capital' => 'Leave it out where no text says. An empty field is read as unknown, never as none.',
+        'first_period_after_registration' => 'A period that was over before the company was registered for this tax is not asked for. Name the tax as well.',
+        'rate_share' => 'Left empty, the rate is one on what this tax is usually charged on.',
+        'penalty_share' => 'For a percentage. With words that are not on the list the amount is asked for each time, and nothing is worked out without it.',
         'sales_parts' => 'A whole number. Thirds by sales, wages and property are 1, 1 and 1, and a division by sales alone is 1 with the others left out.',
         'what_counts' => 'Which sales, wages, property or people it means, so that the right figures are recorded.',
         'for_its_parts' => 'Say yes where a law of the country divides a profit between its states, emirates or municipalities. Left out, it is about the tax of this place itself.',
         'left_out_percent' => 'A percentage. All of it is 100.',
         'losses_too' => 'Leave it unanswered where the text does not say. A year with a loss there is then not settled.',
         'over_a_treaty' => 'Say yes only where the text applies whatever a treaty says. Left out, a treaty that names the other way leaves the question open.',
+    ],
+    // What a percentage is a share of, beside the names the lists of rates and penalties hold.
+    'share' => [
+        'part_of_the_profit' => 'a part of the taxable profit, between two amounts',
+        'other' => 'something else, in the words of the text',
+        'unread' => 'The platform does not know these words, so it takes the rate as one on what the tax is charged on. The next version of the rule can choose from the list.',
+        'taken_as_the_base' => 'what its rule calls ":words", which is taken as what the tax is charged on',
     ],
 
     'yes' => 'Yes',
@@ -401,6 +496,7 @@ return [
     'cost_kind' => [
         'operating' => 'Running the business',
         'administrative' => 'Administration',
+        'legal_and_compliance' => 'Lawyers, courts and official fees',
         'selling_and_marketing' => 'Selling and marketing',
         'payroll' => 'Salaries',
         'hosting_and_software' => 'Hosting and software',
@@ -518,6 +614,8 @@ return [
         'serious_product_report' => 'It follows from a report of :day about serious harm from a product.',
         'product_recall' => 'It follows from a case of :day to take a product back.',
         'product_correction' => 'It follows from a case of :day to put a product right where it is.',
+        'limit_passed' => 'It follows from this limit being passed on :day, which is where the documents add up to it.',
+        'limit_passed_by' => 'It follows from this limit being passed on :day or before. What is on record does not show the day itself.',
     ],
     'doubt' => [
         'the_books_do_not_go_back_far_enough' => 'The books held here do not go back far enough to say that it was the first.',
@@ -539,6 +637,7 @@ return [
         'no_obligation_answers_to' => 'The relief “:rule” is from a duty this entity does not have.',
         'the_stored_rule_could_not_be_evaluated' => '“:rule” cannot be run as it is stored, so what it asks for stands as unknown.',
         'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
+        'where_it_sells_is_not_fully_known' => 'Where the entity sells is not fully known from its books, so a rule of another place about selling there may not have been put to it.',
         'the_place_is_switched_off' => 'A place the entity answers to is switched off, so its rules were not put to it and bring no new duty.',
         'facts_of_then_are_missing' => 'What “:rule” asks about is not on record for some earlier periods, so nobody can say whether it applied then.',
         'its_periods_are_days' => '“:rule” asks for something every day. Earlier days are not listed one by one.',
@@ -871,10 +970,12 @@ return [
         'fact_key_without_a_fact_source' => 'Choose the entity\'s own record as where it comes from.',
         'sale_key_without_a_sale_source' => 'Choose the sale as where it comes from.',
         'record_key_without_a_record_source' => 'Choose the recorded item as where it comes from.',
+        'entity_key_without_an_entity_source' => 'Choose the company itself as where it comes from.',
         'derived_key_without_a_derived_source' => 'Choose the books as where it comes from.',
         'a_derived_figure_is_not_a_set' => 'A figure worked out from the books is one value.',
         'a_sale_attribute_is_not_a_set' => 'A sale has one value for each of its parts.',
         'a_recorded_field_is_not_a_set' => 'An item has one value for each of its parts.',
+        'the_company_has_one_of_it' => 'A company has one of these at a time, so there is no list to read.',
         'a_set_of_this_type_is_not_defined' => 'Only words, codes and countries can be read as a list.',
         'order_unit_without_an_ordered_set' => 'An order belongs to a list read in order of size.',
         'the_unit_of_the_order_is_not_stated' => 'State what the order is counted in.',
@@ -924,13 +1025,23 @@ return [
         'unknown_fact_key' => 'Choose what is read from the entity\'s record.',
         'unknown_sale_key' => 'Choose what is read from the sale.',
         'unknown_record_key' => 'Choose what is read from the item.',
+        'unknown_entity_key' => 'Choose what is asked of the company itself.',
+        'entity_key_does_not_answer_this_type' => 'That part of the company\'s record is a different kind of answer.',
+        'it_does_not_say_which_registration' => 'Say what the company has to be registered for.',
+        'it_does_not_say_where' => 'Say where: in the place this law is of, in one country, in one state, abroad or anywhere.',
+        'not_a_form_on_file' => 'No rule on file for this country describes that form of company. Write the rule that describes it first.',
+        'a_first_period_needs_its_tax' => 'Name the tax. Without it nobody can tell which registration the first period follows.',
+        'a_share_is_chosen_from_the_list' => 'Choose from the list what the percentage is taken on. In any other words it would be read as the rate of the tax itself.',
         'unknown_derived_key' => 'Choose which figure is worked out.',
         'sale_key_does_not_answer_this_type' => 'That part of a sale is a different kind of answer.',
         'record_key_does_not_answer_this_type' => 'That part of the item is a different kind of answer.',
         'record_key_is_recorded_in_another_unit' => 'That part of the item is recorded in another unit.',
         'a_rule_asks_about_one_kind_of_record' => 'One rule can ask about one kind of item. Write a second rule for the other.',
         'an_ownership_figure_is_a_percentage' => 'A share of ownership is a percentage.',
-        'a_number_of_sales_is_counted' => 'How many sales there were is a number and not a sum of money.',
+        'a_number_of_sales_is_counted' => 'How many there are is a number and not a sum of money.',
+        'it_is_counted_as_it_stands_on_a_day' => 'This is counted as it stands on the day the rule is read, so it has no period.',
+        'not_a_part_of_what_is_traded' => 'Choose from the list what part of it the rule asks about.',
+        'the_category_is_not_named' => 'Name the category of products, as Odoo names it.',
         'not_a_state_on_the_register' => 'Choose the state from the places on record. One that is missing is added there first.',
         'a_named_day_needs_its_date' => 'Give the day whose exchange rate the law names.',
         'a_date_is_for_a_named_day' => 'A day goes with an exchange rate the law fixes for one day. Choose one of those, or leave the day out.',

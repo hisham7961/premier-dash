@@ -352,6 +352,8 @@ export const admin = {
     // §28's effective-permission preview: what the application will actually answer for this
     // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
     userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
+    /** Who holds each permission that only an owner gives, which is who may say yes where two people are asked for. */
+    whoDecides: (signal) => api.get('/admin/users/who-decides', { signal }),
     /** What one person may do for named companies only, and what this reader may give them. */
     companyPermissions: (id, signal) => api.get(`/admin/users/${id}/company-permissions`, { signal }),
     giveForCompanies: (id, body) => api.post(`/admin/users/${id}/company-permissions`, body),
@@ -524,6 +526,8 @@ export const tax = {
 export const legal = {
     controlTower: (params, signal) => api.get('/legal/control-tower', { params, signal }),
     controlTowerBrief: (params, signal) => api.get('/legal/control-tower/brief', { params, signal }),
+    // The parts of one company's amount of the tower, and what each of them rests on.
+    amountMadeOf: (entity, amount, params, signal) => api.get(`/legal/entities/${entity}/amounts/${amount}`, { params, signal }),
     entities: (params, signal) => api.get('/legal/entities', { params, signal }),
     // §5's one entity, with its facts, registrations, establishments and ownership total.
     entity: (entity, signal) => api.get(`/legal/entities/${entity}`, { signal }),
@@ -779,6 +783,8 @@ export const compliance = {
     screenings: (entity, signal) => api.get(`${entityAt(entity)}/sanctions-runs`, { signal }),
     screen: (entity, payload) => api.post(`${entityAt(entity)}/sanctions-runs`, payload),
     decideMatch: (entity, match, payload) => api.patch(`${entityAt(entity)}/sanctions-matches/${match}`, payload),
+    riskOfMatch: (entity, match, payload) => api.post(`${entityAt(entity)}/sanctions-matches/${match}/risk`, payload),
+    liftMatch: (entity, match, payload) => api.post(`${entityAt(entity)}/sanctions-matches/${match}/lifting`, payload),
 
     controls: (entity, signal) => api.get(`${entityAt(entity)}/internal-controls`, { signal }),
     addControl: (entity, payload) => api.post(`${entityAt(entity)}/internal-controls`, payload),
@@ -799,6 +805,7 @@ export const compliance = {
     forgetReport: (entity, report) => api.delete(`${entityAt(entity)}/compliance-reports/saved/${report}`),
 
     costs: (entity, signal) => api.get(`${entityAt(entity)}/legal-costs`, { signal }),
+    costBudget: (entity, params, signal) => api.get(`${entityAt(entity)}/cost-budget`, { params, signal }),
     costEntries: (entity, params, signal) => api.get(`${entityAt(entity)}/legal-cost-entries`, { params, signal }),
     addCost: (entity, payload) => api.post(`${entityAt(entity)}/legal-cost-entries`, payload),
     reviseCost: (entity, cost, payload) => api.patch(`${entityAt(entity)}/legal-cost-entries/${cost}`, payload),
@@ -839,7 +846,7 @@ export const productFiles = {
 
     file: (file, signal) => api.get(`/legal/product-files/${file}`, { signal }),
     update: (file, payload) => api.patch(`/legal/product-files/${file}`, payload),
-    // documents, parties, site-certificates, labels, safety-documents, import-restrictions
+    // classifications, documents, parties, site-certificates, labels, safety-documents, import-restrictions
     add: (file, what, payload) => api.post(`/legal/product-files/${file}/${what}`, payload),
     change: (file, what, id, payload) => api.patch(`/legal/product-files/${file}/${what}/${id}`, payload),
     suggestVerdict: (file, claim, payload) => api.post(`/legal/product-files/${file}/claims/${claim}/verdicts`, payload),
@@ -907,6 +914,7 @@ export const crossBorder = {
     // Whom it sold to, was paid by and paid, country by country, and the records behind a line of it.
     dealings: (entity, params, signal) => api.get(under(entity, 'dealings'), { params, signal }),
     dealingRecords: (entity, params, signal) => api.get(under(entity, 'dealings/records'), { params, signal }),
+    traded: (entity, params, signal) => api.get(under(entity, 'dealings/traded'), { params, signal }),
 
     parties: (entity, params, signal) => api.get(under(entity, 'related-parties'), { params, signal }),
     counterparties: (entity, params, signal) => api.get(under(entity, 'related-parties/counterparties'), { params, signal }),
@@ -1037,6 +1045,21 @@ export const legalWorkspace = {
     history: (entity, params, signal) => api.get(`/legal/entities/${entity}/memory`, { params, signal }),
     /** The papers an adviser or an auditor asks for, as one file. */
     advisorPack: (entity, body) => api.post(`/legal/entities/${entity}/advisor-packs`, body),
+};
+
+const contractTextAt = (entity, text, rest = '') => `/legal/entities/${entity}/contract-texts/${text}${rest}`;
+
+/** Contracts written here: the templates a company keeps, and the drafts made from them. */
+export const contractTexts = {
+    /** Kinds of contract, the headings of each, and the places that fill themselves. Nobody's data. */
+    words: (signal) => api.get('/legal/contract-words', { signal }),
+    list: (entity, params, signal) => api.get(`/legal/entities/${entity}/contract-texts`, { params, signal }),
+    one: (entity, text, signal) => api.get(contractTextAt(entity, text), { signal }),
+    version: (entity, text, version, signal) => api.get(contractTextAt(entity, text, `/versions/${version}`), { signal }),
+    /** A template (`kind: 'template'`), or a draft of one contract. */
+    begin: (entity, payload) => api.post(`/legal/entities/${entity}/contract-texts`, payload),
+    /** `act` is versions, places, wording, wording-accepted, paper, approval-request or ending. */
+    act: (entity, text, act, payload = {}) => api.post(contractTextAt(entity, text, `/${act}`), payload),
 };
 
 /** What has to be done outside for one entity: asked for, approved, recorded as done, and tried from here. */
@@ -1298,8 +1321,13 @@ export const closing = {
     move: (period, status) => api.patch(periodAt(period), { status }),
     complete: (period, step, body) => api.put(periodAt(period, `/checklist/${step}`), body),
     undo: (period, step) => api.delete(periodAt(period, `/checklist/${step}`)),
+    /** The colleagues who could be asked for something this period needs. */
+    peopleToAsk: (period, signal) => api.get(periodAt(period, '/missing-data/people'), { signal }),
     askFor: (period, body) => api.post(periodAt(period, '/missing-data'), body),
     settle: (entry, body) => api.post(`/legal/closing/missing-data/${entry}`, body),
+    /** Whether the period waits for what an adviser asked for. It is answered on the page of their engagement. */
+    awaitRequest: (period, request) => api.put(periodAt(period, `/adviser-requests/${request}`)),
+    awaitNoLonger: (period, request) => api.delete(periodAt(period, `/adviser-requests/${request}`)),
     explain: (period, check, body) => api.put(periodAt(period, `/findings/${check}/explanation`), body),
     withdrawExplanation: (period, check) => api.delete(periodAt(period, `/findings/${check}/explanation`)),
     bankAndCash: (period, signal) => api.get(periodAt(period, '/bank-and-cash'), { signal }),
@@ -1379,6 +1407,9 @@ export const entityRecord = {
     transfer: (entity, payload) => api.post(recordOf(entity, '/ownership/transfers'), payload),
     succeed: (entity, payload) => api.post(recordOf(entity, '/successions'), payload),
     withdrawSuccession: (entity, succession, payload) => api.post(recordOf(entity, `/successions/${succession}/withdraw`), payload),
+    /** That an owner was paid of a dividend. It pays nobody. */
+    dividendPaid: (entity, act, payload) => api.post(recordOf(entity, `/governance-acts/${act}/dividend-payments`), payload),
+    takeBackDividendPayment: (entity, act, payment, payload) => api.post(recordOf(entity, `/governance-acts/${act}/dividend-payments/${payment}/withdraw`), payload),
     ledTo: (entity, act, payload) => api.post(recordOf(entity, `/governance-acts/${act}/outcome`), payload),
 
     openCase: (entity, payload) => api.post(recordOf(entity, '/lifecycle/cases'), payload),
@@ -1406,6 +1437,9 @@ export const entityRecord = {
     bookEntry: (entity, payload) => api.post(recordOf(entity, '/books/entries'), payload),
     reverseEntry: (entity, one, payload) => api.post(recordOf(entity, `/books/entries/${one}/reverse`), payload),
     nothingBooked: (entity, payload) => api.post(recordOf(entity, '/books/quiet-months'), payload),
+    /** What its own entries come to, and what the checks of them find. Left without days, over its financial year so far. */
+    statement: (entity, statement, over, signal) => api.get(recordOf(entity, `/books/statements/${statement}`), { params: over, signal }),
+    booksChecked: (entity, over, signal) => api.get(recordOf(entity, '/books/checks'), { params: over, signal }),
 
     /** `holds` is `facts`, `evidence` or `duties`. */
     fileNeeds: (entity, holds, signal) => api.get(fileOf(entity, holds), { signal }),
@@ -1503,11 +1537,11 @@ export const budgets = {
     measures: (signal) => api.get('/budgets/measures', { signal }),
     create: (payload) => api.post('/budgets', payload),
     update: (id, payload) => api.patch(`/budgets/${id}`, payload),
-    remove: (id) => api.delete(`/budgets/${id}`),
+    remove: (id, params) => api.delete(`/budgets/${id}`, { params }),
     plans: (signal) => api.get('/budgets/plans', { signal }),
     createPlan: (payload) => api.post('/budgets/plans', payload),
     updatePlan: (id, payload) => api.patch(`/budgets/plans/${id}`, payload),
-    removePlan: (id) => api.delete(`/budgets/plans/${id}`),
+    removePlan: (id, params) => api.delete(`/budgets/plans/${id}`, { params }),
     exportCsv: (payload) => api.post('/budgets/export', payload),
 };
 
@@ -1587,7 +1621,7 @@ export const expansion = {
     one: (id, signal) => api.get(`/legal/expansion-studies/${id}`, { signal }),
     /** `on` is the day whose rules are read, today where it is empty. */
     comparison: (id, on, signal) => api.get(`/legal/expansion-studies/${id}/comparison`, { params: on ? { as_of: on } : {}, signal }),
-    suggestions: (id, signal) => api.get(`/legal/expansion-studies/${id}/recommendations`, { signal }),
+    suggestions: (id, on, signal) => api.get(`/legal/expansion-studies/${id}/recommendations`, { params: on ? { as_of: on } : {}, signal }),
     save: (payload) => api.post('/legal/expansion-studies', payload),
     record: (place, subject, payload) => api.put(`/legal/jurisdictions/${place}/research/${subject}`, payload),
 };
@@ -1701,6 +1735,8 @@ export const customReports = {
     run: (report, signal) => api.get(`/legal/custom-reports/${report}/run`, { signal }),
     /** A file in the format the report was saved with. */
     export: (report) => api.post(`/legal/custom-reports/${report}/export`, {}),
+    /** What that file looks like, for whoever writes the program that reads it. */
+    schema: (report, format) => api.raw(`/legal/custom-reports/${report}/schema/${format}`),
 };
 
 /*

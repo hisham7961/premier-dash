@@ -77,10 +77,10 @@ class ProductComplianceProfile extends Model
         return $this->belongsTo(Jurisdiction::class, 'jurisdiction_id');
     }
 
-    /** The source version the regulatory classification was read from — R16.7's citation. */
-    public function classificationSource(): BelongsTo
+    /** How this market classes the product, one row for each scheme and each stretch of days. */
+    public function classifications(): HasMany
     {
-        return $this->belongsTo(LegalSourceVersion::class, 'classification_source_version_id');
+        return $this->hasMany(ProductClassification::class, 'product_compliance_profile_id');
     }
 
     public function records(): HasMany
@@ -123,6 +123,20 @@ class ProductComplianceProfile extends Model
     public function siteCertificateCoverages(): HasMany
     {
         return $this->hasMany(ProductSiteCertificateCoverage::class, 'product_compliance_profile_id');
+    }
+
+    /**
+     * Which product and where, for a list that has other things in it. A product Odoo no longer has
+     * is told by its market alone.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public function called(): array
+    {
+        $product = (string) $this->product?->name;
+        $in = static fn (?string $market): string => $product === '' ? (string) $market : $product.' ('.$market.')';
+
+        return ['en' => $in($this->jurisdiction?->name), 'ar' => $in($this->jurisdiction?->name_ar ?? $this->jurisdiction?->name)];
     }
 
     /**
