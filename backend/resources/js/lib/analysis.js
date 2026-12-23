@@ -12,7 +12,7 @@
  * a precision: if the server did not say, the column does not claim.
  */
 
-import { formatFacts } from './format.js';
+import { formatFacts, quantityDecimals } from './format.js';
 import { metricDecimals } from './metric.js';
 
 /** The metric contract for each returned column, keyed by id. */
@@ -50,14 +50,14 @@ export function metricKind(definition) {
 }
 
 /**
- * Decimals for a figure: the server states them on money, and a ratio takes two. A count
- * takes none — a number of orders with three decimals reads as a bug.
+ * Decimals for a figure: the server states them on money, a ratio takes two, and a quantity takes
+ * the ones it has. A count takes none — a number of orders with three decimals reads as a bug.
  */
 export function decimalsFor(metric, definition, fallbackDecimals) {
     const kind = metricKind(definition);
     if (kind === 'money') return metricDecimals(metric, fallbackDecimals ?? 2);
     if (kind === 'percent') return 2;
-    if (kind === 'quantity') return metricDecimals(metric, 0);
+    if (kind === 'quantity') return metricDecimals(metric, quantityDecimals(metric?.value));
     return 0;
 }
 
@@ -192,33 +192,6 @@ export function figuresOnAnotherBasis(chosen, tax, locale) {
         // And the mirror, which nothing used to say: named only on the net reading.
         staysGross: presentedNet ? fixed.filter((m) => m.tax_basis === 'gross').map(label) : [],
     };
-}
-
-/**
- * Why a figure in this answer is an estimate, said once.
- *
- * The totals are the authority: their basis describes the whole answer, where a row's
- * describes only that row. Twenty rows would otherwise produce twenty near-identical
- * sentences that nobody reads. Rows are only consulted when there are no totals, and the
- * individual cells carry their own basis on hover regardless.
- */
-export function estimateNotes(result, locale) {
-    const notes = [];
-    const seen = new Set();
-    const consider = (metric) => {
-        if (metric?.state !== 'estimated' || !metric.basis) return;
-        const sentence = (locale === 'ar' && metric.basis_ar) || metric.basis;
-        if (seen.has(sentence)) return;
-        seen.add(sentence);
-        notes.push(sentence);
-    };
-
-    const totals = Object.values(result?.totals ?? {});
-    totals.forEach(consider);
-    if (notes.length > 0) return notes;
-
-    (result?.rows ?? []).forEach((row) => Object.values(row?.metrics ?? {}).forEach(consider));
-    return notes.slice(0, 1);
 }
 
 /** The dimensions a drilldown can add, given what has already been used. */

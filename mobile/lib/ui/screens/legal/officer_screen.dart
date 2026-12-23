@@ -22,6 +22,7 @@ import 'act_sheet.dart';
 import 'choosing.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'duty_pieces.dart' show linkerOf;
+import 'form_asks.dart' show partOfOne;
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -412,44 +413,66 @@ class _SuggestionsState extends State<_Suggestions> {
     );
   }
 
-  /// How bad and how likely for a risk, who and by when for work.
+  /// For a risk what any risk on record says of itself, for work who and by when.
   Widget _accepting(Json row, Json meta, {required bool isRisk}) {
     final strings = Strings.of(context);
     final api = widget.api;
+    String ofRisk(String key) => strings('legal.risk.form.$key');
     List<Choice> from(Object? codes, String family) => [
       for (final code in listOf(codes)) ('$code', strings('legal.risk.$family.$code'), null),
     ];
-    Widget sheet(List<FormAsk> asks) => AskSheet(
-      title: _said(isRisk ? 'riskTitle' : 'taskTitle'),
-      body: _said(isRisk ? 'riskBody' : 'taskBody'),
-      action: _said('accept'),
-      asks: (_) => asks,
-      send: (body) => api.accept(idOf(row['id']), body).then((_) => _said('taken')),
-    );
-
-    if (isRisk) {
-      return sheet([
-        pickAsk(
-          'severity',
-          _said('severity'),
-          choices: from(meta['severities'], 'severity'),
-          required: true,
-        ),
-        pickAsk(
-          'likelihood',
-          _said('likelihood'),
-          choices: from(meta['likelihoods'], 'likelihood'),
-          required: true,
-        ),
-      ]);
-    }
 
     return ReadySheet<List<Json>>(
-      load: () => widget.desk.holders('general'),
-      builder: (context, people) => sheet([
-        pickAsk('assigned_to', _said('who'), choices: peopleChoices(people)),
-        FormAsk.day('target_on', _said('by')),
-      ]),
+      // Whoever is put in charge of a risk has to be able to open it.
+      load: () => widget.desk.holders(isRisk ? 'risk_corrective_action' : 'general'),
+      builder: (context, people) => AskSheet(
+        title: _said(isRisk ? 'riskTitle' : 'taskTitle'),
+        body: _said(isRisk ? 'riskBody' : 'taskBody'),
+        action: _said('accept'),
+        asks: (_) => isRisk
+            ? [
+                pickAsk(
+                  'severity',
+                  _said('severity'),
+                  choices: from(meta['severities'], 'severity'),
+                  required: true,
+                ),
+                pickAsk(
+                  'likelihood',
+                  _said('likelihood'),
+                  choices: from(meta['likelihoods'], 'likelihood'),
+                  required: true,
+                ),
+                FormAsk.words(
+                  'confidence',
+                  strings('legal.risk.confidenceLabel'),
+                  hint: ofRisk('confidenceHint'),
+                  number: true,
+                ),
+                pickAsk('assigned_to', ofRisk('responsible'), choices: peopleChoices(people)),
+                FormAsk.day(
+                  'statutory_deadline',
+                  strings('legal.risk.deadline'),
+                  hint: ofRisk('deadlineHint'),
+                ),
+                FormAsk.words('remediation_plan', ofRisk('plan'), lines: 3),
+                severalAsk(
+                  'required_closure_documents',
+                  ofRisk('neededToClose'),
+                  from(meta['evidence_kinds'], 'evidenceKind'),
+                ),
+              ]
+            : [
+                pickAsk('assigned_to', _said('who'), choices: peopleChoices(people)),
+                FormAsk.day('target_on', _said('by')),
+              ],
+        send: (body) => api
+            .accept(idOf(row['id']), {
+              ...body,
+              if (body['confidence'] case final sure?) 'confidence': partOfOne(sure),
+            })
+            .then((_) => _said('taken')),
+      ),
     );
   }
 

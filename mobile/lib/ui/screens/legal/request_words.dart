@@ -17,7 +17,8 @@ import '../../widgets/primitives.dart' show isolated;
 /// something.
 const _canLead = {'what', 'who', 'amount'};
 
-String _written(Strings strings, Json fact) {
+/// A fact as the server sends it, some words, a day or an amount, for this reader.
+String factInWords(Strings strings, Json fact) {
   final formats = Formats(strings.locale.languageCode);
 
   return switch (fact['kind']) {
@@ -41,12 +42,12 @@ String _written(Strings strings, Json fact) {
   final asked = '${row['operation_label'] ?? row['operation']}';
   final about = saidOf(strings, row['about']);
   final first = about == null && _canLead.contains(turnsOn.firstOrNull?['what'])
-      ? _written(strings, turnsOn.removeAt(0))
+      ? factInWords(strings, turnsOn.removeAt(0))
       : null;
   final lead = about == null ? first : named(about);
   final facts = together(strings, [
     for (final fact in turnsOn)
-      strings('legal.approval.fact.${fact['what']}', {'what': _written(strings, fact)}),
+      strings('legal.approval.fact.${fact['what']}', {'what': factInWords(strings, fact)}),
     // A line of its own, so it begins as one.
   ]).replaceFirstMapped(RegExp('^[a-z]'), (letter) => letter[0]!.toUpperCase());
 
