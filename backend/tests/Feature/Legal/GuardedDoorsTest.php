@@ -237,7 +237,7 @@ final class GuardedDoorsTest extends TestCase
     public function a_close_is_not_signed_on_its_own_page_either_not_even_by_its_named_reviewer(): void
     {
         $period = $this->openMonth();
-        $reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], [$this->company->id]);
+        $reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_REVIEW_CLOSING], [$this->company->id]);
         $approves = fn (): User => $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING], [$this->company->id]);
         $worked = $approves();
         $period->forceFill([

@@ -874,6 +874,8 @@ final class TaxLedgerLifecycleTest extends TestCase
         $original = $this->carried($register);
         $this->carry($register, $this->revise($register, $original));
 
+        // What was said of its own books keeps a business from being removed, and is no entry of a register.
+        DB::table('legal_accounting_imports')->where('legal_entity_id', $this->entity->id)->delete();
         DB::table('legal_entities')->where('id', $this->entity->id)->delete();
 
         self::assertSame(0, DB::table($this->tableOf($register))->count());
