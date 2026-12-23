@@ -32,6 +32,9 @@ interface Channel
      */
     public function unavailableBecause(): ?array;
 
+    /** Whether there is somewhere to send this notice to for this person: an address, or a device of theirs. */
+    public function hasAnAddressFor(Notification $notification, User $recipient): bool;
+
     /**
      * Try to deliver, once per address the person has on this channel.
      *

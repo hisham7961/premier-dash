@@ -104,19 +104,33 @@ final class InvoiceLineRefreshTest extends TestCase
         self::assertSame(1, $this->now()['would_go']['documents_whose_money_would_change']);
     }
 
+    /** No version says that. Only a pass that read lines and was told no kind of any does. */
     #[Test]
     public function an_odoo_that_does_not_say_what_a_line_is_leaves_the_units_unavailable(): void
     {
-        $this->account->forceFill(['server_series' => '15.0', 'server_major' => 15])->save();
-        self::assertSame(InvoiceLineRefresh::NOT_SAID, $this->now()['state']);
-
-        // The same where nobody knows the version, once a pass has read lines and was told no kind.
         $this->account->forceFill(['server_series' => null, 'server_major' => null])->save();
         self::assertSame(InvoiceLineRefresh::READ_AGAIN, $this->now()['state']);
 
         $this->reconcile($this->odoo(kind: false));
         self::assertSame(InvoiceLineRefresh::NOT_SAID, $this->now()['state']);
         $this->assertUnitsAreWithheld();
+    }
+
+    /** Up to 15.0 the kind is in a field of its own. The same way leads there, and ends at an estimate. */
+    #[Test]
+    public function an_odoo_15_says_which_lines_are_the_cost_in_its_own_words(): void
+    {
+        $this->account->forceFill(['server_series' => '15.0', 'server_major' => 15])->save();
+        self::assertSame(InvoiceLineRefresh::READ_AGAIN, $this->now()['state']);
+
+        $first = $this->reconcile($this->odoo(kind: false, release: '15.0'));
+        self::assertSame([InvoiceLineRefresh::ALLOW, 4, 8], [$this->now()['state'], $this->now()['of_a_known_kind'], $first->records_removal_refused]);
+
+        $this->reconcile($this->odoo(kind: false, release: '15.0'), upTo: 8);
+
+        // That release does not say which lines are a down payment.
+        self::assertSame([InvoiceLineRefresh::DOWN_PAYMENTS_NOT_SAID, Metric::ESTIMATED], [$this->now()['state'], $this->units()->state]);
+        self::assertTrue(BigDecimal::of(40)->isEqualTo($this->units()->value));
     }
 
     /** A line of a known kind may still be a down payment, and only Odoo can say that it is none. */
@@ -226,15 +240,17 @@ final class InvoiceLineRefreshTest extends TestCase
      * What Odoo returns to the question that is asked today: the line of each document, without its cost.
      *
      * @param  list<int>|null  $only  the documents this user may still read
+     * @param  string|null  $release  whose fields it has. Up to 15.0 one of them marks the cost
      */
-    private function odoo(?array $only = null, string|false $kind = 'product'): TableOdooProvider
+    private function odoo(?array $only = null, string|false $kind = 'product', ?string $release = null): TableOdooProvider
     {
         return new TableOdooProvider(['account.move.line' => array_map(static fn (int $document): array => [
             'id' => $document * 10, 'move_id' => [$document, "INV/{$document}"], 'move_id.move_type' => 'out_invoice',
             'company_id' => [1, 'First Company'], 'product_id' => [905, 'Synthetic product'], 'name' => 'Synthetic product',
             'quantity' => 10.0, 'price_unit' => 5.0, 'price_subtotal' => 50.0, 'price_total' => 50.0, 'discount' => 0.0,
-            'currency_id' => [1, 'KWD'], 'display_type' => $kind, 'is_downpayment' => false, 'write_date' => '2026-06-01 10:00:00',
-        ], $only ?? range(1, self::DOCUMENTS))]);
+            'currency_id' => [1, 'KWD'], 'display_type' => $kind, 'write_date' => '2026-06-01 10:00:00',
+            ...($release === null ? ['is_downpayment' => false] : ['exclude_from_invoice_tab' => false]),
+        ], $only ?? range(1, self::DOCUMENTS))], release: $release);
     }
 
     private function reconcile(TableOdooProvider $odoo, ?int $upTo = null): SyncJob

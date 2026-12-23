@@ -86,7 +86,7 @@ and held by `ModuleBoundaryTest`.
 | `Money` | Decimal arithmetic, currency precision, FX conversion, the rate calendar | — |
 | `Navigation` | Drilldown targets and the map from a figure to the list behind it | `Access` |
 | `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Access`, `Analytics`, `Budgeting`, `Intelligence`, `Money` |
-| `Odoo` | JSON-2 client, providers, method allowlist, discovery, capability map, the SSRF guard | `Business` |
+| `Odoo` | The client for JSON-2, JSON-RPC and XML-RPC, providers, method allowlist, discovery, the names each release uses, capability map, the SSRF guard | `Business` |
 | `Platform` | Outside-service connections the owner configures themselves (monitoring, social sign-in), the platform's own error store, served locale bundles, and the state stamp the clients watch | `Access` |
 | `Quality` | The Data Quality Center's conditions | `Analytics`, `Business`, `Money`, `Odoo`, `Reconciliation`, `Tax` |
 | `Reconciliation` | What Odoo and the mirror each make the money add up to | `Money`, `Odoo`, `Sync` |
@@ -149,16 +149,17 @@ Rules enforced by an architecture test (`backend/tests/Architecture/LayeringTest
 Four independent layers; **all four must hold**:
 
 1. **Method allowlist** — `OdooClient` refuses any method outside
-   `search, read, search_read, search_count, fields_get, read_group, web_search_read,
-   get_views, default_get(denied), name_search, check_access_rights`. Everything else throws
-   `ForbiddenOdooMethod` *before* a socket is opened.
+   `search, search_read, search_count, read, read_group, formatted_read_group, fields_get,
+   name_search, web_search_read, web_read_group, search_fetch, has_access, check_access_rights,
+   get_views, has_group`. Everything else, `default_get` among it, throws `ForbiddenOdooMethod`
+   *before* a socket is opened.
 2. **Model allowlist** — only models registered in the capability map are reachable.
 3. **HTTP guard** — the Odoo HTTP middleware rejects any request whose JSON body contains a
    mutating method name, as a belt-and-braces check against allowlist bypass.
 4. **Odoo-side permissions** — the integration must use a *dedicated* Odoo user whose access
    rights grant read only. Documented in `SECURITY.md`; verified by
-   `php artisan odoo:verify-readonly`, which attempts a deliberate write against a scratch
-   record and **requires** it to fail. API keys are **not** inherently read-only.
+   `php artisan odoo:verify-readonly`, which asks Odoo for each kind of record whether that user
+   may write, create or delete, and never tries to. API keys are **not** inherently read-only.
 
 There is **no** generic Odoo RPC proxy endpoint. The frontend can never name an Odoo model
 or method; it names *our* endpoints only.
@@ -274,7 +275,7 @@ is true now.
 | A Vue SPA served by Laravel, over Inertia | The REST API had to exist for the mobile app regardless. Inertia would have meant a second way to fetch the same figures, with its own auth path and its own serialisation of a metric envelope. One API, two clients, is less to keep honest. |
 | `brick/math` for the money arithmetic | A typed `BigDecimal` API with an ext-gmp/bcmath fast path, rather than bare `bc*` string calls. It is not a reason to leave the extension out: `composer.json` declares `ext-bcmath` because `Quality\Checks\OdooReconciliationDiscrepancies` calls `bccomp`, `bcmul` and `bcdiv` directly, and a host without it fatals inside the Data Quality Center. |
 | Mock provider from day one | Development and the whole test suite run with zero Odoo credentials; the real provider is a drop-in swap. |
-| JSON-2 (not XML-RPC/JSON-RPC) | Odoo 19's supported external API; the legacy transports are deprecated. |
+| JSON-2 first, JSON-RPC or XML-RPC where an Odoo has no JSON-2 | JSON-2 is the external API Odoo supports from version 19 on. An Odoo before that has only the older two, which the source of 19.0 says are to go in Odoo 22. One client asks over all three, so the allowlist and the guards are the same. |
 | Read-only verified on the Odoo side too | An API key inherits its user's rights — application-level allowlisting alone is not a guarantee. |
 
 ---

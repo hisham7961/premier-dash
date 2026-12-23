@@ -1083,6 +1083,9 @@ export const legalAdvisers = {
     invite: (body) => api.post('/legal/advisors', body),
     inviteAgain: (adviser) => api.post(`/legal/advisors/${adviser}/invitation`, {}),
     withdrawInvitation: (adviser) => api.post(`/legal/advisors/${adviser}/invitation/withdrawal`, {}),
+    /** A second colleague's word that the account is the adviser's own. */
+    vouch: (adviser, body) => api.post(`/legal/advisors/${adviser}/vouching`, body),
+    takeVouchingBack: (adviser, body) => api.post(`/legal/advisors/${adviser}/vouching/withdrawal`, body),
     recordStanding: (adviser, body) => api.post(`/legal/advisors/${adviser}/credentials`, body),
     withdrawStanding: (adviser, standing, body) => api.post(`/legal/advisors/${adviser}/credentials/${standing}/withdrawal`, body),
 

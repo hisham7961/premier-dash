@@ -104,6 +104,13 @@ return static function (LegalDemoWorld $world): void {
             'from' => $day(-24), 'until' => $day(41), 'areas' => ['obligations', 'filings', 'tax', 'documents', 'rules'], 'opens' => ['accounting'], 'copies' => true,
         ]));
 
+        // Whoever made the link cannot say whose account it opened, so the office manager asked them.
+        $manages = $on(23, static fn (): User => $world->person('Example office manager', 'office.manager@example.test', [
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_MANAGE_ADVISORS, Permissions::REPORTS_VIEW_COMBINED,
+        ]));
+        $office = $as($manages);
+        $on(23, static fn (): array => $office("legal/advisors/{$tax->id}/vouching", ['how' => 'Rang their office on the number the institute lists. They chose the password themselves and told nobody.']), 12);
+
         $theirs = $as($tax);
         $desk = "legal/portal/entities/{$trading->id}";
         $work = "legal/entities/{$trading->id}/engagements/{$taxes}";
@@ -222,11 +229,7 @@ return static function (LegalDemoWorld $world): void {
         $owner("{$rooms}/{$landlord}/documents", ['document_id' => $copy, 'allows' => 'view']);
         $owner($rooms, ['name' => 'Tender of the example hospital', 'recipient' => 'Example Hospital, purchasing', 'purpose' => 'The papers the tender asks every bidder for', 'from' => $day(2), 'until' => $day(20)]);
 
-        // Somebody who puts a room together and may not agree to it.
-        $manages = $world->person('Example office manager', 'office.manager@example.test', [
-            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_MANAGE_ADVISORS, Permissions::REPORTS_VIEW_COMBINED,
-        ]);
-        $office = $as($manages);
+        // The office manager puts a room together and may not agree to it.
         $bank = (int) $office($rooms, [
             'name' => 'Papers for the example bank', 'recipient' => 'Example Bank, corporate accounts', 'purpose' => 'To open a second current account',
             'from' => $day(0), 'until' => $day(14), 'documents' => [['document_id' => $held('Trade licence 2026'), 'allows' => 'view'], ['document_id' => $held('Tax registration certificate'), 'allows' => 'print']],

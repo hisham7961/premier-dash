@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Access\AdviserAccountWatch;
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Ai\Chat\ConsultationsInMemory;
 use App\Domain\Ai\Executives\ExecutiveReview;
@@ -349,5 +350,9 @@ class LegalServiceProvider extends ServiceProvider
         LegalAuthority::deleting(static function (LegalAuthority $authority): void {
             JurisdictionRetention::assertAuthoritySafeToDelete($authority);
         });
+
+        // What an adviser signs rests on somebody's word that the account is theirs, and that ends when
+        // anybody else does something to the account, on whichever path.
+        AdviserAccountWatch::begin();
     }
 }

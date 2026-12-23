@@ -46,6 +46,7 @@ final class QuestionsEndWithTheEngagementTest extends TestCase
         $this->entity->forceFill(['country_code' => 'ZZ'])->save();
         $this->adviser = $this->adviserFromOutside('external_lawyer', 'Reed Lawyer');
         $this->licensed($this->adviser, 'law');
+        $this->vouchedFor($this->adviser);
         $this->engagement = $this->engage($this->adviser, $this->entity, [
             'discipline' => 'law', 'areas' => ['rules', 'obligations'], 'granted_by' => $this->owner->id, 'expires_at' => now()->addDays(3),
         ]);

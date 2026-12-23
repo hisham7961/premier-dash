@@ -32,6 +32,8 @@ const paper = computed(() => {
     return document.withheld ? { why: inLocale(document, 'reason', locale.value) } : {
         name: titleOf(document, locale.value) ?? t('legal.duty.evidence.paperNumber', { n: document.id }),
         to: opens({ name: 'legal.document', params: { document: document.id }, query: { entity: props.entity } }),
+        // Whoever decides on it is told that nobody signed it, or that it is not the one in use.
+        aside: document.state && document.state !== 'active' ? t(`legal.document.state.${document.state}`) : null,
     };
 });
 
@@ -67,6 +69,7 @@ const beneath = computed(() => [paper.value, entry.value].filter((one) => one &&
     <router-link v-else-if="one.to" :to="one.to"><bdi>{{ one.name }}</bdi></router-link>
     <bdi v-else>{{ one.name }}</bdi>
   </span>
+  <span v-if="paper?.aside" class="piece__line piece__warn">{{ paper.aside }}</span>
   <span v-if="entry?.amount" class="piece__line figures">
     <bdi>{{ entry.line }}</bdi>{{ comma(locale) }}<MoneyText :value="entry.amount.amount" :currency="entry.amount.currency" :decimals="entry.amount.decimals" />
   </span>

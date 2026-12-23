@@ -74,7 +74,7 @@ final class OdooInvoiceLines extends Command
             InvoiceLineRefresh::NOTHING_HELD => $this->info('No invoice line of this account is held here.'),
             InvoiceLineRefresh::DONE => $this->info('Every line held is known to be a line of its document, and Odoo has said of each whether it is a down payment. Quantities can be counted.'),
             InvoiceLineRefresh::UNDER_WAY => $this->line('A reconciliation of these lines is running.'),
-            InvoiceLineRefresh::NOT_SAID => $this->warn('This Odoo does not say what kind of line each one is; Odoo 16 is the first that does. Quantities taken from invoices stay unavailable. Amounts are not touched by it.'),
+            InvoiceLineRefresh::NOT_SAID => $this->warn('This Odoo does not say what kind of line each one is. Quantities taken from invoices stay unavailable. Amounts are not touched by it.'),
             InvoiceLineRefresh::READ_AGAIN => $this->warn('Quantities taken from these lines are not to be trusted yet. Read them again from Odoo:'."\n  ".$command),
             InvoiceLineRefresh::ALLOW => $this->allow($now, $command),
             InvoiceLineRefresh::DOWN_PAYMENTS_NOT_READ => $this->warn("Every line held is known to be a line of its document. For {$unanswered} lines Odoo has not been asked whether they are a down payment, so quantities count them and are shown as estimates. Read them again from Odoo:\n  ".$command),

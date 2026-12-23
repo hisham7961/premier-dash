@@ -8,6 +8,7 @@ use App\Domain\Access\AdviserInvitations;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\OutsideAdvisers;
 use App\Domain\Access\Roles;
+use App\Domain\Access\Vouching;
 use App\Domain\Legal\Advisers\EngagementTerms;
 use App\Domain\Legal\Advisers\Standings;
 use App\Http\Controllers\Controller;
@@ -26,7 +27,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /**
- * The people from outside the business: inviting one, and the record of what they are licensed to do.
+ * The people from outside the business: inviting one, the record of what they are licensed to do, and
+ * whose word there is that their account is their own.
  *
  * An invitation makes an account and opens nothing. What an adviser reaches is an engagement, given
  * for one legal entity on {@see EngagementController}.
@@ -38,6 +40,7 @@ final class AdvisorController extends Controller
     public function __construct(
         private readonly AdviserInvitations $invitations,
         private readonly Standings $standings,
+        private readonly Vouching $vouching,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -77,10 +80,14 @@ final class AdvisorController extends Controller
                     ->get()
                     ->map(static fn (AdvisorStanding $standing): array => EngagementView::standing($standing, EngagementTerms::today()))
                     ->all(),
+                'vouching' => EngagementView::vouching($adviser),
             ],
             'meta' => [
                 'choices' => EngagementView::choices(),
                 'standing_note' => Words::text(self::WORDS.'.note.standing_is_what_we_were_shown'),
+                'vouching_note' => Words::text(self::WORDS.'.note.whose_account'),
+                // Why it is not this reader's to say, or nothing where it is.
+                'cannot_vouch' => Refusal::notes($this->vouching->whyNotVouch($reader, $adviser), self::WORDS),
                 'today' => EngagementTerms::today(),
             ],
         ]);
@@ -172,6 +179,44 @@ final class AdvisorController extends Controller
         return response()->json(['data' => $this->rows(collect([$adviser]), $by)[0]]);
     }
 
+    /** Say, as a second colleague, that the account is in the adviser's own hands, and how that is known. */
+    public function vouch(Request $request, int $advisor): JsonResponse
+    {
+        /** @var User $by */
+        $by = $request->user();
+        $adviser = OutsideAdvisers::visibleTo($by)->find($advisor);
+
+        if ($adviser === null) {
+            return Refusal::notFound(self::WORDS);
+        }
+
+        $asked = $request->validate(['how' => ['required', 'string', 'min:10', 'max:500']]);
+        $problems = $this->vouching->vouch($by, $adviser, $asked['how']);
+
+        return $problems !== []
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => EngagementView::vouching($adviser)], 201);
+    }
+
+    /** Say that this does not hold any longer. No signature is asked of them until somebody confirms it again. */
+    public function takeVouchingBack(Request $request, int $advisor): JsonResponse
+    {
+        /** @var User $by */
+        $by = $request->user();
+        $adviser = OutsideAdvisers::visibleTo($by)->find($advisor);
+
+        if ($adviser === null) {
+            return Refusal::notFound(self::WORDS);
+        }
+
+        $asked = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+        $problems = $this->vouching->takeBack($by, $adviser, $asked['reason']);
+
+        return $problems !== []
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => EngagementView::vouching($adviser)]);
+    }
+
     /** Write down a licence or an admission somebody here has seen. */
     public function recordStanding(Request $request, int $advisor): JsonResponse
     {
@@ -246,9 +291,10 @@ final class AdvisorController extends Controller
         $shown = EngagementView::each($reached);
         $engagements = $reached->groupBy('user_id');
         $today = EngagementTerms::today();
-        $signs = AdvisorStanding::query()->whereIn('user_id', $ids)->currentOn($today)->get(['user_id', 'discipline'])->groupBy('user_id');
+        $vouched = $this->vouching->among($ids);
+        $signs = AdvisorStanding::query()->whereIn('user_id', $vouched)->currentOn($today)->get(['user_id', 'discipline'])->groupBy('user_id');
 
-        return $advisers->map(static function (User $adviser) use ($invitations, $engagements, $shown, $signs): array {
+        return $advisers->map(static function (User $adviser) use ($invitations, $engagements, $shown, $signs, $vouched): array {
             $invitation = $invitations->get($adviser->id);
 
             return EngagementView::person($adviser) + [
@@ -257,6 +303,8 @@ final class AdvisorController extends Controller
                     ->map(static fn (UserLegalEntityAccess $one): array => $shown[(int) $one->id])
                     ->values()
                     ->all(),
+                // Whether somebody says that the account is their own.
+                'vouched' => in_array((int) $adviser->id, $vouched, true),
                 // In which fields a signature of theirs would rest on something today.
                 'may_sign_in' => ($signs->get($adviser->id) ?? collect())->pluck('discipline')->unique()->values()->all(),
             ];

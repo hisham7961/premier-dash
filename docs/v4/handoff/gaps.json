@@ -154,7 +154,7 @@
    ],
    "where": "The same files: AiChatController.php, Answerer.php, ToolRegistry.php, ExportController.php, RunReportExport.php, DeliverScheduledReports.php, GuardedExport.php under backend/app",
    "state": "closed",
-   "how": "The assistant's half was written by `v1` and stands in the shared branch: somebody who reaches nothing but a legal entity without an Odoo company is answered from its records, and lookups over the business are neither offered nor run for them (held by backend/tests/Feature/Ai/AskingAboutAnEntityWithoutACompanyTest.php). The reports' half is mine. backend/app/Domain/Reporting/Definition/ReportSubjects.php says whom a report can be about, and a file made by hand (backend/app/Http/Controllers/Api/V1/ExportController.php), by a worker (backend/app/Jobs/RunReportExport.php) and on a schedule (backend/app/Console/Commands/DeliverScheduledReports.php) all ask it. The file keeps the legal entities it was asked about, a worker puts back exactly those and stops where one was taken away since, and a policy about such an entity holds its files (backend/app/Http/Guardrails/GuardedExport.php). Nothing in scope is nobody and never everybody, so a report of the business stays refused. Both clients use the report centre they had, where nothing asked for a company."
+   "how": "The assistant's half was written by `v1` and stands in the shared branch: somebody who reaches nothing but a legal entity without an Odoo company is answered from its records, and lookups over the business are neither offered nor run for them (held by backend/tests/Feature/Ai/AskingAboutAnEntityWithoutACompanyTest.php). The reports' half is mine. backend/app/Domain/Reporting/Definition/ReportSubjects.php says whom a report can be about, and a file made by hand (backend/app/Http/Controllers/Api/V1/ExportController.php), by a worker (backend/app/Jobs/RunReportExport.php) and on a schedule (backend/app/Console/Commands/DeliverScheduledReports.php) all ask it. The file keeps the legal entities it was asked about, a worker puts back exactly those and stops where one was taken away since, and a policy about such an entity holds its files (backend/app/Http/Guardrails/GuardedExport.php). Nothing in scope is nobody and never everybody, so a report of the business stays refused. Both clients use the report centre they had, where nothing asked for a company. On the screen and in both lists of reports a report of the business says that there is no company it could be about (backend/app/Domain/Reporting/Definition/ReportAvailability.php), where it used to say that nothing was synchronised yet or came back empty."
   },
   "S1.3": {
    "piece": "own",
@@ -181,7 +181,7 @@
    ],
    "where": "backend/app/Domain/Legal/Derived/DerivedFigures.php and backend/app/Domain/Legal/Books; the entry form in backend/resources/js/components/legal/entity/BooksSection.vue",
    "state": "closed",
-   "how": "Server: the entries of a company that is not on Odoo are a second source behind backend/app/Domain/Legal/Derived/DerivedFigures.php, read by backend/app/Domain/Legal/Derived/OwnBooks.php. Limits, rules on turnover, the tax on profit, the company's own page and the readiness for an audit read them there. A figure names its source, the days it covers and the months it is short of; a month nobody spoke of is unknown, so a limit is passed for certain or left undecided. With a verified company on Odoo, Odoo alone is read and the answer says so. The tax on a line, who the customer is and where they are stay missing with a sentence of their own. One entry is typed through backend/app/Domain/Legal/Books/TypedEntries.php with a paper or the words it rests on, and reversed by a second one; the database refuses to change either. Web: backend/resources/js/components/legal/entity/MonthsSection.vue and MonthEntries.vue beside it. Phone: mobile/lib/ui/screens/legal/company_months.dart. What a missing figure asks for names both ways: link the company, or bring in the entries of its own books."
+   "how": "Server: the entries of a company that is not on Odoo are a second source behind backend/app/Domain/Legal/Derived/DerivedFigures.php, read by backend/app/Domain/Legal/Derived/OwnBooks.php. Limits, rules on turnover, the tax on profit, the company's own page and the readiness for an audit read them there. A figure names its source, the days it covers and the months it is short of; a month nobody spoke of is unknown, so a limit is passed for certain or left undecided. With a verified company on Odoo, Odoo alone is read and the answer says so. The tax on a line, who the customer is and where they are stay missing with a sentence of their own. One entry is typed through backend/app/Domain/Legal/Books/TypedEntries.php with a paper or the words it rests on, and reversed by a second one; the database refuses to change either. Web: backend/resources/js/components/legal/entity/MonthsSection.vue and MonthEntries.vue beside it. Phone: mobile/lib/ui/screens/legal/company_months.dart. What a missing figure asks for names both ways: link the company, or bring in the entries of its own books. Lists that only documents could fill say why there is none to read (backend/app/Domain/Legal/CrossBorder/ReadableBooks.php), on both clients."
   },
   "S1.4": {
    "piece": "papers",
@@ -2007,7 +2007,7 @@
    ],
    "where": "backend/app/Domain/Legal/Derived/OwnBooks.php, backend/app/Domain/Legal/EntityBooks.php, backend/app/Providers/Legal",
    "state": "closed",
-   "how": "Server: a record may be of an entity's own books where no company on Odoo is verified as the entity's (backend/app/Domain/Access/Book.php, migration 2027_03_20_092000). A return is opened, takes from the entries what they say and is typed from the papers for the rest (backend/app/Domain/Legal/Filings/FilingRegister.php, backend/app/Providers/Legal/BooksFilingFigures.php). Payments, claims, notices and fines stand in the tax ledger. A period is prepared, reviewed and approved by three people and refuses entries dated in it until it is opened again (backend/app/Providers/Legal/OwnBooksClose.php). Profit and loss, balance sheet and trial balance (backend/app/Providers/Legal/OwnStatements.php) and the checks of the books (backend/app/Domain/Legal/Books/ChecksOfOwnBooks.php) are read over any days up to three years. The audit of earlier years works out the tax on their profit and sees what was paid over them (backend/app/Domain/Legal/Audit/ProfitTaxOfThen.php). The officer, the weekly and daily looks, the calendar, the tower, the search and the notices know them. A step that needs Odoo, such as the bank's lines, says so in words and holds nothing. Web: backend/resources/js/composables/useEntityBooks.js offers own books on every page over a company's books, backend/resources/js/components/legal/entity/StatementsSection.vue and backend/resources/js/components/legal/audit/OwnChecks.vue show statements and checks. Phone: the same choice in mobile/lib/ui/screens/legal/tax_pieces.dart and filing_pieces.dart beside it, statements and checks in own_books.dart, the closing in closing_acts.dart. Not worked out from entries, each with its reason on the page: tax on sales, tax withheld, a cash flow statement."
+   "how": "Server: a record may be of an entity's own books where no company on Odoo is verified as the entity's (backend/app/Domain/Access/Book.php, migration 2027_03_20_092000). A return is opened, takes from the entries what they say and is typed from the papers for the rest (backend/app/Domain/Legal/Filings/FilingRegister.php, backend/app/Providers/Legal/BooksFilingFigures.php). Payments, claims, notices and fines stand in the tax ledger. A period is prepared, reviewed and approved by three people and refuses entries dated in it until it is opened again (backend/app/Providers/Legal/OwnBooksClose.php). Profit and loss, balance sheet and trial balance (backend/app/Providers/Legal/OwnStatements.php) and the checks of the books (backend/app/Domain/Legal/Books/ChecksOfOwnBooks.php) are read over any days up to three years. The audit of earlier years works out the tax on their profit and sees what was paid over them (backend/app/Domain/Legal/Audit/ProfitTaxOfThen.php). The officer, the weekly and daily looks, the calendar, the tower, the search and the notices know them. A step that needs Odoo, such as the bank's lines, says so in words and holds nothing. Web: backend/resources/js/composables/useEntityBooks.js offers own books on every page over a company's books, backend/resources/js/components/legal/entity/StatementsSection.vue and backend/resources/js/components/legal/audit/OwnChecks.vue show statements and checks. Phone: the same choice in mobile/lib/ui/screens/legal/tax_pieces.dart and filing_pieces.dart beside it, statements and checks in own_books.dart, the closing in closing_acts.dart. Not worked out from entries, each with its reason on the page: tax on sales, tax withheld, a cash flow statement. A pricing file goes over an agreement, and of two ledgers one of which is not on Odoo nothing is said to agree (backend/app/Domain/Legal/CrossBorder/IntercompanyLedgers.php)."
   },
   "S31.3": {
    "piece": "engines",
@@ -2080,7 +2080,7 @@
    ],
    "where": "backend/app/Http/Controllers/Api/V1/ExportController.php, backend/app/Jobs/RunReportExport.php, backend/app/Console/Commands/DeliverScheduledReports.php, backend/app/Http/Controllers/Api/V1/AiChatController.php, backend/app/Domain/Ai/Answer/Answerer.php",
    "state": "closed",
-   "how": "The same doors as S1.2. The legal reports are given as a file by hand, from the queue and on a schedule to whoever was let into the entity by name (backend/app/Domain/Reporting/Definition/ReportSubjects.php), and whoever is let into two of them opens the file that was made for them (backend/app/Domain/Access/LegalEntityContext.php). The assistant, from the legal assistant and from the entity's own page, was opened by `v1`."
+   "how": "The same doors as S1.2. The legal reports are given as a file by hand, from the queue and on a schedule to whoever was let into the entity by name (backend/app/Domain/Reporting/Definition/ReportSubjects.php), and whoever is let into two of them opens the file that was made for them (backend/app/Domain/Access/LegalEntityContext.php). The assistant, from the legal assistant and from the entity's own page, was opened by `v1`. The two reports about related parties say why nothing of its books is in them (backend/app/Providers/Legal/NoCompanyAnswers.php)."
   },
   "S31.6": {
    "piece": "run",
@@ -2744,7 +2744,8 @@
     "docs/LEGAL_CAPABILITIES.md sections 4 and 5, docs/v3/ODOO_COMPATIBILITY_MATRIX.md: only 'not tried'"
    ],
    "where": "backend/app/Domain/Odoo/ModelRegistry.php and backend/app/Domain/Sync/Mappers",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Odoo/ReleaseNames.php names, for Odoo 14.0 to 20.1, what each fact is called and which release does not have it, read in the source Odoo publishes; backend/app/Domain/Odoo/ModelRegistry.php asks for every name and the server's own list of fields decides which is sent. The chart of accounts of 14.0 and 15.0 gets its kinds from their account types (backend/app/Domain/Sync/Support/AccountKind.php), batches are found under their older name (backend/app/Domain/Odoo/CapabilityDiscovery.php), a tax group without a company serves all of them, and the quantity a movement moved is read under either name. What a release does not say is unknown and never nought: delivery lines and returned goods on both clients, an expense without a kind (backend/app/Domain/Analytics/Support/ExpenseBasis.php), bank statements without an order. No such dataset holds the first reading of an account open. The page of the account says what this Odoo does not have and what it calls otherwise before anybody goes live: backend/app/Domain/Odoo/ReleaseDifferences.php with components/odoo/ReleaseDifferences.vue on the web and mobile/lib/ui/screens/odoo_accounts_screen.dart on the phone. Migrations 2027_04_12_090000 and 2027_04_12_091000 make what was stored as nought unknown and have it read again. No server of an older release was asked. Tests, not run: OlderReleasesTest::a_release_is_asked_only_for_what_it_has_and_its_first_reading_ends for each of the eight releases, OlderReleasesTest::the_page_names_what_this_accounts_release_does_not_have, DepreciationSplitTest::an_expense_whose_kind_odoo_does_not_say_is_counted_and_all_three_say_so, InvoiceLineRefreshTest::an_odoo_15_says_which_lines_are_the_cost_in_its_own_words, BankStatementAgreementTest::statements_without_their_order_are_counted_and_held_against_nothing."
   },
   "P2.6": {
    "piece": "accounts",
@@ -2785,7 +2786,8 @@
     "Odoo's published source: ir.model.access.csv (17.0-19.0), web/controllers/webclient.py (17.0-20.0), odoo/release.py and modules/module.py (saas-20.1)"
    ],
    "where": "backend/app/Domain/Odoo/Providers/LiveOdooProvider.php and backend/app/Domain/Odoo/ServerIdentity.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Odoo/Wire/VersionQuestion.php asks the server for its version where Odoo says it to everybody, without the key, the login or the name of the database, behind the same guards as every request (OdooClient::serverVersion()). The list of installed modules is asked last and only once the account has been let in. ServerIdentity::readSeries() in backend/app/Domain/Odoo/ServerIdentity.php reads the shapes Odoo answers in, saas~20.1 among them. A test of an account records it also where the account itself was refused, beside what was typed and never over it. Both clients show both. No live server was asked. Tests, not run: ServerIdentityTest::the_version_is_asked_wherever_odoo_says_it_and_nothing_of_the_account_goes_along, ServerIdentityTest::the_series_is_read_from_whatever_shape_odoo_reported."
   },
   "P2.8": {
    "piece": "versions",
@@ -2805,7 +2807,8 @@
     "Odoo's published source, branches 20.0 and saas-20.1: purchase_order_line.py:49, stock_move.py:68"
    ],
    "where": "backend/app/Domain/Odoo/ModelRegistry.php and the two mappers",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Odoo/ModelRegistry.php asks for `uom_id` beside the two older names, and backend/app/Domain/Sync/Mappers/PurchaseOrderLineMapper.php and backend/app/Domain/Sync/Mappers/StockMoveMapper.php read whichever the server has, so dozens and pieces are converted before they are added on 20.0 and 20.1 as well. The mark for lines whose unit is unknown is now read wherever a page reads units: components/customer/CustomerProductsPanel.vue, resources/js/lib/productTrade.js and ProductDetailPage.vue on the web; mobile/lib/ui/screens/legal/product_trade.dart, mobile/lib/ui/widgets/performance.dart and mobile/lib/ui/widgets/customer/customer_products_panel.dart on the phone. Tests, not run: OlderReleasesTest::the_moved_quantity_and_its_unit_are_read_under_the_name_each_release_has, OlderReleasesTest::a_purchase_line_keeps_the_unit_odoo_20_names_and_the_discount_odoo_16_has_not."
   },
   "P2.9": {
    "piece": "accounts",
@@ -2882,7 +2885,8 @@
     "backend/resources/js/i18n/en.js:12056"
    ],
    "where": "backend/app/Domain/Odoo/ProtocolProbe.php and backend/resources/js/pages/admin/OdooPage.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "The login of the user has a field of its own in automatic mode and with the key, so the two older protocols can be found (components/odoo/ProtocolCard.vue, components/odoo/KeyDialog.vue). backend/app/Domain/Odoo/ProtocolProbe.php asks each protocol the server's version has and gives every one an answer: it answers, it refuses and why, it is not in this version, or it was not asked because the login or the database name is missing. The answers are kept (migration 2027_04_12_092000), put into words in one place (backend/app/Domain/Sync/ProtocolAnswers.php) and shown by both clients; the phone reads them in mobile/lib/ui/screens/odoo_accounts_screen.dart, and settings of an account are changed on the web, as the parity matrix records. Where a test finds that the version has no JSON-2, an automatic account moves to the newest protocol that answered and is tested again (backend/app/Domain/Sync/AccountCheck.php); a protocol somebody chose stays. Tests, not run: AccountSetupJourneyTest::an_older_odoo_is_found_once_its_login_is_given_and_reaches_its_first_synchronisation, AccountSetupJourneyTest::a_protocol_that_was_chosen_is_left_as_it_was_chosen, ProtocolSelectionTest, ConnectionTestEndpointTest."
   },
   "P2.13": {
    "piece": "accounts",
@@ -2940,7 +2944,8 @@
     "Odoo's published source, res_users.py: expiration_date and api_key_duration are in 18.0 and 19.0, not in 17.0"
    ],
    "where": "OdooConnectionController::installKey() and the key form in backend/resources/js/pages/admin/OdooPage.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Odoo/KeyLife.php says when a key ends by the version of its Odoo. Up to 17.0 no day is asked for and one that is given is refused; from 18.0 on, and where the version is not known, it takes the day Odoo shows or the statement that it shows none; a day more than 90 days ahead is confirmed by whoever enters it. A day somebody invented for a key of an older Odoo stops nothing any more. The end can be put right without entering the key again, and the trail keeps it (odoo.key_end_changed). Migration 2027_04_12_093000. Web: components/odoo/KeyDialog.vue, which also says where a key is made in that version. Phone: the account shows the end, or that there is none. Commands: odoo:install-key with --without-end, odoo:key-reminders, odoo:status. Tests, not run: KeyLifeTest, five of them."
   },
   "P2.16": {
    "piece": "versions",
@@ -2959,7 +2964,8 @@
     "Odoo's published source: service/model.py call_kw (19.0, 20.0) and orm/models.py (19.0 has check_access_rights, 20.0 and saas-20.1 do not)"
    ],
    "where": "backend/app/Domain/Odoo/Wire/JsonRpcWire.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Odoo/Wire/JsonRpcWire.php sends the empty list of records first with `has_access`, as Odoo expects it over JSON-RPC and XML-RPC, so an Odoo 20.0 or 20.1 can be asked over them what its user may do. Sums by group are asked by the name 20.0 has for them (LiveOdooProvider::readGroup()). Tests, not run: AccessCheckFallbackTest::an_odoo_20_is_asked_over_the_older_protocols_in_the_form_it_takes, ProtocolAdapterTest."
   },
   "P2.17": {
    "piece": "accounts",
@@ -3031,7 +3037,8 @@
     "search ODOO_ALLOWED_PORTS: config/odoo.php and .env.example only"
    ],
    "where": "backend/app/Domain/Odoo/Support/HostGuard.php and backend/resources/js/components/odoo/AuthorizedHosts.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "A port is allowed on the page together with its host, by whoever may authorise hosts and after the same question for the password, and is open on that host alone: backend/app/Domain/Odoo/Support/AuthorizedHosts.php, backend/app/Domain/Odoo/Support/HostGuard.php, table odoo_authorized_host_ports (migration 2027_04_12_094000). The port of a pasted address is taken. A port no browser opens, a port written twice and an address in http are refused with their reason, and a private address stays refused whatever its port. Saving an account whose port is not allowed says where to allow it. Web: components/odoo/AuthorizedHosts.vue lists the ports with who allowed and who withdrew them. Phone: the account shows its host with the port and who approved it; hosts are authorised on the web, as the parity matrix records. The ports of ODOO_ALLOWED_PORTS stay open for every host. Tests, not run: AuthorizedHostTest::a_port_is_open_on_its_own_host_only, AuthorizedHostTest::no_port_leads_into_a_private_network and three more."
   }
  }
 }

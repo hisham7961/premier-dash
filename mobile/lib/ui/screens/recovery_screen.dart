@@ -31,6 +31,14 @@ Future<void> showRecoveryLink(BuildContext context, Json made) async {
   final row = mapOf(made['data']);
   final meta = mapOf(made['meta']);
   final until = isolated(formats.dateTime('${mapOf(row['link'])['expires_at']}'));
+  final beside = [
+    if (meta['spoken_number'] case final number?)
+      _ToldByVoice(
+        '$number',
+        note: inLanguage(strings, meta['spoken_note'], meta['spoken_note_ar']) ?? '',
+      ),
+    ?_askedToCall(strings, row),
+  ];
 
   return showLinkOnce(
     context,
@@ -45,13 +53,19 @@ Future<void> showRecoveryLink(BuildContext context, Json made) async {
           : strings('recovery.link.now', {'until': until}),
       ?inLanguage(strings, meta['note'], meta['note_ar']),
     ],
-    beside: meta['spoken_number'] == null
+    beside: beside.isEmpty
         ? null
-        : _ToldByVoice(
-            '${meta['spoken_number']}',
-            note: inLanguage(strings, meta['spoken_note'], meta['spoken_note_ar']) ?? '',
-          ),
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: beside),
   );
+}
+
+/// What is asked of whoever reads this where nothing here reached the person whose account it is.
+Widget? _askedToCall(Strings strings, Json row) {
+  final ask = said(strings, mapOf(row['person_told'])['ask']);
+
+  return ask.isEmpty
+      ? null
+      : NoteBox(tone: Urgency.warning, title: strings('recovery.one.tellThem'), lines: [ask]);
 }
 
 /// The number that goes with a link where the person chooses a new password. It is told to them and not
@@ -148,6 +162,7 @@ class RecoveryScreen extends StatelessWidget {
             ),
             for (final line in _whatNow(context, row))
               if (line.isNotEmpty) ProseText(line, style: text.bodyLarge),
+            ?_askedToCall(strings, row),
             if (others.isNotEmpty) ActRow(others),
             if (mapOf(row['may'])['make_link'] == true && made > 0)
               ProseText(
@@ -295,6 +310,7 @@ class RecoveryScreen extends StatelessWidget {
     final formats = formatsOf(context);
     final because = eachSaid(strings, row['second_person_because']);
     String at(Object? moment) => isolated(formats.dateTime('$moment'));
+    final told = mapOf(row['person_told']);
 
     return Panel(
       title: strings('recovery.one.about'),
@@ -326,6 +342,11 @@ class RecoveryScreen extends StatelessWidget {
           ),
         ),
         _Said(strings('recovery.one.password'), said(strings, row['password_mode'])),
+        if (told.isNotEmpty)
+          _Said(
+            strings('recovery.one.told'),
+            together(strings, [said(strings, told), if (told['at'] != null) at(told['at'])]),
+          ),
         if (because.isNotEmpty) _Said(strings('recovery.one.because'), because.join(' ')),
       ],
     );

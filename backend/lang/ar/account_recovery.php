@@ -67,6 +67,17 @@ return [
         'expired' => 'انتهت مدتها',
     ],
 
+    // Whether the person was told by a way that still reaches them, since the platform is shut to them now.
+    'person_told' => [
+        'sent_push' => 'أُرسل إلى هاتفه',
+        'sent_email' => 'أُرسل بالبريد الإلكتروني',
+        'sent_push_email' => 'أُرسل إلى هاتفه وبالبريد الإلكتروني',
+        'on_its_way' => 'في الطريق إليه',
+        'not_taken' => 'تعذّر إرساله.',
+        'no_way' => 'لا يوجد. لا تصل إليه أي خدمة موصولة هنا.',
+        'call_them' => 'لم يصله أي إشعار خارج المنصة، ولا يستطيع فتحها الآن. اتصل به على الرقم المسجّل لدينا من قبل، وأخبره أن حسابه قيد الاستعادة وأن بإمكانه إيقافها من صفحة الدخول.',
+    ],
+
     'step' => [
         'admin.account_recovery_opened' => 'فُتحت',
         'admin.account_recovery_approved' => 'وافق عليها شخص ثانٍ',

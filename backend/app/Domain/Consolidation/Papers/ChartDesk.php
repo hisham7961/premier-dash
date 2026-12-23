@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Consolidation\Papers;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Consolidation\AccountClass;
 use App\Domain\Consolidation\CompanyAccounts;
+use App\Domain\Consolidation\Governing;
 use App\Domain\Reporting\Statements\Accounts;
 use App\Models\ConsolidationAccount;
+use App\Models\ConsolidationAdjustment;
+use App\Models\ConsolidationAdjustmentLine;
 use App\Models\ConsolidationChart;
 use App\Models\ConsolidationGroup;
 use App\Models\ConsolidationMapping;
@@ -30,7 +34,7 @@ final readonly class ChartDesk
 
     public const STARTS = [self::EMPTY, self::VERSION, self::TYPES];
 
-    public function __construct(private PaperDesk $desk, private CompanyAccounts $accounts) {}
+    public function __construct(private PaperDesk $desk, private CompanyAccounts $accounts, private Governing $governing) {}
 
     /**
      * @param  array<string, mixed>  $given
@@ -146,6 +150,9 @@ final readonly class ChartDesk
      * A starting point and no more: the type is what Odoo says of an account, and whether two companies
      * mean one thing by it is what the person approving it says.
      *
+     * A type that has its account already keeps that one, and so does every account that approved entries
+     * of the group stand on. What is new takes the next code nobody has.
+     *
      * @return list<array{code: string, name: string, name_ar: string, class: string}>
      */
     private function oneForEachType(ConsolidationGroup $group): array
@@ -162,24 +169,45 @@ final readonly class ChartDesk
 
         $rank = array_flip(ConsolidationAccount::CLASSES);
         uksort($used, static fn (string $a, string $b): int => [$rank[$used[$a]], $a] <=> [$rank[$used[$b]], $b]);
-        $numbered = [];
+        $inForce = $this->governing->chart((int) $group->id, BusinessTime::today()->toDateString())?->accounts ?? collect();
+        $stoodOn = $this->stoodOn((int) $group->id);
+        $taken = array_fill_keys([...$inForce->pluck('code'), ...array_column($stoodOn, 'code')], true);
+        $accounts = [];
 
-        return array_map(static function (string $type) use ($used, $rank, &$numbered): array {
-            $class = $used[$type];
-            $numbered[$class] = ($numbered[$class] ?? 0) + 1;
+        foreach ($used as $type => $class) {
+            $name = self::typeNamed($type, 'en');
+            $has = $inForce->firstWhere('name', $name)?->only(['code', 'name', 'name_ar', 'class']);
 
-            return [
-                'code' => (string) (($rank[$class] + 1) * 1000 + $numbered[$class] * 10),
-                'name' => self::typeNamed($type, 'en'),
-                'name_ar' => self::typeNamed($type, 'ar'),
-                'class' => $class,
-            ];
-        }, array_keys($used));
+            for ($next = ($rank[$class] + 1) * 1000 + 10; $has === null; $next += 10) {
+                $has = isset($taken[$next]) ? null : ['code' => (string) $next, 'name' => $name, 'name_ar' => self::typeNamed($type, 'ar'), 'class' => $class];
+            }
+
+            $taken[$has['code']] = true;
+            $accounts[$has['code']] = $has;
+        }
+
+        return array_values($accounts + $stoodOn);
+    }
+
+    /**
+     * The accounts approved entries of the group stand on, unless they were taken back.
+     *
+     * @return array<string, array{code: string, name: string, name_ar: string, class: string}> by their codes
+     */
+    private function stoodOn(int $group): array
+    {
+        $entries = $this->governing->entries($group);
+        $lines = $entries->whereNull('reverses_id')->whereNotIn('id', $entries->pluck('reverses_id')->filter())->flatMap(static fn (ConsolidationAdjustment $one): iterable => $one->lines);
+
+        // One approved before the names were kept says which account it meant by nothing but a code, so it is for a person to look at.
+        return $lines->whereNotNull('account_name')->mapWithKeys(static fn (ConsolidationAdjustmentLine $one): array => [
+            $one->account_code => ['code' => $one->account_code, 'name' => $one->account_name, 'name_ar' => $one->account_name_ar, 'class' => $one->account_class],
+        ])->all();
     }
 
     private function placeByType(ConsolidationChart $chart, ConsolidationGroup $group): void
     {
-        $byName = $chart->accounts->pluck('id', 'name');
+        $byName = $chart->accounts->unique('name')->pluck('id', 'name');
 
         foreach ($group->companyIds() as $company) {
             foreach ($this->accounts->of($company) as $odooId => $account) {

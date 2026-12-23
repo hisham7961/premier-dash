@@ -1,6 +1,6 @@
 /*
  * Letting somebody back in and handing out accounts, as the pages show it: who cannot be the second
- * person and why, and whose password somebody still signs in with.
+ * person and why, whether the person was told, and whose password somebody still signs in with.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -127,6 +127,34 @@ test('a link that takes a new password is shown with the digits that go to the p
         await page.click('Make the link');
         assert.match(page.text(), /Give it to them yourself\./);
         assert.doesNotMatch(page.text(), /Six digits/);
+    });
+});
+
+test('whoever reads a recovery sees whether the person was told, and is asked to call them where they were not', async () => {
+    const ask = said('call_them', 'Call them on the number already on record.', 'اتصل به على الرقم المسجّل لدينا من قبل.');
+    const untold = { ...said('no_way', 'None. No service that is connected here reaches them.', 'لا يوجد. لا تصل إليه أي خدمة موصولة هنا.'), at: null, ask };
+    const sent = { ...said('sent', 'Sent by e-mail', 'أُرسل بالبريد الإلكتروني'), at: '2026-12-22T09:01:00Z', ask: null };
+    const ready = (told) => recovery({
+        state: said('ready', 'Ready for a link', 'جاهزة لإنشاء رابط'), digest: null, person_told: told,
+        may: { make_link: true, withdraw: true, answer: false, agree: false },
+    });
+
+    await open(at, { [at]: { data: recovery({ person_told: untold }) } }, {}, async (page) => {
+        inOrder(page.text(), 'Nothing goes on until a second person has agreed.', 'Tell them yourself', 'Call them on the number already on record.', 'Notice outside the platform', 'None. No service that is connected here reaches them.');
+    });
+
+    await open(at, { [at]: { data: ready(sent) } }, { locale: 'ar' }, async (page) => {
+        assert.match(page.text(), /إشعار خارج المنصة\s*أُرسل بالبريد الإلكتروني، /);
+        assert.doesNotMatch(page.text(), /أخبره بنفسك/);
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+
+    // The link is given to whoever made it, so what they are asked stands beside it as well.
+    setReauthHandler(async () => true);
+    const made = { data: { ...ready(untold), link: { made: 1, at_most: 5, expires_at: '2026-12-22T12:00:00Z' } }, meta: { link: 'https://dash.example/recover#a-word', note: 'Give it to them yourself.', note_ar: 'سلّمه بنفسك.' } };
+    await open(at, { [at]: { data: ready(sent) }, [`POST ${at}/link`]: made }, {}, async (page) => {
+        await page.click('Make the link');
+        inOrder(page.text(), 'Give it to them yourself.', 'Tell them yourself', 'Call them on the number already on record.');
     });
 });
 

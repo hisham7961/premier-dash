@@ -241,25 +241,37 @@ when, and nothing takes it back.
 Somebody gives themselves, or a friend, an authority nobody gave them.
 
 **Controls**
-- `backend/app/Domain/Access/Escalation.php` lets nobody hand out a permission they do not hold, nor change their own.
+- `backend/app/Domain/Access/Escalation.php` lets nobody hand out a permission they do not hold, nor change their own, and leaves the ones that decide to an owner.
 - `backend/app/Domain/Access/LegalEntityAccessDesk.php` does the same for access to a legal entity, with a purpose, an end and a name behind each grant.
 - `backend/app/Domain/Access/CompanyAuthorityDesk.php` does the same for a permission given for named companies.
 - `backend/app/Http/Middleware/EnsureRecentAuthentication.php` asks for the password again before a serious act.
 - `backend/app/Domain/Approvals/ApprovalOperation.php` says which acts take a second person, the owner included.
+- `backend/app/Domain/Access/TwoPeople.php` says when two accounts are not two people: one of the two made the other, or set the password it is signed in to with.
 - `backend/app/Domain/Approvals/NamesWhoPrepared.php` keeps whoever prepared a calculation or a return from agreeing to it, whoever asked.
-- `backend/app/Domain/Access/Recovery/PrivilegedAccount.php` takes a second person before anybody is let back into an account that administers, approves, or reaches more than whoever opens the recovery.
+- `backend/app/Domain/Access/SecondFactorCheck.php` counts a wrong code as a wrong password, and takes a right one once, whichever door it is given at.
+- `backend/app/Domain/Access/Recovery/PrivilegedAccount.php` takes a second person before anybody is let back into an account that administers, approves, or reaches more than whoever opens the recovery, and asks that again whenever a link is made or used.
+- `backend/app/Domain/Access/Recovery/SpokenNumber.php` makes the six digits that a link takes besides where the person chooses a new password. They are told to the person by voice.
 - `backend/app/Domain/Access/Recovery/RecoveryTerms.php` makes every recovery wait, and the person whose account it is can stop it in that time.
 
 **Tests**
 - `EscalationTest::an_administrator_cannot_grant_a_permission_they_do_not_hold`
 - `EscalationTest::an_administrator_cannot_change_their_own_role_or_permissions`
+- `EscalationTest::the_pages_offer_only_what_the_reader_may_give_and_name_who_holds_the_rest`
 - `LegalEntityAccessTest::nobody_hands_on_more_than_they_have`
 - `CompanyAuthorityTest::nobody_gives_what_they_may_not_hand_on`
 - `ApprovalGateTest::dual_control_does_not_exempt_the_owner`
+- `TwoPeopleTest::an_account_somebody_made_is_no_second_person_beside_them`
+- `TwoPeopleTest::an_owner_who_asks_waits_until_the_other_has_a_password_of_their_own`
 - `FilingPreparersTest::nobody_who_had_a_hand_in_a_return_says_yes_to_it`
 - `TaxSetUpWaitsTest::an_owner_who_asks_does_not_agree_to_it_either`
 - `AccountRecoveryTest::nobody_recovers_their_own_account`
 - `AccountRecoveryTest::a_privileged_account_takes_a_second_person`
+- `AccountRecoveryTest::nothing_of_the_account_changes_while_it_is_recovered`
+- `PrivilegedAccountTest::whoever_decides_an_operation_of_two_people_is_let_back_in_by_two`
+- `PrivilegedAccountTest::a_password_or_a_name_that_somebody_else_gave_lately_takes_a_second_person`
+- `RecoveryDoorsTest::a_new_password_takes_the_number_that_was_told_beside_the_link`
+- `SecondFactorCodesTest::wrong_codes_at_the_sign_in_lock_the_account_and_every_attempt_begun_before`
+- `UserRestoreAuthorityTest::an_advisers_account_and_one_that_reaches_more_are_opened_by_an_owner_only`
 - `RecoveryDoorsTest::the_person_stops_it_with_what_signing_in_takes`
 - `NoWayRoundTheSecondFactorTest::nothing_excuses_anybody`
 - `RouteGroupPermissionTest::every_serious_legal_act_asks_for_the_password_again_or_says_why_it_does_not`
@@ -268,9 +280,17 @@ Somebody gives themselves, or a friend, an authority nobody gave them.
 it. What it does is on the audit trail. A second factor can be required of it, and is not until the
 owner asks for that in the settings.
 
-Whoever opens a recovery is told its link and passes it on. Where no second person is needed they
-could use it themselves and take the account over. The person is told at once and has the wait to
-stop it, the others who may recover accounts are told as well, and the trail says who opened it.
+Two accounts are told apart by who made them and who set their password, which is as much as the
+platform can know. That they belong to two people is for the owner to know. Administration, Users says
+who made each account, and the trail says who set and changed each password.
+
+Whoever opens a recovery is told its link, and the six digits where the person chooses a new password,
+and passes both on. Where no second person is needed they could use both themselves and take the account
+over. The person is told at once and has the wait to stop it. They are signed out by then, so what tells
+them is a push or a mail, where such a service is connected and has a device or an address of theirs.
+Where none has, or none took the notice, the page of the recovery says so to everybody who may read it,
+and asks them to call the person on the number already on record. The others who may recover accounts are
+told as well, and the trail says who opened it.
 
 ### 11. External connector retries
 

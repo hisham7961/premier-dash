@@ -78,7 +78,7 @@
  },
  "R1.9": {
   "state": "implemented",
-  "evidence": "A legal entity is planned or registered and has no Odoo column. One that no company reaches is opened by a grant of its own in user_legal_entity_access. Whoever was let into nothing but such an entity is answered about it and is given its reports as files. The assistant and the files of the report centre count what of the registers somebody reaches, and not only companies from Odoo. A file made by hand, by a worker or on a schedule asks app/Domain/Reporting/Definition/ReportSubjects.php whom a report can be about; a worker (app/Jobs/RunReportExport.php) puts back exactly the legal entities that were asked about and stops where one of them was taken away since. Nothing in scope is nobody: a report of the business stays refused to whoever holds no company.",
+  "evidence": "A legal entity is planned or registered and has no Odoo column. One that no company reaches is opened by a grant of its own in user_legal_entity_access. Whoever was let into nothing but such an entity is answered about it and is given its reports as files. The assistant and the files of the report centre count what of the registers somebody reaches, and not only companies from Odoo. A file made by hand, by a worker or on a schedule asks app/Domain/Reporting/Definition/ReportSubjects.php whom a report can be about; a worker (app/Jobs/RunReportExport.php) puts back exactly the legal entities that were asked about and stops where one of them was taken away since. Nothing in scope is nobody: a report of the business stays refused to whoever holds no company. On the screen and in both lists of reports, such a report says that there is no company it could be about (app/Domain/Reporting/Definition/ReportAvailability.php), and is no longer an empty answer.",
   "tests": [
    "a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one",
    "the_owner_reaches_every_entity_including_the_ones_no_company_reaches",
@@ -87,7 +87,8 @@
    "a_worker_makes_it_about_what_was_asked_and_not_about_what_was_given_since",
    "a_schedule_delivers_its_registers_and_says_why_it_cannot_deliver_the_business",
    "somebody_let_into_nothing_but_a_company_abroad_is_answered_from_its_records",
-   "no_lookup_over_the_books_is_offered_or_runs_where_there_are_none"
+   "no_lookup_over_the_books_is_offered_or_runs_where_there_are_none",
+   "a_report_of_the_business_says_on_the_screen_that_there_is_no_company_to_read"
   ],
   "landed": "M10"
  },
@@ -1108,7 +1109,7 @@
  },
  "R5.7": {
   "state": "implemented",
-  "evidence": "Every new table carries legal_entity_id NOT NULL and the one scope, and what a document says about itself is no fact of the company's. A company off Odoo and a planned one answer 404 to somebody who holds another company, on the record, its facts, places, registrations, owners, decisions, the work of forming it, its books and its wizard. Jobs restore the scope of the one company they are for. tests/Architecture/LegalEntityScopeOptOutTest.php names every read outside it and why. The access is the same for a company off Odoo as for any other, at the assistant and at the files too: a report about it is made for whoever was let into it, asks the policies written about it (app/Http/Guardrails/GuardedExport.php), and what was asked for and what is given are recorded as the legal entities they were about.",
+  "evidence": "Every new table carries legal_entity_id NOT NULL and the one scope, and what a document says about itself is no fact of the company's. A company off Odoo and a planned one answer 404 to somebody who holds another company, on the record, its facts, places, registrations, owners, decisions, the work of forming it, its books and its wizard. Jobs restore the scope of the one company they are for. tests/Architecture/LegalEntityScopeOptOutTest.php names every read outside it and why. The access is the same for a company off Odoo as for any other, at the assistant and at the files too: a report about it is made for whoever was let into it, asks the policies written about it (app/Http/Guardrails/GuardedExport.php), and what was asked for and what is given are recorded as the legal entities they were about. A policy about it can be tried on what was done for it before (app/Http/Guardrails/PastOperations.php). An entity whose company on Odoo is not open to the reader is told apart from one that has none.",
   "tests": [
    "no_legal_scoped_model_declares_a_nullable_escape_hatch",
    "a_company_that_is_not_on_odoo_gets_no_odoo_company",
@@ -1118,7 +1119,9 @@
    "a_worker_makes_it_about_what_was_asked_and_not_about_what_was_given_since",
    "a_policy_on_it_holds_the_file_although_it_has_no_company",
    "whoever_was_let_into_two_of_them_opens_the_file_that_was_made_for_them",
-   "from_the_page_of_an_entity_its_own_books_are_read_and_nobody_elses"
+   "from_the_page_of_an_entity_its_own_books_are_read_and_nobody_elses",
+   "a_policy_on_it_is_tried_on_what_was_really_done_for_it",
+   "an_entity_whose_company_is_not_open_to_the_reader_is_not_called_one_without_books"
   ],
   "landed": "M4"
  },
@@ -1286,7 +1289,7 @@
  },
  "R5.22": {
   "state": "implemented",
-  "evidence": "A company says where its books are kept: in Odoo, by hand or in a file. app/Domain/Legal/Books/EntriesFile.php reads a CSV or a workbook, with headings in either language, and app/Domain/Legal/Books/EntriesImport.php shows every line and every reason first, takes a file in whole or not at all, and takes the same line once. The totals are for each currency by itself, for this company alone. Walked with a file that was refused, mended, taken in and taken back. An entry is typed one at a time as well, with what it rests on (app/Domain/Legal/Books/TypedEntries.php; on the web components/legal/entity/MonthsSection.vue with components/legal/entity/MonthEntries.vue, on the phone lib/ui/screens/legal/company_months.dart). It counts at once and is never changed: a mistake is reversed by a second entry, which the database holds to as well. A month in which nothing was booked can be said to be one, and until somebody says so it is not known. What the entries say is a second source behind app/Domain/Legal/Derived/DerivedFigures.php: limits, rules on turnover and the tax on profit read it through app/Domain/Legal/Derived/OwnBooks.php, each figure with its source and the days it covers. With a verified company on Odoo, Odoo alone is read and the answer says so. What an entry cannot say (the tax on a line, who the customer is) is missing with a reason of its own.",
+  "evidence": "A company says where its books are kept: in Odoo, by hand or in a file. app/Domain/Legal/Books/EntriesFile.php reads a CSV or a workbook, with headings in either language, and app/Domain/Legal/Books/EntriesImport.php shows every line and every reason first, takes a file in whole or not at all, and takes the same line once. The totals are for each currency by itself, for this company alone. Walked with a file that was refused, mended, taken in and taken back. An entry is typed one at a time as well, with what it rests on (app/Domain/Legal/Books/TypedEntries.php; on the web components/legal/entity/MonthsSection.vue with components/legal/entity/MonthEntries.vue, on the phone lib/ui/screens/legal/company_months.dart). It counts at once and is never changed: a mistake is reversed by a second entry, which the database holds to as well. A month in which nothing was booked can be said to be one, and until somebody says so it is not known. What the entries say is a second source behind app/Domain/Legal/Derived/DerivedFigures.php: limits, rules on turnover and the tax on profit read it through app/Domain/Legal/Derived/OwnBooks.php, each figure with its source and the days it covers. With a verified company on Odoo, Odoo alone is read and the answer says so. What an entry cannot say (the tax on a line, who the customer is) is missing with a reason of its own. Lists that only documents could fill (supplies across borders, related parties, the records behind a line) say that the company is not on Odoo and what an entry does not say, in place of an empty list (app/Domain/Legal/CrossBorder/ReadableBooks.php).",
   "tests": [
    "a_file_is_shown_first_and_counts_for_nothing_until_it_is_taken_in",
    "the_same_lines_are_taken_in_once_however_many_files_they_come_in",
@@ -1301,7 +1304,8 @@
    "what_they_come_to_is_a_part_until_every_month_is_spoken_for",
    "a_limit_is_passed_by_what_is_certain_and_never_declared_free_by_what_is_not_known",
    "what_an_entry_cannot_say_is_refused_with_a_reason_of_its_own",
-   "an_entity_on_odoo_is_read_from_odoo_alone_and_says_so"
+   "an_entity_on_odoo_is_read_from_odoo_alone_and_says_so",
+   "lists_of_documents_say_that_there_are_none_to_read_and_a_pricing_file_needs_an_agreement"
   ],
   "landed": "M4"
  },
@@ -8731,7 +8735,7 @@
  },
  "R31.11": {
   "state": "implemented",
-  "evidence": "POST /legal/entities/{entity}/facts/from-file and /evidence/from-file, each with /look first (app/Http/Controllers/Api/V1/Legal/EntityIntakeController.php, app/Domain/Legal/Intake/RecordsFile.php, app/Domain/Legal/Intake/RecordsImport.php): csv or xlsx, every row with everything that is wrong with it, nothing written by looking; taken in whole against the digest that was looked at, the file kept among the company's papers and named by every row; a row on record already is recognised; a row naming another company is refused in the same words whether it exists or not. pages/legal/EntityFilePage.vue. Tried by hand: 500 rows looked at in 2.2 s. What was brought in is then worked with. Over own books a month is closed by three people and stays closed (app/Domain/Access/Book.php, app/Providers/Legal/OwnBooksClose.php), a return is prepared from the entries and what they do not say is typed from the papers (app/Domain/Legal/Filings/FilingRegister.php, app/Providers/Legal/BooksFilingFigures.php), what was paid, claimed or fined stands in the tax ledger, and statements and checks are read at books/statements and books/checks (app/Providers/Legal/OwnStatements.php, app/Domain/Legal/Books/ChecksOfOwnBooks.php). The audit of earlier years sets the tax on their profit beside what is on record (app/Domain/Legal/Audit/ProfitTaxOfThen.php). Where only Odoo could answer, such as a bank line, it says so and a person records the rest. The pages of taxes, filings, closing, audit and the company's own books do this on both clients (components/legal/entity/StatementsSection.vue, components/legal/audit/OwnChecks.vue, components/legal/filings/OpenFiling.vue, lib/ui/screens/legal/own_books.dart, lib/ui/screens/legal/closing_acts.dart). The assistant and the files of the report centre count what of the registers somebody reaches, and not only companies from Odoo. A file made by hand, by a worker or on a schedule asks app/Domain/Reporting/Definition/ReportSubjects.php whom a report can be about; a worker (app/Jobs/RunReportExport.php) puts back exactly the legal entities that were asked about and stops where one of them was taken away since. Nothing in scope is nobody: a report of the business stays refused to whoever holds no company.",
+  "evidence": "POST /legal/entities/{entity}/facts/from-file and /evidence/from-file, each with /look first (app/Http/Controllers/Api/V1/Legal/EntityIntakeController.php, app/Domain/Legal/Intake/RecordsFile.php, app/Domain/Legal/Intake/RecordsImport.php): csv or xlsx, every row with everything that is wrong with it, nothing written by looking; taken in whole against the digest that was looked at, the file kept among the company's papers and named by every row; a row on record already is recognised; a row naming another company is refused in the same words whether it exists or not. pages/legal/EntityFilePage.vue. Tried by hand: 500 rows looked at in 2.2 s. What was brought in is then worked with. Over own books a month is closed by three people and stays closed (app/Domain/Access/Book.php, app/Providers/Legal/OwnBooksClose.php), a return is prepared from the entries and what they do not say is typed from the papers (app/Domain/Legal/Filings/FilingRegister.php, app/Providers/Legal/BooksFilingFigures.php), what was paid, claimed or fined stands in the tax ledger, and statements and checks are read at books/statements and books/checks (app/Providers/Legal/OwnStatements.php, app/Domain/Legal/Books/ChecksOfOwnBooks.php). The audit of earlier years sets the tax on their profit beside what is on record (app/Domain/Legal/Audit/ProfitTaxOfThen.php). Where only Odoo could answer, such as a bank line, it says so and a person records the rest. The pages of taxes, filings, closing, audit and the company's own books do this on both clients (components/legal/entity/StatementsSection.vue, components/legal/audit/OwnChecks.vue, components/legal/filings/OpenFiling.vue, lib/ui/screens/legal/own_books.dart, lib/ui/screens/legal/closing_acts.dart). The assistant and the files of the report centre count what of the registers somebody reaches, and not only companies from Odoo. A file made by hand, by a worker or on a schedule asks app/Domain/Reporting/Definition/ReportSubjects.php whom a report can be about; a worker (app/Jobs/RunReportExport.php) puts back exactly the legal entities that were asked about and stops where one of them was taken away since. Nothing in scope is nobody: a report of the business stays refused to whoever holds no company. A pricing file of such a company goes over an agreement (app/Domain/Legal/CrossBorder/Workpapers.php), and where one of two ledgers is not on Odoo nothing of it agrees or disagrees and the page says why (app/Domain/Legal/CrossBorder/IntercompanyLedgers.php).",
   "tests": [
    "looking_at_a_file_tells_everything_that_is_wrong_with_every_row_and_writes_nothing",
    "a_file_is_taken_in_whole_and_every_row_names_it",
@@ -8753,7 +8757,11 @@
    "its_registers_are_exported_by_hand_and_nothing_of_the_business_is",
    "a_worker_makes_it_about_what_was_asked_and_not_about_what_was_given_since",
    "a_schedule_delivers_its_registers_and_says_why_it_cannot_deliver_the_business",
-   "the_year_that_ended_is_audited_over_its_own_entries"
+   "the_year_that_ended_is_audited_over_its_own_entries",
+   "a_fine_on_one_of_its_taxes_is_on_the_register_of_its_own_books",
+   "lists_of_documents_say_that_there_are_none_to_read_and_a_pricing_file_needs_an_agreement",
+   "a_side_that_is_not_on_odoo_neither_agrees_nor_disagrees_and_says_why",
+   "the_reports_about_related_parties_say_why_nothing_of_its_books_is_in_them"
   ],
   "landed": "M9"
  },
@@ -8935,11 +8943,13 @@
  },
  "R31.26": {
   "state": "implemented",
-  "evidence": "docs/v3/ODOO_COMPATIBILITY_MATRIX.md with what each way of reaching the law stands on, and docs/ODOO_INTEGRATION.md: 19.0 over JSON-2 is the one that was read; 17 and 18, the older protocols, Community, and each hosting type that was not tried are named as not tried. app/Domain/Odoo/ServerIdentity.php calls an account verified only over the protocol it was read by; it used to go by the series alone.",
+  "evidence": "docs/v3/ODOO_COMPATIBILITY_MATRIX.md with what each way of reaching the law stands on, and docs/ODOO_INTEGRATION.md: 19.0 over JSON-2 is the one that was read; 17 and 18, the older protocols, Community, and each hosting type that was not tried are named as not tried. app/Domain/Odoo/ServerIdentity.php calls an account verified only over the protocol it was read by; it used to go by the series alone. Two tables by release, 14.0 to 20.1, now stand in the same document: over which protocol each was tried and how far, and under which name each fact is asked for or that the release does not have it. app/Console/Commands/GenerateOdooReleasesDoc.php writes them from app/Domain/Odoo/ReleaseNames.php, app/Domain/Odoo/OdooProtocol.php and app/Domain/Odoo/ServerIdentity.php, and a test holds the document to them. Names and fields were read in the source Odoo publishes, whose commits backend/tests/Fixtures/odoo_releases/fields.json names. No server of any release was asked for it, and the document says so.",
   "tests": [
    "nineteen_over_json_two_is_the_verified_series",
    "what_was_tried_over_one_protocol_says_nothing_about_another",
-   "an_earlier_series_is_unverified_and_the_sentence_says_why"
+   "an_earlier_series_is_unverified_and_the_sentence_says_why",
+   "the_tables_by_release_are_the_ones_the_lists_write",
+   "a_release_is_asked_only_for_what_it_has_and_its_first_reading_ends"
   ],
   "landed": "M9"
  },
@@ -8970,7 +8980,7 @@
  },
  "R32.3": {
   "state": "implemented",
-  "evidence": "app/Domain/Access/LegalEntityContext.php reaches an entity with no company in Odoo only through a direct grant that still stands (app/Domain/Access/StandingGrant.php), through the same scope as every other. An entity whose company nobody can choose any more, because it was left out of the dashboards or archived, stays with whoever was given it. A planned entity cannot carry a registration number, by a database check. Whoever was given nothing but such an entity is not shut out of what is about it. The assistant and the files of the report centre count what of the registers somebody reaches, and not only companies from Odoo. A file made by hand, by a worker or on a schedule asks app/Domain/Reporting/Definition/ReportSubjects.php whom a report can be about; a worker (app/Jobs/RunReportExport.php) puts back exactly the legal entities that were asked about and stops where one of them was taken away since. Nothing in scope is nobody: a report of the business stays refused to whoever holds no company.",
+  "evidence": "app/Domain/Access/LegalEntityContext.php reaches an entity with no company in Odoo only through a direct grant that still stands (app/Domain/Access/StandingGrant.php), through the same scope as every other. An entity whose company nobody can choose any more, because it was left out of the dashboards or archived, stays with whoever was given it. A planned entity cannot carry a registration number, by a database check. Whoever was given nothing but such an entity is not shut out of what is about it. The assistant and the files of the report centre count what of the registers somebody reaches, and not only companies from Odoo. A file made by hand, by a worker or on a schedule asks app/Domain/Reporting/Definition/ReportSubjects.php whom a report can be about; a worker (app/Jobs/RunReportExport.php) puts back exactly the legal entities that were asked about and stops where one of them was taken away since. Nothing in scope is nobody: a report of the business stays refused to whoever holds no company. On the screen and in both lists of reports, such a report says that there is no company it could be about (app/Domain/Reporting/Definition/ReportAvailability.php), and is no longer an empty answer.",
   "tests": [
    "a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one",
    "whatever_a_person_was_given_is_shown_by_one_of_the_choices_they_have",
@@ -8983,7 +8993,10 @@
    "somebody_let_into_nothing_but_a_company_abroad_is_answered_from_its_records",
    "no_lookup_over_the_books_is_offered_or_runs_where_there_are_none",
    "whoever_was_let_into_two_of_them_opens_the_file_that_was_made_for_them",
-   "whoever_reaches_neither_is_told_so_and_no_conversation_is_begun"
+   "whoever_reaches_neither_is_told_so_and_no_conversation_is_begun",
+   "the_reports_about_related_parties_say_why_nothing_of_its_books_is_in_them",
+   "an_entity_whose_company_is_not_open_to_the_reader_is_not_called_one_without_books",
+   "a_report_of_the_business_says_on_the_screen_that_there_is_no_company_to_read"
   ],
   "landed": "M9"
  },

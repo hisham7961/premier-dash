@@ -108,6 +108,17 @@ final class Lever
         return in_array($lever, self::MODELLED, true);
     }
 
+    /** What a lever touches, in the other language. */
+    private const TOUCHES_AR = [
+        'revenue' => 'الإيراد',
+        'revenue and cost of sales' => 'الإيراد وتكلفة المبيعات',
+        'cost of sales' => 'تكلفة المبيعات',
+        'operating expenses' => 'المصروفات التشغيلية',
+        'cash flow, not profit' => 'التدفق النقدي لا الربح',
+        'nothing yet' => 'لا شيء بعد',
+        'nothing here' => 'لا شيء هنا',
+    ];
+
     /**
      * What each lever is, what it touches, and why it is or is not modelled.
      *
@@ -115,14 +126,14 @@ final class Lever
      * that can disagree is a defect waiting for the first lever to move, and the one that would
      * follow is the worst kind: a lever the validator accepts and the arithmetic ignores.
      *
-     * @return array<string, array{group: string, touches: string, en: string, ar: string, modelled: bool, reason: string|null, reason_ar: string|null}>
+     * @return array<string, array{group: string, touches: string, touches_ar: string, en: string, ar: string, modelled: bool, reason: string|null, reason_ar: string|null}>
      */
     public static function catalogue(): array
     {
         $levers = self::specifications();
 
         foreach ($levers as $key => $spec) {
-            $levers[$key] = ['modelled' => self::modelled($key), ...$spec];
+            $levers[$key] = ['modelled' => self::modelled($key), 'touches_ar' => self::TOUCHES_AR[$spec['touches']], ...$spec];
         }
 
         return $levers;

@@ -107,7 +107,10 @@ requiring a run on the benchmark hardware rather than producing a figure.
 2. **The performance comparison against the original benchmark.** Needs that hardware.
 3. **The native provider sign-in flow.** Needs the plugin, store configuration and a device.
 
-## Decisions still owed by the owner
+## Decisions that were owed by the owner
+
+All three were taken on 22 December 2026 and stand in [OWNER_DECISIONS.md](OWNER_DECISIONS.md). These are
+the questions as they stood.
 
 1. The cross-Odoo consolidation methodology and its authorization policy. Until it is given, no
    consolidation across independent connections happens — the figures stay separate, which is

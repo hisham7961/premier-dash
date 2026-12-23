@@ -116,7 +116,7 @@ return [
             'capabilities' => 'Detect what this server offers',
             'read_only_verified' => 'Confirm read-only access',
             'companies_discovered' => 'Read the list of companies',
-            'companies_selected' => 'Choose the companies to keep',
+            'companies_selected' => 'Choose which companies appear here',
             'activated' => 'Switch from demo data to the live server',
             'synchronised' => 'First synchronisation',
         ],
@@ -143,7 +143,7 @@ return [
             'the_odoo_user_may_not_read_what_is_needed' => 'The Odoo user of this account may not read some of what a synchronisation needs. Give that user the right to read it in Odoo, then test the connection again.',
             'odoo_did_not_say_what_this_user_may_do' => 'For some kinds of record, Odoo did not say what this account\'s user may do. Test the connection again. If it stays so, somebody who manages this Odoo has to look at that user\'s rights.',
             'no_company_has_been_read_from_this_account' => 'No company has been read from this account yet.',
-            'no_company_from_this_account_has_been_selected' => 'The companies are known and none has been selected. Nothing is kept until one is.',
+            'no_company_from_this_account_has_been_selected' => 'The companies are known and none of them is shown here, so no page has anything of this account. Choose at least one.',
             'this_account_is_still_reading_the_demo_dataset' => 'This account is still reading the demo dataset. Nothing you see from it is your own data.',
             'this_account_is_not_switched_on' => 'This account is set up and switched off.',
             'nothing_has_come_across_from_this_account_yet' => 'Nothing has come across from this account yet.',
@@ -260,7 +260,7 @@ return [
         ],
         'auth' => [
             'title' => 'Odoo did not accept the API key',
-            'fix' => 'Install a current API key for this account. Odoo 19 issues keys for at most three months, and a key that has been revoked, has expired or belongs to another database is refused in exactly this way. Over the two older protocols the login is checked together with the key, so check the login of this account as well.',
+            'fix' => 'Install a current API key for this account. A key that has been revoked, has expired or belongs to another database is refused in exactly this way. Since version 18 a key of an ordinary user of Odoo lasts at most 90 days, unless somebody there allowed more. Over the two older protocols the login is checked together with the key, so check the login of this account as well.',
         ],
         'database_unknown' => [
             'title' => 'Odoo does not know the database name sent with the request',

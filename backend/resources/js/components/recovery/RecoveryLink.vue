@@ -1,9 +1,14 @@
 <script setup>
-/* The link of one recovery, said once: whom it is for, when it works, and what is told to them by voice where they choose a new password. */
+/*
+ * The link of one recovery, said once: whom it is for, when it works, and what is told to them by voice
+ * where they choose a new password. Where nothing reached them, whoever made it is asked to call them.
+ */
 import { computed } from 'vue';
+import AskedOfYou from './AskedOfYou.vue';
 import LinkOnce from '../legal/LinkOnce.vue';
 import { asWritten } from '../../lib/bilingual.js';
 import { formatDateTime } from '../../lib/format.js';
+import { word } from '../../lib/recoveries.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -34,6 +39,8 @@ const number = computed(() => {
 
     return digits ? { digits, note: locale.value === 'ar' ? noteAr : note } : null;
 });
+
+const ask = computed(() => word(props.made?.data.person_told?.ask, locale.value));
 </script>
 
 <template>
@@ -43,6 +50,7 @@ const number = computed(() => {
       <p class="number__digits num" dir="ltr">{{ number.digits }}</p>
       <p class="number__note">{{ number.note }}</p>
     </section>
+    <AskedOfYou v-if="ask" :title="t('recovery.one.tellThem')" :lines="[ask]" />
   </LinkOnce>
 </template>
 
