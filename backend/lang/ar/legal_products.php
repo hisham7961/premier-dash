@@ -220,6 +220,35 @@ return [
         'low_too_many' => 'أكثر من :count منتج عند حده الأدنى في المخزون أو دونه، وهذا أكثر مما يُنظر فيه هنا، فلا يُحسب ما يلزم طلبه.',
     ],
 
+    // ما تُسمّى به كل وثيقة للمنتج وكل دور وكل قيد عليه خارج ملفه
+    'paper' => [
+        'market_registration' => 'تسجيل في السوق',
+        'health_licence' => 'ترخيص صحي',
+        'conformity_certificate' => 'شهادة مطابقة',
+        'safety_assessment' => 'تقييم السلامة',
+        'safety_data_sheet' => 'صحيفة بيانات السلامة',
+        'stability_report' => 'تقرير الثبات',
+        'challenge_test' => 'اختبار فعالية الحفظ',
+        'clinical_evidence' => 'الأدلة السريرية',
+        'hazard_and_warning_data' => 'المخاطر والتحذيرات',
+        'product_information_file' => 'ملف معلومات المنتج',
+        'manufacturer' => 'المصنّع',
+        'importer' => 'المستورد',
+        'distributor' => 'الموزّع',
+        'authorised_representative' => 'الممثل المعتمد',
+        'classification' => 'تصنيف',
+        'prohibited' => 'الاستيراد محظور',
+        'restricted' => 'الاستيراد مقيّد',
+        'quota' => 'حصة استيراد',
+        'pre_import_approval' => 'موافقة قبل الاستيراد',
+        // لموقع تُصنع فيه المنتجات
+        'good_manufacturing_practice' => 'ممارسات التصنيع الجيدة',
+        'quality_management' => 'إدارة الجودة',
+        'factory_licence' => 'ترخيص المصنع',
+        'halal_site' => 'إنتاج حلال',
+        'other' => 'شهادة لموقع إنتاج',
+    ],
+
     // ما يُباع من المنتج وما في المخزون منه، بجانب ملفاته
     'trade' => [
         'sales_withheld' => 'لا يظهر لك هنا كم يُباع في كل دولة، ولا هل يُباع حيث لا يوجد شيء مسجَّل.',

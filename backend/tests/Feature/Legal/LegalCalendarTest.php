@@ -163,7 +163,7 @@ final class LegalCalendarTest extends TestCase
         }
 
         self::assertSame([
-            'duty', 'risk', 'case', 'letter', 'registration', 'register', 'requirement', 'document', 'evidence', 'act',
+            'duty', 'risk', 'case', 'letter', 'registration', 'product', 'register', 'requirement', 'document', 'evidence', 'act',
             'rule', 'change', 'closing', 'control', 'workflow', 'task', 'approval', 'agreement', 'dividend',
         ], array_column($answer['meta']['kinds'], 'code'));
         // Only its holder has a piece of work on their list, so whoever reads it here is led to the duty.

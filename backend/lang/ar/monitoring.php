@@ -678,6 +678,7 @@ return [
         'case' => 'قضية',
         'letter' => 'رسالة',
         'registration' => 'تسجيل أو ترخيص',
+        'product' => 'منتج',
         'register' => 'قيد في سجل',
         'requirement' => 'متطلب',
         'control' => 'ضابط داخلي',

@@ -688,6 +688,7 @@ return [
         'case' => 'Case',
         'letter' => 'Letter',
         'registration' => 'Registration or licence',
+        'product' => 'Product',
         'register' => 'Register entry',
         'requirement' => 'Requirement',
         'control' => 'Internal control',
