@@ -94,6 +94,8 @@ final readonly class PaperView
         $prepares = $reader->hasPermission(Permissions::FINANCE_PREPARE_CONSOLIDATION);
         $wroteIt = in_array((int) $reader->id, [(int) $paper->prepared_by, (int) $paper->approval?->requested_by], true);
         $decides = $isWaiting && $this->gate->mayDecide($reader, $this->papers->of($paper)->operation());
+        // A request is taken back by whoever made it, or by somebody who could decide it.
+        $takesBack = $isWaiting && $prepares && ($decides || (int) $paper->approval?->requested_by === (int) $reader->id);
 
         return [
             'approval' => ! $isWaiting ? null : [
@@ -106,9 +108,12 @@ final readonly class PaperView
             'may' => [
                 'change' => $isDraft && $prepares,
                 'put_up' => $isDraft && $prepares,
-                'drop' => ($isDraft || $isWaiting) && $prepares,
+                'take_back' => $takesBack,
+                'drop' => ($isDraft && $prepares) || $takesBack,
                 'decide' => $decides && ! $wroteIt,
             ],
+            // Whoever prepared it is owed what was said when it was decided.
+            'decision_note' => in_array($stands, [ConsolidationStructure::APPROVED, ConsolidationStructure::REFUSED], true) ? $paper->approval?->decision_note : null,
             // Somebody who could decide it and may not decide this one is told why.
             'decided_by_another' => $decides && $wroteIt ? Refusal::sentences(['you_prepared_it'], 'consolidation')[0] : null,
             'still_missing' => $isDraft ? Refusal::sentences($this->papers->of($paper)->missing($paper), 'consolidation') : [],
