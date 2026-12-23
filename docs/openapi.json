@@ -27405,7 +27405,7 @@
         "/api/v1/legal/entities/{entity}/changes": {
             "get": {
                 "operationId": "legalEntitiesChangesIndex",
-                "summary": "Everything that changed in one entity's records, by the day it took effect, newest first. Each line says what was changed and by whom, when it was entered, on what evidence and by which decision. A change that bears on what the company owes carries `worked_out_again`: when its duties were worked out because of it, and what came of that. A fact is named and its value is not repeated here. `subject` narrows the list.",
+                "summary": "Everything that changed in one entity's records, by the day it took effect, newest first. Each line says what was changed and by whom, when it was entered, on what evidence and by which decision. A change that bears on what the company owes carries `worked_out_again`: when its duties were worked out because of it, and what came of that. `about` and `said` are the same for a person, in both languages: what the change is about, and for each particular that moved what it says now and what it said before (`was`, null where nothing was on record). A share or a capital that was replaced is compared with the row it replaced. What the reader may not have is left out and `masked` says so. `subject` narrows the list, and `meta.subjects` counts what there is of each.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46590,7 +46590,7 @@
         "/api/v1/legal/entities/{entity}/timeline": {
             "get": {
                 "operationId": "legalEntitiesTimeline",
-                "summary": "What happened to the company, newest first: formed and dissolved, each decision and separately the day an authority registered or refused it, places, registrations, the work of forming or closing, requests to banks, and companies it followed or was followed by. Each entry names the record it was read from. What never said when it happened is in `undated` and is given no day. Names of people and banks are withheld without legal.view_sensitive_parties.",
+                "summary": "What happened to the company, newest first: formed and dissolved, each decision and separately the day an authority registered or refused it, places, registrations, the work of forming or closing, requests to banks, and companies it followed or was followed by. Each entry names the record it was read from. What never said when it happened is in `undated` and is given no day. An entry about the company's own particulars names them in `fields` and carries the change itself in `change`: what each says now and said before, who wrote it down, why and on which paper. Names of people and banks are withheld without legal.view_sensitive_parties.",
                 "tags": [
                     "Analytics"
                 ],
@@ -48389,6 +48389,561 @@
                 }
             }
         },
+        "/api/v1/legal/filing-layouts": {
+            "get": {
+                "operationId": "legalFilingLayoutsIndex",
+                "summary": "Which versions of which layouts are described here: how an authority wants the file laid out that it takes a form in, as XML, as text of fixed width or as a sheet. Each belongs to one version of a form, and form_id or authority_id narrows the list. Nothing ships with a layout in it. proven_on is the day its authority first accepted a filing laid out this way, and is null until then. legal.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalFilingLayoutsStore",
+                "summary": "Describe one version of the layout an authority asks for: the version of the form it is for, whether it is xml, fixed or sheet, where it was published and the dates it is for. settings hold what is true of the whole file and places what stands in it. It starts as a draft and no file is made in it until it is approved. Whatever is described wrongly is refused by the place it is about. One for an invented form is invented as well, and test_only can say so of one for a real form. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}": {
+            "get": {
+                "operationId": "legalFilingLayoutsShow",
+                "summary": "One version of a layout with every place in it: where it stands, what goes into it, how that is written and what happens where there is nothing. fields are those of its form, without_a_place names the ones no place takes, and files are the schemas on record for it. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "patch": {
+                "operationId": "legalFilingLayoutsUpdate",
+                "summary": "Change a draft of a layout. settings and places are each replaced whole. An approved version does not change: describe the next one. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "legalFilingLayoutsDestroy",
+                "summary": "Remove a draft of a layout with its schemas. An approved version is retired and never removed. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Done. No body."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/approval": {
+            "post": {
+                "operationId": "legalFilingLayoutsApprovalRequest",
+                "summary": "Ask for the whole of a layout to be approved, bound to a digest of its places, its settings, its schemas and the fields of its form. The form has to be approved before. It is decided on the approvals page by somebody holding legal.approve_rules who neither wrote in it nor asked. Asking costs legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/files": {
+            "post": {
+                "operationId": "legalFilingLayoutsFilesStore",
+                "summary": "Add a schema as the authority published it, or one of the files it is made of, to a draft of an XML layout. It is read and never run, and nothing it points at is fetched. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/files/{schema}": {
+            "delete": {
+                "operationId": "legalFilingLayoutsFilesDestroy",
+                "summary": "Take a schema out of a draft. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/preview": {
+            "get": {
+                "operationId": "legalFilingLayoutsPreview",
+                "summary": "What a file laid out this way looks like, written the way a real one is and out of figures that are plainly invented. Nothing of it is kept and nothing of a company is in it. text holds the file, or rows where it is a workbook. schema says whether it was held against a schema on record: held, none or unusable, and findings are where it departs from it. A layout that is described wrongly is refused with each reason. legal.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/retirement": {
+            "post": {
+                "operationId": "legalFilingLayoutsRetire",
+                "summary": "Stop a version of a layout from being used for new files. The files made in it keep it. legal.approve_rules.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_rules"
+                ],
+                "description": "Requires: legal.view, legal.approve_rules. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/filings": {
             "get": {
                 "operationId": "legalFilingsIndex",
@@ -49108,7 +49663,7 @@
         "/api/v1/legal/filings/{filing}/documents": {
             "post": {
                 "operationId": "legalFilingsDocumentsStore",
-                "summary": "Make the document from the figures as they are now: csv, xlsx, pdf, xml, json, or xbrl and ixbrl on a taxonomy approved here. It is a draft and says so on every page and sheet, whatever happens to the filing. A figure the form requires that is not available stops it and is named; any other field without a figure is shown as missing and never as nought. On a taxonomy an amount without a concept stops it as well, and a line without a figure, or words without a concept, are left out of the document and named in its notes and in validation.left_out with the reason. The document is checked at once and the outcome stored with the name of what checked it. 503 where the server cannot make a PDF. tax.prepare_returns and tax.export, and the figures it holds.",
+                "summary": "Make the document from the figures as they are now: csv, xlsx, pdf, xml, json, or xbrl and ixbrl on a taxonomy approved here. It is a draft and says so on every page and sheet, whatever happens to the filing. A figure the form requires that is not available stops it and is named; any other field without a figure is shown as missing and never as nought. On a taxonomy an amount without a concept stops it as well, and a line without a figure, or words without a concept, are left out of the document and named in its notes and in validation.left_out with the reason. With layout_id it is written in a layout the authority asks for, as it was approved here for the form this filing is on: the layout says the format, an amount that does not fit its place or would have to be rounded stops it, and every field the layout has no place for is named in validation.left_out. The document is checked at once and the outcome stored with the name of what checked it. 503 where the server cannot make a PDF. tax.prepare_returns and tax.export, and the figures it holds.",
                 "tags": [
                     "Analytics"
                 ],
@@ -52192,6 +52747,269 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/source-searches": {
+            "get": {
+                "operationId": "legalJurisdictionsSourceSearchesIndex",
+                "summary": "The times the web was searched for where the law of a place is published, newest first: the subject and the language, who asked, how many pages were kept and how many of them wait for a person, what was returned and not kept with the reason, and why it stopped. `meta` says whether you may ask, and in `missing` what is not there yet: paid research, a model that searches the web, what a search costs, a spending limit.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalJurisdictionsSourceSearchesStore",
+                "summary": "Have the web searched for where the law of this place on one subject is published, and for the public bodies that answer for it. The place, the subject and the language go out and nothing else, through a model whose provider searches. It answers 202 and the work goes on by itself, against your own budget. Only addresses the search itself returned are kept, never one the model wrote. No page is opened: each is a proposal for a person. Costs `legal.manage_jurisdictions` and `ai.use`.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions",
+                    "ai.use"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions, ai.use. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/source-searches/{search}": {
+            "get": {
+                "operationId": "legalJurisdictionsSourceSearchesShow",
+                "summary": "One of those searches whole: each page with the address the search returned, what the model says it is, whether that page or that body is on record already, whether somebody put it aside before, and what was made of it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/source-searches/{search}/finds/{find}": {
+            "put": {
+                "operationId": "legalJurisdictionsSourceSearchesFindsDecide",
+                "summary": "Put one find aside with a note, or put it back among those waiting. To make a source or an authority of one, send its number as `found` where sources and authorities are entered; what comes of it is as unreviewed as any other new entry, and its site may not be read until somebody allows it. Refused where somebody has entered it already. `legal.manage_jurisdictions`.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "find",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/jurisdictions/{jurisdiction}/weekend": {
             "put": {
                 "operationId": "legalJurisdictionsWeekend",
@@ -52846,7 +53664,7 @@
         "/api/v1/legal/obligations/{obligation}": {
             "get": {
                 "operationId": "legalObligationsShow",
-                "summary": "One obligation with everything behind it: the rule and the exact rule version that decided it applies, the separate version that dated it, the period, the deadline with its timezone and the sentence explaining how it was derived, every piece of evidence recorded against it with whether that evidence came from outside this platform, and the full applicability trace — which branches the rule took, which inputs it could not read, and which recorded facts did not answer it. Where there is no deadline there is a named reason instead of a blank. `assignees` is the work open on it, what nobody has yet included, each with `may_hand_on`: whether the reader may give it to somebody else. A title that may name people is null for a reader who may not see them. The trace explains the rule's reasoning and is not a conclusion about the company: an input listed as missing means nobody recorded it, not that it is zero.",
+                "summary": "One obligation with everything behind it: the rule and the exact rule version that decided it applies, the separate version that dated it, the period, the deadline with its timezone and the sentence explaining how it was derived, every piece of evidence recorded against it with whether that evidence came from outside this platform, and the full applicability trace — which branches the rule took, which inputs it could not read, and which recorded facts did not answer it. Where there is no deadline there is a named reason instead of a blank. Each piece of evidence carries the `document` and the `transaction` it names, so that a page can open them, or says `withheld` where the reader may not. `assignees` is the work open on it, what nobody has yet included, each with `may_hand_on`: whether the reader may give it to somebody else. A title that may name people is null for a reader who may not see them. The trace explains the rule's reasoning and is not a conclusion about the company: an input listed as missing means nobody recorded it, not that it is zero.",
                 "tags": [
                     "Analytics"
                 ],
@@ -53283,7 +54101,7 @@
         "/api/v1/legal/obligations/{obligation}/evidence": {
             "post": {
                 "operationId": "legalObligationsEvidenceStore",
-                "summary": "Record evidence against an obligation — a filing receipt, a document, a transaction, an attestation, an external reference or the source version a duty rests on — and, where `mark_compliant` is set, move the obligation to compliant on the strength of it. This is the only route to a compliant status, because §9 requires compliance to rest on evidence and a separate status endpoint would let the two drift. Marking is refused, with the reason, unless the duty actually applies, rests on an approved rule version, and now has evidence. The evidence is kept even where the status move is refused: it is a record of something that happened.",
+                "summary": "Record evidence against an obligation — a filing receipt, a document, a transaction, an attestation, an external reference or the source version a duty rests on — and, where `mark_compliant` is set, move the obligation to compliant on the strength of it. This is the only route to a compliant status, because §9 requires compliance to rest on evidence and a separate status endpoint would let the two drift. Marking is refused, with the reason, unless the duty actually applies, rests on an approved rule version, and now has evidence. The evidence is kept even where the status move is refused: it is a record of something that happened. `legal_document_id` names a paper on the same entity's file: its bytes are checked against the hash they arrived with, and the paper is linked to the duty. `transaction` names a payment or an invoice (`what`, `id`) in the books of the entity's own verified companies, and only with the kind `transaction`. Either has to be one the caller may open, and either lets `reference` be left out.",
                 "tags": [
                     "Analytics"
                 ],
@@ -54101,6 +54919,65 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/obligations/{obligation}/transactions": {
+            "get": {
+                "operationId": "legalObligationsTransactions",
+                "summary": "The payments, bills and invoices that can be named as evidence of one duty, latest first, found by number, reference or party with `q`. Only the books of companies the duty's entity is verified to run and that the caller holds, only what moved money or was posted, and only the kinds the caller may see: `left_out` names the permission where some are withheld. None is proposed as proof: whether it shows the duty was met is for a person to say.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "obligation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/officer/autonomy": {
