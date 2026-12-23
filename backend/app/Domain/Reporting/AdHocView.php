@@ -84,8 +84,12 @@ final class AdHocView
         $ceiling = max(1, (int) config('premier.exports.max_rows', 100000));
 
         if ($comparison !== ComparisonMode::NONE) {
+            $most = min($ceiling, AnalyticsQuery::MAX_GROUPS);
+
+            // Every pair on one page and not `overWholeSet()`, which lets go of an order by movement:
+            // the engine drops it itself where it reads the two periods, and needs it for the pairs.
             $answer = $this->comparisons->run(
-                $wholeSet ? $query->overWholeSet() : $query,
+                $wholeSet ? $query->page(AnalyticsQuery::MAX_GROUPS, 0) : $query,
                 $context,
                 $comparison,
                 $compareStart,
@@ -98,8 +102,8 @@ final class AdHocView
             return [
                 ...$this->shape($query, $metrics, $states, $arabic, $comparison),
                 'title' => $this->title($query, $arabic),
-                'rows' => self::pairedRows($answer['rows'], $query, $metrics, $states, $ceiling),
-                'notes' => [...$this->notes($query, $context, $arabic, $comparison, $wholeSet, $answer['total_groups']), ...$states->notes()],
+                'rows' => self::pairedRows($answer['rows'], $query, $metrics, $states, $most),
+                'notes' => [...$this->notes($query, $context, $arabic, $comparison, $wholeSet, $answer['total_groups'], $most), ...$states->notes()],
                 'total_groups' => $answer['total_groups'],
             ];
         }
@@ -527,7 +531,7 @@ final class AdHocView
         string $comparison,
         bool $wholeSet,
         int $totalGroups,
-        int $ceiling = PHP_INT_MAX,
+        int $ceiling,
     ): array {
         $notes = [];
         $change = $query->changeSort();
@@ -552,8 +556,9 @@ final class AdHocView
             : ($arabic ? 'تنازلي' : 'descending')).').';
 
         if ($query->dimensions !== []) {
-            // The last page holds what is left, and a short answer less than a page.
+            // The last page is seldom a full one.
             $shown = max(0, min($query->limit, $totalGroups - $query->offset));
+
             $notes[] = match (true) {
                 $wholeSet && $totalGroups > $ceiling => $arabic
                     ? "في هذه النسخة أول {$ceiling} من المجموعات البالغ عددها {$totalGroups}، ولا يتسع الملف الواحد لأكثر."

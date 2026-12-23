@@ -393,6 +393,7 @@ final class TaxDoorsTest extends TestCase
             'Domain/Legal/CrossBorder/ArrangementView.php' => 'the share of a cost that falls to a related company',
             'Domain/Legal/Simulation/SimulationDisclosure.php' => 'a penalty. What it says of tax is asked for beside it',
             'Http/Controllers/Api/V1/Legal/LegalControlTowerController.php' => 'legal costs. What it says of tax is asked for in the tower',
+            'Http/Support/LegalCostBudget.php' => 'legal costs and fines that are still to be paid',
             'Http/Support/Requests/Said.php' => 'a fine an authority decided',
             'Providers/Legal/LegalCostsInCash.php' => 'legal costs',
         ];
