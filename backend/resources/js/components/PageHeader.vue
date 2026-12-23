@@ -1,9 +1,11 @@
 <script setup>
 /* Title, the scope and date pills, and whatever the page wants beside them. */
+import { onBeforeUnmount, watchEffect } from 'vue';
 import DateRangePill from './DateRangePill.vue';
 import ScopePill from './ScopePill.vue';
+import { useI18n } from '../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     title: { type: String, required: true },
     subtitle: { type: String, default: null },
     showRange: { type: Boolean, default: false },
@@ -11,6 +13,16 @@ defineProps({
     showScope: { type: Boolean, default: true },
 });
 defineEmits(['open-filters']);
+
+const { t, locale } = useI18n();
+
+/* The window is called after its page: with one name for all of them nobody finds a page again among open windows or in the history. */
+watchEffect(() => {
+    if (typeof document !== 'undefined') document.title = [props.title, t('app.name')].join(locale.value === 'ar' ? '، ' : ', ');
+});
+onBeforeUnmount(() => {
+    document.title = t('app.name');
+});
 </script>
 
 <template>

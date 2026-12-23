@@ -75,7 +75,7 @@ const beneath = (line) => [
         <tbody v-for="book in books" :key="book.key">
             <tr class="is-owner">
                 <th :colspan="figures.length + 1" scope="rowgroup">
-                    <span class="owner"><bdi>{{ book.company }}</bdi><bdi v-if="book.currency" class="owner__currency">{{ book.currency }}</bdi></span>
+                    <span class="owner"><bdi>{{ inLocale(book.rows[0], 'company', locale) }}</bdi><bdi v-if="book.currency" class="owner__currency">{{ book.currency }}</bdi></span>
                 </th>
             </tr>
             <template v-for="line in book.rows" :key="line.key">

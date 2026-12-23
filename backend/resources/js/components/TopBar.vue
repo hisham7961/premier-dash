@@ -41,7 +41,7 @@ async function signOut() {
 
 <template>
     <header class="top">
-        <button type="button" class="top__burger" :aria-label="t('nav.dashboard')" @click="ui.toggleNav()">
+        <button type="button" class="top__burger" :aria-label="t('app.menu')" @click="ui.toggleNav()">
             <span aria-hidden="true">&#9776;</span>
         </button>
 

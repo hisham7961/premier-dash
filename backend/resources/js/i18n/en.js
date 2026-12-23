@@ -86,6 +86,7 @@ export default {
         },
     },
     app: {
+        menu: 'Menu',
         noFile: 'You cannot take this in a file. {why}',
         inCurrency: '{label} ({currency})',
         name: 'Premier Dashboard',
@@ -14303,6 +14304,7 @@ export default {
             jobRunning: 'Running',
             jobCompleted: 'Completed',
             jobFailed: 'Failed',
+            jobSkipped: 'Skipped',
             severityCritical: 'Critical',
             severityWarning: 'Warning',
             account: 'Odoo account',
