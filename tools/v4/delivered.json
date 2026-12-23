@@ -1662,14 +1662,17 @@
   "landed": "reconciliation"
  },
  "R6.17": {
-  "state": "implemented",
-  "evidence": "A pack states a duty as a rule of kind `filing_requirement` or `event_duty` and a renewal as one of kind `renewal_cycle` (app/Domain/Legal/Rules/RuleOutcome.php), each dated by a rule of kind `due_date` with a named anchor, days, months and what happens on a day off. app/Domain/Legal/Obligations/DeadlineResolver.php counts the date, moves it off a weekend or a holiday that somebody recorded and keeps the date it was moved from; app/Domain/Legal/Obligations/DueDatesAhead.php gives the next dates of a duty, and both clients show them on its page. A return that begins with the first period after registration says so in the same data and it is read now: app/Domain/Legal/Rules/FirstPeriod.php asks whether the company was registered for that tax there on some day of the period. A period in which it was registered on no day is not asked for and says why, one of which nobody can say it stays open, and the period in which a registration ended is still filed for. The duties, the forms of the tax page, the modules and the trial of a pack read it alike. What a rate in a pack is a share of comes from a list with words (app/Domain/Legal/Rules/ShareOf.php). None of these tests has run.",
+  "state": "tested",
+  "evidence": "A pack states a duty as a rule of kind `filing_requirement` or `event_duty` and a renewal as one of kind `renewal_cycle` (app/Domain/Legal/Rules/RuleOutcome.php), each dated by a rule of kind `due_date` with a named anchor, days, months and what happens on a day off. app/Domain/Legal/Obligations/DeadlineResolver.php counts the date, moves it off a weekend or a holiday that somebody recorded and keeps the date it was moved from; app/Domain/Legal/Obligations/DueDatesAhead.php gives the next dates of a duty, and both clients show them on its page. A return that begins with the first period after registration says so in the same data and it is read now: app/Domain/Legal/Rules/FirstPeriod.php asks whether the company was registered for that tax there on some day of the period. A period in which it was registered on no day is not asked for and says why, one of which nobody can say it stays open, and the period in which a registration ended is still filed for. The duties, the forms of the tax page, the modules and the trial of a pack read it alike. What a rate in a pack is a share of comes from a list with words (app/Domain/Legal/Rules/ShareOf.php). A dating rule can name the last day of a month, and a limit can say that falling back under it ends the duty. The classes that hold the tests named here were run one by one and passed.",
   "tests": [
    "the_next_dates_of_a_quarterly_return_move_off_a_day_off_and_a_renewal_has_one_a_year_on",
    "a_return_that_begins_with_a_registration_is_asked_for_in_its_periods_and_in_no_other",
-   "a_rule_from_before_this_was_asked_is_carried_on_as_it_is_and_a_new_one_names_its_tax"
+   "a_rule_from_before_this_was_asked_is_carried_on_as_it_is_and_a_new_one_names_its_tax",
+   "a_last_day_may_be_the_end_of_a_month_and_is_said_as_that",
+   "a_law_that_says_so_ends_the_duty_of_one_who_fell_back"
   ],
-  "landed": "M2"
+  "landed": "M2",
+  "remaining": null
  },
  "R6.18": {
   "state": "implemented",
@@ -2520,8 +2523,8 @@
   "landed": "reconciliation"
  },
  "R9.19": {
-  "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/Derived/ThresholdPosition.php holds each approved registration limit beside the figure it is measured against, over the rule's own window, in exact decimals. A figure at the limit has passed it. What is incomplete is unknown and never `not passed`: `crossed` is null where the figure, the window or the unit is not settled. A limit in another currency is brought in at the rate its rule names (backend/app/Domain/Legal/Derived/LimitCurrency.php) and refused where it names none. backend/app/Domain/Legal/Derived/LimitPassages.php reads out of the documents on which day a limit was passed, by the law of each day, with the times before that the company was over it and fell back; where what came before is not known it is `on that day or before`. The duty to register keeps that day and what it came from, and its last day is counted from it by the rule the limit names (backend/app/Domain/Legal/Obligations/ObligationEngine.php, backend/app/Domain/Legal/Obligations/DeadlineResolver.php). There is no last day where the day is not certain, where the limit names no dating rule, or where the company is registered, and the duty says which. The figure of that day is worked out on the page about limits for whoever may read figures and is not kept on the duty, because a duty is open to readers who may not; the day is, because the last day to register cannot be told without it. The new tests are written and have not run.",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Derived/ThresholdPosition.php holds each approved registration limit beside the figure it is measured against, over the rule's own window, in exact decimals. A figure at the limit has passed it. What is incomplete is unknown and never `not passed`: `crossed` is null where the figure, the window or the unit is not settled. A limit in another currency is brought in at the rate its rule names (backend/app/Domain/Legal/Derived/LimitCurrency.php) and refused where it names none. backend/app/Domain/Legal/Derived/LimitPassages.php reads out of the documents on which day a limit was passed, by the law of each day, with the times before that the company was over it and fell back; where what came before is not known it is `on that day or before`. The duty to register keeps that day and what it came from, and its last day is counted from it by the rule the limit names (backend/app/Domain/Legal/Obligations/ObligationEngine.php, backend/app/Domain/Legal/Obligations/DeadlineResolver.php). There is no last day where the day is not certain, where the limit names no dating rule, or where the company is registered, and the duty says which. The figure of that day is worked out on the page about limits for whoever may read figures and is not kept on the duty, because a duty is open to readers who may not; the day is, because the last day to register cannot be told without it. What the books on Odoo cannot speak for, days before their first document, a company nobody confirmed, records not read or without their lines, is answered in one place (backend/app/Domain/Legal/WindowOfBooks.php) and leaves the limit and the duty open, each reason named. The last day to register counts from the oldest passing that no registration followed (backend/app/Domain/Legal/Derived/LimitPassage.php), and an open duty stays open after a fall under the limit until a registration, a person or a rule that says so ends it. The classes that hold the tests named here were run one by one and passed.",
   "tests": [
    "a_figure_at_or_over_the_limit_is_crossed",
    "a_threshold_whose_rule_reads_no_computed_figure_settles_nothing",
@@ -2534,9 +2537,15 @@
    "each_day_is_held_against_the_limit_that_was_the_law_on_it",
    "where_the_books_do_not_reach_back_the_day_is_open_and_no_last_day_is_counted",
    "one_who_is_registered_is_given_no_last_day_and_nothing_is_said_to_be_missing",
-   "a_limit_that_names_no_dating_rule_gives_no_day_and_says_so"
+   "a_limit_that_names_no_dating_rule_gives_no_day_and_says_so",
+   "books_that_lack_something_leave_the_duty_and_the_limit_open_and_say_everything_they_lack",
+   "the_word_of_a_person_settles_the_months_before_the_books_begin",
+   "the_time_to_register_counts_from_the_first_passing_that_no_registration_followed",
+   "one_who_fell_back_before_registering_keeps_an_open_duty_until_something_answers_it",
+   "a_law_that_says_so_ends_the_duty_of_one_who_fell_back"
   ],
-  "landed": "reconciliation"
+  "landed": "reconciliation",
+  "remaining": null
  },
  "R9.20": {
   "state": "implemented",
@@ -2775,8 +2784,8 @@
   ]
  },
  "R10.12": {
-  "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/Derived/ThresholdPosition.php compares the figure each approved limit measures over its own window with the limit, and answers under, near, reached or unknown with the share used and what is left, naming the tax and the place. Near is from four fifths of the limit, which is the platform's own mark and is called that. A window reaching past what Odoo has been read to, or sales that carry no tax against a limit on taxable sales, is unknown. It does so for the company's own place, for every place where it has a branch or a registration, and for every country or state its books show customers in (backend/app/Domain/Legal/Derived/LimitPlaces.php, backend/app/Domain/Legal/Derived/SoldInto.php). A limit of a place it only deals with or sells into is held against it only where the rule goes by what is sold there; every other one, and one of a place somebody switched off, is named with its reason. Customers without a country or a state are said as places that may be missing. Books in two Odoo accounts are read one after the other and nothing of them is added. On which day a limit was passed and by when to register stand on the page, in the duty, in the calendar (backend/app/Domain/Legal/Calendar/Dates/DutyDates.php) and in the notice (backend/app/Domain/Legal/Monitoring/Watch/LimitWatcher.php, backend/app/Providers/Legal/FoundNotices.php); on the page a reader without the right to figures is told neither the day nor that there is one, while the duty names its day and its last day, never the figure, to whoever may read duties. A limit in another currency is compared at the exchange rate its rule names (backend/app/Domain/Legal/Derived/LimitCurrency.php): each amount at the rate of its own day, or the total at the rate of the last day or of a day the law names, from the books or as the authority publishes them. The page names the rate. The duty, the day the limit was passed, the months ahead and a scenario go by the same figure. Where the rule names no rate, or the rate it asks for is on no record, nothing is compared and the page says which is missing. Pages: backend/resources/js/pages/legal/ThresholdsPage.vue and mobile/lib/ui/screens/legal/thresholds_screen.dart. The new tests are written and have not run.",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Derived/ThresholdPosition.php compares the figure each approved limit measures over its own window with the limit, and answers under, near, reached or unknown with the share used and what is left, naming the tax and the place. Near is from four fifths of the limit, which is the platform's own mark and is called that. A window reaching past what Odoo has been read to, or sales that carry no tax against a limit on taxable sales, is unknown. It does so for the company's own place, for every place where it has a branch or a registration, and for every country or state its books show customers in (backend/app/Domain/Legal/Derived/LimitPlaces.php, backend/app/Domain/Legal/Derived/SoldInto.php). A limit of a place it only deals with or sells into is held against it only where the rule goes by what is sold there; every other one, and one of a place somebody switched off, is named with its reason. Customers without a country or a state are said as places that may be missing. Books in two Odoo accounts are read one after the other and nothing of them is added. On which day a limit was passed and by when to register stand on the page, in the duty, in the calendar (backend/app/Domain/Legal/Calendar/Dates/DutyDates.php) and in the notice (backend/app/Domain/Legal/Monitoring/Watch/LimitWatcher.php, backend/app/Providers/Legal/FoundNotices.php); on the page a reader without the right to figures is told neither the day nor that there is one, while the duty names its day and its last day, never the figure, to whoever may read duties. A limit in another currency is compared at the exchange rate its rule names (backend/app/Domain/Legal/Derived/LimitCurrency.php): each amount at the rate of its own day, or the total at the rate of the last day or of a day the law names, from the books or as the authority publishes them. The page names the rate. The duty, the day the limit was passed, the months ahead and a scenario go by the same figure. Where the rule names no rate, or the rate it asks for is on no record, nothing is compared and the page says which is missing. Pages: backend/resources/js/pages/legal/ThresholdsPage.vue and mobile/lib/ui/screens/legal/thresholds_screen.dart. The page names the passing the time to register counts from, and what the books do not hold of the days a limit asks about (backend/app/Domain/Legal/WindowOfBooks.php). A person can say on both clients that nothing was sold before the books begin (backend/resources/js/components/legal/entity/MonthsSection.vue, mobile/lib/ui/screens/legal/company_months.dart). The classes that hold the tests named here were run one by one and passed.",
   "tests": [
    "a_figure_at_or_over_the_limit_is_crossed",
    "a_limit_is_below_near_or_reached_and_says_how_much_of_it_is_used",
@@ -2795,9 +2804,13 @@
    "without_a_rate_in_the_rule_nothing_is_compared_and_the_page_says_what_is_missing",
    "the_duty_is_decided_on_the_figure_the_page_shows",
    "the_day_a_limit_was_passed_is_found_at_the_rate_its_rule_names",
-   "the_months_ahead_are_drawn_in_the_currency_of_the_limit_and_not_at_all_without_a_rate"
+   "the_months_ahead_are_drawn_in_the_currency_of_the_limit_and_not_at_all_without_a_rate",
+   "what_was_sold_past_the_limit_passed_it_whatever_the_books_lack_beside_it",
+   "names the passing the time to register counts from",
+   "of books on Odoo only the months before them are asked about"
   ],
-  "landed": "M4"
+  "landed": "M4",
+  "remaining": null
  },
  "R10.13": {
   "state": "implemented",
@@ -2899,8 +2912,8 @@
   ]
  },
  "R10.20": {
-  "state": "implemented",
-  "evidence": "Tax/CorporateTaxComputation.php goes from the profit in the books, through each adjustment under an approved rule, what was earned in another country, losses and credits, to the tax. Tax/ProfitTaxPlaces.php does it for the country and for a state in it, each with its own rules, rate and total, and the two are never added. A rate may be of one part of the profit only (Tax/ProfitBand.php), and Tax/ProfitBands.php charges each part at its own rate. It is the one reader for the tax page, the return, the balance with each authority, the report and the simulator (Simulation/ProfitTax.php). A part no approved rule speaks for, or that two of them charge, leaves the tax without a figure and is named. Bands are for a year, so a shorter period is told to choose a whole one. How a profit is divided between places is a kind of rule of its own (Tax/ProfitDivision.php): a place taxes the whole, the result of its own establishment, or a share by weights of sales, wages, property and people, before or after the adjustments. A law of a country can divide the taxes of its states. What a rule asks for is recorded by a person with what it rests on, corrected with a reason and never overwritten (app/Models/LegalTaxPlaceFigure.php, Tax/PlaceFigures.php; components/legal/filings/PlacesOfProfit.vue, lib/ui/screens/legal/places_of_profit.dart). Without an approved rule, or where nobody recorded a figure it needs, nothing is divided and the page says what is missing. The new tests are written and have not run.",
+  "state": "tested",
+  "evidence": "Tax/CorporateTaxComputation.php goes from the profit in the books, through each adjustment under an approved rule, what was earned in another country, losses and credits, to the tax. Tax/ProfitTaxPlaces.php does it for the country and for a state in it, each with its own rules, rate and total, and the two are never added. A rate may be of one part of the profit only (Tax/ProfitBand.php), and Tax/ProfitBands.php charges each part at its own rate. It is the one reader for the tax page, the return, the balance with each authority, the report and the simulator (Simulation/ProfitTax.php). A part no approved rule speaks for, or that two of them charge, leaves the tax without a figure and is named. Bands are for a year, so a shorter period is told to choose a whole one. How a profit is divided between places is a kind of rule of its own (Tax/ProfitDivision.php): a place taxes the whole, the result of its own establishment, or a share by weights of sales, wages, property and people, before or after the adjustments. A law of a country can divide the taxes of its states. What a rule asks for is recorded by a person with what it rests on, corrected with a reason and never overwritten (app/Models/LegalTaxPlaceFigure.php, Tax/PlaceFigures.php; components/legal/filings/PlacesOfProfit.vue, lib/ui/screens/legal/places_of_profit.dart). Without an approved rule, or where nobody recorded a figure it needs, nothing is divided and the page says what is missing. A relief that reaches the entity, or the share of an adjustment, that changed inside the period leaves the tax without a figure and names the day. The classes that hold the tests named here were run one by one and passed.",
   "tests": [
    "a_country_and_a_state_in_it_each_charge_their_own_tax_on_the_same_profit",
    "the_working_runs_from_the_profit_in_the_books_to_the_tax",
@@ -2912,8 +2925,12 @@
    "a_part_no_approved_rule_speaks_for_leaves_the_tax_without_a_figure_and_is_named",
    "each_place_taxes_the_part_its_own_rule_gives_it",
    "what_a_rule_asks_for_and_nobody_recorded_leaves_no_tax_and_is_named",
-   "a_law_of_the_country_divides_the_taxes_of_its_states_and_not_its_own"
-  ]
+   "a_law_of_the_country_divides_the_taxes_of_its_states_and_not_its_own",
+   "a_relief_that_began_ended_or_changed_inside_the_period_leaves_the_tax_open",
+   "a_relief_for_others_that_changed_inside_the_period_leaves_the_tax_as_it_was",
+   "a_share_of_a_cost_that_changed_inside_the_period_is_taken_of_none_of_it"
+  ],
+  "remaining": null
  },
  "R10.21": {
   "state": "tested",
@@ -3339,8 +3356,8 @@
   "landed": "M4"
  },
  "R11.21": {
-  "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/Audit/HistoricalAudit.php judges each sale of a period under the approved versions that governed its own date, read through RulesInForce::stretchesOf(), and stores the identifiers of those versions with their dates under the finding's `rules` evidence. A period no approved version covers, one two approved versions both claim, one whose tax lines were not mirrored and one with a sale of unknown value are NOT_CHECKED with the reason of whichever side is missing. The page of a finding names each rule it was read under and the days it answered for. A law approved for a country is asked for an entity in a part of it (backend/app/Domain/Legal/Rules/LawOfAPlace.php), and two rates that disagree are refused as a doubt. This half was seen on the running application: a company in an emirate is judged by the rule approved for the country in the 3 quarters it governed, and the 4 before it was approved are said not to be compared. What follows was not looked at. The same now holds for the tax suppliers charged (backend/app/Domain/Legal/Audit/PurchaseTaxOfThen.php), tax held back (backend/app/Domain/Legal/Audit/WithholdingOfThen.php) and tax on profit (backend/app/Domain/Legal/Audit/ProfitTaxOfThen.php), each beside what was declared, assessed, held back or posted for exactly the same days, and for the duties and limits of a year (backend/app/Domain/Legal/Audit/DutiesOfAYear.php, backend/app/Domain/Legal/Audit/LimitsOfAYear.php), each by the rule in force on its own day. A company that is not on Odoo has the tax on its profit judged by its own entries; the other taxes are refused there, because no entry says what was taxed or whom an expense was paid to. What was recorded over those entries before it came to Odoo still stands beside its tax (backend/app/Domain/Legal/Audit/RecordOfATax.php). The new tests are written and have not run.",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Audit/HistoricalAudit.php judges each sale of a period under the approved versions that governed its own date, read through RulesInForce::stretchesOf(), and stores the identifiers of those versions with their dates under the finding's `rules` evidence. A period no approved version covers, one two approved versions both claim, one whose tax lines were not mirrored and one with a sale of unknown value are NOT_CHECKED with the reason of whichever side is missing. The page of a finding names each rule it was read under and the days it answered for. A law approved for a country is asked for an entity in a part of it (backend/app/Domain/Legal/Rules/LawOfAPlace.php), and two rates that disagree are refused as a doubt. This half was seen on the running application: a company in an emirate is judged by the rule approved for the country in the 3 quarters it governed, and the 4 before it was approved are said not to be compared. What follows was not looked at. The same now holds for the tax suppliers charged (backend/app/Domain/Legal/Audit/PurchaseTaxOfThen.php), tax held back (backend/app/Domain/Legal/Audit/WithholdingOfThen.php) and tax on profit (backend/app/Domain/Legal/Audit/ProfitTaxOfThen.php), each beside what was declared, assessed, held back or posted for exactly the same days, and for the duties and limits of a year (backend/app/Domain/Legal/Audit/DutiesOfAYear.php, backend/app/Domain/Legal/Audit/LimitsOfAYear.php), each by the rule in force on its own day. A company that is not on Odoo has the tax on its profit judged by its own entries; the other taxes are refused there, because no entry says what was taxed or whom an expense was paid to. What was recorded over those entries before it came to Odoo still stands beside its tax (backend/app/Domain/Legal/Audit/RecordOfATax.php). A year the books begin in is settled by neither a limit nor a tax until somebody speaks for its first months, a limit passed twice is dated as the duty dates it, and a tax that came to nothing with nothing recorded is told as that. The classes that hold the tests named here were run one by one and passed.",
   "tests": [
    "the_same_period_run_again_after_the_law_moved_on_gives_the_same_findings_to_the_byte",
    "a_period_missing_tax_lines_is_not_checked_and_says_which_step_to_run",
@@ -3353,9 +3370,14 @@
    "a_tax_nobody_recorded_anything_about_is_told_as_that",
    "what_was_recorded_before_a_company_came_to_odoo_is_not_said_to_be_missing",
    "what_the_law_of_a_year_asked_for_stands_beside_what_is_recorded",
-   "each_day_is_held_against_the_limit_that_was_the_law_on_it"
+   "each_day_is_held_against_the_limit_that_was_the_law_on_it",
+   "a_year_its_books_begin_in_is_settled_by_neither_a_limit_nor_a_tax_until_somebody_speaks_for_its_first_months",
+   "a_limit_passed_twice_in_a_year_is_dated_alike_by_the_look_back_and_by_the_night",
+   "a_year_whose_tax_came_to_nothing_is_not_said_to_be_on_record",
+   "a_relief_that_began_two_weeks_before_a_year_ended_does_not_settle_the_year"
   ],
-  "landed": "M4"
+  "landed": "M4",
+  "remaining": null
  },
  "R11.22": {
   "state": "verified",
@@ -7458,17 +7480,19 @@
   ]
  },
  "R25.16": {
-  "state": "implemented",
-  "evidence": "A place's weekend and each year's holidays are recorded with where they were read (`legal_holidays`); app/Domain/Legal/Calendar/WorkingDays.php finds the next and the previous working day, counts a number of working days onwards, and says that it cannot tell where a year is not on record. A letter that gives its period in working days gets its day from it, and with that its place on the calendar and its notice (app/Domain/Legal/Documents/Correspondence/ResponseDeadline.php). Seen on the running application: a year recorded over the API, and its days marked on the calendar of both clients. The tests named here that came with this have not been run. The weekend and a year's holidays are recorded and changed from the calendar of the phone as well (mobile/lib/ui/screens/legal/working_days.dart), with what is on record fetched first.",
+  "state": "tested",
+  "evidence": "A place's weekend and each year's holidays are recorded with where they were read (`legal_holidays`); app/Domain/Legal/Calendar/WorkingDays.php finds the next and the previous working day, counts a number of working days onwards, and says that it cannot tell where a year is not on record. A letter that gives its period in working days gets its day from it, and with that its place on the calendar and its notice (app/Domain/Legal/Documents/Correspondence/ResponseDeadline.php). Seen on the running application: a year recorded over the API, and its days marked on the calendar of both clients. The weekend and a year's holidays are recorded and changed from the calendar of the phone as well (mobile/lib/ui/screens/legal/working_days.dart), with what is on record fetched first. A year of holidays counts as on record only where no list of the place or of one above it is marked as not complete (backend/app/Models/LegalHolidayYear.php), and the page names the list that is. The classes that hold the tests named here were run one by one and passed.",
   "tests": [
    "the_next_working_day_passes_over_that_places_own_weekend_and_holidays",
    "a_date_on_a_holiday_is_marked_and_not_moved",
    "a_holiday_nobody_can_trace_is_not_recorded",
    "a year nobody recorded is not shown as a year without holidays",
    "a_period_in_working_days_passes_over_the_weekend_and_the_holidays_on_record",
-   "recording_the_days_off_counts_every_open_letter_from_there_and_no_confirmed_one"
+   "recording_the_days_off_counts_every_open_letter_from_there_and_no_confirmed_one",
+   "a_year_is_whole_only_where_no_list_of_it_is_known_not_to_be"
   ],
-  "landed": "M2"
+  "landed": "M2",
+  "remaining": null
  },
  "R25.17": {
   "state": "verified",

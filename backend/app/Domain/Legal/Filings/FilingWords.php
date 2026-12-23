@@ -189,6 +189,10 @@ final class FilingWords
         'already_approved' => ['This filing is already approved.', 'هذا الإقرار معتمد من قبل.'],
         'already_waiting' => ['Somebody has already been asked, and has not answered yet.', 'سبق الطلب ولم يُبتّ فيه بعد.'],
         'nothing_waiting' => ['Nothing is waiting for a decision.', 'لا شيء بانتظار قرار.'],
+        'figures_not_shown_to_you' => [
+            'Your role does not include the figures in this filing, so you cannot approve it. Its page names the permission.',
+            'دورك لا يشمل أرقام هذا الإقرار، فلا يمكنك اعتماده. وصفحته تذكر الصلاحية اللازمة.',
+        ],
         'document_changed' => ['The file is not the one this request was made for.', 'الملف ليس هو الذي قُدِّم الطلب من أجله.'],
 
         // Handing it in.

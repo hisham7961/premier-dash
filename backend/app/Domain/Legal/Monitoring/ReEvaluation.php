@@ -83,6 +83,12 @@ final readonly class ReEvaluation
         );
     }
 
+    /** Somebody added a duty a rule describes. Nothing about the entity changed, so it asks for itself. */
+    public function afterDuty(LegalEntity $entity, LegalObligation $duty, User $by): int
+    {
+        return $entity->isPlanned() ? 0 : $this->ask([(int) $entity->id], LegalMonitoringRun::BY_FACT, 'duty:'.$duty->id, $by);
+    }
+
     /**
      * What it has on the ground abroad was recorded, confirmed or ended, and a rule may ask how many
      * places or warehouses there are. What a model proposed answers no rule until somebody confirms it.

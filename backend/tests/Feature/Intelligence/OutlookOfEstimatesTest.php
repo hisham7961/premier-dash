@@ -104,7 +104,7 @@ final class OutlookOfEstimatesTest extends TestCase
 
         self::assertSame([], $answer->json('data.history'));
         self::assertSame(12, $answer->json('meta.buckets_not_measured'));
-        self::assertStringContainsString('None of the 3 invoice lines', $answer->json('meta.notes.0.en'));
+        self::assertStringContainsString('That is so of all 3 of them', $answer->json('meta.notes.0.en'));
     }
 
     #[Test]

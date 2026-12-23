@@ -176,7 +176,8 @@ final class TheWayOfADutyTest extends TestCase
         $this->actingAs($this->clerk)->postJson($facts, $fact)->assertForbidden();
         $this->actingAs($keeper)->postJson($facts, $fact)->assertCreated();
 
-        self::assertSame(['ReevaluateAfterChange'], $this->waitingWork());
+        // Once because the duty was added, and once because the fact was recorded.
+        self::assertSame(['ReevaluateLegalEntity', 'ReevaluateAfterChange'], $this->waitingWork());
         $this->actingAs($this->reader)->getJson(self::DUTIES.'/'.$id)->assertOk()
             ->assertJsonPath('data.origin', LegalObligation::MANUAL)->assertJsonPath('data.determined_rule_version_id', null);
 

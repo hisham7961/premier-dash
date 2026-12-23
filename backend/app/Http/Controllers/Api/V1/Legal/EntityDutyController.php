@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Obligations\DutiesByHand;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleCitation;
@@ -30,6 +31,7 @@ final class EntityDutyController extends EntityRecordController
         AuditLogger $audit,
         private readonly DutiesByHand $duties,
         private readonly EntityClock $clock,
+        private readonly ReEvaluation $reEvaluation,
     ) {
         parent::__construct($audit);
     }
@@ -97,7 +99,7 @@ final class EntityDutyController extends EntityRecordController
 
         // The rule that describes it is asked now, and not only in the night.
         if ($duty->legal_rule_id !== null) {
-            $this->workOutAgain($entity);
+            $this->reEvaluation->afterDuty($company, $duty, $this->actor($request));
         }
 
         return response()->json(['data' => self::shown($duty)], 201);

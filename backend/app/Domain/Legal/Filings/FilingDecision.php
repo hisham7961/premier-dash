@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Filings;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Reporting\Definition\ReportPackages;
 use App\Models\Approval;
 use App\Models\LegalFiling;
 use App\Models\User;
@@ -30,6 +31,7 @@ final class FilingDecision implements DecisionRule, NamesWhoPrepared
 
     public function __construct(
         private readonly FilingReadiness $readiness,
+        private readonly FilingFigures $figures,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
@@ -49,6 +51,11 @@ final class FilingDecision implements DecisionRule, NamesWhoPrepared
         // Sending it back claims nothing about the document, so there is nothing to compare.
         if ($decision !== Approval::APPROVED) {
             return [];
+        }
+
+        // Nobody answers for figures they are not shown. Sending it back takes none of them.
+        if (! ReportPackages::mayBeRead(ReportPackages::FILING, $by, $this->figures->reportsBehind(FilingContents::figuresNamed($filing)))) {
+            return ['figures_not_shown_to_you'];
         }
 
         $document = FilingApproval::documentOf($filing);

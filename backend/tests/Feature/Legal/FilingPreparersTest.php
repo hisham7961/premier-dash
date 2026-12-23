@@ -101,6 +101,27 @@ final class FilingPreparersTest extends TestCase
         self::assertSame(LegalFiling::APPROVED, $this->statusOf($id));
     }
 
+    /** Approving is a permission of its own, and does not show what it is asked about. */
+    #[Test]
+    public function nobody_approves_a_return_whose_figures_they_are_not_shown(): void
+    {
+        $blind = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_APPROVE_RETURNS], [(int) $this->company->id]);
+        $id = $this->prepared($this->owner, $this->owner, $this->owner);
+        $this->callAs($this->somebody(), 'POST', self::FILINGS.'/'.$id.'/review')->assertCreated();
+        $this->decided($id, 'review')->assertOk();
+        $this->callAs($this->somebody(), 'POST', self::FILINGS.'/'.$id.'/approval')->assertCreated();
+
+        $seen = $this->filingSeenBy($blind, $id);
+        self::assertNotNull($seen['withheld']);
+        self::assertFalse($seen['waiting']['may_decide']);
+        $this->decided($id, 'approval', by: $blind)->assertUnprocessable()->assertJsonPath('problems', ['figures_not_shown_to_you']);
+        self::assertSame(LegalFiling::IN_REVIEW, $this->statusOf($id));
+
+        // Sending it back answers for no figure.
+        $this->decided($id, 'approval', ['decision' => 'refuse', 'note' => 'The period is another one.'], $blind)->assertOk();
+        self::assertSame(LegalFiling::DRAFT, $this->statusOf($id));
+    }
+
     /** An adjustment sets the amount and asks nobody else, so whoever wrote it prepared the return that states it. */
     #[Test]
     public function whoever_set_the_amount_of_a_profit_tax_says_no_yes_to_its_return(): void

@@ -100,8 +100,8 @@ final class ClosingInformationAskedTest extends TestCase
         ];
         $this->preparer = $this->userWith($prepares, $here);
         $this->holder = $this->userWith([Permissions::LEGAL_VIEW], $here);
-        $this->colleague = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $here);
-        $this->reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_MANAGE_ADVISORS], $here);
+        $this->colleague = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_REVIEW_CLOSING, Permissions::FINANCE_VIEW], $here);
+        $this->reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_REVIEW_CLOSING, Permissions::FINANCE_VIEW, Permissions::LEGAL_MANAGE_ADVISORS], $here);
         $this->manager = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ADVISORS, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES], $here);
         $this->stranger = $this->userWith($prepares, [(int) $this->other->id]);
         $this->adviser = $this->adviserFromOutside();

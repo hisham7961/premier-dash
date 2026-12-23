@@ -42,6 +42,9 @@ final class TheWayOfAFilingTest extends TestCase
         Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_VIEW_EXPOSURE,
     ];
 
+    /** Whoever answers for a return is shown its figures. */
+    private const SEES_FIGURES = [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE];
+
     private User $preparer;
 
     private User $reviewer;
@@ -62,8 +65,8 @@ final class TheWayOfAFilingTest extends TestCase
 
         $here = [(int) $this->company->id];
         $this->preparer = $this->userWith(self::PREPARES, $here);
-        $this->reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_PREPARE_RETURNS], $here);
-        $this->approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_APPROVE_RETURNS], $here);
+        $this->reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_PREPARE_RETURNS, ...self::SEES_FIGURES], $here);
+        $this->approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_APPROVE_RETURNS, ...self::SEES_FIGURES], $here);
         $this->reader = $this->userWith([Permissions::LEGAL_VIEW], $here);
         $this->stranger = $this->userWithEverything([(int) Company::query()->whereKeyNot($this->company->id)->sole()->id]);
     }

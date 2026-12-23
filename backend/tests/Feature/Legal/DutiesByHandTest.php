@@ -14,6 +14,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Jobs\ReevaluateLegalEntity;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -24,6 +25,7 @@ use App\Models\LegalRule;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\RecordsALegalEntity;
@@ -112,6 +114,8 @@ final class DutiesByHandTest extends TestCase
     public function one_added_first_is_handed_to_the_rule_that_finds_it_and_keeps_who_added_it_and_why(): void
     {
         $rule = $this->returnsAreDue();
+        // The worker is busy, and whoever added it is quicker.
+        Bus::fake([ReevaluateLegalEntity::class]);
         $id = $this->add(['legal_rule_id' => $rule->id, 'period' => '2026-Q4', 'basis' => 'Our adviser said so.'])->assertCreated()->json('data.id');
         // Taken off the list by the person who had added it, before any rule had found it.
         $this->actingAs($this->clerk)->postJson('/api/v1/legal/obligations/'.$id.'/close?companies=all&entities=all', ['reason' => 'Added by mistake.'])->assertOk();
@@ -125,6 +129,24 @@ final class DutiesByHandTest extends TestCase
         );
         $this->assertNotNull($duty->determined_rule_version_id);
         $this->assertSame(1, AuditLog::query()->where('action', 'legal.obligation.opened_again')->count());
+    }
+
+    #[Test]
+    public function the_rule_behind_one_is_asked_as_soon_as_it_is_added_and_not_only_in_the_night(): void
+    {
+        $rule = $this->returnsAreDue();
+        $said = ['jurisdiction_id' => $this->place->id, 'topic' => 'licensing', 'title' => 'Renew an invented permit', 'basis' => 'The permit.'];
+
+        // Nobody walks here: the answer is there because adding it asked for it.
+        $id = $this->add(['legal_rule_id' => $rule->id, 'period' => '2026-Q4', 'basis' => 'Our adviser said so.'])->assertCreated()->json('data.id');
+        $duty = $this->duties()->firstWhere('id', $id);
+        $this->assertSame([LegalObligation::DERIVED, 'yes'], [$duty?->origin, $duty?->applicability]);
+        $this->assertNotNull($duty?->determined_rule_version_id);
+
+        // No rule describes one in somebody's own words, so there is nobody to ask.
+        Bus::fake([ReevaluateLegalEntity::class]);
+        $this->add($said)->assertCreated();
+        Bus::assertNotDispatched(ReevaluateLegalEntity::class);
     }
 
     #[Test]
