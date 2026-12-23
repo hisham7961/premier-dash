@@ -536,6 +536,27 @@ void main() {
     ], isEmpty);
   });
 
+  testWidgets('a report of a group that was put away is read, and not worked out again', (
+    tester,
+  ) async {
+    for (final (putAway, offered) in [(null, true), ('2026-05-01T09:00:00+00:00', false)]) {
+      final page = await _open(
+        tester,
+        '$_page/reports/7',
+        answers: {
+          _group: {
+            'data': _groupOf({'archived_at': putAway}),
+          },
+          '$_group/reports/7': {'data': _report()},
+        },
+      );
+
+      expect(page.says('812.500 KWD'), isTrue);
+      expect(page.lines.contains(en('consolidation.report.again')), offered);
+      expect(page.lines.contains(en('consolidation.putAway')), !offered);
+    }
+  });
+
   group('without a permission an amount takes', () {
     const lacks = {
       'key': 'finance.view_payroll_expenses',
