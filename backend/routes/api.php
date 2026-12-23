@@ -2115,7 +2115,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [LegalContractTextController::class, 'store'])->name('store');
                             Route::post('{text}/versions', [LegalContractTextController::class, 'save'])->name('versions.store');
                             Route::post('{text}/places', [LegalContractTextController::class, 'fill'])->name('places');
-                            Route::post('{text}/wording', [LegalContractTextController::class, 'word'])->name('wording');
+                            // A model is asked, so it is a use of the assistant as well, and is paid for by whoever asks.
+                            Route::post('{text}/wording', [LegalContractTextController::class, 'word'])
+                                ->middleware('permission:ai.use')->name('wording');
                             Route::post('{text}/wording-accepted', [LegalContractTextController::class, 'takeOver'])->name('wording-accepted');
                             Route::post('{text}/paper', [LegalContractTextController::class, 'paper'])->name('paper');
                             Route::post('{text}/approval-request', [LegalContractTextController::class, 'requestApproval'])->name('approval-request');

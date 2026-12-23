@@ -139,7 +139,8 @@ final readonly class ContractTextView
         $entity = $text->legalEntity;
         $writes = $latest !== null && $latest->erased_at === null && $text->ended_at === null
             && self::mayWrite($reader) && ContractStanding::lackedBy($reader, $text, $latest) === null;
-        $why = $writes ? $this->model->whyNot() : null;
+        // Having a clause worded is a use of the assistant, and is paid for by whoever asks.
+        $why = $writes ? MissingPermission::field($reader->firstMissing([Permissions::AI_USE]), $reader) ?? $this->model->whyNot() : null;
         $names = $text->isTemplate() || $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
         $printed = $text->versions->sortByDesc('version')->first(static fn (LegalContractTextVersion $one): bool => $one->paper !== null);
 
