@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\Company;
 use App\Models\LegalCase;
 use App\Models\LegalCost;
@@ -243,9 +244,15 @@ final class ModulePagesTest extends TestCase
         $this->actingAs($this->manager());
 
         $breach = $this->record('breach', 'Fixture incident', ['detected_at' => now()->subDay()->toIso8601String()]);
+        $screening = $this->getJson($this->url('sanctions-runs'))->assertOk()->json('meta.words');
+
+        // How bad and how likely are graded as a risk is, and both clients have those words from its register.
+        self::assertSame([RiskVocabulary::SEVERITIES, RiskVocabulary::LIKELIHOODS], [$screening['severities'], $screening['likelihoods']]);
+        unset($screening['severities'], $screening['likelihoods']);
+
         $words = [
             ...$this->getJson($this->url('internal-controls'))->assertOk()->json('meta.words'),
-            ...$this->getJson($this->url('sanctions-runs'))->assertOk()->json('meta.words'),
+            ...$screening,
             ...$this->getJson($this->url('compliance-workflows'))->assertOk()->json('meta.words'),
             ...$this->getJson($this->url('compliance-requirements'))->assertOk()->json('meta.words'),
             'means' => $this->getJson($this->url('compliance-records/'.$breach))->assertOk()->json('meta.notices.means'),
@@ -739,7 +746,8 @@ final class ModulePagesTest extends TestCase
             ]);
         }
 
-        $page = $this->actingAs($this->reader())->getJson($this->url('compliance-modules/customs'))->assertOk();
+        // A number at the tax office is for whoever may see registrations for tax.
+        $page = $this->actingAs($this->person('tax reader', [Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS]))->getJson($this->url('compliance-modules/customs'))->assertOk();
         self::assertSame([
             ['R-0', true, 'Customs', 'الجمارك'],
             ['R-1', false, 'Excise', 'الضريبة الانتقائية'],

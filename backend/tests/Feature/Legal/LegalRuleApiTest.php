@@ -309,7 +309,7 @@ final class LegalRuleApiTest extends TestCase
         $enact($next, $this->decide($ask($next)))->assertOk();
 
         $trail = fn (string $action): Collection => AuditLog::query()->where('action', $action)->orderBy('id')->get();
-        self::assertSame([(int) $first->id, (int) $next->id], $trail('legal.rule_version.activated')->pluck('subject_id')->map(intval(...))->all());
+        self::assertSame([(int) $first->id, (int) $next->id], $trail('legal.rule_version.activated')->pluck('subject_id')->map(static fn (string $id): int => (int) $id)->all());
         self::assertCount(1, $trail('legal.approval.refused'));
         self::assertCount(2, $trail('legal.approval.granted'));
 

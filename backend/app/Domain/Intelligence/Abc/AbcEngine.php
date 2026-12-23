@@ -62,13 +62,16 @@ final class AbcEngine
         $total = $result->totals[$definition->id] ?? Metric::unavailable('data_not_available');
 
         if (! $total->isAvailable()) {
+            // The figure's own sentence: books nobody has read yet are not books that cannot be added.
+            $why = $total->explained();
+
             return [
                 'ranking' => AbcRanking::unclassifiable(
                     $thresholds,
                     "'{$definition->label}' cannot be added up over this set, so there is no total for a share to be a share of. "
-                        .($total->detail ?? 'The figure reports itself unavailable at the level of the whole set.'),
+                        .($why['en'] ?? 'The figure reports itself unavailable at the level of the whole set.'),
                     "تعذّر جمع '{$definition->labelAr}' على هذه المجموعة، فلا يوجد إجمالي تكون الحصة حصةً منه. "
-                        .($total->detailAr ?? 'والرقم نفسه غير متاح على مستوى المجموعة كلها.'),
+                        .($why['ar'] ?? 'والرقم نفسه غير متاح على مستوى المجموعة كلها.'),
                     count($result->rows),
                 ),
                 'result' => $result,

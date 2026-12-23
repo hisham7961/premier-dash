@@ -11,6 +11,7 @@ use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Freshness;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Abc\AbcEngine;
 use App\Domain\Intelligence\Abc\AbcEntry;
 use App\Domain\Intelligence\Abc\AbcThresholds;
@@ -68,9 +69,10 @@ final readonly class DemandOfProducts implements ProductsInDemand
         }
 
         // Nothing sold is an answer. A total that cannot be given is not, and then the engine says why.
-        $nothingSold = $ranking->totalEntities === 0 && ($result->totals[self::SALES] ?? null)?->isAvailable() === true;
+        $total = $result->totals[self::SALES] ?? null;
+        $nothingSold = $ranking->totalEntities === 0 && $total?->isAvailable() === true;
 
-        if ($nothingSold && self::neverRead('sales_orders', SalesOrder::class, $companies)) {
+        if ($total?->reason === Unavailable::NEVER_SYNCED || ($nothingSold && self::neverRead('sales_orders', SalesOrder::class, $companies))) {
             return new ProductSales($year->startDate(), $year->endDate(), withheld: self::inBoth('sales_never_read'));
         }
 

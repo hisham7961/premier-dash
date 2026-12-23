@@ -282,6 +282,9 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_entity_establishments.jurisdiction_id -> jurisdictions' => 'SET NULL',
             'legal_entity_registrations.authority_id -> legal_authorities' => 'SET NULL',
             'legal_entity_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
+            // Nor may a published rate stop saying whose it is.
+            'legal_exchange_rate_lists.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_exchange_rates.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             /*
              * A filing, and what it is filled in on. Restricted on both: a filing is one duty, under
@@ -307,15 +310,12 @@ final class JurisdictionRetentionTest extends TestCase
 
             // A guardrail about one country's law. Removing the country would switch it off.
             'legal_guardrail_policies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
-            'legal_module_decisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
-            'legal_module_switches.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // A list of holidays that belonged to nowhere would answer for nowhere.
             'legal_holiday_years.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_holidays.jurisdiction_id -> jurisdictions' => 'RESTRICT',
-            // Nor may a published rate stop saying whose it is.
-            'legal_exchange_rate_lists.jurisdiction_id -> jurisdictions' => 'RESTRICT',
-            'legal_exchange_rates.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_module_decisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_module_switches.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // The second RESTRICT, and for the same reason as the first. An obligation's jurisdiction
             // is part of its identity — the unique index that deduplicates obligations is keyed on it

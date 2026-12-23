@@ -144,7 +144,7 @@ final class ProductsToSeeToTest extends TestCase
         self::assertNull($unopened);
 
         // Once they were read, nothing sold and nothing on the shelf are an answer.
-        foreach (['sales_orders', 'quants'] as $step) {
+        foreach (['sales_orders', 'sales_order_lines', 'quants'] as $step) {
             SyncCheckpoint::query()->create([
                 'odoo_connection_id' => $this->company->odoo_connection_id, 'step_key' => $step, 'model' => $step, 'last_success_at' => now(), 'backfill_complete' => true,
             ]);

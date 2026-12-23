@@ -110,7 +110,8 @@ trait BuildsAnApprovedRule
         if (! $packVersion instanceof CountryPackVersion) {
             [$packVersion, $problems] = $packs->recordVersion($pack, [
                 'version_label' => '2026.01',
-                'effective_from' => '2026-01-01',
+                // A rule is law from the day the version of its pack is, and not from an earlier one it names.
+                'effective_from' => min('2026-01-01', $effectiveFrom),
             ], $this->ruleCurator());
 
             $this->assertNoProblems($problems, 'recordVersion');

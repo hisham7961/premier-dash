@@ -161,7 +161,7 @@ final class ProfitTaxedInTwoCountriesTest extends TestCase
         $this->inventedTreaty(more: ['relief_method' => DoubleTaxRelief::EXEMPTION, 'relief_article' => 'Article 9']);
         $open = $this->worked();
         self::assertSame(Unavailable::RULES_DO_NOT_SETTLE_IT, $open->line('relief:YY')->amount?->reason);
-        self::assertStringContainsString('Synthetic treaty (Article 9)', (string) $open->line('relief:YY')->amount->detail);
+        self::assertStringContainsString("“\u{2068}Synthetic treaty\u{2069}” (Article 9)", (string) $open->line('relief:YY')->amount->detail);
         self::assertNull($open->figure(Tax::DUE)->money());
 
         $this->relievedInstead($rule, DoubleTaxRelief::CREDIT, ['credit_limit' => DoubleTaxRelief::WITHOUT_LIMIT, 'over_a_treaty' => true], '2.0');

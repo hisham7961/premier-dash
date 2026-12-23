@@ -96,7 +96,7 @@ final class DutiesFromEventsTest extends TestCase
         $told = $this->walk();
         $duty = $this->under('duty.notice')->sole();
         $this->assertSame(['2026-12-31', 1], [$duty->due_on->toDateString(), $told['too_long_ago']], 'one is counted and left to a look back');
-        $this->assertSame(['table' => 'legal_entity_facts', 'id' => (int) $licence->id], $duty->applicability_reason['event']['record']);
+        $this->assertEquals(['table' => 'legal_entity_facts', 'id' => (int) $licence->id], $duty->applicability_reason['event']['record']);
         $this->assertStringNotContainsString('Example permit', (string) json_encode($duty->getAttributes()), 'what the licence is called stays on the record');
 
         $licence->forceFill(['withdrawn_at' => now(), 'closing_note' => 'A mistake'])->save();

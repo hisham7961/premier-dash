@@ -339,7 +339,9 @@ final class PlaceRuleResearchTest extends TestCase
     private function aSubject(): array
     {
         $packs = app(CountryPackRegistry::class);
-        [$pack] = $packs->createPack(['jurisdiction_id' => $this->place->id, 'topic' => 'value_added_tax', 'code' => 'AE.vat', 'title' => 'Invented', 'title_ar' => 'مخترعة'], $this->watcher());
+        // A place has one pack for a subject, and a run that was asked for before has opened it.
+        $pack = CountryPack::query()->where('jurisdiction_id', $this->place->id)->where('topic', 'value_added_tax')->first()
+            ?? $packs->createPack(['jurisdiction_id' => $this->place->id, 'topic' => 'value_added_tax', 'code' => 'AE.vat', 'title' => 'Invented', 'title_ar' => 'مخترعة'], $this->watcher())[0];
         [$version] = $packs->recordVersion($pack, ['version_label' => 'by hand'], $this->watcher());
 
         return [$pack, $version];

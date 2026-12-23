@@ -486,6 +486,8 @@ final class CountryPackRegistryTest extends TestCase
         self::assertInstanceOf(CountryPackVersion::class, $version);
 
         $this->registry()->markVersion($version, CountryPackVersion::REVIEWED, $this->curator());
+        // Without a rule there is nothing to try out, and what was not tried out is not published.
+        $this->ruleVersionFor($pack, $version);
         $this->publish($version->fresh() ?? $version);
 
         self::assertTrue($version->fresh()?->isActive(), 'the synthetic version did publish');
