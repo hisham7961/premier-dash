@@ -144,7 +144,9 @@ outside the model, the controller and the mappers, or the test names it. It fail
 
 `App\Domain\Tax\TaxReportVisibility::taxCategoryIsHidden()` withdraws the Reports Centre's tax
 category when **every** company in the reader's scope has `reports_visible` off. A company nobody
-has configured counts as visible, and an empty scope is not hidden.
+has configured counts as visible, and an empty scope is not hidden. Where one of those companies has
+tax on record (posted in Odoo, filed, paid, claimed or assessed) the section stays and says why:
+turning tax off for a company takes nothing it already owes out of sight.
 
 Every, not any, and the difference matters more than the feature does: under "any", adding one
 company with tax reports turned off to a combination of five would take the tax section away from

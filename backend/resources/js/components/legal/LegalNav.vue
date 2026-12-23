@@ -8,8 +8,8 @@
  * list behind a button (`LegalNavSheet`). The search of the center stands above the list in both.
  *
  * A page the reader may not open is absent, as it is from the main menu, and so is one that is turned
- * off for every company they can open. What is listed, in which
- * group and for whom, is `lib/legalModules.js`.
+ * off for every company they can open. A tax register that is off is still read, so it stays and says
+ * that it is off. What is listed, in which group and for whom, is `lib/legalModules.js`.
  */
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -29,7 +29,7 @@ const open = ref(false);
 const siblings = ref(null);
 const sheet = ref(null);
 
-const groups = computed(() => legalNavigation((permission) => auth.can(permission), route.path, auth.user?.legal_parts_off));
+const groups = computed(() => legalNavigation((permission) => auth.can(permission), route.path, auth.user?.legal_parts_off, auth.user?.legal_parts_resting));
 const current = computed(() => groups.value.find((group) => group.current) ?? null);
 const pageCount = computed(() => groups.value.reduce((n, group) => n + group.pages.length, 0));
 
@@ -85,7 +85,7 @@ watch([siblings, () => route.path], ([bar]) => {
                 class="lnav__page"
                 :class="{ 'lnav__page--current': page.current }"
                 :aria-current="page.current ? 'page' : undefined"
-              >{{ pageName(page) }}</router-link>
+              >{{ pageName(page) }}<span v-if="page.rests" class="lnav__rests">{{ t('legal.atRest.off') }}</span></router-link>
             </li>
           </ul>
         </li>
@@ -240,6 +240,7 @@ watch([siblings, () => route.path], ([bar]) => {
         text-decoration: none;
     }
     .lnav__group { font-weight: 500; }
+    .lnav__rests { margin-inline-start: auto; padding-inline-start: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
     .lnav__group:hover,
     .lnav__page:hover {
         background: var(--surface-sunken);

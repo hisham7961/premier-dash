@@ -94,7 +94,7 @@ final class ReportCatalogue
          *
          * `ReportController::index()` drops a category with nothing left in it, so the whole
          * shelf goes rather than an empty heading. See `TaxReportVisibility` for why the rule is
-         * "every company in scope" and not "any".
+         * "every company in scope" and not "any", and why a tax on record keeps the shelf there.
          */
         $taxIsHidden = TaxReportVisibility::taxCategoryIsHidden();
 

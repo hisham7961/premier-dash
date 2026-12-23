@@ -21,6 +21,7 @@ import '../filter_sheet.dart';
 import 'legal_modules.dart';
 import 'legal_nav.dart';
 import 'legal_view.dart';
+import 'register_at_rest.dart';
 import 'what_it_needs.dart';
 
 /// What a page is about: the legal entity and the filing period its reader chose, and what its
@@ -63,6 +64,7 @@ class LegalPage extends StatefulWidget {
     this.now,
     this.actions = const [],
     this.floatingAction,
+    this.stillTakes = StillTakes.nothing,
   });
 
   final LegalModule module;
@@ -88,6 +90,10 @@ class LegalPage extends StatefulWidget {
 
   final List<Widget> actions;
   final Widget? floatingAction;
+
+  /// What can still be written here while this register is turned off. Only the tax registers are
+  /// read while they are off, and the page says that this one is.
+  final StillTakes stillTakes;
 
   @override
   State<LegalPage> createState() => _LegalPageState();
@@ -144,8 +150,20 @@ class _LegalPageState extends State<LegalPage> {
     final companies = {..._companies};
     final answer = await LegalRepository(widget.auth.api).entities();
     _scope.remember(companies, answer);
+    // Whether something new can be begun here is known only once the entity is.
+    if (mounted && widget.floatingAction != null) setState(() {});
 
     return answer;
+  }
+
+  /// This register is turned off for the entity being read: it is read, and nothing new is begun.
+  bool get _rests {
+    if (!widget.entity) return false;
+    final entity = _scope.entityIn([
+      for (final row in listOf(_scope.directoryFor(_companies)?['data'])) mapOf(row),
+    ]);
+
+    return entity != null && restsFor(entity, widget.module);
   }
 
   @override
@@ -157,7 +175,7 @@ class _LegalPageState extends State<LegalPage> {
         ScopePill(filters: widget.filters, compact: true),
       ],
     ),
-    floatingActionButton: _isOpen ? widget.floatingAction : null,
+    floatingActionButton: _isOpen && !_rests ? widget.floatingAction : null,
     body: SectionedPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,6 +234,7 @@ class _LegalPageState extends State<LegalPage> {
     final view = _scope.viewFor(widget.follows);
     // One company can be without a part of the center that the next one has.
     final isOff = listOf(entity?['parts_off']).contains(widget.module.name);
+    final rests = entity != null && restsFor(entity, widget.module);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -246,7 +265,16 @@ class _LegalPageState extends State<LegalPage> {
                     child: StateBlock(state: LoadState.off),
                   ),
                 ]
-              : widget.regions(context, LegalSubject._(entity, period, directory, view)),
+              : [
+                  if (rests)
+                    RegisterAtRest(
+                      widget.module,
+                      auth: widget.auth,
+                      entity: (entity['id'] as num).toInt(),
+                      takes: widget.stillTakes,
+                    ),
+                  ...widget.regions(context, LegalSubject._(entity, period, directory, view)),
+                ],
         ),
         if (!isOff && !needNothing.contains(widget.module)) ...[
           const SizedBox(height: 14),

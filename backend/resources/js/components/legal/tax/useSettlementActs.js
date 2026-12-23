@@ -1,7 +1,7 @@
 /*
- * What a person writes down about a tax: that it was paid, that some of it was asked back and what
- * came of that, and which entry carries it in the books. None of it moves money or reaches an
- * authority.
+ * What a person writes down about a tax: that it was paid, that an authority assessed, charged or
+ * cancelled some of it, that some of it was asked back and what came of that, and which entry carries
+ * it in the books. None of it moves money or reaches an authority.
  */
 import { taxLedger as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
@@ -9,8 +9,8 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
-/** @param {{entityId: import('vue').Ref, book: import('vue').Ref, period: import('vue').Ref, taxes: import('vue').Ref}} of */
-export function useSettlementActs(dialog, { entityId, book, period, taxes }) {
+/** @param {{entityId: import('vue').Ref, book: import('vue').Ref, period: import('vue').Ref, taxes: import('vue').Ref, kinds: import('vue').Ref}} of */
+export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds }) {
     const { t, locale } = useI18n();
     const choices = useChoices();
     const named = (row) => inLocale(row, 'label', locale.value);
@@ -62,6 +62,40 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes }) {
             fields: [{ ...paper(), required: true }],
             said: t('legal.taxLedger.pay.proofAdded'),
             send: ({ document_id: document }) => api.addPaper(payment.id, document),
+        }),
+
+        /** What changed it without a payment. All but a penalty needs its document and waits for somebody else. */
+        change: (row = null) => dialog.ask(async () => {
+            const kindOf = ({ kind }) => kinds.value.find(({ key }) => key === kind) ?? {};
+
+            return {
+                title: row ? t('legal.taxLedger.event.recordOf', { tax: named(row) }) : t('legal.taxLedger.event.record'),
+                action: t('legal.taxLedger.event.record'),
+                body: t('legal.taxLedger.event.body'),
+                fields: [
+                    ...await whichTax(row),
+                    { key: 'kind', type: 'choice', label: t('legal.taxLedger.event.what'), options: kinds.value.map((kind) => ({ value: kind.key, label: named(kind) })), required: true, wide: true },
+                    { ...amount(t('legal.taxLedger.event.amount')), hint: t('legal.taxLedger.event.amountHint') },
+                    { key: 'happened_on', type: 'date', label: t('legal.taxLedger.event.on'), start: today(), required: true },
+                    { key: 'due_on', type: 'date', label: t('legal.taxLedger.event.dueOn'), hint: t('legal.taxLedger.event.dueOnHint'), when: (said) => kindOf(said).takes_off === false },
+                    { key: 'reference', type: 'text', label: t('legal.taxLedger.pay.reference'), hint: t('legal.taxLedger.event.referenceHint') },
+                    { ...paper(), when: (said) => kindOf(said).needs_a_paper !== false, required: true },
+                    { ...paper(), when: (said) => kindOf(said).needs_a_paper === false },
+                    { key: 'reason', type: 'long', label: t('legal.taxLedger.event.why'), hint: t('legal.taxLedger.event.whyHint'), required: true },
+                ],
+                said: t('legal.taxLedger.event.recorded'),
+                send: (body) => api.recordEvent(entityId.value, { ...about(row), ...body }),
+            };
+        }, 'change'),
+
+        takeBackChange: (event) => dialog.ask({
+            title: t('legal.taxLedger.event.takeBack'),
+            action: t('legal.taxLedger.event.takeBack'),
+            body: t(event.take_back_needs_approval ? 'legal.taxLedger.event.takeBackAsks' : 'legal.taxLedger.event.takeBackBody'),
+            danger: true,
+            fields: [why],
+            said: t('legal.taxLedger.event.takenBack'),
+            send: ({ reason }) => api.takeBackEvent(event.id, reason),
         }),
 
         askBack: () => dialog.ask(async () => ({

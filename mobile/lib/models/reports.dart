@@ -112,6 +112,8 @@ class ReportCategory {
     required this.label,
     required this.labelAr,
     required this.reports,
+    this.note,
+    this.noteAr,
   });
 
   final String id;
@@ -119,7 +121,12 @@ class ReportCategory {
   final String labelAr;
   final List<ReportInfo> reports;
 
+  /// What has to be known of the whole shelf: why it is kept for a company that registered nothing.
+  final String? note;
+  final String? noteAr;
+
   String name(bool arabic) => arabic ? labelAr : label;
+  String? said(bool arabic) => arabic ? noteAr ?? note : note ?? noteAr;
 
   factory ReportCategory.from(Map<String, dynamic> row) => ReportCategory(
     id: '${row['id']}',
@@ -129,6 +136,8 @@ class ReportCategory {
         .whereType<Map>()
         .map((r) => ReportInfo.from(r.cast<String, dynamic>()))
         .toList(),
+    note: row['note'] as String?,
+    noteAr: row['note_ar'] as String?,
   );
 }
 

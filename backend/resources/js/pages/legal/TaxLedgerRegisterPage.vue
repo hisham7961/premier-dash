@@ -19,6 +19,7 @@ import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import TaxLedgerTabs from '../../components/legal/tax/TaxLedgerTabs.vue';
@@ -29,6 +30,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { taxLedger as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useResting } from '../../composables/useResting.js';
 import { REGISTERS, useEntryActs } from '../../components/legal/tax/useEntryActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { counted } from '../../lib/legalRisk.js';
@@ -76,8 +78,10 @@ const schedule = computed(() => losses.data.value?.data ?? null);
 
 const dialog = useDialog(() => { list.load(); losses.load(); });
 const acts = useEntryActs(dialog, { entity, entityId, register, taxTypes: computed(() => meta.value.tax_types ?? []) });
-const mayRecord = computed(() => auth.can('legal.manage_obligations'));
-const mayDecide = computed(() => auth.can('legal.approve_actions'));
+// Turned off, the register is read and takes nothing new.
+const rests = useResting('taxLedger');
+const mayRecord = computed(() => !rests.value && auth.can('legal.manage_obligations'));
+const mayDecide = computed(() => !rests.value && auth.can('legal.approve_actions'));
 
 /* ── The entries ───────────────────────────────────────────────────────────────────────── */
 
@@ -137,6 +141,7 @@ const notes = computed(() => [
 <template>
   <LegalPage :title="t('legal.taxLedger.title')" :subtitle="t('legal.taxLedger.subtitle')" entity>
     <TaxLedgerTabs />
+    <RegisterAtRest register="taxLedger" />
 
     <ResourceState :key="register" :resource="list" :rows="6">
       <StandingLead v-if="register === 'credits'" :label="word('lead')" :standing="standing.word" :why="standing.why"><FactList :facts="facts" /></StandingLead>

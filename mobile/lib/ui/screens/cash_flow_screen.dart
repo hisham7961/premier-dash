@@ -171,7 +171,7 @@ class _Body extends StatelessWidget {
   /// What the server says of a scenario of the simulator, of the taxes or of legal costs stands
   /// beside them; the rest is about the balance.
   static const _besideTheScenario = 'a_scenario_';
-  static const _besideTheTaxes = 'tax_';
+  static final _besideTheTaxes = RegExp('^(tax|recorded_tax)_');
   static const _besideTheLegalCosts = 'legal_costs_';
 
   /// Whether a scenario can move anything on the basis in force.

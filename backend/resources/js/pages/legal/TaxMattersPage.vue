@@ -9,6 +9,7 @@ import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
@@ -87,6 +88,7 @@ const facts = computed(() => [
 <template>
   <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity :follows="['day']">
     <TaxRegisterTabs />
+    <RegisterAtRest register="taxRegistrations" />
 
     <ResourceState :resource="register" :rows="8">
       <StandingLead :label="word('lead')" :standing="word('some', { n: count(covered), all: count(found.domains.length) })" :why="inLocale(meta, 'coverage_note', locale)"><FactList :facts="facts" /></StandingLead>
