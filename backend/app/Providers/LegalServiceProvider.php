@@ -61,6 +61,7 @@ use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
+use App\Domain\Legal\Tax\ProfitTaxOfBooks;
 use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
@@ -98,6 +99,7 @@ use App\Providers\Legal\LinesOfTrade;
 use App\Providers\Legal\ProductCaseNotices;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
+use App\Providers\Legal\RuleWorkings;
 use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
@@ -175,6 +177,8 @@ class LegalServiceProvider extends ServiceProvider
         // What takes something off a tax liability may not take off more than is owed, and what is owed
         // is worked out where the returns, the payments and the books are read together.
         $this->app->bind(OutstandingTax::class, TaxBalances::class);
+        // What a tax on profit comes to rests on the profit, which the finance module states.
+        $this->app->bind(ProfitTaxOfBooks::class, RuleWorkings::class);
 
         // The data quality page asks what the legal records lack, and may not read them itself.
         $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
