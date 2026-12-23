@@ -215,6 +215,11 @@ class _ThatDay extends StatelessWidget {
         : null;
   }
 
+  /// Its standing that day. One that was only planned then, or was not there, had none.
+  String? _standing(Strings strings) => _entity['kind'] == 'planned' || _notThere(strings) != null
+      ? null
+      : strings('legal.governance.entityStatus.${_entity['status']}');
+
   String? _year(Strings strings) => switch (mapOrNull(_section('tax')['year'])) {
     null => null,
     {'from': final String from, 'to': final String to} => strings('legal.onADay.year', {
@@ -282,6 +287,8 @@ class _ThatDay extends StatelessWidget {
           rows: [
             PanelRow(
               children: [
+                if (_standing(strings) case final standing?)
+                  Fact(strings('legal.governance.standing'), standing),
                 for (final line in particulars(strings, _entity))
                   if (line.value case final value? when value.isNotEmpty)
                     Fact(line.label, isolated(value)),

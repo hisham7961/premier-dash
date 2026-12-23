@@ -207,7 +207,7 @@ return [
         'name' => 'Name',
         'name_ar' => 'Name in Arabic',
         'kind' => 'Planned or registered',
-        'status' => 'State',
+        'status' => 'Standing',
         'country_code' => 'Country',
         'jurisdiction_id' => 'Place of registration',
         'entity_form' => 'Legal form',
