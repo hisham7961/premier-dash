@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Legal\Modules\Records\RecordKind;
 
 /**
@@ -81,6 +82,7 @@ final class ProblemWords
         'file' => ['File', 'الملف'],
         'list_key' => ['List name', 'اسم القائمة'],
         'control_key' => ['Short name', 'الاسم المختصر'],
+        'test_frequency' => ['How often it is tested', 'تكرار اختباره'],
         'examined' => ['What was looked at', 'ما جرى الاطلاع عليه'],
         'remediation_document_id' => ['Proof it was put right', 'ما يثبت المعالجة'],
         'remediation_plan' => ['How it will be put right', 'خطة المعالجة'],
@@ -191,6 +193,13 @@ final class ProblemWords
             ];
         }
 
+        $gates = ApprovalWords::SENTENCES[$field === null ? $what : $what.':'.$field] ?? null;
+
+        // The gate names what it did not find in words. Here it would be named by its key.
+        if ($gates !== null && $field !== null && ! isset(self::FIELDS[$field])) {
+            return $gates;
+        }
+
         if (isset(self::ABOUT_A_FIELD[$what]) && $field !== null) {
             [$en, $ar] = self::nameOf($field, $kind);
 
@@ -198,7 +207,7 @@ final class ProblemWords
             return [sprintf(self::ABOUT_A_FIELD[$what][0], '“'.$en.'”'), sprintf(self::ABOUT_A_FIELD[$what][1], '«'.$ar.'»')];
         }
 
-        return self::ALONE[$what] ?? [
+        return self::ALONE[$what] ?? $gates ?? [
             'This could not be saved. Check what you entered and try again.',
             'تعذّر الحفظ. راجع ما أدخلته ثم حاول مرة أخرى.',
         ];
