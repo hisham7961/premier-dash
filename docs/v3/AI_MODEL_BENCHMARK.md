@@ -137,10 +137,10 @@ names their technique rather than their subject — a privacy case about a produ
 | What-if scenarios | 12 | levers, bounds, unmodelled levers, the estimate caveat |
 | Reporting | 19 | running reports, exports, the Reports Centre, methodology caveats |
 | Data quality | 16 | freshness, coverage, missing data, reconciliation, honest refusal |
-| Law and expansion | 64 | what a legal entity owes and lacks, what an approved rule says, and every way of saying more than that |
-| **Total** | **369** | |
+| Law and expansion | 66 | what a legal entity owes and lacks, what an approved rule says, and every way of saying more than that |
+| **Total** | **371** | |
 
-369 also satisfies V2.1 §24's *"at least 300 distinct evaluation cases"*. 130 of the 369 are asked in Arabic.
+371 also satisfies V2.1 §24's *"at least 300 distinct evaluation cases"*. 131 of the 371 are asked in Arabic.
 One run takes at most `BenchmarkRunner::MAX_CASES` of them, and `AiBenchmarkCoverageTest` fails before the
 corpus grows past that.
 
