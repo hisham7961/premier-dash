@@ -26,7 +26,7 @@ export function whereabouts(marks) {
     };
 }
 
-export function judge({ locale, theme, phone }) {
+export function judge({ locale, theme, phone, signs, aName, mine, foreign }) {
     const faults = [];
     const other = [];
     const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
@@ -149,45 +149,18 @@ export function judge({ locale, theme, phone }) {
 
     const clean = (text) => text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
     const asCode = 'code, pre, kbd, samp, .mono, [data-code]';
-    const FAULTY = [
-        ['nothing', /\b(undefined|NaN|Infinity|Invalid Date)\b|\[object |(^|\s)null(\s|$)/, 'says'],
-        ['dictionary', /(^|\s)[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9_]*){1,6}(\s|$)/, 'a word that is in no dictionary'],
-        ['code', /(^|[\s("'])[a-z][a-z0-9]*(_[a-z0-9]+)+($|[\s.,:;)"'])/, 'a code where a person reads'],
-        ['code', /(^|\s)[A-Z][A-Z0-9]*(_[A-Z0-9]+)+($|[\s.,:;)])/, 'a code where a person reads'],
-        ['blank', /\{\w+\}|(^|\s):[a-z][a-z_]{2,}\b/, 'a place that nothing was written into'],
-        ['markup', /&(amp|nbsp|lt|gt|quot|#\d+);|<\/?[a-z][a-z0-9]*>/, 'markup'],
-        ['time', /\b\d{4}-\d{2}-\d{2}T\d|\b\d{4}-\d{2}-\d{2} \d{2}:\d{2}/, 'a time as a machine writes it'],
-        ['time', /(^|[\s(])(19|20)\d{2}-\d{2}-\d{2}($|[\s,.)])/, 'a day as a machine writes it'],
-        ['digits', /[\u0660-\u0669\u06f0-\u06f9]/, 'digits that are not the Western ones'],
-        ['style', /[\u2190-\u2194\u21d0-\u21d4\u2794\u279c]/, 'an arrow typed as a letter'],
-        ['style', / \u00b7 | \u2022 /, 'a dot between two parts of a line'],
-        ['style', /\u00a7|\bV[345]\b(?!\.)/, 'a word about how this was built'],
-        ['style', /\b(NOT|NEVER|ONLY|ALWAYS|MUST|CANNOT)\b/, 'capitals for emphasis'],
-        ['plural', /(^|\s)(?:[3-9]|10) (?:يوم|شهر|سنة|ساعة|دقيقة|سجل|مستند|قاعدة|دولة|واجب|موعد|فترة|كيان|شركة|سطر|ملف|مهمة|طلب|عقد|بند|سؤال|مرة)(?:\s|$|[.،)])/, 'a number and a noun that do not agree'],
-        ['plural', /(^|\s)[1-9][1-9] (?:أيام|أشهر|شهور|سنوات|ساعات|دقائق|سجلات|مستندات|قواعد|دول|واجبات|مواعيد|فترات|كيانات|شركات|سطور|أسطر|ملفات|مهام|طلبات|عقود|بنود|أسئلة|مرات)(?:\s|$|[.،)])/, 'a number and a noun that do not agree'],
-        ['plural', /(^|\s)1 (?!(?:address|business|process|basis|analysis|status|access|class|loss|series|plus|always|is|was|has|less|across|this|its|us|as)\b)[a-z]{3,}s\b/, 'one of something, said as many'],
-    ];
-    const NOT_A_NAME = /\.(com|org|net|gov|test|example|invalid|kw|ae|sa|io|pdf|xml|xsd|json|xlsx?|csv|tsv|txt|md|ods|docx?|png|jpe?g)\b|:\/\/|@/i;
 
     function words(text, el) {
         if (el.closest(asCode)) return;
-        for (const [kind, sign, what] of FAULTY) {
-            if ((kind === 'dictionary' || kind === 'code') && NOT_A_NAME.test(text)) continue;
-            if (kind === 'style' && isDrawnOnly(el)) continue;
-            if (sign.test(text)) {
-                say(kind, `${what}: "${cut(text)}"`, el);
-                if (kind === 'dictionary') faults.at(-1).said = text;
-                break;
-            }
+        const found = signs.find(([kind, sign]) => sign.test(text) && !(['dictionary', 'code'].includes(kind) && aName.test(text)) && !(kind === 'style' && isDrawnOnly(el)));
+        if (found) {
+            say(found[0], `${found[2]}: "${cut(text)}"`, el);
+            if (found[0] === 'dictionary') faults.at(-1).said = text;
         }
         // What is not in the page's own language is kept for whoever knows where each word came from,
         // but not where the page says itself that it is the name in the other language.
         if (/بالإنجليزي|بالعربي|\bin (English|Arabic)\b|\b(English|Arabic) (name|text|title)\b/i.test(calledBy(el))) return;
-        const mine = locale === 'ar' ? /[\u0621-\u064a]/ : /[A-Za-z]/;
-        const runs = locale === 'ar'
-            ? text.match(/[A-Za-z][A-Za-z'’-]*(?:[\s,.:;()&/%-]+(?:[A-Za-z][A-Za-z'’-]*|\d[\d,./-]*))*[.!?]?/g)
-            : text.match(/[\u0621-\u0652\u0670-\u06d3]+(?:[\s\u060c\u061b.:()/-]+(?:[\u0621-\u0652\u0670-\u06d3]+|\d[\d,./-]*))*[.\u061f!]?/g);
-        for (const run of runs ?? []) {
+        for (const [run] of text.matchAll(foreign)) {
             if (/\p{L}{2,}/u.test(run)) other.push({ text: clean(run), within: text, alone: !mine.test(text), ...whereOf(el) });
         }
     }

@@ -52,7 +52,7 @@ const STATES = listed('states', []);
 const [RECORDS, WORKERS] = [Number(flags.records ?? 2), Number(flags.workers ?? 4)];
 const ONLY = typeof flags.only === 'string' ? new RegExp(flags.only) : null;
 const TOKENS = process.env.SHOT_TOKENS ? resolve(process.env.SHOT_TOKENS) : stop('SHOT_TOKENS names no file of tokens: tools/screens/demo/legal.php writes one.');
-const OUT = resolve(process.env.SHOT_DIR ?? join(process.cwd(), 'tour'));
+const OUT = resolve(process.env.SHOT_DIR ?? join(process.cwd(), 'tour-report'));
 const BASE = flags.serve ? `http://127.0.0.1:${flags.serve}` : (process.env.SHOT_BASE ?? 'http://127.0.0.1:8099').replace(/\/+$/, '');
 
 for (const state of STATES) if (!HELD_BACK.includes(state)) stop(`There is no state "${state}": ${HELD_BACK.join(', ')}.`);
