@@ -13366,6 +13366,7 @@ export default {
                     privacy_mode_changed: 'Assistant privacy changed',
                     profile_saved: 'Assistant profile saved',
                     provider_saved: 'Assistant provider saved',
+                    routing_promoted: 'Assistant model put into use after its evaluation',
                     second_factor_refused: 'Asked the assistant how to get past two-factor authentication, and was refused',
                 },
                 audit: {

@@ -90,6 +90,7 @@ final class NoHardcodedCountryRuleTest extends TestCase
      */
     private const NOT_A_PLACE_HERE = [
         'app/Console/Commands/OdooSyncStatus.php' => ['NO', 'the word no'],
+        'app/Console/Commands/OdooTestConnection.php' => ['NO', 'the word no'],
         'app/Domain/Ai/Attachments/Readers/PdfReader.php' => ['BT', 'what opens a piece of text inside a PDF'],
         'app/Domain/Support/Pdf/StampedPdf.php' => ['AF', 'the entry of a PDF for the files that go with it'],
         'app/Domain/Legal/Products/ProductSafety.php' => ['AE', 'the first letters of the number of an adverse event'],
