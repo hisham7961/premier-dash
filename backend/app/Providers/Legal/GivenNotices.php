@@ -76,7 +76,7 @@ final class GivenNotices
     {
         // The scope asks what somebody may open, and a schedule is nobody. Each of these names its company
         // and goes to one person, who is asked about that company when it is delivered.
-        return $this->tasks(Task::query()->withoutGlobalScope(TaskScope::class)->with('company')
+        return $this->tasks(Task::query()->withoutGlobalScope(TaskScope::class)
             ->where('scope_kind', Task::SCOPE_COMPANY)->whereIn('company_id', $companyIds));
     }
 
@@ -176,7 +176,7 @@ final class GivenNotices
                 // Opened by itself, on a day its holder may not have been waiting for.
                 ->orWhere('origin', '!=', Task::BY_A_PERSON))
             ->withSubjectNamed()
-            ->with('assigner:id,name')
+            ->with(['assigner:id,name', 'company'])
             ->orderBy('id')
             ->get();
         $told = [];
