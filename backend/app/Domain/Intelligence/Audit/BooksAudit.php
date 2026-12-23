@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Audit;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Audit\Checks\BankStatementAgreement;
 use App\Domain\Intelligence\Audit\Checks\CreditNoteOrigins;
 use App\Domain\Intelligence\Audit\Checks\CrossBorderTreatment;
@@ -34,6 +35,7 @@ use App\Domain\Intelligence\Audit\Checks\PurchaseAgreement;
 use App\Domain\Intelligence\Audit\Checks\ReceivedNotBilled;
 use App\Domain\Intelligence\Audit\Checks\ReconciliationConsistency;
 use App\Domain\Intelligence\Audit\Checks\RelatedPartyTransactions;
+use App\Domain\Intelligence\Audit\Checks\SoldWithoutAProductFile;
 use App\Domain\Intelligence\Audit\Checks\StockAgainstBooks;
 use App\Domain\Intelligence\Audit\Checks\SubscriptionRevenue;
 use App\Domain\Intelligence\Audit\Checks\TaxCollectedAndPaid;
@@ -138,8 +140,9 @@ final class BooksAudit
         IntercompanyMirrors::class,
         SubscriptionRevenue::class,
 
-        // The paper behind all of it.
+        // The paper behind all of it, and behind what is sold.
         EvidenceCoverage::class,
+        SoldWithoutAProductFile::class,
     ];
 
     /**
@@ -210,9 +213,29 @@ final class BooksAudit
             static fn (LedgerCheck $check): string => $check->key(),
             array_filter(
                 $this->checks,
-                static fn (LedgerCheck $check): bool => $check->permission() === null || $reader->mayReadFiguresOf($check->permission()),
+                static fn (LedgerCheck $check): bool => self::opens($check, $reader->mayReadFiguresOf(...)),
             ),
         ));
+    }
+
+    /**
+     * Every permission a reader needs for what a check says: its own, and the legal centre's for one that
+     * holds the books against a record kept there.
+     *
+     * @return list<string>
+     */
+    public static function needs(LedgerCheck $check): array
+    {
+        return array_values(array_filter([
+            $check->permission(),
+            $check instanceof RestsOnLegalRecords ? Permissions::LEGAL_VIEW : null,
+        ]));
+    }
+
+    /** @param  callable(string): bool  $permits */
+    private static function opens(LedgerCheck $check, callable $permits): bool
+    {
+        return array_filter(self::needs($check), static fn (string $permission): bool => ! $permits($permission)) === [];
     }
 
     /** @return list<string> the keys of the checks that read a second company's books */
@@ -274,7 +297,7 @@ final class BooksAudit
                     $this->checks,
                     static fn (LedgerCheck $check): bool => in_array($check->key(), $only, true),
                 )),
-                static fn (?string $permission): bool => $permission === null || $reader->mayReadFiguresOf($permission),
+                $reader->mayReadFiguresOf(...),
                 static fn (array $evidence): array => Evidence::allShownTo($reader, $evidence),
             );
         });
@@ -309,7 +332,7 @@ final class BooksAudit
 
     /**
      * @param  list<LedgerCheck>  $checks
-     * @param  callable(?string): bool  $permits
+     * @param  callable(string): bool  $permits
      * @param  callable(list<array<string, mixed>>): list<array<string, mixed>>  $shown
      * @return array<string, mixed>
      */
@@ -322,7 +345,7 @@ final class BooksAudit
         $ran = 0;
 
         foreach ($checks as $check) {
-            if (! $permits($check->permission())) {
+            if (! self::opens($check, $permits)) {
                 $withheld[] = $check->key();
 
                 continue;
