@@ -273,8 +273,9 @@ final class EvidencePackages
                         'by' => $line->actor_label,
                         'document' => $words->showsWordsOf($document) ? ($arabic ? $document->title_ar ?? $document->title : $document->title) : DocumentDisclosure::MASK,
                         'version' => (int) $document->version,
-                        // As it was written down that day, to be held against the one that was relied on.
-                        'sha256' => $line->context['sha256'] ?? null,
+                        // As it was written down that day, to be held against the one that was relied on. Told
+                        // with the paper only: whoever has a file in hand could tell by it that this is the one.
+                        'sha256' => $words->reaches($document) ? $line->context['sha256'] ?? null : null,
                     ];
                 })->all(),
             $arabic,
