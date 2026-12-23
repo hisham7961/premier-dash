@@ -29,8 +29,8 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 
 | Piece | Rows | State |
 |---|---|---|
-| `d1` consolidation across Odoo accounts, server and web | §36 | being built |
-| `d1p` the same on the phone | R36.18 | after `d1` |
+| `d1` consolidation across Odoo accounts, server and web | §36 | **joined** |
+| `d1p` the same on the phone | R36.18 | being built (`briefs/d1p.md`, `left/d1.md`) |
 | `d2` account recovery | §37 | **joined** |
 | `d3` tax permissions company by company | §38 | being built |
 | `d4` liabilities kept, closing delegated | §39, §40 | being built |
@@ -41,7 +41,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `t1` evaluation cases and four guards | R27.24, R30.15, R33.25, R31.23, R7.16 to R7.18, R6.6, R2.7 | being built |
 | `v1` the assistant's legal workspace on the phone, four places on both clients | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | being built |
 | `k2` two older decisions on the one gate, products that read the engines | R2.17, R31.8, R31.18, R33.16 | being built |
-| `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | not begun |
+| `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | being built |
 | `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | being built |
 | `pages` corrections on screens that stand | R35.21, `briefs/wave5.md` | after `j2` |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | not begun |

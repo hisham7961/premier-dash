@@ -41,9 +41,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 61 |
-| `partial` | 64 |
-| `implemented` | 236 |
+| `planned` | 43 |
+| `partial` | 65 |
+| `implemented` | 253 |
 | `tested` | 261 |
 | `verified` | 303 |
 | `externally blocked` | 10 |
@@ -60,7 +60,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M7 | — | 26 | 7 | 2 | 43 | 4 | 82 |
 | M8 | 8 | 11 | 43 | 14 | 18 | — | 94 |
 | M9 | 6 | 2 | 18 | 2 | 31 | — | 59 |
-| M10 | 45 | 6 | 16 | 2 | — | 1 | 70 |
+| M10 | 27 | 7 | 33 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -123,13 +123,13 @@ noticing: most corrections were `partial` → `planned`, where the named code ex
 exactly the line claimed and was not the thing the requirement asked for. A file path that
 resolves is not evidence that the requirement is met.
 
-**Not re-checked.** Sections §17, §37 claimed existing evidence that was not put through the second pass. Treat an `evidence` line there as a first-pass claim, not a confirmed one.
+**Not re-checked.** Sections §17, §36, §37 claimed existing evidence that was not put through the second pass. Treat an `evidence` line there as a first-pass claim, not a confirmed one.
 
 ## What has been delivered since the extraction
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**29** now `partial`, **230** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 827 of 935 sub-capabilities.
+**30** now `partial`, **247** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 845 of 935 sub-capabilities.
 
 ## Index
 
@@ -13132,105 +13132,249 @@ milestones.
 
 The owner approved, on 22 December 2026, group-level consolidation as an explicitly chosen, permission-controlled reporting operation. Isolation of companies and connections stays the default. Nothing is written to Odoo and no policy, rate, ownership or match is invented.
 
-| `planned` |
-|---|
-| 18 |
+| `partial` | `implemented` |
+|---|---|
+| 1 | 17 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R36.1` | M10 | `planned` | A reader chooses what is reported: one company, selected companies, one Odoo connection, selected connections, or the whole group; the choice is explicit and recorded. |
-| `R36.2` | M10 | `planned` | A configurable group reporting currency, changed by approval and dated. |
-| `R36.3` | M10 | `planned` | Approved historical exchange-rate methods: closing rate for balances, average or transaction-date rate for flows, historical rate for equity, each chosen in an approved policy; translation difference shown. |
-| `R36.4` | M10 | `planned` | Company-specific currencies and accounting periods: different fiscal years are aligned by the approved policy or the result says they are not. |
-| `R36.5` | M10 | `planned` | Mapping of each connection's chart of accounts to group accounts, local to this platform, versioned and approved. |
-| `R36.6` | M10 | `planned` | Identification of intercompany transactions: candidates proposed from recorded data with their basis, verified or refused by a person. |
-| `R36.7` | M10 | `planned` | Elimination of verified intercompany sales, purchases, receivables and payables, with unmatched differences shown. |
-| `R36.8` | M10 | `planned` | Prevention of duplicate revenue, expenses and balances, including one company mirrored through two connections. |
-| `R36.9` | M10 | `planned` | Consolidation adjustments: balanced, reasoned, evidenced, approved by a second person, reversible and local. |
-| `R36.10` | M10 | `planned` | Traceability from each consolidated amount to companies, accounts, entries, rates, eliminations and adjustments. |
-| `R36.11` | M10 | `planned` | Consolidation reconciliation: sum of the companies, less eliminations, plus adjustments and translation, equals the consolidated total, and assets equal liabilities plus equity. |
-| `R36.12` | M10 | `planned` | Completeness and coverage: for every company the freshness, the periods read, unmapped accounts, missing rates and unverified matches. |
-| `R36.13` | M10 | `planned` | Dedicated consolidation permissions for viewing, preparing and approving, separate from `reports.view_combined`. |
-| `R36.14` | M10 | `planned` | Simple combined management reporting is distinguished from formal accounting consolidation; the formal one needs approved policies, ownership and control, and minority interest. |
-| `R36.15` | M10 | `planned` | Accounting policies for consolidation are configurable, versioned, dated and approved by an authorized second person through the one approval gate. |
-| `R36.16` | M10 | `planned` | Isolation stays the default: no other screen, tool, export or AI answer adds figures across connections because consolidation exists. |
-| `R36.17` | M10 | `planned` | All consolidation work stays inside this platform: nothing is written to Odoo. |
-| `R36.18` | M10 | `planned` | Consolidation pages on web and phone in Arabic and English: set-up, matches, adjustments, report, reconciliation, coverage, export. |
+| `R36.1` | M10 | `implemented` ⟵ | A reader chooses what is reported: one company, selected companies, one Odoo connection, selected connections, or the whole group; the choice is explicit and recorded. |
+| `R36.2` | M10 | `implemented` ⟵ | A configurable group reporting currency, changed by approval and dated. |
+| `R36.3` | M10 | `implemented` ⟵ | Approved historical exchange-rate methods: closing rate for balances, average or transaction-date rate for flows, historical rate for equity, each chosen in an approved policy; translation difference shown. |
+| `R36.4` | M10 | `implemented` ⟵ | Company-specific currencies and accounting periods: different fiscal years are aligned by the approved policy or the result says they are not. |
+| `R36.5` | M10 | `implemented` ⟵ | Mapping of each connection's chart of accounts to group accounts, local to this platform, versioned and approved. |
+| `R36.6` | M10 | `implemented` ⟵ | Identification of intercompany transactions: candidates proposed from recorded data with their basis, verified or refused by a person. |
+| `R36.7` | M10 | `implemented` ⟵ | Elimination of verified intercompany sales, purchases, receivables and payables, with unmatched differences shown. |
+| `R36.8` | M10 | `implemented` ⟵ | Prevention of duplicate revenue, expenses and balances, including one company mirrored through two connections. |
+| `R36.9` | M10 | `implemented` ⟵ | Consolidation adjustments: balanced, reasoned, evidenced, approved by a second person, reversible and local. |
+| `R36.10` | M10 | `implemented` ⟵ | Traceability from each consolidated amount to companies, accounts, entries, rates, eliminations and adjustments. |
+| `R36.11` | M10 | `implemented` ⟵ | Consolidation reconciliation: sum of the companies, less eliminations, plus adjustments and translation, equals the consolidated total, and assets equal liabilities plus equity. |
+| `R36.12` | M10 | `implemented` ⟵ | Completeness and coverage: for every company the freshness, the periods read, unmapped accounts, missing rates and unverified matches. |
+| `R36.13` | M10 | `implemented` ⟵ | Dedicated consolidation permissions for viewing, preparing and approving, separate from `reports.view_combined`. |
+| `R36.14` | M10 | `implemented` ⟵ | Simple combined management reporting is distinguished from formal accounting consolidation; the formal one needs approved policies, ownership and control, and minority interest. |
+| `R36.15` | M10 | `implemented` ⟵ | Accounting policies for consolidation are configurable, versioned, dated and approved by an authorized second person through the one approval gate. |
+| `R36.16` | M10 | `implemented` ⟵ | Isolation stays the default: no other screen, tool, export or AI answer adds figures across connections because consolidation exists. |
+| `R36.17` | M10 | `implemented` ⟵ | All consolidation work stays inside this platform: nothing is written to Odoo. |
+| `R36.18` | M10 | `partial` ⟵ | Consolidation pages on web and phone in Arabic and English: set-up, matches, adjustments, report, reconciliation, coverage, export. |
 
 <details>
 <summary>Acceptance and evidence for §36</summary>
 
-**`R36.1` — M10 · `planned`**
+**`R36.1` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Each of the five scopes answers through the API for a reader who holds every company named; a company the reader does not hold is refused with 404 and not silently dropped.
 
-**`R36.2` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Reach.php turns what somebody chose (one company, several, one Odoo account, several, the whole group) into the companies a report is of, and answers with `unknown:company`, a 404, the moment one of them is not the reader's; nothing is dropped quietly. app/Domain/Consolidation/RunDesk.php keeps the kind, the reach, what was chosen, the days and every company with the report before anything is worked out, and app/Http/Controllers/Api/V1/Consolidation/ReportController.php takes the question. The web asks it on the page of the group (resources/js/composables/useReportAsking.js, resources/js/pages/consolidation/GroupOverviewPage.vue) and every report states what was chosen.
+
+*Tests.* `a_reader_chooses_what_is_added_and_the_report_keeps_what_was_chosen`, `a_question_that_names_a_company_somebody_does_not_hold_is_answered_by_nothing`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.2` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The report states its currency and the policy version it came from; without an approved one no consolidated amount is given.
 
-**`R36.3` — M10 · `planned`**
+*Evidence.* The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/RunView.php).
+
+*Tests.* `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.3` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A hand-computed three-currency example agrees to the last decimal; a missing rate withholds the affected figure and names currency and date.
 
-**`R36.4` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Working/CompanyFigures.php takes what is owned and owed at the rate of the last day, results at the average of their month or at the rate of their day, and equity at the rate of the day it was put in or at the closing one, as the approved policy says. app/Domain/Consolidation/Working/Rates.php reads the mirrored tables through the converter every other page uses, to twelve places; an average is of every day of the month or there is none. What the three rates differ by is worked out account by account and stated as a line of net worth, never as whatever makes two sides agree. A day without a rate leaves the figure without one and names both currencies and the day, and every rate used is kept with the report.
+
+*Tests.* `three_companies_in_three_currencies_agree_to_the_last_decimal`, `a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.4` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Two companies with different year ends are reported over the same dates, or withheld with the reason.
 
-**`R36.5` — M10 · `planned`**
+*Evidence.* Every company is read over the same days in its own currency and turned into the group's. The approved policy says what happens where financial years end apart: `same_dates` adds the same days of each and the report notes that the years end on different days, `same_year_end` withholds the report and names the two companies and their days (app/Domain/Consolidation/Working/Prerequisites.php). When a year ends comes from the verified link of a company to its legal entity (app/Providers/Consolidation/RegistersOfCompanies.php); one nobody recorded is said to be unknown, and withholds under the second policy.
+
+*Tests.* `years_that_end_apart_are_shown_over_the_same_dates_or_withheld_as_the_policy_says`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.5` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* An account without a mapping is listed with its amount and is never dropped silently; the coverage of the mapping is a figure of the report.
 
-**`R36.6` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Papers/ChartPaper.php and app/Domain/Consolidation/Papers/ChartDesk.php keep the group's own accounts and where each account of each company goes, in versions a second person approves, here and never in Odoo. An account goes only where its kind belongs. One nobody placed stands in the report on the line of its kind, is listed with its amount and makes the report incomplete, and how many are placed is a figure of the report (app/Domain/Consolidation/Working/Placing.php, app/Domain/Consolidation/Working/Coverage.php). The web places them company by company in resources/js/components/consolidation/ChartPlacings.vue.
+
+*Tests.* `an_account_nobody_placed_is_listed_with_its_amount_and_stays_in_the_total`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.6` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A candidate is never eliminated before it is verified; both sides, amounts, dates and the difference are shown.
 
-**`R36.7` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Matching/MatchFinder.php proposes which documents of two companies are one dealing, each with its basis: a link a person confirmed in the registers, the same reference, or the same amount on days near each other (app/Providers/Consolidation/PairedByTheRegister.php, app/Domain/Consolidation/Matching/KnownPartners.php). app/Domain/Consolidation/Matching/MatchDesk.php records what a person said, and until then a pair changes no figure. Both documents, their days, amounts and the difference are on resources/js/pages/consolidation/GroupMatchesPage.vue, beside the documents that have nothing on the other side. A refused pair is not proposed again, and a verified one stops counting when either document changes.
+
+*Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_pair_somebody_refused_takes_nothing_out_and_is_not_proposed_again`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.7` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A hand-computed example eliminates both sides once; a difference between the sides stays visible and is not forced to nought.
 
-**`R36.8` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/Dealings.php).
+
+*Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.8` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Two connections holding the same company are detected and block the consolidated figure until a person states which one counts.
 
-**`R36.9` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Matching/Duplicates.php finds companies of two Odoo accounts that share a tax number, a name or a verified legal entity. While nobody has ruled on such a pair neither report has a figure and both name the pair (app/Domain/Consolidation/Working/Prerequisites.php). The ruling is part of the approved structure: one business, and which of the two counts, or two businesses that both do. One document stands in one verified pair at most, so nothing goes out twice.
+
+*Tests.* `one_business_kept_in_two_accounts_is_added_only_after_somebody_says_which_one_counts`, `two_companies_somebody_ruled_to_be_two_both_count`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.9` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* An unbalanced adjustment is refused; an adjustment does not count before approval; reversing one keeps both.
 
-**`R36.10` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Papers/EntryPaper.php refuses an entry whose two sides differ, that gives no reason or no evidence, or that names an account the group does not have. It counts from its day, in the formal consolidation only, once somebody other than its writer approved it (app/Domain/Consolidation/Papers/PaperDecision.php). app/Domain/Consolidation/Papers/ReversalDesk.php drafts the entry that turns it round; that one is approved in the same way and both stay. Pages: resources/js/pages/consolidation/GroupEntriesPage.vue and resources/js/pages/consolidation/PaperPage.vue. Nothing is posted in Odoo.
+
+*Tests.* `an_entry_has_to_balance_and_counts_only_once_a_second_person_approved_it`, `taking_an_entry_back_is_another_entry_and_both_stay_in_the_report`, `nobody_approves_what_they_wrote_and_the_owner_does_not_either`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.10` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Every line drills down to its parts, and the parts add up to the line exactly.
 
-**`R36.11` — M10 · `planned`**
+*Evidence.* Every line of a report is kept with its parts (backend/database/migrations/2027_03_10_093000_a_consolidation_keeps_what_it_was_worked_out_from.php): the company, the account, the amount in its own currency, the rate or the rates month by month, the share taken, and the verified pair or the group entry it came from. A line is the sum of its parts to the last place; both are stored, and the reconciliation compares them once more in the database. app/Http/Controllers/Api/V1/Consolidation/ReportController.php gives the parts of a line and the journal entries behind an account's amount, and says when those have moved since the report. The web walks the same way: resources/js/pages/consolidation/GroupLinePage.vue, then resources/js/pages/consolidation/GroupPartPage.vue.
+
+*Tests.* `every_line_is_exactly_what_its_parts_come_to_and_the_report_agrees_with_the_books`, `the_entries_behind_an_amount_come_to_what_the_report_took`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.11` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The reconciliation is computed, stored with the run and shown; a residue makes the report unreconciled, never hidden.
 
-**`R36.12` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Working/Reconciliation.php asks the stored rows and the ledgers once more, not the numbers in hand: the companies at the closing rate, plus what translating did, less what was taken out, plus the group's entries, against what is stated, for assets, liabilities, equity and the result; assets against liabilities and net worth; every line against its parts; every company's books against themselves. It is stored with the report and shown (resources/js/components/consolidation/ReportAgreement.vue). Whatever is left over is stated and the report is marked as not reconciled; where a figure is missing it says that nobody can tell.
+
+*Tests.* `every_line_is_exactly_what_its_parts_come_to_and_the_report_agrees_with_the_books`, `what_other_owners_have_is_stated_beside_the_totals`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.12` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A report with an incomplete member is labelled incomplete with the reasons in both languages.
 
-**`R36.13` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Working/Coverage.php says for each company when its books were read and since when they are held, from which day it counted, which accounts stand nowhere or have no type, which rates are missing and how many dealings are verified, waiting, changed or still in the figures. One reason makes the whole report incomplete, and it says so in both languages (lang/en/consolidation.php and lang/ar/consolidation.php under `backend/`; resources/js/components/consolidation/ReportCompanies.vue).
+
+*Tests.* `a_company_whose_books_were_read_before_the_end_makes_the_report_incomplete`, `an_account_nobody_placed_is_listed_with_its_amount_and_stays_in_the_total`, `a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.13` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Each door is refused without its key, and a consolidation key never opens another company's records.
 
-**`R36.14` — M10 · `planned`**
+*Evidence.* app/Domain/Access/Permissions.php carries `finance.view_consolidation`, `finance.prepare_consolidation` and `finance.approve_consolidation`, all sensitive and held by nobody but the owner as shipped. All sixty addresses in backend/routes/api.php ask for the first; writing asks for the second as well, deciding for the third and the password; whatever states an amount also asks for every key a balance sheet takes (app/Http/Support/Consolidation/GroupAccess.php). `reports.view_combined` opens none of it. Somebody who holds part of a group sees that part and no paper or report of the whole, and none of the three opens another company's records.
+
+*Tests.* `every_address_costs_the_keys_it_should`, `every_other_key_together_opens_none_of_it`, `seeing_a_group_is_not_preparing_for_it_and_preparing_is_not_approving`, `without_every_key_of_a_balance_sheet_there_is_a_group_and_no_figure`, `the_keys_of_consolidation_open_no_other_record_and_no_other_company`, `whoever_holds_part_of_a_group_sees_that_part_and_none_of_what_the_whole_rests_on`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.14` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The two are named differently everywhere; the formal one is withheld until each prerequisite is approved, and says which is missing.
 
-**`R36.15` — M10 · `planned`**
+*Evidence.* A report is a "combined view" or a "formal consolidation", named apart in both languages on every page and in the file (app/Http/Support/Consolidation/RunFile.php, app/Domain/Reporting/ExportNames.php). The formal one is of the whole group and waits for an approved structure with ownership, control and method of every company, an approved policy with a way to measure what outside owners have where there are any, and approved group accounts; what is missing is named one by one with the page that settles it (app/Domain/Consolidation/Working/Prerequisites.php). app/Domain/Consolidation/Working/Owners.php states what belongs to outside owners beside the totals. The combined view says that it is no consolidation.
+
+*Tests.* `a_combined_view_is_no_consolidation_and_says_so`, `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `what_other_owners_have_is_stated_beside_the_totals`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.15` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A policy that is not approved governs nothing; a report names the versions it used; a later change does not alter a stored run.
 
-**`R36.16` — M10 · `planned`**
+*Evidence.* Structure, policy, group accounts and group entries are drafted, put up and decided through the one app/Domain/Approvals/ApprovalGate.php, bound to the group they are about (app/Models/Scopes/ApprovalScope.php). Neither whoever put it up nor whoever wrote it approves it, the owner included, and what is approved is exactly what was read, by its digest (app/Domain/Consolidation/Papers/PaperDecision.php). Only an approved version governs, from its day on; a report keeps the versions it took and a later one leaves it as it was.
+
+*Tests.* `nobody_approves_what_they_wrote_and_the_owner_does_not_either`, `whoever_wrote_it_does_not_approve_it_because_somebody_else_put_it_up`, `what_was_read_is_what_is_approved`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`, `nothing_is_added_to_a_group_that_was_put_away`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.16` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The isolation gate and the existing refusals across connections stay as they are.
 
-**`R36.17` — M10 · `planned`**
+*Evidence.* Nothing was opened for this: the classes of app/Domain/Consolidation add the books, only a report somebody asked for reaches them, and no other screen, tool, export or answer of the AI calls them. Every refusal across accounts that stood before stands unchanged, and the three permissions are asked for only at its own addresses, in the one approval gate and where a file of such a report is handed over. Every table of the module gives nothing to a reader who does not hold its companies (app/Models/Scopes/ConsolidationScope.php). The standing gate is tests/Architecture/BooksOfTwoAccountsAreKeptApartTest.php; no file of this module had to be let through it.
+
+*Tests.* `the_keys_of_consolidation_open_no_other_record_and_no_other_company`, `no_figure_adds_two_accounts_and_each_says_why`, `no_detector_combines_two_accounts_for_a_reader_who_may_not_combine`, `whoever_adds_over_several_companies_asks_whether_they_may_be_added`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.17` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The read-only test of the Odoo clients holds and no consolidation class reaches a client.
 
-**`R36.18` — M10 · `planned`**
+*Evidence.* Everything a group is made of lies in tables of this platform; no class of app/Domain/Consolidation, its controllers, its job app/Jobs/RunConsolidation.php or its providers names a client of Odoo, a synchronisation or a way out, which tests/Architecture/ConsolidationNeverReachesOdooTest.php reads off the code. The clients themselves refuse to write, as before (tests/Feature/Odoo/ReadOnlyGuaranteeTest.php).
+
+*Tests.* `nothing_that_adds_a_group_up_names_what_speaks_to_odoo`, `a_mutating_method_is_refused_before_any_request_is_made`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.18` — M10 · `partial`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Both clients carry the same capabilities with real states; exports go through the one report pipeline and need the consolidation and export keys.
+
+*Evidence.* The web has all of it in Arabic and English under `/finance/consolidation`: the groups and one group with what it waits for (resources/js/pages/consolidation/GroupOverviewPage.vue), structure, policy and group accounts in versions (resources/js/pages/consolidation/VersionsPage.vue, resources/js/pages/consolidation/PaperPage.vue), dealings, group entries, reports with their statement, agreement, companies and basis (resources/js/pages/consolidation/GroupReportPage.vue), and the way down to a journal entry. A file leaves through the one report pipeline as xlsx, csv or pdf and needs the consolidation and the export keys, when it is made and whenever it is fetched (app/Http/Support/ExportContents.php).
+
+*Tests.* `the_file_goes_through_the_one_pipeline_and_costs_the_keys_of_both`
+
+*Remaining.* The phone has none of these pages yet: another engineer builds them from the hand-over of this work, against addresses that all exist. No page of the web has been opened and looked at. The test is written and has not been run.
 
 </details>
 

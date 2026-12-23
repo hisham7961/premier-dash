@@ -86,12 +86,8 @@ const ours = computed(() => (report.value.owners ? [
     { key: 'theirs', label: word('theirs'), metric: report.value.owners.result.outside },
 ] : []));
 
-/** What makes it incomplete, over every company, each reason once. */
-const lacking = computed(() => {
-    const reasons = [...report.value.companies.flatMap((one) => (one.is_complete || !one.counts ? [] : one.reasons)), ...report.value.withheld];
-
-    return [...new Map(reasons.map((reason) => [reason.en, reason])).values()];
-});
+/** What makes it incomplete. A company that is not in the figures can be what they lack. */
+const lacking = computed(() => report.value.companies.flatMap((one) => one.reasons));
 
 const VIEWS = { statement: ReportStatement, agreement: ReportAgreement, companies: ReportCompanies, basis: ReportBasis };
 const view = computed(() => (filters.value.view in VIEWS ? filters.value.view : 'statement'));

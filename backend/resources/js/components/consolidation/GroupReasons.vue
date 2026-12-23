@@ -32,7 +32,9 @@ function pageOf(reason) {
     return page && opens(page) ? { to: `/finance/consolidation/${group.value.id}/${page}`, label: t(`consolidation.tabs.${page}`) } : null;
 }
 
-const rows = computed(() => props.reasons.map((reason, key) => ({ key, words: said(reason, locale.value), page: pageOf(reason) })));
+/** Two companies can lack the same thing, and it is said once. */
+const rows = computed(() => [...new Map(props.reasons.map((reason) => [reason.en, reason])).values()]
+    .map((reason, key) => ({ key, words: said(reason, locale.value), page: pageOf(reason) })));
 </script>
 
 <template>

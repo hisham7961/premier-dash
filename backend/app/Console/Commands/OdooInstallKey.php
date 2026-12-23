@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Sync\AccountCheck;
+use App\Domain\Sync\SyncCursors;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -74,7 +75,7 @@ class OdooInstallKey extends Command
 
             $maxLifetime = (int) config('odoo.key_max_lifetime_days', 90);
 
-            if ($expires->diffInDays(CarbonImmutable::now()) > $maxLifetime) {
+            if (CarbonImmutable::now()->diffInDays($expires) > $maxLifetime) {
                 $this->warn("That is more than {$maxLifetime} days away. Odoo 19 caps API key lifetime at three months — check the date shown in Odoo.");
             }
         }
@@ -83,11 +84,19 @@ class OdooInstallKey extends Command
         // It may belong to another user of Odoo, who may see and do other things.
         AccountCheck::forget($connection);
 
-        if ($this->option('activate-json2')) {
+        $goesLive = $this->option('activate-json2') && $connection->provider !== 'json2';
+
+        if ($goesLive) {
             $connection->provider = 'json2';
         }
 
         $connection->save();
+
+        if ($goesLive) {
+            // A cursor from the demo data says everything up to that day was read. The first live run
+            // would ask only for what has changed since, and report success.
+            SyncCursors::reset($connection);
+        }
 
         // Wipe our own copy as soon as it is stored.
         $plain = str_repeat("\0", strlen($plain));

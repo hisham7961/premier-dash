@@ -76,8 +76,16 @@ class SourcesRepository {
 
   // ─── Changed texts ───
 
-  Future<Json> changes({required String state, int? source, Map<String, String> view = const {}}) =>
-      _api.get(_changes, query: {...view, 'state': state, 'source_id': ?source?.toString()});
+  /// [module] is an area of compliance: the changes in the texts that its own rules quote.
+  Future<Json> changes({
+    required String state,
+    int? source,
+    String? module,
+    Map<String, String> view = const {},
+  }) => _api.get(
+    _changes,
+    query: {...view, 'state': state, 'source_id': ?source?.toString(), 'module': ?module},
+  );
 
   /// Announced, and not in force yet.
   Future<Json> toCome([Map<String, String> view = const {}]) =>

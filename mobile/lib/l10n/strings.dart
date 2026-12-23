@@ -4969,7 +4969,10 @@ const Map<String, String> _en = {
   'legal.compliance.change.notAFinding':
       'A page that reads differently is not yet a change in the law. Somebody has to read it.',
   'legal.compliance.change.list': 'Which ones',
-  'legal.compliance.change.seen': 'Seen to differ',
+  'legal.compliance.change.review': 'Open the legal sources',
+  'legal.compliance.change.read': '{n} more have been read and wait for a decision.',
+  'legal.compliance.change.readOne': '{n} more has been read and waits for a decision.',
+  'legal.compliance.change.ofItsRules': 'Texts its rules quote that have changed',
   'legal.compliance.regime.title':
       'Does the European data protection regulation reach this entity?',
   'legal.compliance.regime.determined': 'Recorded by {name} on {date}.',
@@ -15905,7 +15908,12 @@ const Map<String, String> _ar = {
   'legal.compliance.change.notAFinding':
       'اختلاف نص الصفحة لا يعني بعد تغيّراً في القانون. لا بد أن يقرأها شخص.',
   'legal.compliance.change.list': 'ما هي',
-  'legal.compliance.change.seen': 'لوحظ اختلافه في',
+  'legal.compliance.change.review': 'فتح المصادر القانونية',
+  'legal.compliance.change.read': 'وقُرئ {n} نصاً آخر وتنتظر قراراً.',
+  'legal.compliance.change.readOne': 'وقُرئ نص آخر وينتظر قراراً.',
+  'legal.compliance.change.readTwo': 'وقُرئ نصان آخران وينتظران قراراً.',
+  'legal.compliance.change.readFew': 'وقُرئت {n} نصوص أخرى وتنتظر قراراً.',
+  'legal.compliance.change.ofItsRules': 'نصوص تستند إليها قواعده وقد تغيّرت',
   'legal.compliance.regime.title': 'هل تصل اللائحة الأوروبية لحماية البيانات إلى هذا الكيان؟',
   'legal.compliance.regime.determined': 'سجّله {name} في {date}.',
   'legal.compliance.regime.reasons': 'قراءة الأسباب',

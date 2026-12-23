@@ -382,6 +382,8 @@ return [
         'legal.permanent_establishment.conclude' => 'تسجيل خلاصة بشأن وجود منشأة دائمة',
         'legal.tax_standing.conclude' => 'تسجيل خلاصة بشأن الإقامة الضريبية أو الارتباط الاقتصادي أو الاستفادة من معاهدة',
         'admin.account.recover' => 'إعادة شخص إلى حسابه',
+        'finance.planned_cash.approve' => 'اعتماد مبلغ مخطَّط لتحصيله أو دفعه',
+        'inventory.reorder.approve' => 'اعتماد ما يُشترى وكميته',
     ],
     'closing_is_not_a_filing' => 'قائمة الإقفال المكتملة ليست إقراراً مستوفياً للنظام وليست قوائم مالية مُدقَّقة.',
     'closing_period_rejected' => 'تعذّر تغيير فترة الإقفال هذه. الأسباب مذكورة.',

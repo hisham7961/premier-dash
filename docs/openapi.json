@@ -1817,7 +1817,7 @@
         "/api/v1/admin/odoo": {
             "get": {
                 "operationId": "adminOdooIndex",
-                "summary": "The Integration Center: every connected Odoo account, with its companies, health, key expiry and unresolved errors. No key is ever returned.",
+                "summary": "The Integration Center: every connected Odoo account, with its companies, health, key expiry and unresolved errors, and in `meta.choices` the protocols, versions, kinds of hosting and editions an account can be set to. No key is ever returned.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -2694,7 +2694,7 @@
         "/api/v1/admin/odoo/{connection}/protocol": {
             "post": {
                 "operationId": "adminOdooProtocol",
-                "summary": "Choose which protocol and which Odoo version this account speaks, and optionally ask the server which protocols it answers. Three protocols, each with a real adapter behind it: JSON-2 (`/json/2/`, Odoo 19 and later, a Bearer key and no round trip), JSON-RPC (`/jsonrpc`, Odoo 8 and later) and XML-RPC (`/xmlrpc/2/`, every version) — the last two authenticate with the database name, a login and the key together, so switching to one without those is refused with the missing field named rather than discovered from thirty failed datasets. A pairing the endpoint does not exist in is refused outright: `/json/2/` arrived in Odoo 19, so against 18 and earlier it answers 404 to every call. A pairing that merely has not been tested is allowed and warned about, because claiming an untested version works and claiming it does not are both things this platform has no right to say. Changing protocol clears the capability ladder, the verification and the health state — what was verified was verified over the old protocol — so the account reads degraded until it is tested again. Nothing is deleted: the key, the companies, the mirror and the synchronisation history are untouched. Costs the password again.",
+                "summary": "Choose which protocol and which Odoo version this account speaks, and optionally ask the server which protocols it answers. Three protocols, each with a real adapter behind it: JSON-2 (`/json/2/`, Odoo 19 and later, a Bearer key and no round trip), JSON-RPC (`/jsonrpc`, Odoo 8 and later) and XML-RPC (`/xmlrpc/2/`, every version) — the last two authenticate with the database name, a login and the key together, so switching to one without those is refused with the missing field named rather than discovered from thirty failed datasets. A pairing the endpoint does not exist in is refused outright: `/json/2/` arrived in Odoo 19, so against 18 and earlier it answers 404 to every call. A pairing that merely has not been tested is allowed and warned about, because claiming an untested version works and claiming it does not are both things this platform has no right to say. Changing the protocol, or the login of a protocol that signs in with one, clears the capability ladder, the verification and the health state — what was verified was verified over the old protocol, as the old user — so the account reads degraded until it is tested again. Nothing is deleted: the key, the companies, the mirror and the synchronisation history are untouched. Costs the password again.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -2822,7 +2822,7 @@
         "/api/v1/admin/odoo/{connection}/setup": {
             "get": {
                 "operationId": "adminOdooSetup",
-                "summary": "Where this account is in its setup and what to do next: eleven steps, each done, next or waiting on an earlier one, with the reason and the route that advances it, in the reader's own language. Derived from the state the other endpoints maintain — there is no stored step, so it moves backwards when a host is revoked or a key is cleared.",
+                "summary": "Where this account is in its setup and what to do next: eleven steps, each done, next or waiting on an earlier one, with the reason and the route that advances it, in the reader's own language. Derived from the state the other endpoints maintain — there is no stored step, so it moves backwards when a host is revoked or a key is cleared. `meta.check` is what the last test left to be read behind it: `state` reading, unfinished or done, and which of Odoo's models this account's user may change, may not read, or got no answer about.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3005,7 +3005,7 @@
         "/api/v1/admin/odoo/{connection}/test": {
             "post": {
                 "operationId": "adminOdooTest",
-                "summary": "Attempt a live connection. The only endpoint that does, and only when asked.",
+                "summary": "Test one account, only when asked. An account with a key is asked at its own server, also while it still shows demo data; without a key the demo data answers, `meta.warning` says so and no capability is reported. `meta.capabilities` has each rung with its evidence. The companies and what the Odoo user may do are read right behind a test that passed: follow them in `meta.check` of the setup address. 502 where nobody was signed in, with `meta.failure`: what it means, what to do and which setup step it is about, in both languages.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -18982,7 +18982,7 @@
         "/api/v1/legal/changes": {
             "get": {
                 "operationId": "legalChangesIndex",
-                "summary": "Differences found in official texts, those waiting for a decision first by default. Each says how large it is, who is asked to read it and by when, and how many of the reader's own entities it concerns.",
+                "summary": "Differences found in official texts, those waiting for a decision first by default. Each says how large it is, who is asked to read it and by when, and how many of the reader's own entities it concerns. `module` narrows it to the texts that the rules of one compliance module quote, and `meta.unread` counts those nobody has read again.",
                 "tags": [
                     "Analytics"
                 ],

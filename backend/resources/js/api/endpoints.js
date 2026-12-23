@@ -360,6 +360,8 @@ export const admin = {
      * endpoint was added to end.
      */
     odooDiagnostics: (id) => api.get(`/admin/odoo/${id}/diagnostics`),
+    /** What is left before this account can be synchronised, and what the last test left to be read. */
+    odooSetup: (id) => api.get(`/admin/odoo/${id}/setup`),
     /*
      * P2: which protocol and which Odoo version one account speaks, and optionally a probe of
      * what its server answers. Costs the password again, like the key and the address: it decides
@@ -749,7 +751,6 @@ export const compliance = {
     closeException: (entity, exception, payload) => api.post(`${entityAt(entity)}/internal-controls/exceptions/${exception}/closure`, payload),
 
     cases: (entity, signal) => api.get(`${entityAt(entity)}/cases`, { params: { open: 1 }, signal }),
-    changesInTheLaw: (signal) => api.get('/legal/sources/pending-changes', { signal }),
     invoiceReadiness: (entity, params, signal) => api.get(`${entityAt(entity)}/invoice-readiness`, { params, signal }),
     knowledge: (entity, q, signal) => api.get(`${entityAt(entity)}/legal-knowledge`, { params: { q }, signal }),
 

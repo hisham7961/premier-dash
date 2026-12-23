@@ -414,6 +414,18 @@ final class ApprovalOperation
     public const ON_THEIR_OWN_PAGE = [self::ACCOUNT_RECOVER];
 
     /**
+     * Two decisions about running the business, taken here since before anything of the law was: money
+     * somebody expects and no document holds yet, and what to buy next and how much of it.
+     *
+     * One person is enough for either, as it always was, unless the business asks for two. Nothing is
+     * paid by the first and nothing is ordered by the second: the one puts a figure in the statement of
+     * cash, the other is the go-ahead for an order somebody places in their own purchasing system.
+     */
+    public const PLANNED_CASH_APPROVE = 'finance.planned_cash.approve';
+
+    public const REORDER_APPROVE = 'inventory.reorder.approve';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -904,6 +916,24 @@ final class ApprovalOperation
                 'second_person' => true,
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 4,
+                'qualified_reviewer' => false,
+            ],
+
+            // Used at once, for the entry in the plans it was asked for.
+            self::PLANNED_CASH_APPROVE => [
+                'permission' => Permissions::FINANCE_PLAN_CASH,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => false,
+            ],
+            // One go-ahead is for one order. It has no last day, because it is for one quantity: once
+            // the shelf asks for another, what was agreed to is not what would be ordered.
+            self::REORDER_APPROVE => [
+                'permission' => Permissions::INVENTORY_DECIDE_REORDER,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => null,
                 'qualified_reviewer' => false,
             ],
         ];
