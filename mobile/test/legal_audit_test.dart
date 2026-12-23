@@ -1,5 +1,5 @@
 /// The audit on a handset, opened and read: what stands open in the books, one check, one finding,
-/// the years before, and the past tax periods.
+/// the years before, and past periods beside the law of their own time.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +10,7 @@ import 'package:premier_dashboard/models/audit.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_check_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_comparison_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/audit_duties_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_finding_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_pieces.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_year_screen.dart';
@@ -318,6 +319,10 @@ Map<String, Object> _years({Map<String, dynamic>? run}) => {
 
 Map<String, dynamic> _comparison([Map<String, dynamic> over = const {}]) => {
   'id': 9,
+  'subject': 'sales_tax',
+  'is_carried': false,
+  'waits_for_somebody': false,
+  'time': {'spent_seconds': 40, 'left_seconds': null},
   'state': 'complete',
   'period_frequency': 'quarter',
   'from_formation': true,
@@ -405,6 +410,142 @@ Map<String, dynamic> _compared({Map<String, dynamic> over = const {}, bool may =
   },
   'meta': _meta(may: may),
 };
+
+const _place = {'id': 3, 'code': 'XA', 'name': 'Exampleland', 'name_ar': 'بلد المثال'};
+
+/// One duty of a past year, a quarterly return that fell due and that nothing shows.
+Map<String, dynamic> _duty([Map<String, dynamic> over = const {}]) => {
+  'from': '2024-01-01',
+  'to': '2024-03-31',
+  'happened_on': null,
+  'due_on': '2024-04-30',
+  'shown_on': null,
+  'shown_by': null,
+  'stands': 'nothing_on_record',
+  'rule_version_id': 9,
+  'followed': null,
+  'no_date': null,
+  'reason': null,
+  'missing': <dynamic>[],
+  'link': null,
+  ...over,
+};
+
+/// Two years of what the law asked for: one with something to look at, and one no rule covers.
+Map<String, dynamic> _ofDuties({
+  Map<String, dynamic> over = const {},
+  bool may = true,
+}) => _compared(
+  may: may,
+  over: {
+    'subject': 'duties',
+    'is_carried': true,
+    'period_frequency': 'year',
+    'time': {'spent_seconds': 130, 'left_seconds': null},
+    'period_counts': {'total': 2, 'examined': 1, 'not_checked': 1, 'not_attempted': 0},
+    'periods': [
+      {
+        'key': '2023',
+        'start': '2023-01-01',
+        'end': '2023-12-31',
+        'state': 'not_checked',
+        'reason': 'No approved rule was in force.',
+        'reason_ar': 'لم تكن أي قاعدة معتمَدة نافذة.',
+        'compared': null,
+      },
+      {
+        'key': '2024',
+        'start': '2024-01-01',
+        'end': '2024-12-31',
+        'state': 'examined',
+        'reason': null,
+        'reason_ar': null,
+        'compared': {
+          'counts': {'nothing_on_record': 1, 'on_record': 2, 'not_settled': 1},
+          'gaps': 1,
+          'taxes': null,
+        },
+      },
+    ],
+    'not_checked': [
+      {
+        'period_key': '2023',
+        'unavailable_reason': 'no_rule_in_force',
+        'reason': 'No approved rule was in force.',
+        'reason_ar': 'لم تكن أي قاعدة معتمَدة نافذة.',
+      },
+    ],
+    'findings': [
+      _differs({
+        'id': 81,
+        'finding_type': 'nothing_shows_a_duty_was_met',
+        'finding_type_description': 'Nothing held here shows that it was done.',
+        'finding_type_description_ar': 'لا شيء محفوظاً هنا يبيّن أنه أُنجز.',
+        'affected_periods': ['2024'],
+        'figures': <String, dynamic>{},
+        'currency': null,
+        'currency_decimals': null,
+      }),
+    ],
+    'opened': {
+      'key': '2024',
+      'rules': [
+        {
+          'rule_id': 5,
+          'kind': 'filing_requirement',
+          'title': 'Quarterly return',
+          'title_ar': 'الإقرار الربعي',
+          'jurisdiction': _place,
+          'counts': {'nothing_on_record': 1, 'on_record': 2, 'not_settled': 1},
+          'finding_ids': [81],
+          'duties': [
+            _duty(),
+            _duty({
+              'from': '2024-04-01',
+              'to': '2024-06-30',
+              'due_on': '2024-07-30',
+              'shown_on': '2024-07-12',
+              'shown_by': 'return',
+              'stands': 'on_record',
+            }),
+            _duty({
+              'from': '2024-07-01',
+              'to': '2024-09-30',
+              'due_on': null,
+              'no_date': {'code': 'x', 'en': 'No rule says when.', 'ar': 'لا قاعدة تحدد الموعد.'},
+              'stands': 'not_settled',
+              'reason': {'code': 'y', 'en': 'Not all is known.', 'ar': 'ليس كل شيء معروفاً.'},
+              'missing': [
+                {
+                  'stops': 'answer',
+                  'input': 'employees',
+                  'fact_key': null,
+                  'derived_key': null,
+                  'country': null,
+                  'state': null,
+                  'called': {'en': 'Number of employees', 'ar': 'عدد الموظفين'},
+                  'why': {'code': 'z', 'en': 'Nobody recorded it.', 'ar': 'لم يسجّله أحد.'},
+                  'remediation': {'code': 'w', 'en': 'Record it.', 'ar': 'سجّله.', 'path': null},
+                },
+              ],
+            }),
+          ],
+        },
+      ],
+      'gaps': [
+        {
+          'code': 'no_rule_on_file',
+          'en': 'No approved rule of this place is on file.',
+          'ar': 'لا قاعدة معتمَدة محفوظة لهذا المكان.',
+          'jurisdiction': _place,
+          'from': '2024-01-01',
+          'to': '2024-12-31',
+        },
+      ],
+    },
+    ...over,
+  },
+);
 
 (int, Object) _refused(String code, String english, String arabic) => (
   422,
@@ -1276,7 +1417,7 @@ void main() {
     });
   });
 
-  group('Past tax periods', () {
+  group('Past periods', () {
     Widget page(AuditBooks books) => AuditComparisonScreen(books: books, run: 9);
 
     testWidgets('say how many were compared and why the others are not among them', (tester) async {
@@ -1357,7 +1498,7 @@ void main() {
           'meta': _meta(),
         },
       });
-      await _choose(listed, 'Show', 'Past tax periods');
+      await _choose(listed, 'Show', 'Law of past periods');
       expect(listed.says('None of the 3 periods could be compared.'), isTrue);
     });
 
@@ -1422,11 +1563,168 @@ void main() {
 
       left = 3;
       final asked = await open(tester, answers);
-      await _choose(asked, 'Show', 'Past tax periods');
+      await _choose(asked, 'Show', 'Law of past periods');
       await asked.tap('Compare past periods');
       await asked.tap('Compare past periods');
-      expect(_sent(asked, 'POST').first.body, containsPair('frequency', 'quarter'));
+      expect(
+        _sent(asked, 'POST').first.body,
+        allOf(containsPair('subject', 'sales_tax'), containsPair('frequency', 'quarter')),
+      );
       expect(left, 0, reason: 'nobody had to press anything else');
+    });
+
+    testWidgets('a year says what it asked for beside what is on record, duty by duty', (
+      tester,
+    ) async {
+      final screen = await open(tester, {'$_periods/9': _ofDuties()}, page: page);
+
+      expect(screen.lines, containsAllInOrder(['Duties with nothing on record', '1']));
+      expect(screen.says('It took 2 minutes.'), isTrue);
+      expect(
+        screen.lines,
+        containsAllInOrder(['Year by year', '2024', 'Nothing on record 1', 'Could not be asked 1']),
+      );
+      expect(screen.lines, contains('No approved rule was in force.'));
+
+      await screen.tap('2024');
+      expect(_sent(screen).last.query, {'period': '2024'});
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'What the law of 2024 asked for',
+          'Quarterly return',
+          'Exampleland',
+          'Q1 2024',
+          'Nothing on record',
+          'Due 30 Apr 2024',
+          'Q2 2024',
+          'On record',
+          'Day on record 12 Jul 2024',
+          'Q3 2024',
+          'Not settled',
+          'No date',
+          'Not all is known.',
+          'No rule says when.',
+        ]),
+      );
+      expect(screen.lines, contains('No approved rule of this place is on file.'));
+      expect(screen.lines, contains('Number of employees'));
+
+      await screen.tap('Nothing on record shows that it was done.');
+      expect(screen.lines, contains('Nothing held here shows that it was done.'));
+    });
+
+    testWidgets('one with no year read yet counts nothing, and says who carries it on', (
+      tester,
+    ) async {
+      Map<String, dynamic> going({required bool waits}) => {
+        'state': 'open',
+        'waits_for_somebody': waits,
+        'time': {'spent_seconds': 20, 'left_seconds': 170},
+        'period_counts': {'total': 2, 'examined': 0, 'not_checked': 0, 'not_attempted': 2},
+        'periods': <dynamic>[],
+        'not_checked': <dynamic>[],
+        'findings': <dynamic>[],
+      };
+      final screen = await open(tester, {
+        '$_periods/9': _ofDuties(over: going(waits: false)),
+      }, page: page);
+
+      expect(screen.lines, contains('Nothing has been compared yet'));
+      expect(screen.lines, isNot(contains('0')), reason: 'a nought would be an answer');
+      expect(screen.says('It has worked for less than a minute so far.'), isTrue);
+      expect(screen.says('it needs about 3 minutes more'), isTrue);
+      expect(screen.lines, isNot(contains('Carry on')), reason: 'the server carries it');
+
+      final stopped = await open(tester, {
+        '$_periods/9': _ofDuties(over: going(waits: true)),
+        'POST $_periods/9/passes': {'data': _comparison(), 'meta': _meta()},
+      }, page: page);
+      expect(stopped.says('It stopped before it was done.'), isTrue);
+      await stopped.tap('Carry on');
+      expect(_sent(stopped, 'POST'), hasLength(1));
+    });
+
+    testWidgets('a tax that agrees says with what, and one that was not settled says why', (
+      tester,
+    ) async {
+      Map<String, dynamic> tax(int company, Map<String, dynamic> over) => {
+        'tax': 'corporate_income',
+        'stands': 'on_record',
+        'beside': 'returns',
+        'reason': null,
+        'company': {'id': company, 'name': company == 1 ? 'First Trading' : 'Second Trading'},
+        'jurisdiction': _place,
+        ...over,
+      };
+      final screen = await open(tester, {
+        '$_periods/9': _compared(
+          over: {
+            'subject': 'profit_tax',
+            'is_carried': true,
+            'period_frequency': 'financial_year',
+            'periods': [
+              {
+                'key': 'FY2024',
+                'start': '2024-04-01',
+                'end': '2025-03-31',
+                'state': 'examined',
+                'reason': null,
+                'compared': {
+                  'counts': <dynamic>[],
+                  'gaps': 0,
+                  'taxes': [
+                    tax(1, const {}),
+                    tax(7, {
+                      'stands': 'not_settled',
+                      'beside': null,
+                      'reason': {
+                        'code': 'x',
+                        'en': 'Its profit is not known.',
+                        'ar': 'ربحه غير معروف.',
+                      },
+                    }),
+                  ],
+                },
+              },
+            ],
+            'findings': <dynamic>[],
+            'not_checked': <dynamic>[],
+          },
+        ),
+      }, page: page);
+
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'How the rest stood',
+          '1 Apr 2024 – 31 Mar 2025, First Trading, Exampleland',
+          'It agrees with the returns on record for the same days.',
+          '1 Apr 2024 – 31 Mar 2025, Second Trading, Exampleland',
+          'Its profit is not known.',
+        ]),
+      );
+    });
+
+    testWidgets('what the law of each year asked for is begun without a length to choose', (
+      tester,
+    ) async {
+      final screen = await open(tester, {
+        _books: _now(),
+        _periods: {'data': <dynamic>[], 'meta': _meta()},
+        'POST $_periods': {'data': _comparison(), 'meta': _meta()},
+        '$_periods/9': _ofDuties(),
+      });
+      await _choose(screen, 'Show', 'Law of past periods');
+      await screen.tap('Compare past periods');
+      await _choose(screen, 'What to compare', 'What the law of each year asked for');
+      expect(screen.lines, isNot(contains('How long is a period')));
+      expect(screen.says('It is worked out in the background'), isTrue);
+      await screen.tap('Compare past periods');
+
+      final sent = _sent(screen, 'POST').single.body! as Map<String, dynamic>;
+      expect(sent, containsPair('subject', 'duties'));
+      expect(sent, isNot(contains('frequency')));
     });
 
     testWidgets('a finding of theirs becomes a task from its own page', (tester) async {
@@ -1535,10 +1833,20 @@ void main() {
         (books) => AuditComparisonScreen(books: books, run: 9),
         null,
       ),
+      'the duties of past years': (
+        {'$_periods/9': _ofDuties()},
+        (books) => AuditComparisonScreen(books: books, run: 9),
+        null,
+      ),
+      'the duties of one year': (
+        {'$_periods/9': _ofDuties()},
+        (books) => AuditDutiesScreen(books: books, run: 9, year: '2024'),
+        null,
+      ),
     };
     const views = {
-      'en': {'': 'Show', 'years': 'Past years', 'periods': 'Past tax periods'},
-      'ar': {'': 'العرض', 'years': 'السنوات السابقة', 'periods': 'الفترات الضريبية'},
+      'en': {'': 'Show', 'years': 'Past years', 'periods': 'Law of past periods'},
+      'ar': {'': 'العرض', 'years': 'السنوات السابقة', 'periods': 'قانون الفترات السابقة'},
     };
 
     Future<LegalScreen> at(

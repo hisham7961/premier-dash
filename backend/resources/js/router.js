@@ -641,9 +641,9 @@ export const routes = [
             { path: '/legal/documents/:document(\\d+)/redacted-copy', name: 'legal.redacted-copy', component: () => import('./pages/legal/RedactedCopyPage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.document', label: 'legal.trail.redactedCopy', passing: true } },
             /*
              * The audit of the books, and the records it is made of: one check, one finding, one past
-             * year, and one comparison of past tax periods. `legal.view` opens them all. What a check
-             * reads has a permission of its own, which the server asks for check by check, and a reader
-             * without it is told the check's name.
+             * year, and one comparison of past periods with their law. `legal.view` opens them all. What
+             * a check reads has a permission of its own, which the server asks for check by check, and a
+             * reader without it is told the check's name.
              */
             {
                 path: '/legal/audit',

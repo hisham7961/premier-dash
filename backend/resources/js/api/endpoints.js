@@ -685,8 +685,8 @@ export const risks = {
 
 /*
  * Behind /legal/audit, and two engines that stay two. The first half is about the records of one
- * company the entity answers for; `comparisons` are the entity's past tax periods, each against the
- * rule in force on its own dates.
+ * company the entity answers for; `comparisons` are the entity's past periods, each against the rules
+ * in force on its own dates.
  */
 const booksAudit = (entity) => `/legal/entities/${entity}/books-audit`;
 const periodAudit = (entity) => `/legal/entities/${entity}/audit-runs`;
@@ -707,9 +707,10 @@ export const audit = {
     makeFile: (entity, payload) => api.post(`${booksAudit(entity)}/export`, payload),
 
     comparisons: (entity, signal) => api.get(periodAudit(entity), { signal }),
-    comparison: (entity, run, signal) => api.get(`${periodAudit(entity)}/${run}`, { signal }),
+    /** `period` opens one year of duties. */
+    comparison: (entity, run, params, signal) => api.get(`${periodAudit(entity)}/${run}`, { params, signal }),
     startComparison: (entity, payload) => api.post(periodAudit(entity), payload),
-    /** The next few periods. A comparison goes forward only while somebody is looking at it. */
+    /** The next few periods of one that goes forward with its page, or another start for one whose work was lost. */
     continueComparison: (entity, run) => api.post(`${periodAudit(entity)}/${run}/passes`, {}),
     askAboutPeriod: (entity, finding, payload) => api.post(`/legal/entities/${entity}/audit-findings/${finding}/remediation-requests`, payload),
 };
@@ -970,6 +971,7 @@ export const duties = {
     /** Which duties the rules put on every company in view, and on one of them with the reasons. */
     whatApplies: (params, signal) => api.get('/legal/discovery', { params, signal }),
     whatAppliesTo: (entity, params, signal) => api.get(`/legal/discovery/${entity}`, { params, signal }),
+    byActivity: (params, signal) => api.get('/legal/obligations/matrix', { params, signal }),
     /** What a person may add to a company by hand: the duties its rules describe, and the subjects of one of its own. */
     toAdd: (entity) => api.get(`/legal/entities/${entity}/obligations/choices`),
     add: (entity, body) => api.post(`/legal/entities/${entity}/obligations`, body),
