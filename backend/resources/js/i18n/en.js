@@ -22,6 +22,7 @@ export default {
             legal_obligation: 'Obligations',
             legal_filing: 'Government filings',
             legal_document: 'Legal documents',
+            legal_contract_text: 'Contract drafts and templates',
             legal_governance_act: 'Governance decisions',
             legal_correspondence: 'Letters',
             legal_case: 'Cases',

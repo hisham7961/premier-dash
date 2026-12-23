@@ -105,6 +105,7 @@ export const PAGES_WITHIN = {
     '/legal/filings/taxonomies': ['legal.filing.tabs.taxonomies'],
     '/legal/filings/connections': ['legal.filing.tabs.connections'],
     '/legal/closing/people': ['legal.closing.tabs.people'],
+    '/legal/documents/contracts': ['legal.contractText.title'],
     '/legal/industries/coverage': ['legal.industries.tabs.coverage'],
     '/legal/products/recalls': ['legal.products.tabs.recalls'],
     '/legal/products/reports': ['legal.products.tabs.reports'],
