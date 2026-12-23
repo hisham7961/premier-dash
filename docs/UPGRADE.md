@@ -298,6 +298,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |
 | `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
 | `2027_01_29_090000`, `2027_02_01_091000`, `2027_02_08_092000` | Stored files whose records went with the legal tables | They stay on the disk, sealed, with nothing naming them. Restore the backup to have both |
+| `2027_04_02_090000` | Nothing: a name a taxonomy has for one part of a figure is deleted, because the older release gives a figure one name | Give it again after coming forward |
+| `2027_04_02_091000` | Nothing: the layouts of an authority's own files are deleted. A file made in one stays, and no longer says which layout it is in | Restore the backup to have both |
+| `2027_04_02_093000` | Nothing: what an authority's system answered about a filing and nobody had recorded as a decision is deleted. A decision on record stays | Nothing. The older release does not ask by itself |
 | `2027_04_03_090000` | Files that were encrypted since, which now say nothing of it | The older release does not open them. This one knows them by how they begin, and `premier:seal-files` writes it down again |
 | `2027_04_03_091000` | A file a scanner found something in and whoever brought it had let go of. Its record is deleted, because the older release knows no file that belongs to nobody | Nothing. The file stays on the disk with nothing naming it |
 | `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
