@@ -210,7 +210,12 @@ final class OwnBooksTest extends TestCase
             $this->assertStringContainsString('stays as it was booked', $refusal->getMessage());
         }
 
-        // Nor is one written for one company out of the file of another.
+        // A file of one company is not there under the address of another.
+        $this->actingAs($this->clerk)->getJson($this->entityUrl($this->second, 'books/'.$import))->assertNotFound();
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->second, 'books/'.$import.'/close'), ['reason' => 'x'])->assertNotFound();
+        $this->actingAs($this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $this->second))->getJson($this->entityUrl($this->entity, 'books'))->assertNotFound();
+
+        // Nor is an entry written for one company out of the file of another.
         $row = (array) DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $import)->orderBy('id')->first();
 
         try {
@@ -221,11 +226,6 @@ final class OwnBooksTest extends TestCase
         } catch (QueryException $refusal) {
             $this->assertStringContainsString('legal_accounting_entries_import_foreign', $refusal->getMessage());
         }
-
-        // A file of one company is not there under the address of another.
-        $this->actingAs($this->clerk)->getJson($this->entityUrl($this->second, 'books/'.$import))->assertNotFound();
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->second, 'books/'.$import.'/close'), ['reason' => 'x'])->assertNotFound();
-        $this->actingAs($this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $this->second))->getJson($this->entityUrl($this->entity, 'books'))->assertNotFound();
     }
 
     #[Test]
