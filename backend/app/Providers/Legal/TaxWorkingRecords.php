@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
@@ -53,20 +54,21 @@ final readonly class TaxWorkingRecords
     public function __construct(private RuleWorkings $workings, private CalculationArtifacts $artifacts, private ReadableBooks $books) {}
 
     /** @param  ?RegisteredPlace  $place  a registration abroad, or null for the entity's own country */
-    public function keep(string $kind, LegalEntity $entity, Company $book, string $from, string $to, ?User $by, ?RegisteredPlace $place = null): CalculationArtifact
+    public function keep(string $kind, LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, ?User $by, ?RegisteredPlace $place = null): CalculationArtifact
     {
+        $kept = Book::of($book);
         $worked = $place === null
             ? $this->workings->of($kind, $book, $from, $to, naming: true)
             : $this->workings->in($place, $kind, $book, $from, $to, naming: true);
         $rules = PackVersions::behind($worked->ruleVersionIds());
         $asked = [
-            'kind' => $kind, 'legal_entity_id' => (int) $entity->id, 'company_id' => (int) $book->id, 'from' => $from, 'to' => $to,
+            'kind' => $kind, 'legal_entity_id' => (int) $entity->id, 'company_id' => $kept->companyId, 'from' => $from, 'to' => $to,
             ...($place === null ? [] : ['place' => $place->told()]),
         ];
 
-        return $this->books->opened([(int) $book->id], fn (): CalculationArtifact => $this->artifacts->keep(
+        return $this->books->opened($kept->companyIds(), fn (): CalculationArtifact => $this->artifacts->keep(
             kind: self::KIND,
-            book: (int) $book->id,
+            book: $kept,
             subject: self::subjectOf($entity).$kind.':'.$from.':'.$to.($place === null ? '' : ':'.$place->id()),
             metricIds: self::READS[$kind],
             scope: CanonicalJson::digest($asked),
@@ -74,9 +76,10 @@ final readonly class TaxWorkingRecords
             rulePackVersions: array_map(static fn (array $pack): array => [
                 'pack' => $pack['pack'], 'version' => $pack['version'], 'rule_version_ids' => $pack['rule_version_ids'],
             ], $rules),
-            asOf: LedgerCoverage::of((int) $book->id)->lastReadAt,
+            // Nothing is fetched for books an entity keeps itself, so there is no day they were last read on.
+            asOf: $book instanceof Company ? LedgerCoverage::of((int) $book->id)->lastReadAt : null,
             payload: $worked->kept(),
-            inputs: [...$asked, 'odoo_connection_id' => (int) $book->odoo_connection_id],
+            inputs: [...$asked, 'odoo_connection_id' => $book instanceof Company ? (int) $book->odoo_connection_id : null],
             recordReferences: self::recordsOf($worked),
             by: $by,
         ));

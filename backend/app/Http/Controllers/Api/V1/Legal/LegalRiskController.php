@@ -9,6 +9,7 @@ use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Cases\CaseFile;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\AffectedFigure;
 use App\Domain\Legal\Risk\PenaltyExposure;
@@ -30,7 +31,6 @@ use App\Http\Support\ListAcross;
 use App\Http\Support\RecordNames;
 use App\Http\Support\RecordTrail;
 use App\Http\Support\RiskFineView;
-use App\Models\Currency;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
@@ -791,7 +791,7 @@ final class LegalRiskController extends Controller
     public function store(Request $request, LegalEntity $entity): JsonResponse
     {
         [$risk, $problems] = $this->register->record(
-            [...$this->riskPayload($request), 'legal_entity_id' => (int) $entity->id],
+            [...$this->riskPayload($request, $entity), 'legal_entity_id' => (int) $entity->id],
             $this->user($request),
         );
 
@@ -828,12 +828,12 @@ final class LegalRiskController extends Controller
                 'legal_obligation_id' => ['nullable', 'integer'],
                 'required_closure_documents' => ['array'],
                 'financial_impact' => ['nullable', 'numeric'],
-                'financial_impact_currency' => ['nullable', ...Currency::codeRules()],
+                'financial_impact_currency' => ['nullable', ...EntityBooks::currencyRules($entity)],
                 'penalty_basis' => ['nullable', 'string', 'in:'.implode(',', RiskVocabulary::PENALTY_BASES)],
                 'penalty_amount' => ['nullable', 'numeric'],
                 'penalty_low' => ['nullable', 'numeric'],
                 'penalty_high' => ['nullable', 'numeric'],
-                'penalty_currency' => ['nullable', ...Currency::codeRules()],
+                'penalty_currency' => ['nullable', ...EntityBooks::currencyRules($entity)],
             ]),
             'required_closure_documents.*' => ['string', 'in:'.implode(',', LegalRiskEvidence::KINDS)],
         ]);
@@ -1114,7 +1114,7 @@ final class LegalRiskController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function riskPayload(Request $request): array
+    private function riskPayload(Request $request, LegalEntity $entity): array
     {
         return $request->validate([
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
@@ -1136,14 +1136,14 @@ final class LegalRiskController extends Controller
             'penalty_amount' => ['sometimes', 'nullable', 'numeric'],
             'penalty_low' => ['sometimes', 'nullable', 'numeric'],
             'penalty_high' => ['sometimes', 'nullable', 'numeric'],
-            // Not a three-letter shape rule: `Currency::codeRules()` also checks the code is one
-            // this installation has actually synchronised, so a penalty cannot be recorded in a
+            // Not a three-letter shape rule: the code has to be one that an Odoo account here has, or
+            // the one this entity's own books are kept in, so a penalty cannot be recorded in a
             // currency nothing can price. `CurrencyMembershipTest` holds every such field to it.
-            'penalty_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
+            'penalty_currency' => ['sometimes', 'nullable', ...EntityBooks::currencyRules($entity)],
             'penalty_basis' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', RiskVocabulary::PENALTY_BASES)],
             'penalty_exclusivity_group' => ['sometimes', 'nullable', 'string', 'max:64'],
             'financial_impact' => ['sometimes', 'nullable', 'numeric'],
-            'financial_impact_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
+            'financial_impact_currency' => ['sometimes', 'nullable', ...EntityBooks::currencyRules($entity)],
             'amount_unavailable_reason' => ['sometimes', 'nullable', 'string', 'max:64'],
             'detected_on' => ['required', 'date'],
             'statutory_deadline' => ['sometimes', 'nullable', 'date'],

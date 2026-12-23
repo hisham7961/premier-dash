@@ -6,6 +6,7 @@ namespace App\Providers\Legal;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\DocumentsThere;
 use App\Domain\Legal\Tax\RatesInForce;
@@ -69,7 +70,7 @@ final readonly class TaxesAbroad
     public function of(LegalEntity $entity, string $from, string $to, User $reader): array
     {
         $may = TaxDisclosure::visibleTo($reader);
-        $books = $this->books->companies($entity);
+        $books = $this->books->sets($entity);
         $rows = [];
 
         foreach (array_keys(self::FIGURES) as $kind) {
@@ -84,9 +85,10 @@ final readonly class TaxesAbroad
     }
 
     /** @return array<string, mixed> */
-    private function one(string $kind, RegisteredPlace $place, LegalEntity $entity, Company $book, string $from, string $to, TaxDisclosure $may, User $reader): array
+    private function one(string $kind, RegisteredPlace $place, LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, TaxDisclosure $may, User $reader): array
     {
-        $there = $this->workings->documentsIn($place, $entity, $book);
+        // An entity's own entries hold no documents, and the working says so.
+        $there = $book instanceof Company ? $this->workings->documentsIn($place, $entity, $book) : null;
         $worked = $this->workings->in($place, $kind, $book, $from, $to, there: $there);
         $tax = $kind === VatReturn::KIND ? RatesInForce::onValueAdded($this->rules, $place->seen($entity), $from, $to)[0] : $place->tax;
         $said = $worked->refused ?? $worked->notApplicable;
@@ -97,10 +99,10 @@ final readonly class TaxesAbroad
             'label' => TaxDomain::label($tax),
             'label_ar' => TaxDomain::labelAr($tax),
             'place' => $place->told(),
-            'company' => ['id' => (int) $book->id, 'name' => $book->displayName()],
+            'company' => EntityBooks::told($book),
             'currency' => $worked->currency,
             // How many documents fall there and how many nobody can place is read from the books.
-            'documents' => $may->recorded ? self::counted($kind, $there) : null,
+            'documents' => $may->recorded && $there !== null ? self::counted($kind, $there) : null,
             'figures' => self::figures($kind, $worked, $may, $reader),
             'refused' => $said === null ? null : ['en' => $said['en'], 'ar' => $said['ar']],
             // The same working costs the grants of the report of its name.

@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Http\Controllers\Controller;
 use App\Models\Approval;
-use App\Models\Currency;
+use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -120,17 +121,17 @@ abstract class LegalTaxLedgerController extends Controller
      *
      * @return array<string, list<mixed>>
      */
-    abstract protected function claimRules(): array;
+    abstract protected function claimRules(LegalEntity $entity): array;
 
     /** @return array<string, mixed> */
-    protected function proposal(Request $request): array
+    protected function proposal(Request $request, LegalEntity $entity): array
     {
         return $request->validate([
             'jurisdiction_id' => ['required', 'integer', 'exists:jurisdictions,id'],
             'tax_type' => ['required', 'string', 'in:'.implode(',', $this->taxes())],
             'period_from' => ['required', 'date_format:Y-m-d'],
             'period_to' => ['required', 'date_format:Y-m-d', 'after_or_equal:period_from'],
-            ...$this->claimRules(),
+            ...$this->claimRules($entity),
         ]);
     }
 
@@ -143,14 +144,14 @@ abstract class LegalTaxLedgerController extends Controller
      *
      * @return array<string, mixed>
      */
-    protected function revision(Request $request): array
+    protected function revision(Request $request, LegalEntity $entity): array
     {
         return $request->validate([
             'jurisdiction_id' => ['sometimes', 'integer'],
             'tax_type' => ['sometimes', 'string'],
             'period_from' => ['sometimes', 'date_format:Y-m-d'],
             'period_to' => ['sometimes', 'date_format:Y-m-d'],
-            ...$this->claimRules(),
+            ...$this->claimRules($entity),
         ]);
     }
 
@@ -168,9 +169,9 @@ abstract class LegalTaxLedgerController extends Controller
     }
 
     /** @return list<mixed> */
-    protected function currencyRules(): array
+    protected function currencyRules(LegalEntity $entity): array
     {
-        return ['required', ...Currency::codeRules()];
+        return ['required', ...EntityBooks::currencyRules($entity)];
     }
 
     /**

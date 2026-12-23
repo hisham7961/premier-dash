@@ -17,6 +17,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Officer\OnBehalfOf;
 use App\Models\LegalExecutiveStep;
 
@@ -59,6 +60,10 @@ final readonly class Profitability implements ExecutiveStep
 
     public function take(StepAt $at): StepTold
     {
+        if ($at->readsOwnBooks()) {
+            return $this->ofOwnBooks($at, new StepTold('own_books', MetricRegistry::version()));
+        }
+
         $told = new StepTold('finance_baseline', MetricRegistry::version());
 
         foreach ($at->books as $book) {
@@ -95,6 +100,44 @@ final readonly class Profitability implements ExecutiveStep
         return $at->books->isEmpty() ? $told->withoutBooks($at) : $told;
     }
 
+    /**
+     * The same for an entity that is not on Odoo, from the entries of its own books. They say income and
+     * expenses and nothing finer, so what an article cost and what is left of a sale is not asked of them.
+     */
+    private function ofOwnBooks(StepAt $at, StepTold $told): StepTold
+    {
+        $read = OwnBooks::over($at->entity, $at->from(), $at->to());
+
+        if ($read === null) {
+            return $told->withoutBooks($at);
+        }
+
+        $mayRead = static fn (string $permission, Metric $figure): Metric => $at->by->hasPermission($permission)
+            ? $figure : Metric::unavailable(Unavailable::NOT_PERMITTED, null, ['permission' => $permission]);
+        $profit = $mayRead(Permissions::FINANCE_VIEW_PROFIT, $read->profit());
+        $currency = $profit->money()?->currency;
+        [$charged, $rules] = $this->tax->charged($at->entity, $at->from(), $at->to(), $at->by);
+        $tax = $currency === null ? $charged : self::inTheSameMoney($charged, $currency);
+        $left = match (true) {
+            ! $profit->isAvailable() => $profit,
+            $tax->money() === null => $tax,
+            default => Metric::estimated($profit->money()->minus($tax->money()), $read->saidOfThem('en'), $read->meta(), $read->saidOfThem('ar')),
+        };
+
+        if (! $read->isWhole()) {
+            $told->found('own_books_gaps', ['count' => count($read->without)], StepTold::UNKNOWN)->doubt('own_books_gaps');
+        }
+
+        $told->figure('own_income', $read->turnover(), LegalExecutiveStep::MEASURED);
+        $told->figure('net_profit', $profit, LegalExecutiveStep::MEASURED);
+        $told->restsOn($rules);
+        $told->figure('tax_on_profit', $charged, LegalExecutiveStep::ESTIMATED, null, [], 'tax_rules', StepTold::ofRules($rules));
+        $told->figure('profit_after_tax', $left, LegalExecutiveStep::ESTIMATED);
+        $this->judged($told, $profit, null);
+
+        return $told;
+    }
+
     /** A law may work its tax out in other money than the books are kept in. One is not taken from the other. */
     private static function inTheSameMoney(Metric $tax, string $currency): Metric
     {
@@ -108,7 +151,7 @@ final readonly class Profitability implements ExecutiveStep
         );
     }
 
-    private function judged(StepTold $told, Metric $profit, int $book): void
+    private function judged(StepTold $told, Metric $profit, ?int $book): void
     {
         if (! $profit->isAvailable()) {
             $told->doubt('figure:net_profit', ['figure' => 'net_profit']);

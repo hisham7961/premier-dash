@@ -162,7 +162,8 @@ final class LegalTaxDueTool implements AiTool, OpensMore
             classification: Classification::CONFIDENTIAL,
             entities: [
                 ...LegalGround::identities($entities, $arabic),
-                ...$read->flatMap(static fn (array $one): array => $one['owed'])->unique('book_id')
+                // Books an entity keeps itself are no company, and the entity is named already.
+                ...$read->flatMap(static fn (array $one): array => $one['owed'])->whereNotNull('book_id')->unique('book_id')
                     ->map(static fn (array $row): array => ['kind' => 'company', 'id' => $row['book_id'], 'name' => $row['book']])->values()->all(),
             ],
             sources: $this->citations($read, $versions, $arabic),

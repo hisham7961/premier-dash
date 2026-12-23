@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
@@ -57,9 +58,9 @@ final readonly class TaxLateness
      * @param  string  $asOf  today, or a later day the business wants to know the price of
      * @return array{late: list<array<string, mixed>>, unplaced: list<array<string, mixed>>, contested: list<string>}
      */
-    public function of(LegalEntity $entity, Company $book, string $from, string $to, string $asOf, User $reader): array
+    public function of(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, string $asOf, User $reader): array
     {
-        $payments = $this->register->payments($entity, (int) $book->id, $from, $to);
+        $payments = $this->register->payments($entity, Book::of($book), $from, $to);
         $late = $unplaced = $contested = [];
 
         foreach ($this->balances->of($entity, $book, $from, $to, $reader) as $row) {
@@ -102,13 +103,13 @@ final readonly class TaxLateness
     }
 
     /** @param  array<string, mixed>  $row */
-    private function handedInOn(array $row, Company $book): ?string
+    private function handedInOn(array $row, Company|LegalEntity $book): ?string
     {
         if ($row['filing'] === null) {
             return null;
         }
 
-        $filing = $this->books->opened([(int) $book->id], static fn (): LegalFiling => LegalFiling::query()->with('obligation')->findOrFail($row['filing']['id']));
+        $filing = $this->books->opened(Book::of($book)->companyIds(), static fn (): LegalFiling => LegalFiling::query()->with('obligation')->findOrFail($row['filing']['id']));
 
         return FiledTax::firstHandedInOn($filing) ?? $row['filing']['submitted_on'];
     }

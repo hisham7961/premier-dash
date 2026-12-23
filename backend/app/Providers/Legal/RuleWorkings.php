@@ -95,7 +95,7 @@ final readonly class RuleWorkings
     private function ofOwnBooks(string $kind, LegalEntity $entity, string $from, string $to, ?SupposedRelief $supposing): TaxComputation
     {
         $currency = OwnBooks::currencyOf($entity);
-        $profit = $kind !== CorporateTaxComputation::KIND
+        $profit = $kind !== CorporateTaxComputation::KIND || ! OwnBooks::areRead($entity)
             ? EntityBooks::whyNotOnOdoo($entity, $kind === VatReturn::KIND ? OwnBooks::TAXES : OwnBooks::DEALINGS)
             : OwnBooks::over($entity, $from, $to)?->profit() ?? EntityBooks::whyThereAreNone();
 

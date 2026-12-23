@@ -39,7 +39,7 @@ final class LegalTaxLiabilityController extends Controller
     public function store(Request $request, LegalEntity $entity): JsonResponse
     {
         [$event, $problems] = $this->register->record($entity, $request->validate([
-            ...LegalTaxSettlementController::liabilityRules(),
+            ...LegalTaxSettlementController::liabilityRules($entity),
             'kind' => ['required', Rule::in(LegalTaxLiabilityEvent::KINDS)],
             'happened_on' => ['required', 'date_format:Y-m-d'],
             'due_on' => ['nullable', 'date_format:Y-m-d'],

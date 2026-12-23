@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingFigures;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\DigitalServices;
@@ -49,6 +51,8 @@ use Closure;
  * these is shown for the days that were asked about.
  *
  * Whether the tax register is turned on is not asked here. What is owed is owed.
+ *
+ * The books are those of one company on Odoo, or those an entity keeps itself where it has none there.
  */
 final readonly class TaxBalances implements OutstandingTax
 {
@@ -86,9 +90,9 @@ final readonly class TaxBalances implements OutstandingTax
      * @param  ?string  $asOf  an earlier day: what was on record by then, and nothing that happened after it
      * @return list<array<string, mixed>>
      */
-    public function of(LegalEntity $entity, Company $book, string $from, string $to, User $reader, ?string $only = null, ?string $asOf = null): array
+    public function of(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader, ?string $only = null, ?string $asOf = null): array
     {
-        $rows = $this->records->of($entity, (int) $book->id, $from, $to, $this->named($entity, $from, $to), $asOf);
+        $rows = $this->records->of($entity, Book::of($book), $from, $to, $this->named($entity, $from, $to), $asOf);
 
         foreach ($this->charged($entity, $from, $to) as [$place, $tax]) {
             if (array_filter($rows, static fn (TaxOnRecord $row): bool => $row->place === $place && $row->tax === $tax) === []) {
@@ -120,11 +124,11 @@ final readonly class TaxBalances implements OutstandingTax
      * @param  ?User  $reader  null where the books themselves are being recorded and nobody is reading
      * @return list<array<string, mixed>>
      */
-    public function fallingDue(LegalEntity $entity, Company $book, string $from, string $to, ?User $reader): array
+    public function fallingDue(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, ?User $reader): array
     {
         $since = CarbonImmutable::parse($from)->subDays(self::LOOKED_BACK)->toDateString();
         $rows = array_values($this->records->of(
-            $entity, (int) $book->id, self::SINCE_EVER, $to, $this->named($entity, $since, $to),
+            $entity, Book::of($book), self::SINCE_EVER, $to, $this->named($entity, $since, $to),
         ));
         $this->rest->mark($entity, $rows);
 
@@ -159,10 +163,10 @@ final readonly class TaxBalances implements OutstandingTax
      *
      * @return list<array<string, mixed>>
      */
-    public function recorded(LegalEntity $entity, Company $book, string $to, User $reader): array
+    public function recorded(LegalEntity $entity, Company|LegalEntity $book, string $to, User $reader): array
     {
         $rows = array_filter(
-            $this->records->of($entity, (int) $book->id, self::SINCE_EVER, $to, $this->named($entity, $to, $to)),
+            $this->records->of($entity, Book::of($book), self::SINCE_EVER, $to, $this->named($entity, $to, $to)),
             static fn (TaxOnRecord $row): bool => $row->isRecorded(),
         );
 
@@ -178,13 +182,13 @@ final readonly class TaxBalances implements OutstandingTax
      *
      * @return list<TaxOnRecord> one for each tax and place, for the day after
      */
-    public function estimatedAfter(LegalEntity $entity, Company $book, string $day): array
+    public function estimatedAfter(LegalEntity $entity, Company|LegalEntity $book, string $day): array
     {
         $next = CarbonImmutable::parse($day)->addDay()->toDateString();
         $until = CarbonImmutable::parse($day)->addDays(self::LOOKED_BACK)->toDateString();
         $asked = array_map(
             static fn (TaxOnRecord $row): array => [$row->place, $row->tax],
-            array_values(array_filter($this->records->of($entity, (int) $book->id, $next, $until, $this->named($entity, $next, $until)), static fn (TaxOnRecord $row): bool => ! $row->isRecorded())),
+            array_values(array_filter($this->records->of($entity, Book::of($book), $next, $until, $this->named($entity, $next, $until)), static fn (TaxOnRecord $row): bool => ! $row->isRecorded())),
         );
         $found = [];
 
@@ -195,12 +199,13 @@ final readonly class TaxBalances implements OutstandingTax
         return array_values($found);
     }
 
-    public function left(LegalEntity $entity, int $companyId, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric
+    public function left(LegalEntity $entity, Book|int $book, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric
     {
-        /** @var Company $book */
-        $book = Company::query()->findOrFail($companyId);
+        $asked = Book::of($book);
+        /** @var Company|LegalEntity $book */
+        $book = $asked->isOwn() ? $entity : Company::query()->findOrFail($asked->companyId);
         $found = array_filter(
-            $this->records->of($entity, $companyId, $from, $to, $this->named($entity, $from, $to)),
+            $this->records->of($entity, $asked, $from, $to, $this->named($entity, $from, $to)),
             static fn (TaxOnRecord $row): bool => $row->isAbout($jurisdictionId, $tax, $from, $to),
         );
 
@@ -223,10 +228,10 @@ final readonly class TaxBalances implements OutstandingTax
      * @param  list<TaxOnRecord>  $records
      * @return list<array<string, mixed>>
      */
-    private function told(array $records, LegalEntity $entity, Company $book, ?User $reader): array
+    private function told(array $records, LegalEntity $entity, Company|LegalEntity $book, ?User $reader): array
     {
         $places = Jurisdiction::query()->whereKey(array_unique(array_map(static fn (TaxOnRecord $row): int => $row->place, $records)))->get()->keyBy('id');
-        $currency = strtoupper((string) $book->currency_code);
+        $currency = EntityBooks::currencyOf($book);
         $worked = array_map(function (TaxOnRecord $record) use ($entity, $book, $places, $reader, $currency): array {
             [$due, $basis] = $this->due($record, $entity, $book, $places[$record->place], $reader);
             // What the books show as paid of an entry is the tax itself, for whoever may read that.
@@ -306,7 +311,7 @@ final readonly class TaxBalances implements OutstandingTax
      *
      * @return array{0: Metric, 1: string}
      */
-    private function due(TaxOnRecord $row, LegalEntity $entity, Company $book, Jurisdiction $place, ?User $reader): array
+    private function due(TaxOnRecord $row, LegalEntity $entity, Company|LegalEntity $book, Jurisdiction $place, ?User $reader): array
     {
         if ($row->leftOpen instanceof Metric) {
             return [$row->leftOpen, self::NOT_KNOWN];
@@ -341,9 +346,9 @@ final readonly class TaxBalances implements OutstandingTax
         return [$due, $due->isAvailable() ? self::WORKED_OUT : self::NOT_KNOWN];
     }
 
-    private function suppliedOnline(LegalEntity $entity, Company $book, TaxOnRecord $row, Jurisdiction $place): Metric
+    private function suppliedOnline(LegalEntity $entity, Company|LegalEntity $book, TaxOnRecord $row, Jurisdiction $place): Metric
     {
-        $found = $this->online->of($entity, [(int) $book->id], $row->from, $row->to, strtoupper((string) $book->currency_code));
+        $found = $this->online->of($entity, Book::of($book)->companyIds(), $row->from, $row->to, EntityBooks::currencyOf($book));
 
         // Sales nobody has placed yet may be this country's, so its own part is not the whole of it.
         if (! $found['base']->isAvailable()) {
