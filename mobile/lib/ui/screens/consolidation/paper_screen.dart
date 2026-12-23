@@ -117,7 +117,7 @@ class _PaperScreenState extends State<PaperScreen> {
     },
     // What was read is no longer what is there, so it has to be read before anybody decides on it.
     offer: (context, cause, _) =>
-        cause.problems.any(const {'digest_mismatch', 'not_pending'}.contains)
+        cause.problems.any(const {'digest_mismatch', 'state_moved', 'not_pending'}.contains)
         ? OutlinedButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(_word('readAgain')),
@@ -238,6 +238,18 @@ class _PaperScreenState extends State<PaperScreen> {
     final status = codeOf(paper['status']);
     final words = Theme.of(context).textTheme.bodyMedium;
     final others = undoneBy(context, paper);
+    final changes = [
+      if (may['change'] == true)
+        RecordAct.asking(
+          _word(
+            widget.kind == GroupPart.policies || widget.kind == GroupPart.entries
+                ? 'change'
+                : 'changeDay',
+          ),
+          () => changing(strings, desk, widget.kind, paper),
+        ),
+      if (may['take_back'] == true) _takeBack(paper),
+    ];
 
     return [
       RecordHead(title: paperNamed(context, widget.kind, paper), lines: [desk.nameIn(strings)]),
@@ -265,18 +277,7 @@ class _PaperScreenState extends State<PaperScreen> {
         ],
         facts: _facts(paper, status),
       ),
-      GroupActs([
-        if (may['change'] == true)
-          RecordAct.asking(
-            _word(
-              widget.kind == GroupPart.policies || widget.kind == GroupPart.entries
-                  ? 'change'
-                  : 'changeDay',
-            ),
-            () => changing(strings, desk, widget.kind, paper),
-          ),
-        if (may['take_back'] == true) _takeBack(paper),
-      ], done: _done),
+      if (changes.isNotEmpty) GroupActs(changes, done: _done),
       if (widget.kind == GroupPart.entries &&
           desk.prepares &&
           status == 'approved' &&

@@ -179,15 +179,7 @@ class _Placings extends StatefulWidget {
 }
 
 class _PlacingsState extends State<_Placings> {
-  /// Opens on the first company that has something left to place.
-  late int _company = idOf(
-    mapOf(
-      _companies.firstWhere(
-        (one) => countOf(one['not_placed']) > 0,
-        orElse: () => _companies.first,
-      )['company'],
-    )['id'],
-  );
+  late int _company = _toBeginWith();
   bool _onlyLeft = false;
   String _words = '';
   int _most = _step;
@@ -195,6 +187,20 @@ class _PlacingsState extends State<_Placings> {
   static const _step = 40;
 
   List<Json> get _companies => rowsOf(widget.paper['companies']);
+
+  static int _idOf(Json one) => idOf(mapOf(one['company'])['id']);
+
+  /// The first company that has something left to place.
+  int _toBeginWith() => _idOf(
+    _companies.firstWhere((one) => countOf(one['not_placed']) > 0, orElse: () => _companies.first),
+  );
+
+  @override
+  void didUpdateWidget(_Placings old) {
+    super.didUpdateWidget(old);
+    // It stays with its company while that fills up, unless the group has let go of it.
+    if (!_companies.any((one) => _idOf(one) == _company)) _company = _toBeginWith();
+  }
 
   void _show(VoidCallback change) => setState(() {
     change();
@@ -225,7 +231,7 @@ class _PlacingsState extends State<_Placings> {
           choices: [
             for (final one in _companies)
               (
-                idOf(mapOf(one['company'])['id']),
+                _idOf(one),
                 word('ofCompany', {
                   'company': companyIn(strings, one['company']),
                   'placed': isolated(formats.count(countOf(one['placed']))),
