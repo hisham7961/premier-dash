@@ -12476,7 +12476,7 @@ export default {
         against: 'against the {period}',
         trend: 'Revenue over the period',
         buyers: 'Who buys it',
-        ofCustomers: '{count} customers in all',
+        ofCustomers: { one: 'One customer in all', other: '{count} customers in all' },
         noBuyers: 'Nobody bought it in this period.',
         unitsSold: { zero: 'none sold', one: '{n} unit sold', other: '{n} units sold' },
         byWarehouse: 'Where the stock is',

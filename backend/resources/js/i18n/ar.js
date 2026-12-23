@@ -13059,7 +13059,7 @@ export default {
         against: 'مقارنةً بـ{period}',
         trend: 'الإيراد خلال المدة',
         buyers: 'من يشتريه',
-        ofCustomers: '{count} عميل إجمالًا',
+        ofCustomers: { zero: 'لا عملاء', one: 'عميل واحد إجمالاً', two: 'عميلان إجمالاً', few: '{count} عملاء إجمالاً', many: '{count} عميلاً إجمالاً', other: '{count} عميل إجمالاً' },
         noBuyers: 'لم يشتره أحد في هذه المدة.',
         unitsSold: {
             zero: 'لا وحدات',

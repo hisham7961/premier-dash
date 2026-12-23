@@ -759,9 +759,7 @@ class _Buyers extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
-    final all = strings('products.ofCustomers', {
-      'count': formats.count(performance.customerTotal),
-    });
+    final all = strings.plural('products.ofCustomers', performance.customerTotal);
 
     return SectionCard(
       title: strings('products.buyers'),
