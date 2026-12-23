@@ -294,9 +294,11 @@ async function frame(due) {
         const known = new Set(asked.filter((one) => `${one.reader} ${groupOf(one.name)}` === key).map((one) => one.name));
         if (known.size >= 8) continue;
         const who = await me(reader);
+        let more = 8 - known.size;
         for (const page of router.pages.filter((one) => groupOf(one.name) === groupOf(name) && !known.has(one.name) && one.params.length === 0)) {
-            if (queue.length >= 8 || (await router.leadsTo(page.path, who)) !== true) continue;
+            if (more <= 0 || (await router.leadsTo(page.path, who)) !== true) continue;
             queue.push({ address: page.path, page: page.name, name: page.name, reader, ...WINDOWS[0] });
+            more--;
         }
     }
     await through(queue, async (lane, view) => { const { asked: paths } = await open(lane, view); asked.push({ reader: view.reader, name: view.name, paths }); });
