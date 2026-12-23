@@ -31,6 +31,18 @@ final class KpiCacheVersion
     }
 
     /**
+     * What the answers of these Odoo accounts rest on, as a text that is another one as soon as anything under
+     * them changed. A kept answer carries it in its key. An empty list is what belongs to no account.
+     *
+     * @param  array<int, int>  $connectionIds
+     */
+    public static function of(array $connectionIds): string
+    {
+        // One number for the whole installation: every account's answers grow old together.
+        return (string) self::current();
+    }
+
+    /**
      * Call this after changing anything local that a figure is computed from: a target, a
      * low-stock or expiry rule, or a product's brand.
      */

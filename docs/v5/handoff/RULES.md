@@ -23,7 +23,8 @@ names instead of searching the tree, and look into the code where you call it.
 `/home/user/premier-dash`, not another worktree, branch or database. Shell state does not persist between commands, so use absolute
 paths and set `DB_DATABASE=pd_<name>` each time. `vendor/` and `node_modules/` are shared: never run composer or npm install. Never run
 `premier:openapi` or `premier:locale-manifest`, and never edit `docs/v5/REQUIREMENT_COMPLETION_MATRIX.md`, `tools/v5/delivered.json`,
-`docs/openapi.json`, `ARCHITECTURE.md` or `ModuleBoundaryTest`: the lead does those. Do not push. Start no agents.
+`docs/openapi.json`, `ARCHITECTURE.md` or `ModuleBoundaryTest`: the lead does those (one exception: `core` adds the two modules of V5 to the last two).
+Do not push. Start no agents.
 Take in what others finished with `git merge --no-edit claude/exciting-turing-klbbly`, once when you begin and once before you hand in.
 Commit whenever a part works; each message ends with the two lines in `$S/attribution.txt`.
 
