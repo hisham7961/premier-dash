@@ -323,9 +323,11 @@ class _FindingState extends State<_Finding> {
     // as themselves. The payload keeps them for an export.
     final figures = insight.figures.where((f) => !_notForTheCard.contains(f.key)).toList();
 
-    /// A day as every other day of the app is written, and nothing for whatever is none.
-    String? day(String value) => RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)
+    /// A day as every other day of the app is written, a severity in its word, and nothing for the rest.
+    String? inWords(String value) => RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)
         ? Formats(strings.locale.languageCode).date(value)
+        : const {'critical', 'high', 'medium', 'low'}.contains(value)
+        ? strings('quality.severity.$value')
         : null;
 
     /*
@@ -409,11 +411,11 @@ class _FindingState extends State<_Finding> {
                       // Left to right whichever way the page runs: without the isolation a
                       // currency code or a minus sign lands at the wrong end of the figure.
                       Directionality(
-                        textDirection: day(figure.value) == null
+                        textDirection: inWords(figure.value) == null
                             ? TextDirection.ltr
                             : Directionality.of(context),
                         child: Text(
-                          day(figure.value) ?? figure.value,
+                          inWords(figure.value) ?? figure.value,
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                         ),

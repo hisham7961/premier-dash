@@ -130,8 +130,8 @@ function shown(figures) {
     );
 }
 
-/** A day is written as every other day of the page is, and whatever else came stands as it came. */
-const written = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value, locale.value) : value);
+/** A day is written as every other day of the page is, a severity in its word, and whatever else came stands as it came. */
+const written = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value, locale.value) : t(`quality.severity.${value}`, {}, value));
 
 /** Drill down to exactly the view the figures came from, period and all. */
 function look(where) {
