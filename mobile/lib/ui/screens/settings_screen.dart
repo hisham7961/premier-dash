@@ -40,7 +40,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _checkBiometrics();
-    _loadIdentities();
+    // An adviser from outside signs in by the name they were invited under and by no other account.
+    if (!(widget.auth.user?.fromOutside ?? false)) _loadIdentities();
   }
 
   Future<void> _loadIdentities() async {

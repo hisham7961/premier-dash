@@ -23,6 +23,7 @@ import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
 import 'data_quality_screen.dart';
 import 'legal/control_tower_screen.dart';
+import 'legal/portal_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
 import 'insights_screen.dart';
@@ -148,6 +149,9 @@ class _ShellScreenState extends State<ShellScreen> {
   /// scope control names until the reader chooses.
   Future<void> _loadScope() async {
     final user = widget.auth.user;
+    // An adviser from outside reads for one engagement at a time and chooses among no companies.
+    if (user?.fromOutside ?? false) return;
+
     widget.filters.setCanCombine(user?.can('reports.view_combined') ?? false);
 
     final granted = user?.companies ?? const <Company>[];
@@ -174,8 +178,13 @@ class _ShellScreenState extends State<ShellScreen> {
 
   /// What this business calls things — V3 §15. Failure is not fatal: a profile that cannot be
   /// read leaves every label at its default, which is what the navigation read before this.
-  Future<void> _loadTerminology() =>
-      widget.auth.loadTerminology(companies: widget.filters.companyIds);
+  ///
+  /// Not asked for an adviser from outside: none of the pages it names is theirs.
+  Future<void> _loadTerminology() async {
+    if (widget.auth.user?.fromOutside ?? false) return;
+
+    await widget.auth.loadTerminology(companies: widget.filters.companyIds);
+  }
 
   /// A destination's name, in this business's own word where the profile defines one.
   ///
@@ -200,6 +209,8 @@ class _ShellScreenState extends State<ShellScreen> {
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
   List<(String, List<_Entry>)> _menu() {
+    if (widget.auth.user?.fromOutside ?? false) return [_forAnAdviser()];
+
     final groups = <(String, List<_Entry>)>[
       (
         'nav.groupAnalytics',
@@ -491,6 +502,25 @@ class _ShellScreenState extends State<ShellScreen> {
     ];
   }
 
+  /// All there is beside an adviser's own page. Whatever else this app has would refuse them.
+  (String, List<_Entry>) _forAnAdviser() => (
+    'nav.groupTools',
+    [
+      (
+        Icons.notifications_none_rounded,
+        'nav.notifications',
+        null,
+        () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
+      ),
+      (
+        Icons.settings_outlined,
+        'app.settings',
+        null,
+        () => SettingsScreen(auth: widget.auth, settings: widget.settings),
+      ),
+    ],
+  );
+
   /// Two gates for an administration page, not one. `routes/api.php` wraps the whole
   /// `/admin` prefix in `permission:admin.view` and then puts the page's own key on the
   /// route inside it — its own comment says so — and this table stated only the second. A
@@ -502,7 +532,9 @@ class _ShellScreenState extends State<ShellScreen> {
     if (permission == null) return true;
 
     final user = widget.auth.user;
-    if (user == null) return false;
+    // What an engagement opens to an adviser is opened in the pages of the legal center alone: the
+    // figures it lets them read there do not make this app's own finance page theirs.
+    if (user == null || user.fromOutside) return false;
     // Brands are named after products and kept under `/admin` all the same.
     if ((permission.startsWith('admin.') || permission == 'products.manage_brands') &&
         !user.can(_adminSection)) {
@@ -514,10 +546,14 @@ class _ShellScreenState extends State<ShellScreen> {
 
   /// The page the app opens on, or nothing where one of the other tabs is that page.
   ///
-  /// Somebody whose role has no dashboard starts where the web starts them: in the legal center
-  /// where it is theirs, for that is what an outside adviser was let in for, or else on the first
-  /// page that is. Only a reader who may open nothing meets the dashboard's refusal.
+  /// An adviser from outside starts at what they are engaged for. Somebody who works here and whose
+  /// role has no dashboard starts where the web starts them: in the legal center where it is
+  /// theirs, or else on the first page that is. Only a reader who may open nothing meets the
+  /// dashboard's refusal.
   Widget? _home() {
+    if (widget.auth.user?.fromOutside ?? false) {
+      return PortalScreen(auth: widget.auth, filters: widget.filters);
+    }
     if (!_allowed('dashboard.view')) {
       if (_allowed('legal.view')) {
         return ControlTowerScreen(auth: widget.auth, filters: widget.filters);

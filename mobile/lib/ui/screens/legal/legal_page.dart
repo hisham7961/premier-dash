@@ -132,8 +132,16 @@ class _LegalPageState extends State<LegalPage> {
   bool get _permitted {
     final reader = widget.auth.user;
 
-    return reader != null && widget.module.permissions.every(reader.can);
+    return reader != null && widget.module.opensTo(reader.can, reader.engagedFor);
   }
+
+  /// An adviser from outside reads for the one business that engaged them: they choose among no
+  /// companies, and what the center needs from its own staff is not theirs to put right.
+  bool get _fromOutside => widget.auth.user?.fromOutside ?? false;
+
+  /// What the page can be narrowed by. The choices are asked for with every business in view, so
+  /// an adviser reads the whole of what the page has on the one of theirs.
+  Set<ViewPart> get _follows => _fromOutside ? const {} : widget.follows;
 
   /// Turned off for everything this reader can open. An alert or a link still reaches the page.
   bool get _isOff => widget.auth.user?.partsOff.contains(widget.module.name) ?? false;
@@ -154,7 +162,7 @@ class _LegalPageState extends State<LegalPage> {
       title: ScreenTitle(widget.title),
       actions: [
         if (_isOpen) ...widget.actions,
-        ScopePill(filters: widget.filters, compact: true),
+        if (!_fromOutside) ScopePill(filters: widget.filters, compact: true),
       ],
     ),
     floatingActionButton: _isOpen ? widget.floatingAction : null,
@@ -166,7 +174,12 @@ class _LegalPageState extends State<LegalPage> {
           if (!_isOpen)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 28),
-              child: StateBlock(state: _permitted ? LoadState.off : LoadState.forbidden),
+              child: StateBlock(
+                state: _permitted ? LoadState.off : LoadState.forbidden,
+                body: !_permitted && _fromOutside
+                    ? Strings.of(context)('legal.portal.notInIt')
+                    : null,
+              ),
             )
           else if (widget.entity)
             AsyncSection<Map<String, dynamic>>(
@@ -188,7 +201,10 @@ class _LegalPageState extends State<LegalPage> {
     final strings = Strings.of(context);
     final rows = [
       for (final row in listOf(directory['data']).whereType<Map<dynamic, dynamic>>())
-        row.cast<String, dynamic>(),
+        // An adviser turns to another business that engaged them on their own page, not here: what
+        // the one opened to them is not open in the next.
+        if (!_fromOutside || idOf(row['id']) == widget.auth.user?.engagedBy)
+          row.cast<String, dynamic>(),
     ];
     final entity = _scope.entityIn(rows);
 
@@ -213,23 +229,23 @@ class _LegalPageState extends State<LegalPage> {
     List<Map<String, dynamic>> entities = const [],
   }) {
     final period = widget.period ? _scope.periodIn(_periods) : null;
-    final view = _scope.viewFor(widget.follows);
+    final view = _scope.viewFor(_follows);
     // One company can be without a part of the center that the next one has.
     final isOff = listOf(entity?['parts_off']).contains(widget.module.name);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (entity != null || period != null || widget.follows.isNotEmpty) ...[
+        if (entity != null || period != null || _follows.isNotEmpty) ...[
           _Choices(
             entity: entity,
             entities: entities,
             period: period,
             periods: _periods,
             scope: _scope,
-            view: widget.follows.isEmpty
+            view: _follows.isEmpty
                 ? null
-                : ViewPicker(auth: widget.auth, filters: widget.filters, follows: widget.follows),
+                : ViewPicker(auth: widget.auth, filters: widget.filters, follows: _follows),
           ),
           const SizedBox(height: 14),
         ],
@@ -248,7 +264,7 @@ class _LegalPageState extends State<LegalPage> {
                 ]
               : widget.regions(context, LegalSubject._(entity, period, directory, view)),
         ),
-        if (!isOff && !needNothing.contains(widget.module)) ...[
+        if (!isOff && !_fromOutside && !needNothing.contains(widget.module)) ...[
           const SizedBox(height: 14),
           WhatItNeeds(module: widget.module, auth: widget.auth, filters: widget.filters),
         ],

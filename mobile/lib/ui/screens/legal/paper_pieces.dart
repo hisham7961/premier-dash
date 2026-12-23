@@ -398,8 +398,8 @@ class _ActRowState extends State<ActRow> with Acts {
 }
 
 /// Fetches a file and hands it to the phone's own sheet, to open or to keep. The copy on this phone
-/// goes with the session.
-Future<Json?> shareFile(BuildContext context, Desk desk, String path, String name) async {
+/// goes with the session. Without a [name] it keeps the one it has on the server.
+Future<Json?> shareFile(BuildContext context, Desk desk, String path, [String? name]) async {
   final box = context.findRenderObject() as RenderBox?;
 
   try {
@@ -407,7 +407,7 @@ Future<Json?> shareFile(BuildContext context, Desk desk, String path, String nam
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],
-        fileNameOverrides: [name],
+        fileNameOverrides: [name ?? file.uri.pathSegments.last],
         sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
       ),
     );

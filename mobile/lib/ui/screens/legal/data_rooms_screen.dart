@@ -1,0 +1,151 @@
+/// The rooms of papers one business shares with somebody who has no account here: which are open,
+/// for whom and until when.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/json.dart';
+import '../../../models/papers.dart';
+import '../../../state/app_state.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'adviser_pieces.dart';
+import 'compliance_pieces.dart';
+import 'data_room_acts.dart';
+import 'data_room_screen.dart';
+import 'legal_modules.dart';
+import 'legal_page.dart';
+import 'paper_pieces.dart';
+import 'searched_list.dart' show PagedRows;
+
+class DataRoomsScreen extends StatefulWidget {
+  const DataRoomsScreen({super.key, required this.auth, required this.filters, this.document});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// Only the rooms this paper is in, for whoever comes from its page.
+  final int? document;
+
+  @override
+  State<DataRoomsScreen> createState() => _DataRoomsScreenState();
+}
+
+class _DataRoomsScreenState extends State<DataRoomsScreen> {
+  final _rooms = GlobalKey<AsyncSectionState<Json>>();
+  Desk? _desk;
+
+  Future<void> _open(BuildContext context, Desk desk, int id) async {
+    await openPage<void>(context, DataRoomScreen(desk: desk, id: id));
+    await _rooms.currentState?.refresh();
+  }
+
+  Future<void> _make(BuildContext context) async {
+    final (desk, read) = (_desk, _rooms.currentState?.value);
+    if (desk == null || read == null) return;
+
+    final made = await showSheet<Json>(context, roomSheet(context, desk, mapOf(read['meta'])));
+    if (made != null && context.mounted) await _open(context, desk, idOf(made['id']));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return LegalPage(
+      module: LegalModule.dataRoom,
+      title: strings('legal.modules.dataRoom'),
+      auth: widget.auth,
+      filters: widget.filters,
+      entity: true,
+      floatingAction: FloatingActionButton.extended(
+        onPressed: () => _make(context),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(strings('legal.room.make.title')),
+      ),
+      regions: (context, subject) {
+        final desk = _desk = Desk(
+          auth: widget.auth,
+          filters: widget.filters,
+          entity: subject.entity,
+        );
+
+        return [
+          AsyncSection<Json>(
+            key: _rooms,
+            load: () => roomsOf(desk).list(document: widget.document),
+            rows: 5,
+            builder: (context, first) => _list(context, desk, first),
+          ),
+          // Clear of the button that floats over the last row.
+          const SizedBox(height: 50),
+        ];
+      },
+    );
+  }
+
+  Widget _list(BuildContext context, Desk desk, Json first) {
+    final strings = Strings.of(context);
+    String t(String key) => strings('legal.room.$key');
+
+    if (rowsOf(first['data']).isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 28),
+        child: StateBlock(
+          state: LoadState.empty,
+          title: t(widget.document == null ? 'none' : 'noneWithPaper'),
+          body: widget.document == null ? t('noneBody') : null,
+        ),
+      );
+    }
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: ProseText(
+              t(widget.document == null ? 'subtitle' : 'withPaper'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          PagedRows(
+            first: first,
+            page: (page) => roomsOf(desk).list(page: page, document: widget.document),
+            row: (row) => _room(context, desk, row),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _room(BuildContext context, Desk desk, Json row) {
+    final strings = Strings.of(context);
+    final papers = (row['papers'] as num?)?.toInt() ?? 0;
+    final links = (row['links_standing'] as num?)?.toInt() ?? 0;
+
+    return RowTile(
+      title: isolated('${row['name'] ?? ''}'),
+      quiet: const {'over', 'ended'}.contains(row['state']),
+      chips: [stateOf(strings, row, roomSignals)],
+      lines: [
+        isolated('${row['recipient'] ?? ''}'),
+        daysOf(context, row),
+        together(strings, [
+          papers == 0
+              ? strings('legal.room.holdsNothing')
+              : strings.plural('legal.room.holds', papers),
+          if (roomIsLive(row))
+            links == 0
+                ? strings('legal.room.noLinkOpens')
+                : strings.plural('legal.room.linksOpen', links),
+        ]),
+      ],
+      onTap: () => _open(context, desk, idOf(row['id'])),
+    );
+  }
+}

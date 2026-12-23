@@ -518,6 +518,9 @@ final class AdviserPortalController extends Controller
             ),
             'accepted_extensions' => AcceptedTypes::extensions(asRecord: true),
             'max_bytes' => Limits::bytes(),
+            // What an engagement can open, by name: so that the page says what it opened to them and
+            // what it left shut.
+            'choices' => array_intersect_key(EngagementView::choices(), ['areas' => true, 'categories' => true]),
         ];
     }
 }

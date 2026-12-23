@@ -269,7 +269,7 @@ class AuthController extends ChangeNotifier {
   Future<void> refreshSession() async {
     try {
       final me = await auth.me();
-      user = me;
+      user = me.under(user?.engagedBy);
       legalWaiting.value = me.legalWaiting;
       _waitingHeardAt = DateTime.now();
       stage = me.mustChangePassword ? AuthStage.mustChangePassword : AuthStage.ready;
@@ -317,6 +317,19 @@ class AuthController extends ChangeNotifier {
       stage = AuthStage.signedOut;
       lastError = 'malformed';
     }
+    notifyListeners();
+  }
+
+  /// An adviser from outside turns to another business that engaged them.
+  void workFor(int entity) {
+    user = user?.under(entity);
+    notifyListeners();
+  }
+
+  /// Asks again what an adviser is engaged for: an engagement can end while its pages are open. The
+  /// one they are at work under stays the one, ended or not, so that the page can say that it ended.
+  Future<void> renewEngagements() async {
+    user = (await auth.me()).under(user?.engagedBy);
     notifyListeners();
   }
 
@@ -397,7 +410,10 @@ class AuthController extends ChangeNotifier {
       },
       onReauthRequired: (refusal) => confirmIdentity(refusal, AuthRepository(client)),
       onAdvised: _sayWhatAPolicySaid,
-    )..readCompanies = () => companiesInScope?.call() ?? const [];
+    );
+    client
+      ..readCompanies = (() => companiesInScope?.call() ?? const [])
+      ..readEngagement = () => user?.engagedBy;
 
     _api = client;
     client.locale = apiLocale;
