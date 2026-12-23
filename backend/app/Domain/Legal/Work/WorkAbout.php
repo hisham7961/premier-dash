@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Legal\Worded;
 use App\Models\Task;
 use App\Models\User;
@@ -29,10 +28,11 @@ final class WorkAbout
     public static function of(Model $record, User $reader): array
     {
         $about = Task::query()->forSubject($record)->with(self::PEOPLE);
+        $withheld = Task::kindsWithheldFrom($reader);
 
         return self::soonest($about->clone()->live())->get()
             ->concat($about->clone()->where('state', Task::DONE)->orderByDesc('completed_at')->limit(self::FINISHED)->get())
-            ->map(static fn (Task $task): array => self::row($task, $reader))
+            ->map(static fn (Task $task): array => self::row($task, $reader, $withheld))
             ->values()->all();
     }
 
@@ -50,10 +50,12 @@ final class WorkAbout
             return [];
         }
 
+        $withheld = Task::kindsWithheldFrom($reader);
+
         return self::soonest(Task::query()->live()->where('subject_type', $first->getMorphClass())->whereIn('subject_id', $records->modelKeys()))
             ->with(self::PEOPLE)->get()
             ->unique('subject_id')
-            ->mapWithKeys(static fn (Task $task): array => [(int) $task->subject_id => self::row($task, $reader)])
+            ->mapWithKeys(static fn (Task $task): array => [(int) $task->subject_id => self::row($task, $reader, $withheld)])
             ->all();
     }
 
@@ -66,12 +68,14 @@ final class WorkAbout
         return $tasks->orderByRaw('target_on asc nulls last')->orderBy('id');
     }
 
-    /** @return array<string, mixed> */
-    private static function row(Task $task, User $reader): array
+    /**
+     * @param  list<string>  $wordsWithheld  the kinds this reader is not told the words of
+     * @return array<string, mixed>
+     */
+    private static function row(Task $task, User $reader, array $wordsWithheld): array
     {
-        // Some work says who a dispute is with, or whose bill it is about.
-        $withheld = in_array((string) $task->kind, Task::NAMES_PARTIES, true)
-            && ! $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        // Some work says who a dispute is with, whose bill it is about or who was hurt.
+        $withheld = in_array((string) $task->kind, $wordsWithheld, true);
 
         return [
             'id' => (int) $task->id,

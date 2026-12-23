@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Models\Scopes\TaskScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
@@ -114,8 +115,8 @@ class Task extends Model
     /**
      * The kinds whose words may name the people a record is about.
      *
-     * Masked on the shared board for a reader without `legal.view_sensitive_parties`, exactly as
-     * the record they belong to masks them.
+     * Kept, wherever work is listed, from whoever may not read those words on the record it is about:
+     * {@see self::kindsWithheldFrom()}.
      */
     public const NAMES_PARTIES = [
         self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION, self::ADVISER_REQUEST,
@@ -231,6 +232,22 @@ class Task extends Model
     public function completionDocument(): BelongsTo
     {
         return $this->belongsTo(LegalDocument::class, 'completion_document_id');
+    }
+
+    /**
+     * The kinds whose words this reader is not told, though they may see that there is such work.
+     *
+     * Work about a report of harm takes what the report takes. Whoever is cleared to know who owns a
+     * company is not cleared by that to know who was hurt.
+     *
+     * @return list<string>
+     */
+    public static function kindsWithheldFrom(?User $reader): array
+    {
+        return [
+            ...($reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true ? [] : array_values(array_diff(self::NAMES_PARTIES, [self::REPORT_ACTION]))),
+            ...($reader?->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS) === true ? [] : [self::REPORT_ACTION]),
+        ];
     }
 
     /** Work has stopped on this, one way or the other. */

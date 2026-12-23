@@ -68,6 +68,7 @@ final class CalendarView
         bool $mayNamePeople,
         ?int $jurisdictionId = null,
         ?RegistrationDisclosure $taxes = null,
+        bool $mayReadOfHarm = false,
     ): array {
         $this->taxes = $taxes ?? RegistrationDisclosure::visibleTo(null);
         $this->within = $jurisdictionId === null ? null : Jurisdiction::idsWithin($jurisdictionId);
@@ -101,7 +102,7 @@ final class CalendarView
         $words = [...$missed, ...$within, ...$undated];
         $companies = $this->companyNames($words);
         $people = $this->peopleNames($words);
-        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $mayNamePeople);
+        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $entry->tellsOfHarm ? $mayReadOfHarm : $mayNamePeople);
 
         return [
             'data' => [
