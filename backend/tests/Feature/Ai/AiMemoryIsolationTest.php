@@ -76,12 +76,15 @@ final class AiMemoryIsolationTest extends TestCase
      *
      * @param  list<string>  $tools
      */
-    private function stub(array $tools = ['query_metrics'], string $classification = Classification::INTERNAL): void
+    private function stub(array $tools = ['query_metrics'], string $classification = Classification::INTERNAL): Answers
     {
-        $this->instance(Answers::class, new class($tools, $classification) implements Answers
+        return $this->instance(Answers::class, new class($tools, $classification) implements Answers
         {
+            /** @var list<array<string, mixed>> what of the conversation was handed over with the last question */
+            public array $history = [];
+
             /** @param list<string> $tools */
-            public function __construct(private array $tools, private string $classification) {}
+            public function __construct(public array $tools, private string $classification) {}
 
             public function answer(
                 User $user,
@@ -93,6 +96,7 @@ final class AiMemoryIsolationTest extends TestCase
                 array $attachments = [],
                 ?AskedAbout $about = null,
             ): Answer {
+                $this->history = $history;
                 $text = 'Revenue for the period is 1,200.000 KWD.';
 
                 return new Answer(
@@ -315,6 +319,35 @@ final class AiMemoryIsolationTest extends TestCase
         $read = app(Conversations::class)->readable($conversation, $scope);
         self::assertSame(AiMessage::WITHHELD, $read[0]->state);
         self::assertNull($read[0]->content);
+    }
+
+    #[Test]
+    public function the_next_question_takes_along_no_answer_the_reader_has_lost_and_is_answered_in_the_same_shape(): void
+    {
+        $engine = $this->stub(['cash_flow_plan']);
+        $user = $this->reader([$this->alpha->id], [Permissions::FINANCE_VIEW]);
+        $id = $this->ask($user, 'What does the cash plan look like?');
+
+        // What follows is read under a permission they keep.
+        $engine->tools = ['query_metrics'];
+        $next = fn (User $by): array => $this->actingAs($by)
+            ->postJson('/api/v1/ai/conversations/ask', ['question' => 'And last month?', 'conversation_id' => $id])
+            ->assertCreated()->json('data.message');
+        $said = static fn (): array => array_map(static fn (array $turn): array => [$turn['role'], $turn['content']], $engine->history);
+
+        $held = $next($user);
+        self::assertSame([['user', 'What does the cash plan look like?'], ['assistant', 'Revenue for the period is 1,200.000 KWD.']], $said());
+
+        // Gone by the very next question: the first answer, and nothing else.
+        $lost = $next($this->withdraw($user, [Permissions::FINANCE_VIEW]));
+        self::assertSame(
+            [['user', 'What does the cash plan look like?'], ['user', 'And last month?'], ['assistant', 'Revenue for the period is 1,200.000 KWD.']],
+            $said(),
+        );
+
+        // Nothing in the answer says that something was left out.
+        self::assertSame(array_keys($held), array_keys($lost));
+        self::assertSame([$held['state'], $held['blocks']], [$lost['state'], $lost['blocks']]);
     }
 
     // ── The connection scope ────────────────────────────────────────────────────────────
