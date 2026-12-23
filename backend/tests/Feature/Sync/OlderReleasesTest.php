@@ -326,6 +326,7 @@ final class OlderReleasesTest extends TestCase
 
         self::assertSame(['15.0', 'server'], [$said['series'], $said['named_by']]);
         self::assertContains('tax_group_company', array_column($said['unknown'], 'key'));
+        self::assertContains('bank_order', array_column($said['unknown'], 'key'));
         $names = array_column($said['otherwise'], 'names', 'key');
         self::assertSame(['stock.production.lot'], $names['lots']);
         self::assertContains('user_type_id', $names['account_kind']);
