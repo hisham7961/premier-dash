@@ -124,7 +124,9 @@ final class DatedNotices
         $told = self::TOLD[$entry->kind.':'.$entry->moment] ?? null;
 
         // Done, as somebody recorded it. Whether anything shows it is the evidence register's question.
-        if ($told === null || $entry->on === null || $entry->handedIn) {
+        // And what nothing is recorded about since an earlier period is one matter for the company,
+        // told of with the look that found it and not once for each day.
+        if ($told === null || $entry->on === null || $entry->handedIn || $entry->untold) {
             return null;
         }
 

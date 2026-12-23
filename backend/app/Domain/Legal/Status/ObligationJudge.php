@@ -145,6 +145,8 @@ final readonly class ObligationJudge
                 ->all(),
             indication: $obligation->indication === null ? null : (string) $obligation->indication,
             nearDays: self::nearDays(),
+            isUntold: $obligation->looked_back_on !== null && $obligation->owner_id === null
+                && $obligation->lifecycle_state === LegalObligation::DRAFT && $obligation->evidence->isEmpty(),
         );
     }
 

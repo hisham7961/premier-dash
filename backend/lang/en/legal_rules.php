@@ -502,6 +502,9 @@ return [
         'the_stored_rule_could_not_be_evaluated' => '“:rule” cannot be run as it is stored, so what it asks for stands as unknown.',
         'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
         'the_place_is_switched_off' => 'A place the entity answers to is switched off, so its rules were not put to it and bring no new duty.',
+        'facts_of_then_are_missing' => 'What “:rule” asks about is not on record for some earlier periods, so nobody can say whether it applied then.',
+        'its_periods_are_days' => '“:rule” asks for something every day. Earlier days are not listed one by one.',
+        'nobody_recorded_when_it_began' => 'It is not on record since when the entity could owe what “:rule” asks for: neither the day it was formed nor the day its registration began.',
         'other' => 'Something kept “:rule” from being worked out.',
     ],
     'renewable' => [

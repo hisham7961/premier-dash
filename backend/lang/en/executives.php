@@ -168,6 +168,7 @@ return [
         'books_not_checked' => 'The books were not checked.',
         'no_books' => 'No set of books is confirmed as belonging to this entity.',
         'duties_not_decided' => '{1} One duty could not be decided.|[2,*] :count duties could not be decided.',
+        'duties_nothing_recorded' => '{1} Nothing is recorded about one duty of an earlier period.|[2,*] Nothing is recorded about :count duties of earlier periods.',
         'no_place_on_record' => 'No country is on record for this entity.',
         'no_law_on_file' => 'No approved law is on file for :place.',
         'rules_conflict' => 'Two approved versions of a rate claim the same dates.',

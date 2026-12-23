@@ -129,7 +129,7 @@ final class CalendarView
 
     private function isMissed(CalendarEntry $entry): bool
     {
-        return in_array($entry->moment, self::CAN_BE_MISSED, true) && ! $entry->settled
+        return in_array($entry->moment, self::CAN_BE_MISSED, true) && ! $entry->settled && ! $entry->untold
             && $entry->on !== null && $entry->on < $this->todayFor($entry);
     }
 

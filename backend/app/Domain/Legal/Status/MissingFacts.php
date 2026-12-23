@@ -234,6 +234,8 @@ final class MissingFacts
             ->where('lifecycle_state', '<>', LegalObligation::CLOSED)
             ->where(fn ($q) => $q->where('applicability', 'unknown')
                 ->orWhere(fn ($q) => $q->where('applicability', 'yes')->whereNull('due_on')))
+            // What an earlier period was missing is said of the look back, once for each kind.
+            ->exceptUntold()
             ->with(['determinedByVersion:id,legal_rule_id,inputs', 'rule:id,key,title,title_ar', 'jurisdiction:id,code'])
             ->orderBy('id')
             ->get();
