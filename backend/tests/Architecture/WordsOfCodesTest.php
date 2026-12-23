@@ -148,6 +148,7 @@ final class WordsOfCodesTest extends TestCase
         'legal.crossBorder.supply',
         'legal.crossBorder.supply.titled',
         'legal.decision.near',
+        'legal.duty.period.fiscalHalf*',
         'legal.duty.period.half*',
         'legal.filing.signing',
         'legal.filing.standing',
@@ -160,6 +161,7 @@ final class WordsOfCodesTest extends TestCase
         'legal.shared',
         'legal.source',
         'legal.taxEntry.status',
+        'legal.threshold',
         'legal.threshold.state',
         // What a button does.
         'legal.duty.work',
