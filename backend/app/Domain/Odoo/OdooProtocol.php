@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Odoo;
 
+use App\Models\OdooConnection;
+
 /**
  * How this platform talks to one Odoo server — V4's P2, the owner's own list.
  *
@@ -85,7 +87,8 @@ final class OdooProtocol
      * The first Odoo series each protocol exists in.
      *
      * Not a guess: `/json/2/` was introduced in Odoo 19 and is absent from 18 and earlier, which is
-     * why pointing this platform at an Odoo 16 server produced a 404 on every call. `/jsonrpc` has
+     * why pointing this platform at an Odoo 16 server produced a 404 on every call. The one release
+     * before 19 that has it is the online one of 18.4, by Odoo's published source. `/jsonrpc` has
      * been there since Odoo 8 and `/xmlrpc/2/` since Odoo 8 as well — both long before any series
      * this platform is likely to meet, which is why they are floored at the oldest series offered
      * rather than at their true first version.
@@ -93,7 +96,7 @@ final class OdooProtocol
      * @var array<string, float>
      */
     public const SINCE = [
-        self::JSON2 => 19.0,
+        self::JSON2 => 18.4,
         self::JSONRPC => 8.0,
         self::XMLRPC => 8.0,
     ];
@@ -176,6 +179,26 @@ final class OdooProtocol
         }
 
         return $problems;
+    }
+
+    /**
+     * What stands against how this account is set up, by what its server says of itself.
+     *
+     * What was typed counts only where the server has not said. Where both are known and differ, that is
+     * said too: Odoo was upgraded or somebody mistyped, and only a person can tell which.
+     *
+     * @return list<string>
+     */
+    public static function problemsOf(OdooConnection $connection): array
+    {
+        $said = $connection->server_series;
+        $typed = $connection->configured_series;
+        $protocol = $connection->protocol ?? self::DEFAULT;
+
+        return array_values(array_filter([
+            self::existsIn($protocol, $said ?? $typed) ? null : 'the_endpoint_does_not_exist_in_this_series:'.$protocol.':'.($said ?? $typed),
+            $said === null || $typed === null || $said === $typed ? null : 'the_version_typed_is_not_the_one_the_server_says:'.$typed.':'.$said,
+        ]));
     }
 
     /** Whether a pairing is refused outright rather than merely untested. */

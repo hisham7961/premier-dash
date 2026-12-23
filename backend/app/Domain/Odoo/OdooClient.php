@@ -17,6 +17,7 @@ use App\Domain\Odoo\Support\OdooErrorDiagnostics;
 use App\Domain\Odoo\Support\RedirectDestination;
 use App\Domain\Odoo\Wire\Json2Wire;
 use App\Domain\Odoo\Wire\OdooWire;
+use App\Domain\Odoo\Wire\VersionQuestion;
 use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use Illuminate\Http\Client\ConnectionException;
@@ -53,6 +54,9 @@ final class OdooClient
      */
     private ?int $uid = null;
 
+    /** Whether Odoo has answered a question that takes the account's key, since this client was made. */
+    private bool $letIn = false;
+
     public function __construct(
         private readonly HttpFactory $http,
         private readonly OdooConnection $connection,
@@ -73,6 +77,11 @@ final class OdooClient
     public function resetApiCallCount(): void
     {
         $this->apiCallCount = 0;
+    }
+
+    public function letIn(): bool
+    {
+        return $this->letIn;
     }
 
     /**
@@ -155,6 +164,7 @@ final class OdooClient
                 $result = $this->interpret($response, $model, $method, $durationMs, $attempt);
 
                 $this->breaker->recordSuccess();
+                $this->letIn = true;
 
                 return $result;
             } catch (OdooException $e) {
@@ -177,6 +187,38 @@ final class OdooClient
         }
 
         throw $lastException ?? new OdooUnavailableException('Odoo call failed without a recorded cause.');
+    }
+
+    /**
+     * Which release this server says it is, asked of it before anybody signs in.
+     *
+     * The guards of every request stand before each of these, and each address is judged for itself. The
+     * key, the login and the name of the database stay here. A refusal, or a page that is not an answer,
+     * means the next address. A server that does not answer at all is not asked again: the account's next
+     * question will say so, and say why. For the same reason nothing here counts against the breaker.
+     *
+     * @return array{server_version: ?string, server_version_info: list<int|string>|null, server_serie: ?string}|null
+     */
+    public function serverVersion(): ?array
+    {
+        $this->breaker->assertClosed();
+
+        foreach (VersionQuestion::askedOf($this->connection) as $question) {
+            $pinned = $this->hostGuard->assertSafe($question['url']);
+            HostApprovals::assertApproved($this->connection, $question['url']);
+
+            $startedAt = microtime(true);
+            $response = $this->dispatch($question['url'], $question['headers'], $question['body'], $pinned);
+
+            $this->apiCallCount++;
+            $this->logCall('server', 'version', $response->status(), (int) round((microtime(true) - $startedAt) * 1000), 1);
+
+            if (($said = VersionQuestion::read($response)) !== null) {
+                return $said;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -296,10 +338,10 @@ final class OdooClient
      * would be a second way out of this process, which is the thing the host guard exists to stop.
      *
      * @param  array<string, string>  $headers
-     * @param  array<string, mixed>|string  $body
+     * @param  array<string, mixed>|string|null  $body  null is a plain GET, which only the version is asked by
      * @param  list<string>  $pinned  the addresses the guard judged, for `CURLOPT_RESOLVE`
      */
-    private function dispatch(string $url, array $headers, array|string $body, array $pinned = []): Response
+    private function dispatch(string $url, array $headers, array|string|null $body, array $pinned = []): Response
     {
         try {
             $request = $this->http
@@ -319,6 +361,10 @@ final class OdooClient
                     // option would silently become `0` and pin nothing.
                     'curl' => HostGuard::pinnedTo($url, $pinned),
                 ]);
+
+            if ($body === null) {
+                return $request->get($url);
+            }
 
             /*
              * A string body goes as it stands. XML-RPC's body is an XML document, and handing it

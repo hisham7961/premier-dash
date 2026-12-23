@@ -31,6 +31,8 @@ interface OdooProvider
     public function testConnection(): array;
 
     /**
+     * What the server says it is, or nulls where it does not say. Never throws.
+     *
      * @return array{server_version:?string, server_version_info:?array, server_serie:?string}
      */
     public function version(): array;

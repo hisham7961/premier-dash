@@ -12,6 +12,7 @@ use App\Domain\Odoo\Exceptions\OdooRequestException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooClient;
 use App\Domain\Odoo\ReleaseNames;
+use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
 use App\Domain\Odoo\Wire\OdooWire;
 use App\Domain\Support\Redactor;
@@ -40,6 +41,9 @@ use App\Models\OdooConnection;
  */
 final class LiveOdooProvider implements OdooProvider
 {
+    /** @var array{server_version: ?string, server_version_info: list<int|string>|null, server_serie: ?string}|null */
+    private ?array $version = null;
+
     public function __construct(
         private readonly OdooClient $client,
         private readonly OdooConnection $connection,
@@ -92,27 +96,43 @@ final class LiveOdooProvider implements OdooProvider
         }
     }
 
+    /**
+     * What the server says it is. A provider asks once, although a test of an account needs it twice.
+     *
+     * Asked where Odoo says it to everybody. The list of installed modules says it as well, and only to a
+     * user of the Settings group, who may change records and is not what an account should be read by. It
+     * is asked last, for a server that something in front of it lets answer nothing else, and only once
+     * the account has been let in: a refused key would be refused again.
+     */
     public function version(): array
     {
-        try {
-            // Not all deployments expose a version endpoint to an API key. Probe, and fall
-            // back to reporting what we could determine rather than failing the whole test.
-            $result = $this->client->call('ir.module.module', 'search_read', [
-                'domain' => [['name', '=', 'base'], ['state', '=', 'installed']],
-                'fields' => ['latest_version'],
-                'limit' => 1,
-            ]);
-
-            $raw = is_array($result) ? ($result[0]['latest_version'] ?? null) : null;
-
-            return [
-                'server_version' => $raw,
-                'server_version_info' => null,
-                'server_serie' => $raw ? substr((string) $raw, 0, 4) : null,
-            ];
-        } catch (OdooException) {
-            return ['server_version' => null, 'server_version_info' => null, 'server_serie' => null];
+        if ($this->version !== null) {
+            return $this->version;
         }
+
+        try {
+            $said = $this->client->serverVersion();
+
+            if ($said === null && $this->client->letIn()) {
+                $base = $this->client->call('ir.module.module', 'search_read', [
+                    'domain' => [['name', '=', 'base'], ['state', '=', 'installed']],
+                    'fields' => ['latest_version'],
+                    'limit' => 1,
+                ]);
+                $raw = is_array($base) ? ($base[0]['latest_version'] ?? null) : null;
+
+                $said = [
+                    'server_version' => $raw,
+                    'server_version_info' => null,
+                    'server_serie' => ServerIdentity::readSeries(['server_version' => $raw])['series'],
+                ];
+            }
+
+        } catch (OdooException) {
+            $said = null;
+        }
+
+        return $this->version = $said ?? ['server_version' => null, 'server_version_info' => null, 'server_serie' => null];
     }
 
     public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array

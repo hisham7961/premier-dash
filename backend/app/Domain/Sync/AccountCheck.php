@@ -73,10 +73,11 @@ final readonly class AccountCheck
 
         $connection->save();
 
-        if (! $demo && $result !== null) {
-            // Nothing is written when the server would not name its version: one that was not read is
-            // not assumed, and one that is on record stays.
-            ServerIdentity::record($connection, (array) ($result['version'] ?? []));
+        if (! $demo && self::somethingAnswered($ladder)) {
+            // It is said before anybody signs in, so an account that was not let in learns it as well: an
+            // older Odoo asked in the newest protocol is told from a wrong address by just this. Nothing
+            // is written where no version was read, and one that is on record stays.
+            ServerIdentity::record($connection, $provider->version());
         }
 
         if (! $demo && $ladder->verified()) {
@@ -84,6 +85,13 @@ final readonly class AccountCheck
         }
 
         return ['ladder' => $ladder, 'result' => $result, 'demo' => $demo];
+    }
+
+    /** Whether there is a server at the address, whatever it said: also one that did not know the question. */
+    private static function somethingAnswered(CapabilityLadder $ladder): bool
+    {
+        return $ladder->stateOf(CapabilityLadder::REACHABLE) === CapabilityLadder::PASSED
+            || $ladder->category() === 'endpoint_missing';
     }
 
     /**
@@ -185,8 +193,11 @@ final readonly class AccountCheck
     /**
      * Forget what an account has shown, because it is about to speak to another server, with another
      * key or in another way. The mirror, the companies and the history stay.
+     *
+     * Where only the protocol is another one, what each protocol answered was answered to this very
+     * account and stays.
      */
-    public static function forget(OdooConnection $connection, bool $anotherServer = false): void
+    public static function forget(OdooConnection $connection, bool $anotherServer = false, bool $onlyTheProtocol = false): void
     {
         $connection->forceFill([
             'verified_at' => null,
@@ -196,7 +207,11 @@ final readonly class AccountCheck
             // What was read before an upgrade was read with what has just been changed.
             'carried_over_at' => null,
             ...AccountHealth::NOT_ASKED,
-            ...($anotherServer ? ['version_info' => null, 'server_series' => null, 'server_major' => null, 'server_detected_at' => null] : []),
+            ...($onlyTheProtocol ? [] : ['protocol_answers' => null]),
+            ...($anotherServer ? [
+                'version_info' => null, 'server_series' => null, 'server_major' => null, 'server_detected_at' => null,
+                'detected_protocol' => null, 'protocol_detected_at' => null,
+            ] : []),
         ]);
 
         // The field map was the old one's, and what a user may see of a record is that user's own.

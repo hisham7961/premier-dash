@@ -37,6 +37,21 @@ return [
     'protocol_pairing_impossible' => 'That Odoo version does not have that endpoint, so every call would answer 404. Choose a protocol the version has, or correct the version.',
     'protocol_needs_more' => 'That protocol needs more than a key. JSON-RPC and XML-RPC authenticate with the database name, a login and the key together, so all three have to be set before the account can speak either.',
 
+    // What each protocol did when the server was asked which ones it speaks.
+    'protocol_answer' => [
+        'answers' => 'It answers, and this account can be read over it.',
+        'not_there' => 'Odoo :series does not have it.',
+        'not_there_unnamed' => 'The version of this Odoo does not have it.',
+        'not_asked' => 'Not asked. To sign in it needs :what, which this account does not have on record.',
+        'same_address' => 'Not asked. The address did not answer, and it is the same one for every protocol.',
+        'and' => ' and ',
+        'needs' => [
+            'api_key' => 'an API key',
+            'database_name' => 'the name of the database',
+            'auth_login' => 'a login',
+        ],
+    ],
+
     // What the connection test says beside its answer.
     'test' => [
         'answered_by_the_demo' => 'No API key is installed for this account, so the demo data answered. Your Odoo server was not contacted.',
@@ -295,6 +310,10 @@ return [
         'endpoint_missing' => [
             'title' => 'Nothing at this address knew the request',
             'fix' => 'Check three settings of this account, in this order. The server address. The database name, because an Odoo that has no database of that name can answer in just this way. The version, because Odoo before 19 has no JSON-2 and is read over one of the two older protocols. An app that is not installed is no reason for this: it is left out and not reported as an error.',
+        ],
+        'protocol_not_there' => [
+            'title' => 'The version of this Odoo does not have the protocol it was asked in',
+            'fix' => 'Open Protocol and version on this account, give the login of the user the key belongs to, and let the platform ask the server. Odoo before 19 has no JSON-2. It is read over one of the two older protocols, which sign in with that login and the name of the database besides the key. Nothing was read.',
         ],
         'invalid_field' => [
             'title' => 'Odoo does not have a field this platform asked for',

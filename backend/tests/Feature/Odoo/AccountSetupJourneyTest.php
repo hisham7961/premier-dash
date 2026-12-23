@@ -64,7 +64,10 @@ final class AccountSetupJourneyTest extends TestCase
         $id = $this->anAccountWithAKey();
         self::assertSame('connection_tested', $this->next($id));
 
-        $this->tested($id)->assertOk()->assertJsonPath('meta.capabilities_verified', true);
+        $this->tested($id)->assertOk()->assertJsonPath('meta.capabilities_verified', true)
+            // Its user may read and no more, and is not told which modules are installed. Which version
+            // this is, the server says to anybody.
+            ->assertJsonPath('meta.server.series', '19.0');
 
         // What a synchronisation waits for was read behind the test, and by nobody's hand.
         self::assertSame('activated', $this->next($id));
@@ -144,6 +147,9 @@ final class AccountSetupJourneyTest extends TestCase
         yield 'a key that is not accepted' => [[], static fn (): mixed => Http::response(['message' => 'Access Denied'], 401), 'auth', 'credential'];
         yield 'nothing at this address' => [[], static fn (): mixed => Http::response('<html>Not Found</html>', 404), 'endpoint_missing', 'database_name'];
         yield 'a page in front of Odoo' => [[], $page, 'server_unavailable', null];
+        yield 'an Odoo that has no JSON-2' => [[], static fn (HttpRequest $request): mixed => str_ends_with($request->url(), '/web/webclient/version_info')
+            ? Http::response(['jsonrpc' => '2.0', 'id' => 1, 'result' => ['server_version' => '17.0', 'server_version_info' => [17, 0, 0, 'final', 0, ''], 'server_serie' => '17.0']])
+            : Http::response('<html>Not Found</html>', 404), 'protocol_not_there', null];
 
         yield 'JSON-RPC, no database of that name' => [$rpc, $says(['error' => ['code' => 200, 'message' => 'Odoo Server Error', 'data' => ['name' => 'psycopg2.OperationalError', 'message' => "FATAL:  database \"nowhere\" does not exist\n"]]]), 'database_unknown', 'database_name'];
         yield 'JSON-RPC, a refused sign-in' => [$rpc, $says(['result' => false]), 'auth', 'credential'];
@@ -208,6 +214,36 @@ final class AccountSetupJourneyTest extends TestCase
         Http::assertNothingSent();
         self::assertSame('credential', $this->next($id));
         self::assertNull(OdooConnection::query()->findOrFail($id)->capability_ladder);
+    }
+
+    /** Nobody knew the protocol, and the account was set up for the newest one, as every account is. */
+    #[Test]
+    public function an_older_odoo_is_found_once_its_login_is_given_and_reaches_its_first_synchronisation(): void
+    {
+        $this->odoo = self::seventeen();
+        $id = $this->anAccountWithAKey();
+        $ask = fn (array $with = []): TestResponse => $this->postJson("/api/v1/admin/odoo/$id/protocol", ['detect' => true] + $with)->assertOk();
+        $said = static fn (TestResponse $answer): array => array_column($answer->json('data.protocol_answers'), 'state', 'protocol');
+
+        $this->tested($id)->assertStatus(502)->assertJsonPath('meta.failure.category', 'protocol_not_there');
+        self::assertSame(['17.0', 17], [$this->account($id)->server_series, $this->account($id)->server_major]);
+
+        // Without what the older ones sign in with they are not asked, and what is missing is said.
+        $answer = $ask();
+        self::assertSame(['json2' => 'not_there', 'jsonrpc' => 'not_asked', 'xmlrpc' => 'not_asked'], $said($answer));
+        self::assertSame(['database_name', 'auth_login'], $answer->json('data.protocol_answers.1.missing'));
+        self::assertNull($answer->json('meta.detection.detected'));
+        self::assertSame('json2', $this->account($id)->protocol);
+
+        $this->patchJson("/api/v1/admin/odoo/$id", ['database_name' => 'books'])->assertOk();
+        $answer = $ask(['auth_login' => 'reader@example.test']);
+        self::assertSame(['json2' => 'not_there', 'jsonrpc' => 'answers', 'xmlrpc' => 'refuses'], $said($answer));
+        $answer->assertJsonPath('meta.detection.switched', true)->assertJsonPath('data.protocol', 'jsonrpc')->assertJsonPath('data.protocol_mode', 'automatic');
+
+        $this->tested($id)->assertOk()->assertJsonPath('meta.capabilities_verified', true)->assertJsonPath('meta.read_only_verified', false);
+        // Its user was asked of what it may do in the words this version has for it.
+        self::assertNotNull($this->account($id)->verified_at);
+        self::assertSame('activated', $this->next($id));
     }
 
     #[Test]
@@ -295,6 +331,11 @@ final class AccountSetupJourneyTest extends TestCase
         return $this->postJson("/api/v1/admin/odoo/$id/test", ['confirm' => true]);
     }
 
+    private function account(int $id): OdooConnection
+    {
+        return OdooConnection::query()->findOrFail($id);
+    }
+
     private function next(int $id): ?string
     {
         return $this->getJson("/api/v1/admin/odoo/$id/setup")->assertOk()->json('data.next');
@@ -312,17 +353,54 @@ final class AccountSetupJourneyTest extends TestCase
         return static function (HttpRequest $request) use ($may): mixed {
             [$model, $method] = array_slice(explode('/', (string) parse_url($request->url(), PHP_URL_PATH)), -2);
 
+            // For the Settings group alone, and the user of an account is not in it.
+            if ($model === 'ir.module.module') {
+                return Http::response(['name' => 'odoo.exceptions.AccessError', 'message' => 'You are not allowed to access this record.'], 403);
+            }
+
             return Http::response(match (true) {
+                $method === 'version_info' => ['jsonrpc' => '2.0', 'id' => 1, 'result' => ['server_version' => '19.0+e', 'server_version_info' => [19, 0, 0, 'final', 0, 'e'], 'server_serie' => '19.0']],
                 $method === 'has_access' => json_encode($may($model, (string) ($request->data()['operation'] ?? ''))),
                 $method === 'search_count' => $model === 'res.company' ? '2' : '41',
                 $method === 'fields_get' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'char'], 'currency_id' => ['type' => 'many2one'], 'write_date' => ['type' => 'datetime']],
-                $model === 'ir.module.module' => [['id' => 1, 'latest_version' => '19.0.1.3']],
                 $model === 'res.company' => [
                     ['id' => 1, 'name' => 'Invented Trading', 'currency_id' => [2, 'AED']],
                     ['id' => 2, 'name' => 'Invented Services', 'currency_id' => [2, 'AED']],
                 ],
                 default => [],
             });
+        };
+    }
+
+    /** An invented Odoo 17 in good order: no JSON-2, and something in front of it that lets no XML through. */
+    private static function seventeen(): Closure
+    {
+        return static function (HttpRequest $request): mixed {
+            $says = static fn (array $body): mixed => Http::response(['jsonrpc' => '2.0', 'id' => 1] + $body);
+            $path = (string) parse_url($request->url(), PHP_URL_PATH);
+
+            if ($path === '/web/webclient/version_info') {
+                return $says(['result' => ['server_version' => '17.0', 'server_version_info' => [17, 0, 0, 'final', 0, ''], 'server_serie' => '17.0']]);
+            }
+            if ($path !== '/jsonrpc') {
+                return Http::response('<html>Not Found</html>', 404);
+            }
+
+            ['service' => $service, 'args' => $args] = $request->data()['params'];
+            if ($service === 'common') {
+                return $says(['result' => $args[0] === 'books' && $args[1] === 'reader@example.test' ? 7 : false]);
+            }
+
+            [, , , $model, $method, $given] = $args;
+
+            return match ($method) {
+                // It came with 18.
+                'has_access' => $says(['error' => ['code' => 200, 'message' => 'Odoo Server Error', 'data' => ['name' => 'builtins.AttributeError', 'message' => "The method 'has_access' does not exist on the model '$model'"]]]),
+                'check_access_rights' => $says(['result' => $given === ['read']]),
+                'search_count' => $says(['result' => 2]),
+                'fields_get' => $says(['result' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'char'], 'currency_id' => ['type' => 'many2one'], 'write_date' => ['type' => 'datetime']]]),
+                default => $says(['result' => $model === 'res.company' ? [['id' => 1, 'name' => 'Invented Trading', 'currency_id' => [2, 'AED']]] : []]),
+            };
         };
     }
 }
