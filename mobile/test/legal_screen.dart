@@ -132,6 +132,31 @@ Map<String, dynamic> legalChoices() => {
   },
 };
 
+/// `GET /legal/product-priorities`, for one Odoo account unless told of more: nothing lacking and
+/// nothing without a file.
+Map<String, dynamic> productPriorities([List<Map<String, dynamic>> accounts = const [{}]]) => {
+  'data': [
+    for (final (index, account) in accounts.indexed)
+      {
+        'id': index + 1,
+        'name': 'Example account ${index + 1}',
+        'companies': const ['First Trading'],
+        'sales': const {
+          'from': '2025-12-23',
+          'to': '2026-12-22',
+          'ranked': 5,
+          'read_from': null,
+          'withheld': null,
+        },
+        'purchases': const {'withheld': null},
+        'on_file': const {'total': 0, 'rows': <dynamic>[]},
+        'without_a_file': const {'total': 0, 'rows': <dynamic>[]},
+        ...account,
+      },
+  ],
+  'meta': const {'as_of': '2026-12-22', 'most': 50},
+};
+
 /// A figure as the server sends one.
 Map<String, dynamic> money(String value, [Map<String, dynamic> over = const {}]) => {
   'state': 'ok',
