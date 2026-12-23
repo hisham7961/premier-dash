@@ -86,7 +86,13 @@ class CostParts extends StatelessWidget {
         for (final rule in moves)
           FigureStrip(
             title: nameOfRule(rule),
-            subtitle: _wording(strings, rule),
+            // A rule of a country about the taxes of its parts moves several of them.
+            subtitle: [
+              if (moves.where((one) => one['rule_version_id'] == rule['rule_version_id']).length >
+                  1)
+                if (nameOf(strings, rule['place']) case final String place) named(place),
+              _wording(strings, rule),
+            ].join('\n'),
             figures: [
               Figure(
                 strings(onSales ? 'legal.change.base' : 'legal.change.costBase'),

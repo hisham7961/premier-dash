@@ -456,6 +456,28 @@ test('a changed limit is listed with the reason that it has no amount, and is ne
     assert.doesNotMatch(review, /What it would cost/);
 });
 
+test('a rule that moves the tax of two places has a line for each, and says which', async () => {
+    const states = [{ id: 4, name: 'Example North', name_ar: 'الشمال المثال' }, { id: 5, name: 'Example South', name_ar: 'الجنوب المثال' }];
+    const amounts = [['17.500', '28.000', '10.500', '280.000'], ['105.000', '84.000', '-21.000', '420.000']];
+    const [division] = costly().rules;
+    const [tax] = costly().taxes;
+    const divided = costly({
+        total: estimate('-10.500'), without_an_amount: [],
+        taxes: amounts.map(([now, then, difference], at) => ({ ...tax, place: states[at], now: estimate(now), then: estimate(then), difference: estimate(difference) })),
+        rules: amounts.map(([, , difference, base], at) => ({
+            ...division, title: 'Division (example)', title_ar: 'التقسيم (مثال)', place: states[at], rate_now: null, rate_proposed: null, by_itself: false,
+            said_now: said_('Divided by sales', 'يُقسَّم بحسب المبيعات'), said_proposed: said_('Divided by wages', 'يُقسَّم بحسب الأجور'), base: money(base), difference: estimate(difference),
+        })),
+    });
+
+    const text = await priced(divided);
+    assert.match(text, /Division \(example\)\n?Example North\nDivided by sales\nDivided by wages\n280\.000\s*KWD\n\+10\.500/);
+    assert.match(text, /Division \(example\)\n?Example South\nDivided by sales\nDivided by wages\n420\.000\s*KWD\n[-−]21\.000/);
+
+    // Under a rule with one line the place is told by the tax above it.
+    assert.doesNotMatch(await priced({ ...divided, taxes: divided.taxes.slice(0, 1), rules: divided.rules.slice(0, 1) }), /Division \(example\)\n?Example North/);
+});
+
 test('in Arabic the cost of a change is Arabic down to the reason', async () => {
     const text = await priced(costly(), { locale: 'ar', permissions: undefined });
 
