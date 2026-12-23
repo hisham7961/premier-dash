@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Support;
 
+use App\Domain\Access\Book;
 use App\Models\CalculationArtifact;
 use App\Models\User;
 use DateTimeInterface;
@@ -25,6 +26,7 @@ final class CalculationArtifacts
      * Store an answer, or hand back the one already stored for the same question.
      *
      * @param  list<string>  $metricIds  every declared metric the answer reads
+     * @param  Book|int  $book  whose books it was worked out from: a company's by its number, or an entity's own
      * @param  string  $scope  digest of the scope it was computed over
      * @param  string  $engineVersion  version of the metric definitions
      * @param  array<string, mixed>  $rulePackVersions
@@ -34,7 +36,7 @@ final class CalculationArtifacts
      */
     public function keep(
         string $kind,
-        int $companyId,
+        Book|int $book,
         string $subject,
         array $metricIds,
         string $scope,
@@ -46,13 +48,14 @@ final class CalculationArtifacts
         array $recordReferences = [],
         ?User $by = null,
     ): CalculationArtifact {
-        $key = self::key($kind, $companyId, $subject, $metricIds, $scope, $engineVersion, $rulePackVersions, $asOf);
+        $book = Book::of($book);
+        $key = self::key($kind, $book, $subject, $metricIds, $scope, $engineVersion, $rulePackVersions, $asOf);
         $bytes = CanonicalJson::encode($payload);
         $digest = hash('sha256', $bytes);
 
         // Insert first and read second, so two people asking at once end with one row.
         CalculationArtifact::query()->insertOrIgnore([
-            'company_id' => $companyId,
+            ...$book->columns(),
             'kind' => $kind,
             'subject' => $subject,
             'artifact_key' => $key,
@@ -69,8 +72,7 @@ final class CalculationArtifacts
             'created_at' => now()->toIso8601String(),
         ]);
 
-        $stored = CalculationArtifact::query()
-            ->where('company_id', '=', $companyId)
+        $stored = $book->narrow(CalculationArtifact::query())
             ->where('artifact_key', '=', $key)
             ->where('payload_digest', '=', $digest)
             ->first();
@@ -85,10 +87,9 @@ final class CalculationArtifacts
     /**
      * The artifact holding exactly these bytes, for a subject, or nothing.
      */
-    public function holding(int $companyId, string $subject, string $payloadDigest): ?CalculationArtifact
+    public function holding(Book|int $book, string $subject, string $payloadDigest): ?CalculationArtifact
     {
-        return CalculationArtifact::query()
-            ->where('company_id', '=', $companyId)
+        return Book::of($book)->narrow(CalculationArtifact::query())
             ->where('subject', '=', $subject)
             ->where('payload_digest', '=', $payloadDigest)
             ->orderByDesc('id')
@@ -101,7 +102,7 @@ final class CalculationArtifacts
      */
     public static function key(
         string $kind,
-        int $companyId,
+        Book|int $book,
         string $subject,
         array $metricIds,
         string $scope,
@@ -113,7 +114,8 @@ final class CalculationArtifacts
 
         return CanonicalJson::digest([
             'kind' => $kind,
-            'company_id' => $companyId,
+            // Of a company what it always said, so that nothing already stored has another key.
+            ...Book::of($book)->named(),
             'subject' => $subject,
             'metric_ids' => $metricIds,
             'scope' => $scope,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Money\Money;
+use App\Models\Concerns\KeptOverOneBook;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LegalTaxAdjustment extends Model
 {
+    use KeptOverOneBook;
     use LegalEntityScoped;
 
     public const ADDED_BACK = 'added_back';

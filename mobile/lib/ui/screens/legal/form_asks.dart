@@ -8,6 +8,7 @@ import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
+import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
@@ -141,13 +142,27 @@ FormAsk amountAsk(
   required: required,
 );
 
-/// `{name: "1200.5", currency: "KWD"}` out of what [amountAsk] was answered with, or nothing.
+/// `{name: "1200.5", currency: "KWD"}` out of what [amountAsk] was answered with, or nothing. Where the
+/// currency was taken out, the server says that it is missing.
 Json amountOf(Json answers, String name, String currency) => switch (answers[name]) {
-  {'amount': final Object? amount, 'currency': final Object? code} => {
+  {'amount': final Object? amount} && final Map<dynamic, dynamic> both => {
     name: figureTyped(amount),
-    currency: '$code'.trim().toUpperCase(),
+    currency: '${both['currency'] ?? ''}'.trim().toUpperCase(),
   },
   _ => const {},
+};
+
+/// A share is asked for as a percentage and kept as a part of one. What is no figure goes as it was
+/// typed, for the server to refuse.
+Object? partOfOne(Object? percent) => switch (num.tryParse('${percent ?? ''}')) {
+  final figure? => figure / 100,
+  null => percent,
+};
+
+/// `0.7` as the question about it is answered: `70`.
+String? asPercent(Object? part) => switch (num.tryParse('${part ?? ''}')) {
+  final figure? => plainDecimal((figure * 100).toStringAsFixed(2)),
+  null => null,
 };
 
 class AmountField extends StatelessWidget {

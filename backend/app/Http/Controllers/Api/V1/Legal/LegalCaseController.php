@@ -14,7 +14,9 @@ use App\Domain\Legal\Risk\RiskMoney;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CorrectionInWords;
 use App\Http\Support\ListAcross;
+use App\Http\Support\NamedAsProof;
 use App\Http\Support\RecordTrail;
+use App\Http\Support\RiskFineView;
 use App\Models\Jurisdiction;
 use App\Models\LegalCase;
 use App\Models\LegalCaseChange;
@@ -67,6 +69,8 @@ final class LegalCaseController extends Controller
         private readonly CaseFile $cases,
         private readonly CaseChain $chain,
         private readonly CorrectionInWords $corrections,
+        private readonly RiskFineView $fines,
+        private readonly NamedAsProof $proof,
     ) {}
 
     /**
@@ -213,6 +217,11 @@ final class LegalCaseController extends Controller
                     'whole' => array_map(fn (array $step): array => $this->presentWhole($step, $case, $disclosure), $this->chain->wholeOf($case)),
                 ],
 
+                // What its decision set, each amount on the risk it is about, and the risks such an
+                // amount can still be recorded on.
+                'fines' => $this->fines->onCase($case, $disclosure, $this->user($request)),
+                'fine_on' => $this->fines->placesFor($case, $disclosure, $this->user($request)),
+
                 // Which stages are open from here, so a screen offers only those rather than
                 // offering one and showing a refusal afterwards.
                 'may_move_to' => CaseVocabulary::nextStagesFor((string) $case->type, (string) $case->stage),
@@ -341,6 +350,10 @@ final class LegalCaseController extends Controller
         if (! $this->disclosure($request)->parties
             && array_intersect_key($data, array_flip([...CaseFile::SENTENCES, ...CaseFile::PARTIES])) !== []) {
             return $this->refused(['not_shown_to_you']);
+        }
+
+        if (! $this->proof->opensPaper($data['document_id'] ?? null) || ! $this->proof->opensLetter($data['correspondence_id'] ?? null)) {
+            return $this->refused(['the_paper_was_not_found']);
         }
 
         [$corrected, $problems] = $this->cases->correct(

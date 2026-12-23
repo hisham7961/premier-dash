@@ -12,6 +12,7 @@ use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\PeriodName;
+use App\Domain\Support\ReadOnce;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -69,14 +70,14 @@ final class EntityBooks
      */
     public static function verifiedCompanies(LegalEntity $entity): array
     {
-        return DB::table('legal_entity_companies')
+        return ReadOnce::of('companies of '.$entity->id, static fn (): array => DB::table('legal_entity_companies')
             ->where('legal_entity_id', $entity->id)
             ->where('link_state', 'verified')
             ->distinct()
             ->pluck('company_id')
             ->map(intval(...))
             ->values()
-            ->all();
+            ->all());
     }
 
     /** One of those companies, for what their currency was worth on a day; null where there is none. */
@@ -93,6 +94,30 @@ final class EntityBooks
             ->where('link_state', 'proposed')
             ->distinct()
             ->count('company_id');
+    }
+
+    /**
+     * The set of books meant: a company confirmed as this entity's, or where none is named its own. It has
+     * those where it is formed and no company on Odoo is confirmed as its. Null where there is no such set.
+     *
+     * Whether a reader may open them is asked of `ReadableBooks::chosen()`.
+     *
+     * @param  int|string|null  $companyId  as a request gave it
+     */
+    public static function named(LegalEntity $entity, int|string|null $companyId): Company|LegalEntity|null
+    {
+        $companies = self::verifiedCompanies($entity);
+
+        return match (true) {
+            $companyId !== null => in_array((int) $companyId, $companies, true) ? Company::query()->find((int) $companyId) : null,
+            default => $companies === [] && ! $entity->isPlanned() ? $entity : null,
+        };
+    }
+
+    /** What one set of books is kept in, or null where a company never said and its entries are in several. */
+    public static function currencyOf(Company|LegalEntity $whose): ?string
+    {
+        return $whose instanceof LegalEntity ? OwnBooks::currencyOf($whose) : strtoupper((string) $whose->currency_code);
     }
 
     /**
@@ -142,6 +167,10 @@ final class EntityBooks
      */
     public static function ratesOf(array $companies, string $currency): ?int
     {
+        if ($companies === []) {
+            return null;
+        }
+
         $id = DB::table('companies')
             ->whereIn('id', $companies)
             ->orderByRaw('case when upper(currency_code) = ? then 0 else 1 end', [strtoupper($currency)])

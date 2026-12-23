@@ -1,14 +1,14 @@
 <script setup>
 /*
- * One risk: what it could cost and by when it must be answered, the evidence it rests on, what is
- * being done, and whether it is over.
+ * One risk: what it could cost and by when it must be answered, what an authority decided about it, the
+ * evidence it rests on, what is being done, and whether it is over.
  */
 import { computed, ref } from 'vue';
-import ActForm from '../../components/legal/ActForm.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
@@ -18,6 +18,9 @@ import RiskActions from '../../components/legal/risk/RiskActions.vue';
 import RiskClosing from '../../components/legal/risk/RiskClosing.vue';
 import RiskConditions from '../../components/legal/risk/RiskConditions.vue';
 import RiskEstimate from '../../components/legal/risk/RiskEstimate.vue';
+import RiskEvidence from '../../components/legal/risk/RiskEvidence.vue';
+import RiskFine from '../../components/legal/risk/RiskFine.vue';
+import RiskForm from '../../components/legal/risk/RiskForm.vue';
 import RiskMarks from '../../components/legal/risk/RiskMarks.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
@@ -25,9 +28,12 @@ import RefusalNote from '../../components/legal/RefusalNote.vue';
 import { risks as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
+import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useFineActs } from '../../components/legal/risk/useFineActs.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
-import { choices, EVIDENCE_KINDS, inLanguage, nameIn, SOURCES, titleOf } from '../../lib/legalRisk.js';
+import { choices, inLanguage, nameIn, titleOf } from '../../lib/legalRisk.js';
 import { termsInWords } from '../../lib/penaltyTerms.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -35,6 +41,7 @@ import { useI18n } from '../../i18n/index.js';
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const id = useRecordId('risk');
+const opens = useOpenable();
 
 const record = useEntityResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
 const trail = useEntityResource((entity, signal) => api.history(entity, id.value, signal), () => id.value);
@@ -100,35 +107,29 @@ function workedFrom({ figures }) {
     ].filter(Boolean).map(isolateFigures).join(' ');
 }
 
-/* ── How sure anybody is ───────────────────────────────────────────────────────────────── */
+/* ── What an authority decided about it ────────────────────────────────────────────────── */
 
-const next = computed(() => risk.value.may_promote_to[0] ?? null);
-const confirming = ref(false);
-const adding = ref(false);
-
-const evidenceColumns = computed(() => [
-    { key: 'reference', label: t('legal.risk.evidence.reference'), primary: true, prose: true },
-    { key: 'kind', label: t('legal.risk.evidence.kind') },
-    { key: 'provenance', label: t('legal.risk.evidence.source') },
-    { key: 'recorded_at', label: t('legal.risk.evidence.on'), nowrap: true },
-]);
-
-const evidenceFields = computed(() => [
-    { key: 'kind', type: 'choice', label: t('legal.risk.evidence.kind'), options: choices(EVIDENCE_KINDS, t, 'legal.risk.evidenceKind'), required: true },
-    { key: 'provenance', type: 'choice', label: t('legal.risk.evidence.source'), options: choices(SOURCES, t, 'legal.risk.source'), start: 'observed', required: true },
-    { key: 'reference', type: 'text', label: t('legal.risk.evidence.reference'), hint: t('legal.risk.evidence.referenceHint'), required: true, wide: true },
-    { key: 'description', type: 'long', label: t('legal.risk.evidence.says') },
-]);
-
-/** Something the rule turns on is open, so only an authority's own decision confirms it as it stands. */
-const isOpen = computed(() => risk.value.applicability.rule !== null && risk.value.applicability.answer !== 'matched');
-const confirmFields = computed(() => {
-    const decision = { key: 'determining_document', type: 'text', label: t('legal.risk.confirm.document'), wide: true };
-
-    if (next.value === 'determined') return [{ ...decision, hint: t('legal.risk.confirm.documentHint'), required: true }];
-
-    return isOpen.value ? [{ ...decision, hint: t('legal.risk.confirm.documentInstead') }] : [];
+const dialog = useDialog(changed);
+const onAnyFine = useFineActs(dialog);
+const about = () => ({
+    entity: risk.value.legal_entity_id,
+    risk: risk.value.id,
+    standing: risk.value.fine.standing,
+    cases: risk.value.cases.map((one) => ({ value: one.id, label: `${t(`legal.risk.caseType.${one.type}`)}: ${t(`legal.risk.caseStage.${one.stage}`)}` })),
 });
+const fineActs = {
+    record: () => onAnyFine.record(about()),
+    putOnItsTax: () => onAnyFine.putOnItsTax(about()),
+    pay: () => onAnyFine.pay(about()),
+    loosen: (payment) => onAnyFine.loosen(about(), payment),
+};
+const hasAFine = computed(() => Boolean(risk.value.fine.standing || risk.value.fine.waiting || risk.value.fine.earlier.length > 0));
+/** The day what is left has to be paid by. */
+const payBy = computed(() => (risk.value.fine.standing?.due_on ? t('legal.risk.fine.by', { on: formatDate(risk.value.fine.standing.due_on, locale.value) }) : null));
+
+/* ── What is known of it, and putting that right ───────────────────────────────────────── */
+
+const correcting = ref(false);
 
 const facts = computed(() => {
     const one = risk.value;
@@ -140,6 +141,7 @@ const facts = computed(() => {
         { key: 'confidence', label: t('legal.risk.confidenceLabel'), value: confidence },
         { key: 'standing', label: t('legal.risk.standing'), value: t(`legal.risk.determination.${one.determination}`), note: one.attested_by ? t('legal.risk.confirmedBy', { name: nameIn(one.attested_by), date: formatDate(one.attested_at, locale.value) }) : t(`legal.risk.determinationNote.${one.determination}`) },
         { key: 'document', label: t('legal.risk.confirm.document'), value: one.determining_document },
+        { key: 'duty', label: t('legal.risk.form.duty'), value: one.obligation && inLanguage(locale.value, one.obligation.title, one.obligation.title_ar), to: one.obligation && opens({ name: 'legal.duty', params: { duty: one.obligation.id } }) },
         { key: 'plan', label: t('legal.risk.form.plan'), value: one.remediation_plan },
         { key: 'needed', label: t('legal.risk.form.neededToClose'), value: one.required_closure_documents.map((kind) => t(`legal.risk.evidenceKind.${kind}`)).join(locale.value === 'ar' ? '، ' : ', ') },
     ];
@@ -168,6 +170,9 @@ const said = (field, value) => ({
 
 <template>
   <LegalPage :title="isolateFigures(title)" whose>
+    <template v-if="mayWrite && risk?.is_closed === false" #actions>
+      <UiButton variant="secondary" @click="correcting = true">{{ t('legal.risk.correct') }}</UiButton>
+    </template>
     <RecordState :resource="record" :title="t('legal.risk.notHere')" :body="t('legal.risk.notHereBody')">
       <div class="about">
         <p class="about__where"><RiskMarks :risk="risk" /> <span>{{ isolateFigures(found) }}</span></p>
@@ -196,6 +201,10 @@ const said = (field, value) => ({
             <dt>{{ t('legal.risk.responsibleLabel') }}</dt>
             <dd><bdi>{{ risk.responsible ?? t('legal.risk.unassigned') }}</bdi></dd>
           </div>
+          <div v-if="risk.fine.left">
+            <dt>{{ t('legal.risk.fine.left') }}</dt>
+            <dd><FigureValue :metric="risk.fine.left" /> <span v-if="payBy">{{ isolateFigures(payBy) }}</span></dd>
+          </div>
           <div v-if="risk.financial_impact">
             <dt>{{ t('legal.risk.otherCost') }}</dt>
             <dd><FigureValue :metric="risk.financial_impact.figure" /></dd>
@@ -212,25 +221,15 @@ const said = (field, value) => ({
         <RefusalNote :reasons="moveRefusals" />
         <template #answer>
           <p v-if="why" class="about__quiet">{{ why }}</p>
-          <UiButton v-if="mayEstimate" variant="secondary" class="estimate" @click="estimating = true">{{ t('legal.risk.estimate.title') }}</UiButton>
+          <div v-if="mayEstimate || (risk.fine.may.record && !hasAFine)" class="known">
+            <UiButton v-if="mayEstimate" variant="secondary" @click="estimating = true">{{ t('legal.risk.estimate.title') }}</UiButton>
+            <UiButton v-if="risk.fine.may.record && !hasAFine" variant="secondary" :loading="dialog.opening.value !== null" @click="fineActs.record">{{ t('legal.risk.fine.record') }}</UiButton>
+          </div>
         </template>
       </LeadFigure>
 
-      <PageSection :title="t('legal.risk.evidence.title')" :subtitle="risk.evidence.length === 0 ? t('legal.risk.evidence.none') : null" framed>
-        <template v-if="mayWrite && !risk.is_closed" #actions>
-          <UiButton v-if="next && risk.evidence.length > 0 && !risk.is_proposal" variant="secondary" size="sm" @click="confirming = true">{{ t(`legal.risk.confirm.${next}`) }}</UiButton>
-          <UiButton variant="secondary" size="sm" @click="adding = true">{{ t('legal.risk.evidence.add') }}</UiButton>
-        </template>
-        <DataTable v-if="risk.evidence.length > 0" :columns="evidenceColumns" :rows="risk.evidence">
-          <template #cell-reference="{ row }">
-            <span class="paper">{{ nameIn(row.reference ?? t('legal.risk.withheld')) }}</span>
-            <span v-if="row.description" class="paper__says">{{ nameIn(row.description) }}</span>
-          </template>
-          <template #cell-kind="{ value }">{{ t(`legal.risk.evidenceKind.${value}`) }}</template>
-          <template #cell-provenance="{ value }">{{ t(`legal.risk.source.${value}`, {}, value) }}</template>
-          <template #cell-recorded_at="{ value }"><bdi>{{ formatDate(value, locale) }}</bdi></template>
-        </DataTable>
-      </PageSection>
+      <RiskFine v-if="hasAFine" :fine="risk.fine" :acts="fineActs" @changed="changed" />
+      <RiskEvidence :risk="risk" :may-write="mayWrite" @changed="changed" />
 
       <PageSection :title="t('legal.risk.ruleBroken')"><RiskConditions :risk="risk" :may-write="mayWrite" @changed="changed" /></PageSection>
       <PageSection :title="t('legal.risk.work.title')"><RiskActions :risk="risk" :may-write="mayWrite" @changed="changed" /></PageSection>
@@ -266,26 +265,8 @@ const said = (field, value) => ({
       </PageSection>
 
       <RiskEstimate :open="estimating" :risk="risk" @close="estimating = false" @estimated="changed" />
-      <ActForm
-        :open="adding"
-        :title="t('legal.risk.evidence.add')"
-        :action="t('legal.risk.evidence.attach')"
-        :fields="evidenceFields"
-        :send="(body) => api.addEvidence(risk.legal_entity_id, risk.id, body)"
-        @close="adding = false"
-        @done="changed"
-      />
-      <ActForm
-        v-if="next"
-        :open="confirming"
-        :title="t(`legal.risk.confirm.${next}`)"
-        :action="t(`legal.risk.confirm.${next}`)"
-        :body="t(`legal.risk.confirm.${next}Intro`)"
-        :fields="confirmFields"
-        :send="(body) => api.confirm(risk.legal_entity_id, risk.id, { ...body, determination: next })"
-        @close="confirming = false"
-        @done="changed"
-      />
+      <RiskForm :open="correcting" :risk="risk" @close="correcting = false" @done="changed" />
+      <LegalDialog :dialog="dialog" />
     </RecordState>
   </LegalPage>
 </template>
@@ -303,7 +284,7 @@ const said = (field, value) => ({
 .when__late { margin-inline-start: 6px; color: var(--danger-text); }
 .when__state { max-width: 16rem; }
 .when__case { display: block; font-weight: 600; color: var(--brand-ink); }
-.estimate { margin-block-start: 14px; }
+.known { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
 .paper { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .paper__says { display: block; font-size: 13px; line-height: 1.7; font-weight: 450; color: var(--text-muted); }
 .boxed {

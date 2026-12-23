@@ -26,6 +26,7 @@ import { said } from '../../lib/legalDuty.js';
 import { languageName, placeName, sourceBody, sourceFields } from '../../lib/legalSources.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useFollowing } from '../../composables/useBooks.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
@@ -47,6 +48,11 @@ const title = computed(() => (source.value ? inLocale(source.value, 'name', loca
 const found = computed(() => changes.data.value?.data ?? []);
 
 const reload = () => [record, changes, copies, looks].forEach((resource) => resource?.load());
+
+/** A reading somebody asked for is over within a minute or two, and changes everything below it. */
+const isBeingRead = computed(() => source.value?.reading.is_under_way === true);
+useFollowing(record, () => isBeingRead.value);
+watch(isBeingRead, (now, before) => { if (before && !now) reload(); });
 
 /* ── What it is ────────────────────────────────────────────────────────────────────────── */
 

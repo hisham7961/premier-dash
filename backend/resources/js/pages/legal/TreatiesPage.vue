@@ -26,6 +26,7 @@ import { useCompanyResource, useLegalEntity } from '../../composables/useLegalSc
 import { useTreatyActs } from '../../components/legal/crossBorder/useTreatyActs.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
+import { useNamedRow } from '../../composables/useNamedRow.js';
 import { useLegalPlaceStore } from '../../stores/legalPlaces.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -69,12 +70,16 @@ const pairs = computed(() => coverage.data.value.data.map((row) => ({
     tone: COVERAGE_TONES[row.coverage],
     says: formatList(row.treaties.map((one) => asWritten(inLocale(one, 'title', locale.value))), locale.value),
 })));
+/** The treaty a search or a link was about stands open. */
+const { named: followed } = useNamedRow('treaty', () => treaties.value.map(({ id }) => `treaty:${id}`));
 const recorded = computed(() => treaties.value.map((treaty) => {
     // The version that counts is the one in force, or else the one nearest to it.
     const version = treaty.versions.find((one) => one.state === 'active') ?? treaty.versions[0] ?? null;
 
     return {
         key: treaty.id,
+        id: `treaty:${treaty.id}`,
+        open: followed.value === `treaty:${treaty.id}`,
         treaty,
         name: inLocale(treaty, 'title', locale.value),
         about: formatList(treaty.countries.map((country) => asWritten(named(country))), locale.value),

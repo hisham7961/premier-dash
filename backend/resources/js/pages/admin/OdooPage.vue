@@ -48,13 +48,14 @@ import ConnectionList from '../../components/odoo/ConnectionList.vue';
 import ConnectionCompanies from '../../components/odoo/ConnectionCompanies.vue';
 import AddConnectionDialog from '../../components/odoo/AddConnectionDialog.vue';
 import RemoveConnectionDialog from '../../components/odoo/RemoveConnectionDialog.vue';
+import AccountHealth from '../../components/odoo/AccountHealth.vue';
 import SetupGuide from '../../components/odoo/SetupGuide.vue';
-import { keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
+import { HEALTH_TONES, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate, formatList } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
 import { ApiError } from '../../api/client.js';
 import { isolateFigures } from '../../components/figureText.js';
 
@@ -234,8 +235,6 @@ const providerAck = ref(false);
 const addOpen = ref(false);
 const removeOpen = ref(false);
 const busy = ref(false);
-
-const HEALTH_TONES = { healthy: 'positive', degraded: 'warning', failing: 'danger', unknown: 'neutral' };
 
 /* Odoo 19 caps an API key's life at three months; offering a later date would only produce
    a rejection, so the picker stops there. */
@@ -685,8 +684,16 @@ function keepLadder(asked, result) {
     ladder.value = result.meta?.capabilities ?? null;
     ladderVerified.value = result.meta?.capabilities_verified ?? null;
     ladderFor.value = ladder.value ? selectedId.value : null;
-    ladderCheckedAt.value = new Date().toISOString();
+    ladderCheckedAt.value = result.meta?.capabilities_checked_at ?? null;
 }
+
+/** What the ladder amounts to, and when it was taken. A test from last month proves last month. */
+const ladderSays = computed(() => {
+    const when = ladderCheckedAt.value ? formatDateTime(ladderCheckedAt.value, locale.value) : null;
+    const verdict = shownLadderVerified.value ? 'capabilityAllVerified' : 'capabilityNotVerified';
+
+    return when === null ? t(`admin.odoo.${verdict}Undated`) : t(`admin.odoo.${verdict}`, { when });
+});
 
 /*
  * Approve this account's own host. The server takes the host typed back rather than inferring
@@ -846,6 +853,8 @@ onMounted(async () => {
                         :title="t('freshness.demo')"
                         :body="t('admin.odoo.notAuthorised')"
                     />
+
+                    <AccountHealth class="health" :health="health" evidence />
 
                     <div class="form">
                         <UiField :label="t('admin.odoo.baseUrl')" :error="settingsErrors.base_url" required>
@@ -1045,7 +1054,12 @@ onMounted(async () => {
                         :icon="connection.host?.approved ? 'i' : '!'"
                         :title="connection.host?.host ?? t('admin.odoo.approval.noHost')"
                         :body="locale === 'ar' ? connection.host?.message_ar : connection.host?.message"
-                    />
+                    >
+                        <!-- The other yes: whether this installation may reach the address at all, and who said so. -->
+                        <p v-if="connection.host?.installation" class="t-body-sm approval__other">
+                            {{ locale === 'ar' ? connection.host.installation.message_ar : connection.host.installation.message }}
+                        </p>
+                    </AlertBanner>
 
                     <div class="approval">
                         <UiButton
@@ -1104,7 +1118,6 @@ onMounted(async () => {
                         </div>
                     </div>
 
-                    <p v-if="health?.last_error" class="t-body-sm error">{{ health.last_error }}</p>
                 </UiCard>
 
                 <!-- What this connection was shown to be able to do, rung by rung. A green tick
@@ -1113,7 +1126,7 @@ onMounted(async () => {
                 <UiCard
                     v-if="shownLadder"
                     :title="t('admin.odoo.capabilityLadder')"
-                    :subtitle="shownLadderVerified ? t('admin.odoo.capabilityAllVerified') : t('admin.odoo.capabilityNotVerified')"
+                    :subtitle="ladderSays"
                 >
                     <ul class="ladder">
                         <li v-for="rung in shownLadder" :key="rung.capability">
@@ -1247,6 +1260,8 @@ onMounted(async () => {
     flex-wrap: wrap;
     margin-top: 12px;
 }
+.approval__other { margin: 4px 0 0; }
+.health { margin-block-end: 16px; }
 .approval__when {
     margin: 0;
     font-size: 12.5px;

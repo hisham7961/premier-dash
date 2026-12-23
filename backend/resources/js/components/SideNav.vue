@@ -1,30 +1,11 @@
-<script setup>
+<script>
 /*
- * The navigation. Every item declares the permission it needs and is simply absent without
- * it — an executive with no finance permission should not see a Finance link that 403s.
+ * What the main menu holds, group by group, each page with the permission it needs.
+ *
+ * It is handed the words it is written in, because the search finds a page by its name in either
+ * language. `terminology` says what this business calls an order and a product.
  */
-import { computed } from 'vue';
-import { useAuthStore } from '../stores/auth.js';
-import { useUiStore } from '../stores/ui.js';
-import { useTerminologyStore } from '../stores/terminology.js';
-import { useI18n } from '../i18n/index.js';
-import UiIcon from './UiIcon.vue';
-
-const auth = useAuthStore();
-const ui = useUiStore();
-const { t, tn } = useI18n();
-
-/*
- * What this business calls an order and a product — V3 §15. The navigation is the first place
- * the word is read, so it is where the profile is fetched; every other screen that asks finds
- * it already loaded. `term()` can only replace a default label, never blank one, so a reader
- * whose profile has not arrived yet, or whose business nobody has classified, sees exactly the
- * navigation they saw before this existed.
- */
-const terminology = useTerminologyStore();
-if (!auth.isFromOutside) terminology.load();
-
-const groups = computed(() => [
+export const menuOf = (t, terminology, waiting = null) => [
     {
         key: 'groupAnalytics',
         items: [
@@ -55,7 +36,7 @@ const groups = computed(() => [
          */
         key: 'groupCompliance',
         items: [
-            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view', waiting: auth.legalWaiting },
+            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view', waiting },
         ],
     },
     {
@@ -101,6 +82,7 @@ const groups = computed(() => [
         items: [
             { to: '/admin/users', label: t('nav.adminUsers'), icon: 'users', permission: 'admin.manage_users' },
             { to: '/admin/recoveries', label: t('nav.adminRecoveries'), icon: 'recover', permission: 'admin.recover_accounts' },
+            { to: '/admin/files', label: t('nav.adminFiles'), icon: 'setAside', permission: 'admin.decide_files' },
             { to: '/admin/permissions', label: t('nav.adminPermissions'), icon: 'permissions', permission: 'admin.manage_users' },
             { to: '/admin/roles', label: t('nav.adminRoles'), icon: 'roles', permission: 'admin.manage_roles' },
             { to: '/admin/companies', label: t('nav.adminCompanies'), icon: 'companies', permission: 'admin.manage_companies' },
@@ -124,19 +106,62 @@ const groups = computed(() => [
             { to: '/admin/integrations', label: t('nav.adminIntegrations'), icon: 'link', permission: 'admin.manage_integrations' },
         ],
     },
-]);
+];
+
+/**
+ * Where an entry leads for this reader, or null where it is not theirs.
+ *
+ * Everything under `/admin` asks for the section as well as for its own permission, as the router
+ * does. The legal center is one entry for whoever may open any page of it: `center` is the first of
+ * those that is theirs, as `wayIntoTheCenter` says it.
+ */
+export const leadsTo = ({ to, permission }, can, center) => {
+    if (to === '/legal') return center;
+
+    return (!to.startsWith('/admin/') || can('admin.view')) && (!permission || can(permission)) ? to : null;
+};
+</script>
+
+<script setup>
+/*
+ * The navigation. Every item declares the permission it needs and is simply absent without
+ * it — an executive with no finance permission should not see a Finance link that 403s.
+ */
+import { computed } from 'vue';
+import { useAuthStore } from '../stores/auth.js';
+import { useUiStore } from '../stores/ui.js';
+import { useTerminologyStore } from '../stores/terminology.js';
+import { useI18n } from '../i18n/index.js';
+import { wayIntoTheCenter } from '../lib/legalModules.js';
+import UiIcon from './UiIcon.vue';
+
+const auth = useAuthStore();
+const ui = useUiStore();
+const { t, tn } = useI18n();
+
+/*
+ * What this business calls an order and a product — V3 §15. The navigation is the first place
+ * the word is read, so it is where the profile is fetched; every other screen that asks finds
+ * it already loaded. `term()` can only replace a default label, never blank one, so a reader
+ * whose profile has not arrived yet, or whose business nobody has classified, sees exactly the
+ * navigation they saw before this existed.
+ */
+const terminology = useTerminologyStore();
+if (!auth.isFromOutside) terminology.load();
+
+const groups = computed(() => menuOf(t, terminology, auth.legalWaiting));
 
 /** Somebody from outside comes for one thing. A figure their engagement shows them is on its own page, and not on ours. */
 const OUTSIDE = ['/legal', '/notifications'];
 
-/** Everything under `/admin` asks for the section as well as for its own permission, as the router does. */
-const mayOpen = ({ to, permission }) => (auth.isFromOutside
-    ? OUTSIDE.includes(to)
-    : (!to.startsWith('/admin/') || auth.can('admin.view')) && (!permission || auth.can(permission)));
+const center = computed(() => wayIntoTheCenter(auth.canSomewhere, auth.user?.legal_parts_off, auth.user?.legal_parts_resting));
+const addressOf = (item) => (auth.isFromOutside
+    ? OUTSIDE.find((to) => to === item.to) ?? null
+    : leadsTo(item, auth.can, center.value));
 
 const visibleGroups = computed(() =>
     groups.value
-        .map((group) => ({ ...group, items: group.items.filter(mayOpen) }))
+        .map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, to: addressOf(item) })).filter(({ to }) => to !== null) }))
         .filter((group) => group.items.length > 0),
 );
 </script>

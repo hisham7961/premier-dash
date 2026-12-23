@@ -14,6 +14,10 @@ use Illuminate\Support\Collection;
  * in Odoo, and selling something, where a cost-of-sale posting names the same goods and is not a second sale
  * of them. This module does not ask that engine, so it says here what it needs of it.
  *
+ * A line of which Odoo has not said what kind it is may be such a posting. What the lines come to is right with
+ * it, because the two halves of a cost cancel each other out, and how many there are may not be. So whoever is
+ * given a number of `lines` is given `kind_not_said` beside it.
+ *
  * Each row is one currency on one day in one set of books, because that is what a rate of exchange is of.
  */
 interface TradeLines
@@ -37,8 +41,9 @@ interface TradeLines
      * @param  list<int>  $companies
      * @param  bool  $naming  whether each row names the lines it adds up
      * @return Collection<int, \stdClass> each as above, with `with_tax` (what the customer was charged with the
-     *                                    tax Odoo put on it), how many `lines`, how many of them `without_a_total`,
-     *                                    `a0`, `a1` and so on for what was asked in its order, and `ids` where asked
+     *                                    tax Odoo put on it), how many `lines`, how many of them `kind_not_said` and
+     *                                    `without_a_total`, `a0`, `a1` and so on for what was asked in its order,
+     *                                    and `ids` where asked
      */
     public function by(array $attributes, array $companies, string $from, string $to, ?SoldTo $only = null, bool $naming = false): Collection;
 
@@ -67,8 +72,9 @@ interface TradeLines
      *
      * @param  list<int>  $companies
      * @return Collection<int, \stdClass> one for each `document`, `date` and `code`, with its `company_id`, `base`
-     *                                    and `lines`, the `kind` of supply, the customer's `country`, and of the
-     *                                    answer on the place of supply its `answer_id`, `status` and `jurisdiction_id`
+     *                                    and `lines` with `kind_not_said`, the `kind` of supply, the customer's
+     *                                    `country`, and of the answer on the place of supply its `answer_id`,
+     *                                    `status` and `jurisdiction_id`
      */
     public function online(LegalEntity $entity, array $companies, string $from, string $to): Collection;
 }

@@ -37,9 +37,11 @@ final class DutyDates implements DatedRecords
 
             // A date worked out from a rule for a duty nobody has established is the rule's date and
             // not yet this entity's.
-            [$standing, $because] = $duty->isUnknown()
-                ? [DateStanding::UNCERTAIN, 'nobody_knows_if_it_applies']
-                : DateStanding::underARule($dated === null ? null : ($trust[$dated] ?? null));
+            [$standing, $because] = match (true) {
+                $duty->isUnknown() => [DateStanding::UNCERTAIN, 'nobody_knows_if_it_applies'],
+                $duty->isUntold() => [DateStanding::UNCERTAIN, 'nothing_is_recorded_about_it'],
+                default => DateStanding::underARule($dated === null ? null : ($trust[$dated] ?? null)),
+            };
 
             $on = $duty->due_on->toDateString();
             $dayOff = $dated === null || $duty->jurisdiction === null
@@ -57,7 +59,7 @@ final class DutyDates implements DatedRecords
 
     public function withoutADate(CalendarSpan $span): iterable
     {
-        $duties = $this->live($span)->whereNull('due_on')->where('applicability', 'yes')->orderBy('id')->get();
+        $duties = $this->live($span)->whereNull('due_on')->where('applicability', 'yes')->exceptUntold()->orderBy('id')->get();
 
         foreach ($duties as $duty) {
             $reason = is_array($duty->applicability_reason) ? ($duty->applicability_reason['deadline'] ?? null) : null;
@@ -102,6 +104,7 @@ final class DutyDates implements DatedRecords
             handedIn: $duty->wasFiled(),
             movedFrom: $duty->due_moved_from?->toDateString(),
             dayOff: $dayOff,
+            untold: $duty->isUntold(),
         );
     }
 }

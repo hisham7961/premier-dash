@@ -9,9 +9,9 @@ use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductRecalls;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Domain\Legal\Work\TaskTrail;
-use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
+use App\Http\Support\ProductCaseView;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
 use App\Models\Product;
@@ -20,7 +20,6 @@ use App\Models\ProductRecallBatch;
 use App\Models\ProductRecallEvent;
 use App\Models\ProductRecallMarket;
 use App\Models\ProductRecallText;
-use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,7 +36,7 @@ final class LegalProductRecallController extends Controller
 
     private const SORTABLE = ['opened_at' => 'opened_at', 'state' => 'state'];
 
-    public function __construct(private readonly ProductRecalls $recalls) {}
+    public function __construct(private readonly ProductRecalls $recalls, private readonly ProductCaseView $view) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -259,19 +258,7 @@ final class LegalProductRecallController extends Controller
                 'by' => $row->actor?->name,
                 'at' => $row->occurred_at?->toIso8601String(),
             ])->all(),
-            'tasks' => Task::query()->forSubject($recall)->with('assignee:id,name')
-                ->orderByRaw("case when state in ('open', 'in_progress', 'blocked') then 0 else 1 end")
-                ->orderBy('id')->get()
-                ->map(static fn (Task $task): array => [
-                    'id' => (int) $task->id,
-                    'title' => $task->title,
-                    'detail' => $task->detail,
-                    'state' => $task->state,
-                    'is_live' => in_array((string) $task->state, Task::LIVE, true),
-                    'responsible' => $task->assignee?->name,
-                    'target_on' => $task->target_on?->toDateString(),
-                    'hand_on' => WorkHolder::handOn($task, $reader),
-                ])->all(),
+            ...$this->view->follows($recall, $reader, words: true),
             'texts' => $recall->texts->map(static fn (ProductRecallText $text): array => [
                 'approval' => $open[(int) $text->id] ?? null,
                 'id' => (int) $text->id,

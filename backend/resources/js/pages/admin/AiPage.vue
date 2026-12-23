@@ -195,6 +195,11 @@ function blank(value) {
     return value === '' || value === null || value === undefined ? null : Number(value);
 }
 
+/** What is on record stands in the field: one left empty is sent as a price nobody knows. */
+function recorded(price) {
+    return price === null || price === undefined ? '' : String(Number(price));
+}
+
 function editProvider(provider) {
     editing.value = { kind: 'provider', id: provider?.id ?? null };
     draftErrors.value = {};
@@ -219,8 +224,10 @@ function editModel(model) {
         context_window: model.context_window,
         supports_tools: model.supports_tools,
         supports_transcription: model.supports_transcription,
-        cost_input_per_million: '',
-        cost_output_per_million: '',
+        supports_web_search: model.supports_web_search,
+        cost_input_per_million: recorded(model.cost_input_per_million),
+        cost_output_per_million: recorded(model.cost_output_per_million),
+        cost_per_web_search: recorded(model.cost_per_web_search),
         is_enabled: model.enabled,
     };
 }
@@ -279,6 +286,7 @@ async function saveDraft() {
                 context_window: blank(body.context_window),
                 cost_input_per_million: blank(body.cost_input_per_million),
                 cost_output_per_million: blank(body.cost_output_per_million),
+                cost_per_web_search: blank(body.cost_per_web_search),
             });
         } else if (target.kind === 'profile') {
             const payload = { ...body, models: body.models.map(Number) };
@@ -564,6 +572,7 @@ onMounted(async () => {
                             <th scope="col">{{ t('ai.providers.title') }}</th>
                             <th scope="col">{{ t('ai.models.supportsTools') }}</th>
                             <th scope="col">{{ t('ai.models.supportsTranscription') }}</th>
+                            <th scope="col">{{ t('ai.models.supportsWebSearch') }}</th>
                             <th scope="col" class="ai-num">{{ t('ai.models.contextWindow') }}</th>
                             <th scope="col">{{ t('ai.models.priceKnown') }}</th>
                             <th scope="col">{{ t('ai.models.state') }}</th>
@@ -590,6 +599,14 @@ onMounted(async () => {
                                     :label="model.supports_transcription === null
                                         ? t('ai.models.unknown')
                                         : (model.supports_transcription ? t('app.yes') : t('app.no'))"
+                                />
+                            </td>
+                            <td>
+                                <StatusChip
+                                    :tone="model.supports_web_search ? 'positive' : 'neutral'"
+                                    :label="model.supports_web_search === null
+                                        ? t('ai.models.unknown')
+                                        : (model.supports_web_search ? t('app.yes') : t('app.no'))"
                                 />
                             </td>
                             <td class="ai-num">
@@ -802,6 +819,32 @@ onMounted(async () => {
                                 ]"
                                 @update:model-value="draft.supports_transcription = $event === '' ? null : $event === 'true'"
                             />
+                        </UiField>
+                        <UiField
+                            :label="t('ai.models.supportsWebSearch')"
+                            :hint="t('ai.models.supportsWebSearchHint')"
+                            :error="draftErrors.supports_web_search"
+                            for-id="d-web-search"
+                        >
+                            <UiSelect
+                                id="d-web-search"
+                                :model-value="draft.supports_web_search === null ? '' : String(draft.supports_web_search)"
+                                :options="[
+                                    { value: '', label: t('ai.models.unknown') },
+                                    { value: 'true', label: t('app.yes') },
+                                    { value: 'false', label: t('app.no') },
+                                ]"
+                                @update:model-value="draft.supports_web_search = $event === '' ? null : $event === 'true'"
+                            />
+                        </UiField>
+                        <UiField
+                            v-if="draft.supports_web_search"
+                            :label="t('ai.models.costSearch')"
+                            :hint="t('ai.models.costSearchHint')"
+                            :error="draftErrors.cost_per_web_search"
+                            for-id="d-cost-search"
+                        >
+                            <UiInput id="d-cost-search" v-model="draft.cost_per_web_search" dir="ltr" inputmode="decimal" />
                         </UiField>
                     </template>
 

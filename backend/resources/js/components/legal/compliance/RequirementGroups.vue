@@ -4,7 +4,8 @@
  * a platform's rules, a policy of its own, guidance.
  *
  * The groups are never added together. A duty of law nobody has assessed and a habit the business
- * set itself are not two halves of one figure, and a share over both would say they were.
+ * set itself are not two halves of one figure, and a share over both would say they were. Nor is
+ * what is asked of one company added to what is asked of another: over several, a group has no count.
  */
 import { computed } from 'vue';
 import DateDue from './DateDue.vue';
@@ -12,6 +13,7 @@ import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { quoted, requirementPlace, said, standingOf, together, toneOf, wordFor } from '../../../lib/compliance.js';
+import { companyOf } from '../../../lib/everyCompany.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 
 const props = defineProps({
@@ -19,7 +21,8 @@ const props = defineProps({
     /** The closed lists of words that came with them. */
     words: { type: Object, required: true },
     workspace: { type: String, required: true },
-    entity: { type: Number, required: true },
+    /** The one company they are asked of. Over several each row names its own. */
+    entity: { type: Number, default: null },
     /** Module names by key, where the rows come from several modules. */
     modules: { type: Object, default: null },
     /** How many of each group stand where, as the server counts them, when the rows are only some of the group. */
@@ -72,7 +75,7 @@ function origin(row) {
     <details v-for="group in groups" :key="group.value" class="group" :open="open">
       <summary class="group__head">
         <span class="group__name">{{ said(group, locale) }}</span>
-        <span class="group__counts">
+        <span v-if="entity !== null" class="group__counts">
           <span v-if="group.owed > 0" class="group__share">{{ isolateFigures(t('legal.compliance.requirement.metOf', { met: count(group.met), of: count(group.owed) })) }}</span>
           <span v-for="one in group.counts" :key="one.value" class="group__count">{{ isolateFigures(t('legal.compliance.countOf', { what: wordFor(words.statuses, one.value, locale), n: count(one.n) })) }}</span>
         </span>
@@ -81,8 +84,9 @@ function origin(row) {
       <ul class="rows">
         <li v-for="row in group.rows" :key="row.id" class="row" :class="{ 'row--ended': row.retired_at !== null }">
           <div class="row__what">
-            <router-link :to="requirementPlace(workspace, row.module, row.id, entity)" class="row__title"><bdi>{{ said(row, locale, 'title') }}</bdi></router-link>
+            <router-link :to="requirementPlace(workspace, row.module, row.id, entity ?? row.legal_entity_id)" class="row__title"><bdi>{{ said(row, locale, 'title') }}</bdi></router-link>
             <p class="row__from">
+              <bdi v-if="entity === null" class="row__company">{{ companyOf(row, locale) }}</bdi>
               <bdi v-if="modules">{{ modules[row.module] }}</bdi>
               <span>{{ origin(row) }}</span>
               <bdi v-if="row.jurisdiction">{{ said(row.jurisdiction, locale, 'name') }}</bdi>
@@ -124,6 +128,7 @@ function origin(row) {
 .row__title { font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); text-decoration: none; }
 .row__title:hover { text-decoration: underline; }
 .row__from { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.row__company { font-weight: 600; color: var(--text); }
 .row__why { margin: 4px 0 0; max-width: 44rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .row__owner { font-size: 13px; color: var(--text-muted); }
 .row--ended .row__title { font-weight: 500; color: var(--text-muted); }

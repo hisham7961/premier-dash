@@ -1,5 +1,5 @@
-/// One risk: what it could cost and by when it must be answered, the evidence it rests on, what is
-/// being done, and whether it is over.
+/// One risk: what it could cost and by when it must be answered, what an authority decided about it,
+/// the evidence it rests on, what is being done, and whether it is over.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -18,12 +18,18 @@ import 'act_sheet.dart';
 import 'case_acts.dart';
 import 'case_screen.dart';
 import 'duty_pieces.dart' show MissingPieces, linkerOf;
+import 'fine_acts.dart';
+import 'fine_pieces.dart';
+import 'form_asks.dart' show Choice;
 import 'legal_rates.dart';
 import 'paper_pieces.dart';
 import 'record_trail.dart';
 import 'risk_acts.dart';
+import 'risk_evidence.dart';
+import 'risk_form.dart';
 import 'risk_rule.dart';
 import 'risk_words.dart';
+import 'tax_pieces.dart' show AmountLine, settled;
 import 'work_pieces.dart';
 
 class RiskScreen extends StatelessWidget {
@@ -60,10 +66,12 @@ class RiskScreen extends StatelessWidget {
       next: (context, risk, _) => _next(strings, risk),
       regions: (context, risk, people) => [
         _head(context, strings, risk),
-        _cost(context, strings, risk),
+        _cost(context, strings, risk, people),
+        if (decisionsOn(mapOf(risk['fine'])).isNotEmpty)
+          RiskFine(desk: desk, risk: risk, cases: _heardIn(strings, risk)),
         if (rowsOf(risk['cases']) case final cases when cases.isNotEmpty)
           _cases(context, strings, cases),
-        _evidence(context, strings, risk),
+        RiskEvidence(desk: desk, risk: risk),
         BrokenRule(desk: desk, risk: risk),
         if (rowsOf(mapOf(risk['applicability'])['missing']) case final missing
             when missing.isNotEmpty)
@@ -84,7 +92,7 @@ class RiskScreen extends StatelessWidget {
           (
             title: strings('legal.risk.facts'),
             said: strings('legal.risk.independentJudgements'),
-            children: _facts(strings, risk),
+            children: _facts(context, strings, risk),
           ),
           (
             title: strings('legal.frame.history'),
@@ -93,6 +101,7 @@ class RiskScreen extends StatelessWidget {
               RecordTrail(
                 rowsOf(risk['trail']),
                 words: (field, value) => _was(strings, field, value),
+                link: linkerOf(context, desk),
               ),
             ],
           ),
@@ -171,9 +180,10 @@ class RiskScreen extends StatelessWidget {
   }
 
   /// What it costs and what that rests on, by when it must be answered, and who has it.
-  Widget _cost(BuildContext context, Strings strings, Json risk) {
+  Widget _cost(BuildContext context, Strings strings, Json risk, List<Json> people) {
     final small = Theme.of(context).textTheme.bodySmall;
     final penalty = mapOf(risk['penalty']);
+    final fine = mapOf(risk['fine']);
     final sees = risk['exposure_withheld'] == false;
     final priced = penalty['currency'] != null;
     final basis = penalty['basis'];
@@ -192,6 +202,8 @@ class RiskScreen extends StatelessWidget {
         sees &&
         risk['is_closed'] != true &&
         !const {'actual', 'confirmed'}.contains(basis);
+    // Once there is a decision, the next one is recorded beside it.
+    final mayFine = mapOf(fine['may'])['record'] == true && decisionsOn(fine).isEmpty;
 
     return LeadFigure(
       label: priced && penalty['is_imposed'] == true
@@ -203,13 +215,15 @@ class RiskScreen extends StatelessWidget {
           : strings('legal.risk.withheld'),
       answer: [
         if (why != null) ProseText(why, style: small),
-        if (mayEstimate)
+        if (mayEstimate || mayFine)
           ActRow([
-            RecordAct.asking(
-              strings('legal.risk.estimate.title'),
-              () => EstimateSheet(desk: desk, risk: risk, currency: desk.filters.currency ?? ''),
-            ),
-          ]),
+            if (mayEstimate)
+              RecordAct.asking(
+                strings('legal.risk.estimate.title'),
+                () => EstimateSheet(desk: desk, risk: risk, currency: desk.filters.currency ?? ''),
+              ),
+            if (mayFine) FineActs(context, desk).record(id, cases: _heardIn(strings, risk)),
+          ], done: (answer) => settled(context, answer)),
       ],
       scope: [
         Padding(
@@ -233,14 +247,17 @@ class RiskScreen extends StatelessWidget {
               : named(risk['responsible']),
           quiet: risk['responsible'] == null,
         ),
-        if (mapOrNull(risk['financial_impact']) case final other?)
-          FigureRow(
-            start: Text(
-              strings('legal.risk.otherCost'),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            end: MetricText(Metric.from(other['figure'])),
+        if (fine['left'] != null)
+          AmountLine(
+            together(strings, [
+              strings('legal.risk.fine.left'),
+              if (mapOf(fine['standing'])['due_on'] case final due?)
+                strings('legal.risk.fine.by', {'on': isolated(formatsOf(context).date('$due'))}),
+            ]),
+            Metric.from(fine['left']),
           ),
+        if (mapOrNull(risk['financial_impact']) case final other?)
+          AmountLine(strings('legal.risk.otherCost'), Metric.from(other['figure'])),
         if (desk.mayOblige && risk['is_closed'] != true)
           ActRow([
             RecordAct.asking(
@@ -248,10 +265,25 @@ class RiskScreen extends StatelessWidget {
               () => handleRiskSheet(strings, desk, risk),
               quiet: true,
             ),
-          ]),
+            RecordAct.asking(
+              strings('legal.risk.correct'),
+              () => RiskForm(context, desk, people: people).toCorrect(risk),
+              quiet: true,
+            ),
+          ], done: (answer) => settled(context, answer)),
       ],
     );
   }
+
+  /// The cases a fine may have been decided in, each by its title and by where it stands.
+  List<Choice> _heardIn(Strings strings, Json risk) => [
+    for (final one in rowsOf(risk['cases']))
+      (
+        '${one['id']}',
+        caseName(strings, one),
+        '${caseKind(strings, one)}: ${strings('legal.risk.caseStage.${one['stage']}')}',
+      ),
+  ];
 
   Widget _cases(BuildContext context, Strings strings, List<Json> cases) {
     final theme = Theme.of(context);
@@ -282,51 +314,6 @@ class RiskScreen extends StatelessWidget {
             ],
           ),
       ],
-    );
-  }
-
-  Widget _evidence(BuildContext context, Strings strings, Json risk) {
-    final theme = Theme.of(context);
-    final formats = formatsOf(context);
-    final evidence = rowsOf(risk['evidence']);
-    final acts = [
-      if (desk.mayOblige && risk['is_closed'] != true)
-        RecordAct.asking(
-          strings('legal.risk.evidence.add'),
-          () => evidenceSheet(strings, desk, risk),
-        ),
-    ];
-
-    return Panel(
-      title: strings('legal.risk.evidence.title'),
-      note: evidence.isEmpty ? strings('legal.risk.evidence.none') : null,
-      rows: [
-        for (final item in evidence)
-          PanelRow(
-            children: [
-              Text(
-                item['reference'] == null
-                    ? strings('legal.risk.withheld')
-                    : isolated('${item['reference']}'),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              if (item['description'] != null)
-                Text(written('${item['description']}'), style: theme.textTheme.bodyMedium),
-              Text(
-                together(strings, [
-                  strings('legal.risk.evidenceKind.${item['kind']}'),
-                  isolated(formats.date('${item['recorded_at'] ?? ''}')),
-                ]),
-                style: theme.textTheme.bodySmall,
-              ),
-              Text(
-                strings('legal.risk.source.${item['provenance']}'),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ),
-      ],
-      foot: acts.isEmpty ? null : ActRow(acts),
     );
   }
 
@@ -395,6 +382,8 @@ class RiskScreen extends StatelessWidget {
               ProseText(strings('legal.risk.closingWords.moved.$moved'), style: small),
             if (closure['you_asked'] == true && closure['state'] == 'waiting')
               ProseText(strings('legal.risk.closingWords.yours'), style: small),
+            if (closure['you_lowered_it'] == true && desk.mayOblige)
+              ProseText(strings('legal.risk.closingWords.youLowered'), style: small),
             if (missing.isNotEmpty)
               ProseText(
                 strings('legal.risk.closingWords.missing', {'documents': formats.list(missing)}),
@@ -420,9 +409,10 @@ class RiskScreen extends StatelessWidget {
     );
   }
 
-  List<Widget> _facts(Strings strings, Json risk) {
+  List<Widget> _facts(BuildContext context, Strings strings, Json risk) {
     final formats = Formats(strings.locale.languageCode);
     final standing = risk['determination'];
+    final duty = mapOrNull(risk['obligation']);
     final needed = [
       for (final kind in listOf(risk['required_closure_documents']))
         strings('legal.risk.evidenceKind.$kind'),
@@ -448,6 +438,12 @@ class RiskScreen extends StatelessWidget {
       ),
       if (risk['determining_document'] case final document?)
         Fact(strings('legal.risk.confirm.document'), isolated('$document')),
+      if (duty != null)
+        LinkText(
+          '${strings('legal.risk.form.duty')}: '
+          '${named(inLanguage(strings, duty['title'], duty['title_ar']) ?? duty['id'])}',
+          onTap: linkerOf(context, desk)('/legal/status/${duty['id']}?entity=${desk.entityId}'),
+        ),
       if (risk['remediation_plan'] case final plan?)
         Fact(strings('legal.risk.form.plan'), written('$plan')),
       if (needed.isNotEmpty) Fact(strings('legal.risk.form.neededToClose'), formats.list(needed)),

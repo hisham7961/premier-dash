@@ -20,8 +20,16 @@ class CompanyRepository {
 
   // ─── What is on record ───
 
-  /// Where the company stands: every part of its record, what each lacks, what its books say.
-  Future<Json> twin() => _data(_api.get('$_company/twin'));
+  /// Where the company stands: every part of its record, what each lacks, what its books say. [on] a
+  /// day that is past, written `2026-03-31`, it is the record as it holds for that day.
+  Future<Json> twin({String? on}) => _data(_api.get('$_company/twin', query: {'as_of': ?on}));
+
+  /// Everything that was written in its record, newest first: what each particular says now and what
+  /// it said before. [subject] narrows it to one part of the record.
+  Future<Json> changes({String subject = '', int page = 1}) => _api.get(
+    '$_company/changes',
+    query: {if (subject.isNotEmpty) 'subject': subject, 'page': '$page', 'per_page': '25'},
+  );
 
   /// Where its books in Odoo show it buying and selling, beside where its record says it does.
   Future<Json> footprint() => _data(_api.get('$_company/footprint'));
@@ -41,13 +49,14 @@ class CompanyRepository {
   Future<Json> registrations() => _api.get('$_company/registrations', query: {'history': '1'});
 
   /// Who owns it, how much of it is accounted for, and who is behind the owners.
-  Future<Json> ownership() => _data(_api.get('$_company/ownership'));
+  Future<Json> ownership({String? on}) =>
+      _data(_api.get('$_company/ownership', query: {'as_of': ?on}));
 
-  Future<Json> capital() => _data(_api.get('$_company/capital'));
+  Future<Json> capital({String? on}) => _data(_api.get('$_company/capital', query: {'as_of': ?on}));
 
   /// Who may sign for it and who acts on its behalf, by a decision on record.
-  Future<List<Json>> authorities() async =>
-      rowsOf((await _api.get('$_company/authorities'))['data']);
+  Future<List<Json>> authorities({String? on}) async =>
+      rowsOf((await _api.get('$_company/authorities', query: {'as_of': ?on}))['data']);
 
   /// Being formed, being closed, and what a bank was asked.
   Future<Json> lifecycle() => _api.get('$_company/lifecycle');
@@ -113,12 +122,26 @@ class CompanyRepository {
   Future<Json> fileNeeds(String holds) => _data(_api.get(_fileOf(holds)));
 
   /// Every row of the file, as the record it would become or with what is wrong with it. Nothing of
-  /// it is kept.
-  Future<Json> lookAtFile(String holds, ChosenFile file) => _upload('${_fileOf(holds)}/look', file);
+  /// it is kept. [columns] is what was said of those whose heading does not tell what they are, by
+  /// the letter above each.
+  Future<Json> lookAtFile(
+    String holds,
+    ChosenFile file, [
+    Map<String, String> columns = const {},
+  ]) => _upload('${_fileOf(holds)}/look', file, _byLetter(columns));
 
-  /// Takes in the file that was looked at. The digest says that it is still the same one.
-  Future<Json> takeFile(String holds, ChosenFile file, String digest) =>
-      _upload(_fileOf(holds), file, {'file_sha256': digest});
+  /// Takes in the file that was looked at, read as it was then. The digest says that it is still the
+  /// same one.
+  Future<Json> takeFile(
+    String holds,
+    ChosenFile file,
+    String digest, [
+    Map<String, String> columns = const {},
+  ]) => _upload(_fileOf(holds), file, {'file_sha256': digest, ..._byLetter(columns)});
+
+  Json _byLetter(Map<String, String> columns) => {
+    for (final MapEntry(key: letter, value: holds) in columns.entries) 'columns[$letter]': holds,
+  };
 
   // ─── Its own books ───
 

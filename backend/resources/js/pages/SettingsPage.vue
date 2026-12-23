@@ -23,6 +23,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDateTime, formatList } from '../lib/format.js';
+import { inLocale } from '../lib/bilingual.js';
 import { ApiError } from '../api/client.js';
 
 const auth = useAuthStore();
@@ -55,7 +56,7 @@ async function changePassword() {
     try {
         const result = await authApi.changePassword(passwordForm.value);
         passwordForm.value = { current_password: '', password: '', password_confirmation: '' };
-        ui.toast(result.message ?? t('app.saved'), 'success');
+        ui.toast(inLocale(result, 'message', locale.value) || t('app.saved'), 'success');
         await sessions.load();
     } catch (cause) {
         passwordErrors.value = fieldErrors(cause);

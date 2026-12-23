@@ -11,6 +11,7 @@ use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Money\Money;
 use App\Domain\Support\PeriodName;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
@@ -39,6 +40,15 @@ final class ScenarioOutcome
     private const MONTHS_IN = [
         'month' => 1, 'quarter' => 3, 'half_year' => 6, 'year' => 12, 'calendar_year' => 12, 'fiscal_year' => 12,
         'fiscal_quarter' => 3, 'fiscal_half_year' => 6,
+    ];
+
+    /**
+     * Kinds that are not charged for themselves: what they come to in tax is what they change in the
+     * tax on profit. The others come to a duty, a contribution or a tax on what is sold or paid out.
+     */
+    private const TAXED_BY_WHAT_THEY_EARN = [
+        LegalScenarioType::NEW_ENTITY, LegalScenarioType::NEW_BRANCH, LegalScenarioType::NEW_ACTIVITY,
+        LegalScenarioType::STRUCTURE_CHANGE, LegalScenarioType::RELOCATION,
     ];
 
     public function __construct(
@@ -113,6 +123,18 @@ final class ScenarioOutcome
             'costs' => $this->costs->for($run, $form),
             'researched' => $this->costs->worthReading($run),
             'assumptions' => $run->stated(),
+            ...$this->heard($run),
+        ];
+    }
+
+    /**
+     * What the rules asked, what was answered them, and which of them were asked at all.
+     *
+     * @return array<string, mixed>
+     */
+    private function heard(ScenarioRun $run): array
+    {
+        return [
             'answered' => $run->answered(),
             'taken_as' => $run->takenAs(),
             'assumed_answers' => $run->assumed(),
@@ -121,6 +143,85 @@ final class ScenarioOutcome
             'contested_rules' => $run->contested(),
             'rule_versions' => $run->versions(),
         ];
+    }
+
+    /**
+     * The same answer with what the scenario does to sales, to profit and to what is left of it.
+     *
+     * Worked out by a caller that may open the books, and after everything else: it reads the costs
+     * and the charges this answer already holds. What it asked the rules is heard with the rest, so a
+     * question about a rate on profit is put to the author beside one about a licence.
+     *
+     * @param  array<string, mixed>  $outcome  as {@see self::for()} gave it
+     * @param  array<string, mixed>  $effect  as {@see ScenarioEffect::of()} gives it
+     * @return array<string, mixed>
+     */
+    public function withEffect(ScenarioRun $run, array $outcome, array $effect): array
+    {
+        return [
+            ...$outcome,
+            'tax' => $this->taxedOnProfit($run, $outcome['tax'], $effect),
+            ...$this->heard($run),
+            'effect' => $effect,
+        ];
+    }
+
+    /**
+     * What a kind of scenario that is not itself charged comes to in tax: what it changes in the tax
+     * on profit, or what is missing before anybody can say.
+     *
+     * @param  array<string, mixed>  $tax
+     * @param  array<string, mixed>  $effect
+     * @return array<string, mixed>
+     */
+    private function taxedOnProfit(ScenarioRun $run, array $tax, array $effect): array
+    {
+        if (! in_array($run->definition->type, self::TAXED_BY_WHAT_THEY_EARN, true)) {
+            return $tax;
+        }
+
+        $moves = $run->definition->type === LegalScenarioType::RELOCATION;
+        $changes = $moves ? ScenarioEffect::onTheGroup($effect) : ScenarioEffect::onTheCompany($effect);
+        $rules = array_merge(...array_column($effect['parts'], 'rules'));
+
+        return [
+            ...$tax,
+            'liability' => match (true) {
+                $changes !== null => $changes['tax'],
+                $effect['why'] !== null => $effect['why'],
+                $moves => SimulatedBasis::unavailable(
+                    Unavailable::NOTHING_TO_COMPARE,
+                    'Each of the two companies is taxed in its own place, by its own rules. What the move does to the tax of each is listed.',
+                    'تُفرض الضريبة على كل من الشركتين في مكانها وبقواعده. وأثر النقل على ضريبة كلٍّ منهما مذكور.',
+                ),
+                default => SimulatedBasis::unavailable(
+                    Unavailable::NOTHING_TO_COMPARE,
+                    'Each place taxes what is earned there by its own rules. They are listed one by one and not added together.',
+                    'يفرض كل مكان الضريبة على ما يُكسب فيه بقواعده. وهي مذكورة واحدةً واحدة ولا تُجمع.',
+                ),
+            },
+            'trace' => $rules,
+            ...(isset($tax['rates']) ? ['rates' => array_map(static fn (array $rate): array => [
+                ...$rate, 'comes_to' => $rate['comes_to'] ?? self::cameTo($rate, $rules),
+            ], $tax['rates'])] : []),
+        ];
+    }
+
+    /**
+     * What one of the rates listed came to on the profit, where one was worked out.
+     *
+     * @param  array<string, mixed>  $rate
+     * @param  list<array<string, mixed>>  $rules
+     */
+    private static function cameTo(array $rate, array $rules): ?Metric
+    {
+        foreach ($rules as $line) {
+            if ($line['rule_version_id'] === $rate['rule_version_id'] && $line['jurisdiction_id'] === $rate['jurisdiction_id'] && $line['amount'] !== null) {
+                return SimulatedBasis::estimated(Money::of($line['amount'], $line['base_currency']), ['base' => $line['base'], 'rate_percent' => $line['rate_percent']]);
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -218,11 +319,11 @@ final class ScenarioOutcome
             return null;
         }
 
-        [$figure, $why] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
+        [$figure, $why, $there] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
 
         return $figure === null
             ? SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $why[0], $why[1])
-            : $run->over($run->entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''))['after'] ?? null;
+            : $run->over($run->entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''), $there)['after'] ?? null;
     }
 
     /**

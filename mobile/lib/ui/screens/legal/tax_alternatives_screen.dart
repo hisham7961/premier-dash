@@ -171,6 +171,8 @@ class _Alternative extends StatelessWidget {
                   'legal.taxWork.alternatives.${covers['kind']}',
                   (covers['count'] as num).toInt(),
                 ),
+              if (covers?['kind_not_said'] case final num unknown)
+                strings.plural('legal.tax.linesOfNoKind', unknown.toInt()),
               ?_source(context, strings),
             ])
               ProseText(line, style: theme.textTheme.bodyMedium),

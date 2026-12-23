@@ -8,6 +8,7 @@ use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Models\Invoice;
@@ -15,6 +16,7 @@ use App\Models\OdooConnection;
 use App\Models\ReconciliationCheck;
 use App\Models\ReconciliationRun;
 use App\Models\SalesOrder;
+use App\Models\SyncRun;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -142,7 +144,7 @@ final class FinancialReconciler
         $cursor = $run->cursor ?? ['at' => 0, 'units' => []];
         $units = $cursor['units'] ?? [];
         $at = (int) ($cursor['at'] ?? 0);
-        $companies = $this->companies();
+        $companies = self::companiesOf((int) $this->connection->id);
         $reads = 0;
         $done = 0;
 
@@ -167,23 +169,68 @@ final class FinancialReconciler
     }
 
     /**
-     * Write every unit a stopped run never reached, so silence is never read as agreement.
+     * Why a comparison of this account cannot begin now, or null where it can.
+     *
+     * An account whose setup is not done would queue one that fails and stays open, and with it no other
+     * could begin.
+     *
+     * @return array{error: string, message: string, message_ar: string, run?: ReconciliationRun}|null
      */
-    public function abandon(ReconciliationRun $run, string $why): void
+    public static function refusal(OdooConnection $connection): ?array
+    {
+        $open = OdooSetupGuide::blockingSynchronisation($connection);
+        $because = $open === null ? null : OdooSetupGuide::inWords($open['key'], $open['reason'])['reason_text'];
+
+        $running = ReconciliationRun::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('state', ReconciliationRun::RUNNING)
+            ->latest('id')
+            ->first();
+
+        [$error, $said] = match (true) {
+            $because !== null => ['setup_incomplete', 'setup_incomplete'],
+            $running !== null => ['reconciliation_in_progress', 'comparison_running'],
+            SyncRun::active($connection->id) !== null => ['sync_in_progress', 'being_read'],
+            default => [null, null],
+        };
+
+        if ($error === null) {
+            return null;
+        }
+
+        $say = static fn (string $locale): string => (string) trans('odoo.refused.'.$said, [
+            'account' => "\u{2068}{$connection->name}\u{2069}",
+            'reason' => $because[$locale] ?? '',
+        ], $locale);
+
+        return [
+            'error' => $error,
+            'message' => $say('en'),
+            'message_ar' => $say('ar'),
+            ...($error === 'reconciliation_in_progress' ? ['run' => $running] : []),
+        ];
+    }
+
+    /**
+     * Write every unit a stopped run never reached, so silence is never read as agreement.
+     *
+     * @param  string  $why  one of the reasons `ComparisonNote` has words for
+     */
+    public static function abandon(ReconciliationRun $run, string $why, string $state = ReconciliationRun::STOPPED): void
     {
         $cursor = $run->cursor ?? ['at' => 0, 'units' => []];
         $units = array_slice($cursor['units'] ?? [], (int) ($cursor['at'] ?? 0));
-        $companies = $this->companies();
+        $companies = self::companiesOf((int) $run->odoo_connection_id);
 
         foreach ($units as $unit) {
             foreach ($companies as $company) {
-                $this->write($run, $unit, (int) $company->id, null, self::NOT_ATTEMPTED, null, null,
+                self::write($run, $unit, (int) $company->id, null, self::NOT_ATTEMPTED, null, null,
                     [ComparisonNote::with(ComparisonNote::NOT_ATTEMPTED, $why)]);
             }
         }
 
         $run->forceFill([
-            'state' => ReconciliationRun::STOPPED,
+            'state' => $state,
             'note' => $why,
             'finished_at' => CarbonImmutable::now(),
         ])->save();
@@ -534,13 +581,13 @@ final class FinancialReconciler
     private function writeAll(ReconciliationRun $run, array $unit, $companies, string $status, array $reasons): void
     {
         foreach ($companies as $company) {
-            $this->write($run, $unit, (int) $company->id, (string) ($company->currency_code ?? ''),
+            self::write($run, $unit, (int) $company->id, (string) ($company->currency_code ?? ''),
                 $status, null, null, $reasons);
         }
     }
 
     /** @param  array{measure: string, from: string, to: string}  $unit */
-    private function write(
+    private static function write(
         ReconciliationRun $run,
         array $unit,
         int $companyId,
@@ -563,7 +610,7 @@ final class FinancialReconciler
                 'period_start' => $unit['from'],
             ],
             [
-                'odoo_connection_id' => $this->connection->id,
+                'odoo_connection_id' => $run->odoo_connection_id,
                 'period_end' => $unit['to'],
                 'status' => $status,
                 'source_value' => $sourceValue,
@@ -617,10 +664,10 @@ final class FinancialReconciler
     }
 
     /** @return Collection<int, object> */
-    private function companies()
+    private static function companiesOf(int $connectionId)
     {
         return DB::table('companies')
-            ->where('odoo_connection_id', $this->connection->id)
+            ->where('odoo_connection_id', $connectionId)
             ->where('is_active', true)
             ->orderBy('odoo_id')
             ->get(['id', 'odoo_id', 'name', 'currency_code']);

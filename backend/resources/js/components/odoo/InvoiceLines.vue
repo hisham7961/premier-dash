@@ -35,10 +35,18 @@ const lines = useResource(() => admin.syncInvoiceLines(props.connectionId === nu
 const now = computed(() => lines.data.value?.data ?? null);
 const n = (value) => (value === null || value === undefined ? '—' : formatNumber(value, { locale: locale.value }));
 
-const TONES = { done: 'positive', under_way: 'info', read_again: 'warning', allow_the_removal: 'warning', odoo_does_not_say: 'neutral' };
+const TONES = {
+    done: 'positive', under_way: 'info', read_again: 'warning', allow_the_removal: 'warning', odoo_does_not_say: 'neutral',
+    down_payments_not_read: 'warning', down_payments_not_said: 'neutral',
+};
+/* The states another reading of the lines can end. */
+const READING_HELPS = ['read_again', 'allow_the_removal', 'down_payments_not_read'];
+/* The states in which nothing is left to be asked of Odoo. */
+const NOTHING_LEFT = ['done', 'down_payments_not_said'];
 
 const says = computed(() => t(`admin.sync.invoiceLines.says.${now.value.state}`, {
     open: n(now.value.of_no_known_kind + now.value.not_of_the_document),
+    unanswered: n(now.value.no_down_payment_answer),
     held: n(now.value.held),
     refused: n(now.value.last_pass?.refused),
     percent: now.value.percent_allowed_unasked,
@@ -46,13 +54,14 @@ const says = computed(() => t(`admin.sync.invoiceLines.says.${now.value.state}`,
 
 const facts = computed(() => {
     const { last_pass: last, expected } = now.value;
-    const settled = now.value.state === 'done';
+    const settled = NOTHING_LEFT.includes(now.value.state);
 
     return [
         ['held', n(now.value.held)],
         ['known', n(now.value.of_a_known_kind)],
         ['unknown', n(now.value.of_no_known_kind)],
         ['other', n(now.value.not_of_the_document)],
+        ['unanswered', n(now.value.no_down_payment_answer)],
         ['gone', n(now.value.marked_gone)],
         ['lastPass', last === null ? t('admin.sync.never') : formatDateTime(last.finished_at ?? last.started_at, locale.value)],
         ...(settled ? [] : [
@@ -104,7 +113,7 @@ onMounted(() => lines.load());
             />
             <p v-else class="says">{{ t('admin.sync.invoiceLines.moneySame', { documents: n(now.would_go.documents) }) }}</p>
         </template>
-        <p v-if="now.not_asked_for > 0 && now.state !== 'done'" class="says">
+        <p v-if="now.not_asked_for > 0 && !NOTHING_LEFT.includes(now.state)" class="says">
             {{ t('admin.sync.invoiceLines.archived', { n: n(now.not_asked_for) }) }}
         </p>
 
@@ -115,11 +124,11 @@ onMounted(() => lines.load());
             </div>
         </dl>
 
-        <div v-if="canRun && ['read_again', 'allow_the_removal'].includes(now.state)" class="act">
+        <div v-if="canRun && READING_HELPS.includes(now.state)" class="act">
             <UiButton v-if="now.state === 'allow_the_removal'" variant="primary" size="sm" :disabled="busy" @click="allow">
                 {{ t('admin.sync.invoiceLines.allow', { n: n(now.last_pass.refused) }) }}
             </UiButton>
-            <UiButton :variant="now.state === 'read_again' ? 'primary' : 'secondary'" size="sm" :disabled="busy" @click="readAgain">
+            <UiButton :variant="now.state === 'allow_the_removal' ? 'secondary' : 'primary'" size="sm" :disabled="busy" @click="readAgain">
                 {{ t('admin.sync.invoiceLines.readAgain') }}
             </UiButton>
         </div>

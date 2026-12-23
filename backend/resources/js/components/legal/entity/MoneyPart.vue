@@ -39,7 +39,7 @@ const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).m
   <FactSection kind="bank_account" />
   <BankRequests />
   <FactSection kind="accounting_source" />
-  <MonthsSection v-if="may.money" />
+  <MonthsSection v-if="may.entries" />
   <BooksSection v-if="may.money" />
 </template>
 

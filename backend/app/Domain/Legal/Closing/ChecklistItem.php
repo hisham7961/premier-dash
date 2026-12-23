@@ -32,11 +32,23 @@ namespace App\Domain\Legal\Closing;
  * evidence is outside this platform — a bank statement, a stock sheet, a signed confirmation — and
  * a structured field would imply Premier can verify it. §12's own closing sentence is about naming
  * the data the chartered accountant will need; this is where each item names its own.
+ *
+ * ## `check` is the ledger check that asks about the same thing
+ *
+ * A person says a step was done and a check says what the books show. Where both speak of one thing
+ * the step names the check, and while something it found stands open the step cannot be recorded: two
+ * answers to one question would otherwise stand on one page.
+ *
+ * ## Books that are a company's own
+ *
+ * Where the books are a company's own and not on Odoo, a sentence that speaks of Odoo would ask for what
+ * is not there. Such an item carries a second one for those books, and the step is the same.
  */
 final readonly class ChecklistItem
 {
     /**
      * @param  list<string>  $scopes  the closing scopes this item appears in
+     * @param  ?string  $check  the key of the ledger check that asks about the same thing
      */
     public function __construct(
         public string $key,
@@ -47,6 +59,9 @@ final readonly class ChecklistItem
         public string $responsibility,
         public bool $blocking,
         public array $scopes,
+        public ?string $check = null,
+        private ?string $evidenceOfOwnBooks = null,
+        private ?string $evidenceOfOwnBooksAr = null,
     ) {}
 
     public function appliesTo(string $scope): bool
@@ -59,18 +74,20 @@ final readonly class ChecklistItem
      * handset and the web both render from one payload and a locale-selected label would make the
      * API answer depend on a header.
      *
+     * @param  bool  $ownBooks  whether the books are a company's own and not on Odoo
      * @return array<string, mixed>
      */
-    public function toArray(): array
+    public function toArray(bool $ownBooks = false): array
     {
         return [
             'key' => $this->key,
             'label' => $this->label,
             'label_ar' => $this->labelAr,
-            'evidence' => $this->evidence,
-            'evidence_ar' => $this->evidenceAr,
+            'evidence' => $ownBooks ? $this->evidenceOfOwnBooks ?? $this->evidence : $this->evidence,
+            'evidence_ar' => $ownBooks ? $this->evidenceOfOwnBooksAr ?? $this->evidenceAr : $this->evidenceAr,
             'responsibility' => $this->responsibility,
             'blocking' => $this->blocking,
+            'check' => $this->check,
         ];
     }
 }

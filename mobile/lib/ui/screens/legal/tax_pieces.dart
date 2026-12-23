@@ -20,11 +20,11 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'each_company.dart' show deskOf;
 import 'filing_pieces.dart' show BookChoice, bookInUse, withoutBooks;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
-import 'paper_pieces.dart';
 import 'register_at_rest.dart';
 
 /// Whose tax a page reads and what its reader may do about it.
@@ -35,8 +35,8 @@ class TaxDesk {
   final FiltersController filters;
   final LegalSubject subject;
 
-  late final desk = Desk(auth: auth, filters: filters, entity: subject.entity);
-  late final api = TaxRepository(auth.api, subject.entityId);
+  late final desk = deskOf(subject, auth, filters);
+  late final api = TaxRepository(auth.api, desk.listed);
 
   /// The books the page is about, among those this reader has. Null where none stands behind the
   /// entity.

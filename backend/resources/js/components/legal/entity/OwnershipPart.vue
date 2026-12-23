@@ -12,8 +12,8 @@ import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
 import { countryOptions } from '../../../lib/countries.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
-import { amount, nameOf, percentage } from '../../../lib/entityWords.js';
-import { formatDate, formatList } from '../../../lib/format.js';
+import { amount, nameOf, percentage, throughRows } from '../../../lib/entityWords.js';
+import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { nameIn } from '../../../lib/legalRisk.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
@@ -34,14 +34,8 @@ const capital = useAbout((entity, signal) => api.capital(entity, signal));
 const register = computed(() => ownership.data.value?.data ?? null);
 const nobody = computed(() => register.value?.state === 'unknown');
 
-/** Who stands behind an owner that is itself a company. An owner with nobody behind it is on the list already. */
-const through = computed(() => (register.value?.chain ?? []).filter(({ path, ends }) => path.length > 1 || ends !== 'here').map((one, at) => ({
-    key: at,
-    name: one.holder.masked ? t('legal.record.nameWithheld') : one.holder.value.name,
-    share: percentage(one.percentage),
-    by: formatList(one.path.slice(1).map((id) => nameOf(directory.rows.find((row) => row.id === id), locale.value) ?? t('legal.shared.withheld')), locale.value),
-    ends: one.ends,
-})));
+/** Who stands behind an owner that is itself a company. */
+const through = computed(() => throughRows(register.value?.chain, (id) => nameOf(directory.rows.find((row) => row.id === id), locale.value), { t, locale: locale.value }));
 
 const moves = computed(() => (capital.data.value?.data?.withheld ? [] : capital.data.value?.data?.history ?? [])
     .filter(({ record }) => !record.masked)

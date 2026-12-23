@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
+import { goesAway, isOnTop, keepTabInside, standsOver } from '../lib/openDialogs.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -13,28 +14,47 @@ const emit = defineEmits(['close']);
 
 const { t } = useI18n();
 const panel = ref(null);
+const dialog = {};
+let cameFrom = null;
 
+// One press closes one dialog. The one above is already gone when the next one hears of the same press.
 function onKeydown(event) {
-    if (event.key === 'Escape' && props.open) emit('close');
+    if (!props.open || event.defaultPrevented || !isOnTop(dialog)) return;
+
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        emit('close');
+    } else if (panel.value) {
+        keepTabInside(event, panel.value);
+    }
 }
 
-onMounted(() => document.addEventListener('keydown', onKeydown));
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
+// The keyboard goes into the dialog when it opens, so that nobody is left behind it, unless a field
+// inside asked for it already. When it closes the keyboard is back where it was.
+async function enter() {
+    cameFrom = document.activeElement;
+    standsOver(dialog);
+    document.body.style.overflow = 'hidden';
 
-// Focus moves into the dialog when it opens, so keyboard users are not left behind it.
-watch(
-    () => props.open,
-    async (isOpen) => {
-        document.body.style.overflow = isOpen ? 'hidden' : '';
-        if (isOpen) {
-            await nextTick();
-            panel.value?.focus();
-        }
-    },
-    { immediate: props.open },
-);
+    await nextTick();
+    if (panel.value && !panel.value.contains(document.activeElement)) panel.value.focus();
+}
+
+function leave() {
+    document.body.style.overflow = goesAway(dialog) ? 'hidden' : '';
+    if (cameFrom?.isConnected) cameFrom.focus();
+    cameFrom = null;
+}
+
+watch(() => props.open, (isOpen) => (isOpen ? enter() : leave()));
+
+onMounted(() => {
+    document.addEventListener('keydown', onKeydown);
+    if (props.open) enter();
+});
 onBeforeUnmount(() => {
-    document.body.style.overflow = '';
+    document.removeEventListener('keydown', onKeydown);
+    leave();
 });
 </script>
 

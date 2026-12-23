@@ -99,7 +99,7 @@ final class ClosingPackageTest extends TestCase
         self::assertSame(['number' => 1, 'stands' => true], $manifest['version']);
         self::assertSame(
             ['contents', 'checklist', 'ledger-checks', 'data-asked-for', 'trial-balance', 'balance-sheet', 'profit-and-loss',
-                'cash-flow-statement', 'bank-and-cash', 'tax', 'tax-working-paper', 'rules-in-force', 'how-the-tax-was-worked-out',
+                'cash-flow-statement', 'bank-and-cash', 'bank-statements', 'tax', 'tax-working-paper', 'rules-in-force', 'how-the-tax-was-worked-out',
                 'how-each-figure-is-measured', 'documents', 'reviews-and-approvals', 'record-references'],
             array_map(static fn (array $file): string => substr($file['name'], 3, -4), $manifest['files']),
         );
@@ -110,13 +110,13 @@ final class ClosingPackageTest extends TestCase
 
         // The statement in it is the statement the platform prints, to the last nought.
         self::assertStringContainsString('9000.000', $files['06-balance-sheet.csv']);
-        self::assertStringContainsString('Final approval', $files['16-reviews-and-approvals.csv']);
+        self::assertStringContainsString('Final approval', $files['17-reviews-and-approvals.csv']);
 
         // The ledger's own figures are defined as the ledger's, not as the orders metric of the same name.
-        self::assertStringContainsString('Debits less credits on cost-of-revenue accounts.', $files['14-how-each-figure-is-measured.csv']);
+        self::assertStringContainsString('Debits less credits on cost-of-revenue accounts.', $files['15-how-each-figure-is-measured.csv']);
         // And a table with nothing in it says what that means.
         self::assertStringContainsString('Nothing was recorded as missing.', $files['04-data-asked-for.csv']);
-        self::assertStringContainsString('No document is attached to this close.', $files['15-documents.csv']);
+        self::assertStringContainsString('No document is attached to this close.', $files['16-documents.csv']);
     }
 
     /** One entry for each posted entry and each tax line, by the number it has in Odoo. */
@@ -128,7 +128,7 @@ final class ClosingPackageTest extends TestCase
 
         $named = [];
 
-        foreach (self::table($files['17-record-references.csv']) as [$model, $record]) {
+        foreach (self::table($files['18-record-references.csv']) as [$model, $record]) {
             $named[$model][] = (int) $record;
         }
 
@@ -171,7 +171,7 @@ final class ClosingPackageTest extends TestCase
         }
 
         self::assertStringContainsString((string) ArtifactClass::describe(ArtifactClass::ACCOUNTING_STATEMENT)['en'], $files['06-balance-sheet.csv']);
-        self::assertStringContainsString((string) ArtifactClass::describe(ArtifactClass::WORKPAPER)['en'], $files['11-tax-working-paper.csv']);
+        self::assertStringContainsString((string) ArtifactClass::describe(ArtifactClass::WORKPAPER)['en'], $files['12-tax-working-paper.csv']);
     }
 
     #[Test]
@@ -342,11 +342,11 @@ final class ClosingPackageTest extends TestCase
         $files = $this->opened($this->make($id, 'audit_package'));
 
         self::assertStringContainsString("'=HYPERLINK", $files['02-checklist.csv']);
-        self::assertStringContainsString('statement.csv', $files['15-documents.csv']);
-        self::assertStringContainsString('Name withheld', $files['15-documents.csv']);
+        self::assertStringContainsString('statement.csv', $files['16-documents.csv']);
+        self::assertStringContainsString('Name withheld', $files['16-documents.csv']);
         self::assertStringNotContainsString('private-letter', implode("\n", $files));
         // A file that a scan set aside supports nothing: nobody can have read it.
-        self::assertSame(1, preg_match('/count\.csv,"?Nothing: a malware scan set it aside/', $files['15-documents.csv']));
+        self::assertSame(1, preg_match('/count\.csv,"?Nothing: a malware scan set it aside/', $files['16-documents.csv']));
     }
 
     // ── The annual report ─────────────────────────────────────────────────────────────

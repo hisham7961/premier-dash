@@ -248,6 +248,7 @@ final class ReportExecutor
                     static fn (ReportColumn $c): ?string => $c->sortsAs(),
                     $columns,
                 ))),
+                'remarks' => $shape['remarks'] === null ? [] : ($shape['remarks'])(),
             ],
         ];
     }

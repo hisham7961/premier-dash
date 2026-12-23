@@ -8,8 +8,10 @@
  * not flatten everything else into invisibility.
  */
 import { computed } from 'vue';
+import EstimateMark from './EstimateMark.vue';
 import MoneyText from './MoneyText.vue';
-import { formatNumber } from '../lib/format.js';
+import { formatNumber, quantityDecimals } from '../lib/format.js';
+import { isAvailable } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -19,6 +21,7 @@ const props = defineProps({
     /** Field on each row that holds the label. */
     labelKey: { type: String, default: 'label' },
     secondaryKey: { type: String, default: null },
+    /** Field on each row that holds what is counted beside the figure, as the metric it arrives as. */
     countKey: { type: String, default: null },
     /** Dictionary key for the counted noun beside the figure, e.g. 'sales.orders'. */
     countLabel: { type: String, default: null },
@@ -44,12 +47,11 @@ function share(row) {
 }
 
 function count(row) {
-    if (!props.countKey || !props.countLabel) return null;
-    const value = row[props.countKey];
-    if (value === null || value === undefined) return null;
+    if (!props.countLabel || !isAvailable(row[props.countKey])) return null;
+    const { value } = row[props.countKey];
     // The whole phrase comes from the dictionary: Arabic puts the noun in a different form
     // for one, two, a few and many, so a number with a fixed suffix glued on cannot be right.
-    return tn(props.countLabel, Number(value), { n: formatNumber(value, { locale: locale.value }) });
+    return tn(props.countLabel, Number(value), { n: formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) }) });
 }
 </script>
 
@@ -63,7 +65,10 @@ function count(row) {
                 <span v-if="secondaryKey && row[secondaryKey]" class="bars__secondary mono">{{ row[secondaryKey] }}</span>
             </span>
             <span class="bars__meta">
-                <span v-if="count(row)" class="t-body-sm bars__count num">{{ count(row) }}</span>
+                <span v-if="count(row)" class="t-body-sm bars__count">
+                    <span class="num">{{ count(row) }}</span>
+                    <EstimateMark :metric="row[countKey]" />
+                </span>
                 <span class="bars__value num">
                     <MoneyText :value="row.value" :currency="currency" :decimals="decimals" :show-currency="false" />
                 </span>

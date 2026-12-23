@@ -84,6 +84,209 @@ List<FigureNote> figureNotes(
   ];
 }
 
+/// A figure that stands in rows: its name, what it comes to over all of them where that is known, and
+/// where a row keeps it.
+typedef RowFigure<T> = ({String label, Metric? total, Metric? Function(T row) of});
+
+/// A sentence about figures that stand in rows, and which figures and rows it is about.
+class RowNote {
+  const RowNote({
+    required this.figures,
+    required this.metric,
+    this.text,
+    this.rows = const [],
+    this.more = 0,
+  });
+
+  final List<String> figures;
+
+  /// One of the figures it is about, for the mark beside it.
+  final Metric metric;
+
+  /// Null for rows that are only counted.
+  final String? text;
+
+  /// Empty where it holds for all of them.
+  final List<String> rows;
+
+  /// How many rows it holds for beyond those that are named.
+  final int more;
+}
+
+/// How many reasons are written out for one figure, and how many rows are named beside each.
+const _written = 3;
+
+/// The same for figures that stand in the rows of a ranking or a chart.
+///
+/// A figure whose total is an estimate has one sentence, the total's, because it covers every row.
+/// Where the total says nothing the rows are named, each beside its own reason: "2 of the 7 invoice
+/// lines" is true of one row and of no other. Beyond the first few the rest are counted. [missing]
+/// asks for the figures that are not there as well, for a place that leaves a gap and says no more.
+List<RowNote> rowNotes<T>(
+  List<RowFigure<T>> figures,
+  List<T> rows,
+  Strings strings, {
+  required String Function(T row) nameOf,
+  bool missing = false,
+}) {
+  final notes = <RowNote>[];
+
+  void add(RowNote note) {
+    final twin = notes.indexWhere(
+      (one) => note.text != null && one.text == note.text && one.rows.join() == note.rows.join(),
+    );
+
+    if (twin < 0) {
+      notes.add(note);
+    } else {
+      notes[twin].figures.addAll(note.figures);
+    }
+  }
+
+  String? basis(Metric metric) => metric.isEstimate
+      ? metric.basisText(strings.isArabic, strings.or, strings('metric.estimateNote')) ??
+            strings('metric.estimateNote')
+      : null;
+
+  String? gap(Metric metric) => metric.isAvailable || metric.isRange
+      ? null
+      : metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+            strings('metric.unavailable');
+
+  void collect(RowFigure<T> figure, String? Function(Metric metric) sentence) {
+    final said = <String, (Metric, List<String>)>{};
+
+    for (final row in rows) {
+      final metric = figure.of(row);
+      final text = metric == null ? null : sentence(metric);
+      if (text != null) said.putIfAbsent(text, () => (metric!, [])).$2.add(nameOf(row));
+    }
+
+    for (final MapEntry(key: text, value: (metric, named)) in said.entries.take(_written)) {
+      final all = named.length == rows.length;
+      add(
+        RowNote(
+          figures: [figure.label],
+          metric: metric,
+          text: text,
+          rows: all ? const [] : named.take(_written).toList(),
+          more: all || named.length <= _written ? 0 : named.length - _written,
+        ),
+      );
+    }
+
+    final rest = said.values.skip(_written);
+    if (rest.isNotEmpty) {
+      add(
+        RowNote(
+          figures: [figure.label],
+          metric: rest.first.$1,
+          more: rest.fold(0, (sum, group) => sum + group.$2.length),
+        ),
+      );
+    }
+  }
+
+  for (final figure in figures) {
+    if (figure.total case final total? when total.isEstimate) {
+      add(RowNote(figures: [figure.label], metric: total, text: basis(total)));
+    } else {
+      collect(figure, basis);
+    }
+
+    if (missing) collect(figure, gap);
+  }
+
+  return notes;
+}
+
+/// Beneath a ranking, a chart or a handful of figures: which of them are estimates and what they rest
+/// on, and which are not there where nothing above says so.
+class RowNotes<T> extends StatelessWidget {
+  const RowNotes({
+    super.key,
+    required this.figures,
+    required this.rows,
+    required this.nameOf,
+    this.missing = false,
+    this.style,
+  });
+
+  final List<RowFigure<T>> figures;
+  final List<T> rows;
+  final String Function(T row) nameOf;
+  final bool missing;
+  final TextStyle? style;
+
+  /// For figures that stand on their own and in no rows.
+  static RowNotes<void> single(List<(String label, Metric metric)> figures, {Key? key}) => RowNotes(
+    key: key,
+    figures: [
+      for (final (label, metric) in figures) (label: label, total: null, of: (_) => metric),
+    ],
+    rows: const [null],
+    nameOf: (_) => '',
+    missing: true,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final colors = PremierColors.of(context);
+    final small = style ?? Theme.of(context).textTheme.bodySmall;
+    final saidAlready = SupposedFigures.areOver(context);
+    final notes = rowNotes(
+      figures,
+      rows,
+      strings,
+      nameOf: nameOf,
+      missing: missing,
+    ).where((note) => !saidAlready || !note.metric.isEstimate);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final note in notes) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                formats.list(note.figures),
+                style: small?.copyWith(color: colors.text, fontWeight: FontWeight.w600),
+              ),
+              if (_where(strings, formats, note) case final where?) Text('($where)', style: small),
+              if (note.metric.isEstimate)
+                Text(
+                  '≈ ${strings('metric.estimate')}',
+                  style: small?.copyWith(color: colors.warning),
+                ),
+            ],
+          ),
+          if (note.text case final text?) ProseText(text, style: small),
+        ],
+      ],
+    );
+  }
+
+  /// The rows it is about: their names, the count of the others, or nothing where it is all of them.
+  static String? _where(Strings strings, Formats formats, RowNote note) {
+    if (note.rows.isEmpty) {
+      return note.more == 0 ? null : strings.plural('metric.moreRows', note.more);
+    }
+
+    return formats.list([
+      for (final name in note.rows) isolated(name),
+      if (note.more > 0) strings('metric.andMore', {'n': _counted(strings, formats, note.more)}),
+    ]);
+  }
+
+  static String _counted(Strings strings, Formats formats, int number) =>
+      strings.isArabic ? isolated(formats.count(number)) : formats.count(number);
+}
+
 /// The figure a page is about, set large, with what it covers beneath it.
 class LeadFigure extends StatelessWidget {
   const LeadFigure({

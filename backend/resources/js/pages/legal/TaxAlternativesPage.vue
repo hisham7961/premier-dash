@@ -59,6 +59,7 @@ const rows = computed(() => found.value.alternatives.map((one) => {
             [said(one, 'tax_label'), said(one.place, 'name'), one.treatment && said(one.treatment, 'label')].filter(Boolean).join(comma.value),
             one.scope,
             one.covers && tn(`legal.taxWork.alternatives.${one.covers.kind}`, one.covers.count, { n: formatNumber(one.covers.count, { locale: locale.value }) }),
+            one.covers?.kind_not_said > 0 && tn('legal.tax.linesOfNoKind', one.covers.kind_not_said, { n: formatNumber(one.covers.kind_not_said, { locale: locale.value }) }),
             source(one),
         ].filter(Boolean),
         standing: said(one, 'standing_label'),

@@ -19,6 +19,7 @@ use App\Domain\Legal\Modules\Records\RecordFindings;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
+use App\Domain\Legal\Modules\Records\RegisterCounts;
 use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkAbout;
@@ -65,16 +66,27 @@ class ComplianceRegisterController extends Controller
         return response()->json(['data' => $rows, 'meta' => ['legal_entity_id' => (int) $entity->id] + $meta]);
     }
 
-    /** What is on these registers for every company that was asked about. */
+    /**
+     * What is on these registers for every company that was asked about. A module that is named is
+     * described with it, because no page of one company does that here.
+     */
     public function across(Request $request, ListAcross $lists): JsonResponse
     {
-        return $lists->over($request, function (array $companies, int $off) use ($request): JsonResponse {
+        $named = $request->input('module');
+        $module = is_string($named) ? ComplianceModuleRegistry::get($named) : null;
+        abort_unless($module === null || $this->mayRead($module, $this->reader($request)), 403);
+
+        return $lists->over($request, function (array $companies, int $off) use ($request, $module): JsonResponse {
             [$rows, $meta, $counted] = $this->register($request, $companies);
 
             return response()->json([
                 'data' => ListAcross::naming($companies, $rows),
                 'meta' => [
-                    ...array_intersect_key($meta, array_flip(['names_no_place', 'names_no_activity', 'may_read_people', 'may_read_money'])),
+                    ...($module === null ? [] : [
+                        'module' => array_intersect_key($module->toArray(), array_flip(['key', 'label', 'label_ar', 'about', 'about_ar', 'serves_every_entity', 'record_kinds'])),
+                        'registers' => array_values(array_map(static fn (RecordKind $kind): array => $kind->toArray(), $module->kinds())),
+                    ]),
+                    ...array_intersect_key($meta, array_flip(['may_read_people', 'may_read_money'])),
                     ...ListAcross::pages($meta['total'], $meta['page'], $meta['per_page']),
                     ...ListAcross::about(ListAcross::counting($companies, $counted), $off),
                 ],
@@ -86,7 +98,7 @@ class ComplianceRegisterController extends Controller
      * One page of what is on the registers of these companies, each line judged by its own company's day.
      *
      * @param  list<LegalEntity>  $companies
-     * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>, 2: array<int, array{live: int, ended: int, expired: int}>} the lines, what holds for them all, and what was counted for each company
+     * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>, 2: array<int, array{live: int, ended: int, expired: int, names_no_place: int, names_no_activity: int, on_file: object}>} the lines, what holds for them all, and what was counted for each company
      */
     private function register(Request $request, array $companies): array
     {
@@ -145,17 +157,13 @@ class ComplianceRegisterController extends Controller
             ->paginate((int) ($data['per_page'] ?? 50));
 
         $clock = new EntityClock;
+        $counts = new RegisterCounts($registers, $scope, (bool) $place, (bool) $activity);
         [$today, $counted] = [[], []];
 
         foreach ($companies as $company) {
             $id = (int) $company->id;
             $today[$id] = $clock->today($company);
-            $its = fn (): Builder => (clone $scope)->where('legal_entity_id', $id);
-            $counted[$id] = [
-                'live' => $its()->live()->count(),
-                'ended' => $its()->whereNotIn('status', Words::LIVE)->count(),
-                'expired' => $its()->live()->whereDate('ends_on', '<', $today[$id]->toDateString())->count(),
-            ];
+            $counted[$id] = $counts->of($id, $today[$id]->toDateString());
         }
 
         $unread = $this->readings->waitingIn(array_filter(
@@ -178,10 +186,7 @@ class ComplianceRegisterController extends Controller
                 'per_page' => $page->perPage(),
                 'pages' => $page->lastPage(),
                 // Of the one company the list is of.
-                ...(count($companies) === 1 ? $counted[(int) $companies[0]->id] : []),
-                // Left out by a country or an activity because nobody wrote one on them, and so not ruled out by it.
-                'names_no_place' => $place === null ? 0 : (clone $registers)->live()->whereNull('jurisdiction_id')->count(),
-                'names_no_activity' => $activity === null ? 0 : (clone $registers)->live()->whereNull('activity_code')->count(),
+                ...(count($companies) === 1 ? array_diff_key($counted[(int) $companies[0]->id], ['on_file' => true]) : []),
                 'may_read_people' => $disclosure->people,
                 'may_read_money' => $disclosure->money,
             ],
@@ -242,10 +247,11 @@ class ComplianceRegisterController extends Controller
 
         // A paper that may name somebody is shown by its number to whoever may not read the name.
         $mention = $this->papers->mentions([$document], $reader)[0] ?? null;
-        $people = RecordDisclosure::visibleTo($reader)->people;
+        $may = RecordDisclosure::visibleTo($reader);
+        $people = $may->people;
         $first = [
             'legal_document_id' => (int) $document->id,
-            'fields' => $people ? $this->readings->toBeginWith($document, $kind, $people) : [],
+            'fields' => $people ? $this->readings->toBeginWith($document, $kind, $may) : [],
         ];
 
         return response()->json(['data' => [
@@ -429,7 +435,7 @@ class ComplianceRegisterController extends Controller
                 'under_it' => $children->map(static fn (ComplianceRecord $child): array => $records->line($child))->values()->all(),
                 'requirements' => $about->map(static fn (ComplianceRequirement $row): array => $requirements->line($row))->values()->all(),
                 'notices' => $drafts->map(static fn (ComplianceNotice $notice): array => $notices->payload($notice))->values()->all(),
-                'from_its_paper' => $this->fromItsPaper($record, $records->people),
+                'from_its_paper' => $this->fromItsPaper($record, $records),
                 'may' => $this->openMoves($record),
                 // Who was asked to review it, by when, and whether they did.
                 'work' => WorkAbout::of($record, $reader),
@@ -450,11 +456,12 @@ class ComplianceRegisterController extends Controller
      * What was read in the paper this entry rests on, beside what the entry says.
      *
      * The words of a paper, and what was read out of them, are for whoever may read the names in
-     * them. Anybody else is told how much waits, and not what.
+     * them, and an amount for whoever may see the money as well. Anybody else is told how much waits,
+     * and not what.
      *
      * @return array<string, mixed>|null
      */
-    private function fromItsPaper(ComplianceRecord $record, bool $people): ?array
+    private function fromItsPaper(ComplianceRecord $record, RecordDisclosure $may): ?array
     {
         $kind = $record->definition();
 
@@ -464,12 +471,14 @@ class ComplianceRegisterController extends Controller
         }
 
         $readings = $this->readings->of($record);
+        $shown = array_filter($readings, static fn (PaperReading $one): bool => $may->people && (! $one->money || $may->moneyInPapers));
 
         return [
             'read' => $this->readings->wereRead($record),
-            'withheld' => ! $people,
+            'withheld' => ! $may->people,
+            'amounts_withheld' => $may->people ? count($readings) - count($shown) : 0,
             'waiting' => PaperReadings::waiting($readings),
-            'readings' => $people ? array_map(static fn (PaperReading $one): array => $one->toArray($kind), $readings) : [],
+            'readings' => array_values(array_map(static fn (PaperReading $one): array => $one->toArray($kind), $shown)),
         ];
     }
 

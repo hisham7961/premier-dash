@@ -350,6 +350,27 @@ async function upload(chosen) {
     uploading.value = false;
 }
 
+/** The malware scan found something in it or has not looked at it yet, so it opens for nobody. */
+const isShut = (file) => file.state === 'quarantined' || (file.state === 'waiting' && file.failure !== 'reading_queued');
+
+/*
+ * A file nothing has read yet is asked about until it has been, so that it can be ticked without
+ * leaving the page. The question is asked again only after an answer: one that fails ends it.
+ */
+const ASK_AGAIN_MS = 15000;
+let askingAgain = null;
+
+watch([files, current], () => {
+    clearTimeout(askingAgain);
+    if (current.value && files.value.some(({ state }) => state === 'waiting')) askingAgain = setTimeout(readFilesAgain, ASK_AGAIN_MS);
+});
+
+async function readFilesAgain() {
+    const id = current.value?.id;
+    const body = await api.show(id).catch(() => null);
+    if (body && current.value?.id === id) files.value = body.data.attachments ?? [];
+}
+
 async function detach(file) {
     if (!window.confirm(t('assistant.removeFileAsk', { name: file.name }))) return;
 
@@ -577,6 +598,7 @@ onMounted(async () => {
  * listened to when they are not.
  */
 onUnmounted(() => {
+    clearTimeout(askingAgain);
     stopSpeaking();
     recorder.value?.cancel();
 });
@@ -693,8 +715,8 @@ watch(locale, loadStatus);
 
                     Each row says what happened to its file in a sentence, not in a colour. A
                     scan that could not be read is not a file with a warning icon on it — it is
-                    a file that says Premier has no text recognition, so nothing in it was
-                    read. A reader not told that will assume the answer covers the invoice.
+                    a file that says so, and says why. A reader not told that will assume the
+                    answer covers the invoice.
 
                     The control is an ordinary checkbox: which files this question is about is
                     a choice, it has to be keyboard-reachable and announced, and a checkbox is
@@ -733,7 +755,7 @@ watch(locale, loadStatus);
                                 <span class="file__meta">{{ fileRead(file) }}</span>
 
                                 <span v-if="file.state !== 'withheld'" class="file__actions">
-                                    <button type="button" class="file__action" @click="download(file)">
+                                    <button v-if="!isShut(file)" type="button" class="file__action" @click="download(file)">
                                         {{ t('assistant.fileDownload') }}
                                     </button>
                                     <button type="button" class="file__action" @click="detach(file)">

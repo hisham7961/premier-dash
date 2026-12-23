@@ -101,8 +101,8 @@ use Illuminate\Support\Facades\RateLimiter;
 
 $options = [
     'database' => 'premier_bench',
-    // A few by default, so that a pass over a small database is over in a minute. A published one asks for 15.
-    'runs' => 5,
+    // The fewest it takes, so that a pass over a small database is over in about a minute. A published one asks for 15.
+    'runs' => 3,
     'user' => 1,
     // `business` is what V2 and V3 measured, `legal` what `legal-cases.php` asks, `all` both.
     'part' => 'all',

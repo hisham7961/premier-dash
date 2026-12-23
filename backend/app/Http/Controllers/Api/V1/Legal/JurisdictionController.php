@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\DependentsInReach;
+use App\Domain\Legal\Fetch\Search\SourceFinds;
 use App\Domain\Legal\JurisdictionRegistry;
 use App\Domain\Legal\JurisdictionRetention;
 use App\Domain\Legal\Monitoring\ReEvaluation;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\LegalSourceFind;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -314,7 +316,7 @@ class JurisdictionController extends Controller
         ]);
     }
 
-    public function storeAuthority(Request $request, int $jurisdiction): JsonResponse
+    public function storeAuthority(Request $request, SourceFinds $finds, int $jurisdiction): JsonResponse
     {
         if (Jurisdiction::query()->whereKey($jurisdiction)->doesntExist()) {
             return response()->json(['message' => __('legal.jurisdiction_not_found')], 404);
@@ -329,21 +331,27 @@ class JurisdictionController extends Controller
             'notes' => ['nullable', 'string', 'max:4000'],
             'legal_source_version_id' => ['nullable', 'integer'],
             'source_locator' => ['nullable', 'string', 'max:255'],
+            // The body a search brought up, where this is entered from one.
+            'found' => ['nullable', 'integer'],
         ]);
 
-        [$row, $problems] = $this->registry->createAuthority(
-            $data + ['jurisdiction_id' => $jurisdiction],
+        [$row, $problems] = $finds->takeUp(
+            $request->integer('found') ?: null,
+            LegalSourceFind::AUTHORITY,
+            $jurisdiction,
             $request->user(),
+            fn (): array => $this->registry->createAuthority($data + ['jurisdiction_id' => $jurisdiction], $request->user()),
         );
 
         if ($row === null) {
-            return Refusal::because($problems, 'legal_rules');
+            return Refusal::because($problems, 'legal_rules', $problems === [SourceFinds::UNKNOWN] ? 404 : 422);
         }
 
         $this->audit->log('legal.authority.created', $row, [], [
             'jurisdiction_id' => $jurisdiction,
             'code' => $row->code,
             'kind' => $row->kind,
+            ...($row->legal_source_find_id === null ? [] : ['found_by_search' => (int) $row->legal_source_find_id]),
         ], $request->user());
 
         return response()->json(['data' => $this->presentAuthority($row->fresh())], 201);

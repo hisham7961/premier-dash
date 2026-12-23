@@ -674,6 +674,10 @@ Map<String, Object> recordOf({
       'data': timeline,
       'meta': {'total': 0, 'shown': 0},
     },
+    '$at/changes': const {
+      'data': <Json>[],
+      'meta': {'total': 0, 'current_page': 1, 'per_page': 25, 'last_page': 1, 'subjects': <Json>[]},
+    },
     '/legal/onboarding': enteringOf(),
     '/legal/tasks/people': const {'data': <Json>[]},
     '$at/documents': const {'data': <Json>[]},

@@ -23,6 +23,7 @@ use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\KeptOverOneBook;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -358,10 +359,15 @@ final class ClosingWorkspaceTest extends TestCase
                 );
             }
 
-            $company = collect(Schema::getColumns($table))->firstWhere('name', 'company_id');
-            self::assertNotNull($company, $table.' has no company');
-            self::assertFalse($company['nullable'], $table.' may be written without a company');
-            self::assertContains(CompanyScoped::class, class_uses_recursive($models[$table] ?? ''), $table.' is read without its company');
+            // A company's, or the own books of an entity that has none, and the database refuses a row of neither.
+            self::assertTrue(Schema::hasColumns($table, ['company_id', 'legal_entity_id']), $table.' cannot say whose books it is of');
+            self::assertSame(1, DB::table('pg_constraint')->whereRaw('conrelid = ?::regclass', [$table])
+                ->whereRaw("pg_get_constraintdef(oid) = 'CHECK ((num_nonnulls(company_id, legal_entity_id) = 1))'")->count(), $table.' may be written without either');
+            self::assertSame(
+                [CompanyScoped::class, KeptOverOneBook::class],
+                array_values(array_intersect([CompanyScoped::class, KeptOverOneBook::class], class_uses_recursive($models[$table] ?? ''))),
+                $table.' is read without its books',
+            );
         }
     }
 

@@ -216,13 +216,14 @@ class PaperFile extends PaperPart {
     final reading = rowsOf(paper['readings']).firstOrNull;
     final reader = reading?['recogniser'] ?? reading?['reader'];
     final same = rowsOf(paper['same_file_as']);
-    final quarantined = paper['scan_state'] == 'quarantined';
+    // A file the malware scan holds is what the note at the top of the page is about.
+    final shut = isShut(paper);
     final sentences = file == null
         ? [w('about.none')]
         : [
             if (file!['readable'] == true) '${file!['sentence']}',
             if (file!['readable'] == true && listOf(paper['values']).isEmpty) w('values.none'),
-            if (!quarantined) ?mapOrNull(file!['scan'])?['sentence'] as String?,
+            if (!shut) ?mapOrNull(file!['scan'])?['sentence'] as String?,
             if (reading?['truncated'] == true) w('about.cut'),
           ];
 
@@ -271,7 +272,10 @@ class PaperFile extends PaperPart {
                   openPage<void>(context, DocumentScreen(desk: desk, id: idOf(other['id']))),
             ),
         ],
-        if (desk.mayFile && paper['bytes_available'] == true && !quarantined) ...[
+        if (desk.mayFile &&
+            paper['bytes_available'] == true &&
+            !shut &&
+            file?['state'] != 'waiting') ...[
           const SizedBox(height: 10),
           ActRow([RecordAct(w('about.again'), () => onPaper('readings'))]),
         ],

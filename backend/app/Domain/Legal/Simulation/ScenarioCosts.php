@@ -8,15 +8,23 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Expansion\CostTotals;
 use App\Domain\Legal\Expansion\ExpansionDimension;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Money\Money;
 use App\Models\ExpansionFact;
+use App\Models\LegalRuleVersion;
+use Brick\Math\BigDecimal;
 
 /**
- * What a scenario would cost, from the schedules somebody researched and from nowhere else.
+ * What a scenario would cost: what its author typed, what somebody researched, what a rule states.
  *
  * The expansion study already holds a researched formation cost and a researched running cost for a
  * jurisdiction, each with its date, its source and the conditions it holds under. A scenario about
  * forming a company there is asking for the same cell, so it reads that cell. It never estimates
  * one: a formation cost this platform made up is the figure an owner budgets a company around.
+ *
+ * An author who has a price of their own types it, and the researched one stands beside it. What a
+ * licence costs, what renewing it costs and what entering a market costs are nobody's research here,
+ * so each is a line even where nothing is known: it says so and names the field that states it.
  *
  * ## What is not added
  *
@@ -33,6 +41,39 @@ final class ScenarioCosts
 
     /** Paid once, at the end. */
     public const ON_LEAVING = 'on_leaving';
+
+    /** What a licence for one more activity costs, and what it adds to each renewal. */
+    public const LICENCE_FEE = 'licence_fee';
+
+    public const LICENCE_RENEWAL = 'licence_renewal';
+
+    /** What beginning to sell in a place costs before the first sale. */
+    public const ENTRY_COST = 'entry_cost';
+
+    /** Who stated a cost, as a word clients switch on. */
+    public const BY_AUTHOR = 'author';
+
+    public const BY_RESEARCH = 'research';
+
+    public const BY_RULE = 'rule';
+
+    /**
+     * The field of the form that states each cost, where the form asks for it.
+     *
+     * @var array<string, string>
+     */
+    private const FIELD = [
+        ExpansionDimension::FORMATION_COST => 'formation_cost',
+        ExpansionDimension::OPERATING_AND_RENEWAL_COSTS => 'yearly_fees',
+        self::LICENCE_FEE => 'licence_fee',
+        self::LICENCE_RENEWAL => 'licence_renewal',
+        self::ENTRY_COST => 'entry_cost_by_jurisdiction',
+    ];
+
+    /** How many times a year an amount stated for each of these is paid. */
+    private const TIMES_A_YEAR = [
+        'month' => 12, 'quarter' => 4, 'half_year' => 2, 'year' => 1, 'calendar_year' => 1, 'fiscal_year' => 1,
+    ];
 
     /**
      * Which researched cells bear on each kind of scenario, and how often each is paid.
@@ -84,20 +125,14 @@ final class ScenarioCosts
      */
     public function for(ScenarioRun $run, ?string $entityForm = null): array
     {
-        $wanted = self::BEARS_ON[$run->definition->type] ?? [];
+        $items = match ($run->definition->type) {
+            LegalScenarioType::NEW_ACTIVITY => $this->licences($run),
+            LegalScenarioType::NEW_MARKET, LegalScenarioType::CROSS_BORDER_SAAS => $this->entries($run),
+            default => $this->ofForming($run, $entityForm),
+        };
 
-        if ($wanted === []) {
+        if ($items === []) {
             return self::nobodyLooked();
-        }
-
-        $items = [];
-
-        foreach ($run->places() as $place) {
-            $facts = $this->facts($run, $place, array_keys($wanted));
-
-            foreach ($wanted as $dimension => $paid) {
-                $items[] = $this->item($run, $place, $dimension, $paid, $facts[$dimension] ?? null, $entityForm);
-            }
         }
 
         $known = array_values(array_filter(
@@ -105,21 +140,185 @@ final class ScenarioCosts
             static fn (array $item): bool => $item['amount']->isAvailable() || $item['amount']->isRange(),
         ));
 
+        // A figure its author typed is of no day.
+        $dates = array_filter(array_column($known, 'as_of'));
+
         if (count($known) === 1) {
             return ['items' => $items, 'total' => $known[0]['amount'], 'as_of' => $known[0]['as_of'], 'currency' => $known[0]['currency']];
+        }
+
+        // Every one of these markets is entered, so what each costs is paid beside what the others do.
+        if ($items[0]['dimension'] === self::ENTRY_COST && count($known) === count($items)) {
+            $all = array_map(static fn (array $item): SupposedAmount => SupposedAmount::read($item['amount']), $known);
+
+            return [
+                'items' => $items,
+                'total' => array_reduce(array_slice($all, 1), static fn (SupposedAmount $sum, SupposedAmount $one): SupposedAmount => $sum->plus($one), $all[0])->metric(['is_an_assumption' => true]),
+                'as_of' => null,
+                'currency' => $known[0]['currency'],
+            ];
         }
 
         return [
             'items' => $items,
             'total' => $known === []
-                ? self::nobodyLooked()['total']
+                ? ($items[0]['dimension'] === ExpansionDimension::FORMATION_COST ? self::nobodyLooked()['total'] : $items[0]['amount'])
                 : SimulatedBasis::unavailable(
                     Unavailable::NOTHING_TO_COMPARE,
                     'What is paid once, what is paid every year, and what another place would cost are not one figure. Each is listed by itself.',
                     'ما يُدفع مرة واحدة، وما يُدفع كل سنة، وما يكلّفه مكان آخر، ليست رقماً واحداً. وكلٌّ منها مذكور على حدة.',
                 ),
-            'as_of' => $known === [] ? null : min(array_column($known, 'as_of')),
+            'as_of' => $dates === [] ? null : min($dates),
             'currency' => null,
+        ];
+    }
+
+    /**
+     * What forming something costs, and what keeping it costs.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function ofForming(ScenarioRun $run, ?string $entityForm): array
+    {
+        $wanted = self::BEARS_ON[$run->definition->type] ?? [];
+        $items = [];
+
+        foreach ($wanted === [] ? [] : $run->places() as $place) {
+            $facts = $this->facts($run, $place, array_keys($wanted));
+
+            foreach ($wanted as $dimension => $paid) {
+                $items[] = $this->asTyped($run, $this->item($run, $place, $dimension, $paid, $facts[$dimension] ?? null, $entityForm));
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * What a licence for the activity costs in each place, and what it adds to each renewal.
+     *
+     * An approved rule may state a fee. Where several do, or one is not settled, none is taken: which
+     * of them is paid is a finding about the business.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function licences(ScenarioRun $run): array
+    {
+        $codes = $run->definition->codes('activity_codes');
+        $items = [];
+
+        foreach ($run->places() as $place) {
+            $fees = $run->read(
+                $place,
+                [RuleOutcome::RATE],
+                EstablishmentScenario::doing($codes, count($codes) === 1 ? $codes[0] : null),
+                $run->entity,
+                about: static fn (LegalRuleVersion $version): bool => RuleReading::topicOf($version) === 'licensing'
+                    && str_starts_with((string) ($version->outcome['unit'] ?? ''), 'currency:'),
+            );
+            $fees = array_filter($fees, static fn (RuleReading $fee): bool => ! $fee->verdict->isNo());
+            $yearly = array_filter($fees, static fn (RuleReading $fee): bool => isset(self::TIMES_A_YEAR[$fee->outcome()['applies_per'] ?? '']));
+
+            $items[] = $this->asTyped($run, $this->stated($run, $place, self::LICENCE_FEE, self::ONE_OFF, array_values(array_diff_key($fees, $yearly)), [
+                'What the licence costs is not known: this scenario does not state it and no approved rule does.',
+                'تكلفة الرخصة غير معروفة: لا يذكرها هذا السيناريو ولا تنصّ عليها قاعدة معتمدة.',
+            ]));
+            $items[] = $this->asTyped($run, $this->stated($run, $place, self::LICENCE_RENEWAL, self::YEARLY, array_values($yearly), [
+                'What renewing the licence costs is not known: this scenario does not state it and no approved rule does.',
+                'تكلفة تجديد الرخصة غير معروفة: لا يذكرها هذا السيناريو ولا تنصّ عليها قاعدة معتمدة.',
+            ]));
+        }
+
+        return $items;
+    }
+
+    /**
+     * What beginning to sell in each place costs, which only its author can say.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function entries(ScenarioRun $run): array
+    {
+        return array_map(fn (int $place): array => $this->asTyped($run, $this->stated($run, $place, self::ENTRY_COST, self::ONE_OFF, [], [
+            'What entering this market costs is not known, because this scenario does not state it.',
+            'تكلفة دخول هذا السوق غير معروفة، لأن هذا السيناريو لا يذكرها.',
+        ])), $run->places());
+    }
+
+    /**
+     * A cost nobody researches here, as an approved rule states it or as an unknown.
+     *
+     * @param  list<RuleReading>  $rules  that state such a fee and may apply
+     * @param  array{0: string, 1: string}  $unknown
+     * @return array<string, mixed>
+     */
+    private function stated(ScenarioRun $run, int $place, string $what, string $paid, array $rules, array $unknown): array
+    {
+        $only = count($rules) === 1 && $rules[0]->verdict->isYes() ? $rules[0] : null;
+        $item = [
+            ...self::blank($place, $what, self::called()[$what], $paid),
+            'amount' => $rules === []
+                ? SimulatedBasis::unavailable(Unavailable::NOT_YET_MEASURED, ...$unknown)
+                : SimulatedBasis::unavailable(
+                    Unavailable::RATE_NOT_SETTLED,
+                    'Approved rules state fees here, and which of them this activity pays is not settled.',
+                    'تنصّ قواعد معتمدة هنا على رسوم، وأيُّها يدفعه هذا النشاط لم يُبَتّ فيه.',
+                ),
+        ];
+
+        if ($only === null) {
+            return $item;
+        }
+
+        $outcome = $only->outcome();
+        $currency = strtoupper(substr((string) $outcome['unit'], strlen('currency:')));
+        $times = self::TIMES_A_YEAR[$outcome['applies_per'] ?? ''] ?? 1;
+
+        return [
+            ...$item,
+            'amount' => SimulatedBasis::estimated(
+                Money::of(BigDecimal::of((string) $outcome['rate'])->multipliedBy($times), $currency),
+                ['rule_version_id' => (int) $only->version->id, 'as_of' => $run->asOf()],
+            ),
+            'currency' => $currency,
+            'as_of' => $run->asOf(),
+            'stated_by' => self::BY_RULE,
+            'rule' => ScenarioEntries::cite($only),
+        ];
+    }
+
+    /**
+     * The same cost as the author states it, with what was found for it beside it.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    private function asTyped(ScenarioRun $run, array $item): array
+    {
+        $field = self::FIELD[$item['dimension']] ?? null;
+
+        if ($field === null || ! isset(LegalScenarioDefinition::FIELDS[$run->definition->type][$field])) {
+            return $item;
+        }
+
+        $typed = $item['dimension'] === self::ENTRY_COST
+            ? $run->definition->amountFor($field, (int) $item['jurisdiction_id'])
+            : $run->definition->decimal($field);
+        $currency = $run->definition->currency();
+
+        if ($typed === null || $currency === null) {
+            return [...$item, 'field' => $field];
+        }
+
+        return [
+            ...$item,
+            'field' => $field,
+            'stated_by' => self::BY_AUTHOR,
+            'amount' => SimulatedBasis::estimated(Money::of($typed, $currency), ['is_an_assumption' => true]),
+            'currency' => $currency,
+            'as_of' => null,
+            'found' => $item['amount']->isAvailable() || $item['amount']->isRange() ? $item['amount'] : null,
+            'found_as_of' => $item['amount']->isAvailable() || $item['amount']->isRange() ? $item['as_of'] : null,
         ];
     }
 
@@ -166,24 +365,7 @@ final class ScenarioCosts
         ?ExpansionFact $fact,
         ?string $entityForm,
     ): array {
-        $label = ExpansionDimension::catalogue()[$dimension];
-        $item = [
-            'jurisdiction_id' => $place,
-            'dimension' => $dimension,
-            'label' => $label['en'],
-            'label_ar' => $label['ar'],
-            'paid' => $paid,
-            'amount' => SimulatedBasis::unavailable(
-                Unavailable::NOT_YET_MEASURED,
-                'Nobody has researched this cost for this jurisdiction yet.',
-                'لم يبحث أحد هذه التكلفة لهذه الولاية القضائية بعد.',
-            ),
-            'currency' => null,
-            'as_of' => null,
-            'components' => [],
-            'assumptions' => [],
-            'conditions' => [],
-        ];
+        $item = self::blank($place, $dimension, ExpansionDimension::catalogue()[$dimension], $paid);
 
         if (! $fact instanceof ExpansionFact) {
             return $item;
@@ -191,6 +373,7 @@ final class ScenarioCosts
 
         $item = [
             ...$item,
+            'stated_by' => self::BY_RESEARCH,
             'as_of' => $fact->as_of?->toDateString(),
             'assumptions' => is_array($fact->assumptions) ? array_values($fact->assumptions) : [],
             'conditions' => $fact->conditions(),
@@ -235,6 +418,48 @@ final class ScenarioCosts
         });
 
         return $item;
+    }
+
+    /**
+     * A cost as it stands before anybody has stated it.
+     *
+     * @param  array{en: string, ar: string}  $label
+     * @return array<string, mixed>
+     */
+    private static function blank(int $place, string $dimension, array $label, string $paid): array
+    {
+        return [
+            'jurisdiction_id' => $place,
+            'dimension' => $dimension,
+            'label' => $label['en'],
+            'label_ar' => $label['ar'],
+            'paid' => $paid,
+            'amount' => SimulatedBasis::unavailable(
+                Unavailable::NOT_YET_MEASURED,
+                'Nobody has researched this cost for this jurisdiction yet.',
+                'لم يبحث أحد هذه التكلفة لهذه الولاية القضائية بعد.',
+            ),
+            'currency' => null,
+            'as_of' => null,
+            'components' => [],
+            'assumptions' => [],
+            'conditions' => [],
+            'stated_by' => null,
+            'field' => null,
+            'found' => null,
+            'found_as_of' => null,
+            'rule' => null,
+        ];
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
+    private static function called(): array
+    {
+        return [
+            self::LICENCE_FEE => ['en' => 'Cost of the licence', 'ar' => 'تكلفة الرخصة'],
+            self::LICENCE_RENEWAL => ['en' => 'Renewing the licence', 'ar' => 'تجديد الرخصة'],
+            self::ENTRY_COST => ['en' => 'Cost of entering', 'ar' => 'تكلفة الدخول'],
+        ];
     }
 
     /** @return array<string, mixed> */
