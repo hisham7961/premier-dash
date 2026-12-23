@@ -250,7 +250,11 @@ final class OwnBooksTest extends TestCase
 
         $this->booksAreKeptIn($this->entity);
         $source = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books'))->json('meta.source');
-        $this->assertSame(['Example ledger', 'import'], [$source['label'], $source['kind']['key']]);
+        // That it is on record is enough to go on. With whom the books are is told to whoever may read it on the company's page.
+        $this->assertSame([null, null, true], [$source['label'], $source['kind'], $source['masked']]);
+        $told = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::FINANCE_VIEW], $this->entity);
+        $source = $this->actingAs($told)->getJson($this->entityUrl($this->entity, 'books'))->assertOk()->json('meta.source');
+        $this->assertSame(['Example ledger', 'import', false], [$source['label'], $source['kind']['key'], $source['masked']]);
         $this->actingAs($this->clerk)->postJson($accept)->assertOk();
     }
 
