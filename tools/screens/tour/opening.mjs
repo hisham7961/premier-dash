@@ -9,7 +9,7 @@ import { BACKEND } from './pages.mjs';
 import { judge, unnamed, whereabouts } from './judge.mjs';
 import { alike } from './report.mjs';
 import { A_NAME, LETTERS, SIGNS } from './signs.mjs';
-import { faultOf, isSaid, textsOf } from './words.mjs';
+import { faultOf, isSaid, READ_IN, textsOf } from './words.mjs';
 
 export const SIZES = { desktop: { width: 1440, height: 1000 }, phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 } };
 const PATIENCE = 45_000;
@@ -183,7 +183,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                 first ??= seen;
             }
             if (state === 'ordinary') {
-                for (const run of first.other) { const fault = faultOf(run, first.spoken, texts, book); if (fault) note(fault.kind, fault.what, { file: fault.file ?? run.file, at: fault.at ?? run.at }); }
+                for (const run of READ_IN.test(pressed ?? '') ? [] : first.other) { const fault = faultOf(run, first.spoken, texts, book); if (fault) note(fault.kind, fault.what, { file: fault.file ?? run.file, at: fault.at ?? run.at }); }
                 for (const fault of await unnamed(page)) note(fault.kind, fault.what, fault);
                 for (const { state: said, words, file, at } of first.said) if (['error', 'offline'].includes(said)) note('state', `the page says that something went wrong: "${words}"`, { file, at });
             }

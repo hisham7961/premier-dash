@@ -35,7 +35,7 @@ import { BACKEND, firstAddresses, theRouter, theServer } from './tour/pages.mjs'
 import { alike, write } from './tour/report.mjs';
 import { served } from './tour/server.mjs';
 import { A_NAME, LETTERS, SIGNS } from './tour/signs.mjs';
-import { faultOf, isSaid, textsOf, vocabulary } from './tour/words.mjs';
+import { faultOf, isSaid, READ_IN, textsOf, vocabulary } from './tour/words.mjs';
 
 const MOBILE = join(BACKEND, '../mobile');
 const FLUTTER = process.env.FLUTTER ?? [...(process.env.PATH ?? '').split(delimiter), '/opt/flutter/bin'].map((folder) => join(folder, 'flutter')).find(existsSync) ?? stop('No flutter is on the path. FLUTTER says where it is.');
@@ -153,10 +153,12 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
         heldBack(state, { said: look.said, waits: look.waits }, note);
     } else {
         if (look.waits) note('waits', 'the page goes on waiting, and every answer has come');
-        for (const { state: said, words, file: where, at } of look.said) if (['error', 'offline'].includes(said)) note('state', `the page says that something went wrong: "${clean(words)}"`, { file: where, at });
+        // What would have been sent was not, so that the page says it failed is the walk's own doing.
+        for (const { state: said, words, file: where, at } of look.wrote?.length > 0 ? [] : look.said) if (['error', 'offline'].includes(said)) note('state', `the page says that something went wrong: "${clean(words)}"`, { file: where, at });
 
         const texts = textsOf([...answers].map(([path, body]) => [path.replace('/api/v1', '').split('?')[0], body]));
         const read = new Set();
+        const chose = pressed.some((one) => READ_IN.test(clean(one ?? '')));
         for (const { text: whole, drawn, of, file: where, at } of look.texts) {
             const text = clean(whole);
             if (text === '' || read.has(`${where} ${at} ${text}`)) continue;
@@ -167,7 +169,7 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
                 const [kind, , what] = found[0] === 'dictionary' && isSaid(found[1].exec(text)[0], texts) ? ['code', null, 'a code where a person reads'] : found;
                 note(kind, `${what}: "${text.length > 110 ? `${text.slice(0, 110)}…` : text}"`, { file: where, at });
             }
-            if (IN_A_LANGUAGE.test(of ?? '')) continue;
+            if (chose || IN_A_LANGUAGE.test(of ?? '')) continue;
             for (const [run] of text.matchAll(LETTERS[language].foreign)) {
                 const fault = /\p{L}{2,}/u.test(run) ? faultOf({ text: clean(run), within: text, alone: !LETTERS[language].mine.test(text) }, language, texts, book) : null;
                 if (fault) note(fault.kind, fault.what, { file: fault.file ?? where ?? file, at: fault.at ?? at });
