@@ -80,6 +80,8 @@ final class MissingFacts
 
     public const COMPLETE_SUPPLIERS = 'complete_the_suppliers_in_odoo';
 
+    public const ASK_WHO_OWES_THE_TAX = 'ask_who_owes_the_tax';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
@@ -88,6 +90,7 @@ final class MissingFacts
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
         self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
         self::SAY_WHAT_IT_SELLS, self::DESCRIBE_THE_DOCUMENTS, self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS,
+        self::ASK_WHO_OWES_THE_TAX,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
@@ -100,7 +103,7 @@ final class MissingFacts
     private const ELSEWHERE = [
         self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
-        self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS,
+        self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS, self::ASK_WHO_OWES_THE_TAX,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -175,7 +178,7 @@ final class MissingFacts
         'some_lines_have_no_product_category' => self::FILE_THE_PRODUCTS,
         'nobody_said_where_some_goods_were_sent_from' => self::DESCRIBE_THE_DOCUMENTS,
         'some_suppliers_have_no_country_on_record' => self::COMPLETE_SUPPLIERS,
-        'some_purchases_from_abroad_carry_no_tax_in_the_books' => self::CHECK_TAXES,
+        'some_purchases_from_abroad_carry_no_tax_in_the_books' => self::ASK_WHO_OWES_THE_TAX,
         'some_documents_are_missing_their_tax_lines' => self::WAIT_FOR_ODOO,
         'only_subscriptions_kept_in_odoo_are_counted' => self::ASK_WHO_KEEPS_THEM,
         'this_odoo_account_keeps_no_subscriptions' => self::ASK_WHO_KEEPS_THEM,
@@ -281,6 +284,16 @@ final class MissingFacts
     }
 
     /**
+     * What would settle one of {@see self::GAPS}, for a page that shows a figure and asks no rule.
+     *
+     * @return array{code: string, en: string, ar: string, path: string|null}
+     */
+    public static function whatToDo(string $gap, int $entity): array
+    {
+        return self::cure(self::GAPS[$gap] ?? self::CORRECT_RULE, $entity);
+    }
+
+    /**
      * Everything one entity's obligations are waiting for, the most-blocking piece first.
      *
      * @return array{obligations_unknown: int, obligations_undated: int, pieces_missing: int, items: list<array<string, mixed>>}
@@ -365,18 +378,24 @@ final class MissingFacts
                 // what is asked of the company is told apart by what it is registered for and where.
                 ?? (in_array($source, [...self::ASKED_OF_A_PERSON, RuleInputs::FROM_ENTITY], true) ? RuleWords::input((string) $input, $declared) : null),
             'why' => ['code' => $code] + self::said($sentences.'.'.$code),
-            'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
-                'path' => match (true) {
-                    in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
-                    $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
-                    in_array($remedy, self::ELSEWHERE, true) => null,
-                    $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
-                    $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',
-                    $remedy === self::SAY_WHAT_IT_SELLS => '/legal/cross-border/classifications',
-                    $remedy === self::DESCRIBE_THE_DOCUMENTS => '/legal/cross-border',
-                    default => '/legal/rules',
-                },
-            ],
+            'remediation' => self::cure($remedy, $entity),
+        ];
+    }
+
+    /** @return array{code: string, en: string, ar: string, path: string|null} what to do, and the page it is done on where there is one */
+    private static function cure(string $remedy, int $entity): array
+    {
+        return ['code' => $remedy] + self::said('remedy.'.$remedy) + [
+            'path' => match (true) {
+                in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
+                $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
+                in_array($remedy, self::ELSEWHERE, true) => null,
+                $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
+                $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',
+                $remedy === self::SAY_WHAT_IT_SELLS => '/legal/cross-border/classifications',
+                $remedy === self::DESCRIBE_THE_DOCUMENTS => '/legal/cross-border',
+                default => '/legal/rules',
+            },
         ];
     }
 

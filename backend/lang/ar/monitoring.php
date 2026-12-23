@@ -288,7 +288,7 @@ return [
         'some_purchases_from_abroad_carry_no_tax_in_the_books' => 'بعض المشتريات من الخارج لا تحمل ضريبة في الدفاتر، ولم يبيّن أحد هل يستحق على المشتري ضريبة عنها.',
         'some_documents_are_missing_their_tax_lines' => 'حُمِّلت ضريبة على بعض المستندات ولم تصل سطورها من أودو، فلا يُعرف ما خضع للضريبة.',
         'only_subscriptions_kept_in_odoo_are_counted' => 'لا تُحتسب إلا الاشتراكات المحفوظة في أودو، فقد يوجد أكثر منها.',
-        'this_odoo_account_keeps_no_subscriptions' => 'لم توجد اشتراكات في حساب أودو هذا، ولم يقل أحد إن الشركة لا تبيع أيًّا منها.',
+        'this_odoo_account_keeps_no_subscriptions' => 'لم توجد اشتراكات في حساب أودو هذا، ولا يعني ذلك أن الشركة لا تبيع أيًّا منها.',
     ],
 
     'no_date' => [
@@ -344,6 +344,7 @@ return [
         'describe_the_documents' => 'صِف هذه المستندات: عمّا كانت، ومن أين أُرسلت السلع وأين وصلت. ويمكن أيضًا أن يُذكر للبند منتج في أودو.',
         'file_the_products_in_odoo' => 'اذكر لهذه البنود منتجًا في أودو، ولكل منتج فئته.',
         'complete_the_suppliers_in_odoo' => 'أكمل عناوين هؤلاء الموردين في أودو.',
+        'ask_who_owes_the_tax' => 'راجع الضرائب على هذه المستندات في أودو، أو اسأل مستشارًا ضريبيًا هل على المشتري ضريبة عنها.',
     ],
 
     // How far a source can still be relied on.

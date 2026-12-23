@@ -251,7 +251,7 @@ return [
     'rule_gap_some_purchases_from_abroad_carry_no_tax_in_the_books' => 'Some purchases from abroad carry no tax in the books, and nobody has said whether the buyer owes any on them.',
     'rule_gap_some_documents_are_missing_their_tax_lines' => 'Some of the documents charged a tax and its lines have not arrived from Odoo, so what was taxed is not known.',
     'rule_gap_only_subscriptions_kept_in_odoo_are_counted' => 'Only subscriptions kept in Odoo are counted, so there may be more.',
-    'rule_gap_this_odoo_account_keeps_no_subscriptions' => 'No subscriptions were found in this Odoo account, and nobody has said that the company sells none.',
+    'rule_gap_this_odoo_account_keeps_no_subscriptions' => 'No subscriptions were found in this Odoo account, and that does not mean that the company sells none.',
     'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this legal entity.',
     'rule_gap_nothing_on_record_answers_this_of_a_company' => 'This is not something the record of a company answers.',
     'rule_gap_no_legal_form_is_recorded' => 'No legal form is recorded for this entity.',
