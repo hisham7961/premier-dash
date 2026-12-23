@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting;
 
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Intelligence\WhatIf\ScenarioComparison;
+use App\Domain\Support\Figures;
 use Generator;
 
 /**
@@ -219,6 +221,8 @@ final class ScenarioView
             'operating_expenses' => ['Operating expenses', 'المصروفات التشغيلية'],
             'net_profit' => ['Net profit', 'صافي الربح'],
         ];
+        // Money the chain takes off the result that none of its columns shows.
+        $untold = ($baseline[ExpenseBasis::AMOUNT] ?? null)?->money();
 
         $missing = [];
 
@@ -228,6 +232,13 @@ final class ScenarioView
             if ($metric instanceof Metric && ! $metric->isAvailable()) {
                 $missing[] = ($arabic ? $ar : $en).': '.$metric->explained()[$arabic ? 'ar' : 'en'];
             }
+        }
+
+        if ($untold !== null) {
+            $amount = Figures::money($untold->amount, $untold->currency);
+            $missing[] = $arabic
+                ? 'وطُرح من صافي الربح كذلك '.Figures::inline((string) $amount).' من مصروفات غير معروفة الصنف.'
+                : 'Expenses of a kind not known, '.$amount.' in all, are taken off the net profit as well.';
         }
 
         return implode(' ', $missing);

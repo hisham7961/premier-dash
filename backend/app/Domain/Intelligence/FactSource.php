@@ -211,6 +211,16 @@ final class FactSource
      */
     public const INCOME_LINES = 'income_lines';
 
+    /**
+     * Posted journal lines on income and on expense accounts together, for what is left of the one
+     * after the other.
+     *
+     * It is behind the permission for profit and holds the salaries of whoever may not see them, as
+     * the profit on the dashboard does. So it is divided by company, by connection and by time, and by
+     * nothing that would take one expense apart from another.
+     */
+    public const RESULT_LINES = 'result_lines';
+
     /** @return list<string> */
     public static function all(): array
     {
@@ -219,7 +229,7 @@ final class FactSource
             self::PAYMENTS, self::TAX_LINES, self::INVENTORY, self::SUBSCRIPTIONS,
             self::PURCHASE_LINES, self::PURCHASE_ORDERS,
             self::DELIVERIES, self::RECEIPTS, self::RETURNED_GOODS,
-            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES,
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES, self::RESULT_LINES,
         ];
     }
 
@@ -266,7 +276,7 @@ final class FactSource
              * the foreign currency `amount_currency` is denominated in. An invoice raised in
              * dirhams is posted to a Kuwaiti company's books in dinars.
              */
-            self::INCOME_LINES => 'f.company_currency_code',
+            self::INCOME_LINES, self::RESULT_LINES => 'f.company_currency_code',
             /*
              * A transfer carries no money. `shipments` has no currency column because a picking
              * records goods moving and not an amount, and every figure drawn from these two
@@ -335,7 +345,7 @@ final class FactSource
             // chosen by the bookkeeper and is the date every ledger figure on the dashboard is
             // measured on; reading the expense breakdown on any other date would stop it adding
             // up to the total beside it.
-            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => 'f.date',
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES, self::RESULT_LINES => 'f.date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -380,7 +390,7 @@ final class FactSource
             self::PURCHASE_LINES, self::PURCHASE_ORDERS => 'order_date',
             self::DELIVERIES, self::RECEIPTS => 'scheduled_date',
             self::RETURNED_GOODS => 'movement_date',
-            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => 'accounting_date',
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES, self::RESULT_LINES => 'accounting_date',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -409,7 +419,7 @@ final class FactSource
             self::PURCHASE_ORDERS => 'purchase_orders as f',
             self::DELIVERIES, self::RECEIPTS => 'shipments as f',
             self::RETURNED_GOODS => 'inventory_movements as f',
-            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => 'accounting_entry_lines as f',
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES, self::RESULT_LINES => 'accounting_entry_lines as f',
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -604,26 +614,26 @@ final class FactSource
                 ->where('f.date', '<', $range->utcEndExclusive()),
 
             /*
-             * Clause for clause the query `FinanceMetrics::operatingExpenses()` runs: the same
-             * company scope, the same `posted`, the same `expense()`, the same exclusion read from
-             * the same `AccountingEntryLine::COGS_TYPES`, on the same date column. That is
+             * Clause for clause the lines `FinanceMetrics::operatingExpenses()` and
+             * `unclassifiedExpenses()` are read from: the same company scope, the same `posted`, the
+             * same `expense()`, the same exclusion read from the same
+             * `AccountingEntryLine::COGS_TYPES`, on the same date column. That is
              * deliberate and it is the whole requirement — a breakdown that does not add up to the
              * total beside it is worse than no breakdown. `ExpenseBreakdownQueryTest` asserts the
              * two engines agree on real lines, so a future edit to either one is caught here
              * rather than read as a discrepancy by an owner.
              *
-             * An expense whose kind Odoo does not say is counted, by the dashboard and here through
-             * one condition, `AccountingEntryLine::whereKindIsNot()`. Dropped, as both used to do, it
-             * left operating expenses too low and profit too high, and an Odoo up to 15.0 whose
-             * business named its own account types can have a whole chart of them. Each metric over
-             * this source counts how many there are and says so. {@see ExpenseBasis}
+             * An expense whose kind is not known is one of these lines. No metric of a known kind adds
+             * it up: each says how much of it there is, and `unclassified_expenses` is what it comes
+             * to. Left out of the source, an expense would be missing from the report and nothing
+             * would say so. {@see ExpenseBasis}
              *
              * Only posted lines are real — `AccountingEntryLine::scopePosted` is the house rule
              * and a draft move has charged nobody anything. `internal_group` is Odoo's own
              * classification of the account, so the narrowing needs no list of types to maintain.
              */
             self::OPERATING_EXPENSE_LINES => self::withoutWithheldExpenses(
-                AccountingEntryLine::whereKindIsNot($query, AccountingEntryLine::COGS_TYPES, 'f.account_type')
+                AccountingEntryLine::whereKindIsNot($query, AccountingEntryLine::COGS_TYPES, 'f')
                     ->whereNull('f.removed_at')
                     ->where('f.move_state', 'posted')
                     ->where('f.internal_group', 'expense')
@@ -657,6 +667,14 @@ final class FactSource
                     ->where('f.date', '<=', $range->endDate()),
                 $context,
             ),
+
+            // The two sources above in one, and no category withheld: {@see self::RESULT_LINES}.
+            self::RESULT_LINES => $query
+                ->whereNull('f.removed_at')
+                ->where('f.move_state', 'posted')
+                ->whereIn('f.internal_group', ['income', 'expense'])
+                ->where('f.date', '>=', $range->startDate())
+                ->where('f.date', '<=', $range->endDate()),
 
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
@@ -758,7 +776,7 @@ final class FactSource
             self::DELIVERIES, self::RECEIPTS => ['shipments'],
             self::RETURNED_GOODS => ['stock_moves'],
             // The same step `WhatWasRead::LEDGER` names.
-            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => ['ledger_lines'],
+            self::OPERATING_EXPENSE_LINES, self::INCOME_LINES, self::RESULT_LINES => ['ledger_lines'],
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };
     }
@@ -827,6 +845,10 @@ final class FactSource
             self::INCOME_LINES => [
                 'en' => 'Lines of posted journal entries on income accounts, in the company\'s own currency, measured on the accounting date. The figure that ties to the trial balance, which this can group by account and by revenue category.',
                 'ar' => 'بنود القيود المحاسبية المرحَّلة على حسابات الإيراد، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي. وهو الرقم المطابق لميزان المراجعة، ويمكن تقسيمه هنا حسب الحساب وحسب تصنيف الإيراد.',
+            ],
+            self::RESULT_LINES => [
+                'en' => 'Lines of posted journal entries on income and expense accounts, in the company\'s own currency, measured on the accounting date.',
+                'ar' => 'بنود القيود المحاسبية المرحَّلة على حسابات الإيراد والمصروف، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي.',
             ],
             self::OPERATING_EXPENSE_LINES => [
                 'en' => 'Lines of posted journal entries on expense accounts other than cost of revenue, in the company\'s own currency, measured on the accounting date.',

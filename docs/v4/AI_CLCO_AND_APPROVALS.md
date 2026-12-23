@@ -340,6 +340,7 @@ for their own permission as well.
 | `legal.tax_standing.conclude` | Record a conclusion on residence, nexus or a treaty claim | `tax.review_calculations` | yes | once | 14 days | yes |
 | `admin.account.recover` | Let somebody back into their account | `admin.recover_accounts` | yes | once | 4 days | no |
 | `finance.planned_cash.approve` | Approve a planned receipt or payment | `finance.plan_cash`, `dashboard.view` | no | once | no end of its own | no |
+| `finance.expense_kind.approve` | Approve the kind of an expense account | `finance.approve_classification`, `finance.view_expenses` | yes | once | no end of its own | no |
 | `inventory.reorder.approve` | Approve what to buy and how much | `inventory.decide_reorder`, `dashboard.view` | no | once | no end of its own | no |
 
 - **A second person** is the least that is asked. A business can name more operations for itself with

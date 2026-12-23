@@ -39,7 +39,7 @@ final class BooksSnapshot implements ClosingSnapshot
 {
     /** The declared metrics the statements and the tax position read. */
     public const METRICS = [
-        'ledger_revenue', 'cost_of_sales', 'gross_profit', 'operating_expenses', 'net_profit', ...TaxWorkingPaper::METRICS,
+        'ledger_revenue', 'cost_of_sales', 'gross_profit', 'operating_expenses', 'unclassified_expenses', 'net_profit', ...TaxWorkingPaper::METRICS,
     ];
 
     /** Raised when the shape changes, so a reader of an old snapshot knows what it is looking at. */

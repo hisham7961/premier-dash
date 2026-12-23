@@ -112,6 +112,8 @@ export const routes = [
         component: () => import('./pages/SubscriptionsPage.vue'),
         meta: { permission: 'sales.view' },
     },
+    // The server links here (`RecordPage`), and so does the page that says how good the data is.
+    { path: '/finance/account-kinds', name: 'account-kinds', component: () => import('./pages/AccountKindsPage.vue'), meta: { permission: 'finance.view_expenses' } },
     { path: '/finance', name: 'finance', component: () => import('./pages/FinancePage.vue'), meta: { permission: 'finance.view' } },
     /*
      * Groups of companies whose books are added together. It is a workspace of its own beside the

@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\FactSource;
@@ -68,8 +69,11 @@ use Closure;
  */
 final class LegalSimulation
 {
-    /** The six figures a simulation starts from, in the order the finance screen shows them. */
-    private const FIGURES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
+    /**
+     * The six figures a simulation starts from, in the order the finance screen shows them. Expenses of
+     * a kind not known are among them only where a company has any.
+     */
+    private const FIGURES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', ExpenseBasis::AMOUNT, 'net_profit'];
 
     public function __construct(
         private readonly SimulationEngine $engine,
@@ -572,10 +576,9 @@ final class LegalSimulation
         );
 
         // In the finance screen's own order, which a stored run does not keep.
-        return array_combine(self::FIGURES, array_map(
-            static fn (string $figure): Metric => ScenarioRecord::toMetric($kept[$figure]),
-            self::FIGURES,
-        ));
+        $held = array_values(array_intersect(self::FIGURES, array_keys($kept)));
+
+        return array_combine($held, array_map(static fn (string $figure): Metric => ScenarioRecord::toMetric($kept[$figure]), $held));
     }
 
     /**
@@ -594,7 +597,7 @@ final class LegalSimulation
 
         $day = $heldFrom->toDateString();
 
-        return array_fill_keys(self::FIGURES, SimulatedBasis::unavailable(
+        return array_fill_keys(array_values(array_diff(self::FIGURES, [ExpenseBasis::AMOUNT])), SimulatedBasis::unavailable(
             Unavailable::BEFORE_COVERAGE,
             'The ledger has only been read back to '.PeriodName::day($day, 'en').', so part of these days is missing.',
             'لم يُقرأ دفتر الأستاذ إلا رجوعاً إلى '.PeriodName::day($day, 'ar').'، فجزء من هذه الأيام ناقص.',

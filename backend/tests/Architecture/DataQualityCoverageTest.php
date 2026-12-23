@@ -110,6 +110,8 @@ final class DataQualityCoverageTest extends TestCase
      *    the records is there belongs on the one page that says how good the data is.
      *  - *tax figures that do not agree* belongs there for the same reason: tax is kept in three places,
      *    in the books, by the approved rules and on the register of returns, assessments and entries.
+     *  - *expenses of a kind not known* came with the owner's decision that such an expense stays unknown
+     *    until two people have said what it is, and is warned of here until then.
      *
      * @var list<string>
      */
@@ -121,6 +123,7 @@ final class DataQualityCoverageTest extends TestCase
         'places without approved legal rules',
         'legal records not ready',
         'tax figures that do not agree',
+        'expenses of a kind not known',
     ];
 
     /**

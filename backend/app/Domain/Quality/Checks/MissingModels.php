@@ -41,7 +41,7 @@ final class MissingModels extends MirrorCheck
      */
     private const COSTS = [
         'account.move' => ['invoiced_revenue', 'invoice_count', 'outstanding_balance', 'collection_rate'],
-        'account.move.line' => ['ledger_revenue', 'operating_expenses', 'gross_profit', 'expense_to_revenue'],
+        'account.move.line' => ['ledger_revenue', 'operating_expenses', 'unclassified_expenses', 'gross_profit', 'operating_profit', 'expense_to_revenue'],
         'account.payment' => ['collections', 'payment_count', 'average_payment', 'settled_amount'],
         'account.tax' => ['tax_collected', 'tax_paid', 'tax_net', 'taxable_base'],
         'sale.order' => ['revenue', 'order_count', 'average_order_value', 'customer_count'],

@@ -1509,6 +1509,15 @@ export const abc = {
     run: (params, signal) => api.get('/analytics/abc', { params, signal }),
 };
 
+/** The expense accounts Odoo gives no kind for, and what two people say they are for. */
+export const accountKinds = {
+    list: (signal) => api.get('/finance/account-kinds', { signal }),
+    propose: (company, payload) => api.post(`/finance/account-kinds/${company}`, payload),
+    approve: (company, id, payload) => api.post(`/finance/account-kinds/${company}/${id}/approval`, payload),
+    refuse: (company, id, payload) => api.post(`/finance/account-kinds/${company}/${id}/refusal`, payload),
+    withdraw: (company, id, payload) => api.post(`/finance/account-kinds/${company}/${id}/withdrawal`, payload),
+};
+
 export const cashFlow = {
     statement: (params, signal) => api.get('/analytics/cash-flow', { params, signal }),
     /** Money somebody expects and no document shows yet: entered, then approved, refused or taken back. */

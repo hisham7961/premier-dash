@@ -18,6 +18,7 @@ use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Legal\Guardrails\GuardrailGate;
 use App\Domain\Legal\Status\EvidenceRegister;
+use App\Http\Controllers\Api\V1\AccountKindController;
 use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Support\AskedEngagement;
 use App\Models\Approval;
@@ -90,6 +91,8 @@ final class GuardedGrant
             FilingApproval::REVIEW, FilingApproval::APPROVE => self::behindAFiling($request, $operation),
             ApprovalOperation::ADVISER_RULE_SIGN_OFF, ApprovalOperation::ADVISER_REPORT_APPROVAL => self::behindAReview($request, $operation),
             // The page of settings lists every company its reader holds, whichever are in view.
+            ApprovalOperation::EXPENSE_KIND_APPROVE => $this->books->opened(null, static fn (): ?Approval => AccountKindController::behind(
+                (int) $request->route('company'), (int) $request->route('classification'))),
             ApprovalOperation::TAX_SETTINGS_CHANGE => $this->books->opened(null, static fn (): ?Approval => TaxChangeController::one((int) $request->route('approval'))),
             ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE, ApprovalOperation::CONSOLIDATION_POLICY_APPROVE,
             ApprovalOperation::CONSOLIDATION_CHART_APPROVE, ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $this->behindAGroup($request, $operation),

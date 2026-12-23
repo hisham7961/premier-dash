@@ -230,7 +230,7 @@ final class LiquidityJournals
                 DB::table('accounting_entry_lines')
                     ->join('accounting_accounts as a', 'a.id', '=', 'accounting_entry_lines.accounting_account_id'),
                 AccountingEntryLine::LIQUIDITY_TYPES,
-                'accounting_entry_lines.account_type',
+                'accounting_entry_lines',
             ),
             $asOf,
             companyIds: [(int) $company->id],

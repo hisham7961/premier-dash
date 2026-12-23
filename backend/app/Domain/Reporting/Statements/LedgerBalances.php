@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting\Statements;
 
+use App\Models\AccountingEntryLine;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -41,8 +42,9 @@ final class LedgerBalances
         return self::posted($companyId)
             ->leftJoin('accounting_accounts as a', 'a.id', '=', 'l.accounting_account_id')
             ->where('l.date', '<=', $to)
-            ->groupBy('l.account_odoo_id', 'l.account_code', 'l.account_type', 'l.internal_group', 'l.company_currency_code')
-            ->select('l.account_odoo_id', 'l.account_code', 'l.account_type', 'l.internal_group', 'l.company_currency_code')
+            ->groupBy('l.account_odoo_id', 'l.account_code', DB::raw(AccountingEntryLine::kindSql('l')), 'l.internal_group', 'l.company_currency_code')
+            ->select('l.account_odoo_id', 'l.account_code', 'l.internal_group', 'l.company_currency_code')
+            ->selectRaw(AccountingEntryLine::kindSql('l').' as account_type')
             ->selectRaw('min(a.name) as account_name')
             ->selectRaw('coalesce(sum(l.debit - l.credit) filter (where l.date < ?), 0) as opening', [$from])
             ->selectRaw('coalesce(sum(l.debit) filter (where l.date >= ?), 0) as debit', [$from])
@@ -95,7 +97,7 @@ final class LedgerBalances
         return self::posted($companyId)
             ->whereIn('l.account_odoo_id', $accountOdooIds)
             ->where('l.date', '<=', $to)
-            ->select('l.account_odoo_id', 'l.account_code', 'l.account_type', 'l.internal_group')
+            ->select('l.account_odoo_id', 'l.account_code', DB::raw(AccountingEntryLine::kindSql('l').' as account_type'), 'l.internal_group')
             ->selectRaw($by === self::BY_DAY ? 'l.date::text as stretch' : "to_char(l.date, 'YYYY-MM') as stretch")
             ->selectRaw(implode(' + ', array_fill(0, count($cuts), '(l.date >= ?)::int')).' as span', $cuts)
             ->selectRaw('sum(l.debit - l.credit) as net')

@@ -96,6 +96,7 @@ final class RecurringCostReader
      *     series: list<array<string, mixed>>,
      *     buckets: array<string, Metric>,
      *     total: Metric,
+     *     of_unknown_kind: Metric,
      *     expected_before_the_as_of_date: Metric,
      *     irregular: int,
      * }
@@ -117,6 +118,7 @@ final class RecurringCostReader
         $unknown = [];
         $unknownKind = 0;
         $buckets = array_fill_keys($horizon->buckets(), Money::zero($context->reportingCurrency));
+        $ofUnknownKind = $buckets;
         $missed = Money::zero($context->reportingCurrency);
         $broken = null;
 
@@ -170,13 +172,17 @@ final class RecurringCostReader
             }
 
             [$due, $skipped] = $this->occurrences($last, $cadence, $horizon);
+            // An account said to be of a kind part of the way through has postings of both sorts: what
+            // it will be charged with next is what it was charged with last.
+            $untold = $candidate->last_is_untold ? max(1, (int) $candidate->{ExpenseBasis::UNKNOWN}) : 0;
 
             foreach ($due as $bucket => $count) {
                 $buckets[$bucket] = $buckets[$bucket]->plus($amount->multipliedBy($count));
-                $unknown[$bucket] = ($unknown[$bucket] ?? 0) + (int) $candidate->{ExpenseBasis::UNKNOWN};
+                $unknown[$bucket] = ($unknown[$bucket] ?? 0) + $untold;
+                $ofUnknownKind[$bucket] = $untold === 0 ? $ofUnknownKind[$bucket] : $ofUnknownKind[$bucket]->plus($amount->multipliedBy($count));
             }
 
-            $unknownKind += $due === [] ? 0 : (int) $candidate->{ExpenseBasis::UNKNOWN};
+            $unknownKind += $due === [] ? 0 : $untold;
             $missed = $missed->plus($amount->multipliedBy($skipped));
 
             $series[] = [
@@ -193,6 +199,7 @@ final class RecurringCostReader
                 'amount' => $amount->rounded()->toDecimalString(),
                 'last_amount' => $latest->rounded()->toDecimalString(),
                 'varies' => $this->varies($amount, $latest),
+                'kind_is_known' => $untold === 0,
                 'currency' => $context->reportingCurrency,
                 'expected_in_window' => array_sum($due),
                 'expected_before_the_as_of_date' => $skipped,
@@ -224,6 +231,12 @@ final class RecurringCostReader
                 static fn (Money $carry, Money $m): Money => $carry->plus($m),
                 Money::zero($context->reportingCurrency),
             ), $unknownKind),
+            // The part of that total whose kind of expense is not known, so that it can stand by itself.
+            'of_unknown_kind' => self::estimate(array_reduce(
+                $ofUnknownKind,
+                static fn (Money $carry, Money $m): Money => $carry->plus($m),
+                Money::zero($context->reportingCurrency),
+            ), $unknownKind),
             'expected_before_the_as_of_date' => self::estimate($missed),
             'irregular' => $irregular,
         ];
@@ -237,7 +250,13 @@ final class RecurringCostReader
      */
     private static function estimate(Money $money, int $unknown = 0): Metric
     {
-        return ExpenseBasis::decide(Metric::estimated($money, self::BASIS, basisAr: self::BASIS_AR), [ExpenseBasis::UNKNOWN => $unknown]);
+        $figure = Metric::estimated($money, self::BASIS, basisAr: self::BASIS_AR);
+
+        return $unknown === 0 ? $figure : $figure->doubted(
+            'It is not known what kind of expense some of these costs are. They are counted, although one of them may be depreciation, which nobody pays.',
+            'لا يُعرف ما نوع المصروف في بعض هذه التكاليف. وهي محسوبة هنا، وقد يكون منها إهلاك لا يدفعه أحد.',
+            [ExpenseBasis::UNKNOWN => $unknown],
+        );
     }
 
     /**
@@ -263,9 +282,16 @@ final class RecurringCostReader
                 ->withoutGlobalScope(CompanyScope::class)
                 ->whereIn('company_id', $context->companyIds)
                 ->posted()
-                ->operatingExpense(),
-            [AccountingEntryLine::DEPRECIATION_TYPE],
+                ->expense(),
+            [...AccountingEntryLine::COGS_TYPES, AccountingEntryLine::DEPRECIATION_TYPE],
         );
+        // Known by now to be one of those, whatever its earlier postings were taken for.
+        $paid->whereNotExists(static fn ($said) => $said->selectRaw('1')->from('expense_kind_classifications as said')
+            ->whereColumn('said.company_id', 'accounting_entry_lines.company_id')
+            ->whereColumn('said.accounting_account_id', 'accounting_entry_lines.accounting_account_id')
+            ->whereNull('accounting_entry_lines.account_type')
+            ->where('said.state', 'approved')->whereNull('said.valid_to')
+            ->whereIn('said.kind', [...AccountingEntryLine::COGS_TYPES, AccountingEntryLine::DEPRECIATION_TYPE]));
         // What the books do not call depreciation and somebody here did.
         ExpenseClassification::constrain($paid, 'accounting_entry_lines', [ExpenseCategory::DEPRECIATION], negate: true);
         $ofUnknownKind = ExpenseBasis::UNKNOWN;
@@ -299,6 +325,7 @@ final class RecurringCostReader
                 STRING_AGG(o.date::text, ',' ORDER BY o.date) as dates,
                 (PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY o.amount))::numeric(20,6) as median_amount,
                 (ARRAY_AGG(o.amount ORDER BY o.date DESC))[1] as last_amount,
+                (ARRAY_AGG(o.{$ofUnknownKind} > 0 ORDER BY o.date DESC))[1] as last_is_untold,
                 SUM(o.{$ofUnknownKind}) as {$ofUnknownKind}")
             ->groupBy('o.company_id', 'o.odoo_connection_id', 'o.company_currency_code',
                 'o.account_odoo_id', 'o.partner_key', 'a.code', 'a.name', 'p.name')
@@ -371,7 +398,7 @@ final class RecurringCostReader
     }
 
     /**
-     * @return array{series: list<array<string, mixed>>, buckets: array<string, Metric>, total: Metric, expected_before_the_as_of_date: Metric, irregular: int}
+     * @return array{series: list<array<string, mixed>>, buckets: array<string, Metric>, total: Metric, of_unknown_kind: Metric, expected_before_the_as_of_date: Metric, irregular: int}
      */
     private function withheld(Horizon $horizon, string $reason, string $detail, string $detailAr): array
     {
@@ -381,6 +408,7 @@ final class RecurringCostReader
             'series' => [],
             'buckets' => array_fill_keys($horizon->buckets(), $metric),
             'total' => $metric,
+            'of_unknown_kind' => $metric,
             'expected_before_the_as_of_date' => $metric,
             'irregular' => 0,
         ];

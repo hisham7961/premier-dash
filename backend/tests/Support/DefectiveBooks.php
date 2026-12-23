@@ -80,6 +80,11 @@ final class DefectiveBooks
             'purchase_agreement' => static fn (MirroredBooks $books) => $books->purchase('PO/1', '2026-03-10', [['ordered' => '1', 'moved' => '2', 'invoiced' => '2']]),
             'received_not_billed' => static fn (MirroredBooks $books) => $books->purchase('PO/1', '2026-03-10', [['ordered' => '2', 'moved' => '2']], ['invoice_status' => 'to invoice', 'receipt_status' => 'full']),
             'unclassified_expenses' => static fn (MirroredBooks $books) => $books->bill('BILL/1', '2026-03-10'),
+            'expenses_without_a_kind' => static function (MirroredBooks $books): void {
+                $books->bill('BILL/1', '2026-03-10', ['account' => $services = $books->account('expense', 'Fixture services')]);
+                DB::table('accounting_accounts')->where('id', $services->id)->update(['account_type' => null]);
+                DB::table('accounting_entry_lines')->where('accounting_account_id', $services->id)->update(['account_type' => null]);
+            },
             'ledger_revenue_agreement' => static function (MirroredBooks $books) use ($bank): void {
                 $books->invoice('INV/1', '2026-03-10');
                 $books->entry('MISC/1', '2026-03-10', [[$bank($books), '70.000', '0'], [$books->account('income', 'Fixture sales'), '0', '70.000']]);

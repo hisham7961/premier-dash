@@ -402,6 +402,8 @@ final class ProfitBasisTest extends TestCase
             'cost_of_sales' => $this->finance->costOfSales($this->context()),
             'collections' => $this->finance->collections($this->context()),
             'operating_expenses' => $this->finance->operatingExpenses($this->context()),
+            'unclassified_expenses' => $this->finance->unclassifiedExpenses($this->context()),
+            'operating_profit' => $this->finance->operatingProfit($this->context()),
             'order_count' => app(SalesMetrics::class)->confirmedOrderCount($this->context()),
             'average_order_value' => app(SalesMetrics::class)->averageOrderValue($this->context()),
             'ledger_revenue' => $this->finance->ledgerRevenue($this->context()),

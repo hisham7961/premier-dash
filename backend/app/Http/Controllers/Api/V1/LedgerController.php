@@ -13,6 +13,7 @@ use App\Http\Support\RequestedRange;
 use App\Models\AccountingEntryLine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -81,6 +82,8 @@ final class LedgerController extends Controller
             'accounting_account_id' => ['sometimes', 'integer'],
             'account_code' => ['sometimes', 'string', 'max:64'],
             'account_type' => ['sometimes', 'string', 'max:64'],
+            // Expenses nobody has said the kind of, which no value of `account_type` can ask for.
+            'kind_not_known' => ['sometimes', 'boolean'],
             'move_state' => ['sometimes', Rule::in(['posted', 'draft', 'cancel'])],
             'include_unposted' => ['sometimes', 'boolean'],
             ...RequestedRange::rules(),
@@ -125,7 +128,8 @@ final class LedgerController extends Controller
                 fn ($q) => $q->where('accounting_account_id', $request->integer('accounting_account_id')),
             )
             ->when($request->filled('account_code'), fn ($q) => $q->where('account_code', $request->string('account_code')->value()))
-            ->when($request->filled('account_type'), fn ($q) => $q->where('account_type', $request->string('account_type')->value()))
+            ->when($request->filled('account_type'), fn ($q) => $q->where(DB::raw(AccountingEntryLine::kindSql()), $request->string('account_type')->value()))
+            ->when($request->boolean('kind_not_known'), fn ($q) => $q->ofUnknownKind())
             ->when($request->filled('from'), fn ($q) => $q->where('date', '>=', $request->date('from')->toDateString()))
             ->when($request->filled('to'), fn ($q) => $q->where('date', '<=', $request->date('to')->toDateString()))
             ->when($request->filled('search'), function ($q) use ($request): void {
@@ -189,7 +193,9 @@ final class LedgerController extends Controller
             'label' => $line->name,
             'account_id' => $line->accounting_account_id,
             'account_code' => $line->account_code,
-            'account_type' => $line->account_type,
+            // What Odoo says, or what was approved here for the day of this line. Which of the two is said beside it.
+            'account_type' => $line->kind(),
+            'kind_is_from_here' => $line->account_type === null && $line->classified_kind !== null,
             'internal_group' => $line->internal_group,
             'partner_id' => $line->partner_id,
             'partner_name' => $line->partner?->name,

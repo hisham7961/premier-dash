@@ -104,11 +104,9 @@ If no cost-of-revenue entry was posted in the period, gross profit and margin ar
 returned **`unavailable`** with reason `no_cost_basis` — never zero, because a cost of zero
 reads as a 100% margin. The same holds when revenue is available and cost is not.
 
-Cost of sales, depreciation and the everyday expenses are told apart by the kind of the account alone. A
-posting to an account whose kind Odoo does not say, as Odoo 14 and 15 do not for a type of account the
-company made itself, is counted with the everyday operating expenses. Gross profit, its margin and those
-expenses are then an **estimate** that says how many such postings there are. Net profit takes every
-expense off once and does not rest on the difference.
+Cost of sales, depreciation and the everyday expenses are told apart by the kind of the account alone. An
+expense whose kind is not known is in none of the three: gross profit and its margin are then an
+**estimate** that names the amount standing beside them. See *Expenses of a kind not known*.
 
 > This section once promised that the cost would be resolved through three tiers — posted
 > COGS, then stock valuation layers, then the product's current standard cost — with the
@@ -164,6 +162,44 @@ an estimate that says so.
 Σ of posted postings to `internal_group = 'expense'` accounts, accounting-date basis.
 Excludes transfers between liquidity accounts (see *Bank and cash balances*) and excludes
 supplier **payments** — a payment settles a liability, it is not itself an expense.
+
+---
+
+## Expenses of a kind not known
+
+Odoo gives an expense account a type: operating expense, other expense, cost of what was sold, or depreciation.
+Odoo 14 and 15 have none for a type of account a company made itself, and on any release a posting may arrive before
+its account does. Such an expense is named by what is known of it: that it was spent, how much, when, and on
+which account.
+
+```
+unclassified_expenses = Σ balance over accounts with internal_group = 'expense'
+                        where neither Odoo nor an approved decision says the kind
+```
+
+- **What Odoo says always counts.** Where it says nothing, a kind that one person proposed and another approved
+  counts for its days. When Odoo begins to say the kind, what was approved here gives way at the next reading.
+- **The amount is never left out of a total it belongs to.** It is taken off the net profit and is in total
+  expenses. It stands *beside* operating expenses, depreciation, cost of sales, gross profit and operating
+  profit, and is in none of them.
+- **Each of those figures says so.** It is an estimate while there is such an expense, and carries its amount and
+  the number of its postings.
+- With none, the figure is zero and known. The Data Quality Center gives the share for each company.
+
+---
+
+## Operating profit
+
+```
+operating_profit = gross_profit − operating_expenses        (both of known kind)
+```
+
+**Date basis** accounting date, as for gross and net profit. Needs `finance.view_profit` and
+`finance.view_expenses`.
+
+It is **`unavailable`** with reason `no_cost_basis` where no cost of what was sold was posted, as gross profit is. While
+there are expenses of a kind not known it is an **estimate** and names their amount: were all of it running cost,
+the operating profit would be lower by exactly that. Net profit is the operating profit less that amount.
 
 ---
 

@@ -27,6 +27,7 @@ use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
 use App\Models\ExpansionStudy;
+use App\Models\ExpenseKindClassification;
 use App\Models\IntercompanyArrangement;
 use App\Models\IntercompanyRelationship;
 use App\Models\Jurisdiction;
@@ -183,6 +184,8 @@ final class RecordPage
         TaxTreatyVersion::class => '/legal/cross-border/treaties',
         // Not a legal record. A plan is decided on where the cash it changes is forecast.
         CashFlowAssumption::class => '/cash-flow',
+        // Likewise: what an expense account is for is decided where those accounts are listed.
+        ExpenseKindClassification::class => '/finance/account-kinds',
     ];
 
     /** What one company of a legal entity keeps, and another company of the same entity does not open. */

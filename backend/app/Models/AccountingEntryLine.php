@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 /**
  * THE LEDGER — every account.move.line of every move.
@@ -107,13 +108,44 @@ class AccountingEntryLine extends Model
     }
 
     /**
-     * What running the business cost: every expense but the cost of what was sold.
+     * What running the business cost: every expense known to be something else than the cost of what
+     * was sold.
      *
-     * An expense of unknown kind is one of them, and `ExpenseBasis` says so beside the figure.
+     * An expense whose kind is not known is not one of them. It stands beside them, as
+     * {@see scopeOfUnknownKind()} has it, and `ExpenseBasis` says so.
      */
     public function scopeOperatingExpense(Builder $query): Builder
     {
+        return $query->expense()->whereRaw(self::kindSql().' not in ('.implode(', ', array_fill(0, count(self::COGS_TYPES), '?')).')', self::COGS_TYPES);
+    }
+
+    /** Every expense but what is known to be the cost of what was sold, those of no known kind among them. */
+    public function scopeExpenseBesideCostOfSales(Builder $query): Builder
+    {
         return self::whereKindIsNot($query->expense(), self::COGS_TYPES);
+    }
+
+    /** An expense whose kind neither Odoo nor anybody here has said. */
+    public function scopeOfUnknownKind(Builder $query): Builder
+    {
+        return $query->expense()->whereNull('account_type')->whereNull('classified_kind');
+    }
+
+    /**
+     * The kind of a line's account: what Odoo says, and where it says nothing what was approved here
+     * for the day of the line. The one way to ask for the kind of an expense in SQL.
+     */
+    public static function kindSql(string $alias = ''): string
+    {
+        $at = $alias === '' ? '' : $alias.'.';
+
+        return "coalesce({$at}account_type, {$at}classified_kind)";
+    }
+
+    /** What Odoo says, or what was approved here for this line's day. */
+    public function kind(): ?string
+    {
+        return $this->account_type ?? $this->classified_kind;
     }
 
     /**
@@ -125,11 +157,14 @@ class AccountingEntryLine extends Model
      *
      * @param  TQuery  $query
      * @param  list<string>  $kinds
+     * @param  string  $alias  what the table of lines is called in the query
      * @return TQuery
      */
-    public static function whereKindIsNot($query, array $kinds, string $column = 'account_type')
+    public static function whereKindIsNot($query, array $kinds, string $alias = '')
     {
-        return $query->where(static fn ($either) => $either->whereNull($column)->orWhereNotIn($column, $kinds));
+        $kind = DB::raw(self::kindSql($alias));
+
+        return $query->where(static fn ($either) => $either->whereNull($kind)->orWhereNotIn($kind, $kinds));
     }
 
     public function scopeReceivable(Builder $query): Builder
@@ -228,9 +263,12 @@ class AccountingEntryLine extends Model
         });
     }
 
+    /** The cost of what was sold. In two halves, because each has an index of its own. */
     public function scopeCogs(Builder $query): Builder
     {
-        return $query->whereIn('account_type', self::COGS_TYPES);
+        return $query->where(static fn (Builder $either): Builder => $either
+            ->whereIn('account_type', self::COGS_TYPES)
+            ->orWhere(static fn (Builder $said): Builder => $said->expense()->whereNull('account_type')->whereIn('classified_kind', self::COGS_TYPES)));
     }
 
     public function scopeAsOf(Builder $query, \DateTimeInterface $date): Builder

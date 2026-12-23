@@ -94,6 +94,7 @@ class LegalApprovalController extends Controller
     /** Where the words are for why a change of how tax is set up cannot be agreed to: with the page it was asked on. */
     private const ASKED_ELSEWHERE = [
         ApprovalOperation::TAX_SETTINGS_CHANGE => 'company_tax',
+        ApprovalOperation::EXPENSE_KIND_APPROVE => 'account_kinds',
         ApprovalOperation::TAX_REGISTRATION_CHANGE => 'legal_entities',
         ApprovalOperation::TAX_REGISTER_SWITCH => 'legal_modules',
     ];

@@ -6,6 +6,7 @@ namespace App\Domain\Intelligence\WhatIf;
 
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
@@ -35,7 +36,10 @@ use Closure;
  *   gross′   = revenue′ − cost′
  *   margin′  = gross′ ÷ revenue′ × 100
  *   opex′    = opex × operating_expenses
- *   net′     = gross′ − opex′
+ *   net′     = gross′ − opex′ − unknown
+ *
+ * `unknown` is what was spent on expenses whose kind is not known. It is measured, no assumption moves
+ * it, and it is taken off the result as it stands.
  *
  * Volume multiplies both sides because selling a tenth more means buying a tenth more; a price
  * change multiplies revenue alone. That is the whole model, and it is deliberately the whole model:
@@ -155,11 +159,12 @@ final class SimulationEngine
             'gross_profit' => $gross,
             'gross_margin_percent' => $this->margin($gross, $revenue),
             'operating_expenses' => $to['operating_expenses'],
+            ...(self::ofUnknownKind($to) === null ? [] : [ExpenseBasis::AMOUNT => self::ofUnknownKind($to)]),
             // Sales that arrive with a cost leave no result here while this side's own cost is not known.
             'net_profit' => match (true) {
                 ! $to['net_profit']->isAvailable() => $this->withhold($to['net_profit']),
                 ! $gross->isAvailable() && $moved['cost_of_sales']->isAvailable() => $this->withhold($gross),
-                default => $this->net($to['net_profit'], $gross, $revenue, $to['operating_expenses']),
+                default => $this->net($to['net_profit'], $gross, $revenue, $to['operating_expenses'], self::ofUnknownKind($to)),
             },
         ];
 
@@ -222,18 +227,22 @@ final class SimulationEngine
     }
 
     /**
-     * The six measured figures, exactly as the finance screen reads them.
+     * The six measured figures, exactly as the finance screen reads them, and beside them what was
+     * spent on expenses whose kind is not known, where there are any.
      *
      * @return array<string, Metric>
      */
     public function baseline(MetricContext $context): array
     {
+        $unknown = $this->finance->unclassifiedExpenses($context);
+
         return [
             'revenue' => $this->finance->ledgerRevenue($context),
             'cost_of_sales' => $this->finance->costOfSales($context),
             'gross_profit' => $this->finance->grossProfit($context),
             'gross_margin_percent' => $this->finance->grossMarginPercent($context),
             'operating_expenses' => $this->finance->operatingExpenses($context),
+            ...(($unknown->meta[ExpenseBasis::UNKNOWN] ?? 0) === 0 ? [] : [ExpenseBasis::AMOUNT => $unknown]),
             'net_profit' => $this->finance->netProfit($context),
         ];
     }
@@ -264,7 +273,8 @@ final class SimulationEngine
             ? $this->margin($gross, $revenue)
             : $this->withhold($baseline['gross_margin_percent']);
 
-        $net = $this->net($baseline['net_profit'], $gross, $revenue, $expenses);
+        $unknown = self::ofUnknownKind($baseline);
+        $net = $this->net($baseline['net_profit'], $gross, $revenue, $expenses, $unknown);
 
         return [
             'revenue' => $revenue,
@@ -272,6 +282,7 @@ final class SimulationEngine
             'gross_profit' => $gross,
             'gross_margin_percent' => $margin,
             'operating_expenses' => $expenses,
+            ...($unknown === null ? [] : [ExpenseBasis::AMOUNT => $unknown]),
             'net_profit' => $net,
         ];
     }
@@ -281,15 +292,27 @@ final class SimulationEngine
      * expenses. A measured result without a gross profit is one of a period in which no cost of sales
      * was posted, so there is none to take a second time.
      */
-    private function net(Metric $measured, Metric $gross, Metric $revenue, Metric $expenses): Metric
+    private function net(Metric $measured, Metric $gross, Metric $revenue, Metric $expenses, ?Metric $unknown = null): Metric
     {
         if (! $measured->isAvailable()) {
             return $this->withhold($measured);
         }
 
-        return $gross->isAvailable()
+        $left = $gross->isAvailable()
             ? $this->difference($gross, $expenses)
             : self::asSureAs($this->difference($revenue, $expenses), $measured);
+
+        return $unknown === null ? $left : $this->difference($left, $unknown);
+    }
+
+    /**
+     * What was spent on expenses of no known kind, where the measured figures hold it.
+     *
+     * @param  array<string, Metric>  $figures
+     */
+    private static function ofUnknownKind(array $figures): ?Metric
+    {
+        return $figures[ExpenseBasis::AMOUNT] ?? null;
     }
 
     /**
@@ -608,7 +631,9 @@ final class SimulationEngine
      */
     private function breakEven(array $scenario): array
     {
-        $expenses = $scenario['operating_expenses'];
+        $unknown = self::ofUnknownKind($scenario);
+        // What is of no known kind has to be earned as well, and the figure is doubted for it already.
+        $expenses = $unknown === null ? $scenario['operating_expenses'] : $this->joined($scenario['operating_expenses'], $unknown);
         $revenue = $scenario['revenue'];
         $isCosted = $scenario['gross_profit']->isAvailable() || ! $scenario['net_profit']->isAvailable();
         $contribution = $isCosted ? $scenario['gross_profit'] : $revenue;
@@ -663,7 +688,8 @@ final class SimulationEngine
 
         return [
             'revenue' => self::asSureAs(Metric::estimated($needed, self::BASIS.' '.$assumes, [
-                'operating_expenses' => $expenseMoney->toResponseString(),
+                'operating_expenses' => $scenario['operating_expenses']->money()?->toResponseString(),
+                ...($unknown === null ? [] : [ExpenseBasis::AMOUNT => $unknown->money()?->toResponseString()]),
                 'simulated_revenue' => $revenueMoney->toResponseString(),
                 'contribution' => $contributionMoney->toResponseString(),
             ], self::BASIS_AR.' '.$assumesAr), ...$restsOn),
@@ -807,6 +833,16 @@ final class SimulationEngine
                 'severity' => 'warning',
                 'message' => 'A volume assumption scales the period\'s revenue and cost of sales by the same share, which supposes the mix of what sells does not change. Selling a tenth more of the cheapest line is not the same money as a tenth more of everything.',
                 'message_ar' => 'افتراض الحجم يضرب إيراد المدة وتكلفة مبيعاتها بالنسبة نفسها، وهذا يفترض أن مزيج ما يُباع لا يتغيّر. وبيع عُشر إضافي من أرخص صنف ليس مال عُشر إضافي من كل شيء.',
+            ];
+        }
+
+        if (self::ofUnknownKind($baseline) !== null) {
+            $warnings[] = [
+                'code' => 'some_expenses_are_of_a_kind_not_known',
+                'severity' => 'warning',
+                'figure' => ExpenseBasis::AMOUNT,
+                'message' => 'The kind of some of this period\'s expenses is not known. No assumption moves them: they are taken off the result as they stand, although some may be the cost of what was sold and would move with the sales.',
+                'message_ar' => 'صنف بعض مصروفات هذه المدة غير معروف. لا يحرّكها أي افتراض: تُطرح من النتيجة كما هي، وقد يكون بعضها تكلفة ما بيع فيتحرّك مع المبيعات.',
             ];
         }
 

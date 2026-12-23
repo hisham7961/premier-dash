@@ -38,8 +38,8 @@ final class UnclassifiedExpenses extends CompanyCheck
     public function method(): array
     {
         return self::said(
-            'Posted lines on expense accounts in the period are added up for each account the company has given no expense category. One account is one finding, whatever the number of its lines. Cost of sales and depreciation are recognised by the account type Odoo gives them.',
-            'تُجمَع سطور حسابات المصروفات المُرحَّلة في المدة لكل حساب لم تعطه الشركة تصنيفاً للمصروف. والحساب الواحد نتيجة واحدة مهما كثرت سطوره. وتُعرَف تكلفة المبيعات والإهلاك من نوع الحساب الذي يعطيه أودو.',
+            'Posted lines on expense accounts in the period are added up for each account the company has given no expense category. One account is one finding, whatever the number of its lines. Cost of sales and depreciation are recognised by the kind of the account, and need no category.',
+            'تُجمَع سطور حسابات المصروفات المُرحَّلة في المدة لكل حساب لم تعطه الشركة تصنيفاً للمصروف. والحساب الواحد نتيجة واحدة مهما كثرت سطوره. وتُعرَف تكلفة المبيعات والإهلاك من صنف الحساب ولا تحتاجان تصنيفاً.',
         );
     }
 
@@ -75,13 +75,14 @@ final class UnclassifiedExpenses extends CompanyCheck
             );
         }
 
-        // An account whose kind Odoo does not say needs a category all the more.
+        // What the money went on is asked of an account of no known kind as well. Its kind is another
+        // question, and `ExpensesWithoutAKind` asks it.
         $lines = AccountingEntryLine::whereKindIsNot(
             $books->during($books->table('accounting_entry_lines', 'l'), 'l.date')
                 ->where('l.move_state', 'posted')
                 ->where('l.internal_group', 'expense'),
             array_merge(...array_values(ExpenseCategory::discoverable())),
-            'l.account_type',
+            'l',
         );
 
         $examined = (clone $lines)->distinct()->count('l.account_odoo_id');

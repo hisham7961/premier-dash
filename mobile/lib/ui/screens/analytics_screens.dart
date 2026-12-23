@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/freshness.dart';
+import '../../models/json.dart';
 import '../../models/metric.dart';
 import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
@@ -21,6 +22,7 @@ import '../widgets/primitives.dart';
 import '../widgets/ranking.dart';
 import '../widgets/standing.dart';
 import '../widgets/states.dart';
+import 'account_kinds_screen.dart';
 import 'customers_screen.dart';
 import 'assistant_screen.dart';
 import 'filter_sheet.dart';
@@ -248,6 +250,13 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
     final strings = Strings.of(context);
     final working = (data['working_capital'] as Map?)?.cast<String, dynamic>() ?? const {};
     final ageing = (working['receivables_ageing'] as Map?)?.cast<String, dynamic>() ?? const {};
+    // Nearly every company has no expense of a kind not known, and is shown no figure for it.
+    final unknown =
+        (num.tryParse(
+              '${mapOf(mapOf(data['profitability'])['unclassified_expenses'])['value'] ?? ''}',
+            ) ??
+            0) !=
+        0;
 
     return [
       for (final (key, titleKey) in const [
@@ -261,15 +270,27 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
             child: MetricGrid(
               children: [
                 for (final entry in (data[key] as Map).cast<String, dynamic>().entries)
-                  MetricTile(
-                    label: strings('kpi.${entry.key}'),
-                    metricKey: entry.key,
-                    metric: Metric.from(entry.value),
-                    dense: true,
-                  ),
+                  if (entry.key != 'unclassified_expenses' || unknown)
+                    MetricTile(
+                      label: strings('kpi.${entry.key}'),
+                      metricKey: entry.key,
+                      metric: Metric.from(entry.value),
+                      dense: true,
+                    ),
               ],
             ),
           ),
+          if (key == 'profitability' && unknown && widget.auth.may('finance.view_expenses'))
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => openPage<void>(
+                  context,
+                  AccountKindsScreen(auth: widget.auth, filters: widget.filters),
+                ),
+                child: Text(strings('accountKinds.give')),
+              ),
+            ),
           const SizedBox(height: 14),
         ],
       if (working.isNotEmpty)

@@ -184,9 +184,9 @@ final class CashMovement
             // A null type is not a bank account, and `not in` alone would drop it.
             ->where(static fn ($q) => $q->whereNull('l.account_type')->orWhereNotIn('l.account_type', AccountingEntryLine::LIQUIDITY_TYPES))
             ->whereIn('l.move_odoo_id', $touching)
-            ->groupBy('l.account_type')
-            ->orderByRaw('l.account_type nulls last')
-            ->selectRaw('l.account_type, sum(l.credit - l.debit) as amount')
+            ->selectRaw(AccountingEntryLine::kindSql('l').' as account_type, sum(l.credit - l.debit) as amount')
+            ->groupByRaw('1')
+            ->orderByRaw('1 nulls last')
             ->get()
             ->map(static fn (object $row): array => [
                 $row->account_type === null ? null : (string) $row->account_type,

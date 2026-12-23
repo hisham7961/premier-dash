@@ -6,6 +6,8 @@ namespace App\Http\Support\Requests;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Business\ExpenseKinds\KindsSaid;
+use App\Domain\Business\ExpenseKinds\UnknownKinds;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Money\CurrencyPrecision;
 use App\Http\Support\RecordNames;
@@ -124,6 +126,14 @@ final class Said
         return $text === null || $this->reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES)
             ? $this->typed($label, $text)
             : $this->words($label, self::both('not_shown_to_you'));
+    }
+
+    /** An account by its number and its name. One of salaries is named to whoever may see what is paid, and the others are told that there is one. */
+    public function expenseAccount(string $label, mixed $id): self
+    {
+        return UnknownKinds::isKeptFrom($this->reader, (int) $id)
+            ? $this->words($label, self::both('not_shown_to_you'))
+            : $this->typed($label, KindsSaid::named((int) $id));
     }
 
     public function count(string $label, mixed $how): self

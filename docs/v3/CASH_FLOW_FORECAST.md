@@ -279,6 +279,9 @@ Cost of sales is excluded, as it is from `operatingExpenses`. It moves with what
 on a cadence, and a pharmacy buying stock every month would otherwise have its whole cost of goods
 projected forward as though it were rent.
 
+An expense of a kind nobody has said may be either. A series of it is projected, because the money does go out, and
+its row, the figure it adds to and a warning on the statement say that its kind is not known and how much it is.
+
 ### Four conditions, all of them required
 
 | Condition | Why |

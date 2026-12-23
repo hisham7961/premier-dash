@@ -34,7 +34,7 @@ final class DocumentPostings
                 ->leftJoin('accounting_accounts as a', 'a.id', '=', 'accounting_entry_lines.accounting_account_id')
                 ->select([
                     'accounting_entry_lines.move_odoo_id', 'accounting_entry_lines.account_odoo_id', 'accounting_entry_lines.account_code',
-                    'accounting_entry_lines.account_type', 'accounting_entry_lines.internal_group', 'accounting_entry_lines.company_currency_code',
+                    DB::raw(AccountingEntryLine::kindSql('accounting_entry_lines').' as account_type'), 'accounting_entry_lines.internal_group', 'accounting_entry_lines.company_currency_code',
                 ])
                 ->selectRaw('accounting_entry_lines.date::text as posted_on')
                 ->selectRaw('(accounting_entry_lines.product_odoo_id is not null) as is_goods')

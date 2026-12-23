@@ -93,6 +93,7 @@ final readonly class RequestInWords
         ApprovalOperation::ACCOUNT_RECOVER => AboutWhoMayDoWhat::class,
 
         ApprovalOperation::PLANNED_CASH_APPROVE => AboutPlans::class,
+        ApprovalOperation::EXPENSE_KIND_APPROVE => AboutPlans::class,
         ApprovalOperation::REORDER_APPROVE => AboutPlans::class,
     ];
 
