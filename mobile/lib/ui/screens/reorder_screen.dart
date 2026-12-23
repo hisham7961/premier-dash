@@ -1,8 +1,9 @@
 /// Reorder — إعادة الطلب. V3 §36 on the handset.
 ///
 /// A watch list, never an order. Nothing on this screen writes to Odoo and nothing here
-/// creates a purchase order; the one action it offers records what the OWNER decided, in
-/// Premier, against the exact quantity they were looking at when they decided it.
+/// creates a purchase order; what it offers records what somebody decided, in Premier, against
+/// the exact quantity they were looking at when they decided it (`BuyingDecision`), and asks a
+/// second person where the business wants two.
 ///
 /// Three things the list is arranged to keep visible, because each is a way a reorder screen
 /// quietly misleads:
@@ -17,8 +18,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/api_client.dart';
 import '../../core/formats.dart';
+import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/planning.dart';
 import '../../state/app_state.dart';
@@ -28,15 +29,20 @@ import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import 'legal/paper_pieces.dart' show LinkText;
+import 'planning_decisions.dart';
 
 /// The risk bands, worst first: the order an owner reads them in.
 const _risks = ['all', 'out_of_stock', 'critical', 'at_risk', 'adequate', 'not_assessable'];
 
 class ReorderScreen extends StatefulWidget {
-  const ReorderScreen({super.key, required this.auth, required this.filters});
+  const ReorderScreen({super.key, required this.auth, required this.filters, this.product});
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// The one product somebody came for, from a request about it. It need not be on the watch list.
+  final int? product;
 
   @override
   State<ReorderScreen> createState() => _ReorderScreenState();
@@ -44,6 +50,7 @@ class ReorderScreen extends StatefulWidget {
 
 class _ReorderScreenState extends State<ReorderScreen> {
   String _risk = 'all';
+  late int? _only = widget.product;
   final _view = GlobalKey<AsyncViewState<ReorderList>>();
 
   @override
@@ -59,37 +66,6 @@ class _ReorderScreenState extends State<ReorderScreen> {
   }
 
   void _reload() => _view.currentState?.refresh();
-
-  /// Files a decision, then reloads: the row must come back carrying what was recorded, so a
-  /// reader is never looking at a button that claims something the server did not store.
-  Future<void> _decide(ReorderRow row, String status) async {
-    final strings = Strings.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-
-    try {
-      await widget.auth.planning.decideReorder(
-        company: row.companyId,
-        product: row.productId,
-        status: status,
-        againstQuantity: row.suggestedQuantity,
-      );
-
-      if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text(strings('reorder.recorded.$status'))));
-      await _view.currentState?.refresh();
-    } on ApiException catch (cause) {
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            cause.isForbidden
-                ? strings('reorder.decisionForbidden')
-                : strings('reorder.decisionFailed'),
-          ),
-        ),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,16 +96,26 @@ class _ReorderScreenState extends State<ReorderScreen> {
           load: () => widget.auth.planning.reorder(
             widget.filters.analyticsQuery,
             risk: _risk == 'all' ? null : _risk,
+            product: _only,
           ),
           builder: (context, list, state) => _Body(
             list: list,
             risk: _risk,
             filters: widget.filters,
+            planning: widget.auth.planning,
             onRisk: (value) {
               setState(() => _risk = value);
               _view.currentState?.refresh();
             },
-            onDecide: _decide,
+            onShowAll: _only == null
+                ? null
+                : () {
+                    setState(() => _only = null);
+                    _view.currentState?.refresh();
+                  },
+            // The row comes back carrying what was recorded, so nobody is looking at a button that
+            // claims something the server did not store.
+            onChanged: () async => _view.currentState?.refresh(),
           ),
         ),
       ),
@@ -142,8 +128,10 @@ class _Body extends StatelessWidget {
     required this.list,
     required this.risk,
     required this.filters,
+    required this.planning,
     required this.onRisk,
-    required this.onDecide,
+    required this.onShowAll,
+    required this.onChanged,
   });
 
   final ReorderList list;
@@ -152,8 +140,12 @@ class _Body extends StatelessWidget {
   /// The reader's grant and selection, for the company label on each card.
   final FiltersController filters;
 
+  final PlanningRepository planning;
   final void Function(String) onRisk;
-  final Future<void> Function(ReorderRow, String) onDecide;
+
+  /// Leaves the one product somebody came for. Null while the whole list is shown.
+  final VoidCallback? onShowAll;
+  final Future<void> Function() onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -169,26 +161,30 @@ class _Body extends StatelessWidget {
         Text(strings('reorder.watchListNote'), style: small),
         const SizedBox(height: 12),
 
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final band in _risks)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: ChoiceChip(
-                    label: Text(
-                      band == 'all'
-                          ? strings('reorder.risk.all')
-                          : '${strings('reorder.risk.$band')} ${list.byRisk[band] ?? 0}',
+        if (onShowAll case final leave?) ...[
+          ProseText(strings('reorder.onlyThis'), style: theme.textTheme.bodyMedium),
+          LinkText(strings('reorder.showAll'), onTap: leave),
+        ] else
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final band in _risks)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text(
+                        band == 'all'
+                            ? strings('reorder.risk.all')
+                            : '${strings('reorder.risk.$band')} ${list.byRisk[band] ?? 0}',
+                      ),
+                      selected: band == risk,
+                      onSelected: (_) => onRisk(band),
                     ),
-                    selected: band == risk,
-                    onSelected: (_) => onRisk(band),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
 
         const SizedBox(height: 14),
         Wrap(
@@ -224,12 +220,18 @@ class _Body extends StatelessWidget {
         else
           for (final row in list.rows)
             Padding(
+              key: ValueKey((row.companyId, row.productId)),
               padding: const EdgeInsets.only(bottom: 12),
               child: _Row(
                 row: row,
-                canDecide: list.canDecide,
                 filters: filters,
-                onDecide: onDecide,
+                decision: BuyingDecision(
+                  row,
+                  planning: planning,
+                  mayDecide: list.canDecide,
+                  takesTwo: list.needsSomebodyElse,
+                  onChanged: onChanged,
+                ),
               ),
             ),
 
@@ -261,17 +263,13 @@ class _Body extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({
-    required this.row,
-    required this.canDecide,
-    required this.filters,
-    required this.onDecide,
-  });
+  const _Row({required this.row, required this.filters, required this.decision});
 
   final ReorderRow row;
-  final bool canDecide;
   final FiltersController filters;
-  final Future<void> Function(ReorderRow, String) onDecide;
+
+  /// What is decided about buying it. Empty where nothing is and nothing can be.
+  final Widget decision;
 
   /// Not a `const` map: a risk tone answers to the theme, so it is read per build.
   static Map<String, Color> _tonesOf(BuildContext context) {
@@ -381,29 +379,7 @@ class _Row extends StatelessWidget {
             ),
           ],
 
-          if (row.decision != null) ...[
-            const SizedBox(height: 10),
-            StatusChip(
-              strings('reorder.decision.${row.decision}'),
-              tone: PremierColors.of(context).brand,
-            ),
-          ],
-
-          // The one action, and it orders nothing: it records what the owner chose, against
-          // the exact quantity printed above.
-          if (row.actionable && canDecide) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final status in ['approved', 'ordered', 'rejected'])
-                  OutlinedButton(
-                    onPressed: () => onDecide(row, status),
-                    child: Text(strings('reorder.record.$status')),
-                  ),
-              ],
-            ),
-          ],
+          decision,
         ],
       ),
     );
