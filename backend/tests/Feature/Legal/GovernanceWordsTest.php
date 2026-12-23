@@ -62,10 +62,10 @@ final class GovernanceWordsTest extends TestCase
 
         // Who may be given a step is answered as a word on its own.
         preg_match_all("/= '(the_person_[a-z_]+)'/", (string) file_get_contents(app_path('Domain/Legal/Work/WorkHolder.php')), $people);
-        // A step belongs to a company and to none of the ERP's, and it is no change in an official text.
+        // A step belongs to a company and to none of the ERP's, and it is no work on an official text.
         $codes = array_diff(
             array_unique([...$codes, ...$people[1], 'blocked_states_no_reason', 'nobody_has_approved_it', 'the_proof_has_no_paper']),
-            [WorkHolder::NOT_THIS_COMPANY, WorkHolder::MAY_NOT_DECIDE],
+            [WorkHolder::NOT_THIS_COMPANY, WorkHolder::MAY_NOT_DECIDE, WorkHolder::MAY_NOT_COMPARE],
         );
 
         $this->assertGreaterThan(35, count($codes));
