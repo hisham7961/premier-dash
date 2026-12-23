@@ -576,9 +576,12 @@ final class ScenarioEffect
         $own = array_merge(...array_map(static fn (array $part): array => $part['entity'] === null || $part['whose'] === SupposedChange::PLANNED ? [] : EntityBooks::verifiedCompanies($part['entity']), $parts));
 
         if (! $moves && $own !== [] && array_diff($books->inView, $own) === []) {
-            return [null, [[
+            return [null, [$books->mayCombine ? [
                 'en' => 'Only this company is in view, so what it does to the group is not shown. Choose the group\'s other companies as well to see it.',
                 'ar' => 'هذه الشركة وحدها معروضة، فلا يظهر أثره على المجموعة. اختر شركات المجموعة الأخرى أيضاً لتراه.',
+            ] : [
+                'en' => 'What it does to the group is not shown, because your role does not show several companies as one figure.',
+                'ar' => 'لا يظهر أثره على المجموعة، لأن دورك لا يعرض عدة شركات في رقم واحد.',
             ]]];
         }
 
