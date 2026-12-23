@@ -679,6 +679,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
           backgroundColor: PremierColors.of(context).negative,
         ),
       );
+    } finally {
+      await picked.forget();
     }
   }
 
