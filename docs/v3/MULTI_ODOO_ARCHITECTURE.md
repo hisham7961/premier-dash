@@ -431,7 +431,7 @@ them to wonder why one account is always behind.
 ### A schedule column nothing could write
 
 `sync_checkpoints.interval_seconds` has existed since the first migration, labelled "adaptive
-override". `SyncCheckpoint::intervalSeconds()` reads it, `odoo:sync-status` prints it, and
+override". `SyncCheckpoint::intervalSeconds()` reads it, `odoo:status` prints it, and
 **nothing in the codebase has ever written it**. Per-connection scheduling, in the sense §14
 asks for, did not exist; the only way to have any was to edit the database by hand.
 

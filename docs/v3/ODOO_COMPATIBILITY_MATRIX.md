@@ -45,6 +45,8 @@ was read and names the commit of each branch. A server can differ from its relea
 change its owner made, so it is always asked for its own fields first.
 
 - **JSON-2** is also in 18.4, the last release before 19.0, which only Odoo Online has.
+- **JSON-RPC and XML-RPC** are called deprecated in the source of 19.0, which says that they are to be removed in
+  Odoo 22. An account that is left to find its own protocol takes JSON-2 wherever that answers.
 - **A release between two of these**, such as 17.4, is read like the others, by what its server says it has.
   The page of the account then says that nothing is on record about that release.
 - **A later release than 20.1** is accepted as its server names it, and nothing is claimed for it.
