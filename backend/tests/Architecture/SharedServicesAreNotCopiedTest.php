@@ -35,7 +35,6 @@ final class SharedServicesAreNotCopiedTest extends TestCase
 
     /** @var array<string, string> classes of the centre that share a name with one outside it, and what they are about instead */
     private const ALIKE_IN_NAME = [
-        'Dealings' => 'what an entity sold to and bought from its owner\'s other entities, for a rule; the other takes them out of a group\'s report',
         'Decision' => 'what came of one question about a transaction across a border; the other is an owner\'s about a purchase',
         'Duties' => 'a step of the legal officer\'s round; the other is one part of an answer the executives give together',
         'Figures' => 'the dates and sums read out of a letter, to be compared; the other writes a measured value',
@@ -50,10 +49,8 @@ final class SharedServicesAreNotCopiedTest extends TestCase
         'RelatedParties' => 'whom an entity\'s own people declared; the other is what the books say of a company',
         'ReportColumn' => 'a column of a register somebody reports on; the other is a column of a file',
         'Risks' => 'the same two as `Duties`, about the register of risks',
-        'RunView' => 'what one reader may see of a look at an entity; the other is a group\'s report as it was worked out',
         'ScenarioComparison' => 'two situations put to the same rules; the other is several suppositions about cash',
         'Statement' => 'what stands behind a change to a record; the other is a financial statement',
-        'Worded' => 'the words for the states of the officer\'s own work; the other has those of a group\'s records',
     ];
 
     /**
