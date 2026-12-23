@@ -860,6 +860,7 @@ return [
         'unknown:trust_tier' => 'Choose how much a citation from it weighs.',
         'unknown:jurisdiction' => 'That country or place is not on record.',
         'unknown:authority' => 'That authority is not on record.',
+        'authority_of_another_place' => 'That authority belongs to another country than this source.',
         'unknown:review_state' => 'A source is accepted, refused or no longer used.',
         'unknown:change_kind' => 'Choose one of the kinds of change in the list.',
         'unknown:verification_state' => 'Say who compared it with the official text.',

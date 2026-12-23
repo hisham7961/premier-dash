@@ -297,6 +297,7 @@ const Map<String, String> _en = {
   'legal.calendar.year.whole': '{year}: every official holiday is recorded.',
   'legal.change.accept': 'Accept as a change in the law',
   'legal.change.acceptedBy': 'Accepted by {name} on {date}',
+  'legal.change.activities': 'Activities concerned: {activities}.',
   'legal.change.added': '{n} passages added',
   'legal.change.addedOne': '1 passage added',
   'legal.change.afterReading': 'This comes after somebody has said what changed.',
@@ -1124,6 +1125,8 @@ const Map<String, String> _en = {
   'legal.source.askedOn': 'Asked for on {date}',
   'legal.source.askedToSign': 'The signature was asked for.',
   'legal.source.authority': 'Authority',
+  'legal.source.authorityHint':
+      'Those on record for its country. One that is missing is added on the page of its place.',
   'legal.source.bring': 'Bring the text',
   'legal.source.bringAs': 'Bring it as',
   'legal.source.bringBody':
@@ -12411,6 +12414,7 @@ const Map<String, String> _ar = {
   'legal.calendar.year.whole': '{year}: جميع العطل الرسمية مسجّلة.',
   'legal.change.accept': 'اعتمده تغييرًا في القانون',
   'legal.change.acceptedBy': 'اعتمده {name} في {date}',
+  'legal.change.activities': 'الأنشطة المعنيّة: {activities}.',
   'legal.change.added': 'أُضيف {n} موضعًا',
   'legal.change.addedFew': 'أُضيفت {n} مواضع',
   'legal.change.addedOne': 'أُضيف موضع واحد',
@@ -13322,6 +13326,7 @@ const Map<String, String> _ar = {
   'legal.source.askedOn': 'طُلب في {date}',
   'legal.source.askedToSign': 'طُلب التوقيع.',
   'legal.source.authority': 'الجهة',
+  'legal.source.authorityHint': 'المسجَّلة منها لدولته. وتُضاف الناقصة من صفحة المكان الذي تتبعه.',
   'legal.source.bring': 'أحضر النص',
   'legal.source.bringAs': 'أحضره في صورة',
   'legal.source.bringBody': 'يُحفظ نسخةً ويُقارن بالنص المسجَّل. لا تتغيّر أي قاعدة.',
