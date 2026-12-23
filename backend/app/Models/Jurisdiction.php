@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Support\ReadOnce;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -156,9 +157,11 @@ class Jurisdiction extends Model
      */
     public static function idsSwitchedOff(): array
     {
-        $off = self::query()->where('is_active', false)->pluck('id')->map(intval(...))->all();
+        return ReadOnce::of('places switched off', static function (): array {
+            $off = self::query()->where('is_active', false)->pluck('id')->map(intval(...))->all();
 
-        return $off === [] ? [] : self::idsWithin(...$off);
+            return $off === [] ? [] : self::idsWithin(...$off);
+        });
     }
 
     /** The place whose switch keeps this one off: itself, or the nearest it lies in. Null where it is in use. */

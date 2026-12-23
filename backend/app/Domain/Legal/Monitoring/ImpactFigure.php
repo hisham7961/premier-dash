@@ -183,16 +183,9 @@ final readonly class ImpactFigure
      */
     private static function lastYearOf(LegalEntity $entity, CarbonImmutable $today): ?array
     {
-        $anchor = FiscalAnchor::ofEntity((int) $entity->id, $today);
+        $year = ClosingScope::yearBefore($today, FiscalAnchor::ofEntity((int) $entity->id, $today));
 
-        if ($anchor === null) {
-            return null;
-        }
-
-        $opened = ClosingScope::containing(ClosingScope::YEAR, $today, $anchor)['start'];
-        $year = ClosingScope::containing(ClosingScope::YEAR, $opened->subDay(), $anchor);
-
-        return ['from' => $year['start']->toDateString(), 'to' => $year['end']->toDateString()];
+        return $year === null ? null : ['from' => $year['start']->toDateString(), 'to' => $year['end']->toDateString()];
     }
 
     /**

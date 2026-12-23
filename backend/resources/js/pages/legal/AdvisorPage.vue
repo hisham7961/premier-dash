@@ -1,8 +1,8 @@
 <script setup>
 /*
- * One adviser: whether they have opened their account, what they are or were engaged for, and the
- * licences somebody here was shown. No professional register is connected, so a licence is what we
- * were shown and never more than that.
+ * One adviser: whether they have opened their account, what they are or were engaged for, the
+ * licences somebody here was shown, and who says that the account is their own. No professional
+ * register is connected, so a licence is what we were shown and never more than that.
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -126,6 +126,38 @@ const takeOff = (one) => ({
     send: (body) => api.withdrawStanding(id.value, one.id, body),
 });
 
+/* ── Whose account it is ───────────────────────────────────────────────────────────────── */
+
+/** Who confirmed it, or else what ended the last confirmation there was. */
+const confirmed = computed(() => {
+    const { given, ended } = adviser.value.vouching;
+    if (ended === null) return given.map((one) => ({ key: one.id, name: t('legal.adviser.vouch.by', { who: asWritten(one.by) }), about: [when(one.at)], quote: one.how }));
+
+    return [{ key: 'ended', name: inLocale(ended, 'text', locale.value), about: [ended.by ? t('legal.adviser.byOn', { who: asWritten(ended.by), at: when(ended.at) }) : when(ended.at)], quote: ended.why }];
+});
+const isConfirmed = computed(() => adviser.value.vouching.given.length > 0);
+/** What to ask the adviser about besides, and why it is somebody else who confirms it. That a reader did stands in the list. */
+const besides = computed(() => [...adviser.value.vouching.linked, ...meta.value.cannot_vouch.filter(({ key }) => key !== 'you_vouch_already')].map((one) => inLocale(one, 'text', locale.value)));
+
+const vouch = () => ({
+    title: t('legal.adviser.vouch.act'),
+    body: [t('legal.adviser.vouch.body'), ...adviser.value.vouching.linked.map((one) => inLocale(one, 'text', locale.value))].join(' '),
+    action: t('legal.adviser.vouch.act'),
+    said: t('legal.adviser.vouch.said'),
+    fields: [{ key: 'how', type: 'long', label: t('legal.adviser.vouch.how'), hint: t('legal.adviser.vouch.howHint'), required: true }],
+    send: (body) => api.vouch(id.value, body),
+});
+
+const takeWordBack = () => ({
+    title: t('legal.adviser.vouch.takeBack'),
+    body: t('legal.adviser.vouch.takeBackBody', { name: asWritten(adviser.value.name) }),
+    action: t('legal.adviser.vouch.takeBack'),
+    danger: true,
+    said: t('legal.adviser.vouch.takenBack'),
+    fields: [{ key: 'reason', type: 'long', label: t('legal.adviser.why'), required: true }],
+    send: (body) => api.takeVouchingBack(id.value, body),
+});
+
 const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'text', locale.value) : null));
 </script>
 
@@ -174,6 +206,16 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
               </template>
             </RowList>
           </PageSection>
+
+          <PageSection v-if="!isWaited" :title="t('legal.adviser.vouch.title')" :subtitle="inLocale(meta.vouching_note, 'text', locale)">
+            <template #actions>
+              <UiButton v-if="isConfirmed" size="sm" variant="ghost" @click="dialog.ask(takeWordBack)">{{ t('legal.adviser.vouch.takeBack') }}</UiButton>
+              <UiButton v-if="meta.cannot_vouch.length === 0" size="sm" variant="secondary" @click="dialog.ask(vouch)">{{ t('legal.adviser.vouch.act') }}</UiButton>
+            </template>
+            <NothingYet v-if="confirmed.length === 0" :text="t('legal.adviser.vouch.none')" />
+            <RowList v-else :rows="confirmed" />
+            <p v-for="line in besides" :key="line" class="beside">{{ line }}</p>
+          </PageSection>
         </div>
 
         <PageSection :title="t('legal.adviser.account')">
@@ -200,6 +242,7 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
 .name:hover { text-decoration: underline; }
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
 .cell { display: inline-block; }
+.beside { max-width: 46rem; margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 @media (min-width: 1100px) {
     .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; }
 }

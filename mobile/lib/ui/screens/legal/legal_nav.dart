@@ -122,12 +122,20 @@ class LegalNav extends StatelessWidget {
                 if (pages != null) ...[const SizedBox(height: 4), pages],
               ],
             )
-          : Row(
-              children: [
-                Flexible(flex: 0, child: button),
-                ?search,
-                if (pages != null) Expanded(child: pages),
-              ],
+          : LayoutBuilder(
+              builder: (context, line) => Row(
+                children: [
+                  // As wide as its words, and no wider than what the search leaves of the line.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: line.maxWidth - (search == null ? 0 : kMinInteractiveDimension),
+                    ),
+                    child: button,
+                  ),
+                  ?search,
+                  if (pages != null) Expanded(child: pages),
+                ],
+              ),
             ),
     );
   }

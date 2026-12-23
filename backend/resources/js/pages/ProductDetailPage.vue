@@ -50,7 +50,7 @@ import { changeChannel, isAvailable, isEstimate } from '../lib/metric.js';
 const route = useRoute();
 const auth = useAuthStore();
 const filters = useFilterStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
 
@@ -505,7 +505,7 @@ watch(() => route.params.id, () => load());
                 v-if="available && performance.customers?.available"
                 :title="t('products.buyers')"
                 :subtitle="t('app.inCurrency', {
-                    label: t('products.ofCustomers', { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
+                    label: tn('products.ofCustomers', Number(performance.customers.total), { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
                     currency,
                 })"
             >

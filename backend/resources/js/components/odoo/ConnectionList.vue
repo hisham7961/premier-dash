@@ -43,6 +43,7 @@ function keyLabel(account) {
 
     if (!key?.installed) return t('admin.odoo.keyMissing');
     if (!key.expires_at) return t('admin.odoo.keyInstalled', { last4: key.last_four });
+    if (key.expired) return t('admin.odoo.keyEndedOn', { date: formatDate(key.expires_at, locale.value) });
 
     return isolateFigures(tn('admin.odoo.keyExpires', key.days_remaining, {
         date: formatDate(key.expires_at, locale.value),

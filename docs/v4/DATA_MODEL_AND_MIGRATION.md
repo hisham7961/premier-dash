@@ -65,7 +65,7 @@ the other record up under the same entity first, as `LegalCostEntries`, `Control
 | What its owners decided, and apart from it what an authority did about that | `legal_governance_acts`, `legal_governance_act_registrations`, `legal_governance_outcomes` |
 | Forming, closing, selling and merging a company, and asking a bank for an account | `legal_lifecycle_cases`, `legal_lifecycle_stages`, `legal_entity_successions`, `legal_bank_openings` |
 | Books read from a file | `legal_accounting_imports`, `legal_accounting_entries` |
-| Who was let in by name, and advisers from outside | `user_legal_entity_access`, `advisor_invitations`, `advisor_standings`, `legal_advice_requests`, `legal_advice_reviews`, `legal_advice_notes` |
+| Who was let in by name, and advisers from outside | `user_legal_entity_access`, `advisor_invitations`, `advisor_account_events`, `advisor_standings`, `legal_advice_requests`, `legal_advice_reviews`, `legal_advice_notes` |
 | Rooms of papers opened to somebody outside | `legal_data_rooms`, `legal_data_room_documents`, `legal_data_room_links` |
 | Places, their authorities and their holidays, and which parts of the center are on there | `jurisdictions`, `legal_authorities`, `legal_holiday_years`, `legal_holidays`, `legal_module_switches` |
 | Where the law is read: the place, the accepted words, what was fetched, and what changed | `legal_sources`, `legal_source_versions`, `legal_source_texts`, `legal_source_checks`, `legal_source_changes`, `legal_evidence_requests`, `legal_change_recommendations`, `legal_change_suggestions` |

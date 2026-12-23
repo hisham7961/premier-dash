@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use App\Domain\Access\LinkSecret;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Models\AdvisorAccountEvent;
 use App\Models\AdvisorStanding;
 use App\Models\Jurisdiction;
 use App\Models\LegalDataRoom;
@@ -44,7 +45,8 @@ trait EngagesAnAdviser
             'must_change_password' => false,
         ]);
 
-        return $adviser;
+        // As a session reads them: an account just made lacks the columns the database fills in itself.
+        return $adviser->refresh();
     }
 
     /** @param  array<string, mixed>  $terms */
@@ -75,6 +77,15 @@ trait EngagesAnAdviser
             'valid_from' => '2020-01-01',
             'attested_at' => now(),
             'attested_on' => 'The certificate itself, shown at a meeting',
+        ]);
+    }
+
+    /** A colleague's word that the account is the adviser's own. Without it nothing is asked of them that is signed. */
+    private function vouchedFor(User $adviser, ?User $by = null): AdvisorAccountEvent
+    {
+        return AdvisorAccountEvent::query()->create([
+            'user_id' => $adviser->id, 'kind' => AdvisorAccountEvent::VOUCHED, 'done_by' => ($by ?? $this->userWith([]))->id,
+            'done_at' => now(), 'said' => 'They were asked on the telephone',
         ]);
     }
 

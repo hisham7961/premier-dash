@@ -154,8 +154,8 @@ async function find(reader, wanted = fits) {
     for (const one of route.all()) if (wanted(one)) queue.push(seen(one));
     await through(queue, each);
 
-    // Whatever is still unseen is behind a record: that record's own address and the rest, or, where a
-    // part of the pages was asked for, the page above it, which is opened for its links alone.
+    // Whatever is still unseen is behind a record: that record's own address and the rest, or the page
+    // above it, which is opened for its links alone.
     for (let more = who?.is_owner === true || ONLY !== null; more;) {
         more = false;
         for (const page of router.pages.filter(({ name, path }) => !route.has(name) && wanted({ name, address: path }))) {
@@ -163,8 +163,9 @@ async function find(reader, wanted = fits) {
                 const one = route.take(address, 'an address above it');
                 if (one) { queue.push(seen(one)); more = true; }
             }
-            if (ONLY === null || route.has(page.name)) continue;
-            for (const way of waysTo(page, route).filter(({ address }) => !looked.has(address))) { looked.add(way.address); queue.push({ ...seen(way), onlyTheWay: true }); more = true; }
+            if (route.has(page.name)) continue;
+            const ways = waysTo(page, route).flatMap((way) => [...(ONLY === null ? [] : [way]), ...ofEach(way, route)]);
+            for (const way of ways.filter(({ address }) => !looked.has(address))) { looked.add(way.address); queue.push({ ...seen(way), onlyTheWay: true }); more = true; }
         }
         await through(queue, each);
     }
@@ -200,6 +201,14 @@ function waysTo(page, route, tried = new Set()) {
     const known = route.all().filter(({ name }) => names.includes(name)).slice(0, 6);
 
     return known.length > 0 ? known : names.map((name) => pages.get(name)).filter(Boolean).flatMap((above) => waysTo(above, route, tried)).slice(0, 6);
+}
+
+/** The same page for each company that can be chosen on it. It begins with one of them, and the record may be another's. */
+function ofEach(way, route) {
+    if (!way.address.startsWith('/legal') || /[?&]entity=/.test(way.address)) return [];
+    const companies = new Set(route.all().map(({ address }) => (/[?&]entity=(\d+)/.exec(address) ?? /^\/legal\/entities\/(\d+)/.exec(address))?.[1]).filter(Boolean));
+
+    return [...companies].map((one) => ({ ...way, address: `${way.address}${way.address.includes('?') ? '&' : '?'}entity=${one}` }));
 }
 
 async function tour() {

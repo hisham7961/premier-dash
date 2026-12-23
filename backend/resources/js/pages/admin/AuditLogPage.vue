@@ -22,6 +22,7 @@ import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
+import { saidIn } from '../../lib/bilingual.js';
 import { formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 
@@ -118,9 +119,9 @@ const humanised = (key) => key.replace(/[._]/g, ' ').replace(/^./, (c) => c.toUp
 const actionLabel = (action) => t(`admin.audit.actions.${action}`, {}, humanised(action));
 
 function subjectLabel(subject) {
-    const name = String(subject.type ?? '')
-        .replace(/([a-z\d])([A-Z])/g, '$1 $2')
-        .replace(/^./, (c) => c.toUpperCase());
+    const kind = String(subject.type ?? '');
+    const name = saidIn(subject.called, locale.value)
+        ?? t(`admin.audit.subjects.${kind}`, {}, kind.replace(/([a-z\d])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()));
 
     return `${name} #${subject.id}`;
 }

@@ -270,9 +270,8 @@ return [
         'no_rule_in_force_names_the_forms_of_company' => 'No approved rule describes the forms of company where it was formed, so its form cannot be matched to one.',
         'no_rule_in_force_names_this_form' => 'No approved rule describes the form on its record.',
         'its_registration_is_suspended' => 'Its registration is suspended, and nobody has said what is still asked of it.',
-        'the_register_and_the_tax_settings_disagree' => 'Its record says that the registration ended or has not begun, and its tax settings say that it is registered.',
+        'its_tax_registrations_do_not_settle_it' => 'What is on record of its tax registrations does not settle this. Whoever may see them finds them on the page of the entity.',
         'it_is_recorded_only_for_a_wider_place' => 'It is recorded for a wider place than the one asked about, so nobody can say it of this one.',
-        'it_is_recorded_only_for_a_part_of_the_period' => 'It is recorded for a part of this period only, and nothing is on record about its other days.',
         'this_entity_records_no_country' => 'No country is recorded for this entity, so nothing can be told to be abroad.',
         'nobody_has_recorded_who_owns_it' => 'Nobody has recorded who owns this entity.',
         'the_holdings_are_in_several_classes' => 'The holdings are in several classes of shares, and each percentage is of its own class.',
@@ -358,6 +357,7 @@ return [
         'complete_the_suppliers_in_odoo' => 'Complete the address of these suppliers in Odoo.',
         'ask_who_owes_the_tax' => 'Check the taxes on these documents in Odoo, or ask a tax adviser whether the buyer owes any.',
         'complete_the_case' => 'Open the case this duty follows from, and complete it.',
+        'look_at_its_tax_registrations' => 'Open its tax registrations and see what is missing or does not agree there. Where one is suspended, ask the authority that suspended it what is still asked of it.',
     ],
 
     // How far a source can still be relied on.
@@ -1053,6 +1053,7 @@ return [
         'an_empty_list_is_not_a_whole_one' => 'A list with no days in it cannot be called complete.',
         'a_weekend_says_where_it_was_read' => 'Say where the weekend was read.',
         'the_company_is_not_one_of_this_entitys' => 'That company is not linked to this entity.',
+        'the_company_was_not_found' => 'That company was not found.',
         'whoever_set_it_may_no_longer_give_out_work' => 'Whoever set this up may no longer give out legal work here.',
         'the_entity_is_no_longer_in_use' => 'The entity is no longer in use.',
         'already_done' => 'This work is already finished.',

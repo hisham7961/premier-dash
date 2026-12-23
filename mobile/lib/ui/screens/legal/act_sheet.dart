@@ -317,6 +317,33 @@ class ActSheet extends StatelessWidget {
 
 // ─── What a form asks for ───
 
+/// Whether the name of a field is longer than the field, for somebody whose text is large. It is then
+/// written over the field, on as many lines as it takes: in the field it would be cut.
+bool _outgrows(BuildContext context, String label, double room) {
+  final scaler = MediaQuery.textScalerOf(context);
+  if (scaler.scale(16) < 18) return false;
+
+  final line = TextPainter(
+    text: TextSpan(text: label, style: Theme.of(context).textTheme.bodyLarge),
+    textDirection: Directionality.of(context),
+    textScaler: scaler,
+  )..layout();
+  final width = line.width;
+  line.dispose();
+
+  return width > room - 60;
+}
+
+/// A field under its name. The field itself still says it to somebody who listens.
+Widget _under(BuildContext context, String label, Widget field) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  spacing: 4,
+  children: [
+    ExcludeSemantics(child: Text(label, style: Theme.of(context).textTheme.labelLarge)),
+    field,
+  ],
+);
+
 /// A field that opens something to choose from, drawn like the ones that are typed in.
 class PressField extends StatelessWidget {
   const PressField({
@@ -344,17 +371,23 @@ class PressField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    return LayoutBuilder(
+      builder: (context, room) => _drawn(context, _outgrows(context, label, room.maxWidth)),
+    );
+  }
 
-    return Semantics(
+  Widget _drawn(BuildContext context, bool isOver) {
+    final strings = Strings.of(context);
+    final field = Semantics(
       button: true,
+      label: isOver ? label : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: InputDecorator(
           isEmpty: value == null,
           decoration: InputDecoration(
-            labelText: label,
+            labelText: isOver ? null : label,
             helperText: switch (hint) {
               null => null,
               final words => strings.isArabic ? isolateFiguresInProse(words) : words,
@@ -377,6 +410,8 @@ class PressField extends StatelessWidget {
         ),
       ),
     );
+
+    return isOver ? _under(context, label, field) : field;
   }
 }
 
@@ -518,7 +553,19 @@ class _WordsFieldState extends State<WordsField> {
           ],
         );
 
-  Widget _field() => ValueListenableBuilder(
+  Widget _field() => LayoutBuilder(
+    builder: (context, room) => !_outgrows(context, widget.label, room.maxWidth)
+        ? _typed(widget.label)
+        : _under(
+            context,
+            widget.label,
+            MergeSemantics(
+              child: Semantics(label: widget.label, child: _typed(null)),
+            ),
+          ),
+  );
+
+  Widget _typed(String? label) => ValueListenableBuilder(
     valueListenable: _words,
     builder: (context, written, _) => TextField(
       controller: _words,
@@ -532,7 +579,7 @@ class _WordsFieldState extends State<WordsField> {
           : TextInputType.multiline,
       textDirection: written.text.trim().isEmpty ? null : directionOf(written.text),
       decoration: InputDecoration(
-        labelText: widget.label,
+        labelText: label,
         alignLabelWithHint: widget.lines > 1,
         helperText: widget.hint,
         helperMaxLines: 6,

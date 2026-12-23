@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Obligations\DutiesOfThen;
 use App\Domain\Legal\Obligations\EntityVerdict;
@@ -57,6 +58,9 @@ final class WhatACompanyIsTest extends TestCase
         'entity_key' => EntityAttribute::IS_REGISTERED, 'registration' => 'vat', 'where' => EntityAttribute::HERE,
     ];
 
+    /** All that is said where a tax registration on record leaves an answer open. */
+    private const NOT_SETTLED = 'its_tax_registrations_do_not_settle_it';
+
     private const FORM = ['type' => RuleInputs::STRING, 'source' => RuleInputs::FROM_ENTITY, 'entity_key' => EntityAttribute::LEGAL_FORM];
 
     private const AGE = ['type' => RuleInputs::INTEGER, 'source' => RuleInputs::FROM_ENTITY, 'entity_key' => EntityAttribute::MONTHS_SINCE_FORMATION];
@@ -88,7 +92,7 @@ final class WhatACompanyIsTest extends TestCase
         self::assertSame([[], ['asked' => 'nobody_recorded_it']], $this->asked(self::REGISTERED, $this->emirates));
 
         $this->registeredIn($this->kuwait);
-        self::assertSame([[], ['asked' => 'it_is_recorded_only_for_another_place']], $this->asked(self::REGISTERED, $this->emirates));
+        self::assertSame([[], ['asked' => self::NOT_SETTLED]], $this->asked(self::REGISTERED, $this->emirates));
 
         // Somebody says that there is none, and that answers.
         $this->saidToHaveNone('2026-01-01');
@@ -98,13 +102,59 @@ final class WhatACompanyIsTest extends TestCase
         // Until one is on record, which leaves open what it means for one part of the country.
         $here = $this->registeredIn($this->emirates, ['effective_from' => '2026-05-15']);
         self::assertSame([['asked' => true], []], $this->asked(self::REGISTERED, $this->emirates));
-        self::assertSame([[], ['asked' => 'it_is_recorded_only_for_a_wider_place']], $this->asked(self::REGISTERED, $this->dubai));
+        self::assertSame([[], ['asked' => self::NOT_SETTLED]], $this->asked(self::REGISTERED, $this->dubai));
         self::assertSame([['asked' => false], []], $this->asked(self::REGISTERED, $this->emirates, '2026-05-14'), 'each day is answered by what stood on it');
 
         $here->update(['status' => 'suspended']);
-        self::assertSame([[], ['asked' => 'its_registration_is_suspended']], $this->asked(self::REGISTERED, $this->emirates));
+        self::assertSame([[], ['asked' => self::NOT_SETTLED]], $this->asked(self::REGISTERED, $this->emirates));
         $here->update(['status' => 'deregistered', 'effective_to' => '2026-08-10']);
         self::assertSame([['asked' => false], []], $this->asked(self::REGISTERED, $this->emirates));
+    }
+
+    /** Which licence a company holds is told to whoever opens its file, so what is open about one is said. */
+    #[Test]
+    public function what_is_open_about_a_registration_for_no_tax_is_said_as_it_is(): void
+    {
+        $licensed = ['registration' => LegalRegistrationKind::COMMERCIAL_LICENCE] + self::REGISTERED;
+        $licence = $this->registeredIn($this->kuwait, ['kind' => LegalRegistrationKind::COMMERCIAL_LICENCE]);
+        self::assertSame([[], ['asked' => 'it_is_recorded_only_for_another_place']], $this->asked($licensed, $this->emirates));
+
+        $licence->update(['jurisdiction_id' => $this->emirates->id]);
+        self::assertSame([[], ['asked' => 'it_is_recorded_only_for_a_wider_place']], $this->asked($licensed, $this->dubai));
+
+        $licence->update(['status' => 'suspended']);
+        self::assertSame([[], ['asked' => 'its_registration_is_suspended']], $this->asked($licensed, $this->emirates));
+    }
+
+    /** More people open a duty than may see tax registrations, so it says the same whatever is open about one. */
+    #[Test]
+    public function a_duty_does_not_say_what_became_of_a_tax_registration(): void
+    {
+        $this->approvedRule($this->emirates, RuleOutcome::FILING_REQUIREMENT, ['form' => 'SYN-1', 'frequency' => 'year'], packCode: 'SYN.vat',
+            expression: ['compare' => ['input' => 'asked', 'op' => '=', 'value' => true]], inputs: ['asked' => self::REGISTERED]);
+        $onRecord = $this->registeredIn($this->kuwait);
+        $reader = $this->readerOf($this->entity);
+        $told = [];
+
+        foreach ([
+            'it is registered elsewhere' => [],
+            'it is suspended' => ['jurisdiction_id' => $this->emirates->id, 'status' => 'suspended'],
+        ] as $case => $change) {
+            $onRecord->update($change);
+            $duty = $this->evaluated();
+            $this->startOver();
+            $page = $this->actingAs($reader)->getJson('/api/v1/legal/obligations/'.$duty->id)->assertOk()->json('data');
+            $listed = $this->getJson('/api/v1/legal/status/duties?companies=all&entities='.$this->entity->id)->assertOk()->json('data');
+            $told[$case] = [$page['applicability'], $page['applicability_reason'], $page['missing'], array_column($listed, 'missing')];
+        }
+
+        self::assertSame($told['it is registered elsewhere'], $told['it is suspended']);
+
+        [$answer, , [$missing], [$inTheList]] = $told['it is suspended'];
+        self::assertSame(['unknown', self::NOT_SETTLED], [$answer, $missing['why']['code']]);
+        self::assertSame([$missing], $inTheList);
+        // It leads to where registrations are, which asks for the right to see them.
+        self::assertSame(['look_at_its_tax_registrations', "/legal/entities/{$this->entity->id}/who"], [$missing['remediation']['code'], $missing['remediation']['path']]);
     }
 
     #[Test]
@@ -202,7 +252,7 @@ final class WhatACompanyIsTest extends TestCase
             'ended in it' => [['effective_from' => '2025-01-01', 'effective_to' => '2026-10-10', 'status' => 'deregistered'], 'yes', null],
             'ended before it' => [['effective_from' => '2025-01-01', 'effective_to' => '2026-09-30', 'status' => 'deregistered'], 'no', FirstPeriod::OUTSIDE],
             'only applied for' => [['effective_from' => null, 'effective_to' => null, 'status' => 'pending'], 'no', FirstPeriod::OUTSIDE],
-            'suspended' => [['effective_from' => '2025-01-01', 'effective_to' => null, 'status' => 'suspended'], 'unknown', 'its_registration_is_suspended'],
+            'suspended' => [['effective_from' => '2025-01-01', 'effective_to' => null, 'status' => 'suspended'], 'unknown', self::NOT_SETTLED],
         ] as $case => [$row, $answer, $why]) {
             $onRecord?->delete();
             $onRecord = $row === null ? null : $this->registeredIn($this->emirates, $row);
@@ -211,7 +261,7 @@ final class WhatACompanyIsTest extends TestCase
 
         $onRecord->delete();
         $none = $this->saidToHaveNone('2026-11-01');
-        $this->isAnswered('unknown', 'it_is_recorded_only_for_a_part_of_the_period', $asked, 'said of a part of the period');
+        $this->isAnswered('unknown', self::NOT_SETTLED, $asked, 'said of a part of the period');
         $none->update(['effective_from' => '2026-10-01']);
         $this->isAnswered('no', FirstPeriod::OUTSIDE, $asked, 'said of the whole of it');
     }

@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Legal\Capabilities\CapabilitySwitches;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Quality\Checks\LegalEvidenceCoverage;
 use App\Domain\Quality\Checks\LegalRecordsReady;
@@ -181,6 +182,24 @@ final class LegalRecordsQualityTest extends TestCase
         ]);
 
         self::assertNotSame($before, app(LegalReadiness::class)->fingerprint());
+    }
+
+    /** Neither names a company on the trail, and both decide what a company's tax is compared with. */
+    #[Test]
+    public function it_goes_as_well_when_a_rule_is_approved_or_a_part_is_turned_off_for_everybody(): void
+    {
+        $this->entityAt($this->first, $this->covered);
+        $owner = $this->userWith([], [], true);
+        $this->inScope($owner, [$this->first]);
+        $before = app(LegalReadiness::class)->fingerprint();
+
+        $this->approvedRule($this->covered, RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent']);
+        $this->inScope($owner, [$this->first]);
+        $ruled = app(LegalReadiness::class)->fingerprint();
+        self::assertNotSame($before, $ruled);
+
+        self::assertSame([], app(CapabilitySwitches::class)->decide('taxPosition', false, $owner));
+        self::assertNotSame($ruled, app(LegalReadiness::class)->fingerprint());
     }
 
     #[Test]

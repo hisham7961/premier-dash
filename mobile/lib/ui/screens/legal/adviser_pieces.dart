@@ -120,6 +120,12 @@ String byAndAt(BuildContext context, Object? by, Object? at) => together(Strings
   if (at != null) isolated(formatsOf(context).dateTime('$at')),
 ]);
 
+/// Whether they have come in, so that there is an account to say something of.
+bool hasOpened(Json adviser) => switch (mapOrNull(adviser['invitation'])) {
+  null => true,
+  final invitation => invitation['state'] == 'accepted',
+};
+
 // ─── An engagement ───
 
 /// What an engagement opens, beside what it leaves closed. Both are said: a list of what is open
@@ -573,23 +579,33 @@ Future<void> showLinkOnce(
   required String title,
   required String link,
   List<String> lines = const [],
+  Widget? beside,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   isDismissible: false,
   enableDrag: false,
   useSafeArea: true,
-  builder: (_) => LinkOnce(title: title, link: link, lines: lines),
+  builder: (_) => LinkOnce(title: title, link: link, lines: lines, beside: beside),
 );
 
 class LinkOnce extends StatefulWidget {
-  const LinkOnce({super.key, required this.title, required this.link, this.lines = const []});
+  const LinkOnce({
+    super.key,
+    required this.title,
+    required this.link,
+    this.lines = const [],
+    this.beside,
+  });
 
   final String title;
   final String link;
 
   /// That nothing is sent, and what else has to be known before it is passed on.
   final List<String> lines;
+
+  /// What is told once beside it.
+  final Widget? beside;
 
   @override
   State<LinkOnce> createState() => _LinkOnceState();
@@ -644,6 +660,7 @@ class _LinkOnceState extends State<LinkOnce> {
             ),
           ),
           const SizedBox(height: 14),
+          if (widget.beside case final beside?) ...[beside, const SizedBox(height: 14)],
           if (_warned && !_copied) ...[
             Semantics(
               liveRegion: true,

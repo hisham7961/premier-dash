@@ -387,11 +387,11 @@ final class OdooSetupGuide
         // request. Counting only one of them stopped an account that worked, for an address its own
         // server allows. Which of them said yes is the reason, because only one of them has a name.
         $allowedBy = AuthorizedHosts::saidBy($host);
+        $portIsOpen = $allowedBy !== null && AuthorizedHosts::allowsPort($host, HostApprovals::portOf((string) $connection->base_url));
         $approved = HostApprovals::isApproved($connection);
 
         $hasKey = $connection->api_key_encrypted !== null && $connection->api_key_encrypted !== '';
-        $keyExpired = $connection->api_key_expires_at !== null
-            && $connection->api_key_expires_at->isPast();
+        $keyExpired = KeyLife::isOver($connection);
 
         // The two older protocols sign in with these besides the key, and so does an Odoo that has no other.
         $signsInWith = OdooProtocol::signsInWith($connection);
@@ -422,9 +422,10 @@ final class OdooSetupGuide
 
         return [
             self::HOST_AUTHORIZED => [
-                $allowedBy !== null,
+                $portIsOpen,
                 match (true) {
                     $host === '' => 'the_base_url_names_no_host',
+                    $allowedBy !== null && ! $portIsOpen => 'the_port_is_not_allowed_on_this_host',
                     $allowedBy === OdooAuthorizedHost::BY_A_PERSON => 'somebody_authorised_this_host_here',
                     $allowedBy === OdooAuthorizedHost::BY_THE_SERVER => 'the_server_itself_allows_this_host',
                     default => 'the_host_is_not_on_this_installations_list',

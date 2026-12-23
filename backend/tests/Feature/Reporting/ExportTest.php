@@ -15,6 +15,7 @@ use App\Models\Product;
 use App\Models\ReportExport;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -67,6 +68,60 @@ final class ExportTest extends TestCase
         $this->connection = $connection;
         $this->product = $product;
         $this->seedOrder($product, '2026-06-05', '100.000', '20');
+    }
+
+    /** Holds every permission the catalogue asks for. */
+    private function readerOfEveryReport(): User
+    {
+        return $this->userWith(
+            [
+                Permissions::REPORTS_EXPORT,
+                Permissions::SALES_VIEW,
+                Permissions::FINANCE_VIEW,
+                Permissions::FINANCE_VIEW_RECEIVABLES,
+                Permissions::FINANCE_VIEW_EXPENSES,
+                // A trial balance shows every account, so it takes the key of every part of the
+                // ledger that has one.
+                Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
+                Permissions::FINANCE_VIEW_PROFIT,
+                Permissions::FINANCE_VIEW_PAYABLES,
+                Permissions::FINANCE_VIEW_BANK_BALANCES,
+                Permissions::INVENTORY_VIEW,
+                Permissions::PRODUCTS_VIEW,
+                Permissions::PURCHASES_VIEW,
+                // §47's quality families read what this platform recorded about its own passes,
+                // which is the sync health page's grant, and the evaluation results, which is
+                // the AI administrator's.
+                Permissions::ADMIN_VIEW_SYNC_HEALTH,
+                Permissions::AI_MANAGE,
+                // The tax family moved out of `finance.view` and behind the key §27 names for
+                // it. This test's reader is whoever holds every grant the catalogue asks for,
+                // so the list grows with the catalogue; `NarrowedGrantTest` is what holds the
+                // separate question of whether splitting the key removed a family from a role.
+                Permissions::FINANCE_VIEW_TAX,
+                Permissions::TAX_VIEW_EXPOSURE,
+                Permissions::TAX_VIEW_REGISTRATIONS,
+                Permissions::TAX_EXPORT,
+                Permissions::SALES_VIEW_SUBSCRIPTIONS,
+                // A grouping is authorised as well as a figure since `AnalyticsQuery` began
+                // checking `DimensionPermissions`, and several declared reports are rankings
+                // by customer. Part of "every grant the catalogue asks for".
+                Permissions::SALES_VIEW_CUSTOMERS,
+                // The two projection reports ask for a second key beside their figures'
+                // (`ReportDefinition::$alsoRequires`), because a statement about dates that have
+                // not happened is a different permission from the figures being projected. The
+                // dashboard parents go in with them: a refinement opens nothing without the key
+                // it refines, which `User::grantedPermissionKeys()` enforces.
+                Permissions::DASHBOARD_VIEW,
+                Permissions::DASHBOARD_VIEW_FORECASTS,
+                Permissions::FINANCE_VIEW_SIMULATIONS,
+                // The returns are worked out from approved rules, and that is an estimate of a
+                // liability.
+                Permissions::LEGAL_VIEW,
+                Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            ],
+            [$this->companyId],
+        );
     }
 
     private function seedOrder(Product $product, string $date, string $amount, string $qty, int $seed = 0): void
@@ -367,55 +422,7 @@ final class ExportTest extends TestCase
         // The catalogue promises the formats each report lists. A format that throws for one of
         // them is a download button that does nothing, which is only ever discovered by the
         // person who needed the file.
-        $user = $this->userWith(
-            [
-                Permissions::REPORTS_EXPORT,
-                Permissions::SALES_VIEW,
-                Permissions::FINANCE_VIEW,
-                Permissions::FINANCE_VIEW_RECEIVABLES,
-                Permissions::FINANCE_VIEW_EXPENSES,
-                // A trial balance shows every account, so it takes the key of every part of the
-                // ledger that has one.
-                Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
-                Permissions::FINANCE_VIEW_PROFIT,
-                Permissions::FINANCE_VIEW_PAYABLES,
-                Permissions::FINANCE_VIEW_BANK_BALANCES,
-                Permissions::INVENTORY_VIEW,
-                Permissions::PRODUCTS_VIEW,
-                Permissions::PURCHASES_VIEW,
-                // §47's quality families read what this platform recorded about its own passes,
-                // which is the sync health page's grant, and the evaluation results, which is
-                // the AI administrator's.
-                Permissions::ADMIN_VIEW_SYNC_HEALTH,
-                Permissions::AI_MANAGE,
-                // The tax family moved out of `finance.view` and behind the key §27 names for
-                // it. This test's reader is whoever holds every grant the catalogue asks for,
-                // so the list grows with the catalogue; `NarrowedGrantTest` is what holds the
-                // separate question of whether splitting the key removed a family from a role.
-                Permissions::FINANCE_VIEW_TAX,
-                Permissions::TAX_VIEW_EXPOSURE,
-                Permissions::TAX_VIEW_REGISTRATIONS,
-                Permissions::TAX_EXPORT,
-                Permissions::SALES_VIEW_SUBSCRIPTIONS,
-                // A grouping is authorised as well as a figure since `AnalyticsQuery` began
-                // checking `DimensionPermissions`, and several declared reports are rankings
-                // by customer. Part of "every grant the catalogue asks for".
-                Permissions::SALES_VIEW_CUSTOMERS,
-                // The two projection reports ask for a second key beside their figures'
-                // (`ReportDefinition::$alsoRequires`), because a statement about dates that have
-                // not happened is a different permission from the figures being projected. The
-                // dashboard parents go in with them: a refinement opens nothing without the key
-                // it refines, which `User::grantedPermissionKeys()` enforces.
-                Permissions::DASHBOARD_VIEW,
-                Permissions::DASHBOARD_VIEW_FORECASTS,
-                Permissions::FINANCE_VIEW_SIMULATIONS,
-                // The returns are worked out from approved rules, and that is an estimate of a
-                // liability.
-                Permissions::LEGAL_VIEW,
-                Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
-            ],
-            [$this->companyId],
-        );
+        $user = $this->readerOfEveryReport();
 
         // Every declared report in three formats is sixty requests, and the endpoint allows
         // six a minute. The limiter is the subject of its own test below; here it is in the
@@ -470,6 +477,35 @@ final class ExportTest extends TestCase
                 };
             }
         }
+    }
+
+    /** Nothing was sold, paid or moved that month. That is an answer to each of them, and so it is a file. */
+    #[Test]
+    public function every_report_of_a_month_in_which_nothing_happened_is_a_file_all_the_same(): void
+    {
+        $user = $this->readerOfEveryReport();
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $without = [];
+
+        foreach (ReportCatalogue::ids() as $report) {
+            $this->app['auth']->forgetGuards();
+            $made = $this->actingAs($user)->postJson('/api/v1/exports', [
+                'report' => $report, 'format' => 'csv', 'from' => '2026-03-01', 'to' => '2026-03-31',
+            ]);
+
+            self::assertSame(201, $made->status(), $report.': '.mb_substr((string) $made->getContent(), 0, 300));
+            $export = ReportExport::query()->findOrFail($made->json('data.id'));
+            self::assertSame(ReportExport::COMPLETED, $export->status, "{$report}: {$export->error}");
+            self::assertStringStartsWith("\u{FEFF}", (string) $export->file()?->contents(), $report);
+
+            if ($export->row_count === 0) {
+                $without[] = $report;
+            }
+        }
+
+        // Some of them say in a row what they cannot answer. These have nothing to give and say nothing.
+        self::assertContains('sales_by_customer', $without);
+        self::assertContains('sales_orders', $without);
     }
 
     #[Test]

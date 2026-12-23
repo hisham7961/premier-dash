@@ -443,8 +443,6 @@ class _ProductRow extends StatelessWidget {
                   row.name,
                   textDirection: directionOf(row.name),
                   style: theme.textTheme.titleSmall,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 10),

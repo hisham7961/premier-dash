@@ -4,10 +4,10 @@
     python3 tools/bench/publish.py storage/bench
     python3 tools/bench/publish.py storage/bench --document=docs/v4/PERFORMANCE_RESULTS.md
 
-Reads from the directory what `all.sh` left there: legal.json and business.json from `api.php`,
-beside.json from `beside-evaluation.php`, and before.json where the release before was asked the same
-on the same data. Without a document the tables go to standard output. With one, each replaces what
-stands between its two marks there:
+Reads from the directory what `all.sh` left there: legal.json, business.json and kept.json from
+`api.php`, beside.json from `beside-evaluation.php`, and before.json and kept-before.json where the
+release before was asked the same on the same data. Without a document the tables go to standard output.
+With one, each replaces what stands between its two marks there:
 
     <!-- measured: legal -->
     <!-- /measured -->
@@ -59,7 +59,7 @@ def names(cases):
     return [str(one) for one in cases]
 
 
-def of_the_run(legal, business, beside, before):
+def of_the_run(legal, business, kept, beside, before):
     first = legal or business or beside
     machine = first['machine']
     commits = sorted({run['commit'][:8] + (' with changes that were not committed' if run.get('changed_since') else '')
@@ -73,7 +73,8 @@ def of_the_run(legal, business, beside, before):
         *busy(machine, (legal, business, before)),
         '| What the database held | {} |'.format(', '.join('{:,} {}'.format(first['holds'][key], word) for key, word in HOLDS if key in first['holds'])),
         '| Requests for each case | {} |'.format(', '.join('{} for {}'.format(run['runs'], what) for run, what in (
-            (legal, 'the legal centre'), (business, 'the business pages'), (before, 'the release before'), (beside, 'each pass beside the evaluation')) if run)),
+            (legal, 'the legal centre'), (business, 'the business pages'), (before, 'the release before'), (kept, 'the pages with nothing kept'),
+            (beside, 'each pass beside the evaluation')) if run)),
     ]
     return lines
 
@@ -110,6 +111,12 @@ def of_the_legal_centre(legal):
     return lines
 
 
+def missed(before, case):
+    """Why the release before has no figure for a case."""
+    failed = before['failed'] if isinstance(before['failed'], dict) else {}
+    return 'no answer' if str(failed.get(case, '')).startswith('no answer') else 'not measured'
+
+
 def of_the_business_pages(business, before):
     if before is None:
         lines = ['| Case | Budget, ms | p50 | p95 | Work | Statements |', '|---|---:|---:|---:|---:|---:|']
@@ -122,9 +129,27 @@ def of_the_business_pages(business, before):
             continue
         was = before['results'].get(case)
         lines.append('| {} | {:,} | {} | {} | {}{} | {}{} | {} | {} | {} | {:,} |'.format(
-            case, m['target'], ms(was['p50']) if was else 'not measured', ms(m['p50']),
-            ms(was['p95']) if was else 'not measured', ' **over**' if was and was['p95'] > was['target'] else '', ms(m['p95']), over,
+            case, m['target'], ms(was['p50']) if was else missed(before, case), ms(m['p50']),
+            ms(was['p95']) if was else missed(before, case), ' **over**' if was and was['p95'] > was['target'] else '', ms(m['p95']), over,
             ms(was.get('work')) if was else '', ms(m.get('work')), '{:,}'.format(was['queries']) if was else '', m['queries']))
+    return lines
+
+
+def of_the_pages_with_nothing_kept(kept, before):
+    if before is None:
+        lines = ['| Case | p50 | p95 | Work | Statements |', '|---|---:|---:|---:|---:|']
+    else:
+        lines = ['| Case | p50 before | now | p95 before | now | Work before | now | Statements before | now |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for case, m in kept['results'].items():
+        now = [ms(m['p50']), ms(m['p95']), ms(m.get('work')), '{:,}'.format(m['queries'])]
+        if before is not None:
+            was = before['results'].get(case)
+            then = [ms(was['p50']), ms(was['p95']), ms(was.get('work')), '{:,}'.format(was['queries'])] if was else [missed(before, case)] * 2 + [''] * 2
+            now = [one for pair in zip(then, now) for one in pair]
+        lines.append('| {} | {} |'.format(case, ' | '.join(now)))
+    for kind, word in (('empty', 'answered with less than there is'), ('failed', 'failed')):
+        if kept[kind]:
+            lines += ['', '{} {}: {}.'.format(len(kept[kind]), word, ', '.join(names(kept[kind])))]
     return lines
 
 
@@ -143,6 +168,9 @@ def of_what_moved(business, before):
     back = [(case, was, m) for case, was, m in both if m['p95'] <= m['target'] < was['p95']]
     lines = ['{} cases were measured on both. The middle one takes {:.2f} times as long as it did{}.'.format(
         len(both), middle('p50'), ', and {:.2f} times the work'.format(middle('work')) if worked else ''), '']
+    silent = [case for case in business['results'] if case not in before['results'] and missed(before, case) == 'no answer']
+    if silent:
+        lines.append('- No answer from the release before, because a statement of it found no end: {}.'.format('; '.join(silent)))
     for title, found in (('Inside its budget before and over it now', crossed), ('Over its budget before and inside it now', back)):
         lines.append('- {}: {}.'.format(title, '; '.join('{} ({} ms, then {})'.format(c, ms(w['p95']), ms(m['p95'])) for c, w, m in found) or 'none'))
     for title, found in (
@@ -172,16 +200,17 @@ def of_beside(beside):
 def main(arguments):
     document = next((a.split('=', 1)[1] for a in arguments if a.startswith('--document=')), None)
     directory = next((a for a in arguments if not a.startswith('--')), 'storage/bench')
-    legal, business, beside, before = (load(directory, name) for name in ('legal', 'business', 'beside', 'before'))
+    legal, business, kept, beside, before, kept_before = (load(directory, name) for name in ('legal', 'business', 'kept', 'beside', 'before', 'kept-before'))
 
     if not (legal or business or beside):
         sys.exit('Nothing was measured into {}.'.format(directory))
 
     tables = {
-        'run': of_the_run(legal, business, beside, before),
+        'run': of_the_run(legal, business, kept, beside, before),
         'over': over_budget(legal, business) if legal or business else None,
         'legal': of_the_legal_centre(legal) if legal else None,
         'business': of_the_business_pages(business, before) if business else None,
+        'kept': of_the_pages_with_nothing_kept(kept, kept_before) if kept else None,
         'moved': of_what_moved(business, before) if business and before else None,
         'beside': of_beside(beside) if beside else None,
     }

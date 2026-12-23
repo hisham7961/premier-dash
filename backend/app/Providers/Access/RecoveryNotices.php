@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Providers\Access;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Recovery\PersonTold;
 use App\Domain\Access\Recovery\RecoveryNews;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Notifications\Candidate;
+use App\Domain\Notifications\Channels\ChannelRegistry;
+use App\Domain\Notifications\Channels\Channels;
+use App\Domain\Notifications\Channels\DeliveryAttempt;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\AccountRecovery;
+use App\Models\Notification;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +43,9 @@ final class RecoveryNotices implements RecoveryNews
         AccountRecovery::EXPIRED => 'info',
     ];
 
+    /** Minutes in which the last try of a notice is over. After them, a queue that says nothing has sent nothing. */
+    private const GOES_OUT_WITHIN = 10;
+
     public function __construct(private readonly Container $container) {}
 
     public function tell(AccountRecovery $recovery, string $moment): void
@@ -47,6 +55,48 @@ final class RecoveryNotices implements RecoveryNews
         // Once it is written. A notice of something that was then taken back would be untrue, and one
         // that cannot be sent takes nothing back.
         DB::afterCommit(fn () => rescue(fn () => $this->send($id, $moment)));
+    }
+
+    public function reached(AccountRecovery $recovery): ?PersonTold
+    {
+        $notices = Notification::query()
+            ->with('deliveries')
+            ->where('user_id', $recovery->user_id)
+            ->where('type', NotificationTypes::ACCOUNT_RECOVERY)
+            ->where('data->recovery_id', (int) $recovery->id)
+            ->orderBy('id')
+            ->get();
+        $last = $notices->last();
+
+        if ($last === null) {
+            // Notices are deleted with age. While it is open, none was written.
+            return $recovery->isOpen() ? new PersonTold(PersonTold::NOT_TAKEN) : null;
+        }
+
+        $outside = array_values(array_diff(Channels::ALL, [Channels::IN_APP]));
+        $taken = $notices->flatMap->deliveries
+            ->whereIn('channel', $outside)
+            ->where('outcome', DeliveryAttempt::ACCEPTED)
+            ->sortBy('id');
+
+        if ($taken->isNotEmpty()) {
+            return new PersonTold(
+                PersonTold::SENT,
+                array_values(array_intersect($outside, $taken->pluck('channel')->all())),
+                CarbonImmutable::parse($taken->first()->attempted_at),
+            );
+        }
+
+        $channels = $this->container->make(ChannelRegistry::class);
+        $ways = array_filter($outside, static fn (string $way): bool => $channels->get($way)->isConfigured()
+            && $channels->get($way)->hasAnAddressFor($last, $recovery->user));
+
+        return new PersonTold(match (true) {
+            $ways === [] => PersonTold::NO_WAY,
+            $last->deliveries->whereIn('channel', $ways)->isEmpty()
+                && $last->created_at->addMinutes(self::GOES_OUT_WITHIN)->isFuture() => PersonTold::ON_ITS_WAY,
+            default => PersonTold::NOT_TAKEN,
+        });
     }
 
     private function send(int $id, string $moment): void

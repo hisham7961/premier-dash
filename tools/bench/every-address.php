@@ -263,10 +263,13 @@ $ask = static function (string $uri, array $query, string $token) use ($app, $ke
     DB::flushQueryLog();
     DB::enableQueryLog();
     $started = hrtime(true);
-    $response = $kernel->handle(Request::create('/'.$uri.'?'.http_build_query($query), 'GET', server: [
+    $request = Request::create('/'.$uri.'?'.http_build_query($query), 'GET', server: [
         'HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.$token,
-    ]));
+    ]);
+    $response = $kernel->handle($request);
     $took = (hrtime(true) - $started) / 1e6;
+    // A route keeps its controller, and that one the companies and entities of the first time it was asked.
+    $request->route()?->flushController();
     DB::disableQueryLog();
     $log = DB::getQueryLog();
     $most = array_count_values(array_column($log, 'query'));

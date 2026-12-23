@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
+use App\Domain\Support\ReadOnce;
 use App\Models\Company;
 use App\Models\OdooConnection;
 use App\Models\User;
@@ -316,10 +317,15 @@ final class CompanyContext
      */
     private function allowedIdsFor(?User $user): array
     {
-        if ($user === null) {
-            return [];
-        }
+        // A page over several companies asks this again with each of them.
+        return $user === null ? [] : ReadOnce::of('companies open to '.$user->id, fn (): array => $this->companiesOpenTo($user));
+    }
 
+    /**
+     * @return list<int>
+     */
+    private function companiesOpenTo(User $user): array
+    {
         // The owner sees every company discovered from Odoo, including ones added later,
         // with no configuration change — except any they have deselected.
         if ($user->is_owner) {

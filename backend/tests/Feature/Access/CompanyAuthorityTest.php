@@ -173,6 +173,27 @@ final class CompanyAuthorityTest extends TestCase
             ->assertForbidden()->assertJsonPath('permission', self::KEY);
     }
 
+    /** What an account opens is weighed when it is recovered. What it has can be taken from it at any time. */
+    #[Test]
+    public function an_account_that_is_being_recovered_is_given_nothing_until_that_is_over(): void
+    {
+        $grant = $this->give([$this->first])->assertCreated()->json('data.0.id');
+        $this->person->forceFill(['recovering_since' => now()])->save();
+
+        // Another company, and a longer end of what they have.
+        foreach ([$this->second, $this->first] as $company) {
+            $this->give([$company])->assertUnprocessable()->assertJsonPath('problems', ['is_being_let_back_in'])
+                ->assertJsonPath('details.0.en', __('company_authority.problems.is_being_let_back_in', locale: 'en'))
+                ->assertJsonPath('details.0.ar', __('company_authority.problems.is_being_let_back_in', locale: 'ar'));
+        }
+
+        self::assertSame([$grant], UserCompanyPermission::query()->whereNull('revoked_at')->pluck('id')->all());
+        $this->callAs($this->owner, 'POST', "/api/v1/admin/users/{$this->person->id}/company-permissions/{$grant}/revocation", ['reason' => 'They left that team'])->assertOk();
+
+        $this->person->forceFill(['recovering_since' => null])->save();
+        $this->give([$this->second])->assertCreated();
+    }
+
     #[Test]
     public function a_grant_is_ended_under_the_person_it_was_given_to_and_every_company_hears_of_its_own(): void
     {

@@ -30,6 +30,11 @@ final class InAppChannel implements Channel
         return null;
     }
 
+    public function hasAnAddressFor(Notification $notification, User $recipient): bool
+    {
+        return true;
+    }
+
     public function send(Notification $notification, User $recipient): array
     {
         return [DeliveryAttempt::accepted('notification:'.$notification->id)];

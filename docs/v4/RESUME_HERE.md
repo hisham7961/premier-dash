@@ -48,7 +48,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `pages` corrections on screens that stand | `briefs/wave5.md` | not begun |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | **joined**; the run of all suites at one commit is the lead's |
-| `mend` defects named in reports that nobody owns | none of its own | being built |
+| `mend` defects named in reports that nobody owns | none of its own | **joined** |
 | `fixrec` accounts, second factor, recovery: what the review named | §37 | being built |
 | `fixgroup` the consolidation: what the review named | §36 | being built |
 | `fixadv` advisers and rooms: what the review named | R25 to R28 | being built |
@@ -64,11 +64,11 @@ On 23 December eight readers held the owner's text against the code and found 13
 |---|---|---|
 | `p1` quantities from invoices wherever they are shown | 15 | **joined**, all closed |
 | `accounts` several Odoo accounts side by side | 13 | **joined**, all closed |
-| `versions` Odoo releases and protocols | 7 | being built |
+| `versions` Odoo releases and protocols | 7 | **joined**, all closed |
 | `own` companies outside Odoo | 4 | **joined**, all closed |
-| `taxes` the arithmetic of taxes | 7 | being built |
+| `taxes` the arithmetic of taxes | 7 | **joined**, all closed |
 | `ask` what a rule may ask | 6 | **joined**, all closed |
-| `when` the day a duty falls | 6 | being built |
+| `when` the day a duty falls | 6 | **joined**, all closed |
 | `law` sources, research, what may put a rule in force | 6 | **joined**, five closed; the sixth (S6.11) waits for the owner's model, budget and hosts |
 | `lawphone` writing the law on the phone | 3 | not begun |
 | `run` settings, guardrails and tax settings on both clients | 7 | **joined**, all closed |
@@ -76,7 +76,7 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `company` the life of a company | 7 | **joined**, all closed |
 | `risk` risks and cases | 5 | **joined**, all closed |
 | `sim` simulator and expansion | 5 | **joined**, all closed |
-| `papers` contracts, letters, registers | 9 | being built |
+| `papers` contracts, letters, registers | 9 | **joined**, all closed |
 | `work` notices, tasks, closing | 7 | **joined**, all closed |
 | `file` what goes to an authority | 4 | **joined**, all closed |
 | `engines` recognition, scanning, sealing | 3 | **joined**, all closed |
@@ -120,7 +120,7 @@ and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree
 
 ## The end of V4
 
-The one review of the new code goes part by part, as soon as nobody changes a part any more. Its first half (recovery, consolidation, advisers) ended on 23 December; what it confirmed is being corrected by `fixrec`, `fixgroup` and `fixadv`, whose reports say what holds then. The second half reads tax permissions with closing and liabilities, then the gap pieces. What it confirms is corrected before the suites, and there is no third.
+The one review of the new code goes part by part, as soon as nobody changes a part any more. Its first half (recovery, consolidation, advisers) ended on 23 December; what it confirmed is being corrected by `fixrec`, `fixgroup` and `fixadv`, whose reports say what holds then. The second half has read files (sealing, scanning, recognition, layouts, drafts; what it confirmed is corrected by `fixfiles`) and still reads who may open what came last, tax permissions with closing and liabilities, and the figures behind a rule. What it confirms is corrected before the suites, and there is no third.
 
 `handoff/AT_THE_END.md` has the order and what to know before; `handoff/FOR_THE_OWNER.md` has what the final report must tell the owner.
 

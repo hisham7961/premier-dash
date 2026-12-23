@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Reconciliation;
 
-use App\Domain\Odoo\ServerIdentity;
 use App\Models\Company;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
@@ -55,9 +54,6 @@ final readonly class InvoiceLineRefresh
     /** The states another reading of the lines can end. */
     public const READING_HELPS = [self::READ_AGAIN, self::ALLOW, self::DOWN_PAYMENTS_NOT_READ];
 
-    /** The first Odoo that says it of every line of a document. */
-    private const SAYS_SINCE = 16;
-
     /**
      * @return array{
      *     state: string,
@@ -82,7 +78,7 @@ final readonly class InvoiceLineRefresh
             $last !== null && in_array($last->status, ['queued', 'running'], true) && ! self::isStale($last) => self::UNDER_WAY,
             $sum('held') === 0 => self::NOTHING_HELD,
             $kindsAreKnown && $sum('no_down_payment_answer') === 0 => self::DONE,
-            $kindsAreKnown && ! self::hasTheField($connection) => self::DOWN_PAYMENTS_NOT_SAID,
+            $kindsAreKnown && self::has($connection, 'is_downpayment') === false => self::DOWN_PAYMENTS_NOT_SAID,
             ! $kindsAreKnown && self::doesNotSay($connection, $last, $sum('of_a_known_kind')) => self::NOT_SAID,
             // What Odoo did not return has had no answer from it either, so asking once more changes nothing.
             ($last->records_removal_refused ?? 0) > 0 => self::ALLOW,
@@ -173,25 +169,27 @@ final readonly class InvoiceLineRefresh
         return $moved === null || $moved->lt(now()->subMinutes(SyncRun::STALE_AFTER_MINUTES));
     }
 
-    /** By its version, and where nobody knows that, by a pass that read lines and was told no kind. */
+    /**
+     * By a pass that read lines and was told no kind, and never by the version.
+     *
+     * Up to 15.0 Odoo says it in a field of its own. Where this Odoo has that one, such a pass is from
+     * before it was asked for.
+     */
     private static function doesNotSay(OdooConnection $connection, ?SyncJob $last, int $known): bool
     {
-        $major = ServerIdentity::of($connection)->major;
-
-        return $major === null
-            ? $known === 0 && $last?->status === 'succeeded' && $last->records_read > 0
-            : $major < self::SAYS_SINCE;
+        return $known === 0 && $last?->status === 'succeeded' && $last->records_read > 0
+            && self::has($connection, 'exclude_from_invoice_tab') !== true;
     }
 
-    /** Whether this Odoo can say of a line that it is a down payment. Where nobody has looked yet, it may. */
-    private static function hasTheField(OdooConnection $connection): bool
+    /** Whether this Odoo has a field of a line, or null where nobody has looked yet. */
+    private static function has(OdooConnection $connection, string $field): ?bool
     {
         $known = OdooCapability::query()
             ->where('odoo_connection_id', $connection->id)
             ->where('model', 'account.move.line')
             ->first();
 
-        return blank($known?->fields) || $known->presentFields(['is_downpayment']) !== [];
+        return blank($known?->fields) ? null : $known->presentFields([$field]) !== [];
     }
 
     /**

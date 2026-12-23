@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Modules\Records;
 
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Documents\Reading\Passage;
+use App\Domain\Legal\Modules\WrittenAmount;
 use App\Models\ComplianceRecordReading;
 
 /**
@@ -79,8 +80,8 @@ final readonly class PaperReading
             'label_ar' => $field->labelAr ?? $clause['ar'] ?? $register?->labelAr,
             'reading' => $this->identity,
             'state' => $this->state,
-            'value' => $this->value,
-            'held' => $this->held,
+            'value' => $this->shown($this->value),
+            'held' => $this->shown($this->held),
             'counted' => $this->counted,
             'clause' => $this->clause,
             'suggested' => $this->suggested === [] ? null : $this->suggested,
@@ -94,5 +95,11 @@ final readonly class PaperReading
             'decided_by' => $this->decision?->decider?->name,
             'decided_at' => $this->decision?->decided_at?->toIso8601String(),
         ];
+    }
+
+    /** Compared without the noughts behind it, and shown with the places its currency carries. */
+    private function shown(mixed $value): mixed
+    {
+        return $this->money && is_array($value) ? [...$value, 'amount' => WrittenAmount::of((string) $value['amount'], (string) $value['currency'])] : $value;
     }
 }

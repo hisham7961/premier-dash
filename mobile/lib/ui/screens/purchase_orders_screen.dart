@@ -131,7 +131,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: strings('purchases.searchPlaceholder'),
-                  hintMaxLines: 2,
+                  hintMaxLines: 4,
                   prefixIcon: const Icon(Icons.search_rounded),
                   isDense: true,
                 ),

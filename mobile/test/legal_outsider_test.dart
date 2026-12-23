@@ -246,7 +246,14 @@ void main() {
         ...aroundPapers,
         _papers: papers([paperRow()]),
         '$_papers/1': paper(),
-        file: (403, {'error': 'no_copies', 'message': refused}),
+        file: (
+          403,
+          {
+            'error': 'no_copies',
+            'message': refused,
+            'message_ar': 'لا يتيح هذا التكليف أخذ الملفات.',
+          },
+        ),
       },
     );
 
@@ -335,6 +342,8 @@ void main() {
             },
           },
         _start: start(terms: terms),
+        // The places a report can be narrowed to, which are open to every adviser.
+        '/legal/jurisdictions': {'data': const <Json>[]},
         _reports: {
           'data': {
             'reports': [

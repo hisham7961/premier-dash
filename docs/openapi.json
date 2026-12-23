@@ -2029,7 +2029,7 @@
         "/api/v1/admin/odoo/hosts": {
             "get": {
                 "operationId": "adminOdooHosts",
-                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API. Each says where its permission comes from, whether it can be reached now, and which accounts use it.",
+                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API. Each says where its permission comes from, whether it can be reached now, and which accounts use it. `ports` of a host are those allowed on it here, closed ones included, each with its own accounts and people; `meta.ports` are the ones the server opens on every host.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -2076,7 +2076,7 @@
             },
             "post": {
                 "operationId": "adminOdooHostsAuthorize",
-                "summary": "Authorise a host for this installation, having first put it through the same guard every outbound request goes through. One exact host name: not a pattern, not an IP address, and not a name that resolves into a private range. Unioned with the environment list and never replacing it. 201 the first time, 200 when it revives a revoked row.",
+                "summary": "Authorise a host for this installation, having first put it through the same guard every outbound request goes through. One exact host name: not a pattern, not an IP address, and not a name that resolves into a private range. Unioned with the environment list and never replacing it. `port`, or the port of a pasted address, is allowed with it where the server does not open it on every host already; the address check is the same for it, and a port of another service (mail, remote sign-in) is refused. For a host that is authorised already only the port is added. 201 the first time, 200 when it revives a revoked row or adds a port.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -2136,7 +2136,7 @@
             },
             "delete": {
                 "operationId": "adminOdooHostsRevoke",
-                "summary": "Take a host off this installation's list. The next outbound request to it is refused. The row is kept, with who authorised it and who revoked it. A host the server names in ODOO_ALLOWED_HOSTS cannot be revoked here and the answer says so.",
+                "summary": "Take a host off this installation's list. The next outbound request to it is refused. The row is kept, with who authorised it and who revoked it. A host the server names in ODOO_ALLOWED_HOSTS cannot be revoked here and the answer says so. With `port` only that port is closed and the host stays; without it the ports allowed on the host are closed along with it.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -2694,7 +2694,7 @@
         "/api/v1/admin/odoo/{connection}/key": {
             "put": {
                 "operationId": "adminOdooKeyInstall",
-                "summary": "Install an API key. Encrypted before the response is written; password required.",
+                "summary": "Install an API key, or put right when the installed one ends by leaving `api_key` out. Encrypted before the response is written; password required. `data.api_key.asks` says what to give by the version of that Odoo: up to 17.0 no end at all, and a day given there is refused; from 18.0 on, and while the version is not known, `expires_at` or `without_end`. A day further ahead than `asks.usual_days` needs `expires_at_confirmed`. `auth_login` is whose key it is, which the two older protocols sign in with.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3118,7 +3118,7 @@
         "/api/v1/admin/odoo/{connection}/test": {
             "post": {
                 "operationId": "adminOdooTest",
-                "summary": "Test one account, only when asked. An account with a key is asked at its own server, also while it still shows demo data; without a key the demo data answers, `meta.warning` says so and no capability is reported. `meta.capabilities` has each rung with its evidence. The companies and what the Odoo user may do are read right behind a test that passed: follow them in `meta.check` of the setup address. 502 where nobody was signed in, with `meta.failure`: what it means, what to do and which setup step it is about, in both languages.",
+                "summary": "Test one account, only when asked. An account with a key is asked at its own server, also while it still shows demo data; without a key the demo data answers, `meta.warning` says so and no capability is reported. The server is asked which Odoo it is, and an account whose protocol was left open is moved to the newest one that answered it. `meta.capabilities` has each rung with its evidence. The companies and what the Odoo user may do are read right behind a test that passed: follow them in `meta.check` of the setup address. 502 where nobody was signed in, with `meta.failure`: what it means, what to do and which setup step it is about, in both languages.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3385,7 +3385,7 @@
             },
             "post": {
                 "operationId": "adminRecoveriesStore",
-                "summary": "Open a recovery. It takes how the person was checked, over what, what was checked and a reason. From then on nobody is signed in to the account and nobody can sign in to it. Where nobody else has to agree the link is in this answer and nowhere else.",
+                "summary": "Open a recovery. It takes how the person was checked, over what, what was checked and a reason. From then on nobody is signed in to the account and nobody can sign in to it. Where nobody else has to agree the link is in this answer and nowhere else, and with it, where they choose a new password, the six digits in `meta.spoken_number` that are told to them by voice.",
                 "tags": [
                     "Administration"
                 ],
@@ -3538,7 +3538,7 @@
         "/api/v1/admin/recoveries/{recovery}": {
             "get": {
                 "operationId": "adminRecoveriesShow",
-                "summary": "One recovery: how the person was checked, why, how far it has come and every step of it. No link and no secret is in it.",
+                "summary": "One recovery: how the person was checked, why, how far it has come and every step of it. `person_told` says whether a notice went out to them by a way that still reaches them, and in `ask` that somebody has to call them where none did. No link and no secret is in it.",
                 "tags": [
                     "Administration"
                 ],
@@ -3663,7 +3663,7 @@
         "/api/v1/admin/recoveries/{recovery}/link": {
             "post": {
                 "operationId": "adminRecoveriesLink",
-                "summary": "Make a link, after somebody else agreed or in place of one that ran out. Only for whoever opened the recovery. The link is in this answer and nowhere else, and the one before it stops working.",
+                "summary": "Make a link, after somebody else agreed or in place of one that ran out. Only for whoever opened the recovery. The link is in this answer and nowhere else, and the one before it stops working. Where they choose a new password, `meta.spoken_number` holds six digits that are told to them by voice, new ones with every link.",
                 "tags": [
                     "Administration"
                 ],
@@ -4724,7 +4724,7 @@
             },
             "post": {
                 "operationId": "adminThresholdsStore",
-                "summary": "Add a rule at product, brand or company level.",
+                "summary": "Add a rule at product, brand or company level. One that names no company holds for every company, so only the owner adds it and everybody else is answered 422.",
                 "tags": [
                     "Administration"
                 ],
@@ -4774,7 +4774,7 @@
         "/api/v1/admin/thresholds/{threshold}": {
             "patch": {
                 "operationId": "adminThresholdsUpdate",
-                "summary": "Change a rule.",
+                "summary": "Change a rule. Only the owner changes one that holds for every company, or takes the company off another.",
                 "tags": [
                     "Administration"
                 ],
@@ -4834,7 +4834,7 @@
             },
             "delete": {
                 "operationId": "adminThresholdsDestroy",
-                "summary": "Remove a rule.",
+                "summary": "Remove a rule. Only the owner removes one that holds for every company.",
                 "tags": [
                     "Administration"
                 ],
@@ -9708,7 +9708,7 @@
         "/api/v1/auth/recovery/begin": {
             "post": {
                 "operationId": "authRecoveryBegin",
-                "summary": "Use a recovery link, with the password. It works once, and starts a session that reaches the setting up of a new second factor and nothing else. The answer holds the word of that session and what the authenticator scans.",
+                "summary": "Use a recovery link, with the password they have, or with a new one, its `password_confirmation` and the six digits in `spoken_number` that whoever made the link told them. Which of the two it is says `password_mode` of the look. It works once, and starts a session that reaches the setting up of a new second factor and nothing else. The answer holds the word of that session and what the authenticator scans. Five wrong passwords or numbers use the link up.",
                 "tags": [
                     "Authentication"
                 ],
@@ -18653,7 +18653,7 @@
         "/api/v1/legal/advisors/{advisor}": {
             "get": {
                 "operationId": "legalAdvisorsShow",
-                "summary": "One adviser with their engagements and their professional standing: the body, the number, the place, the field, the days it holds and who here saw it. No register is asked about any of it, and the answer says so.",
+                "summary": "One adviser with their engagements and their professional standing: the body, the number, the place, the field, the days it holds and who here saw it. No register is asked about any of it, and the answer says so. `vouching` names who says that the account is the adviser's own and how they know, or what ended the last word of it. `meta.cannot_vouch` says why it is not this reader's to say.",
                 "tags": [
                     "Analytics"
                 ],
@@ -18910,6 +18910,132 @@
             "post": {
                 "operationId": "legalAdvisorsInvitationWithdraw",
                 "summary": "Take an unused invitation back. The link stops working at once and the account stays shut. Needs a recent re-authentication.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "advisor",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_advisors"
+                ],
+                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/advisors/{advisor}/vouching": {
+            "post": {
+                "operationId": "legalAdvisorsVouchingStore",
+                "summary": "Say that an adviser's account is in the adviser's own hands, with how that is known. Not by whoever made the link or gave the password it was opened with, nor by anybody who is no second person to them. A signature is asked for, and taken, only while somebody says so who is not whoever asks for it. It ends by itself when somebody else makes a link into the account, or changes its password, its name or the name or address it is signed in to with. Needs a recent re-authentication.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "advisor",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_advisors"
+                ],
+                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/advisors/{advisor}/vouching/withdrawal": {
+            "post": {
+                "operationId": "legalAdvisorsVouchingWithdraw",
+                "summary": "Take it back, with the reason. Signatures given while it stood stay as they are. Needs a recent re-authentication.",
                 "tags": [
                     "Analytics"
                 ],

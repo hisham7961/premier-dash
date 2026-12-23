@@ -131,10 +131,8 @@ reader, because the difference between them would be the withheld figure.
 the one place in this layer where that is right. An account nobody has classified is not a payroll
 account; it is an account about which nobody has said anything. Withholding every unclassified
 expense would hide most of a new company's book behind a permission nobody granted, and would teach
-administrators that classifying things makes them visible — the wrong lesson for a boundary. It is
-also the opposite of the §18 figure decision, where `whereNotIn` deliberately matches the
-dashboard's three-valued behaviour: there it defines a number, here it decides what a reader may
-see.
+administrators that classifying things makes them visible — the wrong lesson for a boundary. The figures
+go the same way: an expense whose kind Odoo does not say is counted, and said to be of unknown kind (§5).
 
 **The consequence, stated plainly: the protection is only as good as the mapping.** A company that
 has classified nothing withholds nothing, because there is nothing on file that says which of its
@@ -185,18 +183,15 @@ rather than trusting the two filters to be complements.
 expense posted this month may be paid next month, and nothing here says when it was settled. It is
 the expense less the non-cash charge, which is what the label says.
 
-One finding from writing them is worth keeping. The ex-depreciation filter is spelled
-`IS DISTINCT FROM` rather than `<>`, and the first draft of its comment claimed that was what made
-the sum add up. It is not. A journal line whose `account_type` is null — denormalised from the chart
-and backfilled by `PostSyncPasses`, so null between a sync and its next pass — never reaches any
-metric on this source at all, because the source's own cost-of-revenue exclusion is
-`whereNotIn('f.account_type', COGS_TYPES)` and `NOT IN` over a null is unknown. That is the §18
-decision, matching the dashboard's own query clause for clause, so all three figures are short of
-the book by exactly the same rows and stay consistent with each other and with the dashboard. A
-mutation confirms it: downgrading the spelling to `<>` breaks nothing. The spelling is kept as a
-guard against the day that filter is made null-safe, and the comment now says so. The behaviour
-itself is pinned by a test, so making the filter null-safe is a deliberate act with a failing test
-in front of it rather than an accidental edit to the dashboard's headline figure.
+**An expense whose kind Odoo does not say is counted.** The kind is the type of the account, and a line has
+none while the chart is still arriving, or for good where Odoo 14 or 15 has a type of account the company made
+itself. Both engines used to leave such a line out, because a bare `NOT IN` over a null is unknown. The
+expenses were then too low and the profit too high by it, and nothing beside the figure said so. It is now
+counted with the everyday operating expenses by one condition both engines share,
+`AccountingEntryLine::whereKindIsNot()`, and every figure that rests on the kind is an estimate that says how
+many such postings there are (`ExpenseBasis`): operating expenses, those without depreciation, depreciation
+itself, gross profit and its margin. The ex-depreciation filter is spelled `IS DISTINCT FROM` for the same
+line, so the two halves go on adding up to the whole. `DepreciationSplitTest` and `OlderReleasesTest` hold it.
 
 **The ratio.** `expense_to_revenue` is operating expenses over invoiced revenue as a percentage.
 Numerator and denominator come from the same book through different tables and on different dates —

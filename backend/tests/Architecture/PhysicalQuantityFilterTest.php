@@ -278,7 +278,8 @@ final class PhysicalQuantityFilterTest extends TestCase
      */
     private function companionCalls(string $source, string $class): array
     {
-        preg_match_all('/'.preg_quote($class, '/').'::columns\(([^\n]*?)\)\s*(?:as|\))/', $source, $matches);
+        // To the bracket that closes the call, whatever follows it: a loop, another call or a list.
+        preg_match_all('/'.preg_quote($class, '/').'::columns\(((?:[^()\n]|(\((?:[^()\n]|(?2))*\)))*)\)/', $source, $matches);
 
         return $matches[1];
     }

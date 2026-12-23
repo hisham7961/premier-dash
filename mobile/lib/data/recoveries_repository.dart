@@ -24,7 +24,8 @@ class RecoveriesRepository {
   Future<List<Json>> people({String? words, int? id}) async =>
       rowsOf((await _api.get('$_all/people', query: {'q': ?words, 'id': ?id}))['data']);
 
-  /// Answers with the link in `meta`, once, where nobody else has to agree.
+  /// Answers with the link in `meta`, once, where nobody else has to agree, and with the number that is
+  /// told beside it where they choose a new password.
   Future<Json> open(Json body) => _api.post(_all, body: body);
   Future<Json> makeLink(int id) => _api.post('$_all/$id/link', body: const {});
 
@@ -48,8 +49,15 @@ class RecoveryRepository {
   Future<Json> look(String link) => _post('look', {'token': link});
 
   /// Uses the link up. The answer has the word of the session that goes on from there.
-  Future<Json> begin(String link, String password, {String? again}) =>
-      _post('begin', {'token': link, 'password': password, 'password_confirmation': ?again});
+  ///
+  /// A new password is written [again], and takes the [number] they were told beside the link.
+  Future<Json> begin(String link, String password, {String? again, String? number}) =>
+      _post('begin', {
+        'token': link,
+        'password': password,
+        'password_confirmation': ?again,
+        'spoken_number': ?number,
+      });
 
   Future<Json> enrolment(String session) => _post('enrolment', {'session': session});
 

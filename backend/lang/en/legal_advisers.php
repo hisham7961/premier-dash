@@ -65,7 +65,7 @@ return [
         'corporate' => 'The company\'s own records',
         'cases' => 'Cases and risks',
         'rules' => 'The rules and their sources',
-        'reports' => 'Compliance reports',
+        'reports' => 'Compliance reports over every register',
     ],
 
     'category' => [
@@ -102,6 +102,22 @@ return [
         'not_begun' => 'Not begun',
         'ended' => 'Ended',
         'withdrawn' => 'Taken off the record',
+    ],
+
+    // What ended a colleague's word that an account is the adviser's own.
+    'vouching_ended' => [
+        'opened' => 'The confirmation ended when a new password was chosen with a link that somebody here had made.',
+        'password' => 'The confirmation ended when somebody else gave the account another password.',
+        'link' => 'The confirmation ended when a new link into the account was made.',
+        'address' => 'The confirmation ended when the name or address the adviser signs in with was changed.',
+        'name' => 'The confirmation ended when the name on the account was changed.',
+        'taken_back' => 'The confirmation was taken back.',
+    ],
+
+    // Another account that opens this one, by where it is.
+    'opens_through' => [
+        'google_sign_in' => 'A Google account that was linked to this one opens it as well. Ask the adviser whether they linked it themselves.',
+        'apple_sign_in' => 'An Apple account that was linked to this one opens it as well. Ask the adviser whether they linked it themselves.',
     ],
 
     'subject' => [
@@ -165,6 +181,8 @@ return [
         'given_outside' => 'Given at a time when no engagement opened this record to the adviser.',
         'no_standing_to_sign' => 'No professional standing in this field is on record for this adviser, so they can read and query but not sign.',
         'whole_accounts' => 'Opening the accounts opens those of every company of this entity.',
+        'whose_account' => 'The link that opens an adviser\'s account goes through the hands of a colleague. So a signature of theirs counts only once a second colleague has asked them and confirms here that the account is theirs alone. The confirmation ends when somebody else makes a new link into the account or changes its password, its name or what they sign in with.',
+        'signed_before_vouching' => 'Signed before it was asked who confirms that the account is the adviser\'s own.',
     ],
 
     'invitation' => [
@@ -176,6 +194,7 @@ return [
     'problems' => [
         // Engaging.
         'not_an_adviser' => 'Choose an adviser who has been invited and whose account is active.',
+        'is_being_let_back_in' => 'This adviser is being let back into their account now. Engage them once that is over.',
         'already_asked' => 'Another engagement of this adviser for this entity is waiting for a decision. Decide on it or take it back first.',
         'discipline_unknown' => 'Say what field the adviser works in.',
         'purpose_too_short' => 'Say what the engagement is for, in at least 10 characters.',
@@ -202,6 +221,7 @@ return [
         'link_is_an_owners_to_make' => 'The account behind this link can open more than you can. Ask an owner to make the link.',
         'no_open_invitation' => 'There is no open invitation to take back.',
         'name_is_taken' => 'An account with that sign-in name or address exists already.',
+        'name_of_a_closed_account' => 'An account that was switched off has that sign-in name or address. An owner can restore it on the Users page, and the adviser is then engaged under it again. Otherwise enter another one.',
 
         // Standing.
         'not_your_own' => 'You cannot vouch for yourself.',
@@ -209,7 +229,19 @@ return [
         'standing_has_ended' => 'It has already ended, so nothing can be signed on it.',
         'standing_already_withdrawn' => 'It was taken off the record already.',
 
+        // Whose account it is, said by a colleague.
+        'account_not_opened' => 'The adviser has not opened this account yet, so there is nothing to confirm.',
+        'account_is_being_recovered' => 'The adviser is being let back into this account now. Confirm it once that is over.',
+        'password_was_given_here' => 'The adviser signs in with a password that somebody here gave them. Ask them to choose one of their own first.',
+        'you_let_them_in' => 'You made the link or gave the password this account was opened with, so another colleague confirms it.',
+        'same_as_who_let_them_in' => 'Between you and whoever let the adviser in, one made the other\'s account or set its password, so you do not count as a second person here. Another colleague confirms it.',
+        'you_vouch_already' => 'You have confirmed this already.',
+        'no_vouching_stands' => 'There is no confirmation to take back.',
+
         // Asking for a verdict, and giving one.
+        'nobody_vouches' => 'Nobody has confirmed yet that this adviser\'s account is theirs alone, so they cannot be asked for a signature. A colleague who did not make the link confirms it on the adviser\'s page, and somebody else asks for the signature.',
+        'only_who_asks_vouches' => 'That this adviser\'s account is theirs alone was confirmed only by you, or by somebody who counts as one person with you. Another colleague has to confirm it as well, or ask for the signature in your place.',
+        'your_account_is_not_vouched_for' => 'Your signature cannot be taken yet. Somebody at the business first has to confirm that this account is yours alone. Ask whoever engaged you. Until then you can still say that you have read this, or what has to be answered first.',
         'engagement_not_standing' => 'The engagement does not stand today, so nothing can be asked under it.',
         'area_not_opened' => 'The engagement does not open this part of the legal centre. Engage the adviser for it first.',
         'needs_copies' => 'A file can only be given to an adviser whose engagement lets them take copies.',

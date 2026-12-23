@@ -1,0 +1,8 @@
+1. Join `wt/ops` at `a60f2077`. While the shared branch stands at `880b8980` that is a fast-forward: one migration's way back, `tools/upgrade/`, and two documents. Nothing has to be generated for it.
+2. Record `rows/ops.json`: three rows, all `implemented`, passes `--check`. The script half of k2's R33.16 is `tools/bench/beside-evaluation.php`.
+3. Run the tests named in `reports/ops.md`; none of them has run.
+4. After the last join, before anything is released: `FROM=pd_ops_old bash tools/upgrade/rehearse.sh` (two minutes; without `FROM` ten) and `php tools/bench/every-address.php --database=pd_ops_bench --of=platform` after `migrate` there (two minutes). Each ends with 1 where something breaks. Then bring the number of migrations in `docs/v4/DEPLOYMENT_AND_ROLLBACK.md` 8 and `docs/UPGRADE.md` 7 up to date. The two databases were left for this and can be dropped afterwards.
+5. The large measurement, alone on the machine, some hours: `BEFORE=d61d8c7 PUBLISH=1 KEEP=1 bash tools/bench/all.sh large`. It writes the tables of `docs/v4/PERFORMANCE_RESULTS.md`. The words around them (the opening, sections 2, 4, 5, 6 and 8) describe the small run and have to be fitted. It gives R33.16 its outcome.
+6. `infrastructure/docker-compose.prod.yml` hands the ceilings to the containers now and was only rendered. Build the images and start it once before the owner does.
+7. A host needs `tesseract` and `poppler`, and a sixth group of workers, `reading` (deployment 1.2 and 4).
+8. For the owner: the order of the day is `docs/v4/DEPLOYMENT_AND_ROLLBACK.md`; 1.5 is the rehearsal with a copy of their own data, 6 the invoice lines, 5 the Odoo accounts.

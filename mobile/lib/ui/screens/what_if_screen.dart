@@ -375,7 +375,7 @@ class _Assumption extends StatelessWidget {
                 StatusChip(strings('whatIf.addedForYou'), tone: PremierColors.of(context).info),
             ],
           ),
-          if (lever.touches case final String touches) ...[
+          if (lever.touchesText(arabic) case final touches?) ...[
             const SizedBox(height: 2),
             Text(touches, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
           ],

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Access\AdviserAccountWatch;
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Ai\Chat\ConsultationsInMemory;
 use App\Domain\Ai\Executives\ExecutiveReview;
@@ -90,6 +91,7 @@ use App\Domain\Legal\Workspace\Search\AreasByName;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Quality\LegalReadiness;
+use App\Domain\Quality\TaxAgreement;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Http\Support\AskableRecords;
@@ -124,6 +126,7 @@ use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
+use App\Providers\Legal\TaxInThreePlaces;
 use App\Providers\Legal\TaxLinesOfTheBooks;
 use App\Providers\Legal\TradeInProducts;
 use App\Providers\Legal\WhatIsThere;
@@ -211,6 +214,7 @@ class LegalServiceProvider extends ServiceProvider
 
         // The data quality page asks what the legal records lack, and may not read them itself.
         $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
+        $this->app->scoped(TaxAgreement::class, TaxInThreePlaces::class);
 
         // What the assistant is told by things it may not reach for itself.
         $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);
@@ -349,5 +353,9 @@ class LegalServiceProvider extends ServiceProvider
         LegalAuthority::deleting(static function (LegalAuthority $authority): void {
             JurisdictionRetention::assertAuthoritySafeToDelete($authority);
         });
+
+        // What an adviser signs rests on somebody's word that the account is theirs, and that ends when
+        // anybody else does something to the account, on whichever path.
+        AdviserAccountWatch::begin();
     }
 }

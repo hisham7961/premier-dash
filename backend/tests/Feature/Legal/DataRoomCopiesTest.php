@@ -7,6 +7,8 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\DataRooms\RoomGuests;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\Reading\HoweverWritten;
+use App\Domain\Reporting\ReportWriter;
 use App\Models\AiAttachment;
 use App\Models\AuditLog;
 use App\Models\LegalDataRoomDocument;
@@ -313,6 +315,49 @@ final class DataRoomCopiesTest extends TestCase
         self::assertStringNotContainsStringIgnoringCase('Sample Distribution', $sent);
     }
 
+    /** A person names a passage as they know it, and the paper has it as the program that wrote it left it. */
+    #[Test]
+    public function a_passage_is_taken_out_however_the_paper_writes_it(): void
+    {
+        $this->requireHeadlessBrowser();
+        $this->requirePdfText();
+        $terms = $this->filed($this->pdf(["Paid from SD41 0000 0012 3456 or SD41-0000-0012-3456.\nThe price is 41,000.000, to R. Cobble of Exam-\nple Trading.\nThe term is 24 months."]), 'terms.pdf', ['title' => 'Terms']);
+        $copy = $this->copyOf($this->takenOut([
+            ['text' => 'SD41000000123456', 'kind' => 'identity'], ['text' => '41000.000', 'kind' => 'amount'],
+            ['text' => 'R.Cobble', 'kind' => 'person'], ['text' => 'Example Trading', 'kind' => 'commercial'],
+        ], of: $terms));
+
+        self::assertStringContainsString('Paid from █████ or █████. The price is █████, to █████ of █████. The term is 24 months.', implode(' ', $this->pagesOf((string) $copy->attachment->toHandOver()[0])));
+        self::assertSame(5, $copy->redaction['places']);
+
+        // What a browser prints holds Arabic in the order it is drawn, in the forms its letters have there.
+        $printed = ReportWriter::printed('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"></head><body style="font-family:\'Noto Sans Arabic\',\'DejaVu Sans\'">'
+            .'<p>الطرف الثاني: شركة أمثلة للتجارة</p><p>رقم الحساب ٤١٠٠ ٠٠٠٠ ١٢٣٤</p><p>المدة سنتان كاملتان.</p></body></html>');
+        $passages = ['شركة أمثلة', '4100 0000 1234'];
+        $copy = $this->copyOf($this->takenOut([['text' => $passages[0], 'kind' => 'commercial'], ['text' => $passages[1], 'kind' => 'identity']], of: $this->filed($printed, 'arabic.pdf', ['title' => 'Terms in Arabic'])));
+
+        $kept = HoweverWritten::of(implode("\n", $this->pagesOf((string) $copy->attachment->toHandOver()[0])));
+
+        self::assertSame(2, $copy->redaction['places']);
+        self::assertSame([false, true], [$kept->says($passages), $kept->says(['المدة سنتان كاملتان'])]);
+    }
+
+    /** The copy is judged by what can be read in the file, not by what was meant to be put in it. */
+    #[Test]
+    public function a_copy_in_which_a_passage_can_still_be_read_is_not_kept(): void
+    {
+        $this->requireHeadlessBrowser();
+        $browser = (string) tempnam(sys_get_temp_dir(), 'browser');
+        file_put_contents($browser, "#!/bin/sh\nfor page in \"\$@\"; do :; done\n[ -f \"\${page#file://}\" ] && sed -i 's/█████ FZE/S a m p l e Distri-bution FZE/' \"\${page#file://}\"\nexec ".escapeshellarg((string) ReportWriter::browser()).' "$@"');
+        chmod($browser, 0o700);
+        config(['premier.exports.chromium_binary' => $browser]);
+
+        $this->takenOut([['text' => 'Sample Distribution', 'kind' => 'commercial']])->assertUnprocessable()->assertJsonPath('problems', ['still_there']);
+        unlink($browser);
+        self::assertSame(1, LegalDocument::query()->withoutLegalEntityScope()->count());
+        self::assertSame(0, AuditLog::query()->where('action', 'dataroom.redacted_copy_made')->count());
+    }
+
     #[Test]
     public function who_took_something_out_and_why_is_on_record_and_never_what(): void
     {
@@ -359,6 +404,7 @@ final class DataRoomCopiesTest extends TestCase
 
         return [
             'its title says it' => [$party, ['title' => 'Agreement with SAMPLE Distribution'], 'passage_in_the_title'],
+            'its title says it another way' => [$party, ['title' => 'Agreement with Sample-Distri-bution'], 'passage_in_the_title'],
             'the reason says it' => [$party, ['reason' => 'Sample Distribution asked for it.'], 'passage_in_the_title'],
             // Misspelt, it would still be standing in the copy.
             'it is not in the paper' => [[['text' => 'Sampel Distribution', 'kind' => 'commercial']], [], 'passage_not_found'],
@@ -433,6 +479,11 @@ final class DataRoomCopiesTest extends TestCase
     private function takenOut(array $passages, array $with = [], ?LegalDocument $of = null): TestResponse
     {
         return $this->callAs($this->manager, 'POST', $this->entity('/documents/'.($of ?? $this->agreement)->id.'/redacted-copies'), $with + ['passages' => $passages, 'reason' => 'The bank does not need it.']);
+    }
+
+    private function copyOf(TestResponse $made): LegalDocument
+    {
+        return LegalDocument::query()->withoutLegalEntityScope()->findOrFail($made->assertCreated()->json('data.id'));
     }
 
     /** Somebody with a link and no account. */

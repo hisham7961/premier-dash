@@ -1,6 +1,6 @@
 /*
  * What passes between a business and its advisers from outside: the questions on both sides of the
- * door, and what is said of one that ended with its engagement.
+ * door, what is said of one that ended with its engagement, and whose word a signature rests on.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,6 +12,9 @@ const PORTAL = '/legal/portal/entities/1';
 const DESK = '/legal/entities/1';
 const ENDED = { text: 'The engagement this was asked under has ended.', text_ar: 'انتهى التكليف الذي سُئلت عن هذا بموجبه.' };
 const NOT_OPENED = { text: 'Taken back because the engagement that stands now does not open this record.', text_ar: 'سُحب لأن التكليف الساري الآن لا يفتح هذا السجل.' };
+const NOBODY = { key: 'nobody_vouches', text: 'Nobody has confirmed yet that this account is theirs.', text_ar: 'لم يؤكد أحد بعد أن هذا الحساب له.' };
+const NOT_YET = { key: 'your_account_is_not_vouched_for', text: 'Somebody at the business has to confirm that this account is yours.', text_ar: 'يجب أن يؤكد أحد في المنشأة أن هذا الحساب لك.' };
+const EARLIER = { text: 'Signed before this was asked.', text_ar: 'وُقّع قبل أن يُطلب ذلك.' };
 const OUTSIDE = { text: 'Nothing opened this record to the adviser when this was answered.', text_ar: 'لم يكن شيء يفتح هذا السجل للمستشار حين أجاب.' };
 
 /** A question to an adviser about a return, waiting for its answer unless told otherwise. */
@@ -32,6 +35,8 @@ const question = (over = {}) => ({
     remarks: null,
     answered_at: null,
     signed_as: null,
+    vouched: null,
+    signed_before_vouching: null,
     given_outside: null,
     taken_back_because: null,
     may_answer: true,
@@ -53,10 +58,9 @@ const withdrawn = (over = {}) => question({ state: 'withdrawn', state_label: { n
 const VERDICTS = { text: 'A verdict is an opinion.', text_ar: 'الحكم رأي.' };
 
 /** The question as the adviser's own page asks for it. */
-async function theirs(asked, look = () => {}, options = {}) {
+async function theirs(asked, look = () => {}, meta = {}) {
     const page = await openPage('/legal/portal/reviews/7', {
-        ...options,
-        answers: { '/auth/me': fromOutside(['tax', 'filings']), [`${PORTAL}/reviews/7`]: { data: asked, meta: { verdicts: VERDICTS, signs_as: null, cannot_sign: [] } } },
+        answers: { '/auth/me': fromOutside(['tax', 'filings']), [`${PORTAL}/reviews/7`]: { data: asked, meta: { verdicts: VERDICTS, signs_as: null, cannot_sign: [], ...meta } } },
     });
     try {
         await look(page);
@@ -117,7 +121,7 @@ const choices = {
 };
 
 /** `GET /legal/entities/1/engagements/4`. */
-const engagement = (over = {}) => ({
+const engagement = (over = {}, meta = {}) => ({
     data: {
         id: 4, state: 'standing', state_label: { name: 'In force', name_ar: 'سارٍ' },
         discipline: 'tax', discipline_label: { name: 'Tax', name_ar: 'الضرائب' }, purpose: 'The return of the third quarter.',
@@ -128,7 +132,7 @@ const engagement = (over = {}) => ({
         reviews: [], requests: [], notes: [], documents: [],
         ...over,
     },
-    meta: { choices, verdicts: VERDICTS, privileged_notes: { text: 'Between you.', text_ar: 'بينكما.' }, today: '2026-12-22' },
+    meta: { choices, verdicts: VERDICTS, privileged_notes: { text: 'Between you.', text_ar: 'بينكما.' }, cannot_sign: [], today: '2026-12-22', ...meta },
 });
 
 async function ours(answer, look = () => {}) {
@@ -154,4 +158,139 @@ test('whoever engaged the adviser reads why a question ended, and offers no way 
 
 test('an answer nothing opened the record for is marked where the business reads it', async () => {
     assert.match(await ours(engagement({ reviews: [answered({ given_outside: OUTSIDE })] })), new RegExp(OUTSIDE.text));
+});
+
+/* ── Whose account an adviser signs from ──────────────────────────────────────────────── */
+
+const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').at(-1);
+const ADVISER = '/legal/advisors/41';
+
+/** `GET /legal/advisors/41`: an account in use that nobody has confirmed, and that this reader may confirm. */
+const adviser = (vouching = {}, meta = {}) => ({
+    data: {
+        id: 41, name: 'Salem Example', signs_in_as: 'salem@adviser.test', role: { key: 'external_lawyer', name: 'External lawyer', name_ar: 'محامٍ خارجي' }, active: true,
+        invitation: { state: 'accepted', state_label: { name: 'Accepted', name_ar: 'قُبلت' }, invited_by: 'Reem Example', invited_at: '2026-09-28T08:00:00Z', expires_at: '2026-10-05T08:00:00Z', accepted_at: '2026-09-29T08:00:00Z' },
+        engagements: [], standings: [], vouched: (vouching.given ?? []).length > 0, may_sign_in: [],
+        vouching: { given: [], ended: null, linked: [], ...vouching },
+    },
+    meta: {
+        choices, standing_note: { text: 'It is what we were shown.', text_ar: 'هو ما عُرض علينا.' }, vouching_note: { text: 'A signature waits for a second colleague.', text_ar: 'ينتظر التوقيع زميلاً ثانياً.' },
+        cannot_vouch: [], today: '2026-12-22', ...meta,
+    },
+});
+const WORD = { id: 9, by: 'Huda Example', at: '2026-12-21T08:00:00Z', how: 'I rang their office.' };
+
+async function whose(answers, look, options = {}) {
+    const page = await openPage(ADVISER, { ...options, answers: { '/legal/entities': legalEntities(), ...answers } });
+    try {
+        await look(page);
+    } finally {
+        page.close();
+    }
+}
+
+test('a colleague confirms that the account is the adviser\'s own, and says how they know', async () => {
+    let answer = adviser({ linked: [{ text: 'A linked account opens it as well.', text_ar: 'يفتحه حساب مربوط أيضاً.' }] });
+
+    await whose({
+        [ADVISER]: () => answer,
+        [`POST ${ADVISER}/vouching`]: () => { answer = adviser({ given: [WORD] }, { cannot_vouch: [{ key: 'you_vouch_already', text: 'You have confirmed this already.', text_ar: 'أكّدت هذا من قبل.' }] }); return { data: answer.data.vouching }; },
+        [`POST ${ADVISER}/vouching/withdrawal`]: () => { answer = adviser({ ended: { text: 'The confirmation was taken back.', text_ar: 'سُحب التأكيد.', by: 'Huda Example', at: '2026-12-22T08:00:00Z', why: 'A partner reads it too.' } }); return { data: answer.data.vouching }; },
+    }, async (page) => {
+        assert.match(page.text(), /Whose account it is\nA signature waits for a second colleague\.\nConfirm the account\nNobody has confirmed the account yet/);
+        assert.match(page.text(), /A linked account opens it as well\./);
+
+        await page.click('Confirm the account');
+        assert.match(page.text(), /does nobody else know its password\? A linked account opens it as well\./);
+        await page.click('Confirm the account');
+        assert.equal(sent(page), undefined, 'sent without how they know');
+        await page.fill('How you know', 'I rang their office.');
+        await page.click('Confirm the account');
+        assert.deepEqual([sent(page).path, sent(page).body], [`${ADVISER}/vouching`, { how: 'I rang their office.' }]);
+
+        assert.match(page.text(), /Confirmed by \u2068?Huda Example\u2069?\n.*Dec 21, 2026.*\nI rang their office\./);
+        assert.doesNotMatch(page.text(), /Confirm the account|You have confirmed this already/);
+
+        await page.click('Take the confirmation back');
+        await page.fill('Why', 'A partner reads it too.');
+        await page.click('Take the confirmation back');
+        assert.deepEqual([sent(page).path, sent(page).body], [`${ADVISER}/vouching/withdrawal`, { reason: 'A partner reads it too.' }]);
+        assert.match(page.text(), /The confirmation was taken back\.\n.*Huda Example.*\nA partner reads it too\./);
+    });
+});
+
+test('whoever let the adviser in is told that somebody else confirms it, and an account nobody opened is not asked about', async () => {
+    const YOURS = { key: 'you_let_them_in', text: 'You made the link, so another colleague confirms it.', text_ar: 'أنت من أنشأ الرابط، فيؤكده زميل آخر.' };
+
+    await whose({ [ADVISER]: adviser({}, { cannot_vouch: [YOURS] }) }, (page) => {
+        assert.match(page.text(), new RegExp(YOURS.text));
+        assert.ok(!page.all('button').some((one) => one.text() === 'Confirm the account'));
+    });
+
+    await whose({ [ADVISER]: adviser({}, { cannot_vouch: [YOURS] }) }, (page) => {
+        assert.match(page.text(), new RegExp(YOURS.text_ar));
+        assert.deepEqual(page.driftingFigures(), []);
+    }, { locale: 'ar' });
+
+    const unopened = adviser({}, { cannot_vouch: [{ key: 'account_not_opened', text: 'Not opened.', text_ar: 'لم يُفتح.' }] });
+    unopened.data.invitation = { ...unopened.data.invitation, state: 'open', accepted_at: null };
+    await whose({ [ADVISER]: unopened }, (page) => assert.doesNotMatch(page.text(), /Whose account it is/));
+});
+
+test('the list of advisers and the page of an engagement say where a signature still waits for that', async () => {
+    const row = adviser().data;
+    const list = await openPage('/legal/advisors', {
+        answers: { '/legal/entities': legalEntities(), '/legal/advisors': { data: [row, { ...row, id: 42, name: 'Mona Example', vouched: true }], meta: { choices, invitation_days: 7 } } },
+    });
+    try {
+        assert.equal(list.text().match(/Not confirmed as theirs yet/g)?.length, 1);
+    } finally {
+        list.close();
+    }
+
+    const text = await ours(engagement({}, { cannot_sign: [NOBODY] }), (page) => {
+        assert.ok(page.all('a').some((one) => one.text() === 'Open the adviser’s page' && one.props.href === ADVISER));
+    });
+    assert.match(text, new RegExp(`This adviser cannot sign yet\\n${NOBODY.text}`));
+    assert.doesNotMatch(await ours(engagement()), /This adviser cannot sign yet/);
+});
+
+test('a signature says who confirmed the account, or that it is older than the question', async () => {
+    const signed = (over) => answered({ needs_a_signature: true, signed_as: 'Synthetic Institute, SYN-1', ...over });
+    const confirmed = signed({ vouched: { by: 'Huda Example', at: '2026-12-21T08:00:00Z' } });
+
+    for (const read of [await ours(engagement({ reviews: [confirmed] })), await theirs(confirmed)]) {
+        assert.match(read, /Huda Example\u2069? confirmed on \u2068?Dec 21, 2026\u2069? that the account is the adviser’s own/);
+    }
+    for (const read of [await ours(engagement({ reviews: [signed({ signed_before_vouching: EARLIER })] })), await theirs(signed({ signed_before_vouching: EARLIER }))]) {
+        assert.match(read, new RegExp(EARLIER.text));
+    }
+});
+
+test('an adviser whose account nobody confirmed reads why they cannot sign, and can still ask back', async () => {
+    const rule = question({ needs_a_signature: true, subject: { ...question().subject, kind: 'rule_version', kind_label: { name: 'A rule', name_ar: 'قاعدة' } } });
+    await theirs(rule, (page) => {
+        const answers = page.all('input').filter((one) => one.props.type === 'radio');
+        assert.match(page.text(), new RegExp(NOT_YET.text));
+        assert.deepEqual(answers.map((one) => Boolean(one.props.disabled)), [false, false, true]);
+    }, { cannot_sign: [NOT_YET] });
+
+    const held = engagement().data;
+    const start = await openPage('/legal/portal', {
+        answers: {
+            '/auth/me': fromOutside(['tax', 'filings']),
+            [PORTAL]: {
+                data: {
+                    ...held, contacts: [], closings: [], cannot_sign: [NOT_YET],
+                    signs_as: { id: 3, body: 'Synthetic Institute', body_ar: 'معهد تجريبي', number: 'SYN-1', valid_from: '2026-01-01', valid_until: null, attested_by: 'Reem Example', attested_at: '2026-10-01T08:00:00Z' },
+                },
+                meta: { choices, verdicts: VERDICTS, privileged_notes: { text: 'Between you.', text_ar: 'بينكما.' } },
+            },
+        },
+    });
+    try {
+        assert.match(start.text(), new RegExp(`What you sign on\\n[^\\n]*\\n${NOT_YET.text}`));
+    } finally {
+        start.close();
+    }
 });

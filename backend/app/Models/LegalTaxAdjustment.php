@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Money\Money;
+use App\Models\Concerns\FoundByGrant;
 use App\Models\Concerns\KeptOverOneBook;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LegalTaxAdjustment extends Model
 {
+    use FoundByGrant;
     use KeptOverOneBook;
     use LegalEntityScoped;
 

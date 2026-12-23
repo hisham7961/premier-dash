@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\QualityCenter;
+use App\Domain\Quality\QualityRegistry;
 use App\Domain\Quality\QualityScope;
 use App\Models\User;
 
@@ -84,7 +85,10 @@ final class DataQualityIssues implements Detector
             return [];
         }
 
-        $report = QualityCenter::make()->report($scope);
+        // What was read from the accounting system is what these figures rest on. The other conditions are
+        // never confirmed, and working a tax out would keep everybody's front page waiting.
+        $asked = QualityRegistry::keysOfTheImport();
+        $report = QualityCenter::make()->report($scope, $asked);
         $confirmed = $report['confirmed'];
 
         if ($confirmed === []) {
@@ -141,11 +145,11 @@ final class DataQualityIssues implements Detector
             where: ['route' => '/admin/data-quality'],
             method: [
                 'en' => 'The confirmed findings of all '
-                    .$report['methodology']['conditions_total'].' data quality conditions, for the '
+                    .count($asked).' data quality conditions of what was read from Odoo, for the '
                     .'companies in scope. Warnings and unknowns are deliberately left out of this '
                     .'card and shown on the Data Quality Center itself.',
-                'ar' => 'النتائج المؤكَّدة لكل حالات جودة البيانات الـ'
-                    .$report['methodology']['conditions_total'].' للشركات ضمن النطاق. أما التحذيرات '
+                'ar' => 'النتائج المؤكَّدة لكل حالات جودة البيانات المقروءة من أودو وعددها '
+                    .count($asked).' للشركات ضمن النطاق. أما التحذيرات '
                     .'والمجهولات فتُستبعَد عمداً من هذه البطاقة وتُعرض في مركز جودة البيانات نفسه.',
             ],
             direction: Insight::FLAT,

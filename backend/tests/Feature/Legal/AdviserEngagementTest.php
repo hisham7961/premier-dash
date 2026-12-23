@@ -159,6 +159,40 @@ final class AdviserEngagementTest extends TestCase
         self::assertSame(1, AdvisorInvitation::query()->whereNotNull('accepted_at')->count());
     }
 
+    /** An account that was switched off keeps what it signs in with, and is brought back and not made again. */
+    #[Test]
+    public function whoever_invites_an_adviser_of_before_is_told_how_the_account_comes_back(): void
+    {
+        $manager = $this->person(self::RUNS_THE_ADVISERS);
+        $owner = $this->userWith([], [], true);
+        $who = ['name' => 'Brook Auditor', 'role' => Roles::EXTERNAL_AUDITOR];
+        $invite = fn (array $names): TestResponse => $this->callAs($manager, 'POST', self::ADVISERS, $who + $names);
+        $adviser = $invite(['username' => 'brook.auditor', 'email' => 'brook@auditors.test'])->assertCreated()->json('data.id');
+
+        $invite(['username' => 'Brook.Auditor'])->assertUnprocessable()->assertJsonPath('problems', ['name_is_taken']);
+        $this->callAs($owner, 'DELETE', '/api/v1/admin/users/'.$adviser)->assertOk();
+        self::assertNotContains($adviser, $this->callAs($manager, 'GET', self::ADVISERS)->assertOk()->json('data.*.id'));
+
+        foreach ([['username' => 'Brook.Auditor'], ['email' => 'Brook@auditors.test'], ['username' => 'brook.new', 'email' => 'brook@auditors.test']] as $names) {
+            $refused = $invite($names)->assertUnprocessable()->assertJsonPath('problems', ['name_of_a_closed_account']);
+            self::assertStringContainsString('restore', $refused->json('details.0.en'));
+            self::assertStringContainsString('يستعيده', $refused->json('details.0.ar'));
+        }
+        self::assertSame(1, AdvisorInvitation::query()->count());
+
+        $this->callAs($owner, 'POST', "/api/v1/admin/users/{$adviser}/restore")->assertOk();
+        $this->callAs($manager, 'GET', self::ADVISERS)->assertOk()->assertJsonFragment(['signs_in_as' => 'brook.auditor']);
+
+        // Two people inviting the same person at once: the second is told, and leaves nothing behind.
+        User::creating(static function (User $new): void {
+            if ($new->username === 'reed.adviser') {
+                User::factory()->create(['username' => 'other.name', 'email' => $new->email]);
+            }
+        });
+        $invite(['username' => 'reed.adviser', 'email' => 'reed@advisers.test'])->assertUnprocessable()->assertJsonPath('problems', ['name_is_taken']);
+        self::assertNull(User::findBySignInIdentifier('reed.adviser'));
+    }
+
     /**
      * Whoever makes a link has read it, so by the time it is used it opens no more than they may
      * themselves.
@@ -221,7 +255,7 @@ final class AdviserEngagementTest extends TestCase
         $was = $adviser->fresh()->password;
         $this->callAs($administrator, 'PUT', '/api/v1/admin/users/'.$adviser->id.'/password', ['password' => 'longer-than-eleven'])
             ->assertForbidden()
-            ->assertJsonPath('error', 'permission_not_held');
+            ->assertJsonPath('error', 'outside_account');
         self::assertSame($was, $adviser->fresh()->password);
 
         self::assertContains(PrivilegedAccount::MORE_THAN_YOU, app(PrivilegedAccount::class)->because($adviser->fresh(), $administrator->fresh()));
@@ -337,6 +371,34 @@ final class AdviserEngagementTest extends TestCase
         $this->callAs($first, 'POST', $this->engagementsUrl(), $this->terms($another, ['discipline' => 'law']))->assertCreated()
             ->assertJsonPath('meta.waits_for_approval', false)
             ->assertJsonPath('data.state', Engagement::STANDING);
+    }
+
+    /** What an account opens is weighed when it is recovered, so nobody asks for more then and nobody says yes to it. */
+    #[Test]
+    public function an_adviser_who_is_being_let_back_in_is_engaged_once_that_is_over(): void
+    {
+        $adviser = $this->adviserFromOutside();
+        $first = $this->person(self::RUNS_THE_ADVISERS);
+        $second = $this->person([...self::RUNS_THE_ADVISERS, Permissions::REPORTS_EXPORT]);
+        AppSetting::set(ApprovalOperation::SECOND_PERSON_SETTING, [ApprovalOperation::ADVISER_ENGAGE], 'legal');
+        $ask = fn (): TestResponse => $this->callAs($first, 'POST', $this->engagementsUrl(), $this->terms($adviser));
+
+        $adviser->forceFill(['recovering_since' => now()])->save();
+        $ask()->assertUnprocessable()->assertJsonPath('problems', ['is_being_let_back_in'])
+            ->assertJsonPath('details.0.ar', __('legal_advisers.problems.is_being_let_back_in', locale: 'ar'));
+
+        $adviser->forceFill(['recovering_since' => null])->save();
+        $approval = Approval::query()->withoutGlobalScopes()->findOrFail($ask()->assertCreated()->json('meta.approval_id'));
+        $decide = fn (): TestResponse => $this->callAs($second, 'POST', '/api/v1/legal/approvals/'.$approval->id.'/approval', ['seen_digest' => $approval->payload_digest]);
+
+        // The recovery was opened after somebody had asked.
+        $adviser->forceFill(['recovering_since' => now()])->save();
+        $decide()->assertUnprocessable()->assertJsonPath('problems', ['is_being_let_back_in']);
+        self::assertSame(0, UserLegalEntityAccess::query()->where('user_id', $adviser->id)->count());
+
+        $adviser->forceFill(['recovering_since' => null])->save();
+        $decide()->assertOk();
+        self::assertSame(1, UserLegalEntityAccess::query()->where('user_id', $adviser->id)->count());
     }
 
     // ── What it opens, and where it ends ──────────────────────────────────────────────

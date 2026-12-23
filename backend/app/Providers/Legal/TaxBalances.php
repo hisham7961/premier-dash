@@ -7,6 +7,8 @@ namespace App\Providers\Legal;
 use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Closing\ClosingScope;
+use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingFigures;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -92,15 +94,9 @@ final readonly class TaxBalances implements OutstandingTax
      */
     public function of(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader, ?string $only = null, ?string $asOf = null): array
     {
-        $rows = $this->records->of($entity, Book::of($book), $from, $to, $this->named($entity, $from, $to), $asOf);
-
-        foreach ($this->charged($entity, $from, $to) as [$place, $tax]) {
-            if (array_filter($rows, static fn (TaxOnRecord $row): bool => $row->place === $place && $row->tax === $tax) === []) {
-                $row = new TaxOnRecord($place, $tax, $from, $to);
-                $rows[$row->key()] = $row;
-            }
-        }
-
+        $rows = self::withTheOnesCharged(
+            $this->records->of($entity, Book::of($book), $from, $to, $this->named($entity, $from, $to), $asOf), $this->charged($entity, $from, $to), $from, $to,
+        );
         $rows = array_values(array_filter($rows, static fn (TaxOnRecord $row): bool => $only === null || $row->tax === $only));
         $this->rest->mark($entity, $rows, $asOf);
 
@@ -174,6 +170,73 @@ final readonly class TaxBalances implements OutstandingTax
             static fn (array $row): array => array_diff_key($row, ['entry' => true]),
             array_filter($this->told(array_values($rows), $entity, $book, $reader), static fn (array $row): bool => $row['kind']['key'] !== TaxRecordKind::SETTLED_LIABILITY),
         ));
+    }
+
+    /**
+     * The taxes of the periods that are over, for whoever sets what is on record of each beside what the
+     * rules make of it. Nothing is worked out here.
+     *
+     * Every period of about the last year with something on record about it, and of a tax a rule charges
+     * that has none the calendar quarter that ended last, or the last year of the company's own where the
+     * tax is on its profit. One nobody estimates any more is left out.
+     *
+     * @return list<TaxOnRecord> the period that ended last first
+     */
+    public function ofPeriodsThatEnded(LegalEntity $entity, Company|LegalEntity $book, CarbonImmutable $today): array
+    {
+        $since = $today->subDays(self::LOOKED_BACK)->toDateString();
+        $yesterday = $today->subDay()->toDateString();
+        $quarter = $today->startOfQuarter()->subDay();
+        [$opened, $ended] = [$quarter->startOfQuarter()->toDateString(), $quarter->toDateString()];
+        // Where nobody recorded when its year opens, the calendar's: nothing is worked out for either.
+        $year = ClosingScope::yearBefore($today, FiscalAnchor::ofEntity((int) $entity->id, $today));
+        [$first, $last] = [($year['start'] ?? $today->subYear()->startOfYear())->toDateString(), ($year['end'] ?? $today->subYear()->endOfYear())->toDateString()];
+
+        $rows = array_filter(
+            $this->records->of($entity, Book::of($book), $since, $yesterday, $this->named($entity, $since, $yesterday)),
+            static fn (TaxOnRecord $row): bool => $row->to <= $yesterday,
+        );
+        $rows = self::withTheOnesCharged($rows, $this->chargedOnTrade($entity, $opened, $ended), $opened, $ended);
+        $rows = array_values(self::withTheOnesCharged($rows, self::chargedOnProfit($entity, $last), $first, $last));
+        $this->rest->mark($entity, $rows);
+        $rows = array_values(array_filter($rows, static fn (TaxOnRecord $row): bool => $row->stopped === null));
+        usort($rows, static fn (TaxOnRecord $one, TaxOnRecord $other): int => [$other->to, $other->from, $one->place, $one->tax] <=> [$one->to, $one->from, $other->place, $other->tax]);
+
+        return $rows;
+    }
+
+    /**
+     * What is due on a tax by the approved rules, whatever is on record of it, or why they give no amount.
+     * Whether its reader may see that is for whoever asks.
+     */
+    public function byTheRules(TaxOnRecord $row, LegalEntity $entity, Company|LegalEntity $book, Jurisdiction $place): Metric
+    {
+        $names = FiledTax::DUE[$row->tax] ?? [];
+
+        return match (true) {
+            $names !== [] => $this->figures->of([$names[0]], $book, $row->from, $row->to, $place)['figures'][$names[0]],
+            $row->tax !== TaxType::DIGITAL_SERVICES => self::notWorkedOut($row->tax),
+            default => $this->suppliedOnline($entity, $book, $row, $place),
+        };
+    }
+
+    /**
+     * The rows and, for each of these taxes that is not among them, one of its own over these days.
+     *
+     * @param  array<array-key, TaxOnRecord>  $rows
+     * @param  list<array{0: int, 1: string}>  $charged
+     * @return array<array-key, TaxOnRecord>
+     */
+    private static function withTheOnesCharged(array $rows, array $charged, string $from, string $to): array
+    {
+        foreach ($charged as [$place, $tax]) {
+            if (array_filter($rows, static fn (TaxOnRecord $row): bool => $row->place === $place && $row->tax === $tax) === []) {
+                $row = new TaxOnRecord($place, $tax, $from, $to);
+                $rows[$row->key()] = $row;
+            }
+        }
+
+        return $rows;
     }
 
     /**
@@ -336,13 +399,10 @@ final readonly class TaxBalances implements OutstandingTax
             return [$stated, $basis];
         }
 
-        $due = match (true) {
-            $names !== [] => $this->figures->of([$names[0]], $book, $row->from, $row->to, $place)['figures'][$names[0]],
-            $row->tax !== TaxType::DIGITAL_SERVICES => self::notWorkedOut($row->tax),
-            // No report shows this one, so nothing above has asked whether its reader may see it.
-            $reader !== null && ! ($may = TaxDisclosure::visibleTo($reader))->modelled => $may->withheldFromTheEstimate(),
-            default => $this->suppliedOnline($entity, $book, $row, $place),
-        };
+        // No report shows what is due on services online, so nothing above has asked whether its reader may see it.
+        $due = $row->tax === TaxType::DIGITAL_SERVICES && $reader !== null && ! ($may = TaxDisclosure::visibleTo($reader))->modelled
+            ? $may->withheldFromTheEstimate()
+            : $this->byTheRules($row, $entity, $book, $place);
 
         return [$due, $due->isAvailable() ? self::WORKED_OUT : self::NOT_KNOWN];
     }
@@ -515,6 +575,20 @@ final readonly class TaxBalances implements OutstandingTax
      */
     private function charged(LegalEntity $entity, string $from, string $to): array
     {
+        return [...$this->chargedOnTrade($entity, $from, $to), ...self::chargedOnProfit($entity, $to)];
+    }
+
+    /** @return list<array{0: int, 1: string}> */
+    private static function chargedOnProfit(LegalEntity $entity, string $on): array
+    {
+        return $entity->jurisdiction instanceof Jurisdiction
+            ? array_map(static fn (int $place): array => [$place, TaxType::CORPORATE_INCOME], ProfitTaxPlaces::of($entity, $on)->ids())
+            : [];
+    }
+
+    /** @return list<array{0: int, 1: string}> on what is sold, bought and paid */
+    private function chargedOnTrade(LegalEntity $entity, string $from, string $to): array
+    {
         $home = $entity->jurisdiction;
 
         if (! $home instanceof Jurisdiction) {
@@ -526,10 +600,6 @@ final readonly class TaxBalances implements OutstandingTax
             [$this->named($entity, $from, $to)((int) $home->id), TaxType::WITHHOLDING],
             fn (string $tax): bool => RatesInForce::over($this->rules, $entity, $tax, $from, $to)->listed() !== [],
         )));
-
-        foreach (ProfitTaxPlaces::of($entity, $to)->ids() as $place) {
-            $charged[] = [$place, TaxType::CORPORATE_INCOME];
-        }
 
         foreach ((new SalesTaxByPlace($this->rules))->placesCharging($home, $from, $to) as $place) {
             $charged[] = [(int) $place->id, TaxType::SALES];
