@@ -38,13 +38,15 @@ final class StillInside
             $about = $entry->lines->pluck('company_id')->filter()->map(intval(...))->unique()->values()->all();
 
             foreach ($entry->lines as $line) {
+                $place = $this->placing->ofLine($line);
                 $isFlow = in_array($line->account_class, ConsolidationAccount::FLOWS, true);
                 $net = BigDecimal::of((string) $line->debit)->minus((string) $line->credit);
 
-                // What an entry says of the result of an earlier period is in the net worth by now.
-                if (! $isFlow || $entry->effective_on->toDateString() >= $from) {
+                // What an entry says of the result of an earlier period is in the net worth by now. One on
+                // no account of this report takes nothing off any.
+                if ($place->isPlaced && (! $isFlow || $entry->effective_on->toDateString() >= $from)) {
                     $this->entered[] = [
-                        'code' => (string) $line->account_code, 'side' => $net->getSign(), 'companies' => $about,
+                        'code' => (string) $place->code, 'side' => $net->getSign(), 'companies' => $about,
                         'company' => $line->company_id === null ? null : (int) $line->company_id, 'left' => $net->abs(),
                     ];
                 }
