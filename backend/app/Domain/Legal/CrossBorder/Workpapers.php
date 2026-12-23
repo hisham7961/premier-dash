@@ -113,7 +113,7 @@ final readonly class Workpapers
     {
         $problems = array_keys(array_filter([
             'it_is_no_longer_a_draft' => $row->state !== CrossBorderVocabulary::WORKPAPER_DRAFT,
-            ...array_fill_keys($this->problemsWithPapers($entity, [...$row->only(self::ARGUMENT), ...$values]), true),
+            ...array_fill_keys($this->problemsWithPapers($entity, [...$row->only(self::ARGUMENT), ...$values], $row->benchmark_document_id), true),
         ]));
 
         if ($problems !== []) {
@@ -289,7 +289,7 @@ final readonly class Workpapers
      * @param  array<string, mixed>  $values
      * @return list<string>
      */
-    private function problemsWithPapers(LegalEntity $entity, array $values): array
+    private function problemsWithPapers(LegalEntity $entity, array $values, ?int $benchmark = null): array
     {
         $low = $values['range_low'] ?? null;
         $high = $values['range_high'] ?? null;
@@ -299,7 +299,7 @@ final readonly class Workpapers
                 'a_range_has_two_ends_and_a_unit' => ($low === null) !== ($high === null)
                     || ($low !== null && (($values['range_unit'] ?? null) === null || BigDecimal::of((string) $high)->isLessThan((string) $low))),
             ])),
-            ...CrossBorderRecords::problemsWithDocument($entity, ['legal_document_id' => $values['benchmark_document_id'] ?? null]),
+            ...CrossBorderRecords::problemsWithDocument($entity, ['legal_document_id' => $values['benchmark_document_id'] ?? null], $benchmark),
         ];
     }
 

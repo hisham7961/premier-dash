@@ -38,11 +38,14 @@ import StatusChip from '../components/StatusChip.vue';
 import UiCard from '../components/UiCard.vue';
 import { budgets as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatDateTime } from '../lib/format.js';
+import { isAvailable } from '../lib/metric.js';
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 const filters = useFilterStore();
 
 const filterOpen = ref(false);
@@ -73,6 +76,14 @@ function subjectLabel(subject) {
     return locale.value === 'ar' ? (subject.measure_label_ar ?? subject.measure_label) : subject.measure_label;
 }
 
+/** What the budget is for within the figure, where it does not cover all of it. */
+const memberLabel = ({ member_label: en, member_label_ar: ar }) => (locale.value === 'ar' ? (ar ?? en) : en);
+
+/** The page on which the budget for legal and compliance costs is set and changed. */
+const LEGAL_COSTS = '/legal/controls/legal_cost_forecast';
+const mayOpenLegalCosts = computed(() => ['legal.view', 'legal.view_financial_exposure', 'finance.view_expenses'].every((one) => auth.can(one)));
+const isLegalCosts = ({ scope, member_key: member }) => scope === 'expense_category' && member === 'legal_and_compliance';
+
 function bilingual(block) {
     if (!block) return null;
     if (typeof block === 'string') return block;
@@ -85,17 +96,8 @@ function basis(metric) {
     return locale.value === 'ar' ? (metric.basis_ar ?? metric.basis) : metric.basis;
 }
 
-/** A refused figure says why; a present one shows the number. */
-function said(metric) {
-    if (!metric || metric.state === 'ok' || metric.state === 'estimated') return null;
-    return locale.value === 'ar' ? (metric.said?.ar ?? metric.said?.en) : metric.said?.en;
-}
-
-/** The share of the plan reached, clamped for the bar only — the figure beside it is exact. */
-function barPercent(metric) {
-    if (!metric || metric.state !== 'ok') return null;
-    return Math.min(Number(metric.value), 100);
-}
+/** The share of the plan reached: earned of a plan for revenue, spent of a plan for costs. */
+const shareOf = (period) => [period.achievement_percent, period.consumption_percent].find(isAvailable)?.value ?? null;
 
 /** The run-rate sentence, from the first subject that has one: they are all the same text. */
 const anyYear = computed(() => {
@@ -132,16 +134,20 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                 state="empty"
                 :title="t('budgets.emptyTitle')"
                 :body="t('budgets.emptyBody')"
-            />
+            >
+                <router-link v-if="mayOpenLegalCosts" :to="LEGAL_COSTS">{{ t('budgets.legalCosts') }}</router-link>
+            </StateBlock>
 
             <div v-else class="subjects">
                 <section v-for="(entry, index) in subjects" :key="index" class="subject">
                     <header class="subject__head">
                         <h2 class="subject__name">{{ subjectLabel(entry.subject) }}</h2>
                         <p class="subject__where">
-                            <span>{{ entry.subject.member_label ?? entry.subject.company }}</span>
+                            <span>{{ entry.subject.company }}</span>
+                            <span v-if="memberLabel(entry.subject)">{{ memberLabel(entry.subject) }}</span>
                             <span>{{ t(`budgets.periodType.${entry.subject.period_type}`, {}, entry.subject.period_type) }}</span>
                             <span dir="ltr">{{ entry.subject.currency }}</span>
+                            <router-link v-if="isLegalCosts(entry.subject) && mayOpenLegalCosts" :to="LEGAL_COSTS">{{ t('budgets.legalCosts') }}</router-link>
                         </p>
                     </header>
 
@@ -200,19 +206,16 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                                 </dl>
 
                                 <ProgressBar
-                                    v-if="barPercent(period.achievement_percent) !== null"
-                                    :percent="barPercent(period.achievement_percent)"
+                                    v-if="shareOf(period) !== null"
+                                    :percent="shareOf(period)"
                                     :tone="STATUS_TONE[period.status] ?? 'brand'"
-                                    :label="t('budgets.ofPlan', { percent: period.achievement_percent.value })"
+                                    :label="t('budgets.ofPlan', { percent: shareOf(period) })"
                                 />
 
                                 <p v-if="basis(period.expected_to_date)" class="definition">
                                     {{ basis(period.expected_to_date) }}
                                 </p>
                                 <p v-if="basis(period.actual)" class="definition">{{ basis(period.actual) }}</p>
-                                <p v-if="said(period.budget) || said(period.actual)" class="definition">
-                                    {{ said(period.budget) ?? said(period.actual) }}
-                                </p>
                                 <!-- The owner's own words, in whatever language they typed
                                      them: `dir="auto"` so an English note inside an Arabic page
                                      does not arrive with its full stop at the front. -->

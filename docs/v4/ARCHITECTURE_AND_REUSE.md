@@ -162,8 +162,8 @@ in the same order. **Not there** is still missing today, and **In part** says wh
 
 | Missing then | Now | Where |
 |---|---|---|
-| Reading a scan or a photograph | A place for an engine that recognises text, in the one way in for files. A file nobody could read says whether there was no engine or whether it found nothing | `backend/app/Domain/Ai/Attachments/Recognition/TextRecognition.php`<br>`backend/app/Domain/Ai/Attachments/Readers/ImageReader.php` |
-| A scan for malware, and a place apart for what it finds | Every file says whether it was scanned. One that was stopped opens for nobody until a person decides | `backend/app/Domain/Ai/Attachments/Scanning/FileScanner.php`<br>`backend/app/Domain/Ai/Attachments/Scanning/SetAside.php` |
+| Reading a scan or a photograph | An engine that recognises Arabic and English on the server itself, in the one way in for files. What it reads is a proposal with the certainty of its page, and a page it could not read is named | `backend/app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php`<br>`backend/app/Domain/Ai/Attachments/Readers/ImageReader.php` |
+| A scan for malware, and a place apart for what it finds | A scanner that is part of the installation and off as shipped. Every file says whether it was scanned, and one that was stopped opens for nobody until a person decides | `backend/app/Domain/Ai/Attachments/Scanning/ClamAvScanner.php`<br>`backend/app/Domain/Ai/Attachments/Scanning/SetAside.php` |
 | Versions of a paper, the first of them unchanged | Each version is a file of its own with its fingerprint, and none is written over | `backend/app/Domain/Legal/Documents/DocumentRegister.php` |
 | A legal hold, and how long a paper is kept | Both stand on the paper. A hold keeps it whatever its day says | `backend/app/Domain/Legal/Documents/DocumentRegister.php`<br>`backend/app/Console/Commands/PruneLegalDocuments.php` |
 | Files sealed on the disk | The files that arrive and those that are made here, under a key that can be changed | `backend/app/Domain/Support/SealedFile.php`<br>`backend/app/Domain/Platform/EncryptedAtRest.php` |

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -68,7 +69,7 @@ final readonly class RuleReading
     public function answeredFigure(string $figure, array $answers): ?array
     {
         foreach (is_array($this->version->inputs) ? $this->version->inputs : [] as $name => $spec) {
-            if (($this->basis[$name] ?? null) === SupposedEvidence::ANSWERED && ($spec['derived_key'] ?? null) === $figure) {
+            if (($this->basis[$name] ?? null) === SupposedEvidence::ANSWERED && ($spec['derived_key'] ?? null) === $figure && PartOfTrade::read($spec) === null) {
                 return ['value' => (string) $answers[$name], 'unit' => (string) ($spec['unit'] ?? '')];
             }
         }

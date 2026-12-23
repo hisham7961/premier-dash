@@ -420,6 +420,7 @@ const theCompanies = [
 ];
 
 const adjustmentsPath = '/legal/entities/1/tax-adjustments';
+const placeFiguresPath = '/legal/entities/1/tax-place-figures';
 
 Map<String, dynamic> taxRule(
   String key,
@@ -438,6 +439,81 @@ Map<String, dynamic> taxRule(
   'why_ar': null,
   ...over,
 };
+
+/// What can be recorded for a place, as the server names it.
+const taxMeasures = [
+  {
+    'code': 'profit',
+    'en': 'Profit earned there',
+    'ar': 'الربح المحقَّق هناك',
+    'has_a_whole': false,
+    'is_a_number': false,
+  },
+  {'code': 'sales', 'en': 'Sales', 'ar': 'المبيعات', 'has_a_whole': true, 'is_a_number': false},
+  {
+    'code': 'people',
+    'en': 'People employed',
+    'ar': 'العاملون',
+    'has_a_whole': true,
+    'is_a_number': true,
+  },
+];
+
+/// Two invented places that tax one profit: one under a rule with a figure missing, one under none.
+const placesOfAProfit = [
+  {
+    'id': 21,
+    'name': 'Example North',
+    'name_ar': 'الشمال المثال',
+    'why': null,
+    'why_ar': null,
+    'is_open': true,
+    'rule': {
+      'title': 'Division (example)',
+      'title_ar': 'التقسيم (مثال)',
+      'version_id': 9,
+      'says': {
+        'en': 'The profit is divided by sales (1 of 2), people (1 of 2).',
+        'ar': 'يُقسَّم الربح بحسب المبيعات (1 من 2)، العاملين (1 من 2).',
+      },
+      'counts': null,
+    },
+    'figures': [
+      {
+        'measure': 'sales',
+        'asked': true,
+        'id': 5,
+        'here': '9000.000',
+        'everywhere': '20000.000',
+        'currency': 'KWD',
+        'basis': 'Orders delivered there',
+        'recorded_by': 'Example accountant',
+        'recorded_at': '2026-12-10T06:00:00Z',
+      },
+      {
+        'measure': 'people',
+        'asked': true,
+        'id': null,
+        'here': null,
+        'everywhere': null,
+        'currency': null,
+        'basis': null,
+        'recorded_by': null,
+        'recorded_at': null,
+      },
+    ],
+  },
+  {
+    'id': 22,
+    'name': 'Example South',
+    'name_ar': 'الجنوب المثال',
+    'why': 'No approved rule says how the profit is divided.',
+    'why_ar': 'لا قاعدة معتمدة تبيّن كيف يُقسَّم الربح.',
+    'is_open': true,
+    'rule': null,
+    'figures': <Object>[],
+  },
+];
 
 Map<String, dynamic> taxAdjustments([Map<String, dynamic> over = const {}]) => {
   'data': {

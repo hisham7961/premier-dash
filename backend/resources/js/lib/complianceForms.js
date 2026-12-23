@@ -400,3 +400,30 @@ export const costHeld = (entry) => starting({
 
 /** The amount and its currency are two columns there and one thing to a person. */
 export const costPayload = ({ amount: written, ...values }) => ({ ...values, amount: written?.amount ?? null, currency: written?.currency ?? null });
+
+/* ── The budget for them ──────────────────────────────────────────────────────────────── */
+
+/** A share of it that leaves time to act, where nobody chose one. */
+const WARNED_AT = 80;
+
+export const budgetAmount = (t, called) => ({ key: 'amount', type: 'amount', label: t(`legal.compliance.cost.budget.${called}`), required: true });
+
+/** @param {string|null|undefined} cadence `monthly` where the amount is for each month and not for the year */
+export function budgetFields(t, cadence) {
+    const word = (key) => t(`legal.compliance.cost.budget.${key}`);
+
+    return [
+        budgetAmount(t, cadence === 'monthly' ? 'amountMonthly' : 'amount'),
+        { key: 'alert_at_percent', type: 'number', label: word('alert'), help: word('alertHint'), required: true },
+        { key: 'note', type: 'note', rows: 2, label: word('note') },
+    ];
+}
+
+/** @param {object|null} set what is written down already */
+export const budgetHeld = (set, currency) => starting({
+    amount: { amount: set?.amount ?? '', currency: set?.currency ?? currency },
+    alert_at_percent: set?.alert_at_percent ?? WARNED_AT,
+    note: set?.note ?? '',
+});
+
+export const budgetPayload = ({ amount: written, ...values }) => ({ ...values, amount: written?.amount ?? null, currency_code: written?.currency ?? null });

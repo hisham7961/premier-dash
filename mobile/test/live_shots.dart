@@ -25,16 +25,13 @@
 /// picture is wider than the phone.
 library;
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
@@ -46,17 +43,10 @@ import 'package:premier_dashboard/ui/screens/reports_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
+import 'live_app.dart';
 
 final _env = Platform.environment;
-final _base = _env['SHOT_BASE'] ?? 'http://127.0.0.1:8099';
 final _directory = _env['SHOT_DIR'] ?? '${Directory.current.path}/test/shots';
-
-Map<String, dynamic> _tokens() {
-  final file = _env['SHOT_TOKENS'];
-  if (file == null) throw StateError('SHOT_TOKENS names no file of tokens');
-
-  return jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>;
-}
 
 /// The page an address names.
 Widget? _pageAt(Uri address, AuthController auth, FiltersController filters) {
@@ -80,74 +70,6 @@ Widget? _pageAt(Uri address, AuthController auth, FiltersController filters) {
   };
 }
 
-class _Store extends SecureStore {
-  _Store(this.token);
-
-  final String token;
-
-  @override
-  Future<String?> readToken() async => token;
-
-  @override
-  Future<void> writeToken(String token) async {}
-
-  @override
-  Future<void> clearToken() async {}
-
-  @override
-  Future<String?> readDeviceId() async => 'live-shots';
-
-  @override
-  Future<void> writeDeviceId(String id) async {}
-}
-
-/// Asks the server with `curl`, and waits. Always `SHOT_BASE`, whichever address the app was given:
-/// the app takes no plain `http` address, and falls back to another host when it is offered one.
-///
-/// A widget test runs on a clock of its own, where a socket's answer never arrives by itself. A
-/// process that has already finished has no such trouble.
-class _LiveClient extends http.BaseClient {
-  final refused = <String>[];
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    if (request.method != 'GET') {
-      refused.add('${request.method} ${request.url.path}: only reads are photographed');
-
-      return http.StreamedResponse(const Stream.empty(), 405, request: request);
-    }
-
-    final answer = Process.runSync('curl', [
-      '--silent',
-      '--globoff',
-      // A server on this machine is not reached through whatever proxy leads off it.
-      '--noproxy',
-      '127.0.0.1,localhost',
-      '--include',
-      for (final MapEntry(:key, :value) in request.headers.entries) ...['--header', '$key: $value'],
-      '$_base${request.url.path}${request.url.hasQuery ? '?${request.url.query}' : ''}',
-    ], stdoutEncoding: utf8);
-    final text = '${answer.stdout}';
-    final end = text.indexOf('\r\n\r\n');
-    final head = end < 0 ? const <String>[] : text.substring(0, end).split('\r\n');
-    final status = head.isEmpty ? 599 : int.parse(head.first.split(' ')[1]);
-
-    if (status >= 400) refused.add('$status ${request.url.path}');
-
-    return http.StreamedResponse(
-      Stream.value(utf8.encode(end < 0 ? '' : text.substring(end + 4))),
-      status,
-      headers: {
-        for (final line in head.skip(1))
-          line.substring(0, line.indexOf(':')).toLowerCase(): line
-              .substring(line.indexOf(':') + 1)
-              .trim(),
-      },
-      request: request,
-    );
-  }
-}
-
 void main() {
   setUpAll(loadTestFonts);
 
@@ -161,15 +83,15 @@ void main() {
     for (final corner in corners) {
       testWidgets('$name ($corner)', (tester) async {
         final [locale, theme] = corner.split('-');
-        final tokens = _tokens();
+        final tokens = liveTokens();
         SharedPreferences.setMockInitialValues({
           'premier.server_base': 'https://fixtures.test/api/v1',
           'premier.locale': locale,
         });
 
-        final client = _LiveClient();
+        final client = LiveClient();
         final auth = AuthController(
-          store: _Store('${tokens[_env['SHOT_AS'] ?? 'owner']}'),
+          store: LiveStore('${tokens[_env['SHOT_AS'] ?? 'owner']}'),
           httpClient: client,
         );
         final filters = FiltersController();
@@ -243,6 +165,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(client.refused, isEmpty);
+        expect(client.wrote, isEmpty, reason: 'only reads are photographed');
       });
     }
   }

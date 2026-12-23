@@ -10,11 +10,14 @@ use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Packs\DraftEvidence;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleChange;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Legal\Rules\SupposedLaw;
 use App\Domain\Legal\Tax\ProfitBand;
+use App\Domain\Legal\Tax\ProfitDivision;
+use App\Domain\Legal\Tax\ProfitTaxPlaces;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\TaxByRule;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -112,10 +115,10 @@ final readonly class ImpactFigure
 
         $taxes = [];
 
-        foreach (self::byTaxAndPlace($counted) as $together) {
+        foreach (self::byTaxAndPlace($counted, $entity, $day) as [$place, $together]) {
             $isOnProfit = $together[0]->tax() === TaxType::CORPORATE_INCOME;
 
-            $taxes[] = $this->compared($together, $counted, $entity, ! $asked && $isOnProfit ? self::lastYearOf($entity, $today) ?? $period : $period, $day);
+            $taxes[] = $this->compared($place, $together, $counted, $entity, ! $asked && $isOnProfit ? self::lastYearOf($entity, $today) ?? $period : $period, $day);
         }
 
         return $answer(...[...self::together($taxes), $taxes]);
@@ -126,17 +129,48 @@ final readonly class ImpactFigure
      * relief ends is one difference and not two.
      *
      * @param  list<RuleChange>  $changes
-     * @return array<string, non-empty-list<RuleChange>>
+     * @return array<string, array{0: Jurisdiction, 1: non-empty-list<RuleChange>}>
      */
-    private static function byTaxAndPlace(array $changes): array
+    private static function byTaxAndPlace(array $changes, LegalEntity $entity, string $on): array
     {
         $found = [];
 
         foreach ($changes as $change) {
-            $found[$change->tax().' '.$change->place()?->id][] = $change;
+            foreach (self::placesMovedBy($change, $entity, $on) as $place) {
+                $found[$change->tax().' '.$place->id] = [$place, [...($found[$change->tax().' '.$place->id][1] ?? []), $change]];
+            }
         }
 
         return $found;
+    }
+
+    /**
+     * Whose tax a change moves: that of the place whose rule it is, or, where a country says how a profit
+     * is divided between its parts, the tax of each part this entity is taxed in and none of its own.
+     *
+     * @return non-empty-list<Jurisdiction>
+     */
+    private static function placesMovedBy(RuleChange $change, LegalEntity $entity, string $on): array
+    {
+        /** @var Jurisdiction $own */
+        $own = $change->place();
+        $found = [];
+
+        foreach (array_filter([$change->was, $change->now]) as $wording) {
+            if (($wording->outcome['for_its_parts'] ?? null) !== true) {
+                $found[(int) $own->id] = $own;
+
+                continue;
+            }
+
+            foreach (ProfitTaxPlaces::of($entity, $on)->taxing as $place) {
+                if (in_array((int) $own->id, array_slice(LawOfAPlace::reaching((int) $place->id), 1), true)) {
+                    $found[(int) $place->id] = $place;
+                }
+            }
+        }
+
+        return $found === [] ? [$own] : array_values($found);
     }
 
     /**
@@ -166,11 +200,10 @@ final readonly class ImpactFigure
      * @param  array{from: string, to: string}  $period
      * @return array<string, mixed>
      */
-    private function compared(array $here, array $all, LegalEntity $entity, array $period, string $day): array
+    private function compared(Jurisdiction $place, array $here, array $all, LegalEntity $entity, array $period, string $day): array
     {
-        /** @var Jurisdiction $place */
-        $place = $here[0]->place();
         $tax = $here[0]->tax();
+        $where = ['id' => (int) $place->id, 'name' => (string) $place->name, 'name_ar' => (string) ($place->name_ar ?? $place->name)];
         $bases = array_values(array_unique(array_map(
             static fn (RuleChange $change): ?string => $tax === TaxType::CORPORATE_INCOME ? null : RateBasis::of((array) ($change->now ?? $change->was)?->outcome), $here,
         )));
@@ -184,9 +217,9 @@ final readonly class ImpactFigure
         $is = $worked('now', $all);
         $versions = array_map(static fn (RuleChange $change): int => $change->versionId(), $here);
         $difference = self::difference($tax, $was, $is, $versions);
-        // A relief or a share of a cost charges nothing itself and moves what other rules charge, so what it
-        // comes to, and what a rate comes to beside it, is seen only by changing each alone. Otherwise every
-        // rule charges lines of its own, and they add up.
+        // A relief, a share of a cost and a division of the profit charge nothing themselves and move what
+        // other rules charge, so what one comes to, and what a rate comes to beside it, is seen only by
+        // changing each alone. Otherwise every rule charges lines of its own, and they add up.
         $byThemselves = array_filter($here, self::movesWhatOthersCharge(...)) !== [];
         $rows = [];
 
@@ -211,13 +244,13 @@ final readonly class ImpactFigure
             'tax' => $tax,
             'label' => TaxDomain::label($tax),
             'label_ar' => TaxDomain::labelAr($tax),
-            'place' => ['id' => (int) $place->id, 'name' => (string) $place->name, 'name_ar' => (string) ($place->name_ar ?? $place->name)],
+            'place' => $where,
             'period' => $period,
             'currency' => $is instanceof TaxByRule ? $is->currency : ($was instanceof TaxByRule ? $was->currency : null),
             'now' => $tells($was),
             'then' => $tells($is),
             'difference' => $difference,
-            'rules' => array_map(static fn (array $row): array => [...$row, 'tax' => $tax], $rows),
+            'rules' => array_map(static fn (array $row): array => [...$row, 'tax' => $tax, 'place' => $where], $rows),
             // A share of the tax on purchases that is recovered belongs to a tax on sales and is no share of them.
             'on_sales' => ($tax === TaxType::DIGITAL_SERVICES || in_array($tax, TaxType::ON_SALES, true)) && $bases === [null],
         ];
@@ -225,7 +258,7 @@ final readonly class ImpactFigure
 
     private static function movesWhatOthersCharge(RuleChange $change): bool
     {
-        return $change->rule->kind === RuleOutcome::EXEMPTION
+        return in_array($change->rule->kind, [RuleOutcome::EXEMPTION, RuleOutcome::PROFIT_DIVISION], true)
             || in_array(RateBasis::of((array) ($change->now ?? $change->was)?->outcome), RateBasis::PROFIT_ADJUSTMENTS, true);
     }
 
@@ -401,6 +434,7 @@ final readonly class ImpactFigure
         return match (true) {
             $band !== null => ['en' => $rate.', '.$band[0], 'ar' => $rate.'، '.$band[1]],
             $relief !== null => $rate === null ? $relief : ['en' => $relief['en'].', '.$rate, 'ar' => $relief['ar'].'، '.$rate],
+            $kind === RuleOutcome::PROFIT_DIVISION => ProfitDivision::said($outcome),
             default => ['en' => (string) $rate, 'ar' => (string) $rate],
         };
     }
@@ -434,6 +468,8 @@ final readonly class ImpactFigure
     private static function together(array $taxes): array
     {
         $total = null;
+        // The same tax of two places is told apart by where it is charged.
+        $isInSeveral = count(array_unique(array_column($taxes, 'tax'))) < count($taxes);
 
         foreach ($taxes as $tax) {
             /** @var Metric $difference */
@@ -443,8 +479,8 @@ final readonly class ImpactFigure
             if ($money === null) {
                 return [count($taxes) === 1 ? $difference : Metric::missing(
                     $difference->reason ?? Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
-                    'What changes in '.$tax['label'].' is not known, so there is no figure for all of it. '.$difference->detail,
-                    'لا يُعرف ما يتغير في '.$tax['label_ar'].'، فلا يوجد رقم لكل ما يتغير. '.$difference->detailAr,
+                    'What changes in '.$tax['label'].($isInSeveral ? ' in '.$tax['place']['name'] : '').' is not known, so there is no figure for all of it. '.$difference->detail,
+                    'لا يُعرف ما يتغير في '.$tax['label_ar'].($isInSeveral ? ' في '.$tax['place']['name_ar'] : '').'، فلا يوجد رقم لكل ما يتغير. '.$difference->detailAr,
                 ), $tax['currency']];
             }
 
@@ -479,7 +515,7 @@ final readonly class ImpactFigure
     {
         $open = $worked->countOpen();
         [$what, $whatAr] = match ($tax) {
-            TaxType::CORPORATE_INCOME => ['The same taxable profit', 'الربح الخاضع للضريبة نفسه محسوباً'],
+            TaxType::CORPORATE_INCOME => ['The same profit in the books', 'الربح نفسه في الدفاتر محسوباً'],
             TaxType::WITHHOLDING => ['The same supplier documents', 'مستندات الموردين نفسها محسوبةً'],
             default => ['The same recorded sales and purchases', 'المبيعات والمشتريات المسجَّلة نفسها محسوبةً'],
         };

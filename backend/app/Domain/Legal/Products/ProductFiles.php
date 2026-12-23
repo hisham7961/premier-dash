@@ -357,21 +357,23 @@ final readonly class ProductFiles
             $problems[] = 'the_formulation_is_not_this_product_s';
         }
 
-        return [...$problems, ...self::documentProblems((int) $file->legal_entity_id, $record->legal_document_id)];
+        return [...$problems, ...self::documentProblems((int) $file->legal_entity_id, $record->legal_document_id, $record->getOriginal('legal_document_id'))];
     }
 
     /**
-     * A paper is evidence for its own entity and no other.
+     * A paper is evidence for its own entity and no other, and in the hands of whoever could open it.
      *
+     * @param  ?int  $before  the paper a record on file names already
      * @return list<string>
      */
-    public static function documentProblems(int $legalEntityId, mixed $documentId): array
+    public static function documentProblems(int $legalEntityId, mixed $documentId, ?int $before = null): array
     {
         if ($documentId === null) {
             return [];
         }
 
         $held = LegalDocument::query()
+            ->openToWhoeverAsks([$before])
             ->whereKey((int) $documentId)
             ->where('legal_entity_id', $legalEntityId)
             ->exists();

@@ -125,6 +125,28 @@ final class LimitsTable
             && array_filter($noLimits, static fn (string $group): bool => str_ends_with($group, '.') && str_starts_with($name, $group)) === []));
     }
 
+    /**
+     * Variables that do nothing with Docker: named here and handed to no container, or handed over and read
+     * by nothing. Whoever set one would see that nothing changes and not why.
+     *
+     * @return list<string>
+     */
+    public function variablesThatGoNowhere(): array
+    {
+        // What every container of the application is given: the list of settings and the one that takes it in.
+        preg_match('/^x-app-settings:.*?(?=^x-app-base:)/ms', (string) file_get_contents(base_path('../infrastructure/docker-compose.prod.yml')), $given);
+        preg_match_all('/^  ([A-Z][A-Z0-9_]+):|\b([A-Z][A-Z0-9_]+)(?=,)/m', (string) preg_replace('/#.*/', '', $given[0] ?? ''), $names);
+        [$handed, $settings] = [array_filter([...$names[1], ...$names[2]]), array_filter($names[2])];
+
+        preg_match_all('/`([A-Z][A-Z0-9_]+)`/', implode(' ', array_column($this->rows(self::LIMITS), 2)), $named);
+        $read = implode('', array_map(static fn (string $file): string => (string) file_get_contents(config_path($file.'.php')), self::FILES));
+
+        return [
+            ...array_map(static fn (string $name): string => $name.' reaches no container', array_values(array_diff(array_unique($named[1]), $handed))),
+            ...array_map(static fn (string $name): string => $name.' is handed over and read by nothing', array_values(array_filter($settings, static fn (string $name): bool => ! str_contains($read, "'".$name."'")))),
+        ];
+    }
+
     /** @return list<list<string>> */
     private function rows(string $heading): array
     {

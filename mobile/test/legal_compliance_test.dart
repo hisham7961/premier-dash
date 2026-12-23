@@ -1065,7 +1065,20 @@ void main() {
           '$of/compliance-workflows': _workflows,
           '/legal/obligations': {
             'data': [
-              {..._duty, 'rule_title': 'Quarterly return', 'rule_title_ar': 'الإقرار الربعي'},
+              {
+                ..._duty,
+                'title': {'en': 'Quarterly return', 'ar': 'الإقرار الربعي'},
+                'due_on': '2027-01-28',
+              },
+              // No rule describes it, so it is called what somebody called it, and has a day alone.
+              {
+                'id': 10,
+                'title': {'en': 'Renew the lease', 'ar': 'تجديد عقد الإيجار'},
+                'rule_title': null,
+                'period_start': null,
+                'period_end': null,
+                'due_on': '2027-01-31',
+              },
             ],
           },
           '$of/compliance-records': {'data': <Json>[]},
@@ -1076,6 +1089,7 @@ void main() {
 
       await page.tap('Actions');
       await page.tap('Start it');
+      await page.choose('The duty it is for', 'Renew the lease, 31 Jan 2027');
       await page.choose('The duty it is for', 'Quarterly return, 1 Oct 2026 – 31 Dec 2026');
       expect(page.says('Left empty, it counts from today.'), isTrue);
       await page.tap('Start it');

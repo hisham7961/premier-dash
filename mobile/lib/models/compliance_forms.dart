@@ -867,3 +867,36 @@ Json costPayload(Json sent) => {
   'amount': mapOf(sent['amount'])['amount'],
   'currency': mapOf(sent['amount'])['currency'],
 };
+
+// ─── The budget for them ───
+
+/// A share of it that leaves time to act, where nobody chose one.
+const _warnedAt = 80;
+
+Question budgetAmount(Strings strings, String called) =>
+    Question('amount', 'amount', strings('legal.compliance.cost.budget.$called'), required: true);
+
+/// [cadence] is `monthly` where the amount is for each month and not for the year.
+List<Question> budgetQuestions(Strings strings, {String? cadence}) {
+  String word(String key) => strings('legal.compliance.cost.budget.$key');
+
+  return [
+    budgetAmount(strings, cadence == 'monthly' ? 'amountMonthly' : 'amount'),
+    Question('alert_at_percent', 'number', word('alert'), help: word('alertHint'), required: true),
+    Question('note', 'note', word('note'), lines: 2),
+  ];
+}
+
+/// [set] is what is written down already.
+List<Json> budgetHeld(Json? set, Object? currency) => starting({
+  'amount': {'amount': set?['amount'] ?? '', 'currency': set?['currency'] ?? currency},
+  'alert_at_percent': set?['alert_at_percent'] ?? _warnedAt,
+  'note': set?['note'],
+});
+
+Json budgetPayload(Json sent) => {
+  for (final MapEntry(:key, :value) in sent.entries)
+    if (key != 'amount') key: value,
+  'amount': mapOf(sent['amount'])['amount'],
+  'currency_code': mapOf(sent['amount'])['currency'],
+};

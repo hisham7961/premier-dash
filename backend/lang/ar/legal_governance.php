@@ -67,7 +67,7 @@ return [
         'the_ground_is_not_an_approved_rule' => 'اختر قاعدة معتمدة. لا تصلح لهذا مسودة ولا قاعدة مخترعة.',
         'it_would_be_the_last_proof_holding_the_entity_in_existence' => 'هذا آخر إثبات على وجود الشركة. إذا سُحب سيظل سجلها يقول إنها مسجَّلة، ولن يتغير ذلك هنا من تلقاء نفسه.',
         'this_is_the_last_proof_holding_the_entity_in_existence' => 'كان هذا آخر إثبات على وجود الشركة. ما زال سجلها يقول إنها مسجَّلة، ولا يتغير ذلك هنا من تلقاء نفسه.',
-        'another_proof_from_this_counterpart_stands' => 'لهذا القرار إثبات مدوَّن من الجهة نفسها.',
+        'another_proof_from_this_counterpart_stands' => 'لهذا القرار إثبات مدوَّن من الجهة نفسها. اذكر أن هذا يحل محله، أو اسحب ذاك.',
 
         'not_approved' => 'لم يوافق أحد على هذا بعد.',
         'expired' => 'انتهت مدة الموافقة. اطلبها من جديد.',
@@ -291,8 +291,8 @@ return [
     ],
 
     'choices' => [
-        'draft' => 'مسودة',
-        'active' => 'نشطة',
+        'draft' => 'قيد الإعداد',
+        'active' => 'قائمة',
         'dormant' => 'خاملة',
         'suspended' => 'موقوفة',
         'liquidating' => 'تحت التصفية',

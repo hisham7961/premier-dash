@@ -1,5 +1,6 @@
-/// A file an answer offers to make. Nothing is made until the reader presses, and then it is their
-/// own request, checked like any other and kept in their export history.
+/// What an answer offers to make: a file, or the first draft of a contract. Nothing is made until the
+/// reader presses, and then it is their own request, checked like any other. A file is kept in their
+/// export history, and a draft opens on its page.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'adviser_pieces.dart' show engagementsOf;
+import 'legal_links.dart';
 import 'paper_pieces.dart';
 
 class AnswerOffer extends StatefulWidget {
@@ -31,13 +33,27 @@ class AnswerOffer extends StatefulWidget {
 class _AnswerOfferState extends State<AnswerOffer> with Acts {
   bool _made = false;
 
-  /// The one kind of file that is made this way, and whose it is. Any other address is not called.
-  int? get _entity => int.tryParse(
-    RegExp(r'^/legal/entities/(\d+)/advisor-packs$').firstMatch('${widget.offer['path']}')?[1] ??
-        '',
-  );
+  /// The two things that are made this way, and whose they are. Any other address is not called.
+  late final _address = RegExp(r'^/legal/entities/(\d+)/(advisor-packs|contract-texts)$')
+      .firstMatch('${widget.offer['path']}');
+
+  bool get _isDraft => _address?[2] == 'contract-texts';
 
   Json get _asked => mapOf(widget.offer['parameters']);
+
+  Future<void> _begin(int entity) async {
+    final desk = Desk(auth: widget.auth, filters: widget.filters, entity: {'id': entity});
+    Json draft = const {};
+    final done = await act(() async => draft = await desk.papers.beginContract(_asked));
+    if (!done || !mounted) return;
+
+    await legalLink(
+      context,
+      '/legal/documents/contracts/${draft['id']}?entity=$entity',
+      auth: widget.auth,
+      filters: widget.filters,
+    )?.call();
+  }
 
   Future<void> _make(int entity) async {
     final desk = Desk(auth: widget.auth, filters: widget.filters, entity: {'id': entity});
@@ -60,7 +76,7 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
 
   @override
   Widget build(BuildContext context) {
-    final entity = _entity;
+    final entity = int.tryParse(_address?[1] ?? '');
     if (entity == null) return const SizedBox.shrink();
 
     final strings = Strings.of(context);
@@ -121,8 +137,14 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
               children: [
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: busy ? null : () => _make(entity),
-                  child: busy ? const PressedMark() : Text(strings('assistant.offer.make')),
+                  onPressed: busy ? null : () => _isDraft ? _begin(entity) : _make(entity),
+                  child: busy
+                      ? const PressedMark()
+                      : Text(
+                          _isDraft
+                              ? strings('legal.contractText.begin.draftDo')
+                              : strings('assistant.offer.make'),
+                        ),
                 ),
                 if (_made)
                   Semantics(

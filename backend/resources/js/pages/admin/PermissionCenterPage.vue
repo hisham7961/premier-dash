@@ -20,8 +20,9 @@
  *
  * - The companies. A permission is half of what somebody reaches; §4–§8 make the company grant
  *   the stronger half. An administrator reading the permission list alone reads half the answer.
- * - What this administrator may hand out. Granting a permission you do not hold yourself is
- *   refused on save, so the option is disabled here rather than offered and then rejected.
+ * - What this administrator may hand out. Granting a permission you do not hold yourself, or one
+ *   that only an owner gives, is refused on save, so the option is disabled here rather than
+ *   offered and then rejected, and a row that only an owner gives says so.
  *
  * What was given for named companies stands apart from the rows (`CompanyGrants`), because it is
  * given and ended on its own and not with the rest. Its rows name the companies all the same.
@@ -34,6 +35,7 @@ import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import CompanyGrants from '../../components/access/CompanyGrants.vue';
+import WhoDecides from '../../components/access/WhoDecides.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
@@ -59,7 +61,7 @@ import {
     wouldHold as holds,
     wouldOpen,
 } from '../../lib/permissionState.js';
-import { ApiError } from '../../api/client.js';
+import { linesOf } from '../../lib/refusals.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -128,6 +130,15 @@ const readOnly = computed(() => isOwner.value || isOutside.value || !auth.can('a
 const changed = (row) => chosenState(row) !== stateOf(row);
 const changes = computed(() => rows.value.filter(changed));
 
+/* The list below everybody's rows, which a change to one of them may have changed as well. */
+const decides = ref(null);
+
+function reload() {
+    decides.value?.load();
+
+    return sheet.load();
+}
+
 function choose(row, state) {
     if (state === stateOf(row)) {
         const next = { ...pending.value };
@@ -187,12 +198,15 @@ const optionsFor = (row) => [
     {
         value: GRANT,
         label: t('permissions.state.grant'),
-        // An administrator cannot hand out a permission they do not hold; the save would be
-        // refused, so the option is closed here instead of offered.
-        disabled: !grantable.value.has(row.key),
+        // The server says what this reader may hand out; anything else would be refused on save,
+        // so the option is closed here instead of offered. What is given already may stay.
+        disabled: !grantable.value.has(row.key) && stateOf(row) !== GRANT,
     },
     { value: DENY, label: t('permissions.state.deny') },
 ];
+
+/** Not theirs to give, although they may hold it themselves. */
+const isAnOwnersToGive = (row) => row.by_an_owner_only && !grantable.value.has(row.key);
 
 const roleWord = (row) => (row.from_role ? t('permissions.role.grants') : t('permissions.role.silent'));
 
@@ -237,12 +251,9 @@ async function save() {
         await admin.updateUser(chosen.value, { permission_overrides: overrides });
         ui.toast(tn('permissions.saved', changes.value.length), 'success');
         pending.value = {};
-        await sheet.load();
+        await reload();
     } catch (cause) {
-        const message = cause instanceof ApiError && cause.errors
-            ? Object.values(cause.errors).flat().join(' ')
-            : cause.message;
-        ui.toast(message, 'danger');
+        ui.toast(Object.values(linesOf(cause)).join(' '), 'danger');
     } finally {
         saving.value = false;
     }
@@ -365,7 +376,7 @@ async function save() {
                 <p v-if="note" class="t-caption reach__note">{{ note }}</p>
             </UiCard>
 
-            <CompanyGrants :person="chosen" :may="!readOnly" @changed="sheet.load()" />
+            <CompanyGrants :person="chosen" :may="!readOnly" @changed="reload()" />
 
             <section v-for="block in grouped" :key="block.group" class="block">
                 <h2 class="t-h4 block__title">{{ groupLabel(block.group) }}</h2>
@@ -388,6 +399,7 @@ async function save() {
                             </p>
                             <p v-if="says(row)" class="perm__why" dir="auto">{{ says(row) }}</p>
                             <p v-if="whyOf(row)" class="perm__why perm__why--strong">{{ isolateFigures(whyOf(row)) }}</p>
+                            <p v-if="!readOnly && isAnOwnersToGive(row)" class="perm__why perm__why--strong">{{ t('permissions.byAnOwner') }}</p>
                         </div>
 
                         <p class="perm__role">
@@ -417,6 +429,8 @@ async function save() {
             </section>
 
             <p v-if="grouped.length === 0" class="t-body closing">{{ t('permissions.filterEmpty') }}</p>
+
+            <WhoDecides ref="decides" />
 
             <p class="t-caption closing">{{ t('permissions.closing') }}</p>
         </template>

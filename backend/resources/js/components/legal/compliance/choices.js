@@ -6,7 +6,7 @@
  * a minute ago, in another tab.
  */
 import { compliance as api, legalWork } from '../../../api/endpoints.js';
-import { calledApart } from '../../../lib/bilingual.js';
+import { calledApart, saidIn } from '../../../lib/bilingual.js';
 import { entryChoice, forPeriod, said } from '../../../lib/compliance.js';
 
 const named = (rows, value, key) => rows.map((row) => ({ value: String(row[value]), label: row[key], label_ar: row[`${key}_ar`] ?? row[key] }));
@@ -21,7 +21,7 @@ const LISTS = {
         .then(({ data }) => named(data.filter((one) => one.state === 'active' && !one.superseded_by_id), 'id', 'title')),
     control: (entity, signal) => api.controls(entity, signal).then(({ data }) => named(data, 'id', 'title')),
     duty: (entity, signal) => api.duties(entity, signal).then(({ data }) => data.map((one) => ({
-        value: String(one.id), label: forPeriod(one.rule_title, one, 'en'), label_ar: forPeriod(one.rule_title_ar, one, 'ar'),
+        value: String(one.id), label: forPeriod(saidIn(one.title, 'en'), one, 'en'), label_ar: forPeriod(saidIn(one.title, 'ar'), one, 'ar'),
     }))),
     // A risk this reader may not read the title of is not offered: nobody can choose what they cannot see.
     risk: (entity, signal) => api.risks(entity, signal).then(({ data }) => named(data.filter((one) => !one.masked), 'id', 'title')),

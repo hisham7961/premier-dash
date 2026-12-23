@@ -66,7 +66,7 @@ final class ValueReader
     /** More amounts than this are the lines of an invoice or an account, and nobody confirms those here. */
     private const MOST_AMOUNTS = 12;
 
-    /** How far from its label an amount can stand and still be what the label speaks of. */
+    /** How far from its label a date or an amount can stand and still be what the label speaks of. */
     private const NEAR = 60;
 
     /**
@@ -190,8 +190,9 @@ final class ValueReader
 
         $number = rtrim($m[1], '.-/');
 
-        // A date after "Notice" or "Ref" is a date.
-        return DatesInText::first($number) === null ? $number : null;
+        // A date after "Notice" or "Ref" is a date, and what stands beside a figure that could not be
+        // read is a part of a number.
+        return DatesInText::first($number) === null && ! str_starts_with(ltrim(substr($after, strlen($m[0]))), DocumentText::LEFT_OUT) ? $number : null;
     }
 
     /** @return list<ProposedValue> */
@@ -218,7 +219,7 @@ final class ValueReader
                 // The nearest date after the label, and near enough to belong to it.
                 foreach ($dates as $candidate) {
                     if ($candidate['at'] >= $end && ! isset($used[$candidate['at']])) {
-                        $date = mb_strlen(substr($here->text, $end, $candidate['at'] - $end)) <= 60 ? $candidate : null;
+                        $date = self::isSpokenOf(substr($here->text, $end, $candidate['at'] - $end)) ? $candidate : null;
 
                         break;
                     }
@@ -226,6 +227,7 @@ final class ValueReader
 
                 if ($date === null && $next !== null && $below !== null && $dates === [] && trim(substr($here->text, $end), " \t:.-") === '') {
                     $date = DatesInText::first($next->text);
+                    $date = $date !== null && self::isSpokenOf(substr($next->text, 0, $date['at'])) ? $date : null;
                     $passage = self::withNext($line, $below);
                 } elseif ($date !== null) {
                     $used[$date['at']] = true;
@@ -245,6 +247,12 @@ final class ValueReader
         }
 
         return $out;
+    }
+
+    /** Whether a label speaks of what comes after these words: near enough, and with no figure in between that could not be read. */
+    private static function isSpokenOf(string $between): bool
+    {
+        return mb_strlen($between) <= self::NEAR && ! str_contains($between, DocumentText::LEFT_OUT);
     }
 
     /**
@@ -381,7 +389,7 @@ final class ValueReader
             if ($one['at'] >= $end) {
                 $between = substr($text, $end, $one['at'] - $end);
 
-                return ! isset($explained[$one['at']]) && mb_strlen($between) <= self::NEAR
+                return ! isset($explained[$one['at']]) && self::isSpokenOf($between)
                     && preg_match('/[.!?؟;]\s/u', $between) !== 1 && self::isOwed($text, $between, $one, $kind) ? $one : null;
             }
         }

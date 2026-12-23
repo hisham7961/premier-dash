@@ -30,11 +30,14 @@ final readonly class ContractReading
 
     public const SET_ASIDE = 'set_aside_by_a_scanner';
 
+    public const A_DRAFT = 'it_is_a_draft';
+
     /** @var array<string, array{en: string, ar: string}> */
     public const WHY = [
         self::NOT_A_CONTRACT => ['en' => 'This document is not filed as a contract.', 'ar' => 'هذا المستند غير محفوظ بصفته عقداً.'],
         self::PRIVILEGED => ['en' => 'This contract is privileged, so nothing about it is given to an assistant.', 'ar' => 'هذا العقد مشمول بالسرية المهنية، فلا يُعطى شيء عنه لأي مساعد.'],
         self::NOT_READ => ['en' => 'Nothing has been read from this contract yet, so there are no clauses to review.', 'ar' => 'لم يُقرأ شيء من هذا العقد بعد، فلا بنود لمراجعتها.'],
+        self::A_DRAFT => ['en' => 'This is the draft of a contract, which nobody has signed. Its clauses are on the draft\'s own page.', 'ar' => 'هذه مسودة عقد لم يوقّعه أحد، وبنودها في صفحة المسودة.'],
         self::SET_ASIDE => ['en' => 'A scanner set this file aside, so it was not read.', 'ar' => 'عزل الفاحص هذا الملف، فلم يُقرأ.'],
     ];
 
@@ -60,6 +63,7 @@ final readonly class ContractReading
         return match (true) {
             $document->privileged_at !== null => self::PRIVILEGED,
             $document->classification !== DocumentCategory::CONTRACT => self::NOT_A_CONTRACT,
+            $document->isADraft() => self::A_DRAFT,
             $document->attachment?->isQuarantined() === true => self::SET_ASIDE,
             $document->latestExtraction === null => self::NOT_READ,
             default => null,

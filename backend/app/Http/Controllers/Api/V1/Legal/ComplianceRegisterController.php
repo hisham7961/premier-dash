@@ -478,6 +478,7 @@ class ComplianceRegisterController extends Controller
 
         return [
             'read' => $this->readings->wereRead($record),
+            'from_a_picture' => $record->document->attachment?->readFromAPicture() === true,
             'withheld' => ! $may->people,
             'amounts_withheld' => $may->people ? count($readings) - count($shown) : 0,
             'waiting' => PaperReadings::waiting($readings),

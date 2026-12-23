@@ -21,7 +21,9 @@
   "GET v1/legal/control-tower": {
     "data.figures.source_changes_to_review.meta.definition": "The figure says what it counts in two languages now, as `counts` and `counts_ar`.",
     "data.figures.cases_open.": "It was not measured, and said why. It is measured now.",
-    "data.figures.legal_health.": "It was not measured, and said why. It is measured now."
+    "data.figures.legal_health.": "It was not measured, and said why. It is measured now.",
+    "data.figures.audit_readiness.": "It was not measured, and said why. It is measured now.",
+    "data.figures.obligations_in_breach.meta.obligation_ids": "Whether a duty was met is worked out again when an installation is brought here, from its rule and its evidence alone. No page of the release before could record a breach."
   },
   "GET v1/legal/entities/{entity}/risks/{risk}": {
     "data.conditions": "It was the trace of a rule with the recorded facts in it. `applicability` names the rule and says whether each of its conditions is met.",
@@ -33,6 +35,12 @@
   "GET v1/dashboards/{dashboard}/render": {
     "data.widgets[].rows[].metrics.gross_profit.": "A comparison is as sure as its less sure side, and says so.",
     "data.widgets[].totals.gross_profit.": "The same."
+  },
+  "GET v1/sales": {
+    "data.top_brands[].quantity": "Pieces and kilograms were added to each other. Where what a brand sold is not counted in one unit it has no quantity now, and says why."
+  },
+  "GET v1/ai/capabilities": {
+    "data.attachments.refused_extensions.": "A kind of file is refused no more once it is taken. Pictures are taken where text recognition is set up, and stand in `accepted_extensions` then."
   },
   "GET v1/reports/{report}": {
     "data.rows[].metrics.qty_ordered.state": "Some of the order lines may be a down payment, which is no quantity. Until Odoo has said which are, the figure says how many there are and that it is an estimate.",

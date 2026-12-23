@@ -90,7 +90,10 @@ export function pieceName(piece, { t, locale }) {
 }
 
 /** Where a missing piece is supplied, by the start of the address the server names for it. */
-const SUPPLIED_ON = [['/legal/entities', 'openEntity'], ['/legal/jurisdictions', 'openPlaces'], ['/legal/rules', 'openRules']];
+const SUPPLIED_ON = [
+    ['/legal/entities', 'openEntity'], ['/legal/jurisdictions', 'openPlaces'], ['/legal/rules', 'openRules'],
+    ['/legal/cross-border/classifications', 'openKinds'], ['/legal/cross-border/related-parties', 'openParties'], ['/legal/cross-border', 'openSupplies'],
+];
 
 /** What the link to that page says. */
 export function wayOut(path, t) {

@@ -68,8 +68,8 @@ class _Paper extends PaperPart {
         again: (context) => RecordPage.of(context).again(),
         child: _head(),
       ),
-      // One that is privileged is given to no assistant.
-      if (paper['classification'] == 'contract' && paper['privilege'] == null)
+      // One that is privileged is given to no assistant, and a draft is no contract yet.
+      if (paper['classification'] == 'contract' && paper['privilege'] == null && draft == null)
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: AskAboutButton(
@@ -140,6 +140,20 @@ class _Paper extends PaperPart {
     final unread = [for (final said in listOf(file?['unread'])) '$said'];
 
     return [
+      if (draft != null)
+        NoteBox(
+          tone: Urgency.info,
+          title: strings('legal.contractText.onItsPaper'),
+          action: switch (legalLink(
+            context,
+            '/legal/documents/contracts/${draft!['id']}?entity=${paper['legal_entity_id']}',
+            auth: desk.auth,
+            filters: desk.filters,
+          )) {
+            final open? => LinkText(strings('legal.contractText.openDraft'), onTap: open),
+            null => null,
+          },
+        ),
       if (paper['state'] == 'superseded' && newest != null)
         NoteBox(
           tone: Urgency.info,
@@ -343,7 +357,8 @@ class _Paper extends PaperPart {
                   w('confirmKind'),
                   () => desk.papers.amendDocument(id, {'classification': paper['classification']}),
                 ),
-              if (paper['masked'] != true)
+              // What a draft is called is changed in the draft, and its paper follows it.
+              if (paper['masked'] != true && draft == null)
                 RecordAct.asking(w('edit'), () => detailsSheet(strings, desk, words, paper)),
             ]),
     );

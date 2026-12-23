@@ -13,6 +13,7 @@ import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
+import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
@@ -179,6 +180,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
         </div>
         <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
       </ResourceState>
+      <ReportLink report="legal_cases" :of="every ? 'every' : 'company'" />
     </PageSection>
 
     <CaseForm v-if="mayWrite && !every" :open="opening" @close="opening = false" @done="opened" />

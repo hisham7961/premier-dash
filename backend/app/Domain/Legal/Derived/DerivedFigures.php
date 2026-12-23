@@ -73,6 +73,9 @@ final class DerivedFigures
     /** Kept, so that every figure about whom the entity sold to rests on one reading of the sales. */
     private ?Dealings $dealings = null;
 
+    /** The part of what was sold or bought every figure asked for here is kept to, or null for all of it. */
+    private ?PartOfTrade $only = null;
+
     /** @param  bool  $isForAReader  whether somebody is to be shown the figure, and so has to hold every book behind it */
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
@@ -88,6 +91,20 @@ final class DerivedFigures
     public static function forARule(): self
     {
         return new self(isForAReader: false);
+    }
+
+    /** The same, asked about one part of what was sold or bought. */
+    public function keptTo(?PartOfTrade $only): self
+    {
+        // The very same one where nothing changes, so that what it has read already is not read again.
+        if ($only === $this->only) {
+            return $this;
+        }
+
+        $kept = clone $this;
+        $kept->only = $only;
+
+        return $kept;
     }
 
     /**
@@ -145,7 +162,9 @@ final class DerivedFigures
             return $this->gap($answer, 'this_platform_does_not_compute_that_figure');
         }
 
-        if (! DerivedFigure::isWindow($window)) {
+        $isOfADay = DealingFigure::isOfADay($figure);
+
+        if (! $isOfADay && ! DerivedFigure::isWindow($window)) {
             return $this->gap($answer, 'this_platform_cannot_place_that_window_on_a_date');
         }
 
@@ -157,7 +176,7 @@ final class DerivedFigures
             }
         }
 
-        [$from, $windowGap] = $this->windowStart($entity, $window, $asOf);
+        [$from, $windowGap] = $isOfADay ? [$asOf, null] : $this->windowStart($entity, $window, $asOf);
 
         if ($windowGap !== null) {
             return $this->gap($answer, $windowGap, $windowGap === self::NO_FISCAL_YEAR
@@ -166,6 +185,12 @@ final class DerivedFigures
         }
 
         $answer['from'] = $from?->toDateString();
+
+        $isOfTrade = $this->only !== null || DealingFigure::isOfTrade($figure);
+
+        if ($companies === [] && $isOfTrade && OwnBooks::areKept($entity)) {
+            return $this->gap($answer, 'an_entry_of_its_own_books_does_not_say_this', OwnBooks::doNotSay(Traded::unsaidByAnEntry($figure)));
+        }
 
         if ($companies === []) {
             /** @var CarbonImmutable $from */
@@ -198,7 +223,7 @@ final class DerivedFigures
             return $this->gap($answer, 'the_books_of_this_entity_are_in_several_odoo_accounts', $apart);
         }
 
-        if ($currency === null) {
+        if ($currency === null && ! $isOfADay) {
             return $this->gap(
                 $answer,
                 'this_entity_states_no_currency_and_its_companies_do_not_agree',
@@ -212,11 +237,17 @@ final class DerivedFigures
         $unread = EntityBooks::whyNotReadBackTo(
             $companies,
             $this->tradesFrom($entity, $from)->toDateString(),
-            ($dealing['reads'] ?? null) === DealingFigure::FROM_PAYMENTS ? EntityBooks::PAYMENTS : EntityBooks::DOCUMENTS,
+            DealingFigure::madeOf($figure),
         );
 
         if ($unread !== null) {
             return $this->gap($answer, 'part_of_the_window_has_not_been_read', (string) $unread->reason, $unread->detail, $unread->detailAr);
+        }
+
+        if ($isOfTrade) {
+            $known = $this->traded()->figure($figure, $entity, $companies, $from, $asOf, (string) $currency, $country, $state, $this->only, $in?->publishedEachDay());
+
+            return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
         }
 
         if ($dealing !== null) {
@@ -230,6 +261,7 @@ final class DerivedFigures
         return $answer + ['metric' => $metric, 'gap' => match (true) {
             $metric->isAvailable() => null,
             self::isUntaxed($metric) => 'no_document_of_this_side_carries_a_tax',
+            $metric->reason === Unavailable::TAX_LINES_NOT_MIRRORED => Traded::TAX_LINES_MISSING,
             default => 'the_figures_could_not_be_stated_in_one_currency',
         }];
     }
@@ -291,6 +323,12 @@ final class DerivedFigures
     private function dealings(): Dealings
     {
         return $this->dealings ??= new Dealings(app(DealingsInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null);
+    }
+
+    /** What it traded in, out of the same books. */
+    private function traded(): Traded
+    {
+        return new Traded(app(TradeInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null);
     }
 
     /** Why a figure about whom an entity dealt with cannot even be asked for, or null where it can. */
