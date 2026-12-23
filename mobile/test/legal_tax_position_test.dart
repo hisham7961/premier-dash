@@ -171,7 +171,7 @@ void main() {
     WidgetTester tester,
     Map<String, dynamic> position, {
     String locale = 'en',
-    List<String> permissions = const ['legal.view'],
+    List<String> permissions = const ['legal.view', 'tax.view_exposure'],
     Map<String, dynamic>? entities,
     List<Map<String, dynamic>>? engagements,
     List<Map<String, dynamic>> companies = const [],
@@ -465,10 +465,24 @@ void main() {
       final analyst = await open(
         tester,
         _position(),
-        permissions: const ['legal.view', 'legal.view_financial_exposure'],
+        permissions: const ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'],
+      );
+      expect(analyst.lines, containsAllInOrder(['Against the books', 'Lawful alternatives']));
+      // How a figure was worked out states what the books say beside it.
+      expect(analyst.lines, isNot(contains('How it was worked out')));
+
+      final accountant = await open(
+        tester,
+        _position(),
+        permissions: const [
+          'legal.view',
+          'legal.view_financial_exposure',
+          'tax.view_exposure',
+          'finance.view_tax',
+        ],
       );
       expect(
-        analyst.lines,
+        accountant.lines,
         containsAllInOrder(['Against the books', 'How it was worked out', 'Lawful alternatives']),
       );
     });
@@ -535,7 +549,7 @@ void main() {
           engagement({
             'areas': ['tax'],
             'opens': ['accounting'],
-            'permissions': ['legal.view', 'finance.view_tax'],
+            'permissions': ['legal.view', 'finance.view_tax', 'tax.view_exposure'],
           }),
         ],
         companies: const [

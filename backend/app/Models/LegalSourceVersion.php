@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Exactly which words were in force, and when.
@@ -15,7 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Once `status` reaches `accepted` the content of this row is frozen — not by convention but by a
  * database trigger, `legal_source_versions_accepted_is_frozen`, which raises on any change to the
  * text, either digest, the dates, the translation, the interpretation, the reviewer or the
- * provenance. Deleting an accepted row raises too. §30 forbids "silent retroactive rewriting of
+ * provenance. How far it was checked moves only behind a {@see LegalTextComparison} somebody
+ * recorded. Deleting an accepted row raises too. §30 forbids "silent retroactive rewriting of
  * prior filings or decisions", and a rule that cites a version has to be able to trust that the
  * words have not moved under it.
  *
@@ -62,7 +65,17 @@ class LegalSourceVersion extends Model
         'initial', 'amendment', 'repeal', 'correction', 'future_effective', 'reissue',
     ];
 
-    public const VERIFICATION_STATES = ['unverified', 'machine_checked', 'human_verified', 'disputed'];
+    public const UNVERIFIED = 'unverified';
+
+    public const MACHINE_CHECKED = 'machine_checked';
+
+    /** Somebody held it beside the original and it is the same. */
+    public const HUMAN_VERIFIED = 'human_verified';
+
+    /** Somebody held it beside the original and it is not. */
+    public const DISPUTED = 'disputed';
+
+    public const VERIFICATION_STATES = [self::UNVERIFIED, self::MACHINE_CHECKED, self::HUMAN_VERIFIED, self::DISPUTED];
 
     protected $guarded = ['id'];
 
@@ -115,6 +128,37 @@ class LegalSourceVersion extends Model
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
+    }
+
+    /** @return HasMany<LegalTextComparison, $this> every time somebody held it beside the original */
+    public function comparisons(): HasMany
+    {
+        return $this->hasMany(LegalTextComparison::class);
+    }
+
+    /** @return HasOne<LegalTextComparison, $this> the one that says how it stands */
+    public function lastComparison(): HasOne
+    {
+        return $this->hasOne(LegalTextComparison::class)->latestOfMany();
+    }
+
+    /**
+     * The texts a rule may rest on: compared by a person with the original and the same, and, where
+     * the source is not an authority's own, with the official place named.
+     *
+     * The database decides it, by the function its own triggers ask before a rule enters into force.
+     *
+     * @param  Builder<LegalSourceVersion>  $query
+     */
+    public function scopeVerified(Builder $query): Builder
+    {
+        return $query->whereRaw('premier_text_is_verified('.$this->getTable().'.id)');
+    }
+
+    /** @param  Builder<LegalSourceVersion>  $query */
+    public function scopeNotVerified(Builder $query): Builder
+    {
+        return $query->whereRaw('not premier_text_is_verified('.$this->getTable().'.id)');
     }
 
     /** Whether the database has frozen this row's content. */

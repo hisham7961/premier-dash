@@ -48,7 +48,7 @@ final class PastOperations
                 GuardedOperation::EXPORT => $this->exports($from, $companyIds),
                 GuardedOperation::APPROVAL => $this->approvals($from, $companyIds, $legalEntityIds),
                 GuardedOperation::DRAFT => $this->drafts($from, $legalEntityIds),
-                GuardedOperation::TOOL_CALL => $this->lookups($from, $companyIds),
+                GuardedOperation::TOOL_CALL => $this->lookups($from, $companyIds, $legalEntityIds),
                 GuardedOperation::CLOSING => $this->closing($from, $companyIds, ClosingWorkspace::STATE_MOVED),
                 GuardedOperation::REOPENING => $this->closing($from, $companyIds, ClosingWorkspace::REOPENED),
                 default => [],
@@ -161,10 +161,14 @@ final class PastOperations
     }
 
     /**
+     * Whose each was is told as the guard was told it: a lookup of the legal center is about the legal
+     * entities as well, and one made where no company was in scope can be about nobody else.
+     *
      * @param  list<int>  $companyIds
+     * @param  list<int>  $legalEntityIds
      * @return list<PastOperation>
      */
-    private function lookups(CarbonImmutable $from, array $companyIds): array
+    private function lookups(CarbonImmutable $from, array $companyIds, array $legalEntityIds): array
     {
         $found = [];
 
@@ -173,25 +177,32 @@ final class PastOperations
             ->where('tool_calls', '>', 0)
             ->latest('created_at')
             ->limit(self::READ)
-            ->get(['id', 'company_ids', 'evidence', 'created_at']);
+            ->get(['id', 'company_ids', 'legal_entity_ids', 'evidence', 'created_at']);
 
         foreach ($turns as $turn) {
-            $mine = array_values(array_intersect(array_map(intval(...), (array) $turn->company_ids), $companyIds));
+            $companies = array_values(array_intersect($turn->companyIds(), $companyIds));
+            $entities = array_values(array_intersect($turn->legalEntityIds() ?? [], $legalEntityIds));
 
-            if ($mine === [] || $turn->created_at === null) {
+            if (($companies === [] && $entities === []) || $turn->created_at === null) {
                 continue;
             }
 
-            foreach ((array) $turn->evidence as $used) {
+            foreach ((array) ($turn->evidence['calls'] ?? []) as $used) {
                 if (! is_array($used) || ! is_string($used['tool'] ?? null) || isset($used['refused'])) {
+                    continue;
+                }
+
+                $about = $turn->companyIds() === [] || str_starts_with($used['tool'], 'legal_') ? $entities : [];
+
+                if ($companies === [] && $about === []) {
                     continue;
                 }
 
                 $found[] = new PastOperation(
                     operation: GuardedOperation::TOOL_CALL,
                     at: CarbonImmutable::instance($turn->created_at),
-                    companyIds: $mine,
-                    legalEntityIds: [],
+                    companyIds: $companies,
+                    legalEntityIds: $about,
                     subjectKey: 'tool:'.$used['tool'],
                     listed: false,
                 );

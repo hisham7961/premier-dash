@@ -69,7 +69,12 @@ final class Escalation
      */
     public static function beyondAccount(User $actor, User $subject): ?string
     {
-        if (($refused = self::beyond($actor, $subject->grantedPermissionKeys())) !== null) {
+        // An adviser's account opens each of their engagements, and not only what all of them have in common.
+        $opens = $subject->isFromOutside()
+            ? app(EngagementInForce::class)->everythingOf($subject)['keys']
+            : $subject->grantedPermissionKeys();
+
+        if (($refused = self::beyond($actor, $opens)) !== null) {
             return $refused;
         }
 

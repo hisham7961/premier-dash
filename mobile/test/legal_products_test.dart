@@ -437,6 +437,92 @@ Widget _theRecall(AuthController auth, FiltersController filters) =>
     ProductRecallScreen(auth: auth, filters: filters, id: 1);
 Widget _theReport(AuthController auth, FiltersController filters) =>
     ProductReportScreen(auth: auth, filters: filters, id: 1);
+Json _lack([Json over = const {}]) => {
+  'file_id': 7,
+  'market': _kuwait,
+  'what': 'registration',
+  'status': 'no_record_held',
+  'state': null,
+  'expires_on': null,
+  'rule': null,
+  ...over,
+};
+
+Json _outlook([Json over = const {}]) => {
+  'company_id': 1,
+  'company': 'First Trading',
+  'per_day': '9.677',
+  'unit': 'boxes',
+  'order': '46.774',
+  'order_by': '2026-12-22',
+  'runs_out_on': '2026-12-28',
+  ...over,
+};
+
+Json _selling([Json over = const {}]) => {
+  'id': 39,
+  'name': 'Example Hand Gel 50ml',
+  'reference': 'EX-39',
+  'sales': {'rank': 5, 'share': '6.9767'},
+  'running_low': false,
+  'outlook': <Json>[],
+  'lacks': <Json>[],
+  ...over,
+};
+
+/// One to order now, the one that sells most, and one that sells with no file at all.
+Json _lacking([Json over = const {}]) => productPriorities([
+  {
+    'on_file': {
+      'total': 7,
+      'rows': [
+        _selling({
+          'outlook': [_outlook()],
+          'lacks': [
+            _lack(),
+            _lack({
+              'what': 'licence',
+              'status': null,
+              'state': 'not_recorded',
+              'rule': {'title': 'Example licence rule', 'title_ar': null, 'version_id': 3},
+            }),
+          ],
+        }),
+        _selling({
+          'id': 40,
+          'name': 'Example Gauze',
+          'reference': null,
+          'sales': {'rank': 1, 'share': '38.7597'},
+          'outlook': [
+            _outlook({
+              'per_day': '0.323',
+              'order': null,
+              'order_by': '2027-02-01',
+              'runs_out_on': null,
+            }),
+          ],
+          'lacks': [
+            _lack({'file_id': 8, 'status': 'registration_incomplete', 'expires_on': '2026-03-31'}),
+          ],
+        }),
+      ],
+    },
+    'without_a_file': {
+      'total': 1,
+      'rows': [
+        _selling({
+          'id': 41,
+          'name': 'Example Balm',
+          'reference': null,
+          'sales': {'rank': 3, 'share': '15.5039'},
+          'running_low': true,
+        }),
+      ],
+    },
+    ...over,
+  },
+]);
+
 Widget _theMakers(AuthController auth, FiltersController filters) =>
     ProductMakersScreen(auth: auth, filters: filters);
 
@@ -486,6 +572,7 @@ void main() {
     WidgetTester tester, {
     Json? summary,
     Object? products,
+    Object? first,
     List<String> permissions = _owner,
     String locale = 'en',
     double textScale = 1,
@@ -497,6 +584,7 @@ void main() {
     textScale: textScale,
     answers: {
       '/legal/product-summary': summary ?? _summary(),
+      '/legal/product-priorities': first ?? productPriorities(),
       '/legal/choices/view': legalChoices(),
       '/legal/products': products ?? _products,
     },
@@ -553,10 +641,143 @@ void main() {
     await page.tap('Apply');
     expect((last()['jurisdiction_id'], last()['page']), ('2', '1'));
     // What leads the page is about the same country as the list under it.
+    for (final path in const ['/legal/product-summary', '/legal/product-priorities']) {
+      expect(
+        page.asked.lastWhere((one) => one.path == path).query['jurisdiction_id'],
+        '2',
+        reason: path,
+      );
+    }
+  });
+
+  // ─── Whose missing paper comes first ───
+
+  testWidgets('what has to be ordered now comes first, and each says why and what it lacks', (
+    tester,
+  ) async {
+    final page = await list(tester, first: _lacking());
+
+    _inOrder(page, [
+      'What to see to first',
+      'What has to be ordered now comes first, then what sells most.',
+      'Example Hand Gel 50ml',
+      'To be ordered now: 46.774 boxes',
+      'Expected to sell about 9.677 boxes a day',
+      'The stock lasts until 28 Dec 2026',
+      'Number 5 of 5 by sales, 6.98% of them',
+      'Kuwait: Market registration',
+      'No registration on file',
+      'Kuwait: Health licence',
+      'Not on file',
+      'Example licence rule',
+      'Example Gauze',
+      'Number 1 of 5 by sales, 38.76% of them',
+      'Next order around 1 Feb 2027',
+      'Incomplete',
+      'Valid until 31 Mar 2026',
+      'Sales are the confirmed orders from 23 Dec 2025 to 22 Dec 2026.',
+      'Sold or running low, without a market file',
+      'What a market asks of them is not known.',
+      'Example Balm',
+      'At or below its stock threshold',
+    ]);
+
+    // The rest is asked for from the server, and the rows stay while it answers.
+    await page.tap('Load more');
     expect(
-      page.asked.lastWhere((one) => one.path == '/legal/product-summary').query['jurisdiction_id'],
-      '2',
+      page.asked.lastWhere((one) => one.path == '/legal/product-priorities').query['limit'],
+      '50',
     );
+  });
+
+  testWidgets('a reader who may not see the figures is told so, and nothing explains the order by '
+      'them', (tester) async {
+    const withheld = {
+      'en': 'What sells most is not shown to you here. It needs the permission \u201cView sales\u201d.',
+      'ar': 'لا يظهر لك هنا أي المنتجات أكثر مبيعًا.',
+    };
+    final page = await list(
+      tester,
+      permissions: const ['legal.view'],
+      first: _lacking({
+        'sales': {
+          'from': '2025-12-23',
+          'to': '2026-12-22',
+          'ranked': 0,
+          'read_from': null,
+          'withheld': withheld,
+        },
+        'purchases': {'withheld': withheld},
+        'on_file': {
+          'total': 1,
+          'rows': [
+            _selling({
+              'sales': null,
+              'running_low': null,
+              'lacks': [_lack()],
+            }),
+          ],
+        },
+        'without_a_file': null,
+      }),
+    );
+
+    _inOrder(page, [
+      'What is furthest from being in order comes first.',
+      'Example Hand Gel 50ml',
+      'No registration on file',
+      withheld['en']!,
+      'Products that sell without a market file are left out',
+    ]);
+    expect(page.times(withheld['en']!), 1);
+    for (final words in const ['by sales', 'No confirmed order', 'without a market file.']) {
+      expect(page.says(words), isFalse, reason: words);
+    }
+  });
+
+  testWidgets('two Odoo accounts are two lists, and one company of several is named', (
+    tester,
+  ) async {
+    final page = await list(
+      tester,
+      first: productPriorities([
+        {
+          'on_file': {
+            'total': 1,
+            'rows': [
+              _selling({
+                'lacks': [_lack()],
+              }),
+            ],
+          },
+        },
+        {
+          'companies': ['Second Company', 'Third Company'],
+          'on_file': {
+            'total': 1,
+            'rows': [
+              _selling({
+                'id': 51,
+                'name': 'Example Mask',
+                'outlook': [
+                  _outlook({'company': 'Third Company'}),
+                ],
+                'lacks': [_lack()],
+              }),
+            ],
+          },
+        },
+      ]),
+    );
+
+    _inOrder(page, [
+      'Example account 1: First Trading',
+      'Example Hand Gel 50ml',
+      'Example account 2: Second Company, Third Company',
+      'Example Mask',
+      'Third Company',
+      'To be ordered now',
+    ]);
   });
 
   // ─── One market file ───
@@ -1350,6 +1571,7 @@ void main() {
       'the list': (
         null,
         {
+          '/legal/product-priorities': _lacking(),
           '/legal/product-summary': _summary({
             'expiring': [
               {

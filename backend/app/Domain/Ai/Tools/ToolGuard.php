@@ -15,9 +15,10 @@ use Closure;
 interface ToolGuard
 {
     /**
+     * @param  list<int>  $legalEntityIds  the legal entities it is about, and none where it is about companies alone
      * @param  Closure(): ToolResult  $lookup
      *
      * @throws ToolRefused
      */
-    public function around(string $tool, ToolContext $context, Closure $lookup): ToolResult;
+    public function around(string $tool, ToolContext $context, array $legalEntityIds, Closure $lookup): ToolResult;
 }

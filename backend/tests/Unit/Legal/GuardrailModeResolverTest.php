@@ -23,12 +23,12 @@ use ReflectionClass;
 final class GuardrailModeResolverTest extends TestCase
 {
     #[Test]
-    public function with_no_policy_an_operation_is_watched_and_never_stopped(): void
+    public function with_no_policy_the_platform_advises_and_never_stops_anything(): void
     {
         $mode = ModeResolver::resolve([], self::attempt());
 
         self::assertSame(GuardrailMode::ADVISORY, $mode->mode);
-        self::assertSame(GuardrailMode::OBSERVE, $mode->posture);
+        self::assertSame(GuardrailMode::WARN, $mode->posture);
         self::assertNull($mode->policy);
         self::assertSame('no_policy_covers_this', $mode->because);
     }

@@ -166,6 +166,7 @@ return [
     // Why a rule's question could not be answered from what is recorded.
     'rule_gap_nobody_recorded_it' => 'لم يسجّل أحد هذه المعلومة بعد.',
     'rule_gap_recorded_but_not_verified' => 'سُجّلت هذه المعلومة ولم يتحقق منها أحد بعد.',
+    'rule_gap_it_is_recorded_only_for_another_place' => 'سُجّلت هذه المعلومة لمكان آخر فقط، وليس للمكان الذي تتبعه هذه القاعدة.',
     'rule_gap_nobody_supplied_it' => 'لم تُذكر هذه المعلومة مع السؤال.',
     'rule_gap_this_question_is_not_asked_of_a_sale' => 'يخص هذا السؤال عملية بيع بعينها، ولا توجد هنا عملية بيع يُقرأ منها.',
     'rule_gap_this_question_is_asked_of_a_record' => 'يخص هذا السؤال سجلاً بعينه، ولا يوجد هنا سجل يُقرأ منه.',

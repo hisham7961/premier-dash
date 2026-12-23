@@ -61,7 +61,7 @@ in Odoo terms. Adding such a proxy would defeat all four layers at once.
 | `APP_KEY` | `.env` on the server, outside the document root, and one copy with the owner | The server's operating system |
 | Keys of other services | `platform_integrations.secret_encrypted`, encrypted with the app key | The backend process only |
 | Personal details in compliance records, notices and product reports | Encrypted with the app key | A reader who holds the permission for names |
-| The original files of legal documents | On the private disk, encrypted with the app key | A reader of the entity, through the download and nowhere else |
+| Every stored file: papers that arrived, files attached to a question, and the reports, returns, packages and exports made here | On the private disk, encrypted with the app key | Whoever may open the record it belongs to, through the download and nowhere else |
 | Database password | `.env` | Same |
 | User passwords | `users.password`, bcrypt | Nobody; they are hashes |
 | 2FA secrets | Encrypted at rest | The backend process only |
@@ -69,10 +69,15 @@ in Odoo terms. Adding such a proxy would defeat all four layers at once.
 
 ### Redaction
 
-`app/Domain/Odoo/Support/` redacts credentials from anything logged — exception messages,
-request traces, sync error records, audit entries. There is a test that asserts it
-(`the redactor removes credentials from anything logged`). A log file is a file someone will
+`backend/app/Domain/Support/Redactor.php` takes credentials out of anything logged: messages of
+faults, request traces, sync error records, audit entries. A log file is a file someone will
 eventually email to someone else.
+
+A fault of the database says which rule was broken, and nothing of the row it was about. PostgreSQL
+quotes the row it refuses and the framework writes a query out with what it was asked with, so an
+owner's name or a share could stand in the log. The connection leaves both out where the fault
+begins (`backend/app/Domain/Support/Faults/`), and every log, the table of failed jobs and the list
+of faults clean what they are given once more. `FaultsQuoteNoRowTest` holds it.
 
 ### Custody and replacement of the key
 

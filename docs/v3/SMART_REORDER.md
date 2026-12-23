@@ -482,7 +482,7 @@ The module's five routes, all under `/api/v1/analytics` and all behind `dashboar
 | `GET \| POST reorder` | `inventory.view` | the list, with each row's standing decision |
 | `GET reorder/decisions` | `inventory.view` | what stands, per company and product |
 | `GET reorder/decisions/history` | `inventory.view` | one product's log, newest first |
-| `POST reorder/decisions` | `inventory.decide_reorder` | record a decision |
+| `POST reorder/decisions` | `inventory.decide_reorder`, and the password again | ask for a decision, answer one, or take one back |
 | `POST reorder/export` | `inventory.view` + `reports.export` | the list as a file |
 
 The three decision routes are the only ones in the module that write, and they write to this
@@ -543,6 +543,28 @@ server's own figure stands, which is what a client that has just loaded the list
 The figures themselves are never taken from the request. They are recomputed here, for the one
 product, because a quantity a caller supplies is a quantity a caller can invent and the entire value
 of storing the figure is that the arithmetic produced it.
+
+### Decided where every other approval is
+
+From version 4 on, a decision is a request at the platform's one approval gate, under the name
+`inventory.reorder.approve`. What is asked is exactly what stands above: the company, the product, the
+quantity, the reorder point, the cost and the stock behind them, held by a fingerprint.
+
+- **One person still decides alone**, in one act, with the permission it always took. What is new for
+  them is that the password is asked for again.
+- **A second person is asked only where the business says so**, under Legal, Settings. Then the request
+  waits, nothing stands in the log before somebody else has answered, and a refusal answers the same request.
+- **The request does not move with the recommendation.** Whoever approves two hundred has approved two
+  hundred, and the page says beside it what is recommended now. Asking again over other figures replaces
+  what waited.
+- **An answer to other figures than were shown is refused** with both fingerprints, the one that was
+  sent and the one that stands.
+- **An approval is used once**, by marking what was approved as ordered, and for its own quantity only.
+- **Older decisions stand as they did.** They have no approval behind them and are read, compared and
+  exported like the others. One that is marked as ordered now goes through the gate at the figures it had.
+
+It is answered on the page of what to buy or in the list of approvals of the legal centre, and both
+answer the one request. Taking a decision back stays one person's act and stores no figures.
 
 ### Append-only
 

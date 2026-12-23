@@ -59,19 +59,23 @@ final class OpenApiResponseContractTest extends TestCase
      * where the route is parameterised, 422 on a write, 429 always), and those rules are
      * covered by `OpenApiDocumentTest`.
      */
-    private const DECLARED_RANGE = '/^(2\d\d|409)$/';
+    private const DECLARED_RANGE = '/^(20\d|409)$/';
 
     /**
      * Literal statuses in a controller that are not this operation's own answer.
      *
      * `devices.store` answers `$device->wasRecentlyCreated ? 201 : 200` — the ternary form,
      * which the scan reads as two literals and the document declares as two codes, so it needs
-     * no exemption. Nothing else does either; the constant is here so that adding one has to
-     * be deliberate.
+     * no exemption. The constant is here so that adding one has to be deliberate.
      *
      * @var array<string, list<string>>
      */
-    private const NOT_THIS_OPERATIONS = [];
+    private const NOT_THIS_OPERATIONS = [
+        // They word a refusal with the same method as explaining a finding, which is bound to what its
+        // reader saw. These two are bound to nothing that could have changed.
+        'api.v1.legal.closing.reviewer.assign' => ['409'],
+        'api.v1.legal.closing.findings.withdraw' => ['409'],
+    ];
 
     /**
      * @return array<string, mixed>
@@ -144,7 +148,11 @@ final class OpenApiResponseContractTest extends TestCase
             }
 
             $examined++;
-            $answers = $this->statusesIn($class, $method, (string) $route->getName());
+            $name = (string) $route->getName();
+            $answers = array_unique([
+                ...$this->statusesIn($class, $method, $name),
+                ...array_intersect($this->statusesBehind($class, $method, $name), ['409']),
+            ]);
 
             foreach (array_diff($route->methods(), ['HEAD', 'OPTIONS']) as $verb) {
                 $declared = $this->declaredStatuses($route->uri(), $verb);
@@ -166,6 +174,7 @@ final class OpenApiResponseContractTest extends TestCase
         // Not vacuous: there are 244 operations under api/v1 and a scan that found a handful
         // has stopped resolving controllers.
         self::assertGreaterThan(150, $examined, 'the route scan examined too few routes');
+        self::assertSame([], array_filter(array_keys(self::NOT_THIS_OPERATIONS), static fn (string $name): bool => ! Router::has($name)), 'an exemption for an address that is not there');
 
         sort($undeclared);
 
@@ -197,7 +206,7 @@ final class OpenApiResponseContractTest extends TestCase
                 continue;
             }
 
-            $answers = $this->statusesIn($class, $method, (string) $route->getName());
+            $answers = $this->statusesBehind($class, $method, (string) $route->getName());
 
             foreach (array_diff($route->methods(), ['HEAD', 'OPTIONS']) as $verb) {
                 foreach ($this->declaredStatuses($route->uri(), $verb) as $code) {
@@ -333,35 +342,36 @@ final class OpenApiResponseContractTest extends TestCase
     }
 
     /**
-     * Every literal success status a controller method names.
-     *
-     * Read from the method's own source. A status returned by a helper the method calls is not
-     * found, which is why the live cases above exist — but every one of the five defects this
-     * entry names is a literal in the method itself.
+     * Every literal success status a controller method names in its own source.
      *
      * @return list<string>
      */
     private function statusesIn(string $class, string $method, string $routeName): array
     {
-        $reflection = new ReflectionMethod($class, $method);
-        $file = $reflection->getFileName();
+        $alone = [];
 
-        if ($file === false) {
-            return [];
-        }
+        return self::named(self::sourceOf($class, $method, $alone, follow: false), $routeName);
+    }
 
-        $lines = file($file);
+    /**
+     * The same, with those of every method of the class it hands the work to:
+     * `return $this->keep($request, $entity, null)`.
+     *
+     * A method several addresses share may answer one of them what it never answers another, so this
+     * says what is possible and not what happens. A conflict is the exception: it depends on what is
+     * stored and not on which address asked. A status another class puts on the answer is not found,
+     * which is why the live cases above exist.
+     *
+     * @return list<string>
+     */
+    private function statusesBehind(string $class, string $method, string $routeName): array
+    {
+        return self::named(self::sourceOf($class, $method), $routeName);
+    }
 
-        if ($lines === false) {
-            return [];
-        }
-
-        $source = implode('', array_slice(
-            $lines,
-            $reflection->getStartLine() - 1,
-            $reflection->getEndLine() - $reflection->getStartLine() + 1,
-        ));
-
+    /** @return list<string> */
+    private static function named(string $source, string $routeName): array
+    {
         $found = [];
 
         // `response()->json($body, 201)`, `response($body, 202)`, and the ternary form
@@ -372,8 +382,9 @@ final class OpenApiResponseContractTest extends TestCase
         // Lookbehind and lookahead rather than consuming the delimiters: in
         // `? 201 : 202,` the colon is the closing delimiter of the first match and the opening
         // one of the second, and a pattern that eats it can only ever find one of the two.
-        // `->setStatusCode(201)` on an answer another method put together counts as well.
-        if (preg_match_all('/(?:(?<=[,?:])|(?<=setStatusCode\())\s*(2\d\d|409)\s*(?=[,):])/', $source, $matches) > 0) {
+        // `->setStatusCode(201)` on an answer another method put together counts as well, and so
+        // does an arm of a `match`.
+        if (preg_match_all('/(?:(?<=[,?:])|(?<==>)|(?<=setStatusCode\())\s*(2\d\d|409)\s*(?=[,):])/', $source, $matches) > 0) {
             $found = $matches[1];
         }
 
@@ -387,5 +398,24 @@ final class OpenApiResponseContractTest extends TestCase
         )));
 
         return array_values(array_diff($found, self::NOT_THIS_OPERATIONS[$routeName] ?? []));
+    }
+
+    /** @param  list<string>  $read  the methods read so far, so that two that call each other end */
+    private static function sourceOf(string $class, string $method, array &$read = [], bool $follow = true): string
+    {
+        $read[] = $method;
+        $reflection = new ReflectionMethod($class, $method);
+        $lines = file((string) $reflection->getFileName()) ?: [];
+        $source = implode('', array_slice($lines, $reflection->getStartLine() - 1, $reflection->getEndLine() - $reflection->getStartLine() + 1));
+
+        preg_match_all('/(?:\$this->|self::|static::)(\w+)\(/', $source, $called);
+
+        foreach ($follow ? array_unique($called[1]) : [] as $name) {
+            if (! in_array($name, $read, true) && method_exists($class, $name) && str_starts_with((string) (new ReflectionMethod($class, $name))->getFileName(), app_path())) {
+                $source .= self::sourceOf($class, $name, $read);
+            }
+        }
+
+        return $source;
     }
 }

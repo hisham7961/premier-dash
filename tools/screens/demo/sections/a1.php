@@ -70,6 +70,7 @@ return static function (LegalDemoWorld $world): void {
         Permissions::FINANCE_VIEW_EXPENSES, Permissions::REPORTS_VIEW, Permissions::REPORTS_VIEW_COMBINED, Permissions::REPORTS_EXPORT,
         Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_VIEW_EXPOSURE,
         Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_PREPARE_RETURNS, Permissions::TAX_EXPORT,
+        Permissions::LEGAL_PREPARE_CLOSING,
     ]);
     $reviewer = $world->person('Example outside accountant', 'outside.accountant@example.test', [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::REPORTS_VIEW_COMBINED]);
 
@@ -113,13 +114,14 @@ return static function (LegalDemoWorld $world): void {
     $month = $today->startOfMonth();
     // The last quarter that ended long enough ago for its return to have been handed in.
     $quarter = $today->subDays(45)->startOfQuarter()->subQuarter();
-    /** The quarter's books, signed by two people. */
-    $closed = static function (Company $of, CarbonImmutable $begins) use ($opened, $steps, $answered, $asked, $signed, $world): int {
+    /** The quarter's books, reviewed by one person and approved by another. */
+    $closed = static function (Company $of, CarbonImmutable $begins) use ($opened, $steps, $answered, $asked, $signed, $world, $reviewer, $put, $accountant): int {
         $period = $opened($of, 'quarter', $begins);
         $steps($period);
         $answered($period);
+        $put($accountant, "/legal/closing/periods/{$period}/reviewer", ['reviewer_id' => $reviewer->id]);
         $asked($period, 'review');
-        $signed($world->owner, $period, 'review', 'Owner');
+        $signed($reviewer, $period, 'review', 'Outside accountant');
         $asked($period, 'approval');
         $signed($world->owner, $period, 'approval', 'Owner');
 
@@ -210,7 +212,7 @@ return static function (LegalDemoWorld $world): void {
         'code' => $code, 'kind' => $kind, 'name' => $name, 'name_ar' => $nameAr,
     ])['id'];
     $form = static fn (int $of, string $code, string $year, string $title, string $titleAr, array $fields): int => $post($world->owner, '/legal/filing-forms', [
-        'authority_id' => $of, 'code' => $code, 'version' => $year.'.1', 'title' => $title, 'title_ar' => $titleAr,
+        'authority_id' => $of, 'code' => $code, 'version' => $year.'.1', 'test_only' => true, 'title' => $title, 'title_ar' => $titleAr,
         'published_at' => 'https://example.gov/forms/'.$year, 'effective_from' => $year.'-01-01', 'fields' => $fields,
     ])['id'];
 
@@ -237,7 +239,7 @@ return static function (LegalDemoWorld $world): void {
     $taxonomy = static function (string $year, array $figures) use ($world, $post, $put, $sure, $paper, $concept, $returns): int {
         $names = 'http://taxonomy.example.gov/'.$year;
         $id = $post($world->owner, '/legal/taxonomies', [
-            'authority_id' => $returns, 'code' => 'EXAMPLE-TAXONOMY', 'version' => $year,
+            'authority_id' => $returns, 'code' => 'EXAMPLE-TAXONOMY', 'version' => $year, 'test_only' => true,
             'title' => 'Example returns taxonomy', 'title_ar' => 'تصنيف الإقرارات المثال',
             'published_at' => 'https://example.gov/taxonomy/'.$year, 'entry_point' => $names.'/return.xsd', 'effective_from' => $year.'-01-01',
         ])['id'];

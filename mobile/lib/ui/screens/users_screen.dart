@@ -44,6 +44,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'person_permissions_screen.dart';
 import 'recoveries_screen.dart';
 import 'user_form_screen.dart';
 
@@ -206,6 +207,7 @@ class _UsersScreenState extends State<UsersScreen> {
                         ),
                         onSetPassword: () =>
                             _openPassword(directory.users[index], directory.options),
+                        onPermissions: () => _openPermissions(directory.users[index]),
                         // Without two-factor authentication there is nothing to recover, and nobody
                         // recovers their own account.
                         onRecover:
@@ -257,6 +259,12 @@ class _UsersScreenState extends State<UsersScreen> {
     if (changed == true) _reload();
   }
 
+  Future<void> _openPermissions(AdminUser user) => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => PersonPermissionsScreen(auth: widget.auth, person: user),
+    ),
+  );
+
   Future<void> _openRecovery(AdminUser user) => Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
       builder: (_) => RecoveriesScreen(auth: widget.auth, person: user.id),
@@ -274,6 +282,7 @@ class _UserRow extends StatelessWidget {
     required this.onDeactivate,
     required this.onRestore,
     required this.onSetPassword,
+    required this.onPermissions,
     required this.onRecover,
   });
 
@@ -285,6 +294,7 @@ class _UserRow extends StatelessWidget {
   final VoidCallback onDeactivate;
   final VoidCallback onRestore;
   final VoidCallback onSetPassword;
+  final VoidCallback onPermissions;
 
   /// Null where this reader cannot let this person back in.
   final VoidCallback? onRecover;
@@ -381,6 +391,7 @@ class _UserRow extends StatelessWidget {
                 enabled: !anyBusy,
                 onSelected: (choice) => switch (choice) {
                   'edit' => onEdit(),
+                  'permissions' => onPermissions(),
                   'password' => onSetPassword(),
                   'recover' => onRecover?.call(),
                   'deactivate' => onDeactivate(),
@@ -390,6 +401,8 @@ class _UserRow extends StatelessWidget {
                 itemBuilder: (context) => [
                   if (!user.isDeactivated)
                     PopupMenuItem(value: 'edit', child: Text(strings('users.edit'))),
+                  if (!user.isDeactivated)
+                    PopupMenuItem(value: 'permissions', child: Text(strings('users.role'))),
                   if (!user.isDeactivated)
                     PopupMenuItem(value: 'password', child: Text(strings('users.setPassword'))),
                   if (!user.isDeactivated && onRecover != null)

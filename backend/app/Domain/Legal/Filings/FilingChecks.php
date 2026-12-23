@@ -72,7 +72,8 @@ final class FilingChecks
      * What is known about a document written for a program to read.
      *
      * Anything found wrong here is enough to call it invalid. Finding nothing is not enough to call
-     * it valid: only a maintained validator is asked that.
+     * it valid: only a maintained validator is asked that, and only of a taxonomy an authority
+     * published. A document that keeps to an invented one has not been held against anything real.
      *
      * @return array{outcome: string, validator: string, validator_version: string, findings: list<array{rule: string, message: string, message_ar: string}>}
      */
@@ -84,7 +85,7 @@ final class FilingChecks
         return [
             'outcome' => match (true) {
                 $found !== [], ($said['findings'] ?? []) !== [] => self::INVALID,
-                $said === null => self::NOT_VALIDATED,
+                $said === null || $taxonomy->isInvented() => self::NOT_VALIDATED,
                 default => self::VALID,
             },
             'validator' => $said['validator'] ?? self::OWN,

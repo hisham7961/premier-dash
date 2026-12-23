@@ -123,6 +123,24 @@ final class TaxLiabilityStaysTest extends TestCase
         self::assertSame([[false, self::REASON]], array_map(static fn (array $one): array => [$one['on'], $one['reason']], $ledger['history']));
     }
 
+    /** One return says by itself that its register is off, and takes no more than what became of it. */
+    #[Test]
+    public function a_return_of_a_register_that_is_off_says_so_and_takes_only_what_became_of_it(): void
+    {
+        $id = $this->approvedFiling();
+        self::assertNull($this->filingSeenBy($this->owner, $id)['register']);
+
+        $this->turnedOff(['reason' => self::REASON], CapabilityRegister::FILINGS);
+
+        $seen = $this->filingSeenBy($this->owner, $id);
+        self::assertSame([CapabilityRegister::FILINGS, false, self::REASON], [$seen['register']['key'], $seen['register']['on'], $seen['register']['reason']]);
+        self::assertSame(['record_submission'], array_keys($seen['may'], true, true));
+        $this->asked($id, 'review')->assertForbidden()->assertJsonPath('error', 'not_turned_on');
+
+        $this->handedIn($id)->assertCreated();
+        self::assertSame(['record_outcome'], array_keys($this->filingSeenBy($this->owner, $id)['may'], true, true));
+    }
+
     /** An estimate of a period to come may stop where a registration ended. What is on record never does. */
     #[Test]
     public function only_estimates_of_periods_to_come_stop_and_only_where_a_registration_ended(): void
@@ -420,9 +438,9 @@ final class TaxLiabilityStaysTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $with */
-    private function turned(?bool $on, array $with = [], ?User $by = null): TestResponse
+    private function turned(?bool $on, array $with = [], ?User $by = null, string $register = CapabilityRegister::TAX_LEDGER): TestResponse
     {
-        return $this->callAs($by ?? $this->owner, 'PUT', '/api/v1/legal/modules/'.CapabilityRegister::TAX_LEDGER, ['on' => $on, 'legal_entity_id' => $this->entity->id, ...$with]);
+        return $this->callAs($by ?? $this->owner, 'PUT', '/api/v1/legal/modules/'.$register, ['on' => $on, 'legal_entity_id' => $this->entity->id, ...$with]);
     }
 
     /**
@@ -430,9 +448,9 @@ final class TaxLiabilityStaysTest extends TestCase
      *
      * @param  array<string, mixed>  $with
      */
-    private function turnedOff(array $with): void
+    private function turnedOff(array $with, string $register = CapabilityRegister::TAX_LEDGER): void
     {
-        $this->turned(false, $with)->assertAccepted();
+        $this->turned(false, $with, register: $register)->assertAccepted();
         self::assertTrue($this->settlements()['register']['on']);
 
         $asked = Approval::query()->withoutGlobalScopes()->forOperation(ApprovalOperation::TAX_REGISTER_SWITCH)->where('status', Approval::PENDING)->sole();

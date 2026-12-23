@@ -1,8 +1,9 @@
 /// A scenario of the simulator laid beside the bills of the cash-flow statement: what it would have
 /// the business pay, on which day, and what of it this statement counts.
 ///
-/// What is counted is in the balances with assumptions and in no other. A payment without a day is
-/// listed with the reason it has none.
+/// What is counted is in the balances with assumptions and in no other. What is in none of them has a
+/// line of its own with its amount and the reason: a payment without a day, and whatever the scenario
+/// is about and says no payment for.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -45,12 +46,28 @@ class ScenarioPayments extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final items = rowsOf(supposed['items']);
+    final items = [
+      ...rowsOf(supposed['items']),
+      for (final part in rowsOf(supposed['left_out']))
+        {
+          ...part,
+          'placement': 'left_out',
+          'why_undated': part['why'],
+          'why_undated_ar': part['why_ar'],
+        },
+    ];
     final inWindow = items.where(_counts).toList();
     final isConverted = inWindow.any(
       (one) => (Metric.from(one['amount']).currency ?? currency) != currency,
     );
     final isARange = inWindow.any((one) => one['counted_at_the_top_of_its_range'] == true);
+    // The amount supposed and the amount counted are two figures where a rate, a range or a part of a
+    // year parts them, and where a line that is not counted stands beside one that is.
+    final isApart =
+        isConverted ||
+        isARange ||
+        inWindow.any((one) => one['every'] != null) ||
+        (inWindow.isNotEmpty && inWindow.length < items.length);
     String what(Json one) => wordsOf(strings, one, 'label') ?? '';
 
     final notes = [
@@ -92,10 +109,7 @@ class ScenarioPayments extends StatelessWidget {
                       'all': '${items.length}',
                     }),
               children: [
-                for (final one in items)
-                  // The amount supposed and the amount counted are two figures only where a rate or
-                  // a range parts them.
-                  _Payment(one, what: what(one), isApart: isConverted || isARange),
+                for (final one in items) _Payment(one, what: what(one), isApart: isApart),
                 for (final note in notes)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -137,6 +151,13 @@ class _Payment extends StatelessWidget {
             _ when one['on'] == null => strings('legal.scenario.noDate'),
             'beyond_the_horizon' => strings('cashFlow.supposed.after', day),
             'before_the_statement_begins' => strings('cashFlow.supposed.before', day),
+            _ when one['every'] != null => strings('cashFlow.supposed.every.${one['every']}', {
+              ...day,
+              'times': strings.plural(
+                'cashFlow.supposed.times',
+                (one['times'] as num?)?.toInt() ?? 0,
+              ),
+            }),
             _ => day['date']!,
           }, style: theme.textTheme.bodySmall),
           if (isApart)

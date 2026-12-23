@@ -106,6 +106,9 @@ final class RateDecision
     /** A rule could not answer, so no rate is settled either way. */
     public const NOT_SETTLED = 'not_settled';
 
+    /** The exchange rates of the period being classified, read once for every kind of sale in it. */
+    private ?CurrencyConverter $exchange = null;
+
     /**
      * @param  int  $maxSignatures  overridable so the refusal above can be driven by a test rather
      *                              than merely described by one. A guard nothing exercises is a
@@ -160,6 +163,7 @@ final class RateDecision
         bool $naming = false,
         ?SupposedRelief $supposing = null,
     ): array {
+        $this->exchange = $this->converter ?? CurrencyConverter::make();
         $in = is_string($in) ? TaxCurrency::ofTheBooks($in, $to) : $in;
         $rates = $this->ratesAmong($rules);
         [$noRate, $noRateAr] = $rates === [] && $contested === []
@@ -205,7 +209,7 @@ final class RateDecision
             ];
         }
 
-        $known = self::whatIsKnownOf($entity, [...$rates, ...array_map(get_object_vars(...), $reliefs)], $to);
+        $known = self::whatIsKnownOf($entity, [...$rates, ...array_map(get_object_vars(...), $reliefs)], $to, array_column($rules, 1));
 
         foreach ($sales as $group) {
             $answer['groups'][] = $noRate === null
@@ -264,14 +268,16 @@ final class RateDecision
      * established. That is the same for every sale of the stretch, so it is read once.
      *
      * @param  list<array<string, mixed>>  $rules
+     * @param  list<LegalRuleVersion>  $versions  the same rules as they are kept, for the place each is of
      * @return array<int, array<string, mixed>>
      */
-    private static function whatIsKnownOf(?LegalEntity $entity, array $rules, string $on): array
+    private static function whatIsKnownOf(?LegalEntity $entity, array $rules, string $on, array $versions): array
     {
         $known = [];
+        $askedBy = collect($versions)->keyBy('id');
 
         foreach ($entity === null ? [] : $rules as $rule) {
-            $known[$rule['versionId']] = FactEvidence::gather($entity, $rule['inputs'], CarbonImmutable::parse($on))[0];
+            $known[$rule['versionId']] = FactEvidence::gather($entity, $rule['inputs'], CarbonImmutable::parse($on), place: $askedBy->get($rule['versionId']))[0];
         }
 
         return $known;
@@ -559,7 +565,7 @@ final class RateDecision
                 $rate,
                 $rate === null ? null : self::cited($by),
                 $reliefs,
-                $this->converter,
+                $this->exchange,
             )
             : Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
@@ -764,7 +770,7 @@ final class RateDecision
     /** @param  list<Row>  $rows */
     private function summed(array $rows, TaxCurrency $in): MoneySum
     {
-        $sum = new MoneySum($in->code, $this->converter ?? CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $this->exchange ??= $this->converter ?? CurrencyConverter::make());
 
         foreach ($rows as $row) {
             $sum->add($row['amount'], $row['code'], $in->dayFor($row['date']), $row['company_id']);

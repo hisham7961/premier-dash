@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Tools;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Models\User;
 
 /**
@@ -40,5 +41,16 @@ final class ToolContext
     public function companyIds(): array
     {
         return $this->companies->ids();
+    }
+
+    /**
+     * Whether legal entities are in scope and no company from Odoo is.
+     *
+     * There are no books to read then, and there are their own records. One that is not on Odoo has no
+     * company at all, and neither has whoever was let into nothing else.
+     */
+    public function holdsLegalRecordsOnly(): bool
+    {
+        return $this->companies->isEmpty() && ! app(LegalEntityContext::class)->isEmpty();
     }
 }

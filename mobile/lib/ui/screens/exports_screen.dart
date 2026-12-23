@@ -108,7 +108,11 @@ class _ExportsScreenState extends State<ExportsScreen> {
       _watchForFinish();
     } on ApiException catch (error) {
       messenger.showSnackBar(
-        SnackBar(content: Text(error.isForbidden ? strings('state.forbidden') : error.message)),
+        SnackBar(
+          content: Text(
+            error.whyClosed ?? (error.isForbidden ? strings('state.forbidden') : error.message),
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _running = null);

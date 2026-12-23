@@ -291,12 +291,16 @@ class BuiltWidget {
     return Metric.from(total);
   }
 
-  /// The movement beside a figure, when a comparison was asked for.
-  Metric? movement(String id) {
+  /// The two periods of a figure and how it moved between them, when a comparison was asked for.
+  MetricSeries? series(String id) {
     final total = totals[id];
     if (total is! Map || !total.containsKey('direction')) return null;
-    return Metric.from(total['points'] ?? total['percent']);
+    return MetricSeries.from(total);
   }
+
+  /// The movement beside a figure: a percentage, or points for a figure that is itself one. The
+  /// server sends both channels and fills one of them.
+  Metric? movement(String id) => series(id)?.movement;
 
   factory BuiltWidget.from(Map<String, dynamic> node) {
     final state = BuiltWidgetState.parse(node['state']);

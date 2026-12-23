@@ -39,9 +39,9 @@ final readonly class MatchView
 
             return [
                 'id' => (int) $match->id,
-                'state' => Worded::one('match_state', $match->state),
-                'basis' => Worded::one('match_basis', $match->basis),
-                'remarks' => Worded::all('match_remark', [...$match->remarks ?? [], ...$changed ? ['changed_since'] : []]),
+                'state' => GroupWords::one('match_state', $match->state),
+                'basis' => GroupWords::one('match_basis', $match->basis),
+                'remarks' => GroupWords::all('match_remark', [...$match->remarks ?? [], ...$changed ? ['changed_since'] : []]),
                 'counts' => $match->state === ConsolidationMatch::VERIFIED && ! $changed,
                 'sold' => self::document($sold, $companies),
                 'bought' => self::document($bought, $companies),
@@ -70,7 +70,7 @@ final readonly class MatchView
         return [
             'id' => $one['id'],
             'company' => $companies[$one['company']] ?? null,
-            'kind' => Worded::one('document', $one['type']),
+            'kind' => GroupWords::one('document', $one['type']),
             'name' => $one['name'],
             'reference' => $one['reference'],
             'partner' => $one['partner'],

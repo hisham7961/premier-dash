@@ -377,7 +377,7 @@ final class CustomerController extends Controller
                 'message' => $invalid->getMessage(),
                 'message_ar' => $invalid->arabic,
                 // @redaction-exempt — the same sentence, under the field it is about.
-                'errors' => [$invalid->field => [$invalid->getMessage()]],
+                'errors' => [$invalid->field => [app()->getLocale() === 'ar' ? $invalid->arabic : $invalid->getMessage()]],
             ], 422);
         }
 

@@ -35,6 +35,7 @@ class ReportInfo {
     required this.reason,
     required this.reasonAr,
     this.artifactClass,
+    this.fileNeeds,
     this.needsPeriod = false,
     this.shape = ReportShape.records,
   });
@@ -66,6 +67,9 @@ class ReportInfo {
 
   /// What kind of document it is: `management_report`, `accounting_statement`, `draft`, and so on.
   final String? artifactClass;
+
+  /// Why this reader may read it and not take it in a file, as `{en, ar}`, or null where they may.
+  final Object? fileNeeds;
 
   /// It covers a period, and says nothing until somebody has chosen which.
   final bool needsPeriod;
@@ -100,6 +104,7 @@ class ReportInfo {
     reason: row['reason'] as String?,
     reasonAr: row['reason_ar'] as String?,
     artifactClass: row['artifact_class'] as String?,
+    fileNeeds: row['file_needs'],
     needsPeriod: row['needs_period'] == true,
     shape: shapeOf(_columns(row['columns'])),
   );
@@ -589,6 +594,7 @@ class ReportScheduleRow {
     required this.enabled,
     required this.lastStatus,
     required this.lastReason,
+    required this.lastReasonAr,
     required this.lastRunAt,
   });
 
@@ -609,6 +615,9 @@ class ReportScheduleRow {
   final bool enabled;
   final String? lastStatus;
   final String? lastReason;
+
+  /// The same in Arabic, where the server kept it in both.
+  final String? lastReasonAr;
   final String? lastRunAt;
 
   String get report => '${definition['report']}';
@@ -625,6 +634,7 @@ class ReportScheduleRow {
     enabled: row['enabled'] != false,
     lastStatus: row['last_status'] as String?,
     lastReason: row['last_reason'] as String?,
+    lastReasonAr: row['last_reason_ar'] as String?,
     lastRunAt: row['last_run_at'] as String?,
   );
 }

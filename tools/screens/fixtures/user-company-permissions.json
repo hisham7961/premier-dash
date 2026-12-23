@@ -1,0 +1,303 @@
+{
+    "data": {
+        "user": {
+            "id": 2,
+            "name": "Demo Manager",
+            "is_owner": false,
+            "from_outside": false
+        },
+        "grants": [
+            {
+                "id": 1,
+                "permission": {
+                    "key": "tax.prepare_returns",
+                    "label": "Prepare returns",
+                    "label_ar": "إعداد الإقرارات",
+                    "description": "Open a return for an authority, fill it in, make its document and record what was handed in. Whoever prepared one does not approve it.",
+                    "description_ar": "فتح إقرار لجهة رسمية وتعبئته وإنشاء مستنده وتسجيل ما سُلِّم. ومن أعدّ إقراراً لا يعتمده."
+                },
+                "company": {
+                    "id": 1,
+                    "name": "Cedarline Medical Supplies"
+                },
+                "purpose": "Prepares the returns of this company while the accountant is away",
+                "given_by": "Demo Owner",
+                "given_at": "2026-12-20T07:30:00+00:00",
+                "from": "2026-12-20T07:30:00+00:00",
+                "until": "2027-06-30T20:59:59+00:00",
+                "state": "counts",
+                "needs": [],
+                "ended": null,
+                "replaces": null
+            }
+        ]
+    },
+    "meta": {
+        "as_of": "2026-12-22T06:00:00+00:00",
+        "can_give": [
+            {
+                "key": "legal.prepare_closing",
+                "label": "Prepare a financial close",
+                "label_ar": "إعداد الإقفال المالي",
+                "description": "Open a month, quarter or year, work through its steps, ask for what is missing, and ask for its review and approval. Whoever prepared a period neither reviews nor approves it.",
+                "description_ar": "فتح شهر أو ربع أو سنة وإنجاز خطوات إقفاله وطلب ما ينقصه، ثم طلب مراجعته واعتماده. ومن أعدّ فترة لا يراجعها ولا يعتمدها.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "legal.review_closing",
+                "label": "Review a financial close",
+                "label_ar": "مراجعة الإقفال المالي",
+                "description": "Record the review of a period somebody else prepared, or send it back.",
+                "description_ar": "تسجيل مراجعة فترة أعدّها شخص آخر، أو إعادتها إليه.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "legal.approve_closing",
+                "label": "Approve a financial close",
+                "label_ar": "اعتماد الإقفال المالي",
+                "description": "Approve a period that was reviewed, accept that something in it is missing, or let an approved one be opened again. A year, an exception and a reopening take two people. Only the owner holds it until the owner gives it.",
+                "description_ar": "اعتماد فترة رُوجعت، أو قبول نقص فيها، أو الإذن بإعادة فتح فترة معتمدة. وتحتاج السنة والاستثناء وإعادة الفتح إلى شخصين. ولا يملكها إلا المالك حتى يمنحها.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "tax.manage_settings",
+                "label": "Change tax settings",
+                "label_ar": "تعديل الإعدادات الضريبية",
+                "description": "The tax settings of a company and the category of each tax. A change that alters what is worked out or shown waits for somebody else to approve it.",
+                "description_ar": "الإعدادات الضريبية للشركة وفئة كل ضريبة. والتغيير الذي يمسّ ما يُحتسب أو يُعرض ينتظر اعتماد شخص آخر.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "tax.manage_registrations",
+                "label": "Manage tax registrations",
+                "label_ar": "إدارة التسجيلات الضريبية",
+                "description": "Record a tax registration, its number, its state and its dates. A change waits for somebody else to approve it.",
+                "description_ar": "تسجيل قيد ضريبي ورقمه وحالته وتواريخه. وينتظر التغيير اعتماد شخص آخر.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "tax.prepare_calculations",
+                "label": "Prepare tax calculations",
+                "label_ar": "إعداد الحسابات الضريبية",
+                "description": "Keep a working, and record the adjustments, credits, provisions, results and payments behind it. Whoever prepared one does not review it.",
+                "description_ar": "حفظ حساب ضريبي، وتسجيل ما وراءه من تعديلات وأرصدة دائنة ومخصصات ونتائج ومدفوعات. ومن أعدّ حساباً لا يراجعه.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "tax.review_calculations",
+                "label": "Review tax calculations",
+                "label_ar": "مراجعة الحسابات الضريبية",
+                "description": "Approve or turn down a calculation somebody else prepared.",
+                "description_ar": "اعتماد حساب ضريبي أعدّه شخص آخر أو رفضه.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "tax.prepare_returns",
+                "label": "Prepare returns",
+                "label_ar": "إعداد الإقرارات",
+                "description": "Open a return for an authority, fill it in, make its document and record what was handed in. Whoever prepared one does not approve it.",
+                "description_ar": "فتح إقرار لجهة رسمية وتعبئته وإنشاء مستنده وتسجيل ما سُلِّم. ومن أعدّ إقراراً لا يعتمده.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "tax.approve_returns",
+                "label": "Approve returns",
+                "label_ar": "اعتماد الإقرارات",
+                "description": "Approve a return somebody else prepared. Approving one sends nothing.",
+                "description_ar": "اعتماد إقرار أعدّه شخص آخر. والاعتماد لا يُرسل شيئاً.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            },
+            {
+                "key": "tax.approve_settings",
+                "label": "Approve changes to tax settings",
+                "label_ar": "اعتماد تغيير الإعدادات الضريبية",
+                "description": "Decide on a change to a registration or a tax setting that somebody else asked for. Only the owner holds it until the owner gives it.",
+                "description_ar": "البتّ في تغيير على تسجيل أو إعداد ضريبي طلبه شخص آخر. ولا يملكها إلا المالك حتى يمنحها.",
+                "companies": [
+                    {
+                        "id": 1,
+                        "name": "Cedarline Medical Supplies"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cedarline Trading FZ"
+                    }
+                ]
+            }
+        ],
+        "by_company": [
+            {
+                "key": "legal.prepare_closing",
+                "label": "Prepare a financial close",
+                "label_ar": "إعداد الإقفال المالي",
+                "description": "Open a month, quarter or year, work through its steps, ask for what is missing, and ask for its review and approval. Whoever prepared a period neither reviews nor approves it.",
+                "description_ar": "فتح شهر أو ربع أو سنة وإنجاز خطوات إقفاله وطلب ما ينقصه، ثم طلب مراجعته واعتماده. ومن أعدّ فترة لا يراجعها ولا يعتمدها."
+            },
+            {
+                "key": "legal.review_closing",
+                "label": "Review a financial close",
+                "label_ar": "مراجعة الإقفال المالي",
+                "description": "Record the review of a period somebody else prepared, or send it back.",
+                "description_ar": "تسجيل مراجعة فترة أعدّها شخص آخر، أو إعادتها إليه."
+            },
+            {
+                "key": "legal.approve_closing",
+                "label": "Approve a financial close",
+                "label_ar": "اعتماد الإقفال المالي",
+                "description": "Approve a period that was reviewed, accept that something in it is missing, or let an approved one be opened again. A year, an exception and a reopening take two people. Only the owner holds it until the owner gives it.",
+                "description_ar": "اعتماد فترة رُوجعت، أو قبول نقص فيها، أو الإذن بإعادة فتح فترة معتمدة. وتحتاج السنة والاستثناء وإعادة الفتح إلى شخصين. ولا يملكها إلا المالك حتى يمنحها."
+            },
+            {
+                "key": "tax.view_registrations",
+                "label": "View tax registrations and settings",
+                "label_ar": "عرض التسجيلات والإعدادات الضريبية",
+                "description": "Where each company is registered for tax, its number and dates, and the tax settings on record. No amount of tax.",
+                "description_ar": "أين سُجّلت كل شركة ضريبياً، ورقم التسجيل وتواريخه، والإعدادات الضريبية المسجّلة. ولا يُظهر أي مبلغ ضريبي."
+            },
+            {
+                "key": "tax.view_exposure",
+                "label": "View amounts of tax",
+                "label_ar": "عرض المبالغ الضريبية",
+                "description": "What tax comes to, in the books and as the approved rules work it out, and what is still owed. Tax in the books also needs \"View tax\" in finance; an estimate also needs \"View estimated liability and exposure\".",
+                "description_ar": "كم تبلغ الضريبة، في الدفاتر وبحسب القواعد المعتمدة، وكم بقي منها مستحقاً. وتحتاج ضريبة الدفاتر أيضاً إلى «عرض الضريبة» في المالية، ويحتاج التقدير إلى «عرض الالتزام المقدَّر والتعرُّض»."
+            },
+            {
+                "key": "tax.manage_settings",
+                "label": "Change tax settings",
+                "label_ar": "تعديل الإعدادات الضريبية",
+                "description": "The tax settings of a company and the category of each tax. A change that alters what is worked out or shown waits for somebody else to approve it.",
+                "description_ar": "الإعدادات الضريبية للشركة وفئة كل ضريبة. والتغيير الذي يمسّ ما يُحتسب أو يُعرض ينتظر اعتماد شخص آخر."
+            },
+            {
+                "key": "tax.manage_registrations",
+                "label": "Manage tax registrations",
+                "label_ar": "إدارة التسجيلات الضريبية",
+                "description": "Record a tax registration, its number, its state and its dates. A change waits for somebody else to approve it.",
+                "description_ar": "تسجيل قيد ضريبي ورقمه وحالته وتواريخه. وينتظر التغيير اعتماد شخص آخر."
+            },
+            {
+                "key": "tax.prepare_calculations",
+                "label": "Prepare tax calculations",
+                "label_ar": "إعداد الحسابات الضريبية",
+                "description": "Keep a working, and record the adjustments, credits, provisions, results and payments behind it. Whoever prepared one does not review it.",
+                "description_ar": "حفظ حساب ضريبي، وتسجيل ما وراءه من تعديلات وأرصدة دائنة ومخصصات ونتائج ومدفوعات. ومن أعدّ حساباً لا يراجعه."
+            },
+            {
+                "key": "tax.review_calculations",
+                "label": "Review tax calculations",
+                "label_ar": "مراجعة الحسابات الضريبية",
+                "description": "Approve or turn down a calculation somebody else prepared.",
+                "description_ar": "اعتماد حساب ضريبي أعدّه شخص آخر أو رفضه."
+            },
+            {
+                "key": "tax.prepare_returns",
+                "label": "Prepare returns",
+                "label_ar": "إعداد الإقرارات",
+                "description": "Open a return for an authority, fill it in, make its document and record what was handed in. Whoever prepared one does not approve it.",
+                "description_ar": "فتح إقرار لجهة رسمية وتعبئته وإنشاء مستنده وتسجيل ما سُلِّم. ومن أعدّ إقراراً لا يعتمده."
+            },
+            {
+                "key": "tax.approve_returns",
+                "label": "Approve returns",
+                "label_ar": "اعتماد الإقرارات",
+                "description": "Approve a return somebody else prepared. Approving one sends nothing.",
+                "description_ar": "اعتماد إقرار أعدّه شخص آخر. والاعتماد لا يُرسل شيئاً."
+            },
+            {
+                "key": "tax.export",
+                "label": "Export tax information",
+                "label_ar": "تصدير المعلومات الضريبية",
+                "description": "Take tax out of here in a file: a report, a working paper, a return or a package that carries it. Needs the permission to export as well.",
+                "description_ar": "إخراج المعلومات الضريبية في ملف: تقرير أو ورقة عمل أو إقرار أو حزمة تتضمنها. ويحتاج أيضاً إلى صلاحية التصدير."
+            },
+            {
+                "key": "tax.approve_settings",
+                "label": "Approve changes to tax settings",
+                "label_ar": "اعتماد تغيير الإعدادات الضريبية",
+                "description": "Decide on a change to a registration or a tax setting that somebody else asked for. Only the owner holds it until the owner gives it.",
+                "description_ar": "البتّ في تغيير على تسجيل أو إعداد ضريبي طلبه شخص آخر. ولا يملكها إلا المالك حتى يمنحها."
+            }
+        ]
+    }
+}

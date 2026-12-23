@@ -207,7 +207,7 @@ class ReorderController extends Controller
         [$decision, $problems, $waits] = $answer;
 
         if ($problems !== []) {
-            return GateWords::refusal($problems, 'planning', $seen, $waits?->payload_digest);
+            return GateWords::refusal($problems, 'planning', $seen, $waits);
         }
 
         // Taking back what waited decides nothing: whatever stood before stands.

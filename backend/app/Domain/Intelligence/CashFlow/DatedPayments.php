@@ -29,7 +29,54 @@ final class DatedPayments
 
     public const UNDATED = 'undated';
 
+    /** How many times in a year something comes back that is paid every month, or every year. */
+    private const TIMES_A_YEAR = ['month' => 12, 'year' => 1];
+
     public function __construct(private readonly CurrencyConverter $converter) {}
+
+    /**
+     * The days inside the statement on which something is paid, and the day to show for it.
+     *
+     * Paid once, it has one day. Paid every month or year it has one for each time it comes back, in a
+     * shorter month on that month's last day, and what fell before the statement begins is left there.
+     *
+     * @return array{0: list<string>, 1: string|null} the day shown is the first inside, or the one it would fall on next
+     */
+    public static function days(?string $on, ?string $every, Horizon $horizon): array
+    {
+        if ($on === null) {
+            return [[], null];
+        }
+
+        $first = CarbonImmutable::parse($on)->startOfDay();
+        $inside = [];
+        $day = $first;
+
+        for ($times = 1; $day <= $horizon->to(); $times++) {
+            if ($day >= $horizon->from) {
+                $inside[] = $day->toDateString();
+            }
+
+            if ($every === null) {
+                break;
+            }
+
+            // From the first day and not from the last, which a short month may have moved.
+            $day = $every === 'month' ? $first->addMonthsNoOverflow($times) : $first->addYearsNoOverflow($times);
+        }
+
+        return [$inside, $inside[0] ?? $day->toDateString()];
+    }
+
+    /**
+     * What so many payments come to of something whose amount is for a year.
+     *
+     * Multiplied first and divided once, so that twelve months of it are the year again.
+     */
+    public static function inPart(Money $year, int $times, string $every): Money
+    {
+        return $year->multipliedBy($times)->dividedBy(self::TIMES_A_YEAR[$every]);
+    }
 
     public static function placement(?string $on, Horizon $horizon): string
     {

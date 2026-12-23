@@ -37,5 +37,6 @@ final class ApprovalWords
         'not_yours_to_take_back' => ['Only whoever gave this, or an owner, can take it back.', 'لا يسحب هذا إلا من منحه أو مالك المنشأة.'],
         'stays_as_it_was_given' => ['An approval of this kind is not taken back. What was done on it is corrected by a new act.', 'لا يُسحب اعتماد من هذا النوع، ويُصحَّح ما جرى بناءً عليه بإجراء جديد.'],
         'missing:reason' => ['Say why.', 'اذكر السبب.'],
+        'unknown:company' => ['There is no such company, or it is not yours to act for.', 'لا توجد شركة بهذا المعرّف، أو لا يحق لك التصرف باسمها.'],
     ];
 }

@@ -382,7 +382,7 @@ final class RelatedPartyReportsTest extends TestCase
         self::assertStringStartsWith("\u{2068}The margin is inside the range.\u{2069} \u{2068}النتيجة المختبَرة: \u{2066}6%\u{2069}.\u{2069}", $file['conclusion_ar']);
 
         foreach (['csv', 'json', 'xml'] as $format) {
-            $written = (string) Storage::disk((string) config('premier.exports.disk'))->get((string) $this->fileOf(LegalReports::TRANSFER_PRICING, format: $format)->file_path);
+            $written = (string) $this->fileOf(LegalReports::TRANSFER_PRICING, format: $format)->file()?->contents();
             self::assertStringContainsString('Goods with Synthetic Sister', $written);
             self::assertDoesNotMatchRegularExpression('/[\x{2066}-\x{2069}]/u', $written, $format);
         }
@@ -471,7 +471,7 @@ final class RelatedPartyReportsTest extends TestCase
     {
         $lines = array_map(
             static fn (string $line): array => str_getcsv($line, escape: ''),
-            explode("\n", trim((string) Storage::disk((string) config('premier.exports.disk'))->get((string) $file->file_path), "\u{FEFF}\n")),
+            explode("\n", trim((string) $file->file()?->contents(), "\u{FEFF}\n")),
         );
         $at = (int) array_key_first(array_filter($lines, static fn (array $line): bool => $line[0] === 'Company'));
 

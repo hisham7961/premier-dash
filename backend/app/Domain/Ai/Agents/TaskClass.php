@@ -39,6 +39,7 @@ final class TaskClass
         'the step of a review this was asked for' => 'خطوة المراجعة التي طُلب شرحها',
         'nothing in the question placed it' => 'لا شيء في السؤال يحدّد موضعه',
         'the specialist for this question needs a permission the reader does not hold' => 'المختص بهذا السؤال يحتاج صلاحية لا يملكها القارئ',
+        'no company from Odoo is in scope, and this specialist reads the records of a legal entity' => 'لا شركة من أودو ضمن النطاق، وهذا المختص يقرأ سجلات الكيان القانوني',
     ];
 
     public function __construct(
