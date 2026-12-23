@@ -1,8 +1,8 @@
 /// The rules of every place: what somebody is preparing and what it waits for, and what is on
 /// record, in force or not.
 ///
-/// They are read here and written at a computer: a rule is built out of conditions, texts and cases
-/// that have to be seen side by side, and no telephone has the room.
+/// A version is brought in here from a file. It is written on the page of its subject, and a rule a step
+/// at a time on a page of its own.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +20,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'bring_pack.dart';
 import 'compliance_pieces.dart' show FirstFew, LinkLine, RowTile, RowsCard;
 import 'jurisdiction_screen.dart' show RulesInForce;
 import 'law_pieces.dart';
@@ -28,6 +29,7 @@ import 'legal_page.dart';
 import 'paper_pieces.dart';
 import 'report_line.dart';
 import 'searched_list.dart' show bothOf;
+import 'source_pieces.dart' show SourceRights;
 
 class RulesScreen extends StatelessWidget {
   const RulesScreen({super.key, required this.auth, required this.filters});
@@ -176,6 +178,11 @@ class _Rules extends StatelessWidget {
     if (context.mounted) await SectionedPage.refresh(context);
   }
 
+  Future<void> _brought(BuildContext context, Object made) async {
+    if (made is! Json) return;
+    await _open(context, mapOf(made['pack'])['id'], version: mapOf(made['version'])['id']);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -200,7 +207,10 @@ class _Rules extends StatelessWidget {
           foot: [
             if (total > hand.length)
               ProseText(strings.plural('legal.law.moreInHand', total - hand.length), style: small),
-            ProseText(strings('legal.law.atADesk'), style: small),
+            if (desk.keepsSources)
+              ActRow([
+                RecordAct.asking(strings('legal.law.bringIn'), () => BringPack(desk: desk)),
+              ], done: (made) => _brought(context, made)),
           ],
         ),
         _OnRecord(

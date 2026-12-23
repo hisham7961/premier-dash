@@ -49,10 +49,7 @@ class Downloads {
     void Function(int written, int? total)? onProgress,
   }) async {
     final handle = await _api.openDownload(path);
-    final folder = Directory('${(await _directory()).path}/exports');
-    await folder.create(recursive: true);
-
-    final file = File('${folder.path}/${_safe(filename ?? handle.filename ?? '')}');
+    final file = await _file(filename ?? handle.filename ?? '');
     final sink = file.openWrite();
     var written = 0;
 
@@ -75,6 +72,18 @@ class Downloads {
     }
 
     return file;
+  }
+
+  /// Keeps [content], which the app has already, as a file named [filename]. It lies with what was
+  /// fetched and is cleared with it.
+  Future<File> keep(String content, String filename) async =>
+      (await _file(filename)).writeAsString(content, flush: true);
+
+  Future<File> _file(String name) async {
+    final folder = Directory('${(await _directory()).path}/exports');
+    await folder.create(recursive: true);
+
+    return File('${folder.path}/${_safe(name)}');
   }
 
   /// Removes every file fetched so far. Called when the session ends: an export is a
