@@ -14,6 +14,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\SpokenValidator;
 use App\Models\InventoryThreshold;
 use App\Models\Scopes\CompanyScope;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -194,8 +195,29 @@ final class ThresholdController extends Controller
         ]);
 
         $this->assertWidthCanCarry($data, $threshold);
+        $this->assertTheOwnerSetsItForAll($data, $threshold, $request->user());
 
         return $data;
+    }
+
+    /**
+     * Refuse a rule for every company to whoever is not the owner.
+     *
+     * Such a rule says what counts as low in companies its author was never given, in another Odoo
+     * account too. The owner alone may change one or take it away, so making one, or letting one of a
+     * company's own go wide, is the owner's as well. The row is read as it will be afterwards.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function assertTheOwnerSetsItForAll(array $data, ?InventoryThreshold $threshold, User $by): void
+    {
+        $company = array_key_exists('company_id', $data) ? $data['company_id'] : $threshold?->company_id;
+
+        throw_if($company === null && ! $by->is_owner, new RefusedInBoth(
+            'A rule that names no company applies to every company, so only the owner can set one. '
+                .'Choose the company this rule is for.',
+            'القاعدة التي لا تُحدَّد لها شركة تسري على كل الشركات، فلا يضعها إلا المالك. اختر الشركة التي تخصها هذه القاعدة.',
+        ));
     }
 
     /**
@@ -300,10 +322,11 @@ final class ThresholdController extends Controller
 
     private function authoriseScope(InventoryThreshold $threshold): void
     {
-        // A company-specific rule may only be touched by someone who can see that company. A
-        // platform-wide rule affects companies the caller may not see, so it stays with the owner.
+        // A company-specific rule may only be touched by someone who can see that company, and to
+        // anybody else it is a number nobody has: the list never told them of it. A platform-wide rule
+        // affects companies the caller may not see, so it stays with the owner.
         if ($threshold->company_id !== null) {
-            abort_unless($this->companies->allows($threshold->company_id), 403);
+            abort_unless($this->companies->allows($threshold->company_id), 404);
 
             return;
         }

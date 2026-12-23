@@ -196,6 +196,54 @@ final class ThresholdPolicyApiTest extends TestCase
     }
 
     #[Test]
+    public function a_rule_for_every_company_is_set_only_by_the_owner(): void
+    {
+        // It would say what counts as low in companies the manager was never given, and the manager could
+        // neither change it afterwards nor take it away.
+        $own = $this->rule(['company_id' => $this->companyId, 'low_stock_qty' => '10']);
+        $manager = $this->manager();
+
+        foreach ([[], ['company_id' => null], ['product_id' => $this->productId]] as $width) {
+            $this->actingAs($manager)
+                ->postJson($this->url(), $width + ['low_stock_qty' => '600'])
+                ->assertStatus(422)
+                ->assertJsonPath('message', 'A rule that names no company applies to every company, so only the owner can set one. Choose the company this rule is for.');
+        }
+
+        $this->actingAs($manager)->patchJson($this->url($own), ['company_id' => null])->assertStatus(422);
+        $this->assertSame([$this->companyId], DB::table('inventory_thresholds')->pluck('company_id')->all());
+
+        // One of a company's own they go on changing, and need not name the company again.
+        $this->actingAs($manager)->patchJson($this->url($own), ['low_stock_qty' => '20'])->assertOk();
+
+        $owner = $this->userWith([], [$this->companyId], isOwner: true);
+        $this->actingAs($owner)
+            ->postJson($this->url(), ['low_stock_qty' => '600'])
+            ->assertCreated()
+            ->assertJsonPath('data.scope', 'all companies');
+        $this->actingAs($owner)->patchJson($this->url($own), ['company_id' => null])->assertOk();
+        $this->assertSame([null, null], DB::table('inventory_thresholds')->pluck('company_id')->all());
+    }
+
+    #[Test]
+    public function a_rule_of_a_company_they_were_not_given_is_answered_like_a_number_nobody_has(): void
+    {
+        $theirs = $this->rule(['company_id' => $this->otherCompanyId, 'low_stock_qty' => '10']);
+        $manager = $this->manager();
+
+        foreach (['patchJson', 'deleteJson'] as $act) {
+            [$there, $nowhere] = array_map(fn (int $number): array => $this->actingAs($manager)
+                ->{$act}($this->url($number), ['low_stock_qty' => '1'])
+                ->assertNotFound()
+                ->json(), [$theirs, 999999]);
+
+            $this->assertSame($nowhere, $there, "the answer to {$act} tells that another company has a rule");
+        }
+
+        $this->assertSame('10.000000', DB::table('inventory_thresholds')->find($theirs)->low_stock_qty);
+    }
+
+    #[Test]
     public function a_coverage_ceiling_below_its_floor_is_refused(): void
     {
         $this->actingAs($this->manager())
