@@ -58,7 +58,7 @@ final class AmountsInText
         $last = null;
 
         foreach ($figures[1] as [$figure, $at]) {
-            $money = self::moneyAt($line, $figure, $at, $home === null ? null : mb_strtoupper($home));
+            $money = self::isAPart($line->text, $at, strlen($figure)) ? null : self::moneyAt($line, $figure, $at, $home === null ? null : mb_strtoupper($home));
 
             if ($money === null) {
                 continue;
@@ -74,6 +74,13 @@ final class AmountsInText
         }
 
         return $found;
+    }
+
+    /** Whether a figure that could not be read stands right beside this one, which may then be half of a longer one. */
+    private static function isAPart(string $folded, int $at, int $length): bool
+    {
+        return str_ends_with(rtrim(substr($folded, 0, $at)), DocumentText::LEFT_OUT)
+            || str_starts_with(ltrim(substr($folded, $at + $length)), DocumentText::LEFT_OUT);
     }
 
     /** @return array{amount: string, currency: string, at: int, length: int, sure: bool}|null */

@@ -169,6 +169,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxesAbroadController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLatenessController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLiabilityController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxPlaceFigureController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxReconciliationController;
@@ -229,6 +230,7 @@ use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
 use App\Http\Middleware\CapabilityIsOn;
+use App\Http\Middleware\ProofIsOpenToWhoeverNamesIt;
 use App\Http\Support\Consolidation\GroupAccess;
 use App\Http\Support\Consolidation\RunFile;
 use Illuminate\Support\Facades\Route;
@@ -1368,10 +1370,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | a silent revocation dressed up as a reorganisation.
         |
         | Which part of the centre each address belongs to is in `CapabilityRegister`, and a part that is
-        | turned off answers here, before anything below is asked.
+        | turned off answers here, before anything below is asked. A paper or a letter named in a form is
+        | looked at next: one its sender could not open is read as one that is not there.
         */
         Route::prefix('legal')->name('legal.')
-            ->middleware(['permission:legal.view', CapabilityIsOn::class])
+            ->middleware(['permission:legal.view', CapabilityIsOn::class, ProofIsOpenToWhoeverNamesIt::class])
             ->group(function (): void {
 
                 // The vocabulary a client needs before it can offer a form: which fact keys exist,
@@ -3485,6 +3488,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('adjustment')
                     ->middleware('permission:tax.prepare_calculations')
                     ->name('tax-adjustments.destroy');
+                // What was earned, sold, paid or owned in one of the places that tax the same profit.
+                Route::post('entities/{entity}/tax-place-figures', [LegalTaxPlaceFigureController::class, 'store'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:tax.prepare_calculations')
+                    ->name('entities.tax-place-figures.store');
+                Route::delete('tax-place-figures/{figure}', [LegalTaxPlaceFigureController::class, 'destroy'])
+                    ->whereNumber('figure')
+                    ->middleware('permission:tax.prepare_calculations')
+                    ->name('tax-place-figures.destroy');
 
                 /*
                  * §11's continuous financial audit, walked through history.
@@ -3927,7 +3939,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{layout}/approval', [FilingLayoutController::class, 'requestApproval'])
                             ->whereNumber('layout')->name('approval.request');
                         Route::post('{layout}/files', [FilingLayoutController::class, 'upload'])
-                            ->whereNumber('layout')->name('files.store');
+                            ->middleware('scanned')->whereNumber('layout')->name('files.store');
                         Route::delete('{layout}/files/{schema}', [FilingLayoutController::class, 'removeUpload'])
                             ->whereNumber('layout')->whereNumber('schema')->name('files.destroy');
                     });
@@ -3952,7 +3964,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{taxonomy}/approval', [FilingTaxonomyController::class, 'requestApproval'])
                             ->whereNumber('taxonomy')->name('approval.request');
                         Route::post('{taxonomy}/parts', [FilingTaxonomyController::class, 'upload'])
-                            ->whereNumber('taxonomy')->name('parts.store');
+                            ->middleware('scanned')->whereNumber('taxonomy')->name('parts.store');
                         Route::delete('{taxonomy}/parts/{part}', [FilingTaxonomyController::class, 'removeUpload'])
                             ->whereNumber('taxonomy')->whereNumber('part')->name('parts.destroy');
                         Route::put('{taxonomy}/mappings', [FilingTaxonomyController::class, 'map'])

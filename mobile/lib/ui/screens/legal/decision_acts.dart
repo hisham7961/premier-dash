@@ -192,6 +192,7 @@ extension DecisionActs on RecordForms {
               'requirement_basis',
               strings('legal.decision.proof.basis'),
               hint: strings('legal.decision.proof.basisHint'),
+              required: true,
               when: answered('requirement', const {'not_required'}),
             ),
             paper(strings),
