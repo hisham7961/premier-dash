@@ -61,7 +61,7 @@ class ClosingDocumentController extends Controller
 
         if ($document === null) {
             // The bytes arrived and the binding did not, so they go. Nothing would point at them.
-            $file->delete();
+            $file->letGo();
 
             return $this->refused($problems);
         }

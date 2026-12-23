@@ -13755,6 +13755,14 @@ export default {
                 platform_error: {
                     state_moved: 'Error report handled',
                 },
+                files: {
+                    set_aside: 'File set aside after a malware scan',
+                    refused_at_the_door: 'File turned away at a malware scan',
+                    set_aside_kept: 'File from a malware scan kept shut',
+                    set_aside_destroyed: 'File from a malware scan destroyed',
+                    scanner_silent: 'Malware scanner stopped answering',
+                    scanner_answers: 'Malware scanner answering again',
+                },
                 platform_files: {
                     sealed: 'Older stored files encrypted',
                 },

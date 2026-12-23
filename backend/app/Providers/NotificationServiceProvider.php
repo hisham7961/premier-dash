@@ -30,6 +30,7 @@ use App\Domain\Notifications\Detectors\LargePaymentDetector;
 use App\Domain\Notifications\Detectors\LegalNoticeDetector;
 use App\Domain\Notifications\Detectors\LegalWorkDetector;
 use App\Domain\Notifications\Detectors\LowStockDetector;
+use App\Domain\Notifications\Detectors\MalwareScanDetector;
 use App\Domain\Notifications\Detectors\OverdueInvoiceDetector;
 use App\Domain\Notifications\Detectors\ProductPaperExpiryDetector;
 use App\Domain\Notifications\Detectors\SecurityEventDetector;
@@ -91,6 +92,7 @@ class NotificationServiceProvider extends ServiceProvider
             ...[
                 new SyncFailingDetector,
                 new SecurityEventDetector,
+                new MalwareScanDetector,
                 new LegalWorkDetector(static fn ($now): array => $app->make(WorkWatch::class)->inTrouble($now)),
                 new LargeOrderDetector,
                 new LargePaymentDetector,

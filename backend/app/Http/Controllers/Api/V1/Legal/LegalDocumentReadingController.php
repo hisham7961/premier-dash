@@ -46,6 +46,7 @@ final class LegalDocumentReadingController extends Controller
             $attachment === null => ['integrity:no_original'],
             $attachment->isQuarantined() => ['quarantined:file'],
             $attachment->path === null => ['integrity:bytes_discarded'],
+            $attachment->awaitsAScan() => ['waiting:scan'],
             default => [],
         };
 
