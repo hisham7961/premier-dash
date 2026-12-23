@@ -5,11 +5,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../testing/openPage.mjs';
 import { legalChoices, legalEntities } from '../testing/legal.mjs';
+import { roundList } from '../testing/legalWork.mjs';
 
 /** The store, as a page that follows it left it. */
 async function placesOf(choices, look) {
     const inbox = { data: [], meta: { counts: { total: 0, overdue: 0, today: 0, week: 0, by_kind: {} }, kinds: [], total: 0 } };
-    const page = await openPage('/legal/inbox', { answers: { '/legal/entities': legalEntities(), '/legal/inbox': inbox, '/legal/choices/view': choices } });
+    const page = await openPage('/legal/inbox', { answers: { '/legal/entities': legalEntities(), '/legal/inbox': inbox, '/legal/standing-tasks': roundList(), '/legal/choices/view': choices } });
     const { useLegalPlaceStore } = await import('./legalPlaces.js');
     const { useFilterStore } = await import('./filters.js');
 

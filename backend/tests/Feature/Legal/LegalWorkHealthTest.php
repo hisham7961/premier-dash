@@ -67,6 +67,23 @@ final class LegalWorkHealthTest extends TestCase
         self::assertSame([1, []], [$outward['tries'], $outward['backoff']]);
     }
 
+    /** What did not answer a moment ago does not answer now either, and work that tries at once wears out its tries. */
+    #[Test]
+    public function no_work_of_the_platform_tries_again_at_once(): void
+    {
+        $atOnce = [];
+
+        foreach (Finder::create()->files()->in(app_path('Jobs'))->name('*.php')->depth(0) as $file) {
+            $says = (new \ReflectionClass('App\\Jobs\\'.$file->getBasename('.php')))->getDefaultProperties();
+
+            if (($says['tries'] ?? 0) !== 1 && in_array($says['backoff'] ?? null, [null, 0, []], true)) {
+                $atOnce[] = $file->getBasename('.php');
+            }
+        }
+
+        self::assertSame([], $atOnce, 'Say in `$backoff` how long it waits.');
+    }
+
     #[Test]
     public function work_that_gave_up_is_counted_and_told_once_a_day_without_a_word_of_what_it_was_about(): void
     {
@@ -131,7 +148,7 @@ final class LegalWorkHealthTest extends TestCase
     {
         $this->callAs($this->userWith([Permissions::LEGAL_VIEW]), 'GET', '/api/v1/admin/legal-work')->assertForbidden();
 
-        $seen = $this->callAs($this->userWith([Permissions::ADMIN_VIEW_ERRORS]), 'GET', '/api/v1/admin/legal-work')->assertOk()->assertJsonCount(11, 'data');
+        $seen = $this->callAs($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_ERRORS]), 'GET', '/api/v1/admin/legal-work')->assertOk()->assertJsonCount(11, 'data');
 
         // What belongs to legal entities is not counted for somebody who may not open the legal centre.
         foreach ($seen->json('data') as $subject) {

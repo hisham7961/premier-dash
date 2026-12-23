@@ -86,7 +86,7 @@ final class PublishedExchangeRatesTest extends TestCase
             ->assertJsonPath('data.state.code', LegalExchangeRateList::PROPOSED)
             ->assertJsonPath('data.rates.0.said.en', '100 USD = 30.75 KWD from 1 February 2026 to 28 February 2026')
             ->assertJsonPath('data.source_locator', 'Table 2')
-            ->assertJsonPath('data.recorded_by.name', $this->owner->name)
+            ->assertJsonPath('data.recorded_by', $this->owner->name)
             ->json('data.id');
 
         // Recorded is not in use.
@@ -223,7 +223,7 @@ final class PublishedExchangeRatesTest extends TestCase
     public function a_place_takes_the_rates_of_the_place_it_belongs_to_until_it_has_its_own(): void
     {
         $union = Jurisdiction::query()->create([
-            'code' => 'ZB', 'level' => 'economic_bloc', 'name' => 'Fixture Union', 'name_ar' => 'Fixture Union', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+            'code' => 'ZB', 'country_code' => 'ZB', 'level' => 'economic_bloc', 'name' => 'Fixture Union', 'name_ar' => 'Fixture Union', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
         ]);
         $this->home->update(['parent_id' => $union->id]);
         $this->soldInDollarsAndInDinars();

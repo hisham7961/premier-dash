@@ -11,7 +11,7 @@ const drawn = {};
 Object.assign(globalThis, {
     window: { location: { search: '' }, matchMedia: () => device, addEventListener() {} },
     localStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) },
-    document: { documentElement: { setAttribute: (name, value) => { drawn[name] = value; }, style: {} } },
+    document: { documentElement: { setAttribute: (name, value) => { drawn[name] = value; }, style: {} }, createElement: () => ({}) },
 });
 
 const { createPinia, setActivePinia } = await import('pinia');

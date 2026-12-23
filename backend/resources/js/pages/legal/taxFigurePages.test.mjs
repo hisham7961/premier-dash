@@ -129,8 +129,8 @@ test('a tax is read line by line, with the records and the rule behind each line
     await read(WORKINGS, workings(), {}, (page) => {
         const text = page.text();
         assert.match(text, /What it comes to\s+38\.500\s*KWD/);
-        assert.match(text, /Line\s+Charged on\s+Rate\s+Tax/);
-        assert.match(text, /Category: Devices\s*900\.000 KWD at 5% by rule vat\.standard, version 7\. 3 records read\.\s+900\.000\s+5%\s+45\.000/);
+        assert.match(text, /Line\s+Charged on\s+Tax/);
+        assert.match(text, /Category: Devices\s*900\.000 KWD at 5% by rule vat\.standard, version 7\. 3 records read\.\s+900\.000\s+45\.000\s+Rate\s+5%/);
         assert.match(text, /Category: Nutrition\s*Two approved rates cover these sales\.\s+60\.000\s+Not available/);
         assert.match(text, /Each line is rounded once, at the end, to 3 places\./);
         assert.match(text, /Fixture pack, version 2026\.01\s+Tax on sales \(example\)/);

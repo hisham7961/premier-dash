@@ -70,7 +70,8 @@ trait HandlesLetters
      */
     private function letterArrives(?string $paper = null, array $fields = [], ?User $by = null): array
     {
-        $file = $this->file($paper ?? $this->noticePaper(), 'letter-'.uniqid().'.pdf', ['classification' => 'government_correspondence'], $by);
+        // One form stands for several letters here, and the second copy of a file is kept only when that is said.
+        $file = $this->file($paper ?? $this->noticePaper(), 'letter-'.uniqid().'.pdf', ['classification' => 'government_correspondence', 'allow_duplicate' => true], $by);
 
         return $this->letterRecorded(['legal_document_id' => $file['id']] + $fields, $by);
     }

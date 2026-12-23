@@ -62,8 +62,8 @@ class Desk {
   String entityName(Strings strings) => legalEntityName(strings, entity);
 
   /// Who work of one [kind] about this entity can be given to.
-  Future<List<Json>> holders(String kind, {Object? company}) =>
-      LegalChoices(auth.api).holders(kind, entity: entityId, company: company);
+  Future<List<Json>> holders(String kind, {Object? company, Object? letter}) =>
+      LegalChoices(auth.api).holders(kind, entity: entityId, company: company, letter: letter);
 
   bool _can(String permission) => auth.user?.can(permission) ?? false;
 

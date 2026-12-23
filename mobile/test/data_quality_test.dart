@@ -205,7 +205,7 @@ Set<String> _engineEvidenceKeys() {
   // `further_pairs`, `document_months_checked`, `book_to_reporting_pairs_checked` — is named
   // in both tables and is still required here.
   //
-  // `tax`, `place`, `when`, `because`, `first`, `second` and `count` are the words `TaxInAgreement`
+  // `tax`, `place`, `when`, `because`, `first`, `second`, `count` and `most` are the words `TaxInAgreement`
   // fills a sentence in with before it leaves the server. Its evidence is named and required too.
   return keys..removeAll(const [
     'en',
@@ -224,6 +224,7 @@ Set<String> _engineEvidenceKeys() {
     'first',
     'second',
     'count',
+    'most',
   ]);
 }
 
@@ -549,7 +550,7 @@ void main() {
     testWidgets('moves between the four groups and keeps them apart', (tester) async {
       await open(tester);
 
-      expect(find.text('Confirmed ${_n('5')}'), findsOneWidget);
+      expect(find.text('${_n('Confirmed')} ${_n('5')}'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Which conditions to show'));
       await settle(tester);
@@ -563,7 +564,7 @@ void main() {
       await tester.tap(find.text('Show these'));
       await settle(tester);
 
-      expect(find.text('Unknown ${_n('2')}'), findsOneWidget);
+      expect(find.text('${_n('Unknown')} ${_n('2')}'), findsOneWidget);
       expect(
         find.textContaining('Synchronisation completeness could not be checked'),
         findsOneWidget,
@@ -942,7 +943,7 @@ void main() {
 
       expect(find.text('جودة البيانات'), findsWidgets);
       expect(find.text('حالات تحتاج انتباهاً'), findsOneWidget);
-      expect(find.text('مؤكدة ${_n('5')}'), findsOneWidget);
+      expect(find.text('${_n('مؤكدة')} ${_n('5')}'), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.text('حالات تحتاج انتباهاً'))),
         TextDirection.rtl,

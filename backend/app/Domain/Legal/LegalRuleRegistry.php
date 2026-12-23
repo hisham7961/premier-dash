@@ -422,45 +422,47 @@ final class LegalRuleRegistry
      */
     public function reviseVersion(LegalRuleVersion $version, array $attributes): array
     {
-        if ($version->isReadable()) {
-            return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
-        }
-
-        $version->loadMissing(['rule', 'packVersion']);
-        $rule = $version->rule;
-        $packVersion = $version->packVersion;
-
-        if ($rule === null || $packVersion === null) {
-            return [null, ['pack_version_belongs_to_another_pack']];
-        }
-
-        $problems = $this->versionProblemsWith($rule, $packVersion, $attributes, $version);
-
-        if ($problems !== []) {
-            return [null, $problems];
-        }
-
-        $written = ['status' => LegalRuleVersion::DRAFT, 'reviewed_by' => null, 'reviewed_at' => null];
-
-        foreach (['expression', 'inputs', 'outcome', 'cases', 'supersedes_id'] as $field) {
-            if (array_key_exists($field, $attributes)) {
-                $written[$field] = $attributes[$field];
+        return $this->held($version, function (LegalRuleVersion $version) use ($attributes): array {
+            if ($version->isReadable()) {
+                return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
             }
-        }
 
-        foreach (['version_label', 'effective_from', 'effective_to', 'review_note'] as $field) {
-            if (array_key_exists($field, $attributes)) {
-                $written[$field] = $this->textOrNull($attributes[$field]);
+            $version->loadMissing(['rule', 'packVersion']);
+            $rule = $version->rule;
+            $packVersion = $version->packVersion;
+
+            if ($rule === null || $packVersion === null) {
+                return [null, ['pack_version_belongs_to_another_pack']];
             }
-        }
 
-        if (isset($written['expression'])) {
-            $written['expression_digest'] = RuleExpression::digest($written['expression']);
-        }
+            $problems = $this->versionProblemsWith($rule, $packVersion, $attributes, $version);
 
-        $version->forceFill($written)->save();
+            if ($problems !== []) {
+                return [null, $problems];
+            }
 
-        return [$version->fresh(), []];
+            $written = ['status' => LegalRuleVersion::DRAFT, 'reviewed_by' => null, 'reviewed_at' => null];
+
+            foreach (['expression', 'inputs', 'outcome', 'cases', 'supersedes_id'] as $field) {
+                if (array_key_exists($field, $attributes)) {
+                    $written[$field] = $attributes[$field];
+                }
+            }
+
+            foreach (['version_label', 'effective_from', 'effective_to', 'review_note'] as $field) {
+                if (array_key_exists($field, $attributes)) {
+                    $written[$field] = $this->textOrNull($attributes[$field]);
+                }
+            }
+
+            if (isset($written['expression'])) {
+                $written['expression_digest'] = RuleExpression::digest($written['expression']);
+            }
+
+            $version->forceFill($written)->save();
+
+            return [$version->fresh(), []];
+        });
     }
 
     /**
@@ -586,73 +588,81 @@ final class LegalRuleRegistry
      */
     public function markVersion(LegalRuleVersion $version, string $status, User $by, ?string $note = null): array
     {
-        $reachable = [
-            LegalRuleVersion::RESEARCHED,
-            LegalRuleVersion::DRAFT,
-            LegalRuleVersion::VERIFIED,
-            LegalRuleVersion::REVIEWED,
-            LegalRuleVersion::UNAVAILABLE,
-            LegalRuleVersion::UNSUPPORTED,
-        ];
+        return $this->held($version, function (LegalRuleVersion $version) use ($status, $by, $note): array {
+            $reachable = [
+                LegalRuleVersion::RESEARCHED,
+                LegalRuleVersion::DRAFT,
+                LegalRuleVersion::VERIFIED,
+                LegalRuleVersion::REVIEWED,
+                LegalRuleVersion::UNAVAILABLE,
+                LegalRuleVersion::UNSUPPORTED,
+            ];
 
-        if (! in_array($status, $reachable, true)) {
-            return [null, ['not_reachable_without_an_approval:'.$status]];
-        }
+            if (! in_array($status, $reachable, true)) {
+                return [null, ['not_reachable_without_an_approval:'.$status]];
+            }
 
-        if ($version->isActive()) {
-            return [null, ['already_active']];
-        }
+            if ($version->isActive()) {
+                return [null, ['already_active']];
+            }
 
-        if ($version->isReadable()) {
-            // It still decides the periods it governed. Taken back to a draft it would leave them
-            // with no law at all, and every return filed under it with nothing behind it.
-            return [null, ['what_was_in_force_stays_as_it_was']];
-        }
+            if ($version->isReadable()) {
+                // It still decides the periods it governed. Taken back to a draft it would leave them
+                // with no law at all, and every return filed under it with nothing behind it.
+                return [null, ['what_was_in_force_stays_as_it_was']];
+            }
 
-        $version->forceFill([
-            'status' => $status,
-            'status_note' => $note,
-            'reviewed_by' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
-                ? $by->id
-                : $version->reviewed_by,
-            'reviewed_at' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
-                ? now()
-                : $version->reviewed_at,
-        ])->save();
+            $version->forceFill([
+                'status' => $status,
+                'status_note' => $note,
+                'reviewed_by' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
+                    ? $by->id
+                    : $version->reviewed_by,
+                'reviewed_at' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
+                    ? now()
+                    : $version->reviewed_at,
+            ])->save();
 
-        return [$version->fresh(), []];
+            return [$version->fresh(), []];
+        });
     }
 
     /**
      * Set the cases a version has to pass, while it is not yet in force.
      *
      * All of them at once, as they are read: a case changed on its own would leave a reader guessing
-     * which of the others it was meant to stand beside.
+     * which of the others it was meant to stand beside. Other cases than those it was checked with
+     * send it back to be checked, as another wording does.
      *
      * @param  list<array<string, mixed>>  $cases
      * @return array{0: ?LegalRuleVersion, 1: list<string>}
      */
     public function setCases(LegalRuleVersion $version, array $cases): array
     {
-        if ($version->isReadable()) {
-            return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
-        }
+        return $this->held($version, function (LegalRuleVersion $version) use ($cases): array {
+            if ($version->isReadable()) {
+                return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
+            }
 
-        $problems = RuleCases::problemsWith(
-            $cases,
-            (string) $version->loadMissing('rule')->rule?->kind,
-            $version->expression,
-            is_array($version->inputs) ? $version->inputs : [],
-            is_array($version->outcome) ? $version->outcome : [],
-        );
+            $problems = RuleCases::problemsWith(
+                $cases,
+                (string) $version->loadMissing('rule')->rule?->kind,
+                $version->expression,
+                is_array($version->inputs) ? $version->inputs : [],
+                is_array($version->outcome) ? $version->outcome : [],
+            );
 
-        if ($problems !== []) {
-            return [null, $problems];
-        }
+            if ($problems !== []) {
+                return [null, $problems];
+            }
 
-        $version->forceFill(['cases' => array_values($cases)])->save();
+            $cases = array_values($cases);
+            $changed = RuleExpression::digest($cases) !== RuleExpression::digest($version->cases ?? []);
+            $version->forceFill(['cases' => $cases]);
+            $changed ? self::askForAnotherReview($version) : $version->save();
 
-        return [$version->fresh(), []];
+            return [$version->fresh(), []];
+        });
     }
 
     // -------------------------------------------------------------- citations
@@ -661,41 +671,45 @@ final class LegalRuleRegistry
      * Cite a text this version rests on.
      *
      * Refused on an active version: the citation is part of what a reviewer approved, and
-     * `legal_rule_versions_active_is_frozen` does not cover this table, so the check is here.
+     * `legal_rule_versions_active_is_frozen` does not cover this table, so the check is here. For the
+     * same reason a version that was checked without this text is checked again with it.
      *
      * @return array{0: ?LegalRuleVersionSource, 1: list<string>}
      */
     public function cite(LegalRuleVersion $version, int $sourceVersionId, ?string $article = null): array
     {
-        if ($version->isReadable()) {
-            return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
-        }
+        return $this->held($version, function (LegalRuleVersion $version) use ($sourceVersionId, $article): array {
+            if ($version->isReadable()) {
+                return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
+            }
 
-        $text = LegalSourceVersion::query()->whereKey($sourceVersionId)->first();
+            $text = LegalSourceVersion::query()->whereKey($sourceVersionId)->first();
 
-        if ($text === null) {
-            return [null, ['unknown:legal_source_version_id']];
-        }
+            if ($text === null) {
+                return [null, ['unknown:legal_source_version_id']];
+            }
 
-        $already = LegalRuleVersionSource::query()
-            ->where('legal_rule_version_id', $version->id)
-            ->where('legal_source_version_id', $sourceVersionId)
-            ->exists();
+            $already = LegalRuleVersionSource::query()
+                ->where('legal_rule_version_id', $version->id)
+                ->where('legal_source_version_id', $sourceVersionId)
+                ->exists();
 
-        if ($already) {
-            // The unique pair refuses it in the database too; this is so the answer is a problem key
-            // rather than a 500 with a constraint name in it.
-            return [null, ['already_cited']];
-        }
+            if ($already) {
+                // The unique pair refuses it in the database too; this is so the answer is a problem key
+                // rather than a 500 with a constraint name in it.
+                return [null, ['already_cited']];
+            }
 
-        /** @var LegalRuleVersionSource $citation */
-        $citation = LegalRuleVersionSource::query()->create([
-            'legal_rule_version_id' => $version->id,
-            'legal_source_version_id' => $sourceVersionId,
-            'article_note' => $this->textOrNull($article),
-        ]);
+            /** @var LegalRuleVersionSource $citation */
+            $citation = LegalRuleVersionSource::query()->create([
+                'legal_rule_version_id' => $version->id,
+                'legal_source_version_id' => $sourceVersionId,
+                'article_note' => $this->textOrNull($article),
+            ]);
+            self::askForAnotherReview($version);
 
-        return [$citation, []];
+            return [$citation, []];
+        });
     }
 
     /**
@@ -705,19 +719,27 @@ final class LegalRuleRegistry
      */
     public function uncite(LegalRuleVersion $version, int $sourceVersionId): array
     {
-        if ($version->isReadable()) {
-            // Removing the evidence from under a rule a figure was computed from is the retroactive
-            // rewriting §30 forbids, whatever the reason, and a rule since replaced has the figures
-            // of its own periods resting on it.
-            return [false, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
-        }
+        return $this->held($version, function (LegalRuleVersion $version) use ($sourceVersionId): array {
+            if ($version->isReadable()) {
+                // Removing the evidence from under a rule a figure was computed from is the retroactive
+                // rewriting §30 forbids, whatever the reason, and a rule since replaced has the figures
+                // of its own periods resting on it.
+                return [false, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
+            }
 
-        $removed = LegalRuleVersionSource::query()
-            ->where('legal_rule_version_id', $version->id)
-            ->where('legal_source_version_id', $sourceVersionId)
-            ->delete();
+            $removed = LegalRuleVersionSource::query()
+                ->where('legal_rule_version_id', $version->id)
+                ->where('legal_source_version_id', $sourceVersionId)
+                ->delete();
 
-        return $removed > 0 ? [true, []] : [false, ['unknown:legal_source_version_id']];
+            if ($removed === 0) {
+                return [false, ['unknown:legal_source_version_id']];
+            }
+
+            self::askForAnotherReview($version);
+
+            return [true, []];
+        });
     }
 
     // ------------------------------------------------------------- activation
@@ -871,25 +893,25 @@ final class LegalRuleRegistry
      */
     public function activate(LegalRuleVersion $version, User $by, int $approvalId): array
     {
-        $problems = $this->activationProblemsWith($version);
+        return $this->held($version, function (LegalRuleVersion $version) use ($by, $approvalId): array {
+            // Everything is asked of the row as it stands under its lock: what was looked at before
+            // it was held may be another wording than the one that would go in force.
+            $problems = $this->activationProblemsWith($version);
 
-        if ($problems !== []) {
-            return [null, $problems];
-        }
+            if ($problems !== []) {
+                return [null, $problems];
+            }
 
-        $live = LegalRuleVersion::query()
-            ->where('legal_rule_id', $version->legal_rule_id)
-            ->where('status', LegalRuleVersion::ACTIVE)
-            ->whereKeyNot($version->id)
-            ->first();
+            $live = LegalRuleVersion::query()
+                ->where('legal_rule_id', $version->legal_rule_id)
+                ->where('status', LegalRuleVersion::ACTIVE)
+                ->whereKeyNot($version->id)
+                ->lockForUpdate()
+                ->first();
 
-        if ($live !== null && (int) ($version->supersedes_id ?? 0) !== (int) $live->id) {
-            return [null, ['another_version_is_live_and_this_does_not_supersede_it']];
-        }
-
-        return DB::transaction(function () use ($version, $by, $approvalId, $live): array {
-            // Held while the approval is spent, so that nothing about it moves in between.
-            LegalRuleVersion::query()->whereKey($version->id)->lockForUpdate()->first(['id']);
+            if ($live !== null && (int) ($version->supersedes_id ?? 0) !== (int) $live->id) {
+                return [null, ['another_version_is_live_and_this_does_not_supersede_it']];
+            }
 
             [$consumed, $approvalProblems] = $this->approvals->consume(
                 ApprovalOperation::RULE_ACTIVATE,
@@ -918,6 +940,39 @@ final class LegalRuleRegistry
 
             return [$version->fresh(), []];
         });
+    }
+
+    /**
+     * Do something to a version on its own row, read again under its lock.
+     *
+     * Whoever changes a version and whoever puts it in force wait for one another here, so that what
+     * goes in force is what was checked and approved, down to its cases and the texts it cites.
+     *
+     * @template T
+     *
+     * @param  callable(LegalRuleVersion): T  $do
+     * @return T
+     */
+    private function held(LegalRuleVersion $version, callable $do): mixed
+    {
+        return DB::transaction(static function () use ($version, $do): mixed {
+            $row = LegalRuleVersion::query()->whereKey($version->id)->lockForUpdate()->firstOrFail();
+            $answer = $do($row);
+            // The caller's copy says what the row says, whatever it said before.
+            $version->setRawAttributes($row->getAttributes(), true);
+
+            return $answer;
+        });
+    }
+
+    /** What was checked was the version with the cases and the texts it had, so it is read again. */
+    private static function askForAnotherReview(LegalRuleVersion $version): void
+    {
+        if (in_array($version->status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)) {
+            $version->forceFill(['status' => LegalRuleVersion::DRAFT, 'reviewed_by' => null, 'reviewed_at' => null]);
+        }
+
+        $version->save();
     }
 
     // ------------------------------------------------------------ simulation

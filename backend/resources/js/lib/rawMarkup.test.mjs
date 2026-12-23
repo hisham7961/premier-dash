@@ -1,20 +1,14 @@
 /*
  * Where this client inserts markup rather than text, and nowhere else.
  *
- * `SECURITY.md` states, without qualification, that "there is no `v-html` in the dashboard".
- * There is one — `SettingsPage.vue`, the two-factor enrolment QR — and two components carry
- * comments saying there must never be one. Nothing in the codebase or in CI contradicted the
- * document, so the claim and the tree had drifted apart silently.
+ * `SECURITY.md` states, without qualification, that "there is no `v-html` in the dashboard". For a
+ * while there was one, the picture an authenticator app reads, and nothing in the codebase or in CI
+ * contradicted the document. That picture is drawn as an image now (`QrPicture.vue`), so nothing in
+ * it can run, and the sentence is true as it stands.
  *
- * No XSS today: the single occurrence renders an SVG the server composes itself from the
- * enrolment URI, with no attacker-controlled text in it. The cost is the next engineer who
- * trusts the categorical claim and adds a second `v-html` over Odoo-sourced text — a partner
- * name is attacker-controlled if a hostile record reaches the ERP — with nothing to stop
- * them.
- *
- * This turns the claim into something enforced rather than asserted: an allow-list holding
- * exactly the occurrences that have been reviewed, each with the reason it is safe. Adding
- * one fails this test until somebody writes down why.
+ * This keeps it true: an allow-list holding exactly the occurrences that have been reviewed, each
+ * with the reason it is safe, and none at present. A partner's name is attacker-controlled if a
+ * hostile record reaches the ERP, so adding one fails this test until somebody writes down why.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,16 +20,7 @@ import { readdirSync, readFileSync } from 'node:fs';
  * Reviewed means somebody established that no attacker-controlled text can reach it. A new
  * entry here is a security review, not a formality.
  */
-const ALLOWED = [
-    {
-        file: 'SettingsPage.vue',
-        match: 'v-html="enrolment.qr_svg"',
-        why: 'The QR for two-factor enrolment. `TwoFactorSetupController::qrSvg()` composes the '
-            + 'SVG itself from the enrolment URI — a scheme, the issuer and a base32 secret, all '
-            + 'generated server-side — so no field of it is reader- or Odoo-supplied, and no '
-            + 'script element is ever emitted.',
-    },
-];
+const ALLOWED = [];
 
 const RAW = /\bv-html\b|\binnerHTML\b|\bdangerouslySetInnerHTML\b|\binsertAdjacentHTML\b/;
 
@@ -89,11 +74,8 @@ test('every allowance says why, at length', () => {
     }
 });
 
-test('the count is one, so the document can say so exactly', () => {
-    /*
-     * `SECURITY.md:135` is being corrected from "there is no `v-html` in the dashboard" to a
-     * sentence that names this one and why it is safe. If the count moves, the document is
-     * wrong again and somebody has to decide what it should say.
-     */
-    assert.equal(ALLOWED.length, 1);
+test('the document says how many there are', () => {
+    // If the count moves, the sentence is wrong and somebody has to decide what it should say.
+    assert.equal(ALLOWED.length, 0);
+    assert.match(readFileSync(new URL('../../../../SECURITY.md', import.meta.url), 'utf8'), /there is no `v-html` in the dashboard/);
 });

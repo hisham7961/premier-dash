@@ -29,7 +29,7 @@ Widget handOverSheet(
   load: () async => [
     for (final person in await LegalChoices(
       auth.api,
-    ).holders('$kind', entity: entity, company: company))
+    ).holders('$kind', entity: entity, company: company, task: task))
       if (person['id'] != holder) person,
   ],
   builder: (_, people) {

@@ -588,17 +588,15 @@ final class CorrespondenceThread
      */
     public function reaches(LegalCorrespondence $letter): bool
     {
-        $letter->loadMissing('document.attachment');
-
-        return ($letter->company_id === null && $letter->document?->attachment === null)
-            || $letter->stillReachedBy($this->companies->grantedIds());
+        return $letter->loadMissing('document.attachment')->stillReachedBy($this->companies->grantedIds());
     }
 
     /**
-     * Which of some approvals are about a letter this reader has lost.
+     * Which of some approvals are about a letter this reader has lost: to send it, or to take up the work of
+     * answering it, which is what the month's review asks for.
      *
      * An approval is kept under the legal person, and a legal person can have several companies. So
-     * one that carries a letter's words has to be asked about the letter's company as well.
+     * one that is about a letter has to be asked about the letter's company as well.
      *
      * @param  iterable<Approval>  $approvals
      * @return list<int> the ids of the approvals
@@ -606,7 +604,8 @@ final class CorrespondenceThread
     public function withheldAmong(iterable $approvals): array
     {
         $about = collect($approvals)
-            ->where('operation', ApprovalOperation::CORRESPONDENCE_SEND)
+            ->filter(static fn (Approval $approval): bool => $approval->operation === ApprovalOperation::CORRESPONDENCE_SEND
+                || $approval->subject_type === LegalCorrespondence::class)
             ->mapWithKeys(static fn (Approval $approval): array => [(int) $approval->id => (int) $approval->subject_id]);
 
         if ($about->isEmpty()) {

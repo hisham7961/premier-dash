@@ -442,6 +442,9 @@ void main() {
           '/legal/entities': (Asked _) => legalEntities([companyOf(), if (isThere) fresh]),
           '/legal/entities/2': {'data': fresh},
           '/legal/entities/2/facts': {'data': <Json>[]},
+          '/legal/entities/2/form-of-company': const {
+            'data': {'asks': <Json>[], 'offered': <Json>[], 'unsettled': <Json>[]},
+          },
           '/legal/entities/2/onboarding': {
             'data': _entered(const {}, {
               'entity': {'id': 2, ...called('Third Trading')},
@@ -788,7 +791,7 @@ void main() {
         company: {'company_links': <Json>[]},
       );
       // What its papers write in English, and the code of a currency.
-      expect(_inEnglish(part), {'First Trading Company W.L.L.', 'W.L.L.', 'EXAMPLE-1', 'KWD'});
+      expect(_inEnglish(part), {'First Trading Company W.L.L.', 'EXAMPLE-1', 'KWD'});
       expect(part.driftingFigures(), isEmpty);
 
       await part.tap('1. هوية الشركة');

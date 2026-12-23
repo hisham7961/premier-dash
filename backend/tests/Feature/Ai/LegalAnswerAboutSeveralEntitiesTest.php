@@ -7,6 +7,7 @@ namespace Tests\Feature\Ai;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Answer\Answers;
+use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
@@ -83,7 +84,7 @@ final class LegalAnswerAboutSeveralEntitiesTest extends TestCase
         $registry = app(ToolRegistry::class);
         $lookups = array_diff(array_filter($registry->keys(), static fn (string $key): bool => str_starts_with($key, 'legal_')), self::ABOUT_NOBODY_OR_ONE);
         // Each takes of these what it declares.
-        $asked = ['from' => '2026-01-01', 'to' => '2026-06-30'];
+        $asked = ['from' => '2026-01-01', 'to' => '2026-06-30', 'purpose' => (string) array_key_first(app(AdvisorPackOffer::class)->purposes())];
         self::assertContains('legal_standing', $lookups);
 
         $refused = $this->scopeOf($this->reader(mayCombine: false));

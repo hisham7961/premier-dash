@@ -28,11 +28,12 @@ final class WorkAbout
     public static function of(Model $record, User $reader): array
     {
         $about = Task::query()->forSubject($record)->withSubjectNamed()->with(self::PEOPLE);
-        $withheld = Task::kindsWithheldFrom($reader);
+        $rows = self::soonest($about->clone()->live())->get()
+            ->concat($about->clone()->where('state', Task::DONE)->orderByDesc('completed_at')->limit(self::FINISHED)->get());
+        $closed = WorkIsAbout::to($reader)->closedAmong($rows);
 
-        return self::soonest($about->clone()->live())->get()
-            ->concat($about->clone()->where('state', Task::DONE)->orderByDesc('completed_at')->limit(self::FINISHED)->get())
-            ->map(static fn (Task $task): array => self::row($task, $reader, $withheld))
+        return $rows
+            ->map(static fn (Task $task): array => self::row($task, $reader, isset($closed[(int) $task->id])))
             ->values()->all();
     }
 
@@ -50,12 +51,13 @@ final class WorkAbout
             return [];
         }
 
-        $withheld = Task::kindsWithheldFrom($reader);
-
-        return self::soonest(Task::query()->live()->where('subject_type', $first->getMorphClass())->whereIn('subject_id', $records->modelKeys()))
+        $rows = self::soonest(Task::query()->live()->where('subject_type', $first->getMorphClass())->whereIn('subject_id', $records->modelKeys()))
             ->withSubjectNamed()->with(self::PEOPLE)->get()
-            ->unique('subject_id')
-            ->mapWithKeys(static fn (Task $task): array => [(int) $task->subject_id => self::row($task, $reader, $withheld)])
+            ->unique('subject_id');
+        $closed = WorkIsAbout::to($reader)->closedAmong($rows);
+
+        return $rows
+            ->mapWithKeys(static fn (Task $task): array => [(int) $task->subject_id => self::row($task, $reader, isset($closed[(int) $task->id]))])
             ->all();
     }
 
@@ -69,14 +71,11 @@ final class WorkAbout
     }
 
     /**
-     * @param  list<string>  $wordsWithheld  the kinds this reader is not told the words of
+     * @param  bool  $withheld  this reader is not told its words: {@see WorkIsAbout}
      * @return array<string, mixed>
      */
-    private static function row(Task $task, User $reader, array $wordsWithheld): array
+    private static function row(Task $task, User $reader, bool $withheld): array
     {
-        // Some work says who a dispute is with, whose bill it is about or who was hurt.
-        $withheld = in_array((string) $task->kind, $wordsWithheld, true);
-
         return [
             'id' => (int) $task->id,
             'what' => Worded::of('task_kind', (string) $task->kind),

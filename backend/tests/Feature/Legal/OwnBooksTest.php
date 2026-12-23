@@ -51,7 +51,7 @@ final class OwnBooksTest extends TestCase
         [, $this->company] = $this->seedCompanies();
         $this->entity = $this->entityOf(null, ['name' => 'Example Consulting']);
         $this->second = $this->entityOf(null, ['name' => 'Example Components']);
-        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->entity, $this->second);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::READS_OWN_BOOKS], $this->entity, $this->second);
     }
 
     #[Test]
@@ -207,13 +207,25 @@ final class OwnBooksTest extends TestCase
             DB::transaction(fn () => DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $import)->update(['legal_entity_id' => $this->second->id]));
             $this->fail('entries were moved to another company');
         } catch (QueryException $refusal) {
-            $this->assertStringContainsString('legal_accounting_entries_import_foreign', $refusal->getMessage());
+            $this->assertStringContainsString('stays as it was booked', $refusal->getMessage());
         }
 
         // A file of one company is not there under the address of another.
         $this->actingAs($this->clerk)->getJson($this->entityUrl($this->second, 'books/'.$import))->assertNotFound();
         $this->actingAs($this->clerk)->postJson($this->entityUrl($this->second, 'books/'.$import.'/close'), ['reason' => 'x'])->assertNotFound();
         $this->actingAs($this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $this->second))->getJson($this->entityUrl($this->entity, 'books'))->assertNotFound();
+
+        // Nor is an entry written for one company out of the file of another.
+        $row = (array) DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $import)->orderBy('id')->first();
+
+        try {
+            DB::transaction(fn () => DB::table('legal_accounting_entries')->insert(
+                ['legal_entity_id' => $this->second->id, 'line' => 9_999, 'digest' => hash('sha256', 'a line of its own')] + array_diff_key($row, ['id' => true]),
+            ));
+            $this->fail('an entry of one company came out of the file of another');
+        } catch (QueryException $refusal) {
+            $this->assertStringContainsString('legal_accounting_entries_import_foreign', $refusal->getMessage());
+        }
     }
 
     #[Test]
@@ -250,7 +262,11 @@ final class OwnBooksTest extends TestCase
 
         $this->booksAreKeptIn($this->entity);
         $source = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books'))->json('meta.source');
-        $this->assertSame(['Example ledger', 'import'], [$source['label'], $source['kind']['key']]);
+        // That it is on record is enough to go on. With whom the books are is told to whoever may read it on the company's page.
+        $this->assertSame([null, null, true], [$source['label'], $source['kind'], $source['masked']]);
+        $told = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::FINANCE_VIEW], $this->entity);
+        $source = $this->actingAs($told)->getJson($this->entityUrl($this->entity, 'books'))->assertOk()->json('meta.source');
+        $this->assertSame(['Example ledger', 'import', false], [$source['label'], $source['kind']['key'], $source['masked']]);
         $this->actingAs($this->clerk)->postJson($accept)->assertOk();
     }
 

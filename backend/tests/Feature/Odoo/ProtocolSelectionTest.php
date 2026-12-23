@@ -214,6 +214,10 @@ final class ProtocolSelectionTest extends TestCase
                 return Http::response('', 303, ['Location' => '/web/login']);
             }
 
+            if ($path !== '/jsonrpc') {
+                return Http::response('<html>Not Found</html>', 404);
+            }
+
             $body = $request->data();
 
             return Http::response([
@@ -285,6 +289,10 @@ final class ProtocolSelectionTest extends TestCase
 
             if (str_starts_with($path, '/json/2/')) {
                 return Http::response('', 303, ['Location' => '/web/login']);
+            }
+
+            if ($path !== '/jsonrpc') {
+                return Http::response('<html>Not Found</html>', 404);
             }
 
             $body = $request->data();

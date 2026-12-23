@@ -153,6 +153,14 @@ class _Client extends http.BaseClient {
                 'data': {
                   ...(queue['data'] as List).first as Map<String, dynamic>,
                   'payload': withheld ? null : {'rate': '5', 'unit': 'percent'},
+                  'summary': [
+                    if (!withheld)
+                      {
+                        'label': {'en': 'What it states', 'ar': 'ما تنصّ عليه'},
+                        'kind': 'words',
+                        'text': {'en': 'A rate of 5%', 'ar': 'نسبة 5%'},
+                      },
+                  ],
                   'payload_withheld_because': withheld
                       ? 'the_operation_is_decided_by_somebody_else'
                       : null,
@@ -305,9 +313,16 @@ void main() {
 
       // The digest check only means anything if the decider saw what they are deciding.
       expect(find.text('What is being decided'), findsOneWidget);
-      expect(hasText(tester, 'rate: 5'), isTrue);
+      expect(hasText(tester, 'What it states'), isTrue);
+      expect(hasText(tester, 'A rate of 5%'), isTrue);
       expect(find.text('Approve'), findsOneWidget);
       expect(find.text('Refuse'), findsOneWidget);
+
+      // And what is signed, name by name, one press away.
+      expect(find.textContaining('rate: 5'), findsNothing);
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('rate: 5'), findsWidgets);
     });
 
     testWidgets('its history says in words why an attempt was turned down', (tester) async {

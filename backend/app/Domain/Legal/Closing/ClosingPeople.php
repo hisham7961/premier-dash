@@ -150,8 +150,7 @@ final class ClosingPeople
     /** @return array{code: string, en: string, ar: string}|null */
     private function whyNot(string $part, ClosingPeriod $period, ?int $first, User $reader): ?array
     {
-        $holds = CompanyAuthority::holdsAt($reader, self::PERMISSION[$part], $period->book())
-            || ($part === ClosingDuties::REVIEW && (int) $period->reviewer_id === (int) $reader->id);
+        $holds = CompanyAuthority::holdsAt($reader, self::PERMISSION[$part], $period->book());
 
         $code = match (true) {
             // Whoever has the first signature is told that before being told about their role.
@@ -219,7 +218,7 @@ final class ClosingPeople
     {
         return User::query()
             ->withTrashed()
-            ->whereKey($period->preparers())
+            ->whereKey(ClosingDuties::whoPrepared($period))
             ->orderBy('name')
             ->get(['id', 'name'])
             ->map(static fn (User $person): array => ['name' => (string) $person->name, 'at' => null, 'qualification' => null])

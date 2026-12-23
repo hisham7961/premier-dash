@@ -68,7 +68,7 @@ test('once somebody else would have to agree, the page says so and not when the 
     const gone = said('takes_two_people_now', 'Since the recovery was opened, this account has come to need a second person.', 'أصبح هذا الحساب يحتاج إلى موافقة شخص ثانٍ.');
     const issued = (over = {}) => recovery({
         state: said('issued', 'Link given out', 'أُعطي الرابط'), digest: null,
-        link: { made: 1, at_most: 5, expires_at: '2099-01-01T10:00:00Z' },
+        link: { made: 1, at_most: 5, expires_at: '2099-01-01T10:00:00Z' }, usable_from: '2026-12-22T08:00:00Z',
         may: { make_link: true, withdraw: true, answer: false, agree: false },
         no_longer_good_because: null, ...over,
     });

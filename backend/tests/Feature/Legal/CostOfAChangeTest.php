@@ -496,7 +496,10 @@ final class CostOfAChangeTest extends TestCase
         $figure = $this->actingAs($this->userWith($onTax, [(int) $this->company->id]))
             ->getJson("/api/v1/legal/packs/{$draft->packVersion->country_pack_id}/versions/{$draft->country_pack_version_id}/impact?entities={$this->entity->id}")
             ->assertOk()->json('data.moved.0.figure');
-        self::assertSame([[], [], Unavailable::NOT_PERMITTED], [$figure['taxes'], $figure['rules'], $figure['without_an_amount'][0]['why']['code']]);
+        // The pack that is drafted has the upper band alone, so the lower one is said to end beside it.
+        self::assertSame([[], [], Unavailable::NOT_PERMITTED], [
+            $figure['taxes'], $figure['rules'], collect($figure['without_an_amount'])->firstWhere('rule_key', 'profit.upper')['why']['code'],
+        ]);
     }
 
     /**
@@ -505,6 +508,10 @@ final class CostOfAChangeTest extends TestCase
      */
     private function cost(array $changes, ?User $reader = null): array
     {
+        // The rules were put in force by somebody else, whose scope is still the one in hand.
+        $this->contextFor($reader ?? $this->owner);
+        app(LegalEntityContext::class)->resolve($reader ?? $this->owner);
+
         return app(ImpactFigure::class)->ofChanges($changes, $this->entity->fresh(), self::FROM, self::TO, $reader ?? $this->owner, ['None.', 'لا شيء.']);
     }
 

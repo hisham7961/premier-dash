@@ -100,7 +100,8 @@ final class AccountSetupJourneyTest extends TestCase
         // And nothing on the page gets round it.
         $this->postJson("/api/v1/admin/odoo/$id/provider", ['provider' => 'json2', 'acknowledge_demo_data_replaced' => true])->assertOk();
         $this->patchJson("/api/v1/admin/odoo/$id", ['is_active' => true])->assertOk();
-        Bus::fake();
+        // The start of a reading alone: what a test asks about the user of the key still runs.
+        Bus::fake([RunOdooSyncCycle::class]);
         $this->postJson('/api/v1/admin/sync/run', ['connection_id' => $id, 'mode' => 'initial', 'confirm' => true])
             ->assertStatus(422)->assertJsonPath('blocked_by_step', 'read_only_verified');
         Bus::assertNothingDispatched();
@@ -114,7 +115,7 @@ final class AccountSetupJourneyTest extends TestCase
     /** @param  array<string, mixed>  $as */
     #[Test]
     #[DataProvider('refusals')]
-    public function a_refusal_names_the_setting_that_is_wrong(array $as, Closure $answer, string $kind, ?string $setting): void
+    public function a_refusal_names_the_setting_that_is_wrong(array $as, Closure $answer, string $kind, ?string $setting, string $next = 'connection_tested'): void
     {
         $id = $this->anAccountWithAKey();
         OdooConnection::query()->whereKey($id)->update(['max_retries' => 0, ...$as]);
@@ -128,10 +129,10 @@ final class AccountSetupJourneyTest extends TestCase
         self::assertNotSame('', (string) $answered->json('message_ar'));
         self::assertStringNotContainsString(self::KEY, (string) $answered->getContent());
         self::assertSame('failing', OdooConnection::query()->findOrFail($id)->health_state);
-        self::assertSame('connection_tested', $this->next($id));
+        self::assertSame($next, $this->next($id));
     }
 
-    /** @return iterable<string, array{array<string, mixed>, Closure, string, ?string}> */
+    /** @return iterable<string, array{0: array<string, mixed>, 1: Closure, 2: string, 3: ?string, 4?: string}> */
     public static function refusals(): iterable
     {
         $to = static fn (string $where): Closure => static fn (): mixed => Http::response('', 303, ['Location' => $where]);
@@ -150,7 +151,8 @@ final class AccountSetupJourneyTest extends TestCase
         yield 'a page in front of Odoo' => [[], $page, 'server_unavailable', null];
         yield 'an Odoo that has no JSON-2' => [[], static fn (HttpRequest $request): mixed => str_ends_with($request->url(), '/web/webclient/version_info')
             ? Http::response(['jsonrpc' => '2.0', 'id' => 1, 'result' => ['server_version' => '17.0', 'server_version_info' => [17, 0, 0, 'final', 0, ''], 'server_serie' => '17.0']])
-            : Http::response('<html>Not Found</html>', 404), 'protocol_not_there', null];
+            // What such an Odoo has instead signs in with a login, and that is asked for next.
+            : Http::response('<html>Not Found</html>', 404), 'protocol_not_there', null, 'credential'];
 
         yield 'JSON-RPC, no database of that name' => [$rpc, $says(['error' => ['code' => 200, 'message' => 'Odoo Server Error', 'data' => ['name' => 'psycopg2.OperationalError', 'message' => "FATAL:  database \"nowhere\" does not exist\n"]]]), 'database_unknown', 'database_name'];
         yield 'JSON-RPC, a refused sign-in' => [$rpc, $says(['result' => false]), 'auth', 'credential'];

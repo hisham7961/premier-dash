@@ -286,15 +286,16 @@ final class Inbox
      */
     private function tasks(User $reader, Builder $which): array
     {
-        $kept = Task::kindsWithheldFrom($reader);
         $items = [];
         $tasks = $which->withSubjectNamed()->with(['assigner:id,name', 'assignee:id,name,is_active,deleted_at', 'completer:id,name'])->get();
         $this->readElsewhere($reader, $tasks);
+        $closed = WorkIsAbout::to($reader)->closedAmong($tasks);
 
         foreach ($tasks as $task) {
-            // Some work says who a dispute is with, whose bill it is about or who was hurt. It still has
+            // Some work says who a dispute is with, whose bill it is about or who was hurt, and some what stands
+            // in a record that is closed to this reader. It still has
             // to be done, so it is listed with its words withheld and not left out.
-            $withheld = in_array($task->kind, $kept, true);
+            $withheld = isset($closed[(int) $task->id]);
             $target = $task->target_on?->toDateString();
             $statutory = $task->statutoryDueOn();
             $duty = $task->subject instanceof LegalObligation ? $task->subject : null;

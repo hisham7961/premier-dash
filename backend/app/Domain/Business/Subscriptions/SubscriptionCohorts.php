@@ -447,9 +447,9 @@ final class SubscriptionCohorts
         return [
             'from' => $from,
             'to' => $to,
-            'days_observed' => self::daysAnyConnectionRan($connections->map(intval(...))->all(), $from, $to),
+            'days_observed' => self::daysAnyConnectionRan($connections->map(static fn (int|string $id): int => (int) $id)->all(), $from, $to),
             'span_days' => $span,
-            'gap_days' => max(0, $span - self::daysAnyConnectionRan($connections->map(intval(...))->all(), $from, $to)),
+            'gap_days' => max(0, $span - self::daysAnyConnectionRan($connections->map(static fn (int|string $id): int => (int) $id)->all(), $from, $to)),
             'subscriptions_last_seen' => array_sum(array_column($records, 'subscriptions_last_seen')),
         ];
     }

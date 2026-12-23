@@ -224,7 +224,7 @@ final class ProfitTaxByPlaceTest extends TestCase
         // It might owe nothing, and nobody can say so yet. That is not a tax of 480.
         $open = $this->worked()->line(Tax::CHARGE)->amount;
         self::assertSame(Unavailable::RULES_DO_NOT_SETTLE_IT, $open->reason);
-        self::assertStringContainsString('profit.small', (string) $open->detail);
+        self::assertStringContainsString($this->ruleNamed('profit.small'), (string) $open->detail);
 
         $this->headcount(3);
         $charge = $this->worked()->line(Tax::CHARGE);

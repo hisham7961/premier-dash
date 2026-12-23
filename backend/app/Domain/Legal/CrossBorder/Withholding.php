@@ -149,6 +149,8 @@ final readonly class Withholding
                 ...$before,
                 'treaty' => $article instanceof TaxTreatyRate ? 'no_lower_rate' : 'no_rate_for_this_payment',
                 'treaty_version_id' => (int) $version->id,
+                // The treaty stands although it lowers no rate, and so does what it says about paying twice.
+                'residence_relief' => self::namedBy($version),
                 ...self::relieved($case, $before, $versions, $version),
             ]);
         }

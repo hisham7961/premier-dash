@@ -129,14 +129,14 @@ final readonly class ProductClasses
             $until?->update(['ended_by_id' => (int) $class->id]);
             $file->unsetRelation('classifications');
 
+            // Which class and not its words: whoever reads the trail need not be a reader of the file, and
+            // no class ever leaves the file it stands in.
             $this->audit->log($wrong === null ? 'legal.product_classified' : 'legal.product_class_put_right', $class, context: array_filter([
                 'product_compliance_profile_id' => (int) $file->id,
-                'scheme' => $scheme,
-                'code' => $code,
                 'legal_source_version_id' => (int) $source,
                 'effective_from' => $from,
                 'effective_to' => $to,
-                'was' => ($wrong ?? $until)?->only(['id', 'scheme', 'code']),
+                'was_classification_id' => ($wrong ?? $until)?->id,
             ], static fn (mixed $value): bool => $value !== null), actor: $by, companyId: (int) $file->company_id);
 
             return [$class, []];

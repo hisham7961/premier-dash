@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Monitoring\SourceHealth;
+use App\Domain\Legal\Outward\OutwardRequests;
 use App\Domain\Legal\Products\ProductRequests;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\RequestedRecords;
@@ -20,6 +22,7 @@ use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\Company;
 use App\Models\ConsolidationGroup;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalEntity;
 use App\Models\LegalSource;
 use App\Models\Scopes\ApprovalScope;
@@ -58,7 +61,11 @@ final class WaitingNotices
     /** @var EloquentCollection<int, User>|null everybody who signs in */
     private ?EloquentCollection $people = null;
 
-    public function __construct(private readonly ApprovalGate $gate, private readonly ProductRequests $products) {}
+    public function __construct(
+        private readonly ApprovalGate $gate,
+        private readonly ProductRequests $products,
+        private readonly OutwardRequests $outside,
+    ) {}
 
     /** @return list<Candidate> the requests about this entity, or about none and no company either */
     public function decisions(?LegalEntity $entity): array
@@ -72,12 +79,17 @@ final class WaitingNotices
                 static fn ($q) => $q->where('scope_kind', Approval::SCOPE_LEGAL_ENTITY)->where('legal_entity_id', $entity?->id),
             )
             ->orderBy('id')->get();
-        // One about a product is for whoever reaches the company that keeps it, and not for the whole entity.
-        $companies = $this->products->companiesOf($requests);
+        // One about a product or a return is for whoever reaches the company it is of, and not for the whole entity.
+        $companies = $this->products->companiesOf($requests) + $this->outside->companiesOf($requests);
+        // And one about a letter, or about papers that would go out, for whoever reaches what came under several.
+        $papers = $this->outside->cameUnder($requests);
+        $aboutLetters = $requests->where('subject_type', LegalCorrespondence::class)->pluck('subject_id', 'id');
+        $letters = LegalCorrespondence::query()->with('paperAsFiled')->findMany($aboutLetters->unique()->values()->all())->keyBy('id');
 
         return $requests
             ->map(fn (Approval $request): Candidate => $this->decision(
                 NotificationTypes::LEGAL_APPROVAL_PENDING, $request, $whose, keptBy: $companies[(int) $request->id] ?? null,
+                filedUnder: $letters->get((int) $aboutLetters->get($request->id))?->filedUnder() ?? $papers[(int) $request->id] ?? [],
             ))
             ->all();
     }
@@ -208,8 +220,9 @@ final class WaitingNotices
      * @param  ?string  $page  where it is decided, if that is a page of the business
      * @param  list<int>  $needsCompanies
      * @param  ?int  $keptBy  the company that keeps what it is about, where the request itself names only the entity
+     * @param  list<int>  $filedUnder  what the letter or the papers it is about came under
      */
-    private function decision(string $type, Approval $request, ?array $whose, ?string $page = null, array $needsCompanies = [], ?int $keptBy = null): Candidate
+    private function decision(string $type, Approval $request, ?array $whose, ?string $page = null, array $needsCompanies = [], ?int $keptBy = null, array $filedUnder = []): Candidate
     {
         $operation = (string) $request->operation;
         $company = $keptBy ?? ($request->company_id === null ? null : (int) $request->company_id);
@@ -224,7 +237,8 @@ final class WaitingNotices
             $locale,
         );
         $theirs = $this->people()->filter(fn (User $person): bool => $this->gate->mayAnswer($person, $request)
-            && ($page === null || self::opensItsPage($person, $request) === $onItsPage));
+            && ($page === null || self::opensItsPage($person, $request) === $onItsPage)
+            && LegalEntityContext::keptFrom($person, (int) $request->legal_entity_id, $filedUnder) === []);
 
         return new Candidate(
             type: $type,

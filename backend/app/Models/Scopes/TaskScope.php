@@ -6,6 +6,7 @@ namespace App\Models\Scopes;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Models\LegalCorrespondence;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,9 @@ use Illuminate\Database\Eloquent\Scope;
  *   holds it. Every task M3b creates is one of these, because an obligation is. Some of it names one of
  *   the entity's companies besides, such as a turn of work set for that company: that is visible only to
  *   a reader who may open the company too, because an entity is reached by holding any of its companies.
+ *   And what there is to do about a letter says what the letter says, so it is for whoever still reaches
+ *   the letter ({@see LegalCorrespondence::stillReachedBy()}). That is asked of the letter each time: its
+ *   company is corrected after work on it was opened, and its paper may have come under several.
  *
  * ## Why the nullable scope columns are safe here
  *
@@ -38,7 +42,8 @@ use Illuminate\Database\Eloquent\Scope;
  *
  * Inside `CompanyContext::runOver()` nobody is signed in, so nobody was granted a company, and the
  * companies are the ones the pass was given. Without that the reminders of a day read no work of a
- * company at all, and whoever holds it was never reminded of its day.
+ * company at all, and whoever holds it was never reminded of its day. It reads the letters of the entity
+ * whatever they came under, and so the work on them. Whoever it then tells is asked whether they reach it.
  *
  * ## It fails closed per branch
  *
@@ -70,8 +75,9 @@ final class TaskScope implements Scope
         // to do does not go away when they turn to another company, and the board is one board.
         $companyIds = $companies->answersOnNobodysBehalf() ? $companies->ids() : $companies->grantedIds();
         $entityIds = app(LegalEntityContext::class)->ids();
+        $asksOfLetters = ! $companies->answersOnNobodysBehalf();
 
-        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds): void {
+        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $asksOfLetters): void {
             $outer->where($table.'.scope_kind', '=', Task::SCOPE_GLOBAL);
 
             if ($companyIds !== []) {
@@ -82,11 +88,15 @@ final class TaskScope implements Scope
             }
 
             if ($entityIds !== []) {
-                $outer->orWhere(function (Builder $inner) use ($table, $companyIds, $entityIds): void {
+                $outer->orWhere(function (Builder $inner) use ($table, $companyIds, $entityIds, $asksOfLetters): void {
                     $inner->where($table.'.scope_kind', '=', Task::SCOPE_LEGAL_ENTITY)
                         ->whereIn($table.'.legal_entity_id', $entityIds)
                         ->where(static fn (Builder $either): Builder => $either
-                            ->whereNull($table.'.company_id')->orWhereIn($table.'.company_id', $companyIds));
+                            ->whereNull($table.'.company_id')->orWhereIn($table.'.company_id', $companyIds))
+                        ->when($asksOfLetters, static fn (Builder $theirs): Builder => $theirs->where(static fn (Builder $either): Builder => $either
+                            ->whereNull($table.'.subject_type')
+                            ->orWhere($table.'.subject_type', '!=', (new LegalCorrespondence)->getMorphClass())
+                            ->orWhereIn($table.'.subject_id', LegalCorrespondence::query()->stillReachedWith($companyIds)->select('legal_correspondence.id'))));
                 });
             }
         });

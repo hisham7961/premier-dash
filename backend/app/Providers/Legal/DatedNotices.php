@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\CalendarView;
@@ -19,6 +20,7 @@ use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Support\PeriodName;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 
 /**
@@ -32,7 +34,8 @@ use Carbon\CarbonImmutable;
  * A title that can name a person or another company is never repeated here: a notice is kept, and the
  * permission that guards the title is asked on the page it opens. Nor is that of a paper marked
  * privileged, whose day is told only to those who may read it, nor that of one filed under one of
- * several companies: whoever reaches the entity through another of them is told of the day too.
+ * several companies: whoever reaches the entity through another of them is told of the day too. Work is
+ * told to one person, who has to reach what it is about.
  */
 final class DatedNotices
 {
@@ -163,12 +166,13 @@ final class DatedNotices
         $again = $passed && $step !== LeadTime::PASSED;
         $isWork = $entry->standing === DateStanding::OURS;
 
-        if ($step === null || $told[$passed ? 1 : 0] !== $type || ($isWork && $entry->holderId === null)) {
+        if ($step === null || $told[$passed ? 1 : 0] !== $type || ($isWork && ! self::isStillTheirs($entity, $entry))) {
             return null;
         }
 
         $companies = EntityBooks::verifiedCompanies($entity);
-        $isForAll = $entry->filedUnder === [] || (count($companies) === 1 && array_diff($entry->filedUnder, $companies) === []);
+        // Whoever holds the work reaches what it came under, or they would not be told of it.
+        $isForAll = $isWork || $entry->filedUnder === [] || (count($companies) === 1 && array_diff($entry->filedUnder, $companies) === []);
         $matter = 'legal_date:'.$entry->key().':'.$entry->on;
         $afterwards = $matter.':'.LeadTime::PASSED;
 
@@ -211,6 +215,18 @@ final class DatedNotices
             firstTo: $again && $entry->holderId !== null ? [$entry->holderId] : [],
             followsUp: $left < -self::LATE_FOR,
         );
+    }
+
+    /** Whether somebody has this work and still reaches every company that what it is about came under. */
+    private static function isStillTheirs(LegalEntity $entity, CalendarEntry $entry): bool
+    {
+        if ($entry->holderId === null || $entry->filedUnder === []) {
+            return $entry->holderId !== null;
+        }
+
+        $holder = User::query()->find($entry->holderId);
+
+        return $holder !== null && LegalEntityContext::keptFrom($holder, (int) $entity->id, $entry->filedUnder) === [];
     }
 
     /** What nobody has to do anything about any more is not asked about a second time. */

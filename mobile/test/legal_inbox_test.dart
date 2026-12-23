@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/ui/screens/legal/inbox_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/market_pieces.dart' show WaysOn;
 
 import 'layout_fit.dart';
 import 'legal_duties.dart';
@@ -209,6 +210,14 @@ Map<String, String> _asked(LegalScreen page, [String path = _inbox]) => {
     if (!key.startsWith('companies')) key: value,
 };
 
+/// The arrows of the work itself, and not those of the ways on at the foot of the page.
+Finder _waysIn() => find.byElementPredicate(
+  (element) =>
+      element.widget is Icon &&
+      (element.widget as Icon).icon == Icons.chevron_right_rounded &&
+      element.findAncestorWidgetOfExactType<WaysOn>() == null,
+);
+
 void main() {
   testWidgets('what waits is listed by when, the late first, and says what is asked and by whom', (
     tester,
@@ -295,7 +304,7 @@ void main() {
     expect(page.lines, contains('Start'));
     expect(page.lines, isNot(contains('Finish')));
     expect(page.times('Start'), 1);
-    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(3));
+    expect(_waysIn(), findsNWidgets(3));
   });
 
   testWidgets(
@@ -310,7 +319,7 @@ void main() {
 
       expect(page.says('Title withheld, because it can name somebody'), isTrue);
       expect(page.lines, contains('Start'));
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      expect(_waysIn(), findsNothing);
     },
   );
 

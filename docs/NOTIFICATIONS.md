@@ -185,7 +185,8 @@ more than a year ago and was never told of stays in its register: an installatio
 its backlog.
 
 Whoever is given a duty, a task, a risk or a case, or is asked to step in, is told within the hour
-(`legal_work_given`), with the day it is wanted by. Of a risk or a case the notice says only that there
+(`legal_work_given`), by whom and by which day it is wanted. Work that the legal officer opened comes
+from the officer, and not from whoever let it work. Of a risk or a case the notice says only that there
 is one, because what it is about can name anybody. Taking on the notice of a request to step in answers
 the request.
 

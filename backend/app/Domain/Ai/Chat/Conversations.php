@@ -358,7 +358,8 @@ final class Conversations
             ->whereKeyNot($exclude->getKey())
             ->whereIn('state', [AiMessage::ANSWERED])
             ->whereNotNull('content')
-            ->orderByDesc('id')
+            // In place of the order the relation has, which would take the first turns and not the last.
+            ->reorder('id', 'desc')
             ->limit(self::CONTEXT_TURNS * 2)
             ->get()
             // The same authorisation the read path applies, applied here too. Withholding a

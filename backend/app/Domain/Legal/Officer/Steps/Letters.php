@@ -16,7 +16,8 @@ use App\Models\LegalOfficerItem;
 /**
  * A first version of the answer to each letter nobody has begun to answer, put together from the file.
  *
- * It is a draft for a person to work on. Nothing here asks for it to go out.
+ * It is a draft for a person to work on. Nothing here asks for it to go out. A letter that whoever let
+ * the officer work could not open is not among them.
  */
 final class Letters implements OfficerStep
 {
@@ -44,7 +45,7 @@ final class Letters implements OfficerStep
 
     public function take(OfficerTurn $turn): void
     {
-        $letters = LegalCorrespondence::query()
+        $letters = LegalCorrespondence::query()->openToWhoeverAsks()
             ->unanswered()
             ->where('legal_entity_id', '=', $turn->entity->id)
             ->orderBy('id')

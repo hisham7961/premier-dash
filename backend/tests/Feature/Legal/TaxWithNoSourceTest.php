@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\HoldsReceipts;
 use Tests\Support\KeepsBooks;
 use Tests\Support\RunsATaxLedger;
 use Tests\TestCase;
@@ -32,6 +33,7 @@ use Tests\TestCase;
 final class TaxWithNoSourceTest extends TestCase
 {
     use BuildsAnApprovedRule;
+    use HoldsReceipts;
     use KeepsBooks;
     use RefreshDatabase;
     use RunsATaxLedger;
@@ -118,7 +120,7 @@ final class TaxWithNoSourceTest extends TestCase
         // Somebody paid some of it. What was due stays unknown, and so does what is left.
         $this->actingAs($this->owner)->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', [
             'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => $tax,
-            'period_from' => '2026-10-01', 'period_to' => '2026-10-31', 'amount' => '75.000', 'currency' => 'KWD', 'paid_on' => '2026-11-09', 'reference' => 'FIX-1',
+            'period_from' => '2026-10-01', 'period_to' => '2026-10-31', 'amount' => '75.000', 'currency' => 'KWD', 'paid_on' => '2026-11-09', 'reference' => 'FIX-1', 'document_id' => $this->receiptOf($this->entity),
         ])->assertCreated();
         $row = collect($this->actingAs($this->owner)->getJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-settlements?company_id='.$this->company->id.'&from=2026-10-01&to=2026-10-31')
             ->assertOk()->json('data.balances'))->firstWhere('tax', $tax);

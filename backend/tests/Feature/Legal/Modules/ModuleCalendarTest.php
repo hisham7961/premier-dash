@@ -63,8 +63,8 @@ final class ModuleCalendarTest extends TestCase
         self::assertSame([
             // The team's own day, and the day it gave itself to put a failure right.
             'control put_right_by 2026-07-01 ours Two people release a payment',
-            // Counted by an approved rule nobody has checked against its source.
-            'register act_by 2026-07-04 uncertain Fixture incident',
+            // Counted by an approved rule whose text somebody compared with the original.
+            'register act_by 2026-07-04 confirmed Fixture incident',
             // A person's paper is called by its register. The day its data is erased asks nothing of anybody.
             'register runs_out 2026-07-05 recorded Employee document',
             'register falls_due 2026-07-10 recorded Fixture mark',

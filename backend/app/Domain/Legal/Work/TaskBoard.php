@@ -111,6 +111,7 @@ final class TaskBoard
             $scope['company_id'] ?? null,
             // An adviser holds the verdict they were asked for, and nothing else under that name.
             $kind === Task::ADVISER_REVIEW && ! $subject instanceof LegalAdviceReview ? null : $kind,
+            $subject,
         ) ?: self::against($subject, $assignTo));
 
         if ($problems !== []) {
@@ -210,12 +211,7 @@ final class TaskBoard
 
         // Asked of the person being named. A task on the list of somebody who cannot open what it is
         // about is a task nobody is doing.
-        $problems = WorkHolder::problems(
-            $to,
-            $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
-            $task->company_id === null ? null : (int) $task->company_id,
-            (string) $task->kind,
-        ) ?: self::against(self::askedForIn($task), $to);
+        $problems = self::keepsFrom($task, $to);
 
         if ($problems !== []) {
             return [$task, $problems];
@@ -229,6 +225,23 @@ final class TaskBoard
         $task->save();
 
         return [$task, []];
+    }
+
+    /**
+     * What keeps this person from having a piece of work that stands on the board. The list of who could have
+     * it and the handing on ask the same, so nobody is offered who would then be refused.
+     *
+     * @return list<string>
+     */
+    public static function keepsFrom(Task $task, User $person): array
+    {
+        return WorkHolder::problems(
+            $person,
+            $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
+            $task->company_id === null ? null : (int) $task->company_id,
+            (string) $task->kind,
+            $task->subject,
+        ) ?: self::against(self::askedForIn($task), $person);
     }
 
     /**
@@ -451,6 +464,7 @@ final class TaskBoard
      * What the thing itself has against this person having it, beyond what any such work takes.
      *
      * Answering for a closing is work on it, and whoever reviews or approves the period does none of that.
+     * Whether they may open it at all is asked before: {@see WorkIsAbout}.
      *
      * @return list<string>
      */

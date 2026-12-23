@@ -52,6 +52,9 @@ final class RuleName
     /**
      * Several rules, each with the percentage it states, or with all of them where its versions differ.
      *
+     * A country and a part of it may each have a rule under one key. They come in together, and each is
+     * called by its own name beside its own percentage.
+     *
      * @param  array<array-key, non-empty-list<array<string, mixed>>>  $rules  the versions of each, with their `rate`
      * @return array{0: string, 1: string}
      */
@@ -60,12 +63,22 @@ final class RuleName
         $named = [];
 
         foreach (array_values($rules) as $versions) {
-            $rates = array_filter(array_column($versions, 'rate'), static fn (?string $rate): bool => $rate !== null);
-            [$name, $nameAr] = self::of($versions[0]);
+            $byName = [];
 
-            $named[] = $rates === []
-                ? [$name, $nameAr]
-                : [$name.' ('.implode('%, ', $rates).'%)', $nameAr.' ('.implode('%، ', $rates).'%)'];
+            foreach ($versions as $version) {
+                [$name, $nameAr] = self::of($version);
+                $byName[$name] ??= [$nameAr, []];
+
+                if (($version['rate'] ?? null) !== null) {
+                    $byName[$name][1][] = $version['rate'];
+                }
+            }
+
+            foreach ($byName as $name => [$nameAr, $rates]) {
+                $named[] = $rates === []
+                    ? [$name, $nameAr]
+                    : [$name.' ('.implode('%, ', $rates).'%)', $nameAr.' ('.implode('%، ', $rates).'%)'];
+            }
         }
 
         return [implode(', ', array_column($named, 0)), implode('، ', array_column($named, 1))];

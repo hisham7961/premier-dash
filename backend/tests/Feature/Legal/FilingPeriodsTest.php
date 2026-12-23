@@ -118,12 +118,13 @@ final class FilingPeriodsTest extends TestCase
     {
         $this->jurisdiction()->forceFill(['timezone' => 'Asia/Dubai'])->save();
 
+        // The rule that dates it first: a return names a rule its pack already has.
         return $this->activeFilingRules([
-            ['expression' => ['always' => true], 'outcome' => ['form' => 'EXAMPLE-1', 'frequency' => 'month', 'dated_by' => 'vat.return.due']],
             [
                 'expression' => ['always' => true], 'outcome' => ['anchor' => 'period_end', 'offset_days' => 28],
                 'ruleOverrides' => ['key' => 'vat.return.due', 'kind' => RuleOutcome::DUE_DATE, 'title' => 'When it is due', 'title_ar' => 'موعد التقديم'],
             ],
+            ['expression' => ['always' => true], 'outcome' => ['form' => 'EXAMPLE-1', 'frequency' => 'month', 'dated_by' => 'vat.return.due']],
         ]);
     }
 

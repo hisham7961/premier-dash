@@ -339,32 +339,34 @@ final class CountryPackRegistry
      */
     public function reviseVersion(CountryPackVersion $version, array $attributes): array
     {
-        if ($version->isReadable()) {
-            return [null, [$version->isActive() ? 'already_published' : 'what_was_in_force_stays_as_it_was']];
-        }
-
-        $problems = $this->versionProblemsWith($version->pack()->firstOrFail(), $attributes, $version);
-
-        if ($problems !== []) {
-            return [null, $problems];
-        }
-
-        $written = ['status' => CountryPackVersion::DRAFT, 'reviewed_by' => null, 'reviewed_at' => null];
-
-        foreach (['version_label', 'published_on', 'effective_from', 'effective_to', 'summary', 'summary_ar'] as $field) {
-            if (array_key_exists($field, $attributes)) {
-                $written[$field] = $this->textOrNull($attributes[$field]);
+        return $this->held($version, function (CountryPackVersion $version) use ($attributes): array {
+            if ($version->isReadable()) {
+                return [null, [$version->isActive() ? 'already_published' : 'what_was_in_force_stays_as_it_was']];
             }
-        }
 
-        if (array_key_exists('supersedes_id', $attributes)) {
-            $written['supersedes_id'] = $attributes['supersedes_id'];
-        }
+            $problems = $this->versionProblemsWith($version->pack()->firstOrFail(), $attributes, $version);
 
-        $version->forceFill($written)->save();
-        $this->refreshCoverage($version);
+            if ($problems !== []) {
+                return [null, $problems];
+            }
 
-        return [$version->fresh(), []];
+            $written = ['status' => CountryPackVersion::DRAFT, 'reviewed_by' => null, 'reviewed_at' => null];
+
+            foreach (['version_label', 'published_on', 'effective_from', 'effective_to', 'summary', 'summary_ar'] as $field) {
+                if (array_key_exists($field, $attributes)) {
+                    $written[$field] = $this->textOrNull($attributes[$field]);
+                }
+            }
+
+            if (array_key_exists('supersedes_id', $attributes)) {
+                $written['supersedes_id'] = $attributes['supersedes_id'];
+            }
+
+            $version->forceFill($written)->save();
+            $this->refreshCoverage($version);
+
+            return [$version->fresh(), []];
+        });
     }
 
     /**
@@ -378,45 +380,47 @@ final class CountryPackRegistry
      */
     public function markVersion(CountryPackVersion $version, string $status, User $by, ?string $note = null): array
     {
-        $reachable = [
-            CountryPackVersion::RESEARCHED,
-            CountryPackVersion::DRAFT,
-            CountryPackVersion::VERIFIED,
-            CountryPackVersion::REVIEWED,
-            CountryPackVersion::UNAVAILABLE,
-            CountryPackVersion::UNSUPPORTED,
-        ];
+        return $this->held($version, function (CountryPackVersion $version) use ($status, $by, $note): array {
+            $reachable = [
+                CountryPackVersion::RESEARCHED,
+                CountryPackVersion::DRAFT,
+                CountryPackVersion::VERIFIED,
+                CountryPackVersion::REVIEWED,
+                CountryPackVersion::UNAVAILABLE,
+                CountryPackVersion::UNSUPPORTED,
+            ];
 
-        if (! in_array($status, $reachable, true)) {
-            return [null, ['not_reachable_without_an_approval:'.$status]];
-        }
+            if (! in_array($status, $reachable, true)) {
+                return [null, ['not_reachable_without_an_approval:'.$status]];
+            }
 
-        if ($version->isActive()) {
-            // Taking a published version back is a withdrawal, which records a reason. Demoting it to
-            // draft would leave the figures already computed from it with nothing behind them and
-            // nothing saying why.
-            return [null, ['already_published']];
-        }
+            if ($version->isActive()) {
+                // Taking a published version back is a withdrawal, which records a reason. Demoting it to
+                // draft would leave the figures already computed from it with nothing behind them and
+                // nothing saying why.
+                return [null, ['already_published']];
+            }
 
-        if ($version->isReadable()) {
-            // Replaced or withdrawn, it still says what the law was while it was in force.
-            return [null, ['what_was_in_force_stays_as_it_was']];
-        }
+            if ($version->isReadable()) {
+                // Replaced or withdrawn, it still says what the law was while it was in force.
+                return [null, ['what_was_in_force_stays_as_it_was']];
+            }
 
-        $version->forceFill([
-            'status' => $status,
-            'status_note' => $note,
-            'reviewed_by' => in_array($status, [CountryPackVersion::VERIFIED, CountryPackVersion::REVIEWED], true)
-                ? $by->id
-                : $version->reviewed_by,
-            'reviewed_at' => in_array($status, [CountryPackVersion::VERIFIED, CountryPackVersion::REVIEWED], true)
-                ? now()
-                : $version->reviewed_at,
-        ])->save();
+            $version->forceFill([
+                'status' => $status,
+                'status_note' => $note,
+                'reviewed_by' => in_array($status, [CountryPackVersion::VERIFIED, CountryPackVersion::REVIEWED], true)
+                    ? $by->id
+                    : $version->reviewed_by,
+                'reviewed_at' => in_array($status, [CountryPackVersion::VERIFIED, CountryPackVersion::REVIEWED], true)
+                    ? now()
+                    : $version->reviewed_at,
+            ])->save();
 
-        $this->refreshCoverage($version);
+            $this->refreshCoverage($version);
 
-        return [$version->fresh(), []];
+            return [$version->fresh(), []];
+        });
     }
 
     /**
@@ -580,33 +584,33 @@ final class CountryPackRegistry
      */
     public function publish(CountryPackVersion $version, User $by, int $approvalId): array
     {
-        $problems = $this->publicationProblemsWith($version);
+        [$published, $refused] = $this->held($version, function (CountryPackVersion $version) use ($by, $approvalId): array {
+            // Everything is asked of the row as it stands under its lock: its days, its rules and
+            // their cases may have moved since it was looked at.
+            $problems = $this->publicationProblemsWith($version);
 
-        if ($problems !== []) {
-            // An approval was given for the wording that was tried out. Once that moved, neither the
-            // run nor the approval is of this one, and a reader told only of the first would try it
-            // out again and be refused a second time.
-            return [null, in_array('dry_run_is_stale', $problems, true) && $this->wasGivenForOtherRules($version, $approvalId)
-                ? [...$problems, 'digest_mismatch']
-                : $problems];
-        }
+            if ($problems !== []) {
+                // An approval was given for the wording that was tried out. Once that moved, neither
+                // the run nor the approval is of this one, and a reader told only of the first would
+                // try it out again and be refused a second time.
+                return [null, in_array('dry_run_is_stale', $problems, true) && $this->wasGivenForOtherRules($version, $approvalId)
+                    ? [...$problems, 'digest_mismatch']
+                    : $problems];
+            }
 
-        $live = CountryPackVersion::query()
-            ->where('country_pack_id', $version->country_pack_id)
-            ->where('status', CountryPackVersion::ACTIVE)
-            ->whereKeyNot($version->id)
-            ->first();
+            $live = CountryPackVersion::query()
+                ->where('country_pack_id', $version->country_pack_id)
+                ->where('status', CountryPackVersion::ACTIVE)
+                ->whereKeyNot($version->id)
+                ->lockForUpdate()
+                ->first();
 
-        if ($live !== null && (int) ($version->supersedes_id ?? 0) !== (int) $live->id) {
-            // The partial unique index refuses two active versions, but it cannot say which of them was
-            // meant. Making the supersession explicit is how the replacement says what it replaces.
-            return [null, ['another_version_is_live_and_this_does_not_supersede_it']];
-        }
-
-        [$published, $refused] = DB::transaction(function () use ($version, $by, $approvalId, $live): array {
-            // Held while the approval is spent: a rule or a case written into it in between would
-            // otherwise be published on an approval that never saw it.
-            CountryPackVersion::query()->whereKey($version->id)->lockForUpdate()->first(['id']);
+            if ($live !== null && (int) ($version->supersedes_id ?? 0) !== (int) $live->id) {
+                // The partial unique index refuses two active versions, but it cannot say which of
+                // them was meant. Making the supersession explicit is how the replacement says what
+                // it replaces.
+                return [null, ['another_version_is_live_and_this_does_not_supersede_it']];
+            }
 
             [$consumed, $approvalProblems] = $this->approvals->consume(
                 ApprovalOperation::COUNTRY_PACK_PUBLISH,
@@ -651,9 +655,30 @@ final class CountryPackRegistry
             return [null, $refused];
         }
 
-        $this->refreshCoverage($version);
+        $this->refreshCoverage($published);
 
-        return [$version->fresh(), []];
+        return [$published->fresh(), []];
+    }
+
+    /**
+     * Do something to a version on its own row, read again under its lock: whoever changes it and
+     * whoever publishes it wait for one another here.
+     *
+     * @template T
+     *
+     * @param  callable(CountryPackVersion): T  $do
+     * @return T
+     */
+    private function held(CountryPackVersion $version, callable $do): mixed
+    {
+        return DB::transaction(static function () use ($version, $do): mixed {
+            $row = CountryPackVersion::query()->whereKey($version->id)->lockForUpdate()->firstOrFail();
+            $answer = $do($row);
+            // The caller's copy says what the row says, whatever it said before.
+            $version->setRawAttributes($row->getAttributes(), true);
+
+            return $answer;
+        });
     }
 
     /** Of an approval that is there. One that is not was given for nothing. */

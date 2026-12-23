@@ -727,6 +727,9 @@ void main() {
     expect(page.reads(['Ask the auditor', 'Open', 'Example officer', 'By 31 Dec 2026']), isTrue);
 
     await page.tap('Give somebody a task');
+    // Only whoever could open the letter is offered, so the letter is named to the list.
+    final asked = page.last('/legal/tasks/people').query;
+    expect([asked['kind'], asked['letter']], ['correspondence_action', '1']);
     await page.enter('Task', 'Collect the signed copy');
     await page.tap('Who does it');
     await page.tap('A. Clerk');

@@ -286,6 +286,7 @@ Widget? _kindOf(Strings strings, TaxBalance one) => switch (one.kind) {
     switch (kind['key']) {
       'settled_liability' => Signal.positive,
       'estimated_obligation' => Signal.info,
+      'owed_back' => Signal.none,
       _ => Signal.warning,
     },
   ),
@@ -320,10 +321,19 @@ List<String?> _remarks(BuildContext context, TaxBalance one, Json period) {
       handedIn == null ? said('workedOut') : said('filedSilent', on(handedIn)),
     if (one.row['turned_down'] == true) said('turnedDown'),
     if (mapOf(one.row['duty'])['applies'] == 'unknown') said('open'),
-    if (one.entry case final entry?) said('inBooks', {'number': named(entry['number'])}),
+    if (one.entry case final entry?)
+      said(entry['waits'] == true ? 'named' : 'inBooks', {'number': named(entry['number'])}),
     inLanguage(strings, books['en'], books['ar']),
     amount('beyondBooks', one.beyondBooks),
+    for (final open in one.offered)
+      said('offered', {
+        'number': named(open['number']),
+        'on': isolated(formats.date('${open['dated']}')),
+        'amount': amountIn(strings, _recorded(open)),
+      }),
+    amount('saidPaid', one.saidPaid),
     amount('charged', one.charged),
+    amount('charge', one.charge),
     amount('removed', one.removed),
     amount('givenBack', one.givenBack),
     amount('awaited', one.awaited),
@@ -379,7 +389,11 @@ class _Balance extends StatelessWidget {
         ] else
           Fact(said('dueOn'), said('noDay'), quiet: true),
         AmountLine(said('due'), one.due),
-        AmountLine(said('paid'), one.paid, instead: said('nonePaid')),
+        AmountLine(
+          said('paid'),
+          one.paid,
+          instead: said(one.saidPaid == null ? 'nonePaid' : 'noneShown'),
+        ),
         AmountLine(said('outstanding'), one.outstanding, strong: one.owes),
         ...remarksOf(context, _remarks(context, one, desk.about)),
         if (one.filing case final filing? when desk.desk.opens('filings'))
@@ -392,6 +406,7 @@ class _Balance extends StatelessWidget {
           ActRow([
             acts.pay(one.row),
             // Only a company's ledger in Odoo has an entry a tax can be tied to.
+            if (entry?['waits'] == true) acts.proveEntry(entry!),
             if (entry != null)
               acts.forgetEntry(entry)
             else if (!desk.book!.isOwn)

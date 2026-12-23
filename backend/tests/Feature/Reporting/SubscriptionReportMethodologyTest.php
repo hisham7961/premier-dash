@@ -41,7 +41,7 @@ final class SubscriptionReportMethodologyTest extends TestCase
 
         // And the limit that is real: a weekly cycle has no exact monthly equivalent, so the
         // reader is pointed at the dimension that says which cycle a row is on.
-        self::assertStringContainsString('billing_cycle', (string) $report->methodology);
+        self::assertStringContainsString('grouping by billing cycle', (string) $report->methodology);
         self::assertStringContainsString('أودو نفسه', (string) $report->methodologyAr);
         self::assertStringContainsString('دورة الفوترة', (string) $report->methodologyAr);
     }

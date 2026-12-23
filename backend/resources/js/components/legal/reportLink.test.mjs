@@ -27,7 +27,7 @@ test('each register that has a report is one step from it on both clients, under
     for (const [, constant, report] of registers) {
         const [, name, nameAr] = catalogue.match(new RegExp(`LegalReports::${constant},\\s+category: 'legal',\\s+label: '([^']+)',\\s+labelAr: '([^']+)'`));
 
-        assert.ok(web.includes(`<ReportLink report="${report}"`), `no page of the web leads to ${report}`);
+        assert.ok(new RegExp(`<ReportLink [^>]*?report="${report}"`).test(web), `no page of the web leads to ${report}`);
         assert.ok(new RegExp(`reportLine\\(\\s*context,\\s*'${report}'`).test(phone), `no page of the handset leads to ${report}`);
         assert.deepEqual([en.legal.frame.report[report], ar.legal.frame.report[report]], [name, nameAr]);
     }

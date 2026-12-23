@@ -17,7 +17,7 @@ cd "$root/backend"
 
 server="$(grep -oE '[A-Za-z]+Test::[a-z_0-9]+' "$matrix" | sort -u)"
 files="$(cut -d: -f1 <<<"$server" | sort -u | while read -r class; do find tests -name "$class.php"; done)"
-names="$(sed 's/.*:://' <<<"$server" | sort -u | paste -sd '|')"
+names="$(awk -F '::' '{print $NF}' <<<"$server" | sort -u | paste -sd '|')"
 
 # shellcheck disable=SC2086
 php artisan test $files --filter "::($names)\\b" --log-junit "$report"

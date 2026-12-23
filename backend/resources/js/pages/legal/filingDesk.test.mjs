@@ -74,7 +74,7 @@ test('books that are not open to a reader are said to be closed, and never to be
     const pages = {
         '/legal/filings/reports': 'there is nothing to report from',
         '/legal/filings/adjustments': 'there is no profit to adjust',
-        '/legal/tax-ledger': 'there are no books to set payments against',
+        '/legal/tax-ledger': 'there are none to set payments against',
     };
     // Somebody let into the entity by name, and into no company: the link is told and its name is not.
     const kept = [{ id: 1, company_id: 8, company_name: null, link_state: 'verified' }];
@@ -229,9 +229,9 @@ test('each place that taxes the profit says its rule, what is recorded and what 
     const answers = { '/legal/entities/1/tax-adjustments': adjusted({ places: PLACES, measures: MEASURES }) };
 
     await visit('/legal/filings/adjustments', answers, { companies: TWO }, (page) => {
-        inOrder(page.text(), 'Where the profit is taxed', 'Example North', 'Not settled', 'Under: Division (example)', 'divided by sales (1 of 2)',
-            'Sales', '9,000.000', 'Out of 20,000.000 KWD in all places together', 'People employed', 'If there was nothing, record nought.',
-            'Example South', 'No approved rule says how the profit is divided.');
+        inOrder(page.text(), 'Where the profit is taxed', 'Example North', 'Under: Division (example)', 'divided by sales (1 of 2)',
+            'Sales', 'Out of 20,000.000 KWD in all places together', '9,000.000', 'People employed', 'If there was nothing, record nought.', 'Not settled',
+            'Example South', 'No approved rule says how the profit is divided.', 'Not settled');
         assert.deepEqual(page.driftingFigures(), []);
     });
     inOrder(await visit('/legal/filings/adjustments', answers, { companies: TWO, locale: 'ar' }), 'الشمال المثال', 'التقسيم (مثال)', 'المبيعات', 'الجنوب المثال', 'لا قاعدة معتمدة');

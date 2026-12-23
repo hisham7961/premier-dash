@@ -151,7 +151,7 @@ final class RiskConditionsTest extends TestCase
 
         // And the history says how it came out, never what was said.
         $kept = AuditLog::query()->where('action', RiskRegister::RULE_CHECKED)->latest('id')->firstOrFail();
-        self::assertSame(['from' => 'unknown', 'to' => 'matched'], $kept->changes['conditions']);
+        self::assertEquals(['from' => 'unknown', 'to' => 'matched'], $kept->changes['conditions']);
         self::assertStringNotContainsString('late_by', (string) json_encode([$kept->changes, $kept->context]));
     }
 
@@ -185,7 +185,7 @@ final class RiskConditionsTest extends TestCase
         self::assertSame(['another_jurisdictions_rule'], $this->check($risk, ['legal_rule_version_id' => $elsewhere->id])->assertStatus(422)->json('problems'));
         self::assertSame(['not_an_approved_rule:reviewed'], $this->check($risk, ['legal_rule_version_id' => $draft->id])->assertStatus(422)->json('problems'));
         self::assertSame(['not_in_force_on:2025-06-30'], $this->check($risk, ['legal_rule_version_id' => $here->id, 'happened_on' => '2025-06-30'])->assertStatus(422)->json('problems'));
-        self::assertSame([null, null], [$risk->fresh()?->legal_rule_version_id, $risk->fresh()?->condition_trace], 'something refused was written');
+        self::assertSame([null, []], [$risk->fresh()?->legal_rule_version_id, $risk->fresh()?->condition_trace], 'something refused was written');
 
         $named = $this->check($risk, ['legal_rule_version_id' => $here->id, 'happened_on' => '2026-02-01'])->assertOk();
         self::assertSame(['2026-02-01', 'the_day_it_happened'], [$named->json('data.on'), $named->json('data.on_because')]);

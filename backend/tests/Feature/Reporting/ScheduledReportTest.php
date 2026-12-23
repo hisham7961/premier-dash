@@ -208,9 +208,10 @@ final class ScheduledReportTest extends TestCase
     /** One line sold of each, so that the report is long enough to be stopped on the way. */
     private function manyMoreProducts(int $how): void
     {
-        $order = SalesOrder::query()->firstOrFail();
-        $line = SalesOrderItem::query()->firstOrFail();
-        $product = Product::query()->firstOrFail();
+        // Nobody is signed in here, and without a reader a company's own records answer nobody.
+        $order = SalesOrder::query()->withoutGlobalScopes()->firstOrFail();
+        $line = SalesOrderItem::query()->withoutGlobalScopes()->firstOrFail();
+        $product = Product::query()->withoutGlobalScopes()->firstOrFail();
 
         foreach (range(1, $how) as $one) {
             $new = $product->replicate()->fill(['odoo_id' => 90000 + $one, 'name' => "Product {$one}", 'default_code' => "P-{$one}"]);

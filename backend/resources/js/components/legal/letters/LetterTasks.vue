@@ -43,7 +43,7 @@ const noDeadline = computed(() => rows.value.filter((task) => !task.is_settled).
 
 /* ── Giving one ───────────────────────────────────────────────────────────────────────── */
 
-const people = useResource((signal) => legalWork.holders({ kind: 'correspondence_action', entity: props.letter.legal_entity_id, company: props.letter.company_id }, signal));
+const people = useResource((signal) => legalWork.holders({ kind: 'correspondence_action', entity: props.letter.legal_entity_id, company: props.letter.company_id, letter: props.letter.id }, signal));
 const giving = ref(false);
 const fields = computed(() => [
     { key: 'title', type: 'text', label: t('legal.letter.tasks.name'), required: true, wide: true },

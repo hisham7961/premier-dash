@@ -20,4 +20,7 @@ interface OutstandingTax
 {
     /** @param  Book|int  $book  whose books it is owed on: a company's, or the entity's own */
     public function left(LegalEntity $entity, Book|int $book, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric;
+
+    /** All that was to be paid of it, before anything was: the tax with what was charged on it, less what was taken off. */
+    public function inAll(LegalEntity $entity, Book|int $book, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric;
 }

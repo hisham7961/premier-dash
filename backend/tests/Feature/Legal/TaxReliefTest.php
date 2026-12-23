@@ -99,7 +99,7 @@ final class TaxReliefTest extends TestCase
 
         // An exempt sale has no rate and no missing one, so without a line of its own it was in neither.
         self::assertSame('400.000', $lines['base_relieved']);
-        self::assertSame($lines['sales_base'], $parts->toDecimalString());
+        self::assertSame($lines['sales_base'], $parts->toResponseString());
     }
 
     #[Test]
@@ -162,7 +162,7 @@ final class TaxReliefTest extends TestCase
         self::assertSame(RateDecision::NOT_SETTLED, $shape['state']);
         self::assertFalse($shape['tax']->isAvailable());
         self::assertSame(['goods'], $shape['gaps']['vat.relief']['inputs_unanswered']);
-        self::assertStringContainsString('vat.relief', (string) $shape['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.relief'), (string) $shape['reason']);
     }
 
     #[Test]
@@ -211,8 +211,8 @@ final class TaxReliefTest extends TestCase
         $shape = $this->position()['classification']['shapes'][0];
 
         self::assertSame(RateDecision::SEVERAL_RATES_APPLY, $shape['state']);
-        self::assertStringContainsString('vat.one (0%)', (string) $shape['reason']);
-        self::assertStringContainsString('vat.two (2%)', (string) $shape['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.one').' (0%)', (string) $shape['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.two').' (2%)', (string) $shape['reason']);
         self::assertFalse($shape['tax']->isAvailable());
     }
 
@@ -242,8 +242,8 @@ final class TaxReliefTest extends TestCase
 
         self::assertNotNull($line);
         self::assertSame(['0.000', '400.000', null], [$line->amount->decimal(), $line->base->decimal(), $line->rate]);
-        self::assertStringContainsString('approved relief "'.$relief->rule->title.'", version '.$relief->id.', leaves no tax', (string) $line->how);
-        self::assertStringContainsString('«'.$relief->rule->title_ar.'»', (string) $line->howAr);
+        self::assertStringContainsString('approved relief '.$this->ruleNamed('vat.relief').' (version '.$relief->id.') leaves no tax', (string) $line->how);
+        self::assertStringContainsString($this->ruleNamed('vat.relief', 'ar'), (string) $line->howAr);
         self::assertSame('50.000', $this->vatReturn()->figure('output_tax')->money()->toResponseString());
     }
 

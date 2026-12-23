@@ -199,7 +199,7 @@ final class CorrespondenceReadingTest extends TestCase
 
         self::assertSame('2027-02-17', $moved['deadline']['on']);
         self::assertSame('unconfirmed', $moved['deadline']['position'], 'whoever confirmed the 14th did not confirm the 17th');
-        self::assertSame(['days' => 30, 'day_type' => 'unstated', 'runs_from' => 'receipt', 'from' => '2027-01-18'], $moved['deadline']['counted']);
+        self::assertSame(['days' => 30, 'day_type' => 'unstated', 'runs_from' => 'receipt', 'from' => '2027-01-18', 'working' => null], $moved['deadline']['counted']);
     }
 
     #[Test]

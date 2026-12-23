@@ -1747,7 +1747,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('lifecycle.index');
                     Route::get('{entity}/onboarding', [EntityOnboardingController::class, 'show'])
                         ->whereNumber('entity')->name('onboarding.show');
-                    // What a company's own books say is recorded money, whoever keeps them.
+                    // What a company's own books say is recorded money, whoever keeps them. Expenses and single
+                    // entries ask, in the controllers, for what the same reports of a company on Odoo ask for.
                     Route::whereNumber(['entity', 'import'])->middleware('permission:finance.view')->name('books.')->group(function (): void {
                         Route::get('{entity}/books', [EntityBooksController::class, 'index'])->name('index');
                         // Entries typed by hand, beside those that came in files.
@@ -3493,6 +3494,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('entities.tax-book-entries.store');
                     Route::delete('tax-book-entries/{entry}', [LegalTaxBookEntryController::class, 'destroy'])
                         ->whereNumber('entry')->name('tax-book-entries.destroy');
+                    Route::post('tax-book-entries/{entry}/document', [LegalTaxBookEntryController::class, 'addPaper'])
+                        ->whereNumber('entry')->name('tax-book-entries.document');
                     Route::post('entities/{entity}/tax-refund-claims', [LegalTaxSettlementController::class, 'storeClaim'])
                         ->whereNumber('entity')->name('entities.tax-refund-claims.store');
                     Route::post('tax-refund-claims/{claim}/steps', [LegalTaxSettlementController::class, 'storeStep'])

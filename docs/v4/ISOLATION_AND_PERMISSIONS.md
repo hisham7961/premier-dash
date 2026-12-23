@@ -80,8 +80,22 @@ Then it is matched by the Odoo account it was read from, never by "company is em
 every form of the center (`ProofIsOpenToWhoeverNamesIt`). Whoever holds only one company of an entity
 learns that a letter of the other is there, with its day and number, and none of its words.
 
-**Own books.** An entity that is on no Odoo can have entries of its own. They are read with
-`finance.view` by whoever reaches the entity and belong to it alone. Where a company on Odoo is
+**Work follows what it is about.** A task says in its words what the record behind it says, so one
+question stands before every place that prints work and before every person it is given to: may this
+person open what it is about (`WorkIsAbout`)?
+
+- Work about a letter somebody does not reach is not listed for them at all (`TaskScope`).
+- A review in an area that asks for more than the centre, what a check of the books found, and what an
+  adviser was asked stand with their kind, their day and who has them. Their words are withheld, and that
+  is said.
+- Nobody is offered work they could not open, at the first giving or when it is handed on, and naming them
+  is refused with the reason. A notice about such work repeats none of its words.
+
+**Own books.** An entity that is on no Odoo can have entries of its own. They belong
+to it alone, and ask for what the same figures of a company on Odoo ask for (`OwnBooksDoor`): the
+income of a month `finance.view`, expenses and the net what the profit and loss asks, single entries,
+the lines of a file and the checks what the general ledger asks. What is closed names the permission
+that opens it. Whoever types, reverses, reads in or accepts entries has to be allowed to read them. Where a company on Odoo is
 verified as the entity's, Odoo alone is read.
 
 ## 4. Two Odoo accounts
@@ -179,7 +193,10 @@ and an owner is not excused from it.
   in with, could be sitting behind both. `TwoPeople` refuses that yes. For what an owner asked, only the
   password counts.
 - **A close** has three parts: preparing, reviewing, approving. Nobody takes two of them in one period,
-  the owner neither (`ClosingDuties`). An owner can give the review or the approval of named companies
+  the owner neither (`ClosingDuties`). Where the books are kept here, whoever read or accepted figures
+  into them for the period is among those who prepared it, and whoever set an amount of a tax on profit is
+  among those who prepared its return. A review can be given only to somebody who holds the permission to
+  review. The words and the documents of an explanation are part of what is signed. An owner can give the review or the approval of named companies
   to somebody from a first to a last day, with a reason. A year, a reopening and an accepted exception
   take two approvers.
 - **Own password asked again** (`reauth`): for whatever changes who may see something, puts a rule or a

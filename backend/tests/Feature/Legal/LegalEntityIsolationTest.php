@@ -1499,6 +1499,8 @@ final class LegalEntityIsolationTest extends TestCase
         'parent_id' => null,
         'record_id' => ComplianceRecord::class,
         'parent_record_id' => ComplianceRecord::class,
+        'task' => Task::class,
+        'letter' => LegalCorrespondence::class,
         'assigned_to' => null,
     ];
 
@@ -1513,7 +1515,7 @@ final class LegalEntityIsolationTest extends TestCase
     public function a_number_in_a_question_opens_no_more_than_one_in_an_address(): void
     {
         // Numbers that cannot be taken for a count of something.
-        foreach (['companies', 'legal_entities', 'legal_closing_periods', 'legal_guardrail_policies', 'compliance_records', 'products', 'partners', 'related_parties', 'legal_documents'] as $place => $table) {
+        foreach (['companies', 'legal_entities', 'legal_closing_periods', 'legal_guardrail_policies', 'compliance_records', 'products', 'partners', 'related_parties', 'legal_documents', 'tasks', 'legal_correspondence'] as $place => $table) {
             DB::select("select setval(pg_get_serial_sequence('{$table}', 'id'), ?)", [7_700_000 + 10_000 * $place]);
         }
 

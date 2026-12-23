@@ -200,7 +200,8 @@ final class ComparedTextsTest extends TestCase
         ]), 'cannot be published');
 
         $this->compare($text, ['outcome' => 'same'])->assertCreated();
-        $refused(fn () => LegalTextComparison::query()->sole()->forceFill(['outcome' => 'differs', 'note' => 'changed'])->save(), 'never changed or deleted');
+        // Past the model, which says the same thing before the database is asked.
+        $refused(fn () => DB::table('legal_text_comparisons')->update(['outcome' => 'differs', 'note' => 'changed']), 'never changed or deleted');
     }
 
     #[Test]
@@ -240,7 +241,7 @@ final class ComparedTextsTest extends TestCase
         // The work is opened once, however often the schedule looks.
         $this->artisan('premier:follow-uncompared-texts')->assertSuccessful();
         $this->artisan('premier:follow-uncompared-texts')->assertSuccessful();
-        self::assertSame([(int) $text->id], $work()->pluck('subject_id')->map(intval(...))->all());
+        self::assertSame([(int) $text->id], $work()->pluck('subject_id')->map(static fn (string $id): int => (int) $id)->all());
         self::assertSame(Task::OPEN, $work()[0]->state);
 
         $this->compare($text, ['outcome' => 'same'])->assertCreated();

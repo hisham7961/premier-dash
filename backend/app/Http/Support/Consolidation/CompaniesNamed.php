@@ -23,7 +23,8 @@ final class CompaniesNamed
      */
     public static function of(iterable $ids): array
     {
-        $ids = collect($ids)->filter()->map(intval(...))->unique()->intersect(app(CompanyContext::class)->heldIds())->values()->all();
+        // Not `intval(...)`: a collection hands over the key as well, and a number that came as text is read in that base.
+        $ids = collect($ids)->filter()->map(static fn (int|string $id): int => (int) $id)->unique()->intersect(app(CompanyContext::class)->heldIds())->values()->all();
 
         return $ids === [] ? [] : Company::query()->whereIn('id', $ids)->with('connection:id,name')->orderBy('id')->get()
             ->mapWithKeys(static fn (Company $company): array => [(int) $company->id => [

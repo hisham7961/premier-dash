@@ -300,7 +300,8 @@ final class IntercompanyLedgersTest extends TestCase
             'link_state' => 'unlinked', 'unlinked_by' => $this->both->id, 'unlinked_at' => now(), 'reason' => 'It left Odoo.',
         ]);
         UserLegalEntityAccess::query()->create(['user_id' => $this->both->id, 'legal_entity_id' => $this->sister->id]);
-        $this->ask($this->both, 'POST', "entities/{$this->sister->id}/books/entries", [
+        // Typed by somebody who may read every entry of its books.
+        $this->ask($this->userWith([], isOwner: true), 'POST', "entities/{$this->sister->id}/books/entries", [
             'entry_date' => '2026-11-10', 'amount' => '1000', 'currency' => 'KWD', 'source_note' => 'Bill',
             'debit_name' => 'Purchases', 'debit_type' => 'expense', 'credit_name' => 'Owed to suppliers', 'credit_type' => 'liability',
         ])->assertCreated();

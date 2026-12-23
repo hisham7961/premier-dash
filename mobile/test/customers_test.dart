@@ -58,7 +58,7 @@ void main() {
 
     test('a customer with no location at all has no place line', () {
       final row = CustomerRow.from({'id': '1:9', 'name': 'Nowhere', 'orders': 1});
-      expect(row.place, isNull);
+      expect(row.place(const Formats('en')), isNull);
     });
   });
 

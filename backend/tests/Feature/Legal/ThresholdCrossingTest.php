@@ -333,7 +333,7 @@ final class ThresholdCrossingTest extends TestCase
 
         self::assertFalse($out['crosses']);
         self::assertSame(4, $out['months_examined']);
-        self::assertStringContainsString('4 month', (string) $out['reason']);
+        self::assertStringContainsString('within the months projected (4)', (string) $out['reason']);
 
         // The sentence that keeps a bounded answer from reading as an unbounded one.
         self::assertStringContainsString('not a statement about any month after', (string) $out['reason']);

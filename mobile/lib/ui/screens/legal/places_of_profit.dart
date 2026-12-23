@@ -7,6 +7,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/compliance_forms.dart' show figureTyped;
@@ -128,7 +129,12 @@ class PlacesOfProfit extends StatelessWidget {
     };
     final label = Text(_called(strings, measure), style: Theme.of(context).textTheme.titleSmall);
     final own = figure['currency'] as String?;
-    String written(Object? value) => isolated([quantityOf(formats, value), ?own].join(' '));
+    // Money keeps every decimal it came with; a number of people or things only those it needs.
+    String written(Object? value) =>
+        isolated(switch (own == null ? null : Decimal.tryParse('$value')) {
+          final amount? => '${const MoneyFormat().format(amount)} $own',
+          null => [quantityOf(formats, value), ?own].join(' '),
+        });
 
     if (figure['id'] == null) {
       return [

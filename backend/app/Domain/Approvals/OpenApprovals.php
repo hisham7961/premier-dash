@@ -28,7 +28,7 @@ final class OpenApprovals
         $rows = Approval::query()
             ->where('subject_type', $type)
             ->when($operation !== null, static fn (Builder $q): Builder => $q->where('operation', $operation))
-            ->whereIn('subject_id', collect($ids)->map(intval(...))->unique()->values()->all())
+            ->whereIn('subject_id', collect($ids)->map(static fn (int|string $id): int => (int) $id)->unique()->values()->all())
             ->whereIn('status', [Approval::PENDING, Approval::APPROVED])
             ->whereNull('consumed_at')
             ->orderBy('id')

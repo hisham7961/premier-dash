@@ -1759,6 +1759,7 @@ export const taxLedger = {
     claim: (entity, body) => api.post(under(entity, 'tax-refund-claims'), body),
     addStep: (claim, body) => api.post(`/legal/tax-refund-claims/${claim}/steps`, body),
     nameEntry: (entity, body) => api.post(under(entity, 'tax-book-entries'), body),
+    proveEntry: (entry, document) => api.post(`/legal/tax-book-entries/${entry}/document`, { document_id: document }),
     forgetEntry: (entry, reason) => api.delete(`/legal/tax-book-entries/${entry}`, { body: { reason } }),
     /** What changed a liability without being a payment: assessed, a penalty, reversed, cancelled or settled another way. */
     recordEvent: (entity, body) => api.post(under(entity, 'tax-liability-events'), body),

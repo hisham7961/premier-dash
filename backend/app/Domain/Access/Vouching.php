@@ -181,7 +181,7 @@ final class Vouching
         return AdvisorAccountEvent::query()
             ->whereIn('id', AdvisorAccountEvent::query()->whereIn('user_id', $advisers)->selectRaw('max(id)')->groupBy('user_id'))
             ->where('kind', AdvisorAccountEvent::VOUCHED)
-            ->pluck('user_id')->map(intval(...))->all();
+            ->pluck('user_id')->map(static fn (int|string $id): int => (int) $id)->all();
     }
 
     /**
@@ -196,7 +196,7 @@ final class Vouching
 
         // Of an account older than this list, all that is known is who made it.
         return $those->when($since === null, static fn ($those) => $those->push($adviser->created_by))
-            ->filter()->map(intval(...))->unique()->values()->all();
+            ->filter()->map(static fn (int|string $id): int => (int) $id)->unique()->values()->all();
     }
 
     /** Whether nobody has chosen a password for it yet, so that there is nothing to say of it. */

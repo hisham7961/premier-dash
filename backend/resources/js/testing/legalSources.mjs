@@ -137,7 +137,7 @@ export const wholeChange = ({ passages = PASSAGES, state = 'open', may = null, .
         ...change({ state, ...over }),
         comparison: passages && { unit: 'articles', passages, changed: 1, added: 1, removed: 0, same: 3, shortened: false },
         before: copy({ id: 2 }), after: copy({ id: 3 }), suggestion: null, recorded_version_id: null,
-        recommendations: [recordIt(), step()], looked_at_again: [],
+        recommendations: [recordIt(), step()], looked_at_again: [], work: [],
         may: may ?? { read: state === 'open', decide: state === 'open' && Boolean(over.read_at) },
         ...Object.fromEntries(Object.entries(over).filter(([key]) => key !== 'kind')),
     },

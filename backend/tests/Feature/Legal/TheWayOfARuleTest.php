@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
+use App\Models\ApprovalEvent;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\CountryPackVersion;
@@ -106,7 +107,8 @@ final class TheWayOfARuleTest extends TestCase
 
         $this->assertDatabaseHas('legal_rule_versions', ['id' => $version, 'status' => LegalRuleVersion::ACTIVE]);
         $this->assertDatabaseHas('country_pack_versions', ['id' => $packVersion, 'status' => CountryPackVersion::ACTIVE, 'approval_id' => $asked['approval_id']]);
-        self::assertSame(2, Approval::query()->withoutGlobalScopes()->whereNotNull('consumed_at')->count());
+        // Each stands for this very version and is not used up by it. That it was acted on is in its history.
+        self::assertSame(2, ApprovalEvent::query()->where('action', ApprovalEvent::CONSUMED)->count());
 
         // In force, and nobody has asked it anything yet: once for the rule, once for its pack.
         self::assertSame(['ReevaluateLegalEntity', 'ReevaluateLegalEntity'], $this->waitingWork());

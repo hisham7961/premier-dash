@@ -337,6 +337,8 @@ final class RuleHistoryAcrossPackVersionsTest extends TestCase
         self::assertSame([], $walk['governing']);
         self::assertSame([[
             'rule_key' => 'vat.standard',
+            'title' => $one->rule->title,
+            'title_ar' => $one->rule->title_ar,
             'rule_id' => (int) $one->legal_rule_id,
             'version_ids' => [(int) $one->id, (int) $two->id],
         ]], $walk['ambiguous']);

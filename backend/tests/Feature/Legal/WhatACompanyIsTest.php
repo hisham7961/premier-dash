@@ -178,11 +178,12 @@ final class WhatACompanyIsTest extends TestCase
     #[Test]
     public function how_many_places_are_on_record_is_the_least_there_can_be(): void
     {
-        $asks = fn (string $op, string $value, string $key): LegalRuleVersion => $this->approvedRule(
-            $this->emirates, RuleOutcome::FILING_REQUIREMENT, ['form' => 'SYN-'.$key, 'frequency' => 'year'], key: 'fixture.'.$key, packCode: 'SYN.'.$key,
+        // One pack for each subject, as a place has it.
+        $asks = fn (string $op, string $value, string $key, string $topic): LegalRuleVersion => $this->approvedRule(
+            $this->emirates, RuleOutcome::FILING_REQUIREMENT, ['form' => 'SYN-'.$key, 'frequency' => 'year'], key: 'fixture.'.$key, packCode: 'SYN.'.$key, topic: $topic,
             expression: ['compare' => ['input' => 'branches', 'op' => $op, 'value' => $value]], inputs: ['branches' => self::BRANCHES],
         );
-        [$some, $one, $none] = [$asks('>=', '1', 'some'), $asks('=', '1', 'one'), $asks('=', '0', 'none')];
+        [$some, $one, $none] = [$asks('>=', '1', 'some', 'licensing'), $asks('=', '1', 'one', 'employment'), $asks('=', '0', 'none', 'governance_and_filings')];
         $answers = fn (): array => $this->within(fn (): array => array_map(
             fn (LegalRuleVersion $version): string => EntityVerdict::of($this->entity->fresh(), $version, '2026-12-22')->answer, [$some, $one, $none],
         ));

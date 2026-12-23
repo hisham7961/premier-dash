@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\HoldsReceipts;
 use Tests\Support\OpensAWorkpaper;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
@@ -29,6 +30,7 @@ use Tests\TestCase;
  */
 final class BooksOutOfViewTest extends TestCase
 {
+    use HoldsReceipts;
     use OpensAWorkpaper;
     use PreparesFilings;
     use RefreshDatabase;
@@ -59,7 +61,7 @@ final class BooksOutOfViewTest extends TestCase
         $this->owner->companies()->attach($this->other->id);
         $this->owner = $this->owner->fresh();
 
-        $this->ask('POST', $this->of('tax-payments'), [...$this->november(), ...self::PAYMENT], looking: $this->company)->assertCreated();
+        $this->ask('POST', $this->of('tax-payments'), [...$this->november(), ...self::PAYMENT, 'document_id' => $this->receiptOf($this->entity)], looking: $this->company)->assertCreated();
     }
 
     #[Test]

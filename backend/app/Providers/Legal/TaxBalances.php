@@ -163,13 +163,70 @@ final readonly class TaxBalances implements OutstandingTax
     {
         $rows = array_filter(
             $this->records->of($entity, Book::of($book), self::SINCE_EVER, $to, $this->named($entity, $to, $to)),
-            static fn (TaxOnRecord $row): bool => $row->isRecorded(),
+            static fn (TaxOnRecord $row): bool => $row->isRecorded() || $row->isCharged(),
         );
+        $owed = [];
 
-        return array_values(array_map(
-            static fn (array $row): array => array_diff_key($row, ['entry' => true]),
-            array_filter($this->told(array_values($rows), $entity, $book, $reader), static fn (array $row): bool => $row['kind']['key'] !== TaxRecordKind::SETTLED_LIABILITY),
-        ));
+        foreach ($this->told(array_values($rows), $entity, $book, $reader) as $row) {
+            $row = match ($row['kind']['key']) {
+                // The tax itself is only estimated. What was charged on it is on record and stays owed.
+                TaxRecordKind::ESTIMATED_OBLIGATION => $row['charge'] === null ? null : [
+                    ...$row, 'kind' => TaxRecordKind::named(TaxRecordKind::RECORDED_LIABILITY), 'outstanding' => $row['charge'],
+                    'counted' => $row['charge'], 'owed_on' => $row['charged_due_on'] ?? $row['due_on'], 'is_the_charge' => true,
+                ],
+                TaxRecordKind::SETTLED_LIABILITY, TaxRecordKind::OWED_BACK => null,
+                default => $row,
+            };
+
+            if ($row !== null) {
+                $owed[] = array_diff_key($row, ['entry' => true]);
+            }
+        }
+
+        return $owed;
+    }
+
+    /**
+     * How much of what was charged on an estimated tax is a recorded liability by itself, or null where the
+     * tax is on record and the charge is a part of it.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public static function chargeOf(array $row): ?Metric
+    {
+        return match (true) {
+            in_array($row['basis'], [self::ASSESSED, self::FILED], true) || $row['due']->reason === Unavailable::NOT_PERMITTED => null,
+            // What was paid for these days came off the longer period, and the charge is in neither.
+            $row['counted_how'] === TaxCountedOnce::IN_A_LONGER_PERIOD => $row['counted'],
+            ($row['in_books']['stands'] ?? null) === TaxEntryToday::OPEN => $row['beyond_books'],
+            default => self::chargeStillOwed($row),
+        };
+    }
+
+    /**
+     * How much of what was charged on an estimated tax is certainly still owed.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private static function chargeStillOwed(array $row): ?Metric
+    {
+        $charged = $row['charged']->money();
+        $left = $row['outstanding']->money();
+
+        if ($charged === null) {
+            return null;
+        }
+
+        if ($left === null) {
+            // What the tax comes to is not known. Unless something was paid, the charge itself is.
+            return $row['paid']->isAvailable() || $row['removed']->isAvailable() ? null : Metric::ok($charged);
+        }
+
+        return match (true) {
+            $left->currency !== $charged->currency || ! $left->isPositive() => null,
+            $left->compareTo($charged) < 0 => Metric::ok($left),
+            default => Metric::ok($charged),
+        };
     }
 
     /**
@@ -264,6 +321,34 @@ final readonly class TaxBalances implements OutstandingTax
 
     public function left(LegalEntity $entity, Book|int $book, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric
     {
+        return $this->one($entity, $book, $jurisdictionId, $tax, $from, $to, $reader)['outstanding'];
+    }
+
+    public function inAll(LegalEntity $entity, Book|int $book, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric
+    {
+        $row = $this->one($entity, $book, $jurisdictionId, $tax, $from, $to, $reader);
+        $due = $row['due']->money();
+
+        if ($due === null) {
+            return $row['due'];
+        }
+
+        foreach (['charged' => 'plus', 'removed' => 'minus'] as $what => $how) {
+            $amount = $row[$what]->money();
+
+            if ($amount !== null && $amount->currency !== $due->currency) {
+                return $row['outstanding'];
+            }
+
+            $due = $amount === null ? $due : $due->{$how}($amount);
+        }
+
+        return $row['due']->isEstimated() ? Metric::estimated($due, (string) $row['due']->basis, [], $row['due']->basisAr) : Metric::ok($due);
+    }
+
+    /** @return array<string, mixed> one tax with its figures, whether anything is on record of it or not */
+    private function one(LegalEntity $entity, Book|int $book, int $jurisdictionId, string $tax, string $from, string $to, User $reader): array
+    {
         $asked = Book::of($book);
         /** @var Company|LegalEntity $book */
         $book = $asked->isOwn() ? $entity : Company::query()->findOrFail($asked->companyId);
@@ -272,7 +357,7 @@ final readonly class TaxBalances implements OutstandingTax
             static fn (TaxOnRecord $row): bool => $row->isAbout($jurisdictionId, $tax, $from, $to),
         );
 
-        return $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0]['outstanding'];
+        return $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0];
     }
 
     /**
@@ -307,7 +392,7 @@ final readonly class TaxBalances implements OutstandingTax
         }, $records);
 
         $told = array_map(
-            static fn (array $one, array $counted): array => self::row($one['record'], $one['basis'], $one['balance'], $counted, $places[$one['record']->place]),
+            static fn (array $one, array $counted): array => self::withItsCharge(self::row($one['record'], $one['basis'], $one['balance'], $counted, $places[$one['record']->place])),
             $worked, TaxCountedOnce::of($worked),
         );
 
@@ -318,13 +403,22 @@ final readonly class TaxBalances implements OutstandingTax
     }
 
     /**
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private static function withItsCharge(array $row): array
+    {
+        return [...$row, 'charge' => self::chargeOf($row)];
+    }
+
+    /**
      * @param  array<string, Metric>  $balance
      * @param  array{counted: ?Metric, how: string, overlaps: bool}  $counted
      * @return array<string, mixed>
      */
     private static function row(TaxOnRecord $record, string $basis, array $balance, array $counted, Jurisdiction $place): array
     {
-        $kind = $record->kind($balance['outstanding']);
+        $kind = $record->kind($balance);
 
         return [
             'place' => ['id' => (int) $place->id, 'name' => (string) $place->name, 'name_ar' => $place->name_ar],
@@ -355,7 +449,7 @@ final readonly class TaxBalances implements OutstandingTax
                 'due_on' => $record->assessed->due_on?->toDateString(),
                 'reference' => $record->assessed->reference,
             ],
-            // A return was handed in and refused, and nothing has taken its place.
+            // That return was refused, and nothing has taken its place.
             'turned_down' => $record->turnedDown,
             'waiting' => count($record->waiting),
             // On an earlier day: some of what is told here was written down only after it.
@@ -366,7 +460,7 @@ final readonly class TaxBalances implements OutstandingTax
             'counted_how' => $counted['how'],
             'overlaps' => $counted['overlaps'],
             'beyond_books' => self::beyondTheBooks($record, $counted['counted'], $balance['charged']->money()),
-            'entry' => $record->tie === null ? null : (int) $record->tie->odoo_connection_id.':'.(int) $record->tie->move_odoo_id,
+            'entry' => $record->tie === null || ! $record->tie->counts() ? null : (int) $record->tie->odoo_connection_id.':'.(int) $record->tie->move_odoo_id,
         ];
     }
 

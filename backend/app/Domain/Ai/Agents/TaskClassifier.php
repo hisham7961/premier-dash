@@ -490,6 +490,14 @@ final class TaskClassifier
 
         $profile = AgentRegistry::forTask($task);
 
+        // A contract is opened by one specialist alone. A question put beside one goes there whatever words
+        // it is asked in: "is the payment term usual" is about that paper, and not about this month's cash.
+        if ($about?->task === null && $about?->kind === AskedAbout::AGREEMENT && $profile->key !== AgentRegistry::LEGAL) {
+            $profile = AgentRegistry::get(AgentRegistry::LEGAL);
+            $task = self::SUBJECTS[AskedAbout::AGREEMENT];
+            $why = 'the contract the reader is looking at, which no other specialist opens';
+        }
+
         // The reader's permissions decide last. A specialist they cannot reach does not answer
         // and does not refuse: the generalist takes it, under the reader's own ceiling.
         if (! $profile->permits($context)) {

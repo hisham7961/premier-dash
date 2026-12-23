@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentView;
 use App\Models\Jurisdiction;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalObligation;
 use App\Models\Task;
 use App\Models\User;
@@ -101,9 +105,11 @@ class LegalTaskController extends Controller
             ->orderBy('id')
             ->paginate(min(200, max(1, (int) $request->integer('per_page', 50))));
 
+        $closed = WorkIsAbout::to($request->user())->closedAmong($rows->items());
+
         return response()->json([
             'data' => collect($rows->items())
-                ->map(fn (Task $t): array => $this->present($t, $this->withheldFrom($request)))
+                ->map(fn (Task $t): array => $this->present($t, isset($closed[(int) $t->id])))
                 ->all(),
             'meta' => [
                 'total' => $rows->total(),
@@ -120,12 +126,16 @@ class LegalTaskController extends Controller
     }
 
     /**
-     * Who work of one kind could be given to, in one legal entity, one company or both.
+     * Who work of one kind could be given to, in one legal entity, one company or both. Work on a letter
+     * is for whoever reaches the letter, so there the letter is named as well.
+     *
+     * Work that stands on the board is named by its number, and the list then leaves out whoever may not open
+     * what it is about. A review is asked for in one area, which may ask for more than the centre does.
      *
      * Every form that names somebody asks here. It is a list of colleagues, so it costs what giving
      * that work out costs.
      */
-    public function people(Request $request): JsonResponse
+    public function people(Request $request, CompanyContext $companies): JsonResponse
     {
         // Looked up before anything is checked: somebody else's number reads like one nobody has.
         $named = static fn (string $name): ?int => is_numeric($request->query($name)) ? (int) $request->query($name) : null;
@@ -134,17 +144,30 @@ class LegalTaskController extends Controller
             return $refusal;
         }
 
+        $task = $named('task') === null ? null : Task::query()->find($named('task'));
+        abort_if($named('task') !== null && $task === null, 404);
+        $letter = $named('letter') === null ? null : LegalCorrespondence::query()
+            ->stillReachedWith($companies->grantedIds())->where('legal_entity_id', $named('entity'))->find($named('letter'));
+        abort_if($named('letter') !== null && $letter === null, 404);
+
         // An adviser's verdict stays with the adviser who was asked for it.
         $asked = $request->validate([
             'kind' => ['required', Rule::in(array_diff(Task::KINDS, [Task::ADVISER_REVIEW]))],
             // An official text belongs to no company, whether it changed or has to be compared. All other work does.
             'entity' => [Rule::requiredIf(! in_array($request->query('kind'), [Task::SOURCE_REVIEW, Task::RULE_REVIEW], true) && $named('company') === null), 'nullable', 'integer'],
             'company' => ['nullable', 'integer'],
+            'task' => ['nullable', 'integer'],
+            'area' => ['nullable', 'string', Rule::in(ComplianceModuleRegistry::keys())],
+            'letter' => ['nullable', 'integer'],
         ]);
 
         abort_unless($request->user()?->hasPermission(WorkHolder::givenWith($asked['kind'])) === true, 403, 'You do not have permission to view this.');
 
-        return response()->json(['data' => WorkHolder::listed(WorkHolder::people($named('entity'), $named('company'), $asked['kind']))]);
+        $area = $asked['area'] ?? null;
+
+        return response()->json(['data' => WorkHolder::listed(WorkHolder::people($named('entity'), $named('company'), $asked['kind'], $letter)
+            ->filter(static fn (User $person): bool => ($task === null || TaskBoard::keepsFrom($task, $person) === [])
+                && ($area === null || WorkIsAbout::to($person)->problemsIn($area) === [])))]);
     }
 
     /** Open a task against an obligation, or hand back the one already open for it. */
@@ -207,7 +230,7 @@ class LegalTaskController extends Controller
         }
 
         return response()->json([
-            'data' => $this->present($task, $this->withheldFrom($request)),
+            'data' => $this->presentTo($request, $task),
             'meta' => [
                 'assignment_problems' => $assignmentProblems,
                 'deadline_note' => __('legal.task_deadline_belongs_to_the_obligation'),
@@ -280,13 +303,13 @@ class LegalTaskController extends Controller
             return response()->json([
                 'message' => __('legal.task_rejected'),
                 'problems' => $problems,
-                'data' => $this->present($current->fresh() ?? $current, $this->withheldFrom($request)),
+                'data' => $this->presentTo($request, $current->fresh() ?? $current),
             ], 422);
         }
 
         $this->trail->changed($current, $before, $request->user());
 
-        return response()->json(['data' => $this->present($current->fresh() ?? $current, $this->withheldFrom($request))]);
+        return response()->json(['data' => $this->presentTo($request, $current->fresh() ?? $current)]);
     }
 
     /** Assign a task, recording who assigned it. */
@@ -329,23 +352,23 @@ class LegalTaskController extends Controller
 
         $this->trail->changed($assigned, $before, $actor, 'legal.task.assigned');
 
-        return response()->json(['data' => $this->present($assigned, $this->withheldFrom($request))]);
+        return response()->json(['data' => $this->presentTo($request, $assigned)]);
     }
 
     // ---------------------------------------------------------------- presentation
 
     /**
-     * The kinds of work whose words this reader is not told.
+     * One task as whoever asks may read it.
      *
-     * Resolved once per action and handed to the presenter, rather than asked inside it: a
+     * Whether its words are theirs is asked here and handed to the presenter, rather than asked inside it: a
      * presenter that reaches for the request is one that answers "nobody" when there is no request,
      * which is how a background export comes to publish what a screen withholds.
      *
-     * @return list<string>
+     * @return array<string, mixed>
      */
-    private function withheldFrom(Request $request): array
+    private function presentTo(Request $request, Task $task): array
     {
-        return Task::kindsWithheldFrom($request->user());
+        return $this->present($task, WorkIsAbout::to($request->user())->isClosed($task));
     }
 
     /**
@@ -356,10 +379,10 @@ class LegalTaskController extends Controller
      * whose obligation falls due next week but whose subject this caller cannot reach, which is why
      * the second is not optional.
      *
-     * @param  list<string>  $wordsWithheld  the kinds its reader is not told the words of
+     * @param  bool  $masked  its reader is not told its words: {@see WorkIsAbout}
      * @return array<string, mixed>
      */
-    private function present(Task $task, array $wordsWithheld): array
+    private function present(Task $task, bool $masked): array
     {
         /*
          * ── Some kinds of task name the people a record is about ──
@@ -373,9 +396,9 @@ class LegalTaskController extends Controller
          *
          * Masked by kind rather than for every task, because masking an obligation's title would
          * blank the board for a reader the words were never about. What somebody asked for after an
-         * audit may say who a payment went to, and a task from a letter says who wrote.
+         * audit may say who a payment went to, and a task from a letter says who wrote. A review of
+         * what stands in an area that asks for more is masked by the record it is about.
          */
-        $masked = in_array((string) $task->kind, $wordsWithheld, true);
         // Its number, and only where this reader may know of the paper.
         $task->loadMissing('completionDocument:id,legal_entity_id');
 
@@ -399,7 +422,8 @@ class LegalTaskController extends Controller
             ],
             'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,
             'assignee_name' => $task->assignee?->name,
-            'assigned_by' => $task->assigned_by === null ? null : (int) $task->assigned_by,
+            // Nobody where the legal officer gave it out. Whoever let the officer work gave nobody anything.
+            'assigned_by' => $task->assigned_by === null || $task->wasGivenByTheOfficer() ? null : (int) $task->assigned_by,
             'assigned_at' => $task->assigned_at?->toIso8601String(),
             'target_on' => $task->target_on?->toDateString(),
 

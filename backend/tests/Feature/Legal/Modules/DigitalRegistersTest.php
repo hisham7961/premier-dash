@@ -165,9 +165,9 @@ final class DigitalRegistersTest extends TestCase
             $read = str_replace(["\u{2068}", "\u{2069}"], '', [$applies['basis'], $applies['basis_ar']]);
 
             match ($i) {
-                0 => self::assertSame(['An approved rule applies: Refunds.', 'تنطبق قاعدة معتمدة: قاعدة 1.'], $read),
-                3 => self::assertSame('An approved rule applies: Refunds; Prices; Renewals; Warranty.', $read[0]),
-                4 => self::assertSame(['An approved rule applies: Refunds; Prices; Renewals; and 2 more.', 'تنطبق قاعدة معتمدة: قاعدة 1؛ قاعدة 2؛ قاعدة 3؛ و2 غيرها.'], $read),
+                0 => self::assertSame(['An approved rule applies: “Refunds”.', 'تنطبق قاعدة معتمدة: «قاعدة 1».'], $read),
+                3 => self::assertSame('An approved rule applies: “Refunds”, “Prices”, “Renewals”, “Warranty”.', $read[0]),
+                4 => self::assertSame(['An approved rule applies: “Refunds”, “Prices”, “Renewals”, and 2 more.', 'تنطبق قاعدة معتمدة: «قاعدة 1»، «قاعدة 2»، «قاعدة 3»، و2 غيرها.'], $read),
                 default => null,
             };
         }

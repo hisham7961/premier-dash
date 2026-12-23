@@ -58,6 +58,7 @@ final readonly class TaxLiability
      * @param  array{0: string, 1: string}|null  $why  which record is counted and why, in both languages
      * @param  bool  $overlaps  whether another period of the same tax shares some of its days
      * @param  string|null  $isEntry  the entry of the books it is, where a later period of the same tax is on record as well
+     * @param  bool  $isBesideAnEntry  whether the books hold an open entry that may be this tax and nobody said is
      */
     public function __construct(
         public string $key,
@@ -79,5 +80,6 @@ final readonly class TaxLiability
         public ?array $why = null,
         public bool $overlaps = false,
         public ?string $isEntry = null,
+        public bool $isBesideAnEntry = false,
     ) {}
 }

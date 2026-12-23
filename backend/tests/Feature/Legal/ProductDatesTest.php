@@ -159,13 +159,13 @@ final class ProductDatesTest extends TestCase
         $theirs = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS], [(int) $this->otherCompany->id]);
         [$this->clerk, $this->company, $this->product] = [$theirs, $this->otherCompany, $this->mirrored($this->otherCompany, 777)];
         $file = $this->registeredFile($this->here, ['expires_on' => '2026-11-10']);
-        $this->paper($file, ['kind' => 'conformity_certificate', 'number' => 'SYN-COC-1', 'expires_on' => '2026-12-24']);
+        $this->paper($file, ['kind' => 'conformity_certificate', 'number' => 'SYN-COC-1', 'standard_reference' => 'SYN 1000', 'expires_on' => '2026-12-24']);
 
         self::assertSame(['2026-12-20 Runs out '.self::REGISTRATION], self::said([...$this->calendar()['missed'], ...$this->calendar()['entries']]));
         self::assertSame([0, 1], $this->counted());
 
         $seen = $this->calendar($theirs);
-        self::assertSame(['Market registration: Synthetic cream 777 (Kuwait)', 'Certificate of conformity: Synthetic cream 777 (Kuwait)'], array_map(
+        self::assertSame(['Market registration: Synthetic cream 777 (Kuwait)', 'Certificate of conformity (SYN 1000): Synthetic cream 777 (Kuwait)'], array_map(
             static fn (array $entry): string => $entry['title']['en'], [...$seen['missed'], ...$seen['entries']],
         ));
         self::assertSame([1, 1], $this->counted($theirs));

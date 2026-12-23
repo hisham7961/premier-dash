@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Tax\TaxRelief;
+use App\Domain\Support\PeriodName;
 use App\Models\CalculationArtifact;
 use App\Models\Company;
 use App\Models\Currency;
@@ -169,7 +170,7 @@ final class TaxWorkingRecordsTest extends TestCase
         foreach ([[$working['in_your_currency'], 'output_tax'], [$position['in_your_currency'], 'tax_estimated']] as [$shown, $figure]) {
             self::assertSame(['USD', self::TO], [$shown['currency'], $shown['on']]);
             self::assertSame(['estimated', '160.00', 'USD'], [$shown['figures'][$figure]['state'], $shown['figures'][$figure]['value'], $shown['figures'][$figure]['currency']]);
-            self::assertStringContainsString(self::TO, $shown['figures'][$figure]['basis']);
+            self::assertStringContainsString(PeriodName::day(self::TO, 'en'), $shown['figures'][$figure]['basis']);
             self::assertStringContainsString('للاطلاع فقط', $shown['figures'][$figure]['basis_ar']);
         }
 

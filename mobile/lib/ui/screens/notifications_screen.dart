@@ -100,8 +100,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       appBar: AppBar(
         title: ScreenTitle(strings('notifications.title')),
         actions: [
-          if (_unread > 0)
-            TextButton(onPressed: _markAllRead, child: Text(strings('notifications.markRead'))),
           // The rules are about the figures of the whole business, which no adviser is asked about.
           if (!(widget.auth.fromOutside))
             IconButton(
@@ -116,12 +114,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         fetch: _fetch,
         emptyText: strings('notifications.empty'),
         above: _waiting.isEmpty ? null : WaitingAlerts(_waiting, auth: widget.auth),
+        // Beside the count it is about, and under it where the text is large. In the bar over the
+        // page it left the page's own name no room.
         metaHeader: (context, _) => _unread > 0
-            ? Text(
-                strings.plural('notifications.unread', _unread, {
-                  'n': formatsOf(context).count(_unread),
-                }),
-                style: Theme.of(context).textTheme.titleMedium,
+            ? Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    strings.plural('notifications.unread', _unread, {
+                      'n': formatsOf(context).count(_unread),
+                    }),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  TextButton(
+                    onPressed: _markAllRead,
+                    child: Text(strings('notifications.markRead')),
+                  ),
+                ],
               )
             : null,
         itemBuilder: (context, sent) {

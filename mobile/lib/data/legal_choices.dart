@@ -47,7 +47,22 @@ class LegalChoices {
       _rows('/legal/choices/accepted-texts', {if (words.isNotEmpty) 'search': words});
 
   /// Who work of one [kind] can be given to, in one legal entity, one company or both. Every form
-  /// that names somebody asks here.
-  Future<List<Json>> holders(String kind, {Object? entity, Object? company}) =>
-      _rows('/legal/tasks/people', {'kind': kind, 'entity': ?entity, 'company': ?company});
+  /// that names somebody asks here. A piece of work that stands already is named by its number
+  /// [task], work on a [letter] is for whoever could open it, and an [area] of compliance can ask
+  /// for more than the centre does.
+  Future<List<Json>> holders(
+    String kind, {
+    Object? entity,
+    Object? company,
+    Object? task,
+    Object? letter,
+    String? area,
+  }) => _rows('/legal/tasks/people', {
+    'kind': kind,
+    'entity': ?entity,
+    'company': ?company,
+    'task': ?task,
+    'letter': ?letter,
+    'area': ?area,
+  });
 }

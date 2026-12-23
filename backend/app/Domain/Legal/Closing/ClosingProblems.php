@@ -75,6 +75,9 @@ final class ClosingProblems
         'finding_changed' => ['The finding changed after you opened it. Read it again before explaining it.', 'تغيّرت الملاحظة بعد أن فتحتها. اقرأها من جديد قبل تفسيرها.'],
 
         // The reviewer and the two signatures. What the gate itself refuses is worded beside it.
+        'you_entered_its_figures' => ['You entered figures of this period, so somebody else has to do this. Where only two people work on these books, it takes a third.', 'أنت من أدخل أرقاماً في هذه الفترة، فيقوم بهذا شخص غيرك. وإن كان العاملون على هذه الدفاتر شخصين فقط، لزم شخص ثالث.'],
+        'reviewer_entered_its_figures' => ['That person entered figures of this period, so they cannot review it. Where only two people work on these books, it takes a third.', 'أدخل هذا الشخص أرقاماً في هذه الفترة، فلا يراجعها. وإن كان العاملون على هذه الدفاتر شخصين فقط، لزم شخص ثالث.'],
+        'reviewer_may_not_review' => ['That person was not given the review of a close for these books. An owner gives it.', 'لم يُمنح هذا الشخص مراجعة الإقفال لهذه الدفاتر، والمالك هو من يمنحها.'],
         'reviewer_cannot_read_the_figures' => ['That person\'s role does not include the figures they would have to review.', 'لا يتضمن دور هذا الشخص الأرقام التي سيراجعها.'],
         'unknown:operation' => ['That is not something a period is asked to go through.', 'هذا ليس مما تمر به الفترة.'],
         'blocked' => ['Something still holds the close. It is listed on the period.', 'ما زال هناك ما يعطّل الإقفال، وهو مذكور في صفحة الفترة.'],

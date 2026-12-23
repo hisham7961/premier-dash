@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationTypes;
@@ -16,6 +18,7 @@ use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalCase;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
@@ -176,7 +179,7 @@ final class GivenNotices
                 // Opened by itself, on a day its holder may not have been waiting for.
                 ->orWhere('origin', '!=', Task::BY_A_PERSON))
             ->withSubjectNamed()
-            ->with(['assigner:id,name', 'company'])
+            ->with(['assigner:id,name', 'assignee.role.permissions', 'assignee.permissionOverrides', 'company'])
             ->orderBy('id')
             ->get();
         $told = [];
@@ -184,6 +187,12 @@ final class GivenNotices
         foreach ($given as $task) {
             // Whoever an adviser asked is told of the request itself. Whoever was given it since is told here.
             if ($task->subject instanceof LegalAdviceRequest && (int) $task->subject->asked_by === (int) $task->assigned_by) {
+                continue;
+            }
+
+            // Whoever has lost the letter since is not told what there is to do about it.
+            if ($task->subject instanceof LegalCorrespondence && ($task->assignee === null
+                || LegalEntityContext::keptFrom($task->assignee, (int) $task->legal_entity_id, $task->subject->filedUnder()) !== [])) {
                 continue;
             }
 
@@ -202,7 +211,7 @@ final class GivenNotices
                 $entity,
                 $task->company_id === null ? null : $task->company,
                 // Some work says who a dispute is with. It is theirs to do and is read where it is kept.
-                in_array($task->kind, Task::NAMES_PARTIES, true) ? null : $task->called(),
+                self::isWordless($task) ? null : $task->called(),
                 $task->assigned_by === $task->assigned_to ? null : $task->assigner,
                 CarbonImmutable::instance($task->assigned_at),
                 $task->target_on?->toDateString(),
@@ -212,6 +221,16 @@ final class GivenNotices
         }
 
         return $told;
+    }
+
+    /**
+     * Whether its notice says what kind of work it is and no more: the words can name somebody, or they are
+     * kept from whoever has it. What an adviser was asked is told to the adviser who has it.
+     */
+    private static function isWordless(Task $task): bool
+    {
+        return in_array((string) $task->kind, Task::NAMES_PARTIES, true)
+            || ($task->kind !== Task::ADVISER_REVIEW && WorkIsAbout::to($task->assignee)->isClosed($task));
     }
 
     /**

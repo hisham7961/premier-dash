@@ -116,7 +116,7 @@ final class WhatAnAmountIsMadeOfTest extends TestCase
         [$penalty] = $this->behind('potential_penalty_exposure')['parts'];
         self::assertSame([['risk', $risk->title, '/legal/risks/'.$risk->id.$at]], self::named($penalty['about']));
         self::assertSame(
-            [[$this->place->name, '/legal/jurisdictions/'.$this->place->id], ['/legal/status/'.$duty->id.$at], ['Letter of the authority', '/legal/documents/'.$paper->id.$at], ['Fixture rule 1', '/legal/rules/versions/'.$this->rule->id]],
+            [[$this->place->name, '/legal/jurisdictions/'.$this->place->id], ['/legal/status/'.$duty->id.$at], ['Letter of the authority', '/legal/documents/'.$paper->id.$at], [$this->rule->rule->title, '/legal/rules/versions/'.$this->rule->id]],
             [
                 self::firstOf($penalty, References::JURISDICTIONS), [self::firstOf($penalty, References::OBLIGATIONS)[1]],
                 self::firstOf($penalty, References::EVIDENCE), self::firstOf($penalty, References::RULE_VERSIONS),

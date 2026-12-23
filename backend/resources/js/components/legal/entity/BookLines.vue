@@ -9,6 +9,8 @@ import UiButton from '../../UiButton.vue';
 import { amount, nameOf, textOf } from '../../../lib/entityWords.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { unavailableText } from '../../../lib/metric.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useResource } from '../../../composables/useResource.js';
@@ -52,9 +54,10 @@ const totals = computed(() => it.value.totals.map((one) => ({
       :columns="problems"
       :rows="it.problems.map((one, id) => ({ id, line: formatNumber(one.line, { locale }), column: nameOf(one.column, locale), why: textOf(one, locale) }))"
     />
-    <FactList :facts="totals" />
+    <p v-if="it.why_not" class="lines__more">{{ isolateFigures(unavailableText(it.why_not, t, locale)) }}</p>
+    <FactList v-else :facts="totals" />
     <EntryLines v-if="it.lines.length > 0" :lines="it.lines" />
-    <p v-if="it.rows.new > it.lines.length" class="lines__more">{{ t('legal.books.firstLines', { n: formatNumber(it.lines.length, { locale }) }) }}</p>
+    <p v-if="!it.why_not && it.rows.new > it.lines.length" class="lines__more">{{ t('legal.books.firstLines', { n: formatNumber(it.lines.length, { locale }) }) }}</p>
   </ResourceState>
 </template>
 

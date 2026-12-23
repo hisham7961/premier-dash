@@ -14,6 +14,7 @@ import '../../../l10n/country_names.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
+import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
@@ -91,7 +92,7 @@ class BooksPanel extends StatelessWidget {
                 ],
               ),
           ],
-          foot: desk.mayWrite && areSomewhere
+          foot: desk.mayWrite && areSomewhere && meta['why_no_entries'] == null
               ? ActRow(
                   [RecordAct.asking(strings('legal.books.add'), () => _adding(context, meta))],
                   // What was read is looked at next, and is not counted before it is taken in.
@@ -177,7 +178,8 @@ class BookScreen extends StatelessWidget {
       words: () async => const {},
       notFound: (title: strings('legal.books.notHere'), body: strings('legal.books.notHereBody')),
       open: (id) => BookScreen(desk: desk, id: id, onWritten: onWritten),
-      next: (context, book, _) => desk.mayWrite && book['may_be_accepted'] == true
+      next: (context, book, _) =>
+          desk.mayWrite && book['why_not'] == null && book['may_be_accepted'] == true
           ? RecordAct.asking(
               strings('legal.books.accept'),
               () => FormSheet(
@@ -202,7 +204,16 @@ class BookScreen extends StatelessWidget {
             row: (row) => WrongLine(row, called: strings('legal.books.line')),
           ),
         if (rowsOf(book['lines']).isNotEmpty || rowsOf(book['totals']).isNotEmpty) _Entries(book),
-        if (desk.mayWrite && _marks.containsKey(book['state']))
+        if (mapOrNull(book['why_not']) case final why?)
+          NoteBox(
+            tone: Urgency.info,
+            lines: [
+              Metric.from(why)
+                      .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+                  strings('metric.unavailable'),
+            ],
+          ),
+        if (desk.mayWrite && book['why_not'] == null && _marks.containsKey(book['state']))
           ActRow([_close(strings, '${book['state']}')]),
       ],
     );

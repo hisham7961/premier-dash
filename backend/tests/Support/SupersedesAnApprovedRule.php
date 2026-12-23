@@ -92,10 +92,8 @@ trait SupersedesAnApprovedRule
         self::assertSame([], $problems, var_export($problems, true));
 
         /** @var LegalRuleVersion $successor */
-        $rules->markVersion($successor, LegalRuleVersion::REVIEWED, $this->ruleCurator());
-        $successor = $successor->fresh() ?? $successor;
-
         $rules->cite($successor, (int) $this->acceptedSourceText()->id, 'Article 2');
+        $rules->markVersion($successor, LegalRuleVersion::REVIEWED, $this->ruleCurator());
         $successor = $successor->fresh() ?? $successor;
 
         [$approval] = $rules->requestActivation($successor, $this->ruleCurator());

@@ -137,8 +137,8 @@ final class RateDecisionTest extends TestCase
 
         self::assertSame(RateDecision::SEVERAL_RATES_APPLY, $group['state']);
         self::assertNull($group['rate']);
-        self::assertStringContainsString('vat.standard (5%)', (string) $group['reason']);
-        self::assertStringContainsString('vat.zero (0%)', (string) $group['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.standard').' (5%)', (string) $group['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.zero').' (0%)', (string) $group['reason']);
         self::assertNotSame('', trim((string) $group['reason_ar']));
 
         // And the base is still reported. A sale nobody could place is still a sale, and leaving
@@ -265,9 +265,9 @@ final class RateDecisionTest extends TestCase
         self::assertSame(RateDecision::NOT_SETTLED, $group['state']);
         self::assertNull($group['rate']);
         self::assertNull($group['rule_version_id']);
-        self::assertStringContainsString('vat.standard (5%)', (string) $group['reason']);
-        self::assertStringContainsString('vat.reduced (0%)', (string) $group['reason']);
-        self::assertStringContainsString('vat.reduced (0%)', (string) $group['reason_ar']);
+        self::assertStringContainsString($this->ruleNamed('vat.standard').' (5%)', (string) $group['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.reduced').' (0%)', (string) $group['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.reduced', 'ar').' (0%)', (string) $group['reason_ar']);
         self::assertSame(['where'], $group['gaps']['vat.reduced']['inputs_unanswered']);
     }
 
@@ -297,12 +297,12 @@ final class RateDecisionTest extends TestCase
         $this->sale('1000.000');
         $this->rateRule('5', 'vat.standard');
 
-        $same = $this->decision(contested: ['vat.reduced' => ['5', '5.0']])['groups'][0];
+        $same = $this->decision(contested: ['vat.reduced' => self::versionsAt('5', '5.0')])['groups'][0];
         self::assertSame(RateDecision::DECIDED, $same['state']);
 
-        $other = $this->decision(contested: ['vat.reduced' => ['5', '0']])['groups'][0];
+        $other = $this->decision(contested: ['vat.reduced' => self::versionsAt('5', '0')])['groups'][0];
         self::assertSame(RateDecision::NOT_SETTLED, $other['state']);
-        self::assertStringContainsString('vat.reduced (5%, 0%)', (string) $other['reason']);
+        self::assertStringContainsString("“\u{2068}Reduced rate\u{2069}” (5%, 0%)", (string) $other['reason']);
         self::assertSame(
             ['two_versions_of_the_rule_claim_the_date'],
             $other['gaps']['vat.reduced']['evidence_refused'],
@@ -545,8 +545,14 @@ final class RateDecisionTest extends TestCase
         );
     }
 
+    /** @return list<array{title: string, title_ar: string|null, rate: string|null}> what each version of one rule would charge */
+    private static function versionsAt(string ...$rates): array
+    {
+        return array_map(static fn (string $rate): array => ['title' => 'Reduced rate', 'title_ar' => 'النسبة المخفّضة', 'rate' => $rate], array_values($rates));
+    }
+
     /**
-     * @param  array<string, list<string>>  $contested
+     * @param  array<string, list<array{title: string, title_ar: string|null, rate: string|null}>>  $contested
      * @return array{groups: list<array<string, mixed>>, attributes_read: list<string>, signatures: int, sales: ?Metric, problem: ?string, problem_ar: ?string}
      */
     private function decision(?int $maxSignatures = null, array $contested = []): array

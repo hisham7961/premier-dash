@@ -35,6 +35,7 @@ String? _listOf(Question question) => switch (question.type) {
   'document' || 'documents' => 'document',
   // Each step is given to one of them.
   'steps' => 'person',
+  'person' when question.area != null => 'person:${question.area}',
   'person' || 'control' || 'duty' || 'risk' || 'area' || 'workflow' => question.type,
   _ => null,
 };
@@ -67,7 +68,8 @@ Future<Map<String, List<Option>>> _choices(
       'requirement' => named((await repository.requirements(area: among))['data'], 'title'),
       'workflow' => named((await repository.workflows())['data'], 'title'),
       'person' => [
-        for (final person in await repository.people()) ('${person['id']}', calledApart(person)),
+        for (final person in await repository.people(area: among))
+          ('${person['id']}', calledApart(person)),
       ],
       'jurisdiction' => named((await repository.jurisdictions())['data']),
       'control' => named((await repository.controls())['data'], 'title'),

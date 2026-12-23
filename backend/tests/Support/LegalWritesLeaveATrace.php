@@ -44,6 +44,7 @@ trait LegalWritesLeaveATrace
         'jobs' => 'work handed on, which leaves its own entry when it is done',
         'legal_guardrail_decisions' => 'what a policy said about an operation, which is a record of its own',
         'what_if_scenario_runs' => 'that somebody asked a scenario, when, and from which rules, kept for them alone; it changes nothing',
+        'ai_message_sources' => 'what an answer cited, kept with the question of whoever asked it; it changes no record',
         'legal_monitoring_runs' => 'one pass over a legal entity, with what set it off, who asked and what it moved, which is a record of its own',
     ];
 

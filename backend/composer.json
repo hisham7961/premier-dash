@@ -69,7 +69,12 @@
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
         },
-        "process-timeout": 0
+        "process-timeout": 0,
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "OpenSpout 5.16.1 has the correction and needs PHP 8.4. What a workbook claims to hold is asked by App\\Domain\\Support\\WorkbookClaims before the library opens it (SECURITY.md, section 6). Goes with the move to PHP 8.4."
+            }
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true

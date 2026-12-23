@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\DataRooms;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
@@ -34,6 +35,8 @@ final class RoomReleases
         private readonly PaperFitness $fitness,
         private readonly EntityClock $clock,
         private readonly AuditLogger $audit,
+        private readonly CompanyContext $companies,
+        private readonly RoomLinks $links,
     ) {}
 
     /**
@@ -134,11 +137,23 @@ final class RoomReleases
             ...($papers->isEmpty() ? ['room_is_empty'] : []),
             ...($papers->isNotEmpty() && $sameEnd && $papers->every(static fn (LegalDataRoomDocument $kept): bool => $kept->approval_id !== null)
                 ? ['nothing_to_release'] : []),
+            ...($this->links->openingTooMuch($room) === [] ? [] : ['a_link_opens_too_much']),
             ...$papers->flatMap(fn (LegalDataRoomDocument $kept): array => array_map(
                 static fn (string $why): string => $why.':'.$kept->id,
-                $this->fitness->problemsServing($kept),
+                $this->inTheWayOf($kept),
             ))->all(),
         ]))];
+    }
+
+    /**
+     * What stands in the way of one paper going out, for whoever is asking. Nobody asks for a paper to go
+     * out, or lets it out, that they could not open.
+     *
+     * @return list<string>
+     */
+    public function inTheWayOf(LegalDataRoomDocument $kept): array
+    {
+        return $kept->document?->stillReachedBy($this->companies->grantedIds()) === false ? ['paper_is_not_yours'] : $this->fitness->problemsServing($kept);
     }
 
     /**

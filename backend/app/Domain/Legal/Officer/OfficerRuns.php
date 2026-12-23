@@ -79,18 +79,24 @@ final class OfficerRuns
     /** One that broke, or one nobody has heard from for longer than a run may take. */
     private function takeUpAgain(LegalOfficerMandate $mandate, string $slot): ?LegalOfficerRun
     {
-        $again = LegalOfficerRun::query()
+        $left = LegalOfficerRun::query()
             ->where('legal_entity_id', '=', $mandate->legal_entity_id)
             ->where('slot', '=', $slot)
             ->where(static fn ($query) => $query
                 ->where('state', '=', LegalOfficerRun::FAILED)
                 ->orWhere(static fn ($quiet) => $quiet
                     ->where('state', '=', LegalOfficerRun::RUNNING)
-                    ->where('seen_at', '<', now()->subSeconds(self::GONE_QUIET_AFTER_SECONDS))))
-            ->update([
-                'state' => LegalOfficerRun::RUNNING, 'why' => null, 'finished_at' => null,
-                'taken_up' => DB::raw('taken_up + 1'), 'seen_at' => now(), 'updated_at' => now(),
-            ]);
+                    ->where('seen_at', '<', now()->subSeconds(self::GONE_QUIET_AFTER_SECONDS))));
+
+        // Whoever asks again within the minute finds the turn done, and nothing is written for them.
+        if (! $left->clone()->exists()) {
+            return null;
+        }
+
+        $again = $left->update([
+            'state' => LegalOfficerRun::RUNNING, 'why' => null, 'finished_at' => null,
+            'taken_up' => DB::raw('taken_up + 1'), 'seen_at' => now(), 'updated_at' => now(),
+        ]);
 
         return $again === 1 ? $this->ofSlot($mandate, $slot) : null;
     }

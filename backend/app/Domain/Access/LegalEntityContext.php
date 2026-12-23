@@ -336,6 +336,32 @@ final class LegalEntityContext
     }
 
     /**
+     * Which of these companies keep something of an entity from one named person: those they may not open,
+     * less the entity's own where they were given it as a whole ({@see self::givenWhole()}).
+     *
+     * Asked, as {@see self::grantedTo()} is, about somebody who is not the caller: who may be given the work
+     * on a letter, and who is told of a request about one. Nothing is kept from them where none is left.
+     *
+     * @param  list<int>  $filedUnder  the companies it came under, all of which it takes
+     * @return list<int>
+     */
+    public static function keptFrom(User $user, int $legalEntityId, array $filedUnder): array
+    {
+        if ($filedUnder === []) {
+            return [];
+        }
+
+        $whole = ReadOnce::of('entities given whole to '.$user->id, static function () use ($user): array {
+            $context = new self(new CompanyContext);
+            $context->user = $user;
+
+            return $context->givenWhole();
+        });
+
+        return array_values(array_diff($filedUnder, CompanyContext::openTo($user), $whole[$legalEntityId] ?? []));
+    }
+
+    /**
      * Whether this person would have to ask for these together, looking at those companies.
      *
      * What comes into view unasked is no group, however many legal persons it is. A file about several

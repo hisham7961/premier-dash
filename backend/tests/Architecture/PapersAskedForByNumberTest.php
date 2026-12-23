@@ -41,6 +41,7 @@ final class PapersAskedForByNumberTest extends TestCase
         'Domain/Legal/Documents/DocumentPrivilege.php write' => 'Every version of a paper that was asked about at the door.',
         'Domain/Legal/Documents/DocumentRegister.php record' => 'Holds the version that is replaced, once the check of what was sent has asked about it.',
         'Domain/Legal/Obligations/ObligationRegistry.php documentBehind' => 'Asked at each way to it: the page of a duty, the page of a paper and a file of records.',
+        'Domain/Legal/Outward/OutwardRequests.php papersOf' => 'The same class asks of each whether the reader still reaches it, and tells of the others only whose they are.',
         'Domain/Legal/Risk/RiskFines.php problemsWith' => 'Asked by the controller of a fine.',
         'Domain/Legal/Risk/RiskPapers.php attach' => 'Asked by the controller of a risk, and by that of a fine for the paper of the decision.',
         'Domain/Legal/Work/TaskBoard.php move' => 'Asked by both controllers that end a piece of work.',
@@ -55,6 +56,7 @@ final class PapersAskedForByNumberTest extends TestCase
         'Http/Support/RoomView.php newerThan' => 'That there is a newer version, by its number.',
         'Providers/Legal/ContractPapers.php file' => 'The paper of the version before, which the draft itself names.',
         'Providers/Legal/EvidencePackages.php documents' => 'What evidence rests on, given to the disclosure that masks it.',
+        'Providers/Legal/WaitingNotices.php decisions' => 'The companies a letter came under, which say who is told that a request about it waits.',
     ];
 
     #[Test]
