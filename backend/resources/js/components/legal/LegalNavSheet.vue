@@ -4,6 +4,7 @@ import { nextTick, ref } from 'vue';
 import SearchBox from '../SearchBox.vue';
 import UiModal from '../UiModal.vue';
 import { legalChoices as choicesApi } from '../../api/endpoints.js';
+import { useNamedPages } from '../../composables/useNamedPages.js';
 import { useI18n } from '../../i18n/index.js';
 
 defineProps({
@@ -17,6 +18,7 @@ defineProps({
 defineEmits(['close']);
 
 const { t } = useI18n();
+const { ofTheCenter } = useNamedPages();
 const finder = ref(null);
 
 /** Opened to look for something: the dialog takes the focus as it opens, and the field after it. */
@@ -33,7 +35,7 @@ defineExpose({ look });
   <UiModal :open="open" :title="t('legal.title')" size="lg" @close="$emit('close')">
     <SearchBox
       v-if="maySearch" ref="finder" inline class="sheet__find" name="legal-search-sheet" :ask="choicesApi.search"
-      :label="t('legal.search.label')" :placeholder="t('legal.search.label')"
+      :pages="ofTheCenter" :label="t('legal.search.label')" :placeholder="t('legal.search.hint')"
     />
     <div class="sheet">
       <section v-for="group in groups" :key="group.key">
