@@ -25,6 +25,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, RecordRow, Rights, StandingLead, quantityOf;
 import 'paper_pieces.dart';
+import 'register_at_rest.dart' show restsFor;
 
 const _directions = ['added_back', 'left_out'];
 
@@ -118,7 +119,9 @@ class _Adjustments extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
-    final mayRecord = desk.auth.may('tax.prepare_calculations');
+    // Turned off, what is on record is read and nothing is put on it or taken off.
+    final mayRecord =
+        !restsFor(desk.entity, LegalModule.filings) && desk.auth.may('tax.prepare_calculations');
     final parts = {for (final direction in _directions) direction: _entries(direction)};
     final all = [for (final entries in parts.values) ...entries];
     final open = all.where((one) => !_settled(one)).length;

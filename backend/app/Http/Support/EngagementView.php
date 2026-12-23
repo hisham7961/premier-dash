@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\AdviserInvitations;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Roles;
@@ -157,7 +158,8 @@ final class EngagementView
     /** @return array<string, mixed> */
     public static function invitation(AdvisorInvitation $invitation): array
     {
-        $state = $invitation->state();
+        // One whose maker may no longer have it opens nothing, although its days are not over.
+        $state = $invitation->state() === 'open' && ! app(AdviserInvitations::class)->opens($invitation) ? 'ended' : $invitation->state();
 
         return [
             'state' => $state,

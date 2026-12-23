@@ -133,6 +133,7 @@ return [
         'becomes_unknown' => 'Can no longer be answered from what is on record',
         'date_moves' => 'Its last day moves',
         'on_other_terms' => 'Still applies, on other terms',
+        'withheld' => 'Turns on something you may not see',
     ],
 
     'provenance' => [

@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { legalChoices } from '../../testing/legal.mjs';
+import { legalChoices, productPriorities } from '../../testing/legal.mjs';
 import { inOrder, times, visit } from '../../testing/visit.mjs';
 
 const KUWAIT = { id: 1, code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -58,7 +58,7 @@ const readFile = (answer, options, look, more = {}) => visit('/legal/products/fi
 /* ── The list ─────────────────────────────────────────────────────────────────────────── */
 
 test('a product nobody opened a file for is not recorded anywhere, and that is not called permission', async () => {
-    const text = await visit('/legal/products', { '/legal/product-summary': summary(), '/legal/products': products });
+    const text = await visit('/legal/products', { '/legal/product-summary': summary(), '/legal/product-priorities': productPriorities(), '/legal/products': products });
 
     assert.match(text, /Products with a market file\n1/);
     assert.match(text, /83 are not recorded in any market\. That does not mean they may be sold\./);
@@ -71,6 +71,7 @@ test('a product nobody opened a file for is not recorded anywhere, and that is n
 test('the list is searched, narrowed and paged on the server, and a new question begins at the first page', async () => {
     const answers = {
         '/legal/product-summary': summary(),
+        '/legal/product-priorities': productPriorities(),
         '/legal/products': { ...products, meta: { ...products.meta, total: 84, last_page: 4, current_page: 3 } },
         '/legal/choices/view': legalChoices(),
     };
@@ -84,8 +85,70 @@ test('the list is searched, narrowed and paged on the server, and a new question
         assert.deepEqual([last().get('jurisdiction_id'), last().get('page')], ['2', '1']);
         // What leads the page is about the same country as the list under it.
         assert.equal(last('/legal/product-summary').get('jurisdiction_id'), '2');
+        assert.equal(last('/legal/product-priorities').get('jurisdiction_id'), '2');
         assert.match(page.text(), /Shown for\nOman/);
     });
+});
+
+/* ── Whose missing paper comes first ──────────────────────────────────────────────────── */
+
+const lack = (over = {}) => ({ file_id: 7, market: KUWAIT, what: 'registration', status: 'no_record_held', state: null, expires_on: null, rule: null, ...over });
+const outlook = (over = {}) => ({ company_id: 1, company: 'First Trading Company', per_day: '9.677', unit: 'boxes', order: '46.774', order_by: '2026-12-22', runs_out_on: '2026-12-28', ...over });
+const sold = (over = {}) => ({ id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39', sales: { rank: 5, share: '6.9767' }, running_low: false, outlook: [], lacks: [], ...over });
+
+/** One to order now, the one that sells most, and one that sells with no file at all. */
+const lacking = (over = {}) => productPriorities({
+    on_file: {
+        total: 7,
+        rows: [
+            sold({ outlook: [outlook()], lacks: [lack(), lack({ what: 'licence', status: null, state: 'not_recorded', rule: { title: 'Fixture licence rule', title_ar: null, version_id: 3 } })] }),
+            sold({ id: 40, name: 'Example Gauze', reference: null, sales: { rank: 1, share: '38.7597' }, outlook: [outlook({ per_day: '0.323', order: null, order_by: '2027-02-01', runs_out_on: null })], lacks: [lack({ file_id: 8, status: 'registration_incomplete', expires_on: '2026-03-31' })] }),
+        ],
+    },
+    without_a_file: { total: 1, rows: [sold({ id: 41, name: 'Example Balm', reference: null, sales: { rank: 3, share: '15.5039' }, running_low: true })] },
+    ...over,
+});
+const seeTo = (answer, options, look) => visit('/legal/products', { '/legal/product-summary': summary(), '/legal/products': products, '/legal/product-priorities': answer }, options, look);
+
+test('what has to be ordered now comes first, and each product says why it stands there and what it lacks', async () => {
+    const text = await seeTo(lacking(), {}, async (page) => {
+        assert.deepEqual(page.all('a').filter((link) => /Kuwait/.test(link.text())).map((link) => link.props.href), ['/legal/products/files/7', '/legal/products/files/7', '/legal/products/files/8']);
+
+        // The rest is asked for from the server, and the rows stay while it answers.
+        await page.click('Show more');
+        assert.equal(page.asked.filter(({ path }) => path === '/legal/product-priorities').at(-1).query.get('limit'), '50');
+    });
+
+    inOrder(
+        text, 'What has to be ordered now comes first, then what sells most.',
+        'Example Hand Gel 50ml', 'To be ordered now: 46.774 boxes', 'Expected to sell about 9.677 boxes a day', 'The stock lasts until Dec 28, 2026', 'Number 5 of 5 by sales, 6.98% of them',
+        'No registration on file', 'Health licence', 'Not on file', 'Fixture licence rule',
+        'Example Gauze', 'Number 1 of 5 by sales, 38.76% of them', 'Next order around Feb 01, 2027', 'Incomplete', 'Valid until Mar 31, 2026',
+        'Sold or running low, without a market file', 'What a market asks of them is not known.', 'Example Balm', 'At or below its stock threshold',
+        'Sales are the confirmed orders from Dec 23, 2025 to Dec 22, 2026.',
+    );
+});
+
+test('a reader who may not see the figures is told so, and nothing on the page explains the order by them', async () => {
+    const withheld = { en: 'What sells most is not shown to you here. It needs the permission “View sales”.', ar: 'لا يظهر لك هنا أي المنتجات أكثر مبيعًا.' };
+    const text = await seeTo(lacking({
+        sales: { from: '2025-12-23', to: '2026-12-22', ranked: 0, read_from: null, withheld }, purchases: { withheld },
+        on_file: { total: 1, rows: [sold({ sales: null, running_low: null, lacks: [lack()] })] }, without_a_file: null,
+    }), { permissions: READER });
+
+    inOrder(text, 'What is furthest from being in order comes first.', 'Example Hand Gel 50ml', 'No registration on file', withheld.en, 'Products that sell without a market file are left out');
+    assert.equal(times(text, withheld.en), 1);
+    assert.doesNotMatch(text, /Why it stands here|by sales|No confirmed order|Every product sold/);
+});
+
+test('two Odoo accounts are two lists, and a company of several is named beside what is said of it', async () => {
+    const text = await seeTo(productPriorities(
+        { name: 'Example account A', on_file: { total: 1, rows: [sold({ lacks: [lack()] })] } },
+        { name: 'Example account B', companies: ['Second Company', 'Third Company'], on_file: { total: 1, rows: [sold({ id: 51, name: 'Example Mask', outlook: [outlook({ company: 'Third Company' })], lacks: [lack()] })] } },
+    ), {});
+
+    inOrder(text, 'Example account A', 'Example Hand Gel 50ml', 'Example account B', 'Second Company, Third Company', 'Example Mask', 'Third Company\nTo be ordered now');
+    assert.match(text, /Every product sold in the past year or running low has a market file\./);
 });
 
 /* ── One market file ──────────────────────────────────────────────────────────────────── */
@@ -399,7 +462,7 @@ test('a maker whose name is withheld is shown by its country, and cannot be sear
 
 test('every page reads in Arabic, with its figures where they were written', async () => {
     const pages = [
-        ['/legal/products', { '/legal/product-summary': summary({ expiring: [{ what: 'document', id: 1, kind: 'market_registration', on: '2026-12-10', days: -12, file_id: 7, product_id: 39, product: 'Example Hand Gel 50ml', market: 'Kuwait', market_ar: 'الكويت', role: 'importer' }], expiring_total: 1 }), '/legal/products': products }, /منذ 12 يوماً/],
+        ['/legal/products', { '/legal/product-summary': summary({ expiring: [{ what: 'document', id: 1, kind: 'market_registration', on: '2026-12-10', days: -12, file_id: 7, product_id: 39, product: 'Example Hand Gel 50ml', market: 'Kuwait', market_ar: 'الكويت', role: 'importer' }], expiring_total: 1 }), '/legal/product-priorities': lacking(), '/legal/products': products }, /منذ 12 يوماً/],
         ['/legal/products/files/7', { '/legal/product-files/7': file({ requirements: { researched: true, outstanding: 2, ambiguous: [], rows: [requirement({ subject: 'ingredient', names: 'Example fragrance', limit: '1.000000', unit: 'percent' })] } }) }, /مطلبان ما زالا مفتوحين/],
         ['/legal/products/recalls/1', { '/legal/product-recalls/1': recall() }, /لا توجد في الدفاتر دفعة باسم LOT-9 لهذا المنتج/],
         ['/legal/products/reports/1', { '/legal/product-adverse-events/1': report() }, /البلاغ AE-2026-0001/],

@@ -278,6 +278,20 @@ final class LegalCalendarTest extends TestCase
         self::assertStringContainsString('Saffron', $trusted['case act_by']['title']['en']);
     }
 
+    #[Test]
+    public function a_registration_for_a_tax_keeps_its_day_and_names_the_tax_only_to_whoever_may_see_those(): void
+    {
+        $this->registration($this->entity, '2027-01-15', ['kind' => 'vat']);
+
+        $shown = self::keyed($this->calendar($this->reader())['data']['entries'])['registration runs_out'];
+        self::assertSame(['2027-01-15', ['en' => 'Tax registration', 'ar' => 'تسجيل ضريبي']], [$shown['on'], $shown['title']]);
+        self::assertStringContainsString('View tax registrations and settings', $shown['withheld_because']['en']);
+        self::assertStringContainsString('عرض التسجيلات والإعدادات الضريبية', $shown['withheld_because']['ar']);
+
+        $named = self::keyed($this->calendar($this->reader([Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS]))['data']['entries'])['registration runs_out'];
+        self::assertSame(['VAT registration', null], [$named['title']['en'], $named['withheld_because']]);
+    }
+
     // ── how far to trust a date ──────────────────────────────────────────────────────────────────
 
     #[Test]

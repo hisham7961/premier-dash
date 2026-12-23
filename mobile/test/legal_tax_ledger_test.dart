@@ -17,10 +17,10 @@ import 'package:premier_dashboard/ui/screens/legal/tax_register_screen.dart';
 import 'legal_papers.dart' show Reading;
 import 'legal_screen.dart';
 
-const _reads = ['legal.view', 'finance.view', 'finance.view_tax'];
-const _readsModelled = [..._reads, 'legal.view_financial_exposure'];
-const _records = [..._readsModelled, 'legal.manage_obligations'];
-const _decides = [..._readsModelled, 'legal.approve_actions'];
+/// Both permissions on estimated tax, which the ledger and every register beside it take.
+const _reads = ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'];
+const _records = [..._reads, 'tax.prepare_calculations'];
+const _decides = [..._reads, 'tax.review_calculations'];
 
 const _kuwait = {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'};
 const _oman = {'id': 2, 'name': 'Oman', 'name_ar': 'عُمان'};
@@ -218,14 +218,34 @@ void main() {
     });
   });
 
-  testWidgets('a reader records nothing, and is not offered figures that need a grant', (
+  testWidgets('a reader records nothing, and so does whoever only decides', (tester) async {
+    for (final who in [_reads, _decides]) {
+      final page = await _ledger(tester, [_balance()], permissions: who);
+
+      expect(page.says('900.000 KWD'), isTrue);
+      for (final act in ['Record a payment', 'Name its entry in the books']) {
+        expect(page.says(act), isFalse, reason: act);
+      }
+    }
+  });
+
+  testWidgets('neither the ledger nor a register opens without both permissions on estimated tax', (
     tester,
   ) async {
-    final page = await _ledger(tester, [_balance()], permissions: _reads);
+    for (final missing in const ['legal.view_financial_exposure', 'tax.view_exposure']) {
+      final others = [..._reads.where((one) => one != missing), 'finance.view', 'finance.view_tax'];
 
-    expect(page.says('900.000 KWD'), isTrue);
-    for (final act in ['Record a payment', 'Name its entry in the books', 'Provisions']) {
-      expect(page.says(act), isFalse, reason: act);
+      for (final page in [
+        await _ledger(tester, [_balance()], permissions: others),
+        await _provisions(tester, [_provision(1, const {})], permissions: others),
+      ]) {
+        expect(page.says('00.000 KWD'), isFalse, reason: 'without $missing');
+        expect(
+          page.asked.where((one) => one.path.contains('/tax-')),
+          isEmpty,
+          reason: 'without $missing',
+        );
+      }
     }
   });
 
@@ -306,9 +326,7 @@ void main() {
     });
 
     testWidgets('is only read by whoever may only read', (tester) async {
-      final page = await _provisions(tester, [
-        _provision(1, const {}),
-      ], permissions: _readsModelled);
+      final page = await _provisions(tester, [_provision(1, const {})], permissions: _reads);
 
       expect(page.says('100.000 KWD'), isTrue);
       expect(_offered(page), isEmpty);

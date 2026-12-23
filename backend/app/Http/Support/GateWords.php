@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Approvals\ApprovalWords;
+use App\Models\Approval;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -35,15 +36,18 @@ final class GateWords
      *
      * @param  list<string>  $problems
      * @param  string  $catalogue  the language file holding `not_saved` and `problems`
-     * @param  string|null  $seen  the fingerprint they sent, and beside it the one of the request itself
+     * @param  string|null  $seen  the fingerprint they sent
+     * @param  Approval|null  $asked  the request it was about, whose own fingerprint is put beside theirs
      */
-    public static function refusal(array $problems, string $catalogue, ?string $seen = null, ?string $stands = null): JsonResponse
+    public static function refusal(array $problems, string $catalogue, ?string $seen = null, ?Approval $asked = null): JsonResponse
     {
-        return BothDigests::beside(response()->json([
+        $refusal = response()->json([
             'message' => __($catalogue.'.not_saved', locale: 'en'),
             'message_ar' => __($catalogue.'.not_saved', locale: 'ar'),
             'problems' => array_values(array_unique($problems)),
             'details' => self::of($problems, $catalogue),
-        ], in_array('not_permitted', $problems, true) ? 403 : 422), $seen, $stands);
+        ], in_array('not_permitted', $problems, true) ? 403 : 422);
+
+        return WhoAsked::beside(BothDigests::beside($refusal, $seen, $asked?->payload_digest), $asked?->requester?->name);
     }
 }

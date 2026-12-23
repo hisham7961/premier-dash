@@ -310,7 +310,9 @@ final class LegalApprovalApiTest extends TestCase
                 'seen_digest' => $approval->payload_digest,
             ])
             ->assertStatus(422)
-            ->assertJsonPath('problems.0', 'needs_a_second_person');
+            ->assertJsonPath('problems.0', 'needs_a_second_person')
+            // Somebody other than whom.
+            ->assertJsonPath('requested_by', $owner->name);
 
         // And the queue said so before they pressed it.
         $row = $this->actingAs($owner)->getJson('/api/v1/legal/approvals')->assertOk()->json('data.0');

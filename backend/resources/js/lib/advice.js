@@ -7,7 +7,7 @@ import { inLocale } from './bilingual.js';
 import { inOneLine, periodName } from './legalDuty.js';
 
 export const ENGAGEMENT_TONES = { standing: 'positive', not_begun: 'info', ended: 'neutral', revoked: 'neutral' };
-export const INVITATION_TONES = { open: 'info', accepted: 'neutral', expired: 'warning', withdrawn: 'neutral' };
+export const INVITATION_TONES = { open: 'info', accepted: 'neutral', expired: 'warning', withdrawn: 'neutral', ended: 'warning' };
 export const REQUEST_TONES = { open: 'warning', answered: 'info', closed: 'neutral', withdrawn: 'neutral' };
 
 /** A licence is something we were shown. Nobody confirmed it, so its row is never the colour of an all-clear. */

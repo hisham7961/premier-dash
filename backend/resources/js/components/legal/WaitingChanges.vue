@@ -32,7 +32,7 @@ const rows = computed(() => (props.changes ?? []).map((one) => {
         id: one.id, name, lines: one.summary, note: one.request_note, act, isForYou: one.may_decide,
         asked: historyOf(one, { t, locale: locale.value })[0],
         actOn: t('legal.inbox.stepOn', { step: act, what: name }),
-        why: one.may_decide ? null : t(one.needs_somebody_else ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours'),
+        why: one.may_decide ? null : saidIn(one.why_not_yours, locale.value) ?? t(one.needs_somebody_else ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours'),
     };
 }));
 </script>

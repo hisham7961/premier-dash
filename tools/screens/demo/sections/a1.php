@@ -70,6 +70,7 @@ return static function (LegalDemoWorld $world): void {
         Permissions::FINANCE_VIEW_EXPENSES, Permissions::REPORTS_VIEW, Permissions::REPORTS_VIEW_COMBINED, Permissions::REPORTS_EXPORT,
         Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_VIEW_EXPOSURE,
         Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_PREPARE_RETURNS, Permissions::TAX_EXPORT,
+        Permissions::LEGAL_PREPARE_CLOSING,
     ]);
     $reviewer = $world->person('Example outside accountant', 'outside.accountant@example.test', [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::REPORTS_VIEW_COMBINED]);
 
@@ -113,13 +114,14 @@ return static function (LegalDemoWorld $world): void {
     $month = $today->startOfMonth();
     // The last quarter that ended long enough ago for its return to have been handed in.
     $quarter = $today->subDays(45)->startOfQuarter()->subQuarter();
-    /** The quarter's books, signed by two people. */
-    $closed = static function (Company $of, CarbonImmutable $begins) use ($opened, $steps, $answered, $asked, $signed, $world): int {
+    /** The quarter's books, reviewed by one person and approved by another. */
+    $closed = static function (Company $of, CarbonImmutable $begins) use ($opened, $steps, $answered, $asked, $signed, $world, $reviewer, $put, $accountant): int {
         $period = $opened($of, 'quarter', $begins);
         $steps($period);
         $answered($period);
+        $put($accountant, "/legal/closing/periods/{$period}/reviewer", ['reviewer_id' => $reviewer->id]);
         $asked($period, 'review');
-        $signed($world->owner, $period, 'review', 'Owner');
+        $signed($reviewer, $period, 'review', 'Outside accountant');
         $asked($period, 'approval');
         $signed($world->owner, $period, 'approval', 'Owner');
 
