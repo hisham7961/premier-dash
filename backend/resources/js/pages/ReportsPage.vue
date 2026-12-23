@@ -1069,13 +1069,15 @@ watch(() => filters.analyticsQuery, () => {
     color: var(--brand-800);
     font-weight: 600;
 }
-.rail__item--off .rail__name { color: var(--text-muted); }
+.rail__item--off:not(.rail__item--on) .rail__name { color: var(--text-muted); }
 .rail__flag {
     flex: none;
     font-size: 0.72rem;
     color: var(--text-muted);
     white-space: nowrap;
 }
+/* On the ground of the chosen one the quieter ink is too faint. */
+.rail__item--on .rail__flag { color: inherit; }
 
 .main { display: grid; gap: 16px; }
 /* The chosen report's own stack, so wrapping it for the reveal changes no geometry. */
