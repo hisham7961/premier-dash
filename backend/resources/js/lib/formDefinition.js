@@ -7,7 +7,7 @@
 import { inLocale } from './bilingual.js';
 
 /** What is known about an entity or a period and is a day. The rest of it is text. */
-const DAYS = ['period.from', 'period.to', 'entity.formation_date'];
+export const FACTS_THAT_ARE_DAYS = ['period.from', 'period.to', 'entity.formation_date'];
 const REGISTRATION = 'registration.';
 
 /** What the boxes open with: the field at `at`, or a new one after the last. */
@@ -24,7 +24,7 @@ export function boxesOf(fields, at = null) {
 }
 
 /** Only an amount can be worked out from the books, and what is on record is of a kind already. */
-const typeOf = (source, from, chosen) => ({ figure: 'money', fact: DAYS.includes(from) ? 'date' : 'text' }[source] ?? chosen);
+const typeOf = (source, from, chosen) => ({ figure: 'money', fact: FACTS_THAT_ARE_DAYS.includes(from) ? 'date' : 'text' }[source] ?? chosen);
 
 /** The whole list, with the field that was at `at`, or a new one, where it was asked to stand. */
 export function withField(fields, at, { after, figure, fact, ...said }) {

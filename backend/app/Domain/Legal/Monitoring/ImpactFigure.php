@@ -77,7 +77,8 @@ final readonly class ImpactFigure
         $without = [];
 
         foreach ($changes as $change) {
-            $why = $change->whyNoAmount() ?? ($this->asksWhatIsKept($change, $entity, $reader, $today) ? 'withheld' : null);
+            $why = $change->whyNoAmount()
+                ?? ($this->asksWhatIsKept($change, $entity, $reader, $today) ? 'withheld' : $this->taxes->withheldFrom($change->tax(), $reader));
 
             if ($why === null) {
                 $counted[] = $change;
@@ -407,8 +408,11 @@ final readonly class ImpactFigure
         };
     }
 
-    /** @return array<string, mixed> */
-    private static function withoutAnAmount(RuleChange $change, string $why): array
+    /**
+     * @param  string|Metric  $why  the reason by its name, or a figure this reader may not see, which says what it takes
+     * @return array<string, mixed>
+     */
+    private static function withoutAnAmount(RuleChange $change, string|Metric $why): array
     {
         return [
             'rule_key' => $change->rule->key,
@@ -418,7 +422,9 @@ final readonly class ImpactFigure
             ...$change->also,
             'kind' => ['code' => $change->rule->kind, ...RuleWords::say('kind.'.$change->rule->kind)],
             'move' => ['code' => $change->move(), ...RuleWords::say('cost.'.$change->move())],
-            'why' => ['code' => $why, ...RuleWords::say('no_amount.'.$why)],
+            'why' => $why instanceof Metric
+                ? ['code' => (string) $why->reason, 'en' => (string) $why->detail, 'ar' => (string) $why->detailAr]
+                : ['code' => $why, ...RuleWords::say('no_amount.'.$why)],
         ];
     }
 

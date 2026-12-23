@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Notifications;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
@@ -21,6 +22,7 @@ use App\Models\OdooConnection;
 use App\Models\SalesOrder;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncJob;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -176,6 +178,28 @@ final class FirstReadingOfASecondAccountTest extends TestCase
         $this->travel(10)->minutes();
         $this->pass(NotificationTypes::LOW_STOCK, [[$this->arriving->id]], 'news');
         self::assertSame(1, Notification::query()->count());
+    }
+
+    /** An empty list would read as nothing having happened. */
+    #[Test]
+    public function whoever_reads_their_notices_is_told_what_waits_for_the_companies_they_hold(): void
+    {
+        $this->read($this->new, 'sales_orders', whole: false);
+
+        $sells = $this->userWith([Permissions::SALES_VIEW], [$this->arriving->id]);
+        $sellsElsewhere = $this->userWith([Permissions::SALES_VIEW], [$this->known->id]);
+        $administers = $this->userWith([Permissions::SALES_VIEW, Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH], [$this->arriving->id]);
+
+        $waiting = fn (User $reader): array => $this->actingAs($reader)->getJson('/api/v1/notifications')->assertOk()->json('meta.waiting');
+
+        self::assertSame([], $waiting($sellsElsewhere));
+
+        [$told] = $waiting($sells);
+        self::assertSame([$this->arriving->id], array_column($told['companies'], 'id'));
+        self::assertSame([NotificationTypes::LARGE_ORDER], array_column($told['alerts'], 'type'));
+        // The account is named to whom its page opens, and to nobody else.
+        self::assertNull($told['account']);
+        self::assertSame($this->new->id, $waiting($administers)[0]['account']['id']);
     }
 
     /** A name nobody reads under would wait for nothing, and nobody would notice. */

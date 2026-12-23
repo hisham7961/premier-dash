@@ -1646,6 +1646,20 @@ export const filingForms = {
     retire: (form) => api.post(`/legal/filing-forms/${form}/retirement`, {}),
 };
 
+/** How an authority wants the file of a form laid out. The versions there are come with the form. */
+export const filingLayouts = {
+    one: (layout, signal) => api.get(`/legal/filing-layouts/${layout}`, { signal }),
+    /** Such a file, made of invented figures. */
+    preview: (layout, signal) => api.get(`/legal/filing-layouts/${layout}/preview`, { signal }),
+    describe: (body) => api.post('/legal/filing-layouts', body),
+    change: (layout, body) => api.patch(`/legal/filing-layouts/${layout}`, body),
+    discard: (layout) => api.delete(`/legal/filing-layouts/${layout}`),
+    addPart: (layout, contents, path) => upload(`/legal/filing-layouts/${layout}/files`, { contents, path }),
+    removePart: (layout, part) => api.delete(`/legal/filing-layouts/${layout}/files/${part}`),
+    askApproval: (layout) => api.post(`/legal/filing-layouts/${layout}/approval`, {}),
+    retire: (layout) => api.post(`/legal/filing-layouts/${layout}/retirement`, {}),
+};
+
 export const taxonomies = {
     list: (authority, signal) => api.get('/legal/taxonomies', { params: authority ? { authority_id: authority } : {}, signal }),
     one: (taxonomy, signal) => api.get(`/legal/taxonomies/${taxonomy}`, { signal }),
