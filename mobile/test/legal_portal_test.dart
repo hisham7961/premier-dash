@@ -77,7 +77,7 @@ void main() {
     expect(page.reads([en('legal.portal.lead.label'), whatAVerdictIs]), isTrue);
     expect(page.says('Value added tax of the third quarter'), isTrue);
     // One part of the center was opened, and every other one is said to be closed.
-    expect(page.lines, contains(en('legal.modules.documents')));
+    expect(page.lines, contains(en('legal.modules.correspondence')));
     expect(page.lines, isNot(contains(en('legal.modules.risks'))));
     expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
@@ -140,7 +140,7 @@ void main() {
 
     expect(page.says(en('legal.portal.closed.title')), isTrue);
     expect(page.says(en('legal.portal.closed.kept')), isTrue);
-    expect(page.lines, isNot(contains(en('legal.modules.documents'))));
+    expect(page.lines, isNot(contains(en('legal.modules.correspondence'))));
   });
 
   testWidgets('somebody with no engagement yet is told so', (tester) async {
@@ -165,14 +165,14 @@ void main() {
       engagements: [engagement(), second],
       answers: {'/legal/portal/entities/2': start(terms: second)},
     );
-    expect(page.lines, contains(en('legal.modules.documents')));
+    expect(page.lines, contains(en('legal.modules.correspondence')));
 
     await page.tap(en('legal.portal.which'));
     await page.tap('Second Trading Company W.L.L.');
 
     expect(page.didAsk('/legal/portal/entities/2'), isTrue);
     expect(page.lines, contains(en('legal.modules.risks')));
-    expect(page.lines, isNot(contains(en('legal.modules.documents'))));
+    expect(page.lines, isNot(contains(en('legal.modules.correspondence'))));
   });
 
   // ─── What they are asked ───
@@ -360,6 +360,8 @@ void main() {
     // The business reads that it waits for the adviser, and the adviser that it waits for them.
     expect(page.lines, contains(en('legal.portal.reviews.yours')));
     expect(page.says('Waits for an answer'), isFalse);
+    // And the period has the name it has on every other page.
+    expect(page.says('A return, version\u00a02, Q3 2026'), isTrue);
 
     await page.tap(en('legal.portal.tabs.reviews'));
 

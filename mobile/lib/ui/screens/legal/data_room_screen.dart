@@ -98,13 +98,14 @@ class _Room {
         ],
       ),
       _standing(context),
-      _papers(context),
+      // Above what is shared, so that it was read before a paper is put in or a link is made.
       if (_live)
         NoteBox(
           tone: Urgency.warning,
           title: t('limits'),
           lines: [?saidIn(strings, _meta['limits'])],
         ),
+      _papers(context),
       _links(context),
       FoldedParts([
         (

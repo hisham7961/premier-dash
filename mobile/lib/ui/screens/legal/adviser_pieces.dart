@@ -10,6 +10,7 @@ import '../../../core/formats.dart';
 import '../../../data/advisers_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
@@ -304,14 +305,14 @@ String lineAbout(Strings strings, Formats formats, Object? subject) {
 
   return together(strings, [
     if (about['title'] != null) nameOf(strings, about['kind_label']),
+    if (about['version'] case final version?)
+      strings('legal.adviser.version', {'version': isolated('$version')}).replaceAll(' ', '\u00a0'),
     if (about['period'] case final period?)
-      isolated('$period')
+      periodName(strings, period)
     else if (day('from') case final from?)
       day('until') == null
           ? strings('legal.adviser.startsOn', {'date': from})
           : formats.range('${about['from']}', '${about['until']}'),
-    if (about['version'] case final version?)
-      strings('legal.adviser.version', {'version': isolated('$version')}).replaceAll(' ', '\u00a0'),
     if (day('due_on') case final due?) strings('legal.adviser.due', {'date': due}),
     if (about['made_at'] case final at?) isolated(formats.dateTime('$at')),
     if (about['format'] case final format?) isolated('$format'.toUpperCase()),
