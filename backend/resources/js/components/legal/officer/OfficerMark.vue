@@ -4,6 +4,7 @@
  * What it makes is a draft or a suggestion, so how the record stood when it left it is said beside it.
  */
 import { computed } from 'vue';
+import OpenableLink from '../OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten } from '../../../lib/bilingual.js';
@@ -26,7 +27,7 @@ const line = computed(() => t(`legal.officer.mark.${props.trace.part.code === 'm
   <p v-if="trace" class="mark">
     <span>{{ isolateFigures(line) }}</span>
     <StatusChip v-if="trace.stands_as" :label="said(trace.stands_as, locale)" />
-    <router-link :to="trace.run.to">{{ t('legal.officer.mark.run') }}</router-link>
+    <OpenableLink :to="trace.run.to">{{ t('legal.officer.mark.run') }}</OpenableLink>
   </p>
 </template>
 

@@ -8,10 +8,13 @@ import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({ one: { type: Object, required: true } });
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
+const page = (close) => ({ name: 'legal.closing.period', params: { period: close.id } });
 
 const said = (reasons) => reasons.map((reason) => inLocale(reason, 'message', locale.value));
 
@@ -38,7 +41,8 @@ const closes = computed(() => props.one.readiness.closes.filter(({ holds }) => h
       <template #within="{ row }">
         <ul v-if="row.key === 'closes' && closes.length > 0" class="closes">
           <li v-for="close in closes" :key="close.id">
-            <router-link :to="{ name: 'legal.closing.period', params: { period: close.id } }">{{ inLocale(close, 'name', locale) }}</router-link>
+            <router-link v-if="opens(page(close))" :to="page(close)">{{ inLocale(close, 'name', locale) }}</router-link>
+            <span v-else>{{ inLocale(close, 'name', locale) }}</span>
             <span>{{ inLocale(close, 'status_label', locale) }}</span>
           </li>
         </ul>
