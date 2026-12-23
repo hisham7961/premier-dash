@@ -155,14 +155,23 @@ A record keeps the version it was worked out with. A return of last year stays u
   registration, a place or a rule changes. Two rules that ask for the same filing stay two duties until
   a person says they are one (`RuleMergeReviews`).
 - **Last days** come from `DeadlineResolver` alone. Where a weekend or a holiday would decide and is not
-  on record, the day is given as not known.
+  on record, the day is given as not known. A year of holidays is on record where the place or one above it
+  has a list and none of those lists is marked as not complete (`LegalHolidayYear::areWhole`). The end of a
+  month is `last_day_of_month`, counted after the months and before the days.
 - **How often an authority wants a return** is kept with the registration, and goes before what the rule
   says (`FilingCycles`).
 - **Earlier periods** are placed once, by the law and the record of their own days, back as far as
   `LEGAL_LOOK_BACK_MONTHS` says and never before the company was formed. They say that nothing is
   recorded about them, and count neither as met nor as missed (`EarlierPeriods`).
 - **Limits.** `LimitPassages` reads out of the documents on which day a limit was passed, by the law of
-  each day, and the last day to register is counted from there. `ThresholdCrossing` looks ahead.
+  each day. The last day to register counts from the oldest passing that no registration followed
+  (`LimitPassage::unanswered`), for the duty, the page, the watch and the look back alike. An entity that is
+  under the limit again keeps an open duty until a registration, a person or a rule that says
+  `ends_when_below` ends it. `ThresholdCrossing` looks ahead.
+- **What the books do not hold.** `WindowOfBooks` answers for the days of a window which of them the books on
+  Odoo cannot speak for: days before the first document, a company nobody confirmed, records not read or not
+  read to the end. A condition that turns on such a figure is left open and names each of them. What is known
+  is at least that much, so a limit it passes is passed.
 - **Supposing a change** works the same code out twice, once under each wording (`SupposedLaw`), and
   writes nothing.
 

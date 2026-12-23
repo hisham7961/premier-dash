@@ -240,6 +240,20 @@ then the old containers may already have been replaced. That is why section 2 ru
   each part of it is charged at the rate approved for it, and nobody has to do anything for that. A return whose
   document was made before says that its figures changed and has the document made again. One that was handed in
   shows beside each line what it comes to now, and whoever answers for it decides whether it is amended.
+- **What the books on Odoo do not hold.** A figure of a limit is given for certain only where the books hold
+  every day it is counted over: every sort of record was read, no company is waiting to be confirmed, and
+  they begin before the days that are asked about. Where they begin later, the limit and the duty to register
+  say so and stay open. Whoever knows that nothing was sold before says it on the page of the company's books,
+  month by month, and the figure is certain from then on. A limit passed by what is known stays passed.
+- **A limit that was passed and left again.** The time to register counts from the first time it was passed
+  with no registration after it. Falling back under a limit ends that duty only where an approved rule says
+  so (`ends_when_below`). Such duties come on the list as not settled with the first night. Record the
+  registration that followed, or have somebody who may decide it write down why nothing is owed.
+- **A relief that began or ended inside a year.** The tax on the profit of that year has no figure and names
+  the day, as it did for a rate that changed. The same goes for the share of a cost. A document that was made
+  before is not changed.
+- **Holidays.** A year counts as whole only where no list in the line of country, state and city is marked as
+  not complete. The calendar names the list that is.
 - **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`

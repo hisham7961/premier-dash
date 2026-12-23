@@ -6,6 +6,8 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Monitoring\Watch\FilingWatcher;
@@ -16,6 +18,7 @@ use App\Domain\Legal\Obligations\Happening;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Simulation\ScenarioRecord;
 use App\Domain\Legal\Status\EvaluationReplay;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Tax\TaxType;
@@ -326,6 +329,20 @@ final class DayALimitWasPassedTest extends TestCase
         self::assertTrue($this->row()['crossed']);
         // It may have been passed on an earlier day, so none is counted from.
         self::assertSame([null, 'the_day_it_was_passed_may_be_before_the_books_begin'], [$this->row()['duty']['due_on'], $this->row()['duty']['no_date']['code']]);
+    }
+
+    /** What is supposed on top of a figure that may be more would be held against a limit as if it were all of it. */
+    #[Test]
+    public function nothing_is_supposed_on_top_of_a_figure_the_books_do_not_hold_whole(): void
+    {
+        $this->limitOnTurnover();
+        $this->sold('600', '2026-06-20');
+        $supposed = fn (): Metric => $this->inScope(fn (): Metric => ScenarioRecord::live()->figure($this->entity->refresh(), DerivedFigure::TURNOVER, 'rolling_12_months', CarbonImmutable::parse('2026-12-22')));
+        self::assertSame('600.000000', $supposed()->money()?->toDecimalString());
+
+        $this->nobodySaidAnything();
+        self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $supposed()->reason);
+        self::assertStringContainsString('begin on 20 June 2026', (string) $supposed()->detail);
     }
 
     #[Test]
