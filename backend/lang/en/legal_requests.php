@@ -138,6 +138,12 @@ return [
         'what_is_done' => 'What is done',
         'act' => 'Proposed act',
         'amount_comes_from' => 'Where the amount stands',
+        'account' => 'Whose account',
+        'opened_by' => 'Opened by',
+        'how_checked' => 'How it was made sure that it is them',
+        'checked_over' => 'Checked',
+        'their_password' => 'Password',
+        'why_two' => 'Why a second person is asked',
     ],
 
     'says' => [

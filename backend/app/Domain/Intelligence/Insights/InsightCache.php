@@ -209,7 +209,7 @@ final class InsightCache
         // The grant as stored, deliberately, and not `grantedPermissionKeys()`: this is a cache
         // key, not a gate. The stored set determines the effective one, so two readers who
         // share it share every answer, and a narrower key never shares a bucket with a wider.
-        $permissions = $user->permissionKeys();
+        $permissions = $user->authorityOnRecord();
         sort($permissions);
 
         return 'insights:v'.KpiCacheVersion::current()

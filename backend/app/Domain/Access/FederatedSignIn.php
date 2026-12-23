@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
+use App\Domain\Access\Recovery\Recoveries;
 use App\Models\FederatedIdentity;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -16,7 +17,7 @@ use Illuminate\Support\Carbon;
  * is the mistake: a genuine token is an assertion about a Google account, and treating it as an
  * authorisation is how federated sign-in becomes a way around everything else.
  *
- * ## The four refusals
+ * ## The five refusals
  *
  * A verified token is refused when:
  *
@@ -29,6 +30,8 @@ use Illuminate\Support\Carbon;
  * - **the account is deactivated.** Identical to the password path.
  * - **the account is locked out.** Identical to the password path. A federated button that
  *   ignored the lockout would be a way to keep trying while the password path is sealed.
+ * - **the account is being recovered.** Nobody signs in to it until that is over, by this door or by
+ *   any other.
  * - **the account holds a second factor.** Then this returns a CHALLENGE, not a token. This is
  *   the owner's instruction — *"Never bypass password reconfirmation merely to enable mobile
  *   functionality"* — applied to its nearest neighbour. Google has asserted that somebody holds
@@ -58,11 +61,14 @@ final class FederatedSignIn
 
     public const LOCKED = 'locked';
 
+    public const RECOVERING = 'recovering';
+
     public const NOT_CONFIGURED = 'not_configured';
 
     public function __construct(
         private readonly FederatedToken $tokens,
         private readonly AuditLogger $audit,
+        private readonly Recoveries $recoveries,
     ) {}
 
     /**
@@ -113,6 +119,15 @@ final class FederatedSignIn
             ]);
 
             return ['refused' => self::DEACTIVATED];
+        }
+
+        if ($this->recoveries->shutsOut($user)) {
+            $this->audit->log('auth.federated_refused', $user, actor: $user, context: [
+                'provider' => $provider,
+                'reason' => self::RECOVERING,
+            ]);
+
+            return ['refused' => self::RECOVERING];
         }
 
         if ($user->isLocked()) {

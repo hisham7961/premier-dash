@@ -70,6 +70,10 @@ export const LEGAL_MODULES = [
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
     { to: '/legal/monitoring', key: 'monitoring', group: 'work', permission: ['legal.view'] },
 
+    // `also` is the same part seen from outside: what an adviser opens of their own engagement.
+    { to: '/legal/advisors', also: '/legal/portal', key: 'advisors', group: 'advisors', permission: ['legal.view', 'legal.manage_advisors'] },
+    { to: '/legal/data-room', key: 'dataRoom', group: 'advisors', permission: ['legal.view', 'legal.manage_advisors'] },
+
     { to: '/legal/workspace', key: 'workspace', group: 'assistant', permission: ['legal.view'] },
     { to: '/legal/officer', key: 'officer', group: 'assistant', permission: ['legal.view'] },
 
@@ -90,9 +94,10 @@ export const NEEDS_NOTHING = ['overview', 'inbox', 'approvals', 'settings'];
  */
 export function legalModuleAt(path) {
     const at = String(path ?? '').replace(/\/+$/, '');
+    const isIn = (address) => at === address || (address !== '/legal' && at.startsWith(`${address}/`));
 
     return LEGAL_MODULES
-        .filter(({ to }) => at === to || (to !== '/legal' && at.startsWith(`${to}/`)))
+        .filter(({ to, also }) => isIn(to) || (also !== undefined && isIn(also)))
         .sort((a, b) => b.to.length - a.to.length)[0] ?? null;
 }
 
@@ -102,15 +107,16 @@ export function legalModuleAt(path) {
  * @param {(permission: string) => boolean} can
  * @param {string} path
  * @param {string[]} off the parts that are turned off for everything this reader can open
+ * @param {(module: object) => boolean} offered what else decides, for somebody from outside
  * @returns {Array<{key: string, to: string, current: boolean, pages: Array<{to: string, key: string, current: boolean}>}>}
  */
-export function legalNavigation(can, path, off = []) {
+export function legalNavigation(can, path, off = [], offered = () => true) {
     const here = legalModuleAt(path);
 
     return LEGAL_GROUPS
         .map((key) => {
             const pages = LEGAL_MODULES
-                .filter((module) => module.group === key && !off.includes(module.key) && module.permission.every((held) => can(held)))
+                .filter((module) => module.group === key && !off.includes(module.key) && module.permission.every((held) => can(held)) && offered(module))
                 .map((module) => ({ to: module.to, key: module.key, current: module === here }));
 
             return { key, to: pages[0]?.to ?? null, current: pages.some((page) => page.current), pages };

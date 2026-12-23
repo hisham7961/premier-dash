@@ -124,6 +124,8 @@ final class AdviserDoors
         ],
         'rules' => [
             'legal.packs.index', 'legal.packs.show', 'legal.packs.rules.index', 'legal.packs.rules.show',
+            // What an adviser who is asked to sign a version of a rule has to be able to read.
+            'legal.rule-versions.show',
             'legal.rules.in-force', 'legal.rules.conflicts', 'legal.rule-grammar', 'legal.jurisdictions.coverage',
             'legal.sources.index', 'legal.sources.show', 'legal.sources.coverage',
             'legal.sources.texts.index', 'legal.sources.texts.show',

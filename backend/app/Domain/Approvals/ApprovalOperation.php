@@ -345,6 +345,17 @@ final class ApprovalOperation
     public const ADVISER_REPORT_APPROVAL = 'legal.advisor.report_approval';
 
     /**
+     * Let somebody back into an account that is worth more than one administrator's word.
+     *
+     * Raised by a recovery and by nothing else. It is not the legal centre's business and stands in
+     * none of its lists.
+     */
+    public const ACCOUNT_RECOVER = 'admin.account.recover';
+
+    /** Asked and answered on the page of the record they belong to: {@see OnItsOwnPage}. */
+    public const ON_THEIR_OWN_PAGE = [self::ACCOUNT_RECOVER];
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -784,6 +795,16 @@ final class ApprovalOperation
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
+            ],
+
+            // It is asked for only where one administrator is not enough, so the second person is the
+            // whole of it. Longer than a recovery stands after its yes: the recovery is what ends first.
+            self::ACCOUNT_RECOVER => [
+                'permission' => Permissions::ADMIN_RECOVER_ACCOUNTS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 4,
+                'qualified_reviewer' => false,
             ],
         ];
     }

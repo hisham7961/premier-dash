@@ -34,6 +34,11 @@
 /// proved who they are — so a mistyped password costs a retry and nothing else. Dismissing
 /// the sheet lets the original request fail as it was going to, which leaves the act undone
 /// rather than retried without a password.
+///
+/// ## Letting somebody else into an account
+///
+/// That asks for more, and says so: the password and a code from the authenticator, both of them for
+/// each time it is done. A recovery code is no answer to it, so none is offered.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +66,7 @@ Future<bool> showReauthSheet({
   confirm,
   required bool twoFactorEnabled,
   int? windowMinutes,
+  bool strong = false,
 }) async {
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
@@ -73,8 +79,9 @@ Future<bool> showReauthSheet({
     enableDrag: false,
     builder: (sheetContext) => ReauthSheet(
       confirm: confirm,
-      twoFactorEnabled: twoFactorEnabled,
+      twoFactorEnabled: twoFactorEnabled || strong,
       windowMinutes: windowMinutes,
+      strong: strong,
     ),
   );
 
@@ -87,6 +94,7 @@ class ReauthSheet extends StatefulWidget {
     required this.confirm,
     required this.twoFactorEnabled,
     this.windowMinutes,
+    this.strong = false,
   });
 
   final Future<Map<String, dynamic>> Function({
@@ -104,6 +112,9 @@ class ReauthSheet extends StatefulWidget {
   final bool twoFactorEnabled;
 
   final int? windowMinutes;
+
+  /// Asked for one act that lets somebody into an account. See the library comment.
+  final bool strong;
 
   @override
   State<ReauthSheet> createState() => _ReauthSheetState();
@@ -203,11 +214,16 @@ class _ReauthSheetState extends State<ReauthSheet> {
                 ],
               ),
               const SizedBox(height: 10),
-              Text(strings('reauth.why'), style: Theme.of(context).textTheme.bodyMedium),
-              if (minutes != null) ...[
+              Text(
+                strings(widget.strong ? 'reauth.whyEachTime' : 'reauth.why'),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              if (widget.strong || minutes != null) ...[
                 const SizedBox(height: 6),
                 Text(
-                  strings('reauth.window', {'n': '$minutes'}),
+                  widget.strong
+                      ? strings('reauth.oneAct')
+                      : strings('reauth.window', {'n': '$minutes'}),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
                 ),
               ],
@@ -272,22 +288,24 @@ class _ReauthSheetState extends State<ReauthSheet> {
                   ),
                   onSubmitted: (_) => _submit(),
                 ),
-                const SizedBox(height: 4),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: _busy
-                        ? null
-                        : () => setState(() {
-                            _useRecovery = !_useRecovery;
-                            _code.clear();
-                            _fieldErrors = const {};
-                          }),
-                    child: Text(
-                      _useRecovery ? strings('reauth.useCode') : strings('reauth.useRecovery'),
+                if (!widget.strong) ...[
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() {
+                              _useRecovery = !_useRecovery;
+                              _code.clear();
+                              _fieldErrors = const {};
+                            }),
+                      child: Text(
+                        _useRecovery ? strings('reauth.useCode') : strings('reauth.useRecovery'),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
               const SizedBox(height: 18),
               Row(

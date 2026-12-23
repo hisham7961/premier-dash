@@ -6,6 +6,9 @@
  * `reauth_required`, and resolves the pending request only if the window reopens; a cancel
  * lets the original request fail as it was going to. Nothing here signs anybody out — the
  * token was never in doubt, only how recently its holder proved who they are (SEC-03).
+ *
+ * Letting somebody else into an account asks for more: the password and a code from the
+ * authenticator, for each time, and a recovery code is no answer to it.
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import UiModal from './UiModal.vue';
@@ -25,6 +28,8 @@ const open = ref(false);
 const password = ref('');
 const code = ref('');
 const useRecovery = ref(false);
+/** The password and a code from the authenticator, good for one act. */
+const strong = ref(false);
 const busy = ref(false);
 const failure = ref('');
 const fieldErrors = ref({});
@@ -33,12 +38,13 @@ const passwordInput = ref(null);
 
 let resolvePending = null;
 
-const needsCode = computed(() => auth.twoFactorEnabled);
+const needsCode = computed(() => strong.value || auth.twoFactorEnabled);
 
 function reset() {
     password.value = '';
     code.value = '';
     useRecovery.value = false;
+    strong.value = false;
     busy.value = false;
     failure.value = '';
     fieldErrors.value = {};
@@ -58,6 +64,12 @@ setReauthHandler((error) => {
     windowMinutes.value = error?.payload?.window_minutes ?? null;
 
     if (resolvePending) {
+        // The stricter of the two answers both.
+        if (error?.payload?.strong === true) {
+            strong.value = true;
+            useRecovery.value = false;
+        }
+
         return new Promise((resolve) => {
             const previous = resolvePending;
             resolvePending = (result) => {
@@ -68,6 +80,7 @@ setReauthHandler((error) => {
     }
 
     reset();
+    strong.value = error?.payload?.strong === true;
     open.value = true;
     // UiInput's root element is the input itself, so $el is what takes focus.
     nextTick(() => passwordInput.value?.$el?.focus?.());
@@ -93,6 +106,7 @@ async function confirm() {
     if (needsCode.value) {
         payload[useRecovery.value ? 'recovery_code' : 'code'] = code.value;
     }
+    if (strong.value) payload.strong = true;
 
     try {
         await authApi.reauthenticate(payload);
@@ -111,15 +125,17 @@ function cancel() {
     settle(false);
 }
 
-const minutesNote = computed(() =>
-    windowMinutes.value ? tn('reauth.window', windowMinutes.value) : '',
-);
+const lasts = computed(() => {
+    if (strong.value) return t('reauth.oneAct');
+
+    return windowMinutes.value ? tn('reauth.window', windowMinutes.value) : '';
+});
 </script>
 
 <template>
     <UiModal :open="open" :title="t('reauth.title')" size="sm" above @close="cancel">
         <form class="reauth" @submit.prevent="confirm">
-            <p class="t-body reauth__why">{{ t('reauth.why') }}</p>
+            <p class="t-body reauth__why">{{ t(strong ? 'reauth.whyEachTime' : 'reauth.why') }}</p>
 
             <AlertBanner v-if="failure" tone="danger" icon="!" :title="t('reauth.failed')" :body="failure" />
 
@@ -158,11 +174,11 @@ const minutesNote = computed(() =>
                 />
             </UiField>
 
-            <button v-if="needsCode" type="button" class="reauth__switch" @click="useRecovery = !useRecovery">
+            <button v-if="needsCode && !strong" type="button" class="reauth__switch" @click="useRecovery = !useRecovery">
                 {{ useRecovery ? t('reauth.useCode') : t('reauth.useRecovery') }}
             </button>
 
-            <p v-if="minutesNote" class="t-caption reauth__note">{{ minutesNote }}</p>
+            <p v-if="lasts" class="t-caption reauth__note">{{ lasts }}</p>
         </form>
 
         <template #footer>

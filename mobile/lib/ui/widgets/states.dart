@@ -69,14 +69,17 @@ class Loadable<T> {
 
   /// Keeps whatever was already loaded. A failed refresh should not wipe the figures a
   /// reader is looking at; it should say the refresh failed.
+  ///
+  /// An adviser from outside whose engagement has ended is the exception: what it opened to them
+  /// goes with it.
   Loadable<T> failed(ApiException cause) => Loadable(
     state: switch (cause) {
       _ when cause.isTurnedOff => LoadState.off,
-      _ when cause.isForbidden => LoadState.forbidden,
+      _ when cause.isForbidden || cause.saidAtTheDoor != null => LoadState.forbidden,
       _ when cause.isOffline => LoadState.offline,
       _ => LoadState.error,
     },
-    value: value,
+    value: cause.saidAtTheDoor == null ? value : null,
     error: cause,
   );
 }
@@ -209,7 +212,7 @@ class AsyncViewState<T> extends State<AsyncView<T>> with _Asks<T, AsyncView<T>> 
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 60),
-          StateBlock(state: result.state, onRetry: refresh),
+          StateBlock(state: result.state, body: result.error?.saidAtTheDoor, onRetry: refresh),
         ],
       ),
     );
@@ -356,7 +359,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSec
         children: [
           if (widget.title case final name?)
             Text(name, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-          StateBlock(state: result.state, onRetry: refresh),
+          StateBlock(state: result.state, body: result.error?.saidAtTheDoor, onRetry: refresh),
         ],
       ),
     );

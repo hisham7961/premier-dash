@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\OutsidePageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,6 +27,18 @@ use Illuminate\Support\Facades\Route;
 // without an account. Declared before the shell so it is served as a page in its own
 // right, with no bundle to download and no JavaScript to run.
 Route::get('/legal/privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
+
+// For somebody who holds a link and no session here. What opens the page stands behind the `#`, which
+// a browser does not send, so it is in no address this server sees and in no log. Without the group's
+// own middleware, because these pages start no session and leave no cookie.
+Route::withoutMiddleware('web')->middleware('throttle:outside-page')->name('outside.')->group(function (): void {
+    foreach (['invitation', 'room', 'recover'] as $page) {
+        Route::get("/{$page}", OutsidePageController::class)->defaults('page', $page)->name($page);
+    }
+
+    // For whoever holds the account and did not ask to be let back in. It takes no link.
+    Route::get('/recover/stop', OutsidePageController::class)->defaults('page', 'stop')->name('stop');
+});
 
 Route::get('/{any?}', fn () => view('app', [
     // The boot payload carries no business data and no identity — only what the shell

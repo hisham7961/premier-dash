@@ -29,6 +29,7 @@ final class EncryptedAtRest
      * @var array<string, list<string>>
      */
     public const COLUMNS = [
+        'account_recoveries' => ['identity_checked', 'reason', 'new_secret'],
         'compliance_notices' => ['recipient', 'body'],
         'compliance_records' => ['personal_data'],
         'compliance_requirements' => ['counterparty'],

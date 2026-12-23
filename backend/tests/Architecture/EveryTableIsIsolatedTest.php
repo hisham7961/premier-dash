@@ -84,6 +84,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'report_schedules' => 'tests/Feature/Reporting/ScheduledReportTest.php::somebody_elses_schedule_does_not_exist',
         'saved_analyses' => 'tests/Feature/Reporting/SavedReportTest.php::somebody_elses_private_setup_does_not_exist',
         'user_company_access' => 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_one_company_sees_only_that_company',
+        'user_company_permissions' => 'tests/Feature/Access/CompanyAuthorityTest.php::a_permission_given_for_one_company_opens_nothing_at_another',
         'user_preferences' => 'tests/Feature/Access/ScopeStickinessTest.php::a_selection_the_reader_may_not_see_is_refused',
         // One that names a legal entity is also held to those who reach it, which SharedScenarioScopeTest asks.
         'what_if_scenarios' => 'tests/Feature/Intelligence/WhatIfScenarioTest.php::another_readers_scenario_is_invisible_until_they_share_it',
@@ -122,6 +123,7 @@ final class EveryTableIsIsolatedTest extends TestCase
 
         // Read across companies by design, by people given a permission that says so.
         'audit_logs' => ['Read behind admin.view_audit_log, and an entry about a company or a legal entity only by somebody who reaches it.', 'tests/Feature/Access/AuditTrailTest.php::the_trail_is_read_under_the_same_grants_as_the_records_it_is_about'],
+        'account_recoveries' => ['Who was let back into their account, and how it was made sure that it was them. Behind a permission of its own that no role holds as shipped.', 'tests/Feature/Access/AccountRecoveryTest.php::a_recovery_is_read_only_by_whoever_may_recover_accounts'],
         'audit_seals' => ['Numbers and digests over the trail above, for the check that reads it. No screen shows one.', 'tests/Feature/Access/AuditTrailTest.php::the_seals_answer_for_each_other'],
         'platform_error_events' => ['Faults of the platform, behind their own permission, and scrubbed before they are stored.', 'tests/Feature/Platform/PlatformApiTest.php::reading_faults_and_triaging_them_are_two_permissions'],
         'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],

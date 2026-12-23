@@ -215,12 +215,33 @@ final class OpenApiDocumentTest extends TestCase
          *
          * This test found that route when OPS5 landed, which is the whole point of asserting the
          * list rather than a pattern.
+         *
+         * The others are for people who have no session to show. Each asks for something one person
+         * was given, and never in the address, and a link that does not work gets one answer,
+         * whatever is the matter with it.
+         *
+         * - `invitation`: an adviser somebody let in, with the link they were given, choosing a
+         *   password. The account was made before, behind a permission.
+         * - `outside/room`: whoever holds the link of one room of papers. It opens that room.
+         * - `recovery`: a colleague who lost their phone and their codes, with the link an
+         *   administrator gave them. It leads to a new second factor and signs nobody in.
+         *   `contest` ends a recovery, and takes what signing in takes.
          */
         self::assertSame(
             [
+                '/api/v1/auth/invitation',
+                '/api/v1/auth/invitation/look',
                 '/api/v1/auth/login',
                 '/api/v1/auth/login/federated',
                 '/api/v1/auth/login/two-factor',
+                '/api/v1/auth/recovery/begin',
+                '/api/v1/auth/recovery/contest',
+                '/api/v1/auth/recovery/enrolment',
+                '/api/v1/auth/recovery/finish',
+                '/api/v1/auth/recovery/look',
+                '/api/v1/outside/room',
+                '/api/v1/outside/room/documents/{document}',
+                '/api/v1/outside/room/documents/{document}/copy',
             ],
             $public,
         );
