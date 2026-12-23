@@ -18,6 +18,7 @@ import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
 import { readerScopedPlugin } from './stores/readerScoped.js';
 import { listen as listenForFaults } from './platform/reporter.js';
+import { openAnewWhereCodeIsGone } from './platform/pageCode.js';
 
 const app = createApp(App);
 
@@ -41,6 +42,9 @@ const ui = useUiStore(pinia);
 
 ui.applyTheme();
 applyDocumentLocale();
+
+// Before the first address is opened, whose code can be gone as well.
+openAnewWhereCodeIsGone(router);
 
 auth.bootstrap().finally(() => {
     app.use(router);
