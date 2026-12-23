@@ -16,6 +16,7 @@ use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Filings\FilingWords;
+use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
@@ -87,6 +88,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [null, 'document_id'],
         ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => [null, 'evidence_document_id'],
         ApprovalOperation::TAX_LIABILITY_RESOLVE => [null, 'document_id'],
+        ApprovalOperation::RISK_FINE_LOWER => [null, 'document_id'],
         ApprovalOperation::TAX_REGISTRATION_CHANGE => [null, 'evidence_document_id'],
     ];
 
@@ -384,6 +386,7 @@ class LegalApprovalController extends Controller
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
             $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
             $operation === ApprovalOperation::TAX_LIABILITY_RESOLVE => TaxSettlementWords::explain($problems),
+            $operation === ApprovalOperation::RISK_FINE_LOWER => RiskProblems::explain($problems),
             isset(self::ASKED_ELSEWHERE[$operation]) => Refusal::sentences($problems, self::ASKED_ELSEWHERE[$operation]),
             in_array($operation, ApprovalOperation::FOR_A_GROUP, true) => DecisionWords::of($problems),
             in_array($operation, [ApprovalOperation::PLANNED_CASH_APPROVE, ApprovalOperation::REORDER_APPROVE], true) => GateWords::of($problems, 'planning'),

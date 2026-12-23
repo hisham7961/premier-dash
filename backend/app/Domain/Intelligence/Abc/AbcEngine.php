@@ -67,7 +67,8 @@ final class AbcEngine
                     $thresholds,
                     "'{$definition->label}' cannot be added up over this set, so there is no total for a share to be a share of. "
                         .($total->detail ?? 'The figure reports itself unavailable at the level of the whole set.'),
-                    "تعذّر جمع '{$definition->labelAr}' على هذه المجموعة، فلا يوجد إجمالي تكون الحصة حصةً منه.",
+                    "تعذّر جمع '{$definition->labelAr}' على هذه المجموعة، فلا يوجد إجمالي تكون الحصة حصةً منه. "
+                        .($total->detailAr ?? 'والرقم نفسه غير متاح على مستوى المجموعة كلها.'),
                     count($result->rows),
                 ),
                 'result' => $result,

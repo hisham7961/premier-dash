@@ -21,6 +21,7 @@ import 'act_sheet.dart';
 import 'compliance_pieces.dart';
 import 'guardrail_decision_screen.dart';
 import 'guardrail_pieces.dart';
+import 'guardrail_policy_form.dart';
 import 'guardrail_policy_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -309,6 +310,14 @@ class _Policies extends StatelessWidget {
         (entity.isEmpty || entity['id'] == entityId ? 0 : 1);
   }
 
+  /// A new one, and then its page: it waits for somebody to agree to it.
+  Future<void> _write(BuildContext context) async {
+    final id = await writePolicy(context, desk);
+    if (id == null || !context.mounted) return;
+
+    await desk.open(context, GuardrailPolicyScreen(desk: desk, id: id));
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -323,7 +332,9 @@ class _Policies extends StatelessWidget {
 
     return RowsCard(
       title: t('policies'),
-      note: mapOf(answer['meta'])['may_write'] == true ? t('onTheWeb') : null,
+      action: mapOf(answer['meta'])['may_write'] == true
+          ? (t('write'), () => _write(context))
+          : null,
       empty: t('noPolicies'),
       rows: [
         for (final policy in ranked)

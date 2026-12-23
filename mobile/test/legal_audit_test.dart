@@ -614,12 +614,11 @@ void main() {
       for (final act in ['Run the checks now', 'Download']) {
         expect(reader.lines, isNot(contains(act)));
       }
-      expect(reader.says('under Account categories'), isFalse);
+      expect(reader.says('Say what each account is for'), isFalse);
       await reader.tap('1 check is not open to your role');
       expect(reader.lines, contains('What moved between the company and its owners'));
 
-      const hint =
-          'What each account is for is recorded on the web dashboard, under Account categories.';
+      const classify = 'Say what each account is for';
       final owner = await open(tester, {
         _books: _now(
           over: {
@@ -634,7 +633,11 @@ void main() {
         ),
       });
       expect(owner.lines, contains('Download'));
-      expect(owner.times(hint), 1, reason: 'said to somebody who can settle it, once for them all');
+      expect(
+        owner.times(classify),
+        1,
+        reason: 'offered to somebody who can settle it, once for them all',
+      );
 
       final elsewhere = await open(tester, {
         _books: _now(
@@ -650,7 +653,7 @@ void main() {
         ),
       });
       expect(
-        elsewhere.says('under Account categories'),
+        elsewhere.says(classify),
         isFalse,
         reason: 'naming accounts settles nothing for a check another thing is missing for',
       );

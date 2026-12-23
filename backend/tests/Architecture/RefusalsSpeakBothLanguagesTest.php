@@ -4,18 +4,30 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Http\Support\Refusal;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\Int_;
+use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Catch_;
 use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionClassConstant;
 use SplFileInfo;
 
 /**
@@ -27,6 +39,9 @@ use SplFileInfo;
  */
 final class RefusalsSpeakBothLanguagesTest extends TestCase
 {
+    /** What a status is where the class of the exception says it. */
+    private const STATUS_OF = ['AccessDeniedHttpException' => 403, 'NotFoundHttpException' => 404, 'ServiceUnavailableHttpException' => 503];
+
     #[Test]
     public function a_refusal_written_out_in_english_has_its_arabic_beside_it(): void
     {
@@ -53,6 +68,66 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
         self::assertTrue(self::isWrittenOut(self::refusals($planted)[0][1]['message']));
         self::assertArrayHasKey('message_ar', self::refusals($said)[0][1]);
         self::assertSame([], self::refusals($done));
+    }
+
+    /**
+     * A sentence given to `abort` travels alone, so its Arabic is looked up among the words of the platform.
+     * One that is put together cannot be looked up: it is thrown as `RefusedInBoth`, with both.
+     */
+    #[Test]
+    public function a_sentence_a_request_is_stopped_with_has_its_arabic(): void
+    {
+        $arabic = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/lang/ar.json'), true, flags: JSON_THROW_ON_ERROR);
+        $alone = [];
+
+        foreach ($this->sources('app') as $path => $code) {
+            foreach (self::stops($code) as [$line, $sentence]) {
+                if ($sentence === null || ! isset($arabic[$sentence])) {
+                    $alone[] = $path.':'.$line.' '.($sentence ?? 'puts its sentence together');
+                }
+            }
+        }
+
+        self::assertSame([], $alone, 'Give each of these its Arabic in lang/ar.json, or throw `RefusedInBoth`.');
+    }
+
+    #[Test]
+    public function the_check_reads_every_way_of_stopping_a_request(): void
+    {
+        foreach ([
+            'abort(409, "Not today.");' => [[1, 'Not today.']],
+            'abort_if($late, 422, "Not "."today.");' => [[1, 'Not today.']],
+            'throw new HttpException(409, "Not {$day}.");' => [[1, null]],
+            'throw new AccessDeniedHttpException("Not today.");' => [[1, 'Not today.']],
+            // The words of these are never shown: the platform says what kind of refusal it is.
+            'abort(404, "Unknown thing.");' => [],
+            'throw new NotFoundHttpException("Unknown thing.");' => [],
+            'abort(503, "down");' => [],
+            'abort(403);' => [],
+        ] as $code => $found) {
+            self::assertSame($found, self::stops('<?php '.$code), $code);
+        }
+    }
+
+    /** One that has nothing by that name turns the refusal into a fault of the server. */
+    #[Test]
+    public function what_is_read_of_a_refusal_that_was_caught_is_there(): void
+    {
+        $missing = [];
+
+        foreach ($this->sources('app') as $path => $code) {
+            foreach (self::readOfTheCaught($code) as [$line, $class, $name]) {
+                if (class_exists($class) && ! property_exists($class, $name) && ! method_exists($class, '__get')) {
+                    $missing[] = $path.':'.$line.' '.$class.' has no `'.$name.'`';
+                }
+            }
+        }
+
+        self::assertSame([], $missing);
+        self::assertSame(
+            [[1, 'App\\Refused', 'arabic']],
+            self::readOfTheCaught('<?php use App\\Refused; function x() { try { y(); } catch (Refused $e) { return $e->arabic; } }'),
+        );
     }
 
     /**
@@ -91,6 +166,80 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
         return $found;
     }
 
+    /**
+     * What a request is stopped with where the words are shown to a reader.
+     *
+     * @return list<array{0: int, 1: string|null}> the line, and the sentence where it is spelled out whole
+     */
+    private static function stops(string $code): array
+    {
+        if (! str_contains($code, 'abort') && ! str_contains($code, 'HttpException')) {
+            return [];
+        }
+
+        $found = [];
+        $calls = (new NodeFinder)->find((new ParserFactory)->createForHostVersion()->parse($code) ?? [], static fn (Node $node): bool => (
+            $node instanceof FuncCall && $node->name instanceof Name && in_array($node->name->getLast(), ['abort', 'abort_if', 'abort_unless'], true)
+        ) || ($node instanceof New_ && $node->class instanceof Name && str_ends_with($node->class->getLast(), 'HttpException')));
+
+        foreach ($calls as $call) {
+            $status = self::STATUS_OF[$call instanceof New_ ? $call->class->getLast() : ''] ?? null;
+            $said = null;
+
+            foreach ($call->getArgs() as $at => $arg) {
+                $isTheSentence = $arg->value instanceof String_ || $arg->value instanceof Concat || $arg->value instanceof InterpolatedString;
+                $status ??= $arg->value instanceof Int_ ? $arg->value->value : null;
+                $said ??= $isTheSentence && ($call instanceof New_ || $at > 0) ? $arg->value : null;
+            }
+
+            if ($said !== null && ! in_array($status, self::saidByThePlatform(), true)) {
+                $found[] = [$call->getStartLine(), self::whole($said)];
+            }
+        }
+
+        return $found;
+    }
+
+    /** @return list<int> the words given with these are left out, and the platform says itself what kind of refusal it is */
+    private static function saidByThePlatform(): array
+    {
+        return [404, ...(new ReflectionClassConstant(Refusal::class, 'NOT_FOR_A_READER'))->getValue()];
+    }
+
+    private static function whole(Node\Expr $said): ?string
+    {
+        if ($said instanceof String_) {
+            return $said->value;
+        }
+
+        $parts = $said instanceof Concat ? [self::whole($said->left), self::whole($said->right)] : [null];
+
+        return in_array(null, $parts, true) ? null : implode('', $parts);
+    }
+
+    /** @return list<array{0: int, 1: string, 2: string}> the line, the class that was caught and the name that is read of it */
+    private static function readOfTheCaught(string $code): array
+    {
+        if (! str_contains($code, 'catch (')) {
+            return [];
+        }
+
+        $tree = (new NodeTraverser(new NameResolver))->traverse((new ParserFactory)->createForHostVersion()->parse($code) ?? []);
+        $found = [];
+
+        foreach ((new NodeFinder)->findInstanceOf($tree, Catch_::class) as $catch) {
+            foreach ((new NodeFinder)->findInstanceOf($catch->stmts, PropertyFetch::class) as $read) {
+                if ($read->var instanceof Variable && $read->var->name === $catch->var?->name && $read->name instanceof Identifier) {
+                    foreach ($catch->types as $type) {
+                        $found[] = [$read->getStartLine(), $type->toString(), $read->name->name];
+                    }
+                }
+            }
+        }
+
+        return $found;
+    }
+
     /** A sentence spelled in the source: a word in it, and no language file and no reader's language asked. */
     private static function isWrittenOut(?Node\Expr $message): bool
     {
@@ -101,8 +250,8 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
         $finder = new NodeFinder;
         $asksTheReader = $finder->findFirst($message, static fn (Node $node): bool => $node instanceof MethodCall
             && $node->name instanceof Identifier && $node->name->name === 'getLocale');
-        $translated = $finder->findFirst($message, static fn (Node $node): bool => $node instanceof Node\Expr\FuncCall
-            && $node->name instanceof Node\Name && in_array($node->name->toString(), ['__', 'trans', 'trans_choice'], true));
+        $translated = $finder->findFirst($message, static fn (Node $node): bool => $node instanceof FuncCall
+            && $node->name instanceof Name && in_array($node->name->toString(), ['__', 'trans', 'trans_choice'], true));
         $words = $finder->findFirst($message, static fn (Node $node): bool => ($node instanceof String_ || $node instanceof Node\InterpolatedStringPart)
             && str_contains(trim($node->value), ' '));
 
@@ -110,9 +259,9 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
     }
 
     /** @return iterable<string, string> */
-    private function sources(): iterable
+    private function sources(string $under = 'app/Http'): iterable
     {
-        $root = dirname(__DIR__, 2).'/app/Http';
+        $root = dirname(__DIR__, 2).'/'.$under;
 
         /** @var SplFileInfo $file */
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, RecursiveDirectoryIterator::SKIP_DOTS)) as $file) {
