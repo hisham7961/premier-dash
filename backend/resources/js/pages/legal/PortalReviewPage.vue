@@ -4,8 +4,8 @@
  *
  * What goes back with the answer is the fingerprint of the version on this page, so an answer to a
  * record that has moved meanwhile is refused and not kept under the wrong version. Accepting the
- * text of a rule or a report is a signature: it has an address of its own, asks for the password
- * and rests on a professional standing that is on record.
+ * text of a rule or a report is a signature: it has an address of its own, asks for the password,
+ * and rests on a professional standing that is on record and on somebody's word whose account it is.
  */
 import { computed, ref, watch } from 'vue';
 import AlertBanner from '../../components/AlertBanner.vue';
@@ -63,6 +63,8 @@ const notes = computed(() => (isAnswered.value
     ? [
         t('legal.portal.reviews.answered', { date: when(review.value.answered_at) }),
         review.value.signed_as && t('legal.adviser.signedAs', { as: asWritten(review.value.signed_as) }),
+        review.value.vouched && t('legal.adviser.vouchedBy', { who: asWritten(review.value.vouched.by), date: day(review.value.vouched.at) }),
+        inLocale(review.value.signed_before_vouching, 'text', locale.value),
         inLocale(review.value.given_outside, 'text', locale.value),
         inLocale(meta.value.verdicts, 'text', locale.value),
     ]

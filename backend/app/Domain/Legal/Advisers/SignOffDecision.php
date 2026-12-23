@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Advisers;
 
+use App\Domain\Access\Vouching;
 use App\Domain\Approvals\DecisionRule;
 use App\Models\Approval;
 use App\Models\LegalAdviceReview;
@@ -14,11 +15,15 @@ use App\Models\User;
  *
  * Holding the permission to approve rules is not enough here. An approval of this kind says that a
  * professional stands behind a version, and somebody else saying it would be a false statement
- * about that professional.
+ * about that professional. So it is asked as well whether a colleague vouches for the account it comes
+ * from.
  */
 final class SignOffDecision implements DecisionRule
 {
-    public function __construct(private readonly WhatMayBeAsked $asked) {}
+    public function __construct(
+        private readonly WhatMayBeAsked $asked,
+        private readonly Vouching $vouching,
+    ) {}
 
     public function entrusts(Approval $request, User $by): bool
     {
@@ -39,6 +44,10 @@ final class SignOffDecision implements DecisionRule
 
         if ($decision !== Approval::APPROVED) {
             return [];
+        }
+
+        if ($this->vouching->whyNotSign($by, $review->asked_by) !== null) {
+            return ['your_account_is_not_vouched_for'];
         }
 
         $now = AdviceSubject::of($review);

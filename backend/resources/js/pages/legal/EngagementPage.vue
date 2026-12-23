@@ -8,6 +8,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ActivityList from '../../components/legal/advisors/ActivityList.vue';
+import AlertBanner from '../../components/AlertBanner.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import DocumentRows from '../../components/legal/documents/DocumentRows.vue';
 import EngagementScope from '../../components/legal/advisors/EngagementScope.vue';
@@ -77,6 +78,9 @@ const facts = computed(() => [
     { key: 'until', label: t('legal.adviser.engage.until'), value: ['standing', 'ended'].includes(held.value.state) ? null : day(held.value.until) },
     { key: 'by', label: t('legal.adviser.engagedBy'), value: held.value.given_by },
 ]);
+
+/** What a signature of theirs still waits for: a licence on record, and somebody's word whose account it is. */
+const cannotSign = computed(() => meta.value.cannot_sign.map((one) => inLocale(one, 'text', locale.value)));
 
 /** What waits for the business comes first. What neither side has anything left to do about is folded away. */
 const requests = computed(() => ({
@@ -191,6 +195,12 @@ const looking = ref(false);
         <FactList :facts="facts" />
       </StandingLead>
 
+      <AlertBanner v-if="cannotSign.length > 0" tone="warning" :title="t('legal.adviser.vouch.cannotSign')" :body="cannotSign.join(' ')">
+        <template #actions>
+          <router-link :to="{ name: 'legal.advisor', params: { advisor: held.adviser.id } }" class="to-adviser">{{ t('legal.adviser.vouch.open') }}</router-link>
+        </template>
+      </AlertBanner>
+
       <PageSection v-if="held.requests.length > 0" :title="t('legal.adviser.requests')" :subtitle="t('legal.adviser.requestsBody')">
         <RequestRows v-if="requests.live.length > 0" :requests="requests.live" :entity="entity" @changed="record.load()">
           <template #acts="{ request }">
@@ -249,6 +259,7 @@ const looking = ref(false);
 </template>
 
 <style scoped>
+.to-adviser { font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--brand-ink); }
 .log summary { width: fit-content; padding-block: 4px; font-size: 16px; font-weight: 600; color: var(--text); cursor: pointer; }
 .log[open] summary { margin-block-end: 8px; }
 </style>

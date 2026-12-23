@@ -4,6 +4,7 @@
  * whom they can ask. They come here to answer something, so that stands first.
  */
 import { computed } from 'vue';
+import AlertBanner from '../../components/AlertBanner.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import EngagementScope from '../../components/legal/advisors/EngagementScope.vue';
 import FactList from '../../components/legal/FactList.vue';
@@ -57,6 +58,8 @@ const close = async (request) => { if (await act.run(() => api.close(mine.entity
 const pages = computed(() => Object.fromEntries(Object.entries(PAGES).filter(([, names]) => names.length > 0)
     .map(([area, [page]]) => [area, { name: page, query: { entity: mine.entityId.value } }])));
 
+/** What a signature waits for all the same, where they have a licence on record. */
+const cannotSign = computed(() => held.value.cannot_sign.map((one) => inLocale(one, 'text', locale.value)));
 const signature = computed(() => {
     const one = held.value.signs_as;
     if (one === null) return null;
@@ -106,6 +109,7 @@ const signature = computed(() => {
     </PageSection>
 
     <PageSection :title="t('legal.portal.sign.title')" :subtitle="t(signature ? 'legal.portal.sign.body' : 'legal.portal.sign.none')">
+      <AlertBanner v-if="cannotSign.length > 0" tone="warning" :body="cannotSign.join(' ')" class="waits" />
       <div v-if="signature" class="signature"><FactList :facts="signature" /></div>
     </PageSection>
 
@@ -115,5 +119,6 @@ const signature = computed(() => {
 
 <style scoped>
 .ends { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 10px 0 0; font-size: 14px; color: var(--text-muted); }
+.waits { margin-block-end: 12px; }
 .signature { padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 </style>

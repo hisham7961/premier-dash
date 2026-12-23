@@ -52,6 +52,8 @@ const answered = ({ adviser, answered_at: at }) => t(props.own ? 'legal.portal.r
         <p class="reply__who">{{ isolateFigures(answered(review)) }}</p>
         <p v-if="review.remarks" class="reply__text"><bdi>{{ review.remarks }}</bdi></p>
         <p v-if="review.signed_as" class="reply__who">{{ t('legal.adviser.signedAs', { as: asWritten(review.signed_as) }) }}</p>
+        <p v-if="review.vouched" class="reply__who">{{ isolateFigures(t('legal.adviser.vouchedBy', { who: asWritten(review.vouched.by), date: day(review.vouched.at) })) }}</p>
+        <p v-if="review.signed_before_vouching" class="reply__who">{{ inLocale(review.signed_before_vouching, 'text', locale) }}</p>
         <p v-if="review.given_outside" class="reply__moved">{{ inLocale(review.given_outside, 'text', locale) }}</p>
         <p v-if="review.versions.moved_since_answered" class="reply__moved">{{ t('legal.adviser.movedSinceAnswered') }}</p>
       </div>
