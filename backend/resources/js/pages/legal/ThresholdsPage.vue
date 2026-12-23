@@ -55,8 +55,10 @@ function whose({ tax, jurisdiction: place }) {
 }
 const reasonFor = (row) => inThisLanguage(row.reason, row.reason_ar);
 /** The server words one refusal for the figure and for the limit; the figure has said it already. */
-const saidByFigure = (row) => figureNotes([{ label: '', metric: row.figure }], { t, locale: locale.value }).length > 0;
+const saidByFigure = (row) => !row.atLeast && figureNotes([{ label: '', metric: row.figure }], { t, locale: locale.value }).length > 0;
 const shareOf = (row) => formatPercent(row.share, { locale: locale.value, decimals: 1 });
+/** Whose books are read: Odoo's, or the entries of a company that is not there. */
+const books = computed(() => inThisLanguage(payload.value?.books?.said, payload.value?.books?.said_ar));
 
 /** What is measured and over which window, in the server's own name for the figure. */
 function measured(row) {
@@ -116,8 +118,9 @@ const method = computed(() => {
           <template #answer>
             <div v-if="nearest.share !== null" class="used">
               <ProgressBar :percent="nearest.share" :tone="nearest.over ? 'warning' : 'brand'" :label="t('legal.threshold.used')" />
-              <p class="used__share">{{ isolateFigures(t('legal.threshold.shareUsed', { share: shareOf(nearest) })) }}</p>
+              <p class="used__share">{{ isolateFigures(t(nearest.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed', { share: shareOf(nearest) })) }}</p>
             </div>
+            <p v-if="nearest.atLeast" class="outlook">{{ t('legal.threshold.atLeast') }}</p>
             <p v-if="['error', 'offline'].includes(forecast.state.value)" class="outlook">{{ t('legal.threshold.outlookFailed') }}</p>
             <p v-else-if="outlook(nearest)" class="outlook">
               {{ isolateFigures(outlook(nearest)) }}
@@ -159,7 +162,10 @@ const method = computed(() => {
               <p v-if="reasonFor(row)" class="note">{{ reasonFor(row) }}</p>
               <p v-if="outlook(row)" class="note">{{ isolateFigures(outlook(row)) }}</p>
             </template>
-            <template #cell-figure="{ value }"><FigureValue :metric="value" /></template>
+            <template #cell-figure="{ row, value }">
+              <FigureValue :metric="value" />
+              <p v-if="row.atLeast" class="note">{{ t('legal.threshold.orMore') }}</p>
+            </template>
             <template #cell-limit="{ value }"><FigureValue :metric="value" /></template>
             <template #cell-share="{ row }">{{ row.share === null ? '—' : shareOf(row) }}</template>
             <template #cell-state="{ row }">
@@ -171,7 +177,8 @@ const method = computed(() => {
 
       <ExplainNotes
         :notes="[
-          payload && tn('legal.frame.companiesCounted', payload.companies_counted),
+          books,
+          payload && payload.books?.read_from !== 'own_entries' && tn('legal.frame.companiesCounted', payload.companies_counted),
           payload?.companies_excluded_unverified > 0 && tn('legal.frame.companiesExcluded', payload.companies_excluded_unverified),
           meta.crossing_note,
           ...method,

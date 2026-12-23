@@ -51,6 +51,12 @@ test('nothing compared is not a nought against the limit', () => {
     }
 });
 
+test('a figure that is short of some months is at least its share of the limit, and never below it', () => {
+    const { state, share, atLeast, room } = only({ crossed: null, position: 'unknown', at_least: true, share_used: '25.0', headroom: null });
+
+    assert.deepEqual({ state, share, atLeast, room }, { state: 'unknown', share: 25, atLeast: true, room: null });
+});
+
 test('each limit meets its own projection, and none until the forecast is here', () => {
     const position = { thresholds: [row(), row({ rule_version_id: 11 })] };
 

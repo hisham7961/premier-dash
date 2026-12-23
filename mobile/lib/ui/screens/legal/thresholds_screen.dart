@@ -113,6 +113,8 @@ class _Limits extends StatelessWidget {
     final meta = mapOf(position['meta']);
     final figures = mapOf(meta['figures']);
     final contested = listOf(data['rules_ambiguous']);
+    // Whose books are read: Odoo's, or the entries of a company that is not there.
+    final books = mapOf(data['books']);
     final excluded = (data['companies_excluded_unverified'] as num?)?.toInt() ?? 0;
 
     final limits = RegistrationLimit.all(data, mapOf(forecast?['data']));
@@ -153,10 +155,12 @@ class _Limits extends StatelessWidget {
             ),
         ],
         ExplainNotes([
-          strings.plural(
-            'legal.frame.companiesCounted',
-            (data['companies_counted'] as num?)?.toInt() ?? 0,
-          ),
+          (strings.isArabic ? books['said_ar'] : null) ?? books['said'],
+          if (books['read_from'] != 'own_entries')
+            strings.plural(
+              'legal.frame.companiesCounted',
+              (data['companies_counted'] as num?)?.toInt() ?? 0,
+            ),
           if (excluded > 0) strings.plural('legal.frame.companiesExcluded', excluded),
           meta['crossing_note'],
           ...?nearest?.method(strings.isArabic),
@@ -236,7 +240,8 @@ class _Nearest extends StatelessWidget {
         : _outlook(strings, limit);
     final window = Formats(strings.locale.languageCode).range(limit.windowFrom, limit.windowTo);
     // The server words one refusal for the figure and for the limit; the figure has said it already.
-    final saidByFigure = figureNotes([('', limit.figure)], strings).isNotEmpty;
+    final saidByFigure =
+        !limit.atLeast && figureNotes([('', limit.figure)], strings).isNotEmpty;
     final said = switch (limit.state) {
       LimitState.crossed => notes['crossing_note'] as String?,
       LimitState.near => notes['near_note'] as String?,
@@ -259,7 +264,7 @@ class _Nearest extends StatelessWidget {
             children: [
               ProgressBar(percent: share, tone: limit.over ? colors.warning : null),
               ProseText(
-                strings('legal.threshold.shareUsed', {
+                strings(limit.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed', {
                   'share':
                       '${Formats(strings.locale.languageCode).decimal(Decimal.tryParse(share.toStringAsFixed(1)), places: 1)}%',
                 }),
@@ -267,6 +272,7 @@ class _Nearest extends StatelessWidget {
               ),
             ],
           ),
+        if (limit.atLeast) ProseText(strings('legal.threshold.atLeast'), style: small),
         if (outlook != null)
           Wrap(
             spacing: 8,
@@ -349,6 +355,7 @@ class _OtherLimit extends StatelessWidget {
             start: Text(strings('legal.threshold.figure'), style: theme.textTheme.bodyMedium),
             end: MetricText(limit.figure, strong: true),
           ),
+          if (limit.atLeast) ProseText(strings('legal.threshold.atLeast'), style: small),
           FigureRow(
             start: Text(strings('legal.threshold.limit'), style: theme.textTheme.bodyMedium),
             end: MetricText(limit.limit),
