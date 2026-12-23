@@ -31,14 +31,14 @@ use App\Models\InvoiceItem;
  * physical quantity without that having been established. Three things make a row null:
  *
  *  - it was mirrored before this column existed, which is every row of an installation that has
- *    not had a full synchronisation since;
+ *    not had their invoice lines reconciled since;
  *  - the instance does not carry the field on `account.move.line`, so it is never asked for it —
  *    the field is requested as optional and each database is sent only the names it has.
  *
- * The first is cleared by a full synchronisation and the second is not, so the finding says which
- * case it is in as far as the mirror can tell and declines to say more. A company whose every line
- * predates the question looks exactly like a company on an instance that cannot answer it, and only
- * a line in the same company that *did* get an answer tells the two apart.
+ * The first is cleared by a reconciliation of the invoice lines and the second is not, so the finding
+ * says which case it is in as far as the mirror can tell and declines to say more. A company whose
+ * every line predates the question looks exactly like a company on an instance that cannot answer
+ * it, and only a line in the same company that *did* get an answer tells the two apart.
  *
  * The honest state for an unanswered row is an unknown and not a clean bill: a quantity nobody
  * could verify is not a verified quantity. {@see NonCommercialInvoiceLines} makes the same
@@ -80,15 +80,15 @@ final class DownPaymentInvoiceLines extends MirrorCheck
     protected function remediation(): array
     {
         return [
-            'en' => 'Run a full synchronisation of the invoice lines. A full pass asks Odoo for '
-                .'the field on every line it still returns and writes the answer onto the row, '
+            'en' => 'Reconcile the invoice lines on the synchronisation page. Odoo is asked for '
+                .'the field on every line it still returns and the answer is written onto the row, '
                 .'which is what lets a deposit be told from a carton. Money is untouched either '
                 .'way — a deposit is revenue on its document and stays in every value — and '
                 .'nothing is written to Odoo. Where the answer still does not arrive after a full '
                 .'pass, the instance does not carry the field and the quantities on these lines '
                 .'stay reported as unverified rather than as correct.',
-            'ar' => 'شغِّل مزامنة كاملة لسطور الفواتير. فالمرور الكامل يسأل أودو عن الحقل على كل '
-                .'سطر ما زال يعيده ويكتب الجواب على الصف، وهو ما يتيح تمييز الدفعة المقدَّمة من '
+            'ar' => 'طابِق سطور الفواتير من صفحة المزامنة. فيُسأل أودو عن الحقل على كل '
+                .'سطر ما زال يعيده ويُكتب الجواب على الصف، وهو ما يتيح تمييز الدفعة المقدَّمة من '
                 .'الكرتونة. أما المبالغ فلا تتغير في الحالين — فالدفعة المقدَّمة إيراد على مستندها '
                 .'وتبقى في كل قيمة — ولا يُكتب شيء إلى أودو. وإن لم يصل الجواب بعد المرور الكامل '
                 .'فالنسخة لا تحمل الحقل، وتبقى الكميات على هذه السطور معروضةً على أنها غير '

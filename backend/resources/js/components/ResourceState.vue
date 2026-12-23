@@ -8,16 +8,26 @@
  */
 import { computed } from 'vue';
 import StateBlock from './StateBlock.vue';
+import { refusalsOf } from '../lib/refusals.js';
+import { useAuthStore } from '../stores/auth.js';
+import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
     resource: { type: Object, required: true },
     rows: { type: Number, default: 4 },
 });
 
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+
 const state = computed(() => props.resource.state.value);
 const answered = computed(
     () => props.resource.data.value !== null && (state.value === 'ready' || state.value === 'loading'),
 );
+/** Somebody from outside has no role here to be missing a permission. The server says why in its own words. */
+const closed = computed(() => (state.value === 'forbidden' && auth.isFromOutside
+    ? { title: t('legal.portal.closed.title'), body: refusalsOf(props.resource.error?.value, t, locale.value)[0] }
+    : {}));
 </script>
 
 <template>
@@ -26,6 +36,7 @@ const answered = computed(
         v-else
         :state="state === 'idle' ? 'loading' : state"
         :rows="rows"
+        v-bind="closed"
         @retry="resource.load()"
     />
 </template>

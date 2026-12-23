@@ -7,6 +7,8 @@ namespace App\Domain\Access;
 use App\Models\LegalEntityCompany;
 use App\Models\User;
 use App\Models\UserCompanyPermission;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -64,6 +66,39 @@ final class CompanyAuthority
             $user->is_owner, in_array($permission, $user->grantedPermissionKeys(), true) => $open,
             default => array_values(array_intersect($open, $user->companyPermissions()[$permission] ?? [])),
         };
+    }
+
+    /**
+     * Everybody who holds a permission for one company now, by name: an owner, whoever has it with
+     * their role, and whoever was given it for this company. Nobody from outside, because what an
+     * engagement opens is not a place among the people of the business.
+     *
+     * @return Collection<int, User>
+     */
+    public static function peopleHolding(string $permission, int $companyId): Collection
+    {
+        // Asked for in one go, so that a list of names does not ask about every person in the business.
+        $given = StandingGrant::only(DB::table(self::TABLE), self::TABLE)
+            ->join('permissions as p', 'p.id', '=', self::TABLE.'.permission_id')
+            ->where('p.key', $permission)
+            ->where(self::TABLE.'.company_id', $companyId)
+            ->pluck(self::TABLE.'.user_id')
+            ->map(intval(...))
+            ->all();
+
+        return User::query()
+            ->where('is_active', true)
+            ->where(static fn (Builder $theirs) => $theirs
+                ->where('is_owner', true)
+                ->orWhereHas('companyAccess', static fn (Builder $access) => $access->where('company_id', $companyId)))
+            ->with(['role.permissions', 'permissionOverrides'])
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get()
+            ->filter(static fn (User $person): bool => ! $person->isFromOutside() && ($person->is_owner
+                || in_array($permission, $person->grantedPermissionKeys(), true)
+                || (in_array((int) $person->id, $given, true) && self::holds($person, $permission, $companyId))))
+            ->values();
     }
 
     /**

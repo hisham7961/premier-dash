@@ -802,7 +802,7 @@ final class WithholdingScheduleTest extends TestCase
         $path = "entities/{$this->entity->id}/tax-standing/{$answer}";
         $approval = (int) $this->ask($adviser, 'POST', $path.'/conclusion-request', $said)->assertStatus(202)->json('data.approval_id');
 
-        $this->decided($approval, $adviser);
+        $this->decided($approval, $this->approverOf());
         $this->ask($adviser, 'POST', $path.'/conclusion', [...$said, 'approval_id' => $approval])->assertOk();
     }
 

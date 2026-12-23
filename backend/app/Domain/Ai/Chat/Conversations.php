@@ -17,6 +17,7 @@ use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
+use App\Models\LegalDocument;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -349,8 +350,9 @@ final class Conversations
             ->get()
             // The same authorisation the read path applies, applied here too. Withholding a
             // turn from the screen and then replaying it to a model would hand back, through
-            // the next answer, exactly what the screen refused to show.
-            ->filter(static fn (AiMessage $message): bool => $scope->permits($message))
+            // the next answer, exactly what the screen refused to show. And a paper marked
+            // privileged is told to no model, whoever is reading.
+            ->filter(static fn (AiMessage $message): bool => $scope->permits($message) && ! self::speaksOfAPrivilegedPaper($message))
             ->take(self::CONTEXT_TURNS)
             ->reverse()
             ->values();
@@ -368,7 +370,8 @@ final class Conversations
 
     /**
      * The parties an earlier turn named, from its own citations and the screen it was asked
-     * from.
+     * from. A legal record is cited by its number or its title, so whoever it concerns is read
+     * off the record.
      *
      * `Minimiser::KINDS` is the only definition of what counts as an identity here, so a kind
      * added to the minimiser is covered without a second list to keep in step — and a source
@@ -405,13 +408,22 @@ final class Conversations
             ];
         }
 
+        $subjects = app(Subjects::class);
+
         // Whom a contract names is not kept on the question, so it is read off the contract again.
         // One the reader can no longer open has no turn here to replay.
         if (in_array($about['kind'] ?? null, AskedAbout::LEGAL, true) && ($about['id'] ?? null) !== null) {
-            $out = [...$out, ...app(Subjects::class)->namedIn((string) $about['kind'], (string) $about['id'])];
+            $out = [...$out, ...$subjects->namedIn((string) $about['kind'], (string) $about['id'])];
         }
 
-        return $out;
+        return [...$out, ...$subjects->namedBehind($message->sources)];
+    }
+
+    private static function speaksOfAPrivilegedPaper(AiMessage $message): bool
+    {
+        $papers = $message->legalPapers();
+
+        return $papers !== [] && LegalDocument::query()->whereKey($papers)->whereNotNull('privileged_at')->exists();
     }
 
     /**

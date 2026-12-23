@@ -28,12 +28,13 @@ const shown = computed(() => shownFields(props.fields, values.value));
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
 const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick', 'file'];
-/** These are not one box, so what is wrong with them is said beneath the whole. */
-const isGroup = (field) => ['both', 'bothLong', 'rows'].includes(field.type) || (field.type === 'several' && field.options.length <= TICKED);
+const optionsOf = ({ options }) => (typeof options === 'function' ? options(values.value) : options);
 /** More than this is a list to choose from, not one to tick through. */
 const TICKED = 12;
+const isTicked = (field) => field.type === 'several' && optionsOf(field).length <= TICKED;
+/** These are not one box, so what is wrong with them is said beneath the whole. */
+const isGroup = (field) => ['both', 'bothLong', 'rows'].includes(field.type) || isTicked(field);
 const idOf = (field) => `${id}-${field.key}`;
-const optionsOf = ({ options }) => (typeof options === 'function' ? options(values.value) : options);
 
 function tick(field, value, on) {
     const held = values.value[field.key];
@@ -63,10 +64,10 @@ function tick(field, value, on) {
         :of="field.of"
         :add="field.add"
       />
-      <fieldset v-else-if="field.type === 'several' && field.options.length <= TICKED" class="fields__wide several">
+      <fieldset v-else-if="isTicked(field)" class="fields__wide several">
         <legend class="t-label several__label">{{ field.label }} <span v-if="field.required" aria-hidden="true" class="several__required">*</span></legend>
         <div class="several__all">
-          <label v-for="option in field.options" :key="option.value" class="several__one">
+          <label v-for="option in optionsOf(field)" :key="option.value" class="several__one">
             <input type="checkbox" :checked="values[field.key].includes(option.value)" @change="tick(field, option.value, $event.target.checked)" />
             <span>{{ option.label }}</span>
           </label>
@@ -87,7 +88,7 @@ function tick(field, value, on) {
           v-else-if="field.type === 'several' || field.type === 'words'"
           :id="idOf(field)"
           v-model="values[field.key]"
-          :options="field.options"
+          :options="optionsOf(field)"
           :free="field.type === 'words'"
         />
         <FileField v-else-if="field.type === 'file'" :id="idOf(field)" v-model="values[field.key]" :accept="field.accept" />

@@ -38,6 +38,8 @@ class LegalChoices {
   Future<List<Json>> acceptedTexts(String words) =>
       _rows('/legal/choices/accepted-texts', {if (words.isNotEmpty) 'search': words});
 
-  /// Whoever can open what belongs to this company.
-  Future<List<Json>> people(int company) => _rows('/legal/choices/people', {'company_id': company});
+  /// Who work of one [kind] can be given to, in one legal entity, one company or both. Every form
+  /// that names somebody asks here.
+  Future<List<Json>> holders(String kind, {Object? entity, Object? company}) =>
+      _rows('/legal/tasks/people', {'kind': kind, 'entity': ?entity, 'company': ?company});
 }

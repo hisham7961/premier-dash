@@ -189,7 +189,7 @@ test('in Arabic every figure keeps its own direction and nothing is left in Engl
 test('recording a risk sends what was typed, as a plain figure, and nothing that was not', async () => {
     const given = answers({
         '/legal/jurisdictions': { data: [{ id: 1, name: 'Kuwait', name_ar: 'الكويت', parent: null }] },
-        '/legal/entities/1/risks/people': { data: [{ id: 9, name: 'Reviewer' }] },
+        '/legal/tasks/people': { data: [{ id: 9, name: 'Reviewer' }] },
         'POST /legal/entities/1/risks': ({ body }) => (body.severity !== 'none' ? { data: risk() } : new Response(JSON.stringify({
             error: 'unprocessable', problems: ['unknown:severity'], details: [{ code: 'unknown:severity', en: 'Choose how serious it is.', ar: 'اختر درجة الخطورة.' }],
         }), { status: 422 })),

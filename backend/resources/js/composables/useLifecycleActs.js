@@ -6,6 +6,7 @@
  * says so.
  */
 import { entityRecord as api } from '../api/endpoints.js';
+import { calledApart } from '../lib/bilingual.js';
 import { inLanguage, today } from '../lib/legalRisk.js';
 import { nameOf } from '../lib/entityWords.js';
 import { plainBody } from '../lib/entityForms.js';
@@ -49,7 +50,7 @@ export function useLifecycleActs() {
         return {
             title: nameOf(stage, locale.value), action: t('app.save'),
             fields: [
-                { key: 'owner_id', type: 'choice', label: t('legal.lifecycle.owner'), options: people.value.map(({ id, name }) => ({ value: String(id), label: name })), wide: true },
+                { key: 'owner_id', type: 'choice', label: t('legal.lifecycle.owner'), options: people.value.map((person) => ({ value: String(person.id), label: calledApart(person) })), wide: true },
                 { key: 'target_on', type: 'date', label: t('legal.lifecycle.due') },
                 { key: 'state', type: 'choice', label: t('legal.lifecycle.progress'), options: ['open', 'in_progress', 'blocked'].map((value) => ({ value, label: t(`legal.lifecycle.task.${value}`) })) },
                 why({ when: isBlocked }),

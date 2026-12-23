@@ -12,10 +12,12 @@ use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
+use App\Models\ClosingException;
 use App\Models\ClosingExplanation;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\User;
+use Illuminate\Support\Collection;
 
 /**
  * Whether a period is ready, what is holding it, and the sentence that keeps the answer honest —
@@ -127,12 +129,17 @@ final class ClosingReadiness
         $blockers = $this->blockers($period);
         $ledger = $this->explained($period, $this->ledger->for($period));
 
-        $holding = [
+        $holding = self::identified([
             ...$this->calendarHolds($period),
             ...$this->checklistHolds($checklist),
             ...$this->blockerHolds($blockers),
-        ];
-        $noticed = $this->ledgerHolds($ledger);
+        ], $ledger);
+        $noticed = self::identified($this->ledgerHolds($ledger), $ledger);
+
+        $exceptions = ClosingExceptions::onRecord($period);
+        $everything = [...$holding, ...$noticed];
+        // Accepted as it is. It is still missing, it is said so on its own, and it holds nothing.
+        $accepted = self::lifted($everything, $exceptions);
 
         $fingerprint = $this->fingerprint($period, $ledger);
         $approval = $this->approvalFor($period, $fingerprint);
@@ -145,22 +152,114 @@ final class ClosingReadiness
          * is listed on its own so nobody reads the approval as covering it.
          */
         if (! $signed) {
-            $holding = [...$holding, ...$noticed];
+            $holding = $everything;
         }
+
+        $holding = self::without($holding, $accepted);
+        $since = [...self::without($noticed, $accepted), ...self::ranOut($everything, $noticed, $exceptions)];
 
         return [
             'state' => $signed ? self::APPROVAL_RECORDED : $this->state($holding, $approval),
             // Named, every one of them, in both languages. R12.16: "the blocking reason is named".
             'holding_the_close' => $signed ? [] : $holding,
-            'noticed_since_approval' => $signed ? $noticed : [],
+            'accepted_as_missing' => $accepted,
+            'noticed_since_approval' => $signed ? $since : [],
             'checklist' => $checklist,
             'missing_data' => $blockers,
             'reconciliation' => $ledger,
+            'exceptions' => ClosingExceptions::described($period, array_column($everything, 'digest')),
             'approval' => $approval,
             'source_fingerprint' => $fingerprint,
-            'how_this_was_measured' => $this->howMeasured($signed ? [] : $holding, $checklist, $blockers, $ledger),
+            'how_this_was_measured' => $this->howMeasured($signed ? [] : $holding, $checklist, $blockers, $ledger)
+                + ['accepted_as_missing' => count($accepted)],
             'disclaimer' => self::disclaimer(),
         ];
+    }
+
+    /**
+     * Each hold with the digest that identifies it, and whether it is one that may be accepted.
+     *
+     * A finding is identified by what was found and not only by the check that found it, so that
+     * accepting three entries accepts those three.
+     *
+     * @param  list<array<string, mixed>>  $holds
+     * @param  array<string, mixed>  $ledger
+     * @return list<array<string, mixed>>
+     */
+    private static function identified(array $holds, array $ledger): array
+    {
+        $found = array_column($ledger['findings'], 'finding_digest', 'key');
+
+        return array_map(static fn (array $hold): array => [
+            ...$hold,
+            'digest' => ApprovalDigest::of([
+                'reason' => (string) $hold['reason'],
+                'subject' => (string) $hold['subject'],
+                'finding' => $hold['reason'] === 'reconciliation_finding' ? ($found[$hold['subject']] ?? null) : null,
+            ]),
+            'may_be_accepted' => ! in_array($hold['reason'], ClosingExceptions::NEVER, true),
+        ], $holds);
+    }
+
+    /**
+     * The holds two approvers accepted as they are, each with the exception that says so.
+     *
+     * @param  list<array<string, mixed>>  $holds
+     * @param  Collection<int, ClosingException>  $exceptions
+     * @return list<array<string, mixed>>
+     */
+    private static function lifted(array $holds, Collection $exceptions): array
+    {
+        $lifted = [];
+
+        foreach ($holds as $hold) {
+            $by = $exceptions->first(static fn (ClosingException $one): bool => $one->lifts((string) $hold['digest']));
+
+            if ($by !== null) {
+                $lifted[] = [...$hold, 'exception_id' => (int) $by->id, 'until' => $by->until->toDateString()];
+            }
+        }
+
+        return $lifted;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $holds
+     * @param  list<array<string, mixed>>  $accepted
+     * @return list<array<string, mixed>>
+     */
+    private static function without(array $holds, array $accepted): array
+    {
+        $gone = array_column($accepted, 'digest');
+
+        return array_values(array_filter($holds, static fn (array $hold): bool => ! in_array($hold['digest'], $gone, true)));
+    }
+
+    /**
+     * What was accepted until a day that has passed and is still not there. Of what the ledger checks
+     * found nothing is added, because that is noticed already.
+     *
+     * @param  list<array<string, mixed>>  $holds
+     * @param  list<array<string, mixed>>  $noticed
+     * @param  Collection<int, ClosingException>  $exceptions
+     * @return list<array<string, mixed>>
+     */
+    private static function ranOut(array $holds, array $noticed, Collection $exceptions): array
+    {
+        $late = $exceptions->filter(static fn (ClosingException $one): bool => $one->state() === ClosingException::RAN_OUT)->keyBy('hold_digest');
+
+        return array_map(static function (array $hold) use ($late): array {
+            /** @var ClosingException $exception */
+            $exception = $late[$hold['digest']];
+            $until = $exception->until->toDateString();
+
+            return [
+                ...$hold,
+                'reason' => 'exception_ran_out',
+                'detail' => 'It was accepted without this until '.PeriodName::day($until, 'en').', and it is still missing. '.$hold['detail'],
+                'detail_ar' => 'قُبل النقص حتى '.PeriodName::day($until, 'ar').' وما زال قائماً. '.$hold['detail_ar'],
+            ];
+        }, array_values(array_filter(self::without($holds, $noticed), static fn (array $hold): bool => $late->has($hold['digest']))));
     }
 
     /**
@@ -209,9 +308,11 @@ final class ClosingReadiness
             'reason_ar' => 'تظهر نتائج هذه الفحوص لمن يملك صلاحية الاطلاع على الأرقام المالية للشركة.',
         ];
 
-        foreach (['holding_the_close', 'noticed_since_approval'] as $list) {
+        foreach (['holding_the_close', 'noticed_since_approval', 'accepted_as_missing'] as $list) {
             $readiness[$list] = self::withoutWhatChecksSaid($readiness[$list]);
         }
+
+        $readiness['exceptions'] = array_map(ClosingExceptions::withheld(...), $readiness['exceptions']);
 
         $readiness['how_this_was_measured']['reconciliation_checks_run'] = null;
         $readiness['how_this_was_measured']['findings_explained'] = null;
@@ -323,6 +424,9 @@ final class ClosingReadiness
             'subject' => 'ledger',
             'detail' => 'The ledger checks have something to say about this period. Reading it needs permission to see financial figures.',
             'detail_ar' => 'لدى فحوص دفتر الأستاذ ما تقوله عن هذه الفترة، والاطلاع عليه يحتاج صلاحية رؤية الأرقام المالية.',
+            // Nobody accepts what they may not read.
+            'digest' => null,
+            'may_be_accepted' => false,
         ]];
     }
 
@@ -641,16 +745,21 @@ final class ClosingReadiness
      */
     private function approvalFor(ClosingPeriod $period, string $fingerprint): array
     {
-        /** @var list<Approval> $rows */
         $rows = Approval::query()
             ->forSubject($period->approvalSubjectType(), (int) $period->id)
-            ->with(['requester', 'decider'])
+            ->with(['requester', 'decider', 'takenBack.actor'])
             ->orderByDesc('id')
-            ->get()
-            ->all();
+            ->get();
+        // An approval that was undone does not come back by itself because the figures did.
+        $undone = $period->versions()->whereNotNull('ended_at')->pluck('approval_id')->map(intval(...))->all();
+        // The second name beside each approval that takes two: the newest one asked for.
+        $beside = $rows->where('operation', ClosingApproval::COUNTERSIGN)
+            ->unique(static fn (Approval $second): int => (int) ($second->payload['signs'] ?? 0))
+            ->keyBy(static fn (Approval $second): int => (int) ($second->payload['signs'] ?? 0));
 
         $chain = [];
         $standing = null;
+        $wasGiven = false;
 
         foreach ($rows as $row) {
             /*
@@ -665,37 +774,27 @@ final class ClosingReadiness
              * fingerprint.
              */
             $matches = hash_equals((string) $row->subject_version, $fingerprint);
-
-            $entry = [
-                'id' => (int) $row->id,
-                'operation' => (string) $row->operation,
-                'status' => (string) $row->status,
-                'requested_by' => $row->requester?->name,
-                'requested_at' => $row->requested_at?->toIso8601String(),
-                'decided_by' => $row->decider?->name,
-                'decided_at' => $row->decided_at?->toIso8601String(),
-                'qualification' => $row->decider_qualification ?? null,
-                'note' => $row->decision_note,
-                // What was shown to whoever decided, and which stored figures it was drawn from.
-                'payload_digest' => (string) $row->payload_digest,
-                'figures_digest' => $row->payload['figures_digest'] ?? null,
-                // The comparison R12.13 turns on. An approved row whose digest no longer matches the
-                // period is kept and marked, never deleted — §12 is explicit about that.
-                'binds_current_state' => $matches,
-            ];
-
+            $entry = [...self::signature($row), 'binds_current_state' => $matches];
             $chain[] = $entry;
 
-            if ($standing === null && $row->isApproved() && $matches) {
-                $standing = $entry;
+            // What a period rests on is a review or an approval, by everybody it takes. A year with
+            // one of its two names is a year that was reviewed.
+            $second = $beside[(int) $row->id] ?? null;
+
+            if (! ClosingApproval::isAStage((string) $row->operation) || ! ClosingApproval::isWhole($row, $second)) {
+                continue;
+            }
+
+            $wasGiven = true;
+
+            if ($standing === null && $matches && ! in_array((int) $row->id, $undone, true)) {
+                $standing = [...$entry, 'second' => $second === null ? null : self::signature($second)];
             }
         }
 
-        $hadOne = array_filter($chain, static fn (array $e): bool => $e['status'] === Approval::APPROVED);
-
         return [
             'standing' => $standing,
-            'invalidated' => $standing === null && $hadOne !== [],
+            'invalidated' => $standing === null && $wasGiven,
             'chain' => $chain,
             'reviewer' => $period->reviewer === null ? null : [
                 'id' => (int) $period->reviewer->id,
@@ -703,6 +802,44 @@ final class ClosingReadiness
                 'assigned_by' => $period->reviewerAssigner?->name,
                 'assigned_at' => $period->reviewer_assigned_at?->toIso8601String(),
             ],
+        ];
+    }
+
+    /**
+     * One request about the period and its answer, as the record of a close shows it.
+     *
+     * @return array<string, mixed>
+     */
+    private static function signature(Approval $row): array
+    {
+        $about = ClosingApproval::subjectOf($row);
+        [$label, $labelAr] = ClosingApproval::named($about, $row->operation === ClosingApproval::COUNTERSIGN);
+
+        return [
+            'id' => (int) $row->id,
+            'operation' => (string) $row->operation,
+            'label' => $label,
+            'label_ar' => $labelAr,
+            // Of a second signature: what the first was given to, and which it stands beside.
+            'about' => $about,
+            'beside' => isset($row->payload['signs']) ? (int) $row->payload['signs'] : null,
+            'approvers' => ClosingApproval::approversOf($row),
+            'status' => (string) $row->status,
+            'requested_by' => $row->requester?->name,
+            'requested_at' => $row->requested_at?->toIso8601String(),
+            'decided_by' => $row->decider?->name,
+            'decided_at' => $row->decided_at?->toIso8601String(),
+            'qualification' => $row->decider_qualification ?? null,
+            'note' => $row->decision_note,
+            // Given, and then no longer stood behind. It stays in the record as it was given.
+            'taken_back' => $row->takenBack === null ? null : [
+                'by' => $row->takenBack->actor?->name,
+                'at' => $row->takenBack->occurred_at?->toIso8601String(),
+                'why' => $row->takenBack->note,
+            ],
+            // What was shown to whoever decided, and which stored figures it was drawn from.
+            'payload_digest' => (string) $row->payload_digest,
+            'figures_digest' => $row->payload['figures_digest'] ?? null,
         ];
     }
 
@@ -741,9 +878,9 @@ final class ClosingReadiness
      *
      * It covers the period's identity and bounds, the fiscal anchor they were resolved from, every
      * checklist completion with who recorded it, every register entry with its status, every
-     * explanation given, and every total the ledger checks read. So reopening, un-completing, a new
-     * entry in the register and an invoice posted into the month each change it, and the approval
-     * stops standing.
+     * explanation given, everything accepted as missing, and every total the ledger checks read. So
+     * reopening, un-completing, a new entry in the register, an exception that is taken back and an
+     * invoice posted into the month each change it, and the approval stops standing.
      *
      * It does not cover how the checks came out. A finding can appear on figures nobody has touched,
      * and `noticed_since_approval` is where that is said.
@@ -759,6 +896,8 @@ final class ClosingReadiness
      */
     public function fingerprint(ClosingPeriod $period, array $ledger): string
     {
+        $accepted = ClosingExceptions::onRecord($period)->pluck('id')->map(intval(...))->sort()->values()->all();
+
         return ApprovalDigest::of([
             'closing_period_id' => (int) $period->id,
             'company_id' => (int) $period->company_id,
@@ -810,6 +949,9 @@ final class ClosingReadiness
             // Null where the figures could not be read, which is a different state from having read
             // them and found nothing posted.
             'figures' => $ledger['figures'] ?? null,
+            // Named only where there is one, so that a period approved before there could be any is
+            // still the period that was approved.
+            ...($accepted === [] ? [] : ['accepted_as_missing' => $accepted]),
         ]);
     }
 

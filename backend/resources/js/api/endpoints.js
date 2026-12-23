@@ -446,6 +446,8 @@ export const admin = {
     // Read-only comparison of Odoo with the mirror; heavy, so confirmed explicitly.
     verifySync: (payload = {}) => api.post('/admin/sync/verify', { ...payload, confirm: true }),
     syncCompleteness: (params) => api.get('/admin/sync/completeness', { params }),
+    /** Whether the invoice lines are known well enough to count units, and what comes next if not. */
+    syncInvoiceLines: (params) => api.get('/admin/sync/invoice-lines', { params }),
 
     brands: () => api.get('/admin/brands'),
     createBrand: (payload) => api.post('/admin/brands', payload),
@@ -508,6 +510,8 @@ export const legal = {
     approveRequest: (id, payload) => api.post(`/legal/approvals/${id}/approval`, payload),
     rejectRequest: (id, payload) => api.post(`/legal/approvals/${id}/refusal`, payload),
     withdrawRequest: (id, payload) => api.post(`/legal/approvals/${id}/withdrawal`, payload),
+    /** One that was given already, with why. */
+    takeBackApproval: (id, reason) => api.post(`/legal/approvals/${id}/taking-back`, { reason }),
     // The filing period is explicit and is never defaulted: the server requires `from` and `to`,
     // and the screen offers calendar quarters and years rather than the shared analytics range,
     // because "last 30 days" is not a period anybody files.
@@ -598,7 +602,6 @@ export const legal = {
     letterDraft: (entity, id, version, signal) =>
         api.get(`/legal/entities/${entity}/correspondence/${id}/drafts/${version}`, { signal }),
     letterSources: (entity, id, signal) => api.get(`/legal/entities/${entity}/correspondence/${id}/sources`, { signal }),
-    letterPeople: (entity, id, signal) => api.get(`/legal/entities/${entity}/correspondence/${id}/people`, { signal }),
     decideRequirement: (entity, id, item, payload) =>
         api.patch(`/legal/entities/${entity}/correspondence/${id}/requirements/${item}`, payload),
     removeRequirement: (entity, id, item) =>
@@ -611,7 +614,6 @@ export const legal = {
 
     tasks: (params) => api.get('/legal/tasks', { params }),
     updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
-    assignTask: (task, payload) => api.post(`/legal/tasks/${task}/assignment`, payload),
     openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
 };
 
@@ -624,7 +626,6 @@ export const risks = {
     list: (entity, params, signal) => api.get(risksOf(entity), { params, signal }),
     one: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}`, { signal }),
     history: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}/history`, { signal }),
-    people: (entity, signal) => api.get(`${risksOf(entity)}/people`, { signal }),
     exposure: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-exposure`, { params, signal }),
     grid: (entity, params, signal) => api.get(`/legal/entities/${entity}/risk-heatmap`, { params, signal }),
     forecast: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-forecast`, { params, signal }),
@@ -695,7 +696,6 @@ export const compliance = {
     // What a form chooses from
     places: (signal) => api.get('/legal/compliance-places', { signal }),
     jurisdictions: (signal) => api.get('/legal/jurisdictions', { signal }),
-    people: (entity, signal) => api.get(`${entityAt(entity)}/responsible-people`, { signal }),
     documents: (entity, signal) => api.get(`${entityAt(entity)}/documents`, { signal }),
     duties: (entity, signal) => api.get('/legal/obligations', { params: { legal_entity_id: entity, per_page: 200 }, signal }),
     risks: (entity, signal) => api.get(`${entityAt(entity)}/risks`, { signal }),
@@ -778,7 +778,6 @@ export const legalChoices = {
     // One place, with the authorities recorded in it.
     place: (place, signal) => api.get(`/legal/jurisdictions/${place}`, { signal }),
     acceptedTexts: (search) => api.get('/legal/choices/accepted-texts', { params: { search } }),
-    people: (company) => api.get('/legal/choices/people', { params: { company_id: company } }),
     documents: (entity, params) => api.get(`/legal/entities/${entity}/documents`, { params }),
 };
 
@@ -924,7 +923,6 @@ export const duties = {
     history: (duty, params, signal) => api.get(`/legal/obligations/${duty}/evaluations`, { params, signal }),
     /** One old answer, worked out again from what was kept with it. */
     again: (duty, evaluation) => api.get(`/legal/obligations/${duty}/evaluations/${evaluation}/replay`),
-    people: (duty, signal) => api.get(`/legal/obligations/${duty}/people`, { signal }),
     addEvidence: (duty, body) => api.post(`/legal/obligations/${duty}/evidence`, body),
     /** `act` is accept, reject, withdraw, hold or release. */
     decideEvidence: (duty, evidence, act, body = {}) => api.post(`/legal/obligations/${duty}/evidence/${evidence}/${act}`, body),
@@ -951,9 +949,10 @@ export const legalWork = {
     inbox: (params, signal) => api.get('/legal/inbox', { params, signal }),
     /** How far along its holder is: in_progress, blocked with a reason, or done. */
     progress: (task, body) => api.post(`/legal/inbox/tasks/${task}/progress`, body),
+    /** Who work of one kind can be given to: `{ kind, entity, company }`. Every form that names somebody asks here. */
+    holders: (asked, signal) => api.get('/legal/tasks/people', { params: asked, signal }),
+    handOver: (task, person) => api.post(`/legal/tasks/${task}/assignment`, { assigned_to: person }),
     recurring: (params, signal) => api.get('/legal/standing-tasks', { params, signal }),
-    /** Who it could be given to. */
-    people: (entity, signal) => api.get('/legal/standing-tasks/people', { params: { entity }, signal }),
     addRecurring: (body) => api.post('/legal/standing-tasks', body),
     /** The whole of it again: how often and on which day change together. */
     changeRecurring: (id, body) => api.put(`/legal/standing-tasks/${id}`, body),
@@ -1244,12 +1243,21 @@ export const closing = {
     ask: (period, stage) => api.post(periodAt(period, `/${stage}`), {}),
     decide: (period, stage, body) => api.post(periodAt(period, `/${stage}/decision`), body),
     reopen: (period, reason) => api.post(periodAt(period, '/reopening'), { reason }),
+    /** What is missing by the fingerprint it was read with, why, and until when. */
+    askException: (period, body) => api.post(periodAt(period, '/exceptions'), body),
+    history: (period, signal) => api.get(periodAt(period, '/history'), { signal }),
+    version: (period, number, signal) => api.get(periodAt(period, `/versions/${number}`), { signal }),
+    /** Who may take which part of a close in each company, and what was given to whom for a time. */
+    people: (signal) => api.get('/legal/closing/authority', { signal }),
+    give: (person, body) => api.post(`/admin/users/${person}/company-permissions`, body),
+    takeFrom: (person, grant, reason) => api.post(`/admin/users/${person}/company-permissions/${grant}/revocation`, { reason }),
     documents: (period, signal) => api.get(periodAt(period, '/documents'), { signal }),
     attach: (period, file, step) => upload(periodAt(period, '/documents'), { file, item_key: step }),
     detach: (document) => api.delete(`/legal/closing/documents/${document}`),
     document: (document) => api.raw(`/legal/closing/documents/${document}/download`),
     packages: (period, signal) => api.get(periodAt(period, '/packages'), { signal }),
-    makePackage: (period, kind) => api.post(periodAt(period, '/packages'), { kind }),
+    /** Of the period as it is, or of an earlier version of it. */
+    makePackage: (period, kind, version) => api.post(periodAt(period, '/packages'), { kind, ...(version ? { version } : {}) }),
     package: (id) => api.raw(`/legal/closing/packages/${id}/download`),
 };
 
@@ -1270,7 +1278,6 @@ export const entityRecord = {
     places: (signal) => api.get('/legal/jurisdictions', { signal }),
     place: (id, signal) => api.get(`/legal/jurisdictions/${id}`, { signal }),
     papers: (entity, params, signal) => api.get(recordOf(entity, '/documents'), { params, signal }),
-    people: (entity, signal) => api.get(recordOf(entity, '/lifecycle/people'), { signal }),
 
     twin: (entity, signal) => api.get(recordOf(entity, '/twin'), { signal }),
     timeline: (entity, params, signal) => api.get(recordOf(entity, '/timeline'), { params, signal }),
@@ -1392,10 +1399,10 @@ export const abc = {
 
 export const cashFlow = {
     statement: (params, signal) => api.get('/analytics/cash-flow', { params, signal }),
-    assumptions: (params, signal) => api.get('/analytics/cash-flow/assumptions', { params, signal }),
-    createAssumption: (payload) => api.post('/analytics/cash-flow/assumptions', payload),
-    updateAssumption: (id, payload) => api.patch(`/analytics/cash-flow/assumptions/${id}`, payload),
-    removeAssumption: (id) => api.delete(`/analytics/cash-flow/assumptions/${id}`),
+    /** Money somebody expects and no document shows yet: entered, then approved, refused or taken back. */
+    plans: (signal) => api.get('/analytics/cash-flow/assumptions', { signal }),
+    plan: (payload) => api.post('/analytics/cash-flow/assumptions', payload),
+    decidePlan: (id, payload) => api.patch(`/analytics/cash-flow/assumptions/${id}`, payload),
 };
 
 export const reorder = {

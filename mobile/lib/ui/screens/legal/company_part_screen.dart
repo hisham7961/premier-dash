@@ -213,8 +213,9 @@ class _Part {
               ),
           ],
         ),
-        // What the law asks of a form is asked for only where the company is known to have one.
-        if ('${company['entity_form'] ?? ''}'.isNotEmpty)
+        // What the law asks of a form is asked for only where the company is known to have one, and
+        // is not among what an engagement opens.
+        if ('${company['entity_form'] ?? ''}'.isNotEmpty && !page.desk.auth.fromOutside)
           FormOfCompany(page.desk, key: ValueKey(company['entity_form'])),
       ],
       foot: _mayWrite

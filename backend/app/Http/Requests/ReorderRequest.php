@@ -17,6 +17,14 @@ use Illuminate\Validation\Rule;
  */
 class ReorderRequest extends AnalyticsRequest
 {
+    /** One band may be written on its own, as the phone writes it. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('risk')) && $this->input('risk') !== '') {
+            $this->merge(['risk' => [$this->input('risk')]]);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {

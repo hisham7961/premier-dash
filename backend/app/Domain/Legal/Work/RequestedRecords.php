@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\RecordPage;
 use App\Models\Approval;
 use App\Models\ComplianceNotice;
@@ -51,6 +52,9 @@ final class RequestedRecords
         'legal_tax_provision' => LegalTaxProvision::class,
     ];
 
+    /** Asked about a company or one tax of it, and read where the settings of both stand. */
+    public const READ_ON = [ApprovalOperation::TAX_SETTINGS_CHANGE => '/legal/tax'];
+
     /** What has to be at hand to know which page something is read on. */
     private const NEEDS = [
         ComplianceNotice::class => ['record'],
@@ -68,8 +72,9 @@ final class RequestedRecords
         $pages = [];
 
         foreach ($requests as $request) {
+            $record = $records[(int) $request->id];
             $pages[(int) $request->id] = RecordPage::of(
-                RecordPage::about($records[(int) $request->id]),
+                $record === null ? null : self::READ_ON[(string) $request->operation] ?? RecordPage::about($record),
                 $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
             );
         }

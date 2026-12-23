@@ -42,15 +42,16 @@ use Tests\TestCase;
  * The walk and the arithmetic are `HistoricalAuditTest`'s. This is about the five things an endpoint
  * adds to an engine, each of which can be got wrong on its own.
  *
- * **Who may open one.** A sweep writes rows, so opening and advancing cost
- * `legal.manage_obligations`. A reader with `legal.view` alone may read every sweep and open none.
+ * **Who may open one.** A sweep works tax out again and writes rows, so opening and advancing cost
+ * `tax.prepare_calculations`. A reader with `legal.view` alone may read every sweep and open none.
  *
  * **Which entity.** Bound from the path and narrowed by `LegalEntityScope`; an entity this reader
  * does not reach answers 404, and a run belonging to a *different* entity the reader does reach is
  * refused through this entity's URL rather than served under the wrong subject.
  *
  * **Which figures.** The record costs `finance.view_tax` and the estimate
- * `legal.view_financial_exposure`, exactly as the tax position's do. A reader holding neither gets
+ * `legal.view_financial_exposure`, each beside `tax.view_exposure`, exactly as the tax position's do.
+ * A reader holding neither gets
  * the finding, its periods, its evidence, its methodology and its rule versions — with the two
  * numbers named as withheld, never silently absent.
  *
@@ -64,6 +65,11 @@ use Tests\TestCase;
 final class HistoricalAuditApiTest extends TestCase
 {
     use BuildsAnApprovedRule, BuildsASale, RefreshDatabase;
+
+    /** Opens a sweep, and records what is to be put right about what it found. */
+    private const RUNS_AN_AUDIT = [
+        Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::TAX_PREPARE_CALCULATIONS,
+    ];
 
     private Company $company;
 
@@ -182,7 +188,7 @@ final class HistoricalAuditApiTest extends TestCase
         [, $new] = $this->twoDatedRates();
         $this->sale('1000.000', '50.000', '2025-06-15');
 
-        $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]))
+        $this->actingAs($this->reader(self::RUNS_AN_AUDIT))
             ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
                 'frequency' => AuditPeriod::YEAR, 'from' => '2025-01-01', 'to' => '2025-12-31',
             ])->assertCreated();
@@ -214,6 +220,7 @@ final class HistoricalAuditApiTest extends TestCase
         self::assertSame('finding_figures', $body['data']['withheld'][0]['what']);
         self::assertStringContainsString('finance.view_tax', $body['data']['withheld'][0]['needs']);
         self::assertStringContainsString('legal.view_financial_exposure', $body['data']['withheld'][0]['needs']);
+        self::assertStringContainsString('tax.view_exposure', $body['data']['withheld'][0]['needs']);
     }
 
     /** Told to check a rule version against its published text, a reader has to know which one it was. */
@@ -224,7 +231,7 @@ final class HistoricalAuditApiTest extends TestCase
         $this->twoDatedRates();
         $this->sale('1000.000', '10.000', '2024-06-15');
         $this->sale('1000.000', '50.000', '2025-06-15');
-        $reader = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $reader = $this->reader(self::RUNS_AN_AUDIT);
 
         $run = $this->actingAs($reader)->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
             'frequency' => AuditPeriod::YEAR, 'from' => '2024-01-01', 'to' => '2025-12-31',
@@ -304,8 +311,7 @@ final class HistoricalAuditApiTest extends TestCase
         // this test about the cross-URL refusal rather than about the scope refusing anyway.
         $owner = $this->reader(
             [
-                Permissions::LEGAL_VIEW,
-                Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                ...self::RUNS_AN_AUDIT,
                 Permissions::REPORTS_VIEW_COMBINED,
             ],
             [(int) $this->company->id, (int) $otherCompany->id],
@@ -344,7 +350,7 @@ final class HistoricalAuditApiTest extends TestCase
         $this->twoDatedRates();
         $this->sale('1000.000', '100.000', '2025-06-15');
 
-        $reader = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $reader = $this->reader(self::RUNS_AN_AUDIT);
 
         // Eighteen months of months: more than one pass's budget of twelve, so the first pass
         // leaves work and the payload has to say how much.
@@ -375,7 +381,7 @@ final class HistoricalAuditApiTest extends TestCase
     {
         $entity = $this->linkedEntity();
 
-        $body = $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]))
+        $body = $this->actingAs($this->reader(self::RUNS_AN_AUDIT))
             ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
                 'frequency' => AuditPeriod::MONTH, 'from' => '1900-01-01', 'to' => '2025-12-31',
             ])->assertStatus(422)->json();
@@ -520,7 +526,7 @@ final class HistoricalAuditApiTest extends TestCase
         $entity = $this->linkedEntity();
         $this->twoDatedRates();
         $this->sale('1000.000', '50.000', '2025-06-15');
-        $reader = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $reader = $this->reader(self::RUNS_AN_AUDIT);
 
         $this->actingAs($reader)
             ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [

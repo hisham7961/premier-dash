@@ -37,8 +37,9 @@ use App\Models\InvoiceItem;
  * On either a row is unclassifiable, and the honest answer is an unknown rather than a clean bill:
  * a question that cannot be asked has not been answered.
  *
- * Both are cleared by one full synchronisation, which is why they share a remediation. Neither is
- * cleared by an incremental one, and saying so is most of this check's value to an owner.
+ * Both are cleared by one reconciliation of the invoice lines, which is why they share a remediation.
+ * Neither is cleared by an incremental synchronisation, nor by a historical import, which never marks
+ * a row as gone, and saying so is most of this check's value to an owner.
  */
 final class NonCommercialInvoiceLines extends MirrorCheck
 {
@@ -79,17 +80,17 @@ final class NonCommercialInvoiceLines extends MirrorCheck
     protected function remediation(): array
     {
         return [
-            'en' => 'Run a full synchronisation of the invoice lines — not an incremental one. A '
-                .'full pass reconciles what Odoo returns against what is held: it writes the kind '
-                .'of line onto every row Odoo still returns, and marks the rest as no longer '
-                .'present, which every figure already excludes. Nothing is deleted. The same '
-                .'records stay in the accounting entries, where they belong, and the mark is '
-                .'lifted again if Odoo ever returns them.',
-            'ar' => 'شغِّل مزامنة كاملة لسطور الفواتير — لا مزامنة تزايدية. فالمرور الكامل يقابل ما '
-                .'يعيده أودو بما هو محفوظ: يكتب نوع السطر على كل صفٍّ ما زال أودو يعيده، ويضع على '
-                .'البقية علامة أنها لم تعد موجودة، وهي علامة تستثنيها كل الأرقام أصلاً. ولا يُحذف '
-                .'شيء. تبقى السجلات نفسها في القيود المحاسبية حيث موضعها، وتُرفع العلامة إن أعادها '
-                .'أودو يوماً.',
+            'en' => 'Reconcile the invoice lines on the synchronisation page. Odoo is asked for all of '
+                .'them again: the kind of line is written onto every row it returns, and the rest '
+                .'are marked as no longer present, which every figure already excludes. Where that '
+                .'would be a large part of the lines, the first pass marks nothing and says how '
+                .'many there are, and somebody allows it. Nothing is deleted. The same records '
+                .'stay in the accounting entries, where they belong.',
+            'ar' => 'طابِق سطور الفواتير من صفحة المزامنة. فيُسأل أودو عنها كلها من جديد: يُكتب نوع '
+                .'السطر على كل صفٍّ يعيده، وتوضع على البقية علامة أنها لم تعد موجودة، وهي علامة '
+                .'تستثنيها كل الأرقام أصلاً. وحين تكون هذه البقية جزءاً كبيراً من السطور لا يضع '
+                .'المرور الأول أي علامة، بل يقول كم عددها، ثم يأذن بذلك شخص. ولا يُحذف شيء، وتبقى '
+                .'السجلات نفسها في القيود المحاسبية حيث موضعها.',
         ];
     }
 
@@ -217,13 +218,13 @@ final class NonCommercialInvoiceLines extends MirrorCheck
                     .'anything to the revenue, because a cost posting is two equal and opposite '
                     .'halves that both carry a positive quantity. Quantities, line counts and '
                     .'anything derived from them read high on these documents; the money does not. '
-                    .'The figures no longer read these rows — a full synchronisation is what '
+                    .'The figures no longer read these rows. A reconciliation of the invoice lines '
                     .'clears them from the mirror as well.',
                 'ar' => 'تضيف '.$this->plain($quantity).' إلى الكمية المباعة دون أن تضيف شيئاً إلى '
                     .'الإيراد، لأن قيد التكلفة شطران متساويان متعاكسان يحمل كلٌّ منهما كميةً موجبة. '
                     .'فالكميات وأعداد السطور وما يُشتق منها تظهر على هذه المستندات أعلى من حقيقتها؛ '
-                    .'أما المبالغ فلا. ولم تعد الأرقام تقرأ هذه الصفوف — والمزامنة الكاملة هي ما '
-                    .'يزيلها من النسخة المرآة كذلك.',
+                    .'أما المبالغ فلا. ولم تعد الأرقام تقرأ هذه الصفوف، ومطابقة سطور الفواتير '
+                    .'تزيلها من النسخة المرآة كذلك.',
             ],
             [
                 'lines' => $lines,
@@ -274,12 +275,12 @@ final class NonCommercialInvoiceLines extends MirrorCheck
             [
                 'en' => $lines.' '.($lines === 1 ? 'line carries' : 'lines carry')
                     .' no record of what kind of line Odoo said it was. '.$cause['en']
-                    .' Until a full synchronisation writes it, a sale cannot be told from the cost '
-                    .'of that sale on these rows, and quantities taken from them are reported as '
-                    .'unverified rather than as correct.',
+                    .' Until a reconciliation writes it, a sale cannot be told from the cost of that '
+                    .'sale on these rows, and quantities taken from them are reported as '
+                    .'unavailable or unverified and never as correct.',
                 'ar' => $lines.' من السطور لا تحمل سجلاً لنوع السطر الذي قاله أودو. '.$cause['ar']
-                    .' وإلى أن تكتبه مزامنة كاملة، لا يمكن على هذه الصفوف تمييز البيع من تكلفته، '
-                    .'والكميات المأخوذة منها تُعرض على أنها غير مُتحقَّق منها لا على أنها صحيحة.',
+                    .' وإلى أن تكتبه مطابقة، لا يمكن على هذه الصفوف تمييز البيع من تكلفته، '
+                    .'والكميات المأخوذة منها تُعرض غير متاحة أو غير مُتحقَّق منها، ولا تُعرض صحيحة.',
             ],
             [
                 'lines' => $lines,

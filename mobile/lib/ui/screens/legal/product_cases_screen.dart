@@ -441,7 +441,11 @@ class _Work extends StatelessWidget {
     String said(String key) => strings('legal.products.recalls.$key');
 
     return ReadySheet<List<Json>>(
-      load: () => asking.choices.people(idOf(recall['company_id'])),
+      load: () => asking.choices.holders(
+        'recall_action',
+        entity: recall['legal_entity_id'],
+        company: recall['company_id'],
+      ),
       builder: (context, people) => AskSheet(
         title: said('addTask'),
         action: strings('app.save'),
@@ -452,7 +456,7 @@ class _Work extends StatelessWidget {
             'responsible_user_id',
             said('responsible'),
             hint: said('responsibleHint'),
-            choices: [for (final person in people) ('${person['id']}', '${person['name']}', null)],
+            choices: peopleChoices(people),
             required: true,
           ),
           FormAsk.day('target_on', said('dueOn')),

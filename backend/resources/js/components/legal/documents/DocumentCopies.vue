@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { titleOf } from '../../../lib/legalWords.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -28,7 +28,7 @@ const maySeeRooms = computed(() => auth.can('legal.manage_advisors'));
 const make = () => router.push({ name: 'legal.redacted-copy', params: { document: props.document.id }, query: { entity: props.document.legal_entity_id } });
 const pageOf = ({ id }) => ({ name: 'legal.document', params: { document: id }, query: { entity: props.document.legal_entity_id } });
 const name = (paper) => titleOf(paper, locale.value) ?? t('legal.document.nameWithheld');
-const kinds = computed(() => formatList(source.value.kinds.map((kind) => `${inLocale(kind, 'name', locale.value)} (${formatNumber(kind.count, { locale: locale.value })})`), locale.value));
+const kinds = computed(() => formatList(source.value.kinds.map((kind) => inLocale(kind, 'name', locale.value)), locale.value));
 </script>
 
 <template>

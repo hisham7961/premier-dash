@@ -5,9 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Consolidation;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Consolidation\Papers\ChartDesk;
+use App\Http\Support\Consolidation\GroupAccess;
 use App\Jobs\RunConsolidation;
 use App\Models\Approval;
+use App\Models\AuditLog;
 use App\Models\Company;
+use App\Models\ConsolidationAdjustment;
+use App\Models\ConsolidationChart;
+use App\Models\ConsolidationGroup;
+use App\Models\ConsolidationMatch;
 use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationRun;
 use App\Models\ConsolidationRunPart;
@@ -167,6 +175,108 @@ final class ConsolidationDoorsTest extends TestCase
         $this->actingAs($this->approver)->postJson($at.'/approve', ['seen_digest' => $digest])->assertOk();
     }
 
+    /** One word of it changed by a colleague does not make it the colleague's. */
+    #[Test]
+    public function whoever_wrote_any_of_it_does_not_approve_it_because_somebody_else_wrote_in_it_last(): void
+    {
+        $both = $this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], $this->all());
+        $at = $this->at('/policies/'.$this->actingAs($both)->postJson($this->at('/policies'), $this->policy())->assertCreated()->json('data.id'));
+
+        $this->actingAs($this->preparer)->putJson($at, $this->policy(['note' => 'Read once more.']))->assertOk()->assertJsonPath('data.prepared_by', $this->preparer->name);
+        $digest = $this->actingAs($this->preparer)->postJson($at.'/put-up')->assertOk()->json('data.approval.digest');
+
+        self::assertSame([(int) $both->id, (int) $this->preparer->id], ConsolidationPolicy::query()->withoutGlobalScopes()->sole()->preparers());
+        $this->actingAs($both)->getJson($at)->assertOk()->assertJsonPath('data.may.decide', false)->assertJsonPath('data.decided_by_another.code', 'you_prepared_it');
+        $this->actingAs($both)->postJson($at.'/approve', ['seen_digest' => $digest])->assertUnprocessable()->assertJsonPath('problems', ['you_prepared_it']);
+        $this->actingAs($this->approver)->postJson($at.'/approve', ['seen_digest' => $digest])->assertOk();
+    }
+
+    /** What somebody dropped can be started from. It stays theirs until somebody else has approved it. */
+    #[Test]
+    public function accounts_copied_from_a_version_nobody_approved_are_still_the_work_of_whoever_wrote_that(): void
+    {
+        $both = $this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], $this->all());
+        $dropped = $this->actingAs($both)->postJson($this->at('/charts'), ['effective_from' => '2025-01-01', 'start' => ChartDesk::TYPES])->assertCreated()->json('data.id');
+        $this->actingAs($both)->deleteJson($this->at('/charts/'.$dropped))->assertOk();
+
+        $copy = fn (int $from): int => $this->actingAs($this->preparer)
+            ->postJson($this->at('/charts'), ['effective_from' => '2025-01-01', 'start' => ChartDesk::VERSION, 'from_id' => $from])->assertCreated()->json('data.id');
+        $wrote = static fn (int $chart): array => ConsolidationChart::query()->withoutGlobalScopes()->findOrFail($chart)->preparers();
+
+        $second = $copy($dropped);
+        $at = $this->at('/charts/'.$second);
+        $digest = $this->actingAs($this->preparer)->postJson($at.'/put-up')->assertOk()->json('data.approval.digest');
+        self::assertEqualsCanonicalizing([(int) $both->id, (int) $this->preparer->id], $wrote($second));
+        $this->actingAs($both)->postJson($at.'/approve', ['seen_digest' => $digest])->assertUnprocessable()->assertJsonPath('problems', ['you_prepared_it']);
+
+        $this->actingAs($this->approver)->postJson($at.'/approve', ['seen_digest' => $digest])->assertOk();
+        self::assertSame([(int) $this->preparer->id], $wrote($copy($second)), 'what was approved is nobody\'s unfinished work');
+    }
+
+    /** The trail has an entry for every draft and every change, so what was written before the upgrade is not lost. */
+    #[Test]
+    public function the_upgrade_takes_everybody_who_wrote_in_a_paper_from_the_trail(): void
+    {
+        $first = $this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION], $this->all());
+        $at = $this->at('/policies/'.$this->actingAs($first)->postJson($this->at('/policies'), $this->policy())->assertCreated()->json('data.id'));
+        $this->actingAs($this->preparer)->putJson($at, $this->policy(['note' => 'Read once more.']))->assertOk();
+
+        $upgrade = require database_path('migrations/2027_03_16_090000_what_a_group_rests_on_names_everybody_who_wrote_it.php');
+        $upgrade->down();
+        $upgrade->up();
+
+        self::assertEqualsCanonicalizing([(int) $first->id, (int) $this->preparer->id], ConsolidationPolicy::query()->withoutGlobalScopes()->sole()->written_by);
+    }
+
+    // -------------------------------------------------------------- the list of approvals
+
+    /**
+     * Whoever may approve for a group and may not see a balance sheet is told there that an entry waits,
+     * and neither what it says nor how to say yes to it. The page of the group asks for the same.
+     */
+    #[Test]
+    public function the_list_of_approvals_is_no_cheaper_way_to_the_amounts_of_an_entry(): void
+    {
+        $this->approveTheBasis();
+        $waiting = $this->putUp('/entries', $this->entry('equity', 'asset_non_current', '240', $this->dollars, ConsolidationAdjustment::INVESTMENT));
+        $at = '/api/v1/legal/approvals/'.$waiting['approval']['id'];
+        $decision = ['seen_digest' => $waiting['approval']['digest']];
+        $keys = [...self::READS, Permissions::LEGAL_VIEW, Permissions::FINANCE_APPROVE_CONSOLIDATION];
+
+        $cheap = $this->userWith(array_values(array_diff($keys, [Permissions::FINANCE_VIEW_BANK_BALANCES])), $this->all());
+        $this->actingAs($cheap)->getJson($at)->assertOk()
+            ->assertJsonPath('data.payload', null)->assertJsonPath('data.summary', null)->assertJsonPath('data.may_decide', false);
+        $listed = $this->actingAs($cheap)->getJson('/api/v1/legal/approvals?operation='.ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE)->assertOk();
+        self::assertSame([[]], $listed->json('data.*.turns_on'));
+        self::assertNotContains(ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE, $listed->json('meta.may_decide'));
+        $this->actingAs($cheap)->postJson($at.'/approval', $decision)->assertForbidden()->assertJsonPath('problems', ['not_permitted']);
+        $this->actingAs($cheap)->postJson($at.'/refusal', $decision)->assertForbidden();
+
+        $whole = $this->userWith($keys, $this->all());
+        $this->actingAs($whole)->getJson($at)->assertOk()->assertJsonPath('data.payload.number', 1)->assertJsonPath('data.may_decide', true);
+        $this->actingAs($whole)->postJson($at.'/approval', $decision)->assertOk();
+    }
+
+    /** Written out in one place and read off the page of a balance sheet in the other. */
+    #[Test]
+    public function an_entry_costs_in_the_list_of_approvals_what_it_costs_on_the_page_of_the_group(): void
+    {
+        self::assertEqualsCanonicalizing(GroupAccess::figures(), ApprovalOperation::alsoCosts(ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE));
+    }
+
+    /** What is asked about a group names no company of its own. Under none it would be told to everybody who may read the trail. */
+    #[Test]
+    public function what_was_asked_about_a_group_stands_on_the_trail_under_its_head(): void
+    {
+        $waiting = $this->putUp('/policies', $this->policy());
+        $read = fn (Company $of): array => $this->actingAs($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_AUDIT_LOG], [$of->id]))
+            ->getJson('/api/v1/admin/audit-log?action=legal.approval.requested')->assertOk()->json('data.*.subject.id');
+
+        self::assertSame([(int) $this->head->id], AuditLog::query()->where('action', 'legal.approval.requested')->pluck('company_id')->map(intval(...))->all());
+        self::assertSame([(string) $waiting['approval']['id']], $read($this->head));
+        self::assertSame([], $read($this->otherCompany()));
+    }
+
     /** And whoever sends it back says why. */
     #[Test]
     public function what_was_read_is_what_is_approved(): void
@@ -242,6 +352,70 @@ final class ConsolidationDoorsTest extends TestCase
         $nobody = $this->userWith(self::READS, [$this->otherCompany()->id]);
         $this->actingAs($nobody)->getJson($this->at())->assertNotFound();
         $this->actingAs($nobody)->getJson(self::BASE.'/groups')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /** They are told there is a group. What it is called and whether it is kept is for whoever holds all of it. */
+    #[Test]
+    public function whoever_holds_part_of_a_group_neither_renames_it_nor_puts_it_away(): void
+    {
+        $part = $this->holderOfTwo();
+
+        $this->actingAs($part)->getJson($this->at())->assertOk()->assertJsonPath('data.may.prepare', false);
+        $this->actingAs($part)->putJson($this->at(), ['name' => 'Another name'])->assertNotFound();
+        $this->actingAs($part)->postJson($this->at('/archive'))->assertNotFound();
+
+        $kept = ConsolidationGroup::query()->withoutGlobalScopes()->sole();
+        self::assertSame(['Fixture group', null], [$kept->name, $kept->archived_at]);
+        self::assertSame(['finance.consolidation.group_opened'], AuditLog::query()->where('action', 'like', 'finance.consolidation.%')->pluck('action')->all());
+
+        $this->actingAs($this->preparer)->putJson($this->at(), ['name' => 'Another name'])->assertOk()->assertJsonPath('data.name', 'Another name');
+        $this->actingAs($this->preparer)->postJson($this->at('/archive'))->assertOk();
+        $this->actingAs($this->preparer)->putJson($this->at(), ['name' => 'A third'])->assertUnprocessable()->assertJsonPath('problems', ['group_is_put_away']);
+    }
+
+    /**
+     * Both documents are of companies they hold, so they see the two beside each other. What is said of
+     * them changes the report of all three.
+     */
+    #[Test]
+    public function whoever_holds_part_of_a_group_does_not_say_what_its_dealings_are(): void
+    {
+        $sold = $this->headBooks->invoice('INV/2026/0001', '2026-02-10', ['untaxed' => '62', 'partner' => $this->headBooks->partner('Beta Second Company')]);
+        $bought = $this->dollarBooks->bill('BILL/2026/0001', '2026-02-12', ['untaxed' => '200', 'partner' => $this->dollarBooks->partner('First Company'), 'ref' => 'INV/2026/0001']);
+        $quarter = ['from' => '2026-01-01', 'to' => '2026-03-31'];
+        $this->actingAs($this->preparer)->postJson($this->at('/matches/find'), $quarter)->assertOk()->assertJsonPath('data.proposed', 1);
+        $match = ConsolidationMatch::query()->withoutGlobalScopes()->sole();
+        $part = $this->holderOfTwo();
+
+        $this->actingAs($part)->getJson($this->at('/matches/'.$match->id))->assertOk();
+
+        foreach ([
+            '/matches/find' => $quarter,
+            '/matches' => ['sold_id' => $sold->id, 'bought_id' => $bought->id],
+            '/matches/'.$match->id.'/decision' => ['state' => ConsolidationMatch::VERIFIED],
+            '/matches/decisions' => ['ids' => [$match->id], 'state' => ConsolidationMatch::VERIFIED],
+        ] as $address => $sent) {
+            $this->actingAs($part)->postJson($this->at($address), $sent)->assertNotFound();
+        }
+
+        self::assertSame(ConsolidationMatch::CANDIDATE, $match->fresh()->state);
+        $this->actingAs($this->preparer)->postJson($this->at('/matches/'.$match->id.'/decision'), ['state' => ConsolidationMatch::VERIFIED])->assertOk();
+    }
+
+    /** The policy is of the whole group and a combined view of some of it, so what the rates came from may not be theirs to know. */
+    #[Test]
+    public function a_view_of_part_of_a_group_does_not_name_the_company_whose_rates_it_takes(): void
+    {
+        Queue::fake();
+        $this->approved(ConsolidationPolicy::class, $this->policy(['rate_source' => ConsolidationPolicy::ONE_COMPANYS_RATES, 'rate_company_id' => $this->dollars->id]));
+        $asked = ['kind' => ConsolidationRun::COMBINED, 'reach' => ConsolidationRun::COMPANIES, 'ids' => [$this->head->id, $this->riyals->id]] + $this->quarter();
+
+        $told = $this->actingAs($this->userWith(self::READS, [$this->head->id, $this->riyals->id]))->postJson($this->at('/reports'), $asked)->assertCreated();
+        $told->assertJsonPath('data.rests_on.policy.rate_source.code', ConsolidationPolicy::ONE_COMPANYS_RATES)->assertJsonPath('data.rests_on.policy.rate_company', null);
+        self::assertStringNotContainsString($this->dollars->name, $told->getContent());
+
+        $this->actingAs($this->preparer)->getJson($this->at('/reports/'.$told->json('data.id')))->assertOk()
+            ->assertJsonPath('data.rests_on.policy.rate_company.id', (int) $this->dollars->id);
     }
 
     /** @return array<string, array{0: string, 1: list<string>, 2: list<string>}> */
@@ -353,6 +527,12 @@ final class ConsolidationDoorsTest extends TestCase
     private function all(): array
     {
         return [(int) $this->head->id, (int) $this->dollars->id, (int) $this->riyals->id];
+    }
+
+    /** Somebody with every key there is for a group, who was given two of its three companies. */
+    private function holderOfTwo(): User
+    {
+        return $this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], [$this->head->id, $this->dollars->id]);
     }
 
     /** A company of the first account that belongs to no group. */

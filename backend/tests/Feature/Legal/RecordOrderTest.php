@@ -9,10 +9,12 @@ use App\Domain\Legal\LegalFactKey;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
+use App\Models\LegalEntityRegistration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -21,6 +23,7 @@ use Tests\TestCase;
  */
 final class RecordOrderTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RecordsALegalEntity;
     use RefreshDatabase;
 
@@ -104,18 +107,24 @@ final class RecordOrderTest extends TestCase
         $place = (int) $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'establishments'), [
             'kind' => 'branch', 'name' => 'Example Branch', 'country_code' => 'AE', 'opened_on' => '2024-01-01',
         ])->assertCreated()->json('data.id');
-        $registration = (int) $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'registrations'), [
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'registrations'), [
             'kind' => 'vat', 'jurisdiction_id' => $this->placeOnTheMap('AE')->id, 'number' => 'EX-1', 'status' => 'active', 'registered_on' => '2024-01-01',
-        ])->assertCreated()->json('data.id');
+        ])->assertAccepted();
+        $this->agreeToTheRegistration();
+        $registration = (int) LegalEntityRegistration::query()->withoutLegalEntityScope()->sole()->id;
 
         foreach ([['establishments/'.$place, 'address'], ['registrations/'.$registration, 'number']] as [$path, $field]) {
             $change = fn (string $to, string $on, array $more = []): TestResponse => $this->actingAs($this->clerk)
                 ->patchJson($this->entityUrl($this->entity, $path), [$field => $to, 'effective_on' => $on] + $more);
+            // A registration for a tax is changed when a second person agrees, and keeps the same order.
+            $written = fn (TestResponse $asked): TestResponse => $field === 'number'
+                ? [$asked->assertAccepted(), $this->agreeToTheRegistration()][1]
+                : $asked->assertOk();
 
-            $change('First', '2024-02-01')->assertOk();
-            $change('Second', '2024-08-01')->assertOk();
+            $written($change('First', '2024-02-01'));
+            $written($change('Second', '2024-08-01'));
             $change('Third', '2024-05-20')->assertUnprocessable()->assertJsonPath('problems', ['dated_on_or_before_what_it_replaces:effective_on']);
-            $change('Third', '2024-05-20', ['correction' => true, 'reason' => 'It was read off the wrong paper'])->assertOk();
+            $written($change('Third', '2024-05-20', ['correction' => true, 'reason' => 'It was read off the wrong paper']));
         }
     }
 

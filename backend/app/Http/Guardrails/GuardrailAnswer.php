@@ -18,6 +18,9 @@ use Symfony\Component\HttpFoundation\Response;
  * A stop is not a 403. Nothing is wrong with who they are: a policy spoke, and it is named, with the
  * rule it rests on and whether anybody has been asked. What was found on record is not in here. It
  * is behind the decision, for people who may read the registers.
+ *
+ * Somebody from outside is told only that it waits, or that it is not allowed. That a breach is on
+ * record is the business's to say, whichever part of its records an engagement opened.
  */
 final class GuardrailAnswer
 {
@@ -38,9 +41,12 @@ final class GuardrailAnswer
         $decision = $outcome->governing();
         $approval = $outcome->approval();
         $held = $decision->effect === LegalGuardrailDecision::HELD;
-        $policy = $decision->trace['policy'] ?? [];
+        $outside = $reader?->isFromOutside() ?? false;
+        $policy = $outside ? [] : ($decision->trace['policy'] ?? []);
 
-        $reason = ['en' => (string) $decision->reason_en, 'ar' => (string) $decision->reason_ar];
+        $reason = $outside
+            ? array_map(static fn (string $locale): string => (string) __('guardrails.outside.'.($held ? 'held' : 'blocked'), [], $locale), ['en' => 'en', 'ar' => 'ar'])
+            : ['en' => (string) $decision->reason_en, 'ar' => (string) $decision->reason_ar];
 
         if ($approval?->status === Approval::REJECTED) {
             foreach ($reason as $locale => $sentence) {
@@ -62,7 +68,7 @@ final class GuardrailAnswer
                     'title_ar' => $policy['title_ar'] ?? null,
                     'version_number' => $policy['version_number'] ?? null,
                 ],
-                'rule_version' => $decision->trace['rule_version']['label'] ?? null,
+                'rule_version' => $outside ? null : ($decision->trace['rule_version']['label'] ?? null),
                 'release' => $approval === null ? null : [
                     'approval_id' => (int) $approval->id,
                     'state' => $approval->status === Approval::PENDING ? 'waiting' : 'turned_down',
@@ -70,17 +76,17 @@ final class GuardrailAnswer
                     'decided_at' => $approval->decided_at?->toIso8601String(),
                 ],
                 // Whether a link to the decision would open for them.
-                'may_open' => $reader?->hasPermission(Permissions::LEGAL_VIEW) ?? false,
+                'may_open' => ! $outside && ($reader?->hasPermission(Permissions::LEGAL_VIEW) ?? false),
             ],
         ], $held ? Response::HTTP_CONFLICT : Response::HTTP_LOCKED);
     }
 
     /** Advice travels beside the answer, because the answer belongs to whoever wrote it. */
-    public static function advise(Response $response, GuardrailOutcome $outcome): Response
+    public static function advise(Response $response, GuardrailOutcome $outcome, ?User $reader): Response
     {
         $decision = $outcome->governing();
 
-        if ($outcome->warned() && $decision !== null) {
+        if ($outcome->warned() && $decision !== null && ! ($reader?->isFromOutside() ?? false)) {
             $response->headers->set(self::HEADER_EFFECT, (string) $decision->effect);
             $response->headers->set(self::HEADER_DECISION, (string) $decision->id);
             $response->headers->set(self::HEADER_MESSAGE, rawurlencode(

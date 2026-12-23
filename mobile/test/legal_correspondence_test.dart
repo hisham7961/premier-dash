@@ -711,7 +711,7 @@ void main() {
         'tasks': [task()],
       }),
       more: {
-        '$_theirs/people': {
+        '/legal/tasks/people': {
           'data': [
             {'id': 5, 'name': 'A. Clerk'},
           ],

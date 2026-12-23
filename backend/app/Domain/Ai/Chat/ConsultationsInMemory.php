@@ -96,7 +96,7 @@ final readonly class ConsultationsInMemory implements MemoryStore
                     ->where('question.role', AiMessage::USER),
                 'question_id',
             )->toBase()->pluck('question_id', 'answer_id');
-        $asked = AiMessage::query()->whereKey($before->filter()->values()->all())->get()->keyBy('id');
+        $asked = AiMessage::query()->with('sources')->whereKey($before->filter()->values()->all())->get()->keyBy('id');
 
         return $before->map(static fn ($id): ?AiMessage => $id === null ? null : $asked->get((int) $id))->filter()->all();
     }

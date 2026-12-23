@@ -354,6 +354,22 @@ final class CorrespondenceReadingTest extends TestCase
     }
 
     #[Test]
+    public function what_a_tax_assessment_comes_to_costs_the_grant_for_amounts_of_tax_as_well(): void
+    {
+        $letter = $this->letterRecorded(['classification' => 'tax_assessment', 'stated_amount' => '1250.500', 'stated_currency' => 'kwd']);
+        $seenWith = fn (string ...$more): array => $this->letter($letter['id'], $this->person([
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, ...$more,
+        ]));
+
+        $withheld = $seenWith();
+        self::assertNull($withheld['stated_amount']);
+        self::assertStringContainsString('View amounts of tax', $withheld['stated_amount_withheld_because']['en']);
+        self::assertStringNotContainsString('1250', (string) json_encode($withheld));
+
+        self::assertSame('1250.500', $seenWith(Permissions::TAX_VIEW_EXPOSURE)['stated_amount']['amount']);
+    }
+
+    #[Test]
     public function an_amount_needs_its_currency_and_an_unlisted_kind_is_refused(): void
     {
         $by = $this->actingAs($this->clerk());

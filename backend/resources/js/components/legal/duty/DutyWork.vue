@@ -1,20 +1,21 @@
 <script setup>
 /*
- * Who has a duty in hand, how far along they say it is, and who was asked to step in.
+ * Who has a duty in hand, each piece of work on it and who does that, and who was asked to step in.
  *
  * None of it changes the status. A person saying that a return was handed in is not the receipt.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import FactList from '../FactList.vue';
+import HandOver from '../work/HandOver.vue';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
-import { duties as api } from '../../../api/endpoints.js';
+import { duties as api, legalWork } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { useResource } from '../../../composables/useResource.js';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, calledApart } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { optionsOf } from '../../../lib/legalDuty.js';
+import { inOneLine, optionsOf } from '../../../lib/legalDuty.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -32,8 +33,22 @@ const closed = computed(() => props.duty.lifecycle_state === 'closed');
 const facts = computed(() => [
     { key: 'owner', label: t('legal.duty.heldBy'), value: props.duty.owner ?? t('legal.duty.nobody') },
     { key: 'closed', label: t('legal.duty.stages.closed'), value: props.duty.closure_reason },
-    ...props.duty.assignees.map((one) => ({ key: `task-${one.task_id}`, label: one.title, value: one.name, note: one.target_on ? formatDate(one.target_on, locale.value) : null })),
 ]);
+
+/* ── The work on it ────────────────────────────────────────────────────────────────────── */
+
+const titleOf = (one) => one.title ?? t('legal.calendar.withheld');
+const whoAndWhen = (one) => inOneLine([
+    one.name ? asWritten(one.name) : t('legal.duty.work.unheld'),
+    one.target_on && t('legal.duty.work.by', { date: formatDate(one.target_on, locale.value) }),
+], locale.value);
+
+const handing = ref(null);
+const work = computed(() => handing.value && { id: handing.value.task_id, kind: handing.value.kind, entity: props.duty.legal_entity_id, title: handing.value.title, holder: handing.value.assigned_to });
+function handed() {
+    handing.value = null;
+    emit('changed');
+}
 
 function askedIn(row) {
     const date = formatDate(row.raised_at, locale.value);
@@ -46,7 +61,7 @@ const isMine = (row) => row.answered_at === null && row.raised_to_id === auth.us
 
 /* ── Handing it on ─────────────────────────────────────────────────────────────────────── */
 
-const people = useResource((signal) => api.people(props.duty.id, signal));
+const people = useResource((signal) => legalWork.holders({ kind: 'obligation_filing', entity: props.duty.legal_entity_id }, signal));
 const doing = ref(null);
 
 function start(act, row = null) {
@@ -60,7 +75,7 @@ const steps = computed(() => props.duty.next_steps.filter((step) => step !== 'as
 const form = computed(() => {
     const { act, row } = doing.value ?? {};
     const id = props.duty.id;
-    const who = (key) => ({ key, type: 'choice', label: t('legal.duty.work.to'), options: (people.data.value?.data ?? []).map(({ id: value, name }) => ({ value, label: name })), required: true });
+    const who = (key) => ({ key, type: 'choice', label: t('legal.duty.work.to'), options: (people.data.value?.data ?? []).map((person) => ({ value: person.id, label: calledApart(person) })), required: true });
     const note = { key: 'note', type: 'long', label: t('legal.duty.work.note') };
     const reason = { key: 'reason', type: 'long', label: t('legal.duty.evidence.reason'), required: true };
 
@@ -78,6 +93,21 @@ const form = computed(() => {
   <PageSection :title="t('legal.duty.work.title')">
     <div class="boxed">
       <FactList :facts="facts" />
+      <ul v-if="duty.assignees.length > 0" class="calls">
+        <li v-for="one in duty.assignees" :key="one.task_id" class="call">
+          <div class="call__what">
+            <p class="call__who"><bdi>{{ titleOf(one) }}</bdi></p>
+            <p class="call__quiet">{{ isolateFigures(whoAndWhen(one)) }}</p>
+          </div>
+          <UiButton
+            v-if="one.may_hand_on"
+            size="sm"
+            variant="secondary"
+            :aria-label="t('legal.inbox.stepOn', { step: t(one.name ? 'legal.handOver.act' : 'legal.duty.work.give'), what: titleOf(one) })"
+            @click="handing = one"
+          >{{ t(one.name ? 'legal.handOver.act' : 'legal.duty.work.give') }}</UiButton>
+        </li>
+      </ul>
       <ul v-if="duty.escalations.length > 0" class="calls">
         <li v-for="row in duty.escalations" :key="row.id" class="call">
           <div class="call__what">
@@ -96,6 +126,7 @@ const form = computed(() => {
       </div>
     </div>
     <ActForm v-if="form" open :title="t(`legal.duty.work.${doing.act}`)" v-bind="form" @close="doing = null" @done="emit('changed')" />
+    <HandOver :work="work" @close="handing = null" @done="handed" />
   </PageSection>
 </template>
 

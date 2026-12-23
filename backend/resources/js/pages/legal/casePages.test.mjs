@@ -92,7 +92,7 @@ test('an entity with no open case says what that rests on', async () => {
 test('an objection cannot be sent without what it objects to, and a penalty and a decision are told apart', async () => {
     const given = answers({
         '/legal/jurisdictions': { data: [] },
-        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/tasks/people': { data: [] },
         '/legal/entities/1/risks': { data: [{ id: 7, title: 'The return was late', title_ar: 'تأخّر الإقرار', masked: false }], meta: {} },
         'POST /legal/entities/1/cases': ({ body }) => (body.description_ar ? { data: row() } : new Response(JSON.stringify({
             error: 'unprocessable', problems: ['missing:description_ar'], details: [{ code: 'missing:description_ar', en: 'Say it in Arabic as well.', ar: 'اذكره بالعربية أيضاً.' }],
@@ -156,7 +156,7 @@ test('a decided case says what was decided, and the next step against it opens a
         '/legal/entities/1/cases/3': decided,
         '/legal/entities/1/cases': file([row()]),
         '/legal/jurisdictions': { data: [] },
-        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/tasks/people': { data: [] },
         '/legal/entities/1/risks': { data: [], meta: {} },
         'POST /legal/entities/1/cases': { data: row({ id: 3 }) },
     });
@@ -196,7 +196,7 @@ test('a draft that stops being an objection stops contesting, and one that left 
     await read('/legal/cases/3', answers({
         '/legal/entities/1/cases/3': draft,
         '/legal/entities/1/risks': { data: [], meta: {} },
-        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/tasks/people': { data: [] },
         '/legal/jurisdictions': { data: [] },
         'PATCH /legal/entities/1/cases/3': draft,
     }), { permissions: ['legal.view', 'legal.manage_obligations'] }, async (page) => {

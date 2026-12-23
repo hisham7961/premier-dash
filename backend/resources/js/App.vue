@@ -8,6 +8,7 @@ import ToastHost from './components/ToastHost.vue';
 import ReauthDialog from './components/ReauthDialog.vue';
 import AlertBanner from './components/AlertBanner.vue';
 import { setAdviceHandler } from './api/client.js';
+import { permissionGuard } from './router.js';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
 import { useI18n, applyDocumentLocale } from './i18n/index.js';
@@ -37,6 +38,19 @@ watch(
             name: 'login',
             query: route.fullPath === '/' ? {} : { next: route.fullPath },
         });
+    },
+);
+
+/*
+ * The same for somebody from outside whose engagement ends, or opens less, while they are on a page of
+ * it: the way to that page is asked for again, and leads to the one that says what became of it.
+ */
+watch(
+    () => auth.user?.engagements,
+    async (now, before) => {
+        if (!now || !before || !auth.isFromOutside) return;
+        const way = await permissionGuard(route);
+        if (way !== true) router.replace(way);
     },
 );
 

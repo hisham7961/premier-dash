@@ -8,10 +8,12 @@
 import { computed, ref, watch } from 'vue';
 import ActForm from '../ActForm.vue';
 import UiButton from '../../UiButton.vue';
-import { risks as api } from '../../../api/endpoints.js';
+import { legalWork, risks as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
+import { calledApart } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { choices, nameIn } from '../../../lib/legalRisk.js';
+import { noDeadlineOf } from '../../../lib/legalWork.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -25,14 +27,16 @@ const { t, locale } = useI18n();
 
 const adding = ref(false);
 const moving = ref(null);
-const people = useResource((signal) => api.people(props.risk.legal_entity_id, signal));
+const people = useResource((signal) => legalWork.holders({ kind: 'risk_corrective_action', entity: props.risk.legal_entity_id }, signal));
 watch(adding, (open) => { if (open) people.load(); });
 
 const work = computed(() => props.risk.corrective_actions);
+/** They are all about this risk, so why the law gives no day is said once. */
+const noDeadline = computed(() => work.value.filter((one) => one.is_live).map(noDeadlineOf).find(Boolean));
 
 const newFields = computed(() => [
     { key: 'title', type: 'text', label: t('legal.risk.work.what'), required: true, wide: true },
-    { key: 'responsible_user_id', type: 'choice', label: t('legal.risk.work.who'), options: (people.data.value?.data ?? []).map(({ id, name }) => ({ value: id, label: name })), required: true },
+    { key: 'responsible_user_id', type: 'choice', label: t('legal.risk.work.who'), options: (people.data.value?.data ?? []).map((person) => ({ value: person.id, label: calledApart(person) })), required: true },
     { key: 'target_on', type: 'date', label: t('legal.risk.work.by') },
     { key: 'detail', type: 'long', label: t('legal.risk.work.detail') },
 ]);
@@ -57,7 +61,8 @@ const by = (one) => (one.target_on ? t('legal.risk.work.byDate', { date: formatD
 <template>
   <div>
     <p v-if="work.length === 0" class="none">{{ t('legal.risk.work.none') }}</p>
-    <ul v-else class="work">
+    <p v-else-if="noDeadline" class="none why">{{ t(`legal.shared.noDeadline.${noDeadline}`) }}</p>
+    <ul v-if="work.length > 0" class="work">
       <li v-for="one in work" :key="one.id" class="work__one" :class="{ 'work__one--over': !one.is_live }">
         <div class="work__what">
           <p class="work__title">{{ nameIn(one.title ?? t('legal.risk.titleWithheld')) }}</p>
@@ -102,6 +107,7 @@ const by = (one) => (one.target_on ? t('legal.risk.work.byDate', { date: formatD
 
 <style scoped>
 .none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.why { margin-block-end: 10px; font-size: 13.5px; }
 .work {
     margin: 0;
     padding: 0;
