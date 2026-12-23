@@ -15084,7 +15084,7 @@ export default {
             fault: 'العطل',
             surface: 'الموضع',
             occurrences: 'المرات والأشخاص',
-            people: '{count} أشخاص',
+            people: { zero: 'لا أحد معروف', one: 'شخص واحد', two: 'شخصان', few: '{count} أشخاص', many: '{count} شخصاً', other: '{count} شخص' },
             state: 'الحالة',
             lastSeen: 'آخر ظهور',
             firstSeen: 'أول ظهور',

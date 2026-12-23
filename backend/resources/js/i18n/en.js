@@ -14393,7 +14393,7 @@ export default {
             fault: 'Fault',
             surface: 'Where',
             occurrences: 'Times and people',
-            people: '{count} people',
+            people: { one: 'One person', other: '{count} people' },
             state: 'State',
             lastSeen: 'Last seen',
             firstSeen: 'First seen',

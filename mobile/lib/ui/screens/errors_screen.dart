@@ -455,9 +455,10 @@ class _FaultCardState extends State<_FaultCard> {
           */
           FigureRow(
             start: Text(
-              strings('errors.timesAndPeople')
-                  .replaceFirst('{times}', formats.count(group.occurrences))
-                  .replaceFirst('{people}', formats.count(group.affectedUsers)),
+              strings('errors.timesAndPeople', {
+                'times': strings.plural('errors.times', group.occurrences),
+                'people': strings.plural('errors.people', group.affectedUsers),
+              }),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: group.isWidespread ? FontWeight.w700 : FontWeight.w500,

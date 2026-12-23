@@ -45,7 +45,7 @@ import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { formatDateTime, formatNumber } from '../../lib/format.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 
 const mayTriage = computed(() => auth.can('admin.triage_errors'));
@@ -270,7 +270,7 @@ async function move(row, nextState) {
                             <span
                                 class="tabular"
                                 :class="{ 'occurrences--widespread': row.is_widespread }"
-                            >{{ t('admin.errors.people', { count: count(row.affected_users) }) }}</span>
+                            >{{ tn('admin.errors.people', row.affected_users, { count: count(row.affected_users) }) }}</span>
                         </span>
                     </template>
 
