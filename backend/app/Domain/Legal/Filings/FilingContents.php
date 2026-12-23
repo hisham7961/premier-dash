@@ -6,8 +6,8 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Closing\FilingDraft;
+use App\Domain\Legal\Tax\PositionAbroad;
 use App\Domain\Legal\Tax\TaxDisclosure;
-use App\Domain\Legal\Tax\TaxPosition;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFormDefinition;
@@ -26,7 +26,6 @@ final class FilingContents
 
     public function __construct(
         private readonly FilingFigures $figures,
-        private readonly TaxPosition $position = new TaxPosition,
         private readonly FilingDraft $drafts = new FilingDraft,
     ) {}
 
@@ -98,7 +97,8 @@ final class FilingContents
 
     private function statement(LegalFiling $filing): FilingContent
     {
-        $draft = $this->drafts->from($this->position->for(
+        $draft = $this->drafts->from(app(PositionAbroad::class)->statedTo(
+            $filing->jurisdiction,
             $filing->legalEntity,
             $filing->period_from->toDateString(),
             $filing->period_to->toDateString(),

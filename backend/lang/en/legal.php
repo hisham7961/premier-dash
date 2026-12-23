@@ -316,6 +316,10 @@ return [
         .'tax applied. The sales base is read from the sale lines and covers the sale whether a '
         .'tax was charged on it or not, which is why a difference between them is a finding rather '
         .'than an error.',
+    'taxes_abroad_note' => 'Each place is worked out by its own approved rules and in its own currency, from the '
+        .'documents that fall under it. What an approved rule or the record does not place is counted as not settled and '
+        .'is in neither place\'s figures. The figures of this entity\'s own country above are read from the same books as '
+        .'before, and nothing here is added to them.',
     'tax_position_period_is_too_long' => 'A tax position covers a filing period. Longer than three '
         .'years is almost always a mistyped year, so it is refused rather than answered slowly.',
     'threshold_crossing_is_not_an_obligation' => 'A figure over a limit means the figure is over '
