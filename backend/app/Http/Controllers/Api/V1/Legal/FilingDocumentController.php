@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportWriter;
@@ -66,8 +67,14 @@ class FilingDocumentController extends Controller
     {
         $user = self::reader($request);
 
-        if (! ReportPackages::permits(ReportPackages::FILING, $user, $document->made_from['carries'] ?? [])) {
-            return response()->json(['error' => 'not_permitted', 'message' => FilingPresenter::withheld()['en'], 'message_ar' => FilingPresenter::withheld()['ar']], 403);
+        $carries = $document->made_from['carries'] ?? [];
+
+        if (! ReportPackages::permits(ReportPackages::FILING, $user, $carries)) {
+            // They may be reading what it says on the page: a file of it takes a permission more.
+            $lacks = ReportPackages::whatIsMissing(ReportPackages::FILING, $user, $carries);
+            [$en, $ar] = $lacks === null ? array_values(FilingPresenter::withheld(null, $user)) : MissingPermission::said($lacks, $user);
+
+            return response()->json(['error' => 'not_permitted', 'message' => $en, 'message_ar' => $ar, 'permission' => $lacks], 403);
         }
 
         $export = $document->export;

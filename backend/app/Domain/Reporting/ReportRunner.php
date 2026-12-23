@@ -6,6 +6,7 @@ namespace App\Domain\Reporting;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\AuthorityInView;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Files\ReportShape;
@@ -169,6 +170,20 @@ final class ReportRunner
     }
 
     /**
+     * What its reader sees on the page and may not take along is not in the file, and the file says so.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return list<string>
+     */
+    private static function whatWasLeftOut(array $meta): array
+    {
+        return array_map(
+            static fn (string $permission): string => MissingPermission::leftOut($permission)[($meta['locale'] ?? 'en') === 'ar' ? 1 : 0],
+            app(AuthorityInView::class)->leftOut(),
+        );
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      * @param  Closure(string): array<string, mixed>  $build
      */
@@ -220,7 +235,7 @@ final class ReportRunner
             $meta = [...$meta, ...($built['about'] ?? [])];
             // And what is asked again of whoever opens the file later, kept where that is asked.
             $filters = [...$filters, ...array_filter(array_intersect_key($built['about'] ?? [], array_flip(['legal_entity_ids', 'relies_on'])))];
-            $meta['notes'] = self::withWhatItIs($built['notes'] ?? [], $key, $meta, $filters);
+            $meta['notes'] = self::withWhatItIs([...($built['notes'] ?? []), ...self::whatWasLeftOut($meta)], $key, $meta, $filters);
 
             // So the writer can align figures to the column's edge and keep a date on one
             // line, without guessing from the text in the cell.

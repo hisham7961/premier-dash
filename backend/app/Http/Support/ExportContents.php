@@ -54,6 +54,25 @@ final class ExportContents
         );
     }
 
+    /** The first permission its reader lacks for it, asked the same way, so that a refusal can name it. */
+    public static function whatIsMissing(ReportExport $export, User $user): ?string
+    {
+        $authority = app(AuthorityInView::class);
+        $key = (string) $export->report_key;
+        $query = $export->filters['query'] ?? null;
+
+        return $authority->about(self::companiesOf($export), static fn (): ?string => $authority->forAFile(static fn (): ?string => match (true) {
+            $key === ReportRunner::AD_HOC => is_array($query)
+                ? $user->firstMissing(Permissions::filesNeed(MetricRegistry::permissionsBehind((array) ($query['metrics'] ?? []))))
+                : $user->firstMissing(Permissions::filesNeed([...self::AD_HOC_VIEW_PERMISSIONS[$export->filters['view'] ?? ''] ?? [], ...self::reliedOn($export)])),
+            ReportPackages::has($key) => ReportPackages::whatIsMissing($key, $user, array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...)))),
+            ReportCatalogue::has($key) => ReportCatalogue::get($key)->whatIsMissing($user)
+                ?? ReportCatalogue::get($key)->whatAFileLacks($user)
+                ?? $user->firstMissing(Permissions::filesNeed(self::reliedOn($export))),
+            default => null,
+        }));
+    }
+
     /** @return list<int> every company the file covers, and every one behind a legal entity it is about */
     private static function companiesOf(ReportExport $export): array
     {
@@ -85,13 +104,19 @@ final class ExportContents
     /** What some of a file's cells needed beyond its own report or route, as it was recorded when the file was written. */
     private static function holdsWhatItReliesOn(ReportExport $export, User $user): bool
     {
-        foreach (array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...)) as $permission) {
+        foreach (self::reliedOn($export) as $permission) {
             if (! $user->mayReadFiguresOf($permission)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /** @return list<string> */
+    private static function reliedOn(ReportExport $export): array
+    {
+        return array_values(array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...)));
     }
 
     /**

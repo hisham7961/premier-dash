@@ -55,9 +55,10 @@ final class TaxWorkpapers
 
     public function __construct(private readonly ReportRunner $runner) {}
 
-    public static function mayMake(string $kind, User $reader): bool
+    /** The permission somebody lacks for one, or null where they may have it. */
+    public static function whatIsMissing(string $kind, User $reader): ?string
     {
-        return ReportPackages::permits(ReportPackages::TAX_WORKPAPER, $reader, [$kind]);
+        return ReportPackages::whatIsMissing(ReportPackages::TAX_WORKPAPER, $reader, [$kind]);
     }
 
     public function make(CalculationArtifact $kept, LegalEntity $entity, User $by, string $locale): ReportExport

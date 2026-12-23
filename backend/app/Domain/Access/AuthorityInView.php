@@ -28,6 +28,9 @@ final class AuthorityInView
 
     private bool $forAFile = false;
 
+    /** @var array<string, true> the permissions for want of which something was left out of the file */
+    private array $leftOut = [];
+
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly LegalEntityContext $entities,
@@ -69,7 +72,8 @@ final class AuthorityInView
     }
 
     /**
-     * Write a file, with every figure in it asked for as one that leaves.
+     * Write a file, with every figure in it asked for as one that leaves. What is read for it before
+     * the first row is written belongs in here as well.
      *
      * @template T
      *
@@ -80,6 +84,7 @@ final class AuthorityInView
     {
         $before = $this->forAFile;
         $this->forAFile = true;
+        $this->leftOut = $before ? $this->leftOut : [];
 
         try {
             return $write();
@@ -91,6 +96,18 @@ final class AuthorityInView
     public function isForAFile(): bool
     {
         return $this->forAFile;
+    }
+
+    /** Its reader sees something on the page that stays out of the file, for want of this permission. */
+    public function leaveOut(string $permission): void
+    {
+        $this->leftOut[$permission] = true;
+    }
+
+    /** @return list<string> the permissions for want of which something was left out so far */
+    public function leftOut(): array
+    {
+        return array_keys($this->leftOut);
     }
 
     /** Whether what this person was given for named companies covers everything the request is about. */

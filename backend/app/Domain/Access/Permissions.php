@@ -834,16 +834,6 @@ final class Permissions
         );
     }
 
-    /**
-     * One permission with its name, or null where none is missing.
-     *
-     * @return array{key: string, name: string, name_ar: string}|null
-     */
-    public static function named(?string $key): ?array
-    {
-        return $key === null ? null : ['key' => $key, 'name' => self::catalogue()[$key][1], 'name_ar' => self::catalogue()[$key][2]];
-    }
-
     /** @return list<string> */
     public static function sensitive(): array
     {

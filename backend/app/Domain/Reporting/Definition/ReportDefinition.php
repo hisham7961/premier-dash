@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\DimensionPermissions;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
@@ -339,12 +340,19 @@ final class ReportDefinition implements JsonSerializable
     /** The first permission this reader lacks for running it, so that whatever is read off it can name what it needs. */
     public function whatIsMissing(User $user): ?string
     {
-        $segments = array_intersect_key(LedgerDisclosure::segments(), array_flip($this->ledgerSegments));
+        foreach ($this->declaredBehind() as $permission) {
+            if (($lacks = $user->missingForFiguresOf($permission)) !== null) {
+                return $lacks;
+            }
+        }
 
-        return $user->firstMissing([
-            ...array_merge(...array_map(Permissions::figuresNeed(...), $this->declaredBehind())),
-            ...array_values(array_column($segments, 'permission')),
-        ]);
+        $segments = array_intersect_key(LedgerDisclosure::segments(), array_flip($this->ledgerSegments));
+        $lacks = $user->firstMissing(array_values(array_column($segments, 'permission')));
+
+        // One whose every figure is closed to somebody is closed to them itself.
+        return $lacks !== null || $this->permits($user)
+            ? $lacks
+            : $user->firstMissing(MetricRegistry::permissionsBehind($this->metrics)) ?? $this->permission;
     }
 
     /** The permission this reader lacks for a file of it, or null where they may have one. */
@@ -524,7 +532,7 @@ final class ReportDefinition implements JsonSerializable
             'withheld_dimensions' => $this->withheldDimensionsFor($user),
             // Offered as a file or not, and if not by which permission, in the words an administrator
             // would look for.
-            'file_needs' => Permissions::named($this->whatAFileLacks($user)),
+            'file_needs' => MissingPermission::field($this->whatAFileLacks($user), $user),
         ];
     }
 

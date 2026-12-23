@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
@@ -106,6 +107,8 @@ final class FilingPresenter
         $content = $this->contents->of($filing);
         $readiness = $this->readiness->of($filing, $reader, $content);
         $reads = $this->documents->mayRead($content, $reader);
+        $withheld = $reads ? null : self::withheld($this->documents->whatReadingLacks($content, $reader), $reader);
+        $lacks = $this->documents->whatAFileLacks($filing, $reader);
         $documents = LegalFilingArtifact::query()
             ->where('legal_filing_id', '=', $filing->id)
             ->with(['export', 'taxonomy', 'maker', 'figures'])
@@ -117,10 +120,10 @@ final class FilingPresenter
 
         return [
             ...self::summary($filing),
-            'readiness' => $reads ? $readiness : self::withoutTheFigures($readiness, $content),
+            'readiness' => $withheld === null ? $readiness : self::withoutTheFigures($readiness, $content, $withheld),
             'lines' => $reads ? self::lines($filing, $content, $last) : null,
             'lines_are' => $filing->isFiled() ? 'as_filed' : 'as_they_are_now',
-            'withheld' => $reads ? null : self::withheld(),
+            'withheld' => $withheld,
             'currency' => $content->currency,
             'documents' => $documents
                 ->map(static fn (LegalFilingArtifact $document): array => [
@@ -150,7 +153,9 @@ final class FilingPresenter
                 ->map(static fn (LegalFilingSubmission $row): array => self::submission($row, $filing, $reader))
                 ->all(),
             'versions' => self::versions($filing),
-            'may' => self::may($filing, $readiness, $reads, $approved !== [], $reader),
+            'may' => self::may($filing, $readiness, $reads && $lacks === null, $approved !== [], $reader),
+            // Named where the reader could make one but for a permission, so that they know what to ask for.
+            'document_needs' => $reader->hasPermission(Permissions::TAX_PREPARE_RETURNS) ? MissingPermission::field($lacks, $reader) : null,
             'from_the_officer' => OfficerTrace::of('filing', (int) $filing->id),
         ];
     }
@@ -159,7 +164,9 @@ final class FilingPresenter
     public static function document(LegalFilingArtifact $document, User $reader): array
     {
         $export = $document->export;
-        $may = ReportPackages::permits(ReportPackages::FILING, $reader, $document->made_from['carries'] ?? []);
+        $carries = $document->made_from['carries'] ?? [];
+        $may = ReportPackages::permits(ReportPackages::FILING, $reader, $carries);
+        $lacks = $may ? null : ReportPackages::whatIsMissing(ReportPackages::FILING, $reader, $carries);
         $outcome = FilingChecks::describe((string) $document->validation['outcome']);
         $class = ArtifactClass::label((string) $export?->artifact_class);
         $taxonomy = $document->taxonomy?->named();
@@ -185,21 +192,28 @@ final class FilingPresenter
                 'outcome_label_ar' => $outcome['ar'],
                 'checked_by' => $document->validation['validator'].' '.$document->validation['validator_version'],
                 // A finding can quote an amount.
-                'findings' => $may ? $document->validation['findings'] : null,
+                'findings' => ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $carries) ? $document->validation['findings'] : null,
             ],
             'download_url' => $may && $export?->isDownloadable() === true
                 ? '/api/v1/legal/filings/documents/'.$document->id.'/download'
                 : null,
             'withheld' => ! $may,
+            'withheld_because' => MissingPermission::field($lacks, $reader),
         ];
     }
 
-    /** @return array{en: string, ar: string} */
-    public static function withheld(): array
+    /**
+     * That the figures are kept back, and the permission that would show them.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function withheld(?string $lacks, User $reader): array
     {
+        $needs = MissingPermission::field($lacks, $reader) ?? ['en' => '', 'ar' => ''];
+
         return [
-            'en' => 'Your role does not include the figures in this filing.',
-            'ar' => 'لا يتضمن دورك الأرقام الواردة في هذا الإقرار.',
+            'en' => trim('Your role does not include the figures in this filing. '.$needs['en']),
+            'ar' => trim('لا يتضمن دورك الأرقام الواردة في هذا الإقرار. '.$needs['ar']),
         ];
     }
 
@@ -237,9 +251,10 @@ final class FilingPresenter
      * the figure would have been.
      *
      * @param  array<string, mixed>  $readiness
+     * @param  array{en: string, ar: string}  $withheld
      * @return array<string, mixed>
      */
-    private static function withoutTheFigures(array $readiness, FilingContent $content): array
+    private static function withoutTheFigures(array $readiness, FilingContent $content, array $withheld): array
     {
         $labels = [];
 
@@ -251,7 +266,7 @@ final class FilingPresenter
             if ($check['key'] === FilingReadiness::FIELDS) {
                 $check['reasons'] = array_map(static fn (array $reason): array => ['code' => $reason['code'], ...$labels[$reason['code']]], $check['reasons']);
             } elseif ($check['key'] === FilingReadiness::VALIDATION && ! $check['met']) {
-                $check['reasons'] = [['code' => 'withheld', 'message' => self::withheld()['en'], 'message_ar' => self::withheld()['ar']]];
+                $check['reasons'] = [['code' => 'withheld', 'message' => $withheld['en'], 'message_ar' => $withheld['ar']]];
             }
         }
 
@@ -361,14 +376,14 @@ final class FilingPresenter
      * @param  array<string, mixed>  $readiness
      * @return array<string, mixed>
      */
-    private static function may(LegalFiling $filing, array $readiness, bool $reads, bool $approved, User $reader): array
+    private static function may(LegalFiling $filing, array $readiness, bool $takesAFile, bool $approved, User $reader): array
     {
-        $manages = $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS);
+        $manages = $reader->hasPermission(Permissions::TAX_PREPARE_RETURNS);
         $open = ! $filing->isFiled();
 
         return [
             'change' => $manages && $open,
-            'make_document' => $manages && $open && $reads,
+            'make_document' => $manages && $open && $takesAFile,
             'formats' => FilingDocuments::formats(),
             'taxonomy_formats' => ReportDefinition::TAXONOMY_FORMATS,
             'request_review' => $manages && in_array(FilingApproval::REVIEW, $readiness['may_ask'], true),
