@@ -484,10 +484,12 @@ final class EveryTableIsIsolatedTest extends TestCase
                 continue;
             }
 
-            $sql = $class::query()->toBase()->toRawSql();
+            $table = (new $class)->getTable();
+            // Kept over one set of books: no company is held, and of the rows without one no entity is.
+            $sql = str_replace(sprintf('(1 = 0 or ("%s"."company_id" is null and 0 = 1))', $table), '1 = 0', $class::query()->toBase()->toRawSql());
 
             if (preg_match('/\bwhere 1 = 0\b|"scope_kind" = \'global\'\)+$/', $sql) === 1) {
-                $held[(new $class)->getTable()] = $class;
+                $held[$table] = $class;
             }
         }
 
