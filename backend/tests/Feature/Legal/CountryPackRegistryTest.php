@@ -344,6 +344,25 @@ final class CountryPackRegistryTest extends TestCase
     }
 
     #[Test]
+    public function the_days_a_pack_is_published_for_are_the_days_that_were_approved(): void
+    {
+        [, $version] = $this->packReadyToPublish();
+        [$approval] = $this->registry()->requestPublication($version, $this->curator());
+        self::assertInstanceOf(Approval::class, $approval);
+        $decided = $this->decide($approval);
+
+        // Read by the one who publishes it, and then dated otherwise and checked again by somebody else.
+        $read = CountryPackVersion::query()->findOrFail($version->id);
+        [$revised, $problems] = $this->registry()->reviseVersion($version, ['version_label' => '2026.01', 'effective_from' => '2020-01-01']);
+        self::assertSame([], $problems);
+        $this->registry()->markVersion($revised ?? $version, CountryPackVersion::REVIEWED, $this->curator());
+
+        self::assertContains('digest_mismatch', $this->registry()->publish($read, $this->approver(), (int) $decided->id)[1]);
+        self::assertSame(CountryPackVersion::REVIEWED, $version->fresh()?->status);
+        self::assertNull($decided->fresh()?->consumed_at, 'a refusal does not spend the approval');
+    }
+
+    #[Test]
     public function a_second_live_version_must_say_what_it_replaces(): void
     {
         [$pack, $first] = $this->packReadyToPublish();

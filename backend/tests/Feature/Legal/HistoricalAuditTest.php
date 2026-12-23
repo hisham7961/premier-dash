@@ -1169,10 +1169,8 @@ final class HistoricalAuditTest extends TestCase
         self::assertSame([], $problems, 'recordVersion(rule '.$label.')');
 
         /** @var LegalRuleVersion $version */
-        $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->ruleCurator());
-        $version = $version->fresh() ?? $version;
-
         $rules->cite($version, (int) $this->acceptedSourceText()->id, 'Article 1');
+        $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->ruleCurator());
         $version = $version->fresh() ?? $version;
 
         [$approval] = $rules->requestActivation($version, $this->ruleCurator());
