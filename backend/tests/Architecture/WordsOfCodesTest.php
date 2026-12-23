@@ -45,6 +45,7 @@ use App\Domain\Legal\Modules\Records\PaperReading;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
+use App\Domain\Legal\Obligations\DutyTransactions;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
 use App\Domain\Legal\Products\ProductRequirements;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
@@ -211,6 +212,7 @@ final class WordsOfCodesTest extends TestCase
 
             // Duties and what becomes of them
             'legal.duty.applicability' => ApplicabilityMatrix::ANSWERS,
+            'legal.duty.evidence.entryKind' => DutyTransactions::WHAT,
             'legal.duty.evidenceKind' => LegalObligationEvidence::KINDS,
             'legal.duty.evidenceShows' => LegalObligationEvidence::SHOWS,
             'legal.duty.history.cause' => LegalObligationEvaluation::CAUSES,

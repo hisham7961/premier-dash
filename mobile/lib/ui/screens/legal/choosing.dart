@@ -24,12 +24,14 @@ typedef Choice = (String, String, String?);
 /// Asks the server for what goes by these words.
 typedef Finder = Future<List<Choice>> Function(String words);
 
-/// One thing, out of [choices] or found by [search]. Answered with a [Choice].
+/// One thing, out of [choices] or found by [search]. Answered with a [Choice]. What [leftOut] says is
+/// read once something was looked for: why the reader is not offered all there is.
 FormAsk pickAsk(
   String name,
   String label, {
   List<Choice> choices = const [],
   Finder? search,
+  String? Function()? leftOut,
   String? hint,
   bool required = false,
 }) => FormAsk.own(name, label, (value, onChanged, error) {
@@ -41,6 +43,7 @@ FormAsk pickAsk(
     error: error,
     choices: choices,
     search: search,
+    leftOut: leftOut,
     chosen: [?chosen],
     onChanged: (picked) => onChanged(picked.firstOrNull),
     mayClear: !required,
@@ -295,6 +298,7 @@ class _ChooseField extends StatelessWidget {
     required this.chosen,
     required this.onChanged,
     this.search,
+    this.leftOut,
     this.several = false,
     this.mayClear = false,
     this.hint,
@@ -304,6 +308,7 @@ class _ChooseField extends StatelessWidget {
   final String label;
   final List<Choice> choices;
   final Finder? search;
+  final String? Function()? leftOut;
   final List<Choice> chosen;
   final ValueChanged<List<Choice>> onChanged;
   final bool several;
@@ -329,6 +334,7 @@ class _ChooseField extends StatelessWidget {
                 title: label,
                 choices: choices,
                 search: search,
+                leftOut: leftOut,
                 chosen: chosen,
                 several: several,
               ),
@@ -346,11 +352,13 @@ class _ChooseSheet extends StatefulWidget {
     required this.search,
     required this.chosen,
     required this.several,
+    this.leftOut,
   });
 
   final String title;
   final List<Choice> choices;
   final Finder? search;
+  final String? Function()? leftOut;
   final List<Choice> chosen;
   final bool several;
 
@@ -413,7 +421,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
                     key: ValueKey(_words),
                     load: () => find(_words),
                     rows: 4,
-                    builder: (context, found) => _rows(found),
+                    builder: (context, found) => _found(context, found),
                   ),
                 ),
                 null => SingleChildScrollView(
@@ -437,6 +445,20 @@ class _ChooseSheetState extends State<_ChooseSheet> {
       ),
     );
   }
+
+  Widget _found(BuildContext context, List<Choice> found) => switch (widget.leftOut?.call()) {
+    final words? => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _rows(found),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
+          child: ProseText(words, style: Theme.of(context).textTheme.bodySmall),
+        ),
+      ],
+    ),
+    null => _rows(found),
+  };
 
   Widget _rows(List<Choice> shown) {
     final colors = PremierColors.of(context);

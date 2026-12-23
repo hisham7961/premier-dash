@@ -2688,6 +2688,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                         Route::post('{obligation}/evidence', [LegalObligationController::class, 'recordEvidence'])
                             ->whereNumber('obligation')->name('evidence.store');
+                        // What was paid and billed in the books of the duty's own companies, to name one as evidence.
+                        Route::get('{obligation}/transactions', [LegalObligationController::class, 'transactions'])
+                            ->whereNumber('obligation')->name('transactions');
                         Route::post('{obligation}/close', [LegalObligationController::class, 'close'])
                             ->whereNumber('obligation')->name('close');
 

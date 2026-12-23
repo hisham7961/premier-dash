@@ -39,6 +39,11 @@ class DutiesRepository {
 
   Future<Json> duty(int id) => _api.get(_of(id));
 
+  /// What was paid and billed in the books of its companies, to name one as evidence. `meta.left_out`
+  /// says what the reader lacks where some of it is withheld.
+  Future<Json> transactions(int id, String words) =>
+      _api.get('${_of(id)}/transactions', query: {'q': words});
+
   Future<List<Json>> history(int id) async =>
       rowsOf((await _api.get('${_of(id)}/evaluations'))['data']);
 
