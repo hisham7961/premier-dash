@@ -828,11 +828,17 @@ final class GenerateOpenApi extends Command
         // The account is being recovered, and until that is over nobody gives it another password.
         'api.v1.admin.users.password.set',
         'api.v1.admin.users.restore',
+        // The stored copy is not the file that arrived.
+        'api.v1.ai.conversations.attachments.download',
         'api.v1.analytics.reorder.decisions.store',
         'api.v1.auth.two-factor.begin',
         'api.v1.auth.two-factor.recovery-codes',
         'api.v1.exports.cancel',
         'api.v1.exports.download',
+        // The stored file is not the one that was made.
+        'api.v1.legal.closing.packages.download',
+        'api.v1.legal.filings.documents.download',
+        'api.v1.legal.portal.reviews.file',
         // A file identical to one already held, a stored copy that is not the file that arrived, and
         // a mailbox no mail service is connected to.
         'api.v1.legal.entities.correspondence.evidence.download',
@@ -2243,7 +2249,7 @@ final class GenerateOpenApi extends Command
         'api.v1.ai.conversations.destroy' => 'Delete a conversation with its turns and its citations. Not a soft delete and not an archive flag: the rows are gone, and no endpoint returns a deleted conversation.',
         'api.v1.ai.conversations.attachments.store' => 'Attach a file to a conversation, starting one when none is named. Multipart; the field is `file`. The extension is checked against the accepted list and then the first bytes are sniffed, so a file that is not what it is named is refused for what it is. Macro-enabled formats, legacy binary formats, archives and images are refused with a sentence saying why — there is no text recognition, so an image would contribute nothing. What was read is reported honestly: a scan with no text layer comes back as a file nothing could be read from rather than as an empty one. Nothing here writes to any business table.',
         'api.v1.ai.conversations.attachments.destroy' => 'Take a file off a conversation and delete its stored bytes. Another reader\'s file is not found rather than forbidden; a file whose company the reader has since lost is forbidden.',
-        'api.v1.ai.conversations.attachments.download' => 'The stored file as it was uploaded, streamed, under the name the reader gave it. Authorised at download as well as at upload, and served with `X-Content-Type-Options: nosniff`.',
+        'api.v1.ai.conversations.attachments.download' => 'The stored file as it was uploaded, streamed, under the name the reader gave it. Authorised at download as well as at upload, compared with the hash taken when it arrived, and served with `X-Content-Type-Options: nosniff`. A stored copy that is no longer that file is refused with 409.',
         'api.v1.ai.conversations.voice.transcribe' => 'Turn a spoken question into text. Multipart; the field is `recording`. It returns a transcript and does not ask the question: the client puts the words in the composer and the reader presses Ask, because a recogniser that hears one customer\'s name as another would otherwise produce a confident answer about the wrong company with no moment at which anyone could notice. The recording goes to Premier\'s own gateway rather than to the browser\'s or the handset\'s recogniser, which ship audio to a provider the owner never approved; it is classified confidential outright, because a waveform cannot be minimised, so where no approved model may hear it the request is refused and says so rather than falling back. Nothing is retained: the audio is streamed from the request\'s own temporary file and no disk of ours is written. Reading an answer aloud needs no endpoint at all — that happens on the device.',
         'api.v1.ai.gateway.save' => 'Save the gateway address, the key and the switch. The key is write-only: it goes in here and comes back, from anywhere, only as a mask. An address on a public network is refused before it is stored, because a LiteLLM instance holds every provider key the owner owns and one on the open internet puts the lot behind a single password; a container name, a private address or a private-use suffix is accepted, which is how the shipped deployment reaches it. Changing either the address or the key withdraws both the connection check and the generation tick, since a gateway that answered yesterday is not evidence about the one configured today. The key may be omitted to leave the stored one alone while the address changes.',
         'api.v1.ai.gateway.probe' => 'Ask the gateway whether it is alive. Free: it reaches LiteLLM itself and no provider, so it cannot cost the owner anything, which is exactly why it is separate from verifying a model. A success records the check against a fingerprint of the configuration it was obtained with and says in the reply that no model has been verified by it. A failure is reported as what it was — a refused destination, unreachable, a rejected key, an error from the gateway — because each has a different fix.',

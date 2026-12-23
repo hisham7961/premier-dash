@@ -13367,6 +13367,7 @@ export default {
                 export: {
                     created: 'توليد تقرير',
                     downloaded: 'تنزيل تقرير',
+                    integrity_failed: 'لم يكن التقرير المحفوظ هو الذي أُنشئ',
                     failed: 'فشل توليد تقرير',
                     cancel_requested: 'طلب إيقاف تقرير',
                     cancelled: 'إيقاف تقرير',

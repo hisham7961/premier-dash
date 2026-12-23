@@ -12736,6 +12736,7 @@ export default {
                 export: {
                     created: 'Report generated',
                     downloaded: 'Report downloaded',
+                    integrity_failed: 'Stored report was not the one that was made',
                     failed: 'Report failed',
                     cancel_requested: 'Report asked to stop',
                     cancelled: 'Report stopped',

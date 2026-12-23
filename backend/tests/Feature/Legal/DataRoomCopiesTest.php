@@ -130,6 +130,7 @@ final class DataRoomCopiesTest extends TestCase
         $taken = $this->served($given);
         self::assertStringStartsWith('attachment;', (string) $given->headers->get('Content-Disposition'));
         self::assertStringContainsString('no-store', (string) $given->headers->get('Cache-Control'));
+        self::assertSame(['nosniff', 'nosniff'], [$opened->headers->get('X-Content-Type-Options'), $given->headers->get('X-Content-Type-Options')]);
         self::assertSame(1, $this->copiesTaken($kept));
         $this->guest($secret, 'POST', $where.'/copy')->assertForbidden()->assertJsonPath('error', 'allowance_used');
         self::assertSame(1, $this->copiesTaken($kept));
