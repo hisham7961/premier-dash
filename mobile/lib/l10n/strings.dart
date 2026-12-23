@@ -1729,6 +1729,17 @@ const Map<String, String> _en = {
   'legal.view.on': 'as it stood on {date}',
   'legal.view.everything': 'Show everything',
   'legal.view.nothing': 'Nothing on record for what was chosen above.',
+  'legal.view.form': 'Legal form',
+  'legal.view.everyForm': 'Every legal form',
+  'legal.view.noForms': 'No legal form is recorded for your companies.',
+  'legal.view.namesNoPlace': '{n} more name no country, so they are not listed here.',
+  'legal.view.namesNoPlaceOne': '1 more names no country, so it is not listed here.',
+  'legal.view.namesNoPlaceOf':
+      'Entries that name no country are not listed here. There are some in {companies}.',
+  'legal.view.namesNoActivity': '{n} more name no activity, so they are not listed here.',
+  'legal.view.namesNoActivityOne': '1 more names no activity, so it is not listed here.',
+  'legal.view.namesNoActivityOf':
+      'Entries that name no activity are not listed here. There are some in {companies}.',
   'legal.frame.entity': 'Legal entity',
   'legal.frame.period': 'Filing period',
   'legal.frame.books': 'Its figures come from the books of {companies}.',
@@ -1745,6 +1756,22 @@ const Map<String, String> _en = {
   'legal.frame.noEntity': 'No legal entity for these companies',
   'legal.frame.noEntityBody':
       'Record one under Entities, or choose other companies at the top of the page.',
+  'legal.frame.everyCompany': 'All companies I may open',
+  'legal.frame.everyCompanyNotHere': 'All companies: this page reads one at a time',
+  'legal.frame.everyCompanyNote': 'Each line names its company and opens under it. Nothing is added up across companies or currencies.',
+  'legal.frame.everyCompanyNotYours':
+      'Reading several companies at once takes a permission you do not have. This shows {company}.',
+  'legal.frame.oneAtATime':
+      'You asked for all companies, and this page reads one at a time. It shows {company}.',
+  'legal.frame.company': 'Company',
+  'legal.frame.eachCompany': 'Company by company',
+  'legal.frame.eachCompanyNote':
+      'Each is counted on its own. There is no figure for all of them together.',
+  'legal.frame.notCounted': 'Not known',
+  'legal.frame.turnedOffFor':
+      '{n} companies are left out, because this part is turned off for them.',
+  'legal.frame.turnedOffForOne': 'One company is left out, because this part is turned off for it.',
+  'legal.frame.chooseOne': 'Choose one company above to see this.',
   'legal.needs.title': 'What this page needs from outside',
   'legal.needs.who': 'From: {who}',
   'legal.needs.untilThen': 'Until then: {what}',
@@ -3351,6 +3378,8 @@ const Map<String, String> _en = {
   'legal.room.subtitle':
       'Documents shared by a link, for a few days, with somebody who has no account here.',
   'legal.room.none': 'No room has been made yet. A room gathers documents for one person or firm, and nobody can open it before it is agreed to.',
+  'legal.room.openNow': 'Open now',
+  'legal.room.preparing': 'Not open yet',
   'legal.room.withThis': 'Data rooms that hold this document',
   'legal.room.withPaper': 'Only the rooms that hold the document you came from are shown',
   'legal.room.noneWithPaper': 'No room holds this document.',
@@ -3961,6 +3990,20 @@ const Map<String, String> _en = {
   'legal.taxLedger.asOf.title': 'As it stood on {on}',
   'legal.taxLedger.asOf.late': 'Some of what is shown was written down after that day.',
   'legal.taxLedger.asOf.notYet': 'The day chosen has not come yet, so this is how it stands today.',
+  'legal.taxLedger.each.owed': 'Taxes owed',
+  'legal.taxLedger.each.late': 'Late',
+  'legal.taxLedger.each.notKnown': 'Not known',
+  'legal.taxLedger.each.note':
+      'Each line is in the currency of its books and is added to no other.',
+  'legal.taxLedger.each.none': 'No tax is on record for this period.',
+  'legal.taxLedger.each.booksClosed':
+      'Some books are not open to you, so what they owe is not here: {companies}.',
+  'legal.taxLedger.each.noBooks':
+      'No verified Odoo company stands behind these, so they have no books to read: {companies}.',
+  'legal.taxLedger.each.off':
+      'The register is turned off for these. What was recorded stays owed: {companies}.',
+  'legal.taxLedger.each.oneByOne':
+      'Payments, claims and what being late could cost are read for one company at a time.',
   'legal.taxLedger.event.title': 'What changed it without a payment',
   'legal.taxLedger.event.note': 'A liability goes only when it is paid, or when what ended it is recorded here with its document.',
   'legal.taxLedger.event.none':
@@ -4118,6 +4161,7 @@ const Map<String, String> _en = {
   'legal.taxRegister.begins': 'From {on}.',
   'legal.taxRegister.between': 'From {from} to {until}.',
   'legal.taxRegister.unchecked': 'Nobody has checked it against its certificate.',
+  'legal.taxRegister.uncheckedCount': 'Not checked',
   'legal.taxRegister.asAGroup': 'It files as a group.',
   'legal.taxRegister.evidence.borne_out': 'Odoo holds the same number.',
   'legal.taxRegister.evidence.another_number_is_held':
@@ -4131,6 +4175,7 @@ const Map<String, String> _en = {
   'legal.taxRegister.findings.none': 'Nothing on record disagrees with Odoo.',
   'legal.taxRegister.findings.withheld':
       'Comparing with Odoo needs the permission to see recorded tax.',
+  'legal.taxRegister.findings.oneByOne': 'Each company is compared with its own books in Odoo. Choose one company above to see what does not agree.',
   'legal.taxRegister.findings.partial':
       'Some companies behind this entity are outside your access, so the comparison is not whole.',
   'legal.taxRegister.findings.unsaid': 'Nobody has said whether {company} is registered for tax on sales. The tax reports wait for it.',
@@ -6607,6 +6652,7 @@ const Map<String, String> _en = {
   // What has gone wrong or may, what it could cost, and what is being done about it.
   'legal.risk.title': 'Risks and penalties',
   'legal.risk.record': 'Record a risk',
+  'legal.risk.oneByOne': 'What the risks could cost, where they are worst and the forecast are read for one company at a time. Choose it above, or open it from its row.',
   'legal.risk.notHere': 'This risk is not here',
   'legal.risk.notHereBody':
       'It may belong to another legal entity, or to a company you cannot open.',
@@ -12237,6 +12283,8 @@ const Map<String, String> _en = {
   'legal.filing.stage': 'Where it stands',
   'legal.filing.anyStage': 'Every stage',
   'legal.filing.register': 'Every filing',
+  'legal.filing.toHandIn': 'To hand in',
+  'legal.filing.onRecord': 'On record',
   'legal.filing.versionOf': 'Version {n}',
   'legal.filing.none':
       'No filing has been opened for this entity yet. Open one to see what it still needs.',
@@ -14236,6 +14284,20 @@ const Map<String, String> _ar = {
   'legal.view.on': 'كما كان في {date}',
   'legal.view.everything': 'عرض الكل',
   'legal.view.nothing': 'لا شيء مسجَّل لما اختير أعلاه.',
+  'legal.view.form': 'الشكل القانوني',
+  'legal.view.everyForm': 'كل الأشكال القانونية',
+  'legal.view.noForms': 'لا شكل قانونياً مسجَّل لشركاتك.',
+  'legal.view.namesNoPlace': 'هناك {n} قيداً آخر لا يذكر دولة، فلم يُدرج هنا.',
+  'legal.view.namesNoPlaceOne': 'هناك قيد آخر لا يذكر دولة، فلم يُدرج هنا.',
+  'legal.view.namesNoPlaceTwo': 'هناك قيدان آخران لا يذكران دولة، فلم يُدرجا هنا.',
+  'legal.view.namesNoPlaceFew': 'هناك {n} قيود أخرى لا تذكر دولة، فلم تُدرج هنا.',
+  'legal.view.namesNoPlaceOf': 'القيود التي لا تذكر دولة غير مدرجة هنا، ويوجد منها في {companies}.',
+  'legal.view.namesNoActivity': 'هناك {n} قيداً آخر لا يذكر نشاطاً، فلم يُدرج هنا.',
+  'legal.view.namesNoActivityOne': 'هناك قيد آخر لا يذكر نشاطاً، فلم يُدرج هنا.',
+  'legal.view.namesNoActivityTwo': 'هناك قيدان آخران لا يذكران نشاطاً، فلم يُدرجا هنا.',
+  'legal.view.namesNoActivityFew': 'هناك {n} قيود أخرى لا تذكر نشاطاً، فلم تُدرج هنا.',
+  'legal.view.namesNoActivityOf':
+      'القيود التي لا تذكر نشاطاً غير مدرجة هنا، ويوجد منها في {companies}.',
   'legal.frame.entity': 'الكيان القانوني',
   'legal.frame.period': 'فترة الإقرار',
   'legal.frame.books': 'أرقامه من دفاتر {companies}.',
@@ -14254,6 +14316,23 @@ const Map<String, String> _ar = {
   'legal.frame.companiesExcludedFew': 'استُبعدت {n} شركات مرتبطة ولم تُوثَّق بعد',
   'legal.frame.noEntity': 'لا كيان قانوني لهذه الشركات',
   'legal.frame.noEntityBody': 'سجّل كياناً من صفحة الكيانات، أو اختر شركات أخرى من أعلى الصفحة.',
+  'legal.frame.everyCompany': 'جميع الشركات المصرَّح لي بها',
+  'legal.frame.everyCompanyNotHere': 'جميع الشركات: هذه الصفحة تعرض شركة واحدة في كل مرة',
+  'legal.frame.everyCompanyNote':
+      'كل سطر يذكر شركته ويُفتح تحتها. ولا يُجمع شيء بين الشركات أو العملات.',
+  'legal.frame.everyCompanyNotYours':
+      'قراءة عدة شركات معاً تحتاج إلى صلاحية ليست لديك. المعروض هنا {company}.',
+  'legal.frame.oneAtATime':
+      'طلبتَ جميع الشركات، وهذه الصفحة تعرض شركة واحدة في كل مرة. المعروض هنا {company}.',
+  'legal.frame.company': 'الشركة',
+  'legal.frame.eachCompany': 'كل شركة على حدة',
+  'legal.frame.eachCompanyNote': 'تُحتسب كل شركة وحدها، ولا رقم يجمعها كلها.',
+  'legal.frame.notCounted': 'غير معروف',
+  'legal.frame.turnedOffFor': 'استُبعدت {n} شركة لأن هذا القسم متوقف لها.',
+  'legal.frame.turnedOffForOne': 'استُبعدت شركة واحدة لأن هذا القسم متوقف لها.',
+  'legal.frame.turnedOffForTwo': 'استُبعدت شركتان لأن هذا القسم متوقف لهما.',
+  'legal.frame.turnedOffForFew': 'استُبعدت {n} شركات لأن هذا القسم متوقف لها.',
+  'legal.frame.chooseOne': 'اختر شركة واحدة أعلاه لعرض هذا.',
   'legal.needs.title': 'ما تحتاجه هذه الصفحة من خارج المنصة',
   'legal.needs.who': 'ممن: {who}',
   'legal.needs.untilThen': 'إلى ذلك الحين: {what}',
@@ -15919,6 +15998,8 @@ const Map<String, String> _ar = {
   'legal.portal.sign.until': 'تسري حتى {date}',
   'legal.room.subtitle': 'مستندات تُشارَك برابط، ولأيام معدودة، مع من ليس له حساب هنا.',
   'legal.room.none': 'لم تُنشأ أي غرفة بعد. تجمع الغرفة مستندات لشخص واحد أو جهة واحدة، ولا يفتحها أحد قبل الموافقة عليها.',
+  'legal.room.openNow': 'المفتوحة الآن',
+  'legal.room.preparing': 'لم تُفتح بعد',
   'legal.room.withThis': 'غرف البيانات التي فيها هذا المستند',
   'legal.room.withPaper': 'تُعرض الغرف التي فيها المستند الذي جئت منه فقط',
   'legal.room.noneWithPaper': 'لا غرفة فيها هذا المستند.',
@@ -16565,6 +16646,17 @@ const Map<String, String> _ar = {
   'legal.taxLedger.asOf.title': 'كما كان في {on}',
   'legal.taxLedger.asOf.late': 'بعض ما يظهر دُوِّن بعد ذلك اليوم.',
   'legal.taxLedger.asOf.notYet': 'لم يحلّ اليوم المختار بعد، فهذا هو الوضع اليوم.',
+  'legal.taxLedger.each.owed': 'ضرائب مستحقة',
+  'legal.taxLedger.each.late': 'متأخرة',
+  'legal.taxLedger.each.notKnown': 'غير معروفة',
+  'legal.taxLedger.each.note': 'كل سطر بعملة دفاتره، ولا يُضاف إلى غيره.',
+  'legal.taxLedger.each.none': 'لا ضريبة مسجَّلة لهذه الفترة.',
+  'legal.taxLedger.each.booksClosed': 'بعض الدفاتر ليست متاحة لك، فما عليها ليس هنا: {companies}.',
+  'legal.taxLedger.each.noBooks':
+      'لا تقف خلف هذه الكيانات شركة موثَّقة في أودو، فلا دفاتر لها تُقرأ: {companies}.',
+  'legal.taxLedger.each.off': 'السجل متوقف لهذه الكيانات، ويبقى ما سُجِّل مستحقاً: {companies}.',
+  'legal.taxLedger.each.oneByOne':
+      'المدفوعات والمطالبات وكلفة التأخير المحتملة تُقرأ لشركة واحدة في كل مرة.',
   'legal.taxLedger.event.title': 'ما غيّر المستحق دون سداد',
   'legal.taxLedger.event.note': 'لا يزول الالتزام إلا بسداده، أو بتسجيل ما أنهاه هنا مع مستنده.',
   'legal.taxLedger.event.none': 'لا يوجد ربط أو غرامة أو عكس أو إلغاء مسجَّل عن هذه الفترة.',
@@ -16720,6 +16812,7 @@ const Map<String, String> _ar = {
   'legal.taxRegister.begins': 'ابتداءً من {on}.',
   'legal.taxRegister.between': 'من {from} إلى {until}.',
   'legal.taxRegister.unchecked': 'لم يطابقه أحد بشهادته بعد.',
+  'legal.taxRegister.uncheckedCount': 'لم تُراجع',
   'legal.taxRegister.asAGroup': 'يُقدَّم الإقرار عن المجموعة.',
   'legal.taxRegister.evidence.borne_out': 'يحمل أودو الرقم نفسه.',
   'legal.taxRegister.evidence.another_number_is_held': 'يحمل أودو رقماً آخر لهذه الدولة.',
@@ -16732,6 +16825,8 @@ const Map<String, String> _ar = {
   'legal.taxRegister.findings.none': 'لا شيء من المسجَّل يخالف أودو.',
   'legal.taxRegister.findings.withheld':
       'تتطلب المقارنة بأودو صلاحية الاطلاع على الضريبة المسجَّلة.',
+  'legal.taxRegister.findings.oneByOne':
+      'تُقارن كل شركة بدفاترها في أودو. اختر شركة واحدة أعلاه لترى ما لا يتطابق.',
   'legal.taxRegister.findings.partial':
       'بعض الشركات خلف هذا الكيان خارج صلاحيتك، فالمقارنة غير مكتملة.',
   'legal.taxRegister.findings.unsaid':
@@ -19353,6 +19448,7 @@ const Map<String, String> _ar = {
   // What has gone wrong or may, what it could cost, and what is being done about it.
   'legal.risk.title': 'المخاطر والغرامات',
   'legal.risk.record': 'تسجيل مخاطرة',
+  'legal.risk.oneByOne': 'كلفة المخاطر المحتملة ومواضع شدتها وتوقعها تُقرأ لشركة واحدة في كل مرة. اختر الشركة أعلاه، أو افتحها من سطرها.',
   'legal.risk.notHere': 'هذه المخاطرة ليست هنا',
   'legal.risk.notHereBody': 'قد تخصّ كياناً قانونياً آخر، أو شركة لا يمكنك فتحها.',
   'legal.risk.found': 'تاريخ الاكتشاف',
@@ -25162,6 +25258,8 @@ const Map<String, String> _ar = {
   'legal.filing.stage': 'وضعه الآن',
   'legal.filing.anyStage': 'كل المراحل',
   'legal.filing.register': 'كل الإقرارات',
+  'legal.filing.toHandIn': 'بانتظار التقديم',
+  'legal.filing.onRecord': 'المسجَّل',
   'legal.filing.versionOf': 'الإصدار {n}',
   'legal.filing.none': 'لم يُفتح أي إقرار لهذا الكيان بعد. افتح إقراراً لترى ما الذي ينقصه.',
   'legal.filing.noneLike': 'لا إقرار في هذه المرحلة الآن.',

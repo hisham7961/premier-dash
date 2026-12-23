@@ -15,10 +15,13 @@ import 'paper_words.dart';
 /// One paper of a list: what it is, when it ends, whether its file was read, and how much of it
 /// still waits for somebody. It says what sets this paper apart and not what is true of most.
 class PaperRow extends StatelessWidget {
-  const PaperRow(this.row, {super.key, required this.words, required this.onTap});
+  const PaperRow(this.row, {super.key, required this.words, required this.onTap, this.company});
 
   final Json row;
   final PaperWords words;
+
+  /// Whose it is, in a list of several companies.
+  final String? company;
 
   /// Null for one this reader may not open.
   final VoidCallback? onTap;
@@ -37,6 +40,7 @@ class PaperRow extends StatelessWidget {
             inLanguage(strings, row['reason'], row['reason_ar']) ?? '',
             style: theme.textTheme.bodyMedium,
           ),
+          if (company case final whose?) WhoseLine(whose),
         ],
       );
     }
@@ -58,6 +62,7 @@ class PaperRow extends StatelessWidget {
           title == null ? strings('legal.document.nameWithheld') : isolated(title),
           style: theme.textTheme.titleMedium?.copyWith(color: title == null ? colors.muted : null),
         ),
+        if (company case final whose?) WhoseLine(whose),
         ProseText(words.kindOf(strings, row), style: small),
         for (final line in about) Text(line, style: small),
         if (places.isNotEmpty)
