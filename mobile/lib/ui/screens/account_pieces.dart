@@ -11,6 +11,7 @@ import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../theme/app_theme.dart';
 import '../widgets/choice_menu.dart';
+import '../widgets/metrics.dart' show Notice;
 import '../widgets/primitives.dart';
 import 'legal/act_sheet.dart';
 import 'legal/compliance_pieces.dart' show Folded;
@@ -135,6 +136,147 @@ class AccountHealthNote extends StatelessWidget {
         if (health.lastError case final words? when evidence && words.isNotEmpty)
           Text('${strings('odoo.diagnosis.said')}: ${isolated(words)}', style: muted),
       ],
+    );
+  }
+}
+
+/// How an account talks to its Odoo, which version that is, and what each protocol said when the server
+/// was asked.
+///
+/// What it speaks, what its server says and what somebody entered are drawn apart, because the state
+/// worth seeing is the three of them disagreeing. Choosing is done on the web: it decides how this
+/// installation talks to somebody else's books, and costs the password again.
+class ProtocolCard extends StatelessWidget {
+  const ProtocolCard(this.account, {super.key});
+
+  final OdooAccount account;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: colors.muted);
+
+    String say(String key) => strings('odoo.protocol.$key');
+    String nameOf(Object? protocol) => strings.or('odoo.protocol.name.$protocol', '$protocol');
+
+    String inWords(String problem) {
+      final [key, first, second, ...] = [...problem.split(':'), '', ''];
+      final sentence = 'odoo.protocol.problem.$key';
+
+      return strings.or(sentence, '').isEmpty
+          ? problem
+          : strings(sentence, {
+              'protocol': nameOf(first),
+              'series': second,
+              'typed': first,
+              'said': second,
+            });
+    }
+
+    final facts = <(String, String)>[
+      ('speaking', nameOf(account.protocol ?? 'json2')),
+      ('mode', say('choice.${account.protocolMode == 'manual' ? 'manual' : 'automatic'}')),
+      (
+        'detectedProtocol',
+        switch (account.detectedProtocol) {
+          final answered? => nameOf(answered),
+          null => say(account.protocolAskedAt == null ? 'neverProbed' : 'noneAnswered'),
+        },
+      ),
+      ('detectedSeries', account.series ?? say('versionNotSaid')),
+      ('configuredSeries', account.configuredSeries ?? say('noneEntered')),
+      if (account.editionSaid case final edition?)
+        ('editionSaid', strings.or('odoo.protocol.editionName.$edition', edition)),
+      if (account.authLogin case final login? when login.isNotEmpty) ('login', login),
+    ];
+
+    return SectionCard(
+      title: say('title'),
+      subtitle: say('hint'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (account.protocolProblems.isNotEmpty) ...[
+            Notice(
+              tone: colors.warning,
+              icon: Icons.info_outline_rounded,
+              title: say('warning'),
+              body: {for (final problem in account.protocolProblems) inWords(problem)}.join('\n'),
+            ),
+            const SizedBox(height: 12),
+          ],
+          for (final (label, value) in facts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(say(label), style: muted),
+                  // Isolated: a protocol name is Latin and a version is a number, and both sit inside
+                  // an Arabic card. Without this the hyphen in `JSON-2` and the dot in `19.0` jump to
+                  // the wrong end of the line.
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        value,
+                        style: text.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (saidBoth(strings, account.serverSays) case final words when words.isNotEmpty)
+            ProseText(words, style: muted),
+          if (account.protocolAskedAt case final at? when account.protocolAnswers.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            ProseText(
+              strings('odoo.protocol.answered', {
+                'when': isolated(formatsOf(context).dateTime(at)),
+              }),
+              style: text.titleSmall,
+            ),
+            for (final answer in account.protocolAnswers)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 2,
+                  children: [
+                    FigureRow(
+                      start: Text(
+                        nameOf(answer['protocol']),
+                        style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      end: StatusChip(
+                        strings.or('odoo.protocol.state.${answer['state']}', '${answer['state']}'),
+                        tone: switch (answer['state']) {
+                          'answers' => colors.positive,
+                          'refuses' => colors.negative,
+                          'not_asked' => colors.warning,
+                          _ => colors.muted,
+                        },
+                      ),
+                    ),
+                    for (final words in [answer['says'], answer['fix']])
+                      if (saidBoth(strings, words) case final said when said.isNotEmpty)
+                        ProseText(said, style: muted),
+                  ],
+                ),
+              ),
+          ],
+          const SizedBox(height: 12),
+          ProseText(say('changeOnTheWeb'), style: muted),
+        ],
+      ),
     );
   }
 }

@@ -13401,37 +13401,47 @@ export default {
             testConnection: 'Test the connection',
             testConfirm: 'Send a live, read-only test request to Odoo now?',
             capabilities: 'Readable models',
-            /*
-             * P2: which protocol and which Odoo version this account speaks.
-             *
-             * The owner reported that this screen offers no way to choose either. Three facts are
-             * named separately — what the account speaks, what the server said and what the owner
-             * pinned — because the state worth seeing is the three disagreeing.
-             */
+            // Which protocol and which version of Odoo an account speaks. What it speaks, what its server says
+            // and what somebody entered are named apart, because the three may disagree.
             protocol: {
                 title: 'Protocol and version',
-                hint: 'How this platform talks to this Odoo, and which version it is talking to. Detected automatically unless you pin it. JSON-2 needs Odoo 19 or later; JSON-RPC and XML-RPC work on every version and authenticate with a database name and a login as well as the key.',
+                hint: 'How this account talks to its Odoo, and which version that is. Every account begins with JSON-2, which Odoo has from version 19. Older versions are read over JSON-RPC or XML-RPC, which sign in with a login and the name of the database besides the key.',
                 speaking: 'Speaking now',
                 detectedProtocol: 'Protocol the server answered',
-                detectedSeries: 'Version the server reported',
-                configuredSeries: 'Version you pinned',
+                detectedSeries: 'Version the server says',
+                configuredSeries: 'Version entered here',
+                editionSaid: 'Edition the server says',
                 neverProbed: 'Not asked yet',
+                noneAnswered: 'None let this account in',
+                versionNotSaid: 'Not known',
+                noneEntered: 'None',
                 followsTheServer: 'Follow the server',
                 notSaid: 'Not said',
-                mode: 'Chosen by',
-                automatic: 'Detection',
-                manual: 'You',
+                mode: 'Choice of protocol',
+                choice: {
+                    automatic: 'Automatic',
+                    manual: 'By hand',
+                },
                 protocol: 'Protocol',
                 series: 'Odoo version',
                 hosting: 'Hosting',
                 edition: 'Edition',
                 login: 'Odoo login',
-                loginHint: 'The user JSON-RPC and XML-RPC authenticate as. Not a secret — it appears in Odoo\'s own audit trail — and it is not the API key.',
-                detect: 'Ask the server',
-                retestHint: 'Changing the protocol clears what was verified over the old one, so the account reads degraded until you test it again. Nothing else is touched: the key, the companies and everything already read stay exactly as they are.',
-                retestNeeded: 'Saved. Test the connection again: what was verified was verified over the old protocol.',
-                switchedTo: 'The server answered {protocol}, so this account now speaks it.',
-                warning: 'Worth knowing about this pairing',
+                loginHint: 'The login of the user the key belongs to. Odoo 18.0 and older need it, and so does whoever chooses JSON-RPC or XML-RPC. JSON-2 does without it. It is not secret, and it is not the API key.',
+                detect: 'Ask the server what it answers',
+                retestHint: 'After a change of protocol the account has to be tested again before it counts as healthy. The key, the companies and everything read so far stay as they are.',
+                retestNeeded: 'Saved. Test the connection again, because the last test was made over the other protocol.',
+                switchedTo: 'The server answered {protocol}, and this account is now read over it. Test the connection again.',
+                answersIn: 'The server answers {protocol}.',
+                noneLetIn: 'No protocol let this account in. What each of them said is under Protocol and version.',
+                warning: 'Worth knowing about this choice',
+                answered: 'What each protocol said on {when}',
+                state: {
+                    answers: 'Answers',
+                    refuses: 'Refused',
+                    not_asked: 'Not asked',
+                    not_there: 'Not there',
+                },
                 name: {
                     json2: 'JSON-2',
                     jsonrpc: 'JSON-RPC',
@@ -13448,8 +13458,9 @@ export default {
                     community: 'Community',
                 },
                 problem: {
-                    the_endpoint_does_not_exist_in_this_series: '{protocol} does not exist in Odoo {series}. Every call would answer 404.',
+                    the_endpoint_does_not_exist_in_this_series: '{protocol} does not exist in Odoo {series}. Every read would fail.',
                     this_pairing_is_not_one_this_platform_has_been_tested_against: 'This platform has not been tested against {protocol} on Odoo {series}. It may well work; nobody here has proved it does.',
+                    the_version_typed_is_not_the_one_the_server_says: 'Version {typed} is entered here, and the server says it is {said}. The server\'s own word counts. Correct the entry, or make sure that this is the server you mean.',
                     'unknown': 'That protocol is not one this platform speaks.',
                     'missing': 'That protocol needs a database name and an Odoo login as well as the key.',
                 },
@@ -13473,6 +13484,9 @@ export default {
                     switchOn: 'Switch this account on',
                     companies: 'Open the companies',
                     synchronise: 'Open synchronisation',
+                    login: 'Give the login',
+                    database: 'Enter the database name',
+                    protocol: 'Open Protocol and version',
                 },
                 rights: {
                     may_change: 'This user may change',
