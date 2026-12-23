@@ -226,10 +226,13 @@ final class ComparedTextsTest extends TestCase
         $text = $this->forgetTheComparisonOf($rule);
         $listed = fn (): array => $this->actingAs($this->ruleCurator())->getJson('/api/v1/legal/sources/uncompared')->assertOk()->json();
         $work = static fn () => Task::query()->withoutGlobalScope(TaskScope::class)->where('kind', Task::RULE_REVIEW)->orderBy('id')->get();
+        $inThePlace = fn (): int => collect($this->actingAs($this->ruleCurator())->getJson('/api/v1/legal/sources/coverage')->assertOk()->json('data'))
+            ->firstWhere('jurisdiction.id', $this->place->id)['rules_on_uncompared_texts'];
 
         $governs = app(RulesInForce::class)->governingOn((int) $this->place->id, '2026-12-20', [RuleOutcome::RATE])['governing'];
         self::assertSame([(int) $rule->id], array_map(static fn (array $one): int => (int) $one[1]->id, $governs), 'nothing is switched off');
         self::assertSame(1, $listed()['meta']['rules']);
+        self::assertSame(1, $inThePlace());
         self::assertSame([(int) $text->id, (int) $rule->id, 'unverified'], [
             $listed()['data'][0]['id'], $listed()['data'][0]['rules'][0]['version_id'], $listed()['data'][0]['verification']['code'],
         ]);
@@ -243,6 +246,7 @@ final class ComparedTextsTest extends TestCase
         $this->compare($text, ['outcome' => 'same'])->assertCreated();
 
         self::assertSame(['data' => [], 'meta' => ['rules' => 0]], $listed());
+        self::assertSame(0, $inThePlace());
         self::assertSame([Task::DONE], $work()->pluck('state')->all());
         self::assertSame(LegalRuleVersion::ACTIVE, $rule->refresh()->status);
     }
