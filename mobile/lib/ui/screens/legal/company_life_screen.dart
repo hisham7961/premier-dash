@@ -14,6 +14,7 @@ import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'company_changes.dart';
 import 'company_forms.dart';
 import 'company_life_acts.dart';
 import 'company_pieces.dart';
@@ -103,6 +104,8 @@ class CompanyLifeScreen extends StatelessWidget {
               ],
             ),
           _Timeline(desk, read.timeline, onWritten: written),
+          // What was corrected is the company's own business, and is not shown to who advises it.
+          if (!desk.auth.fromOutside) ChangesPanel(desk, onWritten: written),
           if (!isPlanned) _Passed(forms, read.passed, onWritten: written),
           for (final one in cases)
             if (one['state'] != 'open')
@@ -420,6 +423,7 @@ class _TimelineState extends State<_Timeline> {
   Widget _event(BuildContext context, Json event) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
+    final formats = formatsOf(context);
     final about = mapOf(event['about']);
     final act = about['type'] == 'act' ? about['id'] : event['act_id'];
     final withheld = event['masked'] == true || event['withheld'] == true;
@@ -427,6 +431,25 @@ class _TimelineState extends State<_Timeline> {
         ? strings('legal.shared.withheld')
         : inLanguage(strings, event['title'], event['title_ar']);
     final over = const {'withdrawn', 'superseded'}.contains(event['record_state']);
+
+    // A particular that was changed opens on what it says now and what it said before.
+    if (mapOrNull(event['change']) case final change?) {
+      final row = changeRow(strings, change);
+
+      return RecordFold(
+        RecordRow(
+          record: change,
+          name: nameOf(strings, event) ?? '',
+          aside: dayIn(strings, event['on']),
+          standing: row.standing,
+          about: formats.list([
+            for (final field in rowsOf(event['fields'])) isolated(nameOf(strings, field) ?? ''),
+          ]),
+          lines: row.lines,
+        ),
+        acts: waysFrom(context, widget.desk, change, onWritten: widget.onWritten),
+      );
+    }
 
     return PanelRow(
       onTap: act == null

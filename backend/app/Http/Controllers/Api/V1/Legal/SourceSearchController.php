@@ -28,7 +28,7 @@ final class SourceSearchController extends Controller
 {
     public function index(Request $request, Jurisdiction $jurisdiction, SearchShown $shown): JsonResponse
     {
-        $asked = $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'between:1,50']]);
+        $asked = $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'between:1,200']]);
         /** @var User $reader */
         $reader = $request->user();
         $page = LegalSourceSearch::query()->with(['finds:id,legal_source_search_id,state', 'asker:id,name'])

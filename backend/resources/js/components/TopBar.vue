@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
+import { useNamedPages } from '../composables/useNamedPages.js';
 import { useI18n, LOCALES } from '../i18n/index.js';
 import SearchBox from './SearchBox.vue';
 import StatusChip from './StatusChip.vue';
@@ -12,6 +13,7 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const router = useRouter();
 const { t, locale, setLocale } = useI18n();
+const { everywhere } = useNamedPages();
 
 const menuOpen = ref(false);
 
@@ -44,7 +46,7 @@ async function signOut() {
         </button>
 
         <!-- It looks through the whole of the business, which nobody from outside is answered for. -->
-        <SearchBox v-if="!auth.isFromOutside" />
+        <SearchBox v-if="!auth.isFromOutside" :pages="everywhere" />
 
         <div class="top__spacer" :class="{ 'top__spacer--alone': auth.isFromOutside }" />
 

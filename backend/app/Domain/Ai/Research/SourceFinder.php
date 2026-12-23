@@ -29,7 +29,7 @@ use App\Models\User;
  */
 final class SourceFinder implements FindsOfficialPages
 {
-    /** How often the model may search for one question, and what a budget holds for. */
+    /** Searches a budget is asked to hold for one question. How many are made is the provider's to say, and what they cost comes back. */
     public const SEARCHES = 5;
 
     private const TOKENS_BACK = 3_000;

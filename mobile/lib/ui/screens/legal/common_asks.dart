@@ -9,6 +9,7 @@ import '../../../data/legal_choices.dart';
 import '../../../data/repositories.dart' show LegalRepository;
 import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -44,6 +45,9 @@ Json heldBy(Json body) {
       if (name != 'holder') name: value,
   };
 }
+
+/// Which kind of paper is asked for. It is no part of what a form sends: see [Asking.proof].
+const keptAs = 'kept_as';
 
 class Asking {
   Asking(BuildContext context, AuthController auth)
@@ -136,6 +140,80 @@ class Asking {
                 ),
           ],
   );
+
+  /// A letter on record with this entity. One whose words this reader may not see is not offered.
+  FormAsk letter(int entity, {String name = 'correspondence_id', bool required = false}) => pickAsk(
+    name,
+    strings('legal.shared.letter'),
+    required: required,
+    hint: strings('legal.shared.letterHint'),
+    search: (words) async => words.length < 2
+        ? const []
+        : [
+            for (final row in await choices.letters(entity, words))
+              if (row['withheld'] != true && subjectOf(strings, row) != null)
+                (
+                  '${row['id']}',
+                  subjectOf(strings, row)!,
+                  _dayOf(row['issued_on'] ?? row['received_on']),
+                ),
+          ],
+  );
+
+  /// The paper behind an act: one in the archive, a letter, or one that is not on file here yet and
+  /// goes by its name. A form that asks for it opens with [keptAs] as the first of [kinds].
+  List<FormAsk> proof(
+    int entity,
+    Json answers, {
+    String? label,
+    List<String> kinds = const ['document', 'letter', 'named'],
+  }) => [
+    FormAsk.choice(
+      keptAs,
+      strings('legal.shared.proof.where'),
+      named(kinds, 'legal.shared.proof.kept'),
+      required: true,
+    ),
+    switch (answers[keptAs]) {
+      'letter' => letter(entity, required: true),
+      'named' => FormAsk.words(
+        'paper',
+        strings('legal.shared.proof.name'),
+        hint: strings('legal.shared.proof.nameHint'),
+        required: true,
+      ),
+      _ => paper(
+        entity,
+        name: 'document_id',
+        label: label ?? strings('legal.shared.proof.paper'),
+        hint: strings('legal.shared.proof.search'),
+        required: true,
+      ),
+    },
+  ];
+
+  /// A duty of this entity, by what it is called. The same one falls due again and again, so each says
+  /// for when.
+  FormAsk duty(int entity, {String name = 'legal_obligation_id', String? label, String? hint}) =>
+      pickAsk(
+        name,
+        label ?? strings('legal.shared.duty'),
+        hint: hint ?? strings('legal.shared.dutyHint'),
+        search: (words) async => words.length < 2
+            ? const []
+            : [
+                for (final row in await choices.duties(entity, words))
+                  (
+                    '${row['id']}',
+                    saidOf(strings, row['title']) ?? '${row['id']}',
+                    row['period_start'] != null && row['period_end'] != null
+                        ? formats.range('${row['period_start']}', '${row['period_end']}')
+                        : _dayOf(row['due_on']),
+                  ),
+              ],
+      );
+
+  String? _dayOf(Object? on) => on == null ? null : formats.date('$on');
 
   /// A paper already named, as [paper] holds it.
   Choice? paperHeld(Object? raw) => switch (mapOrNull(raw)) {

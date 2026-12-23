@@ -84,6 +84,47 @@ export const LEGAL_MODULES = [
 ];
 
 /**
+ * The pages behind the first one of a part, by what its tabs call them, and by a second name where
+ * the tab says it in fewer words than anybody would look for. The search finds them by both. What
+ * each asks for stands with its route.
+ */
+export const PAGES_WITHIN = {
+    '/legal/discovery/duties': ['legal.applies.oneTitle'],
+    '/legal/tax-position/reconciliation': ['legal.trail.reconciliation', 'legal.taxWork.tabs.compare'],
+    '/legal/tax-position/workings': ['legal.trail.workings', 'legal.taxWork.tabs.working'],
+    '/legal/tax-position/alternatives': ['legal.taxWork.tabs.alternatives'],
+    '/legal/other-taxes/withholding': ['legal.taxWork.tabs.withholding'],
+    '/legal/tax-ledger/credits': ['legal.taxLedger.tabs.credits'],
+    '/legal/tax-ledger/provisions': ['legal.taxLedger.tabs.provisions'],
+    '/legal/tax-ledger/results': ['legal.taxLedger.tabs.results'],
+    '/legal/tax-registrations/standing': ['legal.trail.taxStanding', 'legal.taxRegister.tabs.standing'],
+    '/legal/tax-registrations/matters': ['legal.taxRegister.tabs.matters'],
+    '/legal/filings/reports': ['legal.filing.tabs.reports'],
+    '/legal/filings/adjustments': ['legal.filing.tabs.adjustments'],
+    '/legal/filings/forms': ['legal.filing.tabs.forms'],
+    '/legal/filings/taxonomies': ['legal.filing.tabs.taxonomies'],
+    '/legal/filings/connections': ['legal.filing.tabs.connections'],
+    '/legal/closing/people': ['legal.closing.tabs.people'],
+    '/legal/industries/coverage': ['legal.industries.tabs.coverage'],
+    '/legal/products/recalls': ['legal.products.tabs.recalls'],
+    '/legal/products/reports': ['legal.products.tabs.reports'],
+    '/legal/products/parties': ['legal.products.tabs.parties'],
+    '/legal/cross-border/classifications': ['legal.trail.supplyKinds', 'legal.crossBorder.tabs.kinds'],
+    '/legal/cross-border/by-country': ['legal.crossBorder.tabs.dealings'],
+    '/legal/cross-border/presence': ['legal.crossBorder.tabs.presence'],
+    '/legal/cross-border/related-parties': ['legal.crossBorder.tabs.parties'],
+    '/legal/cross-border/agreements': ['legal.crossBorder.tabs.agreements'],
+    '/legal/cross-border/transfer-pricing': ['legal.crossBorder.tabs.pricing'],
+    '/legal/cross-border/treaties': ['legal.crossBorder.tabs.treaties'],
+    '/legal/cross-border/entities': ['legal.crossBorder.tabs.entities'],
+    '/legal/inbox/everybody': ['legal.everybody.title'],
+    '/legal/approvals/outside': ['legal.trail.outside', 'legal.outside.tabs.outside'],
+    '/legal/advisors/engagements': ['legal.adviser.tabs.engagements'],
+    '/legal/workspace/reviews': ['legal.workspace.reviews.title', 'legal.workspace.tabs.reviews'],
+    '/legal/workspace/history': ['legal.workspace.tabs.history', 'legal.trail.legalHistory'],
+};
+
+/**
  * The parts that need nothing from outside. The others say at the foot of their page what they do.
  * `CapabilityRegisterTest` holds this to the server's list.
  */
@@ -126,3 +167,10 @@ export function legalNavigation(can, path, off = [], resting = [], offered = () 
         })
         .filter((group) => group.pages.length > 0);
 }
+
+/**
+ * Where the one entry of the main menu leads: the overview, or for somebody who may not open that the
+ * first page of the center they may, as the tax settings are for whoever keeps those and nothing else
+ * of it. Null for whoever may open none.
+ */
+export const wayIntoTheCenter = (can, off = [], resting = []) => legalNavigation(can, '/legal', off, resting)[0]?.to ?? null;

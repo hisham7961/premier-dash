@@ -118,6 +118,22 @@ final class SearchOfEveryRecordTest extends TestCase
         }
     }
 
+    /** An area is a page, found by its name before any record, and one with a permission of its own by whoever holds it. */
+    #[Test]
+    public function an_area_is_found_by_either_of_its_names_by_whoever_may_open_it(): void
+    {
+        $named = fn (User $reader, string $words): array => array_column($this->look($reader, $words)['data']['pages'], 'to');
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [$this->first->id]);
+        $permits = '/legal/controls/licences_permits';
+        $screening = '/legal/controls/sanctions_screening';
+
+        self::assertContains($permits, $named($reader, 'licences and'));
+        self::assertContains($permits, $named($reader, 'الرخص'));
+        self::assertSame([], $named($reader, 'sanctions scr'));
+        self::assertSame([$screening], $named($this->userWithEverything([$this->first->id]), 'sanctions scr'));
+        self::assertSame([], $named($this->userWith([Permissions::SALES_VIEW], [$this->first->id]), 'licences and'), 'somebody without the legal centre');
+    }
+
     /** Within a kind that is open, the words that cost more are left out of the hits and of the count. */
     #[Test]
     public function words_that_cost_more_are_not_found_within_a_kind_that_is_open(): void
@@ -322,6 +338,8 @@ final class SearchOfEveryRecordTest extends TestCase
         $treaty = $made('tax_treaties', $named + ['code' => 'XF-XG']);
         DB::table('tax_treaty_parties')->insert([['tax_treaty_id' => $treaty, 'jurisdiction_id' => $place->id], ['tax_treaty_id' => $treaty, 'jurisdiction_id' => $this->nowhere()->id]]);
 
+        $formId = $made('legal_form_definitions', $form + ['code' => 'XF-1', 'fields' => '[]']);
+
         return [
             'legal_place' => (int) $place->id,
             'legal_pack' => $pack,
@@ -329,7 +347,8 @@ final class SearchOfEveryRecordTest extends TestCase
             'legal_source' => $source,
             'legal_source_change' => $made('legal_source_changes', ['legal_source_id' => $source, 'detected_at' => now(), 'found_by' => 'typed', 'before_text_id' => $text('1'), 'after_text_id' => $text('2'), 'after_digest' => str_repeat('a', 64), 'comparison' => '{}']),
             'legal_treaty' => $treaty,
-            'legal_form' => $made('legal_form_definitions', $form + ['code' => 'XF-1', 'fields' => '[]']),
+            'legal_form' => $formId,
+            'legal_layout' => $made('legal_form_layouts', $form + ['form_definition_id' => $formId, 'code' => 'XF-L', 'kind' => 'fixed', 'settings' => '{}', 'places' => '[]']),
             'legal_taxonomy' => $made('legal_taxonomies', $form + ['code' => 'XF-T', 'entry_point' => 'https://example.test/entry']),
         ];
     }
