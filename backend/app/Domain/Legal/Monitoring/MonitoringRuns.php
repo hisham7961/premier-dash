@@ -13,7 +13,7 @@ use Throwable;
 /**
  * The record of a pass, and what stops the same pass from running twice.
  *
- * For a caller that was handed the entity and has lifted the scope around it: a job runs as nobody.
+ * For a caller that was handed the entity and is held to it: a job runs as nobody.
  */
 final class MonitoringRuns
 {

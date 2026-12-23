@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Jobs\EvaluateLegalObligations;
 use App\Models\LegalEntity;
 use Illuminate\Console\Command;
@@ -25,12 +24,12 @@ use Illuminate\Console\Command;
  * both have to hold: a planned entity is a company nobody has formed, and an obligation against one
  * would sit in §4's denominator making the estate look less compliant than it is.
  *
- * Runs unscoped, which is the same decision {@see ObligationEngine}
- * makes and for the same reason: a schedule has no signed-in caller, so the scope would fail closed
- * and the command would find no entities at all — and report success having done nothing. One lift
- * around the whole choice, rather than `withoutLegalEntityScope()` per query: inside the lift the
- * scope is already gone, so the per-query opt-out would read as a second boundary where there is
- * one. `LegalEntityScopeOptOutTest` holds this site to writing nothing at all.
+ * Chooses with the scope lifted, because a schedule has no signed-in caller: the scope would fail
+ * closed and the command would find no entities at all, and report success having done nothing.
+ * Each job is held to its own entity again. One lift around the whole choice, rather than
+ * `withoutLegalEntityScope()` per query: inside the lift the scope is already gone, so the per-query
+ * opt-out would read as a second boundary where there is one. `LegalEntityScopeOptOutTest` holds
+ * this site to writing nothing at all.
  */
 final class EvaluateObligations extends Command
 {

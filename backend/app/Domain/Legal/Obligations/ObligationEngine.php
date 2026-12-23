@@ -129,15 +129,16 @@ final class ObligationEngine
         $this->cause = $cause;
 
         /** @var list<int> $jurisdictionIds */
-        $jurisdictionIds = $this->context->runUnscoped(
+        $jurisdictionIds = $this->context->runOnly(
+            (int) $entity->id,
             static fn (): array => EntityJurisdictions::idsOn($entity, $date),
         );
 
         /** @var list<Happening> $happened */
-        $happened = $this->context->runUnscoped(fn (): array => $this->happenings->of($entity, $asOf));
+        $happened = $this->context->runOnly((int) $entity->id, fn (): array => $this->happenings->of($entity, $asOf));
 
         /** @var array<int, list<string>> $markets */
-        $markets = $this->context->runUnscoped(function () use ($entity, $asOf, $jurisdictionIds, $happened): array {
+        $markets = $this->context->runOnly((int) $entity->id, function () use ($entity, $asOf, $jurisdictionIds, $happened): array {
             $reached = $this->records->reach($entity, $asOf);
 
             foreach (Happenings::reach($happened) as $id => $kinds) {
@@ -182,13 +183,11 @@ final class ObligationEngine
             'obligations' => [],
         ];
 
-        // The scheduled evaluation {@see LegalEntityContext::runUnscoped} was written for. A nightly
-        // scan has no signed-in caller, so the scope would fail closed and the engine would decide
-        // that every entity owes nothing — the exact false clean bill §4 forbids. The lift is
-        // bounded to this walk and restored even on a throw, the entity was handed in by the caller
-        // rather than discovered here, and every obligation written carries its `legal_entity_id`,
-        // so each later read of one goes through the scope as normal.
-        $this->context->runUnscoped(function () use ($entity, $jurisdictionIds, $markets, $happened, $date, $asOf, &$summary): void {
+        // A nightly scan has no signed-in caller, so the reader's scope would fail closed and the
+        // engine would decide that every entity owes nothing, the false clean bill §4 forbids. It is
+        // narrowed to the one entity that was handed in and never lifted: a query in here that forgot
+        // to name the entity would still read no other's records.
+        $this->context->runOnly((int) $entity->id, function () use ($entity, $jurisdictionIds, $markets, $happened, $date, $asOf, &$summary): void {
             foreach ([...$jurisdictionIds, ...array_keys($markets)] as $jurisdictionId) {
                 $jurisdiction = Jurisdiction::query()->find($jurisdictionId);
 
