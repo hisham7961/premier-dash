@@ -10,6 +10,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\Traded;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Status\MissingFacts;
 use PHPUnit\Framework\Attributes\Test;
@@ -172,9 +173,11 @@ final class DerivedFigureCoverageTest extends TestCase
     #[Test]
     public function whatever_keeps_a_dealing_uncertain_says_whose_move_it_is(): void
     {
-        $codes = array_values(array_filter((new ReflectionClass(Dealings::class))->getConstants(), is_string(...)));
+        foreach ([Dealings::class, Traded::class] as $reads) {
+            $codes = array_values(array_filter((new ReflectionClass($reads))->getConstants(), is_string(...)));
 
-        self::assertNotSame([], $codes);
-        self::assertSame([], array_values(array_diff($codes, array_keys(MissingFacts::GAPS))));
+            self::assertNotSame([], $codes, $reads);
+            self::assertSame([], array_values(array_diff($codes, array_keys(MissingFacts::GAPS))), $reads);
+        }
     }
 }
