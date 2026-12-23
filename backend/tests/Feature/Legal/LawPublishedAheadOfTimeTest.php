@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Ai\Tools\Definitions\LegalLawTool;
 use App\Domain\Ai\Tools\Definitions\LegalObligationsTool;
 use App\Domain\Ai\Tools\Definitions\LegalStandingTool;
 use App\Domain\Ai\Tools\ToolContext;
@@ -141,6 +142,29 @@ final class LawPublishedAheadOfTimeTest extends TestCase
 
         self::assertSame([['375000', (int) $now->id, '2026.01']], $this->limitsOn('2026-12-31'));
         self::assertSame([['500000', (int) $next->id, '2026.12']], $this->limitsOn('2027-01-01'));
+    }
+
+    /**
+     * A version replaced from January has no end written on it. Told by its own dates, this year's
+     * limit would read as the limit from then on, on the last day it is the law.
+     */
+    #[Test]
+    public function the_law_is_told_with_the_day_it_ends(): void
+    {
+        $now = $this->limit('375000');
+        $this->supersedeApprovedRule($now, self::limitOf('500000'), effectiveFrom: '2027-01-01');
+        self::assertNull($now->fresh()?->effective_to);
+
+        foreach ([
+            ['2026-12-31', '2026-01-01 – 2026-12-31', '2026-12-31'],
+            ['2027-01-01', '2027-01-01 onwards', null],
+        ] as [$day, $inForce, $until]) {
+            $law = $this->asked('legal_law', ['place' => 'AE', 'as_of' => $day]);
+
+            self::assertSame($inForce, $law['rows'][0]['group']['in_force']);
+            self::assertSame($until, $law['findings']['the_law'][0]['in_force_to']);
+            self::assertSame($until, $law['disclosure']['source_version']['in_force_to']);
+        }
     }
 
     /**
@@ -370,7 +394,7 @@ final class LawPublishedAheadOfTimeTest extends TestCase
         app(CompanyContext::class)->resolve($owner, null);
         app(LegalEntityContext::class)->resolve($owner);
 
-        $registry = new ToolRegistry([app(LegalStandingTool::class), app(LegalObligationsTool::class)]);
+        $registry = new ToolRegistry([app(LegalStandingTool::class), app(LegalObligationsTool::class), app(LegalLawTool::class)]);
 
         return $registry->invoke($tool, $arguments, new ToolContext($owner, app(CompanyContext::class), 'en'))->payload();
     }
