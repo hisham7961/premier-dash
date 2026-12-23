@@ -2182,7 +2182,7 @@ export default {
                 note: 'The period is not approved before these are answered. That is done on the page of the adviser\'s engagement.',
                 none: 'An adviser waits for an answer that this period may need as well.',
                 untitled: 'A request of {name}',
-                withheld: 'What it says is shown to whoever may see who is named in the legal centre.',
+                withheld: 'You may not read what was asked for.',
                 add: 'Add what an adviser asked for',
                 addBody: 'The period then waits for the answer, which the adviser gets as before.',
                 which: 'What was asked for',
@@ -7879,7 +7879,7 @@ export default {
             withSomebodyGone: 'With {name}, whose account is closed',
             none: 'There is no work to do',
             noneBody: 'Work given to anybody about the companies you may open is listed here, and so is work nobody has yet.',
-            latestOnly: 'The latest {n} are listed. Older work is on the page of what it was about.',
+            latestOnly: 'Only the latest {n} were looked through. Narrow the list by company, person or kind to find older work.',
         },
         inbox: {
             title: 'My work',

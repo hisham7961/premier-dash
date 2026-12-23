@@ -774,8 +774,7 @@ const Map<String, String> _en = {
   'legal.everybody.withSomebodyGone': 'With {name}, whose account is closed',
   'legal.everybody.none': 'There is no work to do',
   'legal.everybody.noneBody': 'Work given to anybody about the companies you may open is listed here, and so is work nobody has yet.',
-  'legal.everybody.latestOnly':
-      'The latest {n} are listed. Older work is on the page of what it was about.',
+  'legal.everybody.latestOnly': 'Only the latest {n} were looked through. Narrow the list by company, person or kind to find older work.',
   'legal.handOver.act': 'Give to somebody else',
   'legal.handOver.title': 'Who does this work?',
   'legal.handOver.body': 'It goes on their list of work.',
@@ -12631,8 +12630,7 @@ const Map<String, String> _en = {
   'legal.closing.advice.note': 'The period is not approved before these are answered. That is done on the page of the adviser\'s engagement.',
   'legal.closing.advice.none': 'An adviser waits for an answer that this period may need as well.',
   'legal.closing.advice.untitled': 'A request of {name}',
-  'legal.closing.advice.withheld':
-      'What it says is shown to whoever may see who is named in the legal centre.',
+  'legal.closing.advice.withheld': 'You may not read what was asked for.',
   'legal.closing.advice.add': 'Add what an adviser asked for',
   'legal.closing.advice.addBody':
       'The period then waits for the answer, which the adviser gets as before.',
@@ -14382,7 +14380,8 @@ const Map<String, String> _ar = {
   'legal.everybody.none': 'لا توجد أعمال مطلوبة',
   'legal.everybody.noneBody':
       'يُعرض هنا ما أُسند إلى أي شخص من أعمال الشركات التي يمكنك فتحها، وما لم يتولَّه أحد بعد.',
-  'legal.everybody.latestOnly': 'المعروض أحدث {n}. وما هو أقدم تجده على صفحة ما يتعلق به.',
+  'legal.everybody.latestOnly':
+      'اقتصر البحث على أحدث {n}. ضيّق القائمة بالشركة أو الشخص أو نوع العمل لتجد ما هو أقدم.',
   'legal.handOver.act': 'إسناده إلى شخص آخر',
   'legal.handOver.title': 'من يتولى هذا العمل؟',
   'legal.handOver.body': 'يظهر في قائمة أعمال من تختاره.',
@@ -26693,8 +26692,7 @@ const Map<String, String> _ar = {
       'لا تُعتمد الفترة قبل الرد على هذه الطلبات، ويكون الرد في صفحة تكليف المستشار.',
   'legal.closing.advice.none': 'ينتظر أحد المستشارين رداً قد تحتاج إليه هذه الفترة أيضاً.',
   'legal.closing.advice.untitled': 'طلب من {name}',
-  'legal.closing.advice.withheld':
-      'يظهر نص الطلب لمن يحق له الاطلاع على أسماء الأطراف في المركز القانوني.',
+  'legal.closing.advice.withheld': 'لا يحق لك الاطلاع على نص الطلب.',
   'legal.closing.advice.add': 'إضافة ما طلبه مستشار',
   'legal.closing.advice.addBody': 'تنتظر الفترة عندها الرد، ويصل الرد إلى المستشار كما كان.',
   'legal.closing.advice.which': 'ما طُلب',

@@ -164,12 +164,13 @@ is the first one with a suffix, so it cannot be raised twice, and there is no le
 was settled in the meantime is not escalated.
 
 Taking something on is not the end of it. A duty, a risk, a case, a letter, a piece of work, a
-registration and a date of a register are asked about again for as long as they are open: the morning
-after their day, once a week for a month, and every thirty days from then on (`LeadTime`). The question
-goes first to whoever has it, by the record or because they took the last one on. Where none of them can
-be told, it goes to everybody who may hear it. A question asked again is a notice of its own, so its
-silence climbs like that of any other. What ran out more than a year ago and was never told of stays in
-its register: an installation does not begin with its backlog.
+registration, a date of a register and what a closing was to get from a bank or a supplier are asked
+about again for as long as they are open: the morning after their day, once a week for a month, and
+every thirty days from then on (`LeadTime`). The question goes first to whoever has it, by the record or
+because they took the last one on. Where none of them can be told, it goes to everybody who may hear it.
+What a closing needs from outside is told to whoever asked for it. A question asked again is a notice of
+its own, so its silence climbs like that of any other. What ran out more than a year ago and was never
+told of stays in its register: an installation does not begin with its backlog.
 
 Whoever is given a duty, a task, a risk or a case, or is asked to step in, is told within the hour
 (`legal_work_given`), with the day it is wanted by. Of a risk or a case the notice says only that there

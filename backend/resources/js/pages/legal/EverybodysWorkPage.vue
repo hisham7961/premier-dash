@@ -66,7 +66,7 @@ const states = computed(() => menu('legal.everybody.stillToDo', meta.value?.stat
 const companies = computed(() => auth.companies.filter(({ id }) => selection.companies.includes(id)));
 const tuckedAway = computed(() => ['due', 'state', 'company'].filter((name) => filters.value[name] !== '').length);
 
-const cut = computed(() => (isOver.value && meta.value?.total === meta.value?.limit
+const cut = computed(() => (meta.value?.is_cut
     ? [t('legal.everybody.latestOnly', { n: formatNumber(meta.value.limit, { locale: locale.value }) })]
     : []));
 </script>
