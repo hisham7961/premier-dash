@@ -146,8 +146,8 @@ const _staysOwed = {
                 'label_ar': 'ضريبة مثال ثانية',
                 'may_stop': true,
                 'because': {
-                  'en': 'Its registration is on record as ended on 2026-06-30.',
-                  'ar': 'تسجيلها مسجَّل أنه انتهى في 2026-06-30.',
+                  'en': 'Its registration is on record as ended on 30 June 2026.',
+                  'ar': 'تسجيلها مسجَّل أنه انتهى في 30 يونيو 2026.',
                 },
               },
             ],

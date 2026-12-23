@@ -5,6 +5,9 @@
  *
  * The two are never one group of figures. The first is a record and the second is this platform's
  * arithmetic, and a reader who took one for the other would copy an estimate onto a return.
+ *
+ * An entry of a company's own books says nothing of tax. There both are one reason and no table of
+ * empty places, with the two pages where the amounts are put in from its papers.
  */
 import { computed } from 'vue';
 import ContestedRules from '../../components/legal/ContestedRules.vue';
@@ -15,6 +18,7 @@ import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MissingData from '../../components/legal/tax/MissingData.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageSection from '../../components/PageSection.vue';
 import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -26,12 +30,13 @@ import TaxReports from '../../components/legal/tax/TaxReports.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAuthStore } from '../../stores/auth.js';
-import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
+import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { countryName } from '../../lib/countries.js';
 import { formatDate, formatDateRange, formatList, formatNumber } from '../../lib/format.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
+import { isNotOnOdoo } from '../../lib/legalEntities.js';
 import { creditFigures } from '../../lib/otherTaxes.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { decimalSign, decimalsOf, formatPercent } from '../../lib/money.js';
@@ -39,6 +44,8 @@ import { decimalSign, decimalsOf, formatPercent } from '../../lib/money.js';
 const { t, tn, locale } = useI18n();
 const isFromOutside = useAuthStore().isFromOutside;
 const { period } = useFilingPeriod();
+const { entity } = useLegalEntity();
+const saysTax = computed(() => !isNotOnOdoo(entity.value));
 
 const position = useEntityResource(
     (entity, signal) => api.taxPosition(entity, { from: period.value.from, to: period.value.to }, signal),
@@ -158,18 +165,27 @@ function remarksOn(shape) {
   <LegalPage :title="t('legal.tax.title')" :subtitle="t('legal.tax.subtitle')" entity period>
     <TaxPositionTabs />
     <ResourceState :resource="position">
-      <LeadFigure :label="t('legal.tax.netLabel')" :metric="payload.figures?.tax_net">
+      <LeadFigure :label="t('legal.tax.netLabel')" :metric="saysTax ? payload.figures?.tax_net : payload.figures?.tax_collected">
+        <template v-if="!saysTax" #answer>
+          <p class="typed">{{ t('legal.tax.own.body') }}</p>
+          <p class="typed typed--ways">
+            <OpenableLink :to="{ name: 'legal.filings' }">{{ t('legal.tax.own.returns') }}</OpenableLink>
+            <OpenableLink :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink>
+          </p>
+        </template>
         <p class="scope__period">{{ filingPeriodLabel(period, t) }}</p>
-        <ul class="scope__lines figures">
+        <ul v-if="saysTax" class="scope__lines figures">
           <li v-for="line in scope" :key="line">{{ line }}</li>
         </ul>
       </LeadFigure>
 
       <ContestedRules :rules="basis.rules_ambiguous" />
 
-      <PageSection :title="t('legal.tax.whatWasRecorded')"><FigureStrip :figures="recorded" /></PageSection>
-      <PageSection :title="t('legal.tax.whatARuleSays')"><FigureStrip :figures="modelled" basis /></PageSection>
-      <PageSection v-if="credits.length > 0" :title="t('legal.otherTax.credits')"><FigureStrip :figures="credits" basis /></PageSection>
+      <template v-if="saysTax">
+        <PageSection :title="t('legal.tax.whatWasRecorded')"><FigureStrip :figures="recorded" /></PageSection>
+        <PageSection :title="t('legal.tax.whatARuleSays')"><FigureStrip :figures="modelled" basis /></PageSection>
+        <PageSection v-if="credits.length > 0" :title="t('legal.otherTax.credits')"><FigureStrip :figures="credits" basis /></PageSection>
+      </template>
 
       <PageSection v-if="inYours" :title="t('legal.tax.inYours.title', { currency: inYours.currency })" :subtitle="t('legal.tax.inYours.body', { on: formatDate(inYours.on, locale) })"><FigureStrip :figures="inYours.figures" /></PageSection>
       <MissingData :missing="payload.missing_data ?? []" />
@@ -179,7 +195,7 @@ function remarksOn(shape) {
         <RatesTable v-else :rates="rates" />
       </PageSection>
 
-      <PageSection :title="t('legal.tax.shapes')" framed>
+      <PageSection v-if="saysTax" :title="t('legal.tax.shapes')" framed>
         <StateBlock
           v-if="classification.state === 'not_permitted'"
           state="forbidden"
@@ -213,12 +229,15 @@ function remarksOn(shape) {
       <!-- They are run in the report centre, which an adviser is not let into. -->
       <TaxReports v-if="!isFromOutside" />
 
-      <ExplainNotes :notes="[meta.recorded_note, meta.base_note, meta.estimate_note, attributesRead]" />
+      <ExplainNotes v-if="saysTax" :notes="[meta.recorded_note, meta.base_note, meta.estimate_note, attributesRead]" />
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
+.typed { margin: 8px 0 0; max-width: 44rem; font-size: 14px; line-height: 1.75; color: var(--text); }
+.typed--ways { display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 600; }
+.typed--ways a { color: var(--brand-ink); }
 .scope__period {
     margin: 0 0 4px;
     font-size: 15px;

@@ -285,13 +285,13 @@ final class Inbox
      */
     private function tasks(User $reader, Builder $which): array
     {
-        $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $kept = Task::kindsWithheldFrom($reader);
         $items = [];
 
         foreach ($which->withSubjectNamed()->with(['assigner:id,name', 'assignee:id,name,is_active,deleted_at', 'completer:id,name'])->get() as $task) {
-            // Some work says who a dispute is with, or whose bill it is about. It still has to be
-            // done, so it is listed with its words withheld and not left out.
-            $withheld = in_array($task->kind, Task::NAMES_PARTIES, true) && ! $named;
+            // Some work says who a dispute is with, whose bill it is about or who was hurt. It still has
+            // to be done, so it is listed with its words withheld and not left out.
+            $withheld = in_array($task->kind, $kept, true);
             $target = $task->target_on?->toDateString();
             $statutory = $task->statutoryDueOn();
             $duty = $task->subject instanceof LegalObligation ? $task->subject : null;

@@ -62,9 +62,9 @@ const estimated = computed(() => {
     ].filter(Boolean);
 });
 
-/** Every figure of a strip withheld from this reader for one reason: the reason says it once. */
+/** Every figure of a strip missing for one reason, which is the reader's role or books that say nothing of tax: it is said once. */
 function shut(figures) {
-    const reasons = new Set(figures.map(({ metric }) => (metric?.reason === 'not_permitted' ? unavailableText(metric, t, locale.value) : null)));
+    const reasons = new Set(figures.map(({ metric }) => (['not_permitted', 'not_said_by_own_entries'].includes(metric?.reason) ? unavailableText(metric, t, locale.value) : null)));
 
     return reasons.size === 1 ? [...reasons][0] : null;
 }
@@ -110,8 +110,8 @@ function chooseForTheRegister() {
       <div class="stack">
         <p v-if="shut(recorded)" class="quiet">{{ shut(recorded) }}</p>
         <FigureStrip v-else :figures="recorded" basis />
-        <p v-if="shut(estimated)" class="quiet">{{ shut(estimated) }}</p>
-        <FigureStrip v-else :figures="estimated" />
+        <FigureStrip v-if="!shut(estimated)" :figures="estimated" />
+        <p v-else-if="shut(estimated) !== shut(recorded)" class="quiet">{{ shut(estimated) }}</p>
       </div>
     </ResourceState>
   </PageSection>

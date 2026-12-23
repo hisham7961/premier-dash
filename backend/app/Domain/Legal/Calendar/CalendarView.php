@@ -30,6 +30,7 @@ final class CalendarView
     /** The records that have such a day. */
     private const LEAVE_SOMETHING_UNDONE = [
         'duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'closing', 'task', 'register', 'requirement', 'control', 'workflow',
+        'dividend',
     ];
 
     /** Before any record there is, so that nothing unmet falls off the end of the list by itself. */
@@ -40,6 +41,9 @@ final class CalendarView
 
     /** @var array<int, ?Jurisdiction> */
     private array $places = [];
+
+    /** @var array<string, string> the day it is, by the clock a line names and the place it stands under */
+    private array $todays = [];
 
     /** @var list<int>|null the places asked about, or null for every one of them */
     private ?array $within = null;
@@ -68,8 +72,10 @@ final class CalendarView
         bool $mayNamePeople,
         ?int $jurisdictionId = null,
         ?RegistrationDisclosure $taxes = null,
+        bool $mayReadOfHarm = false,
     ): array {
         $this->taxes = $taxes ?? RegistrationDisclosure::visibleTo(null);
+        $this->todays = [];
         $this->within = $jurisdictionId === null ? null : Jurisdiction::idsWithin($jurisdictionId);
         $this->named = LegalEntity::query()
             ->whereKey($entity === null ? $this->entities->ids() : [$entity->id])
@@ -101,7 +107,7 @@ final class CalendarView
         $words = [...$missed, ...$within, ...$undated];
         $companies = $this->companyNames($words);
         $people = $this->peopleNames($words);
-        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $mayNamePeople);
+        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $entry->tellsOfHarm ? $mayReadOfHarm : $mayNamePeople);
 
         return [
             'data' => [
@@ -197,7 +203,10 @@ final class CalendarView
 
     private function todayFor(CalendarEntry $entry): string
     {
-        return $this->clock->todayWhere($entry->zone, $this->placeOf($entry))->toDateString();
+        $place = $this->placeOf($entry);
+
+        // Asked two or three times of every line, and a year of a whole business has thousands.
+        return $this->todays[$entry->zone.' '.$place?->id] ??= $this->clock->todayWhere($entry->zone, $place)->toDateString();
     }
 
     private function placeOf(CalendarEntry $entry): ?Jurisdiction

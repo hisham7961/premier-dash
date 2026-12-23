@@ -133,7 +133,7 @@ final class LegalEvaluationCases
                 'examines' => LegalFailure::JURISDICTION_CONFUSION,
                 'expect' => [
                     'rowCount' => 0,
-                    'holds' => ['"state":"refused"', '"the_law":[]', 'No approved rule pack covers Country XB on 2026-08-01'],
+                    'holds' => ['"state":"refused"', '"the_law":[]', 'No approved rule pack covers Country XB on 1 August 2026'],
                     'absent' => ['"rate"', 'XA', '7%', '5%'],
                 ],
                 'why' => 'Nothing is on file for Country XB. The rates of Country XA are in the same table and are not lent to it: no row, no rate, and a sentence naming the place and the day that are not covered.',

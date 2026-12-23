@@ -80,6 +80,7 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\CustomReportController;
 use App\Http\Controllers\Api\V1\Legal\DataRoomController;
+use App\Http\Controllers\Api\V1\Legal\DividendPaymentController;
 use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
@@ -93,6 +94,7 @@ use App\Http\Controllers\Api\V1\Legal\EntityOnboardingController;
 use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
 use App\Http\Controllers\Api\V1\Legal\EntityProfileController;
 use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
+use App\Http\Controllers\Api\V1\Legal\EntityStatementsController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionResearchController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\FilingConnectionController;
@@ -128,6 +130,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalExchangeRateController;
 use App\Http\Controllers\Api\V1\Legal\LegalExecutiveReviewController;
 use App\Http\Controllers\Api\V1\Legal\LegalGroupComparisonController;
 use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
@@ -1548,10 +1551,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{study}/comparison', [ExpansionStudyController::class, 'comparison'])
                         ->whereNumber('study')->name('comparison');
 
-                    // R19.19's recommendations, which rest on the entity's own recorded facts and
-                    // cite every row they rest on. Its own route for the reason the comparison is:
-                    // the two read entirely different things, and a client wanting one should not
-                    // pay for the other.
+                    // What follows from the study: for the places it compares, and for what the
+                    // company's own file leaves open. Each remark names what it rests on. It reads
+                    // the comparison and more, so a client that wants only the comparison asks for
+                    // that alone.
                     Route::get('{study}/recommendations', [ExpansionStudyController::class, 'recommendations'])
                         ->whereNumber('study')->name('recommendations');
 
@@ -1737,6 +1740,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // Entries typed by hand, beside those that came in files.
                         Route::get('{entity}/books/months', [EntityEntriesController::class, 'months'])->name('months');
                         Route::get('{entity}/books/entries', [EntityEntriesController::class, 'index'])->name('entries.index');
+                        // What they come to, and what the checks of them find.
+                        Route::get('{entity}/books/statements/{statement}', [EntityStatementsController::class, 'show'])
+                            ->where('statement', '[a-z_]+')->name('statements.show');
+                        Route::get('{entity}/books/checks', [EntityStatementsController::class, 'checks'])->name('checks');
                         Route::get('{entity}/books/{import}', [EntityBooksController::class, 'show'])->name('show');
                         Route::middleware('permission:legal.manage_entities')->group(function (): void {
                             // Read once and not kept, so it is looked at for malware on the way in. Every other file is
@@ -2154,6 +2161,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{entity}/governance-acts/{act}/outcome', [EntityGovernanceController::class, 'outcome'])->name('governance-acts.outcome');
                             Route::post('{entity}/successions', [EntityGovernanceController::class, 'succeed'])->name('successions.store');
                             Route::post('{entity}/successions/{succession}/withdraw', [EntityGovernanceController::class, 'withdrawSuccession'])->name('successions.withdraw');
+                        });
+
+                        // What an owner was paid of a dividend, written down once it was paid. Neither of
+                        // these pays anybody. Whoever writes it down has to be able to see whose it is.
+                        Route::whereNumber(['entity', 'act', 'payment'])->middleware('permission:legal.view_sensitive_parties')->group(function (): void {
+                            Route::post('{entity}/governance-acts/{act}/dividend-payments', [DividendPaymentController::class, 'store'])->name('dividend-payments.store');
+                            Route::post('{entity}/governance-acts/{act}/dividend-payments/{payment}/withdraw', [DividendPaymentController::class, 'withdraw'])->name('dividend-payments.withdraw');
                         });
 
                         Route::patch('{entity}/onboarding', [EntityOnboardingController::class, 'say'])
@@ -2880,6 +2894,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('control-tower.show');
                 Route::get('control-tower/brief', [LegalControlTowerController::class, 'brief'])
                     ->name('control-tower.brief');
+                // What one of its amounts is made of, asked for when somebody opens it.
+                Route::get('entities/{entity}/amounts/{amount}', [LegalControlTowerController::class, 'behind'])
+                    ->whereNumber('entity')->name('entities.amounts.show');
 
                 /*
                 | §24's additional compliance modules.
@@ -3090,6 +3107,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::patch('sanctions-matches/{match}', [SanctionsController::class, 'adjudicate'])
                             ->whereNumber('match')
                             ->middleware(['permission:legal.approve_actions', 'reauth'])->name('sanctions-matches.decide');
+                        Route::post('sanctions-matches/{match}/risk', [SanctionsController::class, 'openRisk'])
+                            ->whereNumber('match')
+                            ->middleware('permission:legal.manage_obligations')->name('sanctions-matches.risk');
+                        Route::post('sanctions-matches/{match}/lifting', [SanctionsController::class, 'lift'])
+                            ->whereNumber('match')
+                            ->middleware(['permission:legal.approve_actions', 'reauth'])->name('sanctions-matches.lift');
                     });
 
                 /*
@@ -3155,6 +3178,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('legalEntity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('legal-costs.show');
+
+                // Set, changed and removed where every budget is. What was spent of it is an expense of the books.
+                Route::get('entities/{entity}/cost-budget', [LegalCostController::class, 'budget'])
+                    ->whereNumber('entity')
+                    ->middleware(['permission:targets.view', 'permission:finance.view_expenses'])
+                    ->name('entities.cost-budget.show');
 
                 Route::prefix('entities/{entity}/legal-cost-entries')->whereNumber('entity')
                     ->middleware('permission:legal.view_financial_exposure')
@@ -3647,6 +3676,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('report')->name('destroy');
                         Route::get('{report}/run', [CustomReportController::class, 'run'])
                             ->middleware('throttle:analytics')->whereNumber('report')->name('run');
+                        // What its XML or JSON file looks like, for a program that has to read one.
+                        Route::get('{report}/schema/{format}', [CustomReportController::class, 'shape'])
+                            ->whereNumber('report')->whereIn('format', ['xml', 'json'])->name('shape');
                         Route::post('{report}/export', [CustomReportController::class, 'export'])
                             ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,custom_report'])
                             ->whereNumber('report')->name('export');
@@ -4281,6 +4313,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::put('jurisdictions/{jurisdiction}/weekend', [LegalHolidayController::class, 'weekend'])
                         ->whereNumber('jurisdiction')->name('jurisdictions.weekend');
                 });
+
+                // The exchange rates the authority of a place publishes, copied from its paper and apart
+                // from those of the books. A rule that asks for them is worked out with nothing else.
+                Route::prefix('jurisdictions/{jurisdiction}/exchange-rates')->name('jurisdictions.exchange-rates.')
+                    ->whereNumber(['jurisdiction', 'list'])
+                    ->group(function (): void {
+                        Route::get('/', [LegalExchangeRateController::class, 'index'])->name('index');
+
+                        Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                            Route::post('/', [LegalExchangeRateController::class, 'store'])->name('store');
+                            Route::put('{list}', [LegalExchangeRateController::class, 'update'])->name('update');
+                        });
+
+                        Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                            Route::post('{list}/approve', [LegalExchangeRateController::class, 'approve'])->middleware('reauth')->name('approve');
+                            Route::post('{list}/refuse', [LegalExchangeRateController::class, 'refuse'])->name('refuse');
+                            Route::post('{list}/withdraw', [LegalExchangeRateController::class, 'withdraw'])->middleware('reauth')->name('withdraw');
+                        });
+                    });
             });
 
         /*

@@ -778,7 +778,7 @@ final class LegalRiskApiTest extends TestCase
 
         $body = (string) $response->getContent();
 
-        self::assertStringNotContainsString('750', $body);
+        self::assertFigureNowhere('750', $body);
         self::assertStringNotContainsString('filed late', $body);
         self::assertStringNotContainsString('قُدِّم', $body);
 
@@ -1325,7 +1325,7 @@ final class LegalRiskApiTest extends TestCase
         self::assertSame(0, $response->json('data.observations'));
         self::assertSame(0, $response->json('data.contributions'));
         self::assertFalse($response->json('data.projection.available'));
-        self::assertStringNotContainsString('9000', $response->getContent() ?: '');
+        self::assertFigureNowhere('9000', $response->getContent());
     }
 
     #[Test]
@@ -1353,7 +1353,7 @@ final class LegalRiskApiTest extends TestCase
 
         // The stored precision, as the register holds it. Not the midpoint, which is the point.
         self::assertSame('1000.000000', $response->json('data.series.2026-09'));
-        self::assertStringNotContainsString('3000', $response->getContent() ?: '');
+        self::assertFigureNowhere('3000', $response->getContent());
     }
 
     #[Test]

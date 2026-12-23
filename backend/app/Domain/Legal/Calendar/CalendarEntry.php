@@ -30,6 +30,7 @@ final readonly class CalendarEntry
      * @param  string|null  $needs  a permission beyond the calendar's own that somebody has to hold to be told of it
      * @param  bool  $namesATax  its title says which tax the entity is registered for
      * @param  bool  $untold  its day was over before anybody looked, and nothing says whether it was met
+     * @param  bool  $tellsOfHarm  whom its title can name is somebody a product hurt, and that has a permission of its own
      */
     public function __construct(
         public string $kind,
@@ -54,6 +55,7 @@ final readonly class CalendarEntry
         public ?string $needs = null,
         public bool $namesATax = false,
         public bool $untold = false,
+        public bool $tellsOfHarm = false,
     ) {
         $this->link = RecordPage::of($link, $legalEntityId);
     }

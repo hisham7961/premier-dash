@@ -147,7 +147,7 @@ final class LegalInboxTest extends TestCase
     public function work_that_can_name_somebody_is_listed_and_dated_with_its_words_withheld(): void
     {
         $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
-        $readers = [[$this->person(), false], [$this->person([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]), true]];
+        $readers = [[$this->person(), false], [$this->person([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_ADVERSE_EVENTS]), true]];
 
         foreach (Task::NAMES_PARTIES as $month => $kind) {
             foreach ($readers as $day => [$holder]) {

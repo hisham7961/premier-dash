@@ -6,8 +6,10 @@ namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Derived\LimitPlaces;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Obligations\LimitDuties;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
@@ -15,7 +17,8 @@ use Carbon\CarbonImmutable;
  * How near this entity is to a limit an approved rule states.
  *
  * That a business is over a limit is the same disclosure as its turnover, in one bit, so being told
- * costs what reading the figure does: the permission, and every company it adds up.
+ * costs what reading the figure does: the permission, and every company it adds up. The day it was passed
+ * and the last day to register go with it, and the figure never does.
  */
 final class LimitWatcher implements Watcher
 {
@@ -27,6 +30,8 @@ final class LimitWatcher implements Watcher
 
     public const CONTESTED = 'two_versions_of_a_limit_claim_today';
 
+    public const ELSEWHERE = 'a_limit_elsewhere_may_be_missing';
+
     public function __construct(private readonly ThresholdPosition $limits) {}
 
     public function subject(): string
@@ -37,7 +42,8 @@ final class LimitWatcher implements Watcher
     public function look(Look $at): Sightings
     {
         $seen = new Sightings;
-        $position = $this->limits->for($at->entity, CarbonImmutable::parse($at->today));
+        $position = $this->limits->for($at->entity, CarbonImmutable::parse($at->today), sinceWhen: true);
+        $duties = LimitDuties::of($at->entity, array_column($position['thresholds'], 'rule_id'), $at->today);
         $passed = [];
         $near = [];
 
@@ -46,10 +52,18 @@ final class LimitWatcher implements Watcher
                 $seen->couldNotLook(self::UNDECIDED);
             }
 
+            $about = Sighting::records('legal_rule_version', [$limit['rule_version_id']])[0];
+
             // What is certain can be near a limit while nobody knows whether the rest passed it.
             match (true) {
-                $limit['crossed'] === true => $passed[] = (int) $limit['rule_version_id'],
-                ($limit['crossed'] === false || $limit['at_least']) && self::isNear($limit) => $near[] = (int) $limit['rule_version_id'],
+                $limit['crossed'] === true => $passed[] = $about + [
+                    // A place it only has a branch or customers in, which whoever is told has to be told of.
+                    'is_elsewhere' => $limit['known_from']['code'] !== LimitPlaces::HOME,
+                    'passed_on' => $limit['passed']['on'] ?? null,
+                    'is_exact' => $limit['passed']['is_exact'] ?? false,
+                    'register_by' => ($duties[$limit['rule_id']] ?? null)?->due_on?->toDateString(),
+                ],
+                ($limit['crossed'] === false || $limit['at_least']) && self::isNear($limit) => $near[] = $about,
                 default => null,
             };
         }
@@ -58,10 +72,14 @@ final class LimitWatcher implements Watcher
             $seen->couldNotLook(self::CONTESTED);
         }
 
-        foreach ([self::PASSED => $passed, self::NEAR => $near] as $code => $versions) {
+        if ($position['may_miss'] !== null) {
+            $seen->couldNotLook(self::ELSEWHERE);
+        }
+
+        foreach ([self::PASSED => $passed, self::NEAR => $near] as $code => $about) {
             $seen->saw(new Sighting(
                 $code,
-                Sighting::records('legal_rule_version', $versions),
+                $about,
                 needs: [Permissions::FINANCE_VIEW],
                 link: '/legal/thresholds',
                 needsCompanies: EntityBooks::verifiedCompanies($at->entity),

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Support;
 
 use Closure;
-use Illuminate\Support\Facades\File;
+use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
 
 /**
@@ -40,7 +40,7 @@ final class TemporaryFolder
         try {
             return $work($folder);
         } finally {
-            File::deleteDirectory($folder);
+            (new Filesystem)->deleteDirectory($folder);
         }
     }
 
@@ -49,7 +49,7 @@ final class TemporaryFolder
     {
         foreach (glob(sys_get_temp_dir().'/'.self::NAMED.'*', GLOB_ONLYDIR) ?: [] as $folder) {
             if ((int) @filemtime($folder) < time() - self::LOST_AFTER_SECONDS) {
-                File::deleteDirectory($folder);
+                (new Filesystem)->deleteDirectory($folder);
             }
         }
     }

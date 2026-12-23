@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Models\Company;
+use App\Models\LegalEntity;
 use App\Models\User;
 
 /**
@@ -17,7 +18,8 @@ use App\Models\User;
  */
 interface ProfitTaxOfBooks
 {
-    public function onProfit(Company $book, string $from, string $to): TaxComputation;
+    /** @param  Company|LegalEntity  $book  a company on Odoo, or the entity itself where its books are its own */
+    public function onProfit(Company|LegalEntity $book, string $from, string $to): TaxComputation;
 
     /**
      * What stands in place of this tax for somebody who may not see what a profit is made of, or null.

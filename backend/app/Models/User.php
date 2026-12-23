@@ -274,6 +274,12 @@ class User extends Authenticatable
         return $lacks;
     }
 
+    /** What this person lacks to read amounts of tax that are on record, or null. */
+    public function missingForRecordedTax(): ?string
+    {
+        return $this->missingForFiguresOf(Permissions::FINANCE_VIEW_TAX);
+    }
+
     /**
      * Whether figures declared behind these permissions may leave in a file made for this reader. It
      * takes more than seeing them: {@see Permissions::filesNeed()}.

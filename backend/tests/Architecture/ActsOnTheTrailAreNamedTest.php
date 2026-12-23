@@ -26,6 +26,7 @@ use App\Domain\Legal\CrossBorder\Treaties;
 use App\Domain\Legal\CrossBorder\Workpapers;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\DocumentPrivilege;
+use App\Domain\Legal\Exchange\RateLists;
 use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Modules\Records\PaperReadings;
 use App\Domain\Legal\Monitoring\SourceChanges;
@@ -97,6 +98,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         Treaties::class => [
             'legal.treaty_version.drafted', 'legal.treaty_version.redrafted', 'legal.treaty_version.verified',
             'legal.treaty_version.activated', 'legal.treaty_version.withdrawn',
+        ],
+        RateLists::class => [
+            'legal.exchange_rates.recorded', 'legal.exchange_rates.corrected', 'legal.exchange_rates.approved',
+            'legal.exchange_rates.refused', 'legal.exchange_rates.withdrawn',
         ],
         OutwardDoor::class => [OutwardDoor::BLOCKED, OutwardDoor::HANDED_OVER, OutwardDoor::NO_ANSWER],
         OfficerProposals::class => [OfficerProposals::ACCEPTED, OfficerProposals::DECLINED],

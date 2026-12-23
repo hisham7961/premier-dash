@@ -90,7 +90,7 @@ final class ModulePagesTest extends TestCase
 
         $trail = DB::table('audit_logs')->where('action', 'like', 'legal.cost.%')->get();
         self::assertCount(2, $trail);
-        self::assertStringNotContainsString('250', $trail->toJson(), 'the audit gave the amount away');
+        self::assertFigureNowhere('250', $trail->toJson(), 'the audit gave the amount away');
 
         $this->actingAs($person)->deleteJson($this->url("legal-cost-entries/{$id}"))->assertOk();
         self::assertSame(0, LegalCost::query()->withoutLegalEntityScope()->count());

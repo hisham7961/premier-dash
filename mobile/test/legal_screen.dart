@@ -350,10 +350,21 @@ class LegalScreen {
   }
 
   /// Presses what sends a file. It is read from the disk, which the test's own clock never reaches.
+  ///
+  /// How long that takes is up to the machine, so this waits for what is asked of the server and
+  /// then for it to fall quiet. Where nothing is asked it gives up after three seconds.
   Future<void> send(String label) async {
+    final before = asked.length;
     await tester.runAsync(() async {
       await tap(label);
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+
+      var seen = before;
+      var quiet = 0;
+      for (var i = 0; i < 75 && (seen == before || quiet < 5); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        quiet = asked.length == seen ? quiet + 1 : 0;
+        seen = asked.length;
+      }
     });
     await settle();
   }

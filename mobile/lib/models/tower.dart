@@ -50,6 +50,22 @@ bool isShown(Metric? metric) => metric != null && (metric.isAvailable || metric.
 Metric? partOf(Json company, TowerFigure figure) =>
     company[figure.part] is Map ? Metric.from(company[figure.part]) : null;
 
+/// A projection is not made of anything of its own, and opens on what it was worked out from.
+const _workedOutFrom = {'legal_cost_forecast': 'cost_incurred'};
+
+bool isWorkedOut(TowerFigure amount) => _workedOutFrom.containsKey(amount.key);
+
+/// Whether [company] has something that this amount opens on.
+bool opensOn(Json company, TowerFigure amount) =>
+    switch (company[_workedOutFrom[amount.key] ?? amount.part]) {
+      final Map<dynamic, dynamic> own => isShown(Metric.from(own)),
+      _ => false,
+    };
+
+/// What the way to the parts of an amount is called.
+String openingWords(Strings strings, TowerFigure amount) =>
+    strings(isWorkedOut(amount) ? 'legal.tower.madeOf.openForecast' : 'legal.tower.madeOf.open');
+
 /// The shares somebody could work out.
 List<TowerFigure> sharesShown(Json figures) => [
   for (final share in towerShares)

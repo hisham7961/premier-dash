@@ -3,7 +3,8 @@
  * Words copied from a paper, and where in it they stand. Always a quotation, never an instruction.
  *
  * Words withheld from this reader are said to be withheld once, above the list they belong to, and
- * each row still says where in the paper it was found.
+ * each row still says where in the paper it was found. A paper read from a picture carries a mark
+ * where a figure could not be read, and the mark is explained beside the words that carry it.
  */
 import { computed } from 'vue';
 import { isolateFigures } from '../figureText.js';
@@ -16,13 +17,16 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
-const place = computed(() => placeOf(props.passage, t));
+const about = computed(() => [
+    placeOf(props.passage, t),
+    props.passage.quote?.includes('[?]') && t('legal.document.leftOut'),
+].filter(Boolean).join('. '));
 </script>
 
 <template>
   <figure class="quote">
     <blockquote v-if="passage.quote" dir="auto">{{ passage.quote }}</blockquote>
-    <figcaption v-if="place">{{ isolateFigures(place) }}</figcaption>
+    <figcaption v-if="about">{{ isolateFigures(about) }}</figcaption>
   </figure>
 </template>
 

@@ -13,8 +13,9 @@
 #   KEEP=1                               leave the databases
 #
 # It makes `premier_bench_all` and `pd_bench_world` and drops them at the end. Nothing else on the server is
-# touched, no cache is emptied and no Odoo is asked: every record is invented. The account in PGUSER has
-# to be one that may create databases and set `session_replication_role`, `postgres` where nothing is said.
+# touched, no cache is emptied, nothing is sent and no Odoo is asked: every record is invented. The account
+# in PGUSER has to be one that may create databases and set `session_replication_role`, `postgres` where
+# nothing is said.
 #
 # Leave the machine alone while it runs. A figure taken beside other work says how busy the machine was.
 # It ends with 1 where a case failed or answered with less than there is; a case over its budget is a
@@ -37,11 +38,10 @@ esac
 
 export PGHOST="${PGHOST:-127.0.0.1}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-postgres}" PGPASSWORD="${PGPASSWORD:-}"
 export DB_CONNECTION=pgsql DB_HOST="$PGHOST" DB_PORT="$PGPORT" DB_USERNAME="$PGUSER" DB_PASSWORD="$PGPASSWORD"
-# A cache of its own for each process, and nothing waits in a queue something else reads.
-export CACHE_STORE=array QUEUE_CONNECTION=sync SESSION_DRIVER=array MAIL_MAILER=array
 
 # shellcheck source=tools/upgrade/older-release.sh
 source "$ROOT/tools/upgrade/older-release.sh"
+nothing_leaves "$WORK"
 
 # shellcheck disable=SC2329 # called by the trap
 tidy() {
@@ -66,7 +66,10 @@ step() {
 measure() { step "$@" || FAILED=1; }
 artisan() { (cd "$ROOT/backend" && DB_DATABASE="$1" php artisan "${@:2}"); }
 filled() { (cd "$ROOT/backend" && DB_DATABASE="$1" APP_ENV=local php ../tools/screens/demo/legal.php); }
-fresh() { psql -d postgres -qc "drop database if exists $1 with (force)" -c "create database $1"; }
+fresh() {
+    psql -d postgres -qc "drop database if exists $1 with (force)" -c "create database $1"
+    works_on "$ROOT" "$1"
+}
 
 mkdir -p "$OUT"
 rm -f "$OUT"/{legal,business,beside,before}.json

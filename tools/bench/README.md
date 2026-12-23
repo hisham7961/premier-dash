@@ -42,6 +42,11 @@ works and catches a page that asks once for every line it draws; it says nothing
 business has. Set `CACHE_STORE=array` where the Redis of the installation holds something of value, and
 always for `--cold`, which empties the store it is given.
 
+A restored copy has the people of the business, their telephones and its keys in it. While one of the
+scripts that ask the platform runs, no mail and no notice is sent, no request reaches another machine and
+no job waits where the workers of the installation would take it: `quiet.php`, and `beside-evaluation.php`
+for the workers it starts.
+
 V3 §48 asks for the benchmark to be run "with multiple Odoo connections and companies" against
 "synthetic datasets containing overlapping Odoo IDs between connections". That is what
 `second-connection.php` is for, and why it is a separate step: the first script builds one
@@ -188,7 +193,7 @@ bash tools/bench/scope-selfcheck.sh storage/bench
 | `--part` | `all` | `business` asks what V2 and V3 asked, `legal` the legal centre |
 | `--runs` | 3 | Timed runs per case, and the fewest it takes. The published passes used 15 |
 | `--cold` | off | Flush the whole cache before **every** run |
-| `--user` | 1 | Whose permissions the requests carry |
+| `--user` | the first owner who can sign in | Whose permissions the requests carry |
 | `--filter` | — | Substrings of case names, comma-separated; a case matching any is kept |
 | `--reverse` | off | Run the kept cases back to front |
 | `--json` | — | Write the results as JSON as well |

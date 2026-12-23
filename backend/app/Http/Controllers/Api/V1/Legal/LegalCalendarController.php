@@ -78,6 +78,7 @@ final class LegalCalendarController extends Controller
             $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
             isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
             RegistrationDisclosure::visibleTo($request->user()),
+            $request->user()->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS),
         );
 
         if ($theirs !== null) {

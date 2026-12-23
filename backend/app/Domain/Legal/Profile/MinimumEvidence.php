@@ -101,20 +101,22 @@ final class MinimumEvidence
     /**
      * Kinds nobody is asked for, and why. Where one is recorded it is still held to its evidence.
      *
-     * @return array<string, array{0: string, 1: string}>
+     * @return array<string, array{0: string, 1: string, 2: string}> key => [section, why, what stands behind it]
      */
     public static function notAsked(): array
     {
         return [
-            LegalFactKey::CERTIFICATE => [self::LICENCES, 'a company may hold none'],
-            LegalFactKey::RELATED_PARTY => [self::OWNERSHIP, 'a company may have none'],
+            LegalFactKey::CERTIFICATE => [self::LICENCES, 'a company may hold none', self::PAPER],
+            LegalFactKey::RELATED_PARTY => [self::OWNERSHIP, 'a company may have none', self::PAPER],
+            // No authority writes a paper about a registration that does not exist.
+            LegalFactKey::HAS_NONE => [self::REGISTRATIONS, 'a company may have all of them', self::WORD],
         ];
     }
 
     /** What has to stand behind a fact of this kind. A paper, where nobody has said. */
     public static function behind(string $key): string
     {
-        return self::facts()[$key][1] ?? self::PAPER;
+        return self::facts()[$key][1] ?? self::notAsked()[$key][2] ?? self::PAPER;
     }
 
     public static function sectionOf(string $key): string

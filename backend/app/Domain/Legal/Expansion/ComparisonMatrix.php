@@ -11,6 +11,8 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\NamedPlaces;
 use App\Domain\Legal\Packs\FormsOfCompany;
+use App\Domain\Legal\Rules\RuleCitation;
+use App\Domain\Legal\Worded;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Support\PeriodName;
@@ -593,6 +595,8 @@ final class ComparisonMatrix
              */
             'provenance' => $fact?->provenance,
             'source_status' => $fact?->sourceVersion?->status,
+            // The text itself, where it was read in one that is on file, for a reader who wants to open it.
+            'source' => $fact?->sourceVersion === null ? null : self::textBehind($fact->sourceVersion),
             'authoritative' => $fact !== null && $this->isAuthoritative($fact),
             'legal_source_version_id' => $fact?->legal_source_version_id === null ? null : (int) $fact->legal_source_version_id,
             'source_locator' => $fact?->source_locator,
@@ -671,6 +675,16 @@ final class ComparisonMatrix
                 ? PlaceRisks::of($fact, $this->penalties[(int) $fact->jurisdiction_id] ?? [], $this->on, $instead)
                 : [],
         ];
+    }
+
+    /**
+     * The official text a finding was read in, and whether anybody accepted it.
+     *
+     * @return array<string, mixed>
+     */
+    private static function textBehind(LegalSourceVersion $text): array
+    {
+        return [...RuleCitation::text($text), 'is_accepted' => $text->isCitable(), 'standing' => Worded::of('version_state', (string) $text->status)];
     }
 
     /** R19.5's rule, in one place: not a proposal, and citing a source a rule may cite. */
@@ -798,7 +812,11 @@ final class ComparisonMatrix
         /** @var Collection<int, ExpansionFact> $rows */
         $rows = ExpansionFact::query()
             ->whereIn('jurisdiction_id', $ids)
-            ->with('sourceVersion:id,status')
+            // What names the text and says how it stands. Its words can be a whole law.
+            ->with([
+                'sourceVersion:id,legal_source_id,status,version_label,document_identifier,article_section,published_on,retrieved_at',
+                'sourceVersion.source:id,name,name_ar',
+            ])
             ->get();
 
         $out = [];

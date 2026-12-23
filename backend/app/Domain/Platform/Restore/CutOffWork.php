@@ -7,6 +7,7 @@ namespace App\Domain\Platform\Restore;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Recovery\RecoveryDoor;
 use App\Models\AccountRecovery;
+use App\Models\AiAttachment;
 use App\Models\AiBenchmarkRun;
 use App\Models\LegalEntity;
 use App\Models\LegalExecutiveRun;
@@ -70,6 +71,10 @@ final class CutOffWork
             'reports being made' => [
                 ReportExport::query()->whereIn('status', ReportExport::IN_FLIGHT),
                 ['status' => ReportExport::FAILED, 'completed_at' => $now, 'error' => 'The report stopped before it finished. Run it again.'],
+            ],
+            'files being read' => [
+                AiAttachment::query()->where('state', AiAttachment::WAITING)->where('failure', AiAttachment::READING_QUEUED),
+                ['state' => AiAttachment::FAILED, 'failure' => AiAttachment::READING_CUT_OFF],
             ],
             'benchmarks of a model' => [
                 AiBenchmarkRun::query()->whereNotIn('state', AiBenchmarkRun::SETTLED),

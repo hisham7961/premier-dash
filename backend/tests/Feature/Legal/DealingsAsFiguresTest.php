@@ -165,8 +165,8 @@ final class DealingsAsFiguresTest extends TestCase
             $page->json('data.countries.0.country.code'), $page->json('data.countries.0.sales.amount.value'),
             $page->json('data.countries.0.received'), $page->json('data.countries.0.paid'),
         ]);
-        self::assertStringNotContainsString('277', $page->getContent());
-        self::assertStringNotContainsString('433', $page->getContent());
+        self::assertFigureNowhere('277', $page->getContent());
+        self::assertFigureNowhere('433', $page->getContent());
 
         $this->ask($this->both, 'GET', $this->dealings('/records?of=payments&side=received'))->assertForbidden();
         self::assertSame(['Harbour Supplies'], $this->ask($this->both, 'GET', $this->dealings('/records?of=sales&country=AE'))->assertOk()->json('data.*.party'));
@@ -175,7 +175,7 @@ final class DealingsAsFiguresTest extends TestCase
         $clerk = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_RECEIVABLES], [(int) $this->company->id]);
         $theirs = $this->ask($clerk, 'GET', $this->dealings())->assertOk();
         self::assertSame(['277.000', true], [$theirs->json('data.parts.received.abroad.amount.value'), $theirs->json('data.parts.received.abroad.at_least')]);
-        self::assertStringNotContainsString('433', $theirs->getContent());
+        self::assertFigureNowhere('433', $theirs->getContent());
         self::assertSame([null], $this->ask($clerk, 'GET', $this->dealings('/records?of=payments&side=received'))->assertOk()->json('data.*.party'));
     }
 

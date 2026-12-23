@@ -97,7 +97,7 @@ final class DownPaymentOrderLines extends MirrorCheck
             $leftOut = bcadd($leftOut, (string) $row->left_out, 6);
 
             if ((int) $row->open_lines > 0) {
-                $findings[] = $this->open($scope, $row);
+                $findings[] = $this->settledByReading($this->open($scope, $row));
             }
         }
 

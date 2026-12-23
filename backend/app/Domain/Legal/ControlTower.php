@@ -21,6 +21,7 @@ use App\Domain\Legal\Tower\CoverageByKind;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Domain\Legal\Tower\GroupMoney;
 use App\Domain\Legal\Tower\LicencesInScope;
+use App\Domain\Legal\Tower\MadeOf;
 use App\Domain\Legal\Tower\PenaltiesInScope;
 use App\Domain\Legal\Tower\ReadinessForAudit;
 use App\Domain\Legal\Tower\RecordCompleteness;
@@ -101,6 +102,7 @@ final readonly class ControlTower
         private WaitingToday $today,
         private WorkInScope $work,
         private WantsAttention $attention,
+        private MadeOf $madeOf,
         private CapabilityStates $states,
         private LegalEntityContext $entities,
     ) {}
@@ -293,6 +295,31 @@ final readonly class ControlTower
             'none' => $rows === [] && $confirmed === 0 ? $none : null,
             'met' => Arr::except($whole['figures']['compliance_score']->jsonSerialize(), ['meta']),
             'link' => self::PAGE,
+        ];
+    }
+
+    /**
+     * What one amount of one company is made of, over the same days and under the same switches as the
+     * figure the reader opened.
+     *
+     * @param  string  $amount  a key of {@see MadeOf::AMOUNTS}
+     * @return array<string, mixed>
+     */
+    public function behind(string $amount, LegalEntity $entity, bool $maySeeFinancialExposure, ?User $reader, ?int $placeId = null, ?CarbonImmutable $asOf = null): array
+    {
+        $asOf ??= CarbonImmutable::now();
+        $scope = TowerScope::read($asOf, $reader, $maySeeFinancialExposure, $placeId);
+        $scope = $scope->without(array_values(array_diff($scope->everybodysIds(), [(int) $entity->id])));
+        $part = MadeOf::AMOUNTS[$amount];
+        // A projection is opened on what it was fitted to.
+        $read = $amount === 'legal_cost_forecast' ? 'legal_cost_incurred' : $amount;
+
+        return [
+            'amount' => $amount,
+            'company' => TowerScope::named($entity),
+            ...$this->keptBy($part, $scope, fn (TowerScope $on): array => $part === 'cases'
+                ? $this->madeOf->costs($amount, $on, $this->costsOf($on, null)[$read], self::costsOver($read, $asOf))
+                : $this->madeOf->of($amount, $on)),
         ];
     }
 
@@ -603,9 +630,6 @@ final readonly class ControlTower
     }
 
     /**
-     * Spent up to today, and owed up to a year ahead: a renewal that falls due next quarter is owed
-     * already, and a window that stopped today would leave it out.
-     *
      * @param  list<LegalEntity>  $entities
      * @return array{0: Metric, 1: Metric}
      */
@@ -615,17 +639,15 @@ final readonly class ControlTower
         $ids = array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $entities);
         $answers = [];
 
-        foreach ([
-            [LegalCostVocabulary::INCURRED, 'incurred', $asOf],
-            [LegalCostVocabulary::COMMITTED, 'committed', $asOf->addMonths(self::COST_WINDOW_MONTHS)->endOfMonth()],
-        ] as [$state, $key, $until]) {
+        foreach (['legal_cost_incurred' => LegalCostVocabulary::INCURRED, 'legal_cost_committed' => LegalCostVocabulary::COMMITTED] as $key => $state) {
             if ($currency === null) {
                 [$en, $ar] = TowerWords::pair($entities === [] ? 'costs.nobody_in_view' : 'costs.two_currencies');
                 $figure = Metric::unavailable(
                     Unavailable::DATA_NOT_AVAILABLE, $en, ['legal_entities_in_scope' => count($entities), 'state' => $state], $ar,
                 );
             } else {
-                $figure = $this->costs->recorded($currency, self::costsFrom($asOf), $until, $ids)[$key];
+                [$from, $until] = self::costsOver($key, $asOf);
+                $figure = $this->costs->recorded($currency, $from, $until, $ids)[$state];
             }
 
             $answers[] = $figure->withMeta([
@@ -678,6 +700,17 @@ final readonly class ControlTower
     private static function costsFrom(CarbonImmutable $asOf): CarbonImmutable
     {
         return $asOf->subMonths(self::COST_WINDOW_MONTHS)->startOfMonth();
+    }
+
+    /**
+     * Spent up to today, and owed up to a year ahead: a renewal that falls due next quarter is owed
+     * already, and a window that stopped today would leave it out.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    private static function costsOver(string $figure, CarbonImmutable $asOf): array
+    {
+        return [self::costsFrom($asOf), $figure === 'legal_cost_committed' ? $asOf->addMonths(self::COST_WINDOW_MONTHS)->endOfMonth() : $asOf];
     }
 
     /**

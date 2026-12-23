@@ -23,6 +23,7 @@ use App\Http\Middleware\RecordsStandUnderTheirAddress;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
 use App\Http\Middleware\ResolveLegalEntityContext;
+use App\Http\Middleware\SayBothDigests;
 use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
@@ -77,6 +78,10 @@ return Application::configure(basePath: dirname(__DIR__))
          */
         $middleware->appendToGroup('api', StampPlatformState::class);
         $middleware->appendToGroup('api', AskOnceWhileReading::class);
+
+        // Whatever an act on an approval answers when it was given for something else, both fingerprints go
+        // with it.
+        $middleware->appendToGroup('api', SayBothDigests::class);
 
         // Behind authentication, for the opposite reason: it has to know who the caller is
         // before it can ask whether that account is still allowed in. Group middleware

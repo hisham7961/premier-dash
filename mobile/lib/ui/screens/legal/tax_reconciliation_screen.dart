@@ -100,25 +100,30 @@ class _Compared extends StatelessWidget {
     final purchases = rowsOf(book['on_purchases']);
     final accounts = rowsOf(book['accounts']);
     final currency = book['currency'] as String?;
+    // An entry of a company's own books says nothing of tax: one reason, and no table that repeats it.
+    final says = mapOf(book['company'])['id'] != null;
+    final recorded = measures.firstOrNull?['recorded'];
     String said(String key) => strings('legal.taxWork.compare.$key');
 
     return [
       LeadFigure(
         label: said('lead'),
-        metric: Metric.from(net?['difference']),
+        metric: Metric.from(says ? (net?['difference']) : recorded),
         scope: [
-          ...coveredBy(context, desk, books: '${mapOf(book['company'])['name']}'),
+          ...coveredBy(context, desk, books: nameOf(strings, book['company'])),
           if (inLanguage(strings, tax['label'], tax['label_ar']) case final name?)
             ProseText(name, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
-      Panel(
-        title: said('title'),
-        note: sentenceOf(strings, data['what_this_is']),
-        rows: [
-          for (final one in measures) _Measure(one, taxCurrency: '${tax['currency'] ?? currency}'),
-        ],
-      ),
+      if (says)
+        Panel(
+          title: said('title'),
+          note: sentenceOf(strings, data['what_this_is']),
+          rows: [
+            for (final one in measures)
+              _Measure(one, taxCurrency: '${tax['currency'] ?? currency}'),
+          ],
+        ),
       if (purchases.isNotEmpty)
         Panel(
           title: said('purchases'),

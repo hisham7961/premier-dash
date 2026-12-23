@@ -12,6 +12,7 @@ use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductFileView;
 use App\Domain\Legal\Products\ProductSafety;
 use App\Domain\Legal\Products\ProductSupplyChain;
+use App\Domain\Legal\Products\SoldAgainstFiles;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
@@ -67,15 +68,20 @@ final class LegalProductFileController extends Controller
         ], 201);
     }
 
-    public function show(Request $request, ProductComplianceProfile $profile): JsonResponse
+    public function show(Request $request, ProductComplianceProfile $profile, SoldAgainstFiles $trade): JsonResponse
     {
         $profile->loadMissing(['product', 'legalEntity']);
-        $asOf = LegalProductController::asOf($request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]), $profile->legalEntity);
+        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
+        $asOf = LegalProductController::asOf($data, $profile->legalEntity);
+        $traded = $profile->product === null ? null : $trade->beside($profile->product, $profile->newCollection([$profile]), isset($data['as_of']) ? $asOf : null);
 
         return response()->json([
             'data' => [
                 ...$this->view->full($profile, $asOf, $request->user()),
                 'product' => $profile->product === null ? null : LegalProductController::product($profile->product),
+                // What is sold where this file holds and what is in stock. The country without a file is
+                // said on the product's own page.
+                'trade' => $traded === null ? null : [...$traded['files'][(int) $profile->id], 'sales' => $traded['sales'], 'stock_withheld' => $traded['stock']['withheld']],
             ],
             'meta' => ['as_of' => $asOf->toDateString()],
         ]);

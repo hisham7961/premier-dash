@@ -10,6 +10,7 @@ use App\Domain\Legal\Expansion\ComparisonMatrix;
 use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionProfile;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
+use App\Domain\Legal\Expansion\PlaceRemarks;
 use App\Domain\Legal\Expansion\StudyChoices;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Domain\Legal\Expansion\StudyProblems;
@@ -36,7 +37,8 @@ use Illuminate\Http\Request;
  * for two or more places, and a list that did that per row would do it for studies nobody opened.
  *
  * Nothing here ranks, scores or recommends a place. Sixteen things that share no unit have no single
- * number behind them, and publishing one would be this platform's opinion dressed as arithmetic.
+ * number behind them, and publishing one would be this platform's opinion dressed as arithmetic. What
+ * it does say of the places is what to find out or to do next, each with what it rests on.
  */
 final class ExpansionStudyController extends Controller
 {
@@ -45,6 +47,7 @@ final class ExpansionStudyController extends Controller
         private readonly ComparisonMatrix $matrix,
         private readonly StudyRates $rates,
         private readonly StudyRecommendations $recommendations,
+        private readonly PlaceRemarks $remarks,
         private readonly ActivityNames $activities,
     ) {}
 
@@ -171,7 +174,7 @@ final class ExpansionStudyController extends Controller
     public function comparison(Request $request, int $study): JsonResponse
     {
         $row = $this->readable($study);
-        $on = $request->validate(['as_of' => ['sometimes', 'nullable', 'date_format:Y-m-d']])['as_of'] ?? null;
+        $on = $this->dayAsked($request);
         $replay = $this->studies->replay($row);
 
         if (! $replay['runnable']) {
@@ -183,39 +186,23 @@ final class ExpansionStudyController extends Controller
             return $this->refused($replay['problems']);
         }
 
-        return response()->json([
-            /*
-             * The reader goes in, because R19.22 puts the money cells behind
-             * `legal.view_financial_exposure` as well — a formation cost and a renewal schedule are
-             * what it costs this business to be somewhere, which is the class of figure §4 gates
-             * wherever it appears. Withheld by name rather than zeroed: zero would say the place is
-             * free.
-             */
-            'data' => $this->matrix->for(
-                $row,
-                $replay['jurisdictions'],
-                $replay['profile'],
-                $this->user($request),
-                $this->rates->companyFor($row),
-                $on,
-            ),
-        ]);
+        return response()->json(['data' => $this->compared($request, $row, $replay, $on)]);
     }
 
     /**
-     * R19.19's recommendations: what the study's own recorded facts support, each one cited.
+     * What to find out or to do next: about each place compared, and about the company's own file.
      *
-     * Its own route rather than a key on the comparison, for the reason the comparison is its own
-     * route: this reads `legal_entity_facts` for one entity and the comparison reads every pack and
-     * rule version in force for several jurisdictions. A client that wanted one would otherwise pay
-     * for both.
+     * What is said of the places is drawn from the comparison this reader may see, on the same day,
+     * so it needs no company to exist and can tell nobody what the comparison withheld from them. It
+     * is a route of its own because a comparison is kept free of anything that reads as advice.
      *
-     * `legal.view` alone. A citation carries a fact's key, its row id and its provenance — never
-     * its value — so no recommendation here discloses what the sensitive-parties key protects.
+     * `legal.view` alone. A fact is cited by its key, its row and how it is known, and never by its
+     * value, so nothing here discloses what the sensitive-parties key protects.
      */
-    public function recommendations(int $study): JsonResponse
+    public function recommendations(Request $request, int $study): JsonResponse
     {
         $row = $this->readable($study);
+        $on = $this->dayAsked($request);
         $replay = $this->studies->replay($row);
 
         if (! $replay['runnable']) {
@@ -223,17 +210,51 @@ final class ExpansionStudyController extends Controller
         }
 
         return response()->json([
-            'data' => $this->recommendations->for($row, $replay['profile']),
+            'data' => [
+                ...$this->recommendations->for($row, $replay['profile']),
+                'about_the_places' => $this->remarks->for($this->compared($request, $row, $replay, $on), $row, $replay['profile']),
+            ],
             'meta' => [
                 'fact_kinds_read' => StudyRecommendations::KINDS,
                 // Said in the envelope, because it is the thing a reader is most likely to assume
-                // the other way round: these are observations about the record, not about the law.
+                // the other way round: what is said of the file is about the record, not the law.
                 'scope_note' => __('legal.recommendations_are_about_the_record', [], 'en'),
                 'scope_note_ar' => __('legal.recommendations_are_about_the_record', [], 'ar'),
                 'exclusion_note' => __('legal.recommendations_exclude_proposals', [], 'en'),
                 'exclusion_note_ar' => __('legal.recommendations_exclude_proposals', [], 'ar'),
+                'places_note' => __('legal_studies.about_the_places', [], 'en'),
+                'places_note_ar' => __('legal_studies.about_the_places', [], 'ar'),
             ],
         ]);
+    }
+
+    /** The day whose rules are read, where the reader asked for another than today. */
+    private function dayAsked(Request $request): ?string
+    {
+        return $request->validate(['as_of' => ['sometimes', 'nullable', 'date_format:Y-m-d']])['as_of'] ?? null;
+    }
+
+    /**
+     * The comparison as this reader may see it.
+     *
+     * The reader goes in, because R19.22 puts the money cells behind `legal.view_financial_exposure`
+     * as well: a formation cost and a renewal schedule are what it costs this business to be
+     * somewhere, which is the class of figure §4 gates wherever it appears. Withheld by name rather
+     * than zeroed: zero would say the place is free.
+     *
+     * @param  array<string, mixed>  $replay
+     * @return array<string, mixed>
+     */
+    private function compared(Request $request, ExpansionStudy $study, array $replay, ?string $on): array
+    {
+        return $this->matrix->for(
+            $study,
+            $replay['jurisdictions'],
+            $replay['profile'],
+            $this->user($request),
+            $this->rates->companyFor($study),
+            $on,
+        );
     }
 
     /**

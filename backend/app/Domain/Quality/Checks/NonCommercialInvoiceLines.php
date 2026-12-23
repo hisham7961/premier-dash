@@ -150,13 +150,15 @@ final class NonCommercialInvoiceLines extends MirrorCheck
 
         foreach (array_keys($companies) as $companyId) {
             if (($named[$companyId] ?? []) !== []) {
-                $findings[] = $this->accountingLines($scope, $companyId, $named[$companyId], $verifiedAt);
+                $findings[] = $this->settledByReading(
+                    $this->accountingLines($scope, $companyId, $named[$companyId], $verifiedAt),
+                );
             }
 
             if (isset($unclassified[$companyId])) {
-                $findings[] = $this->unclassifiedLines(
+                $findings[] = $this->settledByReading($this->unclassifiedLines(
                     $scope, $companyId, $unclassified[$companyId], $classified[$companyId] ?? 0,
-                );
+                ));
             }
         }
 

@@ -89,13 +89,10 @@ class BudgetStoreRequest extends FormRequest
             $measure = (string) $this->input('measure');
 
             if (! BudgetMeasure::isReadableBy($this->user(), $measure)) {
-                $validator->errors()->add(
-                    'measure',
-                    sprintf(
-                        'Your role does not open %s, so you cannot set a budget on it.',
-                        BudgetMeasure::definition($measure)->label,
-                    ),
-                );
+                $figure = BudgetMeasure::definition($measure);
+                $validator->errors()->add('measure', (string) __('requests.budget_measure_not_open', [
+                    'measure' => app()->isLocale('ar') ? $figure->labelAr : $figure->label,
+                ]));
 
                 return;
             }
@@ -109,10 +106,7 @@ class BudgetStoreRequest extends FormRequest
             $extra = $subject->extraPermission();
 
             if ($extra !== null && ! $this->user()->hasPermission($extra)) {
-                $validator->errors()->add(
-                    'member_key',
-                    'Your role does not open that category of spending, so you cannot set a budget on it.',
-                );
+                $validator->errors()->add('member_key', (string) __('requests.budget_spending_not_open'));
             }
         });
     }

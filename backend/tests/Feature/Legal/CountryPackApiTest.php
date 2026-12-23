@@ -110,6 +110,38 @@ final class CountryPackApiTest extends TestCase
         self::assertSame(CountryPackVersion::ACTIVE, $version->fresh()?->status);
     }
 
+    /**
+     * Somebody told only that what they approved is not what is there can check neither. The two fingerprints
+     * go with the refusal, whichever address gives it.
+     */
+    #[Test]
+    public function an_approval_of_other_rules_is_refused_with_both_fingerprints(): void
+    {
+        $pack = $this->pack();
+        $version = $this->reviewedVersionWithARule($pack);
+        [$approval] = app(CountryPackRegistry::class)->requestPublication($version, $this->curator());
+        self::assertInstanceOf(Approval::class, $approval);
+        $decided = $this->decide($approval);
+
+        // A second rule comes in after the approval was given.
+        $this->ruleVersionFor($pack, $version);
+
+        $refused = $this->asToken($this->tokenFor($this->approver()), 'POST', "/api/v1/legal/packs/{$pack->id}/versions/{$version->id}/publish", [
+            'approval_id' => (int) $decided->id,
+        ])->assertStatus(422)->assertJsonPath('digests.approved', $decided->payload_digest);
+
+        self::assertContains('digest_mismatch', $refused->json('problems'));
+        self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $refused->json('digests.now'));
+        self::assertNotSame($decided->payload_digest, $refused->json('digests.now'));
+        self::assertSame(CountryPackVersion::REVIEWED, $version->fresh()?->status);
+        self::assertFalse((bool) $decided->fresh()?->wasConsumed(), 'nothing was done, so nothing was spent');
+
+        // A refusal for another reason has nothing to put beside it.
+        $this->asToken($this->tokenFor($this->approver()), 'POST', "/api/v1/legal/packs/{$pack->id}/versions/{$version->id}/publish", [
+            'approval_id' => 999_999,
+        ])->assertClientError()->assertJsonMissingPath('digests')->assertJsonPath('problems', ['dry_run_is_stale']);
+    }
+
     #[Test]
     public function the_full_round_trip_moves_the_countrys_coverage(): void
     {
