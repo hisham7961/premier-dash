@@ -20,7 +20,12 @@
  * additive measure the remainder is summed into one honest "other" series. For a measure
  * that cannot be added, there is no such figure — averaging averages is fabrication — so
  * the tail is dropped and `omitted` says how many, for the chart to state in words.
+ *
+ * A sum is as sure as the least sure of its parts: a remainder with an estimate in it is an estimate,
+ * and one with a part that is withheld is withheld, because without that part it is short by an amount
+ * nobody knows.
  */
+import { isEstimate } from './metric.js';
 
 /** Beyond this a stack is a stripe and a group is a thicket. */
 export const MAX_SERIES = 8;
@@ -36,6 +41,21 @@ const value = (metric) => {
 
     return Number.isFinite(amount) ? amount : null;
 };
+
+/** What several parts of one bucket come to, in the envelope a figure of the server has. Null where none reported. */
+function remainder(cells) {
+    const there = cells.filter(Boolean);
+    const withheld = there.find((cell) => cell.raw?.state === 'unavailable');
+    if (withheld) return withheld.raw;
+
+    const read = there.filter((cell) => cell.amount !== null);
+    if (!read.length) return null;
+
+    return {
+        state: read.some((cell) => isEstimate(cell.raw)) ? 'estimated' : 'ok',
+        value: read.reduce((sum, cell) => sum + cell.amount, 0),
+    };
+}
 
 /**
  * @param {Array<object>} rows the engine's rows, each `{ bucket?, keys?, labels?, metrics }`
@@ -119,23 +139,11 @@ export function shapeSeries(rows, options) {
     }));
 
     if (tail.length && additive) {
-        series.push({
-            id: OTHER,
-            label: otherLabel,
-            data: buckets.map((bucket) => {
-                // A bucket where no member of the tail reported anything has no remainder to
-                // show — which is a gap, not a nought.
-                let sum = null;
+        // A bucket where no member of the tail reported anything has no remainder to show, which is a
+        // gap and not a nought.
+        const rest = buckets.map((bucket) => remainder(tail.map((member) => member.cells.get(bucket))));
 
-                for (const member of tail) {
-                    const cell = member.cells.get(bucket);
-                    if (cell && cell.amount !== null) sum = (sum ?? 0) + cell.amount;
-                }
-
-                return sum;
-            }),
-            raw: buckets.map(() => null),
-        });
+        series.push({ id: OTHER, label: otherLabel, data: rest.map(value), raw: rest });
     }
 
     return {

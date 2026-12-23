@@ -124,6 +124,21 @@ final class TaxGrantsByCompanyTest extends TestCase
         self::assertStringNotContainsString(self::NOT_GIVEN, $found);
     }
 
+    /** One list asked about both would hold lines of the second beside those of the first. */
+    #[Test]
+    public function a_list_over_both_is_closed_to_whom_one_of_them_was_given(): void
+    {
+        $this->give([P::TAX_VIEW_REGISTRATIONS, P::TAX_VIEW_EXPOSURE]);
+
+        foreach (['legal/tax-registrations?entities=', 'legal/tax-settlements?from=2026-01-01&to=2026-12-31&entities='] as $list) {
+            foreach (['all', $this->firstEntity->id.','.$this->secondEntity->id, $this->secondEntity->id] as $with) {
+                $this->ask('GET', $list.$with)->assertForbidden();
+            }
+
+            $this->ask('GET', $list.$this->firstEntity->id)->assertOk();
+        }
+    }
+
     #[Test]
     public function who_may_change_one_company_changes_nothing_at_the_other(): void
     {

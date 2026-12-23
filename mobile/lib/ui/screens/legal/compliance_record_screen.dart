@@ -16,12 +16,12 @@ import '../../../models/work.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'compliance_area_screen.dart';
 import 'compliance_evidence.dart';
 import 'compliance_lists.dart';
 import 'compliance_notices.dart';
 import 'compliance_paper.dart';
 import 'compliance_pieces.dart';
+import 'compliance_register.dart';
 import 'paper_pieces.dart' show QuoteText;
 import 'work_pieces.dart';
 

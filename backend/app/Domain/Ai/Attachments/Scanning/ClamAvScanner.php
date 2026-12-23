@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Attachments\Scanning;
 
+use App\Domain\Support\PrivateHost;
 use App\Domain\Support\Redactor;
 use Illuminate\Support\Facades\Log;
 
@@ -13,6 +14,9 @@ use Illuminate\Support\Facades\Log;
  * The bytes go over the wire and no path does, so the scanner needs no share of the disk and never
  * learns where a file is kept. Two of its answers are verdicts: that it found nothing, and a finding it
  * names. Everything else it may say, and its silence, leaves the file waiting.
+ *
+ * Nothing in that language encrypts the file on its way, so a scanner that anybody outside could stand
+ * in front of is sent none.
  */
 final readonly class ClamAvScanner implements AnswersForItself, FileScanner
 {
@@ -76,8 +80,15 @@ final readonly class ClamAvScanner implements AnswersForItself, FileScanner
     private function ask(string $command, ?string $path = null): ?string
     {
         $until = microtime(true) + $this->seconds;
-        $address = str_contains($this->address, ':') ? $this->address : $this->address.':'.self::PORT;
-        $line = @stream_socket_client('tcp://'.$address, $code, $why, min(self::SECONDS_TO_CONNECT, $this->seconds));
+        $address = 'tcp://'.(str_contains($this->address, ':') ? $this->address : $this->address.':'.self::PORT);
+
+        if (! PrivateHost::is((string) parse_url($address, PHP_URL_HOST))) {
+            Log::warning('The malware scanner is not on a private network, so no file is sent to it and every file is held.');
+
+            return null;
+        }
+
+        $line = @stream_socket_client($address, $code, $why, min(self::SECONDS_TO_CONNECT, $this->seconds));
 
         if ($line === false) {
             return null;

@@ -120,6 +120,27 @@ class DimensionInfo {
   );
 }
 
+/// The figures of a row or of the totals beneath it.
+///
+/// One arrives either on its own or as a pair of periods. Both are unpacked here, and `figures`
+/// always holds the one for the period that was asked about, so every screen that reads an answer
+/// keeps working when a comparison is added to its question.
+({Map<String, Metric> figures, Map<String, MetricSeries> pairs}) _unpacked(Object? node) {
+  final figures = <String, Metric>{};
+  final pairs = <String, MetricSeries>{};
+
+  for (final MapEntry(key: id, :value) in mapOf(node).entries) {
+    if (value is Map && value.containsKey('current')) {
+      final pair = pairs[id] = MetricSeries.from(value);
+      figures[id] = pair.current;
+    } else {
+      figures[id] = Metric.from(value);
+    }
+  }
+
+  return (figures: figures, pairs: pairs);
+}
+
 /// One row of an answer: what it is grouped by, and the figures for that group.
 class AnalysisRow {
   const AnalysisRow({
@@ -161,42 +182,34 @@ class AnalysisRow {
   String? get label => labelFor(false);
 
   /// The same, in the reader's language where the grouping is a code rather than a name.
-  String? labelFor(bool arabic) {
-    if (bucket != null) return bucket;
-    for (final entry in labels.entries) {
-      final text = '${entry.value}';
-      if (text.isEmpty || text == 'null') continue;
-      final word = words[entry.key]?[text];
-      final said = word == null ? null : word[arabic ? 'ar' : 'en'];
-      return (said != null && said.isNotEmpty) ? said : text;
-    }
-    for (final value in keys.values) {
-      final text = '$value';
-      if (text.isNotEmpty && text != 'null') return text;
-    }
-    return null;
+  String? labelFor(bool arabic) => bucket ?? groupNames(arabic).firstOrNull;
+
+  /// What the row is grouped by beside the time, every part of it, in the order it was asked for.
+  ///
+  /// A row of an answer grouped by customer and product is neither without the other: named by the
+  /// first alone, forty rows of one customer all read the same.
+  List<String> groupNames(bool arabic) {
+    String? written(Object? value) =>
+        value == null || '$value'.isEmpty || '$value' == 'null' ? null : '$value';
+
+    final named = [
+      for (final MapEntry(key: dimension, value: label) in labels.entries)
+        switch (words[dimension]?['$label']?[arabic ? 'ar' : 'en']) {
+          final said? when said.isNotEmpty => said,
+          _ => written(label),
+        },
+    ];
+    // One whose name was never recorded keeps its place beside the others.
+    if (named.any((name) => name != null)) return [for (final name in named) name ?? '—'];
+
+    return keys.values.map(written).nonNulls.toList();
   }
 
-  /// A figure arrives either on its own or as a pair of periods. Both are unpacked here,
-  /// and [metrics] always holds the figure for the period that was asked about, so every
-  /// screen that reads a row keeps working when a comparison is added to its question.
   factory AnalysisRow.from(
     Map<String, dynamic> node, {
     Map<String, Map<String, Map<String, String>>> words = const {},
   }) {
-    final figures = <String, Metric>{};
-    final paired = <String, MetricSeries>{};
-
-    for (final entry in mapOf(node['metrics']).entries) {
-      final id = entry.key;
-      final value = entry.value;
-      if (value is Map && value.containsKey('current')) {
-        paired[id] = MetricSeries.from(value);
-        figures[id] = paired[id]!.current;
-      } else {
-        figures[id] = Metric.from(value);
-      }
-    }
+    final (:figures, :pairs) = _unpacked(node['metrics']);
 
     return AnalysisRow(
       keys: mapOf(node['keys']),
@@ -204,7 +217,7 @@ class AnalysisRow {
       bucket: node['bucket'] as String?,
       words: words,
       metrics: figures,
-      series: paired,
+      series: pairs,
     );
   }
 }
@@ -315,10 +328,14 @@ class AnalysisResult {
     required this.metrics,
     required this.totalGroups,
     required this.conditions,
+    this.changes = const {},
   });
 
   final List<AnalysisRow> rows;
   final Map<String, Metric> totals;
+
+  /// The totals of an answer that paired two periods, each with how it moved.
+  final Map<String, MetricSeries> changes;
 
   /// The metric ids in the order they were asked for; the column order follows it.
   final List<String> metrics;
@@ -333,6 +350,11 @@ class AnalysisResult {
   /// Read from the rows themselves: a row carries its bucket, and the grain in the
   /// conditions says how wide the bucket is, not whether there is one.
   bool get isSeries => rows.isNotEmpty && rows.first.bucket != null;
+
+  /// A series of several groups over the same periods. Drawn as one line it would run from the last
+  /// month of one group into the first of the next.
+  bool get hasSeveralLines =>
+      isSeries && {for (final row in rows) row.keys.values.join('\n')}.length > 1;
 
   /// One row, grouped by nothing: the whole period as a handful of figures.
   bool get isSingleFigure => rows.length == 1 && rows.first.isUngrouped;
@@ -351,6 +373,7 @@ class AnalysisResult {
     final metrics = ((data['metrics'] as List?) ?? const []).map((m) => '$m').toList();
 
     final conditions = AnalysisConditions.from(data['meta'] ?? body['meta']);
+    final totals = _unpacked(data['totals']);
 
     return AnalysisResult(
       rows: ((data['rows'] as List?) ?? const [])
@@ -359,9 +382,8 @@ class AnalysisResult {
             (r) => AnalysisRow.from(r.cast<String, dynamic>(), words: conditions.dimensionValues),
           )
           .toList(),
-      totals: {
-        for (final entry in mapOf(data['totals']).entries) entry.key: Metric.from(entry.value),
-      },
+      totals: totals.figures,
+      changes: totals.pairs,
       metrics: metrics,
       totalGroups: data['total_groups'] as int? ?? (data['rows'] as List?)?.length ?? 0,
       conditions: conditions,

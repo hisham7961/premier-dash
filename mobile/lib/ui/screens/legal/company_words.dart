@@ -177,8 +177,36 @@ String? heldFor(Strings strings, Json record) {
   };
 }
 
+/// The day before one, for a way to how things stood until then.
+String dayBefore(String on) =>
+    DateTime.parse('${on}T00:00:00Z')
+        .subtract(const Duration(days: 1))
+        .toIso8601String()
+        .substring(0, 10);
+
 /// How a record stands, in one word and its colour.
-Standing standingOf(Strings strings, Json record, {String? today}) {
+///
+/// [day] is given where a page shows an earlier day. Everything on it held then, and what is said of
+/// a record's last day is said of that day and not of this one.
+Standing standingOf(Strings strings, Json record, {String? today, String? day}) {
+  if (day != null) {
+    final ends = mapOf(record['expiry'])['on'];
+    if (ends is String && ends.compareTo(day) < 0) {
+      return (label: strings('legal.record.state.expired'), mark: Mark.bad);
+    }
+
+    return record['verified_at'] != null || record['provenance'] == 'verified'
+        ? (label: strings('legal.record.checked'), mark: Mark.good)
+        : (
+            label: strings(
+              record['provenance'] == 'observed'
+                  ? 'legal.record.fromOdoo'
+                  : 'legal.record.notChecked',
+            ),
+            mark: Mark.none,
+          );
+  }
+
   final state = '${record['state'] ?? (record['withdrawn_at'] == null ? 'in_force' : 'withdrawn')}';
   if (state != 'in_force') {
     return (
@@ -212,25 +240,26 @@ Standing standingOf(Strings strings, Json record, {String? today}) {
       : (label: strings('legal.record.notChecked'), mark: Mark.none);
 }
 
+/// Who did something, and when.
+String? _byWhom(Strings strings, Object? name, Object? at) => at == null
+    ? null
+    : _unsaid(name)
+    ? dayIn(strings, at)
+    : strings('legal.record.byOn', {'who': named(name), 'on': dayIn(strings, at)});
+
 /// Who stands behind a record and since when.
 List<RecordLine> behind(Strings strings, Json record) {
-  String? by(Object? name, Object? at) => at == null
-      ? null
-      : _unsaid(name)
-      ? dayIn(strings, at)
-      : strings('legal.record.byOn', {'who': named(name), 'on': dayIn(strings, at)});
-
   final paper = mapOrNull(record['evidence']);
 
   return [
     (label: strings('legal.record.true'), value: heldFor(strings, record)),
     (
       label: strings('legal.record.writtenDown'),
-      value: by(record['recorded_by'], record['recorded_at']),
+      value: _byWhom(strings, record['recorded_by'], record['recorded_at']),
     ),
     (
       label: strings('legal.record.checkedBy'),
-      value: by(record['verified_by'], record['verified_at']),
+      value: _byWhom(strings, record['verified_by'], record['verified_at']),
     ),
     (
       label: strings('legal.record.source'),
@@ -266,8 +295,9 @@ const _beside = <String, List<String>>{
   'ultimate_beneficial_owner': ['percentage'],
 };
 
-/// One fact as a row that opens. [kind] is its row of `/legal/fact-keys`.
-RecordRow factRow(Strings strings, Json fact, Json kind, {String? today}) {
+/// One fact as a row that opens. [kind] is its row of `/legal/fact-keys`, and [day] the earlier day a
+/// page shows it for.
+RecordRow factRow(Strings strings, Json fact, Json kind, {String? today, String? day}) {
   final names = mapOf(fact['names']);
   final known = names['code'] != null;
   final value = {...mapOf(fact['value']), if (known) 'label': activityName(strings, fact)};
@@ -297,8 +327,8 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today}) {
   return RecordRow(
     record: fact,
     name: name,
-    standing: standingOf(strings, fact, today: today),
-    about: ends != null && fact['state'] == 'in_force'
+    standing: standingOf(strings, fact, today: today, day: day),
+    about: ends != null && (day != null || fact['state'] == 'in_force')
         ? strings('legal.record.goodUntil', {'on': dayIn(strings, ends)})
         : heldFor(strings, fact),
     aside: isWithheld(beside) ? null : beside,
@@ -319,9 +349,13 @@ List<Json> bySize(List<Json> facts) {
   return [...facts]..sort((a, b) => share(b).compareTo(share(a)));
 }
 
-RecordRow placeRow(Strings strings, Json place) {
-  final open = place['is_open'] == true;
-  final standing = standingOf(strings, {...place, 'state': 'in_force'});
+RecordRow placeRow(Strings strings, Json place, {String? day}) {
+  final closed = place['closed_on'] as String?;
+  // On an earlier day it is asked whether the place was open then.
+  final open = day == null
+      ? place['is_open'] == true
+      : closed == null || closed.compareTo(day) >= 0;
+  final standing = standingOf(strings, {...place, 'state': 'in_force'}, day: day);
 
   return RecordRow(
     record: place,
@@ -408,6 +442,69 @@ RecordRow registrationRow(Strings strings, Json registration) {
         (label: strings('legal.record.registration.group'), value: strings('app.yes')),
       (label: strings('legal.shared.note'), value: registration['notes'] as String?),
       ...behind(strings, registration),
+    ],
+  );
+}
+
+/// One value of a change, as the server says it: words, a day or an amount.
+String? _saidText(Strings strings, Json? value) => switch (value?['kind']) {
+  null => null,
+  'day' => dayIn(strings, value!['on']),
+  'money' => amountText(value!['amount'], value['currency']),
+  _ => saidOf(strings, value!['text']),
+};
+
+/// More particulars than this in one change are counted and not listed under its name.
+const _namedOnes = 3;
+
+/// One change to a record as a row that opens: each particular as it is now and, under it, as it was
+/// before, who wrote it down, why, and the paper it was read from. [change] is a row of
+/// `/legal/entities/{id}/changes`.
+RecordRow changeRow(Strings strings, Json change) {
+  final said = rowsOf(change['said']);
+  final action = change['action'];
+  String called(Json line) => saidOf(strings, line['label']) ?? '${line['key']}';
+
+  String now(Json line) =>
+      _saidText(strings, mapOrNull(line['now'])) ??
+      strings(action == 'withdrawn' ? 'legal.changes.neverTrue' : 'legal.changes.nothing');
+  String? before(Json line) => switch (_saidText(strings, mapOrNull(line['was']))) {
+    final was? => strings(action == 'corrected' ? 'legal.changes.wrong' : 'legal.changes.before', {
+      'was': named(was),
+    }),
+    null => null,
+  };
+
+  return RecordRow(
+    record: change,
+    name: nameOf(strings, change['about']) ?? '',
+    aside: dayIn(strings, change['effective_on']),
+    standing: (label: nameOf(strings, change['action_name']) ?? '$action', mark: Mark.none),
+    about: said.length > _namedOnes
+        ? strings.plural('legal.changes.fields', said.length)
+        : together(strings, [for (final line in said) called(line)]),
+    lines: [
+      if (change['masked'] == true)
+        (
+          label: strings('legal.shared.withheld'),
+          value: saidOf(strings, change['withheld_because']) ?? strings('legal.changes.withheld'),
+        ),
+      for (final line in said)
+        (label: called(line), value: [named(now(line)), ?before(line)].join('\n')),
+      (
+        label: strings('legal.record.writtenDown'),
+        value: _byWhom(strings, change['recorded_by'], change['recorded_at']),
+      ),
+      (
+        label: strings('legal.changes.why'),
+        value: change['source_note_masked'] == true
+            ? strings('legal.record.noteWithheld')
+            : change['source_note'] as String?,
+      ),
+      (
+        label: strings('legal.record.paper'),
+        value: paperName(strings, mapOrNull(change['evidence'])),
+      ),
     ],
   );
 }

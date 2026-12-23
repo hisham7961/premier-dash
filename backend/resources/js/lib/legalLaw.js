@@ -23,6 +23,9 @@ export const VERSION_TONES = { active: 'positive', reviewed: 'warning', verified
 /** How a model's reading of a place's texts ended. */
 export const DRAFTING_TONES = { stopped: 'warning', waiting: 'info', running: 'info' };
 
+/** What became of a page or a body a search brought up. */
+export const FOUND_TONES = { proposed: 'info', taken_up: 'positive' };
+
 export const ANSWER_TONES = { yes: 'positive', no: 'neutral', unknown: 'warning' };
 export const CHANGE_TONES = { added: 'info', changed: 'warning', removed: 'danger' };
 export const TRIAL_TONES = { passed: 'positive', failed: 'danger' };

@@ -18,6 +18,44 @@ import 'decision_forms.dart' show revocation;
 import 'decision_screen.dart';
 import 'paper_pieces.dart';
 
+const _marks = <String, Mark>{'in_force': Mark.good, 'not_yet': Mark.info};
+
+/// One authority as a row that opens: who holds it, what it covers and until when.
+RecordRow signerRow(Strings strings, Json one) {
+  final over = !isRunning(one);
+  final limit = mapOrNull(one['limit']);
+
+  return RecordRow(
+    record: one,
+    name: one['masked'] == true
+        ? strings('legal.record.nameWithheld')
+        : '${one['holder'] ?? strings('legal.record.notRecorded')}',
+    about: together(strings, [
+      strings('legal.decision.gives.${one['kind']}'),
+      one['role'] as String?,
+    ]),
+    standing: (
+      label: nameOf(strings, one['state_name']) ?? '${one['state']}',
+      mark: _marks[one['state']] ?? Mark.none,
+    ),
+    lines: [
+      (label: strings('legal.decision.covers'), value: one['scope'] as String?),
+      (label: strings('legal.decision.signs'), value: nameOf(strings, one['signs_name'])),
+      (label: strings('legal.decision.jointly'), value: one['jointly_with'] as String?),
+      (
+        label: strings('legal.decision.limit'),
+        value: amountText(limit?['amount'], limit?['currency']),
+      ),
+      (label: strings('legal.decision.form.from'), value: dayIn(strings, one['from'])),
+      (label: strings('legal.decision.form.to'), value: dayIn(strings, one['to'])),
+      (label: strings('legal.decision.delegator'), value: one['delegator'] as String?),
+      // A term that ends one day has not ended for that reason yet.
+      if (over && one['ended_because'] != null)
+        (label: strings('legal.record.whyOver'), value: textIn(strings, one['ended_because'])),
+    ],
+  );
+}
+
 class SignersPanel extends StatelessWidget {
   const SignersPanel(this.forms, {super.key, required this.onWritten});
 
@@ -25,43 +63,6 @@ class SignersPanel extends StatelessWidget {
 
   /// Asks the page around it again, once a decision was written or taken further.
   final Future<void> Function() onWritten;
-
-  static const _marks = <String, Mark>{'in_force': Mark.good, 'not_yet': Mark.info};
-
-  static RecordRow _row(Strings strings, Json one) {
-    final over = !isRunning(one);
-    final limit = mapOrNull(one['limit']);
-
-    return RecordRow(
-      record: one,
-      name: one['masked'] == true
-          ? strings('legal.record.nameWithheld')
-          : '${one['holder'] ?? strings('legal.record.notRecorded')}',
-      about: together(strings, [
-        strings('legal.decision.gives.${one['kind']}'),
-        one['role'] as String?,
-      ]),
-      standing: (
-        label: nameOf(strings, one['state_name']) ?? '${one['state']}',
-        mark: _marks[one['state']] ?? Mark.none,
-      ),
-      lines: [
-        (label: strings('legal.decision.covers'), value: one['scope'] as String?),
-        (label: strings('legal.decision.signs'), value: nameOf(strings, one['signs_name'])),
-        (label: strings('legal.decision.jointly'), value: one['jointly_with'] as String?),
-        (
-          label: strings('legal.decision.limit'),
-          value: amountText(limit?['amount'], limit?['currency']),
-        ),
-        (label: strings('legal.decision.form.from'), value: dayIn(strings, one['from'])),
-        (label: strings('legal.decision.form.to'), value: dayIn(strings, one['to'])),
-        (label: strings('legal.decision.delegator'), value: one['delegator'] as String?),
-        // A term that ends one day has not ended for that reason yet.
-        if (over && one['ended_because'] != null)
-          (label: strings('legal.record.whyOver'), value: textIn(strings, one['ended_because'])),
-      ],
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,11 +76,11 @@ class SignersPanel extends StatelessWidget {
         note: strings('legal.decision.whoSignsBody'),
         rows: [
           for (final one in rows)
-            if (isRunning(one)) _row(strings, one),
+            if (isRunning(one)) signerRow(strings, one),
         ],
         earlier: [
           for (final one in rows)
-            if (!isRunning(one)) _row(strings, one),
+            if (!isRunning(one)) signerRow(strings, one),
         ],
         empty: strings('legal.decision.nobodySigns'),
         onWritten: onWritten,

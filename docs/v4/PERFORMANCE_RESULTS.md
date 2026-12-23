@@ -29,6 +29,11 @@ is. No average is taken over several cases anywhere, because that is how one slo
 | Requests for each case | 5 for the legal centre, 5 for the business pages, 5 for the release before, 5 for each pass beside the evaluation |
 <!-- /measured -->
 
+One request goes before the counted ones. What the business pages keep for some minutes therefore comes
+from there, and the dashboards show it most: they answer in some milliseconds here, and the first of a
+quarter of an hour takes as long as the queries behind it do. The legal centre keeps no answer from one
+request to the next, so its figures are what every reader waits for.
+
 ## 2. Over their budget, each by name
 
 <!-- measured: over -->
@@ -52,6 +57,24 @@ is. No average is taken over several cases anywhere, because that is how one slo
 | customers (page 40) | 500 | 568 | 644 | 1.3 |
 | abc: revenue by product | 1,000 | 752 | 1,274 | 1.3 |
 <!-- /measured -->
+
+What each of them does, so that nobody has to guess:
+
+- **Control tower and morning summary.** They stand over every company at once and work out its duties,
+  taxes, limits, papers and money for the moment they are asked, one company after another. That is some
+  forty statements for each company, none of them slow, and as much time again to put the answer together.
+  They grow with the number of companies and not with the trade. To be inside the budget with this many
+  companies, what was worked out for a company has to be kept and thrown away when one of its records
+  changes. That has not been built. It is no small change: a figure that is kept too long is a wrong one.
+- **Cash flow, three periods.** Since this release the taxes, fees and penalties of the legal centre stand
+  in it with their days. They are worked out for each company and period in the same way. The query over
+  receivables and payables below it is the one V3 named.
+- **Customers, three cases.** The balance of every customer is worked out before one page can be sorted by
+  it. V3 said the same (its §7.3).
+- **Product ranking and revenue by product.** Money is converted at the rate of each document's own day
+  before it is added up, over every product. V3 said the same (its §7.1).
+
+None of these was taken out of the list, given a larger budget or measured on less than the others.
 
 ## 3. The legal centre
 
@@ -202,6 +225,11 @@ is. No average is taken over several cases anywhere, because that is how one slo
 - More than a quarter faster, and by over 100 ms: report: sales by customer p20 (667 ms, then 463); panel: customer ranking (584 ms, then 370); subscriptions: movement (358 ms, then 100); subscriptions: series (341 ms, then 74.1); subscriptions: renewals (989 ms, then 150).
 <!-- /measured -->
 
+The three cases of the cash flow are the only ones this release moved over their budget, and the reason
+stands in section 2. A case near its budget changes sides with what else the machine does, in both
+directions. Which of the others are such, the table of section 4 shows: what a page asks the database
+has hardly changed in any of them.
+
 ## 6. The business pages while every company is worked out again
 
 <!-- measured: beside -->
@@ -229,3 +257,70 @@ is. No average is taken over several cases anywhere, because that is how one slo
 
 0 of 17 cases were slowed.
 <!-- /measured -->
+
+This is the question whether somebody looking at sales notices that the law of every company is being
+worked out. The workers run at the priority that production gives them. A page counts as slowed where its
+slowest request took over a quarter and over 50 ms more than in the slower of its two passes alone, or
+where it met its budget alone and no longer does. Where the two passes alone differ by as much, the line
+says so and compares nothing.
+
+## 7. What was made faster on the way to these figures
+
+| What | Before | Now | Measured on |
+|---|---:|---:|---|
+| Money moved between two companies, on the dashboard of two Odoo accounts | more than two minutes, no answer | 1.2 s | 1.6 million ledger lines |
+| Which currencies the books are in, asked by every statement and tax | 0.2 to 6 s each time | 1 to 5 ms | the same |
+| Exchange rates of a period, read for each kind of sale: 45 pages of taxes and trade, one after another | 192 s | 16 s | the small set |
+| The control tower, by the same change | 24 s | 3 s | the small set |
+| Law, books and rates of a company, read once for a page: statements of the control tower | 2,751 | 1,593 | the small set |
+| The same for the morning summary | 2,373 | 1,325 | the small set |
+| The same for the cash flow | 559 | 407 | the small set |
+| Statements of a package of evidence | 2,400 | 120 | the small set |
+| Statements of a page of 100 register entries | 125 | 26 | the small set |
+
+The answers were compared before and after each of these and are the same. For the last change that was
+done for all 290 addresses of the legal centre and 200 of the business pages: they differ in ages, in the
+number of a session and in the trail of having been read, and in nothing else.
+
+## 8. V3 at its full size
+
+V3 was measured on two Odoo accounts, four companies and 7.87 million rows. **29 of its 90 cases were over
+their budget there**, and [`docs/v3/PERFORMANCE_RESULTS.md`](../v3/PERFORMANCE_RESULTS.md) §7 names each
+with its reason. The small run above does not take that back. On a twentieth of the trade most of those
+cases are inside their budget, and that is what less trade does, not this release.
+
+The case V3 left to be watched is `query: product × month`: 977.5 ms, then 1,021.0 ms, against a budget of
+1,000. On the small set it is far inside. Whether this release moved it at the full size is not known.
+
+A database of that size was made here and asked a few pages once each, while others used the same machine.
+That is a look and no measurement, and it stands here because of what it showed:
+
+@@LOOK@@
+
+## 9. How to measure it again
+
+```bash
+bash tools/bench/all.sh                                   # small, about a quarter of an hour
+BEFORE=d61d8c7 PUBLISH=1 bash tools/bench/all.sh large    # the size of V3, some hours, writes the tables above
+```
+
+It needs PostgreSQL 15 or later with an account that may create databases, PHP with what the platform
+needs, git, python3, and about 10 GB of disk for the large run. It makes its own databases and drops them. It
+asks no Odoo, empties no cache and touches no other database. Leave the machine alone while it runs. It
+ends with 1 where a case failed or came back with less than there is. A case over its budget does not make
+it fail: it is named in section 2, and reading that is the work.
+
+On your own data: restore a backup under a name with `bench` in it, never the database people work on,
+bring it up with `premier:upgrade`, and run the last four scripts of
+[`tools/bench/README.md`](../../tools/bench/README.md) against it. They write a token and what is needed to
+make a file, and take both back.
+
+## 10. What these figures do not say
+
+- How long a page takes in a browser or on a phone. The time ends when the answer is ready on the server.
+- How it is with many people at once. One request is asked at a time, here beside the workers and nothing
+  else.
+- How long a reading from Odoo takes, or an answer of the assistant. Neither was asked.
+- Anything about supplier invoices, budgets, sales targets and the texts of the assistant: the invented
+  trade has none.
+- Anything about the law. The rules in the dataset are invented and marked so.

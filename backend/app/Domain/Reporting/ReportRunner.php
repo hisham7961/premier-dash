@@ -261,6 +261,7 @@ final class ReportRunner
             $meta['artifact_class'] = $built['class'] ?? ArtifactClass::MANAGEMENT_REPORT;
             $meta['manifest'] = $built['manifest'] ?? [];
             $meta['facts'] = $built['facts'] ?? null;
+            $meta['layout'] = $built['layout'] ?? null;
 
             if (($built['unavailable'] ?? false) && in_array($format, ['xml', 'json'], true)) {
                 // The reason is among the notes. A program is given the report it asked for with no

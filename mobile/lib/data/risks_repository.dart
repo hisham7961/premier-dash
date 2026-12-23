@@ -46,6 +46,10 @@ class RisksRepository {
 
   Future<Json> record(Json body) => _data(_api.post(_risks, body: body));
 
+  /// Puts right or completes one that is open. [body] holds only what changed, and why.
+  Future<Json> correct(int id, Json body) =>
+      _data(_api.post('$_risks/$id/corrections', body: body));
+
   Future<Json> confirm(int id, Json body) => _data(_api.post('$_risks/$id/promotion', body: body));
 
   Future<Json> move(int id, String state) =>
@@ -65,6 +69,26 @@ class RisksRepository {
 
   Future<Json> close(int id, int approval) =>
       _data(_api.post('$_risks/$id/closure', body: {'approval_id': approval}));
+
+  /// The words a risk and its evidence are described with, and the figures evidence can bear on.
+  Future<Json> vocabulary() => _data(_api.get('/legal/risk-vocabulary'));
+
+  // ─── What an authority decided about it ───
+
+  /// What a fine can be recorded with: the taxes it may be one on, the penalties their registers have
+  /// already, and the payments among the legal costs that may have been of it.
+  Future<Json> fineChoices(int id) => _data(_api.get('$_risks/$id/fine'));
+
+  /// The next four answer with the fine as it then stands, and in `meta` that it waits for a second
+  /// person where it does.
+  Future<Json> recordFine(int id, Json body) => _api.post('$_risks/$id/fine', body: body);
+
+  Future<Json> putFineOnItsTax(int id, Json body) =>
+      _api.post('$_risks/$id/fine/tax-register', body: body);
+
+  Future<Json> payFine(int id, Json body) => _api.post('$_risks/$id/fine/payments', body: body);
+
+  Future<Json> loosenPayment(int id, int cost) => _api.delete('$_risks/$id/fine/payments/$cost');
 
   // ─── The rule it breaks ───
 
@@ -120,6 +144,11 @@ class CasesRepository {
 
   /// Only a case nobody has lodged yet can be rewritten.
   Future<Json> revise(int id, Json body) => _data(_api.patch('$_cases/$id', body: body));
+
+  /// Gives one that is under way a new day, or puts right what is on record about it. [body] holds
+  /// only what changed, and why.
+  Future<Json> correct(int id, Json body) =>
+      _data(_api.post('$_cases/$id/corrections', body: body));
 
   Future<Json> move(int id, Json body) => _data(_api.post('$_cases/$id/stage', body: body));
 

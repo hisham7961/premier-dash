@@ -11,6 +11,7 @@ use App\Domain\Ai\Executives\ReviewsInMemory;
 use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Research\RuleDrafter;
+use App\Domain\Ai\Research\SourceFinder;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\ProvenanceLine;
@@ -36,6 +37,7 @@ use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingConnectors;
@@ -74,6 +76,7 @@ use App\Domain\Legal\Workspace\Memory\DecisionsInMemory;
 use App\Domain\Legal\Workspace\Memory\FilingsInMemory;
 use App\Domain\Legal\Workspace\Memory\LettersInMemory;
 use App\Domain\Legal\Workspace\Memory\PapersInMemory;
+use App\Domain\Legal\Workspace\Search\AreasByName;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Quality\LegalReadiness;
@@ -152,6 +155,8 @@ class LegalServiceProvider extends ServiceProvider
                 ...$app->make(LegalSearch::class)->definitions($reader),
                 ...$app->make(FindingsInSearch::class)->definitions($reader),
             ],
+        ], [
+            'legal' => static fn (User $reader, string $words): array => $app->make(AreasByName::class)->called($reader, $words),
         ]));
 
         // The one set of file readers and the one screen for text that addresses an assistant, both of
@@ -257,6 +262,7 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
         $this->app->bind(DraftsFromLaw::class, RuleDrafter::class);
+        $this->app->bind(FindsOfficialPages::class, SourceFinder::class);
         // Which subjects of law are worth looking up for a line of work: the profiles of the business say it.
         $this->app->bind(UsualSubjects::class, SubjectsOfActivities::class);
         // What the mirrored books come to. Every amount is the analytics engine's own figure of them.

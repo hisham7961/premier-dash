@@ -22,6 +22,7 @@ import StateBlock from './StateBlock.vue';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
 import { useAsking } from '../composables/useAsking.js';
+import { keepTabInside } from '../lib/openDialogs.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -71,24 +72,7 @@ function onKeydown(event) {
         return;
     }
 
-    if (event.key !== 'Tab' || !panel.value) return;
-
-    const focusable = panel.value.querySelectorAll(
-        'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
-    );
-
-    if (focusable.length === 0) return;
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-    }
+    if (panel.value) keepTabInside(event, panel.value);
 }
 </script>
 
