@@ -8,6 +8,7 @@ import { join, relative } from 'node:path';
 import { BACKEND } from './pages.mjs';
 import { judge, unnamed, whereabouts } from './judge.mjs';
 import { alike } from './report.mjs';
+import { A_NAME, LETTERS, SIGNS } from './signs.mjs';
 import { faultOf, isSaid, textsOf } from './words.mjs';
 
 export const SIZES = { desktop: { width: 1440, height: 1000 }, phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 } };
@@ -172,7 +173,7 @@ export function opener({ base, tokens, router, pages, book, press, pictures, fra
                     await page.emulateMedia({ colorScheme: theme });
                     await settled(page, pending, { heedful: false, patience: 2000 });
                 }
-                const seen = await page.evaluate(judge, { locale: language, theme, phone: width === 'phone' });
+                const seen = await page.evaluate(judge, { locale: language, theme, phone: width === 'phone', signs: SIGNS, aName: A_NAME, ...LETTERS[language] });
                 for (const fault of seen.faults) {
                     const ofTheme = ['contrast', 'theme'].includes(fault.kind);
                     // What looks like a key and came with an answer is the server's code, and no word that is missing here.
