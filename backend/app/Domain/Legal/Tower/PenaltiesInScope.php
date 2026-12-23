@@ -21,7 +21,7 @@ use App\Models\LegalRiskEvidence;
 final readonly class PenaltiesInScope
 {
     /** Every risk still open, however long ago somebody noticed it. */
-    private const SINCE = '1900-01-01';
+    public const SINCE = '1900-01-01';
 
     public function __construct(private PenaltyExposure $exposure, private GroupMoney $group) {}
 

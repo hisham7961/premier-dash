@@ -37,7 +37,7 @@ final readonly class FinesOnTaxes
 
     /**
      * @param  array<string, mixed>  $given  the decision, as {@see RiskFines::decide()} takes it
-     * @param  array{company_id: int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string}|null  $tax  the tax it is a fine on
+     * @param  array{company_id?: ?int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string}|null  $tax  the tax it is a fine on
      * @param  int|null  $penalty  or the penalty that is on the register of a tax already
      * @return array{0: ?LegalRiskFine, 1: list<string>}
      */
@@ -58,7 +58,7 @@ final readonly class FinesOnTaxes
     /**
      * A fine that stands on a risk turns out to be on a tax: it moves to the register of that tax.
      *
-     * @param  array{company_id: int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string}|null  $tax
+     * @param  array{company_id?: ?int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string}|null  $tax
      * @return array{0: ?LegalRiskFine, 1: list<string>}
      */
     public function carry(LegalRisk $risk, ?array $tax, ?int $penalty, User $by): array
@@ -191,7 +191,7 @@ final readonly class FinesOnTaxes
         }
 
         $tax = [
-            'company_id' => (int) $first->company_id,
+            'company_id' => $first->book()->companyId,
             'jurisdiction_id' => (int) $first->jurisdiction_id,
             'authority_id' => $first->authority_id === null ? null : (int) $first->authority_id,
             'tax' => (string) $first->tax_domain,
@@ -211,7 +211,7 @@ final readonly class FinesOnTaxes
 
         /** @var LegalEntity $entity */
         $entity = LegalEntity::query()->findOrFail($row->legal_entity_id);
-        $left = $this->owed->left($entity, $tax['company_id'], $tax['jurisdiction_id'], $tax['tax'], $tax['period_from'], $tax['period_to'], $by)->money();
+        $left = $this->owed->left($entity, $first->book(), $tax['jurisdiction_id'], $tax['tax'], $tax['period_from'], $tax['period_to'], $by)->money();
 
         if ($left === null || $left->currency !== $row->currency || ! $left->isPositive()) {
             return [null, []];
@@ -232,7 +232,7 @@ final readonly class FinesOnTaxes
         $entity = LegalEntity::query()->findOrFail($row->legal_entity_id);
 
         return $this->events->record($entity, [
-            'company_id' => (int) $tax['company_id'],
+            'company_id' => isset($tax['company_id']) ? (int) $tax['company_id'] : null,
             'jurisdiction_id' => (int) $tax['jurisdiction_id'],
             'authority_id' => $tax['authority_id'] ?? null,
             'tax' => (string) $tax['tax'],

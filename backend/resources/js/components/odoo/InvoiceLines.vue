@@ -41,8 +41,8 @@ const TONES = {
 };
 /* The states another reading of the lines can end. */
 const READING_HELPS = ['read_again', 'allow_the_removal', 'down_payments_not_read'];
-/* The states in which nothing is left to be asked of Odoo. */
-const NOTHING_LEFT = ['done', 'down_payments_not_said'];
+/* Whether what Odoo is asked for matters now: another reading helps, or one is being made. */
+const asks = computed(() => now.value.state === 'under_way' || READING_HELPS.includes(now.value.state));
 
 const says = computed(() => t(`admin.sync.invoiceLines.says.${now.value.state}`, {
     open: n(now.value.of_no_known_kind + now.value.not_of_the_document),
@@ -52,9 +52,18 @@ const says = computed(() => t(`admin.sync.invoiceLines.says.${now.value.state}`,
     percent: now.value.percent_allowed_unasked,
 }));
 
+/* A reading that broke off is the last one too, and has not read the lines in full. */
+const lastReading = computed(() => {
+    const { state, last_pass: last } = now.value;
+    if (state === 'under_way') return t('admin.sync.invoiceLines.states.under_way');
+    if (last === null) return t('admin.sync.never');
+    const when = formatDateTime(last.finished_at ?? last.started_at, locale.value);
+
+    return last.status === 'succeeded' ? when : t('admin.sync.invoiceLines.facts.notFinished', { when });
+});
+
 const facts = computed(() => {
-    const { last_pass: last, expected } = now.value;
-    const settled = NOTHING_LEFT.includes(now.value.state);
+    const { expected } = now.value;
 
     return [
         ['held', n(now.value.held)],
@@ -63,11 +72,11 @@ const facts = computed(() => {
         ['other', n(now.value.not_of_the_document)],
         ['unanswered', n(now.value.no_down_payment_answer)],
         ['gone', n(now.value.marked_gone)],
-        ['lastPass', last === null ? t('admin.sync.never') : formatDateTime(last.finished_at ?? last.started_at, locale.value)],
-        ...(settled ? [] : [
+        ['lastPass', lastReading.value],
+        ...(asks.value ? [
             ['requests', n(expected.requests)],
             ['minutes', expected.seconds === null ? t('admin.sync.invoiceLines.notMeasured') : n(Math.ceil(expected.seconds / 60))],
-        ]),
+        ] : []),
     ];
 });
 
@@ -113,7 +122,7 @@ onMounted(() => lines.load());
             />
             <p v-else class="says">{{ t('admin.sync.invoiceLines.moneySame', { documents: n(now.would_go.documents) }) }}</p>
         </template>
-        <p v-if="now.not_asked_for > 0 && !NOTHING_LEFT.includes(now.state)" class="says">
+        <p v-if="now.not_asked_for > 0 && asks" class="says">
             {{ t('admin.sync.invoiceLines.archived', { n: n(now.not_asked_for) }) }}
         </p>
 

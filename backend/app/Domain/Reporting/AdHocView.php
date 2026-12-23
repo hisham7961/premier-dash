@@ -15,7 +15,10 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
+use App\Domain\Intelligence\ValueType;
+use App\Domain\Reporting\Files\ReportShape;
 use App\Models\User;
+use Closure;
 use Generator;
 
 /**
@@ -46,6 +49,11 @@ use Generator;
  */
 final class AdHocView
 {
+    /** Two fields of a file for a program that are neither a figure nor what it is split by. */
+    private const PERIOD = 'period_from';
+
+    private const CURRENCY = 'reporting_currency';
+
     public function __construct(
         private readonly QueryEngine $engine,
         private readonly ComparisonEngine $comparisons,
@@ -111,10 +119,125 @@ final class AdHocView
         return [
             ...$this->shape($query, $first->metrics, $states, $arabic),
             'title' => $this->title($query, $arabic),
-            'rows' => $this->plainRows($first, $query, $context, $states, $page, $ceiling, $wholeSet),
-            'notes' => [...$this->notes($query, $context, $arabic, $comparison, $wholeSet, $first->totalGroups), ...$states->notes()],
+            'rows' => $this->plainRows(
+                $first, $query, $context, $page, $ceiling, $wholeSet,
+                static fn (ResultRow $row, array $metrics): array => self::line($row, $query->dimensions, $metrics, $states),
+            ),
+            'notes' => $this->saidOf($first, $query, $context, $states, $arabic, $wholeSet, $ceiling),
             'total_groups' => $first->totalGroups,
         ];
+    }
+
+    /**
+     * Every group for a program to read: a figure in the digits it was worked out in, and its state and
+     * what there is to say of it in fields of their own.
+     *
+     * The fields follow from the question and never from the answer. A program is written for a file
+     * once, and could not read one that gained a field in the month a figure was first estimated.
+     *
+     * @return array{
+     *     title: string,
+     *     columns: list<string>,
+     *     types: list<string>,
+     *     headers: list<string>,
+     *     shape: ReportShape,
+     *     rows: Generator,
+     *     notes: list<string>,
+     *     total_groups: int
+     * }
+     */
+    public function records(AnalyticsQuery $query, MetricContext $context, string $name, string $locale = 'en'): array
+    {
+        $arabic = $locale === 'ar';
+        $ceiling = max(1, (int) config('premier.exports.max_rows', 100000));
+        $page = min(AnalyticsQuery::MAX_LIMIT, $ceiling);
+        $first = $this->engine->run($query->page($page, 0), $context);
+        $fields = self::fields($query);
+        $currency = isset($fields[self::CURRENCY]) ? [$context->reportingCurrency] : [];
+
+        return [
+            'title' => $this->title($query, $arabic),
+            'columns' => array_keys($fields),
+            'types' => array_map(static fn (string|array $type): string => is_array($type) ? 'text' : $type, array_values($fields)),
+            'headers' => [],
+            'shape' => self::shapeOf($query, $name, $locale),
+            'rows' => $this->plainRows(
+                $first, $query, $context, $page, $ceiling, true,
+                static fn (ResultRow $row, array $metrics): array => [
+                    // A day and not a moment, but where the figures are of an hour.
+                    ...($query->grain === null ? [] : [$query->grain === Grain::HOUR ? $row->bucket : mb_substr((string) $row->bucket, 0, 10)]),
+                    ...self::about($row, $query->dimensions),
+                    ...$currency,
+                    ...array_merge(...array_map(static fn (string $id): array => FigureStates::fields($row->metrics[$id] ?? null, $arabic), $metrics)),
+                ],
+            ),
+            'notes' => $this->saidOf($first, $query, $context, FigureStates::of($first, false, $arabic), $arabic, true, $ceiling),
+            'total_groups' => $first->totalGroups,
+        ];
+    }
+
+    /**
+     * What such a file looks like, said before one is made.
+     *
+     * Its name carries a digest of its fields. A report can be changed after somebody wrote a program
+     * to read it, and the program can then tell.
+     */
+    public static function shapeOf(AnalyticsQuery $query, string $name, string $locale = 'en'): ReportShape
+    {
+        $fields = self::fields($query);
+
+        return ReportShape::declared(
+            $name.'-'.substr(hash('sha256', (string) json_encode($fields)), 0, 8),
+            $fields,
+            self::names($query, $locale === 'ar'),
+        );
+    }
+
+    /** @return array<string, string|list<string>> each field of a row, and what kind of thing it holds */
+    private static function fields(AnalyticsQuery $query): array
+    {
+        $metrics = $query->resolvedMetrics();
+        $fields = [];
+
+        if ($query->grain !== null) {
+            $fields[self::PERIOD] = $query->grain === Grain::HOUR ? 'text' : 'date';
+        }
+
+        $fields += array_fill_keys($query->dimensions, 'text');
+
+        if (array_filter($metrics, static fn (string $id): bool => MetricRegistry::get($id)->valueType === ValueType::MONEY) !== []) {
+            $fields[self::CURRENCY] = 'text';
+        }
+
+        foreach ($metrics as $id) {
+            $fields += [$id => MetricRegistry::get($id)->valueType, $id.'_state' => array_values(FigureStates::CODES), $id.'_note' => 'text'];
+        }
+
+        return $fields;
+    }
+
+    /** @return array<string, string> what the same fields are called, in one language */
+    private static function names(AnalyticsQuery $query, bool $arabic): array
+    {
+        $names = [
+            self::PERIOD => $arabic ? 'أول الفترة' : 'First of the period',
+            self::CURRENCY => $arabic ? 'عملة المبالغ' : 'Currency of the amounts',
+        ];
+
+        foreach ($query->dimensions as $dimension) {
+            $names[$dimension] = $arabic ? DimensionRegistry::get($dimension)->labelAr : DimensionRegistry::get($dimension)->label;
+        }
+
+        foreach ($query->resolvedMetrics() as $id) {
+            $name = $arabic ? MetricRegistry::get($id)->labelAr : MetricRegistry::get($id)->label;
+            $names += [
+                $id => $name,
+                $id.'_state' => $name.($arabic ? ': مقاس أم تقدير أم غير متاح' : ': measured, estimated or unavailable'),
+                $id.'_note' => $name.($arabic ? ': أساس التقدير أو سبب غياب الرقم' : ': what an estimate rests on, or why there is no figure'),
+            ];
+        }
+
+        return $names;
     }
 
     /**
@@ -128,6 +251,7 @@ final class AdHocView
      *     rows: list<list<string>>,
      *     figures: list<list<?Metric>>,
      *     notes: list<string>,
+     *     unanswered: ?array{en: ?string, ar: ?string},
      *     total_groups: int
      * }
      */
@@ -147,7 +271,41 @@ final class AdHocView
                 ...array_map(static fn (string $id): ?Metric => $row->metrics[$id] ?? null, $first->metrics),
             ], $first->rows),
             'notes' => $states->notes(),
+            'unanswered' => self::unanswered($first),
             'total_groups' => $first->totalGroups,
+        ];
+    }
+
+    /**
+     * Why the engine gave no answer. Null where it gave one, though it be that nothing was recorded.
+     *
+     * Both come back without a row, and an empty table reads as the second.
+     *
+     * @return ?array{en: ?string, ar: ?string}
+     */
+    private static function unanswered(QueryResult $first): ?array
+    {
+        $reason = $first->meta['unavailable'] ?? null;
+
+        return is_string($reason) ? Metric::unavailable($reason)->explained() : null;
+    }
+
+    /**
+     * The sentences above the rows of a file.
+     *
+     * @return list<string>
+     */
+    private function saidOf(QueryResult $first, AnalyticsQuery $query, MetricContext $context, FigureStates $states, bool $arabic, bool $wholeSet, int $ceiling): array
+    {
+        $why = self::unanswered($first);
+
+        if ($why !== null) {
+            return [($arabic ? 'لا أرقام هنا، ولا يعني ذلك أن شيئاً لم يُسجَّل. ' : 'There are no figures here, which does not mean that nothing was recorded. ').$why[$arabic ? 'ar' : 'en']];
+        }
+
+        return [
+            ...$this->notes($query, $context, $arabic, ComparisonMode::NONE, $wholeSet, $first->totalGroups, $ceiling),
+            ...$states->notes(),
         ];
     }
 
@@ -240,16 +398,17 @@ final class AdHocView
     /**
      * Every group, a page at a time, stopping at the export ceiling.
      *
-     * @return Generator<int, list<string>>
+     * @param  Closure(ResultRow, list<string>): list<?string>  $asWritten  a row as the file has it
+     * @return Generator<int, list<?string>>
      */
     private function plainRows(
         QueryResult $first,
         AnalyticsQuery $query,
         MetricContext $context,
-        FigureStates $states,
         int $page,
         int $ceiling,
         bool $wholeSet,
+        Closure $asWritten,
     ): Generator {
         $engine = $this->engine;
         $batch = $first;
@@ -258,7 +417,7 @@ final class AdHocView
 
         while (true) {
             foreach ($batch->rows as $row) {
-                yield self::line($row, $query->dimensions, $batch->metrics, $states);
+                yield $asWritten($row, $batch->metrics);
 
                 if (++$written >= $ceiling) {
                     return;
@@ -333,16 +492,24 @@ final class AdHocView
             $line[] = $row->bucket;
         }
 
-        foreach ($dimensions as $dimension) {
-            $key = $row->keys[$dimension] ?? null;
-            $line[] = (string) ($row->labels[$dimension] ?? ($key === null ? '' : $key));
-        }
+        array_push($line, ...self::about($row, $dimensions));
 
         foreach ($metrics as $id) {
             array_push($line, ...$states->cells($id, $row->metrics[$id] ?? null));
         }
 
         return $line;
+    }
+
+    /**
+     * What a row is about, by name.
+     *
+     * @param  list<string>  $dimensions
+     * @return list<string>
+     */
+    private static function about(ResultRow $row, array $dimensions): array
+    {
+        return array_map(static fn (string $dimension): string => (string) ($row->labels[$dimension] ?? $row->keys[$dimension] ?? ''), $dimensions);
     }
 
     /**
@@ -360,6 +527,7 @@ final class AdHocView
         string $comparison,
         bool $wholeSet,
         int $totalGroups,
+        int $ceiling = PHP_INT_MAX,
     ): array {
         $notes = [];
         $change = $query->changeSort();
@@ -384,13 +552,17 @@ final class AdHocView
             : ($arabic ? 'تنازلي' : 'descending')).').';
 
         if ($query->dimensions !== []) {
-            $notes[] = $wholeSet
-                ? ($arabic
+            $notes[] = match (true) {
+                $wholeSet && $totalGroups > $ceiling => $arabic
+                    ? "في هذه النسخة أول {$ceiling} من المجموعات البالغ عددها {$totalGroups}، ولا يتسع الملف الواحد لأكثر."
+                    : "This file holds the first {$ceiling} of {$totalGroups} groups, which is as many as one file may.",
+                $wholeSet => $arabic
                     ? "تشمل هذه النسخة جميع المجموعات البالغ عددها {$totalGroups}."
-                    : "This file covers all {$totalGroups} groups.")
-                : ($arabic
+                    : "This file covers all {$totalGroups} groups.",
+                default => $arabic
                     ? "هذه هي الصفحة المعروضة: {$query->limit} من {$totalGroups}."
-                    : "This is the displayed page: {$query->limit} of {$totalGroups}.");
+                    : "This is the displayed page: {$query->limit} of {$totalGroups}.",
+            };
         }
 
         if ($comparison !== ComparisonMode::NONE) {

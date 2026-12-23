@@ -16,7 +16,7 @@ export function legalEntities(...entities) {
         jurisdiction: null,
         functional_currency: 'KWD',
         company_links: [{ id: 1, company_id: 1, company_name: 'First Trading', link_state: 'verified' }],
-        source: 'recorded',
+        source: 'odoo_linked',
         ...entity,
     }));
 

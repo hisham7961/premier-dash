@@ -57,6 +57,7 @@ class ClosingPeopleScreen extends StatelessWidget {
 class _People extends StatelessWidget {
   _People(Json answer, {required this.desk})
     : companies = rowsOf(mapOf(answer['data'])['companies']),
+      own = rowsOf(mapOf(answer['data'])['own_books']),
       given = rowsOf(mapOf(answer['data'])['delegations']),
       offers = rowsOf(mapOf(answer['data'])['may_give']),
       parts = rowsOf(mapOf(answer['meta'])['parts']),
@@ -64,6 +65,9 @@ class _People extends StatelessWidget {
 
   final Desk desk;
   final List<Json> companies;
+
+  /// The companies that are not on Odoo, which the permission given for one company does not reach.
+  final List<Json> own;
   final List<Json> given;
 
   /// Everybody this reader may give a part to, and for which companies.
@@ -78,11 +82,12 @@ class _People extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String said(String key) => strings('legal.closing.people.$key');
-    if (companies.isEmpty) {
+    final books = [...companies, ...own];
+    if (books.isEmpty) {
       return Card(child: NothingYet(said('noCompany')));
     }
 
-    final short = companies.where(_isShort).length;
+    final short = books.where(_isShort).length;
     final counts = [
       for (final one in given)
         if (!grantIsOver(one)) one,
@@ -106,8 +111,8 @@ class _People extends StatelessWidget {
       children: [
         StandingLead(
           label: said('lead'),
-          standing: companies.length == 1
-              ? strings.plural('legal.closing.people.count', _approvers(companies.single))
+          standing: books.length == 1
+              ? strings.plural('legal.closing.people.count', _approvers(books.single))
               : short > 0
               ? strings.plural('legal.closing.people.short', short)
               : said('enough'),
@@ -119,11 +124,11 @@ class _People extends StatelessWidget {
         ),
         Panel(
           title: said('byCompany'),
-          rows: [for (final company in companies) _company(strings, company)],
+          rows: [for (final company in books) _company(strings, company)],
         ),
         Panel(
           title: said('given'),
-          note: said('givenNote'),
+          note: [said('givenNote'), if (own.isNotEmpty) said('notToOwn')].join(' '),
           rows: [
             if (counts.isEmpty) NothingYet(said('nothingGiven')),
             for (final one in counts) row(one, counts: true),
@@ -154,7 +159,7 @@ class _People extends StatelessWidget {
     }
 
     return RecordRow(
-      title: isolated('${company['name']}'),
+      title: isolated(nameOf(strings, company) ?? ''),
       lines: [for (final part in _parts) people(part)],
       children: [
         if (_isShort(company))

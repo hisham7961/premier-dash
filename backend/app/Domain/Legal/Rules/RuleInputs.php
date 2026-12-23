@@ -30,7 +30,7 @@ use Brick\Math\Exception\MathException;
  * ## An input declares where its evidence comes from
  *
  * A rule asks about a company, about one of its sales or about one record somebody keeps here, and
- * the answer comes from one of five places. `fact` reads a dated row in `legal_entity_facts` under
+ * the answer comes from one of six places. `fact` reads a dated row in `legal_entity_facts` under
  * a declared `LegalFactKey`. `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
  * `DerivedFigures`, naming which figure it means with a `derived_key` from that catalogue, which
  * window with a `period` and, for a figure that is of one country or of one state, which with a `country`
@@ -38,7 +38,8 @@ use Brick\Math\Exception\MathException;
  * is what a simulator does. `sale` is a property of the sale being taxed, read off the mirror
  * under a declared `SaleAttribute`, which is how a rate rule asks what was sold. `record` is a
  * field of one recorded row - a product's file in a market, a supply that crosses a border - under
- * a declared {@see RecordAttribute}.
+ * a declared {@see RecordAttribute}. `entity` is what the company itself is: its form, the day it was
+ * formed, what it is registered for and the places it keeps, under a declared {@see EntityAttribute}.
  *
  * The source matters to §7's trace: "missing inputs" reads very differently depending on whether
  * nobody recorded the fact, nobody computed the figure, nobody passed it in, or Odoo holds nothing
@@ -108,12 +109,19 @@ final class RuleInputs
      */
     public const FROM_RECORD = 'record';
 
+    /**
+     * What the company itself is, under a declared {@see EntityAttribute}.
+     *
+     * Not `fact` either: its form, its registrations and its places are records of their own, with
+     * their own history, and none of them is a row a kind of fact names.
+     */
+    public const FROM_ENTITY = 'entity';
+
     /** @var list<string> */
     public const SOURCES = [
-        self::FROM_FACT, self::FROM_DERIVED, self::FROM_SUPPLIED, self::FROM_SALE, self::FROM_RECORD,
+        self::FROM_FACT, self::FROM_DERIVED, self::FROM_SUPPLIED, self::FROM_SALE, self::FROM_RECORD, self::FROM_ENTITY,
     ];
 
-    /** An input name is referenced from the expression, so it is a readable identifier or nothing. */
     /**
      * How many values an input holds: one, or a set of them.
      *
@@ -174,6 +182,7 @@ final class RuleInputs
         return in_array($reads, self::SET_READINGS, true);
     }
 
+    /** An input name is referenced from the expression, so it is a readable identifier or nothing. */
     private const NAME_SHAPE = '/^[a-z][a-z0-9_]{1,62}$/';
 
     /**
@@ -238,7 +247,10 @@ final class RuleInputs
         }
 
         $problems = [];
-        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'record_key', 'derived_key', 'country', 'state', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit'];
+        $known = [
+            'type', 'source', 'unit', 'fact_key', 'sale_key', 'record_key', 'derived_key', 'entity_key', 'registration', 'where',
+            'country', 'state', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit',
+        ];
 
         if (array_diff(array_keys($spec), $known) !== []) {
             $problems[] = 'unknown_keys:'.$name;
@@ -301,6 +313,12 @@ final class RuleInputs
             }
         } elseif (array_key_exists('record_key', $spec)) {
             $problems[] = 'record_key_without_a_record_source:'.$name;
+        }
+
+        if ($source === self::FROM_ENTITY) {
+            $problems = array_merge($problems, EntityAttribute::problemsWith($name, $spec));
+        } elseif (array_intersect_key($spec, ['entity_key' => true, 'registration' => true, 'where' => true]) !== []) {
+            $problems[] = 'entity_key_without_an_entity_source:'.$name;
         }
 
         // §7's "explicit ... units". A decimal with no unit is a number whose meaning depends on who
@@ -371,7 +389,7 @@ final class RuleInputs
     }
 
     /**
-     * Whether a figure that is of one country or of one state says which, and nothing else names one.
+     * Whether what is of one country or of one state says which, and nothing else names one.
      *
      * On any other input a place would be taken by its author to narrow it, and nothing would. Whether
      * a state is on the register is asked where a rule is written, which can look it up.
@@ -382,11 +400,12 @@ final class RuleInputs
     private static function problemsWithPlace(string $name, array $spec, string $source): array
     {
         $key = $source === self::FROM_DERIVED && is_string($spec['derived_key'] ?? null) ? $spec['derived_key'] : '';
+        $where = $source === self::FROM_ENTITY ? ($spec['where'] ?? null) : null;
         $problems = [];
 
         foreach ([
-            'country' => [DealingFigure::namesACountry($key), '/^[A-Z]{2}$/', 'not_a_country_code'],
-            'state' => [DealingFigure::namesAState($key), '/^[A-Z0-9][A-Z0-9._-]{0,47}$/', 'not_a_state_on_the_register'],
+            'country' => [DealingFigure::namesACountry($key) || $where === EntityAttribute::IN_A_COUNTRY, '/^[A-Z]{2}$/', 'not_a_country_code'],
+            'state' => [DealingFigure::namesAState($key) || $where === EntityAttribute::IN_A_STATE, '/^[A-Z0-9][A-Z0-9._-]{0,47}$/', 'not_a_state_on_the_register'],
         ] as $field => [$isNeeded, $shape, $problem]) {
             $given = $spec[$field] ?? null;
 
@@ -460,6 +479,11 @@ final class RuleInputs
         if ($source === self::FROM_RECORD) {
             // One row holds one value of each field.
             $problems[] = 'a_recorded_field_is_not_a_set:'.$name;
+        }
+
+        if ($source === self::FROM_ENTITY) {
+            // One form, one day it was formed, and how many places there are is a number.
+            $problems[] = 'the_company_has_one_of_it:'.$name;
         }
 
         if (! in_array($type, self::SETTABLE_TYPES, true)) {

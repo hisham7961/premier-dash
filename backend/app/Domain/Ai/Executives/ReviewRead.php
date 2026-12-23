@@ -380,7 +380,7 @@ final class ReviewRead
         $state = (string) $step->words;
         $said = match (true) {
             $state === SpecialistWords::SAID && ! $mine => self::said('words.yours_only'),
-            in_array($state, [SpecialistWords::NOT_ASKED, SpecialistWords::SAID, SpecialistWords::NOT_PERMITTED, SpecialistWords::NOT_ONE_BOOK], true) => self::said('words.'.$state),
+            in_array($state, [SpecialistWords::NOT_ASKED, SpecialistWords::SAID, SpecialistWords::NOT_PERMITTED, SpecialistWords::NOT_ONE_BOOK, SpecialistWords::OWN_BOOKS], true) => self::said('words.'.$state),
             default => self::sentence('words.failed', ['why' => AiFailure::describe($state)]),
         };
 

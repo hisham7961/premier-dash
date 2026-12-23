@@ -38,6 +38,7 @@ class LegalDocumentExtraction extends Model
             'characters' => 'integer',
             'truncated' => 'boolean',
             'flags' => 'array',
+            'recognition' => 'array',
             'text_discarded_at' => 'datetime',
             'read_at' => 'datetime',
         ];
@@ -69,6 +70,7 @@ class LegalDocumentExtraction extends Model
             paged: (bool) $this->paged,
             truncated: (bool) $this->truncated,
             flags: array_values(array_filter((array) $this->flags, is_string(...))),
+            recognition: $this->recognition,
         );
     }
 }

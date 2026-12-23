@@ -14,6 +14,7 @@ import 'act_sheet.dart';
 import 'paper_pieces.dart';
 import 'product_file_screen.dart';
 import 'product_markets_screen.dart';
+import 'product_trade.dart';
 
 class ProductMarketsCard extends StatefulWidget {
   const ProductMarketsCard({
@@ -58,10 +59,15 @@ class _ProductMarketsCardState extends State<ProductMarketsCard> {
           rows: 2,
           builder: (context, known) {
             final files = rowsOf(known['files']);
+            final sold = soldWithoutLine(strings, mapOf(known['trade'])['countries']);
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (sold != null) ...[
+                  PanelRow(children: [SaidText((text: sold, tone: Urgency.warning))]),
+                  const Divider(),
+                ],
                 if (files.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),

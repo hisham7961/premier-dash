@@ -287,6 +287,7 @@ const _beside = <String, List<String>>{
   'certificate': ['number'],
   'director': ['role'],
   'employee_count': ['jurisdiction_code'],
+  'has_none': ['jurisdiction_code', 'country', 'where'],
   'licence': ['number'],
   'licensed_activity': ['classification', 'code'],
   'market': ['channel'],
@@ -296,6 +297,15 @@ const _beside = <String, List<String>>{
   'tax_classification': ['jurisdiction_code'],
   'ultimate_beneficial_owner': ['percentage'],
 };
+
+/// On an earlier day it is said only where it was known by then.
+bool _knownToBeListed(Json fact, String? day) {
+  if (fact['listed'] == null) return false;
+  if (day == null) return fact['state'] == 'in_force';
+
+  final since = mapOf(fact['listed'])['confirmed_at'];
+  return since is String && since.length >= 10 && since.substring(0, 10).compareTo(day) <= 0;
+}
 
 /// One fact as a row that opens. [kind] is its row of `/legal/fact-keys`, and [day] the earlier day a
 /// page shows it for.
@@ -325,20 +335,27 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today, String?
       if (!again(key)) ?said(key),
   ].firstOrNull;
   final ends = mapOf(fact['expiry'])['on'];
+  final withheld = saidOf(strings, fact['withheld_because']);
 
   return RecordRow(
     record: fact,
     name: name,
-    standing: standingOf(strings, fact, today: today, day: day),
+    // Somebody confirmed the party to be on a sanctions list: said before anything else about it.
+    standing: _knownToBeListed(fact, day)
+        ? (label: strings('legal.compliance.listed.is'), mark: Mark.bad)
+        : standingOf(strings, fact, today: today, day: day),
     about: ends != null && (day != null || fact['state'] == 'in_force')
         ? strings('legal.record.goodUntil', {'on': dayIn(strings, ends)})
         : heldFor(strings, fact),
     aside: isWithheld(beside) ? null : beside,
     lines: [
-      for (final MapEntry(:key, value: field) in fields.entries)
-        // The row is already called by its first field, or says that it is withheld.
-        if (!again(key) && (key != first || (said(key) != name && !hidden)))
-          (label: nameOf(strings, field) ?? key, value: said(key)),
+      if (withheld != null)
+        (label: strings('legal.shared.withheld'), value: withheld)
+      else
+        for (final MapEntry(:key, value: field) in fields.entries)
+          // The row is already called by its first field, or says that it is withheld.
+          if (!again(key) && (key != first || (said(key) != name && !hidden)))
+            (label: nameOf(strings, field) ?? key, value: said(key)),
       ...behind(strings, fact),
     ],
   );

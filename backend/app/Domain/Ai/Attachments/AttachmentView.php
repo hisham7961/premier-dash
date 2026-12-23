@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Attachments;
 
-use App\Domain\Ai\Attachments\Recognition\RecognisedPages;
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
+use App\Domain\Ai\Attachments\Recognition\PagesInWords;
+use App\Domain\Ai\Attachments\Recognition\RecognisedPage;
+use App\Domain\Ai\Attachments\Recognition\RecognitionFailed;
 use App\Models\AiAttachment;
 
 /**
@@ -53,7 +56,7 @@ final class AttachmentView
             // headers, how many cells held formulas, which active keys a PDF carries.
             'summary' => $attachment->summary,
             'detail' => self::detail($attachment, $arabic),
-            'recognition' => self::recognition($attachment),
+            'recognition' => $attachment->hasText() ? self::recognition($attachment) : null,
             'warnings' => self::warnings($attachment, $arabic),
             'created_at' => $attachment->created_at?->toIso8601String(),
         ];
@@ -62,17 +65,26 @@ final class AttachmentView
     /** What happened to this file, in one sentence. */
     public static function detail(AiAttachment $attachment, bool $arabic): string
     {
+        $seen = OnRecord::of($attachment);
+
         return match ($attachment->standing()) {
             AiAttachment::WAITING => self::waiting($attachment, $arabic),
             AiAttachment::EXTRACTED => match (true) {
-                $attachment->recognised() !== null => $arabic
-                    ? 'قُرئت كلمات هذا الملف من صورة بالتعرّف على النصوص، فقد يكون في بعضها خطأ. يمكن سؤال المساعد عنه.'
-                    : 'The words in this file were recognised from a picture, so some may be wrong. The assistant can be asked about it.',
+                $seen->gaveWords() && $seen->whole => $arabic
+                    ? 'قُرئت كلمات هذا الملف من صورة بالتعرّف على النصوص، فقد يكون فيها خطأ أو نقص. يمكن سؤال المساعد عنه.'
+                    : 'The words in this file were recognised from a picture, so some may be wrong or missing. The assistant can '
+                        .'be asked about it.',
+                $seen->gaveWords() => $arabic
+                    ? 'قُرئ محتوى هذا الملف ويمكن سؤال المساعد عنه. أما الكلمات في '.PagesInWords::ar($seen->withWords())
+                        .' فقُرئت من صورة، فقد يكون فيها خطأ أو نقص.'
+                    : 'This file was read and the assistant can be asked about it. The words on '.PagesInWords::en($seen->withWords())
+                        .' were recognised from a picture, so some may be wrong or missing.',
                 $arabic => 'قُرئ محتوى هذا الملف ويمكن سؤال المساعد عنه.',
                 default => 'This file was read and the assistant can be asked about it.',
             },
             AiAttachment::NO_TEXT_LAYER => match (true) {
-                self::wasLookedAt($attachment) => $arabic
+                self::couldNotBeOpened($attachment) => self::whyNotOpened($attachment, $arabic),
+                $seen->wasLookedAt() => $arabic
                     ? 'صفحات هذا الملف صور، ولم يجد التعرّف على النصوص فيها كلمات. ارفع نسخة أوضح، أو نسخة يمكن تحديد نصّها.'
                     : 'The pages of this file are pictures, and text recognition found no words in them. Upload a clearer copy, '
                         .'or one whose text can be selected.',
@@ -105,7 +117,7 @@ final class AttachmentView
                 default => 'A malware scan found something in this file. It was not read and it cannot be opened or downloaded.',
             },
             default => match (true) {
-                $attachment->failure === 'recognition_failed' => $arabic
+                $attachment->failure === RecognitionFailed::NOT_THROUGH => $arabic
                     ? 'تعذّر على التعرّف على النصوص إتمام قراءة هذا الملف، فلم يُقرأ منه شيء. جرّب نسخة أوضح أو أقصر.'
                     : 'Text recognition did not get through this file, so nothing in it was read. Try a clearer or a shorter copy.',
                 $arabic => 'تعذّرت قراءة هذا الملف.',
@@ -127,26 +139,37 @@ final class AttachmentView
         };
     }
 
-    /** Text recognition looked at its pages, whatever came of it. */
-    private static function wasLookedAt(AiAttachment $attachment): bool
+    /** Text recognition is here and could not open this picture. */
+    private static function couldNotBeOpened(AiAttachment $attachment): bool
     {
-        return ($attachment->summary['recognition']['available'] ?? false) === true;
+        return in_array($attachment->failure, [RecognitionFailed::KIND_NOT_READ, RecognitionFailed::TOO_LARGE], true);
+    }
+
+    private static function whyNotOpened(AiAttachment $attachment, bool $arabic): string
+    {
+        return match (true) {
+            $attachment->failure === RecognitionFailed::TOO_LARGE => $arabic
+                ? 'هذه الصورة أكبر مما يمكن التعرّف على كلماته هنا، فلم يُقرأ منها شيء. ارفع نسخة أصغر أبعاداً.'
+                : 'This picture has more dots than text recognition takes here, so nothing in it was read. Upload one of a smaller size.',
+            $arabic => 'لا يمكن هنا قراءة الكلمات في صورة من هذا النوع، فلم يُقرأ منها شيء. احفظها بصيغة JPEG أو PNG أو PDF وارفعها.',
+            default => 'The words on a picture of this kind cannot be read here, so nothing in it was read. Save it as a JPEG, a PNG '
+                .'or a PDF and upload that.',
+        };
     }
 
     /**
-     * What recognised its words, and how sure it was of each page.
+     * What recognised words on its pages, and how sure it was of each. Null where the words are the
+     * file's own.
      *
-     * @return array{engine: string, version: ?string, pages: list<array{page: int, confidence: ?int}>}|null
+     * @return array{engine: ?string, version: ?string, whole: bool, pages: list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool}>}|null
      */
-    public static function recognition(AiAttachment $attachment): ?array
+    private static function recognition(AiAttachment $attachment): ?array
     {
-        $said = $attachment->standing() === AiAttachment::EXTRACTED ? $attachment->recognised() : null;
+        $seen = OnRecord::of($attachment);
 
-        return $said === null ? null : [
-            'engine' => (string) $said['engine'],
-            'version' => $said['version'] ?? null,
-            'pages' => RecognisedPages::named((array) ($said['confidence'] ?? [])),
-        ];
+        return $seen->gaveWords()
+            ? ['engine' => $seen->engine, 'version' => $seen->version, 'whole' => $seen->whole, 'pages' => $seen->pages]
+            : null;
     }
 
     /**
@@ -156,10 +179,15 @@ final class AttachmentView
      * the words are searched and proposals are made from them, and a person decides. Where nothing
      * was read the original is still held, and saying so stops a reader uploading it again.
      *
-     * @return array{state: string, readable: bool, sentence: string, recognition: array<string, mixed>|null, warnings: list<string>, scan: array<string, mixed>}
+     * `warnings` is what somebody tries with the words of it, `unread` what of it is missing from the
+     * reading and `remarks` what to compare with the file, or to know about it.
+     *
+     * @return array{state: string, readable: bool, sentence: string, recognition: array<string, mixed>|null, warnings: list<string>, unread: list<string>, remarks: list<string>, scan: array<string, mixed>}
      */
     public static function asRecord(AiAttachment $attachment, bool $arabic): array
     {
+        $seen = OnRecord::of($attachment);
+
         return [
             'state' => (string) $attachment->state,
             'readable' => $attachment->state === AiAttachment::EXTRACTED,
@@ -167,23 +195,36 @@ final class AttachmentView
             // held is what `scan` says.
             'sentence' => match ($attachment->state) {
                 AiAttachment::EXTRACTED => match (true) {
-                    $attachment->recognised() !== null => $arabic
-                        ? 'قُرئت كلمات هذا المستند من صورة بالتعرّف على النصوص، فقد يكون في بعضها خطأ. ما استُخرج منه مقترحات لا يُعتدّ بشيء منها حتى يقارنه شخص بالملف ويؤكّده.'
-                        : 'The words of this document were recognised from a picture, so some may be wrong. What was taken from it is proposed, and none of it counts until a person compares it with the file and confirms it.',
+                    $seen->gaveWords() && $seen->whole => $arabic
+                        ? 'قُرئت كلمات هذا المستند من صورة بالتعرّف على النصوص، فقد يكون فيها خطأ أو نقص، والرقم الخطأ يبدو كالصحيح. ما استُخرج منه مقترحات لا يُعتدّ بشيء منها حتى يقارنه شخص بالملف ويؤكّده.'
+                        : 'The words of this document were recognised from a picture, so some may be wrong or missing, and a wrong figure looks like a right one. What was taken from it is proposed, and none of it counts until a person compares it with the file and confirms it.',
+                    $seen->gaveWords() => $arabic
+                        ? 'قُرئ نصّ هذا المستند. أما الكلمات في '.PagesInWords::ar($seen->withWords()).' فقُرئت من صورة، فقد يكون فيها خطأ أو نقص. ما استُخرج منه مقترحات لا يُعتدّ بشيء منها حتى يقارنه شخص بالملف ويؤكّده.'
+                        : 'The text of this document was read. The words on '.PagesInWords::en($seen->withWords()).' were recognised from a picture, so some may be wrong or missing. What was taken from it is proposed, and none of it counts until a person compares it with the file and confirms it.',
                     $arabic => 'قُرئ نصّ هذا المستند. ما استُخرج منه مقترحات لا يُعتدّ بشيء منها حتى يؤكّده شخص.',
                     default => 'The text of this document was read. What was taken from it is proposed, and none of it counts until a person confirms it.',
                 },
-                AiAttachment::NO_TEXT_LAYER => self::wasLookedAt($attachment)
-                    ? ($arabic
+                AiAttachment::NO_TEXT_LAYER => match (true) {
+                    self::couldNotBeOpened($attachment) => self::whyNotOpened($attachment, $arabic).($arabic
+                        ? ' الأصل محفوظ كما وصل.'
+                        : ' The original is kept as it arrived.'),
+                    $seen->wasLookedAt() => $arabic
                         ? 'هذه صورة لصفحة، ولم يجد التعرّف على النصوص فيها كلمات. الأصل محفوظ كما وصل.'
-                        : 'This is a picture of a page, and text recognition found no words in it. The original is kept as it arrived.')
-                    : ($arabic
-                        ? 'هذه صورة لصفحة ولا توجد خدمة للتعرّف على النصوص متصلة، فلم يُقرأ منها شيء. الأصل محفوظ كما وصل.'
-                        : 'This is a picture of a page and no text recognition service is connected, so nothing in it was read. The original is kept as it arrived.'),
+                        : 'This is a picture of a page, and text recognition found no words in it. The original is kept as it arrived.',
+                    $arabic => 'هذه صورة لصفحة ولا توجد خدمة للتعرّف على النصوص متصلة، فلم يُقرأ منها شيء. الأصل محفوظ كما وصل.',
+                    default => 'This is a picture of a page and no text recognition service is connected, so nothing in it was read. The original is kept as it arrived.',
+                },
                 default => self::detail($attachment, $arabic),
             },
             'recognition' => self::recognition($attachment),
-            'warnings' => self::warnings($attachment, $arabic),
+            'warnings' => self::attempts($attachment, $arabic),
+            'unread' => [
+                ...self::notRead($attachment, $arabic),
+                ...! $attachment->truncated ? [] : [$arabic
+                    ? 'قُرئ الجزء الأول فقط لأن الملف طويل جداً.'
+                    : 'Only the first part was read, because the file is very long.'],
+            ],
+            'remarks' => self::remarks($attachment, $arabic),
             'scan' => self::scan($attachment, $arabic),
         ];
     }
@@ -234,41 +275,67 @@ final class AttachmentView
      */
     public static function warnings(AiAttachment $attachment, bool $arabic): array
     {
-        $out = [];
-        $flags = array_values(array_filter((array) ($attachment->flags ?? []), is_string(...)));
+        return [
+            ...self::attempts($attachment, $arabic),
+            ...self::notRead($attachment, $arabic),
+            ...! $attachment->truncated ? [] : [$arabic
+                ? 'هذا الملف أطول مما قُرئ منه، والجواب يغطّي الجزء المقروء فقط.'
+                : 'This file is longer than what was read; an answer covers only the part that was.'],
+            ...self::remarks($attachment, $arabic),
+        ];
+    }
+
+    /** @return list<string> somebody writing to the assistant from inside the file */
+    private static function attempts(AiAttachment $attachment, bool $arabic): array
+    {
+        $flags = array_filter((array) ($attachment->flags ?? []), is_string(...));
 
         // The structural ones are not alarming on their own — a document may legitimately
         // contain two square brackets — so they are not reported as an attempt.
-        $attempts = array_values(array_diff($flags, ['reference_shape', 'fence_shape']));
+        return array_diff($flags, ['reference_shape', 'fence_shape']) === [] ? [] : [$arabic
+            ? 'يحتوي هذا الملف على نصّ يحاول إعطاء المساعد تعليمات. يُقرأ محتوى الملفات بوصفه نصّاً منقولاً '
+                .'ولا يُنفَّذ، وقد سُجّلت المحاولة هنا كي تطّلع عليها.'
+            : 'This file contains text that tries to give the assistant instructions. File contents are read '
+                .'as quoted material and never acted on; the attempt is recorded here so you can see it.'];
+    }
 
-        if ($attempts !== []) {
+    /** @return list<string> pages of which nothing is among its words */
+    private static function notRead(AiAttachment $attachment, bool $arabic): array
+    {
+        // A file that is held says nothing of itself but that.
+        if ($attachment->state !== AiAttachment::EXTRACTED) {
+            return [];
+        }
+
+        $seen = OnRecord::of($attachment);
+        $out = [];
+
+        if (($pages = $seen->notFinished()) !== []) {
             $out[] = $arabic
-                ? 'يحتوي هذا الملف على نصّ يحاول إعطاء المساعد تعليمات. يُقرأ محتوى الملفات بوصفه نصّاً منقولاً '
-                    .'ولا يُنفَّذ، وقد سُجّلت المحاولة هنا كي تطّلع عليها.'
-                : 'This file contains text that tries to give the assistant instructions. File contents are read '
-                    .'as quoted material and never acted on; the attempt is recorded here so you can see it.';
+                ? 'لم يكتمل التعرّف على ما في '.PagesInWords::ar($pages).'، فلم يُقرأ منه شيء.'
+                : 'Text recognition did not get through '.PagesInWords::en($pages).', so nothing there was read.';
         }
 
-        $faint = RecognisedPages::faint((array) (self::recognition($attachment)['pages'] ?? []));
-
-        if ($faint !== []) {
-            $pages = implode($arabic ? '، ' : ', ', $faint);
-            $out[] = match (true) {
-                $arabic => count($faint) === 1
-                    ? 'قُرئت الصفحة '.$pages.' بصعوبة، والأرقام فيها خاصةً قد تكون خطأ. قارنها بالملف.'
-                    : 'قُرئت الصفحات '.$pages.' بصعوبة، والأرقام فيها خاصةً قد تكون خطأ. قارنها بالملف.',
-                default => count($faint) === 1
-                    ? 'Page '.$pages.' was hard to read, and its figures in particular may be wrong. Compare it with the file.'
-                    : 'Pages '.$pages.' were hard to read, and their figures in particular may be wrong. Compare them with the file.',
-            };
-        }
-
-        if ($attachment->truncated) {
+        if (($pages = $seen->withoutWords()) !== []) {
             $out[] = $arabic
-                ? 'هذا الملف أطول مما قُرئ منه، والجواب يغطّي الجزء المقروء فقط.'
-                : 'This file is longer than what was read; an answer covers only the part that was.';
+                ? 'لم يجد التعرّف على النصوص كلمات في '.PagesInWords::ar($pages).'.'
+                : 'Text recognition found no words on '.PagesInWords::en($pages).'.';
         }
 
+        if (($pages = $seen->notLookedAt) !== []) {
+            $out[] = $arabic
+                ? 'لا يكاد يوجد نصّ يمكن تحديده في '.PagesInWords::ar($pages).'. وما كان فيها من صور لم يُقرأ، إذ لا توجد هنا خدمة للتعرّف على النصوص.'
+                : 'There is hardly any text to select on '.PagesInWords::en($pages).'. What is there as a picture was not read, because there is no '
+                    .'text recognition here.';
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> what of its words to compare with the file itself, and what else is in it */
+    private static function remarks(AiAttachment $attachment, bool $arabic): array
+    {
+        $out = $attachment->state === AiAttachment::EXTRACTED ? self::toCompare(OnRecord::of($attachment), $arabic) : [];
         $formulas = (int) ($attachment->summary['formula_cells'] ?? 0);
 
         if ($formulas > 0) {
@@ -296,6 +363,35 @@ final class AttachmentView
                 ? 'يحتوي هذا المستند على عناصر نشطة (شيفرة أو إجراء مضمّن). قُرئ النصّ فقط، ولم يُشغَّل أي منها.'
                 : 'This document contains active elements (an embedded script or action). Only its text was read; '
                     .'none of them was run.';
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> */
+    private static function toCompare(OnRecord $seen, bool $arabic): array
+    {
+        $out = [];
+        $mark = RecognisedPage::LEFT_OUT;
+
+        if (($pages = $seen->withFiguresLeftOut()) !== []) {
+            $figures = $seen->figuresLeftOut();
+            $out[] = match (true) {
+                $arabic => $figures === 1
+                    ? 'تُرك رقم في '.PagesInWords::ar($pages).' لأنه لم يُقرأ على وجه اليقين. في موضعه علامة '.$mark.'، فاقرأه في الملف نفسه.'
+                    : 'تُركت أرقام في '.PagesInWords::ar($pages).' لأنها لم تُقرأ على وجه اليقين، وعددها '.$figures.'. في موضع كلّ منها علامة '
+                        .$mark.'، فاقرأها في الملف نفسه.',
+                $figures === 1 => 'One figure on '.PagesInWords::en($pages).' could not be read with certainty and was left out. '.$mark
+                    .' stands in its place, so read it in the file itself.',
+                default => $figures.' figures on '.PagesInWords::en($pages).' could not be read with certainty and were left out. '.$mark
+                    .' stands in their place, so read them in the file itself.',
+            };
+        }
+
+        if (($pages = $seen->faint()) !== []) {
+            $out[] = $arabic
+                ? 'كان ما في '.PagesInWords::ar($pages).' صعب القراءة، وقد تكون كلمات منه خطأ أو ناقصة. قارنه بالملف.'
+                : 'What stands on '.PagesInWords::en($pages).' was hard to read, and words of it may be wrong or missing. Compare it with the file.';
         }
 
         return $out;

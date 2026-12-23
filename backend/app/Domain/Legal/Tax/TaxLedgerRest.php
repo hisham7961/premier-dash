@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Capabilities\CapabilityDecisions;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
 use Illuminate\Support\Collection;
@@ -74,9 +75,10 @@ final readonly class TaxLedgerRest
             $ended = self::endedBefore($registrations, $row);
 
             if ($ended !== null) {
+                $off = static fn (string $locale): string => PeriodName::day((string) $rest['since'], $locale);
                 $row->stopped = [
-                    'The register was turned off on '.$rest['since'].' with no estimates asked for after it, and the registration for this tax is on record as ended on '.$ended.'. No amount is estimated for this period, and whether anything is due for it is not decided here.',
-                    'أُوقف السجل في '.$rest['since'].' وطُلب ألا تُحسب تقديرات بعده، والتسجيل لهذه الضريبة مسجَّل أنه انتهى في '.$ended.'. لا يُقدَّر مبلغ عن هذه الفترة، ولا يُحسم هنا هل يستحق عنها شيء.',
+                    'The register was turned off on '.$off('en').' with no estimates asked for after it, and the registration for this tax is on record as ended on '.PeriodName::day($ended, 'en').'. No amount is estimated for this period, and whether anything is due for it is not decided here.',
+                    'أُوقف السجل في '.$off('ar').' وطُلب ألا تُحسب تقديرات بعده، والتسجيل لهذه الضريبة مسجَّل أنه انتهى في '.PeriodName::day($ended, 'ar').'. لا يُقدَّر مبلغ عن هذه الفترة، ولا يُحسم هنا هل يستحق عنها شيء.',
                 ];
             }
         }

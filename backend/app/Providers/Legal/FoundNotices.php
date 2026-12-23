@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Legal\Monitoring\LimitsPassed;
 use App\Domain\Legal\Monitoring\Watch\CriticalWatcher;
 use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
 use App\Domain\Legal\Monitoring\Watch\SalesWatcher;
@@ -24,9 +25,9 @@ use Illuminate\Support\Collection;
 /**
  * What somebody is told about what a scheduled look found that was not there before.
  *
- * It says which kind of thing and how many of it, never a figure out of the books and never whose
- * invoice it is. Each finding knows what it costs to be told, so readers of one company can be told
- * different amounts of the same look, and nobody is told of it twice.
+ * It says which kind of thing and how many of it, with the day where a limit was passed, never a figure
+ * out of the books and never whose invoice it is. Each finding knows what it costs to be told, so readers
+ * of one company can be told different amounts of the same look, and nobody is told of it twice.
  */
 final class FoundNotices
 {
@@ -113,9 +114,10 @@ final class FoundNotices
     private function about(LegalEntity $entity, LegalMonitoringRun $run, string $type, ?int $company, array $needs, array $companies, Collection $findings): Candidate
     {
         $subject = Worded::of('subject', (string) $run->subject);
+        $limits = LimitsPassed::in($findings);
         $said = fn (string $locale): string => (string) __('monitoring.notice_found', [
             'whose' => $this->whose($entity, $company, $locale),
-            'what' => $findings->map(static fn (LegalMonitoringFinding $f): string => self::counted($f, $locale))
+            'what' => $findings->map(static fn (LegalMonitoringFinding $f): string => self::counted($f, $limits[(int) $f->id] ?? [], $locale))
                 ->implode($locale === 'ar' ? '؛ ' : '; '),
         ], $locale);
         $about = $findings->flatMap(static fn (LegalMonitoringFinding $f): array => $f->about)->take(self::LISTED)->values();
@@ -161,15 +163,21 @@ final class FoundNotices
             : $name.($locale === 'ar' ? '، ' : ', ').self::isolated(Company::query()->find($company)?->displayName());
     }
 
-    /** One of something is said by its name. More of it is counted, and what is new among them is too. */
-    private static function counted(LegalMonitoringFinding $finding, string $locale): string
+    /**
+     * One of something is said by its name. More of it is counted, and what is new among them is too. A
+     * limit that was passed says which one it is and the day as well.
+     *
+     * @param  list<array{en: string, ar: string}>  $each
+     */
+    private static function counted(LegalMonitoringFinding $finding, array $each, string $locale): string
     {
         $label = (string) __('monitoring.finding.'.$finding->code, [], $locale);
+        $named = implode($locale === 'ar' ? '؛ ' : '; ', array_map(static fn (array $one): string => self::isolated($one[$locale]), $each));
 
         return match (true) {
-            $finding->how_many <= 1 => $label,
-            $finding->how_many_new === $finding->how_many => $label.': '.$finding->how_many,
-            default => $label.': '.__('monitoring.new_among', ['new' => $finding->how_many_new, 'all' => $finding->how_many], $locale),
+            $finding->how_many <= 1 => $label.($named === '' ? '' : ': '.$named),
+            $finding->how_many_new === $finding->how_many => $label.': '.$finding->how_many.($named === '' ? '' : ' ('.$named.')'),
+            default => $label.': '.__('monitoring.new_among', ['new' => $finding->how_many_new, 'all' => $finding->how_many], $locale).($named === '' ? '' : ' ('.$named.')'),
         };
     }
 

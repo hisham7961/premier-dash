@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Legal\TaxLateness;
@@ -31,15 +31,15 @@ final class LegalTaxLatenessController extends Controller
     {
         $today = (new EntityClock)->today($entity)->toDateString();
         $asked = $request->validate([
-            'company_id' => ['required', 'integer'],
+            'company_id' => ['nullable', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
             // Today, or a day to come: what it would cost to leave it until then.
             'until' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:'.$today, 'before_or_equal:'.CarbonImmutable::parse($today)->addDays(self::AHEAD)->toDateString()],
         ]);
-        $book = $books->one($entity, (int) $asked['company_id']);
+        $book = $books->chosen($entity, $asked['company_id'] ?? null);
 
-        abort_unless($book instanceof Company, 404);
+        abort_if($book === null, 404);
 
         /** @var User $reader */
         $reader = $request->user();
@@ -47,7 +47,7 @@ final class LegalTaxLatenessController extends Controller
 
         return response()->json([
             'data' => [
-                'company' => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code],
+                'company' => EntityBooks::told($book),
                 'period' => ['from' => $asked['from'], 'to' => $asked['to']],
                 'until' => $until,
                 'is_a_day_to_come' => $until > $today,

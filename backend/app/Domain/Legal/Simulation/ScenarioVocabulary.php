@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Packs\FormsOfCompany;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -21,16 +22,17 @@ use App\Domain\Legal\Rules\RuleOutcome;
 final class ScenarioVocabulary
 {
     /**
-     * Which inputs of a rule are answered by which field, by the rule's own name for the input or by
-     * the fact it reads.
+     * Which inputs of a rule are answered by which field, by the rule's own name for the input, by
+     * the fact it reads or by what it asks of the company itself.
      */
     private const FIELDS = [
-        'entity_form' => ['names' => [SuppositionName::ENTITY_FORM], 'facts' => []],
+        'entity_form' => ['names' => [SuppositionName::ENTITY_FORM], 'facts' => [], 'entity' => [EntityAttribute::LEGAL_FORM]],
         'activity_codes' => [
             'names' => [SuppositionName::ACTIVITY_CODE, SuppositionName::ACTIVITY_CODES],
             'facts' => [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY],
+            'entity' => [],
         ],
-        'classification_code' => ['names' => [SuppositionName::CLASSIFICATION_CODE], 'facts' => []],
+        'classification_code' => ['names' => [SuppositionName::CLASSIFICATION_CODE], 'facts' => [], 'entity' => []],
     ];
 
     public function __construct(
@@ -55,7 +57,7 @@ final class ScenarioVocabulary
                     $inputs = array_keys(array_filter(
                         $declared,
                         static fn (mixed $spec, string|int $name): bool => in_array($name, $asks['names'], true)
-                            || (is_array($spec) && in_array($spec['fact_key'] ?? null, $asks['facts'], true)),
+                            || (is_array($spec) && (in_array($spec['fact_key'] ?? null, $asks['facts'], true) || in_array($spec['entity_key'] ?? null, $asks['entity'], true))),
                         ARRAY_FILTER_USE_BOTH,
                     ));
 

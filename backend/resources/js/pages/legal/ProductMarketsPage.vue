@@ -8,11 +8,14 @@ import { useRoute } from 'vue-router';
 import DataTable from '../../components/DataTable.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import ProductQuantity from '../../components/legal/products/ProductQuantity.vue';
 import ProductTabs from '../../components/legal/products/ProductTabs.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import SoldWithoutAFile from '../../components/legal/products/SoldWithoutAFile.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import { productFiles as api } from '../../api/endpoints.js';
@@ -26,6 +29,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { daysText, daysTone, paperName, plainDecimal, severityTone, stateTone, verdictTone } from '../../lib/legalProducts.js';
+import { tradeNotes } from '../../lib/productTrade.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -60,6 +64,9 @@ const fileColumns = computed(() => [
     { key: 'entity', label: t('legal.shared.entity') },
     { key: 'status', label: t('legal.products.file.standing') },
     { key: 'next', label: t('legal.products.one.next') },
+    // A figure the reader may not see has no column: why is said under the table.
+    ...(one.value.trade.sales.withheld === null ? [{ key: 'sold', label: t('legal.products.trade.sold'), numeric: true, align: 'end' }] : []),
+    ...(one.value.trade.stock.withheld === null ? [{ key: 'stock', label: t('legal.products.trade.stock'), numeric: true, align: 'end' }] : []),
 ]);
 const ingredientColumns = computed(() => [
     { key: 'name', label: t('legal.products.one.ingredient'), primary: true },
@@ -108,27 +115,34 @@ const happened = computed(() => [
         <bdi v-if="one.category">{{ one.category }}</bdi>
       </p>
 
-      <PageSection :title="t('legal.products.one.markets')" :framed="one.files.length > 0">
-        <template v-if="mayWrite" #actions>
-          <UiButton size="sm" variant="primary" :loading="opening === 'file'" @click="acts.openFile()">{{ t('legal.products.one.openFile') }}</UiButton>
-        </template>
-        <NothingYet v-if="one.files.length === 0" :text="t('legal.products.one.marketsNone')" />
-        <DataTable v-else :columns="fileColumns" :rows="one.files" :row-to="(row) => `/legal/products/files/${row.id}`">
-          <template #cell-market="{ row }">
-            <router-link :to="`/legal/products/files/${row.id}`" class="record" @click.stop>{{ inLocale(row.market, 'name', locale) }}</router-link>
+      <SoldWithoutAFile :lines="one.trade.countries" :may-open="mayWrite" @open="acts.openFile" />
+
+      <div>
+        <PageSection :title="t('legal.products.one.markets')" :framed="one.files.length > 0">
+          <template v-if="mayWrite" #actions>
+            <UiButton size="sm" variant="primary" :loading="opening === 'file'" @click="acts.openFile()">{{ t('legal.products.one.openFile') }}</UiButton>
           </template>
-          <template #cell-role="{ value }">{{ t(`legal.products.role.${value}`) }}</template>
-          <template #cell-entity="{ row }"><bdi>{{ row.legal_entity }}</bdi></template>
-          <template #cell-status="{ row }"><StatusChip :tone="stateTone(row.status.status)" :label="t(`legal.products.state.${row.status.status}`)" /></template>
-          <template #cell-next="{ row }">
-            <span v-if="!row.next_expiry" class="quiet">{{ t('app.none') }}</span>
-            <div v-else>
-              <StatusChip :tone="daysTone(row.next_expiry.days)" :label="daysText(row.next_expiry.days, { t, tn })" />
-              <span class="paper">{{ paperName(row.next_expiry, t) }}</span>
-            </div>
-          </template>
-        </DataTable>
-      </PageSection>
+          <NothingYet v-if="one.files.length === 0" :text="t('legal.products.one.marketsNone')" />
+          <DataTable v-else :columns="fileColumns" :rows="one.files" :row-to="(row) => `/legal/products/files/${row.id}`">
+            <template #cell-market="{ row }">
+              <router-link :to="`/legal/products/files/${row.id}`" class="record" @click.stop>{{ inLocale(row.market, 'name', locale) }}</router-link>
+            </template>
+            <template #cell-role="{ value }">{{ t(`legal.products.role.${value}`) }}</template>
+            <template #cell-entity="{ row }"><bdi>{{ row.legal_entity }}</bdi></template>
+            <template #cell-status="{ row }"><StatusChip :tone="stateTone(row.status.status)" :label="t(`legal.products.state.${row.status.status}`)" /></template>
+            <template #cell-sold="{ row }"><ProductQuantity :metric="row.trade.sold" /></template>
+            <template #cell-stock="{ row }"><ProductQuantity :metric="row.trade.stock" /></template>
+            <template #cell-next="{ row }">
+              <span v-if="!row.next_expiry" class="quiet">{{ t('app.none') }}</span>
+              <div v-else>
+                <StatusChip :tone="daysTone(row.next_expiry.days)" :label="daysText(row.next_expiry.days, { t, tn })" />
+                <span class="paper">{{ paperName(row.next_expiry, t) }}</span>
+              </div>
+            </template>
+          </DataTable>
+        </PageSection>
+        <ListNotes :notes="tradeNotes(one.trade, one.files, { t, locale })" />
+      </div>
 
       <PageSection
         :title="t('legal.products.one.composition')"

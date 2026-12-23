@@ -5,25 +5,26 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\HowLong;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Models\OdooConnection;
+use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Datasets the mirror has not read for far longer than it is meant to.
  *
- * Every sync step carries its own `interval_seconds`, which the owner can change, so "stale" is
- * measured against the step's own cadence rather than against a figure chosen here: a step meant to
- * run hourly and last read yesterday is stale, while one meant to run weekly and last read
- * yesterday is exactly on time. A fixed threshold would report the second and miss the first.
+ * "Stale" is measured against the cadence each step is really meant to run at, which the account and
+ * the owner can both change, rather than against a figure chosen here: a step meant to run every few
+ * hours and last read this morning is exactly on time, and one meant to run every minute is not.
  *
- * **Three multiples, three readings.** Past twice its interval a step is late — a run that failed
+ * **Three multiples, three readings.** Past twice its interval a step is late: a run that failed
  * and will be retried looks like this, and so does a queue that is simply busy. Past six times, the
- * figures over it are describing a different day from the rest of the dashboard. Past twenty-four,
- * the step has effectively stopped.
+ * figures over it are older than the rest of the dashboard. Past twenty-four, the step has
+ * effectively stopped. A step meant to run more often than every hour is judged as if it ran every
+ * hour: minutes late is what any busy queue looks like, and nobody has to be told of it.
  *
  * **A step that has never succeeded is not stale.** It has no last success to be measured from, and
  * reporting it here would describe a mirror that is still filling as a mirror that has stopped. That
@@ -36,6 +37,9 @@ final class StaleRecords extends MirrorCheck
     private const BEHIND = 6;
 
     private const STOPPED = 24;
+
+    /** The shortest interval a step is judged by, in seconds, however often it is meant to run. */
+    private const JUDGED_BY = 3600;
 
     public function key(): string
     {
@@ -88,10 +92,12 @@ final class StaleRecords extends MirrorCheck
             return [];
         }
 
-        $rows = DB::table('sync_checkpoints')
+        $rows = SyncCheckpoint::query()
+            ->with('connection')
             ->whereIn('odoo_connection_id', $connections)
             ->where(fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $scope->companyIds))
             ->whereNotNull('last_success_at')
+            ->orderBy('id')
             ->get();
 
         if ($rows->isEmpty()) {
@@ -106,7 +112,6 @@ final class StaleRecords extends MirrorCheck
             )];
         }
 
-        $now = CarbonImmutable::now();
         $findings = $this->switchedOff($rows, $scope);
         $fresh = 0;
 
@@ -114,10 +119,9 @@ final class StaleRecords extends MirrorCheck
         $rows = $rows->whereNotIn('odoo_connection_id', array_column($findings, 'connectionId'));
 
         foreach ($rows as $row) {
-            $interval = max(60, (int) ($row->interval_seconds ?: 3600));
-            $lastSuccess = CarbonImmutable::parse((string) $row->last_success_at);
-            $elapsed = $lastSuccess->diffInSeconds($now);
-            $multiple = $elapsed / $interval;
+            $cadence = $row->intervalSeconds();
+            $elapsed = (int) $row->ageSeconds();
+            $multiple = $elapsed / max($cadence, self::JUDGED_BY);
 
             if ($multiple < self::LATE) {
                 $fresh++;
@@ -127,15 +131,18 @@ final class StaleRecords extends MirrorCheck
 
             $connectionId = (int) $row->odoo_connection_id;
             $company = $row->company_id === null ? null : (int) $row->company_id;
-            $hours = (int) round($elapsed / 3600);
+            $readAt = $row->last_success_at->toIso8601String();
+            $name = self::called((string) $row->step_key);
+            $ago = HowLong::of($elapsed);
+            $every = HowLong::every($cadence);
 
             $evidence = [
                 'step' => $row->step_key,
                 'model' => $row->model,
-                'last_success_at' => (string) $row->last_success_at,
-                'hours_since' => $hours,
-                'cadence_seconds' => $interval,
-                'intervals_late' => round($multiple, 1),
+                'last_success_at' => $readAt,
+                'hours_since' => (int) round($elapsed / 3600),
+                'cadence_seconds' => $cadence,
+                'intervals_late' => round($elapsed / $cadence, 1),
                 'consecutive_failures' => (int) ($row->consecutive_failures ?? 0),
                 'last_failure_kind' => $row->last_failure_kind,
             ];
@@ -144,52 +151,47 @@ final class StaleRecords extends MirrorCheck
                 $multiple >= self::STOPPED => $this->confirmed(
                     Finding::CRITICAL,
                     [
-                        'en' => $row->step_key.' has not been read for '.$hours.' hours',
-                        'ar' => 'لم تُقرأ '.$row->step_key.' منذ '.$hours.' ساعة',
+                        'en' => $name['en'].': not read for '.$ago['en'],
+                        'ar' => $name['ar'].': لا قراءة منذ '.$ago['ar'],
                     ],
                     [
-                        'en' => 'Its cadence is every '.$this->say($interval).', so it is '
-                            .(int) $multiple.' intervals behind — effectively stopped. Every figure '
-                            .'over it describes the mirror as it stood '.$hours.' hours ago.',
-                        'ar' => 'وتواترها كل '.$this->sayAr($interval).'، فهي متأخرة '
-                            .(int) $multiple.' فترة — أي متوقفة فعلياً. وكل رقم عليها يصف المرآة كما '
-                            .'كانت قبل '.$hours.' ساعة.',
+                        'en' => 'It is meant to be read '.$every['en'].', so the reading has in effect stopped. '
+                            .'Every figure over it describes the books as they stood '.$ago['en'].' ago.',
+                        'ar' => 'المفترض أن تكون القراءة '.$every['ar'].'، أي أنها متوقفة فعليًا. '
+                            .'وكل رقم يُبنى عليها يصف الدفاتر كما كانت قبل '.$ago['ar'].'.',
                     ],
                     $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company),
-                    (string) $row->last_success_at,
+                    $readAt,
                 ),
                 $multiple >= self::BEHIND => $this->confirmed(
                     Finding::MEDIUM,
                     [
-                        'en' => $row->step_key.' is '.(int) $multiple.' intervals behind',
-                        'ar' => $row->step_key.' متأخرة '.(int) $multiple.' فترة',
+                        'en' => $name['en'].': behind, last read '.$ago['en'].' ago',
+                        'ar' => $name['ar'].': القراءة متخلّفة، وآخرها قبل '.$ago['ar'],
                     ],
                     [
-                        'en' => 'Last read '.$hours.' hours ago against a cadence of every '
-                            .$this->say($interval).'. The figures over it are describing a '
-                            .'different day from the rest of the dashboard.',
-                        'ar' => 'قُرئت آخر مرة قبل '.$hours.' ساعة مقابل تواتر كل '
-                            .$this->sayAr($interval).'. والأرقام عليها تصف يوماً غير يوم بقية اللوحة.',
+                        'en' => 'It is meant to be read '.$every['en'].'. The figures over it are older than '
+                            .'the rest of the dashboard.',
+                        'ar' => 'المفترض أن تكون القراءة '.$every['ar'].'. والأرقام المبنية عليها أقدم من '
+                            .'بقية اللوحة.',
                     ],
                     $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company),
-                    (string) $row->last_success_at,
+                    $readAt,
                 ),
                 default => $this->warning(
                     Finding::LOW,
                     [
-                        'en' => $row->step_key.' is late',
-                        'ar' => $row->step_key.' متأخرة',
+                        'en' => $name['en'].': late, last read '.$ago['en'].' ago',
+                        'ar' => $name['ar'].': القراءة متأخرة، وآخرها قبل '.$ago['ar'],
                     ],
                     [
-                        'en' => 'Last read '.$hours.' hours ago against a cadence of every '
-                            .$this->say($interval).'. A retry after a failed run, or a busy queue, '
-                            .'looks exactly like this, which is why it is a warning.',
-                        'ar' => 'قُرئت آخر مرة قبل '.$hours.' ساعة مقابل تواتر كل '
-                            .$this->sayAr($interval).'. وإعادة المحاولة بعد تشغيل فاشل، أو طابورٌ '
-                            .'مشغول، تبدو هكذا تماماً، ولهذا هو تحذير.',
+                        'en' => 'It is meant to be read '.$every['en'].'. A retry after a failed run, or a busy '
+                            .'queue, looks exactly like this, which is why it is a warning.',
+                        'ar' => 'المفترض أن تكون القراءة '.$every['ar'].'. وإعادة المحاولة بعد تشغيل فاشل، أو '
+                            .'طابورٌ مشغول، تبدو هكذا تمامًا، ولهذا هو تحذير.',
                     ],
                     $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company),
-                    (string) $row->last_success_at,
+                    $readAt,
                 ),
             };
         }
@@ -197,11 +199,11 @@ final class StaleRecords extends MirrorCheck
         if ($fresh > 0) {
             $findings[] = $this->clean(
                 [
-                    'en' => $fresh.' of '.$rows->count().' steps were read within their own cadence.',
-                    'ar' => 'قُرئت '.$fresh.' من أصل '.$rows->count().' خطوة ضمن تواترها الخاص.',
+                    'en' => $fresh.' of '.$rows->count().' steps are not late.',
+                    'ar' => 'الخطوات غير المتأخرة '.$fresh.' من أصل '.$rows->count().'.',
                 ],
                 ['steps_fresh' => $fresh, 'steps_checked' => $rows->count()],
-                (string) $rows->min('last_success_at'),
+                $rows->min('last_success_at')?->toIso8601String(),
             );
         }
 
@@ -212,7 +214,7 @@ final class StaleRecords extends MirrorCheck
      * One finding for each account that somebody switched off: how old its figures are, and that this
      * is no fault.
      *
-     * @param  Collection<int, object>  $rows
+     * @param  Collection<int, SyncCheckpoint>  $rows
      * @return list<Finding>
      */
     private function switchedOff(Collection $rows, QualityScope $scope): array
@@ -223,8 +225,8 @@ final class StaleRecords extends MirrorCheck
             ->orderBy('id')
             ->get(['id'])
             ->map(function (OdooConnection $account) use ($rows, $scope): Finding {
-                $oldest = (string) $rows->where('odoo_connection_id', $account->id)->min('last_success_at');
-                $days = (int) CarbonImmutable::parse($oldest)->diffInDays(CarbonImmutable::now());
+                $oldest = $rows->where('odoo_connection_id', $account->id)->min('last_success_at');
+                $ago = HowLong::of((int) $oldest->diffInSeconds(CarbonImmutable::now(), true));
 
                 return $this->warning(
                     Finding::LOW,
@@ -233,37 +235,19 @@ final class StaleRecords extends MirrorCheck
                         'ar' => 'هذا الحساب موقوف ولا يُقرأ',
                     ],
                     [
-                        'en' => 'Its figures stand as they were last read, '.$days.' day'.($days === 1 ? '' : 's').' ago. '
+                        'en' => 'Its figures stand as they were last read, '.$ago['en'].' ago. '
                             .'Switching the account on again starts the reading where it stopped.',
-                        'ar' => 'أرقامه كما كانت عند آخر قراءة، قبل '.$days.' يوم. وتفعيل الحساب من جديد '
+                        'ar' => 'أرقامه كما كانت عند آخر قراءة، قبل '.$ago['ar'].'. وتفعيل الحساب من جديد '
                             .'يستأنف القراءة من حيث توقفت.',
                     ],
-                    ['last_success_at' => $oldest, 'days_since' => $days],
+                    ['last_success_at' => $oldest->toIso8601String()],
                     $account->id,
                     $scope->connectionName($account->id),
                     null,
                     null,
-                    $oldest,
+                    $oldest->toIso8601String(),
                 );
             })
             ->all();
-    }
-
-    private function say(int $seconds): string
-    {
-        return match (true) {
-            $seconds < 3600 => (int) round($seconds / 60).' minutes',
-            $seconds < 86400 => (int) round($seconds / 3600).' hours',
-            default => (int) round($seconds / 86400).' days',
-        };
-    }
-
-    private function sayAr(int $seconds): string
-    {
-        return match (true) {
-            $seconds < 3600 => (int) round($seconds / 60).' دقيقة',
-            $seconds < 86400 => (int) round($seconds / 3600).' ساعة',
-            default => (int) round($seconds / 86400).' يوم',
-        };
     }
 }

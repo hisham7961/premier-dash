@@ -7,6 +7,7 @@ import { percentText } from './agreements.js';
 import { asWritten, inLocale } from './bilingual.js';
 import { formatDateRange } from './format.js';
 import { plainDecimal } from './legalProducts.js';
+import { rateInWords } from './publishedRates.js';
 
 export const KINDS = ['vat_return', 'sales_tax', 'corporate_tax', 'withholding_tax'];
 
@@ -68,7 +69,7 @@ export const placesRounded = (working) => [...new Set(working.lines.map((line) =
  *
  * A conversion is carried to six places, and is said to as many of them as it needs.
  */
-export function conversionsOf(working, { t, locale, amount, day }) {
+export function conversionsOf(working, { t, locale, amount }) {
     const word = (key, params) => t(`legal.taxWork.working.${key}`, params);
 
     return working.lines.map((line) => ({
@@ -76,7 +77,7 @@ export function conversionsOf(working, { t, locale, amount, day }) {
         name: inLocale(line, 'label', locale),
         said: (line.working?.amounts ?? []).filter(({ rates }) => rates?.length > 0).map((one) => word('converted', {
             amount: amount(plainDecimal(one.amount), one.currency, 2),
-            rate: one.rates.map((rate) => word('rateOf', { rate: plainDecimal(rate.rate), currency: rate.currency, per: rate.per, on: day(rate.published_on) })).join('; '),
+            rate: one.rates.map((rate) => rateInWords(rate, { t, locale })).join('; '),
             result: amount(plainDecimal(one.comes_to), line.working.currency.code, line.working.rounding?.places ?? 2),
         })),
     })).filter(({ said }) => said.length > 0);

@@ -14,12 +14,16 @@
 # its last lines are shown.
 #
 # FROM starts at a copy of a database that is at the older release already, instead of a demonstration:
-# your own, restored from a backup under another name. Only the copy is written to. It then needs the
-# APP_KEY that database was written with, in backend/.env.
+# your own, restored from a backup under another name. Only a copy of that one is written to. It then needs
+# the APP_KEY that database was written with, in backend/.env.
 #
 # It takes some minutes and needs git and psql. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
 # account that may create databases: `postgres` at 127.0.0.1 where nothing is said. The one database it
 # makes is called premier_rehearsal and is gone afterwards. KEEP=1 leaves it, and the folder with the logs.
+#
+# It can be run beside an installation people work with. Nothing is sent to anybody, no Odoo is asked, the
+# workers there are not told to start again, and where the platform would work on any other database it
+# ends before it has begun.
 #
 # It says nothing about containers, workers, Redis, the backup itself or the pages.
 set -euo pipefail
@@ -32,8 +36,7 @@ WAS="$WORK/backend"
 
 export PGHOST="${PGHOST:-127.0.0.1}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-postgres}" PGPASSWORD="${PGPASSWORD:-}"
 export DB_CONNECTION=pgsql DB_HOST="$PGHOST" DB_PORT="$PGPORT" DB_USERNAME="$PGUSER" DB_PASSWORD="$PGPASSWORD" DB_DATABASE="$DB"
-# Nothing waits in a queue or a cache that something else uses, and nothing is sent to anybody.
-export APP_ENV=local QUEUE_CONNECTION=sync CACHE_STORE=array SESSION_DRIVER=array MAIL_MAILER=array
+export APP_ENV=local
 
 if [ -z "${FROM:-}" ]; then
     APP_KEY="base64:$(head -c 32 /dev/urandom | base64)"
@@ -42,6 +45,7 @@ fi
 
 # shellcheck source=tools/upgrade/older-release.sh
 source "$ROOT/tools/upgrade/older-release.sh"
+nothing_leaves "$WORK"
 
 if [ "$(psql -d postgres -Atc "select count(*) from pg_stat_activity where datname = '$DB'")" != 0 ]; then
     echo "Something is connected to $DB. One rehearsal at a time." >&2
@@ -84,6 +88,12 @@ if [ -n "${FROM:-}" ]; then
     echo "   a copy of $FROM"
 else
     psql -d postgres -qc "create database $DB"
+fi
+
+works_on "$WORK" "$DB"
+works_on "$ROOT" "$DB"
+
+if [ -z "${FROM:-}" ]; then
     must old-migrate old migrate --force
     must old-seed old db:seed --force
     must old-demo old premier:generate-demo

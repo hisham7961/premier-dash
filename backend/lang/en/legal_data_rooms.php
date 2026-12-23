@@ -96,6 +96,7 @@ return [
         'title' => ':title, redacted copy',
         'heading' => 'Redacted copy',
         'said' => 'Made from version :version of a document on record. Words were removed in :count places, each shown as :mark. The layout, pictures and signatures of the original are not in this copy.',
+        'recognised' => 'The words of the original were recognised from a picture, so some may be wrong or missing. :mark stands where a figure could not be read.',
         'kinds' => [
             'person' => 'A person',
             'identity' => 'An identity or account number',
@@ -105,6 +106,7 @@ return [
             'other' => 'Something else',
         ],
         'means' => 'A redacted copy is a new document made from the words of the original without the passages you name. The words are not covered over; they are not in the file. A passage is removed everywhere it stands, inside a longer word too. Read the copy before you share it: only what you named is gone.',
+        'look_twice' => 'The same name may be spelled in more than one way here, and only the spelling you choose is removed. Read the copy to its end before you share it, and compare its figures with the original.',
     ],
 
     'problems' => [

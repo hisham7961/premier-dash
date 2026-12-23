@@ -9,12 +9,15 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
@@ -24,9 +27,10 @@ use Carbon\CarbonImmutable;
  * Where a supposed turnover would stand against a registration limit, and when it would pass it.
  *
  * `ThresholdPosition` answers where an entity's *measured* books stand against the same limits. The
- * comparison is the same one and the refusals are the same ones: a limit in dirhams is never held
- * against a figure in dinars on a rate nobody stated. What differs is where the figure comes from,
- * and that is the distinction a simulator exists to keep, so it is not one method answering both.
+ * comparison is the same one and the refusals are the same ones: a limit in dirhams is held against a
+ * figure in dinars at the rate its rule names, and never on a rate nobody stated. What differs is
+ * where the figure comes from, and that is the distinction a simulator exists to keep, so it is not
+ * one method answering both.
  *
  * ## Passing a limit is not being required to register
  *
@@ -162,7 +166,15 @@ final class ScenarioThresholds
             return $entry;
         }
 
-        if ($currency !== $limitCurrency) {
+        $brought = $currency === $limitCurrency ? null : $this->broughtIn($run, $reading, $supposed, $currency);
+
+        if ($brought !== null && ! $brought['figure']->isAvailable()) {
+            $said = $brought['figure']->jsonSerialize();
+
+            return [...$entry, 'unavailable' => $brought['figure'], 'note' => $said['detail'] ?? null, 'note_ar' => $said['detail_ar'] ?? null];
+        }
+
+        if ($currency !== $limitCurrency && $brought === null) {
             $entry['unavailable'] = SimulatedBasis::unavailable(
                 Unavailable::UNITS_DO_NOT_CONVERT,
                 'The limit is stated in '.$limitCurrency.' and this scenario supposes '
@@ -175,7 +187,7 @@ final class ScenarioThresholds
             return $entry;
         }
 
-        $figure = BigDecimal::of($supposed);
+        $figure = $brought === null ? BigDecimal::of($supposed) : $brought['figure']->money()->amount;
         $ceiling = BigDecimal::of($limit);
         $crossed = $figure->isGreaterThanOrEqualTo($ceiling);
 
@@ -211,7 +223,45 @@ final class ScenarioThresholds
                 .'هذه القاعدة، ولم يُبَتّ فيه بعد.',
         };
 
+        if ($brought !== null) {
+            $entry['converted'] = ['amount' => SimulatedBasis::estimated($brought['figure']->money()), ...$brought['how']];
+            [$entry['note'], $entry['note_ar']] = [$brought['said']['en'].' '.$entry['note'], $brought['said']['ar'].' '.$entry['note_ar']];
+        }
+
         return $entry;
+    }
+
+    /**
+     * What is supposed, in the currency of the limit, where the rule says at which exchange rate.
+     *
+     * What nobody has sold yet has no days of its own and no last day of a period. Where the rule asks
+     * for the rate of one of those, that of the scenario's own day is taken, and the answer says so.
+     *
+     * @return array{figure: Metric, how: array<string, mixed>, said: array{en: string, ar: string}}|null null where the rule says nothing of it
+     */
+    private function broughtIn(ScenarioRun $run, RuleReading $reading, string $amount, ?string $currency): ?array
+    {
+        $in = $currency === null ? null : LimitCurrency::of($reading->version, $run->date());
+
+        if ($in === null) {
+            return null;
+        }
+
+        $day = static fn (string $locale): string => PeriodName::day($run->date()->toDateString(), $locale);
+
+        if (! in_array($in->conversion, LimitCurrency::OF_A_NAMED_DAY, true)) {
+            $run->takeAs(
+                'supposed_amounts_are_brought_in_at_one_rate',
+                (string) __('legal_exchange.supposed_at', ['day' => $day('en')], 'en'),
+                (string) __('legal_exchange.supposed_at', ['day' => $day('ar')], 'ar'),
+            );
+        }
+
+        $figure = $run->record->broughtIn(Money::of($amount, $currency), $in, $run->date());
+        $comesTo = RuleWords::figure($figure->money()?->toResponseString(), 'currency:'.$in->code);
+        $said = static fn (string $locale): string => (string) __('legal_exchange.supposed_comes_to', ['amount' => $comesTo[$locale]], $locale);
+
+        return ['figure' => $figure, 'how' => $in->shown(null), 'said' => ['en' => $said('en'), 'ar' => $said('ar')]];
     }
 
     /**
@@ -242,6 +292,17 @@ final class ScenarioThresholds
                 'The limit is a number of sales and an amount is supposed, so no month can be given.',
                 'الحدّ عدد مبيعات والمفترَض مبلغ، فلا يمكن تحديد شهر.',
             );
+        }
+
+        // In the currency of the limit, so that what was sold before and what is supposed are added up in one.
+        $brought = $unit === 'currency:'.mb_strtoupper((string) $currency) ? null : $this->broughtIn($run, $reading, $monthly, $currency);
+
+        if ($brought !== null) {
+            if (! $brought['figure']->isAvailable()) {
+                return $this->unplaced((string) $brought['figure']->detail, (string) $brought['figure']->detailAr);
+            }
+
+            [$monthly, $currency] = [$brought['figure']->money()->toDecimalString(), $brought['figure']->money()->currency];
         }
 
         if (! isset($outcome['amount']) || $unit !== 'currency:'.mb_strtoupper((string) $currency)) {
@@ -389,7 +450,9 @@ final class ScenarioThresholds
             ]];
         }
 
-        $series = $run->record->series($entity, $figure, $start->subMonthsNoOverflow(12), $start->subDay(), ...$there);
+        $series = $run->record->series(
+            $entity, $figure, $start->subMonthsNoOverflow(12), $start->subDay(), ...$there, in: LimitCurrency::of($reading->version, $run->date()),
+        );
 
         if ($series['buckets'] === [] || $series['currency'] !== mb_strtoupper($currency)) {
             return [[], [
@@ -415,7 +478,8 @@ final class ScenarioThresholds
         }
 
         $window = (string) ($outcome['measured_over'] ?? '');
-        $sold = fn (string $figure): Metric => $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date(), ...$there));
+        $in = LimitCurrency::of($reading->version, $run->date());
+        $sold = fn (string $figure): Metric => $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date(), ...$there, in: $in));
         $measured = $sold($figure);
 
         if ($figure === DerivedFigure::TAXABLE_TURNOVER && self::holdsNothing($measured) && ! self::holdsNothing($sold(DerivedFigure::TURNOVER))) {

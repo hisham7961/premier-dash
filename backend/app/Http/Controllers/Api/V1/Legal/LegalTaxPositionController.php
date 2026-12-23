@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Tax\InReadersCurrency;
@@ -63,8 +64,8 @@ class LegalTaxPositionController extends Controller
 
         $position = $this->position->for($entity, $period['from'], $period['to'], $disclosure);
         // The books are all kept in one currency or the position states no figure, so any of them
-        // answers for what that currency was worth.
-        $book = EntityBooks::anyOf($entity);
+        // answers for what that currency was worth. An entity that is not on Odoo keeps its own.
+        $book = EntityBooks::anyOf($entity) ?? (OwnBooks::areRead($entity) ? $entity : null);
 
         return response()->json([
             'data' => [

@@ -375,7 +375,7 @@ final class LegalCaseApiTest extends TestCase
         self::assertTrue($risk['exposure_withheld']);
         self::assertTrue($response->json('data.chain.whole.0.exposure_withheld'));
         self::assertNull($response->json('data.chain.whole.0.penalty'));
-        self::assertStringNotContainsString('4500', $response->getContent() ?: '');
+        self::assertFigureNowhere('4500', $response->getContent());
 
         // The link and the severity are not gated: that there IS a penalty being contested, and
         // how serious the risk behind it is, is the shape of the matter rather than its figures.

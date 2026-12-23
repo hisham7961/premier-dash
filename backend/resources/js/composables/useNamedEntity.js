@@ -35,14 +35,20 @@ export function useNamedEntity() {
     const state = ref('here'); // here | looking | outOfReach
 
     const isNamed = ({ entity, company }) => entity !== null || company !== null;
-    const isShown = ({ entity, company }) => (entity === null
-        ? booksOfCompany(directory.rows, company) !== null
-        : directory.rows.some(({ id }) => id === entity));
+    const holds = (id) => auth.companies.some((one) => one.id === id);
+    /** What only one company has, as the closing of its books. It is read with that company in view, and not with another of the same entity. */
+    const isOfOneCompany = ({ company }) => route.meta.ofOneCompany === true && holds(company);
+    const isShown = (about) => {
+        if (isOfOneCompany(about)) return filters.companies.includes(about.company);
+
+        return about.entity === null
+            ? booksOfCompany(directory.rows, about.company) !== null
+            : directory.rows.some(({ id }) => id === about.entity);
+    };
 
     /** The reader's own companies that show it, or null where it is not theirs to open. */
     async function companiesBehind({ entity, company }) {
-        const holds = (id) => auth.companies.some((one) => one.id === id);
-        if (entity === null) return holds(company) ? [company] : null;
+        if (entity === null || isOfOneCompany({ company })) return holds(company) ? [company] : null;
 
         const row = (await api.entities({ entities: [entity] })).data.find(({ id }) => id === entity);
         if (row === undefined) return null;

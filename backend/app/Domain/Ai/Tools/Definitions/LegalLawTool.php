@@ -19,6 +19,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LawReading;
 use App\Domain\Legal\Workspace\LegalDisclosure;
+use App\Domain\Support\PeriodName;
 use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
@@ -119,8 +120,8 @@ final class LegalLawTool implements AiTool
         $missing = match (true) {
             $read['ambiguous'] !== [] => self::sentence(RulesInForce::whyAmbiguous($read['ambiguous'])),
             ! $read['covered'] => [
-                'en' => 'No approved rule pack covers '.$place->displayName('en').' on '.$on.'. That is a gap in what this platform holds, and not a sign that the law there asks for nothing.',
-                'ar' => 'لا توجد حزمة قواعد معتمدة تغطي '.$place->displayName('ar').' في '.$on.'. وهذا نقص فيما لدى المنصة، لا دليل على أن القانون هناك لا يطلب شيئاً.',
+                'en' => 'No approved rule pack covers '.$place->displayName('en').' on '.PeriodName::day($on, 'en').'. That is a gap in what this platform holds, and not a sign that the law there asks for nothing.',
+                'ar' => 'لا توجد حزمة قواعد معتمدة تغطي '.$place->displayName('ar').' في '.PeriodName::day($on, 'ar').'. وهذا نقص فيما لدى المنصة، لا دليل على أن القانون هناك لا يطلب شيئاً.',
             ],
             $shown === [] => [
                 'en' => 'The approved rules for '.$place->displayName('en').' say nothing on this point.',
@@ -138,8 +139,8 @@ final class LegalLawTool implements AiTool
             versions: $versions,
             grounding: $grounding,
             basis: [
-                'en' => 'The rules approved for '.$place->displayName('en').' and for what it is part of, whose dates cover '.$on.'. Whether one applies to a company is a separate question.',
-                'ar' => 'القواعد المعتمدة في '.$place->displayName('ar').' وما تتبعه، والتي تشمل مدتها '.$on.'. أما انطباق إحداها على شركة بعينها فمسألة أخرى.',
+                'en' => 'The rules approved for '.$place->displayName('en').' and for what it is part of, whose dates cover '.PeriodName::day($on, 'en').'. Whether one applies to a company is a separate question.',
+                'ar' => 'القواعد المعتمدة في '.$place->displayName('ar').' وما تتبعه، والتي تشمل مدتها '.PeriodName::day($on, 'ar').'. أما انطباق إحداها على شركة بعينها فمسألة أخرى.',
             ],
             lawAsOf: $on,
             dataAsOf: null,

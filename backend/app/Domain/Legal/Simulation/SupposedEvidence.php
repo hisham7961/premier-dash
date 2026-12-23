@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\HeldSet;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\SetCompleteness;
@@ -146,6 +147,11 @@ final class SupposedEvidence
             RuleInputs::FROM_DERIVED => [$this->supposition->figure((string) ($spec['derived_key'] ?? ''), (string) ($spec['period'] ?? '')), true],
             RuleInputs::FROM_SALE => [$this->supposition->sale[(string) ($spec['sale_key'] ?? '')] ?? null, true],
             RuleInputs::FROM_FACT => $this->supposedFact($asking, (string) ($spec['fact_key'] ?? ''), (string) ($spec['type'] ?? ''), $isASet),
+            // The form a scenario is about. What it is registered for and where it keeps a branch is
+            // on record or is asked.
+            RuleInputs::FROM_ENTITY => [
+                ($spec['entity_key'] ?? null) === EntityAttribute::LEGAL_FORM ? ($this->supposition->named[SuppositionName::ENTITY_FORM] ?? null) : null, true,
+            ],
             default => [null, false],
         };
     }
@@ -219,7 +225,7 @@ final class SupposedEvidence
     ): void {
         $source = (string) ($spec['source'] ?? '');
 
-        if ($this->entity === null || ! in_array($source, [RuleInputs::FROM_FACT, RuleInputs::FROM_DERIVED], true)) {
+        if ($this->entity === null || ! in_array($source, [RuleInputs::FROM_FACT, RuleInputs::FROM_DERIVED, RuleInputs::FROM_ENTITY], true)) {
             $gaps[$name] = $withoutAnEntity;
 
             return;
@@ -308,7 +314,10 @@ final class SupposedEvidence
      */
     public static function asSupplied(array $spec): array
     {
-        unset($spec['fact_key'], $spec['derived_key'], $spec['sale_key'], $spec['record_key'], $spec['country'], $spec['state']);
+        unset(
+            $spec['fact_key'], $spec['derived_key'], $spec['sale_key'], $spec['record_key'], $spec['entity_key'],
+            $spec['registration'], $spec['where'], $spec['country'], $spec['state'],
+        );
 
         return [...$spec, 'source' => RuleInputs::FROM_SUPPLIED];
     }

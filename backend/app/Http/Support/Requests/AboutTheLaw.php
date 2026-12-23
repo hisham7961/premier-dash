@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support\Requests;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Exchange\ExchangeRateWords;
 use App\Domain\Legal\Rules\OutcomeWords;
 use App\Domain\Legal\Worded;
 use App\Models\Approval;
@@ -34,6 +35,7 @@ final class AboutTheLaw implements SaysWhatIsAsked
             ApprovalOperation::SOURCE_CHANGE_ACCEPT => $this->change($asked, $said),
             ApprovalOperation::JURISDICTION_CERTIFY => $this->place($asked, $said),
             ApprovalOperation::TREATY_ACTIVATE => $this->treaty($asked, $said),
+            ApprovalOperation::EXCHANGE_RATES_APPROVE => $this->exchangeRates($asked, $said),
             ApprovalOperation::FILING_FORM_ADOPT => $this->form('form', $asked, $said),
             ApprovalOperation::TAXONOMY_ADOPT => $this->form('taxonomy', $asked, $said),
             ApprovalOperation::FILING_LAYOUT_ADOPT => $this->layout($asked, $said),
@@ -119,6 +121,15 @@ final class AboutTheLaw implements SaysWhatIsAsked
                 'href' => Said::pageOf($one),
             ])->all())
             ->items('texts', self::texts(array_keys((array) ($asked['source_versions'] ?? []))));
+    }
+
+    /** @param array<string, mixed> $asked */
+    private function exchangeRates(array $asked, Said $said): void
+    {
+        $said->words('place', self::named(Jurisdiction::query()->find($asked['jurisdiction_id'] ?? null)))
+            ->items('exchange_rates', array_map(static fn (array $rate): array => ExchangeRateWords::of($rate), array_values(array_filter((array) ($asked['rates'] ?? []), is_array(...)))))
+            ->typed('where_in_it', $asked['source_locator'] ?? null)
+            ->items('cites', self::texts([$asked['legal_source_version_id'] ?? null]));
     }
 
     /** @param array<string, mixed> $asked */
