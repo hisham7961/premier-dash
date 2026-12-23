@@ -195,15 +195,6 @@ return [
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
     ],
 
-    /** What sales and payments by country, and dealings with the owner's other entities, are read from. */
-    'dealings' => [
-        'source' => [
-            'sales' => 'Posted customer invoices less credit notes, before tax.',
-            'payments' => 'Payments recorded in Odoo. The bank account itself was not examined.',
-            'own_entities' => 'Posted invoices, bills and credit notes in this entity\'s own books, before tax. An entity is listed once it is named among the related parties, and only to somebody who can open it.',
-        ],
-    ],
-
     /** How a figure under an agreement was arrived at, or why there is none. */
     'figures' => [
         'nothing_was_asked' => 'Nobody has asked the approved rules anything about its business across borders.',
@@ -256,6 +247,12 @@ return [
 
     /** What the reports on related parties say about a dealing, and about how it was priced. */
     'dealings' => [
+        // What the sales, the payments and the dealings of a page are read from.
+        'source' => [
+            'sales' => 'Posted customer invoices less credit notes, before tax.',
+            'payments' => 'Payments recorded in Odoo. The bank account itself was not examined.',
+            'own_entities' => 'Posted invoices, bills and credit notes in this entity\'s own books, before tax. An entity is listed once it is named among the related parties, and only to somebody who can open it.',
+        ],
         'withheld' => 'Name withheld (entry :entry on the register)',
         'somebody' => 'a related party whose name is withheld',
         'nobody_declared' => 'Nobody was declared as a related party for this period, so there is nothing to list. That does not mean there were none: somebody has to add them to the register.',
