@@ -13,13 +13,13 @@ use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
-use App\Models\LegalSourceVersion;
 use App\Models\Product;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductFormulation;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Opening a product's file in one market and keeping the papers in it.
@@ -36,6 +36,7 @@ final readonly class ProductFiles
         private AuditLogger $audit,
         private CompanyContext $companies,
         private LegalEntityContext $entities,
+        private ProductClasses $classes,
     ) {}
 
     /**
@@ -126,11 +127,9 @@ final readonly class ProductFiles
     }
 
     /**
-     * Say what was found out about the market, and how the regulator there classifies the product.
+     * Say what was found out about the market, and in the same breath how it classes the product.
      *
-     * A classification is taken from a text and never from memory, so it needs the version of the
-     * source it was read in. The product's category in the books is not one: it is how the business
-     * groups what it sells.
+     * A class said here has no days: {@see ProductClasses::say()}. Both are kept or neither is.
      *
      * @param  array<string, mixed>  $values
      * @return array{0: ProductComplianceProfile|null, 1: list<string>}
@@ -169,37 +168,30 @@ final readonly class ProductFiles
             }
         }
 
-        if (array_key_exists('classification_scheme', $values) || array_key_exists('classification_code', $values)) {
-            $scheme = $values['classification_scheme'] ?? null;
-            $code = $values['classification_code'] ?? null;
-            $source = $values['classification_source_version_id'] ?? null;
-
-            if (($scheme === null) !== ($code === null)) {
-                $problems[] = 'a_classification_is_a_scheme_and_a_code_together';
-            }
-
-            if ($scheme !== null) {
-                $cited = $source === null ? null : LegalSourceVersion::query()->find((int) $source);
-
-                if (! $cited instanceof LegalSourceVersion || ! in_array($cited->status, LegalSourceVersion::CITABLE, true)) {
-                    $problems[] = 'a_classification_needs_the_accepted_text_it_was_read_in';
-                }
-            }
-
-            $changes['classification_scheme'] = $scheme;
-            $changes['classification_code'] = $code;
-            $changes['classification_source_version_id'] = $scheme === null ? null : $source;
-        }
-
         if ($problems !== []) {
             return [null, $problems];
         }
 
-        $before = $file->getAttributes();
-        $file->fill($changes)->save();
-        $this->audit->logChange('legal.product_market_researched', $file, $before, $by, unsaid: ['notes', 'notes_ar']);
+        return DB::transaction(function () use ($file, $values, $changes, $by): array {
+            if (array_key_exists('classification_scheme', $values) || array_key_exists('classification_code', $values)) {
+                $source = $values['classification_source_version_id'] ?? null;
+                [, $problems] = $this->classes->say(
+                    $file, $values['classification_scheme'] ?? null, $values['classification_code'] ?? null, $source === null ? null : (int) $source, $by,
+                );
 
-        return [$file, []];
+                if ($problems !== []) {
+                    return [null, $problems];
+                }
+            }
+
+            if ($changes !== []) {
+                $before = $file->getAttributes();
+                $file->fill($changes)->save();
+                $this->audit->logChange('legal.product_market_researched', $file, $before, $by, unsaid: ['notes', 'notes_ar']);
+            }
+
+            return [$file, []];
+        });
     }
 
     /**

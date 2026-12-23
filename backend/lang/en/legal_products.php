@@ -34,6 +34,11 @@ return [
         'a_finding_that_nothing_is_required_needs_a_note' => 'Say where you read that no registration is needed. The next person has nothing else to check it against.',
         'a_classification_is_a_scheme_and_a_code_together' => 'Give the classification scheme and the code together.',
         'a_classification_needs_the_accepted_text_it_was_read_in' => 'Choose the accepted source the classification was read in. A classification from memory cannot be saved.',
+        'the_product_already_has_that_class' => 'The product already has that class for those days, read in the same text.',
+        'say_from_when_the_new_class_holds' => 'The product already has a class in that scheme. Say from when the new one holds, or put the other one right.',
+        'another_class_of_that_scheme_holds_on_those_days' => 'The product has another class in that scheme for some of those days. A scheme has one class on any day, so end the other one or put it right first.',
+        'that_class_no_longer_counts' => 'That class was put right or taken back already.',
+        'that_class_has_already_ended' => 'That class already has a last day.',
 
         // Registrations, licences and certificates
         'the_kind_of_paper_is_not_one_of_ours' => 'Choose the kind of document from the list.',

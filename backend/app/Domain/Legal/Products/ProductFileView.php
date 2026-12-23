@@ -9,6 +9,7 @@ use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RecordQuestion;
 use App\Models\LegalDocument;
+use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductFormulation;
@@ -54,7 +55,7 @@ final readonly class ProductFileView
      */
     public function brief(ProductComplianceProfile $file, CarbonImmutable $asOf, User $reader): array
     {
-        $file->loadMissing(['legalEntity', 'jurisdiction', 'records', 'parties', 'safetyDocuments', 'siteCertificateCoverages', 'importRestrictions']);
+        $file->loadMissing(['legalEntity', 'jurisdiction', 'records', 'classifications', 'parties', 'safetyDocuments', 'siteCertificateCoverages', 'importRestrictions']);
 
         $expiry = ProductExpiry::of($file, $asOf);
 
@@ -70,7 +71,7 @@ final readonly class ProductFileView
     public function full(ProductComplianceProfile $file, CarbonImmutable $asOf, User $reader): array
     {
         $file->loadMissing([
-            'legalEntity', 'jurisdiction', 'classificationSource.source', 'records.authority', 'records.document',
+            'legalEntity', 'jurisdiction', 'classifications.source.source', 'records.authority', 'records.document',
             'parties.party', 'parties.site', 'parties.document', 'labels.document', 'safetyDocuments.document',
             'importRestrictions.ruleVersion.rule', 'siteCertificateCoverages.certificate.site',
             'siteCertificateCoverages.certificate.document', 'formulation.ingredients', 'formulation.document:id',
@@ -101,7 +102,11 @@ final readonly class ProductFileView
                 $outstanding,
                 $asked['researched'] && $asked['ambiguous'] === [],
             ),
-            'classification' => $this->classification($file),
+            // The last of those that hold, for whoever has room for one. All of them follow it, with what
+            // the product was before and the schemes the approved rules of this market ask about.
+            'classification' => self::classification($file, $asOf),
+            'classifications' => self::classifications($file, $asOf),
+            'schemes_asked_for' => $asked['schemes'],
             'research' => [
                 'state' => $file->research_state,
                 'note' => $file->notes,
@@ -217,24 +222,47 @@ final readonly class ProductFileView
         };
     }
 
-    /**
-     * How the regulator there classifies it, and beside it how the books do, so that neither is
-     * taken for the other.
-     *
-     * @return array<string, mixed>|null
-     */
-    private function classification(ProductComplianceProfile $file): ?array
+    /** @return array<string, mixed>|null */
+    private static function classification(ProductComplianceProfile $file, CarbonImmutable $asOf): ?array
     {
-        if ($file->classification_scheme === null) {
-            return null;
-        }
+        $class = ProductClasses::on($file, $asOf)->first();
 
+        return $class === null ? null : self::classed($class);
+    }
+
+    /**
+     * How the regulator there classes it, scheme by scheme, and what it was before.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function classifications(ProductComplianceProfile $file, CarbonImmutable $asOf): array
+    {
+        $order = array_flip(ProductClasses::STANDINGS);
+
+        return $file->classifications
+            ->map(static fn (ProductClassification $class): array => [
+                'id' => (int) $class->id,
+                ...self::classed($class),
+                'effective_from' => $class->effective_from?->toDateString(),
+                'effective_to' => $class->effective_to?->toDateString(),
+                'standing' => ProductClasses::standingOf($class, $asOf),
+                'replaced_by_id' => $class->replaced_by_id === null ? null : (int) $class->replaced_by_id,
+                'taken_back_because' => $class->set_aside_because,
+                'recorded_at' => $class->recorded_at?->toIso8601String(),
+            ])
+            ->sortBy(static fn (array $row): array => [$order[$row['standing']], mb_strtolower($row['scheme']), -$row['id']])
+            ->values()->all();
+    }
+
+    /** @return array{scheme: string, code: string, source_version_id: int, source: string|null, source_url: string|null} */
+    private static function classed(ProductClassification $class): array
+    {
         return [
-            'scheme' => $file->classification_scheme,
-            'code' => $file->classification_code,
-            'source_version_id' => $file->classification_source_version_id === null ? null : (int) $file->classification_source_version_id,
-            'source' => $file->classificationSource?->source?->name,
-            'source_url' => $file->classificationSource?->source?->url,
+            'scheme' => $class->scheme,
+            'code' => $class->code,
+            'source_version_id' => (int) $class->legal_source_version_id,
+            'source' => $class->source?->source?->name,
+            'source_url' => $class->source?->source?->url,
         ];
     }
 

@@ -27,6 +27,11 @@ return [
         'a_finding_that_nothing_is_required_needs_a_note' => 'اذكر أين قرأت أن التسجيل غير مطلوب، فليس لدى من يأتي بعدك ما يراجعه سوى ذلك.',
         'a_classification_is_a_scheme_and_a_code_together' => 'أدخل نظام التصنيف والرمز معاً.',
         'a_classification_needs_the_accepted_text_it_was_read_in' => 'اختر المصدر المعتمد الذي قُرئ فيه التصنيف. لا يُحفظ تصنيف من الذاكرة.',
+        'the_product_already_has_that_class' => 'للمنتج هذا التصنيف في هذه الأيام، ومن النص نفسه.',
+        'say_from_when_the_new_class_holds' => 'للمنتج تصنيف في هذا النظام. اذكر متى يبدأ التصنيف الجديد، أو صحّح التصنيف الآخر.',
+        'another_class_of_that_scheme_holds_on_those_days' => 'للمنتج تصنيف آخر في هذا النظام في بعض هذه الأيام، ولا يكون للنظام الواحد إلا تصنيف واحد في اليوم. أنهِ التصنيف الآخر أو صحّحه أولاً.',
+        'that_class_no_longer_counts' => 'سبق أن صُحّح هذا التصنيف أو سُحب.',
+        'that_class_has_already_ended' => 'لهذا التصنيف يوم أخير مسجَّل.',
 
         'the_kind_of_paper_is_not_one_of_ours' => 'اختر نوع الوثيقة من القائمة.',
         'the_standing_of_the_paper_is_not_one_of_ours' => 'اختر حالة الوثيقة من القائمة.',

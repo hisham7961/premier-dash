@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Products\ProductClaims;
+use App\Domain\Legal\Products\ProductClasses;
 use App\Domain\Legal\Products\ProductComposition;
 use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductFileView;
@@ -19,6 +20,7 @@ use App\Models\LegalEntity;
 use App\Models\Product;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
+use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductMarketParty;
@@ -100,6 +102,40 @@ final class LegalProductFileController extends Controller
         ]);
 
         [$row, $problems] = $files->research($profile, $data, $request->user());
+
+        return $row === null ? Refusal::because($problems, self::CATALOGUE) : $this->file($profile, $request);
+    }
+
+    /** How the market classes the product under one scheme, and since when. A wrong one is replaced and stays. */
+    public function storeClass(Request $request, ProductComplianceProfile $profile, ProductClasses $classes): JsonResponse
+    {
+        [$class, $problems] = $classes->record($profile, $request->validate([
+            'scheme' => ['required', 'string', 'max:96'],
+            'code' => ['required', 'string', 'max:96'],
+            'source_version_id' => ['sometimes', 'nullable', 'integer'],
+            'effective_from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'effective_to' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'replaces' => ['sometimes', 'nullable', 'integer'],
+        ]), $request->user());
+
+        return $class === null
+            ? Refusal::because($problems, self::CATALOGUE)
+            : response()->json(['data' => $this->fresh($profile, $request)], 201);
+    }
+
+    /** Say when a product stopped being classed that way, or take back a class that never was one. */
+    public function endClass(Request $request, ProductComplianceProfile $profile, ProductClassification $class, ProductClasses $classes): JsonResponse
+    {
+        abort_unless((int) $class->product_compliance_profile_id === (int) $profile->id, 404);
+
+        $data = $request->validate([
+            'effective_to' => ['required_without:taken_back_because', 'date_format:Y-m-d'],
+            'taken_back_because' => ['prohibits:effective_to', 'string', 'max:2000'],
+        ]);
+
+        [$row, $problems] = isset($data['effective_to'])
+            ? $classes->end($class, (string) $data['effective_to'], $request->user())
+            : $classes->takeBack($class, (string) $data['taken_back_because'], $request->user());
 
         return $row === null ? Refusal::because($problems, self::CATALOGUE) : $this->file($profile, $request);
     }

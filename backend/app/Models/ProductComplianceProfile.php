@@ -77,10 +77,10 @@ class ProductComplianceProfile extends Model
         return $this->belongsTo(Jurisdiction::class, 'jurisdiction_id');
     }
 
-    /** The source version the regulatory classification was read from — R16.7's citation. */
-    public function classificationSource(): BelongsTo
+    /** How this market classes the product, one row for each scheme and each stretch of days. */
+    public function classifications(): HasMany
     {
-        return $this->belongsTo(LegalSourceVersion::class, 'classification_source_version_id');
+        return $this->hasMany(ProductClassification::class, 'product_compliance_profile_id');
     }
 
     public function records(): HasMany

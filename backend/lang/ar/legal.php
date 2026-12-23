@@ -215,6 +215,8 @@ return [
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'لم تُسجَّل سنة مالية لهذا الكيان القانوني.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'تطلب القاعدة معلومة لا مكان لها في هذا السجل.',
     'rule_gap_this_record_is_not_the_kind_the_rule_asks_about' => 'تخص القاعدة نوعاً آخر من السجلات.',
+    'rule_gap_the_product_has_no_class_in_the_scheme_the_rule_names' => 'تسأل القاعدة عن تصنيف المنتج في نظام لم يُسجَّل له تصنيف فيه بعد. وتصنيفه في نظام آخر لا يجيب عن ذلك.',
+    'rule_gap_the_product_has_several_classes_and_the_rule_names_no_scheme' => 'للمنتج تصنيفات في عدة أنظمة، والقاعدة لا تذكر أي نظام تقصد، والإجابة تختلف من نظام إلى آخر.',
     'rule_gap_the_recorded_value_is_not_readable' => 'لا يمكن قراءة المسجَّل هنا كإجابة عن القاعدة.',
     'rule_gap_the_recorded_figure_is_in_another_unit' => 'الرقم المسجَّل بوحدة تختلف عن الوحدة التي تستخدمها القاعدة.',
 
