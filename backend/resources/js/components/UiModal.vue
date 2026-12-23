@@ -31,6 +31,7 @@ watch(
             panel.value?.focus();
         }
     },
+    { immediate: props.open },
 );
 onBeforeUnmount(() => {
     document.body.style.overflow = '';
