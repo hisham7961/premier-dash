@@ -194,7 +194,7 @@ final readonly class TaxBalances implements OutstandingTax
         return array_values($found);
     }
 
-    public function left(LegalEntity $entity, int $companyId, int $jurisdictionId, string $tax, string $from, string $to): Metric
+    public function left(LegalEntity $entity, int $companyId, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric
     {
         /** @var Company $book */
         $book = Company::query()->findOrFail($companyId);
@@ -203,7 +203,10 @@ final readonly class TaxBalances implements OutstandingTax
             static fn (TaxOnRecord $row): bool => $row->isAbout($jurisdictionId, $tax, $from, $to),
         );
 
-        return $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, null)[0]['outstanding'];
+        $told = $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0];
+
+        // What is left of a figure this reader may not see is one they may not see either, and not one nobody knows.
+        return $told['due']->reason === Unavailable::NOT_PERMITTED ? $told['due'] : $told['outstanding'];
     }
 
     /**

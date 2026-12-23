@@ -10,7 +10,9 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -213,6 +215,63 @@ final class ApprovalContractTest extends TestCase
 
         $this->assertSame('character', $type?->data_type);
         $this->assertSame(64, (int) ($type?->character_maximum_length ?? 0));
+    }
+
+    /**
+     * Some approvals are answered on the page of their record and in the list of all of them.
+     *
+     * Where the page asks for more than the permission of the approval itself, the list has to ask for
+     * it as well, or it is a cheaper way to read what is asked and to agree to it.
+     */
+    #[Test]
+    public function an_approval_costs_in_the_list_what_it_costs_on_its_own_page(): void
+    {
+        // The page of a room hands the papers out besides, and running a room is what that permission is for.
+        $doesMore = [ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [Permissions::LEGAL_MANAGE_ADVISORS]];
+        $pages = 0;
+
+        foreach (Route::getRoutes() as $route) {
+            [$operation, $asked] = self::grantedOn($route);
+
+            if ($operation === null) {
+                continue;
+            }
+
+            $pages++;
+            $own = ApprovalOperation::permissionFor($operation);
+            $also = ApprovalOperation::alsoCosts($operation);
+            $said = [Permissions::LEGAL_VIEW, ...($own === null ? [] : self::heldWith($own)), ...$also, ...($doesMore[$operation] ?? [])];
+
+            $this->assertSame([], array_values(array_filter($asked, static fn (string $any): bool => array_intersect(explode('|', $any), $said) === [])),
+                "{$route->getName()} asks for these and the list of approvals does not. Say so in ApprovalOperation::alsoCosts()");
+            $this->assertSame([], array_values(array_diff($also, $asked)), "{$route->getName()} is cheaper than the list of approvals");
+        }
+
+        $this->assertGreaterThan(10, $pages);
+    }
+
+    /** @return array{0: ?string, 1: list<string>} the approval this address gives, and each permission it asks for at the door */
+    private static function grantedOn(RoutingRoute $route): array
+    {
+        $said = ['guardrail:approval.grant,' => [], 'permission:' => []];
+
+        foreach ($route->gatherMiddleware() as $entry) {
+            foreach (array_keys($said) as $kind) {
+                if (is_string($entry) && str_starts_with($entry, $kind)) {
+                    $said[$kind][] = substr($entry, strlen($kind));
+                }
+            }
+        }
+
+        return [$said['guardrail:approval.grant,'][0] ?? null, $said['permission:']];
+    }
+
+    /** @return list<string> a permission and those nobody can use it without */
+    private static function heldWith(string $permission): array
+    {
+        $parents = Permissions::parentsOf($permission);
+
+        return [$permission, ...(count($parents) === 1 ? self::heldWith($parents[0]) : [])];
     }
 
     private function checkConstraint(string $name): string

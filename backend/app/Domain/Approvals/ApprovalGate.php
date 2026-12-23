@@ -12,6 +12,7 @@ use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\ConsolidationGroup;
 use App\Models\Jurisdiction;
+use App\Models\Scopes\ConsolidationScope;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -508,7 +509,9 @@ final class ApprovalGate
 
         $permission = ApprovalOperation::permissionFor($operation);
 
-        return $permission !== null && CompanyAuthority::holdsSomewhere($actor, $permission);
+        return $permission !== null
+            && CompanyAuthority::holdsSomewhere($actor, $permission)
+            && $actor->firstMissing(ApprovalOperation::alsoCosts($operation)) === null;
     }
 
     /**
@@ -562,11 +565,16 @@ final class ApprovalGate
 
     /**
      * Whether this person holds the permission this one request needs: everywhere, for the company it
-     * is about, or for every company behind its legal entity. Reading what is asked takes the same.
+     * is about, or for every company behind its legal entity. Reading what is asked takes the same, and
+     * where the request states figures that have a price of their own it takes that as well.
      */
     public function holdsItsPermission(User $actor, Approval $request): bool
     {
         $permission = ApprovalOperation::permissionFor($request->operation);
+
+        if (! $actor->is_owner && $actor->firstMissing(ApprovalOperation::alsoCosts($request->operation)) !== null) {
+            return false;
+        }
 
         return $actor->is_owner || ($permission !== null && match (true) {
             in_array($permission, $actor->grantedPermissionKeys(), true) => true,
@@ -749,7 +757,13 @@ final class ApprovalGate
                 // What they had in front of them, where it is not what the request says: both are on record.
                 + ($digest === null || $digest === $row->payload_digest ? [] : ['seen_digest' => $digest]),
             actor: $actor,
-            companyId: $row->company_id === null ? null : (int) $row->company_id,
+            companyId: match (true) {
+                $row->company_id !== null => (int) $row->company_id,
+                // Under the company at its head, like everything else about a group. Under no company it
+                // would be told to everybody who may read the trail.
+                $row->consolidation_group_id !== null => (int) ConsolidationGroup::query()->withoutGlobalScope(ConsolidationScope::class)->whereKey($row->consolidation_group_id)->value('company_id'),
+                default => null,
+            },
         );
     }
 }

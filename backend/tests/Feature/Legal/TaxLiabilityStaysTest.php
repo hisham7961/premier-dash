@@ -352,6 +352,30 @@ final class TaxLiabilityStaysTest extends TestCase
         self::assertTrue($this->settlements()['register']['on']);
     }
 
+    /** "More than is owed", asked of one amount after another, is the amount. */
+    #[Test]
+    public function whoever_may_not_see_what_is_owed_takes_nothing_off_it_and_is_told_no_amount(): void
+    {
+        $this->assessedAt('120.000');
+        $company = [(int) $this->company->id];
+        $prepares = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_PREPARE_CALCULATIONS], $company);
+
+        foreach (['1.000', '119.000', '120.000', '121.000'] as $amount) {
+            $this->event('cancelled', $amount, by: $prepares)->assertUnprocessable()->assertJsonPath('problems', ['may_not_see_what_is_owed']);
+        }
+
+        // What adds to it is theirs to record, and says nothing of what is there.
+        $this->event('penalty', '6.000', by: $prepares)->assertCreated();
+
+        // Whoever agrees is asked what whoever asked was.
+        $asked = $this->event('cancelled', '10.000')->assertCreated();
+        $this->decide($asked, $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_REVIEW_CALCULATIONS], $company))
+            ->assertUnprocessable()->assertJsonPath('problems', ['may_not_see_what_is_owed']);
+        self::assertSame('126.000', $this->november()['outstanding']['value']);
+        $this->decide($asked, $this->second)->assertOk();
+        self::assertSame('116.000', $this->november()['outstanding']['value']);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /** November's value added tax is set at this amount, on paper, and a second person has agreed that it is. */
