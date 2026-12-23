@@ -27,6 +27,13 @@ final class ScenarioRuns
     /** How a run names a company whose books it read, beside the permissions it needed. */
     private const COMPANY = 'company:';
 
+    /**
+     * How much an answer says, as a number. Raised whenever one comes to say more or to say it
+     * otherwise: a run kept under an earlier one can be worked out again, and cannot be compared with
+     * what comes out to the last character.
+     */
+    private const ANSWERED_AS = 2;
+
     /** The permissions an answer's figures depend on. */
     private const GRANTS = [
         Permissions::FINANCE_VIEW,
@@ -35,6 +42,7 @@ final class ScenarioRuns
         Permissions::FINANCE_VIEW_SIMULATIONS,
         Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
         Permissions::TAX_VIEW_EXPOSURE,
+        Permissions::REPORTS_VIEW_COMBINED,
     ];
 
     /**
@@ -50,9 +58,10 @@ final class ScenarioRuns
     {
         $rules['consulted'] = array_map(static fn (LegalRuleVersion $version): int => (int) $version->id, $consulted);
         sort($rules['consulted']);
+        $rules['answered_as'] = self::ANSWERED_AS;
 
         $question = self::questionOf($scenario);
-        $grants = [...self::grantsOf($runner), ...self::booksBehind($question)];
+        $grants = [...self::grantsOf($runner), ...self::booksBehind($question, $readings)];
         $digest = self::digestOf($answer);
         $fingerprint = self::digestOf([$question, $rules, $readings, $grants, $digest]);
         $now = now();
@@ -131,6 +140,22 @@ final class ScenarioRuns
         return $problems;
     }
 
+    /**
+     * Whether a run came to the same answer, to the last character, when it was worked out again.
+     * Null where it was kept before answers said as much as they do now, so the two differ for a
+     * reason that is neither the rules nor the figures.
+     *
+     * @param  array<string, mixed>  $answer  as it came out this time
+     */
+    public function cameToTheSame(WhatIfScenarioRun $run, ScenarioRecord $record, array $answer): ?bool
+    {
+        if (($run->rules['answered_as'] ?? 1) !== self::ANSWERED_AS) {
+            return null;
+        }
+
+        return $record->strayed() === [] && hash_equals((string) $run->answer_digest, self::digestOf($answer));
+    }
+
     /** @return array<string, mixed> */
     public function present(WhatIfScenarioRun $run): array
     {
@@ -175,14 +200,22 @@ final class ScenarioRuns
 
     /**
      * The companies whose books the answer was read out of: every company of an entity, or none where
-     * the reader did not hold them all and was given no figure of it.
+     * the reader did not hold them all and was given no figure of it; and those it was read out of
+     * because they were the ones in view.
      *
      * @param  array<string, mixed>  $question
+     * @param  array<string, mixed>  $readings
      * @return list<string>
      */
-    private static function booksBehind(array $question): array
+    private static function booksBehind(array $question, array $readings): array
     {
         $read = [];
+
+        foreach (array_keys($readings) as $name) {
+            if (str_starts_with((string) $name, 'baseline|')) {
+                $read = [...$read, ...array_map(intval(...), explode(',', explode('|', (string) $name)[1]))];
+            }
+        }
 
         foreach (LegalEntity::query()->whereKey(self::entitiesNamedIn($question))->orderBy('id')->get() as $entity) {
             $companies = EntityBooks::verifiedCompanies($entity);

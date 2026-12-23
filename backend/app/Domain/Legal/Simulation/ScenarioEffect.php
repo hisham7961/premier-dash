@@ -69,10 +69,7 @@ final class ScenarioEffect
         if ($figures === null) {
             $changes = $this->changes->of($run, $outcome, $books);
             $parts = array_map(fn (SupposedChange $change): array => $this->company($run, $change, $books), $changes);
-
-            foreach ($changes as $change) {
-                $unknown = [...$unknown, ...$change->unknown];
-            }
+            $unknown = self::missingFrom($run, $changes);
         } elseif (! isset($figures['period'])) {
             return ['why' => $figures['revenue'], 'period' => null, 'parts' => [], 'unknown' => [], 'notes' => []];
         } elseif (isset($figures['moved'])) {
@@ -134,7 +131,7 @@ final class ScenarioEffect
      */
     public static function onTheCompany(array $effect): ?array
     {
-        $companies = array_values(array_filter($effect['parts'], static fn (array $part): bool => $part['whose'] !== self::GROUP));
+        $companies = self::companiesIn($effect);
 
         return count($companies) === 1 ? self::changesOf($companies[0]) : null;
     }
@@ -145,13 +142,64 @@ final class ScenarioEffect
      */
     public static function onTheGroup(array $effect): ?array
     {
-        foreach ($effect['parts'] as $part) {
-            if ($part['whose'] === self::GROUP && $part['lines'] !== []) {
-                return self::changesOf($part);
-            }
+        $group = self::groupIn($effect);
+
+        return $group === null ? null : self::changesOf($group);
+    }
+
+    /**
+     * What one line of it changes by, or why there is no one figure for it.
+     *
+     * @param  array<string, mixed>  $effect
+     * @param  bool  $together  for the companies in view, and not for the one it is about
+     */
+    public static function changeIn(array $effect, string $line, bool $together = false): Metric
+    {
+        $changes = $together ? self::onTheGroup($effect) : self::onTheCompany($effect);
+
+        if ($changes !== null) {
+            return $changes[$line];
         }
 
-        return null;
+        $parts = $together ? array_filter([self::groupIn($effect)]) : self::companiesIn($effect);
+
+        return $effect['why'] ?? (count($parts) === 1 ? array_values($parts)[0]['why'] : null) ?? SimulatedBasis::unavailable(...match (true) {
+            count($parts) > 1 => [
+                Unavailable::NOTHING_TO_COMPARE,
+                'This scenario is about several companies or places, and each has its own figure.',
+                'هذا السيناريو عن عدة شركات أو أماكن، ولكلٍّ منها رقمه.',
+            ],
+            $together => [
+                Unavailable::NOTHING_TO_COMPARE,
+                'This scenario was not worked out for several companies together.',
+                'لم يُحتسب هذا السيناريو لعدة شركات معاً.',
+            ],
+            $parts === [] => [
+                Unavailable::NO_COMPANY_IN_SCOPE,
+                'This scenario names no company.',
+                'لا يذكر هذا السيناريو شركة.',
+            ],
+            default => [
+                Unavailable::DATA_NOT_AVAILABLE,
+                'There are no books to set this against, so what it changes is not known.',
+                'لا توجد دفاتر يُقارن بها هذا، فلا يُعرف ما يغيّره.',
+            ],
+        });
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function companiesIn(array $effect): array
+    {
+        return array_values(array_filter($effect['parts'] ?? [], static fn (array $part): bool => $part['whose'] !== self::GROUP));
+    }
+
+    /**
+     * @param  array<string, mixed>  $effect
+     * @return array<string, mixed>|null
+     */
+    private static function groupIn(array $effect): ?array
+    {
+        return array_values(array_filter($effect['parts'] ?? [], static fn (array $part): bool => $part['whose'] === self::GROUP))[0] ?? null;
     }
 
     /**
@@ -168,6 +216,32 @@ final class ScenarioEffect
         );
 
         return count(array_filter($changes)) === count(self::LINES) ? $changes : null;
+    }
+
+    /**
+     * What nobody has stated, once each. Where some of the places compared have it and others do not,
+     * the ones that lack it are named.
+     *
+     * @param  list<SupposedChange>  $changes
+     * @return array<string, array{key: string, en: string, ar: string, field: string|null}>
+     */
+    private static function missingFrom(ScenarioRun $run, array $changes): array
+    {
+        $unknown = array_merge(...array_map(static fn (SupposedChange $change): array => $change->unknown, $changes));
+
+        foreach ($unknown as $key => $missing) {
+            $lack = array_filter($changes, static fn (SupposedChange $change): bool => isset($change->unknown[$key]) && $change->place !== null);
+
+            if ($lack === [] || count($lack) === count($changes)) {
+                continue;
+            }
+
+            $places = array_map(static fn (SupposedChange $change) => $run->place((int) $change->place), $lack);
+            $unknown[$key]['en'] = rtrim($missing['en'], '.').': '.implode(', ', array_map(static fn ($place): string => (string) $place?->name, $places)).'.';
+            $unknown[$key]['ar'] = rtrim($missing['ar'], '.').': '.implode('، ', array_map(static fn ($place): string => (string) ($place?->name_ar ?? $place?->name), $places)).'.';
+        }
+
+        return $unknown;
     }
 
     /**

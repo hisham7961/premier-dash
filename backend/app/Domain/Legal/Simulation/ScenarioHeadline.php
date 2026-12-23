@@ -30,6 +30,14 @@ final class ScenarioHeadline
      */
     public static function of(array $answer): array
     {
+        $says = self::asked($answer);
+
+        return $says['beside'] !== [] ? $says : [...$says, 'beside' => self::whatItDoes($answer)];
+    }
+
+    /** @param  array<string, mixed>  $answer */
+    private static function asked(array $answer): array
+    {
         return match ($answer['scenario_type']) {
             LegalScenarioType::SALES_GROWTH => self::sales($answer),
             LegalScenarioType::HIRING => self::hiring($answer),
@@ -42,6 +50,31 @@ final class ScenarioHeadline
             LegalScenarioType::NEW_ACTIVITY => self::activity($answer),
             default => self::duties($answer),
         };
+    }
+
+    /**
+     * What it does to the profit and to what is left of it, beside a sentence about duties. Only what
+     * is known: a reason not to know it is said once, where it is worked out.
+     *
+     * @param  array<string, mixed>  $answer
+     * @return list<array{label: string, label_ar: string, figure: Metric}>
+     */
+    private static function whatItDoes(array $answer): array
+    {
+        $effect = $answer['effect'] ?? [];
+        $changes = ScenarioEffect::onTheCompany($effect);
+        $isNew = ($effect['parts'][0]['whose'] ?? null) === SupposedChange::PLANNED;
+        $lines = $isNew ? ['profit' => 'profit_in_a_year', 'left' => 'left_in_a_year'] : ['profit' => 'profit_before_tax', 'left' => 'left_after_tax'];
+
+        // A move leaves the profit of the two where it was. What it changes is what is charged on it.
+        if ($answer['scenario_type'] === LegalScenarioType::RELOCATION) {
+            $changes = ScenarioEffect::onTheGroup($effect);
+            $lines = ['tax' => 'tax_together', 'left' => 'left_together'];
+        }
+
+        $known = array_filter($lines, static fn (string $line): bool => ($changes[$line] ?? null)?->isAvailable() === true, ARRAY_FILTER_USE_KEY);
+
+        return array_values(array_filter(array_map(static fn (string $label, string $line): ?array => self::beside($label, $changes[$line]), $known, array_keys($known))));
     }
 
     /** @param  array<string, mixed>  $answer */
