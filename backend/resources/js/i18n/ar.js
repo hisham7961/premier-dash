@@ -8944,6 +8944,7 @@ export default {
                 to: 'إلى {authority}، {place}',
                 noAuthority: 'جهة لا تسمّيها القاعدة',
                 form: 'النموذج: {form}',
+                channel: 'مكان إنجازه: {channel}',
                 due: 'في موعد أقصاه {on}',
                 noDay: 'لا تحدد القاعدة موعداً.',
                 letters: 'الرسائل إلى الجهات الرسمية',

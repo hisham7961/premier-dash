@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Products\ProductCaseDuties;
 use App\Domain\Legal\RecordPage;
 use App\Http\Support\Requests\Said;
@@ -38,6 +39,7 @@ final readonly class ProductCaseView
                 ->orderByDesc('id')->get()
                 ->map(fn (LegalCorrespondence $letter): array => [
                     ...Arr::only($this->letters->row($letter, $reader), ['id', 'direction', 'state', 'subject', 'subject_ar', 'masked', 'authority', 'jurisdiction']),
+                    'state_label' => CorrespondenceVocabulary::stateLabels()[(string) $letter->state] ?? null,
                     'since' => CarbonImmutable::parse($letter->events_max_acted_at ?? $letter->created_at)->toIso8601String(),
                     'link' => RecordPage::of(RecordPage::about($letter), (int) $letter->legal_entity_id),
                 ])->all(),

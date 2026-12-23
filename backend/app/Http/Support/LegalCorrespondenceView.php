@@ -89,9 +89,14 @@ final class LegalCorrespondenceView
     /** Asked before a letter is written, and before one that answers it is opened. */
     public static function mayWrite(LegalCorrespondence $letter, User $writer): void
     {
-        if ($letter->product_adverse_event_id !== null && ! $writer->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS)) {
+        if (! self::mayBeWrittenBy($letter, $writer)) {
             throw MissingPermission::of(Permissions::LEGAL_VIEW_ADVERSE_EVENTS, $writer);
         }
+    }
+
+    private static function mayBeWrittenBy(LegalCorrespondence $letter, User $writer): bool
+    {
+        return $letter->product_adverse_event_id === null || $writer->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS);
     }
 
     /** @return array<string, mixed> */
@@ -211,6 +216,8 @@ final class LegalCorrespondenceView
             'requirements' => $letter->requirements->map(fn (LegalCorrespondenceRequirement $item): array => $this->requirement($item, $disclosure, $reader))->all(),
             'checklist' => Checklist::standing($letter->requirements),
             'draft' => $this->draft($letter, $reader),
+            // Whoever works on letters may write this one, and not only record what became of it.
+            'may_be_written' => self::mayBeWrittenBy($letter, $reader),
             'approval' => $this->approval($letter, $reader, $disclosure),
             // Papers nobody could read, so nobody has looked in them for what may not leave.
             'enclosures_not_read' => count($this->letters->papersNobodyRead($letter)),

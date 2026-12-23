@@ -8479,6 +8479,7 @@ export default {
                 to: 'To {authority}, {place}',
                 noAuthority: 'an authority the rule does not name',
                 form: 'Form: {form}',
+                channel: 'Where it is done: {channel}',
                 due: 'By {on}',
                 noDay: 'The rule gives no day.',
                 letters: 'Letters to authorities',
