@@ -62,8 +62,8 @@ const standingLinks = computed(() => room.value.links.filter(({ state }) => stat
 const waits = computed(() => room.value.waiting !== null && !isReleased.value);
 
 const why = computed(() => {
-    const { state, from, until, waiting, ended_by: by, ended_at: at, ended_reason: reason } = room.value;
-    if (state === 'ended') return `${t('legal.room.endedBy', { who: asWritten(by), at: when(at) })} ${asWritten(reason)}`;
+    const { state, from, until, waiting, ended_by: by, ended_at: at } = room.value;
+    if (state === 'ended') return t('legal.room.endedBy', { who: asWritten(by), at: when(at) });
     if (state === 'over') return t('legal.room.lead.over', { date: day(until) });
     if (state === 'not_begun') return t('legal.room.lead.notBegun', { date: day(from) });
     if (state === 'open' && standingLinks.value.length === 0) return t('legal.room.lead.noLink', { date: day(until) });
@@ -77,6 +77,7 @@ const alsoAsked = computed(() => (room.value.waiting && isReleased.value
     ? [t('legal.room.lead.waitingAgain', { who: asWritten(room.value.waiting.asked_by), at: when(room.value.waiting.asked_at) })]
     : []));
 const facts = computed(() => [
+    { key: 'why', label: t('legal.adviser.why'), value: room.value.ended_reason },
     { key: 'recipient', label: t('legal.room.recipient'), value: room.value.recipient },
     { key: 'purpose', label: t('legal.room.purpose'), value: room.value.purpose },
     { key: 'from', label: t('legal.room.from'), value: day(room.value.from) },
@@ -96,7 +97,6 @@ const deciding = ref(null);
 const change = () => ({
     title: t('legal.room.change'),
     action: t('app.save'),
-    size: 'lg',
     fields: roomFields(t, { today: meta.value.today, latestEnd: day(meta.value.latest_end), zone: name(meta.value.zone_label) }),
     held: { name: room.value.name, recipient: room.value.recipient, purpose: room.value.purpose, from: room.value.from, until: room.value.until },
     send: (body) => api.change(entityId.value, id.value, body),
