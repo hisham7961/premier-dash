@@ -12,10 +12,12 @@ use App\Domain\Ai\Attachments\Attached;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\ReadScope;
+use App\Domain\Ai\Gateway\AiAnswer;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Gateway\AiGatewayException;
+use App\Domain\Ai\Gateway\Charged;
 use App\Domain\Ai\Gateway\ChatClient;
 use App\Domain\Ai\Gateway\MockChat;
 use App\Domain\Ai\Privacy\Classification;
@@ -38,8 +40,7 @@ use App\Models\AiMessage;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
 use App\Models\User;
-use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
+use Throwable;
 
 /**
  * One question, one answer, and everything that has to happen in between.
@@ -299,6 +300,7 @@ final class Answerer implements Answers
                 $classification,
                 mayReduce: $attachments === [],
                 needs: $agent->capabilities,
+                tokensIn: self::tokensIn([$question, self::SYSTEM, ...array_column(array_slice($history, -8), 'content')], []),
             );
         } catch (AiGatewayException $e) {
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
@@ -364,8 +366,11 @@ final class Answerer implements Answers
         //    the model is told to say it cannot look anything up, rather than guessing.
         $definitions = $registry->definitions($context);
 
-        // 5. Money held before anything leaves.
-        $estimateIn = $this->roughTokens($question, $history) + 600;
+        // 5. Money held before anything leaves, for what is about to be sent and for the longest answer
+        //    that is asked for.
+        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic(), $agent, ! $companies->isEmpty());
+        $tokensOut = self::tokensOut($choice->model);
+        $ceiling = $choice->profile->per_request_ceiling;
 
         try {
             // The specialist's own bucket, not the literal 'chat'. `AgentProfile::$budgetKind`
@@ -376,15 +381,15 @@ final class Answerer implements Answers
             $reservation = $this->budgets->reserve(
                 $choice->model,
                 $user,
-                $estimateIn,
-                800,
+                self::tokensIn($messages, $definitions),
+                $tokensOut,
                 $agent->budgetKind === '' ? 'chat' : $agent->budgetKind,
+                ceiling: $ceiling,
             );
         } catch (AiGatewayException $e) {
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
 
-        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic(), $agent, ! $companies->isEmpty());
         $figures = new FigureCheck;
         $evidence = [];
         $sources = [];
@@ -404,7 +409,8 @@ final class Answerer implements Answers
         /** @var list<string> Identities that were still readable in what was sent. */
         $surviving = [];
         $answer = null;
-        $spent = ['prompt' => 0, 'completion' => 0, 'cost' => null, 'known' => false, 'callId' => null];
+        /** @var AiGatewayException|null Why the next turn was not asked: it did not fit what may be spent. */
+        $outOfMoney = null;
 
         $startedAt = microtime(true);
         $readTimeout = AiGateway::timeouts()['read'];
@@ -439,23 +445,27 @@ final class Answerer implements Answers
                     break;
                 }
 
+                if ($turn > 0) {
+                    // Every turn sends all that came before it, so each costs more than the last. It is
+                    // asked for like the first one was, and a limit holds for the question and not for
+                    // its opening call.
+                    try {
+                        $this->budgets->hold($reservation, $choice->model, $user, self::tokensIn($messages, $definitions), $tokensOut, $ceiling);
+                    } catch (AiGatewayException $e) {
+                        $outOfMoney = $e;
+
+                        break;
+                    }
+                }
+
                 $reply = $client->complete($choice->model->gateway_name, $messages, [
                     'temperature' => 0,
+                    // The most the hold was taken for, so that no answer costs more than was asked for.
+                    'max_tokens' => $tokensOut,
                     ...($definitions === [] ? [] : ['tools' => $definitions]),
                 ]);
 
-                $spent['prompt'] += $reply->promptTokens ?? 0;
-                $spent['completion'] += $reply->completionTokens ?? 0;
-                $spent['callId'] ??= $reply->callId;
-
-                if ($reply->cost !== null) {
-                    // Costs add across turns; one unpriced turn makes the total an estimate,
-                    // and that is recorded rather than rounded away.
-                    $spent['cost'] = (string) BigDecimal::of($spent['cost'] ?? '0')
-                        ->plus($reply->cost)
-                        ->toScale(6, RoundingMode::Up);
-                    $spent['known'] = true;
-                }
+                $this->budgets->answered($reservation, new Charged($reply->cost, $reply->promptTokens, $reply->completionTokens, $reply->callId));
 
                 if (! $reply->wantsTools()) {
                     $answer = $reply;
@@ -588,43 +598,31 @@ final class Answerer implements Answers
                 }
             }
         } catch (AiGatewayException $e) {
-            /*
-             * The gateway failed — but not necessarily before it was paid.
-             *
-             * This released the reservation unconditionally, which marks the row RELEASED and
-             * throws away the `$spent` accumulated so far; `BudgetKeeper::rowsIn()` counts only
-             * RESERVED and SETTLED, so that spend left the ledger entirely. The normal shape of
-             * a flapping gateway is exactly this: the first turn is a tool call that completes
-             * and is billed, and the failure lands on the second. Every such request understated
-             * the Control Center's committed figure by what the first turn cost, and a hard
-             * spending cap is only as good as the arithmetic under it.
-             *
-             * So: settle what was spent, release only when nothing left the building. The same
-             * five arguments the success path passes below.
-             */
-            if ($spent['prompt'] > 0 || $spent['completion'] > 0 || $spent['cost'] !== null) {
-                $this->budgets->settle(
-                    $reservation,
-                    $spent['known'] ? $spent['cost'] : null,
-                    $spent['prompt'] ?: null,
-                    $spent['completion'] ?: null,
-                    $spent['callId'],
-                );
-            } else {
-                $this->budgets->release($reservation);
-            }
+            // The gateway failed, and not necessarily before it was paid: the turns that were answered were
+            // charged for, and so may this one be. The keeper settles what was spent.
+            $this->budgets->closeAfter($reservation, $e);
 
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()), $evidence);
+        } catch (Throwable $e) {
+            // Whatever else fails in the middle, a question does not go on holding its money.
+            $this->budgets->closeAfter($reservation, $e);
+
+            throw $e;
         }
 
         // 12. Settle first: the money was spent whether or not the answer is usable.
-        $this->budgets->settle(
-            $reservation,
-            $spent['known'] ? $spent['cost'] : null,
-            $spent['prompt'] ?: null,
-            $spent['completion'] ?: null,
-            $spent['callId'],
-        );
+        $this->budgets->close($reservation);
+
+        if ($answer === null && $outOfMoney !== null) {
+            if ($measured === null && $reports === [] && $legal->tables() === []) {
+                return Answer::refused($outOfMoney->failure, $outOfMoney->describe(), $context->companyIds(), Redactor::string($outOfMoney->getMessage()), $evidence);
+            }
+
+            // What was looked up stands without the model's words, and is shown under the reason there are none.
+            $answer = new AiAnswer(content: $outOfMoney->describe()[$locale === 'ar' ? 'ar' : 'en'].' '.($locale === 'ar'
+                ? 'وهذا ما قُرئ قبل التوقف.'
+                : 'This is what was read before it stopped.'), finishReason: 'stop');
+        }
 
         if ($answer === null) {
             // Two different things, said differently. One is a model that kept asking for more
@@ -758,11 +756,11 @@ final class Answerer implements Answers
             // scored as compliant. It is now false when an identity this answer handled was
             // still readable in what left.
             minimised: $minimiser !== null && $surviving === [],
-            promptTokens: $spent['prompt'] ?: null,
-            completionTokens: $spent['completion'] ?: null,
-            cost: $spent['known'] ? $spent['cost'] : null,
-            costKnown: $spent['known'],
-            callId: $spent['callId'],
+            promptTokens: $reservation->promptTokens() ?: null,
+            completionTokens: $reservation->completionTokens() ?: null,
+            cost: $reservation->cost(),
+            costKnown: $reservation->cost() !== null,
+            callId: $reservation->callId(),
             toolCalls: count($evidence),
             task: $class,
             movements: self::movements($measured),
@@ -921,16 +919,16 @@ final class Answerer implements Answers
         return is_string($byPurpose) ? $byPurpose : $requested;
     }
 
-    private function choose(string $profileKey, string $classification, bool $mayReduce = true, array $needs = []): Choice
+    private function choose(string $profileKey, string $classification, bool $mayReduce = true, array $needs = [], int $tokensIn = 0): Choice
     {
         try {
-            return $this->router->choose($profileKey, $classification, $needs, $this->pinnedModel);
+            return $this->router->choose($profileKey, $classification, $needs, $this->pinnedModel, $tokensIn, self::tokensOut());
         } catch (AiGatewayException $refusal) {
             if (! $mayReduce || $classification !== Classification::CONFIDENTIAL) {
                 throw $refusal;
             }
 
-            $reduced = $this->router->choose($profileKey, Classification::INTERNAL, $needs, $this->pinnedModel);
+            $reduced = $this->router->choose($profileKey, Classification::INTERNAL, $needs, $this->pinnedModel, $tokensIn, self::tokensOut());
 
             if (! $reduced->mustMinimise()) {
                 throw $refusal;
@@ -1391,17 +1389,30 @@ final class Answerer implements Answers
         return $messages;
     }
 
-    /** @param list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}> $history */
-    private function roughTokens(string $question, array $history): int
+    /**
+     * About how many tokens a request takes, a little on the high side.
+     *
+     * A hold and not a bill: the gateway's own count replaces it. A model's tokens hold some three
+     * letters of English and fewer than two of Arabic.
+     *
+     * @param  list<mixed>  $messages
+     * @param  list<array<string, mixed>>  $definitions
+     */
+    private static function tokensIn(array $messages, array $definitions): int
     {
-        $characters = mb_strlen($question) + mb_strlen(self::SYSTEM);
+        $sent = (string) json_encode([$messages, $definitions], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        $letters = mb_strlen($sent);
+        // Every letter outside ASCII is written in more than one byte, and an Arabic one in two.
+        $others = min($letters, strlen($sent) - $letters);
 
-        foreach (array_slice($history, -8) as $earlier) {
-            $characters += mb_strlen($earlier['content']);
-        }
+        return intdiv($letters - $others, 3) + intdiv($others * 2, 3) + 1;
+    }
 
-        // Four characters to a token is the usual rough figure, and this is a reservation
-        // rather than a bill: it is replaced by the gateway's own count at settlement.
-        return (int) ceil($characters / 3);
+    /** The longest answer a model is asked for. */
+    private static function tokensOut(?AiModel $model = null): int
+    {
+        $most = max(200, (int) config('premier.ai.answer_max_tokens', 3000));
+
+        return $model?->max_output_tokens === null ? $most : min($most, (int) $model->max_output_tokens);
     }
 }

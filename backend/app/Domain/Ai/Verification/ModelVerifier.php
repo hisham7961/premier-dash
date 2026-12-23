@@ -76,7 +76,7 @@ final class ModelVerifier
                 ['role' => 'user', 'content' => self::QUESTION],
             ], ['max_tokens' => 16, 'temperature' => 0]);
         } catch (AiGatewayException $e) {
-            $this->budgets->release($reservation);
+            $this->budgets->closeAfter($reservation, $e);
 
             // The gateway's own message is already redacted by the client. Logged because a
             // failed verification is the first thing an owner will ask about.

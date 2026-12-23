@@ -66,12 +66,12 @@ final class AiChat implements ChatClient
                     'stream' => false,
                 ]));
         } catch (ConnectionException $e) {
-            throw $this->sawFailure(new AiGatewayException(
+            throw $this->sawFailure($this->cutOff($e, new AiGatewayException(
                 // A connect timeout and a dead gateway are the same thing to a caller: there
                 // was no answer. Which of the two it was goes in the message, not the kind.
                 AiFailure::UNREACHABLE,
                 'Could not reach the AI gateway: '.$this->safeToShow($e->getMessage()),
-            ));
+            )));
         }
 
         if (! $response->successful()) {
@@ -82,7 +82,26 @@ final class AiChat implements ChatClient
         // gateway is alive, so the run of failures ends here rather than after it is parsed.
         Breaker::recordSuccess();
 
-        return $this->read($response);
+        try {
+            return $this->read($response);
+        } catch (AiGatewayException $e) {
+            // It answered and was paid for that, whether or not the answer can be read.
+            $body = $response->json();
+
+            throw $e->afterItWasSent(new Charged(
+                $this->cost($response),
+                self::count($body, 'usage.prompt_tokens'),
+                self::count($body, 'usage.completion_tokens'),
+                $response->header('x-litellm-call-id') ?: null,
+            ));
+        }
+    }
+
+    private static function count(mixed $body, string $where): ?int
+    {
+        $count = is_array($body) ? data_get($body, $where) : null;
+
+        return is_numeric($count) ? (int) $count : null;
     }
 
     /**
