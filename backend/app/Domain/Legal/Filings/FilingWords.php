@@ -213,6 +213,7 @@ final class FilingWords
         'address_not_public' => ['The address on record is not one a public authority would use.', 'العنوان المسجَّل ليس مما تستخدمه جهة عامة.'],
         'no_connector' => ['This platform has no connection to that authority.', 'لا يوجد في هذه المنصة ربط بتلك الجهة.'],
         'no_answer' => ['The authority\'s system did not answer, so nobody knows whether it arrived. Ask the authority before trying again.', 'لم يردّ نظام الجهة، فلا يُعرف إن كان الإقرار قد وصل. اسأل الجهة قبل المحاولة من جديد.'],
+        'earlier_sending_unanswered' => ['It was sent once before and no answer came. Find out from the authority whether it arrived and close that task. After that sending it again can be asked for.', 'أُرسل من قبل ولم يصل رد. اسأل الجهة هل وصل وأغلق تلك المهمة، وبعدها يمكن طلب إرساله من جديد.'],
         'not_sent_from_here' => ['It was not sent from this platform, so there is no system to ask about it.', 'لم يُرسل من هذه المنصة، فلا يوجد نظام يُسأل عنه.'],
         'no_reference_to_ask_about' => ['The authority gave no number to ask about it by.', 'لم تعطِ الجهة رقماً يُستفسر به عنه.'],
         'asked_and_not_answered' => ['The authority\'s system did not answer. What became of the filing is still not known.', 'لم يردّ نظام الجهة، ولا يزال مصير الإقرار غير معروف.'],

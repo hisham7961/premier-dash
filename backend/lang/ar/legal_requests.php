@@ -144,6 +144,7 @@ return [
         'filing' => 'الإقرار',
         'format' => 'الملف',
         'sent_through' => 'يُرسل عبر',
+        'sent_unanswered' => 'أُرسل من قبل دون رد',
         'environment' => 'نوع الاتصال',
         'address' => 'العنوان',
         'subject' => 'الموضوع',

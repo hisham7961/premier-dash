@@ -300,6 +300,7 @@ final class AboutFigures implements SaysWhatIsAsked
 
         $said->typed('sent_through', $asked['connector'] ?? null)
             ->code('environment', 'environment', $asked['environment'] ?? null)
-            ->typed('address', $asked['address'] ?? null);
+            ->typed('address', $asked['address'] ?? null)
+            ->day('sent_unanswered', $asked['sent_without_an_answer_on'] ?? null);
     }
 }
