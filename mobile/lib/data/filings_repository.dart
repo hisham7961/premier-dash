@@ -101,6 +101,13 @@ class FilingsRepository {
   Future<bool> takeOutAdjustment(int id, String reason) =>
       _done(_api.delete('/legal/tax-adjustments/$id', body: {'reason': reason}));
 
+  /// What was earned, sold, paid or owned in one of the places that tax the profit.
+  Future<bool> recordOfAPlace(int entity, Json body) =>
+      _done(_api.post('/legal/entities/$entity/tax-place-figures', body: body));
+
+  Future<bool> takeOutOfAPlace(int id, String reason) =>
+      _done(_api.delete('/legal/tax-place-figures/$id', body: {'reason': reason}));
+
   // ─── Reports put together here ───
 
   static const _reports = '/legal/custom-reports';

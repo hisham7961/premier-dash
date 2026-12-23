@@ -1760,6 +1760,9 @@ export const taxAdjustments = {
     list: (entity, params, signal) => api.get(`/legal/entities/${entity}/tax-adjustments`, { params, signal }),
     record: (entity, body) => api.post(`/legal/entities/${entity}/tax-adjustments`, body),
     remove: (adjustment, reason) => api.delete(`/legal/tax-adjustments/${adjustment}`, { body: { reason } }),
+    /** What was earned, sold, paid or owned in one of the places that tax the profit. */
+    recordPlace: (entity, body) => api.post(`/legal/entities/${entity}/tax-place-figures`, body),
+    removePlace: (figure, reason) => api.delete(`/legal/tax-place-figures/${figure}`, { body: { reason } }),
 };
 
 /*
