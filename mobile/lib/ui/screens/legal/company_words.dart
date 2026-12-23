@@ -12,6 +12,7 @@ import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/country_names.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/figure_text.dart';
@@ -364,7 +365,7 @@ RecordRow registrationRow(Strings strings, Json registration) {
       record: registration,
       name: nameOf(strings, registration['kind_name']) ?? '',
       standing: (label: strings('legal.shared.withheld'), mark: Mark.none),
-      about: wordsIn(strings, registration['withheld_because']),
+      about: saidOf(strings, registration['withheld_because']),
     );
   }
 
@@ -460,7 +461,7 @@ List<RecordLine> particulars(Strings strings, Json company) {
     // Withheld is not the same as nobody having recorded one.
     line(
       'tax_identification_number',
-      wordsIn(strings, company['tax_number_withheld_because']) ??
+      saidOf(strings, company['tax_number_withheld_because']) ??
           company['tax_identification_number'],
     ),
     line('formation_date', dayIn(strings, company['formation_date'])),

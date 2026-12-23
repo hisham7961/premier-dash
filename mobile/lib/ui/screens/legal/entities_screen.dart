@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/ask_about.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
@@ -499,7 +500,7 @@ class _Kinds extends StatelessWidget {
       // That there is one is said, and which one only to whoever may see them.
       'tax_registration' when row['withheld_because'] != null => (
         strings('legal.shared.withheld'),
-        wordsIn(strings, row['withheld_because']),
+        saidOf(strings, row['withheld_because']),
       ),
       'tax_registration' => (
         called('registration_kinds', row['kind']),
