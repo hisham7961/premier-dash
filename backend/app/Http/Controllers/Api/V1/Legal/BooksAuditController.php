@@ -22,6 +22,7 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Reporting\AuditFindingsView;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -524,8 +525,7 @@ final class BooksAuditController extends Controller
     private function whoMayOpen(LegalEntity $entity, BooksAuditFinding $finding): Collection
     {
         return WorkHolder::people((int) $entity->id, (int) $finding->company_id, Task::AUDIT_REMEDIATION)
-            ->filter(fn (User $user): bool => in_array((string) $finding->check_key, $this->audit->readableBy($user), true)
-                && ($finding->other_company_id === null || $user->canAccessCompany((int) $finding->other_company_id)))
+            ->filter(fn (User $user): bool => WorkIsAbout::to($user)->opensFinding($finding))
             ->values();
     }
 

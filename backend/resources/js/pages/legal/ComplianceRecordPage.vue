@@ -123,7 +123,7 @@ const askDecision = () => actions.ask({
 const isAsked = computed(() => record.value.work.some(isOpenReview));
 const askReview = () => actions.ask({
     title: t('legal.compliance.review.ask'),
-    fields: reviewFields(t),
+    fields: reviewFields(t, moduleKey.value),
     save: (values) => api.askForReview(entityId.value, subject.value, values),
     saveLabel: t('legal.compliance.review.ask'),
 });

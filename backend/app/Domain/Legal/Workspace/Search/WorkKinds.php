@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
 use App\Models\LegalAdviceRequest;
@@ -37,7 +38,7 @@ final readonly class WorkKinds
     /** @return array<string, array<string, mixed>> */
     public function kinds(User $reader): array
     {
-        $kept = Task::kindsWithheldFrom($reader);
+        $about = WorkIsAbout::to($reader);
         $live = "'".implode("', '", Task::LIVE)."'";
 
         return [
@@ -49,9 +50,8 @@ final readonly class WorkKinds
                 // What is still to do before what is over, and of each the nearest day first.
                 'recency' => "(state not in ({$live})), target_on",
                 'order' => 'asc',
-                'query' => static fn (string $like): Builder => Task::query()
+                'query' => static fn (string $like): Builder => $about->among(Task::query())
                     ->where('title', 'ilike', $like)
-                    ->whereNotIn('kind', $kept)
                     ->withSubjectNamed()
                     ->with('assignee:id,name'),
                 'present' => function ($rows) use ($reader): array {

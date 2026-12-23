@@ -14,11 +14,13 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalHoliday;
 use App\Models\LegalHolidayYear;
+use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
@@ -37,6 +39,8 @@ final class CalendarView
     ];
 
     /** Before any record there is, so that nothing unmet falls off the end of the list by itself. */
+    private const WORK = 'task';
+
     private const EVER = '1900-01-01';
 
     /** @var array<int, LegalEntity> */
@@ -44,6 +48,9 @@ final class CalendarView
 
     /** @var list<int> the companies the reader holds, whichever the page is narrowed to */
     private array $held = [];
+
+    /** @var array<int, true> the work whose words the reader is not told */
+    private array $closedWork = [];
 
     /** @var array<int, ?Jurisdiction> */
     private array $places = [];
@@ -69,6 +76,7 @@ final class CalendarView
     /**
      * @param  list<string>|null  $kinds
      * @param  RegistrationDisclosure|null  $taxes  what the reader may be told of tax registrations, and without it nothing
+     * @param  WorkIsAbout|null  $work  what the reader may be told of work, and without it nothing
      * @return array{data: array<string, mixed>, meta: array<string, mixed>}
      */
     public function answer(
@@ -82,6 +90,7 @@ final class CalendarView
         ?int $jurisdictionId = null,
         ?RegistrationDisclosure $taxes = null,
         bool $mayReadOfHarm = false,
+        ?WorkIsAbout $work = null,
     ): array {
         $this->taxes = $taxes ?? RegistrationDisclosure::visibleTo(null);
         $this->todays = [];
@@ -117,6 +126,7 @@ final class CalendarView
         $this->held = $this->companies->grantedIds();
         $companies = $this->companyNames($words);
         $people = $this->peopleNames($words);
+        $this->closedWork = self::closedWork($words, $work ?? WorkIsAbout::to(null));
         $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $entry->tellsOfHarm ? $mayReadOfHarm : $mayNamePeople);
 
         return [
@@ -143,6 +153,17 @@ final class CalendarView
         ];
     }
 
+    /**
+     * @param  list<CalendarEntry>  $entries
+     * @return array<int, true>
+     */
+    private static function closedWork(array $entries, WorkIsAbout $about): array
+    {
+        $numbers = array_values(array_unique(array_column(array_filter($entries, static fn (CalendarEntry $entry): bool => $entry->kind === self::WORK), 'id')));
+
+        return $numbers === [] ? [] : $about->closedAmong(Task::query()->whereKey($numbers)->get(['id', 'kind', 'subject_type', 'subject_id']));
+    }
+
     private function isMissed(CalendarEntry $entry): bool
     {
         return in_array($entry->moment, self::CAN_BE_MISSED, true) && ! $entry->settled && ! $entry->untold
@@ -161,7 +182,7 @@ final class CalendarView
         // The day of a paper is the entity's own. Its name is for whoever holds every company it came under,
         // and its page is closed to the others.
         $isClosed = array_diff($entry->filedUnder, $this->held, $this->entities->givenWhole()[(int) $entry->legalEntityId] ?? []) !== [];
-        $withheld = $isClosed || ($entry->namesSomebody && ! $mayNamePeople)
+        $withheld = $isClosed || ($entry->kind === self::WORK ? isset($this->closedWork[$entry->id]) : $entry->namesSomebody && ! $mayNamePeople)
             || ($entry->withEntity !== null && $this->sides->held($entry->withEntity) === null);
         $isSomeTax = $entry->namesATax && ! $this->taxes->opensAt((int) $entry->legalEntityId);
         $day = $entry->on === null || $place === null ? null : $this->days->dayIn($place, $entry->on);

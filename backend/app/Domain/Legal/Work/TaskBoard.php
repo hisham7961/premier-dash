@@ -210,12 +210,7 @@ final class TaskBoard
 
         // Asked of the person being named. A task on the list of somebody who cannot open what it is
         // about is a task nobody is doing.
-        $problems = WorkHolder::problems(
-            $to,
-            $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
-            $task->company_id === null ? null : (int) $task->company_id,
-            (string) $task->kind,
-        ) ?: self::against(self::askedForIn($task), $to);
+        $problems = self::keepsFrom($task, $to);
 
         if ($problems !== []) {
             return [$task, $problems];
@@ -229,6 +224,22 @@ final class TaskBoard
         $task->save();
 
         return [$task, []];
+    }
+
+    /**
+     * What keeps this person from having a piece of work that stands on the board. The list of who could have
+     * it and the handing on ask the same, so nobody is offered who would then be refused.
+     *
+     * @return list<string>
+     */
+    public static function keepsFrom(Task $task, User $person): array
+    {
+        return WorkHolder::problems(
+            $person,
+            $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
+            $task->company_id === null ? null : (int) $task->company_id,
+            (string) $task->kind,
+        ) ?: self::against(self::isAbout($task), $person);
     }
 
     /**
@@ -437,20 +448,21 @@ final class TaskBoard
     }
 
     /**
-     * What a closing asked for, where that is what this work is. Read past the companies being looked at:
-     * whoever may see the work may open that company, and is not always looking at it.
+     * What this work is about. What a closing asked for is read past the companies being looked at: whoever
+     * may see the work may open that company, and is not always looking at it.
      */
-    private static function askedForIn(Task $task): ?ClosingBlocker
+    private static function isAbout(Task $task): ?Model
     {
         return (string) $task->subject_type === (new ClosingBlocker)->getMorphClass()
             ? ClosingBlocker::query()->withoutCompanyScope()->with(['period' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()])->find($task->subject_id)
-            : null;
+            : $task->subject;
     }
 
     /**
      * What the thing itself has against this person having it, beyond what any such work takes.
      *
      * Answering for a closing is work on it, and whoever reviews or approves the period does none of that.
+     * Everything else is for whoever may open it: {@see WorkIsAbout}.
      *
      * @return list<string>
      */
@@ -458,7 +470,9 @@ final class TaskBoard
     {
         $period = $subject instanceof ClosingBlocker ? $subject->period : null;
 
-        return array_values(array_filter([$period === null ? null : ClosingDuties::whyNotAsk($period, $person)]));
+        return $period === null
+            ? WorkIsAbout::to($person)->problems($subject)
+            : array_values(array_filter([ClosingDuties::whyNotAsk($period, $person)]));
     }
 
     /**

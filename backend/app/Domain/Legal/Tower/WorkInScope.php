@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tower;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Models\LegalObligation;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,12 +49,13 @@ final class WorkInScope
      */
     private function rows(TowerScope $scope, Builder $tasks): array
     {
-        $kept = Task::kindsWithheldFrom($scope->reader);
+        $stopped = $tasks->clone()->withSubjectNamed()->with('assignee:id,name')
+            ->orderByRaw('state = ? desc, target_on asc nulls last', [Task::BLOCKED])->orderBy('id')->limit(References::CAP)->get();
+        $closed = WorkIsAbout::to($scope->reader)->closedAmong($stopped);
 
-        return $tasks->clone()->withSubjectNamed()->with('assignee:id,name')
-            ->orderByRaw('state = ? desc, target_on asc nulls last', [Task::BLOCKED])->orderBy('id')->limit(References::CAP)->get()
-            ->map(static function (Task $task) use ($scope, $kept): array {
-                $withheld = in_array($task->kind, $kept, true);
+        return $stopped
+            ->map(static function (Task $task) use ($scope, $closed): array {
+                $withheld = isset($closed[(int) $task->id]);
                 $entityId = $task->legal_entity_id === null ? null : (int) $task->legal_entity_id;
                 $entity = $entityId === null ? null : $scope->everyone->get($entityId);
 

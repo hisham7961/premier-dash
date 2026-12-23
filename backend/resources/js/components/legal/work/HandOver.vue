@@ -28,9 +28,9 @@ const id = useId();
 const chosen = ref('');
 
 const people = useResource((signal) => {
-    const { kind, entity, company } = props.work;
+    const { id: task, kind, entity, company } = props.work;
 
-    return api.holders({ kind, entity, company }, signal);
+    return api.holders({ kind, entity, company, task }, signal);
 });
 const others = computed(() => (people.data.value?.data ?? []).filter((person) => person.id !== props.work?.holder));
 const nobody = computed(() => people.isReady.value && others.value.length === 0);

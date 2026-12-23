@@ -238,7 +238,7 @@ class _Stands extends StatelessWidget {
           ),
         // One review at a time. The one that is open is given to somebody else beneath.
         if (!rowsOf(record['work']).any(isOpenReview))
-          reviewAct(desk, strings, 'compliance-records/$_id'),
+          reviewAct(desk, strings, 'compliance-records/$_id', area: record['module']),
         if (record['standing'] != 'ended') beginSteps(desk, strings, {'compliance_record_id': _id}),
         for (final status in listOf(may['move_to']))
           PageAct(

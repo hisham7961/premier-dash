@@ -15,6 +15,7 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Support\PeriodName;
 use App\Models\BooksAuditFinding;
 use App\Models\ComplianceRecord;
@@ -140,7 +141,7 @@ final class RecordNames
                 ? [$row->title, $row->title_ar] : [null, null],
             // A template names nobody. A draft is of one contract, and is called after it.
             $row instanceof LegalContractText => $row->isDraft() && ! $parties ? [null, null] : [$row->title, $row->title_ar],
-            $row instanceof Task => in_array((string) $row->kind, Task::kindsWithheldFrom($reader), true)
+            $row instanceof Task => WorkIsAbout::to($reader)->isClosed($row)
                 ? [null, null] : [$row->title, $row->title],
             $row instanceof LegalEntity => [$row->displayName('en'), $row->displayName('ar')],
             $row instanceof LegalEntityRegistration => self::registration($row, $reader),

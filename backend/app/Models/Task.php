@@ -244,7 +244,11 @@ class Task extends Model
      * The kinds whose words this reader is not told, though they may see that there is such work.
      *
      * Work about a report of harm takes what the report takes. Whoever is cleared to know who owns a
-     * company is not cleared by that to know who was hurt.
+     * company is not cleared by that to know who was hurt. What an adviser is asked is read by whoever may
+     * engage one, as on the page of the engagement.
+     *
+     * Whether the record behind one piece is closed to this reader is a second question. Whatever prints
+     * work asks both of `App\Domain\Legal\Work\WorkIsAbout`.
      *
      * @return list<string>
      */
@@ -253,6 +257,7 @@ class Task extends Model
         return [
             ...($reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true ? [] : array_values(array_diff(self::NAMES_PARTIES, [self::REPORT_ACTION]))),
             ...($reader?->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS) === true ? [] : [self::REPORT_ACTION]),
+            ...($reader?->hasPermission(Permissions::LEGAL_MANAGE_ADVISORS) === true ? [] : [self::ADVISER_REVIEW]),
         ];
     }
 

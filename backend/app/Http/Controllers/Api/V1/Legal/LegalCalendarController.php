@@ -13,6 +13,7 @@ use App\Domain\Legal\Calendar\LegalCalendar;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -79,6 +80,7 @@ final class LegalCalendarController extends Controller
             isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
             RegistrationDisclosure::visibleTo($request->user()),
             $request->user()->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS),
+            WorkIsAbout::to($request->user()),
         );
 
         if ($theirs !== null) {

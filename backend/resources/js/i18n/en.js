@@ -6906,6 +6906,8 @@ export default {
             the_person_may_not_read_legal_work: 'That person may not open the legal pages.',
             the_person_does_not_reach_this_entity: 'That person does not reach this legal entity.',
             the_person_does_not_reach_this_company: 'That person does not reach the company this is about.',
+            the_person_may_not_read_this_area: 'That person may not open the area this is about.',
+            the_assignee_may_not_open_this_finding: 'That person may not open what the check found.',
             the_person_may_not_decide_a_change: 'That person may not decide a change in an official text, so it cannot be left with them.',
             this_stays_with_the_adviser: 'This was asked of one adviser. To ask another, ask them from their own engagement.',
             already_superseded: 'A newer version of this document is already here.',

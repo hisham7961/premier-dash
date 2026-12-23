@@ -81,7 +81,7 @@ const setAside = () => actions.ask({
 const takeUp = () => actions.act('takeUp', () => patch({ applicability: 'applies' }));
 const askReview = () => actions.ask({
     title: t('legal.compliance.review.ask'),
-    fields: reviewFields(t),
+    fields: reviewFields(t, moduleKey.value),
     save: (values) => api.askForReview(entityId.value, subject.value, values),
     saveLabel: t('legal.compliance.review.ask'),
 });

@@ -508,8 +508,15 @@ List<Question> evidenceQuestions(Strings strings) => [
   Question('note', 'text', strings('legal.compliance.evidence.note')),
 ];
 
-List<Question> reviewQuestions(Strings strings) => [
-  Question('assigned_to', 'person', strings('legal.compliance.review.who'), required: true),
+/// An [area] can ask for more than the centre does, and only whoever may open it is offered.
+List<Question> reviewQuestions(Strings strings, String? area) => [
+  Question(
+    'assigned_to',
+    'person',
+    strings('legal.compliance.review.who'),
+    required: true,
+    area: area,
+  ),
   Question('target_on', 'date', strings('legal.compliance.review.by')),
   Question('detail', 'note', strings('legal.compliance.review.what')),
 ];
