@@ -209,7 +209,8 @@ class _FindingState extends State<_Finding> with Acts {
               ],
             ),
           ),
-        if (requests.isNotEmpty) RequestList(requests),
+        if (requests.isNotEmpty)
+          RequestList(requests, books: widget.books, onFinished: () => _done('finished')),
         AuditNotes([
           AuditNote(
             title: strings('legal.audit.finding.how'),

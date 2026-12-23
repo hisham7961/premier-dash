@@ -884,6 +884,8 @@ return [
         'already_done' => 'هذا العمل منجز بالفعل.',
         'already_cancelled' => 'أُلغي هذا العمل.',
         'blocked_states_no_reason' => 'اذكر ما الذي يوقفه.',
+        'evidence_is_for_finished_work' => 'يُذكر ما أُنجز والمستند الذي يثبته عند إنجاز العمل.',
+        'unknown:completion_document' => 'هذا المستند ليس في ملف هذا الكيان.',
         'the_text_is_not_decided_yet' => 'ينتهي هذا العمل بحسم النص الذي تغيّر. افتح النص واحسمه هناك.',
         'the_person_is_from_outside' => 'هذا الشخص مستشار خارجي. عمل المنشأة يبقى مع أهلها، ويُطلب من المستشار رأيه لا عملها.',
         'this_stays_with_the_adviser' => 'هذا مطلوب من مستشار بعينه. ولسؤال غيره، اطلب منه ذلك من تكليفه هو.',
