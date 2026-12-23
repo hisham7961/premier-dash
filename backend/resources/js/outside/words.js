@@ -7,6 +7,7 @@
  */
 export default {
     frame: {
+        name: { en: 'Premier Dashboard', ar: 'لوحة بريمير' },
         languages: { en: 'Language', ar: 'اللغة' },
         waiting: { en: 'One moment', ar: 'لحظة من فضلك' },
         retry: { en: 'Try again', ar: 'إعادة المحاولة' },

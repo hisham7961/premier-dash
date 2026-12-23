@@ -455,7 +455,8 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     .table td.td--nowrap {
         white-space: normal;
     }
-    .table td.td--nowrap > * {
+    /* Why there is no amount is a sentence, and one that ran on would leave the card. */
+    .table td.td--nowrap > *:not(.money--unavailable) {
         white-space: nowrap;
     }
     /* The rule that parts a total from its column. A card has an edge of its own. */
