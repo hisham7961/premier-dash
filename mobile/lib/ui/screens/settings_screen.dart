@@ -19,6 +19,7 @@ import 'errors_screen.dart';
 import 'files_set_aside_screen.dart';
 import 'odoo_accounts_screen.dart';
 import 'recoveries_screen.dart';
+import 'second_factor_screen.dart';
 import 'users_screen.dart';
 
 /// The pages of the administration that Settings leads to and this reader may open: the icon, the name,
@@ -184,6 +185,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirmed == true) await widget.auth.signOut(everywhere: everywhere);
   }
 
+  Future<void> _openSecondFactor() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => SecondFactorScreen(auth: widget.auth)));
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -223,20 +230,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [for (final c in user.companies) StatusChip(c.displayName)],
                       ),
                     ],
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: StatusChip(
-                        // Said in words. "2FA: نعم" put an English acronym and a bare
-                        // "yes" in the middle of an Arabic card, and read backwards.
-                        strings(
-                          user.twoFactorEnabled ? 'settings.twoFactorOn' : 'settings.twoFactorOff',
-                        ),
-                        tone: user.twoFactorEnabled
-                            ? PremierColors.of(context).positive
-                            : PremierColors.of(context).warning,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -406,6 +399,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   const Divider(height: 20),
+                  if (user != null)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(strings('secondFactor.settingsTitle')),
+                      subtitle: Text(
+                        strings(
+                          user.twoFactorEnabled ? 'settings.twoFactorOn' : 'settings.twoFactorOff',
+                        ),
+                        style: TextStyle(
+                          color: user.twoFactorEnabled ? null : PremierColors.of(context).warning,
+                        ),
+                      ),
+                      trailing: const Icon(Icons.phonelink_lock_rounded, size: 18),
+                      onTap: () => _openSecondFactor(),
+                    ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(strings('app.signOut')),
@@ -545,7 +553,6 @@ class _CopyLine extends StatelessWidget {
                   child: Text(
                     address,
                     textDirection: TextDirection.ltr,
-                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: Theme.of(context).colorScheme.primary),
                   ),
@@ -584,7 +591,7 @@ class _Line extends StatelessWidget {
               value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
               textAlign: TextAlign.end,
-              maxLines: 2,
+              maxLines: 4,
               overflow: TextOverflow.ellipsis,
             ),
           ),

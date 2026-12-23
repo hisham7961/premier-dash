@@ -234,7 +234,8 @@ final class PurchaseOrderController extends Controller
                     ? [
                         ...$line,
                         'unit_price' => (string) $item->price_unit,
-                        'discount_percent' => (string) $item->discount,
+                        // Null where this Odoo has no field for one on a purchase order.
+                        'discount_percent' => $item->discount === null ? null : (string) $item->discount,
                         'subtotal' => (string) $item->price_subtotal,
                         'total' => (string) $item->price_total,
                     ]

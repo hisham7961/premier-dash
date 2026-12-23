@@ -12,6 +12,7 @@ import '../../models/papers.dart';
 import '../../models/records.dart' as api;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart' show ScreenTitle;
 import 'alert_rules_screen.dart';
 import 'legal/act_sheet.dart';
 import 'list_screens.dart';
@@ -97,7 +98,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('notifications.title')),
+        title: ScreenTitle(strings('notifications.title')),
         actions: [
           if (_unread > 0)
             TextButton(onPressed: _markAllRead, child: Text(strings('notifications.markRead'))),

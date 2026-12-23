@@ -31,6 +31,7 @@ import 'dated_records.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'pricing_file_screen.dart';
+import 'relief_here.dart';
 
 class AgreementScreen extends StatefulWidget {
   const AgreementScreen({
@@ -100,7 +101,7 @@ class _AgreementScreenState extends State<AgreementScreen> {
     String said(String key) => strings('legal.crossBorder.agreement.$key');
 
     return [
-      RecordHead(title: '${one['title']}'),
+      RecordHead(title: agreementName(strings, one)),
       StandingLead(
         label: said('standing'),
         standing: strings('legal.crossBorder.agreement.status.${one['status']}'),
@@ -424,7 +425,8 @@ class _Entry extends StatelessWidget {
 }
 
 /// What is withheld from one payment, how it was reached, and what a treaty changed about it. A
-/// payment with no approved rule has no figures at all.
+/// payment with no approved rule has no figures at all. Of a payment this entity receives, also what
+/// its own country gives back.
 class _Withheld extends StatelessWidget {
   const _Withheld(this.answer);
 
@@ -436,6 +438,7 @@ class _Withheld extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall;
     final treaty = mapOf(answer['treaty']);
     final residence = mapOrNull(treaty['residence_relief']);
+    final here = mapOrNull(residence?['at_home']);
     final relief = Decimal.tryParse(mapOf(answer['relief'])['amount']);
     final relieved = relief != null && !relief.isZero;
     String? rate(Object? percent) => percent == null
@@ -473,8 +476,8 @@ class _Withheld extends StatelessWidget {
             })
           else if (treaty['standing'] != null)
             strings('legal.crossBorder.withhold.treaty.${treaty['standing']}'),
-          if (residence != null)
-            strings('legal.crossBorder.withhold.relief.${residence['method']}', {
+          if (residence?['method'] != null)
+            strings('legal.crossBorder.withhold.relief.${residence!['method']}', {
               'article': named(residence['article']),
             }),
           strings('legal.crossBorder.withhold.asOf', {
@@ -482,6 +485,7 @@ class _Withheld extends StatelessWidget {
           }),
         ])
           ProseText(line, style: small),
+        if (here != null) ReliefHere(here),
       ],
     );
   }

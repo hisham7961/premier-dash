@@ -72,7 +72,7 @@ final class InvoiceController extends Controller
             'move_type' => ['sometimes', 'array'],
             'move_type.*' => [Rule::in([...self::CUSTOMER_TYPES, ...self::VENDOR_TYPES])],
             'payment_state' => ['sometimes', 'array'],
-            'payment_state.*' => [Rule::in(['not_paid', 'in_payment', 'paid', 'partial', 'reversed', 'invoicing_legacy'])],
+            'payment_state.*' => [Rule::in(['not_paid', 'in_payment', 'paid', 'partial', 'reversed', 'blocked', 'invoicing_legacy'])],
             'state' => ['sometimes', Rule::in(['draft', 'posted', 'cancel'])],
             'overdue' => ['sometimes', 'boolean'],
             ...RequestedRange::rules(),

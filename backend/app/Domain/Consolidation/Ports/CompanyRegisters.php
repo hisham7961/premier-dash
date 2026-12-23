@@ -36,4 +36,13 @@ interface CompanyRegisters
      * @return list<array{company: int, partner: int, is: int}>
      */
     public function relatedPartners(array $companyIds): array;
+
+    /**
+     * The pairs among these companies whose legal persons somebody recorded as related to each other,
+     * lower number first.
+     *
+     * @param  list<int>  $companyIds
+     * @return list<array{0: int, 1: int}>
+     */
+    public function related(array $companyIds): array;
 }

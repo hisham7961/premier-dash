@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Odoo;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ServerIdentity;
 use App\Models\OdooConnection;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -52,13 +54,18 @@ final class ServerIdentityTest extends TestCase
             'plain series' => ['19.0', '19.0', 19],
             'enterprise marker' => ['19.0+e', '19.0', 19],
             'base module latest_version' => ['19.0.1.3', '19.0', 19],
-            'saas build' => ['17.4-20260101', '17.4', 17],
+            'nightly build' => ['17.0-20260101', '17.0', 17],
+            // What a release between two numbered ones calls itself, in Odoo's own release.py.
+            'saas release' => ['saas~20.1+e', '20.1', 20],
+            'saas release as the base module writes it' => ['saas~20.1.1.3', '20.1', 20],
             'older major' => ['14.0', '14.0', 14],
             'nothing' => [null, null, null],
             'empty' => ['', null, null],
             // Never guessed from something that is not a version. "Missing" and "16" are
             // different answers and the platform must not turn one into the other.
             'prose' => ['unknown', null, null],
+            'another program' => ['v19.0', null, null],
+            'too long to be one' => ['19.123', null, null],
             'not a string' => [['19.0'], null, null],
         ];
     }
@@ -89,8 +96,9 @@ final class ServerIdentityTest extends TestCase
             $identity->support(),
             'a server that will not say what it is may be any version; that is not the same as a version nothing has tested',
         );
-        self::assertStringContainsString('ir.module.module', $identity->describe()['en']);
-        self::assertStringContainsString('ir.module.module', $identity->describe()['ar']);
+        // It is said to anybody who asks, so the sentence sends nobody to the rights of the Odoo user.
+        self::assertStringContainsString('without a sign-in', $identity->describe()['en']);
+        self::assertStringContainsString('دون تسجيل دخول', $identity->describe()['ar']);
     }
 
     #[Test]
@@ -153,9 +161,15 @@ final class ServerIdentityTest extends TestCase
     {
         $connection = $this->liveConnection();
 
+        $connection->forceFill(['configured_series' => '17.0'])->save();
+
         Http::fake([
+            '*/web/webclient/version_info' => Http::response(['jsonrpc' => '2.0', 'id' => 1, 'result' => [
+                'server_version' => '19.0+e', 'server_version_info' => [19, 0, 0, 'final', 0, 'e'], 'server_serie' => '19.0', 'protocol_version' => 1,
+            ]]),
             '*/json/2/res.company/search_count' => Http::response('2'),
-            '*/json/2/ir.module.module/search_read' => Http::response([['latest_version' => '19.0.1.3']]),
+            // The list of modules is for the Settings group, and the user of an account is not in it.
+            '*/json/2/ir.module.module/search_read' => Http::response(['error' => 'AccessError'], 403),
             '*/json/2/*' => Http::response([]),
         ]);
 
@@ -167,9 +181,56 @@ final class ServerIdentityTest extends TestCase
         self::assertSame('19.0', $connection->server_series);
         self::assertSame(19, $connection->server_major);
         self::assertNotNull($connection->server_detected_at);
+        self::assertSame('17.0', $connection->configured_series, 'what was typed stays what was typed');
+        self::assertSame('enterprise', $response->json('data.server.edition_said'));
 
         self::assertSame('verified', $response->json('data.server.support'));
         self::assertSame(['hosting_type', 'edition'], $response->json('data.server.declared'));
+    }
+
+    /** @param  array<string, mixed>  $doors  what the server answers where, by the end of the address */
+    #[Test]
+    #[DataProvider('doors')]
+    public function the_version_is_asked_wherever_odoo_says_it_and_nothing_of_the_account_goes_along(array $doors, ?string $series): void
+    {
+        $connection = $this->liveConnection();
+        $connection->forceFill(['database_name' => 'the-books', 'auth_login' => 'reader@example.test'])->save();
+
+        Http::fake(static function (Request $request) use ($doors): mixed {
+            foreach ($doors as $end => $answer) {
+                if (str_ends_with($request->url(), $end)) {
+                    return is_string($answer) ? Http::response($answer, 200, ['Content-Type' => 'text/xml']) : Http::response($answer);
+                }
+            }
+
+            return Http::response('<html>Not Found</html>', 404);
+        });
+
+        $version = app(ProviderFactory::class)->clientFor($connection->fresh())->serverVersion();
+
+        self::assertSame($series, $version === null ? null : ServerIdentity::readSeries($version)['series']);
+        self::assertNotEmpty(Http::recorded());
+
+        foreach (Http::recorded() as [$request]) {
+            $sent = $request->url().$request->body().json_encode($request->headers());
+
+            foreach ([self::KEY, 'the-books', 'reader@example.test', 'Authorization'] as $ofTheAccount) {
+                self::assertStringNotContainsStringIgnoringCase($ofTheAccount, $sent);
+            }
+        }
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, ?string}> */
+    public static function doors(): iterable
+    {
+        $twenty = ['server_version' => 'saas~20.1+e', 'server_version_info' => ['saas~20', 1, 0, 'final', 0, 'e'], 'server_serie' => 'saas~20.1'];
+
+        yield 'where every release says it' => [['/web/webclient/version_info' => ['jsonrpc' => '2.0', 'id' => 1, 'result' => $twenty]], '20.1'];
+        yield 'where 19 and later say it' => [['/web/version' => ['version_info' => $twenty['server_version_info'], 'version' => $twenty['server_version']]], '20.1'];
+        yield 'over JSON-RPC, with the pages closed' => [['/jsonrpc' => ['jsonrpc' => '2.0', 'id' => 1, 'result' => ['server_version' => '17.0', 'server_serie' => '17.0']]], '17.0'];
+        yield 'over XML-RPC, with everything else closed' => [['/xmlrpc/2/common' => '<?xml version="1.0"?><methodResponse><params><param><value><struct><member><name>server_serie</name><value><string>14.0</string></value></member></struct></value></param></params></methodResponse>'], '14.0'];
+        yield 'another program' => [['/web/version' => ['version' => '2.4.1-beta', 'name' => 'something else']], null];
+        yield 'nowhere' => [[], null];
     }
 
     #[Test]
@@ -178,10 +239,14 @@ final class ServerIdentityTest extends TestCase
         $connection = $this->liveConnection();
         $connection->forceFill(['server_series' => '19.0', 'server_major' => 19])->save();
 
-        // Odoo restricts ir.module.module to the system group, so a correctly minimal
-        // integration user is refused. That must not overwrite what is already known, and
-        // must not be read as "this is not Odoo 19 any more".
+        // Something in front of the server holds the question back, and Odoo restricts
+        // ir.module.module to the system group, so a correctly minimal integration user is refused.
+        // That must not overwrite what is already known, and must not be read as "this is not Odoo 19
+        // any more".
         Http::fake([
+            '*/web/*' => Http::response('<html>Not Found</html>', 404),
+            '*/jsonrpc' => Http::response('<html>Not Found</html>', 404),
+            '*/xmlrpc/*' => Http::response('<html>Not Found</html>', 404),
             '*/json/2/res.company/search_count' => Http::response('2'),
             '*/json/2/ir.module.module/search_read' => Http::response(['error' => 'AccessError'], 403),
             '*/json/2/*' => Http::response([]),
@@ -252,9 +317,9 @@ final class ServerIdentityTest extends TestCase
     #[Test]
     public function an_unknown_series_does_not_block_the_switch(): void
     {
-        // The version probe being refused is expected on a correctly minimal integration
-        // user. Treating that as "unverified" would stop every properly configured
-        // installation from ever going live.
+        // A server that has not said which version it is may be any of them. Treating that as
+        // "unverified" would stop an installation whose proxy holds the question back from ever
+        // going live.
         $connection = $this->liveConnection();
         $connection->forceFill(['provider' => 'mock', 'server_series' => null, 'server_major' => null])->save();
 

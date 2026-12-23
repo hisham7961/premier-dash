@@ -1,18 +1,22 @@
 <script setup>
 /*
- * One comparison of a legal entity's past tax periods with the rules of their own dates: what
- * differed, and which periods could not be compared and why.
+ * One comparison of a legal entity's past periods with the rules of their own dates: what differed or
+ * is not on record, and which periods could not be compared and why.
  *
- * It goes forward a few periods at a time, only while somebody who may do so is looking at it.
+ * The tax on sales goes forward a few periods at a time, only while somebody who may do so is looking
+ * at it. Everything else is carried by the server, which is asked how far it is.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AskDialog from '../../components/legal/audit/AskDialog.vue';
 import DataTable from '../../components/DataTable.vue';
+import DutiesByYear from '../../components/legal/audit/DutiesByYear.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
+import FigureStrip from '../../components/FigureStrip.vue';
 import FinishRequest from '../../components/legal/audit/FinishRequest.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingFound from '../../components/legal/audit/NothingFound.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -25,11 +29,12 @@ import UiButton from '../../components/UiButton.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
-import { useNamedBooks } from '../../composables/useBooks.js';
+import { useFollowing, useNamedBooks } from '../../composables/useBooks.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
-import { byReason, counted, inLanguage, notComparedLine, periodLabel, saidByAll } from '../../lib/legalAudit.js';
+import { byReason, counted, inLanguage, notComparedLine, periodNames, saidByAll, STANDS_TONES, timeLines } from '../../lib/legalAudit.js';
+import { inOneLine } from '../../lib/legalDuty.js';
 
 /** Said by the periods themselves, each with its reason, under what was not compared. */
 const SAID_BY_THE_PERIODS = ['period_precedes_mirrored_history', 'period_precedes_formation'];
@@ -39,13 +44,14 @@ const route = useRoute();
 const { entityId } = useNamedBooks();
 const id = useRecordId('run');
 
-const resource = useEntityResource((entity, signal) => api.comparison(entity, id.value, signal), () => id.value);
+const resource = useEntityResource((entity, signal) => api.comparison(entity, id.value, {}, signal), () => id.value);
 const run = computed(() => resource.data.value?.data ?? null);
 const meta = computed(() => resource.data.value?.meta ?? {});
+const isOfDuties = computed(() => run.value?.subject === 'duties');
 
 const number = (value) => formatNumber(value, { locale: locale.value });
 const words = (of, key) => inLanguage(locale.value, of?.[key], of?.[`${key}_ar`]);
-const period = (key) => periodLabel(key, { t, locale: locale.value });
+const period = computed(() => (run.value === null ? null : periodNames(run.value, { t, locale: locale.value })));
 
 /* ── Going forward ─────────────────────────────────────────────────────────────────────── */
 
@@ -58,10 +64,24 @@ const counts = computed(() => progress.value ?? run.value?.period_counts ?? null
 const settled = computed(() => (counts.value === null ? 0 : counts.value.total - counts.value.not_attempted));
 const unfinished = computed(() => run.value?.state === 'open' && counts.value.not_attempted > 0);
 
+useFollowing(resource, () => run.value?.is_carried && run.value.state === 'open' && !run.value.waits_for_somebody);
+
+/** Who sees to it that it goes on, and how long it takes, of one that no page carries. */
+const meanwhile = computed(() => (run.value?.is_carried
+    ? [t(`legal.audit.law.${run.value.waits_for_somebody ? 'waits' : 'goesOnAlone'}`), ...timeLines(run.value, { t, tn })]
+    : []));
+const asksForSomebody = computed(() => meta.value.may?.run && (!run.value.is_carried || run.value.waits_for_somebody));
+
 async function carryOn() {
     going.value = true;
 
     await act.run(async () => {
+        if (run.value.is_carried) {
+            await api.continueComparison(entityId.value, id.value);
+
+            return;
+        }
+
         while (!left && unfinished.value) {
             const { data } = await api.continueComparison(entityId.value, id.value);
             progress.value = data.period_counts;
@@ -78,7 +98,7 @@ async function carryOn() {
 
 // Straight from being asked for. Opened any other way, it waits for somebody to say so.
 watch(run, (now, before) => {
-    if (now && !before && route.query.going && unfinished.value && meta.value.may?.run) carryOn();
+    if (now && !before && route.query.going && !now.is_carried && unfinished.value && meta.value.may?.run) carryOn();
 });
 onBeforeUnmount(() => { left = true; });
 
@@ -100,18 +120,76 @@ const columns = computed(() => [
     { key: 'period', label: t('legal.audit.col.period'), primary: true },
     ...(saidOnce.value === null ? [{ key: 'type', label: t('legal.audit.finding.one'), prose: true }] : []),
     ...(withheld.value === null
-        ? [['recorded', 'tax_recorded'], ['byRule', 'tax_estimated'], ['difference', 'difference']]
-            .filter(([, figure]) => findings.value.some((row) => row.figures?.[figure] !== undefined))
-            .map(([key, figure]) => ({ key, figure, label: t(`legal.audit.col.${key}`), numeric: true }))
+        ? [
+            ['tax_recorded', 'col.recorded'], ['tax_estimated', 'col.byRule'], ['difference', 'col.difference'],
+            ['purchases_base', 'law.purchases'], ['purchases_without_a_country', 'law.purchasesWithoutACountry'],
+        ]
+            .filter(([figure]) => findings.value.some((row) => row.figures?.[figure] !== undefined))
+            .map(([figure, label]) => ({ key: figure, figure, label: t(`legal.audit.${label}`), numeric: true }))
         : []),
 ]);
 
+/* ── How a tax stood that no finding is about ──────────────────────────────────────────── */
+
+/** A period that was not compared gives its reason where it is listed. What another of its lines lacks is said here. */
+const taxes = computed(() => (run.value?.periods ?? []).flatMap(({ key, state, reason, compared }) => (compared?.taxes ?? [])
+    .filter((line) => state === 'examined' || line.reason?.en !== reason)
+    .map((line) => ({ ...line, period: key }))));
+
+/** The company and the place a line is about, where the comparison is about more than one. */
+const several = computed(() => new Set(taxes.value.map(({ company, jurisdiction }) => `${company?.id}/${jurisdiction?.id}`)).size > 1);
+const about = ({ company, jurisdiction }) => (several.value ? inOneLine([company?.name, words(jurisdiction, 'name')], locale.value) : '');
+const lineOf = (finding) => taxes.value.find(({ period: key, company, jurisdiction }) => finding.affected_periods.includes(key)
+    && company?.id === finding.evidence?.[0]?.company_id && jurisdiction?.id === finding.evidence?.[0]?.jurisdiction_id) ?? {};
+
+function restOf(line) {
+    if (line.reason) return line.reason;
+    if (line.stands !== 'on_record') return null;
+    if (line.beside === null) return { en: t('legal.audit.law.nothingAsked') };
+
+    return { en: t(`legal.audit.law.beside.${line.beside}`) };
+}
+
+const rest = computed(() => byReason(taxes.value.map((line) => ({ ...line, reason: restOf(line)?.en, reason_ar: restOf(line)?.ar })).filter(({ reason }) => reason), locale.value)
+    .map((group) => ({ ...group, names: group.rows.map((line) => inOneLine([period.value(line.period), about(line)], locale.value)) })));
+
+/* ── What the law of each year asked for ───────────────────────────────────────────────── */
+
+const standing = computed(() => {
+    const total = {};
+
+    for (const { compared } of run.value?.periods ?? []) {
+        for (const [state, how] of Object.entries(compared?.counts ?? {})) total[state] = (total[state] ?? 0) + how;
+    }
+
+    return total;
+});
+const strip = computed(() => ['not_met', 'after_its_day', 'not_settled', 'on_record'].map((state) => ({
+    key: state, label: t(`legal.audit.law.stands.${state}`), metric: counted(standing.value[state] ?? 0), kind: 'count',
+    tone: state === 'on_record' ? null : STANDS_TONES[state],
+})));
+
+/* ── What it reached ───────────────────────────────────────────────────────────────────── */
+
 const notCompared = computed(() => byReason(run.value?.not_checked ?? [], locale.value)
-    .map((group) => ({ ...group, names: group.rows.map((row) => period(row.period_key)) })));
+    .map((group) => ({ ...group, names: group.rows.map((row) => period.value(row.period_key)) })));
 
 const short = computed(() => (counts.value === null ? null : notComparedLine(counts.value, { tn, locale: locale.value })));
 
+/** Words for the figure of a comparison of duties while there is none. */
+const instead = computed(() => {
+    if (!isOfDuties.value || counts.value.examined > 0) return null;
+
+    return (unfinished.value ? null : short.value) ?? t('legal.audit.law.noneYet');
+});
+
+/** What this reader is not shown and no finding says so of itself. */
+const keptBack = computed(() => (run.value?.withheld ?? [])
+    .filter(({ what }) => what !== 'finding_figures' || withheld.value === null)
+    .map((one) => words(one, 'reason')));
+
 const scope = computed(() => (run.value === null ? [] : [
+    t(`legal.audit.law.subject.${run.value.subject}`),
     t(`legal.audit.law.by.${run.value.period_frequency}`),
     run.value.formation_on_record === null
         ? t('legal.audit.law.noFormation')
@@ -119,10 +197,11 @@ const scope = computed(() => (run.value === null ? [] : [
     run.value.earliest_mirrored_document === null
         ? t('legal.audit.years.noRecord')
         : t('legal.audit.years.earliest', { date: formatDate(run.value.earliest_mirrored_document, locale.value) }),
+    ...(run.value.is_carried && run.value.state !== 'open' ? timeLines(run.value, { t, tn }) : []),
 ].map(isolateFigures)));
 
 const opened = ref(null);
-const shown = computed(() => findings.value.find((row) => row.id === opened.value) ?? null);
+const shown = computed(() => (run.value?.findings ?? []).find((row) => row.id === opened.value) ?? null);
 const askingAbout = ref(null);
 
 function asked() {
@@ -145,25 +224,34 @@ function finished() {
       <div v-if="unfinished" class="going" role="status">
         <p>{{ isolateFigures(t('legal.audit.law.progress', { done: number(settled), total: number(counts.total) })) }}</p>
         <ProgressBar :percent="(100 * settled) / counts.total" :height="6" />
-        <UiButton v-if="meta.may?.run" size="sm" :loading="going" @click="carryOn">{{ t('legal.audit.law.carryOn') }}</UiButton>
+        <UiButton v-if="asksForSomebody" size="sm" :loading="going" @click="carryOn">{{ t('legal.audit.law.carryOn') }}</UiButton>
+        <p v-if="meanwhile.length > 0" class="going__quiet">{{ isolateFigures(meanwhile.join(' ')) }}</p>
       </div>
       <RefusalNote :reasons="act.refusals.value" />
 
-      <LeadFigure :label="t('legal.audit.law.lead')" :metric="counted(counts.examined)" kind="count">
-        <template v-if="short" #answer><p class="said">{{ isolateFigures(short) }}</p></template>
+      <LeadFigure
+        :label="t(isOfDuties ? 'legal.audit.law.nothingShown' : 'legal.audit.law.lead')"
+        :metric="counted(isOfDuties ? standing.nothing_on_record ?? 0 : counts.examined)"
+        kind="count"
+        :statement="instead"
+      >
+        <template v-if="short && short !== instead" #answer><p class="said">{{ isolateFigures(short) }}</p></template>
         <p class="days figures">{{ isolateFigures(formatDateRange(run.scope.from, run.scope.to, locale)) }}</p>
         <ul class="lines figures">
           <li v-for="line in scope" :key="line">{{ line }}</li>
         </ul>
       </LeadFigure>
+      <FigureStrip v-if="isOfDuties && counts.examined > 0" :figures="strip" />
 
       <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
 
-      <PageSection v-if="counts.examined > 0 || findings.length > 0" :title="t('legal.audit.found')" :subtitle="isolateFigures(overAll)" framed>
+      <DutiesByYear v-if="isOfDuties" :run="run" :entity="entityId" @finding="opened = $event" />
+      <PageSection v-else-if="counts.examined > 0 || findings.length > 0" :title="t('legal.audit.found')" :subtitle="isolateFigures(overAll)" framed>
         <NothingFound v-if="findings.length === 0" :text="t('legal.audit.law.foundNone')" />
         <DataTable v-else :columns="columns" :rows="findings">
           <template #cell-period="{ row }">
             <button type="button" class="open" @click="opened = row.id">{{ row.affected_periods.map(period).join(locale === 'ar' ? '، ' : ', ') }}</button>
+            <span v-if="about(lineOf(row))" class="about">{{ isolateFigures(about(lineOf(row))) }}</span>
           </template>
           <template #cell-type="{ row }">{{ said(row) }}</template>
           <template v-for="column in columns.filter((one) => one.figure)" :key="column.key" #[`cell-${column.key}`]="{ row }">
@@ -173,6 +261,11 @@ function finished() {
         </DataTable>
       </PageSection>
 
+      <PageSection v-if="rest.length > 0" :title="t('legal.audit.law.rest')" :subtitle="t('legal.audit.law.restNote')">
+        <ReasonList :groups="rest" />
+      </PageSection>
+      <ListNotes :notes="keptBack" />
+
       <PageSection v-if="notCompared.length > 0" :title="t('legal.audit.law.notComparedTitle')" :subtitle="t('legal.audit.notMadeBody')">
         <ReasonList :groups="notCompared" />
       </PageSection>
@@ -180,6 +273,7 @@ function finished() {
       <ExplainNotes
         :title="t('legal.audit.about')"
         :notes="[
+          isOfDuties && t('legal.audit.law.countsAsShown'),
           words(meta, 'law_in_force_note'),
           words(meta, 'not_an_audit_opinion'),
           words(meta, 'source_is_read_only'),
@@ -189,6 +283,7 @@ function finished() {
       <PeriodFinding
         :finding="shown"
         :entity="entityId"
+        :name="period"
         :may-ask="meta.may?.act === true"
         @close="opened = null"
         @ask="askingAbout = opened; opened = null"
@@ -220,9 +315,11 @@ function finished() {
 .going p { grid-column: 1; margin: 0; font-size: 14px; line-height: 1.7; }
 .going > .bar { grid-column: 1; grid-row: 2; }
 .going > .btn { grid-column: 2; grid-row: 1 / span 2; }
+.going > .going__quiet { font-size: 13px; color: var(--text-muted); }
 .said { margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text-muted); }
 .days { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text); }
 .lines { margin: 0; padding: 0; list-style: none; }
 .standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .open { padding: 0; font: inherit; font-weight: 600; text-align: start; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.about { display: block; font-size: 12.5px; font-weight: 450; color: var(--text-muted); }
 </style>

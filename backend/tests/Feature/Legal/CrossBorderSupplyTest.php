@@ -135,6 +135,22 @@ final class CrossBorderSupplyTest extends TestCase
         self::assertNull($row['countries']['dispatch_country']);
     }
 
+    /** Odoo files the people of a business as people, and a document is often made out to one of them. */
+    #[Test]
+    public function a_document_made_out_to_a_person_of_a_business_is_one_to_the_business(): void
+    {
+        [$business, $theirs, $private, $numbered] = [$this->party('AE'), $this->party('AE', isACompany: false), $this->party('AE', isACompany: false), $this->party('AE', isACompany: false)];
+        $theirs->update(['commercial_partner_odoo_id' => $business->odoo_id]);
+        $numbered->update(['vat' => 'SYN-1']);
+
+        self::assertSame([true, false, null], array_map(
+            fn (int $document): ?bool => array_column(
+                $this->ask($this->reader, 'GET', $this->crossings("documents/{$document}"))->assertOk()->json('data.values'), 'value', 'field',
+            )['customer_is_a_business'],
+            [$this->document($theirs), $this->document($private), $this->document($numbered)],
+        ));
+    }
+
     /** A foreign address on a customer is not a shipment abroad. */
     #[Test]
     public function a_customer_with_a_foreign_address_is_not_read_as_an_export(): void

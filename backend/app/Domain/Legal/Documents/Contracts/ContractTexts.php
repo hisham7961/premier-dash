@@ -187,12 +187,14 @@ final readonly class ContractTexts
      */
     public function word(LegalContractText $text, string $key, string $says, int $basedOn, User $by): array
     {
-        $latest = $text->latestVersion;
-        $clause = array_column((array) $latest?->clauses, null, 'key')[$key] ?? null;
+        $clause = array_column((array) $text->latestVersion?->clauses, null, 'key')[$key] ?? null;
         $says = trim((string) preg_replace('/\s+/u', ' ', $says));
-        $problems = $clause === null ? ['unknown_clause'] : $this->whyNotToldTo($text, [(string) $clause['heading'], (string) $clause['heading_ar'], $says], $by);
+        // Whoever may not read the names is told that and nothing more, or a guess at one would be answered.
+        $problems = $this->whyNot($text, $basedOn, $by) ?: ($clause === null
+            ? ['unknown_clause']
+            : $this->whyNotToldTo($text, [(string) $clause['heading'], (string) $clause['heading_ar'], $says], $by));
 
-        if ($problems !== [] || ($problems = $this->whyNot($text, $basedOn, $by)) !== []) {
+        if ($clause === null || $problems !== []) {
             return [null, $problems];
         }
 

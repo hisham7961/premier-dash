@@ -439,6 +439,56 @@ final class AttachmentReaderTest extends TestCase
     }
 
     #[Test]
+    public function an_arabic_line_is_read_in_its_order_with_its_figures_and_brackets_whole(): void
+    {
+        // As a word processor draws it: from the left, last letter first, one piece after another from the
+        // right end of the line, and "لأ" as one drawing. The file gives brackets by how they look.
+        $letters = ['ز', 'ر', 'لأ', 'ا', ' ', 'ة', 'ك', 'ش', '(', ')', '1', '2', '5', '0', ',', '.', 'د', 'غ', 'ل', 'ب', 'م', ':'];
+        $code = static fn (string $letter): string => sprintf('%04X', array_search($letter, $letters, true) + 1);
+        $drawn = static fn (int $at, array $line): string => "1 0 0 1 {$at} 700 Tm <".implode('', array_map($code, $line)).'> Tj';
+        $map = implode("\n", array_map(
+            static fn (string $letter): string => '<'.$code($letter).'> <'.strtoupper(bin2hex((string) mb_convert_encoding($letter, 'UTF-16BE', 'UTF-8'))).'>',
+            $letters,
+        ));
+
+        $path = $this->write('arabic.pdf', $this->pdf([
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            3 => '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            4 => $this->pdfStream('', 'BT /F1 10 Tf '
+                .$drawn(240, ['غ', 'ل', 'ب', 'م'])
+                .' '.$drawn(170, [' ', ':', '(', 'ز', 'ر', 'لأ', 'ا', ' ', 'ة', 'ك', 'ر', 'ش', ')', ' '])
+                .' '.$drawn(120, ['1', '2', ',', '5', '0', '0', '.', '5', '0', '0'])
+                .' '.$drawn(100, ['ك', '.', 'د', ' ']).' ET'),
+            5 => '<< /Type /Font /Subtype /Type0 /BaseFont /ABCDEF+Amiri /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 7 0 R >>',
+            6 => '<< /Type /Font /Subtype /CIDFontType2 /BaseFont /ABCDEF+Amiri /DW 500 >>',
+            7 => $this->pdfStream('', "begincmap\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n".count($letters)." beginbfchar\n{$map}\nendbfchar\nendcmap"),
+        ]));
+
+        $read = $this->reader()->extract($path, Kinds::PDF, 'pdf');
+
+        $this->assertSame(AiAttachment::EXTRACTED, $read->state);
+        $this->assertSame('مبلغ (شركة الأرز): 12,500.500 د.ك', $read->text);
+    }
+
+    #[Test]
+    public function two_figures_beside_each_other_are_not_read_as_one(): void
+    {
+        $path = $this->write('table.pdf', $this->pdf([
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            3 => '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            4 => $this->pdfStream('', 'BT /F1 10 Tf 72 700 Td (5) Tj 18 0 Td (120.000) Tj 40 0 Td (KWD) Tj -58 -20 Td (12 500.000 KWD) Tj ET'),
+            5 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ]));
+
+        $read = $this->reader()->extract($path, Kinds::PDF, 'pdf');
+
+        // Five of something at 120.000 is not 5120.000. A figure in groups is one figure.
+        $this->assertSame("5\n120.000 KWD\n12 500.000 KWD", $read->text);
+    }
+
+    #[Test]
     public function glyph_codes_with_no_character_map_are_reported_unread_rather_than_quoted(): void
     {
         $codes = '';

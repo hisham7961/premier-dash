@@ -8,23 +8,33 @@ import '../../../data/tax_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
-import 'form_asks.dart' show amountAsk, amountOf;
+import 'form_asks.dart' show amountAsk, amountOf, byNumber;
 import 'paper_pieces.dart';
 import 'tax_pieces.dart';
 
 class EntryActs {
-  EntryActs(BuildContext context, this.desk, this.register, {required this.taxTypes})
-    : strings = Strings.of(context),
-      asking = Asking(context, desk.auth);
+  EntryActs(
+    BuildContext context,
+    this.desk,
+    this.register, {
+    required this.taxTypes,
+    this.abroad = (on: const [], taxes: const []),
+  }) : strings = Strings.of(context),
+       asking = Asking(context, desk.auth);
 
   final TaxDesk desk;
   final TaxRegister register;
 
   /// The taxes this register can hold an entry of, as the server names them.
   final List<String> taxTypes;
+
+  /// Of tax paid in another country: what may have been taxed there, and the taxes such a credit can
+  /// come off. As the server names them.
+  final ({List<String> on, List<String> taxes}) abroad;
   final Strings strings;
   final Asking asking;
 
@@ -39,6 +49,30 @@ class EntryActs {
 
     return strings(said);
   }
+
+  FormAsk _income({bool required = false}) => FormAsk.words(
+    'income_amount',
+    strings('legal.taxEntry.credits.incomeOf'),
+    hint: strings('legal.taxEntry.credits.incomeHint'),
+    number: true,
+    required: required,
+  );
+
+  /// Where the tax was paid, if that was in another country, on what, and out of how much.
+  List<FormAsk> _paidAbroad(Json answers, List<Choice> countries) => [
+    if (countries.isNotEmpty && abroad.taxes.contains((answers['tax_type'] as Choice?)?.$1)) ...[
+      pickAsk('taxed_in_id', _own('paidIn'), choices: countries, hint: _own('paidInHint')),
+      if (answers['taxed_in_id'] != null) ...[
+        FormAsk.choice(
+          'taxed_on',
+          _own('taxedOn'),
+          asking.named(abroad.on, 'legal.taxEntry.credits.on'),
+          required: true,
+        ),
+        _income(),
+      ],
+    ],
+  ];
 
   /// The figure and what it rests on, which a revision states anew.
   List<FormAsk> _claim() => [
@@ -59,6 +93,7 @@ class EntryActs {
       ),
       FormAsk.words('evidence_kind', _own('evidence'), hint: _own('evidenceHint')),
       FormAsk.words('evidence_reference', _own('evidenceReference')),
+      asking.paper(desk.entity, name: 'document_id', label: _own('paper'), hint: _own('paperHint')),
     ],
     for (final ask in inBoth(
       strings,
@@ -72,35 +107,95 @@ class EntryActs {
 
   RecordAct propose({bool primary = false}) => RecordAct.asking(
     _own('propose'),
-    () => ReadySheet<List<Choice>>(
-      load: asking.places,
-      builder: (context, places) => AskSheet(
-        title: _own('propose'),
-        body: _said('propose'),
-        action: strings('app.save'),
-        held: {
-          'jurisdiction_id': places
-              .where((one) => one.$1 == '${desk.subject.entity['jurisdiction_id']}')
-              .firstOrNull,
-        },
-        asks: (_) => [
-          pickAsk(
-            'tax_type',
-            _said('tax'),
-            choices: asking.named(taxTypes, 'legal.otherTax.tax'),
-            required: true,
-          ),
-          pickAsk('jurisdiction_id', _said('place'), choices: places, required: true),
-          FormAsk.day('period_from', _said('from'), required: true),
-          FormAsk.day('period_to', _said('to'), required: true),
-          ..._claim(),
-        ],
-        send: (body) =>
-            _done(desk.api.propose(register, _claimed(body)), 'legal.taxEntry.proposed'),
-      ),
+    () => ReadySheet<List<Json>>(
+      load: asking.choices.places,
+      builder: (context, known) {
+        final places = asking.among(known);
+        final countries = asking.among(known.where((one) => one['level'] == 'country'));
+
+        return AskSheet(
+          title: _own('propose'),
+          body: _said('propose'),
+          action: strings('app.save'),
+          held: {
+            'jurisdiction_id': places
+                .where((one) => one.$1 == '${desk.subject.entity['jurisdiction_id']}')
+                .firstOrNull,
+          },
+          asks: (answers) => [
+            pickAsk(
+              'tax_type',
+              _said('tax'),
+              choices: asking.named(taxTypes, 'legal.otherTax.tax'),
+              required: true,
+            ),
+            pickAsk('jurisdiction_id', _said('place'), choices: places, required: true),
+            FormAsk.day('period_from', _said('from'), required: true),
+            FormAsk.day('period_to', _said('to'), required: true),
+            ..._claim(),
+            if (register == TaxRegister.credits) ..._paidAbroad(answers, countries),
+          ],
+          send: (body) =>
+              _done(desk.api.propose(register, _claimed(body)), 'legal.taxEntry.proposed'),
+        );
+      },
     ),
     primary: primary,
   );
+
+  /// One country's documents put on the register as one credit. [found] is the list they stand in. What
+  /// they come to is read from the books again by the server.
+  RecordAct putHeldBack(Json country, Json found, List<String> eligibilities) {
+    final abroadWord = {'place': isolated(nameOf(strings, country) ?? '${country['code']}')};
+    String said(String key) => strings('legal.taxEntry.credits.abroad.$key', abroadWord);
+    final places = byNumber(strings, rowsOf(found['claimed_in']));
+    final documents = <Choice>[
+      for (final one in rowsOf(country['documents']))
+        if (one['credit_id'] == null)
+          ('${one['id']}', named(one['name']), asking.formats.date('${one['on']}')),
+    ];
+
+    return RecordAct.asking(
+      said('put'),
+      () => AskSheet(
+        title: said('putIn'),
+        body: said('putBody'),
+        action: said('put'),
+        // Where there are several places, the first is where it would be claimed.
+        held: {'documents': documents, if (places.length > 1) 'jurisdiction_id': places.first},
+        asks: (_) => [
+          severalAsk('documents', said('documents'), documents, required: true),
+          if (places.length > 1)
+            pickAsk('jurisdiction_id', said('claimedIn'), choices: places, required: true),
+          FormAsk.choice(
+            'eligibility',
+            _own('eligibility'),
+            asking.named(eligibilities, 'legal.taxEntry.credits.may'),
+            required: true,
+          ),
+          asking.paper(
+            desk.entity,
+            name: 'document_id',
+            label: _own('paper'),
+            hint: said('paperHint'),
+            required: true,
+          ),
+          for (final ask in inBoth(strings, 'eligibility_basis', _said('basis')))
+            FormAsk.words(ask.name, ask.label, lines: 3, required: true),
+        ],
+        send: (body) => _done(
+          desk.api.putHeldBackAbroad({
+            ...body,
+            'company_id': desk.book!.id,
+            'country': country['code'],
+            'period_from': mapOf(found['period'])['from'],
+            'period_to': mapOf(found['period'])['to'],
+          }),
+          'legal.taxEntry.proposed',
+        ),
+      ),
+    );
+  }
 
   RecordAct revise(Json entry) => RecordAct.asking(
     _said('revise'),
@@ -108,7 +203,8 @@ class EntryActs {
       title: _said('reviseTitle'),
       body: _said('reviseBody'),
       action: strings('app.save'),
-      asks: (_) => _claim(),
+      // Where it was paid stays as it is, like its period. What it was paid on may be corrected.
+      asks: (_) => [..._claim(), if (entry['taxed_in'] != null) _income()],
       send: (body) => _done(_step(entry, 'supersede', _claimed(body)), 'legal.taxEntry.revised'),
     ),
   );

@@ -222,8 +222,12 @@ final readonly class ObligationJudge
             'activity_code' => (string) $line->activity_code,
             'answered' => (string) $line->applicability,
             'reasoned' => EvaluationReplay::reasoning($line->applicability_reason ?? []),
-            // Whether the thing it is about was the first of its kind is no answer of the rule's.
-            ...(is_string($line->applicability_reason['event']['doubt'] ?? null) ? ['doubt' => $line->applicability_reason['event']['doubt']] : []),
+            // What decided it beside the rule's own conditions is no answer of theirs: whether a thing
+            // was the first of its kind, or whether a return had begun.
+            ...array_filter([
+                'doubt' => $line->applicability_reason['event']['doubt'] ?? $line->applicability_reason[LegalObligation::LEFT_OPEN_BY] ?? null,
+                'not_asked' => $line->applicability_reason[LegalObligation::NOT_ASKED] ?? null,
+            ]),
             'facts_read' => $line->facts_read ?? [],
         ])->values()->all();
 

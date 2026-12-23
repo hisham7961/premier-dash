@@ -36,6 +36,7 @@ final class CashMovement
         'income_other' => ['operating', 'Other income received directly', 'إيرادات أخرى مقبوضة مباشرة'],
         'expense_direct_cost' => ['operating', 'Cost of sales paid directly', 'تكلفة مبيعات مدفوعة مباشرة'],
         'expense' => ['operating', 'Expenses paid directly', 'مصروفات مدفوعة مباشرة'],
+        'expense_other' => ['operating', 'Other expenses paid directly', 'مصروفات أخرى مدفوعة مباشرة'],
         'expense_depreciation' => ['operating', 'Posted against depreciation', 'مقيَّدة مقابل الإهلاك'],
         'asset_prepayments' => ['operating', 'Prepayments', 'مصروفات مدفوعة مقدماً'],
         'asset_current' => ['operating', 'Clearing accounts and other current assets', 'حسابات وسيطة وأصول متداولة أخرى'],
@@ -45,6 +46,7 @@ final class CashMovement
         'asset_non_current' => ['investing', 'Other non-current assets', 'أصول غير متداولة أخرى'],
         'liability_non_current' => ['financing', 'Loans and other non-current liabilities', 'قروض والتزامات غير متداولة أخرى'],
         'equity' => ['financing', 'Capital and reserves', 'رأس المال والاحتياطيات'],
+        'equity_retained' => ['financing', 'Retained earnings', 'أرباح محتجزة'],
         'equity_unaffected' => ['financing', 'Undistributed profit account', 'حساب الأرباح غير الموزعة'],
     ];
 

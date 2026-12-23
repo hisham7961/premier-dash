@@ -119,6 +119,8 @@ final class SyncFailure
         // The address, the name of the database and the version all end here, and the account's own
         // form is where each of them is put right.
         'endpoint_missing' => [self::PERMANENT, OdooSetupGuide::DATABASE_NAME],
+        // An older Odoo asked in the newest protocol. No step of the guide: the protocol has its own card.
+        'protocol_not_there' => [self::PERMANENT, null],
         'invalid_field' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
         'invalid_order' => [self::PERMANENT, null],
         'invalid_domain' => [self::PERMANENT, null],
@@ -156,7 +158,7 @@ final class SyncFailure
         'rate_limit', 'server_busy', 'server_unavailable', 'unavailable',
         'redirect_to_login', 'redirect_to_database_selector', 'redirect_to_another_host',
         'redirect_elsewhere', 'redirect_without_a_destination', 'redirected',
-        'jsonrpc_envelope', 'not_a_jsonrpc_reply', 'not_an_xmlrpc_reply', 'endpoint_missing',
+        'jsonrpc_envelope', 'not_a_jsonrpc_reply', 'not_an_xmlrpc_reply', 'endpoint_missing', 'protocol_not_there',
     ];
 
     /**

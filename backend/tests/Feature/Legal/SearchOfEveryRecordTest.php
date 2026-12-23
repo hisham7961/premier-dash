@@ -97,7 +97,7 @@ final class SearchOfEveryRecordTest extends TestCase
     /** @return iterable<string, array{0: string, 1: list<string>, 2: bool}> what costs a permission of its own, and whether a reader without it is told that it was not searched */
     public static function whatCostsMore(): iterable
     {
-        yield 'who a company is related to' => [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, ['legal_related_party'], true];
+        yield 'who a company is related to, and what was agreed with them' => [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, ['legal_related_party', 'legal_agreement', 'legal_pricing_file'], true];
         yield 'who was let in from outside' => [Permissions::LEGAL_MANAGE_ADVISORS, ['legal_adviser', 'legal_engagement', 'legal_data_room'], false];
         yield 'companies that are read together' => [Permissions::FINANCE_VIEW_CONSOLIDATION, ['consolidation_group'], false];
     }
@@ -185,6 +185,19 @@ final class SearchOfEveryRecordTest extends TestCase
         $reader = $this->userWithEverything([$this->first->id]);
         self::assertSame(0, $this->told($reader, 'falcon', 'legal_related_party')[0]);
         self::assertSame(0, $this->told($reader, 'sibling', 'legal_pricing_file')[0]);
+
+        // Nor by what somebody called an agreement with it, which named it.
+        $party = $this->party($this->mine, 'A company of ours', $this->theirs);
+        $agreement = DB::table('intercompany_arrangements')->insertGetId([
+            'legal_entity_id' => $this->mine->id, 'related_party_id' => $party, 'kind' => 'shared_expense', 'allocation_basis' => 'headcount', 'our_side' => 'provider',
+            'title' => 'Rent shared with Harrier', 'currency_code' => 'KWD', 'effective_from' => '2026-01-01', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $about = $this->pricingFile($this->mine, $party, $agreement);
+
+        foreach (['legal_agreement' => $agreement, 'legal_pricing_file' => $about] as $kind => $id) {
+            self::assertSame([1, [$id]], $this->told($this->userWith([], [], true), 'harrier', $kind), $kind);
+            self::assertSame([0, []], $this->told($reader, 'harrier', $kind), $kind);
+        }
     }
 
     #[Test]

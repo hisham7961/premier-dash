@@ -125,6 +125,9 @@ class RecoveryScreen extends StatelessWidget {
     String say(String key, [Json more = const {}]) =>
         strings('recovery.one.next.$key', {'name': name, ...more});
 
+    // The link somebody has opens nothing any more, so nothing is said of when it works.
+    if (row['no_longer_good_because'] case final gone?) return [said(strings, gone)];
+
     return switch (mapOf(row['state'])['code']) {
       'waiting' => [
         say('waiting'),
@@ -261,7 +264,14 @@ class RecoveryScreen extends StatelessWidget {
               Fact(strings('recovery.openedBy'), isolated('${row['opened_by'] ?? '—'}')),
               Fact(strings('recovery.openedAt'), at(row['opened_at'])),
               if (row['is_open'] == true)
-                Fact(strings('recovery.one.standsUntil'), at(row['stands_until'])),
+                Fact(
+                  strings(
+                    mapOf(row['state'])['code'] == 'waiting'
+                        ? 'recovery.one.agreeBy'
+                        : 'recovery.one.standsUntil',
+                  ),
+                  at(row['stands_until']),
+                ),
               if (row['ended_at'] case final ended?) Fact(strings('recovery.ended'), at(ended)),
               if (row['ended_by'] case final who?)
                 Fact(strings('recovery.one.endedBy'), isolated('$who')),

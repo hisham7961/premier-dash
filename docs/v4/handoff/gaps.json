@@ -152,7 +152,8 @@
     "no test of the assistant or of an export for a reader who holds only a standalone company was found"
    ],
    "where": "The same files: AiChatController.php, Answerer.php, ToolRegistry.php, ExportController.php, RunReportExport.php, DeliverScheduledReports.php, GuardedExport.php under backend/app",
-   "state": "open"
+   "state": "closed",
+   "how": "The assistant's half was written by `v1` and stands in the shared branch: somebody who reaches nothing but a legal entity without an Odoo company is answered from its records, and lookups over the business are neither offered nor run for them (held by backend/tests/Feature/Ai/AskingAboutAnEntityWithoutACompanyTest.php). The reports' half is mine. backend/app/Domain/Reporting/Definition/ReportSubjects.php says whom a report can be about, and a file made by hand (backend/app/Http/Controllers/Api/V1/ExportController.php), by a worker (backend/app/Jobs/RunReportExport.php) and on a schedule (backend/app/Console/Commands/DeliverScheduledReports.php) all ask it. The file keeps the legal entities it was asked about, a worker puts back exactly those and stops where one was taken away since, and a policy about such an entity holds its files (backend/app/Http/Guardrails/GuardedExport.php). Nothing in scope is nobody and never everybody, so a report of the business stays refused. Both clients use the report centre they had, where nothing asked for a company."
   },
   "S1.3": {
    "piece": "own",
@@ -178,7 +179,8 @@
     "row R5.22: accept says 'an entity with no ERP still has an evidenced financial basis'; its 'remains' says entries typed one at a time have no form"
    ],
    "where": "backend/app/Domain/Legal/Derived/DerivedFigures.php and backend/app/Domain/Legal/Books; the entry form in backend/resources/js/components/legal/entity/BooksSection.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "Server: the entries of a company that is not on Odoo are a second source behind backend/app/Domain/Legal/Derived/DerivedFigures.php, read by backend/app/Domain/Legal/Derived/OwnBooks.php. Limits, rules on turnover, the tax on profit, the company's own page and the readiness for an audit read them there. A figure names its source, the days it covers and the months it is short of; a month nobody spoke of is unknown, so a limit is passed for certain or left undecided. With a verified company on Odoo, Odoo alone is read and the answer says so. The tax on a line, who the customer is and where they are stay missing with a sentence of their own. One entry is typed through backend/app/Domain/Legal/Books/TypedEntries.php with a paper or the words it rests on, and reversed by a second one; the database refuses to change either. Web: backend/resources/js/components/legal/entity/MonthsSection.vue and MonthEntries.vue beside it. Phone: mobile/lib/ui/screens/legal/company_months.dart. What a missing figure asks for names both ways: link the company, or bring in the entries of its own books."
   },
   "S1.4": {
    "piece": "papers",
@@ -399,7 +401,8 @@
     "FactEvidenceTest.php:273-294 (two classifications, no country)"
    ],
    "where": "backend/app/Domain/Legal/Obligations/FactEvidence.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A rule is answered by what was recorded for its own place. backend/app/Domain/Legal/Rules/RulePlace.php says whose rule asks and backend/app/Domain/Legal/Obligations/FactEvidence.php takes the record of that place, else of the nearest place around it (not for a head count, where the staff of a country are not those of an emirate), else the one recorded for no place. What is known only for elsewhere leaves the duty open with that reason, in both languages, on the web and the phone. Every place in the code that asks names the place, duties, forms of the tax page, modules, dates, penalties, simulator, trial of a pack and earlier years among them. The trace keeps the ids of the rows of that place only. Markets, customers, suppliers and residency are not narrowed: they are lists of countries."
   },
   "S6.3": {
    "piece": "taxes",
@@ -496,7 +499,8 @@
     "backend/app/Domain/Legal/Tax/TaxStanding.php aboutAPlace()"
    ],
    "where": "backend/app/Domain/Legal/Derived/DealingFigure.php and backend/app/Providers/Legal/BooksOfDealings.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A rule can ask how much was sold into one state of a country and how many sales there were, in all, in a country, in a state or abroad (backend/app/Domain/Legal/Derived/DealingFigure.php, backend/app/Providers/Legal/BooksOfDealings.php, over the registered figure and its cuts by country and state). The state is written with its code and matched with what Odoo writes in the customer's address (backend/app/Domain/Legal/Derived/StateInTheBooks.php); a state that is on no register is refused when the rule is written. A limit can be measured on the sales into its own state or country or on their number (backend/app/Domain/Legal/Derived/ThresholdPosition.php), with its forecast, its warning and its room, on backend/resources/js/pages/legal/ThresholdsPage.vue and mobile/lib/ui/screens/legal/thresholds_screen.dart. A customer without a state or a country is counted as such: the answer is open only where they could change it. The state is the customer's own address, because Odoo's delivery address is not mirrored."
   },
   "S6.7": {
    "piece": "ask",
@@ -524,7 +528,8 @@
     "search first_period_after_registration: only RuleOutcome.php:409 and the dictionaries"
    ],
    "where": "backend/app/Domain/Legal/Rules/RuleInputs.php and backend/app/Domain/Legal/Obligations/FactEvidence.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A rule can ask for the legal form, the day of formation, the months since, the country of formation, whether the company is registered for a tax, and how many branches, warehouses or places it has, here, in a named country or state, abroad or anywhere (backend/app/Domain/Legal/Rules/EntityAttribute.php, backend/app/Domain/Legal/Obligations/CompanyEvidence.php). The form that writes a rule asks for each (backend/resources/js/pages/legal/WriteRulePage.vue). It stands on the web only, as all writing of rules does: the form on the phone is gap S6.16, of another piece. One on record is a yes; none on record is unknown until somebody says on the company's page, web or phone, that there is none. A place on the company's own register answers a rule about presence without being entered again (backend/app/Domain/Legal/CrossBorder/OnTheGround.php). What a company is registered for is masked in every trace. When the tax settings of its books or a presence abroad say something else, its duties are worked out again at once (backend/app/Domain/Legal/Monitoring/ReEvaluation.php). \"Starts with the first period after registration\" is read by the duties, the tax forms, the modules, the trial of a pack and the replay (backend/app/Domain/Legal/Rules/FirstPeriod.php). The simulator and the form that tries a rule have no period to ask it of; the simulator says so."
   },
   "S6.8": {
    "piece": "when",
@@ -713,7 +718,8 @@
     "the words are listed only in docs/v4/TAX_CALCULATION_AND_RECONCILIATION.md"
    ],
    "where": "backend/app/Domain/Legal/Rules/RuleOutcome.php and RuleGrammar.php",
-   "state": "open"
+   "state": "closed",
+   "how": "What a percentage is a share of is one question with a list in both languages (backend/app/Domain/Legal/Rules/ShareOf.php), asked by the form of the web, read in words on the pages of a rule and a place on both clients, and told to the model that drafts rules (backend/app/Domain/Ai/Research/RulesInBrief.php). A form that writes rules on the phone is gap S6.16, of another piece; the list comes to it with the grammar the server sends. Part of a profit asks for its two ends and its currency. A percentage in words that are not on the list is refused when the rule is written. Rules on file that have such words are not touched: the page of their place names them (backend/app/Domain/Legal/Packs/PlaceCoverage.php) and says how the rate is taken. An amount of money and a penalty may keep the words of the text."
   },
   "S6.16": {
    "piece": "lawphone",
@@ -758,7 +764,8 @@
     "search REVERSE_CHARGE in backend/app/Domain/Legal: only VatReturn and PostedTax"
    ],
    "where": "backend/app/Domain/Legal/Derived and backend/app/Domain/Legal/Rules/RuleInputs.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A rule that finds duties can ask for sales or purchases of goods, of services, of services supplied online or of one category of products (backend/app/Domain/Legal/Derived/PartOfTrade.php), for goods imported, purchases whose tax the buyer owes, purchases ordered, operating expenses and live subscriptions (backend/app/Domain/Legal/Derived/DealingFigure.php, backend/app/Providers/Legal/BooksOfTrade.php). Only what the mirror holds and what people recorded is read: what nobody said of a line stays open, with who can settle it and where. The same figures stand on the page by country, web (backend/resources/js/components/legal/crossBorder/WhatIsTraded.vue) and phone (mobile/lib/ui/screens/legal/what_is_traded.dart), each at the permission it costs elsewhere. Not possible: how much was sold by subscription, because in the mirror no line of an invoice names its subscription, and the invoice names its order only in a text that anybody can change. The regulatory class of a product belongs to the piece of the products."
   },
   "S6.18": {
    "piece": "taxes",
@@ -948,7 +955,8 @@
     "grep b2b|b2c|consumer|customer_is_a_business|is_company over server and both clients: CrossingPage.vue and crossing_screen.dart only"
    ],
    "where": "backend/app/Providers/Legal/BooksOfDealings.php, backend/app/Domain/Legal/Derived/DealingsShown.php, DealingsPage.vue, dealings_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The page by country says for a period how much went to businesses, how much to individuals and how much to customers of whom Odoo does not tell which, each with its number of invoices and the documents behind it: backend/app/Domain/Legal/Derived/DealingsShown.php, backend/resources/js/pages/legal/DealingsPage.vue, mobile/lib/ui/screens/legal/dealings_screen.dart. A table by state stands beside it. The Data Explorer and the sales pages of both clients have the same two cuts (backend/app/Domain/Intelligence/CustomerKind.php, `customer_kind` and `customer_state`), and a rule can ask for either side. A contact with neither a country nor a tax number, and a person who holds a tax number, are not known and are put on neither side. The rate of a sale and the crossings of a border now read the same: an invoice to a person of a company is one to the company."
   },
   "S11.6": {
    "piece": "company",
@@ -1342,7 +1350,8 @@
     "backend/resources/js/pages/legal/ProductReportPage.vue, mobile/lib/ui/screens/legal/product_cases_screen.dart"
    ],
    "where": "backend/app/Domain/Legal/Products/ProductSafety.php and backend/app/Domain/Legal/Rules/DutyEvent.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Rules may name three events more: a report of harm, serious harm and a recall (backend/app/Domain/Legal/Rules/DutyEvent.php), and backend/app/Domain/Legal/Obligations/Happenings.php finds them in the country they happened in. backend/app/Domain/Legal/Products/ProductCaseDuties.php says on the page of a report or a recall which duty began, for which authority and by which day, or that no approved rule says so and that this proves nothing. Serious harm and a recall are told at once to whoever answers for the duties of that company (backend/app/Providers/Legal/ProductCaseNotices.php). backend/app/Domain/Legal/Products/ProductCaseLetters.php prepares a draft for the authority in the one letter machinery: a second person agrees, a person hands it in outside and records the receipt. Words about the harmed person are refused in a letter, a recall, work and notes (backend/app/Domain/Legal/Products/WordsAboutAPerson.php). A report carries work as a recall does. Web backend/resources/js/components/legal/products/CaseFollows.vue and CaseWork.vue, phone mobile/lib/ui/screens/legal/product_case_parts.dart. No real rule is shipped: until one is approved the page says that none is on record."
   },
   "S16.11": {
    "piece": "product",
@@ -1363,7 +1372,8 @@
     "backend/resources/js/i18n/en.js l.6187"
    ],
    "where": "backend/app/Domain/Legal/Calendar/Dates",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Calendar/Dates/ProductDates.php puts every day of a product's papers in the one legal calendar as one kind with six parts, on both clients. The tower's licences that run out and its list of what to renew count them beside the company's own and say how many are of which (backend/app/Domain/Legal/Tower/LicencesInScope.php, backend/app/Domain/Legal/Products/ProductExpiry.php), and the report of licences has them too. What another paper took over from no longer runs out (backend/app/Models/Concerns/RenewedByAnother.php). The alerts that existed stay the only ones."
   },
   "S16.12": {
    "piece": "product",
@@ -1383,7 +1393,8 @@
     "backend/app/Domain/Legal/Obligations/Happenings.php l.342: sales by customer country are readable"
    ],
    "where": "backend/app/Domain/Legal/Products, then the product pages of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Products/ProductTrade.php sets what was sold in the country over 365 days and what the company has now beside each file, from the engines that own the figures (backend/app/Providers/Legal/TradeInProducts.php), and only for who may see them. backend/app/Domain/Legal/Products/SoldAgainstFiles.php flags a product sold in a country where none of its files is in force: on its page, in the list of products and in the markets, and backend/app/Domain/Intelligence/Audit/Checks/SoldWithoutAProductFile.php does in the audit of the books. Web backend/resources/js/components/legal/products/ProductQuantity.vue and SoldWithoutAFile.vue, phone mobile/lib/ui/screens/legal/product_trade.dart. It says that no file is in force and not that one was due."
   },
   "S16.13": {
    "piece": "sim",
@@ -1491,7 +1502,8 @@
     "mobile/lib/ui/screens/legal/product_file_acts.dart"
    ],
    "where": "backend/app/Domain/Legal/Work/TaskBoard.php, then the product file page of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "Work is given from the file of a product (`POST legal/product-files/{profile}/tasks`, backend/app/Domain/Legal/Products/ProductFiles.php): a renewal beside a paper that has ended or ends within ninety days, a label, whatever a requirement still asks. It stands on the file, on the holder's list, in the calendar and in the tower, names the product and the market, and leads to the file with its company in the address (backend/app/Domain/Legal/RecordPage.php). Work on a recall belongs now to the company that keeps the recall, where it was kept under the whole entity (backend/database/migrations/2027_03_27_094000_work_on_a_recall_is_of_the_company_that_keeps_it.php). Web backend/resources/js/components/legal/products/MarketPapers.vue and MarketAsks.vue, phone mobile/lib/ui/screens/legal/product_file_acts.dart."
   },
   "S16.18": {
    "piece": "product",
@@ -1511,7 +1523,8 @@
     "search for the two names in both clients' forms and compliance pages: no use"
    ],
    "where": "backend/resources/js/lib/complianceForms.js and mobile/lib/models/compliance_forms.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The start form of both clients offers a duty, an entry or a requirement of the workflow's own area, and an incident and a requirement have 'begin steps' on their own page, each step with somebody and its days (backend/resources/js/components/legal/compliance/WorkflowRun.vue and StepsInput.vue, mobile/lib/ui/screens/legal/compliance_workflows.dart). The runs stand on that page with whose turn it is (backend/app/Http/Support/WorkflowRunView.php; the answers of an entry and of a requirement have `runs`). Saving a workflow no longer wipes who does each step."
   },
   "S16.19": {
    "piece": "company",
@@ -1552,7 +1565,8 @@
     "ProductFileView.php (classification: scheme, code, source)"
    ],
    "where": "backend/app/Domain/Legal/Products/ProductFiles.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A table of its own keeps several classes for one market, each with its scheme, code, source and days (backend/database/migrations/2027_03_27_093000_a_product_may_be_classed_in_several_ways_in_one_market.php, backend/app/Domain/Legal/Products/ProductClasses.php). What was on file came over without a day, and the three columns on the file are gone. A new class leaves the earlier one readable, a wrong one is withdrawn with a reason and stays readable. backend/app/Domain/Legal/Products/ClassARuleReads.php answers a rule by the class of its own scheme on that day. Web backend/resources/js/components/legal/products/MarketClasses.vue, phone mobile/lib/ui/screens/legal/product_file_screen.dart and product_file_acts.dart."
   },
   "S22.1": {
    "piece": "work",
@@ -1977,7 +1991,8 @@
     "docs/v4/handoff/left: not named as in hand"
    ],
    "where": "backend/app/Domain/Legal/Derived/OwnBooks.php, backend/app/Domain/Legal/EntityBooks.php, backend/app/Providers/Legal",
-   "state": "open"
+   "state": "closed",
+   "how": "Server: a record may be of an entity's own books where no company on Odoo is verified as the entity's (backend/app/Domain/Access/Book.php, migration 2027_03_20_092000). A return is opened, takes from the entries what they say and is typed from the papers for the rest (backend/app/Domain/Legal/Filings/FilingRegister.php, backend/app/Providers/Legal/BooksFilingFigures.php). Payments, claims, notices and fines stand in the tax ledger. A period is prepared, reviewed and approved by three people and refuses entries dated in it until it is opened again (backend/app/Providers/Legal/OwnBooksClose.php). Profit and loss, balance sheet and trial balance (backend/app/Providers/Legal/OwnStatements.php) and the checks of the books (backend/app/Domain/Legal/Books/ChecksOfOwnBooks.php) are read over any days up to three years. The audit of earlier years works out the tax on their profit and sees what was paid over them (backend/app/Domain/Legal/Audit/ProfitTaxOfThen.php). The officer, the weekly and daily looks, the calendar, the tower, the search and the notices know them. A step that needs Odoo, such as the bank's lines, says so in words and holds nothing. Web: backend/resources/js/composables/useEntityBooks.js offers own books on every page over a company's books, backend/resources/js/components/legal/entity/StatementsSection.vue and backend/resources/js/components/legal/audit/OwnChecks.vue show statements and checks. Phone: the same choice in mobile/lib/ui/screens/legal/tax_pieces.dart and filing_pieces.dart beside it, statements and checks in own_books.dart, the closing in closing_acts.dart. Not worked out from entries, each with its reason on the page: tax on sales, tax withheld, a cash flow statement."
   },
   "S31.3": {
    "piece": "engines",
@@ -2049,7 +2064,8 @@
     "grep over docs/v4/handoff and backend/tests: not named as known"
    ],
    "where": "backend/app/Http/Controllers/Api/V1/ExportController.php, backend/app/Jobs/RunReportExport.php, backend/app/Console/Commands/DeliverScheduledReports.php, backend/app/Http/Controllers/Api/V1/AiChatController.php, backend/app/Domain/Ai/Answer/Answerer.php",
-   "state": "open"
+   "state": "closed",
+   "how": "The same doors as S1.2. The legal reports are given as a file by hand, from the queue and on a schedule to whoever was let into the entity by name (backend/app/Domain/Reporting/Definition/ReportSubjects.php), and whoever is let into two of them opens the file that was made for them (backend/app/Domain/Access/LegalEntityContext.php). The assistant, from the legal assistant and from the entity's own page, was opened by `v1`."
   },
   "S31.6": {
    "piece": "run",

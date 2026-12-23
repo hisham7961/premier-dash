@@ -36,7 +36,9 @@ final class TaxGroupMapper extends BaseMapper
     {
         $companyId = $resolver->resolve('companies', OdooValue::id($record['company_id'] ?? null));
 
-        if ($companyId === null) {
+        // Up to 16.0 Odoo has no company here: the group serves all of them. One that names a company
+        // which is not copied is somebody else's.
+        if ($companyId === null && array_key_exists('company_id', $record)) {
             return null;
         }
 

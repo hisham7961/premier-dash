@@ -39,6 +39,9 @@ class LiveStore extends SecureStore {
   Future<void> clearToken() async {}
 
   @override
+  Future<void> clearAll() async {}
+
+  @override
   Future<String?> readDeviceId() async => 'live-app';
 
   @override

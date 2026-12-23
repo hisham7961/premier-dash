@@ -57,6 +57,9 @@ final class TypedEntriesTest extends TestCase
         $entry = $this->book(self::SALE)->assertCreated()->json('data');
         $this->assertSame(['1250.5000', 'AED', 'Bank', '4000', true], [$entry['amount'], $entry['currency'], $entry['debit']['name'], $entry['credit']['code'], $entry['may_be_reversed']]);
         $this->assertSame(['booked', '1250.50', '0.00'], $this->february());
+        // The next entry is offered both of its accounts, and told how many there are.
+        $offered = $this->reading('books/months')->json('meta');
+        $this->assertSame([['Bank', 'Fees'], 2], [array_column($offered['accounts'], 'name'), $offered['accounts_in_all']]);
 
         $reverse = $this->entityUrl($this->entity, 'books/entries/'.$entry['id'].'/reverse');
         $this->actingAs($this->clerk)->postJson($reverse)->assertUnprocessable()->assertJsonPath('problems', ['missing:reason']);

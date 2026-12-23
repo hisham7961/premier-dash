@@ -349,6 +349,7 @@ class _EntrySheet extends StatelessWidget {
     final strings = Strings.of(context);
     final asking = Asking(context, desk.auth);
     final accounts = rowsOf(meta['accounts']);
+    final all = countOf(meta['accounts_in_all']);
     final own = '${meta['currency'] ?? desk.company['functional_currency'] ?? ''}';
     final now = Formats.apiDate(DateTime.now());
 
@@ -370,8 +371,14 @@ class _EntrySheet extends StatelessWidget {
                   isolated([one['code'], one['name']].nonNulls.join(' ')),
                   nameOf(strings, one['type_name']),
                 ),
-              (_another, strings('legal.books.entry.another'), null),
             ],
+            otherwise: (_another, strings('legal.books.entry.another'), null),
+            leftOut: () => all > accounts.length
+                ? strings('legal.books.entry.listed', {
+                    'n': formatsOf(context).count(accounts.length),
+                    'all': formatsOf(context).count(all),
+                  })
+                : null,
           ),
         if (isNew) ...[
           FormAsk.words(

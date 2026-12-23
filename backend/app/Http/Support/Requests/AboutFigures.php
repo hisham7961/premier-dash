@@ -67,6 +67,10 @@ final class AboutFigures implements SaysWhatIsAsked
             ->days('period', $asked['period_from'] ?? null, $asked['period_to'] ?? null)
             ->money($figure === 'result' ? 'result' : 'amount', $asked[$figure] ?? null, $asked['currency_code'] ?? null)
             ->code('may_be_taken', 'eligibility', $asked['eligibility'] ?? null)
+            ->words('taxed_in', AboutTheLaw::named(isset($asked['taxed_in_id']) ? Jurisdiction::query()->find($asked['taxed_in_id']) : null))
+            ->code('taxed_on', 'taxed_on', $asked['taxed_on'] ?? null)
+            ->money('taken_from', $asked['income_amount'] ?? null, $asked['currency_code'] ?? null)
+            ->record('paper', 'document', $asked['document_id'] ?? null)
             ->money('replaces', $before === null ? null : (string) $before->figure(), $before?->currency_code);
     }
 

@@ -61,6 +61,33 @@ test('somebody whose account the opener made reads why they cannot agree, and ca
     });
 });
 
+test('once somebody else would have to agree, the page says so and not when the link works', async () => {
+    const gone = said('takes_two_people_now', 'Since the recovery was opened, this account has come to need a second person.', 'أصبح هذا الحساب يحتاج إلى موافقة شخص ثانٍ.');
+    const issued = (over = {}) => recovery({
+        state: said('issued', 'Link given out', 'أُعطي الرابط'), digest: null,
+        link: { made: 1, at_most: 5, expires_at: '2099-01-01T10:00:00Z' },
+        may: { make_link: true, withdraw: true, answer: false, agree: false },
+        no_longer_good_because: null, ...over,
+    });
+
+    await open(at, { [at]: { data: issued() } }, {}, async (page) => {
+        assert.match(page.text(), /The link works now and until/);
+        assert.match(page.text(), /Has to be finished by/);
+    });
+
+    await open(at, { [at]: { data: issued({ no_longer_good_because: gone, no_link_because: gone, may: { make_link: false, withdraw: true, answer: false, agree: false } }) } }, {}, async (page) => {
+        assert.match(page.text(), /this account has come to need a second person\./);
+        assert.doesNotMatch(page.text(), /The link works/);
+        assert.ok(buttons(page).includes('Withdraw the recovery') && !buttons(page).includes('Make another link'));
+    });
+
+    // Before anybody answered, what runs out is their time to do it.
+    await open(at, { [at]: { data: recovery() } }, {}, async (page) => {
+        assert.match(page.text(), /Has to be agreed to by/);
+        assert.doesNotMatch(page.text(), /Has to be finished by/);
+    });
+});
+
 const account = (over) => ({
     id: 9, name: 'Example colleague', username: 'colleague', email: null, sign_in_identifier: 'colleague', is_owner: false,
     is_active: true, is_deactivated: false, must_change_password: false, two_factor_enabled: false, implicit_companies: false,
@@ -84,5 +111,33 @@ test('the list says whose password somebody still signs in with, and the forms w
         await page.click('Cancel');
         await page.click('Edit');
         assert.match(page.text(), /Account made by Example owner\./);
+    });
+});
+
+test('an account that is brought back comes with a password, which whoever did it is shown once', async () => {
+    const closed = account({ is_active: false, is_deactivated: true });
+    const answers = (restore) => ({
+        '/admin/users': { data: [closed], meta: { roles: [], companies: [], password_policy: { min_length: 4 } } },
+        'POST /admin/users/9/restore': restore,
+    });
+
+    await open('/admin/users', answers({ data: account(), meta: { temporary_password: 'Kd4-uQ!z82mm-Ex' } }), {}, async (page) => {
+        assert.ok(!buttons(page).includes('Edit'), 'a closed account is offered for changing');
+        await page.click('Restore');
+        assert.match(page.text(), /The account of Example colleague is open again/);
+        assert.match(page.text(), /Kd4-uQ!z82mm-Ex/);
+        assert.match(page.text(), /It is shown once and cannot be retrieved again\./);
+
+        await page.click('Close');
+        assert.doesNotMatch(page.text(), /Kd4-uQ!z82mm-Ex/);
+    });
+
+    const refused = () => new Response(JSON.stringify({
+        error: 'outside_account', message: 'Only an owner can bring it back.', message_ar: 'لا يعيده إلا المالك.',
+    }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+    await open('/admin/users', answers(refused), { locale: 'ar' }, async (page) => {
+        await page.click('استعادة');
+        assert.deepEqual(page.toasts(), ['لا يعيده إلا المالك.']);
+        assert.deepEqual(page.driftingFigures(), []);
     });
 });

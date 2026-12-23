@@ -17,6 +17,12 @@ export const EVIDENCE_PURPOSES = ['contract', 'rate_benchmark', 'service_rendere
 /** The kinds of agreement something is paid under, so that a tax may be withheld from it. */
 export const PAID_UNDER = ['loan', 'management_fee', 'royalty', 'dividend'];
 
+/**
+ * What it is called. Whoever typed that often named the other side in it, so somebody who may not be
+ * told who that is reads the kind of agreement in its place.
+ */
+export const agreementName = ({ title, kind }, t) => title ?? t(`legal.crossBorder.agreement.kind.${kind}`);
+
 /** An amount inside a line of text. A table and a lead figure use `MoneyText`. */
 export const amountText = (money, locale) => figure(formatDecimal(money.amount, { decimals: money.decimals, locale }), money.currency);
 

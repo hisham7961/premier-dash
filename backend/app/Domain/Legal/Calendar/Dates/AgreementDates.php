@@ -30,7 +30,9 @@ final class AgreementDates implements DatedRecords
     public function between(CalendarSpan $span): iterable
     {
         foreach (self::DAYS as $column => $moment) {
-            foreach ($span->on($span->ofTheEntity(IntercompanyArrangement::query()), $column)->orderBy($column)->orderBy('id')->get() as $agreed) {
+            $rows = $span->on($span->ofTheEntity(IntercompanyArrangement::query()->with('party:id,counterparty_legal_entity_id')), $column);
+
+            foreach ($rows->orderBy($column)->orderBy('id')->get() as $agreed) {
                 yield new CalendarEntry(
                     kind: $this->kind(),
                     id: (int) $agreed->id,
@@ -43,6 +45,7 @@ final class AgreementDates implements DatedRecords
                     link: RecordPage::about($agreed),
                     // Whoever typed the name of an agreement often named the other side in it.
                     namesSomebody: true,
+                    withEntity: $agreed->party?->counterparty_legal_entity_id === null ? null : (int) $agreed->party->counterparty_legal_entity_id,
                 );
             }
         }

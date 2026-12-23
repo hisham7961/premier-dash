@@ -263,7 +263,7 @@ final class LegalDocumentView
                 ->filter(fn (LegalDocument $copy): bool => $this->reaches($copy))
                 ->map(static fn (LegalDocument $copy): array => $disclosure->mention($copy) + ['made_at' => $copy->created_at?->toIso8601String()])
                 ->values()->all(),
-            'may_be_redacted' => $disclosure->files && ! $document->bytesAreGone(),
+            'may_be_redacted' => $disclosure->files && ! $document->bytesAreGone() && $document->draftedAs === null,
         ];
     }
 

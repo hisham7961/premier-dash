@@ -358,6 +358,8 @@ function onSort(event) {
 .figure--missing {
     color: var(--text-muted);
     font-size: 12.5px;
+    /* Why there is no figure is a sentence, and the cell it stands in never breaks a figure. */
+    white-space: normal;
     font-variant-numeric: normal;
     direction: inherit;
 }

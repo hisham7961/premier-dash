@@ -1335,6 +1335,50 @@ void main() {
       expect(clippedIn(tester, find.byType(Scaffold)), isEmpty);
     });
 
+    testWidgets('what the law at home makes of a profit taxed abroad stands with its place', (
+      tester,
+    ) async {
+      final answer = taxAdjustments({
+        'places': [
+          {
+            'id': 23,
+            'name': 'Exampleland',
+            'name_ar': 'بلد المثال',
+            'why': 'It taxes what is earned there.',
+            'why_ar': 'يخضع هناك ما كُسب فيه.',
+            'is_open': true,
+            'rule': null,
+            'figures': <Object>[],
+            'also': [
+              {
+                'en': 'The tax paid there comes off the tax here, up to 300.000 KWD.',
+                'ar': 'تُخصم الضريبة المدفوعة هناك من الضريبة هنا في حدود 300.000 KWD.',
+                'is_open': false,
+              },
+              {
+                'en': 'The profit earned there is not recorded, so nothing comes off yet.',
+                'ar': 'الربح المحقَّق هناك غير مسجَّل، فلا يُخصم شيء بعد.',
+                'is_open': true,
+              },
+            ],
+          },
+        ],
+        'measures': taxMeasures,
+      });
+
+      _inOrder(await open(tester, answer), [
+        'Exampleland',
+        'It taxes what is earned there.',
+        'The tax paid there comes off the tax here, up to 300.000 KWD.',
+        'The profit earned there is not recorded, so nothing comes off yet.',
+      ]);
+
+      final arabic = await open(tester, answer, locale: 'ar', textScale: 1.5);
+      expect(arabic.says('الربح المحقَّق هناك غير مسجَّل'), isTrue);
+      expect(arabic.driftingFigures(), isEmpty);
+      expect(clippedIn(tester, find.byType(Scaffold)), isEmpty);
+    });
+
     testWidgets('are whole in Arabic and in large type', (tester) async {
       final page = await open(tester, taxAdjustments(), locale: 'ar', textScale: 1.5);
 

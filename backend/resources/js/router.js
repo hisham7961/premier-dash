@@ -641,9 +641,9 @@ export const routes = [
             { path: '/legal/documents/:document(\\d+)/redacted-copy', name: 'legal.redacted-copy', component: () => import('./pages/legal/RedactedCopyPage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.document', label: 'legal.trail.redactedCopy', passing: true } },
             /*
              * The audit of the books, and the records it is made of: one check, one finding, one past
-             * year, and one comparison of past tax periods. `legal.view` opens them all. What a check
-             * reads has a permission of its own, which the server asks for check by check, and a reader
-             * without it is told the check's name.
+             * year, and one comparison of past periods with their law. `legal.view` opens them all. What
+             * a check reads has a permission of its own, which the server asks for check by check, and a
+             * reader without it is told the check's name.
              */
             {
                 path: '/legal/audit',
@@ -708,11 +708,11 @@ export const routes = [
             // Products in their markets: the list, one product, one market file, and the cases beside them.
             { path: '/legal/products', name: 'legal.products', component: () => import('./pages/legal/ProductsPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/products/:id(\\d+)', name: 'legal.product', component: () => import('./pages/legal/ProductMarketsPage.vue'), meta: { permission: 'legal.view', within: 'legal.products', label: 'legal.trail.product' } },
-            { path: '/legal/products/files/:file(\\d+)', name: 'legal.product-file', component: () => import('./pages/legal/ProductFilePage.vue'), meta: { permission: 'legal.view', within: 'legal.products', label: 'legal.trail.marketFile' } },
+            { path: '/legal/products/files/:file(\\d+)', name: 'legal.product-file', component: () => import('./pages/legal/ProductFilePage.vue'), meta: { permission: 'legal.view', within: 'legal.products', label: 'legal.trail.marketFile', ofOneCompany: true } },
             { path: '/legal/products/recalls', name: 'legal.product-recalls', component: () => import('./pages/legal/ProductRecallsPage.vue'), meta: { permission: 'legal.view', label: 'legal.products.tabs.recalls' } },
-            { path: '/legal/products/recalls/:recall(\\d+)', name: 'legal.product-recall', component: () => import('./pages/legal/ProductRecallPage.vue'), meta: { permission: 'legal.view', within: 'legal.product-recalls', label: 'legal.trail.recall' } },
+            { path: '/legal/products/recalls/:recall(\\d+)', name: 'legal.product-recall', component: () => import('./pages/legal/ProductRecallPage.vue'), meta: { permission: 'legal.view', within: 'legal.product-recalls', label: 'legal.trail.recall', ofOneCompany: true } },
             { path: '/legal/products/reports', name: 'legal.product-reports', component: () => import('./pages/legal/ProductReportsPage.vue'), meta: { permission: 'legal.view', label: 'legal.products.tabs.reports' } },
-            { path: '/legal/products/reports/:report(\\d+)', name: 'legal.product-report', component: () => import('./pages/legal/ProductReportPage.vue'), meta: { permission: 'legal.view', within: 'legal.product-reports', label: 'legal.trail.harm' } },
+            { path: '/legal/products/reports/:report(\\d+)', name: 'legal.product-report', component: () => import('./pages/legal/ProductReportPage.vue'), meta: { permission: 'legal.view', within: 'legal.product-reports', label: 'legal.trail.harm', ofOneCompany: true } },
             { path: '/legal/products/parties', name: 'legal.product-parties', component: () => import('./pages/legal/ProductPartiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.products.tabs.parties' } },
             // What a business does and what that asks of it, and which countries have been researched for it.
             { path: '/legal/industries', name: 'legal.industries', component: () => import('./pages/legal/IndustriesPage.vue'), meta: { permission: 'legal.view' } },

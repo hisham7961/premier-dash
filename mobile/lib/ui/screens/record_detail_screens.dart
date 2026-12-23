@@ -823,7 +823,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   static Color? _paymentTone(BuildContext context, String? state) => switch (state) {
     'paid' => PremierColors.of(context).positive,
     'partial' || 'in_payment' => PremierColors.of(context).warning,
-    'not_paid' => PremierColors.of(context).negative,
+    'not_paid' || 'blocked' => PremierColors.of(context).negative,
     _ => null,
   };
 }
@@ -1102,7 +1102,8 @@ class _Movement extends StatelessWidget {
     final theme = Theme.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final name = '${line['product'] ?? '—'}';
-    final done = double.tryParse('${line['quantity_done']}') ?? 0;
+    // Null before anything has moved, and where Odoo does not say how much did.
+    final done = double.tryParse('${line['quantity_done']}');
     final demanded = double.tryParse('${line['quantity_demanded']}') ?? 0;
 
     return Padding(
@@ -1154,7 +1155,9 @@ class _Movement extends StatelessWidget {
               // Both ways of missing the ordered quantity are worth chasing: one leaves a
               // customer short, the other sends out goods nobody was billed for. The word
               // tells them apart; the colour only says "look at this".
-              if (done < demanded)
+              if (done == null) ...[
+                if (line['state'] == 'done') StatusChip(strings('deliveries.movedUnknown')),
+              ] else if (done < demanded)
                 StatusChip(strings('deliveries.short'), tone: PremierColors.of(context).warning)
               else if (done > demanded)
                 StatusChip(strings('deliveries.over'), tone: PremierColors.of(context).warning),

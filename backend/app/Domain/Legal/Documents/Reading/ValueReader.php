@@ -35,11 +35,20 @@ final class ValueReader
         'letter' => '(?:our\s+)?(?:reference|ref)\s*(?:no|number|#)?|(?:letter|notice|circular)\s*(?:no|number|#)|رقم\s+(?:ال)?(?:كتاب|اشعار|مرجع|معامله|خطاب)|(?:ال)?رقم\s+(?:ال)?مرجعي|اشارتنا',
     ];
 
+    /** What a sentence calls the paper it stands in when it says that it begins or ends. */
+    private const THE_PAPER = '(?:agreement|contract|lease|tenancy|term|it)\s+(?:(?:shall|will)\s+)?';
+
+    private const THE_PAPER_AR = '(?:(?:هذا|هذه|العمل|بهذا|بهذه|به|بها|مده|سريان|صلاحيه|(?:ال)?مفعول|(?:ال)?عقد|(?:ال)?اتفاقيه|(?:ال)?ايجار)\s+){0,4}';
+
+    /** What else begins and ends in a contract. The day of it is not the contract's. */
+    private const NOT_THE_PAPER = '/(?:(?:financial|fiscal|accounting|tax|reporting)\s+(?:year|period)|(?:trial|probation(?:ary)?|notice|grace|rent[\s\-]free)\s+period|(?:ال)?(?:سنه|فتره)\s+(?:ال)?(?:ماليه|ضريبيه|محاسبيه|تجريبيه)|(?:فتره|مده)\s+(?:ال)?(?:تجربه|سماح|اخطار|اشعار))(?![^.;!?؟؛]*[.;!?؟؛]\s)/ui';
+
     /** Dates that are named by what stands before them. */
     private const DATES = [
-        'expires' => ['(?:expiry|expiration)\s+date|date\s+of\s+expiry|valid\s+(?:until|till|to|through|up\s+to)|expir(?:es|ing)\s+on|تاريخ\s+(?:ال)?انتهاء|صالح[هت]?\s+(?:حتي|لغايه)|[يت]نتهي\s+(?:في|بتاريخ|العمل\s+به)', ProposedValue::CLEAR],
+        'expires' => ['(?:expiry|expiration)\s+date|date\s+of\s+expiry|(?:valid|effective|in\s+(?:full\s+)?(?:force|effect)(?:\s+and\s+effect)?|continues?|remains?)\s+(?:until|till|to|through|up\s+to)|expir(?:e|es|ing)\s+on|'.self::THE_PAPER.'(?:ends?|terminates?)\s+on|and\s+(?:(?:shall|will)\s+)?ends?\s+on'
+            .'|تاريخ\s+(?:ال)?انتهاء|(?:صالح|ساري|سار|سريان|[يت]سري)[هت]?\s+'.self::THE_PAPER_AR.'(?:حتي|لغايه)|و?[يت]نتهي\s+'.self::THE_PAPER_AR.'(?:في|بتاريخ|يوم|العمل\s+به)', ProposedValue::CLEAR],
         'issued' => ['date\s+of\s+issue|issue\s+date|issued\s+on|تاريخ\s+(?:ال)?اصدار|صدر[ت]?\s+(?:في|بتاريخ)', ProposedValue::CLEAR],
-        'effective' => ['effective\s+(?:date|from|as\s+of|on)|commenc(?:es|ing)\s+on|commencement\s+date|تاريخ\s+(?:ال)?(?:سريان|بدء|بدايه|نفاذ)|اعتبارا\s+من', ProposedValue::CLEAR],
+        'effective' => ['effective\s+(?:date|from|as\s+of|on)|commenc(?:es?|ing)\s+on|commencement\s+date|'.self::THE_PAPER.'(?:begins?|starts?)\s+(?:on|from)|تاريخ\s+(?:ال)?(?:سريان|بدء|بدايه|نفاذ)|اعتبارا\s+من|و?[يت]بدا\s+'.self::THE_PAPER_AR.'(?:في|من|بتاريخ)', ProposedValue::CLEAR],
         'response_due' => ['(?:deadline|due\s+date|last\s+date|final\s+date)|(?:no|not)\s+later\s+than|on\s+or\s+before|(?:respond|reply|submit|submitted|provide|provided|received)\s+(?:\S+\s+){0,8}?by|(?:في\s+)?موعد\s+(?:نهايي\s+)?اقصاه|(?:ال)?موعد\s+(?:ال)?نهايي|اخر\s+موعد|قبل\s+(?:يوم|تاريخ)', ProposedValue::CLEAR],
         'dated' => ['^\s*(?:date|dated|التاريخ|تاريخ|تحريرا\s+في)', ProposedValue::LIKELY],
     ];
@@ -215,6 +224,10 @@ final class ValueReader
                 $end = $at + strlen($words);
                 $date = null;
                 $passage = $line;
+
+                if (preg_match(self::NOT_THE_PAPER, substr($here->text, 0, $at)) === 1) {
+                    continue;
+                }
 
                 // The nearest date after the label, and near enough to belong to it.
                 foreach ($dates as $candidate) {

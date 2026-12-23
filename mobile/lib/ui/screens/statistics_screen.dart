@@ -108,7 +108,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('statistics.title')),
+        title: ScreenTitle(strings('statistics.title')),
         actions: [
           IconButton(
             tooltip: strings('explorer.title'),
@@ -203,7 +203,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               const SizedBox(height: 4),
 
               SizedBox(
-                height: 38,
+                height: 48,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [

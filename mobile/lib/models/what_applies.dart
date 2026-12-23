@@ -42,6 +42,67 @@ String goneThrough(Strings strings, Json? pass) {
 /// Nothing is known of a company nobody has gone through to the end, so its noughts are not counts.
 bool isGoneThrough(Json? pass) => pass?['finished_at'] != null;
 
+/// One company in one place: how many duties an activity brings it there. Without [counts] no approved
+/// rule names the activity in any of [places], and [research] says whether anything is held about it.
+typedef ActivityLine = ({
+  Json company,
+  List<Json> places,
+  Json? counts,
+  String? research,
+  List<Json> asksAbout,
+});
+
+/// What one activity brings, over every company and place in view. The [code] is empty for what is
+/// asked of every business, and null for what only asks about an activity nobody confirmed.
+typedef BroughtBy = ({String? code, String title, List<ActivityLine> lines});
+
+/// The activities in the order the web has them: what is asked of every business comes after them, and
+/// what only asks about one nobody confirmed comes last.
+List<BroughtBy> broughtByActivity(Strings strings, Json answer) {
+  final rows = rowsOf(answer['data']);
+  final meta = mapOf(answer['meta']);
+
+  ActivityLine line(Json row) => (
+    company: mapOf(row['company']),
+    places: [...rowsOf(row['places']), ?mapOrNull(row['place'])],
+    counts: mapOrNull(row['counts']),
+    research: row['research'] as String?,
+    asksAbout: rowsOf(row['activities']),
+  );
+
+  final theirs = <String, BroughtBy>{};
+  for (final row in [
+    ...rows.where((row) => row['is_confirmed'] == true),
+    ...rowsOf(meta['activities_with_nothing_researched']),
+  ]) {
+    final code = '${row['activity_code']}';
+    theirs
+        .putIfAbsent(
+          code,
+          () => (code: code, title: saidOf(strings, row['activity']) ?? code, lines: []),
+        )
+        .lines
+        .add(line(row));
+  }
+
+  return [
+    ...theirs.values.toList()..sort((one, other) => one.title.compareTo(other.title)),
+    (
+      code: '',
+      title: strings('legal.industries.group.regardless'),
+      lines: [
+        for (final row in rows)
+          if (row['applies_regardless_of_activity'] == true) line(row),
+      ],
+    ),
+    (
+      code: null,
+      title: strings('legal.applies.notConfirmed'),
+      lines: [for (final row in rowsOf(meta['not_confirmed'])) line(row)],
+    ),
+  ].where((one) => one.lines.isNotEmpty).toList();
+}
+
 /// Who put a duty there and how, for one that a rule did not find by itself. Null for one a rule did.
 String? cameBy(Strings strings, Json duty) {
   final how = mapOf(duty['how_it_came']);

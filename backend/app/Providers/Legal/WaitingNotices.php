@@ -10,6 +10,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Monitoring\SourceHealth;
+use App\Domain\Legal\Products\ProductRequests;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Notifications\Candidate;
@@ -57,21 +58,27 @@ final class WaitingNotices
     /** @var EloquentCollection<int, User>|null everybody who signs in */
     private ?EloquentCollection $people = null;
 
-    public function __construct(private readonly ApprovalGate $gate) {}
+    public function __construct(private readonly ApprovalGate $gate, private readonly ProductRequests $products) {}
 
     /** @return list<Candidate> the requests about this entity, or about none and no company either */
     public function decisions(?LegalEntity $entity): array
     {
         $whose = $entity === null ? null : ['en' => $entity->displayName('en'), 'ar' => $entity->displayName('ar')];
 
-        return self::pending()
+        $requests = self::pending()
             ->when(
                 $entity === null,
                 static fn ($q) => $q->where('scope_kind', Approval::SCOPE_GLOBAL),
                 static fn ($q) => $q->where('scope_kind', Approval::SCOPE_LEGAL_ENTITY)->where('legal_entity_id', $entity?->id),
             )
-            ->orderBy('id')->get()
-            ->map(fn (Approval $request): Candidate => $this->decision(NotificationTypes::LEGAL_APPROVAL_PENDING, $request, $whose))
+            ->orderBy('id')->get();
+        // One about a product is for whoever reaches the company that keeps it, and not for the whole entity.
+        $companies = $this->products->companiesOf($requests);
+
+        return $requests
+            ->map(fn (Approval $request): Candidate => $this->decision(
+                NotificationTypes::LEGAL_APPROVAL_PENDING, $request, $whose, keptBy: $companies[(int) $request->id] ?? null,
+            ))
             ->all();
     }
 
@@ -200,10 +207,12 @@ final class WaitingNotices
      * @param  array{en: string, ar: string}|null  $whose
      * @param  ?string  $page  where it is decided, if that is a page of the business
      * @param  list<int>  $needsCompanies
+     * @param  ?int  $keptBy  the company that keeps what it is about, where the request itself names only the entity
      */
-    private function decision(string $type, Approval $request, ?array $whose, ?string $page = null, array $needsCompanies = []): Candidate
+    private function decision(string $type, Approval $request, ?array $whose, ?string $page = null, array $needsCompanies = [], ?int $keptBy = null): Candidate
     {
         $operation = (string) $request->operation;
+        $company = $keptBy ?? ($request->company_id === null ? null : (int) $request->company_id);
         $onItsPage = $type === NotificationTypes::DECISION_WAITING;
         $called = ApprovalDates::called($operation);
         $said = static fn (string $locale): string => (string) __(
@@ -219,7 +228,7 @@ final class WaitingNotices
 
         return new Candidate(
             type: $type,
-            companyId: $request->company_id === null ? null : (int) $request->company_id,
+            companyId: $company,
             // One key for both kinds, so that nobody is told twice of one request.
             dedupeKey: 'legal_approval:'.$request->id,
             severity: 'info',
@@ -233,7 +242,7 @@ final class WaitingNotices
             announceOnFirstRun: true,
             legalEntityId: $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
             alsoRequires: self::asksFor($operation, $onItsPage),
-            companyDecides: $request->company_id !== null,
+            companyDecides: $company !== null,
             notForUserIds: $this->people()->except($theirs->modelKeys())->modelKeys(),
             needsCompanies: $needsCompanies,
         );

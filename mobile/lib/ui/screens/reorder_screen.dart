@@ -73,7 +73,7 @@ class _ReorderScreenState extends State<ReorderScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('reorder.title')),
+        title: ScreenTitle(strings('reorder.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       /*

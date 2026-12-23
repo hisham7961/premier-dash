@@ -23,6 +23,8 @@ const { t, locale } = useI18n();
 const { busy, refusals, act, mayFile } = useDocumentActs(props, emit);
 
 const reading = computed(() => props.document.readings[0] ?? null);
+/** Something looked for words in it and proposes what it found. The words of a draft were there before its paper. */
+const wasRead = computed(() => !props.document.drafted_as);
 /** What the malware scan said. A file it holds is what the note at the top of the page is about. */
 const scanned = computed(() => (isShut(props.document) ? null : props.document.file.scan?.sentence ?? null));
 const facts = computed(() => {
@@ -33,14 +35,14 @@ const facts = computed(() => {
         { key: 'name', label: t('legal.document.about.name'), value: paper.masked ? t('legal.document.file.withheld') : paper.original_name },
         { key: 'size', label: t('legal.document.about.size'), value: paper.bytes ? t(unit, { n: formatNumber(n, { locale: locale.value, decimals: Number.isInteger(n) ? 0 : 1 }) }) : null },
         { key: 'pages', label: t('legal.document.about.pages'), value: reading.value?.pages ? formatNumber(reading.value.pages, { locale: locale.value }) : null },
-        {
+        wasRead.value && {
             key: 'reader', label: t('legal.document.about.readBy'), sentence: true,
             value: reading.value?.reader && t('legal.document.about.reader', {
                 name: isolate(reading.value.recogniser ?? reading.value.reader),
                 version: reading.value.recogniser_version ?? reading.value.reader_version ?? '',
             }),
         },
-        { key: 'read', label: t('legal.document.about.readAt'), value: reading.value ? formatDate(reading.value.read_at, locale.value) : null },
+        wasRead.value && { key: 'read', label: t('legal.document.about.readAt'), value: reading.value ? formatDate(reading.value.read_at, locale.value) : null },
         // A file that was removed is not stored in any way.
         paper.encrypted_at_rest !== null && { key: 'storage', label: t('legal.document.about.storage'), value: t(paper.encrypted_at_rest ? 'legal.document.about.sealed' : 'legal.document.about.unsealed') },
         { key: 'sha256', label: t('legal.document.about.fingerprint', { name: isolate('SHA-256') }), value: paper.sha256, mono: true },
@@ -53,8 +55,10 @@ const facts = computed(() => {
     <p v-if="!document.file" class="line">{{ t('legal.document.about.none') }}</p>
     <template v-else>
       <!-- Words that came out of a picture are announced at the top of the page. -->
-      <p v-if="document.file.readable && !document.file.recognition" class="line">{{ document.file.sentence }}</p>
-      <p v-if="document.file.readable && document.values.length === 0" class="line">{{ t('legal.document.values.none') }}</p>
+      <template v-if="wasRead && document.file.readable">
+        <p v-if="!document.file.recognition" class="line">{{ document.file.sentence }}</p>
+        <p v-if="document.values.length === 0" class="line">{{ t('legal.document.values.none') }}</p>
+      </template>
       <p v-for="remark in document.file.remarks" :key="remark" class="line">{{ isolateFigures(remark) }}</p>
       <p v-if="scanned" class="line">{{ scanned }}</p>
       <FactList :facts="facts" />
@@ -67,7 +71,7 @@ const facts = computed(() => {
           :to="{ name: 'legal.document', params: { document: other.id }, query: { entity: document.legal_entity_id } }"
         ><bdi>{{ titleOf(other, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
       </div>
-      <UiButton v-if="mayFile && document.bytes_available && !isShut(document) && document.file.state !== 'waiting'" class="again" size="sm" variant="ghost" :loading="busy" @click="act('readings')">{{ t('legal.document.about.again') }}</UiButton>
+      <UiButton v-if="mayFile && document.bytes_available && !isShut(document) && document.file.state !== 'waiting' && wasRead" class="again" size="sm" variant="ghost" :loading="busy" @click="act('readings')">{{ t('legal.document.about.again') }}</UiButton>
       <RefusalNote :reasons="refusals" />
     </template>
   </PageSection>

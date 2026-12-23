@@ -473,7 +473,6 @@ class _SelectionBar extends StatelessWidget {
             label: Text(strings('quality.filter')),
             style: TextButton.styleFrom(
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
-              visualDensity: VisualDensity.compact,
             ),
           ),
         ),

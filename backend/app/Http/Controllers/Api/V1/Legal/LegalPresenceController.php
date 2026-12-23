@@ -15,6 +15,7 @@ use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
 use App\Domain\Legal\CrossBorder\EstablishmentExposure;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\CrossBorderDetermination;
@@ -36,7 +37,11 @@ final class LegalPresenceController extends Controller
 {
     private const CATALOGUE = LegalCrossingController::CATALOGUE;
 
-    public function __construct(private readonly EstablishmentExposure $exposure, private readonly EntityClock $clock) {}
+    public function __construct(
+        private readonly EstablishmentExposure $exposure,
+        private readonly EntityClock $clock,
+        private readonly ReEvaluation $again,
+    ) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -73,25 +78,21 @@ final class LegalPresenceController extends Controller
             return Refusal::notFound(self::CATALOGUE);
         }
 
-        [$row, $problems] = $records->presence($entity, $data, $request->user(), $replaces);
-
-        return $row === null
-            ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => self::presence($row)], 201);
+        return $this->written($entity, $records->presence($entity, $data, $request->user(), $replaces), $request->user(), 201);
     }
 
     public function confirm(Request $request, LegalEntity $entity, CrossBorderPresence $presence, CrossBorderRecords $records): JsonResponse
     {
         $data = $request->validate(['checked_against' => ['required', 'string', 'max:500']]);
 
-        return $this->after($entity, $presence, static fn (): array => $records->confirm($presence, $data['checked_against'], $request->user()));
+        return $this->after($entity, $presence, static fn (): array => $records->confirm($presence, $data['checked_against'], $request->user()), $request->user());
     }
 
     public function end(Request $request, LegalEntity $entity, CrossBorderPresence $presence, CrossBorderRecords $records): JsonResponse
     {
         $data = $request->validate(['last_day' => ['required', 'date_format:Y-m-d']]);
 
-        return $this->after($entity, $presence, static fn (): array => $records->end($presence, CarbonImmutable::parse($data['last_day']), $request->user()));
+        return $this->after($entity, $presence, static fn (): array => $records->end($presence, CarbonImmutable::parse($data['last_day']), $request->user()), $request->user());
     }
 
     /** Put what is on record in every country to that country's approved rules, and keep the answers. */
@@ -146,17 +147,25 @@ final class LegalPresenceController extends Controller
     }
 
     /** @param  callable(): array{0: CrossBorderPresence|null, 1: list<string>}  $write */
-    private function after(LegalEntity $entity, CrossBorderPresence $presence, callable $write): JsonResponse
+    private function after(LegalEntity $entity, CrossBorderPresence $presence, callable $write, User $by): JsonResponse
     {
-        if ((int) $presence->legal_entity_id !== (int) $entity->id) {
-            return Refusal::notFound(self::CATALOGUE);
+        return (int) $presence->legal_entity_id === (int) $entity->id
+            ? $this->written($entity, $write(), $by)
+            : Refusal::notFound(self::CATALOGUE);
+    }
+
+    /** @param  array{0: CrossBorderPresence|null, 1: list<string>}  $outcome */
+    private function written(LegalEntity $entity, array $outcome, User $by, int $status = 200): JsonResponse
+    {
+        [$row, $problems] = $outcome;
+
+        if ($row === null) {
+            return Refusal::because($problems, self::CATALOGUE);
         }
 
-        [$row, $problems] = $write();
+        $this->again->afterPresence($entity, $row, $by);
 
-        return $row === null
-            ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => self::presence($row)]);
+        return response()->json(['data' => self::presence($row)], $status);
     }
 
     /**

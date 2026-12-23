@@ -16,6 +16,7 @@ use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\Audit\WhatWasCompared;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Reporting\Definition\ReportCatalogue;
@@ -206,8 +207,9 @@ class LegalAuditController extends Controller
 
         $asked = $request->validate(['period' => ['nullable', 'string', 'max:32']])['period'] ?? null;
         $withheld = self::whyFiguresAreWithheld($request->user(), $run);
-        $limitsWithheld = self::whyLimitsAreWithheld($request->user(), $run);
-        $compared = new WhatWasCompared($run, showsLimits: $limitsWithheld === null, showsTaxes: $withheld === null);
+        $salesWithheld = self::whyLimitsAreWithheld($request->user(), $run);
+        $registrationsWithheld = self::whyRegistrationsAreWithheld($request->user(), $run);
+        $compared = self::comparedFor($request->user(), $run);
 
         $periods = LegalAuditPeriod::query()
             ->where('legal_audit_run_id', $run->id)
@@ -225,7 +227,9 @@ class LegalAuditController extends Controller
             ->with(['remediationRequests' => static fn ($rows) => $rows->with(RemediationRequestResource::RELATIONS)->orderByDesc('id')])
             ->orderBy('id')
             ->get();
-        [$findings, $kept] = $findings->partition($compared->shows(...));
+        [$findings, $kept] = $findings->partition(
+            static fn (LegalAuditFinding $finding): bool => $compared->shows($finding, $periods->firstWhere('id', $finding->legal_audit_period_id)),
+        );
 
         $versions = LegalRuleVersion::query()
             ->with('rule')
@@ -282,7 +286,8 @@ class LegalAuditController extends Controller
                 // What this reader was not shown, named with what would show it.
                 'withheld' => [
                     ...($withheld === null ? [] : [['what' => 'finding_figures', ...$withheld]]),
-                    ...($periods->contains($compared->keepsLimitsBack(...)) ? [['what' => 'registration_limits', ...$limitsWithheld]] : []),
+                    ...($periods->contains($compared->keepsLimitsBack(...)) ? [['what' => 'registration_limits', ...$salesWithheld]] : []),
+                    ...($periods->contains($compared->keepsRegistrationsBack(...)) ? [['what' => 'tax_registrations', ...$registrationsWithheld]] : []),
                 ],
             ]),
             'meta' => $this->meta($request, $entity),
@@ -298,7 +303,8 @@ class LegalAuditController extends Controller
      */
     public function requestRemediation(Request $request, LegalEntity $entity, LegalAuditFinding $finding): JsonResponse
     {
-        if ((int) $finding->legal_entity_id !== (int) $entity->id) {
+        // One that its page does not show is not there to be asked about either.
+        if ((int) $finding->legal_entity_id !== (int) $entity->id || ! self::comparedFor($request->user(), $finding->run)->shows($finding, $finding->period)) {
             return response()->json(['message' => __('legal.audit_finding_not_found')], 404);
         }
 
@@ -506,6 +512,33 @@ class LegalAuditController extends Controller
 
         return $unread === null ? null : [
             'needs' => 'every_company_of_the_entity', 'reason' => (string) $unread->detail, 'reason_ar' => (string) $unread->detailAr,
+        ];
+    }
+
+    /** What a sweep was compared by, with what this reader may not see left out. */
+    private static function comparedFor(User $reader, LegalAuditRun $run): WhatWasCompared
+    {
+        return new WhatWasCompared(
+            $run,
+            showsSales: self::whyLimitsAreWithheld($reader, $run) === null,
+            showsRegistrations: self::whyRegistrationsAreWithheld($reader, $run) === null,
+            showsTaxes: self::whyFiguresAreWithheld($reader, $run) === null,
+        );
+    }
+
+    /**
+     * Why this reader is not told whether the company registered and when, or null where they are.
+     *
+     * @return array{needs: string, reason: string, reason_ar: string}|null
+     */
+    private static function whyRegistrationsAreWithheld(User $reader, LegalAuditRun $run): ?array
+    {
+        $why = RegistrationDisclosure::visibleTo($reader)->why((int) $run->legal_entity_id);
+
+        return $why === null ? null : [
+            'needs' => Permissions::TAX_VIEW_REGISTRATIONS,
+            'reason' => __('legal_audit.registrations_are_kept_back', [], 'en').' '.$why['en'],
+            'reason_ar' => __('legal_audit.registrations_are_kept_back', [], 'ar').' '.$why['ar'],
         ];
     }
 

@@ -28,7 +28,9 @@ const needs = computed(() => store.part(props.part)?.needs ?? []);
 function opened(event) {
     if (!event.target.open || asked.value) return;
     asked.value = true;
-    store.ensure();
+    // What was missing may have come since: an entry was typed, a rule was approved.
+    if (needs.value.some((need) => need.standing.code === 'missing')) store.load();
+    else store.ensure();
 }
 </script>
 

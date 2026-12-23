@@ -104,7 +104,7 @@ final class CustomerInactivity implements Detector
                 'en' => 'Their last order was '.$customer['last_order'].'. Across '
                     .$customer['orders'].' orders they have averaged one every '.$usual.' days.',
                 'ar' => 'آخر طلب لهم في '.Figures::inline($customer['last_order']).'. وعلى مدى '
-                    .Figures::inline((string) $customer['orders']).' طلبات بلغ معدّلهم طلباً كل '
+                    .Figures::inline((string) $customer['orders']).((int) $customer['orders'] <= 10 ? ' طلبات' : ' طلباً').' بلغ معدّلهم طلباً كل '
                     .Figures::inline((string) $usual).' يوماً.',
             ],
             figures: [
