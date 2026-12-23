@@ -38,12 +38,13 @@ const PARTS = {
 
 const { t, locale } = useI18n();
 const route = useRoute();
+const auth = useAuthStore();
 const filters = useFilterStore();
 /** Who opens a company is for the people who may change it. The server asks for either as well. */
-const mayGiveAccess = computed(() => useAuthStore().canAny(['legal.manage_entities', 'legal.manage_advisors']));
-const mayEngage = computed(() => useAuthStore().can('legal.manage_advisors'));
+const mayGiveAccess = computed(() => auth.canAny(['legal.manage_entities', 'legal.manage_advisors']));
+const mayEngage = computed(() => auth.can('legal.manage_advisors'));
 /** A file joins the company's papers, so bringing one in takes that permission besides what its rows take. */
-const mayBringIn = computed(() => useAuthStore().can('legal.manage_documents') && useAuthStore().canAny(['legal.manage_entities', 'legal.manage_obligations']));
+const mayBringIn = computed(() => auth.can('legal.manage_documents') && auth.canAny(['legal.manage_entities', 'legal.manage_obligations']));
 const named = useRecordId('entity');
 const entityId = computed(() => Number(named.value));
 const { company, dialog, held } = provideEntityRecord(entityId);
@@ -69,6 +70,7 @@ const says = computed(() => (company.value === null ? null : [
       <StatusChip v-if="company.kind !== 'planned' && company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
       <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />
       <span class="company__links">
+        <router-link v-if="!auth.isFromOutside && company.kind !== 'planned'" :to="{ name: 'legal.entity-day', params: { entity: company.id } }">{{ t('legal.onADay.link') }}</router-link>
         <router-link v-if="mayBringIn" :to="{ name: 'legal.entity-file', params: { entity: company.id } }">{{ t('legal.fromFile.title') }}</router-link>
         <router-link v-if="mayGiveAccess" :to="{ name: 'legal.entity-access', params: { entity: company.id } }">{{ t('legal.access.link') }}</router-link>
         <template v-if="mayEngage">

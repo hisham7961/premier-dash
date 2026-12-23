@@ -1339,12 +1339,14 @@ export const entityRecord = {
     place: (id, signal) => api.get(`/legal/jurisdictions/${id}`, { signal }),
     papers: (entity, params, signal) => api.get(recordOf(entity, '/documents'), { params, signal }),
 
-    twin: (entity, signal) => api.get(recordOf(entity, '/twin'), { signal }),
+    twin: (entity, signal, params = {}) => api.get(recordOf(entity, '/twin'), { params, signal }),
+    /** What was written in its record, the latest first: what each particular says now and said before. */
+    changes: (entity, params, signal) => api.get(recordOf(entity, '/changes'), { params, signal }),
     timeline: (entity, params, signal) => api.get(recordOf(entity, '/timeline'), { params, signal }),
     calendar: (entity, params, signal) => api.get(recordOf(entity, '/calendar'), { params, signal }),
     footprint: (entity, signal) => api.get(recordOf(entity, '/footprint'), { signal }),
     ownership: (entity, params, signal) => api.get(recordOf(entity, '/ownership'), { params, signal }),
-    capital: (entity, signal) => api.get(recordOf(entity, '/capital'), { signal }),
+    capital: (entity, signal, params = {}) => api.get(recordOf(entity, '/capital'), { params, signal }),
     authorities: (entity, params, signal) => api.get(recordOf(entity, '/authorities'), { params, signal }),
     successions: (entity, signal) => api.get(recordOf(entity, '/successions'), { signal }),
     lifecycle: (entity, signal) => api.get(recordOf(entity, '/lifecycle'), { signal }),
