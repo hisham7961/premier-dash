@@ -168,6 +168,7 @@ final _words = {
   ':register': [for (final one in TaxRegister.values) one.name],
   ':module': ['licences_permits'],
   ':check': ['unusual_amounts'],
+  ':day?': ['', '2026-03-31'],
   ':holds?': ['', 'facts', 'evidence', 'duties'],
   ':step?': ['', 'ownership'],
 };

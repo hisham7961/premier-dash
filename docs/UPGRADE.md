@@ -165,6 +165,11 @@ then the old containers may already have been replaced. That is why section 2 ru
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
   qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
   say so.
+- **Duties that were marked as met.** Entering evidence used to be enough for that. From this release on
+  somebody has to accept the evidence first, so such a duty is under review after the upgrade and says
+  what it waits for. Its evidence, its owner and its history stay, and accepting the evidence on the page
+  of the duty makes it met again. `premier:upgrade` says how many there are. One that was closed stays
+  as it was closed.
 - **Duties of periods that are over.** Where rules are in force, each company is looked back at once, over
   24 months unless `LEGAL_LOOK_BACK_MONTHS` says another number. What the law of then asked for and nobody
   recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was
