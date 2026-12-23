@@ -42,7 +42,7 @@ final class LegalTransferPricingController extends Controller
         ]);
 
         $rows = TransferPricingWorkpaper::query()->where('legal_entity_id', $entity->id)
-            ->with(['party', 'arrangement'])
+            ->with(['party', 'arrangement.party'])
             ->when(($data['party'] ?? null) !== null, static fn ($q) => $q->where('related_party_id', (int) $data['party']))
             ->when(($data['category'] ?? null) !== null, static fn ($q) => $q->where('category', $data['category']))
             // A paper about any part of the period asked for.
@@ -144,7 +144,7 @@ final class LegalTransferPricingController extends Controller
             return Refusal::because(['a_file_of_several_companies_needs_combined_reporting'], self::CATALOGUE);
         }
 
-        $paper = json_decode((string) json_encode($this->view->one($entity, $workpaper->load(['party', 'arrangement']), $reader)), true);
+        $paper = json_decode((string) json_encode($this->view->one($entity, $workpaper->load(['party', 'arrangement.party']), $reader)), true);
         $now = CarbonImmutable::now(BusinessTime::zone());
 
         $export = $runner->runView(
@@ -210,7 +210,7 @@ final class LegalTransferPricingController extends Controller
         $open = OpenApprovals::for(TransferPricingWorkpaper::class, (int) $row->id);
 
         return response()->json([
-            'data' => [...$this->view->one($entity, $row->load(['party', 'arrangement']), $request->user()), 'approval_id' => $open['id'] ?? $row->approval_id, 'approval' => $open],
+            'data' => [...$this->view->one($entity, $row->load(['party', 'arrangement.party']), $request->user()), 'approval_id' => $open['id'] ?? $row->approval_id, 'approval' => $open],
             'meta' => self::note(),
         ], $status);
     }

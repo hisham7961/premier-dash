@@ -270,6 +270,14 @@ final class TransferPricingWorkpaperTest extends TestCase
         self::assertStringNotContainsString('Synthetic Sister', $masked);
         self::assertStringContainsString('Withheld', $masked);
 
+        // Whoever named an agreement often named the other side in it, so a file about one keeps that back too.
+        $loan = $this->agree('loan', ['title' => 'Loan from Synthetic Sister']);
+        $about = (int) $this->ask($this->both, 'POST', $this->papers(), [
+            'intercompany_arrangement_id' => $loan, 'period_from' => '2026-01-01', 'period_to' => '2026-12-31', ...self::ARGUMENT,
+        ])->assertCreated()->json('data.id');
+        self::assertStringContainsString('Loan from Synthetic Sister', $this->exported($exporter([]), $about));
+        self::assertStringNotContainsString('Synthetic Sister', $this->exported($exporter([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]), $about));
+
         $this->ask($exporter([]), 'POST', $this->papers("{$paper}/export"), ['format' => 'xlsx'])->assertCreated()->assertJsonPath('data.status', 'completed');
 
         // The record of the export names the paper and none of its content.
