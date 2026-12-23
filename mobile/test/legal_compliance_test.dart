@@ -175,6 +175,8 @@ final _workflows = {
         {
           'id': 1,
           'state': 'running',
+          'state_label': 'Under way',
+          'state_label_ar': 'جارٍ',
           'started_on': '2026-12-01',
           'about': _duty,
           'done': 1,
@@ -182,6 +184,7 @@ final _workflows = {
           'now': {
             'title': 'Ask for the renewals',
             'title_ar': 'طلب التجديد',
+            'owner': 'Example Reviewer',
             'due_on': '2027-01-05',
             'overdue': false,
           },
@@ -1065,6 +1068,7 @@ void main() {
               {..._duty, 'rule_title': 'Quarterly return', 'rule_title_ar': 'الإقرار الربعي'},
             ],
           },
+          '$of/compliance-records': {'data': <Json>[]},
           'POST $of/compliance-workflows/2/runs': _runAnswer,
         }),
       );

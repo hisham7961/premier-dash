@@ -343,6 +343,20 @@ String entryName(Strings strings, Json kind, Json record) {
   return summary.isEmpty ? kept(said(strings, record)) : summary;
 }
 
+/// An entry among others to choose from: its title, its own number, the day of something that
+/// happened, and what kind it is where the title does not say so.
+String entryChoice(Strings strings, Formats formats, Json record) {
+  final (name, kind) = (said(strings, record), said(strings, record, 'kind_label'));
+  final day = record['occurred_at'] ?? record['known_at'];
+  final words = together(strings, [
+    name,
+    record['reference'],
+    if (day != null) formats.date('$day'),
+  ]);
+
+  return name == kind ? words : '$words ($kind)';
+}
+
 /// An entry's own number for itself, after what its register calls it: `Permit number TL-7`.
 String? referenceOf(Strings strings, Json kind, Json record) {
   final reference = record['reference'];
