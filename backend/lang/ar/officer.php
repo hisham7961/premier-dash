@@ -334,6 +334,8 @@ return [
         'ReevaluateLegalEntity' => 'إعادة حساب الواجبات وفق قاعدة جديدة',
         'RenewLicences' => 'متابعة التراخيص التي توشك على الانتهاء',
         'RunBooksAudit' => 'المرور على الدفاتر',
+        'CarryLegalAudit' => 'مراجعة السنوات السابقة',
+        'LookBackAtDuties' => 'إدراج واجبات الفترات السابقة',
         'WatchLegalEntity' => 'متابعة مجدولة لأحد الكيانات',
         'CarryOutwardAct' => 'تنفيذ إجراء خارجي معتمد',
         'RunLegalOfficer' => 'جولة عمل المسؤول القانوني',

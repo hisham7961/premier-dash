@@ -8,6 +8,7 @@ use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Legal\Audit\FindingConfidence;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Quality\Finding;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -130,6 +131,11 @@ final class FindingVocabularyTest extends TestCase
                 if (is_string($line) && str_starts_with((string) $key, 'audit_') && $key !== self::DISCLAIMER) {
                     $found["{$locale} {$key}"][] = $line;
                 }
+            }
+
+            // What the audit of the past says of the duties of a year.
+            foreach (Arr::dot((array) trans('legal_audit', [], $locale)) as $key => $line) {
+                $found["{$locale} legal_audit.{$key}"][] = (string) $line;
             }
         }
 
