@@ -12,6 +12,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\ReportSubjects;
 use App\Domain\Reporting\ExportNames;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
@@ -41,6 +42,7 @@ final class ExportController extends Controller
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly LegalEntityContext $entities,
+        private readonly ReportSubjects $subjects,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -162,7 +164,8 @@ final class ExportController extends Controller
             ], 422);
         }
 
-        if ($this->companies->isEmpty()) {
+        // A legal entity that is not on Odoo has no company, and what is on its own record can be about it.
+        if (! $this->subjects->isAboutAnybody($report->id)) {
             return response()->json([
                 'error' => 'no_companies',
                 'message' => 'You have not been granted access to any company.',
@@ -177,6 +180,9 @@ final class ExportController extends Controller
             // Recorded so the audit row says which companies the file actually covered, not
             // just which report was run.
             'companies' => $this->companies->ids(),
+            // And which legal entities, for a report about those: a worker has to be told, and the file
+            // has to be about the ones that were on the page.
+            'legal_entity_ids' => $this->subjects->entities($report->id),
             // The run options, carried into the audit row as well as into the runner, so the
             // record says which question the file answered and not only which report it was.
             ...array_intersect_key($data, array_flip(ReportRunRequest::optionNames())),
@@ -451,11 +457,32 @@ final class ExportController extends Controller
          * says a company left their access, the second says the companies are still theirs and
          * putting them in one figure is not.
          */
-        if (max(count($covered), count($about)) > 1 && ! ExportContents::isOfAGroup($export) && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
+        if ($this->tookAGroupView($export, $user, $covered, $about) && ! ExportContents::isOfAGroup($export) && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
             return 'combined_not_permitted';
         }
 
         return ExportContents::readableBy($export, $user) ? null : 'not_permitted';
+    }
+
+    /**
+     * Whether what is in the file is more than its reader sees without asking for several at once.
+     *
+     * The registers are about every legal entity in view, and one that no company can be chosen for is
+     * always in view. Somebody let into two such entities by name was given their file and then told that
+     * a permission they never had was gone.
+     *
+     * @param  list<int>  $covered
+     * @param  list<int>  $about
+     */
+    private function tookAGroupView(ReportExport $export, User $user, array $covered, array $about): bool
+    {
+        if (count($covered) > 1) {
+            return true;
+        }
+
+        return $this->subjects->isOfTheLegalRecord((string) $export->report_key)
+            ? LegalEntityContext::isAGroupFor($user, $about, $covered)
+            : count($about) > 1;
     }
 
     /**
