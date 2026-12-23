@@ -24,7 +24,7 @@ use Illuminate\Support\Collection;
  * happened. Only what this person would have been told is named: an alert they may not receive, or have
  * switched off, is not waiting for them.
  */
-final readonly class WaitingNotices
+final readonly class WaitingAlertsView
 {
     public function __construct(private RuleResolver $rules) {}
 

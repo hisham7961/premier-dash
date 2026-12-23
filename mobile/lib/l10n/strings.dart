@@ -1843,8 +1843,10 @@ const Map<String, String> _en = {
   'legal.document.found': 'Documents found',
   'legal.document.notScanned': '{n} of these files have not been scanned for malware.',
   'legal.document.notScannedOne': '{n} of these files has not been scanned for malware.',
-  'legal.document.scanWaits': '{n} of these files are waiting for the malware scan and cannot be opened yet.',
-  'legal.document.scanWaitsOne': '{n} of these files is waiting for the malware scan and cannot be opened yet.',
+  'legal.document.scanWaits':
+      '{n} of these files are waiting for the malware scan and cannot be opened yet.',
+  'legal.document.scanWaitsOne':
+      '{n} of these files is waiting for the malware scan and cannot be opened yet.',
   'legal.document.view.current': 'In use',
   'legal.document.view.to_check': 'To check',
   'legal.document.view.lapsing': 'Ending within {n} days',
@@ -3368,8 +3370,10 @@ const Map<String, String> _en = {
   'legal.portal.papers.given': 'Given to you on {date}',
   'legal.portal.papers.noFile': 'Its file is no longer kept here',
   'legal.portal.papers.noCopies': 'Your engagement does not let you take a copy',
-  'legal.portal.papers.shut.waiting': 'Its file is waiting for the malware scan and cannot be opened yet',
-  'legal.portal.papers.shut.quarantined': 'Its file was set aside by a malware scan and opens for nobody',
+  'legal.portal.papers.shut.waiting':
+      'Its file is waiting for the malware scan and cannot be opened yet',
+  'legal.portal.papers.shut.quarantined':
+      'Its file was set aside by a malware scan and opens for nobody',
   'legal.portal.papers.take': 'Download',
   'legal.portal.review.one': 'Question to you',
   'legal.portal.review.notFound': 'This question is not among yours',
@@ -14477,8 +14481,10 @@ const Map<String, String> _ar = {
   'legal.document.notScannedTwo': 'ملفان من هذه الملفات لم يُفحصا بحثاً عن برمجيات خبيثة.',
   'legal.document.notScannedFew': '{n} من هذه الملفات لم تُفحص بحثاً عن برمجيات خبيثة.',
   'legal.document.scanWaits': '{n} من هذه الملفات تنتظر فحص البرمجيات الخبيثة ولا تُفتح بعد.',
-  'legal.document.scanWaitsOne': 'ملف واحد من هذه الملفات ينتظر فحص البرمجيات الخبيثة ولا يُفتح بعد.',
-  'legal.document.scanWaitsTwo': 'ملفان من هذه الملفات ينتظران فحص البرمجيات الخبيثة ولا يُفتحان بعد.',
+  'legal.document.scanWaitsOne':
+      'ملف واحد من هذه الملفات ينتظر فحص البرمجيات الخبيثة ولا يُفتح بعد.',
+  'legal.document.scanWaitsTwo':
+      'ملفان من هذه الملفات ينتظران فحص البرمجيات الخبيثة ولا يُفتحان بعد.',
   'legal.document.scanWaitsFew': '{n} من هذه الملفات تنتظر فحص البرمجيات الخبيثة ولا تُفتح بعد.',
   'legal.document.view.current': 'قيد الاستعمال',
   'legal.document.view.to_check': 'بانتظار المراجعة',
@@ -15186,7 +15192,8 @@ const Map<String, String> _ar = {
   'legal.letter.unread':
       'الرسالة محفوظة لكن تعذّرت قراءة نصها. اقرأها بنفسك، وحدّد ما تطلبه وموعد الرد.',
   'legal.letter.removed': 'أُزيل مستندها بانتهاء مدة حفظه، وبقي ما دُوِّن عن الرسالة.',
-  'legal.letter.waiting': 'الرسالة محفوظة، ولم يُقرأ ملفها بعد. إن كان الأمر لا ينتظر فدوِّن بنفسك ما تطلبه وموعده.',
+  'legal.letter.waiting':
+      'الرسالة محفوظة، ولم يُقرأ ملفها بعد. إن كان الأمر لا ينتظر فدوِّن بنفسك ما تطلبه وموعده.',
   'legal.letter.commands':
       'كُتب بعض نصها على هيئة أوامر لمساعد آلي. تُعرض كجزء من الرسالة ولا يُنفَّذ أي منها.',
   'legal.letter.openOne': 'فتح الرسالة',

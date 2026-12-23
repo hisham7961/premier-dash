@@ -19,6 +19,7 @@ use App\Domain\Legal\Modules\Records\RecordFindings;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
+use App\Domain\Legal\Modules\Records\RegisterCounts;
 use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkAbout;
@@ -156,24 +157,13 @@ class ComplianceRegisterController extends Controller
             ->paginate((int) ($data['per_page'] ?? 50));
 
         $clock = new EntityClock;
+        $counts = new RegisterCounts($registers, $scope, (bool) $place, (bool) $activity);
         [$today, $counted] = [[], []];
 
         foreach ($companies as $company) {
             $id = (int) $company->id;
             $today[$id] = $clock->today($company);
-            $its = static fn (): Builder => (clone $scope)->where('legal_entity_id', $id);
-            $whole = static fn (): Builder => (clone $registers)->where('legal_entity_id', $id);
-            $counted[$id] = [
-                'live' => $its()->live()->count(),
-                'ended' => $its()->whereNotIn('status', Words::LIVE)->count(),
-                'expired' => $its()->live()->whereDate('ends_on', '<', $today[$id]->toDateString())->count(),
-                // Left out by a country or an activity because nobody wrote one on them, and so not ruled out by it.
-                'names_no_place' => $place === null ? 0 : $whole()->live()->whereNull('jurisdiction_id')->count(),
-                'names_no_activity' => $activity === null ? 0 : $whole()->live()->whereNull('activity_code')->count(),
-                // By register, whatever became of the entry and wherever it is: which of them hold anything.
-                'on_file' => (object) $whole()->toBase()
-                    ->groupBy('kind')->selectRaw('kind, count(*) as n')->pluck('n', 'kind')->map(static fn (mixed $n): int => (int) $n)->all(),
-            ];
+            $counted[$id] = $counts->of($id, $today[$id]->toDateString());
         }
 
         $unread = $this->readings->waitingIn(array_filter(

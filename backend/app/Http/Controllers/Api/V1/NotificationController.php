@@ -13,7 +13,7 @@ use App\Domain\Notifications\NoticeEscalation;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Controller;
 use App\Http\Support\NoticeRows;
-use App\Http\Support\WaitingNotices;
+use App\Http\Support\WaitingAlertsView;
 use App\Models\LegalObligationEscalation;
 use App\Models\Notification;
 use App\Models\User;
@@ -38,7 +38,7 @@ final class NotificationController extends Controller
         private readonly AuditLogger $audit,
         private readonly LegalEntityContext $entities,
         private readonly ObligationDesk $desk,
-        private readonly WaitingNotices $waiting,
+        private readonly WaitingAlertsView $waiting,
     ) {}
 
     public function index(Request $request): JsonResponse

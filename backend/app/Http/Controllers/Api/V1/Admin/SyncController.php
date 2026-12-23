@@ -18,7 +18,7 @@ use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\SyncFailure;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ChosenAccount;
-use App\Http\Support\WaitingNotices;
+use App\Http\Support\WaitingAlertsView;
 use App\Jobs\RefreshOdooCapabilities;
 use App\Jobs\RunOdooSyncCycle;
 use App\Jobs\VerifySyncCompleteness;
@@ -812,7 +812,7 @@ final class SyncController extends Controller
 
         return [
             ...FirstReading::of($connection),
-            'waiting_alerts' => WaitingNotices::named(WaitingAlerts::now()->typesFor($companies)),
+            'waiting_alerts' => WaitingAlertsView::named(WaitingAlerts::now()->typesFor($companies)),
         ];
     }
 

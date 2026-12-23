@@ -2029,7 +2029,7 @@
         "/api/v1/admin/odoo/hosts": {
             "get": {
                 "operationId": "adminOdooHosts",
-                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and separately the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API.",
+                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API. Each says where its permission comes from, whether it can be reached now, and which accounts use it.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3181,7 +3181,7 @@
         "/api/v1/admin/reconciliation": {
             "get": {
                 "operationId": "adminReconciliationShow",
-                "summary": "The latest financial reconciliation: the run, how far it got, and one row per measure, company, currency and period with what each side reported and the difference between them. Neither figure is adjusted to meet the other.",
+                "summary": "The latest financial reconciliation of one account: the account, the run, how far it got, why it ended early if it did, and one row per measure, company, currency and period with what each side reported and the difference between them. Neither figure is adjusted to meet the other. `accounts` are the accounts this reader may ask for, each with the companies they may see of it; the rows are of the companies in view.",
                 "tags": [
                     "Administration"
                 ],
@@ -3285,7 +3285,7 @@
         "/api/v1/admin/reconciliation/run": {
             "post": {
                 "operationId": "adminReconciliationRun",
-                "summary": "Queue V3 §31's financial reconciliation: eight measures — sales totals, invoiced revenue, payments, receivables, payables, tax, inventory quantity and inventory value — compared between Odoo and the mirror per company, currency and month. Read-only: Odoo is aggregated with read_group and never written. Bounded and resumable, so an interrupted run continues rather than restarting.",
+                "summary": "Queue V3 §31's financial reconciliation: eight measures — sales totals, invoiced revenue, payments, receivables, payables, tax, inventory quantity and inventory value — compared between Odoo and the mirror per company, currency and month. Read-only: Odoo is aggregated with read_group and never written. Bounded and resumable, so an interrupted run continues rather than restarting. Of one account: the one in `connection_id`, or else the one the company in view is kept in. 422 `setup_incomplete` where that account cannot be read, with the reason, and 409 while a comparison or a synchronisation of it is going on.",
                 "tags": [
                     "Administration"
                 ],
@@ -4476,7 +4476,7 @@
         "/api/v1/admin/sync/invoice-lines": {
             "get": {
                 "operationId": "adminSyncInvoiceLines",
-                "summary": "Whether the invoice lines of one account are known well enough to count units: how many are of a known kind, what the last reconciliation of them did, and the one thing that comes next. Asks Odoo nothing.",
+                "summary": "Whether the invoice lines of one account are known well enough to count units: how many are of a known kind, of how many Odoo has not said whether they are a down payment, what the last reconciliation of them did, and the one thing that comes next. Asks Odoo nothing.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -4524,7 +4524,7 @@
         "/api/v1/admin/sync/run": {
             "post": {
                 "operationId": "adminSyncRun",
-                "summary": "Queue a sync run: incremental, or a confirmed full historical import, backfill or reconciliation. 409 while another run holds the connection. A reconciliation that would mark a large part of a table as gone marks nothing until `allow_large_removal` is sent, and `at_most` holds that to the number the refused run named.",
+                "summary": "Queue a sync run of one account: incremental, or a confirmed full historical import, backfill or reconciliation. 422 `setup_incomplete` where a step of the setup is open or the account is switched off: the message names the account and says why, and `blocking` carries the step, the reason in both languages and the route that advances it. 409 while another run holds the connection. A reconciliation that would mark a large part of a table as gone marks nothing until `allow_large_removal` is sent, and `at_most` holds that to the number the refused run named.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -4577,7 +4577,7 @@
         "/api/v1/admin/sync/status": {
             "get": {
                 "operationId": "adminSyncStatus",
-                "summary": "Per-step freshness, recent runs and unresolved errors.",
+                "summary": "The synchronisation of one account: how each dataset stands, recent runs and unresolved errors. `connection.health` is what the last reading met with, and until when the account is left alone after failures. `blocking` is the step of its setup that keeps a synchronisation from starting, or null. `first_reading` says how much has arrived, what does not come and why, and which alerts wait for it. `accounts` are the ones this reader may ask for; where none is named, the first that is being read answers.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -18103,7 +18103,7 @@
         "/api/v1/invoices/{invoice}": {
             "get": {
                 "operationId": "invoicesShow",
-                "summary": "One invoice with its lines.",
+                "summary": "One invoice with its lines. Each line says in counts_as what quantities take it for: goods, a down payment, which they leave out, or a line of which Odoo has not said its kind or whether it is a down payment. A line of unknown kind may be the cost of a sale, which carries the same product and quantity; items_remarks says how many there are, in both languages.",
                 "tags": [
                     "Records"
                 ],
@@ -22227,7 +22227,7 @@
         "/api/v1/legal/compliance-records": {
             "get": {
                 "operationId": "legalAcrossComplianceRecords",
-                "summary": "What is on the compliance registers of several companies, with the filters of the registers of one: `kind`, `module`, `status`, `jurisdiction_id`, `activity_code`, `search`. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. `names_no_place` and `names_no_activity` count the entries a country or an activity left out because nobody wrote one on them.",
+                "summary": "What is on the compliance registers of several companies, with the filters of the registers of one: `kind`, `module`, `status`, `jurisdiction_id`, `activity_code`, `search`. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. For each, `names_no_place` and `names_no_activity` count the entries a country or an activity left out because nobody wrote one on them, and `on_file` how many each register holds. Where `module` is named, `meta.module` and `meta.registers` describe it and what its registers ask for.",
                 "tags": [
                     "Analytics"
                 ],
@@ -67426,7 +67426,7 @@
         "/api/v1/notifications": {
             "get": {
                 "operationId": "notificationsIndex",
-                "summary": "This account's notifications, re-authorised against the companies the reader holds now rather than the ones they held when each was delivered. A notification carries a figure and often a counterparty, so one for a company since withdrawn is absent from the list and from the unread count; one carrying no company is about the installation rather than a business and stays. Delivered notifications are deleted once past their retention window by premier:prune-notifications — unread ones are kept four times as long, because an owner back from leave should still find what happened while they were away.",
+                "summary": "This account's notifications, re-authorised against the companies the reader holds now rather than the ones they held when each was delivered. A notification carries a figure and often a counterparty, so one for a company since withdrawn is absent from the list and from the unread count; one carrying no company is about the installation rather than a business and stays. Delivered notifications are deleted once past their retention window by premier:prune-notifications — unread ones are kept four times as long, because an owner back from leave should still find what happened while they were away. `meta.waiting` names what this reader is not told yet: for each Odoo account that is still being read for the first time, or that gives nothing for an alert to be worked out from, the companies, the alerts, and why, in both languages.",
                 "tags": [
                     "Notifications"
                 ],
@@ -67843,7 +67843,7 @@
         "/api/v1/orders/{order}": {
             "get": {
                 "operationId": "ordersShow",
-                "summary": "One order. Line items need sales.view_order_detail.",
+                "summary": "One order. Line items need sales.view_order_detail. Each line says in counts_as whether quantities count it as goods, leave it out as a down payment, or count it although Odoo has not said whether it is one; items_remarks says how many lines that is true of, in both languages.",
                 "tags": [
                     "Records"
                 ],
