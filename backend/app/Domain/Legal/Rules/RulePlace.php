@@ -68,6 +68,12 @@ final class RulePlace
         return (string) array_key_first($this->above);
     }
 
+    /** @return list<string> this place and everything it lies in, by code, nearest first */
+    public function codes(): array
+    {
+        return array_map(strval(...), array_keys($this->above));
+    }
+
     /** The state it is or lies in, by its code, as the address of a customer could name it. */
     public function state(): ?string
     {

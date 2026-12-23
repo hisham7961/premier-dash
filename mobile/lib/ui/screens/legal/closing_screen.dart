@@ -44,12 +44,12 @@ class _ClosingScreenState extends State<ClosingScreen> {
 
   late final Desk _desk = Desk(auth: widget.auth, filters: widget.filters, entity: const {});
 
-  /// The companies whose books this reader prepares, as the list last said.
-  List<Object?> _theirs = const [];
+  /// What the list last said about whose books this reader prepares.
+  Json _theirs = const {};
 
   Future<Json> _read() async {
     final answer = await _desk.closing.periods();
-    if (mounted) setState(() => _theirs = listOf(mapOf(answer['meta'])['may_open_for']));
+    if (mounted) setState(() => _theirs = mapOf(answer['meta']));
 
     return answer;
   }
@@ -57,7 +57,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final mayOpen = booksToOpen(_desk, _theirs).isNotEmpty;
+    final mayOpen = booksToOpen(strings, _desk, _theirs).isNotEmpty;
 
     return LegalPage(
       module: LegalModule.closing,
@@ -112,16 +112,16 @@ class _PeriodsState extends State<_Periods> with Acts {
   Future<void> open() async {
     Object? made;
     final asked = await act(() async {
-      made = await sheetOf(
-        context,
-        widget.desk.closing.catalogue,
-        (answer) => openPeriodSheet(
-          Strings.of(context),
+      made = await sheetOf(context, widget.desk.closing.catalogue, (answer) {
+        final strings = Strings.of(context);
+
+        return openPeriodSheet(
+          strings,
           widget.desk,
-          booksToOpen(widget.desk, listOf(mapOf(widget.answer['meta'])['may_open_for'])),
+          booksToOpen(strings, widget.desk, mapOf(widget.answer['meta'])),
           mapOf(answer['data']),
-        ),
-      );
+        );
+      });
     });
     if (!mounted) return;
     if (!asked) return sayDone(context, refusals.first);
@@ -143,7 +143,10 @@ class _PeriodsState extends State<_Periods> with Acts {
       for (final row in periods)
         if (row['status'] == 'approved') row,
     ];
-    final several = {for (final row in periods) row['company_id']}.length > 1;
+    final several =
+        {for (final row in periods) row['company_id'] ?? ownBooksOf(row['legal_entity_id'])}
+            .length >
+        1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,7 +227,10 @@ class _PeriodsState extends State<_Periods> with Acts {
           strings('legal.closing.filed'),
           isolated(inLanguage(strings, filing['title'], filing['title_ar']) ?? ''),
         ),
-        Fact(strings('legal.closing.company'), isolated('${next['company']}')),
+        Fact(
+          strings('legal.closing.company'),
+          isolated(inLanguage(strings, next['company'], next['company_ar']) ?? ''),
+        ),
         Fact(strings('legal.closing.drawnFrom'), formats.list(behind)),
       ],
     );
@@ -236,7 +242,7 @@ class _PeriodsState extends State<_Periods> with Acts {
     final waiting = mapOrNull(row['waiting']);
 
     return [
-      if (several) isolated('${row['company']}'),
+      if (several) isolated(inLanguage(strings, row['company'], row['company_ar']) ?? ''),
       if (version > 1)
         strings('legal.closing.versions.one', {'n': isolated(formatsOf(context).count(version))}),
       if (waiting != null) strings('legal.closing.waits.${waiting['stage']}'),

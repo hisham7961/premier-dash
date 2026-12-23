@@ -1448,6 +1448,13 @@ class LegalRepository {
     query: {...view, if (companies.isNotEmpty) 'companies': (companies.toList()..sort())},
   );
 
+  /// The parts of one company's [amount] of the tower, and what each of them rests on.
+  Future<Map<String, dynamic>> amountMadeOf(
+    int entity,
+    String amount, {
+    Map<String, String> view = const {},
+  }) => _api.get('/legal/entities/$entity/amounts/$amount', query: view);
+
   /// The same standing in a few lines, for the legal panel of a dashboard.
   Future<Map<String, dynamic>> controlTowerBrief({required List<int> companies}) =>
       _api.get('/legal/control-tower/brief', query: {'companies': companies});
@@ -1781,6 +1788,13 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> decideMatch(int id, Map<String, dynamic> decision) =>
       _api.patch('$_entity/sanctions-matches/$id', body: decision);
+
+  /// Records the risk of a party somebody confirmed to be on a list, where none is open.
+  Future<Map<String, dynamic>> riskOfMatch(int id, Map<String, dynamic> how) =>
+      _api.post('$_entity/sanctions-matches/$id/risk', body: how);
+
+  Future<Map<String, dynamic>> liftMatch(int id, Map<String, dynamic> why) =>
+      _api.post('$_entity/sanctions-matches/$id/lifting', body: why);
 
   // ─── Controls ───
 

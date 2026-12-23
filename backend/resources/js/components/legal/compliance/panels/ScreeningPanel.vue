@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import DataTable from '../../../DataTable.vue';
+import DecidedLikenesses from './DecidedLikenesses.vue';
 import ExplainNotes from '../../../ExplainNotes.vue';
 import LeadFigure from '../../../LeadFigure.vue';
 import PageSection from '../../../PageSection.vue';
@@ -18,7 +19,7 @@ import { isolateFigures } from '../../../figureText.js';
 import { compliance as api } from '../../../../api/endpoints.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
 import { useI18n } from '../../../../i18n/index.js';
-import { quoted, said, together, toneOf, wordFor } from '../../../../lib/compliance.js';
+import { listCalled, quoted, said, toneOf, wordFor } from '../../../../lib/compliance.js';
 import { matchFields, sanctionsListFields, screeningFields } from '../../../../lib/complianceForms.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../../lib/format.js';
 import { formatPercent } from '../../../../lib/money.js';
@@ -47,10 +48,7 @@ const waiting = computed(() => rows.value.flatMap((run) => run.matches
 /** With nothing compared there is no count to print: a nought would read as "nothing found". */
 const position = computed(() => (meta.value.position?.state === 'unavailable' ? meta.value.position : { state: 'ok', value: String(waiting.value.length) }));
 
-const listNamed = (list) => (list ? together([
-    said(list, locale.value, 'publisher'),
-    list.published_on ? formatDate(list.published_on, locale.value) : t('legal.compliance.screening.undatedList'),
-], locale.value) : '');
+const listNamed = (list) => listCalled(list, { t, locale: locale.value });
 
 const matchColumns = computed(() => [
     { key: 'compared', label: t('legal.compliance.screening.compared'), primary: true },
@@ -90,10 +88,22 @@ const compareOne = () => props.actions.ask({
     done: came,
 });
 const compareAll = () => props.actions.act('screen', () => api.screen(props.entity, { everybody_on_file: true }), came);
+/** What was said the last time these two were compared, for whoever is asked again. */
+const lastTime = ({ before }) => (before ? [
+    t('legal.compliance.screening.lastTime', {
+        decision: quoted(wordFor(meta.value.words.adjudications, before.adjudication, locale.value)),
+        name: quoted(before.decided_by), when: formatDateTime(before.decided_at, locale.value), reason: quoted(before.reason),
+    }),
+    ...(before.marked ? [t('legal.compliance.screening.stillMarked')] : []),
+] : []);
 const decide = (match) => props.actions.ask({
     title: t('legal.compliance.screening.decideTitle'),
-    fields: matchFields(t, meta.value.words),
-    note: t('legal.compliance.screening.decideNote', { name: quoted(match.compared), listed: quoted(match.name_on_list) }),
+    fields: matchFields(t, meta.value.words, { opensRisk: auth.can('legal.manage_obligations') && !match.open_risk_id }),
+    note: [
+        t('legal.compliance.screening.decideNote', { name: quoted(match.compared), listed: quoted(match.name_on_list) }),
+        ...lastTime(match),
+        t('legal.compliance.screening.follows'),
+    ].join(' '),
     save: (values) => api.decideMatch(props.entity, match.id, values),
 });
 const addList = () => props.actions.ask({
@@ -114,6 +124,7 @@ const addList = () => props.actions.ask({
     <LeadFigure :label="t('legal.compliance.screening.waiting')" :metric="position" kind="count">
       <p v-if="meta.position.meta.runs_that_searched_a_dated_list > 0" class="line">{{ isolateFigures(tn('legal.compliance.screening.searched', meta.position.meta.runs_that_searched_a_dated_list, { n: count(meta.position.meta.runs_that_searched_a_dated_list) })) }}</p>
       <p v-if="meta.position.meta.runs_that_reached_no_usable_list > 0" class="line">{{ isolateFigures(tn('legal.compliance.screening.notSearched', meta.position.meta.runs_that_reached_no_usable_list, { n: count(meta.position.meta.runs_that_reached_no_usable_list) })) }}</p>
+      <p v-if="meta.listed > 0" class="line line--listed">{{ isolateFigures(tn('legal.compliance.screening.listed', meta.listed, { n: count(meta.listed) })) }}</p>
       <p class="line">{{ t('legal.compliance.screening.neverClear') }}</p>
       <template v-if="actions.mayWrite.value" #answer>
         <p class="do">
@@ -132,6 +143,8 @@ const addList = () => props.actions.ask({
         <template #cell-decide="{ row }"><UiButton size="sm" @click="decide(row)">{{ t('legal.compliance.screening.decide') }}</UiButton></template>
       </DataTable>
     </PageSection>
+
+    <DecidedLikenesses v-if="meta.decisions?.length > 0" :entity="entity" :actions="actions" :decisions="meta.decisions" :words="meta.words" />
 
     <PageSection :title="t('legal.compliance.screening.history')" framed>
       <DataTable :columns="runColumns" :rows="rows" :empty-text="t('legal.compliance.screening.noRuns')">
@@ -168,6 +181,7 @@ const addList = () => props.actions.ask({
 
 <style scoped>
 .line { margin: 0; }
+.line--listed { font-weight: 600; color: var(--text); }
 .do { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .quiet { font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
 .block { display: block; max-width: 30rem; }

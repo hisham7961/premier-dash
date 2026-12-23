@@ -179,7 +179,6 @@ final readonly class DutiesByHand
             return [[], [], ['no_such_period:period']];
         }
 
-        $place = $rule->pack->jurisdiction()->firstOrFail();
         [$period, $version, $wrong] = $this->lawOf($rule, (int) $place->id, new FilingCycles($entity, $this->rules), $day, $today);
 
         // A period goes by its name or by any day of it, which is what a spreadsheet makes of `2026-12`.

@@ -105,6 +105,7 @@ return [
         'redis:notifications' => 60,  // an alert that waits minutes is a late alert
         'redis:exports' => 180,
         'redis:legal' => 900,         // the nightly evaluation of every entity stands in one line
+        'redis:reading' => 900,       // a long scan is read for minutes, and one stands behind the other
     ],
 
     /*
@@ -300,6 +301,27 @@ return [
         ],
 
         /*
+         * reading — files that are read in the background: photographs and scans, page by page, and
+         * what the malware scan has let through. One at a time and after everybody else, because
+         * text recognition takes a processor for as long as it runs. On the lane above it, two long
+         * scans would hold up every duty and every official page. The programs it starts are counted
+         * by nobody here and may take up to 2 GB beside this worker.
+         */
+        'supervisor-reading' => [
+            'connection' => 'redis',
+            'queue' => ['reading'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 512,
+            'tries' => 1,
+            'timeout' => 960,
+            'nice' => 15,
+        ],
+
+        /*
          * default — everything else: audit writes, mail, housekeeping.
          */
         'supervisor-default' => [
@@ -340,6 +362,7 @@ return [
             'supervisor-notifications' => ['maxProcesses' => 4, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
             'supervisor-exports' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-legal' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
+            'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
         ],
 
@@ -348,6 +371,7 @@ return [
             'supervisor-notifications' => ['maxProcesses' => 2],
             'supervisor-exports' => ['maxProcesses' => 1],
             'supervisor-legal' => ['maxProcesses' => 1],
+            'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 2],
         ],
 
@@ -358,6 +382,7 @@ return [
             'supervisor-notifications' => ['maxProcesses' => 1],
             'supervisor-exports' => ['maxProcesses' => 1],
             'supervisor-legal' => ['maxProcesses' => 1],
+            'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 1],
         ],
     ],

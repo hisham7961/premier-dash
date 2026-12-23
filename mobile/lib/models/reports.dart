@@ -37,6 +37,7 @@ class ReportInfo {
     this.artifactClass,
     this.fileNeeds,
     this.needsPeriod = false,
+    this.aboutLegalEntities = false,
     this.shape = ReportShape.records,
   });
 
@@ -74,6 +75,9 @@ class ReportInfo {
   /// It covers a period, and says nothing until somebody has chosen which.
   final bool needsPeriod;
 
+  /// It is answered from the legal record, so a company that is not on Odoo is in it too.
+  final bool aboutLegalEntities;
+
   /// How its rows are read.
   final ReportShape shape;
 
@@ -106,6 +110,7 @@ class ReportInfo {
     artifactClass: row['artifact_class'] as String?,
     fileNeeds: row['file_needs'],
     needsPeriod: row['needs_period'] == true,
+    aboutLegalEntities: row['about_legal_entities'] == true,
     shape: shapeOf(_columns(row['columns'])),
   );
 }

@@ -230,6 +230,8 @@ return [
         'not_somebody_you_work_with' => 'You can ask the people who engaged you or who asked you for something.',
         'needed_on_has_passed' => 'The day it is needed by has passed.',
         'request_is_settled' => 'This was answered or closed already.',
+        'closing_unknown' => 'Choose one of the periods being closed now. The one you chose is closed already, or its accounts are not open to you.',
+        'closing_is_theirs_to_sign' => 'A closing waits for this answer, and you review or approve that closing. Whoever answers has worked on it, so somebody else answers this.',
         'answer_says_nothing' => 'Write an answer, or attach a document that is in the register.',
         'paper_is_privileged' => 'This document is marked privileged, and the engagement does not open those.',
         'paper_has_no_file' => 'This document has no file to hand over.',

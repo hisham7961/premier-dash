@@ -93,6 +93,7 @@ final class SetCompleteness
         RuleInputs::FROM_SUPPLIED => [self::THE_RECORD_IS_OPEN, self::THE_CALLER_STATES_IT_IS_THE_WHOLE_LIST],
         RuleInputs::FROM_SALE => [],
         RuleInputs::FROM_RECORD => [],
+        RuleInputs::FROM_ENTITY => [],
     ];
 
     public static function exists(string $claim): bool

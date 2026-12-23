@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
-use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Packs\PackDryRuns;
@@ -587,7 +586,7 @@ final class CountryPackRegistry
             // An approval was given for the wording that was tried out. Once that moved, neither the
             // run nor the approval is of this one, and a reader told only of the first would try it
             // out again and be refused a second time.
-            return [null, in_array('dry_run_is_stale', $problems, true) && ! $this->isApprovedAsItStands($version, $approvalId)
+            return [null, in_array('dry_run_is_stale', $problems, true) && $this->wasGivenForOtherRules($version, $approvalId)
                 ? [...$problems, 'digest_mismatch']
                 : $problems];
         }
@@ -657,11 +656,12 @@ final class CountryPackRegistry
         return [$version->fresh(), []];
     }
 
-    private function isApprovedAsItStands(CountryPackVersion $version, int $approvalId): bool
+    /** Of an approval that is there. One that is not was given for nothing. */
+    private function wasGivenForOtherRules(CountryPackVersion $version, int $approvalId): bool
     {
         $digest = Approval::query()->whereKey($approvalId)->value('payload_digest');
 
-        return is_string($digest) && hash_equals($digest, ApprovalDigest::of($this->publicationPayload($version)));
+        return is_string($digest) && ! $this->approvals->covers($digest, $this->publicationPayload($version));
     }
 
     /**

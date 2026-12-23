@@ -786,7 +786,29 @@ List<Question> screeningQuestions(Strings strings, Json words) => [
   Question('subject_label', 'text', strings('legal.compliance.screening.name'), required: true),
 ];
 
-List<Question> matchQuestions(Strings strings, Json words) => [
+/// How bad a confirmed party is and how likely, which a person says and nobody works out.
+List<Question> riskQuestions(Strings strings, Json words, {bool Function(Answers answers)? when}) =>
+    [
+      for (final (key, codes) in [
+        ('severity', words['severities']),
+        ('likelihood', words['likelihoods']),
+      ])
+        Question(
+          key,
+          'choice',
+          strings('legal.officer.suggestions.$key'),
+          help: when == null ? null : strings('legal.compliance.screening.forTheRisk'),
+          required: true,
+          when: when,
+          options: [
+            for (final code in listOf(codes))
+              {'value': '$code', 'label': strings('legal.risk.$key.$code')},
+          ],
+        ),
+    ];
+
+/// [opensRisk]: whoever decides may record risks, and none is open about this party yet.
+List<Question> matchQuestions(Strings strings, Json words, {bool opensRisk = false}) => [
   Question(
     'adjudication',
     'choice',
@@ -797,7 +819,13 @@ List<Question> matchQuestions(Strings strings, Json words) => [
         if (one['value'] != 'pending') one,
     ],
   ),
+  if (opensRisk)
+    ...riskQuestions(strings, words, when: (answers) => answers['adjudication'] == 'confirmed'),
   Question('reason', 'note', strings('legal.compliance.screening.reason'), required: true),
+];
+
+List<Question> liftQuestions(Strings strings) => [
+  Question('reason', 'note', strings('legal.compliance.screening.liftWhy'), required: true),
 ];
 
 // ─── What legal work costs ───

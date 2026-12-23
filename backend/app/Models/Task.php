@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Models\Scopes\TaskScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
@@ -105,6 +106,9 @@ class Task extends Model
     /** What an adviser needs from the business: something done, or a paper or a figure that is missing. */
     public const ADVISER_REQUEST = 'adviser_request';
 
+    /** What the closing of a period is waiting for and somebody of the business has. */
+    public const CLOSING_INFORMATION = 'closing_information';
+
     /** The kinds a subject may hold more than one live task of. */
     public const PLURAL_KINDS = [
         self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
@@ -114,8 +118,8 @@ class Task extends Model
     /**
      * The kinds whose words may name the people a record is about.
      *
-     * Masked on the shared board for a reader without `legal.view_sensitive_parties`, exactly as
-     * the record they belong to masks them.
+     * Kept, wherever work is listed, from whoever may not read those words on the record it is about:
+     * {@see self::kindsWithheldFrom()}.
      */
     public const NAMES_PARTIES = [
         self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION, self::ADVISER_REQUEST,
@@ -123,11 +127,14 @@ class Task extends Model
     ];
 
     /** The kinds that end with a decision on what they are about, and are not ticked off a list. */
-    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW, self::RULE_REVIEW, self::ADVISER_REVIEW, self::ADVISER_REQUEST];
+    public const CLOSES_WITH_ITS_SUBJECT = [
+        self::SOURCE_REVIEW, self::RULE_REVIEW, self::ADVISER_REVIEW, self::ADVISER_REQUEST, self::CLOSING_INFORMATION,
+    ];
 
     /** The kinds the database refuses to leave unassigned. */
     public const MUST_BE_ASSIGNED = [
         self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::REPORT_ACTION, self::PRODUCT_FILE_ACTION,
+        self::CLOSING_INFORMATION,
     ];
 
     /** Somebody asked for what an audit found to be put right in the source system. */
@@ -155,7 +162,7 @@ class Task extends Model
         self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
         self::GUARDRAIL_ESCALATION, self::GUARDRAIL_REMEDIATION,
         self::LIFECYCLE_STAGE, self::OUTWARD_ANSWER, self::ADVISER_REVIEW, self::ADVISER_REQUEST,
-        self::REPORT_ACTION, self::PRODUCT_FILE_ACTION,
+        self::REPORT_ACTION, self::PRODUCT_FILE_ACTION, self::CLOSING_INFORMATION,
     ];
 
     public const SCOPE_GLOBAL = 'global';
@@ -231,6 +238,22 @@ class Task extends Model
     public function completionDocument(): BelongsTo
     {
         return $this->belongsTo(LegalDocument::class, 'completion_document_id');
+    }
+
+    /**
+     * The kinds whose words this reader is not told, though they may see that there is such work.
+     *
+     * Work about a report of harm takes what the report takes. Whoever is cleared to know who owns a
+     * company is not cleared by that to know who was hurt.
+     *
+     * @return list<string>
+     */
+    public static function kindsWithheldFrom(?User $reader): array
+    {
+        return [
+            ...($reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true ? [] : array_values(array_diff(self::NAMES_PARTIES, [self::REPORT_ACTION]))),
+            ...($reader?->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS) === true ? [] : [self::REPORT_ACTION]),
+        ];
     }
 
     /** Work has stopped on this, one way or the other. */
@@ -371,9 +394,9 @@ class Task extends Model
     }
 
     /**
-     * What it is called, in both languages. A changed text goes by the name of its source, and one
-     * that has to be compared by that name and its own; the rest were typed once, in whichever
-     * language that person works in.
+     * What it is called, in both languages. A changed text goes by the name of its source, one that
+     * has to be compared by that name and its own, and what a closing asks for by what was written
+     * there; the rest were typed once, in whichever language that person works in.
      *
      * @return array{en: string, ar: string}
      */
@@ -383,6 +406,7 @@ class Task extends Model
         $name = match (true) {
             $this->kind === self::SOURCE_REVIEW && $about instanceof LegalSourceChange => $about->source?->name_ar,
             $this->kind === self::RULE_REVIEW && $about instanceof LegalSourceVersion && $about->source?->name_ar !== null => $about->source->name_ar.'، '.$about->version_label,
+            $about instanceof ClosingBlocker => $about->subject_ar,
             default => null,
         };
 
@@ -391,6 +415,10 @@ class Task extends Model
 
     /**
      * With what it is about, and what that needs to say its own name.
+     *
+     * What a closing asks for and a product's file are read past the companies being looked at. Work stays
+     * on the list of whoever has it when they turn to another company, and there it still says what it is
+     * and where. Whoever may see the work may open that company: the one is worked out from the other.
      *
      * @param  Builder<Task>  $query
      */
@@ -404,8 +432,18 @@ class Task extends Model
             // A list asks each of them for its day.
             ComplianceRecord::class => ['deadlines'],
             LegalAdviceReview::class => ['engagement'],
-            LegalAdviceRequest::class => ['engagement'],
-            ProductComplianceProfile::class => ['product:id,name', 'jurisdiction:id,name,name_ar'],
+            LegalAdviceRequest::class => [
+                'engagement',
+                'closing' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()->with(['company', 'legalEntity']),
+            ],
+            ProductComplianceProfile::class => [
+                'product' => static fn (BelongsTo $product): BelongsTo => $product->withoutCompanyScope()->select(['id', 'name']),
+                'jurisdiction:id,name,name_ar',
+            ],
+        ])->constrain([
+            ClosingBlocker::class => static fn (Builder $asked): Builder => $asked->withoutCompanyScope()
+                ->with(['period' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()->with(['company', 'legalEntity'])]),
+            ProductComplianceProfile::class => static fn (Builder $file): Builder => $file->withoutCompanyScope(),
         ])]);
     }
 

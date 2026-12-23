@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Filings\FilingApproval;
+use App\Domain\Legal\Filings\FilingConnectors;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\TaxType;
@@ -15,6 +16,7 @@ use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
+use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalObligation;
 use App\Models\LegalTaxonomy;
@@ -311,6 +313,21 @@ trait PreparesFilings
         return $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$filing.'/submissions', [
             'submitted_at' => '2026-12-10T08:30:00+03:00', 'submission_reference' => 'FX-REF-77', ...$with,
         ]);
+    }
+
+    /** Everything a sending needs but the filing: turned on, an address that was confirmed and allowed, and a stand-in for a connection. */
+    private function connected(bool $open = true): TestResponse
+    {
+        config(['premier.legal.external_submission' => $open]);
+        app(FilingConnectors::class)->register('standin', StandInConnector::class);
+        $url = '/api/v1/legal/filing-connections';
+        $this->callAs($this->owner, 'POST', $url, [
+            'authority_id' => $this->authority->id, 'connector' => 'standin', 'url' => 'https://portal.example.com/file', 'environment' => LegalFilingEndpoint::LIVE,
+        ])->assertCreated();
+        $endpoint = (int) LegalFilingEndpoint::query()->where('connector', 'standin')->sole()->id;
+        $this->callAs($this->owner, 'POST', $url.'/'.$endpoint.'/verification', ['verified_from' => 'The authority\'s own developer page'])->assertOk();
+
+        return $this->callAs($this->owner, 'POST', $url.'/'.$endpoint.'/permission')->assertOk();
     }
 
     /** @return array<string, mixed> */

@@ -49,6 +49,7 @@ final class ClosingDeadlines
             ->whereNotNull('due_on')
             ->whereNotNull('period_start')
             ->whereNotNull('period_end')
+            ->exceptToRegister()
             ->with('rule')
             ->orderBy('due_on')
             ->orderBy('id')

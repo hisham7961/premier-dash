@@ -406,7 +406,12 @@ Widget answerRequestSheet(BuildContext page, Desk desk, Json request) {
       {'answer', 'document_id'},
     ],
     asks: (_) => [
-      FormAsk.words('answer', t('words'), lines: 3),
+      FormAsk.words(
+        'answer',
+        t('words'),
+        hint: request['is_for_a_closing'] == true ? t('forClosing') : null,
+        lines: 3,
+      ),
       asking.paper(desk.entityId, name: 'document_id', label: t('paper'), hint: t('paperHint')),
     ],
     send: (body) async {

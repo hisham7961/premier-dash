@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Risk\FinePayments;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskFines;
@@ -17,7 +19,6 @@ use App\Domain\Legal\Risk\RiskMoney;
 use App\Domain\Legal\Tax\FinesOnTaxes;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxType;
-use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalCase;
 use App\Models\LegalCaseRisk;
@@ -75,7 +76,7 @@ final readonly class RiskFineView
                 'pay' => $writes && $isHere && $left?->money()?->isPositive() === true,
                 'loosen' => $writes && $payments->isNotEmpty(),
                 'put_on_its_tax' => $writes && self::onTaxes($reader) && $isHere && $waiting === null && $payments->isEmpty()
-                    && $this->books->companies($risk->legalEntity()->firstOrFail())->isNotEmpty(),
+                    && $this->books->withWhatWasKept($risk->legalEntity()->firstOrFail()) !== [],
             ],
         ];
     }
@@ -136,10 +137,11 @@ final readonly class RiskFineView
         $duty = $risk->obligation()->with(['rule:id,key', 'determinedByVersion:id,outcome', 'dueByVersion:id,outcome'])->first();
         $standing = $this->fines->standing($risk);
         $onTaxes = self::onTaxes($reader);
-        $books = $onTaxes ? $this->books->companies($entity) : new Collection;
+        $books = $onTaxes ? $this->books->withWhatWasKept($entity) : [];
 
         return [
-            'books' => $books->map(static fn (Company $book): array => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code])->values()->all(),
+            // Without a number where they are the entity's own, and then no company is named with the decision.
+            'books' => array_map(EntityBooks::told(...), $books),
             'taxes' => array_map(static fn (string $tax): array => ['key' => $tax, 'label' => TaxDomain::label($tax), 'label_ar' => TaxDomain::labelAr($tax)], TaxDomain::CHARGED),
             'places' => Jurisdiction::query()->whereKey([
                 ...array_filter([$risk->jurisdiction_id, $duty?->jurisdiction_id, $entity->jurisdiction_id]),
@@ -149,14 +151,14 @@ final readonly class RiskFineView
             ])->values()->all(),
             // Where it can be read off the duty this belongs to, nobody has to type it again.
             'starts_with' => [
-                'company_id' => $books->count() === 1 ? (int) $books->first()->id : null,
+                'company_id' => count($books) === 1 ? Book::of($books[0])->companyId : null,
                 'jurisdiction_id' => $risk->jurisdiction_id ?? $duty?->jurisdiction_id ?? $entity->jurisdiction_id,
                 'tax' => self::taxOf($duty),
                 'period_from' => $duty?->period_start?->toDateString(),
                 'period_to' => $duty?->period_end?->toDateString(),
-                'currency' => $risk->penalty_currency ?? $books->first()?->currency_code,
+                'currency' => $risk->penalty_currency ?? ($books === [] ? null : EntityBooks::currencyOf($books[0])),
             ],
-            'penalties' => $books->isEmpty() ? [] : $this->taxes->loose($entity)->load('jurisdiction')->map(self::penalty(...))->values()->all(),
+            'penalties' => $books === [] ? [] : $this->taxes->loose($entity)->load('jurisdiction')->map(self::penalty(...))->values()->all(),
             'payments' => $standing === null || $standing->on_tax_register || ! $disclosure->exposure ? [] : FinePayments::loose($standing)->map(self::payment(...))->values()->all(),
             'may_use_the_tax_registers' => $onTaxes,
         ];
@@ -261,7 +263,7 @@ final readonly class RiskFineView
             'place' => $event->jurisdiction?->name,
             'place_ar' => $event->jurisdiction?->name_ar,
             'period' => ['from' => $event->period_from->toDateString(), 'to' => $event->period_to->toDateString()],
-            'company_id' => (int) $event->company_id,
+            'company_id' => $event->book()->companyId,
         ];
     }
 

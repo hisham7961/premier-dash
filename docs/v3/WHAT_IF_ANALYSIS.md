@@ -145,9 +145,9 @@ every customer, book the difference as profit. So the server **refuses** a `sell
 `discount` assumption that arrives without a `sales_volume` assumption beside it, and the refusal
 says what to send instead:
 
-> A change to selling price needs a sales volume assumption beside it: this module will not suppose
-> that customers buy the same amount at a different price unless somebody says so. Send
-> `sales_volume` with a `change_percent` of 0 if that is what you mean.
+> A change to selling price needs an assumption about the volume of sales beside it. The simulation does
+> not suppose that customers buy the same amount at a different price unless somebody says so. If that is
+> what you mean, add the volume of sales with a change of 0.
 
 Nought is a perfectly good answer. The point is that it is now a *stated* one, published in the
 assumptions the answer carries, rather than a silence the arithmetic filled in.

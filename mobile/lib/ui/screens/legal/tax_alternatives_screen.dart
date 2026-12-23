@@ -50,7 +50,7 @@ class TaxAlternativesScreen extends StatelessWidget {
         desk,
         (book) => [
           AsyncSection<Json>(
-            key: ValueKey(book.id),
+            key: ValueKey(book.key),
             rows: 5,
             panel: true,
             load: () => desk.api.alternatives(desk.about),

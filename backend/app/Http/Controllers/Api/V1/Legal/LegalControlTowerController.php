@@ -8,7 +8,10 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Forecast\LegalCostOutlook;
 use App\Domain\Legal\ControlTower;
+use App\Domain\Legal\Tower\MadeOf;
 use App\Http\Controllers\Controller;
+use App\Http\Support\AmountInWords;
+use App\Models\LegalEntity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -30,16 +33,15 @@ class LegalControlTowerController extends Controller
     public function __construct(
         private readonly ControlTower $tower,
         private readonly LegalCostOutlook $outlook,
+        private readonly AmountInWords $words,
     ) {}
 
     /** Every figure with its state, its reason where there is none, and what it was read from. */
     public function show(Request $request): JsonResponse
     {
-        $only = $request->validate(['jurisdiction_id' => ['sometimes', 'nullable', 'integer', 'min:1']]);
-        $place = isset($only['jurisdiction_id']) ? (int) $only['jurisdiction_id'] : null;
+        $place = self::place($request);
         $reader = $request->user();
-        // Not `can()`: that asks Laravel's gate, which knows none of these permissions by name.
-        $maySeeExposure = $reader?->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE) === true;
+        $maySeeExposure = self::seesExposure($request);
 
         return response()->json([
             'data' => $this->tower->figures(
@@ -64,6 +66,33 @@ class LegalControlTowerController extends Controller
     public function brief(Request $request): JsonResponse
     {
         return response()->json(['data' => $this->tower->inShort($request->user())]);
+    }
+
+    /**
+     * What one amount of one company is made of: each part with the records it rests on, by the names
+     * this reader may see and the page each is read on.
+     */
+    public function behind(Request $request, LegalEntity $entity, string $amount): JsonResponse
+    {
+        abort_unless(isset(MadeOf::AMOUNTS[$amount]), 404);
+
+        return response()->json(['data' => $this->words->of(
+            $this->tower->behind($amount, $entity, self::seesExposure($request), $request->user(), self::place($request)),
+            $request->user(),
+        )]);
+    }
+
+    private static function place(Request $request): ?int
+    {
+        $only = $request->validate(['jurisdiction_id' => ['sometimes', 'nullable', 'integer', 'min:1']]);
+
+        return isset($only['jurisdiction_id']) ? (int) $only['jurisdiction_id'] : null;
+    }
+
+    private static function seesExposure(Request $request): bool
+    {
+        // Not `can()`: that asks Laravel's gate, which knows none of these permissions by name.
+        return $request->user()?->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE) === true;
     }
 
     /** Null where there is no one set of books to project: the tower says which reason applies. */

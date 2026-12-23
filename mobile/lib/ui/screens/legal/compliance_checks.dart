@@ -17,6 +17,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart';
+import 'decided_likenesses.dart';
 
 /// Names of this entity compared with sanctions lists somebody uploaded.
 ///
@@ -62,14 +63,23 @@ class ScreeningPanel extends StatelessWidget {
           if (match['adjudication'] == 'pending') (run, match),
     ];
 
-    String listNamed(Object? list) => list == null
-        ? ''
-        : together(strings, [
-            said(strings, list, 'publisher'),
-            mapOf(list)['published_on'] == null
-                ? strings('legal.compliance.screening.undatedList')
-                : formats.date('${mapOf(list)['published_on']}'),
-          ]);
+    String listNamed(Object? list) => listCalled(strings, formats, list);
+    final decisions = rowsOf(meta['decisions']);
+    final listed = countOf(meta['listed']);
+
+    /// What was said the last time these two were compared, for whoever is asked again.
+    List<String> lastTime(Json match) => switch (mapOrNull(match['before'])) {
+      final before? => [
+        strings('legal.compliance.screening.lastTime', {
+          'decision': kept(wordFor(strings, words['adjudications'], before['adjudication'])),
+          'name': kept(before['decided_by']),
+          'when': formats.dateTime('${before['decided_at']}'),
+          'reason': kept(before['reason']),
+        }),
+        if (before['marked'] == true) strings('legal.compliance.screening.stillMarked'),
+      ],
+      null => const [],
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,6 +122,14 @@ class ScreeningPanel extends StatelessWidget {
               ),
           ],
           scope: [
+            if (listed > 0)
+              ProseText(
+                strings.plural('legal.compliance.screening.listed', listed),
+                style: small?.copyWith(
+                  color: PremierColors.of(context).text,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             if (searched > 0)
               ProseText(
                 strings.plural('legal.compliance.screening.searched', searched),
@@ -144,6 +162,7 @@ class ScreeningPanel extends StatelessWidget {
                       'n': _alike(match['likeness']),
                     }),
                     listNamed(run['list']),
+                    ...lastTime(match),
                   ],
                   children: [
                     if (desk.can('legal.approve_actions'))
@@ -155,11 +174,18 @@ class ScreeningPanel extends StatelessWidget {
                             (context) => desk.ask(
                               context,
                               title: strings('legal.compliance.screening.decideTitle'),
-                              note: strings('legal.compliance.screening.decideNote', {
-                                'name': isolated('${run['subject_label']}'),
-                                'listed': isolated('${match['name_on_list']}'),
-                              }),
-                              questions: matchQuestions(strings, words),
+                              note: [
+                                strings('legal.compliance.screening.decideNote', {
+                                  'name': isolated('${run['subject_label']}'),
+                                  'listed': isolated('${match['name_on_list']}'),
+                                }),
+                                strings('legal.compliance.screening.follows'),
+                              ].join(' '),
+                              questions: matchQuestions(
+                                strings,
+                                words,
+                                opensRisk: desk.mayWrite && match['open_risk_id'] == null,
+                              ),
                               save: (sent) => desk.repository.decideMatch(idOf(match['id']), sent),
                             ),
                           ),
@@ -169,6 +195,7 @@ class ScreeningPanel extends StatelessWidget {
                 ),
             ],
           ),
+        if (decisions.isNotEmpty) DecidedLikenesses(desk, decisions, words),
         FirstFew(
           count: runs.length,
           most: 6,

@@ -21,6 +21,7 @@ import '../../widgets/report_tables.dart';
 import 'act_sheet.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'published_rates.dart' show rateInWords;
 
 /// The taxes a working can be asked for, in the order they are offered.
 const workingKinds = ['vat_return', 'sales_tax', 'corporate_tax', 'withholding_tax'];
@@ -212,15 +213,7 @@ class WorkingBody extends StatelessWidget {
         if (rowsOf(one['rates']) case final rates when rates.isNotEmpty)
           _said(strings, 'converted', {
             'amount': amount(one['amount'], one['currency'], 2),
-            'rate': [
-              for (final rate in rates)
-                _said(strings, 'rateOf', {
-                  'rate': named(plainDecimal(rate['rate'])),
-                  'currency': named(rate['currency']),
-                  'per': named(rate['per']),
-                  'on': isolated(formats.date('${rate['published_on']}')),
-                }),
-            ].join('; '),
+            'rate': [for (final rate in rates) rateInWords(strings, formats, rate)].join('; '),
             'result': amount(one['comes_to'], currency, places),
           }),
     ];

@@ -23,6 +23,7 @@ import 'compliance_paper.dart';
 import 'compliance_pieces.dart';
 import 'compliance_register.dart';
 import 'compliance_workflows.dart' show RunsAbout, beginSteps;
+import 'listed_mark.dart';
 import 'paper_pieces.dart' show QuoteText;
 import 'work_pieces.dart';
 
@@ -165,6 +166,14 @@ class _Stands extends StatelessWidget {
             ProseText(
               sentence,
               style: text.bodyMedium?.copyWith(color: PremierColors.of(context).warning),
+            ),
+          for (final mark in rowsOf(record['listed']))
+            ListedMark(
+              mark,
+              name: '${mark['name']}',
+              entity: desk.entityId,
+              auth: desk.auth,
+              filters: desk.filters,
             ),
           for (final (key, other) in const [
             ('newerVersion', 'superseded_by_id'),

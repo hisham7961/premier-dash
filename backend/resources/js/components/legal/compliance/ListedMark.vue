@@ -1,0 +1,43 @@
+<script setup>
+/*
+ * That somebody confirmed a party to be on a sanctions list, wherever the party's name stands.
+ *
+ * It says who confirmed it, when, and as whom the list names the party. It leads to the risk that is
+ * open about it, and otherwise to the page where names are compared.
+ */
+import StatusChip from '../../StatusChip.vue';
+import { isolateFigures } from '../../figureText.js';
+import { listedAs } from '../../../lib/compliance.js';
+import { useI18n } from '../../../i18n/index.js';
+
+defineProps({
+    /** `listed`, as the server puts it beside a name. */
+    mark: { type: Object, required: true },
+    entity: { type: Number, required: true },
+    /** Whose mark it is, where the entry it stands on names several. */
+    name: { type: String, default: null },
+});
+
+const { t, locale } = useI18n();
+</script>
+
+<template>
+  <div class="listed">
+    <p class="listed__head">
+      <StatusChip tone="danger" :label="t('legal.compliance.listed.is')" />
+      <bdi v-if="name" class="listed__name">{{ name }}</bdi>
+    </p>
+    <p class="listed__as">{{ isolateFigures(listedAs(mark, { t, locale })) }}</p>
+    <router-link v-if="mark.risk_id" class="listed__go" :to="`/legal/risks/${mark.risk_id}?entity=${entity}`">{{ t('legal.compliance.listed.risk') }}</router-link>
+    <router-link v-else class="listed__go" :to="`/legal/controls/sanctions_screening?entity=${entity}`">{{ t('legal.compliance.listed.compared') }}</router-link>
+  </div>
+</template>
+
+<style scoped>
+.listed { display: grid; gap: 4px; margin-block: 10px; max-width: 46rem; font-size: 13.5px; line-height: 1.7; }
+.listed p { margin: 0; }
+.listed__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.listed__name { font-weight: 600; color: var(--text); }
+.listed__as { color: var(--text-muted); }
+.listed__go { width: fit-content; font-weight: 600; color: var(--brand-ink); }
+</style>

@@ -851,14 +851,26 @@ class RunProgress extends StatelessWidget {
 /// Asks the region around it again every few seconds, for as long as something it reports is still
 /// going. What is on screen stays there meanwhile.
 class Following extends StatefulWidget {
-  const Following({super.key, required this.going, required this.child, this.again = askAgain});
+  const Following({
+    super.key,
+    required this.going,
+    required this.child,
+    this.again = askAgain,
+    this.pause = every,
+  });
 
   static const every = Duration(seconds: 4);
+
+  /// For a file that waits its turn to be read or for the malware scan.
+  static const whileAFileWaits = Duration(seconds: 15);
 
   final bool going;
 
   /// Asks for it once more. The page of one record is asked in a way of its own.
   final Future<void> Function(BuildContext context) again;
+
+  /// Between two answers.
+  final Duration pause;
   final Widget child;
 
   @override
@@ -891,7 +903,7 @@ class _FollowingState extends State<Following> {
       _timer?.cancel();
       _timer = null;
     } else {
-      _timer ??= Timer(Following.every, _again);
+      _timer ??= Timer(widget.pause, _again);
     }
   }
 

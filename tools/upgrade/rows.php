@@ -12,6 +12,9 @@ declare(strict_types=1);
  * adds changes nothing. New records are counted and are no fault: an upgrade writes some. A record that is
  * gone or says something else is one, and then this ends with 1 and names the columns. What an upgrade
  * changes on purpose is listed below and said, and is no fault.
+ *
+ * What each record said is kept in the database itself, in a schema of its own beside the platform's, so a
+ * business with millions of them takes no more memory than one with a hundred.
  */
 require __DIR__.'/connect.php';
 
@@ -47,50 +50,51 @@ $sums = static function (string $table, array $of, ?int $upTo) use ($pdo): array
     return $pdo->query("select {$list} from \"{$table}\"".($upTo === null ? '' : " where id <= {$upTo}"))->fetch() ?: [];
 };
 
-$now = [];
-
-foreach ($columns as $table => $of) {
-    $list = implode(', ', array_map(static fn (string $column): string => "\"{$column}\"", $of));
-
-    try {
-        $now[$table] = array_count_values($pdo->query("select md5(row({$list})::text) from \"{$table}\"")->fetchAll(PDO::FETCH_COLUMN));
-    } catch (PDOException) {
-        // The table or one of its columns is gone.
-        $now[$table] = [];
-    }
-}
-
-$held = array_sum(array_map(array_sum(...), $now));
+/** What each record of a table says, as one number for all of it, and how often the same is said. */
+$said = static fn (string $table, array $of): string => sprintf(
+    'select md5(row(%s)::text) as said, count(*) as times from "%s" group by 1',
+    implode(', ', array_map(static fn (string $column): string => "\"{$column}\"", $of)),
+    $table,
+);
 
 if ($before === null) {
     $last = $each = [];
+    $held = 0;
+    $pdo->exec('set client_min_messages to warning; drop schema if exists as_it_was cascade; create schema as_it_was');
 
     foreach ($columns as $table => $of) {
         $numbered = in_array('id', $of, true) && is_int($pdo->query("select max(id) as id from \"{$table}\"")->fetch()['id']);
         $last[$table] = $numbered ? $pdo->query("select max(id) as id from \"{$table}\"")->fetch()['id'] : null;
         $each[$table] = $sums($table, $of, $last[$table]);
+        $pdo->exec("create table as_it_was.\"{$table}\" as {$said($table, $of)}");
+        $held += (int) $pdo->query("select coalesce(sum(times), 0) as held from as_it_was.\"{$table}\"")->fetch()['held'];
     }
 
-    file_put_contents($file, json_encode(['columns' => $columns, 'rows' => $now, 'last' => $last, 'sums' => $each], JSON_THROW_ON_ERROR));
-    printf("   %d tables with %s records written down\n", count($now), number_format($held));
+    file_put_contents($file, json_encode(['columns' => $columns, 'last' => $last, 'sums' => $each], JSON_THROW_ON_ERROR));
+    printf("   %d tables with %s records written down\n", count($columns), number_format($held));
     exit(0);
 }
 
-$lost = $new = [];
+$lost = $new = $away = [];
 
-foreach ($before['rows'] as $table => $rows) {
-    foreach ($rows as $row => $times) {
-        $lost[$table] = ($lost[$table] ?? 0) + max(0, $times - ($now[$table][$row] ?? 0));
+foreach ($columns as $table => $of) {
+    try {
+        $apart = $pdo->query("select coalesce(sum(greatest(coalesce(was.times, 0) - coalesce(now.times, 0), 0)), 0)::bigint as lost,
+                coalesce(sum(greatest(coalesce(now.times, 0) - coalesce(was.times, 0), 0)), 0)::bigint as added
+            from as_it_was.\"{$table}\" was full join ({$said($table, $of)}) now using (said)")->fetch();
+        [$lost[$table], $new[$table]] = [(int) $apart['lost'], (int) $apart['added']];
+    } catch (PDOException) {
+        // The table or one of its columns is gone, and with it whatever stood there.
+        $away[$table] = true;
+        [$lost[$table], $new[$table]] = [(int) $pdo->query("select coalesce(sum(times), 0) as held from as_it_was.\"{$table}\"")->fetch()['held'], 0];
     }
-
-    $new[$table] = array_sum($now[$table]) - array_sum($rows) + ($lost[$table] ?? 0);
 }
 
 $lost = array_filter($lost);
-$said = [];
+$faults = [];
 
 foreach ($lost as $table => $count) {
-    $changed = $now[$table] === [] ? [] : array_keys(array_diff_assoc($sums($table, $columns[$table], $before['last'][$table]), $before['sums'][$table]));
+    $changed = isset($away[$table]) ? [] : array_keys(array_diff_assoc($sums($table, $columns[$table], $before['last'][$table]), $before['sums'][$table]));
 
     if (isset(ON_PURPOSE[$table]) && $changed !== [] && array_diff($changed, ON_PURPOSE[$table][0]) === []) {
         printf("   changed on purpose: %d in %s, %s. Apart from that\n", $count, $table, ON_PURPOSE[$table][1]);
@@ -98,7 +102,7 @@ foreach ($lost as $table => $count) {
         unset($lost[$table]);
     } else {
         $gone = $changed === [] || in_array('id', $changed, true);
-        $said[] = "{$table} {$count} (".($gone ? 'records are gone' : implode(', ', $changed)).')';
+        $faults[] = "{$table} {$count} (".($gone ? 'records are gone' : implode(', ', $changed)).')';
         // One that says something else was counted among the new ones as well.
         $new[$table] -= $gone ? 0 : min($count, $new[$table]);
     }
@@ -113,6 +117,6 @@ if ($new !== []) {
 }
 
 if ($lost !== []) {
-    echo '   gone or changed: ', implode(', ', $said), "\n";
+    echo '   gone or changed: ', implode(', ', $faults), "\n";
     exit(1);
 }

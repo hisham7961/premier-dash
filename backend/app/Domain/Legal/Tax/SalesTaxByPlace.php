@@ -8,7 +8,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RulesInForce;
-use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
 use App\Domain\Support\PeriodName;
 use App\Models\Company;
@@ -362,7 +361,7 @@ final class SalesTaxByPlace
     /** @param  Collection<int, \stdClass>  $sales */
     private static function base(Collection $sales, TaxCurrency $in): Metric
     {
-        $sum = new MoneySum($in->code, CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $in->rates());
 
         foreach ($sales as $row) {
             $sum->add((string) $row->base, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);

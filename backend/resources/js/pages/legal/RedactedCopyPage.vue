@@ -120,6 +120,7 @@ async function make() {
 
       <template v-else>
         <AlertBanner tone="info" icon="i" :title="t('legal.redaction.means')" :body="inLocale(meta.means, 'text', locale)" />
+        <AlertBanner v-if="meta.recognised" :title="t('legal.document.file.recognised')" :body="inLocale(meta.recognised, 'text', locale)" />
         <div class="columns">
           <PageSection :title="t('legal.redaction.words')" :subtitle="howMany">
             <template #actions>

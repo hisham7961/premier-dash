@@ -39,7 +39,7 @@ class LegalTaxPeriodResultController extends LegalTaxLedgerController
 
     public function store(Request $request, LegalEntity $entity): JsonResponse
     {
-        return $this->written($this->results->propose($entity, $this->proposal($request), $request->user()), 201);
+        return $this->written($this->results->propose($entity, $this->proposal($request, $entity), $request->user()), 201);
     }
 
     public function requestApproval(Request $request, LegalTaxPeriodResult $result): JsonResponse
@@ -64,7 +64,7 @@ class LegalTaxPeriodResultController extends LegalTaxLedgerController
 
     public function supersede(Request $request, LegalTaxPeriodResult $result): JsonResponse
     {
-        return $this->written($this->results->supersede($result, $this->revision($request), $request->user()), 201);
+        return $this->written($this->results->supersede($result, $this->revision($request, $result->legalEntity), $request->user()), 201);
     }
 
     public function requestRelease(Request $request, LegalTaxPeriodResult $result): JsonResponse
@@ -87,11 +87,11 @@ class LegalTaxPeriodResultController extends LegalTaxLedgerController
         return TaxType::BEARS_LOSSES;
     }
 
-    protected function claimRules(): array
+    protected function claimRules(LegalEntity $entity): array
     {
         return [
             'result' => $this->figureRules(signed: true),
-            'currency_code' => $this->currencyRules(),
+            'currency_code' => $this->currencyRules($entity),
             'basis' => $this->basisRules(),
             'basis_ar' => $this->basisRules(),
         ];

@@ -8,7 +8,7 @@
 import { computed } from 'vue';
 import { isolateFigures } from '../../figureText.js';
 import { said } from '../../../lib/legalDuty.js';
-import { emptyHanded, findingLine, gapsOf, isOneSentence, isUnfinished } from '../../../lib/legalMonitoring.js';
+import { emptyHanded, findingLine, gapsOf, isOneSentence, isUnfinished, saidOfEach } from '../../../lib/legalMonitoring.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -29,7 +29,10 @@ const gaps = computed(() => (props.look === null ? 0 : gapsOf(props.look).length
   <span v-else class="result">
     <span v-if="isUnfinished(look)" class="result__stopped">{{ said(look.state, locale) }}</span>
     <span v-else-if="look.state.code === 'running'">{{ said(look.state, locale) }}</span>
-    <span v-for="finding in findings" :key="finding.id">{{ isolateFigures(findingLine(finding, words)) }}</span>
+    <template v-for="finding in findings" :key="finding.id">
+      <span>{{ isolateFigures(findingLine(finding, words)) }}</span>
+      <span v-for="one in saidOfEach(finding, locale)" :key="one" class="result--quiet">{{ isolateFigures(one) }}</span>
+    </template>
     <span v-if="isOneSentence(look)" class="result--quiet">{{ isolateFigures(emptyHanded(look, words)) }}</span>
     <span v-if="look.findings_withheld > 0" class="result--quiet">{{ isolateFigures(tn('legal.monitoring.withheld', look.findings_withheld)) }}</span>
     <span v-if="gaps > 0" class="result__gap">{{ isolateFigures(tn('legal.monitoring.couldNotSee', gaps)) }}</span>

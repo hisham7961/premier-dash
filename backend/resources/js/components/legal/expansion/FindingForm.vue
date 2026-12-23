@@ -8,8 +8,10 @@
 import { computed, ref, watch } from 'vue';
 import ActForm from '../ActForm.vue';
 import { expansion as api } from '../../../api/endpoints.js';
+import { useChoices } from '../../../composables/useChoices.js';
 import { useResource } from '../../../composables/useResource.js';
 import { inLanguage, SEVERITY_TONES, today } from '../../../lib/legalRisk.js';
+import { textOnFile } from '../../../lib/legalExpansion.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -19,6 +21,8 @@ const props = defineProps({
     currency: { type: String, required: true },
     /** `{ cell, place }` when an answer on file is being corrected. */
     correcting: { type: Object, default: null },
+    /** The place something new is about, where the form is opened from it. */
+    place: { type: Number, default: null },
     /** Whether this reader sees the amounts already on file. Without them a cost is not theirs to rewrite. */
     seesCosts: { type: Boolean, default: false },
 });
@@ -27,6 +31,7 @@ const emit = defineEmits(['close', 'done']);
 const { t, locale } = useI18n();
 const catalogue = useResource((signal) => api.subjects(signal));
 const choices = useResource((signal) => api.choices(signal));
+const shared = useChoices();
 
 watch(() => props.open, (open) => { if (open) [catalogue, choices].forEach((resource) => resource.load()); }, { immediate: true });
 
@@ -72,8 +77,15 @@ const forms = computed(() => {
 const matters = computed(() => (props.places[0]?.topics ?? []).filter(({ topic }) => topic !== 'penalties').map((one) => ({ value: one.topic, label: words(one, 'label') })));
 const severities = computed(() => Object.keys(SEVERITY_TONES).filter((key) => key !== 'none').map((value) => ({ value, label: t(`legal.risk.severity.${value}`) })));
 
+/** The text the answer on file names. It stays with it, accepted or not, until somebody chooses another. */
+const named = computed(() => {
+    const text = props.correcting?.cell.source;
+
+    return text ? [{ value: text.source_version_id, label: textOnFile(text, locale.value).name }] : [];
+});
+
 const held = computed(() => {
-    if (!props.correcting) return {};
+    if (!props.correcting) return props.place === null ? {} : { place: props.place };
     const { cell, place } = props.correcting;
     const conditions = cell.applicability ?? {};
     const cost = cell.figure?.meta ?? {};
@@ -102,7 +114,8 @@ const held = computed(() => {
         })),
         turnover_threshold: conditions.turnover_threshold ?? '', headcount_threshold: conditions.headcount_threshold ?? '',
         requirements: conditions.requirements ?? [], source_locator: cell.source_locator, provenance: cell.provenance,
-        checked: !cell.needs_expert_verification,
+        checked: !cell.needs_expert_verification, legal_source_version_id: named.value[0]?.value ?? '',
+        assumptions: (cell.assumptions ?? []).map(({ en, ar }) => ({ said: en, said_ar: ar })),
     };
 });
 /** An amount as it was typed: the column it is kept in pads it with noughts. */
@@ -157,7 +170,12 @@ const fields = computed(() => [
     },
     { key: 'zone', type: 'choice', label: t('legal.expansion.form.zone'), hint: t('legal.expansion.form.zoneHint'), options: ['mainland', 'free_zone'].map((value) => ({ value, label: t(`legal.expansion.zone.${value}`) })), placeholder: t('legal.expansion.zone.either') },
     { key: 'entity_form', type: 'text', label: t('legal.expansion.form.entityForm'), ...(forms.value.length > 0 ? { options: forms.value, hint: t('legal.place.form.suggested') } : {}) },
+    {
+        key: 'assumptions', type: 'rows', label: t('legal.expansion.form.assumptions'), hint: t('legal.expansion.form.assumptionsHint'), add: t('legal.expansion.form.addAssumption'),
+        of: [{ key: 'said', type: 'both', label: t('legal.expansion.form.assumption') }],
+    },
     { key: 'source_locator', type: 'text', label: t('legal.expansion.form.where'), hint: t('legal.expansion.form.whereHint'), required: true, wide: true },
+    shared.acceptedText({ label: t('legal.expansion.form.text'), options: named.value, wide: true }),
     { key: 'as_of', type: 'date', label: t('legal.expansion.form.readOn'), start: today(), required: true },
     { key: 'provenance', type: 'choice', label: t('legal.expansion.form.standing'), options: ['observed', 'asserted'].map((value) => ({ value, label: t(`legal.expansion.standing.${value}`) })), required: true },
     { key: 'checked', type: 'yes_no', label: t('legal.expansion.form.checked'), start: 'no', required: true },
@@ -173,7 +191,7 @@ const opened = computed(() => {
     return known.subject ? { ...known, [`outcome_${known.subject}`]: known.outcome ?? '' } : known;
 });
 
-function send({ place, subject, written, checked, items, ...body }) {
+function send({ place, subject, written, checked, items, assumptions, ...body }) {
     const about = props.correcting ? { place: props.correcting.place.id, subject: props.correcting.cell.dimension } : { place, subject };
     const outcome = body[`outcome_${about.subject}`];
 
@@ -181,6 +199,7 @@ function send({ place, subject, written, checked, items, ...body }) {
         ...Object.fromEntries(Object.entries(body).filter(([key]) => !key.startsWith('outcome_'))),
         ...(outcome ? { outcome } : {}),
         ...(items ? { items: items.map(({ amount_currency: currency, ...part }) => ({ ...part, currency })) } : {}),
+        ...(assumptions ? { assumptions: assumptions.map(({ said, said_ar: arabic }) => ({ en: said, ar: arabic })) } : {}),
         needs_expert_verification: checked !== true,
     });
 }

@@ -39,15 +39,10 @@ final class DataQualityCoverageTest extends TestCase
      */
     private const UNEXERCISED = [
         'InvalidCurrencyMappings',
-        'MissingHistoricalPeriods',
         'MissingModels',
         'MissingOptionalFields',
         'MissingRequiredFields',
         'OdooReconciliationDiscrepancies',
-        'SourceSchemaChanges',
-        'StaleRecords',
-        'SyncCompleteness',
-        'UnexpectedLocalRecords',
         'UnresolvedCustomerRelationships',
     ];
 
@@ -316,10 +311,10 @@ final class DataQualityCoverageTest extends TestCase
      * That is worth having and it is also what made the gap invisible. An inverted predicate in a
      * check nothing runs would pass every test in the repository.
      *
-     * `tests/Feature/Quality/DataQualityCenterTest.php` is the suite that does run them, and its
-     * docblock said "Each check is exercised against a mirror seeded to trip exactly that condition
-     * and nothing else" — of twenty-four conditions, thirteen. So the sentence a reader trusted to
-     * mean the conditions were behaviourally covered was true of about half of them.
+     * The tests in `tests/Feature/Quality/` do run them, and `DataQualityCenterTest` said of itself
+     * "Each check is exercised against a mirror seeded to trip exactly that condition and nothing
+     * else" — of twenty-four conditions, thirteen. So the sentence a reader trusted to mean the
+     * conditions were behaviourally covered was true of about half of them.
      *
      * This asserts the split rather than hiding it. `UNEXERCISED` is the honest list, and the
      * assertion fails in both directions:

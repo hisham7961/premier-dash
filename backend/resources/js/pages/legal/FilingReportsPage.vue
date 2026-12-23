@@ -4,7 +4,8 @@
  * one that asks for its own layout.
  *
  * The first are run in the report centre, over these books and this period: this page is the way
- * there and not a second place that answers.
+ * there and not a second place that answers. A company that is not on Odoo has those that are
+ * answered from the legal record, and the statements out of its own entries on its own page.
  */
 import { computed } from 'vue';
 import BookPicker from '../../components/legal/filings/BookPicker.vue';
@@ -12,6 +13,7 @@ import CustomReports from '../../components/legal/filings/CustomReports.vue';
 import FilingsTabs from '../../components/legal/filings/FilingsTabs.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
@@ -27,15 +29,19 @@ import { useI18n } from '../../i18n/index.js';
 const KINDS = ['draft', 'accounting_statement', 'workpaper'];
 
 const { t, locale } = useI18n();
-const { books, book, closed, choose, readInReports } = useEntityBooks();
+const { entityId, books, book, closed, choose, readInReports } = useEntityBooks();
 const { period } = useFilingPeriod();
 
 /** The reports with a layout of their own that a program can read too: what an authority takes. */
 const catalogue = useEntityResource(async (entity, signal) => {
     if (book.value === null) return { data: [] };
-    const { data } = await api.catalogue({ range: 'custom', start: period.value.from, end: period.value.to, companies: [book.value.id] }, signal);
+    const ofItsOwn = book.value.id === null;
+    const { data } = await api.catalogue({ range: 'custom', start: period.value.from, end: period.value.to, companies: ofItsOwn ? undefined : [book.value.id] }, signal);
 
-    return { data: data.flatMap((category) => category.reports).filter(({ formats }) => formats.includes('xml')) };
+    return {
+        data: data.flatMap((category) => category.reports)
+            .filter(({ formats, about_legal_entities: ofEntities }) => formats.includes('xml') && (ofEntities || !ofItsOwn)),
+    };
 }, () => `${book.value?.id} ${period.value.key}`);
 
 const reports = computed(() => catalogue.data.value?.data ?? []);
@@ -67,6 +73,10 @@ const formats = computed(() => formatList([...new Set(reports.value.flatMap((rep
         </PageSection>
         <p v-if="kinds.length > 0" class="note">{{ t('legal.filing.reports.centre', { formats }) }}</p>
         <NothingYet v-else :text="t('legal.filing.reports.none')" />
+        <p v-if="book.id === null" class="note">
+          {{ t('legal.filing.reports.ownStatements') }}
+          <OpenableLink class="go" :to="{ name: 'legal.entity', params: { entity: entityId, part: 'money' } }">{{ t('legal.books.statements.title') }}</OpenableLink>
+        </p>
       </template>
     </ResourceState>
 
@@ -76,4 +86,5 @@ const formats = computed(() => formatList([...new Set(reports.value.flatMap((rep
 
 <style scoped>
 .note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.go { font-weight: 600; color: var(--brand-ink); }
 </style>

@@ -7,8 +7,10 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\KnownAmount;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
@@ -76,12 +78,25 @@ final class ScenarioRecord
         return $this->read[$key] = $now();
     }
 
-    /** A figure from an entity's books over a window, and of one country or state where it is of one. */
-    public function figure(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null, ?string $state = null): Metric
+    /**
+     * A figure from an entity's books over a window, and of one country or state where it is of one.
+     *
+     * @param  LimitCurrency|null  $in  the limit it is for, where its rule says at which exchange rate
+     */
+    public function figure(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null, ?string $state = null, ?LimitCurrency $in = null): Metric
     {
         return self::toMetric($this->remember(
-            implode('|', ['figure', $entity->id, $figure, $window, $asOf->toDateString(), ...array_filter([$country, $state])]),
-            fn (): array => self::fromMetric(self::whole($this->figures->for($entity, $figure, $window, $asOf, $country, $state))),
+            implode('|', ['figure', $entity->id, $figure, $window, $asOf->toDateString(), ...array_filter([$country, $state, $in?->key()])]),
+            fn (): array => self::fromMetric(self::whole($this->figures->for($entity, $figure, $window, $asOf, $country, $state, $in))),
+        ));
+    }
+
+    /** An amount supposed, in the currency of a limit: at the rate its rule names, or at that of this day. */
+    public function broughtIn(Money $amount, LimitCurrency $in, CarbonImmutable $on): Metric
+    {
+        return self::toMetric($this->remember(
+            implode('|', ['brought_in', $amount->toDecimalString(), $amount->currency, $in->key(), $on->toDateString()]),
+            static fn (): array => self::fromMetric($in->broughtIn(Metric::ok($amount), $on)),
         ));
     }
 
@@ -109,13 +124,13 @@ final class ScenarioRecord
      *
      * @return array{buckets: array<string, string>, currency: string|null}
      */
-    public function series(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to, ?string $country = null, ?string $state = null): array
+    public function series(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to, ?string $country = null, ?string $state = null, ?LimitCurrency $in = null): array
     {
         /** @var array{buckets: array<string, string>, currency: string|null} */
         return $this->remember(
-            implode('|', ['series', $entity->id, $figure, $from->toDateString(), $to->toDateString(), ...array_filter([$country, $state])]),
-            function () use ($entity, $figure, $from, $to, $country, $state): array {
-                $series = $this->figures->seriesFor($entity, $figure, $from, $to, $this->figures->importedFromFor($entity), $country, $state);
+            implode('|', ['series', $entity->id, $figure, $from->toDateString(), $to->toDateString(), ...array_filter([$country, $state, $in?->key()])]),
+            function () use ($entity, $figure, $from, $to, $country, $state, $in): array {
+                $series = $this->figures->seriesFor($entity, $figure, $from, $to, $this->figures->importedFromFor($entity), $country, $state, $in);
 
                 return ['buckets' => $series['buckets'], 'currency' => $series['currency']];
             },
@@ -139,13 +154,23 @@ final class ScenarioRecord
 
         $factKey = $spec['fact_key'] ?? null;
 
-        if (is_string($factKey) && LegalFactKey::isSensitive($factKey)) {
+        // Neither is written into a run, which everybody it is shared with may open.
+        if ((is_string($factKey) && LegalFactKey::isSensitive($factKey)) || EntityAttribute::isProtected($spec)) {
             return $now();
         }
 
         // Everything that decides the answer, and none of the wording around it.
-        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'country', 'state', 'period', 'reads', 'unit', 'order_unit']));
+        $asked = array_intersect_key($spec, array_flip([
+            'type', 'source', 'fact_key', 'derived_key', 'entity_key', 'registration', 'where', 'country', 'state', 'period', 'reads', 'unit', 'order_unit',
+        ]));
         ksort($asked);
+
+        // A figure asked for in the currency of a limit is the figure at a rate, and which one is part of it.
+        $in = is_string($spec['derived_key'] ?? null) ? LimitCurrency::of($asking, $asOf) : null;
+
+        if ($in !== null && ($spec['unit'] ?? null) === 'currency:'.$in->code) {
+            $asked['at'] = $in->key();
+        }
 
         $named = static fn (array $asked): string => implode('|', [
             'evidence', $entity->id, $asOf->toDateString(), hash('sha256', (string) json_encode($asked)),

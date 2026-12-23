@@ -311,11 +311,12 @@ class _Tax extends StatelessWidget {
 
   static const _recorded = ['charged', 'collected', 'recoverable', 'paid', 'outstanding'];
 
-  /// Every figure withheld from this reader for one reason: the reason says it once.
+  /// Every figure missing for one reason, which is the reader's role or books that say nothing of tax:
+  /// it is said once.
   static String? _shut(Strings strings, List<Figure> figures) {
     final reasons = {
       for (final Figure(:metric) in figures)
-        metric.reason == 'not_permitted'
+        const ['not_permitted', 'not_said_by_own_entries'].contains(metric.reason)
             ? metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'))
             : null,
     };

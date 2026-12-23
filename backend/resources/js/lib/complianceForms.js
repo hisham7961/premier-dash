@@ -350,10 +350,19 @@ export const screeningFields = (t, words) => [
     { key: 'subject_label', type: 'text', label: t('legal.compliance.screening.name'), required: true },
 ];
 
-export const matchFields = (t, words) => [
-    { key: 'adjudication', type: 'choice', label: t('legal.compliance.screening.decision'), required: true, options: words.adjudications.filter((one) => one.value !== 'pending') },
+/** How bad a confirmed party is and how likely, which a person says and nobody works out. */
+export const riskFields = (t, words) => [['severity', words.severities], ['likelihood', words.likelihoods]].map(([key, values]) => ({
+    key, type: 'choice', label: t(`legal.officer.suggestions.${key}`), required: true, options: values.map((value) => ({ value, label: t(`legal.risk.${key}.${value}`) })),
+}));
+
+/** `opensRisk`: whoever decides may record risks, and none is open about this party yet. */
+export const matchFields = (t, words, { opensRisk = false } = {}) => [
+    { key: 'adjudication', type: 'choice', label: t('legal.compliance.screening.decision'), required: true, wide: true, options: words.adjudications.filter((one) => one.value !== 'pending') },
+    ...(opensRisk ? riskFields(t, words).map((field) => ({ ...field, help: t('legal.compliance.screening.forTheRisk'), when: ({ adjudication }) => adjudication === 'confirmed' })) : []),
     { key: 'reason', type: 'note', label: t('legal.compliance.screening.reason'), required: true },
 ];
+
+export const liftFields = (t) => [{ key: 'reason', type: 'note', label: t('legal.compliance.screening.liftWhy'), required: true }];
 
 export const sanctionsListFields = (t) => [
     { key: 'file', type: 'file', accept: '.csv,.txt', label: t('legal.compliance.screening.file'), help: t('legal.compliance.screening.fileHelp'), required: true },

@@ -63,7 +63,10 @@ final readonly class Taxes implements ExecutiveStep
     {
         $told = new StepTold('tax_position');
 
-        foreach ($at->books as $book) {
+        $own = $at->readsOwnBooks();
+
+        // An entry of an entity's own books says no tax, and the position gives that as the reason.
+        foreach ($own ? [null] : $at->books as $book) {
             $this->position($at, $told, $book);
         }
 
@@ -71,15 +74,17 @@ final readonly class Taxes implements ExecutiveStep
             $this->owed($at, $told, $tax);
         }
 
-        return $at->books->isEmpty() ? $told->withoutBooks($at) : $told;
+        return $at->books->isEmpty() && ! $own ? $told->withoutBooks($at) : $told;
     }
 
-    private function position(StepAt $at, StepTold $told, Company $book): void
+    /** @param  Company|null  $book  null for the books an entity keeps itself */
+    private function position(StepAt $at, StepTold $told, ?Company $book): void
     {
-        $id = (int) $book->id;
+        $id = $book === null ? null : (int) $book->id;
         $disclosure = TaxDisclosure::visibleTo($at->by);
+        $read = fn (): array => $this->position->for($at->entity, $at->from(), $at->to(), $disclosure, $book);
         /** @var array<string, mixed>|null $read */
-        $read = $this->behalf->company($at->by, $id, fn (): array => $this->position->for($at->entity, $at->from(), $at->to(), $disclosure, $book));
+        $read = $id === null ? $read() : $this->behalf->company($at->by, $id, $read);
 
         if ($read === null) {
             $told->doubt('books_not_read');
@@ -91,9 +96,10 @@ final readonly class Taxes implements ExecutiveStep
         $told->restsOn($rules);
         $which = ['tax' => ['en' => TaxDomain::label($read['tax']), 'ar' => TaxDomain::labelAr($read['tax'])]];
         $books = MetricRegistry::version();
+        $kept = $book === null ? 'own_books' : 'books';
 
         foreach (['tax_collected', 'tax_paid', 'tax_net'] as $recorded) {
-            $told->figure($recorded, $read['figures'][$recorded], LegalExecutiveStep::MEASURED, $id, $which, 'books', $books);
+            $told->figure($recorded, $read['figures'][$recorded], LegalExecutiveStep::MEASURED, $id, $which, $kept, $books);
         }
 
         $law = StepTold::ofRules($rules);
@@ -120,7 +126,7 @@ final readonly class Taxes implements ExecutiveStep
     /** @param  array<string, mixed>  $tax */
     private function owed(StepAt $at, StepTold $told, array $tax): void
     {
-        $id = (int) $tax['book_id'];
+        $id = $tax['book_id'];
         $about = $tax['duty_id'] === null ? null : ['kind' => 'legal_obligation', 'id' => (int) $tax['duty_id']];
         $with = [
             'tax' => ['en' => (string) $tax['label'], 'ar' => (string) $tax['label_ar']],

@@ -11,6 +11,7 @@ import { useChoices } from '../../../composables/useChoices.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateRange } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/legalDuty.js';
+import { bookKey, OWN_BOOKS } from '../../../lib/legalEntities.js';
 import { today } from '../../../lib/legalRisk.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -42,13 +43,13 @@ export function useFineActs(dialog) {
             { key: 'jurisdiction_id', type: 'choice', label: word('place'), options: places.map((place) => ({ value: place.id, label: named(place, 'name') })), start: start.jurisdiction_id ?? '', required: true, when: isTax },
             { key: 'period_from', type: 'date', label: word('from'), start: start.period_from ?? '', required: true, when: isTax },
             { key: 'period_to', type: 'date', label: word('to'), start: start.period_to ?? '', required: true, when: isTax },
-            books.length > 1 && { key: 'company_id', type: 'choice', label: word('book'), options: books.map((book) => ({ value: book.id, label: book.name })), start: start.company_id ?? '', required: true, wide: true, when: isTax },
+            books.length > 1 && { key: 'company_id', type: 'choice', label: word('book'), options: books.map((book) => ({ value: bookKey(book.id), label: named(book, 'name') })), start: start.company_id ?? '', required: true, wide: true, when: isTax },
         ].filter(Boolean);
     }
 
     /** The tax a form names, as the server reads it. */
     function withItsTax({ owed_on: on, tax, jurisdiction_id: place, period_from: from, period_to: to, company_id: book, ...body }, { books }) {
-        return tax === undefined ? body : { ...body, tax: { tax, jurisdiction_id: place, period_from: from, period_to: to, company_id: book ?? books[0].id } };
+        return tax === undefined ? body : { ...body, tax: { tax, jurisdiction_id: place, period_from: from, period_to: to, company_id: book === OWN_BOOKS ? null : book ?? books[0].id } };
     }
 
     return {

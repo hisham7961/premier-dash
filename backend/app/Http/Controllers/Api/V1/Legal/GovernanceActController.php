@@ -6,12 +6,14 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Governance\AuthorityRegister;
+use App\Domain\Legal\Governance\Dividend;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Governance\Meeting;
 use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\RegisteredAmendments;
 use App\Http\Controllers\Controller;
+use App\Http\Support\DividendInWords;
 use App\Http\Support\EntityActs;
 use App\Http\Support\Refusal;
 use App\Http\Support\Words;
@@ -53,6 +55,7 @@ final class GovernanceActController extends Controller
         private readonly GovernanceRegistry $registry,
         private readonly RegisteredAmendments $amendments,
         private readonly Meeting $meetings,
+        private readonly Dividend $dividends,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -177,6 +180,8 @@ final class GovernanceActController extends Controller
                 'meeting' => $act->kind === GovernanceActKind::SHAREHOLDER_MEETING && ! $acts->isMasked($act)
                     ? $acts->meeting($this->meetings->of($act, $entity))
                     : null,
+                // What each owner is due names them and what they hold, so it stands under the decision's own mask.
+                'dividend' => $acts->isMasked($act) ? null : DividendInWords::for($request->user())->told($this->dividends->of($act, $entity)),
             ],
             'meta' => ['legal_entity_id' => (int) $entity->id],
         ]);

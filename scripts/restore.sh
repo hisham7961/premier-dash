@@ -25,8 +25,8 @@
 #
 # Exit codes:
 #   0  restored, and every table and every stored file in the manifest matched
-#   2  usage: no archive, no identity file, age missing, or a refusal to restore over the live
-#      database without PREMIER_RESTORE_OVER_LIVE
+#   2  usage: no archive, more than one, no identity file, age missing, or a refusal to restore over
+#      the live database without PREMIER_RESTORE_OVER_LIVE
 #   4  checksum mismatch, of the database or of the files
 #   5  row counts differ, or stored files are missing
 #   6  wrong key
@@ -69,6 +69,13 @@ trap drop_scratch EXIT
 [[ -f "${archive}" ]]  || { echo "No such archive: ${archive}" >&2; exit 2; }
 [[ -f "${identity}" ]] || { echo "No identity file at ${identity}; set BACKUP_IDENTITY" >&2; exit 2; }
 command -v age >/dev/null || { echo "age is not installed." >&2; exit 2; }
+
+# A pattern that fits two archives would otherwise restore the first into a database named after the
+# second, and leave that copy behind.
+if [[ $# -gt 2 || "${2:-}" == */* || "${2:-}" == *.age ]]; then
+    echo "Name one archive, and after it at most the name of a database. This is another file: $2" >&2
+    exit 2
+fi
 
 if [[ "${target}" == "${db_name}" && "${PREMIER_RESTORE_OVER_LIVE:-}" != "yes-i-mean-it" ]]; then
     echo "Refusing to restore over the live database (${target})." >&2

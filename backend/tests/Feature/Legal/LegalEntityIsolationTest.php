@@ -33,6 +33,7 @@ use App\Domain\Legal\Restore\EntityRestore;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tower\MadeOf;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
@@ -101,6 +102,7 @@ use App\Models\LegalCost;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDataRoomLink;
+use App\Models\LegalDividendPayment;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
@@ -115,6 +117,7 @@ use App\Models\LegalEntityModuleDecision;
 use App\Models\LegalEntityModuleSwitch;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalEntitySuccession;
+use App\Models\LegalExchangeRateList;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalExecutiveStep;
 use App\Models\LegalFiling;
@@ -275,6 +278,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'request to a bank' => [LegalBankOpening::class, 'legal_entity_id'];
         yield 'what came of a decision' => [LegalGovernanceOutcome::class, 'legal_entity_id'];
         yield 'one company following another' => [LegalEntitySuccession::class, 'legal_entity_id'];
+        yield 'what was paid of a dividend' => [LegalDividendPayment::class, 'legal_entity_id'];
         yield 'entering a company' => [LegalOnboarding::class, 'legal_entity_id'];
         yield 'a file of its own books' => [LegalAccountingImport::class, 'legal_entity_id'];
         yield 'an entry in its own books' => [LegalAccountingEntry::class, 'legal_entity_id'];
@@ -967,7 +971,7 @@ final class LegalEntityIsolationTest extends TestCase
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
         LegalRuleResearchRun::class, LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
-        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
+        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class, LegalExchangeRateList::class,
         // What an authority asks for and where it takes it. No filing of anybody's is in them.
         LegalFormDefinition::class, LegalFormLayout::class, LegalFormLayoutFile::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
     ];
@@ -1002,6 +1006,8 @@ final class LegalEntityIsolationTest extends TestCase
             'check' => app(BooksAudit::class)->checks()[0]->key(),
             'subject' => ExpansionDimension::ALL[0],
             'item' => ChecklistRegistry::ids()[0],
+            'format' => 'xml',
+            'amount' => array_key_first(MadeOf::AMOUNTS),
         ];
     }
 
@@ -2119,6 +2125,10 @@ final class LegalEntityIsolationTest extends TestCase
         LegalEntitySuccession::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id, 'successor_id' => $other->id, 'structure' => 'asset_purchase', 'effective_on' => '2026-01-01',
             'legal_governance_act_id' => $act->id, 'act_entity_id' => $entity->id,
+        ]);
+        LegalDividendPayment::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'legal_governance_act_id' => $act->id, 'legal_entity_fact_id' => $this->factFor($entity)->id,
+            'paid_on' => '2026-01-01', 'amount' => '1', 'currency' => 'ZZZ', 'reference' => 'Fixture '.$entity->id,
         ]);
     }
 

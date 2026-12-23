@@ -65,7 +65,7 @@ final readonly class TaxWorking implements JsonSerializable
         array $reliefs = [],
         ?CurrencyConverter $converter = null,
     ): self|Metric {
-        $read = self::readInto($in, $amounts, $converter ?? CurrencyConverter::make());
+        $read = self::readInto($in, $amounts, $converter);
 
         if ($read instanceof Metric) {
             return $read;
@@ -128,7 +128,7 @@ final readonly class TaxWorking implements JsonSerializable
      */
     public static function inBands(array $amounts, array $records, TaxCurrency $in, ProfitBands $bands): self|Metric
     {
-        $read = self::readInto($in, $amounts, CurrencyConverter::make());
+        $read = self::readInto($in, $amounts);
 
         return $read instanceof Metric ? $read : self::fromSteps([
             'shape' => self::IN_BANDS,
@@ -292,14 +292,18 @@ final readonly class TaxWorking implements JsonSerializable
 
         sort($from);
         $into = $this->price->currency;
-        $atTheEnd = $this->steps['currency']['conversion'] === RateTerms::AT_PERIOD_END;
+        $conversion = (string) $this->steps['currency']['conversion'];
+        $atTheEnd = in_array($conversion, RateTerms::ON_THE_LAST_DAY, true);
+        [$at, $atAr] = in_array($conversion, RateTerms::BY_THE_AUTHORITY, true)
+            ? [' at the exchange rate the authority publishes for ', ' بسعر الصرف الذي تنشره الجهة الضريبية ل']
+            : [' at the exchange rate of ', ' بسعر صرف '];
         $last = array_pop($from);
 
         return [
             'Amounts in '.($from === [] ? '' : implode(', ', $from).' and ').$last.' were brought into '.$into
-                .' at the exchange rate of '.($atTheEnd ? 'the last day of the period.' : 'their own day.'),
+                .$at.($atTheEnd ? 'the last day of the period.' : 'their own day.'),
             'حُوِّلت إلى '.$into.' المبالغ المسجَّلة بعملة '.implode(' و', [...$from, $last])
-                .' بسعر صرف '.($atTheEnd ? 'آخر يوم في الفترة.' : 'يوم كل منها.'),
+                .$atAr.($atTheEnd ? 'آخر يوم في الفترة.' : 'يوم كل منها.'),
         ];
     }
 
@@ -382,9 +386,12 @@ final readonly class TaxWorking implements JsonSerializable
         $into = BigDecimal::of((string) $amount['amount']);
 
         foreach ($amount['rates'] as $leg) {
+            // A published rate may be for a hundred of a currency and not for one of it.
+            $units = (string) ($leg['units'] ?? '1');
             $into = $leg['does'] === 'divides'
-                ? $into->dividedBy((string) $leg['rate'], self::DIVIDED_TO, RoundingMode::HalfUp)
+                ? $into->multipliedBy($units)->dividedBy((string) $leg['rate'], self::DIVIDED_TO, RoundingMode::HalfUp)
                 : $into->multipliedBy((string) $leg['rate']);
+            $into = $leg['does'] === 'divides' || $units === '1' ? $into : $into->dividedBy($units, self::DIVIDED_TO, RoundingMode::HalfUp);
         }
 
         return $into->toScale(Money::SCALE, RoundingMode::HalfUp);
@@ -399,8 +406,9 @@ final readonly class TaxWorking implements JsonSerializable
      * @param  list<array{amount: string, code: string, date: string, company_id?: int|null}>  $amounts
      * @return list<array{amount: string, currency: string, day: string|null, rates: list<array<string, string>>}>|Metric
      */
-    private static function readInto(TaxCurrency $in, array $amounts, CurrencyConverter $converter): array|Metric
+    private static function readInto(TaxCurrency $in, array $amounts, ?CurrencyConverter $converter = null): array|Metric
     {
+        $rates = $in->rates($converter);
         $refused = $in->refusal(array_column($amounts, 'code'));
 
         if ($refused !== null) {
@@ -409,7 +417,7 @@ final readonly class TaxWorking implements JsonSerializable
 
         $already = BigDecimal::zero();
         $brought = [];
-        $sum = new MoneySum($in->code, $converter);
+        $sum = new MoneySum($in->code, $rates);
 
         foreach ($amounts as $row) {
             $code = strtoupper(trim($row['code']));
@@ -427,7 +435,7 @@ final readonly class TaxWorking implements JsonSerializable
                 'amount' => $row['amount'],
                 'currency' => $code,
                 'day' => $day->toDateString(),
-                'rates' => $converter->legs($code, $in->code, $day, $company) ?? [],
+                'rates' => $rates->legs($code, $in->code, $day, $company) ?? [],
             ];
         }
 
