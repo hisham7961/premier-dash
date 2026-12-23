@@ -400,6 +400,47 @@ final class LegalNoticesTest extends TestCase
         self::assertSame(2, Notification::query()->where('level', 2)->count());
     }
 
+    /** Taking it on is a promise and not the end of it: the question comes back until the duty is closed. */
+    #[Test]
+    public function what_is_still_open_is_asked_about_again_first_of_whoever_has_it_until_it_is_closed(): void
+    {
+        $holder = $this->reader();
+        $duty = $this->duty($this->entity, $this->place, $this->dated(), '2026-12-19', ['owner_id' => $holder->id]);
+        $overdue = NotificationTypes::LEGAL_OBLIGATION_OVERDUE;
+        $asked = static fn (User $person): array => Notification::query()->where('user_id', $person->id)->where('level', 1)
+            ->orderBy('id')->get()->map(static fn (Notification $n): int => -$n->data['days_remaining'])->all();
+
+        $this->tell('2026-12-20', $overdue);
+        $mine = Notification::query()->where('user_id', $holder->id)->sole();
+        $this->actingAs($holder)->postJson("/api/v1/notifications/{$mine->id}/acknowledge")->assertOk();
+
+        for ($day = CarbonImmutable::parse('2026-12-21'); $day->lessThanOrEqualTo('2027-02-20'); $day = $day->addDay()) {
+            $this->tell($day->toDateString(), $overdue);
+        }
+
+        // The morning after, once a week for a month, then every thirty days. Everybody only the first time.
+        self::assertSame([1, 8, 15, 22, 29, 59], $asked($holder));
+        self::assertSame([1], $asked($this->owner));
+        $last = Notification::query()->where('user_id', $holder->id)->orderByDesc('id')->firstOrFail();
+        self::assertSame([true, null], [$last->data['asked_first'], $last->acknowledged_at]);
+        self::assertStringEndsWith('It is still open.', (string) $last->body);
+
+        // Not answered this time, so it goes to those who can act on it.
+        $this->travel(49)->hours();
+        $this->artisan('notifications:escalate')->assertSuccessful();
+        self::assertContains($this->owner->id, Notification::query()->where('level', 2)->pluck('user_id')->all());
+
+        // Whoever turned it off is not told, and then it is everybody's question again.
+        NotificationRule::query()->create(['user_id' => $holder->id, 'type' => $overdue, 'enabled' => false]);
+        $this->tell('2027-03-19', $overdue);
+        self::assertSame([1, 90], $asked($this->owner));
+
+        $duty->forceFill(['lifecycle_state' => LegalObligation::CLOSED, 'closure_reason' => 'Fixture.'])->save();
+        $before = Notification::query()->count();
+        $this->tell('2027-04-18', $overdue);
+        self::assertSame($before, Notification::query()->count());
+    }
+
     // ── what a look found ─────────────────────────────────────────────────────────────────────
 
     #[Test]

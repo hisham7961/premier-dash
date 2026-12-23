@@ -15,6 +15,9 @@ return [
     // Days ahead, inside a sentence.
     'when' => '{0} today|{1} tomorrow|[2,*] in :count days',
 
+    // Said each time somebody is asked again about a day that has passed.
+    'still_open' => 'It is still open.',
+
     // The day a deadline is counted from.
     'anchor' => [
         'period_end' => 'The end of the period',

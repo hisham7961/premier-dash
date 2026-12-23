@@ -21,15 +21,15 @@ use Carbon\CarbonImmutable;
  * Which of the dates in {@see DueItems} are worth an alert today.
  *
  * Not one a day. A licence ninety days from its end would otherwise be said ninety times, and a
- * reader learns to swipe the kind away. It is said as each step below is reached, then once a week
- * for a month after the day has passed. The due list goes on showing it for as long as it is open.
+ * reader learns to swipe the kind away. It is said as each step below is reached, and asked about again
+ * after its day at the pace {@see LeadTime} keeps for everything else, for as long as it is open.
  */
 final readonly class DueNotices
 {
     /** Days before a date. The reader's own setting decides from which of them they hear. */
-    public const STEPS = [90, 60, 30, 14, 7, 3, 1, 0];
+    public const STEPS = LeadTime::STEPS;
 
-    private const WEEKS_LATE = 4;
+    private const LATE = 'late';
 
     public function __construct(
         private LegalEntityContext $context,
@@ -128,13 +128,7 @@ final readonly class DueNotices
 
     private static function stepAt(int $daysLeft): ?string
     {
-        if ($daysLeft < 0) {
-            $week = intdiv(-$daysLeft - 1, 7);
-
-            return $week < self::WEEKS_LATE ? 'late'.$week : null;
-        }
-
-        return (string) min(array_filter(self::STEPS, static fn (int $step): bool => $step >= $daysLeft));
+        return $daysLeft < 0 ? self::LATE.LeadTime::timesAsked(-$daysLeft) : LeadTime::stepOf($daysLeft);
     }
 
     private function noticeOf(int $entityId, DueItem $item, string $step): DueNotice
@@ -142,11 +136,14 @@ final readonly class DueNotices
         [$what, $whatAr] = self::register($item);
         $module = ComplianceModuleRegistry::get($item->module);
         $matter = "compliance_due:{$item->key}:{$item->dueOn}";
+        $afterwards = "{$matter}:".self::LATE;
+        $again = $item->isOverdue() && LeadTime::timesAsked(-$item->daysLeft) > 0;
 
         return new DueNotice(
             key: "{$matter}:{$step}",
             // Whoever took it on ahead of the day answered the reminders, and not the day passing unmet.
-            matter: $item->isOverdue() ? "{$matter}:{$step}" : $matter,
+            matter: $item->isOverdue() ? $afterwards : $matter,
+            askedBefore: $again ? [$matter, $afterwards] : [],
             legalEntityId: $entityId,
             item: $item,
             title: $what.': '.self::left($item->daysLeft),

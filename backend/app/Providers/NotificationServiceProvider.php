@@ -108,6 +108,7 @@ class NotificationServiceProvider extends ServiceProvider
                 new ComplianceDateDetector(static fn ($now): array => array_map(
                     static fn (DueNotice $notice): array => [
                         'key' => $notice->key, 'matter' => $notice->matter,
+                        'asked_before' => $notice->askedBefore, 'holder' => $notice->item->ownerId,
                         'entity' => $notice->legalEntityId, 'days' => $notice->item->daysLeft,
                         'title' => $notice->title, 'title_ar' => $notice->titleAr,
                         'body' => $notice->body, 'body_ar' => $notice->bodyAr,
