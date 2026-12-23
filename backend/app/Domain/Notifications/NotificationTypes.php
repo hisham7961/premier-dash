@@ -84,6 +84,9 @@ final class NotificationTypes
     /** Somebody confirmed that a party a company deals with is on a sanctions list. */
     public const LEGAL_SANCTIONS_MATCH = 'legal_sanctions_match';
 
+    /** An authority's system answered about a filing that was sent to it from here. */
+    public const LEGAL_FILING_ANSWERED = 'legal_filing_answered';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -489,6 +492,20 @@ final class NotificationTypes
                 'push_body' => 'A confirmed party waits for somebody to take it up.',
                 'push_body_ar' => 'طرف مؤكَّد ينتظر من يتولى أمره.',
                 'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_FILING_ANSWERED => [
+                'name' => 'Answer from an authority',
+                'name_ar' => 'رد من جهة رسمية',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'An authority\'s system said that it accepted or rejected a filing that was sent to it from this platform, or gave an answer that somebody has to read.',
+                'description_ar' => 'أفاد نظام جهة رسمية بقبول إقرار أُرسل إليها من هذه المنصة أو برفضه، أو ردّ بما يحتاج إلى من يقرؤه.',
+
+                // Which filing and what was said are read on the page.
+                'push_body' => 'An authority answered about a filing.',
+                'push_body_ar' => 'ردّت جهة رسمية بشأن أحد الإقرارات.',
                 'about' => 'legal_entity',
             ],
             self::LEGAL_WORK_HEALTH => [

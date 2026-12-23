@@ -27,6 +27,9 @@ interface FilingConnector
     /**
      * What the authority has decided about a filing it was handed, or null while it has not.
      *
+     * Throws where its system did not answer, which is not the same as not having decided. What it
+     * answers is given as it came: a word or a day this platform does not know is for a person to read.
+     *
      * @return array{outcome: string, on: string, reason: ?string, answer: array<string, mixed>}|null
      */
     public function outcomeOf(LegalFilingEndpoint $endpoint, string $reference): ?array;

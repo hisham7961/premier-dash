@@ -323,6 +323,7 @@ return [
         'ReadLegalDocument' => 'قراءة مستند قانوني',
         'RecheckApprovedClose' => 'إعادة النظر في إقفال معتمد',
         'RecheckFiling' => 'إعادة النظر في إقرار معتمد',
+        'AskAboutFiling' => 'سؤال نظام جهة رسمية عن مصير إقرار',
         'ReevaluateAfterChange' => 'إعادة حساب الواجبات بعد تغيّر',
         'ReevaluateLegalEntity' => 'إعادة حساب الواجبات وفق قاعدة جديدة',
         'RenewLicences' => 'متابعة التراخيص التي توشك على الانتهاء',

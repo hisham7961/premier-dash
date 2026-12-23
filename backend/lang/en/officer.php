@@ -328,6 +328,7 @@ return [
         'ReadLegalDocument' => 'Reading a legal document',
         'RecheckApprovedClose' => 'Looking again at a signed close',
         'RecheckFiling' => 'Looking again at an approved filing',
+        'AskAboutFiling' => 'Asking an authority\'s system what became of a filing',
         'ReevaluateAfterChange' => 'Working out duties again after a change',
         'ReevaluateLegalEntity' => 'Working out duties again under a new rule',
         'RenewLicences' => 'Looking at licences that are about to end',
