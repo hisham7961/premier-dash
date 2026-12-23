@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\TargetsOdooConnections;
+use App\Domain\Odoo\KeyLife;
 use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\SyncCursors;
 use App\Models\OdooConnection;
@@ -25,7 +26,9 @@ class OdooInstallKey extends Command
 
     protected $signature = 'odoo:install-key
                             {--connection= : The Odoo account the key belongs to (id or name)}
-                            {--expires= : The key\'s expiry date (YYYY-MM-DD). Odoo 19 keys last at most three months.}
+                            {--expires= : The day on which the key ends, as Odoo shows it (YYYY-MM-DD)}
+                            {--without-end : Odoo shows no end date for this key}
+                            {--login= : The login of the user the key belongs to, which Odoo 18.0 and older ask for}
                             {--activate-json2 : Also switch this connection from the mock provider to the live JSON-2 API}';
 
     protected $description = 'Install an Odoo API key (entered at a hidden prompt, never on the command line)';
@@ -39,13 +42,15 @@ class OdooInstallKey extends Command
             return self::FAILURE;
         }
 
+        $asks = KeyLife::asks($connection);
+
         $this->line("Connection: {$connection->name} — {$connection->base_url}");
         $this->line('Database:   '.($connection->database_name ?: '(not set)'));
         $this->newLine();
 
         $this->line('The key must belong to a DEDICATED read-only integration user, not to your own');
-        $this->line('administrator account. Generate it in Odoo under: that user → Account Security →');
-        $this->line('New API Key.');
+        $this->line('administrator account.');
+        $this->line(wordwrap(implode(' ', array_filter([$asks['made']['en'] ?? null, $asks['says']['en']])), 88));
         $this->newLine();
 
         $plain = (string) $this->secret('Paste the API key (input is hidden)');
@@ -60,7 +65,7 @@ class OdooInstallKey extends Command
 
         if ($this->option('expires')) {
             try {
-                $expires = CarbonImmutable::parse((string) $this->option('expires'))->endOfDay();
+                $expires = CarbonImmutable::parse((string) $this->option('expires'))->startOfDay();
             } catch (\Throwable) {
                 $this->error('Could not read --expires. Use YYYY-MM-DD.');
 
@@ -72,15 +77,23 @@ class OdooInstallKey extends Command
 
                 return self::FAILURE;
             }
+        }
 
-            $maxLifetime = (int) config('odoo.key_max_lifetime_days', 90);
+        $withoutEnd = (bool) $this->option('without-end');
 
-            if (CarbonImmutable::now()->diffInDays($expires) > $maxLifetime) {
-                $this->warn("That is more than {$maxLifetime} days away. Odoo 19 caps API key lifetime at three months — check the date shown in Odoo.");
+        // A day further ahead than usual was typed here on purpose, and one left out is said below.
+        if ($expires !== null || $withoutEnd) {
+            $objection = KeyLife::objection($connection, $expires, $withoutEnd, shownByOdoo: true, locale: 'en');
+
+            if ($objection !== null) {
+                $this->error($objection);
+
+                return self::FAILURE;
             }
         }
 
-        $connection->setApiKey($plain, $expires);
+        $connection->auth_login = $this->option('login') ?: $connection->auth_login;
+        $connection->setApiKey($plain, $expires, $withoutEnd);
         // It may belong to another user of Odoo, who may see and do other things.
         AccountCheck::forget($connection);
 
@@ -105,13 +118,18 @@ class OdooInstallKey extends Command
         Log::channel('security')->info('odoo.api_key_installed', [
             'connection_id' => $connection->id,
             'last_four' => $connection->api_key_last_four,
-            'expires_at' => $connection->api_key_expires_at?->toDateString(),
+            'ends' => KeyLife::state($connection),
+            'expires_at' => KeyLife::endsAt($connection)?->toDateString(),
             'provider' => $connection->provider,
         ]);
 
         $this->newLine();
         $this->info("Key installed (…{$connection->api_key_last_four}), encrypted at rest.");
-        $this->line('Expires: '.($connection->api_key_expires_at?->toDateString() ?? 'not recorded'));
+        $this->line('Ends:     '.match (KeyLife::state($connection)) {
+            KeyLife::ON_A_DAY => (string) KeyLife::endsAt($connection)?->toDateString(),
+            KeyLife::NEVER => 'never',
+            default => 'not recorded, so nobody can be reminded of it. If Odoo shows a day for this key, enter it on the account\'s page.',
+        });
         $this->line("Provider: {$connection->provider}");
         $this->newLine();
         $this->line('Nothing has been asked with this key yet. Next: php artisan odoo:test-connection --connection='.$connection->id);

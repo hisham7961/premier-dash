@@ -19,6 +19,7 @@ import 'dated_records.dart' show periodOf;
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'product_case_parts.dart' show CaseWork;
+import 'product_class_acts.dart';
 import 'product_file_acts.dart';
 import 'product_markets_screen.dart';
 import 'product_trade.dart';
@@ -285,6 +286,7 @@ class _Row extends StatelessWidget {
 _Part _classes(BuildContext context, Json file, ProductFileActs acts) {
   final strings = Strings.of(context);
   final classes = rowsOf(file['classifications']);
+  final sheets = ProductClassActs(context, acts.auth, file);
   String said(String key) => strings('legal.products.file.$key');
 
   Widget one(Json row) {
@@ -314,11 +316,11 @@ _Part _classes(BuildContext context, Json file, ProductFileActs acts) {
           if (acts.mayWrite && counts)
             RecordAct.asking(
               strings('legal.shared.correct'),
-              () => acts.correctClass(row),
+              () => sheets.correct(row),
               quiet: true,
             ),
           if (acts.mayWrite && counts && row['effective_to'] == null)
-            RecordAct.asking(strings('legal.shared.end'), () => acts.endClass(row), quiet: true),
+            RecordAct.asking(strings('legal.shared.end'), () => sheets.end(row), quiet: true),
         ]),
       ],
     );
@@ -330,7 +332,7 @@ _Part _classes(BuildContext context, Json file, ProductFileActs acts) {
     children: [
       if (classes.isEmpty) ProseText(said('classesNone')),
       ..._divided([for (final row in classes) one(row)]),
-      ActRow([if (acts.mayWrite) RecordAct.asking(said('addClass'), acts.addClass)]),
+      ActRow([if (acts.mayWrite) RecordAct.asking(said('addClass'), sheets.add)]),
     ],
   );
 }

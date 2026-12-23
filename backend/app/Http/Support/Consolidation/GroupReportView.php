@@ -88,7 +88,7 @@ final readonly class GroupReportView
                 'basis' => GroupWords::one('basis', $one->basis), 'period' => $one->period, 'days' => (int) $one->days,
                 'rate' => $one->rate === null ? null : (string) BigDecimal::of((string) $one->rate)->strippedOfTrailingZeros(),
                 'missing_on' => $one->missing_on?->toDateString(),
-                // The day it was given on, where that is not the day it is used for. For an average, the earliest of them.
+                // The day it was given on, which a rate can outlast. For an average, the earliest of its days.
                 'given_on' => $one->given_on?->toDateString(),
             ])->values()->all(),
             'digest' => $run->digest,

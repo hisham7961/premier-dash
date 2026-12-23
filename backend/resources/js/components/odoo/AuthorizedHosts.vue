@@ -18,6 +18,10 @@
  * by name, each with a revoke, and hosts an account was already read from when only the server's
  * list said yes. Those are read as before, and somebody can authorise them by name, so that they
  * stay when that list changes.
+ *
+ * Ports the same way. 443 is open for every host because the server says so, and it stands with the
+ * server's own list. An Odoo that answers on another one is authorised together with that port, which
+ * is then open on this host alone and can be closed on its own.
  */
 import { computed, ref } from 'vue';
 import UiCard from '../UiCard.vue';
@@ -42,12 +46,15 @@ const { data, state, load, blocked } = useResource(() => admin.odooHosts(), { im
 
 const hosts = computed(() => data.value?.data ?? []);
 const fromEnvironment = computed(() => data.value?.meta?.from_environment ?? []);
+const openForAll = computed(() => (data.value?.meta?.ports ?? []).join(', '));
 
-const form = ref({ host: '', note: '' });
+const empty = () => ({ host: '', port: '', note: '' });
+const form = ref(empty());
 const busy = ref(false);
 
 const columns = computed(() => [
     { key: 'host', label: t('admin.odoo.hosts.host'), mono: true, primary: true },
+    { key: 'ports', label: t('admin.odoo.hosts.ports') },
     { key: 'accounts', label: t('admin.odoo.hosts.usedBy') },
     { key: 'note', label: t('admin.odoo.hosts.note'), prose: true },
     { key: 'who', label: t('admin.odoo.hosts.authorizedBy') },
@@ -61,14 +68,17 @@ async function authorize() {
     busy.value = true;
 
     try {
-        await admin.authorizeOdooHost({ host, note: form.value.note.trim() || null });
-        form.value = { host: '', note: '' };
+        // A pasted address may carry its port. The server reads it out, so that one rule decides.
+        const { data: said } = await admin.authorizeOdooHost({
+            host, port: String(form.value.port).trim() || null, note: form.value.note.trim() || null,
+        });
+        form.value = empty();
         await load();
-        ui.toast(t('admin.odoo.hosts.authorized'), 'success');
+        ui.toast(said?.port ? t('admin.odoo.hosts.portAllowed', { host: said.host, port: said.port }) : t('admin.odoo.hosts.authorized'), 'success');
     } catch (cause) {
         // The server's own sentence, which names the reason this host was refused — a pattern,
-        // an address, a name that resolves inside the network. A wording of our own here would
-        // be a second sentence free to drift from the rule it describes.
+        // an address, a name that resolves inside the network, a port of another service. A
+        // wording of our own here would be a second sentence free to drift from the rule it describes.
         ui.toast(cause.message, 'danger');
     } finally {
         busy.value = false;
@@ -85,17 +95,30 @@ function afterRevoking(row) {
     return row.accounts?.length ? t('admin.odoo.hosts.standsStill', { accounts: usedBy(row) }) : '';
 }
 
-async function revoke(row) {
-    if (busy.value) return;
-    if (!window.confirm(`${t('admin.odoo.hosts.revokeConfirm', { host: row.host })} ${afterRevoking(row)}`.trim())) return;
+function revoke(row) {
+    return takeBack({ host: row.host }, `${t('admin.odoo.hosts.revokeConfirm', { host: row.host })} ${afterRevoking(row)}`, t('admin.odoo.hosts.revoked'));
+}
+
+function closePort(row, port) {
+    const stops = port.accounts?.length ? t('admin.odoo.hosts.standsStill', { accounts: usedBy(port) }) : '';
+
+    return takeBack(
+        { host: row.host, port: port.port },
+        `${t('admin.odoo.hosts.portCloseConfirm', { host: row.host, port: port.port })} ${stops}`,
+        t('admin.odoo.hosts.portClosed', { host: row.host, port: port.port }),
+    );
+}
+
+async function takeBack(what, question, done) {
+    if (busy.value || !window.confirm(question.trim())) return;
 
     busy.value = true;
 
     try {
-        const { meta } = await admin.revokeOdooHost({ host: row.host });
+        const { meta } = await admin.revokeOdooHost(what);
         await load();
         const still = locale.value === 'ar' ? meta?.note_ar : meta?.note;
-        ui.toast(still ?? t('admin.odoo.hosts.revoked'), still ? 'warning' : 'success');
+        ui.toast(still ?? done, still ? 'warning' : 'success');
     } catch (cause) {
         ui.toast(cause.message, 'danger');
     } finally {
@@ -129,18 +152,43 @@ async function takeOver(row) {
             <AlertBanner tone="info" icon="i" :title="t('admin.odoo.hosts.title')" :body="t('admin.odoo.hosts.note_body')" />
 
             <form class="add" @submit.prevent="authorize">
-                <UiField :label="t('admin.odoo.hosts.host')" :hint="t('admin.odoo.hosts.hostHint')">
-                    <UiInput v-model="form.host" dir="ltr" placeholder="example.odoo.com" autocomplete="off" />
+                <UiField :label="t('admin.odoo.hosts.host')" :hint="t('admin.odoo.hosts.hostHint')" for-id="odoo-host-name">
+                    <UiInput id="odoo-host-name" v-model="form.host" dir="ltr" placeholder="example.odoo.com" autocomplete="off" />
                 </UiField>
-                <UiField :label="t('admin.odoo.hosts.note')">
-                    <UiInput v-model="form.note" :placeholder="t('admin.odoo.hosts.notePlaceholder')" autocomplete="off" />
+                <UiField :label="t('admin.odoo.hosts.port')" :hint="t('admin.odoo.hosts.portHint', { ports: openForAll })" for-id="odoo-host-port">
+                    <UiInput id="odoo-host-port" v-model="form.port" dir="ltr" inputmode="numeric" numeric autocomplete="off" />
                 </UiField>
-                <UiButton type="submit" :loading="busy" :disabled="form.host.trim() === ''">
+                <UiField :label="t('admin.odoo.hosts.note')" for-id="odoo-host-note">
+                    <UiInput id="odoo-host-note" v-model="form.note" :placeholder="t('admin.odoo.hosts.notePlaceholder')" autocomplete="off" />
+                </UiField>
+                <UiButton type="submit" class="add__go" :loading="busy" :disabled="form.host.trim() === ''">
                     {{ t('admin.odoo.hosts.authorize') }}
                 </UiButton>
             </form>
 
             <DataTable v-if="hosts.length" :columns="columns" :rows="hosts" :empty-text="t('table.noResults')">
+                <template #cell-ports="{ row }">
+                    <span v-if="row.reachable" class="num" dir="ltr">{{ openForAll }}</span>
+                    <template v-else-if="!row.ports?.length">{{ '\u2014' }}</template>
+                    <div v-for="port in row.ports" :key="port.port" class="port">
+                        <span class="num" :class="{ 'port--shut': !port.live }" dir="ltr">{{ port.port }}</span>
+                        <UiButton
+                            v-if="port.live"
+                            variant="ghost"
+                            size="sm"
+                            :disabled="busy"
+                            :aria-label="t('admin.odoo.hosts.portCloseOne', { host: row.host, port: port.port })"
+                            @click="closePort(row, port)"
+                        >
+                            {{ t('admin.odoo.hosts.portClose') }}
+                        </UiButton>
+                        <span class="when">
+                            {{ port.live || !port.revoked_at
+                                ? t('admin.odoo.hosts.portAllowedBy', { who: port.authorized_by ?? '\u2014', when: formatDate(port.authorized_at, locale) })
+                                : t('admin.odoo.hosts.portClosedBy', { who: port.revoked_by ?? '\u2014', when: formatDate(port.revoked_at, locale) }) }}
+                        </span>
+                    </div>
+                </template>
                 <template #cell-accounts="{ row }">{{ usedBy(row) || '\u2014' }}</template>
                 <template #cell-note="{ row }"><bdi>{{ row.note || '\u2014' }}</bdi></template>
                 <!--
@@ -203,6 +251,11 @@ async function takeOver(row) {
                     {{ locale === 'ar' ? data?.meta?.from_environment_note_ar : data?.meta?.from_environment_note }}
                 </p>
             </div>
+            <div v-if="openForAll" class="env">
+                <p class="env__label">{{ t('admin.odoo.hosts.portsForAll') }}</p>
+                <p class="env__hosts" dir="ltr">{{ openForAll }}</p>
+                <p class="env__note">{{ t('admin.odoo.hosts.portsForAllNote') }}</p>
+            </div>
         </template>
     </UiCard>
 </template>
@@ -210,13 +263,30 @@ async function takeOver(row) {
 <style scoped>
 .add {
     display: grid;
-    grid-template-columns: minmax(200px, 1fr) minmax(160px, 1fr) auto;
+    grid-template-columns: minmax(200px, 2fr) minmax(130px, 1fr) minmax(160px, 1.5fr);
     gap: 10px;
-    align-items: end;
+    align-items: start;
     margin-bottom: 14px;
 }
-@media (max-width: 640px) {
+.add__go {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+@media (max-width: 900px) {
     .add { grid-template-columns: 1fr; }
+}
+.port {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: center;
+}
+.port--shut {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+.port .when {
+    flex-basis: 100%;
 }
 .when {
     display: block;
