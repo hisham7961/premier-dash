@@ -5,21 +5,29 @@
  *
  * `/legal/controls` and `/legal/technology` are the same page over two lists of modules, and the
  * server says which modules those are.
+ *
+ * Over every company the reader may open it is what is asked of each of them. What falls due and
+ * which duties apply are worked out for one company at a time.
  */
 import { computed } from 'vue';
 import AppliesHere from '../../components/legal/compliance/AppliesHere.vue';
 import DueTable from '../../components/legal/compliance/DueTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import LeftOut from '../../components/legal/LeftOut.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import PageSection from '../../components/PageSection.vue';
 import RequirementGroups from '../../components/legal/compliance/RequirementGroups.vue';
+import RequirementsOfEvery from '../../components/legal/compliance/RequirementsOfEvery.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { compliance as api } from '../../api/endpoints.js';
-import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
+import { useLegalList } from '../../composables/useLegalList.js';
 import { useI18n } from '../../i18n/index.js';
 import { isTool, modulePlace, said, whyNothingAsked } from '../../lib/compliance.js';
+import { EVERY } from '../../lib/everyCompany.js';
 import { formatNumber } from '../../lib/format.js';
 
 const props = defineProps({ workspace: { type: String, required: true } });
@@ -29,16 +37,26 @@ const { entity, entityId } = useLegalEntity();
 
 const WITHIN = 90;
 
-const modules = useEntityResource((entity, signal) => api.modules(entity, props.workspace, signal));
-const due = useEntityResource((entity, signal) => api.due(entity, { within_days: WITHIN, workspace: props.workspace }, signal));
-const requirements = useEntityResource((entity, signal) => api.requirements(entity, { workspace: props.workspace }, signal));
+const list = useLegalList(
+    (whose, params, signal) => api.requirements(whose, { workspace: props.workspace, ...params }, signal),
+    ['status'], ['place', 'activity', 'form'], { several: true },
+);
+const { resource: requirements, every } = list;
+const { view, viewed } = useLegalView(['place', 'activity', 'form'], () => every.value);
+
+/* Asked for no company, the modules are only named: whether one applies is a question about one company. */
+const modules = useEntityResource((whose, signal) => api.modules(whose === EVERY ? null : whose, props.workspace, signal), () => null, { several: true });
+const due = useEntityResource(
+    (entity, signal) => api.due(entity, { within_days: WITHIN, workspace: props.workspace, ...view.value }, signal),
+    () => JSON.stringify(view.value), { alone: true },
+);
 
 const all = computed(() => modules.data.value?.data.modules ?? []);
 const duties = computed(() => all.value.filter((module) => !isTool(module)));
 const tools = computed(() => all.value.filter(isTool));
 const names = computed(() => Object.fromEntries(all.value.map((module) => [module.key, said(module, locale.value)])));
 
-const asked = computed(() => requirements.data.value?.data ?? []);
+const asked = list.rows;
 const items = computed(() => due.data.value?.data ?? []);
 const facts = computed(() => due.data.value?.meta ?? {});
 const passed = computed(() => ({ state: 'ok', value: String(facts.value.overdue ?? 0) }));
@@ -58,25 +76,28 @@ const notes = computed(() => {
 </script>
 
 <template>
-  <LegalPage :title="t(`legal.modules.${workspace}`)" :subtitle="t(`legal.compliance.about.${workspace}`)" entity>
-    <ResourceState :resource="due" :rows="3">
+  <LegalPage :title="t(`legal.modules.${workspace}`)" :subtitle="t(`legal.compliance.about.${workspace}`)" entity several :follows="['place', 'activity', 'form']">
+    <ResourceState v-if="!every" :resource="due" :rows="3">
       <LeadFigure :label="t('legal.compliance.due.passed')" :metric="passed" kind="count">
         <ul class="scope"><li v-for="line in scope" :key="line">{{ line }}</li></ul>
       </LeadFigure>
       <PageSection v-if="items.length > 0" :title="t('legal.compliance.due.title')" framed>
         <DueTable :items="items" :modules="all" :workspace="workspace" :entity="entityId" :most="5" />
       </PageSection>
+      <LeftOut :meta="facts" />
     </ResourceState>
 
-    <ResourceState :resource="modules" :rows="6">
+    <ResourceState v-if="!every" :resource="modules" :rows="6">
       <PageSection :title="t('legal.compliance.duties')" framed>
         <AppliesHere :modules="duties" :workspace="workspace" :entity="entityId" :planned="entity.kind === 'planned'" />
       </PageSection>
+      <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
     </ResourceState>
 
-    <PageSection :title="t('legal.compliance.asked')" :subtitle="asked.length > 0 ? t('legal.compliance.askedApart') : null">
+    <RequirementsOfEvery v-if="every" :asked="list" :modules="names" :workspace="workspace" />
+    <PageSection v-else :title="t('legal.compliance.asked')" :subtitle="asked.length > 0 ? t('legal.compliance.askedApart') : null">
       <ResourceState :resource="requirements" :rows="3">
-        <p v-if="asked.length === 0" class="none">{{ t(`legal.compliance.requirement.${whyNothingAsked(duties, entity)}`) }}</p>
+        <p v-if="asked.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : `legal.compliance.requirement.${whyNothingAsked(duties, entity)}`) }}</p>
         <RequirementGroups
           v-else
           :requirements="asked"
@@ -86,10 +107,22 @@ const notes = computed(() => {
           :entity="entityId"
           :open="false"
         />
+        <LeftOut :meta="list.meta.value" />
       </ResourceState>
     </PageSection>
 
-    <PageSection v-if="tools.length > 0" :title="t('legal.compliance.tools')">
+    <PageSection v-if="every && duties.length > 0" :title="t('legal.compliance.registers')">
+      <ul class="tools">
+        <li v-for="module in duties" :key="module.key">
+          <router-link v-if="module.permitted" :to="modulePlace(workspace, module.key, EVERY)" class="tools__name">{{ said(module, locale) }}</router-link>
+          <span v-else class="tools__name tools__name--closed">{{ said(module, locale) }}</span>
+          <span class="tools__about">{{ module.permitted ? said(module, locale, 'about') : t('legal.compliance.closed') }}</span>
+        </li>
+      </ul>
+    </PageSection>
+    <ListNotes v-if="every" :notes="[t('legal.compliance.oneByOne')]" />
+
+    <PageSection v-if="!every && tools.length > 0" :title="t('legal.compliance.tools')">
       <ul class="tools">
         <li v-for="tool in tools" :key="tool.key">
           <router-link v-if="tool.permitted" :to="modulePlace(workspace, tool.key, entityId)" class="tools__name">{{ said(tool, locale) }}</router-link>

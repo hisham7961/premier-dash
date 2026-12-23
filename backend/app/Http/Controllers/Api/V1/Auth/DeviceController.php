@@ -65,6 +65,7 @@ class DeviceController extends Controller
         return response()->json([
             'id' => $device->id,
             'message' => 'Device registered for notifications.',
+            'message_ar' => 'سُجّل الجهاز ليتلقى الإشعارات.',
         ], $device->wasRecentlyCreated ? 201 : 200);
     }
 
@@ -104,6 +105,9 @@ class DeviceController extends Controller
 
         $token->forceFill(['revoked_at' => now()])->save();
 
-        return response()->json(['message' => 'Device removed. It will no longer receive notifications.']);
+        return response()->json([
+            'message' => 'Device removed. It will no longer receive notifications.',
+            'message_ar' => 'أُزيل الجهاز، ولن يتلقى إشعارات بعد الآن.',
+        ]);
     }
 }

@@ -744,6 +744,29 @@ final class LossScheduleTest extends TestCase
         $this->assertStoppedAt(['from' => '2025-01-01', 'to' => '2025-12-31'], Unavailable::NO_LOSS_RELIEF_RULE_IN_FORCE, 1, $other);
     }
 
+    /** A country writes the relief, and a business in one of its cities carries its losses by it. */
+    #[Test]
+    public function a_countrys_relief_reaches_a_part_of_it(): void
+    {
+        $relief = $this->relief();
+        $city = Jurisdiction::query()->create([
+            'code' => $this->jurisdiction->code.'-FIX',
+            'level' => 'emirate',
+            'country_code' => $this->jurisdiction->country_code,
+            'parent_id' => $this->jurisdiction->id,
+            'name' => 'Fixture City',
+            'name_ar' => 'مدينة تجريبية',
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
+        $this->year(2024, '-100', ['jurisdiction_id' => (int) $city->id]);
+        $this->year(2025, '50', ['jurisdiction_id' => (int) $city->id]);
+
+        $schedule = $this->schedule(['jurisdiction_id' => (int) $city->id]);
+
+        $this->assertClosesAt('70.000', '2025-12-31', $schedule);
+        self::assertSame([(int) $relief->id], array_column($schedule['periods'][1]['relief']['rules'], 'rule_version_id'));
+    }
+
     #[Test]
     public function each_business_has_a_schedule_of_its_own(): void
     {

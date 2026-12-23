@@ -4,11 +4,12 @@
  *
  * In the address, so that a link from a colleague opens on the same rows and the back button returns
  * to them. What is true of the whole list, such as how many letters are overdue, stays on screen
- * while a filter brings other rows.
+ * while a filter brings other rows. Where a page has several lists, each keeps its filters there
+ * under its own name.
  */
 import { computed, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { followed, useEveryEntity, useLegalEntity, useLegalView } from './useLegalScope.js';
+import { followed, fromTheFirstPage, useEveryEntity, useLegalEntity, useLegalView } from './useLegalScope.js';
 import { EVERY } from '../lib/everyCompany.js';
 
 /**
@@ -18,8 +19,9 @@ import { EVERY } from '../lib/everyCompany.js';
  * @param {object} [more]
  * @param {boolean} [more.several] it can be read over every company at once, as `LegalPage` is told with the same word
  * @param {() => unknown} [more.also] whatever else its answer depends on, such as the filing period
+ * @param {string} [more.under] what its filters stand under in the address of a page with several lists
  */
-export function useLegalList(loader, names, follows = [], { several = false, also = () => null } = {}) {
+export function useLegalList(loader, names, follows = [], { several = false, also = () => null, under = '' } = {}) {
     const route = useRoute();
     const router = useRouter();
     const { entityId } = useLegalEntity();
@@ -30,12 +32,13 @@ export function useLegalList(loader, names, follows = [], { several = false, als
 
     const here = route.path;
     const known = [...names, 'page', 'per_page'];
+    const called = (name) => (under !== '' && known.includes(name) ? `${under}.${name}` : name);
 
     // Following a link out of the list changes the address before the list is gone. That is not a
     // new question to ask of it.
     const asked = computed((before) => (route.path !== here && before
         ? before
-        : Object.fromEntries(known.filter((name) => route.query[name]).map((name) => [name, String(route.query[name])]))));
+        : Object.fromEntries(known.filter((name) => route.query[called(name)]).map((name) => [name, String(route.query[called(name)])]))));
 
     const resource = followed(
         () => whose.value !== null,
@@ -43,8 +46,11 @@ export function useLegalList(loader, names, follows = [], { several = false, als
         [whose, () => JSON.stringify([view.value, asked.value]), also],
     );
 
-    // The third page of one country's letters is no page of another's.
-    watch(() => JSON.stringify(view.value), () => { if (route.path === here && route.query.page) router.replace(address({})); });
+    watch(() => JSON.stringify(view.value), () => {
+        const query = fromTheFirstPage(route.query);
+
+        if (route.path === here && Object.keys(query).length < Object.keys(route.query).length) router.replace({ path: here, query });
+    });
 
     const meta = shallowRef(null);
     watch(resource.data, (answer) => { if (answer) meta.value = answer.meta; });
@@ -53,7 +59,11 @@ export function useLegalList(loader, names, follows = [], { several = false, als
     /** The address with these filters changed. Another filter starts again from the first page. */
     function address(changes, { alone = false } = {}) {
         const kept = alone ? { entity: route.query.entity, per_page: route.query.per_page } : route.query;
-        const query = { ...kept, ...('page' in changes ? {} : { page: undefined }), ...changes };
+        const query = {
+            ...kept,
+            ...('page' in changes ? {} : { [called('page')]: undefined }),
+            ...Object.fromEntries(Object.entries(changes).map(([name, value]) => [called(name), value])),
+        };
 
         return { path: here, query: Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined && value !== null && value !== '')) };
     }
@@ -75,6 +85,9 @@ export function useLegalList(loader, names, follows = [], { several = false, als
         address,
         set: (changes) => router.replace(address(changes)),
         clear() {
+            // What the whole center is narrowed to is not one of several lists' to undo.
+            if (under !== '') return router.replace(address(Object.fromEntries(names.map((name) => [name, undefined]))));
+
             forget();
 
             return router.replace(address({}, { alone: true }));

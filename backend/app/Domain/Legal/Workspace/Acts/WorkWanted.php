@@ -109,6 +109,8 @@ final readonly class WorkWanted
             ->where('legal_entity_id', $entity->id)
             ->where('applicability', 'yes')
             ->whereIn('lifecycle_state', ActsWanted::UNFINISHED)
+            // One question for the company, on its page, and not a piece of work for each.
+            ->exceptUntold()
             ->whereDate('due_on', '<=', $until)
             ->orderBy('due_on')->orderBy('id')
             ->limit(200)->get();

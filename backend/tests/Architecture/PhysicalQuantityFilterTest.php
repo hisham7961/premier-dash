@@ -107,14 +107,21 @@ final class PhysicalQuantityFilterTest extends TestCase
      * figure over `invoice_items` that leaves it out counts a deposit as a unit shipped in its
      * converted total, which is the published figure wherever a company bills in more than one
      * unit. `CustomerProducts` did exactly that until this work.
+     *
+     * A figure over order lines makes the same exclusion since Odoo is asked about those lines too.
+     * The cost of a sale is not posted on an order, so only the unit reading is demanded there.
      */
     #[Test]
     public function a_quantity_figure_over_invoice_lines_passes_the_exclusion_to_its_companions(): void
     {
-        $checked = 0;
+        $checked = [];
+        $readings = [
+            'invoice_items' => ['UnitBasis', 'CommercialBasis'],
+            'sales_order_items' => ['UnitBasis'],
+        ];
 
         foreach (self::QUANTITY_FIGURES as $relative => $table) {
-            if ($table !== 'invoice_items') {
+            if (! isset($readings[$table])) {
                 continue;
             }
 
@@ -128,7 +135,7 @@ final class PhysicalQuantityFilterTest extends TestCase
             self::assertStringContainsString(
                 'physicalQuantityPredicate(',
                 $source,
-                $relative.' takes its quantity from invoice lines and never names the one predicate '
+                $relative." takes its quantity from `{$table}` and never names the one predicate "
                 .'that tells a deposit from a carton.',
             );
 
@@ -141,7 +148,7 @@ final class PhysicalQuantityFilterTest extends TestCase
              * no figure stood on. One guard, both classes, because the next companion reading
              * will be written by copying one of these two call sites.
              */
-            foreach (['UnitBasis', 'CommercialBasis'] as $class) {
+            foreach ($readings[$table] as $class) {
                 $calls = $this->companionCalls($source, $class);
 
                 self::assertNotSame([], $calls,
@@ -159,10 +166,10 @@ final class PhysicalQuantityFilterTest extends TestCase
                 }
             }
 
-            $checked++;
+            $checked[$table] = true;
         }
 
-        self::assertGreaterThan(0, $checked, 'no figure over invoice lines was checked at all');
+        self::assertSame(array_keys($readings), array_keys($checked), 'a table with quantities of goods was not checked at all');
     }
 
     #[Test]
@@ -206,10 +213,10 @@ final class PhysicalQuantityFilterTest extends TestCase
 
         // Without this the assertions above are satisfied by a registry that excludes nothing.
         self::assertSame(
-            ['invoiced_qty', 'returned_qty'],
+            ['qty_ordered', 'qty_delivered', 'qty_invoiced', 'qty_undelivered', 'line_count', 'invoiced_qty', 'returned_qty'],
             $guarded,
-            'These are the measures that count physical units off invoice lines. A new one belongs '
-            .'in this list, and one leaving it means a quantity measure stopped making the '
+            'These are the measures that count goods off order lines and invoice lines. A new one '
+            .'belongs in this list, and one leaving it means a quantity measure stopped making the '
             .'exclusion — which is the defect this file is named for.',
         );
     }

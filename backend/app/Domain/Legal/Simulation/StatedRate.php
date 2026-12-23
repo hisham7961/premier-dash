@@ -28,12 +28,16 @@ final readonly class StatedRate
 
     private const DIVIDES = 'divides';
 
-    /** @param  list<array{does: string, rate: string, published_on: string|null}>  $steps */
+    /**
+     * @param  list<array{does: string, rate: string, published_on: string|null}>  $steps
+     * @param  self|null  $asStated  the rate as it was typed or kept, where this is that one read the other way
+     */
     private function __construct(
         public string $from,
         public string $to,
         public string $source,
         private array $steps,
+        private ?self $asStated = null,
     ) {}
 
     /** What one unit of the first currency comes to in the second. */
@@ -45,15 +49,21 @@ final readonly class StatedRate
     /**
      * The rate kept for a day by the company whose rates govern these books, or null where none is.
      *
+     * Of two companies with different currencies often only one keeps the other's, so it is looked
+     * for both ways round.
+     *
      * @param  list<int>  $companies
      */
     public static function onFile(ScenarioRecord $record, string $from, string $to, CarbonImmutable $day, array $companies): ?self
     {
         [$from, $to] = [strtoupper($from), strtoupper($to)];
 
-        if ($companies === []) {
-            return null;
-        }
+        return $companies === [] ? null : self::kept($record, $from, $to, $day, $companies) ?? self::kept($record, $to, $from, $day, $companies)?->reversed();
+    }
+
+    /** @param  list<int>  $companies */
+    private static function kept(ScenarioRecord $record, string $from, string $to, CarbonImmutable $day, array $companies): ?self
+    {
 
         /** @var list<array{does: string, rate: string, published_on: string|null}>|null $steps */
         $steps = $record->remember(
@@ -75,12 +85,20 @@ final readonly class StatedRate
     {
         return new self($this->to, $this->from, $this->source, array_map(static fn (array $step): array => [
             ...$step, 'does' => $step['does'] === self::MULTIPLIES ? self::DIVIDES : self::MULTIPLIES,
-        ], $this->steps));
+        ], $this->steps), $this->asStated ?? $this);
     }
 
-    /** @return array{from: string, to: string, rate: string, source: string, published_on: string|null} */
+    /**
+     * As somebody stated it, whichever way it is used: twelve to one, and never one twelfth.
+     *
+     * @return array{from: string, to: string, rate: string, source: string, published_on: string|null}
+     */
     public function shown(): array
     {
+        if ($this->asStated !== null) {
+            return $this->asStated->shown();
+        }
+
         $published = array_filter(array_column($this->steps, 'published_on'));
 
         return [

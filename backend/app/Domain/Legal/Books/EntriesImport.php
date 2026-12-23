@@ -113,6 +113,7 @@ final class EntriesImport
                 (int) $import->rows_new === count($repeated) => 'nothing_new_in_it:import',
                 LegalAccountingImport::query()->where('legal_entity_id', $entityId)->where('state', LegalAccountingImport::ACCEPTED)->where('file_sha256', $import->file_sha256)->exists() => 'this_file_is_already_in:import',
                 self::sourceOf($entityId) === null => 'say_where_the_books_are_first:import',
+                SignedDays::hold($import) => 'some_of_it_is_in_a_closed_period:import',
                 default => null,
             };
 
@@ -149,6 +150,7 @@ final class EntriesImport
                 $import->kind === LegalAccountingImport::TYPED => 'a_typed_entry_is_reversed:import',
                 ! $counted && $import->state !== LegalAccountingImport::READ => 'not_the_next_state:import',
                 $counted && $reason === null => 'missing:reason',
+                $counted && SignedDays::hold($import) => 'some_of_it_is_in_a_closed_period:import',
                 default => null,
             };
 

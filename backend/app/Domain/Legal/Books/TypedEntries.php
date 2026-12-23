@@ -169,6 +169,7 @@ final class TypedEntries
                     $last->toDateString() >= (new EntityClock)->today($entity)->toDateString() ? 'that_month_is_not_over:until' : null,
                     LegalAccountingEntry::query()->accepted()->where('legal_entity_id', $entity->id)
                         ->whereBetween('entry_date', [$first->toDateString(), $last->toDateString()])->exists() ? 'something_was_booked_then:from' : null,
+                    SignedDays::between((int) $entity->id, $first->toDateString(), $last->toDateString()) ? 'that_period_is_closed:from' : null,
                 ]))];
             }
 
@@ -283,6 +284,7 @@ final class TypedEntries
             $said === null => [null, ['missing:entry_date']],
             ! Statement::isDate($said) => [null, ['not_a_date:entry_date']],
             $said > (new EntityClock)->today($entity)->toDateString() => [$said, ['not_here_yet:entry_date']],
+            SignedDays::between((int) $entity->id, $said, $said) => [$said, ['that_period_is_closed:entry_date']],
             default => [$said, []],
         };
     }

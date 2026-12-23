@@ -25,10 +25,15 @@ final class BooksLedgerReview implements LedgerReview
     public function __construct(
         private readonly BooksAudit $audit,
         private readonly PeriodFigures $figures,
+        private readonly OwnBooksClose $own,
     ) {}
 
     public function for(ClosingPeriod $period): array
     {
+        if ($period->book()->isOwn()) {
+            return $this->own->review($period);
+        }
+
         $company = (int) $period->company_id;
         $range = DateRange::of(
             (string) $period->period_start?->toDateString(),
@@ -57,7 +62,7 @@ final class BooksLedgerReview implements LedgerReview
 
     public function figures(ClosingPeriod $period): array
     {
-        return $this->figures->of(
+        return $period->book()->isOwn() ? $this->own->figures($period) : $this->figures->of(
             (int) $period->company_id,
             (string) $period->period_start?->toDateString(),
             (string) $period->period_end?->toDateString(),
@@ -68,7 +73,7 @@ final class BooksLedgerReview implements LedgerReview
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
-    private static function finding(array $row): array
+    public static function finding(array $row): array
     {
         return [
             'key' => $row['check'],
@@ -82,7 +87,7 @@ final class BooksLedgerReview implements LedgerReview
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
-    private static function unchecked(array $row): array
+    public static function unchecked(array $row): array
     {
         return [
             'key' => $row['check'],
