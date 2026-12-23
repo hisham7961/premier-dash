@@ -4653,6 +4653,13 @@ const Map<String, String> _en = {
   'legal.fromFile.willAddOne': '{n} record will be added',
   'legal.fromFile.whole':
       'A file is taken in whole or not at all. Put these right in the file and look at it again.',
+  'legal.fromFile.columns.title': 'Which columns are these?',
+  'legal.fromFile.columns.body': 'What these columns are cannot be told from their names. Say what each one is, or leave it out. The file itself is kept as it is.',
+  'legal.fromFile.columns.one': 'Column {letter}: {heading}',
+  'legal.fromFile.columns.unnamed': 'Column {letter}, without a name',
+  'legal.fromFile.columns.holds': 'What it holds',
+  'legal.fromFile.columns.leaveOut': 'Leave it out',
+  'legal.fromFile.columns.again': 'Read the file again',
   'legal.fromFile.take': 'Take the file in',
   'legal.fromFile.takeBody.facts': 'Each record then stands on your word and on this file, and can be checked like one that was typed.',
   'legal.fromFile.takeBody.evidence':
@@ -17253,6 +17260,13 @@ const Map<String, String> _ar = {
   'legal.fromFile.willAddFew': 'ستُضاف {n} سجلات',
   'legal.fromFile.whole':
       'الملف يُدخل كاملًا أو لا يُدخل. صحّح هذه السطور في الملف ثم اطّلع عليه من جديد.',
+  'legal.fromFile.columns.title': 'ما هذه الأعمدة؟',
+  'legal.fromFile.columns.body': 'لا تكفي أسماء هذه الأعمدة لمعرفة ما فيها. حدّد ما هو كل واحد منها أو استبعده، ويُحفظ الملف نفسه كما هو.',
+  'legal.fromFile.columns.one': 'العمود {letter}: {heading}',
+  'legal.fromFile.columns.unnamed': 'العمود {letter}، بلا اسم',
+  'legal.fromFile.columns.holds': 'ما فيه',
+  'legal.fromFile.columns.leaveOut': 'استبعده',
+  'legal.fromFile.columns.again': 'اقرأ الملف من جديد',
   'legal.fromFile.take': 'أدخل الملف',
   'legal.fromFile.takeBody.facts':
       'يستند كل سجل بعدها إلى إفادتك وإلى هذا الملف، ويمكن التحقق منه كأي سجل كُتب باليد.',

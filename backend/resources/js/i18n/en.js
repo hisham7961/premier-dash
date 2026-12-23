@@ -3114,6 +3114,14 @@ export default {
             nothingNew: 'Every row is on record already',
             willAdd: { one: '{n} record will be added', other: '{n} records will be added' },
             whole: 'A file is taken in whole or not at all. Put these right in the file and look at it again.',
+            columns: {
+                title: 'Which columns are these?',
+                body: 'What these columns are cannot be told from their names. Say what each one is, or leave it out. The file itself is kept as it is.',
+                one: 'Column {letter}: {heading}',
+                unnamed: 'Column {letter}, without a name',
+                leaveOut: 'Leave it out',
+                again: 'Read the file again',
+            },
             take: 'Take the file in',
             takeBody: {
                 facts: 'Each record then stands on your word and on this file, and can be checked like one that was typed.',
