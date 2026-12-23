@@ -384,13 +384,15 @@ final class AdHocView
             : ($arabic ? 'تنازلي' : 'descending')).').';
 
         if ($query->dimensions !== []) {
+            // The last page is rarely full.
+            $shown = max(0, min($query->limit, $totalGroups - $query->offset));
             $notes[] = $wholeSet
                 ? ($arabic
                     ? "تشمل هذه النسخة جميع المجموعات البالغ عددها {$totalGroups}."
                     : "This file covers all {$totalGroups} groups.")
                 : ($arabic
-                    ? "هذه هي الصفحة المعروضة: {$query->limit} من {$totalGroups}."
-                    : "This is the displayed page: {$query->limit} of {$totalGroups}.");
+                    ? "هذه هي الصفحة المعروضة: {$shown} من {$totalGroups}."
+                    : "This is the displayed page: {$shown} of {$totalGroups}.");
         }
 
         if ($comparison !== ComparisonMode::NONE) {
