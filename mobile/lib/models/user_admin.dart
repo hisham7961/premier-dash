@@ -136,6 +136,8 @@ class AdminUser {
     required this.isActive,
     required this.isDeactivated,
     required this.mustChangePassword,
+    this.madeBy,
+    this.passwordGivenBy,
     required this.twoFactorEnabled,
     required this.locale,
     required this.timezone,
@@ -168,6 +170,12 @@ class AdminUser {
   final bool isDeactivated;
 
   final bool mustChangePassword;
+
+  /// Who made the account, where that was recorded.
+  final String? madeBy;
+
+  /// Who gave the password it signs in with, or null once its holder has chosen another.
+  final String? passwordGivenBy;
   final bool twoFactorEnabled;
   final String locale;
   final String timezone;
@@ -192,6 +200,8 @@ class AdminUser {
     isActive: raw['is_active'] == true,
     isDeactivated: raw['is_deactivated'] == true,
     mustChangePassword: raw['must_change_password'] == true,
+    madeBy: raw['made_by'] as String?,
+    passwordGivenBy: raw['password_given_by'] as String?,
     twoFactorEnabled: raw['two_factor_enabled'] == true,
     locale: '${raw['locale'] ?? 'ar'}',
     timezone: '${raw['timezone'] ?? ''}',
