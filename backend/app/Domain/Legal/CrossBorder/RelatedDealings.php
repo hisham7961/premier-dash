@@ -59,36 +59,6 @@ final class RelatedDealings
     }
 
     /**
-     * What a period came to with each party, by what kind of movement and currency.
-     *
-     * A party is one contact of one Odoo account, so nothing here is added across accounts. A
-     * credit note takes away from what was invoiced.
-     *
-     * @param  list<int>  $companies
-     * @return array<int, list<array{flow: string, currency: string, count: int, amount: Money}>>
-     */
-    public function totals(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to): array
-    {
-        $totals = [];
-
-        foreach (self::rows((int) $entity->id, $companies, $from, $to)
-            ->where('state', self::POSTED)
-            ->groupBy('party_id', 'flow', 'currency_code')
-            ->orderBy('party_id')->orderBy('currency_code')
-            ->selectRaw('party_id, flow, currency_code, count(*) as documents, sum(CASE WHEN reverses THEN -total ELSE total END) as amount')
-            ->get() as $row) {
-            $totals[(int) $row->party_id][] = [
-                'flow' => (string) $row->flow,
-                'currency' => (string) $row->currency_code,
-                'count' => (int) $row->documents,
-                'amount' => Money::fromDatabase($row->amount, (string) $row->currency_code),
-            ];
-        }
-
-        return $totals;
-    }
-
-    /**
      * Every row there is, in any state, with the party the register named on its day.
      *
      * @param  list<int>  $companies

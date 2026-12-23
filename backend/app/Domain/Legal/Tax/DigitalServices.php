@@ -9,15 +9,12 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\DeterminationView;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
 use App\Models\CrossBorderDetermination;
-use App\Models\Invoice;
-use App\Models\InvoiceItem;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -61,7 +58,7 @@ final readonly class DigitalServices
             return ['base' => $refused, 'estimated' => $refused, 'places' => [], 'waiting_for' => [], 'rules' => [], 'ambiguous' => []];
         }
 
-        $sales = $this->sales($entity, $companies, $from, $to);
+        $sales = app(TradeLines::class)->online($entity, $companies, $from, $to);
         $home = strtoupper(trim((string) $entity->country_code));
         $register = Jurisdiction::query()->where('level', 'country')->pluck('id', 'country_code');
         [$placed, $waiting] = self::sorted($entity, $sales, $home, $register);
@@ -98,60 +95,6 @@ final readonly class DigitalServices
             'rules' => $rules,
             'ambiguous' => $ambiguous,
         ];
-    }
-
-    /**
-     * What was sold online, or may have been, one row for each document and day.
-     *
-     * Goods are left out by the books' own product type: something kept in stock is not supplied
-     * over a network. A service nobody has classified, or a line naming no product, may be.
-     *
-     * @param  list<int>  $companies
-     * @return Collection<int, \stdClass>
-     */
-    private function sales(LegalEntity $entity, array $companies, string $from, string $to): Collection
-    {
-        $kind = 'coalesce(said.supply_kind, class.kind)';
-
-        $lines = DB::table('invoice_items as line')
-            ->join('invoices as document', static fn ($join) => $join
-                ->on('document.odoo_id', '=', 'line.move_odoo_id')->on('document.odoo_connection_id', '=', 'line.odoo_connection_id'))
-            ->leftJoin('partners as customer', static fn ($join) => $join
-                ->on('customer.odoo_id', '=', 'document.partner_odoo_id')->on('customer.odoo_connection_id', '=', 'document.odoo_connection_id'))
-            ->leftJoin('products as product', static fn ($join) => $join
-                ->on('product.odoo_id', '=', 'line.product_odoo_id')->on('product.odoo_connection_id', '=', 'line.odoo_connection_id'))
-            ->leftJoin('cross_border_facts as said', static fn ($join) => $join
-                ->on('said.invoice_id', '=', 'document.id')->where('said.legal_entity_id', $entity->id)
-                ->whereNull('said.superseded_by_id')->where('said.provenance', '<>', LegalFactKey::AI_PROPOSED))
-            ->leftJoin('supply_classifications as class', static fn ($join) => $join
-                ->on('class.product_id', '=', 'product.id')->where('class.legal_entity_id', $entity->id)
-                ->whereNull('class.superseded_by_id')->where('class.provenance', '<>', LegalFactKey::AI_PROPOSED)
-                ->on('class.effective_from', '<=', 'document.invoice_date')
-                ->where(static fn ($q) => $q->whereNull('class.effective_to')->orWhereColumn('class.effective_to', '>=', 'document.invoice_date')))
-            ->leftJoin('cross_border_determinations as answer', static fn ($join) => $join
-                ->on('answer.subject_id', '=', 'document.id')->where('answer.legal_entity_id', $entity->id)
-                ->where('answer.subject_type', CrossBorderVocabulary::ABOUT_AN_INVOICE)
-                ->where('answer.question', CrossBorderVocabulary::PLACE_OF_SUPPLY)
-                ->whereNull('answer.superseded_by_id'))
-            ->whereIn('line.company_id', $companies)
-            ->whereNull('line.removed_at')
-            ->whereIn('line.move_type', Invoice::CUSTOMER_TYPES)
-            ->where('line.move_state', 'posted')
-            ->whereNotNull('line.invoice_date')
-            ->whereBetween('line.invoice_date', [$from, $to])
-            ->where(static fn ($q) => $q
-                ->whereRaw($kind.' = ?', [CrossBorderVocabulary::ELECTRONICALLY_SUPPLIED])
-                ->orWhereRaw($kind." is null and coalesce(product.product_type, 'service') <> 'consu'"));
-
-        InvoiceItem::commercialLineCondition($lines, 'line.display_type');
-
-        return $lines
-            ->groupByRaw("document.id, line.company_id, line.invoice_date, line.currency_code, {$kind}, said.customer_country, customer.country_code, answer.status, answer.jurisdiction_id, answer.id")
-            ->orderBy('line.invoice_date')->orderBy('document.id')
-            ->selectRaw("document.id as document, line.company_id, line.invoice_date as day, line.currency_code as code, {$kind} as kind,
-                upper(coalesce(said.customer_country, customer.country_code, '')) as country, answer.status, answer.jurisdiction_id, answer.id as answer_id,
-                sum(line.price_subtotal * line.sign) as amount, count(*) as lines")
-            ->get();
     }
 
     /**
@@ -233,7 +176,7 @@ final readonly class DigitalServices
         $parts = [];
 
         foreach ($rates['stretches'] as $stretch) {
-            $within = array_values(array_filter($rows, static fn (\stdClass $row): bool => $row->day >= $stretch['from'] && $row->day <= $stretch['to']));
+            $within = array_values(array_filter($rows, static fn (\stdClass $row): bool => $row->date >= $stretch['from'] && $row->date <= $stretch['to']));
 
             if ($within !== []) {
                 $parts[] = [
@@ -294,7 +237,7 @@ final readonly class DigitalServices
             $in instanceof Metric => $in,
             default => TaxWorking::at(
                 array_map(static fn (\stdClass $row): array => [
-                    'amount' => (string) $row->amount, 'code' => (string) $row->code, 'date' => (string) $row->day, 'company_id' => (int) $row->company_id,
+                    'amount' => (string) $row->base, 'code' => (string) $row->code, 'date' => (string) $row->date, 'company_id' => (int) $row->company_id,
                 ], $rows),
                 ['kind' => 'sale_lines', 'count' => (int) array_sum(array_column($rows, 'lines'))],
                 $in, $rate,
@@ -442,7 +385,7 @@ final readonly class DigitalServices
         $sum = new MoneySum($in->code, CurrencyConverter::make());
 
         foreach ($rows as $row) {
-            $sum->add((string) $row->amount, (string) $row->code, $in->dayFor((string) $row->day), (int) $row->company_id);
+            $sum->add((string) $row->base, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
         }
 
         return $in->refusal(array_column($rows, 'code')) ?? Metric::summed($sum);
