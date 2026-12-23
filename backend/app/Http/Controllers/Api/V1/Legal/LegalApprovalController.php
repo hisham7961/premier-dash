@@ -280,7 +280,7 @@ class LegalApprovalController extends Controller
 
         $lines = $list === null ? [$payload] : (array) ($payload[$list] ?? []);
         $named = array_filter(array_column($lines, $number));
-        $told = $named === [] ? collect() : LegalDocument::query()->whereKey($named)->get()->keyBy('id');
+        $told = $named === [] ? collect() : LegalDocument::query()->whereKey($named)->with(LegalDocument::FILED_UNDER)->get()->keyBy('id');
         $isTold = static fn (array $line): bool => ($line[$number] ?? null) === null || $told->has((int) $line[$number]);
         $shown = DocumentDisclosure::visibleTo($reader);
         // The title of a contract names the other side, to whoever may be told of that.

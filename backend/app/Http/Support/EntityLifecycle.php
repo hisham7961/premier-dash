@@ -28,9 +28,10 @@ final readonly class EntityLifecycle
 {
     /** What everything on a case needs, read once for all of it. */
     private const WITH = [
-        'openedBy', 'closedBy', 'stages.settledBy', 'stages.tasks.assignee', 'stages.evidenceDocument', 'stages.act',
+        'openedBy', 'closedBy', 'stages.settledBy', 'stages.tasks.assignee', 'stages.act',
+        'stages.evidenceDocument.'.LegalDocument::FILED_UNDER,
         'stages.bankOpening', 'stages.registration.jurisdiction', 'stages.registration.authority',
-        'stages.registration.evidenceDocument', 'stages.registration.verifiedBy',
+        'stages.registration.evidenceDocument.'.LegalDocument::FILED_UNDER, 'stages.registration.verifiedBy',
     ];
 
     private function __construct(private bool $mayReadParties, private EntityRecords $records, private EntityActs $acts) {}
@@ -226,6 +227,6 @@ final readonly class EntityLifecycle
         $ids = array_filter(array_column($list, 'document_id'));
 
         return $ids === [] ? [] : LegalDocument::query()
-            ->where('legal_entity_id', $opening->legal_entity_id)->whereKey($ids)->get()->keyBy('id')->all();
+            ->where('legal_entity_id', $opening->legal_entity_id)->whereKey($ids)->with(LegalDocument::FILED_UNDER)->get()->keyBy('id')->all();
     }
 }

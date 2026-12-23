@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\Reading\Clause;
@@ -13,6 +14,7 @@ use App\Domain\Legal\Modules\WrittenAmount;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Models\AiAttachment;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
@@ -20,6 +22,7 @@ use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Which parts of a legal document a reader may see — V4 §22, R22.15 and the privacy-by-default rule.
@@ -35,6 +38,7 @@ use App\Models\User;
  * | Part | Grant |
  * |---|---|
  * | the title and the reference number, on the kinds that name a party | `legal.view_sensitive_parties` |
+ * | the title and the reference number, on any paper | every company its file arrived under |
  * | a name read off any document, and every quoted passage | `legal.view_sensitive_parties` |
  * | an amount read off a document, and its passage | `legal.view_financial_exposure`, and for a paper about a tax `tax.view_exposure` |
  * | the original file | `legal.manage_documents` and `legal.view_sensitive_parties` |
@@ -121,10 +125,49 @@ final readonly class DocumentDisclosure
         );
     }
 
-    /** Does this reader see the words on this particular document? */
+    /**
+     * Does this reader see the words on this particular document?
+     *
+     * Two questions, wherever a paper is named: whether its kind names somebody they may not be told
+     * of, and whether they still reach every company its file arrived under. The filing cabinet has
+     * always asked both. A page that asked only the first told somebody the title of a paper that the
+     * cabinet had just refused them.
+     */
     public function showsWordsOf(LegalDocument $document): bool
     {
-        return $this->parties || ! $document->namesAParty();
+        return ($this->parties || ! $document->namesAParty()) && $this->reaches($document);
+    }
+
+    /**
+     * Whether they still reach every company its file arrived under: what they were given, and not what
+     * a page is narrowed to. Where nobody in particular asks there is nobody to have lost one.
+     */
+    public function reaches(LegalDocument $document): bool
+    {
+        return $this->reader === null || $document->ai_attachment_id === null || $document->stillReachedBy($this->companies());
+    }
+
+    /** The same of a letter, which has a company of its own besides those its paper arrived under. */
+    public function reachesLetter(LegalCorrespondence $letter): bool
+    {
+        return $this->reader === null || $letter->stillReachedBy($this->companies());
+    }
+
+    /**
+     * Those of some papers they still reach, for a search that is not to look into the others.
+     *
+     * @param  Builder<LegalDocument>  $papers
+     * @return Builder<LegalDocument>
+     */
+    public function onlyReached(Builder $papers): Builder
+    {
+        return $this->reader === null ? $papers : $papers->stillReachedWith($this->companies());
+    }
+
+    /** @return list<int> read once for everything one answer shows */
+    private function companies(): array
+    {
+        return once(fn (): array => CompanyContext::openTo($this->reader));
     }
 
     /**

@@ -288,6 +288,7 @@ final class EvidencePackages
         return LegalDocument::query()
             ->where('legal_entity_id', $entity->id)
             ->whereIn('id', ComplianceEvidence::query()->where('legal_entity_id', $entity->id)->select('legal_document_id'))
+            ->with(LegalDocument::FILED_UNDER)
             ->get()->keyBy(static fn (LegalDocument $document): int => (int) $document->id)->toBase();
     }
 

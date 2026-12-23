@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Workspace\Memory;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\RecordPage;
@@ -20,8 +19,6 @@ use App\Models\User;
  */
 final readonly class PapersInMemory implements MemoryStore
 {
-    public function __construct(private CompanyContext $companies) {}
-
     public function kind(): string
     {
         return self::PAPER;
@@ -46,7 +43,7 @@ final readonly class PapersInMemory implements MemoryStore
         $out = [];
 
         foreach (LegalDocument::query()->with(['attachment', 'recordedBy:id,name'])->whereKey($ids)->get() as $paper) {
-            if ($paper->attachment !== null && ! $paper->attachment->stillReadableBy($this->companies->grantedIds())) {
+            if (! $shown->reaches($paper)) {
                 continue;
             }
 

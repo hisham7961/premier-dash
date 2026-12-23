@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
@@ -266,6 +267,21 @@ class LegalCorrespondence extends Model
     {
         return $query->withExists(['replies as answered' => static fn (Builder $replies): Builder => $replies
             ->whereHas('events', static fn (Builder $events): Builder => $events->where('to_state', CorrespondenceVocabulary::SENT))]);
+    }
+
+    /**
+     * Whether whoever may open these companies still has this letter: the company it came to, and every one
+     * its paper arrived under ({@see LegalDocument::stillReachedBy()}). `CorrespondenceSearch::reached()`
+     * asks the same of the database.
+     *
+     * @param  list<int>  $companies
+     */
+    public function stillReachedBy(array $companies): bool
+    {
+        return ($this->company_id === null
+                || in_array((int) $this->company_id, $companies, true)
+                || in_array((int) $this->company_id, app(LegalEntityContext::class)->givenWhole()[(int) $this->legal_entity_id] ?? [], true))
+            && $this->loadMissing('document')->document?->stillReachedBy($companies) !== false;
     }
 
     /** Something was sent in answer. A reply that is only written or approved has not answered anybody. */

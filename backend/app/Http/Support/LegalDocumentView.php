@@ -79,7 +79,7 @@ final class LegalDocumentView
     {
         // A document with no stored original carries no company of its own, so the legal entity
         // grant is the whole gate. That is also the case for an entity with no company at all.
-        return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds());
+        return $document->ai_attachment_id === null || $document->stillReachedBy($this->companies->grantedIds());
     }
 
     /** Whether they could open the paper of this number, which is what naming it as proof of something costs. */
@@ -102,11 +102,13 @@ final class LegalDocumentView
     /** @return array<string, mixed> */
     public function row(LegalDocument $document, User $reader, ?int $windowDays = null): array
     {
-        if (! $this->reaches($document)) {
+        $disclosure = DocumentDisclosure::visibleTo($reader);
+
+        if (! $disclosure->reaches($document)) {
             return $this->withheld($document);
         }
 
-        return DocumentDisclosure::visibleTo($reader)->payload($document) + [
+        return $disclosure->payload($document) + [
             'jurisdiction' => self::named($document->jurisdiction),
             'authority' => self::named($document->authority),
             'expiry' => $this->expiry->of($document, null, $windowDays ?? DocumentExpiry::DEFAULT_WINDOW_DAYS),

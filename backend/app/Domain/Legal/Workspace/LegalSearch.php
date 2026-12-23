@@ -319,18 +319,15 @@ final class LegalSearch
     private function readableDocuments(User $reader, string $like): array
     {
         $disclosure = DocumentDisclosure::visibleTo($reader);
-        // What they hold and not what they are looking at, as on the register.
-        $companies = $this->companies->grantedIds();
 
         return LegalDocument::query()
-            ->with('attachment:id,company_ids,legal_entity_id')
+            ->with(LegalDocument::FILED_UNDER)
             ->where(fn (Builder $q) => $q
                 ->where('title', 'ilike', $like)
                 ->orWhere('title_ar', 'ilike', $like)
                 ->orWhere('reference', 'ilike', $like))
             ->get(['id', 'classification', 'classification_method', 'ai_attachment_id'])
-            ->filter(static fn (LegalDocument $document): bool => $disclosure->showsWordsOf($document)
-                && ($document->attachment === null || $document->attachment->stillReadableBy($companies)))
+            ->filter($disclosure->showsWordsOf(...))
             ->map(static fn (LegalDocument $document): int => (int) $document->id)
             ->values()
             ->all();
