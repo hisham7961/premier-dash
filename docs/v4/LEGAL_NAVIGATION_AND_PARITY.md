@@ -51,7 +51,7 @@ name further down.
 | 9 | Finding what a company owes | What applies, Compliance status | `/legal/discovery`, `/legal/discovery/duties`, `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 10 | Tax compliance | Tax position, Other taxes, Tax ledger, Tax registrations, Registration limits, Tax settings | `/legal/tax-position`, `/legal/tax-position/reconciliation`, `/legal/tax-position/workings`, `/legal/tax-position/workings/:working`, `/legal/tax-position/alternatives`, `/legal/other-taxes`, `/legal/other-taxes/withholding`, `/legal/tax-ledger`, `/legal/tax-ledger/:register`, `/legal/tax-registrations`, `/legal/tax-registrations/standing`, `/legal/tax-registrations/matters`, `/legal/thresholds`, `/legal/tax` | yes | yes | tax settings |
 | 11 | Continuous audit | Financial audit | `/legal/audit`, `/legal/audit/checks/:check`, `/legal/audit/findings/:finding`, `/legal/audit/years/:year`, `/legal/audit/periods/:run` | yes | yes | |
-| 12 | Tax readiness and closing | Financial closing | `/legal/closing`, `/legal/closing/:period` | yes | yes | |
+| 12 | Tax readiness and closing | Financial closing | `/legal/closing`, `/legal/closing/people`, `/legal/closing/:period` | yes | yes | |
 | 13 | Filing and regulatory reports | Government filings | `/legal/filings`, `/legal/filings/:filing`, `/legal/filings/reports`, `/legal/filings/reports/:report`, `/legal/filings/adjustments`, `/legal/filings/forms`, `/legal/filings/forms/:form`, `/legal/filings/taxonomies`, `/legal/filings/taxonomies/:taxonomy`, `/legal/filings/connections` | yes | yes | setting up filing |
 | 14 | Across borders and between companies | Cross-border | `/legal/cross-border`, `/legal/cross-border/documents/:id`, `/legal/cross-border/classes/:id`, `/legal/cross-border/classifications`, `/legal/cross-border/by-country`, `/legal/cross-border/by-country/records`, `/legal/cross-border/presence`, `/legal/cross-border/related-parties`, `/legal/cross-border/related-parties/:id`, `/legal/cross-border/agreements`, `/legal/cross-border/agreements/:id`, `/legal/cross-border/transfer-pricing`, `/legal/cross-border/transfer-pricing/:id`, `/legal/cross-border/entities`, `/legal/cross-border/treaties` | yes | yes | |
 | 15 | Industries | Industries | `/legal/industries`, `/legal/industries/coverage` | yes | yes | |
@@ -122,30 +122,30 @@ amounts they see there, the server decides for each.
 
 | Address | On the web | On the phone | Asks for |
 |---|---|---|---|
-| `/legal/tax-position` | `TaxPositionPage.vue` | `tax_position_screen.dart` | `legal.view` |
-| `/legal/tax-position/reconciliation` | `TaxReconciliationPage.vue` | `tax_reconciliation_screen.dart` | `legal.view` |
-| `/legal/tax-position/workings` | `TaxWorkingsPage.vue` | `tax_workings_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
-| `/legal/tax-position/workings/:working` | `TaxWorkingPage.vue` | `tax_working_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
-| `/legal/tax-position/alternatives` | `TaxAlternativesPage.vue` | `tax_alternatives_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
-| `/legal/other-taxes` | `OtherTaxesPage.vue` | `other_taxes_screen.dart` | `legal.view` |
-| `/legal/other-taxes/withholding` | `TaxWithholdingPage.vue` | `tax_withholding_screen.dart` | `legal.view` |
-| `/legal/tax-ledger` | `TaxLedgerPage.vue` | `tax_ledger_screen.dart` | `legal.view` |
-| `/legal/tax-ledger/:register` | `TaxLedgerRegisterPage.vue` | `tax_register_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
-| `/legal/tax-registrations` | `TaxRegistrationsPage.vue` | `tax_registrations_screen.dart` | `legal.view` |
-| `/legal/tax-registrations/standing` | `TaxStandingPage.vue` | `tax_standing_screen.dart` | `legal.view` |
-| `/legal/tax-registrations/matters` | `TaxMattersPage.vue` | `tax_matters_screen.dart` | `legal.view` |
+| `/legal/tax-position` | `TaxPositionPage.vue` | `tax_position_screen.dart` | `legal.view`, `tax.view_exposure` |
+| `/legal/tax-position/reconciliation` | `TaxReconciliationPage.vue` | `tax_reconciliation_screen.dart` | `legal.view`, `tax.view_exposure` |
+| `/legal/tax-position/workings` | `TaxWorkingsPage.vue` | `tax_workings_screen.dart` | `legal.view`, `finance.view_tax`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/tax-position/workings/:working` | `TaxWorkingPage.vue` | `tax_working_screen.dart` | `legal.view`, `finance.view_tax`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/tax-position/alternatives` | `TaxAlternativesPage.vue` | `tax_alternatives_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/other-taxes` | `OtherTaxesPage.vue` | `other_taxes_screen.dart` | `legal.view`, `tax.view_exposure` |
+| `/legal/other-taxes/withholding` | `TaxWithholdingPage.vue` | `tax_withholding_screen.dart` | `legal.view`, `tax.view_exposure` |
+| `/legal/tax-ledger` | `TaxLedgerPage.vue` | `tax_ledger_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/tax-ledger/:register` | `TaxLedgerRegisterPage.vue` | `tax_register_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/tax-registrations` | `TaxRegistrationsPage.vue` | `tax_registrations_screen.dart` | `legal.view`, `tax.view_registrations` |
+| `/legal/tax-registrations/standing` | `TaxStandingPage.vue` | `tax_standing_screen.dart` | `legal.view`, `tax.view_registrations` |
+| `/legal/tax-registrations/matters` | `TaxMattersPage.vue` | `tax_matters_screen.dart` | `legal.view`, `tax.view_registrations` |
 | `/legal/thresholds` | `ThresholdsPage.vue` | `thresholds_screen.dart` | `legal.view` |
 | `/legal/filings` | `FilingsPage.vue` | `filings_screen.dart` | `legal.view` |
 | `/legal/filings/:filing` | `FilingPage.vue` | `filing_screen.dart` | `legal.view` |
 | `/legal/filings/reports` | `FilingReportsPage.vue` | `filing_reports_screen.dart` | `legal.view`, `reports.view` |
 | `/legal/filings/reports/:report` | `CustomReportPage.vue` | `custom_report_screen.dart` | `legal.view`, `reports.view` |
-| `/legal/filings/adjustments` | `FilingAdjustmentsPage.vue` | `filing_adjustments_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
+| `/legal/filings/adjustments` | `FilingAdjustmentsPage.vue` | `filing_adjustments_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
 | `/legal/filings/forms` | `FilingFormsPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/forms/:form` | `FilingFormPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/taxonomies` | `FilingTaxonomiesPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/taxonomies/:taxonomy` | `FilingTaxonomyPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/connections` | `FilingConnectionsPage.vue` | web only: setting up filing | `legal.view` |
-| `/legal/tax` | `TaxPage.vue` | web only: tax settings | `admin.view`, `admin.manage_settings` |
+| `/legal/tax` | `TaxPage.vue` | web only: tax settings | `finance.view`, `finance.view_tax`, `tax.view_registrations` |
 
 ### Audit & closing
 
@@ -157,6 +157,7 @@ amounts they see there, the server decides for each.
 | `/legal/audit/years/:year` | `AuditYearPage.vue` | `audit_year_screen.dart` | `legal.view` |
 | `/legal/audit/periods/:run` | `AuditComparisonPage.vue` | `audit_comparison_screen.dart` | `legal.view` |
 | `/legal/closing` | `ClosingPage.vue` | `closing_screen.dart` | `legal.view` |
+| `/legal/closing/people` | `ClosingPeoplePage.vue` | `closing_people_screen.dart` | `legal.view` |
 | `/legal/closing/:period` | `ClosingPeriodPage.vue` | `closing_period_screen.dart` | `legal.view` |
 
 ### Industry & products
