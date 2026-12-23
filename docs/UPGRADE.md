@@ -211,6 +211,15 @@ then the old containers may already have been replaced. That is why section 2 ru
   decide them before and still alone. Deciding asks for the password again. Where two people should
   decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
   A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
+- **Who reads a change on the audit trail.** A change of a budget, a plan, a target, a limit for stock or a
+  rule for notices is filed under the company it belongs to from this release on, and is read there by whoever
+  was given that company. What is on the trail already is not changed, and such a change names no company.
+- **Groups of companies.** The release before has none. An installation that ran an earlier state of this one
+  may hold some, and there four things wait for a person. A pair of documents that was verified is verified
+  once more, because a pair keeps whom each of the two is with. An entry of the group that waits for approval
+  is taken back and put up again, because what is approved now says what its accounts are called. A company
+  that joined inside a period needs an exchange rate of that day on record, and every day of a period needs an
+  approved structure. Until then a report says which of these it lacks, and it is not called complete.
 - **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
@@ -414,6 +423,8 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_03_091000` | A file a scanner found something in and whoever brought it had let go of. Its record is deleted, because the older release knows no file that belongs to nobody. What a person decided about any such file is deleted too | Nothing. The file stays on the disk with nothing naming it, and the audit trail says who decided what, and when |
 | `2027_04_03_092000` | Nothing: what each reading of a scanned legal paper noted about its pages is deleted. The words stay, and the file itself goes on saying which of its pages came from a picture and how sure each was | Nothing. Whoever wants it in the paper's list of readings has the paper read again after coming forward |
 | `2027_04_03_093000` | Nothing: which pages of an official text are pictures is deleted, so nothing says any longer that they are missing from its words | Bring the file again after coming forward |
+| `2027_04_14_090000` | Nothing: what somebody said about a contact that may be a company of the group is deleted | Say it again after coming forward |
+| `2027_04_14_091000` | Nothing: reports of a group no longer say which days a part of them counts, or of which day a rate is | Ask for the report again after coming forward |
 | `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
