@@ -10,6 +10,7 @@ import '../../models/papers.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
+import 'files_set_aside_screen.dart';
 import 'legal/act_sheet.dart';
 import 'legal/legal_links.dart';
 import 'legal/paper_pieces.dart';
@@ -36,6 +37,11 @@ Future<void> Function()? followNotice(
   if (filters != null) {
     final legal = legalLink(context, address, auth: auth, filters: filters);
     if (legal != null) return legal;
+  }
+
+  // A page of its own rather than a section, and what the notice asks for is done there.
+  if (address == '/admin/files' && mayDecideFiles(auth.user)) {
+    return () => openPage<void>(context, FilesSetAsideScreen(auth: auth));
   }
 
   final record = RegExp(r'^/(orders|invoices|products|admin/recoveries)/(\d+)$')

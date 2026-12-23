@@ -293,7 +293,8 @@ class _FileRow extends StatelessWidget {
           if (!file.withheld)
             Row(
               children: [
-                TextButton(onPressed: onShare, child: Text(strings('assistant.fileShare'))),
+                if (!file.shut)
+                  TextButton(onPressed: onShare, child: Text(strings('assistant.fileShare'))),
                 TextButton(
                   onPressed: onRemove,
                   style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),

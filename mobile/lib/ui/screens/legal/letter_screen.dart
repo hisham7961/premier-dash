@@ -135,13 +135,14 @@ class LetterScreen extends StatelessWidget {
 
     final file = fileKey(paper);
     final gone = file == 'removed';
+    final why = gone || file == 'waiting' ? file : 'unread';
 
     return [
       if (file != 'extracted')
         NoteBox(
           tone: fileTone(file),
           title: strings('legal.document.file.$file'),
-          lines: [strings('legal.letter.${gone ? 'removed' : 'unread'}')],
+          lines: [strings('legal.letter.$why')],
         ),
       if (!gone && listOf(paper['content_flags']).isNotEmpty)
         NoteBox(
