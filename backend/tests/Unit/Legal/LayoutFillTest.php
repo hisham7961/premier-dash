@@ -169,6 +169,17 @@ final class LayoutFillTest extends TestCase
         [$file, $problems] = $written($line('A1', 'entity.name', 'An invented company'));
         self::assertSame([[], ['An invented ']], [$problems, $file->lines]);
         self::assertSame(['layout_has_no_room:Value'], $written($line('A2', 'entity.tax_identification_number', '100200300400500'))[1]);
+
+        // Whoever approves the layout is told before any number is on record.
+        $field = static fn (string $from): array => ['key' => 'A1', 'label' => 'A1', 'label_ar' => 'A1', 'type' => FormField::TEXT, 'source' => FormField::FACT, 'from' => $from, 'required' => false];
+        $previewed = static function (string $from) use ($layout, $field): array {
+            $layout->effective_from = '2026-01-01';
+            $layout->setRelation('form', (new LegalFormDefinition)->forceFill(['fields' => [$field($from)]]));
+
+            return LaidOutFilings::preview($layout, 'A layout with invented figures')[1];
+        };
+        self::assertSame(['layout_has_no_room:Value'], $previewed('entity.tax_identification_number'));
+        self::assertSame([], $previewed('entity.name'));
     }
 
     /**
