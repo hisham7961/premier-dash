@@ -524,6 +524,46 @@ test('books in another currency say at which exchange rate they were compared', 
     const forward = projected({ crossing: { crosses: false, months_examined: 12 }, converted: at('The total is brought in. For the months to come, the rate of 22 December 2026 is taken.') });
     assert.match(await thresholds(limits([limit({ converted: at('The total is brought in.') })]), forward), /For the months to come, the rate of 22 December 2026 is taken\./);
 });
+test('a limit that was passed says on which day, what it came to then and by when to register', async () => {
+    const day = { on: '2026-06-20', is_exact: true, because: null, because_ar: null, figure: money('20100.000'), at_least: false, limit: null, earlier: [], looked_from: '2024-12-22' };
+    const duty = { id: 11, link: '/legal/status/11?entity=1', applicability: 'applicable', due_on: '2026-07-20', no_date: null, is_done: false };
+    const over = { crossed: true, position: 'crossed', share_used: '240.0', headroom: '-28000.000', figure: money('48000.000') };
+    const exact = await thresholds(limits([limit({ ...over, passed: day, duty })]), quiet, {}, (page) => {
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/status/11?entity=1'));
+    });
+    assert.match(exact, /Passed on\nJun 20, 2026\nWhat it came to then\n20,100\.000 ?KWD\nLast day to register\nJul 20, 2026/);
+
+    // Nobody can say which day it was, so there is no last day to count from it.
+    const unsure = await thresholds(limits([limit({
+        ...over,
+        passed: { ...day, is_exact: false, because: 'Some customers have no country.', at_least: true, limit: money('15000.000'), earlier: [{ from: '2025-02-03', to: '2025-05-01', from_is_exact: true, to_is_exact: false }] },
+        duty: { ...duty, due_on: null, no_date: { code: 'x', en: 'The limit may have been passed earlier.', ar: '' } },
+    })]));
+    assert.match(unsure, /Passed on or before\nJun 20, 2026\n?Some customers have no country\.\nWhat it came to then, at least\n/);
+    assert.match(unsure, /The limit at that time\n15,000\.000 ?KWD\nOver it before\nFeb 03 – May 01, 2025 at least\nLast day to register\nThe limit may have been passed earlier\./);
+
+    // Whoever is registered has no last day any more, and a limit nobody passed has no day at all.
+    const registered = await thresholds(limits([limit({ ...over, passed: day, duty, registered: { since: '2026-07-01' } })]));
+    assert.match(registered, /Registered since\nJul 01, 2026/);
+    assert.doesNotMatch(registered, /Last day to register/);
+    assert.doesNotMatch(await thresholds(limits([limit({ passed: null, duty: { ...duty, due_on: null, no_date: { code: 'x', en: 'No day.', ar: '' } } })])), /Passed on|Last day/);
+});
+
+test('a limit elsewhere says why it is listed, and what is left out or may be missing is said', async () => {
+    const there = { id: 2, name: 'United Arab Emirates', name_ar: 'الإمارات' };
+    const sells = { code: 'its_books_show_customers_there', en: 'Its books show customers there.', ar: 'تُظهر دفاترها عملاء فيه.' };
+    const text = await thresholds(limits([limit({ jurisdiction: there, known_from: sells })], {
+        left_out: [{ rule_key: 'a.whole', rule_version_id: 9, title: 'A limit on everything sold', title_ar: null, jurisdiction: there, known_from: sells, because: { code: 'y', en: 'It does not go by what is sold there.', ar: '' } }],
+        may_miss: { code: 'z', en: 'Some customers have no country, so a limit may be missing here.', ar: '' },
+    }));
+
+    assert.match(text, /Value added tax, United Arab Emirates\. Its books show customers there\./);
+    assert.match(text, /Some customers have no country, so a limit may be missing here\./);
+    assert.match(text.slice(text.indexOf('Limits this business is not held against')), /A limit on everything sold\nUnited Arab Emirates\n[\s\S]*It does not go by what is sold there\./);
+
+    const home = await thresholds(limits([limit({ known_from: { code: 'the_entity_answers_to_it', en: 'The company answers to this place.', ar: '' } })]));
+    assert.doesNotMatch(home, /answers to this place|not held against/);
+});
 
 test('no limit on record says which of the reasons it is', async () => {
     const text = await thresholds(limits([], { problem: 'No approved rule states a registration limit.', problem_ar: 'لا قاعدة معتمدة تضع حدّاً للتسجيل.' }), { data: { forecasts: [] }, meta: {} });

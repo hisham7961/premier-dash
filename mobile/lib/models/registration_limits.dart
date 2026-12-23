@@ -8,6 +8,19 @@ import 'metric.dart';
 
 enum LimitState { crossed, near, under, unknown }
 
+/// One thing said of the days that hang on a limit, by its word under `legal.threshold`: a day, an amount,
+/// the stretches of days it was passed before, or why there is no day.
+typedef LimitDay = ({
+  String key,
+  String? on,
+  Metric? metric,
+  List<Map<String, dynamic>> times,
+  String? why,
+});
+
+/// A limit on file that is not held against this business: which one, whose, and why.
+typedef LimitLeftOut = ({String title, String? whose, String why});
+
 class RegistrationLimit {
   const RegistrationLimit._(this._row, this._projected);
 
@@ -30,6 +43,26 @@ class RegistrationLimit {
   static RegistrationLimit nearest(List<RegistrationLimit> limits) => limits.reduce(
     (nearest, limit) => (limit.share ?? -1) > (nearest.share ?? -1) ? limit : nearest,
   );
+
+  /// The limits on file that say nothing about this business, each with why, so that none is left out
+  /// without a word.
+  static List<LimitLeftOut> leftOut(Map<String, dynamic> data, Strings strings) => [
+    for (final row in listOf(data['left_out']).whereType<Map<dynamic, dynamic>>())
+      if (RegistrationLimit._(row.cast<String, dynamic>(), null) case final limit)
+        (
+          title: limit.title(strings.isArabic) ?? '',
+          whose: limit.whose(strings),
+          why: _worded(row['because'], strings.isArabic) ?? '',
+        ),
+  ];
+
+  /// That a limit of a place this business only sells into may be missing. A list without the sentence
+  /// would look complete.
+  static String? mayMiss(Map<String, dynamic> data, bool arabic) =>
+      _worded(data['may_miss'], arabic);
+
+  static String? _worded(Object? said, bool arabic) =>
+      ((arabic ? mapOf(said)['ar'] : null) ?? mapOf(said)['en']) as String?;
 
   final Map<String, dynamic> _row;
   final Map<String, dynamic>? _projected;
@@ -92,6 +125,60 @@ class RegistrationLimit {
         ? strings('legal.threshold.ofTax', {'tax': tax, 'place': place})
         : tax ?? place;
   }
+
+  /// Why a limit of another place than the company's own is listed, as the server says it.
+  String? whyHere(bool arabic) => mapOf(_row['known_from'])['code'] == 'the_entity_answers_to_it'
+      ? null
+      : _worded(_row['known_from'], arabic);
+
+  /// The days that hang on it, in the order they are read: since when this business is over it, with what
+  /// it came to and what the limit was on that day, the earlier times it was over it, the registration on
+  /// record, and by when to register.
+  ///
+  /// Whether it has to register is the duty's to say. This names the day that duty has, or why it has none.
+  List<LimitDay> days(bool arabic) {
+    final passed = mapOf(_row['passed']);
+    final duty = mapOf(_row['duty']);
+    final registered = mapOrNull(_row['registered']);
+    final on = passed['on'] as String?;
+    final noDate = _worded(duty['no_date'], arabic);
+    final earlier = [for (final one in listOf(passed['earlier'])) mapOf(one)];
+    final isOpen =
+        registered == null && duty['applicability'] != 'not_applicable' && duty['is_done'] != true;
+
+    LimitDay day(
+      String key, {
+      String? on,
+      Object? metric,
+      List<Map<String, dynamic>> times = const [],
+      String? why,
+    }) => (
+      key: key,
+      on: on,
+      metric: metric == null ? null : Metric.from(metric),
+      times: times,
+      why: why,
+    );
+
+    return [
+      if (on != null)
+        day(
+          passed['is_exact'] == true ? 'passedOn' : 'passedOnOrBefore',
+          on: on,
+          why: ((arabic ? passed['because_ar'] : null) ?? passed['because']) as String?,
+        ),
+      if (on != null && passed['figure'] != null)
+        day(passed['at_least'] == true ? 'thatDayAtLeast' : 'thatDay', metric: passed['figure']),
+      if (passed['limit'] != null) day('limitThatDay', metric: passed['limit']),
+      if (earlier.isNotEmpty) day('overBefore', times: earlier),
+      if (registered != null) day('registeredSince', on: registered['since'] as String?),
+      if (isOpen && duty['due_on'] != null) day('lastDay', on: duty['due_on'] as String?),
+      if (isOpen && _row['crossed'] != false && noDate != null) day('lastDay', why: noDate),
+    ];
+  }
+
+  /// Where the duty to register stands, for whoever may be told of it.
+  String? get dutyLink => mapOf(_row['duty'])['link'] as String?;
 
   /// The figure is past the limit, and not merely at it.
   bool get over => _compared && '${_row['headroom'] ?? ''}'.startsWith('-');

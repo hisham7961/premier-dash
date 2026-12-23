@@ -1,4 +1,5 @@
-/// How near one legal entity is to each registration limit an approved rule states — V4 §10.
+/// How near one legal entity is to each registration limit an approved rule states, wherever it is,
+/// deals or sells, and since when it is over one it has passed.
 ///
 /// A figure over a limit is not a duty to register: residency, activities and exemptions decide
 /// that, and the page says so wherever a limit was passed. A projected month is an estimate from
@@ -21,10 +22,12 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
 import 'market_pieces.dart';
+import 'paper_pieces.dart' show LinkText;
 import 'period_words.dart' show windowText;
 import 'published_rates.dart' show broughtIn;
 import 'risk_words.dart' show amountIn;
@@ -50,8 +53,12 @@ class ThresholdsScreen extends StatelessWidget {
         builder: (context, position) => _Forecast(
           position: position,
           load: () => LegalRepository(auth.api).thresholdForecast(entityId: subject.entityId),
-          builder: (forecast, {required failed}) =>
-              _Limits(position: position, forecast: forecast, forecastFailed: failed),
+          builder: (forecast, {required failed}) => _Limits(
+            position: position,
+            forecast: forecast,
+            forecastFailed: failed,
+            link: (address) => legalLink(context, address, auth: auth, filters: filters),
+          ),
         ),
       ),
       WaysOn([
@@ -100,16 +107,26 @@ class _ForecastState extends State<_Forecast> {
   );
 }
 
+/// What opens an address, or null where it leads nowhere for this reader.
+typedef _Link = VoidCallback? Function(String? address);
+
 class _Limits extends StatelessWidget {
-  const _Limits({required this.position, required this.forecast, required this.forecastFailed});
+  const _Limits({
+    required this.position,
+    required this.forecast,
+    required this.forecastFailed,
+    required this.link,
+  });
 
   final Map<String, dynamic> position;
   final Map<String, dynamic>? forecast;
   final bool forecastFailed;
+  final _Link link;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
 
     final data = mapOf(position['data']);
     final meta = mapOf(position['meta']);
@@ -124,6 +141,7 @@ class _Limits extends StatelessWidget {
       for (final limit in limits)
         if (limit != nearest) limit,
     ];
+    final leftOut = RegistrationLimit.leftOut(data, strings);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,7 +158,7 @@ class _Limits extends StatelessWidget {
             ),
           )
         else ...[
-          _Nearest(limit: nearest, notes: meta, forecastFailed: forecastFailed),
+          _Nearest(limit: nearest, notes: meta, forecastFailed: forecastFailed, link: link),
           if (others.isNotEmpty)
             SectionCard(
               title: strings('legal.threshold.others'),
@@ -149,12 +167,38 @@ class _Limits extends StatelessWidget {
                 children: [
                   for (final (index, limit) in others.indexed) ...[
                     if (index > 0) const Divider(),
-                    _OtherLimit(limit),
+                    _OtherLimit(limit, link: link),
                   ],
                 ],
               ),
             ),
         ],
+        if (RegistrationLimit.mayMiss(data, strings.isArabic) case final said?)
+          ProseText(said, style: small),
+        if (leftOut.isNotEmpty)
+          SectionCard(
+            title: strings('legal.threshold.leftOut'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, limit) in leftOut.indexed) ...[
+                  if (index > 0) const Divider(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 4,
+                      children: [
+                        Text(isolated(limit.title), style: Theme.of(context).textTheme.bodyLarge),
+                        if (limit.whose case final whose?) Text(whose, style: small),
+                        ProseText(limit.why, style: small),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ExplainNotes([
           (strings.isArabic ? books['said_ar'] : null) ?? books['said'],
           if (books['read_from'] != 'own_entries')
@@ -217,6 +261,30 @@ String? _outlook(Strings strings, RegistrationLimit limit) {
 String? _converted(Strings strings, RegistrationLimit limit) =>
     broughtIn(strings, Formats(strings.locale.languageCode), limit.converted);
 
+/// The tax and the place of a limit, and why it is listed where that place is not the company's own.
+String? _whose(Strings strings, RegistrationLimit limit) {
+  final said = [?limit.whose(strings), ?limit.whyHere(strings.isArabic)];
+
+  return said.isEmpty ? null : said.join('. ');
+}
+
+/// A day of a limit in words: the date, the stretches of days, or why there is none.
+String _dayIn(Strings strings, LimitDay day) {
+  final formats = Formats(strings.locale.languageCode);
+
+  return switch (day) {
+    (on: final on?, key: _, metric: _, times: _, why: _) => isolated(formats.date(on)),
+    _ when day.times.isNotEmpty => formats.list([
+      for (final time in day.times)
+        if (formats.range(time['from'] as String?, time['to'] as String?) case final days?)
+          time['from_is_exact'] == true && time['to_is_exact'] == true
+              ? days
+              : strings('legal.threshold.atLeastFor', {'days': days}),
+    ]),
+    _ => day.why ?? strings('legal.threshold.noFirstDay'),
+  };
+}
+
 Widget _stateChip(BuildContext context, LimitState state) => StatusChip(
   Strings.of(context)('legal.threshold.state.${state.name}'),
   tone: switch (state) {
@@ -228,13 +296,19 @@ Widget _stateChip(BuildContext context, LimitState state) => StatusChip(
 
 /// The limit this business is nearest to, and how near.
 class _Nearest extends StatelessWidget {
-  const _Nearest({required this.limit, required this.notes, required this.forecastFailed});
+  const _Nearest({
+    required this.limit,
+    required this.notes,
+    required this.forecastFailed,
+    required this.link,
+  });
 
   final RegistrationLimit limit;
 
   /// What the server says about a limit that was reached, and about one that is near.
   final Map<String, dynamic> notes;
   final bool forecastFailed;
+  final _Link link;
 
   @override
   Widget build(BuildContext context) {
@@ -308,7 +382,7 @@ class _Nearest extends StatelessWidget {
             _stateChip(context, limit.state),
           ],
         ),
-        if (limit.whose(strings) case final whose?) Text(whose, style: small),
+        if (_whose(strings, limit) case final whose?) ProseText(whose, style: small),
         const SizedBox(height: 2),
         line(strings('legal.threshold.limit'), MetricText(limit.limit, strong: true)),
         if (limit.room case final room?)
@@ -323,6 +397,19 @@ class _Nearest extends StatelessWidget {
             strings('legal.threshold.windowLabel'),
             Text(window, style: theme.textTheme.bodyMedium?.copyWith(color: colors.text)),
           ),
+        for (final day in limit.days(strings.isArabic)) ...[
+          line(strings('legal.threshold.${day.key}'), switch (day.metric) {
+            final metric? => MetricText(metric, strong: true),
+            _ => ProseText(
+              _dayIn(strings, day),
+              style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
+            ),
+          }),
+          // Why it may have been an earlier day, or what else is known of it.
+          if (day.on != null && day.why != null) ProseText(day.why!, style: small),
+        ],
+        if (link(limit.dutyLink) case final open?)
+          LinkText(strings('legal.threshold.openDuty'), onTap: open),
         if (limit.packVersion != null)
           Text(
             strings('legal.tax.fromPack', {'version': isolated(limit.packVersion!)}),
@@ -336,9 +423,10 @@ class _Nearest extends StatelessWidget {
 }
 
 class _OtherLimit extends StatelessWidget {
-  const _OtherLimit(this.limit);
+  const _OtherLimit(this.limit, {required this.link});
 
   final RegistrationLimit limit;
+  final _Link link;
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +451,7 @@ class _OtherLimit extends StatelessWidget {
             ),
             end: _stateChip(context, limit.state),
           ),
-          if (limit.whose(strings) case final whose?) Text(whose, style: small),
+          if (_whose(strings, limit) case final whose?) ProseText(whose, style: small),
           ProseText(_measured(strings, limit), style: small),
           FigureRow(
             start: Text(strings('legal.threshold.figure'), style: theme.textTheme.bodyMedium),
@@ -374,6 +462,20 @@ class _OtherLimit extends StatelessWidget {
             start: Text(strings('legal.threshold.limit'), style: theme.textTheme.bodyMedium),
             end: MetricText(limit.limit),
           ),
+          for (final day in limit.days(strings.isArabic))
+            if (day.on != null)
+              FigureRow(
+                start: Text(
+                  strings('legal.threshold.${day.key}'),
+                  style: theme.textTheme.bodyMedium,
+                ),
+                end: Text(
+                  _dayIn(strings, day),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
+                ),
+              ),
+          if (link(limit.dutyLink) case final open?)
+            LinkText(strings('legal.threshold.openDuty'), onTap: open),
           for (final said in [
             limit.reason(strings.isArabic),
             _converted(strings, limit),
