@@ -1,13 +1,14 @@
 export default {
     search: {
         label: 'Search',
-        placeholder: 'Search orders, invoices, customers, products…',
+        placeholder: 'Search pages, orders, customers, legal records…',
         searching: 'Searching…',
         failed: 'The search did not complete. Try again.',
         nothing: 'Nothing matching “{term}”.',
         more: { one: '1 more', other: '{n} more' },
         skipped: 'Not searched, because your role does not open them: {groups}.',
         groups: {
+            page: 'Pages',
             order: 'Orders',
             invoice: 'Invoices',
             customer: 'Customers',
@@ -322,7 +323,7 @@ export default {
             dueAgo: { one: 'Yesterday', other: '{n} days ago' },
         },
         // The way back from a record: where it belongs, and what a page is called when it is the one before.
-        search: { label: 'Find in the center' },
+        search: { label: 'Find in the center', hint: 'Find a page or a record' },
         trail: {
             label: 'Where this belongs',
             backTo: 'Back to {place}',

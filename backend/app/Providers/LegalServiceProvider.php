@@ -72,6 +72,7 @@ use App\Domain\Legal\Workspace\Memory\DecisionsInMemory;
 use App\Domain\Legal\Workspace\Memory\FilingsInMemory;
 use App\Domain\Legal\Workspace\Memory\LettersInMemory;
 use App\Domain\Legal\Workspace\Memory\PapersInMemory;
+use App\Domain\Legal\Workspace\Search\AreasByName;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Quality\LegalReadiness;
@@ -148,6 +149,8 @@ class LegalServiceProvider extends ServiceProvider
                 ...$app->make(LegalSearch::class)->definitions($reader),
                 ...$app->make(FindingsInSearch::class)->definitions($reader),
             ],
+        ], [
+            'legal' => static fn (User $reader, string $words): array => $app->make(AreasByName::class)->called($reader, $words),
         ]));
 
         // The one set of file readers and the one screen for text that addresses an assistant, both of
