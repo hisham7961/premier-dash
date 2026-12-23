@@ -560,7 +560,7 @@ synchronization, custom domain security" — all of them are built. Milestone 2 
 open; they came with V4.
 
 - **§10 version-aware adapters** — built since: JSON-2, JSON-RPC and XML-RPC
-  (`Providers/Transports`), chosen by the account's `protocol` or by what its server answers, and the
+  (`app/Domain/Odoo/Wire`), chosen by the account's `protocol` or by what its server answers, and the
   names each release uses (`ReleaseNames`). What is still missing is a server: no Odoo before 19 and none
   after it was ever asked from here, so going live on one is stated in both languages first and stays
   unverified (§10 above).
