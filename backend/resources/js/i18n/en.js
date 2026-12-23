@@ -2724,6 +2724,7 @@ export default {
                 related_party: 'Related party',
                 share_capital: 'Share capital',
                 registered_address: 'Registered address',
+                has_none: 'What it does not have',
             },
         },
         // The parts of one company's page.
@@ -2775,6 +2776,7 @@ export default {
             yearStarts: 'Starts on {on}',
             yearNow: 'The year now running is {name}, {span}.',
             advisorsBody: 'Being named here gives nobody access to this platform.',
+            noneBody: 'An empty list does not say that there is none. Write it here where that is so, and the rules that ask can be answered.',
             endsToday: 'Ends today',
             endsIn: { one: 'Ends in {n} day', other: 'Ends in {n} days' },
             checked: 'Checked',

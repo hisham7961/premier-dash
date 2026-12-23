@@ -71,6 +71,7 @@ const BESIDE = {
     certificate: ['number'],
     director: ['role'],
     employee_count: ['jurisdiction_code'],
+    has_none: ['jurisdiction_code', 'country', 'where'],
     licence: ['number'],
     licensed_activity: ['classification', 'code'],
     market: ['channel'],
@@ -169,8 +170,10 @@ export function factRow(fact, kind, words) {
         record: fact,
         facts: [
             // The row is already called by its first field, or says that it is withheld.
-            ...kind.fields.filter(({ key }) => !again(key) && (key !== first.key || (said(key) !== name && !isWithheld(value[key]))))
-                .map((field) => ({ key: field.key, label: nameOf(field, locale), value: said(field.key) })),
+            ...(fact.withheld_because
+                ? [{ key: 'why', label: words.t('legal.shared.withheld'), value: saidIn(fact.withheld_because, locale), sentence: true }]
+                : kind.fields.filter(({ key }) => !again(key) && (key !== first.key || (said(key) !== name && !isWithheld(value[key]))))
+                    .map((field) => ({ key: field.key, label: nameOf(field, locale), value: said(field.key) }))),
             ...behind(fact, words),
         ],
     };

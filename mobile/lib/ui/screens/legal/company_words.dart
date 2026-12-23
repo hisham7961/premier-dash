@@ -256,6 +256,7 @@ const _beside = <String, List<String>>{
   'certificate': ['number'],
   'director': ['role'],
   'employee_count': ['jurisdiction_code'],
+  'has_none': ['jurisdiction_code', 'country', 'where'],
   'licence': ['number'],
   'licensed_activity': ['classification', 'code'],
   'market': ['channel'],
@@ -293,6 +294,7 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today}) {
       if (!again(key)) ?said(key),
   ].firstOrNull;
   final ends = mapOf(fact['expiry'])['on'];
+  final withheld = saidOf(strings, fact['withheld_because']);
 
   return RecordRow(
     record: fact,
@@ -303,10 +305,13 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today}) {
         : heldFor(strings, fact),
     aside: isWithheld(beside) ? null : beside,
     lines: [
-      for (final MapEntry(:key, value: field) in fields.entries)
-        // The row is already called by its first field, or says that it is withheld.
-        if (!again(key) && (key != first || (said(key) != name && !hidden)))
-          (label: nameOf(strings, field) ?? key, value: said(key)),
+      if (withheld != null)
+        (label: strings('legal.shared.withheld'), value: withheld)
+      else
+        for (final MapEntry(:key, value: field) in fields.entries)
+          // The row is already called by its first field, or says that it is withheld.
+          if (!again(key) && (key != first || (said(key) != name && !hidden)))
+            (label: nameOf(strings, field) ?? key, value: said(key)),
       ...behind(strings, fact),
     ],
   );

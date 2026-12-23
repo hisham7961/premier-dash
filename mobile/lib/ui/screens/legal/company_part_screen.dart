@@ -224,6 +224,7 @@ class PartRecords {
   String? _about(Json kind) => switch (kind['key']) {
     'ultimate_beneficial_owner' => strings('legal.owners.beneficialBody'),
     'assigned_advisor' => strings('legal.record.advisorsBody'),
+    'has_none' => strings('legal.record.noneBody'),
     'fiscal_period' => switch (mapOf(section['year'])) {
       {'name': final String name, 'from': final Object from, 'to': final Object to} => strings(
         'legal.record.yearNow',
