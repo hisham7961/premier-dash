@@ -21,7 +21,8 @@
 # nothing is said.
 #
 # Leave the machine alone while it runs. A figure taken beside other work says how busy the machine was.
-# It ends with 1 where a case failed or answered with less than there is; a case over its budget is a
+# It ends with 1 where a case failed or answered with less than there is, and where a page was slowed by the
+# evaluation beside it, which on a busy machine is as often the other work. A case over its budget is a
 # finding, not a failure, and is named in the tables.
 set -euo pipefail
 
