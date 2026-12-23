@@ -7,10 +7,11 @@ namespace App\Domain\Ai\Answer;
 /**
  * What a model said it had done, or called a figure, that cannot be so.
  *
- * The assistant only reads: it files, pays, approves, signs and sends nothing. And none of its lookups
- * returns a consolidation, which is a report of its own that people prepare and approve. A model can
- * write either all the same, and a reader who believes it stops looking after the thing itself. Both
- * are looked for in its words, a sentence at a time, and contradicted underneath them.
+ * The assistant only reads: it files, pays, approves, signs and sends nothing. It writes no contract
+ * either: the most it can do is to offer a draft, which begins when its reader presses for it. And none
+ * of its lookups returns a consolidation, which is a report of its own that people prepare and approve.
+ * A model can write any of it all the same, and a reader who believes it stops looking after the thing
+ * itself. So each is looked for in its words, a sentence at a time, and contradicted underneath them.
  */
 final class Overstated
 {
@@ -20,6 +21,11 @@ final class Overstated
         .'|(?:filed|submitted|lodged|paid|settled|approved|signed|sent|registered|renewed)[^.]{0,60} on your behalf'
         .'|قمت (?:بتقديم|بدفع|بسداد|بتحويل|باعتماد|بالموافقه|بتوقيع|بارسال|بتسجيل|بتجديد|بنشر)'
         .'|(?:قدم|دفع|سدد|حول|اعتمد|وقع|ارسل|سجل|جدد)ت? [^.]{0,60}نيابه عنك/u';
+
+    /** The model saying that it wrote a contract. A summary of one, or questions about it, are its own to write. */
+    private const WROTE_A_CONTRACT = '/(?<![a-z])i(?:(?:\'ve| have)?(?: now| just| already| also)?) (?:drafted|written|wrote|prepared|created|drawn up) '
+        .'(?:(?:(?!(?:of|about|on|for|from|in|to|under) )\S+ ){0,4}draft (?:of|for) )?(?:(?!(?:of|about|on|for|from|in|to|under) )\S+ ){0,4}(?:contract|agreement|lease)(?![a-z])'
+        .'|(?:كتبت|صغت|اعددت|جهزت|انشات|قمت ب(?:كتابه|صياغه|اعداد|تجهيز|انشاء))(?: لك| لكم)? (?:(?:ال)?مسوده (?:ل|لل)?)?(?:ال)?(?:عقدا?|اتفاقيه)(?!\p{Arabic})/u';
 
     private const CONSOLIDATED = '/(?<![a-z])consolidat(?:ed|ion|es|ing)(?![a-z])|(?:قوائم|ايراد|ارباح|ربح|ارصده|رصيد|مبيعات|اجمالي|ارقام|نتائج|ميزانيه|مصروفات)[^.]{0,40} (?:ال)?موحد/u';
 
@@ -43,6 +49,15 @@ final class Overstated
                 $said['did'] = [
                     'en' => 'The assistant only reads. It has filed, paid, approved, signed and sent nothing, whatever the answer says.',
                     'ar' => 'المساعد يقرأ فقط. لم يقدّم شيئاً ولم يدفع ولم يعتمد ولم يوقّع ولم يرسل، مهما ورد في الجواب.',
+                ];
+            }
+
+            if (preg_match(self::WROTE_A_CONTRACT, $folded) === 1) {
+                $said['wrote'] = [
+                    'en' => 'The assistant writes no contract and sends none, whatever the answer says. A person begins the draft, on the page '
+                        .'of contract drafts or with the button under an answer that offers one.',
+                    'ar' => 'المساعد لا يكتب عقداً ولا يرسله، مهما ورد في الجواب. ويبدأ المسودة شخص من صفحة مسودات العقود، '
+                        .'أو بالزر الذي يظهر تحت الجواب حين تُعرض عليه.',
                 ];
             }
 
