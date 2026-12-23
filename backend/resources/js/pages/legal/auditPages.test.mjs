@@ -410,7 +410,7 @@ const finding = (over = {}) => ({
 
 test('a finding shows the record, what the books say, and what to do about it', async () => {
     const text = await read('/legal/audit/findings/1', { [FINDING]: finding() }, {}, (page) => {
-        assert.ok(page.all('a').some((link) => link.props.href === '/invoices/901'));
+        assert.ok(page.all('a').some((link) => link.props.href === '/invoices/901?company=1'), 'the invoice is not opened with the company of the books it is in');
     });
 
     assert.match(text, /Should not wait Open\nIt is marked paid and 40\.500 is still owed\./);
