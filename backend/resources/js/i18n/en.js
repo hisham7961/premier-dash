@@ -10987,6 +10987,11 @@ export default {
         ways: 'How alerts reach you',
         reaches: 'Alerts reach you this way.',
         quiet: 'Nothing is pushed to a phone between {from} and {to}, unless an alert says otherwise. It waits here meanwhile.',
+        waiting: {
+            title: 'Alerts that wait',
+            which: 'Waiting: {names}.',
+            open: 'Open the synchronisation of {name}',
+        },
     },
     settings: {
         about: 'About',

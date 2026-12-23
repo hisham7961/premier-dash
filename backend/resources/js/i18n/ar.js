@@ -11535,6 +11535,11 @@ export default {
             few: '{n} تنبيهات غير مقروءة',
             other: '{n} تنبيهاً غير مقروء',
         },
+        waiting: {
+            title: 'تنبيهات تنتظر',
+            which: 'تنتظر: {names}.',
+            open: 'افتح مزامنة {name}',
+        },
     },
     settings: {
         about: 'عن التطبيق',
