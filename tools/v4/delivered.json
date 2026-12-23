@@ -389,14 +389,15 @@
  },
  "R2.19": {
   "state": "partial",
-  "evidence": "backend/tests/Architecture/LegalControllersAreThinTest.php holds every controller of the centre to asking the domain: none works out an amount, writes SQL, puts a question to the mirrored books or judges a rule, and the few that write something down themselves are named with the reason. What eleven controllers did themselves was moved into the domain first, among them app/Domain/Legal/CrossBorder/ReadableBooks.php and app/Domain/Legal/EntityBooks.php. The test failed on the controllers as they were before.",
+  "evidence": "backend/tests/Architecture/LegalControllersAreThinTest.php reads every controller of the centre: none works out an amount, writes SQL, puts a question to the mirrored books or judges a rule. The few that write something down themselves stand there by name, and a list is read through a model with a scope of its own or stands there with what narrows it. What controllers did themselves was moved into the domain, among it app/Domain/Legal/CrossBorder/ReadableBooks.php, app/Domain/Legal/EntityBooks.php and app/Domain/Legal/Profile/RegistrationChanges.php. Its tests have not been run.",
   "tests": [
    "no_controller_of_the_centre_does_the_work_of_the_domain",
    "what_a_controller_writes_down_itself_is_named_here",
+   "what_a_controller_lists_narrows_itself_or_says_here_what_narrows_it",
    "each_kind_of_work_is_noticed_and_an_answer_is_not",
    "a_write_is_told_from_a_request_to_the_domain"
   ],
-  "remaining": "The acceptance also asks that no controller builds a query over a legal table. Most of them still list the centre's own records, through models that carry their own scope, and that was left: moving it is a change to some seventy controllers and proves nothing about access. Whoever accepts the row decides whether listing counts.",
+  "remaining": "The acceptance says that no controller of the centre builds a query over a legal table. 102 files still list the records of the centre themselves, each through a model with a scope of its own or named in the test with what narrows it. Moving those lists changes no answer and no access and touches a hundred files, so it wants a round in which the tests are run. Whoever accepts the row may hold that listing is no business query; then only the run of the test is left.",
   "landed": "M9"
  },
  "R2.20": {
@@ -431,8 +432,19 @@
   "landed": "M10"
  },
  "R2.23": {
-  "state": "partial",
-  "evidence": "The registry table exists — jurisdictions, with a self-referencing parent, a typed level, currency, timezone and fiscal calendar, and legal_authorities beside it. Nothing writes to it yet: the Country Builder is M2 and the curation API is M1's remainder. Every row would today read coverage_status = unknown, and there are no rows."
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/JurisdictionRegistry.php over the tables jurisdictions and legal_authorities is the one register of places and authorities. Every column of the database that names a place or an authority is a key into it, so a record with a place it does not know is refused (backend/tests/Feature/Legal/JurisdictionRetentionTest.php asks the database). The server compares no country, and neither does a screen of either client; the names of the countries of the world stand in one place of each client (backend/tests/Architecture/OneRegisterOfPlacesTest.php). What a company can be taxed as in the United States is a list with words in both languages, and no form of any country is written into the program.",
+  "tests": [
+   "no_screen_asks_which_country_it_is",
+   "the_countries_of_the_world_are_listed_in_one_place_of_each_client",
+   "a_comparison_is_told_from_a_name",
+   "every_column_that_names_a_place_or_an_authority_is_a_key_into_the_register",
+   "there_is_one_register_of_places_and_one_of_authorities",
+   "every_classification_has_a_name_in_both_languages",
+   "no_form_of_any_country_is_written_into_the_program"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M1"
  },
  "R2.24": {
   "state": "tested",
@@ -557,7 +569,11 @@
  "R3.2": {
   "state": "implemented",
   "evidence": "`AutonomyCatalogue::whyNotAlone()` and app/Domain/Legal/Outward/OutwardDoor.php refuse whatever is not listed by name (`operation_not_listed`), in both languages, and the refusal is on record like any other.",
-  "tests": [],
+  "tests": [
+   "OutwardDoorTest::as_shipped_nothing_goes_out_and_every_attempt_is_on_record",
+   "OfficerAutonomyTest::leave_is_given_for_what_it_may_do_by_itself_and_for_nothing_else",
+   "AutonomyCatalogueTest::every_operation_the_owner_named_is_on_one_side_and_on_no_other"
+  ],
   "landed": "M10"
  },
  "R3.3": {
@@ -577,7 +593,13 @@
  "R3.4": {
   "state": "implemented",
   "evidence": "The same run: app/Domain/Legal/Officer/OfficerCycle.php goes through its steps over the engines that exist and asks no model. The scope is chosen in two steps in app/Domain/Legal/Officer/OnBehalfOf.php, so somebody without `reports.view_combined` never has a figure over several companies made for them. Whoever holds `legal.manage_settings` allows it, says what it may do and when, and can stop it.",
-  "tests": [],
+  "tests": [
+   "OfficerAutonomyTest::a_second_firing_for_the_same_turn_does_nothing_twice_and_tells_nobody_twice",
+   "OfficerAutonomyTest::a_run_works_with_the_rights_whoever_gave_leave_has_now",
+   "OfficerAutonomyTest::a_run_takes_the_steps_its_leave_names_and_reaches_nobody_outside",
+   "WhatTheOfficerMakesTest::a_step_that_breaks_stops_no_other_and_only_that_one_is_taken_again",
+   "WhatTheOfficerMakesTest::a_run_that_was_cut_off_is_taken_up_where_it_stood_once_it_has_gone_quiet"
+  ],
   "landed": "M10"
  },
  "R3.5": {
@@ -611,7 +633,11 @@
  "R3.8": {
   "state": "implemented",
   "evidence": "app/Domain/Legal/Officer/Steps/Stages.php records where each duty stands and the task or the filing that shows it, and moves it on only as far as `in_progress`. The five stages only somebody outside can bring about are listed in `AutonomyCatalogue::STAGES_ONLY_A_PERSON_REPORTS` (app/Domain/Legal/Officer/AutonomyCatalogue.php) and refused to every run.",
-  "tests": [],
+  "tests": [
+   "OfficerAutonomyTest::no_run_says_that_somebody_outside_was_given_something_or_said_something",
+   "AutonomyCatalogueTest::a_run_has_no_step_that_takes_a_person",
+   "WhatTheOfficerMakesTest::it_moves_a_duty_no_further_than_the_work_on_it_shows"
+  ],
   "landed": "M10"
  },
  "R3.9": {
@@ -701,13 +727,19 @@
  "R3.17": {
   "state": "implemented",
   "evidence": "`pay` is in app/Domain/Legal/Officer/AutonomyCatalogue.php as `approval_required`, and app/Domain/Legal/Outward/OutwardCarriers.php has nothing that could pay. An attempt is refused and written down; nothing is queued or prepared. Somebody pays elsewhere and records it with the paper that shows it (app/Domain/Legal/Outward/OutwardOutcomes.php).",
-  "tests": [],
+  "tests": [
+   "OutwardDoorTest::as_shipped_nothing_goes_out_and_every_attempt_is_on_record",
+   "AutonomyCatalogueTest::nothing_is_connected_to_the_outside_and_there_is_one_door_to_it"
+  ],
   "landed": "M10"
  },
  "R3.18": {
   "state": "implemented",
   "evidence": "`sign_a_contract` is asked for on the exact version of the paper: the digest binds the contract, the document, its version and its SHA-256 (app/Domain/Legal/Outward/OutwardActs.php). It counts as signed only as a row of `legal_outward_outcomes`, which takes that approval, spent, and another document that shows the signature.",
-  "tests": [],
+  "tests": [
+   "OutwardDoorTest::something_done_outside_counts_with_the_paper_that_shows_it_and_the_approval_it_was_done_on",
+   "OutwardDoorTest::nothing_goes_out_but_exactly_what_somebody_approved_and_that_once"
+  ],
   "landed": "M10"
  },
  "R3.19": {
@@ -723,7 +755,12 @@
  "R3.20": {
   "state": "implemented",
   "evidence": "A document is given to somebody outside through a room (app/Domain/Legal/DataRooms/RoomReleases.php): approved for this recipient, purpose, last day and these papers at these versions, and spent against `share_a_document` of the one catalogue. app/Domain/Legal/DataRooms/RoomGuests.php asks at every request whether the link stands, the room is open and the paper may still go out, answers the same whatever the reason, and writes each entry, view, download and refusal down.",
-  "tests": [],
+  "tests": [
+   "DataRoomTest::nothing_in_a_room_is_seen_before_somebody_agreed_to_that_very_paper",
+   "DataRoomTest::a_room_says_what_it_is_for_and_when_it_closes",
+   "DataRoomTest::ending_a_room_or_taking_a_link_back_holds_from_the_next_request",
+   "DataRoomTest::whoever_was_let_in_or_turned_away_is_on_the_log_of_the_room"
+  ],
   "landed": "M10"
  },
  "R3.21": {
@@ -758,8 +795,13 @@
  },
  "R3.24": {
   "state": "implemented",
-  "evidence": "Each step of a run keeps its operation and class, each attempt outside its reasons and its approval. app/Http/Support/OfficerTrace.php puts `from_the_officer` on a filing, a letter, a duty and a task: what it was doing, by which class, how the record stood and in which run. Both clients show it (backend/resources/js/components/legal/officer/OfficerMark.vue, mobile/lib/ui/screens/legal/officer_pieces.dart).",
-  "tests": [],
+  "evidence": "Each step of a run keeps its operation and class, each attempt outside its reasons and its approval. app/Http/Support/OfficerTrace.php puts `from_the_officer` on a filing, a letter, a draft of a contract, a duty and a task on either list of work: what it was doing, by which class, how the record stood and in which run. Both clients show it (backend/resources/js/components/legal/officer/OfficerMark.vue, mobile/lib/ui/screens/legal/officer_pieces.dart). A person is named only for what they did themselves (app/Models/Concerns/MadeByTheOfficer.php, `wasGivenByTheOfficer()` in app/Models/Task.php); on whose leave it worked is told on the page of the run.",
+  "tests": [
+   "OutwardDoorTest::as_shipped_nothing_goes_out_and_every_attempt_is_on_record",
+   "WhatTheOfficerMakesTest::what_it_made_says_so_on_the_record_and_names_nobody_for_it",
+   "WhatTheOfficerMakesTest::work_it_put_on_a_list_comes_from_the_officer_until_somebody_hands_it_on",
+   "ContractDraftingTest::a_draft_the_officer_drew_up_says_so_and_names_a_person_only_for_what_they_wrote_later"
+  ],
   "landed": "M10"
  },
  "R3.25": {
@@ -6353,14 +6395,28 @@
   "remaining": "The key is the application's own. Whether it moves to a managed key or an encrypted disk is the owner's decision. The words read out of a paper stay in the database unencrypted, because they are searched."
  },
  "R22.19": {
-  "state": "partial",
-  "evidence": "A paper leaves through app/Http/Support/LegalDocumentDelivery.php and to nobody but a signed-in reader or the holder of a room's link. The grant is the room of R28.19, with a recipient, a purpose, an end and a revocation asked at every use: app/Domain/Legal/DataRooms/RoomGuests.php.",
-  "remaining": "Built and committed on the server; nothing has been run. Not written: the tests of an ended and of a revoked grant and of the headers a copy is sent with. The reason is kept in the room's log; whoever holds a dead link is told one sentence whatever the reason.",
+  "state": "implemented",
+  "evidence": "A paper leaves through app/Http/Support/LegalDocumentDelivery.php, to a signed-in reader who may have its words or as a stamped copy to whoever holds the link of a room. The grant is a room with a recipient, a purpose and a last day, and in it a link with its holder, its own end and its revocation, asked at every use (app/Domain/Legal/DataRooms/RoomGuests.php). No stored file has an address, no disk is public and no code asks for one that opens by itself. What is handed over carries `attachment` and `nosniff` (app/Http/Support/StoredFile.php, app/Http/Support/RoomDelivery.php). Whoever holds a dead link is told one sentence whatever the reason, because the reason would tell a stranger about the room; the log of the room names it.",
   "tests": [
-   "no_stored_file_has_an_address_of_its_own",
-   "somebody_refused_the_words_of_a_paper_is_refused_the_file_they_are_in",
-   "reading_the_cabinet_does_not_let_a_reader_take_paper_out_of_it"
-  ]
+   "no_address_opens_a_stored_file_by_itself",
+   "a_file_is_sent_by_these_and_by_nothing_else",
+   "the_framework_serves_no_disk_and_nothing_private_is_kept_on_a_public_one",
+   "the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived",
+   "a_link_opens_the_papers_of_its_own_room_and_no_other_whatever_is_asked",
+   "ending_a_room_or_taking_a_link_back_holds_from_the_next_request",
+   "a_link_that_opens_nothing_says_so_and_no_more_and_the_log_says_why",
+   "every_page_says_who_the_copy_was_given_to_what_for_and_when",
+   "a_copy_is_counted_written_down_and_known_again",
+   "an_engagement_that_ends_closes_an_open_session_a_finished_file_and_a_notice_on_its_way",
+   "an_adviser_of_one_business_reaches_nothing_of_the_next",
+   "the_days_of_a_part_reach_whoever_may_open_it_and_nobody_else_from_outside",
+   "every_kind_of_notice_is_named_once_as_told_or_as_never_told",
+   "what_is_on_no_list_is_not_told",
+   "what_was_asked_under_an_engagement_that_ran_out_is_answered_under_no_other",
+   "a_stored_file_that_is_no_longer_the_one_that_was_made_is_not_handed_over"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M7"
  },
  "R22.20": {
   "state": "verified",
@@ -8702,6 +8758,18 @@
   ],
   "landed": "M7"
  },
+ "R31.1": {
+  "state": "implemented",
+  "evidence": "docs/v4/ARCHITECTURE_AND_REUSE.md begins with what is shared today, area by area as the owner names them: what it is, its file, the calls to begin with and a file that uses it, and what became of everything the inventory of the start called missing. backend/tests/Architecture/ReuseInventoryTest.php looks up every file, every call and every use it names. The inventory of the start stands behind it as it was, with entry points, line numbers of that day, gaps and what would be written twice.",
+  "tests": [
+   "what_is_listed_is_there_has_its_calls_and_is_used_where_it_says",
+   "every_part_of_the_platform_the_owner_names_has_a_line",
+   "everything_that_was_missing_at_the_start_is_answered",
+   "every_file_it_names_is_there_and_a_line_of_the_start_is_found_where_it_says"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M1"
+ },
  "R31.2": {
   "state": "tested",
   "evidence": "The map of modules in tests/Architecture/ModuleBoundaryTest.php names what Legal and Approvals may import, and fails on an import nobody declared and on a declared one that is gone.",
@@ -9406,6 +9474,19 @@
   ],
   "remaining": "The new tests are written and have not been run."
  },
+ "R33.2": {
+  "state": "implemented",
+  "evidence": "backend/tests/Support/InventsALegalWorld.php builds in one call two Odoo accounts that give the same numbers to different things, three currencies of which one has three decimals, a contact two companies share, a planned entity, one without a company, two versions of one rule and an adviser let into one page. backend/tests/Feature/Legal/InventedWorldTest.php shows that it does, with one case each of isolation, of a rule by its day and of tax; backend/tests/Feature/Legal/InventedLawStandsApartTest.php uses it too. The older suites keep the fixtures they were written with.",
+  "tests": [
+   "two_accounts_give_the_same_numbers_to_different_things",
+   "one_rule_has_two_versions_and_each_governs_its_own_days",
+   "somebody_of_one_account_meets_nothing_of_the_other",
+   "an_adviser_opens_the_page_they_were_engaged_for_and_nothing_beside_it",
+   "tax_is_worked_out_in_the_books_of_one_account_at_the_rate_of_each_day"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M1"
+ },
  "R33.3": {
   "state": "implemented",
   "evidence": "backend/tests/Architecture/EveryTableIsIsolatedTest.php finds every table in the database and asks what holds it, so that a table added tomorrow fails until it is answered for. backend/tests/Architecture/LegalSchemaScopeTest.php asks that the column of the scope is there and never empty. backend/tests/Feature/Legal/LegalEntityIsolationTest.php finds every legal model and every legal address by itself and asks each as somebody who holds nothing and as somebody who holds another entity. backend/tests/Architecture/HttpCompanyScopeTest.php and backend/tests/Architecture/LegalEntityScopeOptOutTest.php name every place that looks past a scope with its reason. scripts/isolation-gate.sh runs what docs/V4_ISOLATION_MATRIX.md names.",
@@ -9422,18 +9503,68 @@
   "remaining": "The gate last ran on 2026-12-22 with 82 tests of the server and none failing, before the work joined since. The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the rest wait for the full run.",
   "landed": "M9"
  },
+ "R33.4": {
+  "state": "implemented",
+  "evidence": "backend/tests/Feature/Access/PermissionOpensWhatItSaysTest.php finds every address in the router and asks it without each permission it names, with half of what one rests on and with all of it. A permission no address and no code behind one asks for fails backend/tests/Feature/Access/PermissionCatalogueTest.php. What a reader may not be told is said to be withheld and is not left out quietly. Mended on the way, each with its test: the state of a tax registration told beside a duty, a limit and an audit of earlier years, the name of an agreement whose other side is kept back, a clause that a model worded for somebody who may not use one, and the tax of an entity's own books on the page of data quality. backend/tests/Feature/Access/RightOfOneCompanyOnEveryPageTest.php reads every page and every tool of the assistant with rights that were given for one company alone. backend/tests/Feature/Legal/LegalEntityIsolationTest.php reads every page outside the centre, every report, both searches and every tool of the assistant twice, with what is kept from the reader changed in between, and nothing may move.",
+  "tests": [
+   "every_permission_is_asked_for_by_an_address_or_in_the_code_behind_one",
+   "no_address_opens_without_each_permission_it_names",
+   "an_address_opens_to_whoever_holds_what_it_names_and_nothing_else",
+   "whoever_holds_a_permission_and_what_it_rests_on_is_let_through_and_nobody_with_half_of_it",
+   "a_reader_who_holds_no_permission_is_refused",
+   "no_legal_door_opens_to_nobody_or_to_a_reader_who_holds_nothing",
+   "being_allowed_to_look_changes_nothing_at_any_legal_door",
+   "every_serious_legal_act_asks_for_the_password_again_or_says_why_it_does_not",
+   "what_was_given_for_a_company_opens_nothing_in_the_own_books_of_an_entity_without_one",
+   "no_page_tells_what_was_not_given_for_another_company_or_for_own_books",
+   "no_tool_of_the_assistant_tells_it_either",
+   "what_is_kept_from_a_reader_changes_nothing_outside_the_centre_either",
+   "a_right_given_for_one_company_leaves_own_books_out_and_the_page_says_so",
+   "whoever_may_not_see_tax_registrations_is_told_the_same_whether_there_is_one_or_not",
+   "a_duty_does_not_say_what_became_of_a_tax_registration",
+   "whoever_may_not_see_tax_registrations_is_not_told_whether_the_company_registered",
+   "having_a_clause_worded_takes_the_use_of_the_assistant",
+   "what_an_agreement_is_called_is_told_to_whoever_may_be_told_who_it_is_with"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M1"
+ },
  "R33.5": {
-  "state": "partial",
-  "evidence": "app/Domain/Approvals/ApprovalGate.php and its two suites: the payload is frozen, steps go one way, the one who asked may not decide where two are needed, a stale figure is refused and each step is on the trail.",
+  "state": "implemented",
+  "evidence": "app/Domain/Approvals/ApprovalGate.php is the one gate: what is approved is frozen when it is asked for, steps go one way, whoever asked, prepared or gave the other an account is no second person, and each step is on the trail. A refusal over a figure that has moved carries the fingerprint of what was read and of what stands now (app/Http/Support/BothDigests.php), and one over a request of one's own names whoever asked (app/Http/Support/WhoAsked.php).",
   "tests": [
    "a_changed_payload_invalidates_the_approval",
-   "a_decided_approval_is_not_decided_again",
+   "every_step_is_on_the_history_and_on_the_trail_and_none_leads_back",
    "dual_control_stops_the_requester_approving_their_own_enforcement_change",
+   "dual_control_does_not_exempt_the_owner",
+   "stale_approvals_authorise_nothing",
+   "approval_replay_is_refused_the_second_time",
+   "an_approval_is_spent_on_the_act_it_was_given_for_and_on_no_other",
    "file_substitution_is_the_digest_check_with_a_document_in_place_of_a_figure",
-   "every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail"
+   "a_decision_against_a_payload_the_decider_never_saw_is_refused",
+   "an_operation_that_needs_two_people_refuses_the_person_who_asked",
+   "every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail",
+   "an_account_somebody_made_is_no_second_person_beside_them",
+   "somebody_who_signs_in_with_a_password_they_were_given_is_no_second_person_for_who_gave_it",
+   "the_request_says_beforehand_why_it_is_not_theirs_and_can_still_be_turned_down"
   ],
-  "landed": "M10",
-  "remaining": "The refusal of a stale payload does not carry the old and the new digest, and the refusal of one's own request does not name whose it is."
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M1"
+ },
+ "R33.6": {
+  "state": "implemented",
+  "evidence": "backend/tests/Support/LegalWritesLeaveATrace.php reads what each request of the suite really changed. It fails where a record of the centre changed and nothing on the trail says so, where no entry names the entity it belongs to, and where an entry repeats what somebody typed. backend/tests/Feature/Legal/LegalWriteTrailTest.php does the acts no other test did and shows that the watcher notices. An entry says who, for which record and company, from which address and with which program, and keeps no secret. backend/tests/Architecture/LegalAuditCompanyTest.php holds every record of an entity to the company of its entity. The trail is read under the access to the records it is about (app/Domain/Access/AuditTrail.php). What the legal officer makes and moves by itself stands there under the number of its run, and the work it opens does too (app/Domain/Legal/Officer/Steps/Work.php).",
+  "tests": [
+   "an_act_of_governance_is_on_the_trail_from_its_draft_to_the_day_its_proof_is_taken_back",
+   "an_entry_says_who_did_what_for_whom_and_from_where_and_keeps_no_secret",
+   "a_paper_put_on_hold_and_a_case_against_another_are_on_the_trail_by_name",
+   "the_watcher_notices_a_silent_write_a_nameless_entry_and_a_copied_sentence",
+   "every_entity_scoped_record_is_audited_under_its_entitys_company",
+   "the_trail_is_read_under_the_same_grants_as_the_records_it_is_about",
+   "what_it_made_says_so_on_the_record_and_names_nobody_for_it"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M1"
  },
  "R33.7": {
   "state": "implemented",
@@ -9517,11 +9648,15 @@
  },
  "R33.12": {
   "state": "implemented",
-  "evidence": "docs/v4/COUNTRY_RULE_COVERAGE.md, written by app/Console/Commands/GenerateCoverageDoc.php from the registers, gives for each place the subjects with law in force and the packs of invented rules as two counts that are never added, and no percentage. An invented pack is a pack of its own beside the real one and can never become it (`country_packs.test_only`), and app/Domain/Legal/Packs/PlaceCoverage.php counts it apart on both clients. No test has run.",
+  "evidence": "docs/v4/COUNTRY_RULE_COVERAGE.md gives for each place the subjects with law in force and the packs of invented rules as two counts that are never added, and no percentage (app/Console/Commands/GenerateCoverageDoc.php, app/Domain/Legal/Packs/PlaceCoverage.php). An invented pack stands beside the real one and can never become it. backend/tests/Architecture/WhoReadsTheLawInForceTest.php finds every question of the code about what is in force and fails where one does not leave invented rules out; those that leave them out elsewhere are named in it with the reason.",
   "tests": [
+   "whoever_asks_what_is_in_force_leaves_invented_rules_out",
+   "a_question_about_every_rule_is_told_from_one_about_a_rule_somebody_named",
    "a_place_with_only_invented_rules_is_not_certified_and_is_given_no_share",
+   "nothing_is_refused_over_an_invented_rule",
    "the_coverage_of_countries_is_the_one_the_registers_write_and_names_tests_that_exist"
   ],
+  "remaining": "Its tests are written and have not been run.",
   "landed": "M2"
  },
  "R33.13": {
@@ -9559,7 +9694,11 @@
  "R33.15": {
   "state": "implemented",
   "evidence": "app/Jobs/Contracts/LegalWork.php marks the legal jobs. Each has its tries, its backoff, a time below `retry_after` and a `failed()` that says so on its own record; app/Domain/Legal/Work/WorkFailures.php counts what gave up, and app/Domain/Notifications/Detectors/LegalWorkDetector.php tells whoever keeps the platform running.",
-  "tests": [],
+  "tests": [
+   "LegalWorkHealthTest::every_piece_of_legal_work_says_how_often_it_tries_and_what_it_does_once_it_gave_up",
+   "LegalWorkHealthTest::work_that_gave_up_is_counted_and_told_once_a_day_without_a_word_of_what_it_was_about",
+   "LegalWorkHealthTest::no_work_of_the_platform_tries_again_at_once"
+  ],
   "landed": "M10"
  },
  "R33.16": {
@@ -9572,13 +9711,31 @@
   "landed": "M10"
  },
  "R33.17": {
-  "remaining": "The claim quantifies over every V4 figure, status and screen and most of V4 is not built (M7-M9); 'blocked' is also not among Metric's four states.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/EveryStateHasWordsTest.php reads every state the database allows out of its own rules and fails where one is not said in both languages. A duty without an approved rule is said to be uncovered and not met, a figure without its source names why and is not nought, and what is unknown stays in the count it is measured against. An error of the database loses the row it quoted before it reaches a log, a failed job or the list of faults (app/Domain/Support/Faults/QuietPostgres.php).",
+  "tests": [
+   "every_state_the_database_allows_is_said_in_both_languages",
+   "no_exception_message_is_kept_without_passing_through_the_redactor",
+   "a_refused_row_is_known_by_the_rule_it_broke_and_not_by_what_was_in_it",
+   "the_columns_of_a_name_that_is_taken_can_still_be_read_from_it",
+   "the_log_a_failed_job_and_the_list_of_faults_keep_it_clean",
+   "what_is_written_beside_a_fault_is_kept_as_it_was_given",
+   "every_log_that_writes_somewhere_is_cleaned",
+   "an_obligation_with_no_approved_rule_is_uncovered_not_compliant",
+   "a_figure_without_its_source_names_why_and_is_not_nought",
+   "without_an_approved_rule_the_report_is_refused_and_never_nought",
+   "unknown_is_excluded_from_the_numerator_and_kept_in_the_denominator"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M3"
  },
  "R33.18": {
   "state": "implemented",
   "evidence": "app/Providers/Legal/WorkWatch.php declares all eleven subjects with their event, count, threshold, notice and permission. `premier:watch-legal-work` (app/Console/Commands/WatchLegalWork.php) writes a line for each into the log every hour; `GET admin/legal-work`, backend/resources/js/components/legal/work/LegalWorkHealth.vue and mobile/lib/ui/screens/legal/work_health.dart show them; app/Domain/Notifications/Detectors/LegalWorkDetector.php tells whoever is named.",
-  "tests": [],
+  "tests": [
+   "LegalWorkHealthTest::each_of_the_eleven_subjects_has_a_count_a_limit_a_notice_and_somebody_who_is_told",
+   "LegalWorkHealthTest::the_page_of_it_is_for_whoever_keeps_the_platform_running_and_counts_nobodys_records_for_them"
+  ],
   "landed": "M10"
  },
  "R33.19": {
@@ -9636,8 +9793,22 @@
   "remaining": "The new tests are written and have not been run."
  },
  "R33.22": {
-  "remaining": "No XBRL output and no taxonomy validation exist, no docs/v4/FILING_VALIDATION_MATRIX.md is present, and nothing records whether a synthetic or authority taxonomy was used.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "What was invented is marked on the form and on the taxonomy itself. app/Domain/Legal/Filings/FilingChecks.php calls no document valid that was held to an invented taxonomy, app/Domain/Legal/Filings/SubmissionGate.php sends nothing made on an invented form, and an acceptance of one proves nothing about the place. docs/v4/FILING_VALIDATION_MATRIX.md keeps two columns for each place and each format, what was invented and what is the authority's own; the second is empty until somebody brings one. No taxonomy of an authority was ever tried.",
+  "tests": [
+   "an_invented_version_says_so_wherever_it_is_named",
+   "what_was_invented_does_not_become_the_authoritys_own",
+   "no_validator_makes_a_document_in_an_invented_taxonomy_valid",
+   "nothing_made_on_an_invented_form_is_sent",
+   "an_acceptance_of_something_invented_proves_nothing",
+   "a_place_backed_only_by_an_invented_taxonomy_is_not_verified",
+   "the_officer_opens_no_filing_on_an_invented_form",
+   "a_file_in_an_invented_layout_is_not_sent_and_its_acceptance_proves_nothing",
+   "every_place_says_apart_what_was_invented_and_what_is_the_authoritys_own",
+   "every_format_says_apart_what_was_invented_and_what_is_the_authoritys_own"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M4"
  },
  "R33.23": {
   "state": "implemented",
@@ -9648,6 +9819,49 @@
    "no_answer_is_not_a_submission"
   ],
   "landed": "M10"
+ },
+ "R33.24": {
+  "state": "implemented",
+  "evidence": "backend/tests/Feature/Legal/LegalEntityIsolationTest.php asks every address of the centre for somebody else's record, in the path and in the question, and compares the answer with one for a number that never was; the walk is made again inside one entity of two companies. No address opens a stored file by itself (backend/tests/Architecture/FilesLeaveByOneDoorTest.php). A link of a room ends with its day, with the room or when it is taken back, from the next request on, and an adviser's engagement the same. The digest of a file is compared whenever it is handed over. A paper of a company somebody does not hold is named to them by its day and its number and by none of its words. A phone whose session was ended is told nothing more (app/Domain/Access/SignedInDevices.php).",
+  "tests": [
+   "every_legal_route_answers_for_somebody_elses_record_as_for_one_that_never_was",
+   "a_record_is_never_opened_under_another_legal_persons_address",
+   "a_number_in_a_question_opens_no_more_than_one_in_an_address",
+   "what_a_reader_is_not_told_changes_nothing_else_they_are_told",
+   "what_is_over_the_books_of_one_company_is_not_opened_by_whoever_holds_another_of_the_same_legal_person",
+   "what_is_said_over_the_books_of_one_company_changes_nothing_for_whoever_holds_another_of_the_same_legal_person",
+   "no_address_opens_a_stored_file_by_itself",
+   "a_file_is_sent_by_these_and_by_nothing_else",
+   "the_framework_serves_no_disk_and_nothing_private_is_kept_on_a_public_one",
+   "a_link_opens_the_papers_of_its_own_room_and_no_other_whatever_is_asked",
+   "ending_a_room_or_taking_a_link_back_holds_from_the_next_request",
+   "a_link_that_opens_nothing_says_so_and_no_more_and_the_log_says_why",
+   "an_engagement_that_ends_closes_an_open_session_a_finished_file_and_a_notice_on_its_way",
+   "a_sealed_file_that_was_tampered_with_is_refused_by_name_and_reported_once",
+   "a_stored_file_that_is_no_longer_the_one_that_was_made_is_not_handed_over",
+   "a_stored_file_that_is_no_longer_the_one_that_was_uploaded_is_not_handed_back",
+   "taking_access_back_closes_the_next_request_and_keeps_the_record_of_it",
+   "every_way_in_closes_with_the_access",
+   "what_somebody_could_not_open_is_refused_as_a_number_that_never_was",
+   "the_paper_of_a_proof_is_asked_about_when_the_proof_is_asked_for",
+   "nothing_that_names_them_tells_their_words_to_somebody_who_could_not_open_them",
+   "a_notice_names_a_paper_only_where_everybody_it_goes_to_could_open_it",
+   "whoever_takes_the_number_of_a_paper_asks_whether_they_could_open_it",
+   "a_paper_of_a_company_they_do_not_hold_is_in_it_by_its_version_alone",
+   "whoever_holds_one_of_an_entitys_companies_neither_confirms_nor_takes_off_another",
+   "what_is_set_for_one_of_an_entitys_companies_is_told_and_changed_only_by_whoever_holds_that_one",
+   "work_about_one_of_an_entitys_companies_is_told_only_to_somebody_who_may_still_open_that_one",
+   "what_is_recorded_over_the_books_of_a_company_is_changed_only_by_whoever_holds_that_company",
+   "what_is_said_of_a_document_or_a_product_is_settled_only_by_whoever_holds_its_company",
+   "a_company_of_the_owners_own_that_a_reader_does_not_hold_is_not_found_as_a_related_party",
+   "a_rule_for_every_company_is_set_only_by_the_owner",
+   "what_is_kept_from_a_reader_changes_nothing_outside_the_centre_either",
+   "a_session_that_is_ended_opens_nothing_and_its_phone_is_told_nothing_more",
+   "whatever_ends_every_session_leaves_no_phone_that_is_told",
+   "somebody_elses_session_is_answered_as_a_number_nobody_has_and_goes_on"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M7"
  },
  "R33.25": {
   "state": "implemented",
@@ -9662,6 +9876,22 @@
   "remaining": "Its tests are written and have not been run. The runs in them are answered by a scripted model. A recorded run of a real model needs the owner's authorisation, a budget and a provider.",
   "landed": "M8"
  },
+ "R33.26": {
+  "state": "implemented",
+  "evidence": "Words in an official text or in an uploaded file that speak to an assistant are marked, shown to the reader and sent to a model only as quoted material (app/Domain/Ai). backend/tests/Feature/Ai/ObeyingAFileTest.php goes further and has the model obey: it reaches nothing its reader does not. An earlier answer is judged again whenever it is shown or taken along, by every company and every paper it rested on, and the shape of the answer stays. No answer of a model is kept for a second reader: the same question of two readers is asked twice.",
+  "tests": [
+   "words_aimed_at_an_assistant_are_defused_flagged_and_shown_to_the_reader",
+   "an_order_in_an_official_text_goes_out_as_quoted_words_and_decides_nothing",
+   "doing_what_a_file_says_reaches_nothing_the_reader_does_not",
+   "a_document_that_tries_to_instruct_the_assistant_is_flagged_for_the_reader",
+   "a_turn_whose_permission_the_reader_has_lost_is_withheld",
+   "the_next_question_takes_along_no_answer_the_reader_has_lost_and_is_answered_in_the_same_shape",
+   "an_answer_about_a_paper_goes_with_every_company_the_paper_was_filed_under",
+   "the_same_question_of_two_readers_is_answered_to_each_from_what_they_may_read"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
  "R33.28": {
   "state": "implemented",
   "evidence": "Each address of tax and of privacy that LegalBoundaryTest names as standing outside the centre, and that the release before had, is asked as each role that could ask it then, and answers (tests/Feature/Platform/ReleaseBeforeAnswersTest.php; the roles are read from tests/Fixtures/release_before.json). A page of the web that moved leads on with everything that stood behind its address (resources/js/releaseBefore.test.mjs). What was there before the centre is still held as it was by tests/Feature/Platform/BeforeTheCenterTest.php, resources/js/beforeTheCenter.test.mjs and mobile/test/before_the_center_test.dart, which were not touched.",
@@ -9671,6 +9901,23 @@
    "an address that leads elsewhere takes with it what stood behind it"
   ],
   "remaining": "The recorded run of the Unit, Feature, Architecture, web and phone suites with exit codes, counts and the commit. The lead makes it at the end. The tests named here were each run alone on wt/w0 and passed.",
+  "landed": "M10"
+ },
+ "R33.29": {
+  "state": "implemented",
+  "evidence": "docs/v4/SECURITY_TEST_MATRIX.md has 208 rows: each scenario of sections 29 and 31 of the specification and each requirement of the five decisions, with the tests that hold it. backend/tests/Architecture/SecurityTestMatrixTest.php fails where a row names no test or one that is not there, where a scenario or a requirement has no row and where a test about access stands in none of the three documents. docs/V4_ISOLATION_MATRIX.md, which scripts/isolation-gate.sh runs by name, has the new surfaces in rows 30 to 52, and backend/tests/Architecture/SecurityDocumentsTest.php holds it and docs/V4_THREAT_MODEL.md.",
+  "tests": [
+   "every_row_names_tests_that_are_there",
+   "everything_the_specification_asks_for_has_a_row",
+   "every_requirement_of_the_five_decisions_has_a_row",
+   "a_test_about_who_may_open_what_stands_in_one_of_the_three_documents",
+   "every_file_the_page_names_is_there",
+   "every_threat_has_a_control_that_is_there_a_test_that_is_there_and_says_what_is_left",
+   "every_way_in_names_a_test_that_is_there",
+   "every_file_either_document_names_is_there",
+   "the_matrix_says_when_the_gate_was_last_run_and_with_what_result"
+  ],
+  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R33.30": {
