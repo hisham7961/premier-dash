@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
@@ -16,7 +17,6 @@ use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Opening a close, working through it, and signing it off — V4 §12 R12.2, R12.3, R12.7, R12.11,
@@ -49,6 +49,13 @@ use Illuminate\Support\Facades\DB;
  * The raising, deciding, expiring and digest-checking are all `ApprovalGate`'s; this class supplies
  * the subject, the payload and the order. §2 forbids a second workflow engine, and R12.1 asks for
  * one primitive the closing workspace and the existing decision logs can both use.
+ *
+ * ## Doing some of the work makes somebody a preparer
+ *
+ * Every act here that is work on the period puts whoever did it on its list of preparers, and is
+ * refused to whoever reviews or approves it ({@see ClosingGuard::worked()}). Sending the period to a
+ * reviewer is part of preparing it. Asking for the approval is not, because the approval refuses
+ * whoever asked for it by itself.
  */
 final class ClosingWorkspace
 {
@@ -95,10 +102,15 @@ final class ClosingWorkspace
     public function open(Company $company, string $scope, CarbonImmutable $asOf, User $by): array
     {
         if (! $this->companies->isGranted((int) $company->id)) {
-            // Deliberately the same key whichever grant is missing. Distinguishing "you do not hold
-            // this company" from "you do not hold the permission" is itself a disclosure, and the
-            // pattern is the one §29 asks for and the entity directory already follows.
+            // The same key as for a company that does not exist. To say that it is there and not
+            // theirs is itself a disclosure, and the entity directory follows the same rule.
             return [null, ['unknown:company']];
+        }
+
+        // Asked for this company and not on the road here: a permission given for one company opens the
+        // close of that one, whichever others its holder is looking at.
+        if (! CompanyAuthority::holds($by, Permissions::LEGAL_PREPARE_CLOSING, (int) $company->id)) {
+            return [null, ['not_a_preparer']];
         }
 
         if (! ClosingScope::exists($scope)) {
@@ -147,6 +159,7 @@ final class ClosingWorkspace
             'status' => ClosingLifecycle::OPEN,
             'opened_by' => $by->id,
             'opened_at' => now(),
+            'prepared_by' => [(int) $by->id],
         ]);
 
         $this->audit->log(self::OPENED, $period, [
@@ -175,7 +188,7 @@ final class ClosingWorkspace
         ?string $evidenceReference = null,
         ?string $note = null,
     ): array {
-        $problems = $this->guard->problemsWriting($period);
+        $problems = $this->guard->problemsWriting($period, $by);
 
         $definition = ChecklistRegistry::get($itemKey);
 
@@ -209,7 +222,7 @@ final class ClosingWorkspace
         $this->audit->log(self::ITEM_COMPLETED, $row, [
             'closing_period_id' => (int) $period->id,
             'item_key' => $itemKey,
-            ...$this->guard->carry($period),
+            ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$row, []];
@@ -228,7 +241,7 @@ final class ClosingWorkspace
      */
     public function uncomplete(ClosingPeriod $period, string $itemKey, User $by): array
     {
-        $problems = $this->guard->problemsWriting($period);
+        $problems = $this->guard->problemsWriting($period, $by);
 
         $definition = ChecklistRegistry::get($itemKey);
 
@@ -252,7 +265,7 @@ final class ClosingWorkspace
         $this->audit->log(self::ITEM_COMPLETED.'_withdrawn', $row, [
             'closing_period_id' => (int) $period->id,
             'item_key' => $itemKey,
-            ...$this->guard->carry($period),
+            ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
         $row->delete();
@@ -272,7 +285,7 @@ final class ClosingWorkspace
      */
     public function raise(ClosingPeriod $period, array $attributes, User $by): array
     {
-        $problems = $this->guard->problemsWriting($period);
+        $problems = $this->guard->problemsWriting($period, $by);
 
         foreach (['subject', 'subject_ar', 'affects', 'affects_ar'] as $field) {
             $value = $attributes[$field] ?? null;
@@ -315,7 +328,7 @@ final class ClosingWorkspace
         $this->audit->log(self::MISSING_DATA_RAISED, $row, [
             'closing_period_id' => (int) $period->id,
             'blocking' => (bool) $row->blocking,
-            ...$this->guard->carry($period),
+            ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$row, []];
@@ -340,7 +353,7 @@ final class ClosingWorkspace
             return [null, ['unknown:closing_period']];
         }
 
-        $problems = $this->guard->problemsWriting($period);
+        $problems = $this->guard->problemsWriting($period, $by);
 
         if (! in_array($status, [ClosingBlocker::ANSWERED, ClosingBlocker::WITHDRAWN], true)) {
             $problems[] = 'unknown:status';
@@ -368,7 +381,7 @@ final class ClosingWorkspace
         $this->audit->log(self::MISSING_DATA_ANSWERED, $blocker, [
             'closing_period_id' => (int) $period->id,
             'status' => $status,
-            ...$this->guard->carry($period),
+            ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$blocker->fresh(), []];
@@ -394,7 +407,8 @@ final class ClosingWorkspace
      */
     public function requestStage(ClosingPeriod $period, string $operation, User $by): array
     {
-        $problems = $this->guard->problemsWriting($period);
+        $handsItIn = $operation === ClosingApproval::REVIEW;
+        $problems = $this->guard->problemsWriting($period, $handsItIn ? $by : null);
 
         if (! ClosingApproval::isAStage($operation)) {
             $problems[] = 'unknown:operation';
@@ -428,6 +442,10 @@ final class ClosingWorkspace
                  */
                 $problems[] = 'review_not_standing';
             }
+
+            if (ClosingApproval::waitingOn($period, ClosingApproval::COUNTERSIGN)?->subject_version === $fingerprint) {
+                $problems[] = 'second_signature_waiting';
+            }
         }
 
         if ($problems !== []) {
@@ -435,13 +453,18 @@ final class ClosingWorkspace
         }
 
         $figures = $this->snapshots->take($period, $readiness, $by);
-        $payload = $this->payloadFor($period, $readiness, (string) $figures->payload_digest);
+        $payload = $this->payloadFor($period, $operation, $readiness, (string) $figures->payload_digest);
         $digest = ApprovalDigest::of($payload);
 
         // One request waiting per stage. An older one describes a period that has moved since, and
-        // leaving it there would let somebody decide on a state nobody can see any more.
-        foreach ($this->waiting($period, $operation) as $stale) {
-            if ($stale->payload_digest !== $digest) {
+        // leaving it there would let somebody decide on a state nobody can see any more. The same goes
+        // for a second signature on figures that moved, and for opening again what is not signed.
+        foreach ($this->waiting($period) as $stale) {
+            $isOver = $stale->operation === $operation
+                ? $stale->payload_digest !== $digest
+                : $stale->subject_version !== $fingerprint || ClosingApproval::subjectOf($stale) === ClosingApproval::REOPEN;
+
+            if ($isOver) {
                 $this->approvals->supersede((int) $stale->id, $by, 'closing_period_changed');
             }
         }
@@ -467,7 +490,9 @@ final class ClosingWorkspace
             'operation' => $operation,
             'approval_id' => (int) $approval->id,
             'source_fingerprint' => $fingerprint,
-            ...$this->guard->carry($period, ClosingLifecycle::IN_REVIEW),
+            ...($handsItIn
+                ? $this->guard->worked($period, $by, ClosingLifecycle::IN_REVIEW)
+                : $this->guard->carry($period, ClosingLifecycle::IN_REVIEW)),
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$approval, []];
@@ -515,6 +540,11 @@ final class ClosingWorkspace
             $problems[] = 'approval_not_standing';
         }
 
+        // Moving it along is something whoever works on it does.
+        if (($notTheirs = ClosingDuties::whyNotPrepare($period, $by)) !== null) {
+            $problems[] = $notTheirs;
+        }
+
         if ($problems !== []) {
             return [null, $problems];
         }
@@ -522,6 +552,7 @@ final class ClosingWorkspace
         $from = (string) $period->status;
 
         $period->forceFill(['status' => $state])->save();
+        $this->guard->remember($period, $by);
 
         $this->audit->log(self::STATE_MOVED, $period, [
             'from' => $from,
@@ -554,72 +585,6 @@ final class ClosingWorkspace
     }
 
     /**
-     * Reopen an approved period — R12.13.
-     *
-     * The approvals that rested on it are **kept and marked**, never deleted: §12 says so in as
-     * many words, and a deleted approval would erase the fact that somebody signed this close off
-     * before it was unpicked. What invalidates them is the fingerprint, which `reopened_at` is part
-     * of — so the standing approval stops binding the current state the moment this row is saved,
-     * and {@see ClosingReadiness} reports it as `approval_invalidated` rather than as never
-     * approved.
-     *
-     * The pending ones are a different case and are superseded explicitly: a request still waiting
-     * describes a period that no longer exists, and leaving it pending would let a decider approve
-     * a description of something nobody can see.
-     *
-     * @return array{0: ClosingPeriod|null, 1: list<string>}
-     */
-    public function reopen(ClosingPeriod $period, User $by, string $reason): array
-    {
-        $problems = [];
-
-        if (! $this->companies->isGranted((int) $period->company_id)) {
-            $problems[] = 'unknown:company';
-        }
-
-        if (! ClosingLifecycle::may((string) $period->status, ClosingLifecycle::REOPENED)) {
-            $problems[] = 'cannot_move:'.$period->status.':'.ClosingLifecycle::REOPENED;
-        }
-
-        if (trim($reason) === '') {
-            $problems[] = 'missing:reason';
-        }
-
-        if (! $by->is_owner && ! $by->hasPermission(Permissions::LEGAL_APPROVE_CLOSING)) {
-            // Undoing a sign-off costs what making it cost. A reopening that cost less than the
-            // approval would make the approval worth less than it looks.
-            $problems[] = 'not_permitted';
-        }
-
-        if ($problems !== []) {
-            return [null, $problems];
-        }
-
-        $superseded = [];
-
-        DB::transaction(function () use ($period, $by, $reason, &$superseded): void {
-            $period->forceFill([
-                'status' => ClosingLifecycle::REOPENED,
-                'reopened_by' => $by->id,
-                'reopened_at' => now(),
-                'reopen_reason' => trim($reason),
-            ])->save();
-
-            foreach ($this->waiting($period) as $row) {
-                $this->approvals->supersede((int) $row->id, $by, 'closing_period_reopened');
-                $superseded[] = (int) $row->id;
-            }
-        });
-
-        $this->audit->log(self::REOPENED, $period, [
-            'reason' => trim($reason),
-            'superseded_approvals' => $superseded,
-        ], actor: $by, companyId: (int) $period->company_id);
-
-        return [$period->fresh(), []];
-    }
-
-    /**
      * The payload a decider is shown and an approval is bound to.
      *
      * Deliberately not the whole readiness object. `ApprovalDigest` refuses floats and objects, and
@@ -632,7 +597,7 @@ final class ClosingWorkspace
      * @param  string  $figures  digest of the stored figures this was drawn from
      * @return array<string, mixed>
      */
-    private function payloadFor(ClosingPeriod $period, array $readiness, string $figures): array
+    private function payloadFor(ClosingPeriod $period, string $operation, array $readiness, string $figures): array
     {
         /** @var array<string, mixed> $methodology */
         $methodology = $readiness['how_this_was_measured'];
@@ -653,6 +618,8 @@ final class ClosingWorkspace
             'reconciliation_checks_run' => (int) $methodology['reconciliation_checks_run'],
             'findings_explained' => (int) $methodology['findings_explained'],
             'reasons_holding_the_close' => (int) $methodology['reasons_holding_the_close'],
+            'accepted_as_missing' => (int) $methodology['accepted_as_missing'],
+            'approvers' => ClosingApproval::approversFor($operation, $period),
             // Carried into the approval payload so the sentence is part of what was approved,
             // rather than something a screen said at the time and a stored record does not hold.
             'disclaimer' => ClosingReadiness::disclaimer()['en'],
@@ -664,11 +631,10 @@ final class ClosingWorkspace
      *
      * @return list<Approval>
      */
-    private function waiting(ClosingPeriod $period, ?string $operation = null): array
+    private function waiting(ClosingPeriod $period): array
     {
         return Approval::query()
             ->forSubject($period->approvalSubjectType(), (int) $period->id)
-            ->when($operation !== null, static fn ($query) => $query->forOperation((string) $operation))
             ->pending()
             ->get()
             ->all();

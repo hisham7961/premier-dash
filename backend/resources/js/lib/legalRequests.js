@@ -8,7 +8,10 @@ import { formatDate, formatDateRange } from './format.js';
 import { formatDecimal } from './money.js';
 import { inOneLine, said } from './legalDuty.js';
 
-export const REQUEST_TONES = { pending: 'info', approved: 'positive', rejected: 'danger', withdrawn: 'neutral', superseded: 'neutral' };
+export const REQUEST_TONES = { pending: 'info', approved: 'positive', rejected: 'danger', withdrawn: 'neutral', superseded: 'neutral', taken_back: 'neutral' };
+
+/** How a request stands. An approval somebody took back was given and no longer counts. */
+export const standingOf = (row) => (row.taken_back ? 'taken_back' : row.status);
 
 /** Facts that can stand at the head of a row where no record names it. The others only qualify something. */
 const CAN_LEAD = ['what', 'who', 'amount'];
@@ -54,6 +57,7 @@ export function historyOf(row, { t, locale }, now = Date.now()) {
 
     return [
         by(`closed.${row.status}`, row.decided_by, row.decided_at ?? row.requested_at),
+        ...(row.taken_back ? [by('closed.taken_back', row.taken_back.by, row.taken_back.at)] : []),
         ...(row.status !== 'approved' ? [] : [
             row.consumed_at && t('legal.approval.used', { when: day(row.consumed_at) }),
             !row.consumed_at && row.expires_at && t(Date.parse(row.expires_at) > now ? 'legal.approval.holdsUntil' : 'legal.approval.ranOut', { when: day(row.expires_at) }),

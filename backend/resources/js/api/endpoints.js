@@ -508,6 +508,8 @@ export const legal = {
     approveRequest: (id, payload) => api.post(`/legal/approvals/${id}/approval`, payload),
     rejectRequest: (id, payload) => api.post(`/legal/approvals/${id}/refusal`, payload),
     withdrawRequest: (id, payload) => api.post(`/legal/approvals/${id}/withdrawal`, payload),
+    /** One that was given already, with why. */
+    takeBackApproval: (id, reason) => api.post(`/legal/approvals/${id}/taking-back`, { reason }),
     // The filing period is explicit and is never defaulted: the server requires `from` and `to`,
     // and the screen offers calendar quarters and years rather than the shared analytics range,
     // because "last 30 days" is not a period anybody files.
@@ -1244,12 +1246,21 @@ export const closing = {
     ask: (period, stage) => api.post(periodAt(period, `/${stage}`), {}),
     decide: (period, stage, body) => api.post(periodAt(period, `/${stage}/decision`), body),
     reopen: (period, reason) => api.post(periodAt(period, '/reopening'), { reason }),
+    /** What is missing by the fingerprint it was read with, why, and until when. */
+    askException: (period, body) => api.post(periodAt(period, '/exceptions'), body),
+    history: (period, signal) => api.get(periodAt(period, '/history'), { signal }),
+    version: (period, number, signal) => api.get(periodAt(period, `/versions/${number}`), { signal }),
+    /** Who may take which part of a close in each company, and what was given to whom for a time. */
+    people: (signal) => api.get('/legal/closing/authority', { signal }),
+    give: (person, body) => api.post(`/admin/users/${person}/company-permissions`, body),
+    takeFrom: (person, grant, reason) => api.post(`/admin/users/${person}/company-permissions/${grant}/revocation`, { reason }),
     documents: (period, signal) => api.get(periodAt(period, '/documents'), { signal }),
     attach: (period, file, step) => upload(periodAt(period, '/documents'), { file, item_key: step }),
     detach: (document) => api.delete(`/legal/closing/documents/${document}`),
     document: (document) => api.raw(`/legal/closing/documents/${document}/download`),
     packages: (period, signal) => api.get(periodAt(period, '/packages'), { signal }),
-    makePackage: (period, kind) => api.post(periodAt(period, '/packages'), { kind }),
+    /** Of the period as it is, or of an earlier version of it. */
+    makePackage: (period, kind, version) => api.post(periodAt(period, '/packages'), { kind, ...(version ? { version } : {}) }),
     package: (id) => api.raw(`/legal/closing/packages/${id}/download`),
 };
 

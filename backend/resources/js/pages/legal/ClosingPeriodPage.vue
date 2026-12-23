@@ -6,6 +6,7 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ClosingDocuments from '../../components/legal/closing/ClosingDocuments.vue';
 import ClosingFigures from '../../components/legal/closing/ClosingFigures.vue';
+import ClosingPast from '../../components/legal/closing/ClosingPast.vue';
 import ClosingSigning from '../../components/legal/closing/ClosingSigning.vue';
 import ClosingStanding from '../../components/legal/closing/ClosingStanding.vue';
 import ClosingWork from '../../components/legal/closing/ClosingWork.vue';
@@ -20,7 +21,7 @@ import { useDialog } from '../../composables/useDialog.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 
-const VIEWS = { work: ClosingWork, figures: ClosingFigures, documents: ClosingDocuments, signing: ClosingSigning };
+const VIEWS = { work: ClosingWork, figures: ClosingFigures, documents: ClosingDocuments, signing: ClosingSigning, history: ClosingPast };
 
 const { t, locale } = useI18n();
 const route = useRoute();

@@ -354,6 +354,21 @@ final class ApprovalGate
         });
     }
 
+    /**
+     * Whether taking this one back would be let through now. For the page of the one approval: the
+     * module that owns the record may have to read a good deal to say so.
+     */
+    public function letsTakeBack(User $actor, Approval $given): bool
+    {
+        $rule = $this->rules->for($given->operation);
+
+        return $rule instanceof MayBeTakenBack
+            && ! $given->wasTakenBack()
+            && ! $given->wasConsumed()
+            && $this->mayTakeBack($actor, $given)
+            && $rule->mustStay($given) === [];
+    }
+
     /** Whether this approval is this person's to take back: they gave it and could still, or they own the business. */
     public function mayTakeBack(User $actor, Approval $given): bool
     {
@@ -617,6 +632,9 @@ final class ApprovalGate
             && ($qualification === null || trim($qualification) === '')) {
             $problems[] = 'needs_a_stated_qualification';
         }
+
+        // Whoever prepared it may be named by both of the module's answers.
+        $problems = array_values(array_unique($problems));
 
         // Asked last and only of a request that could otherwise be decided: reading the record
         // again can mean reading a month of books.

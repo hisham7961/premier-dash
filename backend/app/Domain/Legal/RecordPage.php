@@ -7,6 +7,7 @@ namespace App\Domain\Legal;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
+use App\Models\ClosingException;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\ComplianceNotice;
@@ -114,6 +115,7 @@ final class RecordPage
 
     /** What is read on the page of something else: the column that names it, and what that is. */
     public const PART_OF = [
+        ClosingException::class => ['closing_period_id', ClosingPeriod::class],
         LegalEntityRegistration::class => ['legal_entity_id', LegalEntity::class],
         LegalGovernanceActRegistration::class => ['legal_governance_act_id', LegalGovernanceAct::class],
         LegalGuardrailPolicyVersion::class => ['legal_guardrail_policy_id', LegalGuardrailPolicy::class],
