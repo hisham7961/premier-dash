@@ -42,7 +42,7 @@ class LegalFilingSubmission extends Model
     {
         return [
             'submitted_at' => 'immutable_datetime', 'outcome_recorded_at' => 'immutable_datetime',
-            'outcome_on' => 'date', 'acknowledgement' => 'array',
+            'outcome_on' => 'date', 'acknowledgement' => 'array', 'said_nothing_to_show' => 'boolean',
         ];
     }
 

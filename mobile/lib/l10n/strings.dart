@@ -11847,6 +11847,10 @@ const Map<String, String> _en = {
   'legal.filing.authorityPart.which': 'Which document was handed in',
   'legal.filing.authorityPart.when': 'Handed in on',
   'legal.filing.authorityPart.referenceHint': 'The number the authority gave it.',
+  'legal.filing.authorityPart.haveNeither':
+      'I have neither a number from the authority nor its receipt',
+  'legal.filing.authorityPart.hadNeither':
+      'Whoever recorded it said they had neither a number nor a receipt',
   'legal.filing.authorityPart.handedIn': 'Handed in on {date}',
   'legal.filing.authorityPart.by': 'By {name}, outside this platform',
   'legal.filing.authorityPart.sentBy': 'Sent from this platform by {name}',
@@ -24176,6 +24180,8 @@ const Map<String, String> _ar = {
   'legal.filing.authorityPart.which': 'المستند الذي قُدِّم',
   'legal.filing.authorityPart.when': 'تاريخ التقديم',
   'legal.filing.authorityPart.referenceHint': 'الرقم الذي أعطته الجهة للإقرار.',
+  'legal.filing.authorityPart.haveNeither': 'ليس لدي رقم من الجهة ولا إيصال منها',
+  'legal.filing.authorityPart.hadNeither': 'صرّح من سجّله بأنه لا يملك رقماً ولا إيصالاً',
   'legal.filing.authorityPart.handedIn': 'قُدِّم في {date}',
   'legal.filing.authorityPart.by': 'قدّمه {name} خارج هذه المنصة',
   'legal.filing.authorityPart.sentBy': 'أرسله {name} من هذه المنصة',
