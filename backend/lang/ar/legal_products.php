@@ -250,6 +250,29 @@ return [
         'other' => 'شهادة لموقع إنتاج',
     ],
 
+    // ما قد يُطلب ذكره على الملصق
+    'element' => [
+        'product_name' => 'اسم المنتج',
+        'manufacturer' => 'المصنّع',
+        'importer' => 'المستورد',
+        'authorised_representative' => 'الممثل المعتمد',
+        'country_of_origin' => 'بلد المنشأ',
+        'ingredients' => 'المكوّنات',
+        'net_quantity' => 'الكمية الصافية',
+        'batch_number' => 'رقم الدفعة',
+        'production_date' => 'تاريخ الإنتاج',
+        'expiry_date' => 'تاريخ الانتهاء',
+        'directions_for_use' => 'طريقة الاستعمال',
+        'warnings' => 'التحذيرات',
+        'storage_conditions' => 'شروط التخزين',
+        'registration_number' => 'رقم التسجيل',
+        'conformity_mark' => 'علامة المطابقة',
+        'nutrition_facts' => 'القيم الغذائية',
+        'allergens' => 'مسببات الحساسية',
+        'age_limit' => 'الحد العمري',
+        'contact_details' => 'بيانات التواصل',
+    ],
+
     // ما يُباع من المنتج وما في المخزون منه، بجانب ملفاته
     'trade' => [
         'sales_withheld' => 'لا يظهر لك هنا كم يُباع في كل دولة، ولا هل يُباع حيث لا يوجد شيء مسجَّل.',

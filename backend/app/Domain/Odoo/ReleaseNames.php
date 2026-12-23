@@ -190,6 +190,12 @@ final class ReleaseNames
                 'Up to Odoo 15 an invoice line does not say it, so quantities that may count a down payment are marked as estimates.',
                 'حتى أودو 15 لا يذكر بند الفاتورة ذلك، فتوسم الكميات التي قد تحسب دفعة مقدمة بأنها تقديرية.',
             ]),
+            self::fact('bank_order', 'account.bank.statement.line', ['The order in which the bank recorded its lines', 'الترتيب الذي سجّل به البنك سطوره'], [
+                [['internal_index'], '16.0', null],
+            ], without: [
+                'Up to Odoo 15 a line does not say it, so the balance at the bank is not compared with the books, and no statement with the one before it. Lines that nobody matched are still found.',
+                'حتى أودو 15 لا يذكره السطر، فلا يُقارَن الرصيد لدى البنك بالدفاتر، ولا يُقارَن كشف بالكشف الذي قبله. أما السطور التي لم يطابقها أحد فتُذكر.',
+            ]),
             self::fact('internal_transfer', 'account.payment', ['Which payments only move money between the company’s own accounts', 'أي المدفوعات تنقل المال بين حسابات الشركة نفسها فقط'], [
                 [['is_internal_transfer'], '14.0', '17.0'],
                 [['paired_internal_transfer_payment_id'], '18.0', null],

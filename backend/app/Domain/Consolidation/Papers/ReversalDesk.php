@@ -26,7 +26,6 @@ final readonly class ReversalDesk
             ! $entry->isApproved() => 'only_an_approved_entry_is_reversed',
             $entry->reverses_id !== null => 'a_reversal_is_not_reversed',
             $entry->reversal()->exists() => 'it_is_reversed_already',
-            $on < $entry->effective_on->toDateString() => 'reversed_before_its_day',
             default => null,
         };
 
@@ -36,7 +35,7 @@ final readonly class ReversalDesk
 
         try {
             return $this->desk->draft(ConsolidationAdjustment::class, $entry->group, [
-                'kind' => $entry->kind, 'effective_on' => $on, 'reason' => $reason, 'evidence' => $evidence, 'lines' => EntryPaper::turned($entry),
+                'kind' => $entry->kind, 'effective_on' => $on, 'reason' => $reason, 'evidence' => $evidence, 'lines' => EntryPaper::turned($entry), 'reverses' => $entry,
             ], $by, ['reverses_id' => $entry->id]);
         } catch (UniqueConstraintViolationException) {
             return [null, ['it_is_reversed_already']];

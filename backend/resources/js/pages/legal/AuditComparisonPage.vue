@@ -21,10 +21,10 @@ import MoneyText from '../../components/MoneyText.vue';
 import NothingFound from '../../components/legal/audit/NothingFound.vue';
 import PageSection from '../../components/PageSection.vue';
 import PeriodFinding from '../../components/legal/audit/PeriodFinding.vue';
-import ProgressBar from '../../components/ProgressBar.vue';
 import ReasonList from '../../components/legal/audit/ReasonList.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
+import StillGoing from '../../components/legal/audit/StillGoing.vue';
 import UiButton from '../../components/UiButton.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -221,12 +221,14 @@ function finished() {
 <template>
   <LegalPage :title="t('legal.audit.view.periods')" :subtitle="t('legal.audit.law.leadNote')" whose :within="{ label: t('legal.audit.law.runs') }">
     <RecordState :resource="resource" :title="t('legal.audit.law.notHere')" :body="t('legal.audit.law.notHereBody')">
-      <div v-if="unfinished" class="going" role="status">
-        <p>{{ isolateFigures(t('legal.audit.law.progress', { done: number(settled), total: number(counts.total) })) }}</p>
-        <ProgressBar :percent="(100 * settled) / counts.total" :height="6" />
+      <StillGoing
+        v-if="unfinished"
+        :said="isolateFigures(t('legal.audit.law.progress', { done: number(settled), total: number(counts.total) }))"
+        :percent="(100 * settled) / counts.total"
+        :note="isolateFigures(meanwhile.join(' '))"
+      >
         <UiButton v-if="asksForSomebody" size="sm" :loading="going" @click="carryOn">{{ t('legal.audit.law.carryOn') }}</UiButton>
-        <p v-if="meanwhile.length > 0" class="going__quiet">{{ isolateFigures(meanwhile.join(' ')) }}</p>
-      </div>
+      </StillGoing>
       <RefusalNote :reasons="act.refusals.value" />
 
       <LeadFigure
@@ -302,20 +304,6 @@ function finished() {
 </template>
 
 <style scoped>
-.going {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px 16px;
-    padding: 12px 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-}
-.going p { grid-column: 1; margin: 0; font-size: 14px; line-height: 1.7; }
-.going > .bar { grid-column: 1; grid-row: 2; }
-.going > .btn { grid-column: 2; grid-row: 1 / span 2; }
-.going > .going__quiet { font-size: 13px; color: var(--text-muted); }
 .said { margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text-muted); }
 .days { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text); }
 .lines { margin: 0; padding: 0; list-style: none; }

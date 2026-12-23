@@ -35,6 +35,7 @@ class Lever {
     this.modelled = false,
     this.group,
     this.touches,
+    this.touchesAr,
     this.reason,
     this.reasonAr,
   });
@@ -49,6 +50,7 @@ class Lever {
 
   /// Which lines of the chain it reaches — "revenue and cost of sales", "nothing yet".
   final String? touches;
+  final String? touchesAr;
 
   /// Why it is not modelled. Present exactly when [modelled] is false, and it is the whole
   /// point of listing an unmodelled lever at all.
@@ -59,6 +61,8 @@ class Lever {
 
   String? reasonText(bool arabic) => arabic ? (reasonAr ?? reason) : reason;
 
+  String? touchesText(bool arabic) => arabic ? (touchesAr ?? touches) : touches;
+
   factory Lever.from(Map<String, dynamic> map) => Lever(
     id: '${map['lever'] ?? ''}',
     label: '${map['en'] ?? map['label'] ?? map['lever'] ?? ''}',
@@ -66,6 +70,7 @@ class Lever {
     modelled: map['modelled'] == true,
     group: map['group']?.toString(),
     touches: map['touches']?.toString(),
+    touchesAr: map['touches_ar']?.toString(),
     reason: map['reason']?.toString(),
     reasonAr: map['reason_ar']?.toString(),
   );

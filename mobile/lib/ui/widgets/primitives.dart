@@ -64,17 +64,49 @@ class ProseText extends StatelessWidget {
 /// nothing and the string is still in the tree, which is why the test written to catch this
 /// passed while it happened.
 ///
-/// A title a little smaller still names the screen. A title with its end cut off does not.
+/// A title a little smaller still names the screen. A title with its end cut off does not, and nor
+/// does one shrunk until nobody can read it: before it comes to that, it goes on two lines.
 class ScreenTitle extends StatelessWidget {
   const ScreenTitle(this.text, {super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: AlignmentDirectional.centerStart,
-    child: Text(text, maxLines: 1),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      double wide(Iterable<String> words) {
+        final line = TextPainter(
+          text: TextSpan(text: words.join(' '), style: DefaultTextStyle.of(context).style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final width = line.width;
+        line.dispose();
+
+        return width;
+      }
+
+      final words = text.split(' ');
+      final folds = words.length > 1 && room.maxWidth < wide(words) * 0.75;
+
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: kToolbarHeight - 6),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: folds
+              ? SizedBox(
+                  // Wide enough for the longer of the two lines where they are most alike.
+                  width: [
+                    for (var at = 1; at < words.length; at++)
+                      math.max(wide(words.take(at)), wide(words.skip(at))),
+                  ].reduce(math.min).ceilToDouble(),
+                  child: Text(text, maxLines: 2),
+                )
+              : Text(text, maxLines: 1),
+        ),
+      );
+    },
   );
 }
 

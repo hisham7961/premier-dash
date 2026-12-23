@@ -8,7 +8,9 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\WorkingDay;
 use App\Domain\Legal\Calendar\WorkingDays;
+use App\Domain\Legal\Capabilities\CapabilitySwitches;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Models\Approval;
@@ -21,6 +23,7 @@ use App\Models\LegalHoliday;
 use App\Models\LegalHolidayYear;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalRisk;
 use App\Models\LegalRuleVersion;
 use App\Models\Task;
 use App\Models\User;
@@ -256,6 +259,23 @@ final class LegalCalendarTest extends TestCase
 
         $this->actingAs($reader)->getJson('/api/v1/legal/calendar?company=999999')->assertNotFound();
         $this->actingAs($reader)->getJson('/api/v1/legal/calendar?kinds[]=party')->assertStatus(422);
+    }
+
+    /** Turning a part off makes no day go away, and nothing leads to a page that is not there. */
+    #[Test]
+    public function a_day_of_a_part_that_is_turned_off_stays_and_leads_nowhere(): void
+    {
+        $risk = $this->risk($this->entity, '2027-01-11');
+        $matter = $this->matter($this->entity, ['action_deadline' => '2027-01-12']);
+        $page = fn (LegalRisk|LegalCase $of): ?string => RecordPage::of(RecordPage::about($of), (int) $this->entity->id);
+        $links = fn (): array => array_map(
+            static fn (array $entry): ?string => $entry['link'],
+            self::keyed($this->calendar($this->reader())['data']['entries']),
+        );
+        self::assertSame(['risk act_by' => $page($risk), 'case act_by' => $page($matter)], $links());
+
+        self::assertSame([], app(CapabilitySwitches::class)->decide('risks', false, $this->userWith([], isOwner: true), (int) $this->entity->id));
+        self::assertSame(['risk act_by' => null, 'case act_by' => $page($matter)], $links());
     }
 
     #[Test]

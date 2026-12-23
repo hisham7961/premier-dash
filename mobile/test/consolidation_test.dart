@@ -380,6 +380,8 @@ void main() {
         'no_policy': GroupPart.policies,
         'accounts_not_placed': GroupPart.charts,
         'stock_may_hold_a_profit': GroupPart.entries,
+        'entry_on_no_account': GroupPart.entries,
+        'paid_out_of_its_equity': GroupPart.entries,
         'dealings_left_in': GroupPart.matches,
         'year_end_not_known': null,
       };

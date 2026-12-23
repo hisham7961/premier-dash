@@ -127,6 +127,8 @@ final class ProductPaperExpiryTest extends TestCase
             ->map(static fn (Notification $alert): string => (string) $alert->data['paper'])->sort()->values()->all();
 
         self::assertSame(['document', 'party', 'safety_document', 'site_certificate'], $papers());
+        // A certificate of a site stands with the makers. Everything else is in the file of the product.
+        self::assertEqualsCanonicalizing(['/legal/products/files/'.$file, '/legal/products/parties'], Notification::query()->distinct()->pluck('deep_link')->all());
 
         // Reviewed again. The old review's date says nothing any more, and the new one is a year off.
         Notification::query()->delete();

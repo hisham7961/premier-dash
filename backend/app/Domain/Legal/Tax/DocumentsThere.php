@@ -7,7 +7,7 @@ namespace App\Domain\Legal\Tax;
 /**
  * The documents of some books that fall under one place abroad, and the ones nobody can place.
  *
- * A document that is still open is in neither place's figures. It is counted, and beside it stands why.
+ * A document that is still open is in no figure of the place. It is counted, and beside it stands why.
  */
 final readonly class DocumentsThere
 {

@@ -1482,9 +1482,9 @@ final class OdooConnectionController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
 
-        $overHttp = str_starts_with(strtolower(trim((string) $data['host'])), 'http://');
+        $overHttp = preg_match('~^http:~i', trim((string) $data['host'])) === 1;
         $inTheAddress = AuthorizedHosts::portIn((string) $data['host']);
-        // The usual port of http, which says no more than the http:// before it.
+        // The usual port of http, which says no more than the http before it.
         $inTheAddress = $overHttp && $inTheAddress === 80 ? null : $inTheAddress;
         $port = isset($data['port']) ? (int) $data['port'] : $inTheAddress;
         $wrong = match (true) {

@@ -64,7 +64,7 @@ class ReportController extends Controller
                 // column exists and what it is called.
                 $inCategory[] = [
                     ...$report->toArray($request->user()),
-                    ...$this->availability->check($report->requires),
+                    ...$this->availability->of($report),
                     // The only ones that can be about a legal entity that is not on Odoo.
                     'about_legal_entities' => $this->subjects->isOfTheLegalRecord($report->id),
                 ];

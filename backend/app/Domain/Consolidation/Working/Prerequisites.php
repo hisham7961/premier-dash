@@ -9,14 +9,12 @@ use App\Domain\Consolidation\Matching\Duplicates;
 use App\Domain\Consolidation\Papers\StructurePaper;
 use App\Domain\Consolidation\Ports\CompanyRegisters;
 use App\Domain\Consolidation\Reason;
-use App\Models\ConsolidationAdjustment;
 use App\Models\ConsolidationChart;
 use App\Models\ConsolidationMember;
 use App\Models\ConsolidationPairRuling;
 use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationRun;
 use App\Models\ConsolidationStructure;
-use App\Models\Scopes\ConsolidationScope;
 use Brick\Math\BigDecimal;
 
 /**
@@ -52,7 +50,12 @@ final readonly class Prerequisites
         ];
 
         if ($isFormal && $structure !== null) {
-            $missing = [...$missing, ...$this->ofTheGroup($structure, $versions, $policy, $companyIds, $groupId, $to)];
+            $missing = [...$missing, ...$this->ofTheGroup($structure, $versions, $policy, $companyIds)];
+        }
+
+        if ($isFormal && $policy !== null) {
+            $currency = (string) $policy->currency_code;
+            $missing = [...$missing, ...GroupEntries::inAnotherCurrency(GroupEntries::counting($this->governing->entries($groupId, $to), $from ?? $to, $currency), $currency)];
         }
 
         if ($policy?->period_alignment === ConsolidationPolicy::SAME_YEAR_END) {
@@ -124,7 +127,7 @@ final readonly class Prerequisites
      * @param  list<int>  $companyIds
      * @return list<array{code: string, with: array<string, scalar|null>}>
      */
-    private function ofTheGroup(ConsolidationStructure $structure, array $versions, ?ConsolidationPolicy $policy, array $companyIds, int $groupId, string $to): array
+    private function ofTheGroup(ConsolidationStructure $structure, array $versions, ?ConsolidationPolicy $policy, array $companyIds): array
     {
         $members = $structure->members->keyBy(static fn (ConsolidationMember $one): int => (int) $one->company_id);
         $missing = [];
@@ -141,29 +144,7 @@ final readonly class Prerequisites
             $missing[] = Reason::of('no_way_to_measure_other_owners');
         }
 
-        foreach ($policy === null ? [] : self::entries($groupId, $to) as $entry) {
-            if ($entry->currency_code !== $policy->currency_code) {
-                $missing[] = Reason::of('entry_in_another_currency', ['number' => (int) $entry->number, 'currency' => (string) $entry->currency_code]);
-            }
-        }
-
         return $missing;
-    }
-
-    /**
-     * The approved entries that count by a day.
-     *
-     * @return iterable<ConsolidationAdjustment>
-     */
-    public static function entries(int $groupId, string $to): iterable
-    {
-        return ConsolidationAdjustment::query()->withoutGlobalScope(ConsolidationScope::class)
-            ->where('consolidation_group_id', $groupId)
-            ->where('status', ConsolidationAdjustment::APPROVED)
-            ->whereDate('effective_on', '<=', $to)
-            ->with(['lines' => static fn ($lines) => $lines->withoutGlobalScope(ConsolidationScope::class)])
-            ->orderBy('number')
-            ->get();
     }
 
     /**

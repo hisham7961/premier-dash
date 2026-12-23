@@ -25,6 +25,7 @@ final class NamedPapersAreOpenToWhoeverNamesThemTest extends TestCase
     /** Fields that name a paper and show nothing with it, and what they are for. */
     private const NO_PROOF = [
         'app/Http/Controllers/Api/V1/Legal/DataRoomController.php document' => 'narrows the list of rooms to those that hold one paper',
+        'app/Http/Controllers/Api/V1/Legal/LegalTaxCreditController.php documents' => 'invoices of the books a customer kept tax back from, looked for among those of the company the credit is for',
     ];
 
     private const THE_CENTRE = 'app/Http/Controllers/Api/V1/Legal/';

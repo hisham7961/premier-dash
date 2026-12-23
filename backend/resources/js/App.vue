@@ -84,7 +84,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
                 tone="warning"
                 icon="!"
                 :title="t('states.offlineTitle')"
-                :body="t('states.offlineBody')"
+                :body="t('states.offlineFigures')"
             />
 
             <AlertBanner

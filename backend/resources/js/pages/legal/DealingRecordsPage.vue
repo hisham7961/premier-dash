@@ -13,7 +13,7 @@ import MoneyText from '../../components/MoneyText.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import TablePager from '../../components/TablePager.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
-import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
+import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { saidIn } from '../../lib/bilingual.js';
@@ -24,6 +24,7 @@ import { unavailableText } from '../../lib/metric.js';
 
 const { t, tn, locale } = useI18n();
 
+const { entityId } = useLegalEntity();
 const { period } = useFilingPeriod();
 const { query, params, setPage, setPerPage } = useListQuery({
     defaults: { of: 'sales', side: null, country: null, state: null, customer: null, other: null, company: null },
@@ -64,7 +65,7 @@ const notes = computed(() => [
       <div class="framed">
         <DataTable :columns="columns" :rows="rows" row-key="key" :empty-text="bookless ? unavailableText(bookless, t, locale) : t('legal.crossBorder.dealing.noRecords')">
           <template #cell-name="{ row }">
-            <router-link v-if="row.what === 'document'" :to="`/legal/cross-border/documents/${row.id}`" class="record"><bdi>{{ row.name }}</bdi></router-link>
+            <router-link v-if="row.what === 'document'" :to="{ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } }" class="record"><bdi>{{ row.name }}</bdi></router-link>
             <bdi v-else class="record">{{ row.name }}</bdi>
             <span v-if="row.reference" class="under"><bdi>{{ row.reference }}</bdi></span>
             <span v-if="row.reverses" class="under">{{ t('legal.crossBorder.party.reverses') }}</span>

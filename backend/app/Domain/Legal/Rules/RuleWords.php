@@ -439,6 +439,22 @@ final class RuleWords
         return $said;
     }
 
+    /**
+     * What a product must have, by the word its file knows it under. Anything else is said as it was written.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function namedNeed(string $what): array
+    {
+        foreach (preg_match('/^(?!other$)[a-z_]+$/', $what) === 1 ? ['element', 'paper'] : [] as $group) {
+            if (trans()->has("legal_products.{$group}.{$what}", 'en')) {
+                return ['en' => (string) __("legal_products.{$group}.{$what}", [], 'en'), 'ar' => (string) __("legal_products.{$group}.{$what}", [], 'ar')];
+            }
+        }
+
+        return self::same($what);
+    }
+
     /** @return array{en: string, ar: string} */
     public static function field(string $field, string $type): array
     {
@@ -461,6 +477,10 @@ final class RuleWords
 
         if (in_array($field, ['most_held_from_abroad', 'left_out_percent'], true)) {
             return self::figure($value, 'percent');
+        }
+
+        if ($field === 'names' && is_string($value)) {
+            return self::namedNeed($value);
         }
 
         // The same words in the other language, where the rule carries both.

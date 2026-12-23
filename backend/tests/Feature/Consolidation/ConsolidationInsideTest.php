@@ -205,6 +205,73 @@ final class ConsolidationInsideTest extends TestCase
         self::assertContains('In the books of Beta Second Company, 10.500 KWD with First Company stands under Liabilities, and nothing takes it out.', $this->said($run, $this->dollars));
     }
 
+    // -------------------------------------------------------------- a company that is only influenced
+
+    /**
+     * The group holds 40 % of the second company. In March that one gives 50 dollars out of its earlier
+     * results to its owners, 20 of them to the first, which enters 6.1 dinars as income. It also pays the
+     * first 10 dollars of interest, which are 3.05.
+     *
+     * The report holds 40 % of what the second earned, 124.6 less 32 less 3.05, which is 35.82, and of the
+     * 1240 dollars it has left, 151.28. The first has 5189.15 in the bank and earned 709.15, and half of the
+     * third adds 106.6 and 24.6. The 6.1 was earned by the second before, so the income is 763.47.
+     */
+    #[Test]
+    public function what_an_influenced_company_paid_out_is_not_earned_a_second_time(): void
+    {
+        $this->paidOutAndInterest();
+        $this->basisWithInvestments([], $this->influenced());
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '5447.03', 'liabilities' => '0', 'income' => '769.57', 'expenses' => '200', 'result' => '569.57'], $run);
+        self::assertFalse($run->is_complete);
+        self::assertSame([
+            'In the books of First Company, 9.150 KWD from Beta Second Company stands under Income, and Beta Second Company has paid something out of its equity to First Company. '
+            .'This report already holds the share of what Beta Second Company earned, so what was paid out counts twice until a group entry takes it out.',
+        ], $this->said($run, $this->head));
+
+        $entry = $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-12', [['income_other', $this->head, '6.1', '0'], ['equity', $this->dollars, '0', '6.1']]));
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '5447.03', 'liabilities' => '0', 'income' => '763.47', 'expenses' => '200', 'result' => '563.47'], $run);
+        self::assertSame([[], true, true], [$this->said($run, $this->head), $run->is_complete, $run->is_reconciled]);
+        // Somebody has looked at it and taken out what it was. The rest may be interest, and is said beside the figures.
+        self::assertContains($this->mayBePaidOut('3.050 KWD'), $this->noted($run));
+
+        $this->reversed($entry, '2026-03-12');
+        self::assertSame(['paid_out_of_its_equity'], $this->lacking($this->report(), $this->head));
+    }
+
+    /** Nothing in the books of the second says that the 3.05 was paid out of its equity, and a sale to it is a sale to somebody outside. */
+    #[Test]
+    public function interest_and_a_sale_to_an_influenced_company_stand(): void
+    {
+        [$there, $here] = [$this->contact($this->headBooks, 'Beta Second Company'), $this->contact($this->dollarBooks, 'First Company')];
+        $this->interest($there, $here);
+        $this->headBooks->invoice('INV/2026/0009', '2026-03-05', ['untaxed' => '62', 'partner' => $there['partner_odoo_id']]);
+        $this->basisWithInvestments([], $this->influenced());
+        $run = $this->report();
+
+        // 700, the sale of 62 and 3.05 of the first, 35.82 of the second and 24.6 of the third.
+        $this->assertTotals(['income' => '825.47', 'result' => '625.47'], $run);
+        self::assertTrue($run->is_complete);
+        self::assertSame([$this->mayBePaidOut('3.050 KWD')], array_values(array_filter($this->noted($run), static fn (string $one): bool => str_contains($one, 'paid out'))));
+    }
+
+    /** What it paid out before the group had a part in it came from somebody outside. */
+    #[Test]
+    public function what_it_paid_out_before_it_joined_was_earned(): void
+    {
+        $this->paidOutAndInterest();
+        $this->basisWithInvestments([], $this->influenced(['joined_on' => '2026-03-15']));
+        $run = $this->report();
+
+        self::assertSame([], $this->said($run, $this->head));
+        self::assertContains($this->mayBePaidOut('3.050 KWD'), $this->noted($run));
+        // 709.15 of the first and 24.6 of the third, less 40 % of the 3.05 the second spent after it joined.
+        $this->assertTotals(['income' => '732.53'], $run);
+    }
+
     // -------------------------------------------------------------- who is in the report
 
     /** An entry about what was paid for a company waits while that company is not in the report. */
@@ -300,6 +367,39 @@ final class ConsolidationInsideTest extends TestCase
         $this->withContact($this->dollarBooks, $here, '2026-02-03', $bank, ['liability_current', 'Borrowed from the first company'], '100');
         $this->withContact($this->dollarBooks, $here, '2026-02-20', ['equity', 'Dividends'], $bank, '50');
         $this->withContact($this->headBooks, $there, '2026-02-20', $bank, ['income_other', 'Dividends received'], '16');
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function influenced(array $also = []): array
+    {
+        return [$this->dollars->id => ['ownership' => '40', 'control' => ConsolidationMember::INFLUENCE, 'method' => ConsolidationMember::EQUITY, ...$also]];
+    }
+
+    /** What is paid out to owners is named only where it is owed to them, as it often is, and not on the line of equity. */
+    private function paidOutAndInterest(): void
+    {
+        [$there, $here, $other] = [$this->contact($this->headBooks, 'Beta Second Company'), $this->contact($this->dollarBooks, 'First Company'), $this->contact($this->dollarBooks, 'Another Owner')];
+        $owed = $this->dollarBooks->account('liability_current', 'Dividends payable');
+        $this->dollarBooks->entry('MISC/OUT/1', '2026-03-10', [[$this->dollarBooks->account('equity', 'Earlier results'), '50', '0'], [$owed, '0', '20', $here], [$owed, '0', '30', $other]]);
+        $this->dollarBooks->entry('MISC/OUT/2', '2026-03-12', [[$owed, '20', '0', $here], [$owed, '30', '0', $other], [$this->dollarBooks->account('asset_cash', 'Bank'), '0', '50']]);
+        $this->withContact($this->headBooks, $there, '2026-03-12', ['asset_cash', 'Bank'], ['income_other', 'Dividends received'], '6.1');
+        $this->interest($there, $here);
+    }
+
+    /**
+     * @param  array{partner_id: int, partner_odoo_id: int}  $there
+     * @param  array{partner_id: int, partner_odoo_id: int}  $here
+     */
+    private function interest(array $there, array $here): void
+    {
+        $this->withContact($this->dollarBooks, $here, '2026-03-20', ['expense', 'Interest'], ['asset_cash', 'Bank'], '10');
+        $this->withContact($this->headBooks, $there, '2026-03-20', ['asset_cash', 'Bank'], ['income_other', 'Interest received'], '3.05');
+    }
+
+    private function mayBePaidOut(string $amount): string
+    {
+        return 'In the books of First Company, '.$amount.' from Beta Second Company stands under Income and is on no invoice. This report already holds the share of what Beta Second Company earned. '
+            .'If the amount was paid out of that, it counts twice until a group entry takes it out.';
     }
 
     /** @return array{partner_id: int, partner_odoo_id: int} what a line of the ledger says of a contact */

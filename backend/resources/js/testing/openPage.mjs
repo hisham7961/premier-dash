@@ -126,6 +126,11 @@ class Piece {
         return this.children.flatMap((child) => [...(child.tag === tag ? [child] : []), ...child.all(tag)]);
     }
 
+    /** The first beneath this one with any of those tags, as in `'a, button'`. No page asks for anything finer. */
+    querySelector(tags) {
+        return tags.split(',').flatMap((tag) => this.all(tag.trim()))[0] ?? null;
+    }
+
     /** Drawn for the eye alone, or not at all. */
     get isSilent() { return SILENT.has(this.tag) || this.style.display === 'none' || this.props['aria-hidden'] === 'true'; }
 

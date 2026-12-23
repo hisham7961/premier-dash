@@ -77,6 +77,12 @@ class LegalAdviceReview extends Model
         return $this->belongsTo(AdvisorStanding::class, 'standing_id');
     }
 
+    /** Whose word it was, on the day of a signature, that the account is the adviser's own. */
+    public function vouching(): BelongsTo
+    {
+        return $this->belongsTo(AdvisorAccountEvent::class, 'vouching_id');
+    }
+
     public function approval(): BelongsTo
     {
         return $this->belongsTo(Approval::class);

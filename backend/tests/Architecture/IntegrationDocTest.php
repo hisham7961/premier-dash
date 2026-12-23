@@ -94,6 +94,13 @@ final class IntegrationDocTest extends TestCase
         );
     }
 
+    /** What differs from one release of Odoo to the next is written by the lists the readings go by. */
+    #[Test]
+    public function the_tables_by_release_are_the_ones_the_lists_write(): void
+    {
+        $this->artisan('premier:odoo-releases-doc --check')->assertSuccessful();
+    }
+
     #[Test]
     public function the_integration_doc_states_the_resume_the_engine_actually_sends(): void
     {

@@ -57,6 +57,8 @@ test('each thing a report waits for leads to the list it is settled in', () => {
     assert.deepEqual(settledOn({ code: 'dealings_changed' }), { page: 'matches', list: 'verified' });
     assert.deepEqual(settledOn({ code: 'dealings_left_in' }), { page: 'matches', list: null });
     assert.deepEqual(settledOn({ code: 'still_inside' }), { page: 'entries', list: null });
+    assert.deepEqual(settledOn({ code: 'entry_on_no_account' }), { page: 'entries', list: null });
+    assert.deepEqual(settledOn({ code: 'paid_out_of_its_equity' }), { page: 'entries', list: null });
     // A rate comes from Odoo, and no page of the group has it.
     assert.equal(settledOn({ code: 'rate_missing' }), null);
 });

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Advisers;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Engagement;
+use App\Domain\Access\Vouching;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Work\TaskBoard;
@@ -28,7 +29,8 @@ use LogicException;
  * it was asked for with.
  *
  * Accepting a rule's text or a report is a signature, and is an approval of its own that only the
- * adviser who was asked can give, resting on a professional standing that is current that day.
+ * adviser who was asked can give. It rests on a professional standing that is current that day, and on
+ * the word of a colleague, who is not whoever asks, that the account is the adviser's own.
  */
 final class Reviews
 {
@@ -44,6 +46,7 @@ final class Reviews
         private readonly TaskTrail $tasks,
         private readonly Standings $standings,
         private readonly WhatMayBeAsked $asked,
+        private readonly Vouching $vouching,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -143,6 +146,7 @@ final class Reviews
                 'answered_at' => now(),
                 'standing_id' => $standing?->id,
                 'signed_as' => $standing === null ? null : Standings::inWords($standing),
+                'vouching_id' => $standing === null ? null : $this->vouching->reliedOn($adviser, $held->asked_by)?->id,
             ]);
             $this->settleTask($held, Task::DONE, $adviser);
             $this->audit->log(self::ANSWERED, $held, [], self::said($held) + [
@@ -288,6 +292,7 @@ final class Reviews
         return [
             ...WorkHolder::problems($engagement->user, (int) $engagement->legal_entity_id, kind: Task::ADVISER_REVIEW),
             ...$this->asked->under($engagement, $subject),
+            ...AdviceSubject::isSigned($subject->kind) ? array_filter([$this->vouching->whyNotSign($engagement->user, (int) $by->id)]) : [],
             ...array_keys(array_filter([
                 'not_your_report' => ! $subject->mayBeAskedAboutBy($by),
                 'wanted_by_has_passed' => $wantedBy !== null && $wantedBy < EngagementTerms::today(),

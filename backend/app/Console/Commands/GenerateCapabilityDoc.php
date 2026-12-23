@@ -172,7 +172,7 @@ final class GenerateCapabilityDoc extends Command
                 $real['series'], self::named($real['edition']), self::named($real['hosting_type']), self::named($real['transport']),
             ),
             '',
-            '| Protocol | In Odoo since | Tried end to end | Offered and not tried |',
+            '| Protocol | In Odoo since | Tried end to end | Offered, and not tried end to end |',
             '|---|---|---|---|',
         ];
 
@@ -192,17 +192,20 @@ final class GenerateCapabilityDoc extends Command
 
         return [
             ...$out, '',
+            'How the rest was tried, what each release calls its models and fields, and what it does not have, is in',
+            '[v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md) §1 and §3.',
+            '',
             '| | |',
             '|---|---|',
             '| Edition | '.$kinds(ServerIdentity::EDITIONS, 'edition').' |',
             '| Where it runs | '.$kinds(ServerIdentity::HOSTING_TYPES, 'hosting_type').' |',
-            '| An address of the owner’s own | Allowed once somebody has approved the host. Not tried with a server |',
+            '| An address of the owner’s own | Allowed once somebody has authorised the host, with its port where that is not 443, and approved it for the account. Not tried with a server |',
             sprintf('| What is read | %d kinds of record, by name: %s. No other can be asked for |', array_sum($tiers), implode(', ', array_map(static fn (string $tier, int $count): string => "{$count} {$tier}", array_keys($tiers), $tiers))),
             '| What is written | Nothing. Only methods that read are on the list of those that may be called |',
             '',
-            'Edition and hosting are what the owner says they are: Odoo does not tell a key that only reads. A',
-            'series or a protocol that was not tried is let through after a warning, and the account’s page goes on',
-            'saying that it was not tried.',
+            'Where it runs is what the owner says, and so is the edition. An Enterprise server says so itself, and the',
+            'account’s page shows that beside it. A series or a protocol that was not tried end to end is let through',
+            'after a warning, and the page goes on saying that nothing here claims it works.',
             '',
         ];
     }
