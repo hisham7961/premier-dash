@@ -390,7 +390,7 @@ class _PlacedState extends State<_Placed> with Acts {
             },
           ),
         if (busy) const LinearProgressIndicator(),
-        RefusalNote(refusals),
+        if (refusals.isNotEmpty) RefusalNote(refusals),
       ],
     );
   }
