@@ -100,5 +100,11 @@
         "kinds": ["answer"],
         "what": "This scenario cannot be answered as it stands",
         "why": "The server says which rule or fact a scenario lacks now, and the page tells it."
+    },
+    {
+        "file": "mobile/lib/ui/screens/settings_screen.dart",
+        "kinds": ["state"],
+        "what": ": /auth/federated$",
+        "why": "Whether an account of another service is linked is a card of its own among the settings, and is left out where nothing is known of it."
     }
 ]
