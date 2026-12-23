@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 17133,
-    "web_count": 15211,
-    "handset_count": 12922,
+    "count": 17134,
+    "web_count": 15212,
+    "handset_count": 12923,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -10940,6 +10940,7 @@
         "legal.officer.leave.weekday",
         "legal.officer.leave.whose",
         "legal.officer.leave.whosePlain",
+        "legal.officer.mark.itself",
         "legal.officer.mark.made",
         "legal.officer.mark.moved",
         "legal.officer.mark.run",
