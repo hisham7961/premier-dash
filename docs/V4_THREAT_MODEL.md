@@ -224,6 +224,8 @@ access ended.
 - `backend/app/Http/Middleware/EnforceGuardrail.php` puts an export through the guardrails before it is started.
 - `backend/app/Domain/Access/Permissions.php` names what a figure needs in a file: with an amount or a number of tax in it, a permission of its own.
 - `backend/config/filesystems.php` gives no stored file an address of its own.
+- `backend/app/Domain/Support/Pdf/StampedPdf.php` writes what a data room gives anew: the pages with who it was given to on each of them, what they are drawn with, and nothing else the file held.
+- `backend/app/Domain/Legal/Documents/DocumentPrivilege.php` marks the redacted copies of a paper with the paper.
 
 **Tests**
 - `LegalExportScopeTest::a_file_about_an_entity_goes_with_the_access_and_the_trail_says_whose_it_was`
@@ -232,9 +234,14 @@ access ended.
 - `TaxDoorsTest::a_file_with_tax_in_it_takes_what_its_page_takes_and_the_permission_to_take_tax_along`
 - `FilesLeaveByOneDoorTest::no_address_opens_a_stored_file_by_itself`
 - `GuardrailBoundaryTest::every_route_that_produces_a_file_is_guarded_or_says_why_not`
+- `StampedPdfTest::a_page_that_was_taken_out_is_not_in_it`
+- `StampedPdfTest::a_photograph_keeps_what_is_seen_and_nothing_a_telephone_wrote_beside_it`
+- `DataRoomCopiesTest::what_cannot_go_out_as_it_is_seen_is_not_put_in_a_room_and_not_given_from_one`
+- `RedactedCopyPrivilegeTest::marking_a_paper_closes_the_copies_made_from_it_to_everybody_it_closes_the_paper_to`
 
 **What is left.** A file somebody has already saved is theirs. The audit trail says who took it and
-when, and nothing takes it back.
+when, and nothing takes it back. What lies under a shape that was drawn over it is part of the drawing
+of a page and goes out with it. A redacted copy is what takes words out of a paper.
 
 ### 10. Role escalation
 
@@ -252,6 +259,7 @@ Somebody gives themselves, or a friend, an authority nobody gave them.
 - `backend/app/Domain/Access/Recovery/PrivilegedAccount.php` takes a second person before anybody is let back into an account that administers, approves, or reaches more than whoever opens the recovery, and asks that again whenever a link is made or used.
 - `backend/app/Domain/Access/Recovery/SpokenNumber.php` makes the six digits that a link takes besides where the person chooses a new password. They are told to the person by voice.
 - `backend/app/Domain/Access/Recovery/RecoveryTerms.php` makes every recovery wait, and the person whose account it is can stop it in that time.
+- `backend/app/Domain/Access/Vouching.php` takes an adviser's signature only from an account that a colleague says is the adviser's own, who neither let them in nor asks for the signature. `backend/app/Domain/Access/AdviserAccountWatch.php` ends that when somebody else changes the account.
 
 **Tests**
 - `EscalationTest::an_administrator_cannot_grant_a_permission_they_do_not_hold`
@@ -274,6 +282,8 @@ Somebody gives themselves, or a friend, an authority nobody gave them.
 - `UserRestoreAuthorityTest::an_advisers_account_and_one_that_reaches_more_are_opened_by_an_owner_only`
 - `RecoveryDoorsTest::the_person_stops_it_with_what_signing_in_takes`
 - `NoWayRoundTheSecondFactorTest::nothing_excuses_anybody`
+- `AdviserVouchingTest::nobody_who_had_a_way_into_the_account_says_whose_it_is`
+- `AdviserVouchingTest::the_word_ends_with_what_somebody_else_does_to_the_account`
 - `RouteGroupPermissionTest::every_serious_legal_act_asks_for_the_password_again_or_says_why_it_does_not`
 
 **What is left.** The owner's account can do everything one person may do, and nothing here is above
@@ -282,7 +292,8 @@ owner asks for that in the settings.
 
 Two accounts are told apart by who made them and who set their password, which is as much as the
 platform can know. That they belong to two people is for the owner to know. Administration, Users says
-who made each account, and the trail says who set and changed each password.
+who made each account, and the trail says who set and changed each password. That an adviser's account is
+in the adviser's own hands is the word of a colleague, who says how they know.
 
 Whoever opens a recovery is told its link, and the six digits where the person chooses a new password,
 and passes both on. Where no second person is needed they could use both themselves and take the account
