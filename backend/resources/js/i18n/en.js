@@ -3800,7 +3800,6 @@ export default {
                 withdraw: 'A second person agreed. From now on the decision no longer stands.',
                 withdraw_proof: 'A second person agreed. From now on the answer no longer counts.',
             },
-            notApplied: 'The answer is on record. What it changes about the company has to be changed on the company’s own page.',
             replace: 'Write one that replaces it',
             replaced: {
                 title: 'Replace the earlier decision',
