@@ -1056,6 +1056,10 @@ export const legalPlaces = {
     addAuthority: (place, body) => api.post(`/legal/jurisdictions/${place}/authorities`, body),
     correctAuthority: (place, authority, body) => api.patch(`/legal/jurisdictions/${place}/authorities/${authority}`, body),
     removeAuthority: (place, authority) => api.delete(`/legal/jurisdictions/${place}/authorities/${authority}`),
+    /** The times a model was asked to draft its rules, and in `meta` whether and over what it can be asked. */
+    drafting: (place, signal) => api.get(`/legal/jurisdictions/${place}/rule-research`, { signal }),
+    draftsOf: (place, run, signal) => api.get(`/legal/jurisdictions/${place}/rule-research/${run}`, { signal }),
+    askForDrafts: (place, body) => api.post(`/legal/jurisdictions/${place}/rule-research`, body),
 };
 
 /** One subject of one place's law, version by version. */

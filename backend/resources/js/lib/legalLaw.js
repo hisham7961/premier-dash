@@ -5,7 +5,7 @@
  * order and the forms.
  */
 import { asWritten, inLocale } from './bilingual.js';
-import { formatDate, formatDateTime } from './format.js';
+import { formatDate, formatDateTime, formatList } from './format.js';
 import { daysCovered } from './legalSources.js';
 import { inOneLine, said } from './legalDuty.js';
 import { formatPercent } from './money.js';
@@ -18,6 +18,9 @@ export const SUBJECT_TONES = { in_force: 'positive', starts_later: 'info', revie
 
 /** Where one version of a pack or of a rule has got to. */
 export const VERSION_TONES = { active: 'positive', reviewed: 'warning', verified: 'warning', draft: 'info', researched: 'info' };
+
+/** How a model's reading of a place's texts ended. */
+export const DRAFTING_TONES = { stopped: 'warning', waiting: 'info', running: 'info' };
 
 export const ANSWER_TONES = { yes: 'positive', no: 'neutral', unknown: 'warning' };
 export const CHANGE_TONES = { added: 'info', changed: 'warning', removed: 'danger' };
@@ -82,6 +85,14 @@ export const versionLine = (version, { t, locale }) => inOneLine([
 
 /** How sure a model said it was of its own proposal, out of a hundred. */
 export const sureness = (confidence, locale) => formatPercent(Number(confidence) * 100, { locale, decimals: 0 });
+
+/**
+ * The figures of a rule that the passage it stands on does not have in digits. They can be written out
+ * in words there, so it says what to look for and not that anything is wrong.
+ */
+export const toCompare = (stands, { t, locale }) => (stands.to_compare.length > 0
+    ? { text: t('legal.drafting.compare', { figures: formatList(stands.to_compare, locale) }), tone: 'danger' }
+    : null);
 
 /** What was one and is now another, field by field: "28 days", "20 days". */
 export const beside = (words, locale) => inOneLine(words.map((one) => said(one, locale)), locale);
