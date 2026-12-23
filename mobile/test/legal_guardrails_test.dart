@@ -4,7 +4,8 @@
 /// Four things have to hold whatever else changes. A check that could not be read is never a page
 /// with nothing waiting on it. Nothing is chosen for whoever answers. An agreement is sent with the
 /// fingerprint of the words that were read. And writing a policy, putting one in force or ending one
-/// is never offered here, because this client cannot do it.
+/// is offered to whoever may and to nobody else; what is sent then is in
+/// `legal_settings_test.dart`.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -282,7 +283,7 @@ void main() {
       ]),
       isTrue,
     );
-    expect(page.says('on the web dashboard'), isFalse, reason: 'this reader writes none');
+    expect(page.says('Write a policy'), isFalse, reason: 'this reader writes none');
   });
 
   testWidgets('what was decided is narrowed by asking the server, and widened again', (
@@ -742,14 +743,17 @@ void main() {
     expect(page.reads(['Severity of the breach', 'High or worse']), isTrue);
     expect(page.says('Changes'), isFalse, reason: 'nothing is proposed');
 
-    // Writing, putting in force and ending belong to the web, and it says so to whoever may.
-    expect(page.says('on the web dashboard'), isTrue);
+    for (final act in const ['Propose a change', 'End this policy']) {
+      expect(page.says(act), isTrue, reason: act);
+    }
     final reader = await _policy(
       tester,
       policyAnswer(policy(), const {'may_write': false}),
       permissions: _approver,
     );
-    expect(reader.says('on the web dashboard'), isFalse);
+    for (final act in const ['Propose a change', 'End this policy']) {
+      expect(reader.says(act), isFalse, reason: act);
+    }
   });
 
   testWidgets('the business a policy is about is said by its name, or by its code', (tester) async {
