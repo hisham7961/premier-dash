@@ -222,14 +222,24 @@ then the old containers may already have been replaced. That is why section 2 ru
   decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
   A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
 - **Who reads a change on the audit trail.** A change of a budget, a plan, a target, a limit for stock or a
-  rule for notices is filed under the company it belongs to from this release on, and is read there by whoever
-  was given that company. What is on the trail already is not changed, and such a change names no company.
+  rule for notices is filed under the company it belongs to from this release on, and so is a change of the
+  company itself: what it is called here, what it does, and whether it is counted. Whoever was given that
+  company reads it. What is on the trail already is not changed, and such a change names no company.
 - **Groups of companies.** The release before has none. An installation that ran an earlier state of this one
   may hold some, and there four things wait for a person. A pair of documents that was verified is verified
   once more, because a pair keeps whom each of the two is with. An entry of the group that waits for approval
   is taken back and put up again, because what is approved now says what its accounts are called. A company
   that joined inside a period needs an exchange rate of that day on record, and every day of a period needs an
-  approved structure. Until then a report says which of these it lacks, and it is not called complete.
+  approved structure. Until then a report says which of these it lacks, and it is not called complete. An entry
+  that is approved already is given the names its accounts had when it was written. Where one of them is another
+  account by now, the report names the entry, which is then taken back and entered again. An entry that takes
+  out what one company owes another counts for that only where it names both. A report lists one that does
+  not, and it is entered again as well.
+- **Tax on a profit that is set in bands.** The release before works out no tax on profit. An earlier state of
+  this one charged the whole profit at the rate of the band it reached, which was too much. From this release on
+  each part of it is charged at the rate approved for it, and nobody has to do anything for that. A return whose
+  document was made before says that its figures changed and has the document made again. One that was handed in
+  shows beside each line what it comes to now, and whoever answers for it decides whether it is amended.
 - **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
@@ -381,7 +391,7 @@ what somebody asks for.
 |---|---|
 | Giving a permission that decides: `legal.approve_actions`, `legal.approve_rules`, `legal.review_closing`, `legal.approve_closing`, `tax.review_calculations`, `tax.approve_returns`, `tax.approve_settings`, `finance.approve_consolidation` and `admin.recover_accounts`, be it by name, with a role, with a new account or for one company | An owner. Another administrator does not hand on the ones they hold |
 | Setting the password of an adviser from outside, or of somebody who reaches a company, a legal entity or a permission the administrator does not, and bringing such an account back once it was closed | An owner |
-| Changing the name, the sign-in name, the password or the role of somebody whose account is being recovered | Nobody, until the recovery is over |
+| Changing the name, the sign-in name, the password or the role of somebody whose account is being recovered, or giving them a company, a permission, access to a legal entity or an engagement | Nobody, until the recovery is over. Taking something away is always possible |
 | Opening the page of the queues, `/horizon` | Whoever holds `admin.manage_settings`. `admin.view_sync_health` still opens the page that says how old the figures are |
 
 - **Before the first approval that takes two people.** Somebody who signs in with a password another person
@@ -522,6 +532,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_03_20_090000` | Nothing: an entry somebody typed into a company's own books, and somebody's word that nothing was booked in a month, are deleted, because the older release knows only entries that came in a file. Those stay | Restore the backup to have them |
 | `2027_03_20_092000` | All that it made, where a company that is not on Odoo has a return, a payment, a closing or a calculation of its own. It goes with those tables when they are taken back as well, up to one function nothing calls any more | Nothing |
+| `2027_03_21_090000` | Nothing: the exchange rates an authority published, and who approved them, are deleted. A limit or a tax in another currency than the books has no figure then | Restore the backup to have them, or record them again after coming forward |
+| `2027_03_21_100000` | Nothing: what somebody recorded for each place a profit is divided between is deleted. The rule that divides it stays, and the older release does not work by it | The same |
+| `2027_03_21_110000` | A credit for tax paid in another country, which no longer says in which, on what income and with which paper. It comes off the tax in full then, also where a rule lets less of it count | Take such a credit off the register before going back, and record it again after coming forward |
 | `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
 | `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |
 | `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000`, `2027_03_27_090000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |

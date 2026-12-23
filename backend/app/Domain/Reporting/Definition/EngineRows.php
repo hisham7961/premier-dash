@@ -311,8 +311,8 @@ final class EngineRows
         $rows = [];
         $n = 0;
 
-        foreach ([Finding::CONFIRMED, Finding::WARNING, Finding::UNKNOWN] as $state) {
-            foreach ($report[$state] ?? [] as $finding) {
+        foreach (['confirmed' => Finding::CONFIRMED, 'warnings' => Finding::WARNING, 'unknowns' => Finding::UNKNOWN] as $list => $state) {
+            foreach ($report[$list] as $finding) {
                 /** @var Finding $finding */
                 $rows[] = [
                     'id' => ++$n,

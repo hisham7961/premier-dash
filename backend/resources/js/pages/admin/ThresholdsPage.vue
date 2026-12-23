@@ -6,6 +6,9 @@
  * beats a rule for its brand, which beats a rule for its company. A product that no rule
  * reaches is reported as unmonitored — never as healthy — which is why the precedence is
  * printed on the page rather than left for someone to infer.
+ *
+ * One that names no company holds for every company there is, so only the owner sets one, changes it
+ * or takes it away. Everybody else says which of their own companies a threshold is for.
  */
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
@@ -23,27 +26,35 @@ import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
+import { useAuthStore } from '../../stores/auth.js';
+import { useFilterStore } from '../../stores/filters.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatNumber } from '../../lib/format.js';
 import { ApiError } from '../../api/client.js';
 
 const ui = useUiStore();
+const auth = useAuthStore();
+const filters = useFilterStore();
 const { t, locale } = useI18n();
 
 const { data, state, load, blocked } = useResource(() => admin.thresholds());
 const brandsRes = useResource(() => admin.brands());
-const companiesRes = useResource(() => admin.companies());
 
 const rows = computed(() => data.value?.data ?? []);
 const precedence = computed(() => (locale.value === 'ar'
     ? data.value?.meta?.precedence_ar
     : data.value?.meta?.precedence) ?? null);
 
+/* The companies chosen at the top. The server takes a threshold for no other. */
+const companies = computed(() => auth.companies.filter(({ id }) => filters.companies.includes(id)));
 const companyOptions = computed(() => [
-    { value: '', label: t('admin.thresholds.anyCompany') },
-    ...(companiesRes.data.value?.data ?? []).map((c) => ({ value: String(c.id), label: c.display_name ?? c.name })),
+    auth.isOwner
+        ? { value: '', label: t('admin.thresholds.anyCompany') }
+        : { value: '', label: t('admin.thresholds.chooseCompany'), disabled: true },
+    ...companies.value.map(({ id, name }) => ({ value: String(id), label: name })),
 ]);
+const mayChange = (row) => row.company_id !== null || auth.isOwner;
 const brandOptions = computed(() => [
     { value: '', label: t('admin.thresholds.anyBrand') },
     ...(brandsRes.data.value?.data ?? []).map((b) => ({
@@ -62,6 +73,7 @@ const columns = computed(() => [
 ]);
 
 const scopeTone = { product: 'brand', brand: 'info', company: 'neutral' };
+const levelOf = ({ scope }) => t(`admin.thresholds.${scope === 'all companies' ? 'anyCompany' : scope}`);
 
 const open = ref(false);
 const editing = ref(null);
@@ -71,7 +83,8 @@ const form = ref(blank());
 
 function blank() {
     return {
-        company_id: '',
+        // Where there is only one it could be for, that one is chosen already.
+        company_id: !auth.isOwner && companies.value.length === 1 ? String(companies.value[0].id) : '',
         product_id: '',
         product_brand_id: '',
         low_stock_qty: '',
@@ -149,6 +162,7 @@ async function remove(row) {
 
 function targetLabel(row) {
     if (row.product) return `${row.product.name}${row.product.sku ? ` (${row.product.sku})` : ''}`;
+    if (row.supplier) return row.supplier;
     if (row.company) return row.company;
     return '—';
 }
@@ -156,7 +170,6 @@ function targetLabel(row) {
 onMounted(() => {
     load();
     brandsRes.load();
-    companiesRes.load();
 });
 </script>
 
@@ -178,7 +191,7 @@ onMounted(() => {
                 @retry="load"
             >
                 <template #cell-scope="{ row }">
-                    <StatusChip :tone="scopeTone[row.scope] ?? 'neutral'" :label="t(`admin.thresholds.${row.scope}`)" />
+                    <StatusChip :tone="scopeTone[row.scope] ?? 'neutral'" :label="levelOf(row)" />
                 </template>
                 <template #cell-target="{ row }">{{ targetLabel(row) }}</template>
                 <template #cell-low_stock_qty="{ row }">
@@ -193,8 +206,11 @@ onMounted(() => {
                 <template #cell-actions="{ row }">
                     <div class="rowacts">
                         <StatusChip v-if="!row.is_active" tone="neutral" :label="t('app.no')" />
-                        <button type="button" class="link" @click="startEdit(row)">{{ t('app.edit') }}</button>
-                        <button type="button" class="link link--danger" @click="remove(row)">{{ t('app.delete') }}</button>
+                        <template v-if="mayChange(row)">
+                            <button type="button" class="link" @click="startEdit(row)">{{ t('app.edit') }}</button>
+                            <button type="button" class="link link--danger" @click="remove(row)">{{ t('app.delete') }}</button>
+                        </template>
+                        <span v-else class="t-body-sm muted">{{ t('admin.thresholds.setByTheOwner') }}</span>
                     </div>
                 </template>
             </DataTable>
@@ -202,7 +218,7 @@ onMounted(() => {
 
         <UiModal :open="open" :title="editing ? t('app.edit') : t('admin.thresholds.create')" @close="open = false">
             <div class="form">
-                <UiField :label="t('admin.thresholds.company')" :error="errors.company_id">
+                <UiField :label="t('admin.thresholds.company')" :error="errors.company_id" :required="!auth.isOwner">
                     <UiSelect v-model="form.company_id" :options="companyOptions" />
                 </UiField>
                 <UiField :label="t('admin.thresholds.brand')" :error="errors.product_brand_id">

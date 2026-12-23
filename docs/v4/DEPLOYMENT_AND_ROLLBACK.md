@@ -274,8 +274,10 @@ php artisan odoo:verify-readonly --connection=<id>  # each kind of record with i
 
 **Some records are read again from the beginning by themselves** with the first readings after the
 upgrade, because more of each is kept now: tax lines, where a document has more than one line of a tax or
-the Odoo is older than 19. [UPGRADE.md](../UPGRADE.md) §5 names them and says what their figures are
-meanwhile. The invoice lines of section 6 are not among them: those wait for a person.
+the Odoo is older than 19, and what an older Odoo has under another name, such as its moves of stock.
+[UPGRADE.md](../UPGRADE.md) §5 names them and says what their figures are meanwhile. The invoice lines of
+section 6 wait for a person all the same, whatever the version: so many lines are never marked as gone
+without somebody's word.
 
 As long as something is still to be asked, `odoo:status` and the account's page add a note: *"This account
 was read before the last upgrade and goes on being read."* It goes when Odoo has said that the user of the
@@ -445,9 +447,11 @@ php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile
 ```
 
 What it reads, and nothing else: from `account.move.line`, the lines that name a product, on customer and
-supplier invoices and credit notes, whose kind is a product or is not said, for every company of the
-account that is not archived in Odoo, whether it is shown here or not. One page after another, in the order in which they were last changed. It writes nothing to Odoo.
-Here it writes the kind on every line that came back.
+supplier invoices, credit notes and receipts, whose kind is a product or is not said. Of an Odoo up to
+15.0, which says it in another field, those it does not mark as a cost. It does so for every company of
+the account that is not archived in Odoo, whether it is shown here or not, one page after another, in the
+order in which the lines were last changed. It writes nothing to Odoo. Here it writes the kind on every
+line that came back.
 
 *How long:* the number of lines divided by the page size of the account, 200 unless it was changed, plus
 one, is the number of requests. 100,000 lines are 501 requests. The command in step 1 counts them for you
@@ -507,10 +511,11 @@ Then compare with Odoo, on three levels:
 3. **The amounts of the same month**, before and after. They must be the same. Write the invoiced revenue
    of two or three months down before step 2.
 
-An Odoo of version 15 or earlier keeps the kind of a line in another place. Where the first command says
-that this Odoo does not say what kind of line one is, nothing is to be read again, and the quantities stay
-unavailable. The amounts are right all the same. An Odoo without the sales application says of no line whether it is a down payment. There the quantities stay
-estimates, and the first command says that nothing more is to be done.
+An Odoo up to 15.0 marks a cost line in a field of its own. It is asked for that one from this release on,
+so the steps are the same there. Where the first command says that this Odoo does not say what kind of line
+one is, nothing is to be read again: the quantities stay unavailable, and the amounts are right all the
+same. An Odoo without the sales application says of no line whether it is a down payment. There the
+quantities stay estimates, and the first command says that nothing more is to be done.
 
 ### 6.5 Taking it back
 

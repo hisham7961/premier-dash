@@ -499,16 +499,20 @@
   "remaining": "The five registers were exported once each as CSV through the running code; their own test is being written."
  },
  "R2.30": {
-  "state": "partial",
-  "evidence": "Three conditions in app/Domain/Quality/QualityRegistry.php (evidence for duties, approved rules for the places, what a company's record lacks), each with its dataset and what to do about it in both languages, on the existing data quality page of both clients. A reader without the legal permission is told nothing of them, and the assistant's tool for imported data does not see them.",
+  "state": "implemented",
+  "evidence": "Four conditions in app/Domain/Quality/QualityRegistry.php, each with its dataset and what to do about it in both languages, on the existing data quality page of both clients: evidence for duties, approved rules for the places, what a company's record lacks, and tax that the books, the approved rules and the register do not agree on. The fourth (app/Domain/Quality/Checks/TaxInAgreement.php, asked through app/Providers/Legal/TaxInThreePlaces.php) sets the recorded tax, the tax worked out and what is on the register for a period beside each other. Each finding names the amounts, never says which of them is wrong, and opens the page that shows both. What cannot be compared is unknown with its reason and never called clean. A reader without the legal permission is told nothing of any of them, and one who may not see both halves of a tax nothing of the fourth. The assistant's tool for imported data does not see them. The new tests are written and have not run.",
   "tests": [
    "a_duty_past_its_day_with_no_evidence_is_a_warning_that_opens_the_duties",
    "a_place_without_approved_rules_is_named_and_one_with_them_is_not",
    "a_reader_without_the_legal_permission_is_told_nothing_of_it",
-   "every_check_offers_a_remediation_in_both_languages"
+   "every_check_offers_a_remediation_in_both_languages",
+   "what_the_books_recorded_and_what_the_rules_come_to_stand_beside_each_other_where_they_differ",
+   "a_return_the_books_have_moved_away_from_weighs_more_than_a_line_of_a_sale",
+   "what_rounding_makes_is_no_difference",
+   "whoever_may_not_see_both_halves_of_a_tax_is_told_nothing_of_it",
+   "each of the amounts is named, and the finding opens the page that shows both"
   ],
-  "landed": "M10",
-  "remaining": "[S31.14] The Data Quality Center has three legal checks"
+  "landed": "M10"
  },
  "R2.31": {
   "state": "implemented",
@@ -2060,16 +2064,22 @@
   ]
  },
  "R8.23": {
-  "state": "partial",
-  "landed": "M4",
-  "evidence": "app/Domain/Legal/Monitoring/ImpactFigure.php prices a rate somebody proposed on the entity's recorded sales, in exact decimals, marked as an estimate, and says what is missing where it cannot. Nothing in the centre writes a recorded figure, held by an architecture test.",
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Monitoring/ImpactFigure.php works each tax a change touches out twice, under the law as it stands and under the law as proposed, each time by the part of the centre that owns the tax (Tax/TaxesByRule.php): value added tax and the share of it recovered on purchases, sales tax by place, tax withheld from suppliers, tax on online services, and the tax on profit with its bands, adjustments, division between places, exemptions and relief for what was taxed abroad. The difference stands with what it is charged on, now and then, in the currency of that tax, marked as an estimate. Two currencies or two periods are never added. What has no amount is listed with the reason and never shown as nought: a changed limit, a penalty, a credit, a rate that ends and leaves nothing in its place, a tax with nothing recorded to work from, a wording that asks for a figure its reader may not see. The law supposed for a figure is gone when the figure is given (Rules/SupposedLaw.php), and nothing in the centre writes a recorded figure, held by an architecture test. It stands on the page of a change and on the page of a pack version (app/Domain/Legal/Packs/PackImpact.php, components/legal/law/CostOfChange.vue, components/legal/law/PackEffect.vue, lib/ui/screens/legal/cost_of_change.dart). The new tests are written and have not run.",
   "tests": [
    "a_changed_rate_is_priced_on_recorded_sales_or_says_what_is_missing",
    "nothing_in_the_centre_writes_a_recorded_figure",
    "a_period_longer_than_three_years_is_refused_and_not_computed",
-   "what a new rate would cost is worked out for one entity at a time, and says so where nobody proposed one"
+   "what a new rate would cost is worked out for one entity at a time, and says so where nobody proposed one",
+   "a_rate_on_sales_and_the_share_recovered_on_purchases_are_each_worked_out",
+   "tax_kept_back_from_suppliers_moves_with_its_rate",
+   "a_sales_tax_of_one_part_of_a_country_moves_on_the_sales_into_it_alone",
+   "a_tax_on_profit_moves_band_by_band_and_an_adjustment_by_itself",
+   "a_changed_limit_or_penalty_has_no_amount_and_is_never_a_cost_of_nought",
+   "a_version_of_a_pack_says_what_each_tax_would_come_to_and_what_has_no_amount",
+   "the_tax_on_a_profit_is_told_to_nobody_who_may_not_see_the_profit"
   ],
-  "remaining": "[S6.4] When a change of law or a new version of the rules moves a percentage of profit tax, withholding, digital services or sales tax, the page of the change and the page of the version state an estimated cost of nought."
+  "landed": "M4"
  },
  "R8.24": {
   "state": "tested",
@@ -2443,15 +2453,17 @@
   "landed": "M3"
  },
  "R10.1": {
-  "state": "partial",
-  "evidence": "legal_entity_registrations carries the tax, the authority, the number, its dates, its state and a nullable fiscal position (backend/database/migrations/2027_02_09_091000_a_registration_says_which_tax_it_is_for.php), and an exclusion constraint keeps two registrations for one tax in one place from sharing a day. One register and one write path, k1's Profile/RegistrationRegister.php; Tax/TaxRegistrations.php reads it for the tax centre and sets each number beside what Odoo holds for the company at home and for the fiscal position abroad. Whether a company was registered on a day is asked of CompanyTaxSetting::registeredOn(). Pages: pages/legal/TaxRegistrationsPage.vue and lib/ui/screens/legal/tax_registrations_screen.dart.",
+  "state": "implemented",
+  "evidence": "legal_entity_registrations carries the tax, the authority, the number, its dates, its state and a nullable fiscal position (backend/database/migrations/2027_02_09_091000_a_registration_says_which_tax_it_is_for.php), and an exclusion constraint keeps two registrations for one tax in one place from sharing a day. One register and one write path, k1's Profile/RegistrationRegister.php; Tax/TaxRegistrations.php reads it for the tax centre and sets each number beside what Odoo holds for the company at home and for the fiscal position abroad. Whether a company was registered on a day is asked of CompanyTaxSetting::registeredOn(). Pages: pages/legal/TaxRegistrationsPage.vue and lib/ui/screens/legal/tax_registrations_screen.dart. A registration in another country also brings what is owed there: an estimate, the figures of its return, the balance with its authority and an amount in the cash forecast, for the days it stood (Tax/RegisteredPlaces.php, Tax/PositionAbroad.php; components/legal/tax/TaxAbroad.vue, lib/ui/screens/legal/tax_position_pieces.dart). One that is pending or over works nothing out, and where two stand in one country a document that names only the country is left to neither. The new tests are written and have not run.",
   "tests": [
    "one_entity_registered_in_two_countries_keeps_two_numbers",
    "two_registrations_for_one_tax_in_one_country_cannot_share_a_day",
    "whether_a_company_was_registered_is_what_its_owner_recorded_and_never_worked_out_from_here",
-   "the_fiscal_position_somebody_named_is_the_one_that_is_asked"
-  ],
-  "remaining": "[S6.3] A company registered for VAT or GST in a second country can record that registration and gets the duty to file there, but no estimate, return figure, balance or cash figure for it."
+   "the_fiscal_position_somebody_named_is_the_one_that_is_asked",
+   "a_registration_that_is_pending_or_over_works_nothing_out",
+   "two_registrations_in_one_country_leave_a_document_that_names_the_country_to_neither",
+   "a_working_of_that_place_is_kept_under_its_name_and_done_again"
+  ]
  },
  "R10.2": {
   "state": "tested",
@@ -2485,17 +2497,20 @@
   "remaining": "The owner's text says twenty-five and names twenty-four; the twenty-four are here. The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.5": {
-  "state": "partial",
-  "evidence": "A rate version states what it is charged on, whether the price holds the tax, its currency, the day whose exchange rate counts and a window of any length (Tax/RateTerms.php, Rules/RuleOutcome.php), checked when it is written and frozen with the version. Tax/RatesInForce.php answers which version governs each day of a period: an amendment cuts the period in two, a repeal leaves a named gap, two versions that claim one day settle neither, and a draft is never read.",
+  "state": "implemented",
+  "evidence": "A rate version states what it is charged on, whether the price holds the tax, its currency, the day whose exchange rate counts and a window of any length (Tax/RateTerms.php, Rules/RuleOutcome.php), checked when it is written and frozen with the version. Tax/RatesInForce.php answers which version governs each day of a period: an amendment cuts the period in two, a repeal leaves a named gap, two versions that claim one day settle neither, and a draft is never read. A rate on a profit may be of one part of it, from an amount or up to one (Tax/ProfitBand.php), and one that cannot be read is refused as it is written. A version may ask for the exchange rates the authority publishes, those of each document's day or of the last day of the period. They are recorded as printed, with the accepted text they were read from, and count once somebody with the right to approve has said yes (Exchange/RateLists.php, Exchange/PublishedRates.php). Until then a document in another currency leaves the tax without a figure, and the rates of the books do not stand in for them. The new tests are written and have not run.",
   "tests": [
    "a_rate_that_was_repealed_charges_nothing_after_its_last_day_and_the_gap_is_said",
    "the_old_period_is_worked_out_by_the_old_law_after_the_law_changes",
    "each_sale_is_taken_at_the_rate_in_force_on_its_own_date",
    "a_rule_that_takes_effect_after_the_period_states_no_rate_for_it",
    "a_rate_two_approved_versions_disagree_about_is_named_and_neither_is_used",
-   "a_rule_version_that_is_not_active_states_no_rate"
-  ],
-  "remaining": "[S6.1] A tax on profit with bands (nought up to an amount, a percentage above it) is charged by its bands only in the simulator. [S6.14] Two things a law says about currency can be written into a rule and never worked out."
+   "a_rule_version_that_is_not_active_states_no_rate",
+   "a_band_that_cannot_be_read_is_refused_as_it_is_written",
+   "a_list_is_recorded_from_a_text_said_yes_to_and_used_and_each_step_is_on_the_trail",
+   "the_rate_of_the_last_day_of_the_period_brings_in_all_of_it_and_a_profit_as_well",
+   "half_an_exchange_rate_is_refused_before_a_rule_is_written"
+  ]
  },
  "R10.6": {
   "state": "implemented",
@@ -2562,20 +2577,23 @@
   "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.11": {
-  "state": "partial",
-  "evidence": "Tax/TaxCurrency.php works a tax out in the currency its rule names, at the rate of the day of each document or of the end of the period, whichever the rule says; rates an authority publishes are not replaced by those of the books. Tax/InReadersCurrency.php shows the result in the reader's currency beside it, through CurrencyConverter with the base currency passed, and never instead of it.",
+  "state": "implemented",
+  "evidence": "Tax/TaxCurrency.php works a tax out in the currency its rule names, at the rate of the day of each document or of the end of the period, whichever the rule says. Where the rule asks for the rates an authority publishes, only those are used and none of the books stands in for one: they are recorded as printed from an accepted text, approved by somebody with that right, taken back with a reason, and answer for their own days and their own two currencies only (Exchange/RateLists.php, Exchange/PublishedRates.php; components/legal/law/PublishedRates.vue, lib/ui/screens/legal/published_rates.dart). A state takes the rates of its country until it has its own. Tax/InReadersCurrency.php shows the result in the reader's currency beside it, through CurrencyConverter with the base currency passed, and never instead of it. The new tests are written and have not run.",
   "tests": [
    "the_tax_is_worked_out_in_the_currency_the_law_names_and_not_in_that_of_the_books",
    "a_law_that_converts_at_the_end_of_the_period_takes_one_rate_for_all_of_it",
    "rates_an_authority_publishes_are_not_replaced_by_the_ones_in_the_books",
    "the_figures_are_also_shown_in_the_currency_the_reader_works_in",
-   "with_no_exchange_rate_the_figures_are_not_repeated_under_another_currencys_name"
-  ],
-  "remaining": "[S6.14] Two things a law says about currency can be written into a rule and never worked out."
+   "with_no_exchange_rate_the_figures_are_not_repeated_under_another_currencys_name",
+   "a_list_is_recorded_from_a_text_said_yes_to_and_used_and_each_step_is_on_the_trail",
+   "a_rate_answers_for_its_own_days_and_its_own_two_currencies_and_for_nothing_else",
+   "a_place_takes_the_rates_of_the_place_it_belongs_to_until_it_has_its_own",
+   "the rates an authority publishes are shown as printed, with their text and who decided"
+  ]
  },
  "R10.12": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/Derived/ThresholdPosition.php compares the figure each approved limit measures over its own window with the limit, and answers under, near, reached or unknown with the share used and what is left, naming the tax and the place. Near is from four fifths of the limit, which is the platform's own mark and is called that. A window reaching past what Odoo has been read to, or sales that carry no tax against a limit on taxable sales, is unknown. It does so for the company's own place, for every place where it has a branch or a registration, and for every country or state its books show customers in (backend/app/Domain/Legal/Derived/LimitPlaces.php, backend/app/Domain/Legal/Derived/SoldInto.php). A limit of a place it only deals with or sells into is held against it only where the rule goes by what is sold there; every other one, and one of a place somebody switched off, is named with its reason. Customers without a country or a state are said as places that may be missing. Books in two Odoo accounts are read one after the other and nothing of them is added. On which day a limit was passed and by when to register stand on the page, in the duty, in the calendar (backend/app/Domain/Legal/Calendar/Dates/DutyDates.php) and in the notice (backend/app/Domain/Legal/Monitoring/Watch/LimitWatcher.php, backend/app/Providers/Legal/FoundNotices.php); on the page a reader without the right to figures is told neither the day nor that there is one, while the duty names its day and its last day, never the figure, to whoever may read duties. A limit in another currency is compared at the rate its rule names (backend/app/Domain/Legal/Derived/LimitCurrency.php, of the piece `taxes`). Pages: backend/resources/js/pages/legal/ThresholdsPage.vue and mobile/lib/ui/screens/legal/thresholds_screen.dart. The new tests are written and have not run.",
+  "state": "implemented",
+  "evidence": "backend/app/Domain/Legal/Derived/ThresholdPosition.php compares the figure each approved limit measures over its own window with the limit, and answers under, near, reached or unknown with the share used and what is left, naming the tax and the place. Near is from four fifths of the limit, which is the platform's own mark and is called that. A window reaching past what Odoo has been read to, or sales that carry no tax against a limit on taxable sales, is unknown. It does so for the company's own place, for every place where it has a branch or a registration, and for every country or state its books show customers in (backend/app/Domain/Legal/Derived/LimitPlaces.php, backend/app/Domain/Legal/Derived/SoldInto.php). A limit of a place it only deals with or sells into is held against it only where the rule goes by what is sold there; every other one, and one of a place somebody switched off, is named with its reason. Customers without a country or a state are said as places that may be missing. Books in two Odoo accounts are read one after the other and nothing of them is added. On which day a limit was passed and by when to register stand on the page, in the duty, in the calendar (backend/app/Domain/Legal/Calendar/Dates/DutyDates.php) and in the notice (backend/app/Domain/Legal/Monitoring/Watch/LimitWatcher.php, backend/app/Providers/Legal/FoundNotices.php); on the page a reader without the right to figures is told neither the day nor that there is one, while the duty names its day and its last day, never the figure, to whoever may read duties. A limit in another currency is compared at the exchange rate its rule names (backend/app/Domain/Legal/Derived/LimitCurrency.php): each amount at the rate of its own day, or the total at the rate of the last day or of a day the law names, from the books or as the authority publishes them. The page names the rate. The duty, the day the limit was passed, the months ahead and a scenario go by the same figure. Where the rule names no rate, or the rate it asks for is on no record, nothing is compared and the page says which is missing. Pages: backend/resources/js/pages/legal/ThresholdsPage.vue and mobile/lib/ui/screens/legal/thresholds_screen.dart. The new tests are written and have not run.",
   "tests": [
    "a_figure_at_or_over_the_limit_is_crossed",
    "a_limit_is_below_near_or_reached_and_says_how_much_of_it_is_used",
@@ -2589,10 +2607,14 @@
    "a_place_somebody_switched_off_is_named_and_its_limit_is_not_watched",
    "whoever_may_not_read_the_sales_is_not_told_where_they_went",
    "whoever_may_not_read_the_figure_is_told_neither_the_day_nor_that_there_is_one",
-   "the_notice_names_the_day_and_the_last_day_and_no_return_is_missed_for_it"
+   "the_notice_names_the_day_and_the_last_day_and_no_return_is_missed_for_it",
+   "the_books_are_brought_into_the_currency_of_the_limit_at_the_rate_its_rule_names",
+   "without_a_rate_in_the_rule_nothing_is_compared_and_the_page_says_what_is_missing",
+   "the_duty_is_decided_on_the_figure_the_page_shows",
+   "the_day_a_limit_was_passed_is_found_at_the_rate_its_rule_names",
+   "the_months_ahead_are_drawn_in_the_currency_of_the_limit_and_not_at_all_without_a_rate"
   ],
-  "landed": "M4",
-  "remaining": "[S6.14] Two things a law says about currency can be written into a rule and never worked out."
+  "landed": "M4"
  },
  "R10.13": {
   "state": "implemented",
@@ -2620,17 +2642,18 @@
   "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.15": {
-  "state": "partial",
-  "evidence": "Tax/TaxRelief.php and Tax/ReliefOnSales.php read an approved exemption: exempt, taxed at nought, outside the tax or at a lower rate. An exempt sale leaves the taxable base and a sale taxed at nought stays in it; each relief is named with its rule version in the working, on the return's own line and on the tax position. Nothing is taken off without an approved version, and two that disagree settle neither.",
+  "state": "implemented",
+  "evidence": "Tax/TaxRelief.php and Tax/ReliefOnSales.php read an approved exemption: exempt, taxed at nought, outside the tax or at a lower rate. An exempt sale leaves the taxable base and a sale taxed at nought stays in it; each relief is named with its rule version in the working, on the return's own line and on the tax position. Nothing is taken off without an approved version, and two that disagree settle neither. A relief of a tax on profit stands in place of the rate, and where the tax is charged in bands in place of every band (Rules/RatesForEntity.php): the lower rate it states is charged on the whole profit, or none is, and the relief is named beside the figure. The new tests are written and have not run.",
   "tests": [
    "exempt_goods_leave_the_taxable_base_and_the_relief_is_named",
    "zero_rated_goods_stay_in_the_taxable_base_at_nought",
    "a_reduced_rate_is_the_one_the_relief_states",
    "a_relief_nobody_approved_takes_nothing_off",
    "a_relief_nobody_could_place_leaves_the_sale_without_a_figure_and_says_what_is_missing",
-   "a_return_shows_the_relief_on_its_own_line_and_the_rate_it_stood_in_for"
-  ],
-  "remaining": "[S6.1] A tax on profit with bands (nought up to an amount, a percentage above it) is charged by its bands only in the simulator."
+   "a_return_shows_the_relief_on_its_own_line_and_the_rate_it_stood_in_for",
+   "a_relief_that_covers_the_business_leaves_no_tax_and_is_named",
+   "a_relief_that_covers_the_business_stands_in_place_of_every_band"
+  ]
  },
  "R10.16": {
   "state": "tested",
@@ -2674,29 +2697,40 @@
   "landed": "M4"
  },
  "R10.19": {
-  "state": "partial",
-  "evidence": "Tax/VatReturn.php and Tax/SalesTaxByPlace.php work the return out line by line for each place and period: tax on sales by rate and relief, tax on purchases divided by what the owner declared each tax to be, a reverse charge on both sides, a supplier's credit note on the line it was charged on, and what the books recorded beside it. It can be done again from what was kept, and value added tax goes by the name its country gives it.",
+  "state": "implemented",
+  "evidence": "Tax/VatReturn.php and Tax/SalesTaxByPlace.php work the return out line by line for each place and period: tax on sales by rate and relief, tax on purchases divided by what the owner declared each tax to be, a reverse charge on both sides, a supplier's credit note on the line it was charged on, and what the books recorded beside it. It can be done again from what was kept, and value added tax goes by the name its country gives it. Every other place the entity is registered in for a tax on sales or on payments is worked out as well, by that place's approved rules and in its currency (Tax/RegisteredPlaces.php, Tax/PositionAbroad.php), from the documents that fall there: placed by an approved rule on the place of supply, by what somebody recorded about them, by the tax position their books give them, or by the address for a sales tax (Tax/PlacedDocuments.php). A document nothing places is counted and is in neither figure, and a sum it could change is not told. It is shown on the tax page of both clients (app/Providers/Legal/TaxesAbroad.php, components/legal/tax/TaxAbroad.vue, lib/ui/screens/legal/tax_position_pieces.dart), filled into the form of that country and of no other (app/Providers/Legal/BooksFilingFigures.php), owed to its own authority (app/Providers/Legal/TaxBalances.php), printed in the report, and due in the cash forecast with its own amount (app/Providers/Legal/TaxDueInCash.php). The entity's own country is read from the whole books as before, so a sale that falls abroad stands in its estimate too, and the page says so. The new tests are written and have not run.",
   "tests": [
    "tax_declared_not_recoverable_is_shown_and_left_out",
    "a_reverse_charge_is_owed_on_one_side_and_recovered_on_the_other",
    "a_suppliers_credit_note_takes_away_on_the_line_it_was_charged_on",
    "the_parts_add_up_to_the_tax_the_books_recorded",
    "the_return_can_be_done_again_from_what_was_kept",
-   "every_line_of_a_return_names_the_approved_rule_it_was_worked_out_from"
-  ],
-  "remaining": "[S6.3] A company registered for VAT or GST in a second country can record that registration and gets the duty to file there, but no estimate, return figure, balance or cash figure for it."
+   "every_line_of_a_return_names_the_approved_rule_it_was_worked_out_from",
+   "what_falls_there_is_worked_out_by_that_places_rules_and_in_its_currency",
+   "a_document_nothing_places_is_counted_and_is_in_neither_figure",
+   "an_approved_rule_on_the_place_of_supply_places_a_document_by_itself",
+   "a_form_states_the_figures_of_the_country_it_goes_to_and_never_anothers",
+   "what_is_owed_stands_under_each_authority_in_its_own_currency",
+   "a_return_due_there_stands_in_the_cash_forecast_with_its_own_amount",
+   "another country of registration has its own figures, its currency and the number nobody could place"
+  ]
  },
  "R10.20": {
-  "state": "partial",
-  "evidence": "Tax/CorporateTaxComputation.php goes from the profit in the books, through each adjustment under an approved rule (a1's register), losses and credits, to the tax; Tax/ProfitTaxPlaces.php does it for the country and for a state in it, each with its own rule, rate and total, and the two are never added. An entity in two states, or with a branch abroad, is told that one set of books does not divide the profit. Reports and the other taxes page give the same figures.",
+  "state": "implemented",
+  "evidence": "Tax/CorporateTaxComputation.php goes from the profit in the books, through each adjustment under an approved rule, what was earned in another country, losses and credits, to the tax. Tax/ProfitTaxPlaces.php does it for the country and for a state in it, each with its own rules, rate and total, and the two are never added. A rate may be of one part of the profit only (Tax/ProfitBand.php), and Tax/ProfitBands.php charges each part at its own rate. It is the one reader for the tax page, the return, the balance with each authority, the report and the simulator (Simulation/ProfitTax.php). A part no approved rule speaks for, or that two of them charge, leaves the tax without a figure and is named. Bands are for a year, so a shorter period is told to choose a whole one. How a profit is divided between places is a kind of rule of its own (Tax/ProfitDivision.php): a place taxes the whole, the result of its own establishment, or a share by weights of sales, wages, property and people, before or after the adjustments. A law of a country can divide the taxes of its states. What a rule asks for is recorded by a person with what it rests on, corrected with a reason and never overwritten (app/Models/LegalTaxPlaceFigure.php, Tax/PlaceFigures.php; components/legal/filings/PlacesOfProfit.vue, lib/ui/screens/legal/places_of_profit.dart). Without an approved rule, or where nobody recorded a figure it needs, nothing is divided and the page says what is missing. The new tests are written and have not run.",
   "tests": [
    "a_country_and_a_state_in_it_each_charge_their_own_tax_on_the_same_profit",
    "the_working_runs_from_the_profit_in_the_books_to_the_tax",
    "an_adjustment_with_no_approved_rule_leaves_no_final_liability",
    "an_entity_in_two_states_is_charged_on_the_whole_profit_by_neither",
-   "the_tax_page_gives_the_tax_on_profit_the_report_gives_for_each_place"
-  ],
-  "remaining": "[S6.1] A tax on profit with bands (nought up to an amount, a percentage above it) is charged by its bands only in the simulator. [S6.18] The profit tax of a company taxable in two states is refused because no approved rule says how its profit is divided between them, but there is no kind of rule and no field in which anybody could write that."
+   "the_tax_page_gives_the_tax_on_profit_the_report_gives_for_each_place",
+   "an_upper_band_is_charged_on_what_is_above_it_and_each_band_is_shown",
+   "the_return_the_balance_the_tax_page_and_the_simulator_give_the_one_figure",
+   "a_part_no_approved_rule_speaks_for_leaves_the_tax_without_a_figure_and_is_named",
+   "each_place_taxes_the_part_its_own_rule_gives_it",
+   "what_a_rule_asks_for_and_nobody_recorded_leaves_no_tax_and_is_named",
+   "a_law_of_the_country_divides_the_taxes_of_its_states_and_not_its_own"
+  ]
  },
  "R10.21": {
   "state": "tested",
@@ -4051,16 +4085,20 @@
   ]
  },
  "R14.18": {
-  "state": "partial",
-  "landed": "M5",
-  "evidence": "app/Domain/Legal/CrossBorder/Withholding.php works a payment out from the approved rate of the country that pays: gross, tax at the domestic rate, relief under a treaty article, tax and net, with the article, the version and every fact used. Relief waits for a verified residence and, where the article asks, verified beneficial ownership; until then the full rate stands and the answer is for review. The same inputs give the same answer. Seen on the running application. Credit and exemption are recorded as the treaty's own terms; relief on a whole year's profit is not worked out, because that needs a tax return.",
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/CrossBorder/Withholding.php works a payment out from the approved rate of the country that pays: gross, tax at the domestic rate, relief under a treaty article, tax and net, with the article, the version and every fact used. Relief waits for a verified residence and, where the article asks, verified beneficial ownership; until then the full rate stands and the answer is for review. The same inputs give the same answer. That much was seen on the running application. What the recipient's own country does about it is a kind of rule (Tax/DoubleTaxRelief.php): it leaves out what was earned abroad, or takes the tax paid there off its own, up to the limit it states. For a payment received, the answer goes on to the tax due at home, what comes back, what is still due and what does not come back (app/Domain/Legal/CrossBorder/ReliefAtHome.php; components/legal/crossBorder/ReliefHere.vue, lib/ui/screens/legal/relief_here.dart). For a profit taxed in two countries it is part of the tax on the profit (Tax/ReliefAbroad.php, Tax/CreditsAbroad.php). Tax that customers abroad held back is listed from the books by country and put forward as a credit with its paper, which counts once a second person confirms it (app/Providers/Legal/TaxWithheldAbroad.php; components/legal/tax/HeldBackAbroad.vue, lib/ui/screens/legal/tax_held_back.dart). Without an approved rule nothing is left out. A treaty that names the other way leaves the figure open until a rule says that it stands over treaties. What a party abroad gets back in its own country is named and not worked out: its profit is not known here. The new tests are written and have not run.",
   "tests": [
    "relief_is_not_applied_without_a_verified_residency_fact",
    "the_same_inputs_produce_the_same_relief",
    "the_gross_the_tax_and_the_rest_add_up_to_the_last_fils",
-   "the_nightly_run_asks_again_when_a_paper_has_been_checked"
+   "the_nightly_run_asks_again_when_a_paper_has_been_checked",
+   "a_limited_credit_counts_up_to_the_tax_here_on_what_was_earned_there",
+   "an_exempted_profit_is_left_out_of_the_profit_taxed_here",
+   "a_treaty_that_names_the_other_way_leaves_it_open_until_a_rule_says_it_stands_over_treaties",
+   "it_comes_off_the_tax_on_the_profit_once_it_is_confirmed_with_its_paper",
+   "a_credit_is_worked_out_up_to_the_limit_the_rule_states"
   ],
-  "remaining": "[S11.8] The answer about a payment ends with the tax withheld where it is paid from."
+  "landed": "M5"
  },
  "R14.19": {
   "state": "verified",

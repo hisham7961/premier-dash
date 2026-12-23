@@ -109,6 +109,18 @@ final class ClosingScope
     }
 
     /**
+     * The last whole year before this day, or null where nobody recorded when the year opens.
+     *
+     * @return array{start: CarbonImmutable, end: CarbonImmutable, label: string}|null
+     */
+    public static function yearBefore(CarbonImmutable $day, ?FiscalAnchor $anchor): ?array
+    {
+        $now = self::containing(self::YEAR, $day, $anchor);
+
+        return $now === null ? null : self::containing(self::YEAR, $now['start']->subDay(), $anchor);
+    }
+
+    /**
      * @return array{start: CarbonImmutable, end: CarbonImmutable, label: string}
      */
     private static function month(CarbonImmutable $day, ?FiscalAnchor $anchor): array

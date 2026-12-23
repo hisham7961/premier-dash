@@ -314,13 +314,18 @@ void main() {
       await openMore(tester);
 
       // Scrolled through rather than asserted on one screenful: the sheet is taller than the
-      // phone, and a destination below the fold is still a destination.
+      // phone, and a destination below the fold is still a destination. In the order they stand in,
+      // because it is only ever scrolled down.
       for (final label in [
         'Statistics Centre',
         'Data Explorer',
         'Outlook',
         'What needs you',
         'Targets',
+        // §3's single entry for the Legal & Compliance Center. One, not several: the centre is
+        // the one place an owner goes to find out what the business owes, and the specification
+        // forbids the same subject being reachable from two menu items.
+        'Legal & Compliance Center',
         'Orders',
         'Customers',
         'Purchases',
@@ -330,10 +335,6 @@ void main() {
         'Products',
         'Stock',
         'Deliveries',
-        // §3's single entry for the Legal & Compliance Center. One, not several: the centre is
-        // the one place an owner goes to find out what the business owes, and the specification
-        // forbids the same subject being reachable from two menu items.
-        'Legal & Compliance Center',
         'Assistant',
         'Search',
         'Reports Centre',
@@ -343,6 +344,8 @@ void main() {
         'Settings',
       ]) {
         await tester.scrollUntilVisible(inSheet(label), 120, scrollable: sheetList, maxScrolls: 40);
+        // Drawn again where it was scrolled to, or the next one is looked for among the rows of before.
+        await tester.pump();
         expect(inSheet(label), findsOneWidget, reason: '$label is not reachable from More');
       }
     });

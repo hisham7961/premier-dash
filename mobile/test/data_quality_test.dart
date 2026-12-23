@@ -204,6 +204,9 @@ Set<String> _engineEvidenceKeys() {
   // `months_checked`, `months_without_a_rate`, `leg`, `first_month`, `last_month`,
   // `further_pairs`, `document_months_checked`, `book_to_reporting_pairs_checked` — is named
   // in both tables and is still required here.
+  //
+  // `tax`, `place`, `when`, `because`, `first`, `second` and `count` are the words `TaxInAgreement`
+  // fills a sentence in with before it leaves the server. Its evidence is named and required too.
   return keys..removeAll(const [
     'en',
     'ar',
@@ -214,6 +217,13 @@ Set<String> _engineEvidenceKeys() {
     'total_months',
     'findings',
     'examined',
+    'tax',
+    'place',
+    'when',
+    'because',
+    'first',
+    'second',
+    'count',
   ]);
 }
 
@@ -894,6 +904,34 @@ void main() {
       // somebody forgot to translate.
       expect(find.text('الحقل ${_n('nobody_has_named_this')}'), findsOneWidget);
       expect(find.text('nobody has named this'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('say which amount of a tax stands where, and what they are called among the data', (
+      tester,
+    ) async {
+      final report = _withEvidence({
+        'from': '2026-01-01',
+        'to': '2026-03-31',
+        'in_the_books': '70.000 KWD',
+        'by_the_rules': '60.000 KWD',
+        'apart': '10.000 KWD',
+        'periods_apart': 1,
+      });
+      final found = ((report['data'] as Map)['confirmed'] as List).single as Map<String, dynamic>;
+      found['dataset'] = 'tax_figures';
+      await open(tester, locale: 'ar', report: report);
+
+      await tester.tap(find.textContaining('يحوي inventory_balances'));
+      await settle(tester);
+
+      for (final name in ['في الدفاتر', 'وفق القواعد المعتمدة', 'الفرق', 'الفترات المختلفة']) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
+      for (final amount in ['70.000 KWD', '60.000 KWD', '10.000 KWD']) {
+        expect(find.text(amount), findsOneWidget, reason: amount);
+      }
+      expect(find.textContaining('أرقام الضريبة'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

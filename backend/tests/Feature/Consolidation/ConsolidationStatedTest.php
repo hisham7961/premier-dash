@@ -52,7 +52,7 @@ final class ConsolidationStatedTest extends TestCase
 
         $said = $this->read($run);
         $gross = collect($said->json('data.totals'))->firstWhere('what.code', 'gross_profit')['all'];
-        self::assertSame(['unavailable', null, 'No cost of sales was entered in these books, so there is no gross profit to state.'], [$gross['state'], $gross['value'], $gross['detail']]);
+        self::assertSame(['unavailable', null, 'No cost of sales was entered in these books in this period, so there is no gross profit to state.'], [$gross['state'], $gross['value'], $gross['detail']]);
     }
 
     /** 50 of cost against sales of 700 and of 24.6. The 37.04 of the company that is only influenced is a result, and no sale of the group. */
@@ -65,6 +65,32 @@ final class ConsolidationStatedTest extends TestCase
 
         $this->assertTotals(['income' => '761.64', 'gross_profit' => '674.6', 'result' => '511.64'], $run);
         self::assertTrue($run->is_reconciled);
+        // Its costs are in its result. Only the third is said to have entered none.
+        self::assertSame((string) $this->riyals->id, collect($run->coverage['notes'])->firstWhere('code', 'no_cost_of_sales_there')['with']['companies']);
+    }
+
+    /**
+     * The first sold 700 at a cost of 50, and the second 124.6 at a cost of 32. The third entered no cost
+     * for what it sold, and nobody can tell from its books whether it had one.
+     */
+    #[Test]
+    public function a_company_that_entered_no_cost_of_sales_beside_others_that_did_is_named(): void
+    {
+        $this->booked($this->headBooks, '2026-03-10', ['expense_direct_cost', 'Goods sold'], ['asset_cash', 'Bank'], '50');
+        $this->booked($this->dollarBooks, '2026-02-20', ['expense_direct_cost', 'Goods sold'], ['asset_cash', 'Bank'], '100');
+        $this->approveTheBasis();
+        $run = $this->report();
+
+        $this->assertTotals(['income' => '849.2', 'gross_profit' => '767.2', 'result' => '535.2'], $run);
+        self::assertContains(
+            "No cost of sales was entered in the books of {$this->riyals->displayName()} in this period, so all the income there counts as gross profit here. If there was a cost, the gross profit is lower.",
+            $this->noted($run),
+        );
+
+        // Alone the first has a cost of its own, and there is nobody to name.
+        $alone = $this->report(ConsolidationRun::COMBINED, reach: ConsolidationRun::ONE_COMPANY, ids: [(int) $this->head->id]);
+        $this->assertTotals(['income' => '700', 'gross_profit' => '650', 'result' => '450'], $alone);
+        self::assertNotContains('no_cost_of_sales_there', array_column($alone->coverage['notes'], 'code'));
     }
 
     /**

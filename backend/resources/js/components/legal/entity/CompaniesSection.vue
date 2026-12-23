@@ -22,6 +22,8 @@ const LIVE = Object.keys(TONES);
 
 /** A company the reader was never given is said to be there, and not which one it is. */
 const named = (link) => link.company_name ?? t('legal.shared.companyOutside');
+/** Whoever holds that one confirms it or takes it off. */
+const isTheirs = (link) => link.company_name !== null;
 
 const rows = (live) => company.value.company_links
     .filter(({ link_state: state }) => LIVE.includes(state) === live)
@@ -91,8 +93,10 @@ const undo = (row) => dialog.ask({
       <UiButton size="sm" :loading="dialog.opening.value === 'link'" @click="link">{{ t('legal.record.companies.linkAction') }}</UiButton>
     </template>
     <template v-if="may.write" #acts="{ row }">
-      <UiButton v-if="row.record.link_state === 'proposed'" size="sm" variant="primary" @click="confirm(row.record)">{{ t('legal.record.companies.confirm') }}</UiButton>
-      <UiButton size="sm" variant="ghost" @click="undo(row.record)">{{ t('legal.record.companies.undo') }}</UiButton>
+      <template v-if="isTheirs(row.record)">
+        <UiButton v-if="row.record.link_state === 'proposed'" size="sm" variant="primary" @click="confirm(row.record)">{{ t('legal.record.companies.confirm') }}</UiButton>
+        <UiButton size="sm" variant="ghost" @click="undo(row.record)">{{ t('legal.record.companies.undo') }}</UiButton>
+      </template>
     </template>
   </RecordRows>
 </template>

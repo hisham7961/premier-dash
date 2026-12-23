@@ -16,6 +16,9 @@ final class TakenOut
     /** @var list<array{company: int, other: int, amount: string, currency: string}> open on the documents, and no longer on the accounts of the two */
     public array $notMatched = [];
 
+    /** @var array<string, true> company:other:account of the group, where something the one earned from the other or spent on it was taken out */
+    public array $dealtOn = [];
+
     public function add(int $company, string $with, AccountBalance $account, BigDecimal $net): void
     {
         $key = self::keyOf($company, $with, $account);

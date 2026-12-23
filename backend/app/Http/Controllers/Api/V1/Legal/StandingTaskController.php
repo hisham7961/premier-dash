@@ -40,7 +40,7 @@ final class StandingTaskController extends Controller
             return $refusal;
         }
 
-        $rows = LegalStandingTask::query()
+        $rows = StandingTasks::openTo($request->user())
             ->when($entityId !== null, fn ($q) => $q->where('legal_entity_id', $entityId))
             ->with(['legalEntity', 'company:id,name', 'owner:id,name', 'assignee:id,name'])
             ->orderByDesc('enabled')->orderBy('id')
@@ -72,7 +72,7 @@ final class StandingTaskController extends Controller
     /** The whole of it is sent again, because a cadence and the day it falls on change together. */
     public function update(Request $request, int $standing): JsonResponse
     {
-        $row = LegalStandingTask::query()->find($standing);
+        $row = StandingTasks::openTo($request->user())->find($standing);
 
         if (! $row instanceof LegalStandingTask) {
             return $this->notThere();
@@ -90,7 +90,7 @@ final class StandingTaskController extends Controller
     /** The tasks it already opened stay where they are. */
     public function destroy(Request $request, int $standing): JsonResponse
     {
-        $row = LegalStandingTask::query()->find($standing);
+        $row = StandingTasks::openTo($request->user())->find($standing);
 
         if (! $row instanceof LegalStandingTask) {
             return $this->notThere();

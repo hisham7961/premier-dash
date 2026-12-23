@@ -473,6 +473,26 @@ final class LegalEntityContext
     }
 
     /**
+     * {@see ReadOnce} for a question whose answer depends on what is in view.
+     *
+     * A page looks at less or at more than it was asked for while it works out some of its parts, so what
+     * was read for one view is never told in another.
+     *
+     * @template T
+     *
+     * @param  \Closure(): T  $read
+     * @return T
+     */
+    public function once(string $what, \Closure $read): mixed
+    {
+        return ReadOnce::of(implode('|', [
+            $what,
+            $this->user?->id, (int) $this->unscoped, (int) $this->upkeep, implode(',', $this->entityIds),
+            $this->companies->user()?->id, (int) $this->companies->isUnscoped(), implode(',', $this->companies->ids()),
+        ]), $read);
+    }
+
+    /**
      * Run a callback with the scope lifted.
      *
      * For scheduled evaluation and migration only, and every caller is listed in

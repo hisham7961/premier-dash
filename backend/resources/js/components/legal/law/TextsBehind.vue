@@ -93,4 +93,5 @@ defineExpose({ cite: () => { doing.value = { act: 'cite' }; } });
 
 <style scoped>
 .checked { margin: 0 0 8px; }
+.checked :deep(.chip) { white-space: normal; }
 </style>

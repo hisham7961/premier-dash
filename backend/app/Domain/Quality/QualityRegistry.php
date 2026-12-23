@@ -29,6 +29,7 @@ use App\Domain\Quality\Checks\SkippedSyncRecords;
 use App\Domain\Quality\Checks\SourceSchemaChanges;
 use App\Domain\Quality\Checks\StaleRecords;
 use App\Domain\Quality\Checks\SyncCompleteness;
+use App\Domain\Quality\Checks\TaxInAgreement;
 use App\Domain\Quality\Checks\UnavailableTaxData;
 use App\Domain\Quality\Checks\UnexpectedLocalRecords;
 use App\Domain\Quality\Checks\UnresolvedCompanyRelationships;
@@ -112,6 +113,9 @@ final class QualityRegistry
             'legal duties without evidence' => LegalEvidenceCoverage::class,
             'places without approved legal rules' => LegalSourceCoverage::class,
             'legal records not ready' => LegalRecordsReady::class,
+
+            // The books, the approved rules and the tax register, asked for with it.
+            'tax figures that do not agree' => TaxInAgreement::class,
         ];
     }
 
@@ -137,8 +141,8 @@ final class QualityRegistry
     }
 
     /**
-     * The conditions of what was read from the accounting system, by key: the legal records are not
-     * part of it, and are answered for where the legal permission and its own care apply.
+     * The conditions of what was read from the accounting system, by key: the legal records and what a
+     * tax comes to are not part of it, and are answered for where their permissions and their own care apply.
      *
      * @return list<string>
      */
@@ -146,7 +150,7 @@ final class QualityRegistry
     {
         return array_values(array_map(
             static fn (QualityCheck $check): string => $check->key(),
-            array_filter(self::checks(), static fn (QualityCheck $check): bool => $check->dataset() !== LegalRecords::DATASET),
+            array_filter(self::checks(), static fn (QualityCheck $check): bool => ! in_array($check->dataset(), [LegalRecords::DATASET, TaxInAgreement::DATASET], true)),
         ));
     }
 

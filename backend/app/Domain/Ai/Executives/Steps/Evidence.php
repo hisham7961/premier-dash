@@ -36,6 +36,12 @@ final readonly class Evidence implements ExecutiveStep
         'unsupported subscription data', 'down payments counted as units sold',
     ];
 
+    /**
+     * Told by a later step of the same review for its own days: {@see Taxes} says what the books recorded of a
+     * tax and how far that is from what the rules come to.
+     */
+    private const TOLD_LATER = ['tax figures that do not agree'];
+
     public function __construct(private PapersReading $papers, private ChecksOfOwnBooks $own) {}
 
     public function key(): string
@@ -91,7 +97,7 @@ final readonly class Evidence implements ExecutiveStep
     {
         return array_values(array_map(
             static fn (string $class): string => self::keyOf(new $class),
-            array_diff_key(QualityRegistry::all(), array_flip(self::NO_BEARING)),
+            array_diff_key(QualityRegistry::all(), array_flip([...self::NO_BEARING, ...self::TOLD_LATER])),
         ));
     }
 

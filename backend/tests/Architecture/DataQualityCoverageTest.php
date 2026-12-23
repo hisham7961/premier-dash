@@ -108,6 +108,8 @@ final class DataQualityCoverageTest extends TestCase
      *  - *legal duties without evidence*, *places without approved legal rules* and *legal records not
      *    ready* came with the Legal and Compliance Center: how much of the evidence, the rules and
      *    the records is there belongs on the one page that says how good the data is.
+     *  - *tax figures that do not agree* belongs there for the same reason: tax is kept in three places,
+     *    in the books, by the approved rules and on the register of returns, assessments and entries.
      *
      * @var list<string>
      */
@@ -118,6 +120,7 @@ final class DataQualityCoverageTest extends TestCase
         'legal duties without evidence',
         'places without approved legal rules',
         'legal records not ready',
+        'tax figures that do not agree',
     ];
 
     /**
