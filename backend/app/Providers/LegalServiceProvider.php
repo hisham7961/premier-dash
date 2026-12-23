@@ -54,6 +54,7 @@ use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
+use App\Domain\Legal\Products\ProductsInDemand;
 use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
@@ -86,6 +87,7 @@ use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
+use App\Providers\Legal\DemandOfProducts;
 use App\Providers\Legal\DocumentsOfSuppliers;
 use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
@@ -245,6 +247,7 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);
         $this->app->bind(TradeLines::class, LinesOfTrade::class);
         $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
+        $this->app->bind(ProductsInDemand::class, DemandOfProducts::class);
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);
