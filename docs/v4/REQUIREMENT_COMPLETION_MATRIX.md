@@ -355,11 +355,11 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 *Acceptance.* Existing backend, web and Flutter regression suites pass unchanged; a test asserting every pre-V4 route in router.js still resolves (with compatibility redirects where tax navigation moved into the center); no new top-level product name string anywhere; docs/v4/LEGAL_NAVIGATION_AND_PARITY.md records the before/after navigation.
 
-*Evidence.* Nothing was taken away: each of the 59 pages of the web and the 248 calls of the API that stood before the center (commit 59c594a) stands today, compared one by one. The tax settings moved into the center and the old address leads there.
+*Evidence.* Nothing was taken away: each of the 59 pages of the web and the 248 calls of the API that stood before the center (commit 59c594a) stands today, compared one by one. The tax settings moved into the center and the old address leads there. docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says where each part of the center is on both clients and what is on one of them alone.
 
 *Tests.* `the_migrated_tax_routes_keep_their_own_gate`, `every redirect lands on a route that exists and declares its own requirement`
 
-*Remaining.* docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, which the lead writes with the other documents of section 34.
+*Remaining.* Its tests wait for the round over the last tree.
 
 *Notes.* Nothing to verify until V4 code lands; the baseline it will be measured against is the M0 preflight run of the existing suites. Spec §35 states it as non-negotiable ('Premier Dash retains its name and existing identity'); spec §3 requires compatibility redirects rather than removal for the fourteen existing tax reports behind Permissions::FINANCE_VIEW_TAX.
 
@@ -8567,7 +8567,7 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 
 *Tests.* `each figure above the register opens the papers it counted, and an empty filter is not sent`, `a value is confirmed with the hash it was shown with, and says who settled it`, `a photograph of a paper is filed with what was written, and leaves this phone`, `somebody who may not see parties reads no name, no value and no quotation`, `${path} says that it failed, waits with nothing made up, and shows what came`
 
-*Remaining.* The camera and the iOS file picker have not run on a device, and a photograph taken when Android stops the app meanwhile is lost. The parity document is the lead's to regenerate.
+*Remaining.* The camera and the iOS file picker have not run on a device, and a photograph taken when Android stops the app meanwhile is lost.
 
 *Notes.* No document or legal screen exists in either client: find over backend/resources/js and mobile for any path containing 'document' or 'legal' returns nothing. Spec §3 fixes the grouping name as 'Documents, correspondence & evidence'. Real-device and iOS build verification must be reported separately per §32/§33.
 
@@ -8916,7 +8916,7 @@ The owner asks for one centre that manages incoming government correspondence an
 
 *Tests.* `the inbox leads with the next letter to answer, and opens it`, `saving adds to the version that was read, and what was typed outlives a refusal`, `a decision is made on both languages, and sends back the fingerprint that was read`, `a photographed letter is filed first, and the letter then names it`, `in Arabic nothing is left in English, turned round or cut, at large text`
 
-*Remaining.* It has not run on a device, on iOS least of all. The parity document is the lead's to regenerate.
+*Remaining.* It has not run on a device, on iOS least of all.
 
 *Notes.* Mobile has no approval, task or workflow surface at all (a search for approval/approve/workflow/reviewer/sign-off across mobile/lib returns three hits, none of them a workflow). The step-up primitive does exist there — mobile/lib/ui/screens/reauth_sheet.dart with the 403→prompt→retry loop wired through core/api_client.dart — but it was uncommitted as of the reuse inventory. Reuse the LoadState/StaleNotice system rather than hand-rolling loading and error branches. Real iOS/device build verification must be reported separately.
 
@@ -11599,11 +11599,11 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Acceptance.* Every V4 table whose rows can be derived from mirrored data carries odoo_connection_id, LegalSchemaScopeTest asserts it, and a test loads evidence for one legal entity across two connections holding the same Odoo id and gets two distinct records.
 
-*Evidence.* Evidence out of the books is a key to the mirrored row, which carries its account, or one of Odoo's numbers in a row that has to say whose books it is out of. backend/tests/Architecture/LegalSchemaScopeTest.php asks this of every column of every table of the centre. backend/tests/Architecture/OdooNumbersNameTheirAccountTest.php reads every match on an Odoo number in the code of the centre and fails on one that leaves the account out. backend/tests/Feature/Legal/EvidenceFromTwoAccountsTest.php gives one legal entity a company in each of two accounts that number their entries and contacts alike and gets two records.
+*Evidence.* Evidence out of the books is a key to the mirrored row, which carries its account, or one of Odoo's numbers in a row that has to say whose books it is out of. backend/tests/Architecture/LegalSchemaScopeTest.php asks this of every column of every table of the centre. backend/tests/Architecture/OdooNumbersNameTheirAccountTest.php reads every match on an Odoo number in the code of the centre and fails on one that leaves the account out. backend/tests/Feature/Legal/EvidenceFromTwoAccountsTest.php gives one legal entity a company in each of two accounts that number their entries and contacts alike and gets two records. What two accounts come to together inside one legal entity is not added: backend/app/Domain/Legal/EntityBooks.php answers that the books are kept in several accounts, and backend/tests/Architecture/BooksOfTwoAccountsAreKeptApartTest.php finds whoever adds without asking it.
 
 *Tests.* `what_is_drawn_from_the_books_says_which_account_they_are_kept_in`, `the_centre_matches_no_record_on_its_number_alone`, `a_match_that_leaves_the_account_out_is_noticed`, `an_entry_of_the_same_number_in_each_account_is_two_records`, `a_contact_stands_for_the_business_of_its_own_account`, `one_legal_entity_may_hold_companies_in_two_odoo_accounts`, `a_partner_of_the_same_id_in_another_account_is_somebody_else`
 
-*Remaining.* The two that need a database are written, not run; the one that reads the code was run by itself and passed. The acceptance names a column on every table: a record that is a key to a mirrored row has none, on purpose (R2.4 forbids it on records that are the platform's own), and what one account and the other come to together inside one entity is being closed by the work on the audit of the books.
+*Remaining.* The two that need a database are written, not run; the one that reads the code was run by itself and passed. The acceptance names a column on every table: a record that is a key to a mirrored row has none, on purpose (R2.4 forbids it on records that are the platform's own).
 
 *Notes.* Only the link table exists so far. Obligations, calculation traces, filings, documents and extracted facts do not exist yet and each will need the same provenance decision. The overlapping-ID synthetic dataset that spec §31 (reliability) demands has not been built.
 

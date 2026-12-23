@@ -120,6 +120,12 @@ def is_of_the_server(test):
     return re.fullmatch(r'\w+', called(test)) is not None
 
 
+def stands_in(test, passed):
+    """Whether the clients printed it as passed. A title with a value in it is printed with the value."""
+    parts = re.split(r'\$\{[^}]*\}|\$\w+', called(test))
+    return re.search('.*'.join(re.escape(part) for part in parts), passed) is not None
+
+
 def without(text, sentences):
     for sentence in sentences:
         text = text.replace(sentence, '')
@@ -153,7 +159,7 @@ def main():
             continue
         missing = [
             test for test in row['tests']
-            if called(test) in skipped or called(test) in bad or (not is_of_the_server(test) and said.logs and called(test) not in passed)
+            if called(test) in skipped or called(test) in bad or (not is_of_the_server(test) and said.logs and not stands_in(test, passed))
         ]
         if missing:
             kept.append((name, missing))
