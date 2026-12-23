@@ -199,7 +199,7 @@ final class TreatyPosition
             'reduced_rate_percent' => $rate['percent'],
 
             // An if, and never what the scenario says is owed.
-            'would_withhold' => $run->disclosure->modelled(SimulatedBasis::estimated(
+            'would_withhold' => $run->disclosure->tax(SimulatedBasis::estimated(
                 Money::of(ScenarioRates::percentOf($amount, $rate['percent']), $currency),
                 ['base' => $amount, 'rate_percent' => $rate['percent'], 'treaty_version_id' => $text['id']],
             )),

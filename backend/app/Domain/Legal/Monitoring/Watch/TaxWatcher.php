@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Monitoring\Watch;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -34,7 +33,7 @@ final class TaxWatcher implements Watcher
         $estimate = $position['figures']['tax_estimated'];
         $difference = $position['figures']['estimate_difference'];
         $entity = Sighting::records('legal_entity', [$at->entityId()]);
-        $needs = [Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+        $needs = array_values(array_unique([...TaxDisclosure::RECORDED, ...TaxDisclosure::MODELLED]));
 
         $found = match (true) {
             $position['basis']['rules_ambiguous'] !== [] => self::CONTESTED,

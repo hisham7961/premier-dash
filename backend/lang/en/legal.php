@@ -525,9 +525,8 @@ return [
         .'this platform for a person to act on.',
 
     'audit_figures_need_both_grants' => 'The figures in a finding put tax the accounting source '
-        .'posted beside tax an approved rule states, so seeing them needs permission to view tax '
-        .'and permission to view estimated liability. The finding, its periods, its evidence and '
-        .'the rule versions behind it are shown without them.',
+        .'posted beside tax an approved rule states. To see them you still need: :permissions. The '
+        .'finding, its periods, its evidence and the rule versions behind it are shown without them.',
 
     'audit_remediation_is_a_request_only' => 'This was recorded in this platform only. Nothing was '
         .'sent to the accounting source and no document was changed.',
