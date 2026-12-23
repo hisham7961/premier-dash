@@ -415,7 +415,6 @@ final class GuardedDoorsTest extends TestCase
         return $report;
     }
 
-    /** November's sales tax as it was worked out and kept. */
     /** Of both companies, which somebody has to hold to see it, while the policy names the first alone. */
     private function reportOfAGroup(User $clerk): string
     {
@@ -438,6 +437,7 @@ final class GuardedDoorsTest extends TestCase
         return '/api/v1/finance/consolidation/groups/'.$group->id.'/reports/'.$run->id.'/export';
     }
 
+    /** November's sales tax as it was worked out and kept. */
     private function taxWorking(): CalculationArtifact
     {
         return app(TaxWorkingRecords::class)->keep(

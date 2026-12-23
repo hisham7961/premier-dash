@@ -52,7 +52,7 @@ const rows = computed(() => props.report.companies.filter(({ company }) => compa
         dealings(one.dealings),
     ],
     state: word(one.counts ? (one.is_complete ? 'complete' : 'incomplete') : 'leftOut'),
-    tone: one.counts ? (one.is_complete ? 'positive' : 'warning') : 'neutral',
+    tone: one.is_complete ? (one.counts ? 'positive' : 'neutral') : 'warning',
     reasons: [...(one.left_out ? [one.left_out] : []), ...one.reasons],
     lists: LISTS.map((what) => ({ what, accounts: (one.accounts?.[what] ?? []).map((account, at) => ({ ...account, id: at })) })).filter(({ accounts }) => accounts.length > 0),
 })));

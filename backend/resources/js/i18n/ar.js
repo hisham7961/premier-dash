@@ -13052,7 +13052,7 @@ export default {
                     consolidation: {
                         group_opened: 'فُتحت مجموعة شركات',
                         group_renamed: 'أُعيدت تسمية مجموعة شركات',
-                        group_archived: 'حُفظت مجموعة شركات جانباً',
+                        group_archived: 'حُفظت مجموعة شركات في الأرشيف',
                         company_added: 'أُضيفت شركة إلى مجموعة',
                         company_removed: 'أُخرجت شركة من مجموعة',
                         paper_drafted: 'بدأت مسودة لمجموعة',
