@@ -496,6 +496,7 @@ return [
     'finding' => [
         'a_rule_came_into_force' => 'قواعد دخلت حيز التنفيذ',
         'a_text_it_is_under_has_changed' => 'نصوص رسمية تغيّرت وتنتظر قراراً',
+        'a_rule_rests_on_a_text_nobody_compared' => 'قواعد سارية تستند إلى نص لم يقارنه أحد بالأصل',
         'sales_rose_sharply' => 'ارتفعت الطلبات المؤكدة ارتفاعاً حاداً',
         'sales_fell_sharply' => 'انخفضت الطلبات المؤكدة انخفاضاً حاداً',
         'a_limit_was_passed' => 'حدود جرى تجاوزها',
