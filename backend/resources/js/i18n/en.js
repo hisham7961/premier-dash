@@ -6869,6 +6869,8 @@ export default {
             stop: 'Stop reading',
             allowBody: 'The platform reads {host} and no other address, only to see whether the text changed.',
             stopBody: 'Its readings stop. What was read stays on record.',
+            readNow: 'Read it now',
+            readAskedBy: 'Asked for by {name} on {when}.',
             care: 'How it is looked after',
             standing: 'May it be quoted?',
             review: { accepted: 'Accept as a source', rejected: 'Refuse', retired: 'Stop using it' },
@@ -13115,6 +13117,7 @@ export default {
                         reviewed: 'Legal source reviewed',
                         fetch_permission: 'Reading of a legal source allowed or stopped',
                         reader_named: 'Person to read a legal source named',
+                        read_asked: 'Reading of a legal source asked for',
                     },
                     source_check: {
                         reviewed: 'Check of a legal source reviewed',

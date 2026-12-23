@@ -7321,6 +7321,8 @@ export default {
             stop: 'أوقف قراءته',
             allowBody: 'تقرأ المنصة {host} ولا تقرأ عنوانًا غيره، لمعرفة ما إذا تغيّر النص فقط.',
             stopBody: 'تتوقف قراءته، ويبقى ما قُرئ مسجَّلًا.',
+            readNow: 'اقرأه الآن',
+            readAskedBy: 'طلبها {name} في {when}.',
             care: 'كيف يُتابَع',
             standing: 'هل يجوز الاستشهاد به؟',
             review: { accepted: 'اعتمده مصدرًا', rejected: 'ارفضه', retired: 'أوقف استخدامه' },
@@ -13748,6 +13750,7 @@ export default {
                         reviewed: 'رُوجع مصدر قانوني',
                         fetch_permission: 'سُمح بقراءة مصدر قانوني أو أُوقفت',
                         reader_named: 'عُيّن من يقرأ مصدراً قانونياً',
+                        read_asked: 'طُلبت قراءة مصدر قانوني',
                     },
                     source_check: {
                         reviewed: 'رُوجع فحص مصدر قانوني',

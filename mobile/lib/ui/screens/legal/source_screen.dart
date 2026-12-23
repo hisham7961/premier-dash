@@ -16,6 +16,7 @@ import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'audit_pieces.dart' show Following;
 import 'change_screen.dart';
 import 'duty_pieces.dart';
 import 'paper_pieces.dart';
@@ -390,15 +391,20 @@ class _Source {
   // ─── What people have decided about it ───
 
   /// Whether it may be quoted, whether this platform may read it, and who is told when it changes:
-  /// three separate permissions, and three separate acts.
-  Widget _care() => Panel(title: _w('care'), rows: [_standing(), ?_network(), _reader()]);
+  /// three separate permissions, and three separate acts. A reading somebody asked for is over within
+  /// a minute or two, so the page is asked again until it is.
+  Widget _care() => Following(
+    going: _asked['is_under_way'] == true,
+    again: (context) => RecordPage.of(context).again(),
+    child: Panel(title: _w('care'), rows: [_standing(), ?_network(), _reader()]),
+  );
 
   Widget _decided(String label, String value, {String? note, List<RecordAct> acts = const []}) =>
       PanelRow(
         children: [
           Text(label, style: _text.bodySmall),
           ProseText(value, style: _text.bodyLarge),
-          if (note != null) Text(isolated(note), style: _text.bodyMedium),
+          if (note != null) ProseText(isolated(note), style: _text.bodyMedium),
           ActRow(acts, done: _done),
         ],
       );
@@ -436,6 +442,27 @@ class _Source {
     ],
   );
 
+  /// Whether it can be read now, and a reading somebody asked for that is still to come.
+  Json get _asked => mapOf(source['reading']);
+
+  /// What the server itself still lacks, or how it stands with a reading somebody asked for.
+  String? _onReading({required bool allowed}) {
+    final why = mapOrNull(_asked['why_not']);
+    if (allowed && why != null) return saidOf(strings, why);
+
+    final asked = mapOrNull(_asked['asked']);
+    if (asked == null) return null;
+
+    return [
+      saidOf(strings, asked) ?? '',
+      if (asked['by'] != null)
+        _w('readAskedBy', {
+          'name': named(asked['by']),
+          'when': isolated(formatsOf(context).dateTime(asked['at'] as String?)),
+        }),
+    ].join(' ');
+  }
+
   Widget? _network() {
     final host = source['fetch_host'];
     if (host == null) return null;
@@ -451,7 +478,10 @@ class _Source {
           : allowed
           ? _w('networkAllowed', {'host': named(host)})
           : _w('networkClosed'),
+      note: _onReading(allowed: allowed),
       acts: [
+        if (desk.keepsSources && _asked['why_not'] == null && _asked['is_under_way'] != true)
+          RecordAct(_w('readNow'), () => desk.law.readNow(id).then((_) => true)),
         // What would be refused is not offered: a source nobody accepted, a service without
         // credentials.
         if (desk.opensTheNetwork && !locked && (allowed || source['is_citable'] == true))

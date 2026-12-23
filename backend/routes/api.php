@@ -192,6 +192,7 @@ use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
+use App\Http\Controllers\Api\V1\Legal\SourceReadingController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
 use App\Http\Controllers\Api\V1\Legal\TextComparisonController;
@@ -2355,6 +2356,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('source')->name('update');
                         Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
                             ->whereNumber('source')->name('versions.store');
+                        // Read it now and not at its hour. The leave to read it is given further down, and
+                        // this asks for nothing that leave does not cover.
+                        Route::post('{source}/readings', [SourceReadingController::class, 'store'])
+                            ->whereNumber('source')->name('readings.store');
                         // A text held beside the original, and how it came out. It decides nothing: a rule
                         // may enter into force on the text afterwards, with its own approval.
                         Route::post('{source}/versions/{version}/comparisons', [TextComparisonController::class, 'store'])
