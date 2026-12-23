@@ -107,7 +107,11 @@ class _Room {
         ),
       _links(context),
       FoldedParts([
-        (title: t('proof.title'), said: t('proof.body'), children: [_Proof(desk: desk, room: _id)]),
+        (
+          title: t('proof.title'),
+          said: t('proof.about'),
+          children: [_Proof(desk: desk, room: _id)],
+        ),
         (
           title: t('log.title'),
           said: null,
@@ -134,6 +138,10 @@ class _Room {
     final formats = formatsOf(context);
     String t(String key, [Json? args]) => strings('legal.room.$key', args);
     String day(Object? on) => isolated(formats.date('${on ?? ''}'));
+    Json whoAndAt(Object? who, Object? at) => {
+      'who': who == null ? strings('legal.frame.byItself') : named(who),
+      'at': isolated(formats.dateTime('${at ?? ''}')),
+    };
     final waiting = _waiting;
     final open = [
       for (final link in rowsOf(room['links']))
@@ -141,14 +149,15 @@ class _Room {
     ].length;
 
     final why = switch (room['state']) {
-      'ended' => t('lead.ended', {'who': byAndAt(context, room['ended_by'], room['ended_at'])}),
+      'ended' => t('endedBy', whoAndAt(room['ended_by'], room['ended_at'])),
       'over' => t('lead.over', {'date': day(room['until'])}),
       'not_begun' => t('lead.notBegun', {'date': day(room['from'])}),
-      'open' when open == 0 => t('lead.openToNobody', {'date': day(room['until'])}),
+      'open' when open == 0 => t('lead.noLink', {'date': day(room['until'])}),
       'open' => strings.plural('legal.room.lead.open', open, {'date': day(room['until'])}),
-      _ when waiting != null => t('lead.waiting', {
-        'who': byAndAt(context, waiting['asked_by'], waiting['asked_at']),
-      }),
+      _ when waiting != null => t(
+        'lead.waiting',
+        whoAndAt(waiting['asked_by'], waiting['asked_at']),
+      ),
       _ => t(rowsOf(room['documents']).isEmpty ? 'lead.empty' : 'lead.ready'),
     };
 
@@ -275,7 +284,7 @@ class _Room {
           style: theme.textTheme.bodySmall,
         ),
         ActRow([
-          RecordAct(t('open'), () async {
+          RecordAct(strings('legal.tower.paper'), () async {
             await openPage<void>(
               context,
               DocumentScreen(desk: desk, id: idOf(paper['document_id'])),
@@ -327,6 +336,12 @@ class _Room {
     final theme = Theme.of(context);
     String t(String key, [Json? args]) => strings('legal.room.link.$key', args);
     String at(Object? moment) => isolated(formats.dateTime('${moment ?? ''}'));
+    Json whoAndAt(String what) => {
+      'who': link['${what}_by'] == null
+          ? strings('legal.frame.byItself')
+          : named(link['${what}_by']),
+      'at': at(link['${what}_at']),
+    };
 
     return PanelRow(
       children: [
@@ -337,7 +352,7 @@ class _Room {
         ),
         ProseText(
           link['state'] == 'revoked'
-              ? t('revoked', {'who': byAndAt(context, link['revoked_by'], link['revoked_at'])})
+              ? t('revoked', whoAndAt('revoked'))
               : t('untilAt', {'at': at(link['expires_at'])}),
         ),
         ProseText(
@@ -348,10 +363,7 @@ class _Room {
                   'last': at(link['last_opened_at']),
                 }),
         ),
-        ProseText(
-          t('issued', {'who': byAndAt(context, link['issued_by'], link['issued_at'])}),
-          style: theme.textTheme.bodySmall,
-        ),
+        ProseText(t('issued', whoAndAt('issued')), style: theme.textTheme.bodySmall),
         if (link['state'] == 'standing')
           ActRow([
             RecordAct.asking(
@@ -373,18 +385,26 @@ class _Room {
 
     return LogTile(
       row,
-      who: through == null ? null : strings('legal.room.log.through', {'who': named(through)}),
-      more: [
-        if (paper != null)
-          together(strings, [
-            isolated(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
-            if (paper['version'] case final version?)
-              strings('legal.shared.version', {'v': isolated('$version')}),
-          ]),
-        nameOf(strings, row['why']),
-      ],
+      who: row['by'] != null
+          ? null
+          : through == null
+          ? strings('legal.room.log.nobody')
+          : strings('legal.room.log.through', {'who': named(through)}),
+      more: [if (paper != null) _paperName(strings, paper), nameOf(strings, row['why'])],
     );
   }
+}
+
+/// A paper by its name and the version of it that is meant.
+String _paperName(Strings strings, Json paper) {
+  final title = isolated(titleOf(strings, paper) ?? strings('legal.document.nameWithheld'));
+
+  return paper['version'] == null
+      ? title
+      : strings('legal.room.proof.version', {
+          'title': title,
+          'version': isolated('${paper['version']}'),
+        });
 }
 
 /// Whether the papers on record are still those that were put in, and what a file somebody brings
@@ -456,7 +476,7 @@ class _ProofState extends State<_Proof> with Acts {
           maxLines: 3,
           decoration: InputDecoration(
             labelText: t('digest'),
-            helperText: t('how'),
+            helperText: t('digestHint'),
             helperMaxLines: 4,
             errorText: _wrong ? t('notADigest') : null,
             errorMaxLines: 3,
@@ -479,13 +499,7 @@ class _ProofState extends State<_Proof> with Acts {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProseText(
-          together(strings, [
-            isolated(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
-            strings('legal.shared.version', {'v': isolated('${paper['version'] ?? ''}')}),
-          ]),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        ProseText(_paperName(strings, paper), style: Theme.of(context).textTheme.titleMedium),
         SaidText((
           text: saidIn(strings, says) ?? '',
           tone: switch (says['key']) {
@@ -502,21 +516,23 @@ class _ProofState extends State<_Proof> with Acts {
 
   Widget _said(BuildContext context, Strings strings, Json answer) {
     final says = mapOf(answer['says']);
-    final paper = mapOrNull(answer['document']);
+    String t(String key) => strings('legal.room.proof.$key');
 
-    return NoteBox(
-      tone: says['key'] == 'unknown' ? Urgency.warning : Urgency.info,
-      title: saidIn(strings, says),
-      lines: [
-        if (paper != null)
-          together(strings, [
-            isolated(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
-            if (paper['version'] case final version?)
-              strings('legal.shared.version', {'v': isolated('$version')}),
-          ]),
-        if (answer['through'] case final who?)
-          strings('legal.room.log.through', {'who': named(who)}),
-        if (answer['at'] case final at?) isolated(formatsOf(context).dateTime('$at')),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        NoteBox(
+          tone: says['key'] == 'unknown' ? Urgency.warning : Urgency.info,
+          lines: [?saidIn(strings, says)],
+        ),
+        if (answer['through'] case final who?) Fact(t('through'), isolated('$who')),
+        if (answer['at'] case final at?) ...[
+          Fact(t('at'), isolated(formatsOf(context).dateTime('$at'))),
+          Fact(t('how'), t(answer['taken_away'] == true ? 'saved' : 'read')),
+        ],
+        if (mapOrNull(answer['document']) case final paper?)
+          Fact(t('paper'), _paperName(strings, paper)),
       ],
     );
   }

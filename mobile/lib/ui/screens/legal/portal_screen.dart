@@ -27,11 +27,41 @@ import 'paper_pieces.dart';
 import 'portal_acts.dart';
 import 'searched_list.dart' show PagedRows;
 
+/// An adviser turns to another business that engaged them. Nothing that was chosen or read for the
+/// one carries over to the next.
+void workUnder(AuthController auth, FiltersController filters, int entity) {
+  final reader = auth.user;
+  if (reader == null || !reader.fromOutside || reader.engagedBy == entity) return;
+
+  filters.legal.reset();
+  auth.workFor(entity);
+}
+
 class PortalScreen extends StatefulWidget {
   const PortalScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// What an address of the web's opens here: one of the lists, one question, or the start.
+  static Widget pageAt(
+    String address, {
+    required AuthController auth,
+    required FiltersController filters,
+  }) {
+    final desk = Desk(
+      auth: auth,
+      filters: filters,
+      entity: mapOf(auth.user?.engagement?['entity']),
+    );
+    final question = RegExp(r'^/legal/portal/reviews/(\d+)$').firstMatch(address)?[1];
+
+    return switch (PortalPart.at(address)) {
+      final part? => PortalPartScreen(desk: desk, part: part),
+      _ when question != null => ReviewScreen(desk: desk, id: int.parse(question)),
+      _ => PortalScreen(auth: auth, filters: filters),
+    };
+  }
 
   @override
   State<PortalScreen> createState() => _PortalScreenState();
@@ -68,7 +98,7 @@ class _PortalScreenState extends State<PortalScreen> {
   Future<void> _choose(Strings strings) async {
     final chosen = await showChoiceSheet<int>(
       context,
-      title: strings('legal.portal.worksFor'),
+      title: strings('legal.portal.which'),
       value: _reader?.engagedBy,
       choices: [
         for (final row in _reader?.engagements ?? const <Json>[])
@@ -82,11 +112,7 @@ class _PortalScreenState extends State<PortalScreen> {
           ),
       ],
     );
-    if (chosen == null || chosen == _reader?.engagedBy) return;
-
-    // Nothing that was chosen or read for the one business carries over to the next.
-    widget.filters.legal.reset();
-    widget.auth.workFor(chosen);
+    if (chosen != null) workUnder(widget.auth, widget.filters, chosen);
   }
 
   @override
@@ -106,7 +132,7 @@ class _PortalScreenState extends State<PortalScreen> {
                 Card(
                   clipBehavior: Clip.antiAlias,
                   child: ChoiceCell(
-                    label: strings('legal.portal.worksFor'),
+                    label: strings('legal.portal.which'),
                     value: isolated(nameOf(strings, _engagement['entity']) ?? ''),
                     onTap: () => _choose(strings),
                   ),
@@ -152,7 +178,11 @@ class _Start extends StatelessWidget {
     if (engagement.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(state: LoadState.empty, title: t('none'), body: t('noneBody')),
+        child: StateBlock(
+          state: LoadState.empty,
+          title: t('nothingYet'),
+          body: t('nothingYetBody'),
+        ),
       );
     }
 
@@ -205,9 +235,9 @@ class _Start extends StatelessWidget {
         count: reviews.length,
         most: 4,
         builder: (context, shown, more) => RowsCard(
-          title: t('waiting.title'),
+          title: t('lead.label'),
           note: reviews.isEmpty ? null : saidIn(strings, mapOf(start['meta'])['verdicts']),
-          empty: t('waiting.none'),
+          empty: t('lead.nothing'),
           rows: [
             for (final row in reviews.take(shown))
               ReviewTile(
@@ -222,10 +252,10 @@ class _Start extends StatelessWidget {
         count: live.length,
         most: 4,
         builder: (context, shown, more) => RowsCard(
-          title: t('asked.title'),
-          note: live.isEmpty ? t('asked.none') : null,
+          title: t('requests.title'),
+          note: live.isEmpty ? t('requests.noneOpen') : null,
           action: (
-            t('request.new'),
+            t('ask.title'),
             () async {
               final done = await showSheet<Object>(context, askForSheet(context, desk));
               if (done != null && context.mounted) await SectionedPage.refresh(context);
@@ -270,11 +300,11 @@ class _Start extends StatelessWidget {
             ),
         ],
       ),
-      TermsPanel(start, choices: mapOf(mapOf(start['meta'])['choices'])),
+      TermsPanel(start, choices: mapOf(mapOf(start['meta'])['choices']), forTheAdviser: true),
       if (contacts.isNotEmpty)
         Panel(
-          title: t('contacts.title'),
-          note: t('contacts.body'),
+          title: t('contacts'),
+          note: t('contactsNote'),
           rows: [
             PanelRow(
               children: [for (final one in contacts) ProseText(isolated('${one['name'] ?? ''}'))],
@@ -327,9 +357,9 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
   /// What can be added to the list, once it is there: how a note may be marked and which files are
   /// taken arrive with it.
   (String, Widget Function(Json meta))? get _add => switch (_part) {
-    PortalPart.requests => ('legal.portal.request.new', (_) => askForSheet(context, _desk)),
-    PortalPart.notes => ('legal.adviser.note.add', (meta) => ownNoteSheet(context, _desk, meta)),
-    PortalPart.papers => ('legal.portal.paper.bring', (meta) => bringSheet(context, _desk, meta)),
+    PortalPart.requests => ('legal.portal.ask.title', (_) => askForSheet(context, _desk)),
+    PortalPart.notes => ('legal.adviser.note.write', (meta) => ownNoteSheet(context, _desk, meta)),
+    PortalPart.papers => ('legal.portal.papers.bring', (meta) => bringSheet(context, _desk, meta)),
     PortalPart.reviews || PortalPart.log => null,
   };
 
@@ -388,14 +418,17 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: StateBlock(
           state: LoadState.empty,
-          body: strings('legal.portal.empty.${_part.name}'),
+          body: strings(switch (_part) {
+            PortalPart.notes => 'legal.adviser.note.none',
+            _ => 'legal.portal.${_part.name}.none',
+          }),
         ),
       );
     }
 
     final note = switch (_part) {
       PortalPart.reviews => saidIn(strings, mapOf(read['meta'])['verdicts']),
-      PortalPart.notes => strings('legal.adviser.note.about'),
+      PortalPart.notes => strings('legal.adviser.notesBody'),
       _ => null,
     };
 
@@ -440,7 +473,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: ProseText(
-              strings('legal.portal.sameLog'),
+              strings('legal.portal.log'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
@@ -504,18 +537,20 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
       title: isolated(titleOf(strings, row) ?? strings('legal.document.nameWithheld')),
       lines: [
         labelOf(strings, row['classification_label'], ''),
-        strings('legal.portal.paper.${row['brought_by_you'] == true ? 'yours' : 'given'}', {
-          'at': isolated(formatsOf(context).dateTime('${row['at'] ?? ''}')),
+        strings('legal.portal.papers.${row['brought_by_you'] == true ? 'brought' : 'given'}', {
+          'date': isolated(formatsOf(context).date('${row['at'] ?? ''}')),
         }),
-        if (row['has_file'] == true && row['may_download'] != true && !readable)
-          strings('legal.portal.paper.readOnly'),
+        if (row['has_file'] != true)
+          strings('legal.portal.papers.noFile')
+        else if (row['may_download'] != true)
+          strings('legal.portal.papers.noCopies'),
       ],
       onTap: readable ? () => _open(DocumentScreen(desk: _desk, id: id)) : null,
       children: [
         if (row['may_download'] == true)
           ActRow([
             RecordAct(
-              strings('legal.portal.paper.take'),
+              strings('legal.portal.papers.take'),
               () => shareFile(context, _desk, portalOf(_desk).paperFile(id)),
               quiet: true,
             ),

@@ -31,9 +31,9 @@ String licenceLine(BuildContext context, Json licence) {
 
   return together(strings, [
     isolated(inLanguage(strings, licence['body'], licence['body_ar']) ?? ''),
-    strings('legal.adviser.licence.numbered', {'number': isolated('${licence['number'] ?? ''}')}),
+    strings('legal.adviser.licence.number', {'number': isolated('${licence['number'] ?? ''}')}),
     if (licence['valid_until'] case final until?)
-      strings('legal.portal.sign.until', {'on': isolated(formatsOf(context).date('$until'))}),
+      strings('legal.portal.sign.until', {'date': isolated(formatsOf(context).date('$until'))}),
   ]);
 }
 
@@ -50,26 +50,28 @@ Json _about(Json review, Json answers) => {
 /// An opinion about a record, which signs nothing.
 Widget verdictSheet(BuildContext page, Desk desk, Json review) {
   final strings = Strings.of(page);
-  String t(String key) => strings('legal.portal.verdict.$key');
+  String t(String key) => strings('legal.portal.review.$key');
   final signed = review['needs_a_signature'] == true;
 
   return FormSheet(
-    title: t('title'),
+    title: t('yourAnswer'),
     body: isolated(subjectName(strings, review['subject'])),
-    action: t('act'),
+    action: t('send'),
     asks: (answers) => [
       FormAsk.choice(
         'verdict',
-        t('which'),
+        t('verdicts'),
         [
-          for (final one in ['reviewed', 'queried', if (!signed) 'accepted']) (one, t(one), null),
+          for (final one in ['reviewed', 'queried', if (!signed) 'accepted'])
+            (one, t('verdict.$one'), t('means.$one')),
         ],
-        hint: signed ? t('signedOtherwise') : null,
+        hint: signed ? t('signedApart') : null,
         required: true,
       ),
       FormAsk.words(
         'remarks',
-        t(answers['verdict'] == 'queried' ? 'ask' : 'remarks'),
+        t('remarks'),
+        hint: t(answers['verdict'] == 'queried' ? 'sayWhat' : 'remarksHint'),
         lines: 4,
         required: answers['verdict'] == 'queried',
       ),
@@ -79,6 +81,7 @@ Widget verdictSheet(BuildContext page, Desk desk, Json review) {
         'verdict': answers['verdict'],
         ..._about(review, answers),
       });
+      if (page.mounted) sayDone(page, t('said'));
 
       return true;
     },
@@ -90,29 +93,30 @@ Widget signSheet(BuildContext page, Desk desk, Json review) {
   final strings = Strings.of(page);
   final kind = '${mapOf(review['subject'])['kind']}';
   final licence = mapOrNull(mapOf(review['meta'])['signs_as']);
-  String t(String key) => strings('legal.portal.sign.$key');
+  String t(String key) => strings('legal.portal.review.$key');
 
   return FormSheet(
-    title: t(kind),
-    body: t('means.$kind'),
-    action: t('act.$kind'),
+    title: t('sign.$kind'),
+    body: '${t('means.signed')} ${t('signNote')}',
+    action: t('signIt'),
     head: [
       NoteBox(
         title: isolated(subjectName(strings, review['subject'])),
         lines: [
           subjectLine(page, review['subject']),
           if (licence != null)
-            strings('legal.portal.sign.as', {'licence': licenceLine(page, licence)}),
+            strings('legal.adviser.signedAs', {'as': licenceLine(page, licence)}),
         ],
       ),
     ],
-    asks: (_) => [FormAsk.words('remarks', strings('legal.portal.verdict.remarks'), lines: 4)],
+    asks: (_) => [FormAsk.words('remarks', t('remarks'), hint: t('remarksHint'), lines: 4)],
     send: (answers) async {
       await portalOf(desk).answer(
         idOf(review['id']),
         kind == 'report' ? 'report-approval' : 'rule-signature',
         _about(review, answers),
       );
+      if (page.mounted) sayDone(page, t('said'));
 
       return true;
     },
@@ -123,15 +127,13 @@ Widget signSheet(BuildContext page, Desk desk, Json review) {
 /// record it came up over.
 Widget askForSheet(BuildContext page, Desk desk, {Json? about}) {
   final strings = Strings.of(page);
-  String t(String key, [Json? args]) => strings('legal.portal.request.$key', args);
+  String t(String key, [Json? args]) => strings('legal.portal.ask.$key', args);
 
   return ReadySheet<Json>(
     load: portalOf(desk).show,
     builder: (context, start) => AskSheet(
       title: t('title'),
-      body: about == null
-          ? t('body')
-          : t('bodyAbout', {'record': named(subjectName(strings, about))}),
+      body: about == null ? t('body') : t('about', {'what': named(subjectName(strings, about))}),
       action: t('act'),
       asks: (_) => [
         FormAsk.choice(
@@ -145,8 +147,8 @@ Widget askForSheet(BuildContext page, Desk desk, {Json? about}) {
         FormAsk.day('needed_on', t('neededOn'), from: dayIn(today()), to: dayIn(start['until'])),
         pickAsk(
           'asked_of',
-          t('whom'),
-          hint: t('whomHint'),
+          t('of'),
+          hint: t('ofHint'),
           choices: [
             for (final one in rowsOf(start['contacts']))
               ('${one['id']}', isolated('${one['name']}'), null),
@@ -158,6 +160,7 @@ Widget askForSheet(BuildContext page, Desk desk, {Json? about}) {
           ...body,
           if (about != null) ...{'subject_kind': about['kind'], 'subject_id': about['id']},
         });
+        if (page.mounted) sayDone(page, t('said'));
 
         return true;
       },
@@ -177,23 +180,24 @@ Widget ownNoteSheet(BuildContext page, Desk desk, Json meta) => noteSheet(
 Widget bringSheet(BuildContext page, Desk desk, Json meta) {
   final strings = Strings.of(page);
   final largest = (meta['max_bytes'] as num?)?.toInt();
-  String t(String key) => strings('legal.portal.paper.$key');
+  final formats = formatsOf(page);
+  String t(String key, [Json? args]) => strings('legal.portal.papers.$key', args);
 
   return FormSheet(
     title: t('bring'),
-    body: t('bringBody'),
-    action: t('bringAct'),
+    body: t('bringBody', {'size': isolated(formats.fileSize(largest))}),
+    action: t('bring'),
     doing: strings('legal.document.upload.saving'),
     asks: (_) => [
       FormAsk.file(
         'file',
         strings('legal.document.upload.file'),
         [for (final kind in listOf(meta['accepted_extensions'])) '$kind'],
-        hint: largest == null
-            ? null
-            : strings('legal.document.upload.hint', {'size': largest ~/ (1024 * 1024)}),
+        hint: formats.list([
+          for (final kind in listOf(meta['accepted_extensions'])) '$kind'.toUpperCase(),
+        ]),
       ),
-      FormAsk.words('title', t('title'), hint: t('titleHint')),
+      FormAsk.words('title', t('name'), hint: t('nameHint')),
     ],
     wrong: (name, answers) => switch ((name, answers['file'])) {
       ('file', null) => strings('legal.document.upload.none'),
@@ -205,7 +209,7 @@ Widget bringSheet(BuildContext page, Desk desk, Json meta) {
     send: (answers) async {
       final again = await portalOf(desk)
           .bring(answers['file'] as ChosenFile, {'title': answers['title']});
-      if (page.mounted) sayDone(page, t(again ? 'again' : 'brought'));
+      if (page.mounted) sayDone(page, t(again ? 'again' : 'said'));
 
       return true;
     },

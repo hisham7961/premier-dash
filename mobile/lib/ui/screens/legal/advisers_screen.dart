@@ -50,7 +50,7 @@ class _AdvisersScreenState extends State<AdvisersScreen> {
       floatingAction: FloatingActionButton.extended(
         onPressed: () => _people.currentState?.engage(),
         icon: const Icon(Icons.add_rounded),
-        label: Text(strings('legal.adviser.engage.open')),
+        label: Text(strings('legal.adviser.engage.title')),
       ),
       regions: (context, subject) {
         final desk = Desk(auth: widget.auth, filters: widget.filters, entity: subject.entity);
@@ -104,15 +104,14 @@ class _PeopleState extends State<_People> {
   }
 
   Future<void> _invite() async {
-    final choices = mapOf(mapOf(widget.advisers['meta'])['choices']);
-    final made = await inviteAdviser(context, _desk.auth, choices);
+    final made = await inviteAdviser(context, _desk.auth, mapOf(widget.advisers['meta']));
     if (made != null && mounted) await SectionedPage.refresh(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key, [Json? args]) => strings('legal.adviser.$key', args);
+    String t(String key) => strings('legal.adviser.$key');
 
     final rows = rowsOf(widget.engagements['data']);
     final now = [
@@ -131,30 +130,30 @@ class _PeopleState extends State<_People> {
       spacing: 14,
       children: [
         RowsCard(
-          title: t('now.title', {'entity': named(_desk.entityName(strings))}),
+          title: t('engagedNow'),
           rows: [for (final row in now) _engagement(row)],
-          empty: t('now.none'),
+          empty: t('nobodyEngaged'),
         ),
         if (asked.isNotEmpty)
           RowsCard(
-            title: t('waiting.title'),
-            note: t('waiting.body'),
+            title: t('waitsForApproval'),
+            note: t('waitsForApprovalBody'),
             rows: [for (final row in asked) _asked(row)],
           ),
         if (over.isNotEmpty)
           FoldedRows(
-            title: strings.plural('legal.adviser.over', over.length),
+            title: strings.plural('legal.adviser.overCount', over.length),
             rows: [for (final row in over) _engagement(row)],
           ),
         FirstFew(
           count: people.length,
           most: 8,
           builder: (context, shown, more) => RowsCard(
-            title: t('everybody.title'),
-            note: t('everybody.body'),
-            action: (t('invite.act'), _invite),
+            title: t('everybody'),
+            note: t('everybodyNote'),
+            action: (t('invite.title'), _invite),
             rows: [for (final one in people.take(shown)) _person(one)],
-            empty: t('everybody.none'),
+            empty: t('none'),
             foot: more,
           ),
         ),
@@ -175,12 +174,12 @@ class _PeopleState extends State<_People> {
       chips: [
         stateOf(strings, row, engagementSignals),
         if (requests > 0)
-          StateChip(strings.plural('legal.adviser.now.requests', requests), Signal.warning),
+          StateChip(strings.plural('legal.adviser.waitsForUs', requests), Signal.warning),
       ],
       lines: [
         together(strings, [nameOf(strings, row['discipline_label']), daysOf(context, row)]),
         isolated('${row['purpose'] ?? ''}'),
-        if (reviews > 0) strings.plural('legal.adviser.now.reviews', reviews),
+        if (reviews > 0) strings.plural('legal.adviser.waitsForThem', reviews),
       ],
       onTap: () => _open(EngagementScreen(desk: _desk, id: idOf(row['id']))),
     );
@@ -202,8 +201,9 @@ class _PeopleState extends State<_People> {
           daysOf(context, row),
         ]),
         isolated('${row['purpose'] ?? ''}'),
-        strings('legal.adviser.waiting.askedBy', {
-          'who': byAndAt(context, row['asked_by'], row['asked_at']),
+        strings('legal.adviser.askedBy', {
+          'who': named(row['asked_by']),
+          'date': isolated(formatsOf(context).date('${row['asked_at'] ?? ''}')),
         }),
       ],
       onTap: () => _open(
@@ -225,15 +225,15 @@ class _PeopleState extends State<_People> {
       quiet: one['active'] != true,
       chips: [
         if (one['active'] != true)
-          StateChip(strings('legal.adviser.shut'), Signal.none)
+          StateChip(strings('legal.adviser.blocked'), Signal.none)
         else if (one['invitation'] case final Map<dynamic, dynamic> invitation)
           stateOf(strings, invitation.cast(), invitationSignals),
       ],
       lines: [
         nameOf(strings, one['role']),
         engaged == 0
-            ? strings('legal.adviser.everybody.notEngaged')
-            : strings.plural('legal.adviser.everybody.engaged', engaged),
+            ? strings('legal.adviser.notEngaged')
+            : strings.plural('legal.adviser.engagements', engaged),
       ],
       onTap: () =>
           _open(AdviserScreen(auth: _desk.auth, filters: _desk.filters, id: idOf(one['id']))),

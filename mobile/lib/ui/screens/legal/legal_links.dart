@@ -12,6 +12,7 @@ import '../../../state/app_state.dart';
 import 'legal_modules.dart';
 import 'legal_records.dart';
 import 'of_entity.dart';
+import 'portal_screen.dart';
 
 /// Opens the page a link names, on the entity it names, and is done when the reader has come back
 /// from it. Null where this phone has no such page or the reader may not open it, so the caller can
@@ -27,25 +28,40 @@ Future<void> Function()? legalLink(
   if (address == null || address.hasScheme) return null;
   if (!'${address.path}/'.startsWith('/legal/')) return null;
 
+  // A company's own page and an engagement with it are at its number, and every other page says
+  // whose it opens on.
+  final entity = int.tryParse(
+    address.queryParameters['entity'] ??
+        RegExp(r'^/legal/(?:entities/(\d+)|advisors/(\d+)/engagements/)')
+            .firstMatch(address.path)
+            ?.groups([1, 2])
+            .nonNulls
+            .firstOrNull ??
+        '',
+  );
+  if (address.path == '/legal/portal' || address.path.startsWith('/legal/portal/')) {
+    return _ownPage(context, address, entity, auth, filters);
+  }
+
   // A record is open to whoever may open the page it is listed on, and opens that page where this
   // phone has none of its own for it.
   final record = legalRecord(address, auth, filters);
   final module = LegalModule.at(address.path) ?? otherwise;
   if (module == null) return null;
-  if (!module.permissions.every((permission) => auth.user?.can(permission) ?? false)) return null;
 
-  // A company's own page is at its number, and every other page says whose it opens on.
-  final entity = int.tryParse(
-    address.queryParameters['entity'] ??
-        RegExp(r'^/legal/entities/(\d+)').firstMatch(address.path)?[1] ??
-        '',
-  );
+  // What one business opened to an adviser from outside says nothing about what the next one did.
+  final reader = entity == null ? auth.user : auth.user?.under(entity);
+  if (reader == null || !module.opensTo(reader.can, reader.engagedFor)) return null;
+
   final books = int.tryParse(address.queryParameters['company'] ?? '');
   final place = int.tryParse(address.queryParameters['jurisdiction_id'] ?? '');
 
   return () {
     // Before the page is built, so that it never opens on another entity or other books first.
-    if (entity != null) filters.legal.chooseEntity(entity);
+    if (entity != null) {
+      workUnder(auth, filters, entity);
+      filters.legal.chooseEntity(entity);
+    }
     if (books != null) {
       entity == null ? filters.legal.openBooks(books) : filters.legal.chooseBooks(books);
     }
@@ -68,6 +84,28 @@ Future<void> Function()? legalLink(
                 title: Strings.of(context)('legal.modules.${module.name}'),
                 page: (_) => page,
               ),
+      ),
+    );
+  };
+}
+
+/// A page that is an adviser's own: where they start, one of their lists, or one question put to
+/// them. Null for whoever works here, who reads the same things on the engagement.
+Future<void> Function()? _ownPage(
+  BuildContext context,
+  Uri address,
+  int? entity,
+  AuthController auth,
+  FiltersController filters,
+) {
+  if (!(auth.user?.fromOutside ?? false)) return null;
+
+  return () {
+    if (entity != null) workUnder(auth, filters, entity);
+
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PortalScreen.pageAt(address.path, auth: auth, filters: filters),
       ),
     );
   };

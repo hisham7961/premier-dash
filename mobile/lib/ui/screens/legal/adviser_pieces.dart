@@ -53,17 +53,12 @@ List<String> namesAmong(Strings strings, Object? choices, Object? keys) => [
 ];
 
 const engagementSignals = {'standing': Signal.positive, 'not_begun': Signal.info};
-const invitationSignals = {
-  'open': Signal.info,
-  'accepted': Signal.positive,
-  'expired': Signal.warning,
-};
-const licenceSignals = {
-  'current': Signal.positive,
-  'not_begun': Signal.info,
-  'ended': Signal.warning,
-};
-const reviewSignals = {'open': Signal.info, 'answered': Signal.positive};
+const invitationSignals = {'open': Signal.info, 'expired': Signal.warning};
+
+/// A licence was shown to somebody here and confirmed by nobody, so none of them is an all-clear.
+const licenceSignals = {'not_begun': Signal.info, 'ended': Signal.warning};
+const reviewSignals = {'open': Signal.info};
+const verdictSignals = {'queried': Signal.warning, 'accepted': Signal.positive};
 const roomSignals = {'preparing': Signal.info, 'not_begun': Signal.info, 'open': Signal.positive};
 const linkSignals = {'standing': Signal.positive};
 
@@ -75,7 +70,7 @@ StateChip stateOf(Strings strings, Json row, Map<String, Signal> signals) =>
 String daysOf(BuildContext context, Json row) {
   final formats = formatsOf(context);
 
-  return Strings.of(context)('legal.adviser.days', {
+  return Strings.of(context)('legal.adviser.between', {
     'from': isolated(formats.date('${row['from'] ?? ''}')),
     'until': isolated(formats.date('${row['until'] ?? ''}')),
   });
@@ -89,45 +84,49 @@ String byAndAt(BuildContext context, Object? by, Object? at) => together(Strings
 
 // ─── An engagement ───
 
-/// What somebody is engaged for, what that opens to them and what stays shut. [choices] are the
-/// server's lists, for the names; the adviser's own page is given them with the terms.
+/// What an engagement opens, beside what it leaves closed. Both are said: a list of what is open
+/// says nothing about the rest. [choices] are the server's lists, for the names.
 class TermsPanel extends StatelessWidget {
-  const TermsPanel(this.terms, {super.key, required this.choices});
+  const TermsPanel(this.terms, {super.key, required this.choices, this.forTheAdviser = false});
 
   final Json terms;
   final Json choices;
+  final bool forTheAdviser;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    String t(String key) => strings('legal.adviser.terms.$key');
+    String t(String key) => strings('legal.adviser.$key');
 
-    final areas = namesAmong(strings, choices['areas'], terms['areas']);
-    final open = namesAmong(strings, choices['categories'], terms['opens']);
-    final shut = [
-      for (final (_, name, _) in offered(
-        strings,
-        choices['categories'],
-        only: (key) => !listOf(terms['opens']).contains(key),
-      ))
-        name,
+    List<String> parts({required bool opened}) => [
+      for (final (list, given) in [('areas', 'areas'), ('categories', 'opens')])
+        for (final (_, name, _) in offered(
+          strings,
+          choices[list],
+          only: (key) => listOf(terms[given]).contains(key) == opened,
+        ))
+          name,
+      if ((terms['copies'] == true) == opened) t('copies'),
     ];
+    final closed = parts(opened: false);
 
     return Panel(
-      title: t('title'),
+      title: strings(forTheAdviser ? 'legal.portal.scope' : 'legal.adviser.scope'),
       rows: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Fact(t('field'), nameOf(strings, terms['discipline_label']) ?? ''),
-              Fact(t('days'), daysOf(context, terms)),
-              Fact(t('parts'), formats.list(areas)),
-              if (open.isNotEmpty) Fact(t('alsoOpen'), formats.list(open)),
-              if (shut.isNotEmpty) Fact(t('shut'), formats.list(shut), quiet: true),
-              Fact(t('copies'), t(terms['copies'] == true ? 'mayTake' : 'mayOnlyRead')),
+              Fact(t('engage.field'), nameOf(strings, terms['discipline_label']) ?? ''),
+              Fact(t('daysOf'), daysOf(context, terms)),
+              Fact(t('opens'), formats.list(parts(opened: true))),
+              Fact(
+                t('staysClosed'),
+                closed.isEmpty ? t('nothingClosed') : formats.list(closed),
+                quiet: true,
+              ),
             ],
           ),
         ),
@@ -148,25 +147,49 @@ class EngagementStanding extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    String t(String key, [Json? args]) => strings('legal.adviser.standing.$key', args);
-    final by = terms['ended_by'];
+    final (from, until, at) = (
+      isolated(formats.date('${terms['from'] ?? ''}')),
+      isolated(formats.date('${terms['until'] ?? ''}')),
+      '${terms['ended_at'] ?? ''}',
+    );
+    if (terms['state'] == 'standing') return const SizedBox.shrink();
+
+    if (forTheAdviser) {
+      String t(String key, String date) => strings('legal.portal.closed.$key', {'date': date});
+
+      return NoteBox(
+        tone: Urgency.info,
+        title: strings('legal.portal.closed.title'),
+        lines: switch (terms['state']) {
+          'not_begun' => [t('notBegun', from)],
+          'revoked' => [
+            t('revoked', isolated(formats.dateTime(at))),
+            strings('legal.portal.closed.kept'),
+          ],
+          _ => [t('ended', until), strings('legal.portal.closed.kept')],
+        },
+      );
+    }
 
     return switch (terms['state']) {
-      'standing' => const SizedBox.shrink(),
       'not_begun' => NoteBox(
         tone: Urgency.info,
-        title: t('notBegun', {'on': isolated(formats.date('${terms['from'] ?? ''}'))}),
-        lines: [t(forTheAdviser ? 'opensThen' : 'opensToThemThen')],
-      ),
-      final over => NoteBox(
-        tone: forTheAdviser ? Urgency.warning : null,
-        title: over == 'revoked'
-            ? t('endedEarly', {'at': isolated(formats.dateTime('${terms['ended_at'] ?? ''}'))})
-            : t('over', {'on': isolated(formats.date('${terms['until'] ?? ''}'))}),
         lines: [
-          t(forTheAdviser ? 'opensNoLonger' : 'opensToThemNoLonger'),
-          if (by != null) t('endedBy', {'by': named(by)}),
-          if (terms['ended_because'] case final why?) isolated('$why'),
+          strings('legal.adviser.lead.notBegun', {'date': from}),
+        ],
+      ),
+      'revoked' => NoteBox(
+        title: strings('legal.adviser.endedBy', {
+          'who': terms['ended_by'] == null
+              ? strings('legal.frame.byItself')
+              : named(terms['ended_by']),
+          'at': isolated(formats.dateTime(at)),
+        }),
+        lines: [if (terms['ended_because'] case final why?) isolated('$why')],
+      ),
+      _ => NoteBox(
+        lines: [
+          strings('legal.adviser.ranOut', {'date': until}),
         ],
       ),
     };
@@ -175,13 +198,13 @@ class EngagementStanding extends StatelessWidget {
 
 // ─── What was asked and what was answered ───
 
-/// What a question is about, by the name it goes by. One that is gone keeps the name of its kind.
+/// What a question is about, by the name it goes by. One that is gone keeps no name of its own.
 String subjectName(Strings strings, Object? subject) {
   final about = mapOf(subject);
+  final kind = nameOf(strings, about['kind_label']) ?? strings('legal.shared.notRecorded');
 
   return inLanguage(strings, about['title'], about['title_ar']) ??
-      nameOf(strings, about['kind_label']) ??
-      strings('legal.shared.notRecorded');
+      (about['gone'] == true ? strings('legal.adviser.gone', {'kind': kind}) : kind);
 }
 
 /// Its kind, its time and its version, on one line.
@@ -200,11 +223,18 @@ String subjectLine(BuildContext context, Object? subject) {
           ? strings('legal.shared.starting', {'on': from})
           : daysOf(context, about),
     if (about['version'] case final version?)
-      strings('legal.shared.version', {'v': isolated('$version')}),
-    if (day('due_on') case final due?) strings('legal.adviser.review.dueOn', {'on': due}),
-    if (about['gone'] == true) strings('legal.adviser.review.gone'),
+      strings('legal.adviser.version', {'version': isolated('$version')}),
+    if (day('due_on') case final due?) strings('legal.adviser.due', {'date': due}),
   ]);
 }
+
+/// Who answered and when. Null for what nobody has answered.
+String? answeredBy(BuildContext context, Object? who, Object? at) => at == null
+    ? null
+    : Strings.of(context)('legal.adviser.answeredBy', {
+        'who': named(who),
+        'date': isolated(formatsOf(context).dateTime('$at')),
+      });
 
 /// A question put to an adviser, as a line of a list.
 class ReviewTile extends StatelessWidget {
@@ -226,14 +256,13 @@ class ReviewTile extends StatelessWidget {
       chips: [
         verdict == null
             ? stateOf(strings, review, reviewSignals)
-            : StateChip(verdict, review['verdict'] == 'queried' ? Signal.warning : Signal.positive),
+            : StateChip(verdict, verdictSignals['${review['verdict']}'] ?? Signal.none),
       ],
       lines: [
         subjectLine(context, review['subject']),
         if (review['state'] == 'open' && wanted != null)
-          strings('legal.adviser.review.wantedBy', {'on': isolated(formats.date('$wanted'))}),
-        if (review['answered_at'] case final at?)
-          strings('legal.adviser.review.answeredOn', {'at': isolated(formats.dateTime('$at'))}),
+          strings('legal.adviser.wantedBy', {'date': isolated(formats.date('$wanted'))}),
+        ?answeredBy(context, mapOf(review['adviser'])['name'], review['answered_at']),
       ],
       onTap: onTap,
     );
@@ -266,9 +295,7 @@ class RequestTile extends StatelessWidget {
       lines: [
         nameOf(strings, request['kind_label']),
         if (needed != null && request['state'] == 'open')
-          strings('legal.adviser.request.neededBy', {
-            'on': isolated(formatsOf(context).date('$needed')),
-          }),
+          strings('legal.adviser.neededOn', {'date': isolated(formatsOf(context).date('$needed'))}),
       ],
       onTap: onTap,
     );
@@ -293,11 +320,22 @@ class NoteTile extends StatelessWidget {
     return PanelRow(
       children: [
         ProseText('${note['body'] ?? ''}', style: Theme.of(context).textTheme.bodyLarge),
-        ProseText(byAndAt(context, note['written_by'], note['written_at']), style: small),
+        ProseText(
+          strings(
+            note['by_the_adviser'] == true
+                ? 'legal.adviser.note.byAdviser'
+                : 'legal.adviser.note.by',
+            {
+              'who': named(note['written_by']),
+              'at': isolated(formatsOf(context).dateTime('${note['written_at'] ?? ''}')),
+            },
+          ),
+          style: small,
+        ),
         if (note['privileged'] == true)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: StateChip(strings('legal.adviser.note.privileged'), Signal.info),
+            child: StateChip(strings('legal.document.privileged.chip'), Signal.info),
           ),
         if (acts.isNotEmpty) ActRow(acts, done: done),
       ],
@@ -351,7 +389,7 @@ class LogTile extends StatelessWidget {
         spacing: 2,
         children: [
           ProseText(
-            strings.or('admin.audit.actions.${row['action']}', '${row['action']}'),
+            strings.or('admin.audit.actions.${row['action']}', strings('legal.adviser.log.other')),
             style: theme.textTheme.bodyLarge,
           ),
           for (final line in more.nonNulls)
@@ -370,8 +408,13 @@ class LogTile extends StatelessWidget {
 
 /// A line of an adviser's log: which part of the center it was about, and what they were told where
 /// they were turned away.
-Widget adviserLogTile(Strings strings, Json row) =>
-    LogTile(row, more: [nameOf(strings, row['area_label']), saidIn(strings, row['why_text'])]);
+Widget adviserLogTile(Strings strings, Json row) => LogTile(
+  row,
+  more: [
+    nameOf(strings, row['area_label']),
+    if (row['why'] case final why?) strings.or('legal.adviser.log.why.$why', ''),
+  ],
+);
 
 /// What was done, page after page. It is asked for once somebody opens it.
 class LogPart extends StatelessWidget {
@@ -518,7 +561,7 @@ class _LinkOnceState extends State<LinkOnce> {
             icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 18),
             label: Semantics(
               liveRegion: _copied,
-              child: Text(strings(_copied ? 'legal.link.copied' : 'legal.link.copy')),
+              child: Text(strings(_copied ? 'app.copied' : 'legal.link.copy')),
             ),
           ),
           const SizedBox(height: 4),

@@ -37,16 +37,16 @@ class AdviserScreen extends StatelessWidget {
       words: () async => const {},
       open: (id) => AdviserScreen(auth: auth, filters: filters, id: id),
       notFound: (
-        title: strings('legal.adviser.notHere'),
-        body: strings('legal.adviser.notHereBody'),
+        title: strings('legal.adviser.notFound'),
+        body: strings('legal.adviser.notFoundBody'),
       ),
       regions: (context, adviser, _) => [
         RecordHead(
           title: '${adviser['name'] ?? ''}',
           lines: [
             nameOf(strings, adviser['role']),
-            strings('legal.adviser.signsInAs', {'name': named(adviser['signs_in_as'])}),
-            if (adviser['active'] != true) strings('legal.adviser.shutBody'),
+            strings('legal.adviser.signsInWith', {'name': named(adviser['signs_in_as'])}),
+            if (adviser['active'] != true) strings('legal.adviser.blockedBody'),
           ],
         ),
         if (mapOrNull(adviser['invitation']) case final invitation?)
@@ -79,10 +79,10 @@ class AdviserScreen extends StatelessWidget {
                 'who': byAndAt(context, invitation['invited_by'], invitation['invited_at']),
               }),
             ),
-            if (state == 'open' && invitation['expires_at'] != null)
-              ProseText(t('until', {'at': moment(invitation['expires_at'])})),
             if (invitation['accepted_at'] case final at?)
-              ProseText(t('acceptedAt', {'at': moment(at)})),
+              ProseText(t('acceptedAt', {'at': moment(at)}))
+            else if (const {'open', 'expired', 'withdrawn'}.contains(state))
+              ProseText(t('$state', {'at': moment(invitation['expires_at'])})),
           ],
         ),
       ],
@@ -97,7 +97,7 @@ class AdviserScreen extends StatelessWidget {
               }, primary: state != 'open'),
               if (state == 'open')
                 RecordAct.asking(
-                  t('withdraw'),
+                  t('takeBack'),
                   () => withdrawInvitationSheet(strings, auth, adviser),
                   quiet: true,
                 ),
@@ -109,9 +109,9 @@ class AdviserScreen extends StatelessWidget {
     final strings = Strings.of(context);
 
     return RowsCard(
-      title: strings('legal.adviser.engagements.title'),
-      note: strings('legal.adviser.engagements.body'),
-      empty: strings('legal.adviser.engagements.none'),
+      title: strings('legal.adviser.tabs.engagements'),
+      note: strings('legal.adviser.engagementsNote'),
+      empty: strings('legal.adviser.engagementsNone'),
       rows: [
         for (final row in rowsOf(adviser['engagements']))
           RowTile(
@@ -165,29 +165,32 @@ class AdviserScreen extends StatelessWidget {
               ProseText(
                 together(strings, [
                   nameOf(strings, one['discipline_label']),
-                  t('numbered', {'number': isolated('${one['number'] ?? ''}')}),
+                  t('number', {'number': isolated('${one['number'] ?? ''}')}),
                   nameOf(strings, one['place']),
                 ]),
               ),
               ProseText(
                 one['valid_until'] == null
-                    ? strings('legal.shared.starting', {'on': day(one['valid_from'])})
-                    : strings('legal.adviser.days', {
+                    ? t('noEnd', {'date': day(one['valid_from'])})
+                    : strings('legal.adviser.between', {
                         'from': day(one['valid_from']),
                         'until': day(one['valid_until']),
                       }),
               ),
               ProseText(
-                t('seenBy', {'who': byAndAt(context, one['attested_by'], one['attested_at'])}),
+                t('shown', {
+                  'who': named(one['attested_by']),
+                  'date': day(one['attested_at']),
+                  'what': isolated('${one['attested_on'] ?? ''}'),
+                }),
                 style: small,
               ),
-              if (one['attested_on'] case final what?) QuoteText('$what'),
               if (one['withdrawn_because'] case final why?)
-                ProseText(t('removedBecause', {'why': isolated('$why')}), style: small),
+                ProseText(t('offBecause', {'why': isolated('$why')}), style: small),
               if (one['state'] != 'withdrawn')
                 ActRow([
                   RecordAct.asking(
-                    t('remove'),
+                    t('takeOff'),
                     () => removeLicenceSheet(strings, auth, adviser, one),
                     quiet: true,
                   ),
@@ -197,7 +200,7 @@ class AdviserScreen extends StatelessWidget {
       ],
       foot: ActRow([
         RecordAct.asking(
-          t('add'),
+          t('record'),
           () => licenceSheet(context, auth, adviser, mapOf(meta['choices'])),
         ),
       ]),

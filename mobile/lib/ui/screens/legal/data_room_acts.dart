@@ -68,7 +68,7 @@ Widget roomSheet(BuildContext page, Desk desk, Json meta, {Json? room}) {
       }
     },
     wrong: (name, answers) =>
-        name == 'purpose' && !isAReason(answers['purpose'] as String?) ? t('purposeHint') : null,
+        name == 'purpose' && !isAReason(answers['purpose'] as String?) ? t('purposeLeast') : null,
     send: (answers) {
       final body = {
         for (final MapEntry(key: name, :value) in answers.entries)
@@ -90,7 +90,11 @@ Widget putInSheet(BuildContext page, Desk desk, Json room) {
 
   return AskSheet(
     title: t('putIn'),
-    body: t('putInBody'),
+    body: t('putInBody', {
+      'kinds': formatsOf(
+        page,
+      ).list([for (final kind in listOf(meta['can_be_shared'])) isolated('$kind'.toUpperCase())]),
+    }),
     action: t('putIn'),
     asks: (answers) => [
       asking.paper(desk.entityId, name: 'document_id', label: t('which'), required: true),
@@ -237,6 +241,6 @@ Widget endRoomSheet(Strings strings, Desk desk, Json room) => FormSheet(
   body: strings('legal.room.end.body'),
   action: strings('legal.room.end.title'),
   danger: true,
-  asks: (_) => [FormAsk.words('reason', strings('legal.access.why'), lines: 2, required: true)],
+  asks: (_) => [FormAsk.words('reason', strings('legal.adviser.why'), lines: 2, required: true)],
   send: (answers) => roomsOf(desk).end(idOf(room['id']), '${answers['reason']}'.trim()),
 );

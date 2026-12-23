@@ -71,13 +71,15 @@ class ReviewScreen extends StatelessWidget {
     final strings = Strings.of(context);
 
     return RecordPage<Json>(
-      title: strings(_mine ? 'legal.portal.tabs.reviews' : 'legal.adviser.reviews'),
+      title: strings(_mine ? 'legal.portal.review.one' : 'legal.adviser.review.one'),
       load: _load,
       words: () async => const {},
       open: (id) => ReviewScreen(desk: desk, id: id, engagement: engagement),
       notFound: (
-        title: strings('legal.adviser.review.notHere'),
-        body: strings('legal.adviser.review.notHereBody'),
+        title: strings(_mine ? 'legal.portal.review.notFound' : 'legal.adviser.review.notFound'),
+        body: strings(
+          _mine ? 'legal.portal.review.notFoundBody' : 'legal.adviser.recordNotFoundBody',
+        ),
       ),
       next: (context, review, _) =>
           _mine && review['may_answer'] == true ? _answer(context, review) : null,
@@ -106,12 +108,12 @@ class ReviewScreen extends StatelessWidget {
 
     return maySign(review)
         ? RecordAct.asking(
-            strings('legal.portal.sign.${mapOf(review['subject'])['kind']}'),
+            strings('legal.portal.review.sign.${mapOf(review['subject'])['kind']}'),
             () => signSheet(context, desk, review),
             primary: true,
           )
         : RecordAct.asking(
-            strings('legal.portal.verdict.title'),
+            strings('legal.portal.review.answer'),
             () => verdictSheet(context, desk, review),
             primary: true,
           );
@@ -121,24 +123,37 @@ class ReviewScreen extends StatelessWidget {
   /// something that no longer reads that way.
   Widget? _moved(Strings strings, Json review) {
     final versions = mapOf(review['versions']);
-    final key = switch (review['state']) {
-      'open' when versions['moved_since_asked'] == true => switch (review['needs_a_signature']) {
-        true => _mine ? 'movedCannotSign' : 'movedAskAgain',
-        _ => _mine ? 'movedForYou' : 'movedSinceAsked',
-      },
-      'answered' when versions['moved_since_answered'] == true => 'movedSinceAnswered',
+    final signed = review['needs_a_signature'] == true;
+    final said = switch (review['state']) {
+      'open' when versions['moved_since_asked'] == true =>
+        _mine
+            ? (
+                'legal.portal.review.movedAsked',
+                signed
+                    ? 'legal.portal.review.movedAskedSigned'
+                    : 'legal.portal.review.movedAskedBody',
+              )
+            : ('legal.adviser.movedSinceAsked', signed ? 'legal.adviser.review.askAgain' : null),
+      'answered' when versions['moved_since_answered'] == true =>
+        _mine
+            ? ('legal.portal.review.movedAnswered', 'legal.portal.review.movedAnsweredBody')
+            : ('legal.adviser.movedSinceAnswered', null),
       _ => null,
     };
+    if (said == null) return null;
+    final (title, body) = said;
 
-    return key == null
-        ? null
-        : NoteBox(tone: Urgency.warning, lines: [strings('legal.adviser.review.$key')]);
+    return NoteBox(
+      tone: Urgency.warning,
+      title: strings(title),
+      lines: [if (body != null) strings(body)],
+    );
   }
 
   Widget _asked(BuildContext context, Json review) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    String t(String key, [Json? args]) => strings('legal.adviser.review.$key', args);
+    String t(String key) => strings('legal.adviser.review.$key');
     final about = mapOf(review['subject']);
     final record = _pageOf(desk, about);
     final wanted = review['wanted_by'];
@@ -153,31 +168,37 @@ class ReviewScreen extends StatelessWidget {
             else
               ProseText(t('noQuestion')),
             ProseText(
-              byAndAt(context, review['asked_by'], review['asked_at']),
+              strings(_mine ? 'legal.adviser.askedBy' : 'legal.adviser.askedOf', {
+                'who': named(review['asked_by']),
+                'date': isolated(formats.date('${review['asked_at'] ?? ''}')),
+                'of': named(mapOf(review['adviser'])['name']),
+              }),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (!_mine) ProseText(t('askedOf', {'name': named(mapOf(review['adviser'])['name'])})),
-            if (wanted != null) ProseText(t('wantedBy', {'on': isolated(formats.date('$wanted'))})),
+            if (wanted != null)
+              ProseText(
+                strings('legal.adviser.wantedBy', {'date': isolated(formats.date('$wanted'))}),
+              ),
           ],
         ),
       ],
       foot: ActRow([
         if (record != null)
-          RecordAct(t('open.${about['kind']}'), () async {
+          RecordAct(strings('legal.portal.review.read'), () async {
             await openPage<void>(context, record);
 
             // It may have been changed there, and the answer is about what it says now.
             return true;
           }),
-        if (_mine && review['has_a_file'] == true)
+        if (_mine && review['has_a_file'] == true && desk.auth.user?.engagement?['copies'] == true)
           RecordAct(
-            t('open.report'),
+            strings('legal.portal.review.file'),
             () => shareFile(context, desk, portalOf(desk).reviewFile(id)),
           ),
         // What they miss is usually found out over the record they were asked about.
         if (_mine && review['may_answer'] == true && about['gone'] != true)
           RecordAct.asking(
-            strings('legal.portal.request.overThis'),
+            strings('legal.portal.ask.title'),
             () => askForSheet(context, desk, about: about),
             quiet: true,
           ),
@@ -203,14 +224,13 @@ class ReviewScreen extends StatelessWidget {
   /// What the adviser said, or that they have not.
   Widget _said(BuildContext context, Json review) {
     final strings = Strings.of(context);
-    String t(String key, [Json? args]) => strings('legal.adviser.review.$key', args);
     final meta = mapOf(review['meta']);
     final verdict = nameOf(strings, review['verdict_label']);
     final cannot = [for (final why in rowsOf(meta['cannot_sign'])) ?saidIn(strings, why)];
     final open = _mine && review['may_answer'] == true;
 
     return Panel(
-      title: t('answer'),
+      title: strings(_mine ? 'legal.portal.review.yourAnswer' : 'legal.adviser.review.answer'),
       note: saidIn(strings, meta['verdicts']),
       rows: [
         PanelRow(
@@ -219,19 +239,14 @@ class ReviewScreen extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: verdict == null
                   ? stateOf(strings, review, reviewSignals)
-                  : StateChip(
-                      verdict,
-                      review['verdict'] == 'queried' ? Signal.warning : Signal.positive,
-                    ),
+                  : StateChip(verdict, verdictSignals['${review['verdict']}'] ?? Signal.none),
             ),
             if (review['remarks'] case final remarks?) QuoteText('$remarks'),
             if (review['signed_as'] case final licence?)
-              ProseText(t('signedAs', {'licence': isolated('$licence')})),
-            if (review['answered_at'] != null)
-              ProseText(
-                byAndAt(context, mapOf(review['adviser'])['name'], review['answered_at']),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              ProseText(strings('legal.adviser.signedAs', {'as': isolated('$licence')})),
+            if (answeredBy(context, mapOf(review['adviser'])['name'], review['answered_at'])
+                case final line?)
+              ProseText(line, style: Theme.of(context).textTheme.bodySmall),
             if (open)
               for (final why in cannot) ProseText(why),
           ],
@@ -241,7 +256,7 @@ class ReviewScreen extends StatelessWidget {
       foot: open && maySign(review)
           ? ActRow([
               RecordAct.asking(
-                strings('legal.portal.verdict.without'),
+                strings('legal.portal.review.withoutSigning'),
                 () => verdictSheet(context, desk, review),
               ),
             ])
@@ -280,17 +295,17 @@ class RequestScreen extends StatelessWidget {
     final strings = Strings.of(context);
 
     return RecordPage<Json>(
-      title: strings(_mine ? 'legal.portal.tabs.requests' : 'legal.adviser.requests'),
+      title: strings(_mine ? 'legal.portal.requests.title' : 'legal.adviser.requests'),
       load: _load,
       words: () async => const {},
       open: (id) => RequestScreen(desk: desk, id: id, engagement: engagement),
       notFound: (
-        title: strings('legal.adviser.request.notHere'),
-        body: strings('legal.adviser.review.notHereBody'),
+        title: strings('legal.adviser.request.notFound'),
+        body: strings('legal.adviser.recordNotFoundBody'),
       ),
       next: (context, request, _) => switch (request['state']) {
         'open' when !_mine => RecordAct.asking(
-          strings('legal.adviser.request.answerTitle'),
+          strings('legal.adviser.answer.title'),
           () => answerRequestSheet(context, desk, request),
           primary: true,
         ),
@@ -309,29 +324,22 @@ class RequestScreen extends StatelessWidget {
   }
 
   /// The adviser has what they asked for, or no longer needs it. Either way nobody waits any more.
-  RecordAct _close(Strings strings, Json request) {
-    final answered = request['state'] == 'answered';
-
-    return RecordAct(
-      strings(answered ? 'legal.portal.request.enough' : 'legal.portal.request.drop'),
-      () async {
+  RecordAct _close(Strings strings, Json request) =>
+      RecordAct(strings('legal.portal.requests.close'), () async {
         await portalOf(desk).close(id);
 
         return true;
-      },
-      primary: answered,
-    );
-  }
+      }, primary: request['state'] == 'answered');
 
   Widget _asked(BuildContext context, Json request) {
     final strings = Strings.of(context);
-    String t(String key, [Json? args]) => strings('legal.adviser.request.$key', args);
+    final formats = formatsOf(context);
     final about = mapOrNull(request['about']);
     final needed = request['needed_on'];
     final of = request['asked_of'];
 
     return Panel(
-      title: t('asked'),
+      title: strings('legal.adviser.request.asked'),
       rows: [
         PanelRow(
           children: [
@@ -341,12 +349,22 @@ class RequestScreen extends StatelessWidget {
             ),
             if (request['detail'] case final detail?) QuoteText('$detail'),
             if (about != null)
-              ProseText(t('about', {'record': named(subjectName(strings, about))})),
+              ProseText(
+                strings('legal.adviser.about', {
+                  'what': named(subjectName(strings, about)),
+                  'line': subjectLine(context, about),
+                }),
+              ),
             if (needed != null)
-              ProseText(t('neededBy', {'on': isolated(formatsOf(context).date('$needed'))})),
-            if (of != null) ProseText(t('askedOf', {'name': named(of)})),
+              ProseText(
+                strings('legal.adviser.neededOn', {'date': isolated(formats.date('$needed'))}),
+              ),
             ProseText(
-              byAndAt(context, request['asked_by'], request['asked_at']),
+              strings(of == null ? 'legal.adviser.askedBy' : 'legal.adviser.askedOf', {
+                'who': named(request['asked_by']),
+                'date': isolated(formats.date('${request['asked_at'] ?? ''}')),
+                'of': named(of),
+              }),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -375,7 +393,7 @@ class RequestScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ProseText(
-                byAndAt(context, request['answered_by'], request['answered_at']),
+                answeredBy(context, request['answered_by'], request['answered_at']) ?? '',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -395,14 +413,14 @@ class RequestScreen extends StatelessWidget {
     if (_mine && reader?.engagement?['copies'] == true) {
       return ActRow([
         RecordAct(
-          strings('legal.portal.paper.take'),
+          strings('legal.portal.papers.take'),
           () => shareFile(context, desk, portalOf(desk).paperFile(number)),
         ),
       ]);
     }
     if (reader?.engagedIn('documents') ?? false) {
       return ActRow([
-        RecordAct(strings('legal.adviser.request.openPaper'), () async {
+        RecordAct(strings('legal.tower.paper'), () async {
           await openPage<void>(context, DocumentScreen(desk: desk, id: number));
 
           return null;
@@ -410,6 +428,6 @@ class RequestScreen extends StatelessWidget {
       ]);
     }
 
-    return ProseText(strings('legal.portal.paper.readOnly'));
+    return ProseText(strings('legal.portal.papers.noCopies'));
   }
 }

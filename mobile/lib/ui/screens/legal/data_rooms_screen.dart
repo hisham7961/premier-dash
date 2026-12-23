@@ -95,8 +95,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: StateBlock(
           state: LoadState.empty,
-          title: t(widget.document == null ? 'none' : 'noneWithPaper'),
-          body: widget.document == null ? t('noneBody') : null,
+          body: t(widget.document == null ? 'none' : 'noneWithPaper'),
         ),
       );
     }
@@ -142,7 +141,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
           if (roomIsLive(row))
             links == 0
                 ? strings('legal.room.noLinkOpens')
-                : strings.plural('legal.room.linksOpen', links),
+                : strings.plural('legal.room.linkCount', links),
         ]),
       ],
       onTap: () => _open(context, desk, idOf(row['id'])),

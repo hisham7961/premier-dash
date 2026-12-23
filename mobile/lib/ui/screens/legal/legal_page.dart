@@ -139,6 +139,9 @@ class _LegalPageState extends State<LegalPage> {
   /// companies, and what the center needs from its own staff is not theirs to put right.
   bool get _fromOutside => widget.auth.user?.fromOutside ?? false;
 
+  /// The one thing they can do about it is to ask whoever engaged them.
+  bool get _notPart => _fromOutside && !_permitted;
+
   /// What the page can be narrowed by. The choices are asked for with every business in view, so
   /// an adviser reads the whole of what the page has on the one of theirs.
   Set<ViewPart> get _follows => _fromOutside ? const {} : widget.follows;
@@ -176,9 +179,8 @@ class _LegalPageState extends State<LegalPage> {
               padding: const EdgeInsets.symmetric(vertical: 28),
               child: StateBlock(
                 state: _permitted ? LoadState.off : LoadState.forbidden,
-                body: !_permitted && _fromOutside
-                    ? Strings.of(context)('legal.portal.notInIt')
-                    : null,
+                title: _notPart ? Strings.of(context)('legal.portal.notPart') : null,
+                body: _notPart ? Strings.of(context)('legal.portal.notPartBody') : null,
               ),
             )
           else if (widget.entity)

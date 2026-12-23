@@ -27,36 +27,43 @@ DateTime? dayIn(Object? iso) => iso == null ? null : DateTime.tryParse('${iso}T0
 // ─── Who they are ───
 
 /// Invites somebody from outside, and shows the link they choose their password with. Answers with
-/// the adviser, or null where nobody was invited.
-Future<Json?> inviteAdviser(BuildContext context, AuthController auth, Json choices) async {
+/// the adviser, or null where nobody was invited. [meta] is what `GET /legal/advisors` said beside
+/// its list.
+Future<Json?> inviteAdviser(BuildContext context, AuthController auth, Json meta) async {
   final strings = Strings.of(context);
-  String t(String key) => strings('legal.adviser.invite.$key');
+  final days = (meta['invitation_days'] as num?)?.toInt() ?? 0;
+  String t(String key, [Json? args]) => strings('legal.adviser.invite.$key', args);
 
   final invited = await showSheet<Answered>(
     context,
     FormSheet(
       title: t('title'),
-      body: t('body'),
+      body: t('body', {'days': strings.plural('legal.shared.days', days)}),
       action: t('act'),
       held: {'locale': strings.isArabic ? 'ar' : 'en'},
       asks: (_) => [
         FormAsk.words('name', t('name'), required: true),
-        FormAsk.choice('role', t('role'), offered(strings, choices['roles']), required: true),
+        FormAsk.choice(
+          'role',
+          t('role'),
+          offered(strings, mapOf(meta['choices'])['roles']),
+          required: true,
+        ),
         FormAsk.own(
           'signs_in_as',
-          t('signsInAs'),
+          t('signIn'),
           (value, onChanged, error) => SignInField(
             value: value,
             onChanged: onChanged,
             error: error,
-            label: t('signsInAs'),
-            hint: t('signsInAsHint'),
+            label: t('signIn'),
+            hint: t('signInHint'),
           ),
           required: true,
         ),
         FormAsk.choice('locale', t('language'), [
-          ('ar', t('arabic'), null),
-          ('en', t('english'), null),
+          ('ar', 'العربية', null),
+          ('en', 'English', null),
         ], required: true),
       ],
       send: (answers) {
@@ -87,20 +94,20 @@ Future<void> showInvitationLink(BuildContext context, Answered invited) {
     title: strings('legal.adviser.invite.link', {'name': named(invited.data['name'])}),
     link: '${invited.data['link'] ?? ''}',
     lines: [
-      ?saidIn(strings, invited.meta['note']),
       if (mapOf(invited.data['invitation'])['expires_at'] case final until?)
-        strings('legal.adviser.invite.until', {
+        strings('legal.adviser.invite.linkBody', {
           'at': isolated(formatsOf(context).dateTime('$until')),
         }),
+      ?saidIn(strings, invited.meta['note']),
     ],
   );
 }
 
 /// Taking an invitation back, which is asked about because the link stops working at once.
 Widget withdrawInvitationSheet(Strings strings, AuthController auth, Json adviser) => FormSheet(
-  title: strings('legal.adviser.invite.withdraw'),
-  body: strings('legal.adviser.invite.withdrawBody', {'name': named(adviser['name'])}),
-  action: strings('legal.adviser.invite.withdraw'),
+  title: strings('legal.adviser.invite.takeBack'),
+  body: strings('legal.adviser.invite.takeBackBody', {'name': named(adviser['name'])}),
+  action: strings('legal.adviser.invite.takeBack'),
   danger: true,
   send: (_) async {
     await AdvisersRepository(auth.api).withdraw(idOf(adviser['id']));
@@ -118,23 +125,22 @@ Widget licenceSheet(BuildContext page, AuthController auth, Json adviser, Json c
   return ReadySheet<List<Choice>>(
     load: asking.places,
     builder: (context, places) => AskSheet(
-      title: t('add'),
-      body: t('addBody'),
-      action: t('addAct'),
+      title: t('record'),
+      action: t('save'),
       asks: (_) => [
         FormAsk.choice(
           'discipline',
-          strings('legal.adviser.terms.field'),
+          strings('legal.adviser.engage.field'),
           offered(strings, choices['disciplines']),
           required: true,
         ),
-        FormAsk.words('body', t('body'), hint: t('bodyHint'), required: true),
+        FormAsk.words('body', t('body'), required: true),
         FormAsk.words('body_ar', t('bodyAr')),
-        FormAsk.words('number', t('number'), required: true),
+        FormAsk.words('number', t('numberLabel'), required: true),
         pickAsk('jurisdiction_id', t('place'), choices: places, required: true),
         FormAsk.day('valid_from', t('from'), required: true),
         FormAsk.day('valid_until', t('until'), hint: t('untilHint')),
-        FormAsk.words('attested_on', t('seen'), hint: t('seenHint'), lines: 2, required: true),
+        FormAsk.words('attested_on', t('what'), hint: t('whatHint'), lines: 2, required: true),
       ],
       send: (body) async {
         await AdvisersRepository(auth.api).addLicence(idOf(adviser['id']), body);
@@ -148,8 +154,10 @@ Widget licenceSheet(BuildContext page, AuthController auth, Json adviser, Json c
 Widget removeLicenceSheet(Strings strings, AuthController auth, Json adviser, Json licence) =>
     whySheet(
       strings,
-      title: strings('legal.adviser.licence.remove'),
-      body: strings('legal.adviser.licence.removeBody'),
+      title: strings('legal.adviser.licence.takeOff'),
+      body: strings('legal.adviser.licence.takeOffBody', {
+        'body': named(inLanguage(strings, licence['body'], licence['body_ar'])),
+      }),
       send: (why) =>
           AdvisersRepository(auth.api).removeLicence(idOf(adviser['id']), idOf(licence['id']), why),
     );
@@ -165,7 +173,7 @@ Widget whySheet(
   body: body,
   action: title,
   danger: true,
-  asks: (_) => [FormAsk.words('reason', strings('legal.access.why'), lines: 2, required: true)],
+  asks: (_) => [FormAsk.words('reason', strings('legal.adviser.why'), lines: 2, required: true)],
   send: (answers) async {
     await send('${answers['reason']}'.trim());
 
@@ -202,45 +210,47 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
         (value, onChanged, error) => SignInField(value: value, onChanged: onChanged, error: error),
         required: true,
       ),
-    FormAsk.choice(
-      'discipline',
-      strings('legal.adviser.terms.field'),
-      offered(strings, disciplines),
+    FormAsk.choice('discipline', t('field'), offered(strings, disciplines), required: true),
+    FormAsk.words('purpose', t('purpose'), hint: t('purposeHint'), lines: 2, required: true),
+    severalAsk(
+      'areas',
+      t('parts'),
+      offered(strings, choices['areas']),
+      hint: t('partsHint'),
       required: true,
     ),
-    FormAsk.words('purpose', t('purpose'), hint: t('purposeHint'), lines: 2, required: true),
-    severalAsk('areas', t('areas'), offered(strings, choices['areas']), required: true),
     severalAsk(
       'opens',
-      t('opens'),
+      t('kinds'),
       offered(strings, choices['categories']),
       hint: (answers['opens'] as List<Choice>? ?? const []).any((one) => one.$1 == 'accounting')
           ? saidIn(strings, mapOf(meta['notes'])['accounts'])
-          : t('opensHint'),
+          : t('kindsHint'),
     ),
     FormAsk.day(
       'from',
-      strings('legal.shared.from'),
+      t('from'),
       required: true,
       from: dayIn(meta['today'] ?? today()),
       to: dayIn(meta['latest_end']),
     ),
     FormAsk.day(
       'until',
-      strings('legal.access.lastDay'),
-      hint: strings('legal.access.atMost', {'on': isolated(formatsOf(page).date(latest))}),
+      t('until'),
+      hint: t('untilHint', {'date': isolated(formatsOf(page).date(latest))}),
       required: true,
       from: dayIn(answers['from'] ?? meta['today'] ?? today()),
       to: dayIn(meta['latest_end']),
     ),
-    FormAsk.yes('copies', t('copies'), hint: t('copiesHint')),
+    FormAsk.yes('copies', t('mayCopy'), hint: t('copiesHint')),
   ];
 
   return FormSheet(
     title: t('title'),
-    body: t(meta['needs_a_second_person'] == true ? 'bodyWaits' : 'body', {
-      'entity': named(desk.entityName(strings)),
-    }),
+    body: [
+      t('body', {'entity': named(desk.entityName(strings))}),
+      if (meta['needs_a_second_person'] == true) t('second'),
+    ].join(' '),
     action: t(meta['needs_a_second_person'] == true ? 'ask' : 'act'),
     held: {'from': meta['today'] ?? today(), 'copies': false},
     asks: asks,
@@ -261,7 +271,7 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
       }
     },
     wrong: (name, answers) =>
-        name == 'purpose' && !isAReason(answers['purpose'] as String?) ? t('purposeHint') : null,
+        name == 'purpose' && !isAReason(answers['purpose'] as String?) ? t('purposeLeast') : null,
     send: (answers) async {
       final body = sendable(asks(answers), answers);
       if (body['adviser_id'] == another) body.remove('adviser_id');
@@ -309,7 +319,7 @@ Widget askReviewSheet(BuildContext page, Desk desk, Json engagement) {
 
   return AskSheet(
     title: t('title'),
-    body: t('body'),
+    body: saidIn(strings, mapOf(engagement['meta'])['verdicts']),
     action: t('act'),
     held: {if (kinds.length == 1) 'kind': kinds.single},
     settle: (name, answers) {
@@ -340,7 +350,7 @@ Widget askReviewSheet(BuildContext page, Desk desk, Json engagement) {
                     if (row['from'] != null) formats.date('${row['from']}'),
                     if (row['until'] != null) formats.date('${row['until']}'),
                     if (row['version'] != null)
-                      strings('legal.shared.version', {'v': '${row['version']}'}),
+                      strings('legal.adviser.version', {'version': '${row['version']}'}),
                   ]),
                 ),
             ],
@@ -366,17 +376,17 @@ Widget askReviewSheet(BuildContext page, Desk desk, Json engagement) {
 Widget answerRequestSheet(BuildContext page, Desk desk, Json request) {
   final strings = Strings.of(page);
   final asking = Asking(page, desk.auth);
-  String t(String key) => strings('legal.adviser.request.$key');
+  String t(String key) => strings('legal.adviser.answer.$key');
 
   return AskSheet(
-    title: t('answerTitle'),
+    title: t('title'),
     body: written('${request['title'] ?? ''}'),
-    action: t('answerAct'),
+    action: t('act'),
     oneOf: const [
       {'answer', 'document_id'},
     ],
     asks: (_) => [
-      FormAsk.words('answer', t('answer'), hint: t('answerHint'), lines: 3),
+      FormAsk.words('answer', t('words'), lines: 3),
       asking.paper(desk.entityId, name: 'document_id', label: t('paper'), hint: t('paperHint')),
     ],
     send: (body) async {
@@ -397,13 +407,12 @@ Widget noteSheet(
   String t(String key) => strings('legal.adviser.note.$key');
 
   return FormSheet(
-    title: t('add'),
-    body: t('addBody'),
-    action: t('addAct'),
+    title: t('write'),
+    action: t('add'),
     held: const {'privileged': false},
     asks: (_) => [
       FormAsk.words('body', t('body'), lines: 4, required: true),
-      if (mayMark) FormAsk.yes('privileged', t('mark'), hint: markMeans),
+      if (mayMark) FormAsk.yes('privileged', t('privileged'), hint: markMeans),
     ],
     send: (answers) async {
       await send({
@@ -432,17 +441,11 @@ Future<Object?> makePack(BuildContext context, Desk desk) async {
       body: t('body'),
       action: t('act'),
       asks: (answers) => [
-        FormAsk.choice('purpose', t('purpose'), [
+        FormAsk.choice('purpose', t('for'), [
           for (final one in packPurposes) (one, t('purposes.$one'), null),
         ], required: true),
-        FormAsk.day('from', strings('legal.shared.from'), required: true, to: dayIn(today())),
-        FormAsk.day(
-          'to',
-          strings('legal.shared.until'),
-          hint: t('atMost'),
-          required: true,
-          from: dayIn(answers['from']),
-        ),
+        FormAsk.day('from', t('from'), required: true, to: dayIn(today())),
+        FormAsk.day('to', t('to'), hint: t('atMost'), required: true, from: dayIn(answers['from'])),
       ],
       send: engagementsOf(desk).makePack,
     ),

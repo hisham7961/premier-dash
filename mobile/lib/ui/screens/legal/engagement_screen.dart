@@ -33,8 +33,8 @@ class EngagementScreen extends StatelessWidget {
       words: () async => const {},
       open: (id) => EngagementScreen(desk: desk, id: id),
       notFound: (
-        title: strings('legal.adviser.engagementNotHere'),
-        body: strings('legal.adviser.notHereBody'),
+        title: strings('legal.adviser.engagementNotFound'),
+        body: strings('legal.adviser.engagementNotFoundBody'),
       ),
       next: (context, one, _) => _next(context, one),
       regions: (context, one, _) => _Engagement(desk, one).regions(context),
@@ -53,7 +53,7 @@ class EngagementScreen extends StatelessWidget {
 
     return switch (waiting) {
       [final only] => RecordAct.asking(
-        strings('legal.adviser.request.answerTitle'),
+        strings('legal.adviser.answer.title'),
         () => answerRequestSheet(context, desk, only),
         primary: true,
       ),
@@ -66,6 +66,15 @@ class EngagementScreen extends StatelessWidget {
     };
   }
 }
+
+/// What the file for an adviser is made of is open to whoever holds all of these.
+const _packTakes = [
+  'reports.view',
+  'reports.export',
+  'legal.view_sensitive_parties',
+  'legal.view_financial_exposure',
+  'finance.view_tax',
+];
 
 class _Engagement {
   const _Engagement(this.desk, this.one);
@@ -86,7 +95,7 @@ class _Engagement {
       RecordHead(
         title: '${mapOf(one['adviser'])['name'] ?? ''}',
         lines: [
-          strings('legal.adviser.engagedFor', {
+          strings('legal.adviser.engagedAs', {
             'field': nameOf(strings, one['discipline_label']) ?? '',
             'entity': named(nameOf(strings, one['entity'])),
           }),
@@ -94,12 +103,11 @@ class _Engagement {
         ],
       ),
       if (!_stands) EngagementStanding(one),
-      if (_stands || requests.isNotEmpty)
+      if (requests.isNotEmpty)
         _list(
           context,
           title: strings('legal.adviser.requests'),
-          note: null,
-          empty: strings('legal.adviser.requestsNone'),
+          note: strings('legal.adviser.requestsBody'),
           rows: requests,
           draw: (row) => RequestTile(
             row,
@@ -116,7 +124,7 @@ class _Engagement {
           title: strings('legal.adviser.reviews'),
           note: saidIn(strings, _meta['verdicts']),
           empty: strings(
-            askableKinds(one).isEmpty ? 'legal.adviser.nothingToAsk' : 'legal.adviser.reviewsNone',
+            askableKinds(one).isEmpty ? 'legal.adviser.ask.nothing' : 'legal.adviser.ask.none',
           ),
           rows: reviews,
           draw: (row) => ReviewTile(
@@ -133,8 +141,6 @@ class _Engagement {
         _list(
           context,
           title: strings('legal.adviser.papers'),
-          note: null,
-          empty: '',
           rows: papers,
           draw: (row) => RowTile(
             title: isolated(titleOf(strings, row) ?? strings('legal.document.nameWithheld')),
@@ -142,13 +148,9 @@ class _Engagement {
             onTap: () => _open(context, DocumentScreen(desk: desk, id: idOf(row['id']))),
           ),
         ),
-      if (_stands && _can('reports.export')) _pack(context),
+      if (_stands && _packTakes.every(_can)) _pack(context),
       FoldedParts([
-        (
-          title: strings('legal.adviser.record.title'),
-          said: strings('legal.adviser.record.body'),
-          children: _record(context),
-        ),
+        (title: strings('legal.adviser.howGiven'), said: null, children: _record(context)),
         (
           title: strings('legal.adviser.log.title'),
           said: null,
@@ -183,8 +185,8 @@ class _Engagement {
   Widget _list(
     BuildContext context, {
     required String title,
-    required String? note,
-    required String empty,
+    String? note,
+    String empty = '',
     required List<Json> rows,
     required Widget Function(Json row) draw,
   }) => FirstFew(
@@ -207,9 +209,10 @@ class _Engagement {
       count: rows.length,
       most: 3,
       builder: (context, shown, more) => Panel(
-        title: strings('legal.adviser.note.title'),
-        note: strings('legal.adviser.note.about'),
+        title: strings('legal.adviser.notes'),
+        note: strings('legal.adviser.notesBody'),
         rows: [
+          if (rows.isEmpty) PanelRow(children: [ProseText(strings('legal.adviser.note.none'))]),
           for (final row in rows.take(shown)) NoteTile(row),
           if (more.isNotEmpty)
             Padding(
@@ -221,7 +224,7 @@ class _Engagement {
             ? null
             : ActRow([
                 RecordAct.asking(
-                  strings('legal.adviser.note.add'),
+                  strings('legal.adviser.note.write'),
                   () => noteSheet(
                     strings,
                     mayMark: _can('legal.view_privileged'),
@@ -245,24 +248,16 @@ class _Engagement {
     );
   }
 
-  /// Who engaged them and on whose approval, and how it ended.
+  /// Who engaged them, and on whose approval.
   List<Widget> _record(BuildContext context) {
     final strings = Strings.of(context);
 
     return [
-      Fact(
-        strings('legal.adviser.record.engagedBy'),
-        byAndAt(context, one['given_by'], one['given_at']),
-      ),
+      Fact(strings('legal.adviser.engagedBy'), byAndAt(context, one['given_by'], one['given_at'])),
       if (one['approval_id'] case final request?)
         Fact(
-          strings('legal.adviser.record.approval'),
+          strings('legal.adviser.approval'),
           strings('legal.shared.approved', {'n': isolated('$request')}),
-        ),
-      if (one['ended_at'] != null)
-        Fact(
-          strings('legal.adviser.record.ended'),
-          byAndAt(context, one['ended_by'], one['ended_at']),
         ),
     ];
   }
