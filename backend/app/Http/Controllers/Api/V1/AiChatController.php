@@ -24,6 +24,7 @@ use App\Domain\Ai\Voice\RecordingRefused;
 use App\Domain\Ai\Voice\Recordings;
 use App\Domain\Support\Redactor;
 use App\Http\Controllers\Controller;
+use App\Http\Support\StoredFile;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
@@ -32,7 +33,6 @@ use App\Models\LegalEntity;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -441,7 +441,7 @@ class AiChatController extends Controller
      * that reaches an uploaded file without passing through this method, and this method
      * checks ownership and today's company scope before it opens anything.
      */
-    public function download(Request $request, AiAttachment $attachment): StreamedResponse
+    public function download(Request $request, AiAttachment $attachment): StreamedResponse|JsonResponse
     {
         $this->myFile($request, $attachment);
 
@@ -452,16 +452,13 @@ class AiChatController extends Controller
 
         abort_if($attachment->path === null, 404);
 
-        $disk = Storage::disk($attachment->disk());
+        // Compared with the hash it was recorded under, like every other original. One that lies on the
+        // disk and is not the one that arrived is refused, and says so.
+        [$bytes, $problem] = $attachment->toHandOver();
 
-        abort_unless($disk->exists($attachment->path), 404);
+        abort_if($problem === 'integrity:file_missing', 404);
 
-        // `download()` sets the disposition to `attachment` with the reader's own file name,
-        // so nothing here opens in place: a `.pdf` or a `.docx` rendered by the browser is a
-        // document rendered by something other than this application, and nothing needs that.
-        return $disk->download($attachment->path, $attachment->original_name, [
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return $bytes === null ? StoredFile::refused((string) $problem) : StoredFile::stream($attachment, $bytes);
     }
 
     /**
