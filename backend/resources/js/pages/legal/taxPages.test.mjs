@@ -508,6 +508,23 @@ test('several limits are one figure and a table of the rest', async () => {
     assert.match(text, /Voluntary registration\nNear the limit\nKuwait\nLimit\n/, 'a rule that names no tax names its place alone');
 });
 
+test('books in another currency say at which exchange rate they were compared', async () => {
+    const at = (en, over = {}) => ({ conversion: 'authority_named_day', day: '2026-11-20', en, ar: 'بسعر الجهة.', rates: null, ...over });
+    const published = { does: 'divides', currency: 'KWD', per: 'AED', units: '100', rate: '8.7', published_on: '2026-11-01', list_id: 7, source_id: 21 };
+    const text = await thresholds(limits([
+        limit({ converted: at('The total is brought in at the rate the authority publishes for 20 November 2026.', { rates: [published] }) }),
+        limit({ rule_version_id: 2, title: 'Another registration', share_used: '3.0', converted: at('Each amount is brought in at the rate of its own day.') }),
+    ]));
+
+    assert.match(text, /for 20 November 2026\. That rate is 8\.7 KWD for 100 AED, published by the authority from Nov 1, 2026\./);
+    assert.match(text.slice(text.indexOf('Other limits')), /Each amount is brought in at the rate of its own day\./);
+    assert.ok(!(await thresholds(limits([limit()]))).includes('That rate is'));
+
+    // The months to come have no rate of their own yet, and the page says which was taken.
+    const forward = projected({ crossing: { crosses: false, months_examined: 12 }, converted: at('The total is brought in. For the months to come, the rate of 22 December 2026 is taken.') });
+    assert.match(await thresholds(limits([limit({ converted: at('The total is brought in.') })]), forward), /For the months to come, the rate of 22 December 2026 is taken\./);
+});
+
 test('no limit on record says which of the reasons it is', async () => {
     const text = await thresholds(limits([], { problem: 'No approved rule states a registration limit.', problem_ar: 'لا قاعدة معتمدة تضع حدّاً للتسجيل.' }), { data: { forecasts: [] }, meta: {} });
 

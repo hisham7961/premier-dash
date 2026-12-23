@@ -10,7 +10,7 @@ import RowList from '../RowList.vue';
 import StatementTable from '../../StatementTable.vue';
 import { figure, isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatNumber } from '../../../lib/format.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { conversionsOf, placesRounded, statementColumns, statementRows } from '../../../lib/taxWorking.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -30,7 +30,6 @@ const rows = computed(() => statementRows(props.working, props.company, (n) => t
 const conversions = computed(() => conversionsOf(props.working, {
     t, locale: locale.value,
     amount: (value, currency, places) => figure(formatDecimal(value, { decimals: Math.max(decimalsOf(value, 0), places), locale: locale.value }), currency),
-    day: (on) => formatDate(on, locale.value),
 }));
 const packs = computed(() => props.rules.map((pack) => ({
     key: pack.version_id,

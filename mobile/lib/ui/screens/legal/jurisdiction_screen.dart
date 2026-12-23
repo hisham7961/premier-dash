@@ -31,6 +31,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, inTurn;
 import 'paper_pieces.dart';
+import 'published_rates.dart';
 import 'searched_list.dart' show bothOf;
 import 'source_pieces.dart';
 import 'source_screen.dart';
@@ -228,6 +229,7 @@ class _Place extends StatelessWidget {
             ],
           ),
         _authorities(context, strings),
+        PublishedRates(desk: desk, place: idOf(place['id'])),
         Panel(
           title: strings('legal.place.about'),
           rows: [

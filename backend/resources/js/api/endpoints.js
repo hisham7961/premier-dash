@@ -1197,6 +1197,12 @@ export const legalPlaces = {
     addAuthority: (place, body) => api.post(`/legal/jurisdictions/${place}/authorities`, body),
     correctAuthority: (place, authority, body) => api.patch(`/legal/jurisdictions/${place}/authorities/${authority}`, body),
     removeAuthority: (place, authority) => api.delete(`/legal/jurisdictions/${place}/authorities/${authority}`),
+    /** The exchange rates its authority publishes, newest list first. */
+    rates: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/exchange-rates`, { params, signal }),
+    recordRates: (place, body) => api.post(`/legal/jurisdictions/${place}/exchange-rates`, body),
+    correctRates: (place, list, body) => api.put(`/legal/jurisdictions/${place}/exchange-rates/${list}`, body),
+    /** `approve`, `refuse` or `withdraw`. */
+    decideRates: (place, list, act, body) => api.post(`/legal/jurisdictions/${place}/exchange-rates/${list}/${act}`, body),
     /** The times a model was asked to draft its rules, and in `meta` whether and over what it can be asked. */
     drafting: (place, signal) => api.get(`/legal/jurisdictions/${place}/rule-research`, { signal }),
     draftsOf: (place, run, signal) => api.get(`/legal/jurisdictions/${place}/rule-research/${run}`, { signal }),

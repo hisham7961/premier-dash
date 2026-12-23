@@ -26,6 +26,7 @@ import 'legal_page.dart';
 import 'legal_rates.dart';
 import 'market_pieces.dart';
 import 'period_words.dart' show windowText;
+import 'published_rates.dart' show broughtIn;
 import 'risk_words.dart' show amountIn;
 
 class ThresholdsScreen extends StatelessWidget {
@@ -212,6 +213,10 @@ String? _outlook(Strings strings, RegistrationLimit limit) {
   return why == limit.reason(strings.isArabic) ? null : why;
 }
 
+/// At which day's exchange rate books in another currency were brought into the limit's own.
+String? _converted(Strings strings, RegistrationLimit limit) =>
+    broughtIn(strings, Formats(strings.locale.languageCode), limit.converted);
+
 Widget _stateChip(BuildContext context, LimitState state) => StatusChip(
   Strings.of(context)('legal.threshold.state.${state.name}'),
   tone: switch (state) {
@@ -323,6 +328,7 @@ class _Nearest extends StatelessWidget {
             strings('legal.tax.fromPack', {'version': isolated(limit.packVersion!)}),
             style: small,
           ),
+        if (_converted(strings, limit) case final at?) ProseText(at, style: small),
         if (said != null) ProseText(said, style: small),
       ],
     );
@@ -368,7 +374,11 @@ class _OtherLimit extends StatelessWidget {
             start: Text(strings('legal.threshold.limit'), style: theme.textTheme.bodyMedium),
             end: MetricText(limit.limit),
           ),
-          for (final said in [limit.reason(strings.isArabic), _outlook(strings, limit)])
+          for (final said in [
+            limit.reason(strings.isArabic),
+            _converted(strings, limit),
+            _outlook(strings, limit),
+          ])
             if (said != null) ProseText(said, style: small),
         ],
       ),
