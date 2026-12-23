@@ -11,11 +11,13 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\PolicyRegistry;
+use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Jobs\EscalateGuardrailHold;
 use App\Models\Approval;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
+use App\Models\LegalRisk;
 use App\Models\Notification;
 use App\Models\ReportExport;
 use App\Models\Task;
@@ -27,6 +29,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ClosesARisk;
 use Tests\Support\GuardrailWorld;
 use Tests\TestCase;
 
@@ -35,6 +38,7 @@ use Tests\TestCase;
  */
 final class GuardrailAlertTest extends TestCase
 {
+    use ClosesARisk;
     use GuardrailWorld;
     use RefreshDatabase;
 
@@ -91,6 +95,7 @@ final class GuardrailAlertTest extends TestCase
     public function an_operation_nothing_was_said_about_is_nobodys_news(): void
     {
         $this->establishedBreach($this->ruleInForce());
+        $this->policyInForce($this->about(), self::says('advisory', ['advice' => 'observe']));
         [, $clerk] = $this->people();
 
         $this->export($clerk)->assertCreated();
@@ -98,6 +103,65 @@ final class GuardrailAlertTest extends TestCase
 
         $this->evaluate();
         self::assertSame(0, Notification::query()->where('type', 'legal_guardrail')->count());
+    }
+
+    /** One for the breach and not one for each operation, to the people who can put it right. */
+    #[Test]
+    public function with_no_policy_the_people_responsible_are_told_once_however_many_operations_go_ahead(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        [$reader, $clerk, $elsewhere] = $this->people();
+        $responsible = $this->staff([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $elsewhereToo = $this->staff([Permissions::LEGAL_MANAGE_OBLIGATIONS], [$this->otherCompany->id]);
+
+        $said = rawurldecode((string) $this->export($clerk)->assertCreated()->headers->get('X-Guardrail-Message'));
+        self::assertStringContainsString('advice only', $said);
+        self::assertStringContainsString('Whoever looks after compliance', $said, 'the clerk has no page to put it right on');
+        $this->export($clerk, 'sales_by_product')->assertCreated();
+        self::assertSame(2, ReportExport::query()->where('status', ReportExport::COMPLETED)->count(), 'both finished');
+
+        $this->evaluate();
+        $this->travel(25)->hours();
+        $this->export($clerk)->assertCreated();
+        $this->evaluate();
+
+        self::assertSame([1, 0, 0, 0, 0], array_map($this->saidTo(...), [$responsible, $reader, $clerk, $elsewhere, $elsewhereToo]));
+        $told = Notification::query()->where('user_id', $responsible->id)->where('type', 'legal_guardrail')->sole();
+        self::assertStringStartsWith('/legal/guardrails/decisions/', (string) $told->deep_link);
+        self::assertStringContainsString('Put right what it names', (string) $told->body);
+        self::assertStringContainsString('صحّح ما تذكره', (string) $told->body_ar);
+        $everything = json_encode($told->getAttributes(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+
+        foreach (['Cedarline', 'سيدارلاين', 'sales_over_time', 'Zephyr', 'Quillfeather', (string) $clerk->name] as $secret) {
+            self::assertStringNotContainsString($secret, $everything);
+        }
+
+        // Another breach is news. The first, once it is alone again, is not: it was told before.
+        $this->travel(2)->hours();
+        $second = $this->establishedBreach();
+        $this->export($clerk)->assertCreated();
+        $this->evaluate();
+        self::assertSame(2, $this->saidTo($responsible));
+
+        $this->putRight($second);
+        $this->travel(2)->hours();
+        $this->export($clerk)->assertCreated();
+        $this->evaluate();
+        self::assertSame(2, $this->saidTo($responsible));
+    }
+
+    #[Test]
+    public function a_breach_put_right_before_anybody_was_told_is_not_announced(): void
+    {
+        $breach = $this->establishedBreach($this->ruleInForce());
+        [, $clerk] = $this->people();
+        $responsible = $this->staff([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->export($clerk)->assertCreated();
+
+        $this->putRight($breach);
+        $this->evaluate();
+
+        self::assertSame(0, $this->saidTo($responsible));
     }
 
     #[Test]
@@ -260,6 +324,18 @@ final class GuardrailAlertTest extends TestCase
             $this->userWith([Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW], [$this->company->id]),
             $this->staff([], [$this->otherCompany->id]),
         ];
+    }
+
+    /** Closed as a fixture: how a breach is closed is not what this file is about. */
+    private function putRight(LegalRisk $breach): void
+    {
+        $officer = $this->officer();
+
+        LegalRisk::query()->withoutGlobalScopes()->whereKey($breach->id)->update([
+            'remediation_state' => RiskVocabulary::ACCEPTED, 'closed_by' => $officer->id, 'closed_at' => now(),
+            'closure_note' => 'Looked at and closed.',
+            'closure_approval_id' => $this->spentClosure((int) $breach->legal_entity_id, $officer),
+        ]);
     }
 
     private function export(User $by, string $report = 'sales_over_time'): TestResponse

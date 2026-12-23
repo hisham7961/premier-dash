@@ -4206,7 +4206,7 @@ export default {
             whyButton: 'Why?',
 
             policies: 'Policies',
-            noPolicies: 'No policy has been written. Every operation is watched and never stopped.',
+            noPolicies: 'No policy has been written, so the platform only advises and never stops anything.',
             covers: 'Covers',
             does: 'What it does',
             state: 'State',
