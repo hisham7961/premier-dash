@@ -156,7 +156,8 @@ final readonly class ObligationJudge
      */
     public static function companyOf(LegalObligation $obligation): ?int
     {
-        $companies = $obligation->legalEntity?->linkedCompanyIds() ?? [];
+        // A duty closed by a rule arrives without its entity, and asking for it unloaded is refused outside production.
+        $companies = $obligation->loadMissing('legalEntity')->legalEntity?->linkedCompanyIds() ?? [];
 
         return count($companies) === 1 ? $companies[0] : null;
     }
