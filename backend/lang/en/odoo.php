@@ -154,9 +154,11 @@ return [
         'lacking' => 'These alerts about :companies are not sent, because Odoo does not give what they are worked out from: :lacking.',
     ],
 
-    // A synchronisation somebody asked for and that was not started.
+    // A synchronisation or a comparison somebody asked for and that was not started.
     'refused' => [
         'setup_incomplete' => 'Nothing was read from :account. :reason',
+        'comparison_running' => 'A comparison of :account is already running. It goes on from where it stopped, so wait for it to end.',
+        'being_read' => ':account is being read right now. A comparison begun now would compare books that are still being written.',
     ],
 
     'failure' => [

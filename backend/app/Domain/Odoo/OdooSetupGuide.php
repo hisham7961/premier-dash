@@ -280,7 +280,12 @@ final class OdooSetupGuide
         // they are demo figures. Whether an account is set up and whether a synchronisation may be
         // attempted are different questions, and this is the second one.
         if ($connection->provider !== 'json2') {
-            return null;
+            // Somebody switched it off, and then it is not read either.
+            return $connection->is_active ? null : [
+                'key' => self::ACTIVATED,
+                'reason' => self::SWITCHED_OFF,
+                'action' => self::actionFor(self::ACTIVATED, self::SWITCHED_OFF),
+            ];
         }
 
         $host = HostApprovals::hostOf((string) $connection->base_url);
