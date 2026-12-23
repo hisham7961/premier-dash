@@ -36,6 +36,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksAScenario;
 use Tests\Support\BuildsASale;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -82,6 +83,7 @@ final class EntityFiguresReadersTest extends TestCase
             'legal_entity_id' => $this->entity->id, 'company_id' => $this->held->id, 'odoo_connection_id' => $this->held->odoo_connection_id,
             'link_state' => 'verified', 'verified_by' => $this->owner->id, 'verified_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
 
         $this->pack($this->place, 'value_added_tax', [
             'vat.standard' => [RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => 'vat']],

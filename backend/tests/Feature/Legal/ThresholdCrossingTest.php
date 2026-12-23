@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -95,6 +96,7 @@ final class ThresholdCrossingTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         $this->inScope();
 

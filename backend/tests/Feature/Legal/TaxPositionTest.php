@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsASale;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
@@ -899,6 +900,7 @@ final class TaxPositionTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
     }
 
     /**

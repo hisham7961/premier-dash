@@ -21,6 +21,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsAgreements;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -323,6 +324,7 @@ final class RelatedPartyReportsTest extends TestCase
             'legal_entity_id' => $this->entity->id, 'company_id' => $third->id, 'odoo_connection_id' => $third->odoo_connection_id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->both->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
         $this->sale('1000');
         $hidden = $this->document($this->sisterAtOurs, '2026-11-11', more: ['amount_total' => '333', 'currency_code' => 'KWD'], of: $third);
         $this->draft();

@@ -54,6 +54,7 @@ trait FilesUnderTwoCompanies
             'legal_entity_id' => $this->entity->id, 'company_id' => $this->second->id, 'odoo_connection_id' => $this->second->odoo_connection_id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->someone()->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
         $this->holdsBoth = $this->userWithEverything([(int) $this->first->id, (int) $this->second->id]);
         $this->holdsTheFirst = $this->userWithEverything([(int) $this->first->id]);
     }

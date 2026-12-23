@@ -6,7 +6,7 @@ namespace App\Providers\Legal;
 
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
-use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Money\Money;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Statements\StatementLine;
@@ -75,7 +75,7 @@ final readonly class RelatedDealingsRows implements LegalReports
             }
         }
 
-        $unread = EntityBooks::whyNotReadBackTo([(int) $company->id], $from);
+        $unread = WindowOfBooks::of($entity, [(int) $company->id])->whyNotWhole($from, $to);
 
         return [...$rows, ...match (true) {
             $unread !== null => [self::remark($company, Unavailable::because($unread))],

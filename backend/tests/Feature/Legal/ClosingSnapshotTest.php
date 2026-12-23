@@ -33,6 +33,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\KeepsBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -77,6 +78,7 @@ final class ClosingSnapshotTest extends TestCase
             'odoo_connection_id' => $this->company->odoo_connection_id, 'link_state' => LegalEntityCompany::VERIFIED,
             'verified_by' => $this->owner->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         $this->openBook($this->company);
         $this->booksRead($this->company, '2026-12-09 22:00:00');

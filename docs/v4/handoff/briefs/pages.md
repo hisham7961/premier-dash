@@ -13,7 +13,8 @@ You may correct the server where a page cannot be right otherwise. Prefix, shoul
 6. `/admin/data-quality` names checks and datasets in words and not by their code.
 7. **Phone: on eleven pages the main button does nothing until their list has arrived.** It says why it waits, or it can be pressed.
 8. Of `wave5.md`, what still holds: part i1 points 2 to 6 (rules by their title in quotation marks and not by their key, inputs by their name, countries by their name, a record that is not there says so, an approved relief in the trade scenario taken off or said beside the figure), part e1 points 3 and 5 (figures without tabular digits, counted words for every "show n more/older"), part a1 point 2 (a money concept for an amount a person types).
-9. What `reports/q3-faults.md` lists as left and is a page's.
+9. What `q3` lists as left and is a page's. It is at its last look while you begin, so do this point last: its list is `$S/reports/q3-faults.md` once it has handed in, and until then the newest `faults.md` under `$S/q3/`. It still corrects single faults on pages; take the shared branch in before you begin this point.
+10. Seen by the lead and by nobody decided: a company nobody is entering any more still shows "Each part is saved as you write it."; a range of days is written "Feb 3 – May 1, 2025" while a single day is "Feb 03, 2025" (one way for both, on both clients, and the tests that name one of them follow).
 
 Not yours: the spelling of the tanwin (the lead, by a script), what stays on the web only, any change to who may do what.
 

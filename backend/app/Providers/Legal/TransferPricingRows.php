@@ -10,9 +10,9 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\CrossBorder\WorkpaperView;
-use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\PackVersions;
+use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Money\Money;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Statements\StatementLine;
@@ -161,7 +161,7 @@ final readonly class TransferPricingRows implements LegalReports
             }
         }
 
-        $unread = EntityBooks::whyNotReadBackTo([(int) $company->id], $from);
+        $unread = WindowOfBooks::of($entity, [(int) $company->id])->whyNotWhole($from, $to);
 
         return [
             ...$rows,

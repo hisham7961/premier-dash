@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Legal\BooksLack;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
@@ -37,6 +38,9 @@ final class FigureByDay
 
     /** @var array{0: array<string, true>, 1: array<string, true>}|null the days with something taxed, and those with any trade */
     private ?array $taxed = null;
+
+    /** @var list<BooksLack> what the books do not hold of some of these days */
+    private array $lacks = [];
 
     private ?string $because = null;
 
@@ -79,6 +83,19 @@ final class FigureByDay
     {
         $this->silent = array_fill_keys($months, true);
         $this->at = null;
+    }
+
+    /**
+     * What the books do not hold of some of these days: a run with one of them is that much or more, or
+     * where something may have been taken away as well, not known.
+     *
+     * @param  list<BooksLack>  $lacks
+     */
+    public function lacking(array $lacks): self
+    {
+        $this->lacks = $lacks;
+
+        return $this;
     }
 
     /**
@@ -125,6 +142,16 @@ final class FigureByDay
         }
 
         $least = $now[0]->minus($then[0]);
+        $lacks = array_filter($this->lacks, static fn (BooksLack $one): bool => $one->from <= $to && $one->to >= $from);
+        $unknown = array_find($lacks, static fn (BooksLack $one): bool => $one->isUnknown);
+
+        if ($unknown !== null) {
+            return [null, null, $unknown->code];
+        }
+
+        if ($lacks !== []) {
+            return [$least, null, reset($lacks)->code];
+        }
 
         if ($now[3] > $then[3]) {
             return [$least, null, self::SILENT_MONTH];

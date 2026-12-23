@@ -60,6 +60,7 @@ trait RecordsALegalEntity
                 'verified_by' => $this->someone()->id,
                 'verified_at' => now(),
             ]);
+            NothingSoldBefore::of((int) $entity->id);
         }
 
         return $entity->refresh();

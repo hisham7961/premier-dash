@@ -28,6 +28,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
@@ -95,6 +96,7 @@ final class LawPublishedAheadOfTimeTest extends TestCase
             'verified_by' => $this->userWithEverything()->id,
             'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
     }
 
     // ── Published early ───────────────────────────────────────────────────────────────

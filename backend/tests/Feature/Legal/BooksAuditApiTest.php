@@ -35,6 +35,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Intelligence\Audit\AuditTestCase;
 use Tests\Support\MirroredBooks;
+use Tests\Support\NothingSoldBefore;
 
 /**
  * What the checks on the books found, asked for over HTTP by one reader at a time.
@@ -976,6 +977,7 @@ final class BooksAuditApiTest extends AuditTestCase
             'link_state' => $state,
             ...($state === 'verified' ? ['verified_by' => $this->userWith([])->id, 'verified_at' => now()] : []),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
     }
 
     /**

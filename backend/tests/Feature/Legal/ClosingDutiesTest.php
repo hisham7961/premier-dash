@@ -27,6 +27,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
 use Tests\Support\KeepsBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -356,6 +357,7 @@ final class ClosingDutiesTest extends TestCase
             'legal_entity_id' => $entity->id, 'company_id' => $this->company->id, 'odoo_connection_id' => $this->company->odoo_connection_id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->owner->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
         LegalEntityFact::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id, 'fact_key' => LegalFactKey::FISCAL_PERIOD, 'value' => ['start_month' => 1, 'start_day' => 1],
             'provenance' => LegalFactKey::ASSERTED, 'effective_from' => '2020-01-01', 'recorded_by' => $this->owner->id, 'recorded_at' => now(),

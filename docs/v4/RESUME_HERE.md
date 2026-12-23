@@ -9,6 +9,8 @@ every requirement with its state and evidence is in `REQUIREMENT_COMPLETION_MATR
 - 935 requirements: the 878 of the specification and 57 from the owner's five decisions (§36 to §40).
 - Checked at every joining, in seconds and not by tests (`tools/v4/lead/quick.sh`): every migration in order on an empty database, every PHP and Vue file compiles, both dictionaries agree, pint, `dart analyze`, the web build and the static guards (`all.sh`).
 - **One full round has been run, and it was not clean.** It was the workflow `ci.yml` on `c9218c5f` (23 December, run 51328684963): of 12,632 tests of the server 143 failed, of 1,676 of the web 67, of 2,765 of the phone 60; the release bundle, pint and the generated documents were right; the scan for secrets, the check of the deployment and the check of the packages each found something. All of it has been corrected and every test that failed then passes now, run class by class on this tree. Nearly all were tests that asked for what the pages said before; what was a fault of the product is corrected in the product. **The round over the last tree is still to come** and is what counts.
+- The isolation gate has passed over the present tree (23 December: 267 server tests and 5 of the browser's suite, none failed; `docs/V4_ISOLATION_MATRIX.md`). It is run once more with the last round. Every finished requirement names its tests, and `python3 tools/v4/record.py --all`, a step of the pipeline, asks of each whether they are still there.
+- The owner's report is drafted: `handoff/owner-report-draft.md`, with an open place for every figure of the last round. The figures go into `handoff/owner-report.json`, and `python3 tools/v4/lead/report.py` writes `FINAL_OWNER_REPORT_AR.md` once none is missing (`--missing` lists them). Its sentences are read against the tree of that day before it is written.
 - A piece that is being built and was not joined yet lives only on the machine of the session that builds it (`$S/wt/NAME`). The table below says which pieces are in.
 
 ## What the owner has said, and still holds
@@ -46,7 +48,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | **joined** |
 | `acts` what people do with a company, on the phone | R35.21 | **joined** |
 | `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | **joined** |
-| `pages` corrections on screens that stand | `briefs/wave5.md` | not begun |
+| `pages` long pages, order, words and buttons that do nothing, on screens that stand | `briefs/pages.md` | being built |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | **joined**; the run of all suites at one commit is the lead's |
 | `mend` defects named in reports that nobody owns | none of its own | **joined** |

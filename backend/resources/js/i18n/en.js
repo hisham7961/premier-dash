@@ -92,6 +92,7 @@ export default {
         name: 'Premier Dashboard',
         loading: 'Loading',
         retry: 'Try again',
+        pageNotLoaded: 'This page could not be opened. Check your connection, then press it again.',
         refresh: 'Refresh',
         cancel: 'Cancel',
         save: 'Save',

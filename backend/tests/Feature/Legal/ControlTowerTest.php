@@ -20,6 +20,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -659,6 +660,7 @@ final class ControlTowerTest extends TestCase
             'verified_by' => $this->userWith([], [], true)->id,
             'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         return $entity;
     }

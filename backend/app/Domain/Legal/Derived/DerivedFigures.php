@@ -7,15 +7,18 @@ namespace App\Domain\Legal\Derived;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\BooksLack;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Profile\FiscalCalendar;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Legal\Tax\TradeLines;
+use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\ExchangeRates;
 use App\Domain\Money\MoneySum;
 use App\Models\LegalEntity;
+use ArrayObject;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -76,11 +79,16 @@ final class DerivedFigures
     /** The part of what was sold or bought every figure asked for here is kept to, or null for all of it. */
     private ?PartOfTrade $only = null;
 
+    /** @var ArrayObject<int, WindowOfBooks> what each entity's books lack, kept for as long as a rule is decided with one reading */
+    private readonly ArrayObject $windows;
+
     /** @param  bool  $isForAReader  whether somebody is to be shown the figure, and so has to hold every book behind it */
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
         private readonly bool $isForAReader = true,
-    ) {}
+    ) {
+        $this->windows = new ArrayObject;
+    }
 
     /**
      * To decide what a rule says, where nobody is shown the figure.
@@ -110,9 +118,10 @@ final class DerivedFigures
     /**
      * One figure over one window, as at a date.
      *
-     * A figure of {@see DealingFigure}, and one out of own entries that miss a month, comes with
+     * A figure of {@see DealingFigure}, and one the books may hold less of than there was, comes with
      * `known` as well, which says how much of it is certain. Its `gap` then stands beside a figure and
-     * not in place of one: it is why there may be more.
+     * not in place of one: it is why there may be more. `lacks` gives every such reason, with the day or
+     * the number it names.
      *
      * @param  string|null  $country  the one asked about, where a figure is of one country
      * @param  string|null  $state  the same for a state, by its code on the register of places
@@ -130,6 +139,7 @@ final class DerivedFigures
      *     companies_excluded_unverified: int,
      *     gap: ?string,
      *     known?: KnownAmount,
+     *     lacks?: list<array{code: string, day: string|null, count: int|null, en: string, ar: string}>,
      * }
      */
     public function for(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null, ?string $state = null, ?LimitCurrency $in = null): array
@@ -244,19 +254,21 @@ final class DerivedFigures
             return $this->gap($answer, 'part_of_the_window_has_not_been_read', (string) $unread->reason, $unread->detail, $unread->detailAr);
         }
 
-        if ($isOfTrade) {
-            $known = $this->traded()->figure($figure, $entity, $companies, $from, $asOf, (string) $currency, $country, $state, $this->only, $in?->publishedEachDay());
+        $lacks = $this->booksOf($entity)->ofFigure($figure, $from->toDateString(), $asOf->toDateString(), $this->only !== null);
 
-            return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
+        if ($isOfTrade) {
+            return self::told($answer, $this->traded()->figure($figure, $entity, $companies, $from, $asOf, (string) $currency, $country, $state, $this->only, $in?->publishedEachDay()), $lacks);
         }
 
         if ($dealing !== null) {
-            $known = $this->dealings()->figure($figure, $entity, $companies, $from, $asOf, $currency, $country, $state, $in?->publishedEachDay());
-
-            return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
+            return self::told($answer, $this->dealings()->figure($figure, $entity, $companies, $from, $asOf, $currency, $country, $state, $in?->publishedEachDay()), $lacks);
         }
 
         $metric = $this->sum($figure, $companies, $from->toDateString(), $asOf->toDateString(), $currency, $in?->publishedEachDay());
+
+        if ($metric->isAvailable() && $lacks !== []) {
+            return self::told($answer, KnownAmount::exactly($metric), $lacks);
+        }
 
         return $answer + ['metric' => $metric, 'gap' => match (true) {
             $metric->isAvailable() => null,
@@ -264,6 +276,37 @@ final class DerivedFigures
             $metric->reason === Unavailable::TAX_LINES_NOT_MIRRORED => Traded::TAX_LINES_MISSING,
             default => 'the_figures_could_not_be_stated_in_one_currency',
         }];
+    }
+
+    /** What the books of an entity lack, read once for all the figures one rule after another asks for. */
+    private function booksOf(LegalEntity $entity): WindowOfBooks
+    {
+        // What is shown to somebody is read again for each request, whoever keeps this object.
+        return $this->isForAReader ? WindowOfBooks::of($entity) : $this->windows[(int) $entity->id] ??= WindowOfBooks::of($entity);
+    }
+
+    /**
+     * A figure with what its days lack beside it.
+     *
+     * @param  array<string, mixed>  $answer
+     * @param  list<BooksLack>  $lacks
+     * @return array<string, mixed>
+     */
+    private static function told(array $answer, KnownAmount $known, array $lacks): array
+    {
+        if ($lacks === [] || ! $known->isKnown()) {
+            return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
+        }
+
+        $all = WindowOfBooks::told($known, $lacks);
+
+        return $answer + ['metric' => $all->amount, 'gap' => $all->because, 'known' => $all, 'lacks' => [
+            ...WindowOfBooks::said($lacks),
+            // What was not certain of it before, whatever else is missing.
+            ...($known->isExact || $known->because === null ? [] : [['code' => $known->because, 'day' => null, 'count' => null] + array_combine(['en', 'ar'], array_map(
+                static fn (string $in): string => (string) __('legal.rule_gap_'.$known->because, [], $in), ['en', 'ar'],
+            ))]),
+        ]];
     }
 
     /**
@@ -472,6 +515,18 @@ final class DerivedFigures
             return $empty + ['unavailable_reason' => Unavailable::MISSING_EXCHANGE_RATE];
         }
 
+        // A month before the books begin is left out as one nobody read. One that is short in any other way
+        // would bend the line, and whoever reads it is told why there is none.
+        [$notYet, $short] = [[], null];
+
+        foreach ($this->booksOf($entity)->ofFigure($figure, $from->startOfMonth()->toDateString(), $to->toDateString()) as $lack) {
+            in_array($lack->code, WindowOfBooks::SETTLED_BY_A_WORD, true) ? $notYet[substr($lack->from, 0, 7)] = true : $short ??= $lack;
+        }
+
+        if ($short !== null) {
+            return $empty + ['unavailable_reason' => (string) WindowOfBooks::why([$short])?->reason, 'because' => $short->code];
+        }
+
         $declared = $isOfSales ? null : DerivedFigure::catalogue()[$figure];
         $byMonth = $isOfSales ? $this->dealings()->byMonth($figure, $entity, $companies, $from, $to, $currency, $country, $state, $in?->publishedEachDay()) : [];
 
@@ -553,7 +608,7 @@ final class DerivedFigures
              * month short of history is a smaller error than one fabricated dip in the middle of
              * it, and `months_not_imported` says which months went.
              */
-            if ($importedFrom !== null && $cursor->startOfMonth()->lessThan($importedFrom)) {
+            if (isset($notYet[$bucket]) || ($importedFrom !== null && $cursor->startOfMonth()->lessThan($importedFrom))) {
                 $notImported++;
                 $cursor = $cursor->addMonthNoOverflow();
 
@@ -707,6 +762,7 @@ final class DerivedFigures
         }
 
         $heldFrom = EntityBooks::readBackTo($companies)?->toDateString();
+        $lacks = $this->booksOf($entity)->ofFigure($figure, $first, $last);
         $unit = DealingFigure::unitOf($figure, $currency);
 
         if ($isOfSales) {
@@ -724,7 +780,7 @@ final class DerivedFigures
                     : $told->cannotSay($day);
             }
 
-            return $told;
+            return $told->lacking($lacks);
         }
 
         ['from_tax_rows' => $isTaxed, 'customer' => $ofSales] = DerivedFigure::catalogue()[$figure];
@@ -748,7 +804,7 @@ final class DerivedFigures
             $told->countsWhatIsTaxed($days($rows), $days(self::lineRows($companies, $first, $last, $ofSales)));
         }
 
-        return $told;
+        return $told->lacking($lacks);
     }
 
     /**
@@ -757,7 +813,8 @@ final class DerivedFigures
      *
      * Books in two Odoo accounts are read one after the other: a place found in either is one it sells
      * into, and nothing is added. `rows` is null where nobody can say anything. Where the books have been
-     * read back over part of the days only, what they show is certain, and `why` says that they may hold more.
+     * read over part of the days only or lack something else, what they show is certain, and `why` says that
+     * there may be more.
      *
      * @return array{rows: list<array{country: string|null, state: string|null, invoices: int, ...}>|null, why: string|null}
      */
@@ -791,7 +848,9 @@ final class DerivedFigures
             $rows = [...$rows, ...$sold];
         }
 
-        return ['rows' => $rows, 'why' => $heldFrom?->greaterThan($from) === true ? FigureByDay::NOT_READ : null];
+        return ['rows' => $rows, 'why' => $heldFrom?->greaterThan($from) === true
+            ? FigureByDay::NOT_READ
+            : ($this->booksOf($entity)->lacking($from->toDateString(), $to->toDateString())[0] ?? null)?->code];
     }
 
     private static function ownEntriesByDay(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to, ?string $begins, ?LimitCurrency $in): FigureByDay|string

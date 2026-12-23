@@ -282,7 +282,7 @@ trait KeepsBooks
     /** The mirror read these books, all of them or back to a date, at an instant. */
     private function booksRead(Company $company, CarbonImmutable|string $at, ?string $heldFrom = null): void
     {
-        foreach (['ledger_lines', 'invoices', 'invoice_taxes', 'taxes', 'reconciliations'] as $step) {
+        foreach (['ledger_lines', 'invoices', 'invoice_items', 'invoice_taxes', 'taxes', 'reconciliations'] as $step) {
             SyncCheckpoint::query()->updateOrCreate(
                 ['odoo_connection_id' => $company->odoo_connection_id, 'company_id' => null, 'step_key' => $step],
                 [

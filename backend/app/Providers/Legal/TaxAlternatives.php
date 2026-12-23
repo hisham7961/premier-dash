@@ -30,8 +30,10 @@ use App\Domain\Legal\Tax\TreatyClaims;
 use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Legal\Tax\WithholdingSchedule;
+use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
@@ -146,7 +148,7 @@ final readonly class TaxAlternatives
             $withheld !== null => $withheld,
             $companies === [] => EntityBooks::whyNotOnOdoo($entity, OwnBooks::DEALINGS),
             $in instanceof Metric => $in,
-            default => EntityBooks::whyNotReadBackTo($companies, $from),
+            default => WindowOfBooks::of($entity, $companies)->whyNotWhole($from, $to, linesOf: Invoice::CUSTOMER_TYPES),
         };
         $found = [];
 

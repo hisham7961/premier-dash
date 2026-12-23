@@ -152,18 +152,18 @@ final class CommercialBasis
         if ($unclassified > $classified) {
             return Metric::unavailable(
                 Unavailable::LINES_NOT_CLASSIFIED,
-                ($classified === 0
-                    ? 'None of the '.$all.' invoice '.($all === 1 ? 'line' : 'lines').' behind this figure records'
-                    : $unclassified.' of the '.$all.' invoice lines behind this figure do not record')
-                .' what kind of line Odoo said it was. Any of them may be the cost of a sale rather than '
-                .'the sale, so their sum could be several times what was sold. A reconciliation of the '
-                .'invoice lines settles it, not an incremental synchronisation.',
+                // The reason itself says what is missing and what settles it. This is how many, and what it does.
+                match (true) {
+                    $all === 1 => 'There is one such line, and',
+                    $classified === 0 => 'That is so of all '.$all.' of them, and',
+                    default => 'That is so of '.$unclassified.' of the '.$all.', and',
+                }.' the sum could be several times what was sold. An incremental synchronisation does not settle it.',
                 $meta,
-                ($classified === 0
-                    ? 'لا يحمل أيٌّ من سطور الفواتير الـ'.$all.' التي خلف هذا الرقم'
-                    : $unclassified.' من سطور الفواتير الـ'.$all.' التي خلف هذا الرقم لا تحمل')
-                .' نوع السطر الذي قاله أودو. وقد يكون أيٌّ منها تكلفة بيع لا البيع نفسه، فقد يبلغ '
-                .'مجموعها أضعاف ما بيع. ومطابقة سطور الفواتير تحسم ذلك، لا المزامنة التزايدية.',
+                match (true) {
+                    $all === 1 => 'وهو سطر واحد',
+                    $classified === 0 => 'وينطبق ذلك على كل السطور الـ'.$all,
+                    default => 'وينطبق ذلك على '.$unclassified.' من السطور الـ'.$all,
+                }.'، وقد يبلغ المجموع أضعاف ما بيع. أما المزامنة التزايدية فلا تحسم ذلك.',
             );
         }
 

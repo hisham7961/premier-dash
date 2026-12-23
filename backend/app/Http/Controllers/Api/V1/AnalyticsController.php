@@ -7,23 +7,20 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Business\Profiles\BusinessProfile;
 use App\Domain\Business\Subscriptions\SubscriptionAvailability;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
-use App\Domain\Intelligence\DimensionRegistry;
-use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Forecast\Outlook;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\HistoricalCoverage;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
-use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Intelligence\WaysToAsk;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Navigation\DrilldownRegistry;
 use App\Domain\Reporting\AdHocView;
@@ -185,31 +182,7 @@ class AnalyticsController extends Controller
     /** The dimensions, including the ones the mirror cannot support, each with its reason. */
     public function dimensions(AnalyticsRequest $request): JsonResponse
     {
-        $bySource = [];
-
-        foreach (FactSource::all() as $source) {
-            $bySource[$source] = DimensionRegistry::forSource($source);
-        }
-
-        return response()->json([
-            'data' => array_values(DimensionRegistry::all()),
-            'meta' => [
-                'by_source' => $bySource,
-                'grains' => array_map(
-                    static fn (string $g): array => ['id' => $g, ...Grain::labels()[$g]],
-                    Grain::all(),
-                ),
-                'tax_presentations' => array_map(
-                    static fn (string $t): array => ['id' => $t, ...TaxPresentation::labels()[$t]],
-                    TaxPresentation::all(),
-                ),
-                'comparisons' => array_map(
-                    static fn (string $c): array => ['id' => $c, ...ComparisonMode::labels()[$c]],
-                    ComparisonMode::all(),
-                ),
-                'ranges' => DateRange::presets(),
-            ],
-        ]);
+        return response()->json(WaysToAsk::described());
     }
 
     /** Run a question. */

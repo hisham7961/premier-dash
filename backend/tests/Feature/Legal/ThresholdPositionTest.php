@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
 use Tests\Support\KeepsBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -438,7 +440,7 @@ final class ThresholdPositionTest extends TestCase
     /** @return array<string, mixed> */
     private function first(LegalEntity $entity): array
     {
-        $position = (new ThresholdPosition)->for($entity, CarbonImmutable::parse(self::AS_OF));
+        $position = app(LegalEntityContext::class)->runOnly((int) $entity->id, static fn (): array => (new ThresholdPosition)->for($entity, CarbonImmutable::parse(self::AS_OF)));
 
         self::assertNotSame([], $position['thresholds'], 'no threshold was in force for the fixture');
 
@@ -509,6 +511,7 @@ final class ThresholdPositionTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         return $entity;
     }

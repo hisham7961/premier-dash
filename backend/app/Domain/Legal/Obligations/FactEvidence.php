@@ -266,7 +266,8 @@ final class FactEvidence
      *                                                     was recorded for no place is read
      * @param  LimitCurrency|null  $in  how a figure is brought into the currency of a limit, where the
      *                                  rule is one and only its place was given above
-     * @return array{0: array<string, mixed>, 1: array<string, string>}
+     * @return array{0: array<string, mixed>, 1: array<string, string>, 2: array<string, list<array{code: string, day: string|null, count: int|null}>>}
+     *                                                                                                                                                  the last is everything the books lack for an input, where they do
      */
     public static function gather(
         LegalEntity $entity,
@@ -279,6 +280,7 @@ final class FactEvidence
     ): array {
         $evidence = [];
         $gaps = [];
+        $lacks = [];
         $in ??= $place instanceof LegalRuleVersion ? LimitCurrency::of($place, $asOf) : null;
 
         foreach ($declared as $name => $input) {
@@ -329,7 +331,11 @@ final class FactEvidence
             }
 
             if ($source === RuleInputs::FROM_DERIVED) {
-                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ??= DerivedFigures::forARule(), $in);
+                [$value, $gap, $short] = [...self::compute($entity, $input, $asOf, $derived ??= DerivedFigures::forARule(), $in), []];
+
+                if ($short !== []) {
+                    $lacks[$name] = $short;
+                }
 
                 // Both, for a figure that is certain up to a point: the gap says why there may be more.
                 if ($gap !== null) {
@@ -355,7 +361,7 @@ final class FactEvidence
             }
         }
 
-        return [$evidence, $gaps];
+        return [$evidence, $gaps, $lacks];
     }
 
     /**
@@ -439,7 +445,7 @@ final class FactEvidence
      * over with the other end beside it, and with the gap that says why there may be more.
      *
      * @param  array<string, mixed>  $input
-     * @return array{0: mixed, 1: string|null}
+     * @return array{0: mixed, 1: string|null, 2?: list<array{code: string, day: string|null, count: int|null}>}
      */
     private static function compute(
         LegalEntity $entity,
@@ -480,12 +486,14 @@ final class FactEvidence
         /** @var Metric $metric */
         $metric = $answer['metric'];
 
+        $lacks = array_map(static fn (array $one): array => array_intersect_key($one, array_flip(['code', 'day', 'count'])), $answer['lacks'] ?? []);
+
         if (! $metric->isAvailable()) {
-            return [null, $answer['gap'] ?? 'the_figure_could_not_be_computed'];
+            return [null, $answer['gap'] ?? 'the_figure_could_not_be_computed', $lacks];
         }
 
         if (isset($answer['known'])) {
-            return [$answer['known']->toEvidence(DealingFigure::unitOf($key, $answer['currency'])), $answer['gap']];
+            return [$answer['known']->toEvidence(DealingFigure::unitOf($key, $answer['currency'])), $answer['gap'], $lacks];
         }
 
         return [
