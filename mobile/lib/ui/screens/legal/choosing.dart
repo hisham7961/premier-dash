@@ -203,6 +203,20 @@ Json sendable(List<FormAsk> asked, Json answers, {Json held = const {}}) => {
       ask.name: null,
 };
 
+/// What of [body] is not as it stood [before], for a request that leaves the rest as it is. Several
+/// things chosen are the same in any order.
+Json whatChanged(Json body, Json before) {
+  String plainly(Object? value) => switch (value) {
+    final List<Object?> several => ([for (final one in several) '$one']..sort()).join(','),
+    _ => '${value ?? ''}',
+  };
+
+  return {
+    for (final MapEntry(key: name, :value) in body.entries)
+      if (plainly(value) != plainly(before[name])) name: value,
+  };
+}
+
 /// A form whose answers travel as [sendable] puts them. Answers with what [send] did.
 class AskSheet extends StatelessWidget {
   const AskSheet({
