@@ -99,7 +99,7 @@ abstract class MissingFields extends MirrorCheck
                         [
                             'en' => $model.' is missing '.count($absent).' field'
                                 .(count($absent) === 1 ? '' : 's').' it cannot be mirrored without',
-                            'ar' => 'حقول تنقص '.$model.' ولا يمكن نسخه بدونها: '.count($absent),
+                            'ar' => 'حقول تنقص '.$model.' ولا يمكن نسخه بدونها، وعددها '.count($absent),
                         ],
                         [
                             'en' => 'Absent: '.implode(', ', $absent).'. Every figure over this '
@@ -117,7 +117,7 @@ abstract class MissingFields extends MirrorCheck
                         [
                             'en' => $model.' does not expose '.count($absent).' optional field'
                                 .(count($absent) === 1 ? '' : 's'),
-                            'ar' => 'حقول اختيارية لا يعرضها '.$model.': '.count($absent),
+                            'ar' => 'حقول اختيارية لا يعرضها '.$model.'، وعددها '.count($absent),
                         ],
                         [
                             'en' => 'Absent: '.implode(', ', $absent).'. This Odoo has them under '

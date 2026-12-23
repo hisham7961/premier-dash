@@ -142,5 +142,11 @@
         "kinds": ["state"],
         "what": "on its way: /dashboards/catalogue$",
         "why": "What can be put on a dashboard is needed only once somebody adds to one, and the page is there without it."
+    },
+    {
+        "file": "backend/resources/js/components/StateBlock.vue",
+        "kinds": ["state"],
+        "what": "\"(?:جاهز متى شئت|Ready when you are)\"",
+        "why": "Nobody has asked the explorer anything yet, so no answer to a question is missing."
     }
 ]
