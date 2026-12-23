@@ -676,7 +676,8 @@ final class GuardrailApiTest extends TestCase
         $conversation = AiConversation::query()->create(['user_id' => $this->owner->id, 'title' => 'Private words', 'company_ids' => [$this->company->id]]);
         AiMessage::query()->create([
             'ai_conversation_id' => $conversation->id, 'role' => 'assistant', 'content' => 'x', 'tool_calls' => 1,
-            'evidence' => [['tool' => 'sales_summary'], ['tool' => 'finance_overview', 'refused' => 'not permitted']],
+            // As the assistant keeps it with an answer.
+            'evidence' => ['calls' => [['tool' => 'sales_summary'], ['tool' => 'finance_overview', 'refused' => 'not permitted']], 'classification' => 'internal'],
             'company_ids' => [$this->company->id], 'created_at' => now()->subHour(),
         ]);
         $writer = $this->staff([Permissions::LEGAL_MANAGE_SETTINGS]);
