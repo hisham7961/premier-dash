@@ -39,7 +39,7 @@ import { useRouter } from 'vue-router';
 
 const { t, tn, locale } = useI18n();
 const router = useRouter();
-const { id: group, may, reload } = useGroup();
+const { id: group, group: about, may, reload } = useGroup();
 const id = useRecordId('report');
 const { filters, set } = useAddressFilters(['view']);
 const { busy, refusals, run: act } = useAct();
@@ -129,7 +129,7 @@ const subtitle = computed(() => (report.value ? formatDateRange(report.value.per
 <template>
   <GroupPage :title="title" :subtitle="subtitle">
     <template #actions>
-      <UiButton v-if="report?.is_over && may.see_figures" size="sm" :loading="busy" @click="again">{{ word('again') }}</UiButton>
+      <UiButton v-if="report?.is_over && may.see_figures && !about.archived_at" size="sm" :loading="busy" @click="again">{{ word('again') }}</UiButton>
       <UiButton v-if="isDone && may.export" size="sm" @click="save">{{ word('save') }}</UiButton>
     </template>
 

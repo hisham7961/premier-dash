@@ -72,10 +72,19 @@ const why = computed(() => {
 
     return t(room.value.documents.length === 0 ? 'legal.room.lead.empty' : 'legal.room.lead.ready');
 });
-/** What was released stays open while more is asked for. */
-const alsoAsked = computed(() => (room.value.waiting && isReleased.value
-    ? [t('legal.room.lead.waitingAgain', { who: asWritten(room.value.waiting.asked_by), at: when(room.value.waiting.asked_at) })]
-    : []));
+/** What was released stays open while more is asked for: more documents, a later day, or both. */
+const alsoAsked = computed(() => {
+    const { waiting, until } = room.value;
+    if (!waiting || !isReleased.value) return [];
+
+    const asked = { who: asWritten(waiting.asked_by), at: when(waiting.asked_at) };
+    const later = waiting.until !== null && waiting.until !== until;
+
+    return [
+        ...(unreleased.value.length > 0 || !later ? [t('legal.room.lead.waitingAgain', asked)] : []),
+        ...(later ? [t('legal.room.lead.waitingLater', { ...asked, date: day(waiting.until) })] : []),
+    ];
+});
 const facts = computed(() => [
     { key: 'why', label: t('legal.adviser.why'), value: room.value.ended_reason },
     { key: 'recipient', label: t('legal.room.recipient'), value: room.value.recipient },
@@ -104,10 +113,11 @@ const change = () => ({
 
 /* ── Letting it go out ─────────────────────────────────────────────────────────────────── */
 
-function released(answer) {
+/** What is said once it was sent: that it is done, or that it waits for somebody. */
+const released = (said, waiting = 'legal.room.release.stays') => (answer) => {
     changed(answer);
-    ui.toast(t(answer.meta.waits_for_approval ? 'legal.room.release.waits' : 'legal.room.release.done'), answer.meta.waits_for_approval ? 'info' : 'success');
-}
+    ui.toast(t(answer.meta.waits_for_approval ? waiting : said), answer.meta.waits_for_approval ? 'info' : 'success');
+};
 
 const releaseTitle = computed(() => t(isReleased.value ? 'legal.room.release.again' : 'legal.room.release.title'));
 const release = () => ({
@@ -116,7 +126,7 @@ const release = () => ({
     action: t(meta.value.agrees_alone ? 'legal.room.release.act' : 'legal.room.release.ask'),
     said: '',
     send: () => api.release(entityId.value, id.value, {}),
-    after: released,
+    after: isReleased.value ? released('legal.room.release.added') : released('legal.room.release.done', 'legal.room.release.waits'),
 });
 const extend = () => ({
     title: t('legal.room.extend.title'),
@@ -126,7 +136,7 @@ const extend = () => ({
     said: '',
     fields: [{ key: 'until', type: 'date', label: t('legal.room.until'), hint: t('legal.room.untilHint', { date: day(meta.value.latest_end), zone: name(meta.value.zone_label) }), required: true }],
     send: (body) => api.release(entityId.value, id.value, body),
-    after: released,
+    after: released('legal.room.extend.said'),
 });
 
 const end = () => ({
@@ -207,7 +217,7 @@ const looking = ref(false);
         <template v-if="live" #answer>
           <div class="soon">
             <DaysAway v-if="hasDaysLeft(room)" :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" />
-            <UiButton v-if="room.waiting" size="sm" variant="secondary" @click="deciding = room.waiting.approval_id">{{ t('legal.approval.decide') }}</UiButton>
+            <UiButton v-if="room.waiting" size="sm" variant="secondary" @click="deciding = room.waiting.approval_id">{{ t(room.waiting.may_decide ? 'legal.approval.decide' : 'legal.approval.look') }}</UiButton>
           </div>
         </template>
         <FactList :facts="facts" />

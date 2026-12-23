@@ -17,12 +17,12 @@ import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import UiButton from '../../components/UiButton.vue';
-import { closing as api } from '../../api/endpoints.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { admin, closing as api } from '../../api/endpoints.js';
+import { inLocale } from '../../lib/bilingual.js';
 import { personOption } from '../../lib/closing.js';
-import { formatDate, formatList } from '../../lib/format.js';
 import { today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { isOver, useCompanyGrants } from '../../composables/useCompanyGrants.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useI18n } from '../../i18n/index.js';
@@ -32,7 +32,6 @@ const PARTS = ['prepare', 'review', 'approve'];
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const word = (key, slots) => t(`legal.closing.people.${key}`, slots);
-const day = (value) => formatDate(value, locale.value);
 
 const list = useCompanyResource((signal) => api.people(signal));
 const answer = computed(() => list.data.value?.data ?? { companies: [], delegations: [], may_give: [] });
@@ -58,37 +57,11 @@ const tooFew = (row) => (row.approvers === 0 ? word('none') : tn('legal.closing.
 
 /* ── What was given for a time ─────────────────────────────────────────────────────────── */
 
-const TONES = { counts: 'positive', begins_later: 'info' };
-const isOver = ({ state }) => ['ran_out', 'taken_back'].includes(state);
+const { rowOf, takeBack } = useCompanyGrants();
+const given = computed(() => answer.value.delegations.filter((grant) => !isOver(grant)).map((grant) => rowOf(grant, grant.person.name)));
+const over = computed(() => answer.value.delegations.filter(isOver).map((grant) => rowOf(grant, grant.person.name)));
 
-function howItEnded({ state, ended }) {
-    if (!ended) return null;
-
-    return state === 'taken_back' && ended.by
-        ? word('endedBy', { name: asWritten(ended.by), date: day(ended.at) })
-        : word('ranOut', { date: day(ended.at) });
-}
-
-const rowOf = (grant) => ({
-    key: grant.id,
-    grant,
-    name: grant.person.name,
-    about: [
-        word('what', { what: asWritten(inLocale(grant.permission, 'label', locale.value)), company: asWritten(grant.company.name) }),
-        grant.until ? word('days', { from: day(grant.from), until: day(grant.until) }) : word('noEnd', { from: day(grant.from) }),
-        word('by', { name: asWritten(grant.given_by), date: day(grant.given_at) }),
-        !isOver(grant) && grant.needs.length > 0 && word('inert', { what: formatList(grant.needs.map((one) => asWritten(inLocale(one, 'label', locale.value))), locale.value) }),
-        howItEnded(grant),
-        inLocale(grant.ended, 'reason', locale.value),
-    ],
-    quote: grant.purpose,
-    state: word(`state.${grant.state}`),
-    tone: TONES[grant.state] ?? 'neutral',
-});
-const given = computed(() => answer.value.delegations.filter((grant) => !isOver(grant)).map(rowOf));
-const over = computed(() => answer.value.delegations.filter(isOver).map(rowOf));
-
-/* ── Giving, and taking back ───────────────────────────────────────────────────────────── */
+/* ── Giving ────────────────────────────────────────────────────────────────────────────── */
 
 const offers = computed(() => answer.value.may_give);
 const theirs = (person) => offers.value.find(({ id }) => String(id) === String(person))?.for ?? {};
@@ -115,17 +88,9 @@ const give = () => ({
         { key: 'until', type: 'date', label: word('until'), required: true },
         { key: 'purpose', type: 'long', label: word('purpose'), hint: word('purposeHint'), required: true },
     ],
-    send: ({ person, ...body }) => api.give(person, { company_ids: companiesFor({ person, permission: body.permission }).map(({ value }) => value), ...body }),
+    send: ({ person, ...body }) => admin.giveForCompanies(person, { company_ids: companiesFor({ person, permission: body.permission }).map(({ value }) => value), ...body }),
 });
 
-const takeBack = (grant) => ({
-    title: word('takeBack'),
-    action: word('takeBack'),
-    body: word('takeBackBody', { name: asWritten(grant.person.name), company: asWritten(grant.company.name) }),
-    danger: true,
-    fields: [{ key: 'reason', type: 'long', label: word('why'), required: true }],
-    send: ({ reason }) => api.takeFrom(grant.person.id, grant.id, reason),
-});
 const mayTakeBack = computed(() => auth.can('admin.manage_users'));
 </script>
 
@@ -156,7 +121,7 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
           <NothingYet v-if="given.length === 0" :text="word('nothingGiven')" />
           <RowList v-else :rows="given">
             <template #acts="{ row: { grant } }">
-              <UiButton v-if="mayTakeBack" variant="secondary" size="sm" @click="dialog.ask(takeBack(grant))">{{ word('takeBack') }}</UiButton>
+              <UiButton v-if="mayTakeBack" variant="secondary" size="sm" @click="dialog.ask(takeBack(grant, grant.person))">{{ word('takeBack') }}</UiButton>
             </template>
           </RowList>
           <details v-if="over.length > 0" class="over">

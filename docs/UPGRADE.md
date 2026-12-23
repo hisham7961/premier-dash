@@ -10,6 +10,11 @@ container runs it on every `up -d`, before anything else starts.
 It takes no backup and cannot see whether you have one. That is the first step below, and nothing
 that follows replaces it.
 
+This document says what the release needs, what the command does and what stays behind.
+[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) is the same way written out for an
+installation that runs `main`, with every command, what each answered here, the ways back, the Odoo
+accounts and the invoice lines that have to be read again.
+
 ---
 
 ## 1. What this release needs
@@ -29,7 +34,8 @@ the first the papers in it do not open.
 New in `.env.prod` since the release before the legal centre: `AUDIT_SEAL_KEY`,
 `AUDIT_PREVIOUS_SEAL_KEYS`, `APP_PREVIOUS_KEYS`, `LEGAL_FETCH_ALLOWED_HOSTS`, and the push and mail
 settings. Compare your file with `infrastructure/.env.prod.example`. Empty, each leaves off what it is
-for.
+for. The three settings of the model gateway are another matter: with one of them empty Compose refuses
+every command, also where the gateway is never started.
 
 ## 2. The order, with Docker
 
@@ -38,7 +44,9 @@ cd /var/www/premier
 compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
 
 # 1. A backup, and proof that it can be restored. The drill's last line has to say "Restore verified".
-#    Copy the five files somewhere else before you go on.
+#    Copy the five files somewhere else before you go on. The release before the legal centre leaves the
+#    stored files out of its backup, so take it with the scripts of the new one, from a second checkout:
+#    v4/DEPLOYMENT_AND_ROLLBACK.md, 1.1 and 1.3.
 BACKUP_PUBLIC_KEY=age1... scripts/backup.sh
 BACKUP_IDENTITY=premier-backup.key scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
 
@@ -80,11 +88,12 @@ cd /var/www/premier
 BACKUP_PUBLIC_KEY=age1... scripts/backup.sh
 BACKUP_IDENTITY=premier-backup.key scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
 
-git fetch origin && git checkout <tag>
 cd backend
 php artisan down --render="errors::503"
+systemctl stop premier-horizon
+git fetch origin && git checkout <tag>
 composer install --no-dev --optimize-autoloader
-php artisan config:clear
+php artisan config:clear && php artisan route:clear && php artisan view:clear
 php artisan premier:upgrade --dry-run
 php artisan premier:upgrade
 npm ci && npm run build
@@ -93,13 +102,17 @@ systemctl restart php8.3-fpm premier-horizon
 php artisan up
 ```
 
+The page is closed and the workers are stopped before the code changes, because a worker of the old
+release that goes on running loads classes of the new one as it needs them. While the platform is down,
+nothing scheduled runs.
+
 ### A new installation
 
 The same command brings up an empty database: `docker compose up -d` runs it in the `migrate`
 container, and on a host it is `php artisan premier:upgrade`. Every migration runs, from the first to
-the last and in the order of their names, 224 of them in this release and in about six seconds on an
-empty database. Then come the permissions, the roles and nothing else: no company, no country and no
-rule. `php artisan premier:create-owner` makes the first account.
+the last and in the order of their names, in a few seconds on an empty database. Then come the
+permissions, the roles and nothing else: no company, no country and no rule.
+`php artisan premier:create-owner` makes the first account.
 
 An installation that is brought from release to release never runs them all in one go, so it does not
 show a migration that needs something a later one makes. Whoever prepares a release does this first, on
@@ -134,6 +147,13 @@ then the old containers may already have been replaced. That is why section 2 ru
 
 ## 5. What is left for a person
 
+- **Odoo accounts.** From this release on an account synchronises only after its user was asked what it
+  may do, for every kind of record. `premier:upgrade` names each account that stands still for it. One
+  press of Test the connection brings it back, with the workers running:
+  [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
+- **Invoice lines that were copied before quantities were corrected.** Whether they have to be read
+  again, and with which command, `php artisan odoo:invoice-lines --all` says for each account. Until then
+  the quantities counted from them are shown as not available. The same document, §6.
 - **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
   given theirs under Administration. Tax has permissions of its own from this release on, and those are
   the one exception: whoever worked on tax before is given what opens the same, as the table below says.
@@ -190,13 +210,17 @@ role had it and on the person where the person differs from the role.
 
 ## 6. Going back
 
-What to do depends on what was recorded since the upgrade.
+What to do depends on what was recorded since the upgrade. Whatever it is, it is done with the new
+release's code, and the old code comes last: with that one in place `migrate:rollback` answers 0, says
+"Migration not found" for each and takes nothing back.
 
 **Nothing worth keeping was recorded in the legal centre.** Go back to the old images, as
 [RUNBOOK.md](RUNBOOK.md) §2 describes. The schema stays as it is, and the old release does not read
-what is new in it. What it writes in the audit trail carries no mark, and the check names it when the
-new release comes back. To take the schema back as well, and the marks with it, do it with the new
-release's code, before the old images are up:
+what is new in it. Its pages, its synchronisation and its workers ran on the new schema when that was
+tried. In the legal pages the database refuses it what this release asks more for: closing a risk without
+an approval, and putting a rule in force that has no worked example. What it writes in the audit trail
+carries no mark, and the check names it when the new release comes back. To take the schema back as well,
+and the marks with it, do it with the new release's code, before the old images are up:
 
 ```bash
 compose stop php worker scheduler
@@ -204,7 +228,9 @@ compose run --rm --no-deps php php artisan migrate:status     # the number of th
 compose run --rm --no-deps php php artisan migrate:rollback --batch=<n> --force
 ```
 
-This removes every legal table with what is in it. What the older release had is left as it was.
+This removes every table that is new with what is in it. What the older release had is left as it was.
+On a host the same two commands follow `php artisan down` and `systemctl stop premier-horizon`, and
+`php artisan config:clear && php artisan route:clear && php artisan view:clear` comes after them.
 
 Going back undoes a migration with the code that is here now, whichever release ran it. The way back
 of `2027_01_11_090000`, `2027_01_15_090000` and `2027_01_16_090000` was mended after they had been
@@ -214,8 +240,10 @@ back, and then it is the mended way that is taken.
 **Something was recorded that has to be kept.** Stay on the new schema, or export it first. No earlier
 release has anywhere to put it.
 
-**The database itself is in doubt.** Restore the backup from step 1, as RUNBOOK §4 describes, and put
-away what is left over with `php artisan premier:after-restore`.
+**The database itself is in doubt.** Restore the backup from step 1, as RUNBOOK §4 describes. What waits
+in Redis belongs to the database that goes, so `php artisan premier:after-restore --write` comes first
+where the older release is to run afterwards: it has no such command. Where this release goes on, it comes
+last, after `premier:upgrade` has brought the restored database up to it.
 
 ### Migrations that cannot be undone
 
@@ -223,7 +251,11 @@ Taking one of these back does nothing, or not everything it did. None of them st
 
 | Migration | What stays | What then |
 |---|---|---|
-| `2026_12_30_090000`, `2027_02_01_090000`, `2027_02_03_092000`, `2027_03_12_091000`, and `2026_12_18_040000` before them | The permissions they added, and those the last one gave | Nothing. An older release does not ask for them, and taking a row away would take away what somebody was given |
+| `2026_12_30_090000`, `2027_02_01_090000`, `2027_02_03_092000`, `2027_03_10_090000`, `2027_03_12_091000`, `2027_03_13_094000`, and `2026_12_18_040000` before them | The permissions they added, and those the last two gave | Nothing. An older release does not ask for them, and taking a row away would take away what somebody was given |
+| `2027_03_12_093000` | What answers, reviews and files that were kept ask for before they are read again: the permissions for tax | Nothing. Those permissions stay as well, so whoever was given them still opens what was kept |
+| `2027_03_15_090000` | Nothing of what the demo data had answered under the name of a server | Nothing. The account is tested once more |
+| `2027_03_10_092000` | Nothing: an approval about a group of companies is deleted, because the older release has no groups | Restore the backup to have it |
+| `2027_03_14_091000` | A duty that came from a file, which now reads as entered by hand and has lost the title it was given | Restore the backup to have both |
 | `2027_03_12_090000` | Nothing: what was given to somebody for named companies only is deleted | Give it again after coming forward. The audit trail says who was given what |
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |
 | `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
@@ -234,9 +266,13 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |
 | `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
 
+Four lists of allowed words in the older legal tables may also stay as long as this release made them: the
+kinds of task, the kinds of rule, what a look at a source came to, and what happens to an approval. The
+older release uses the words it knows and works with each of them.
+
 ## 7. What was rehearsed, and what was not
 
-On 22 December 2026, on PostgreSQL 16.15, on one development machine and with invented records.
+On 22 and 23 December 2026, on PostgreSQL 16, on one development machine and with invented records.
 
 | Rehearsal | What was run | What came of it |
 |---|---|---|
@@ -245,7 +281,11 @@ On 22 December 2026, on PostgreSQL 16.15, on one development machine and with in
 | Back with the legal tables full: 153 of the 169 new tables held records, 6,275 rows | `migrate:rollback --batch=2`, `premier:upgrade` | At first six migrations could not be undone with records in place and stopped the rollback half way. They were repaired, and then all 126 went back in 1.2 seconds and forward again in 3.3 |
 | Backup and restore drill of a database with the legal centre in use | `scripts/backup.sh`, `scripts/restore.sh` | Taken in 1.7 seconds and verified in 8: 272 tables and 97 stored files |
 | What a restore leaves behind: 6 jobs, 7 held places, 2 sessions, 226 telephones signed in, 3 pieces of work under way | `premier:after-restore`, `premier:after-restore --write`, `premier:after-restore` | The first changed nothing. The second put all of it away in half a second and left the workers' own records. The third found nothing |
+| From `main` at `d61d8c7`, filled with invented records in 123 of its 129 tables: 44,459 rows | `premier:upgrade --dry-run`, `premier:upgrade`, `migrate:rollback --batch=2`, `premier:upgrade` | 134 migrations in 5.0 seconds, back in 2.1 with records in 311 of 321 tables, forward again in 3.7. Every row of `main` read the same after the upgrade |
+| From the same with trading of six years in two Odoo accounts: 7.9 million rows, 3.3 GB | the same, `scripts/backup.sh`, `scripts/restore.sh` | 2.9 seconds, back in 1.3, forward again in 2.9: no migration works through the sales or ledger lines. The backup took 2 minutes 39 seconds and 254 MB, the drill 1 minute 46 seconds |
+
+[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §8 has every rehearsal from `main`, and
+what of it could not be tried.
 
 Not rehearsed: on a server, in the containers, on a copy of the owner's own data, or while people are
-working. The times above are of small databases. On a real one the migrations that build an index over
-sales and ledger lines take longer, and the dry run does not say how long.
+working.

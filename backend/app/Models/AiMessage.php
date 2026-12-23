@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Ai\Chat\AskedAbout;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -133,6 +134,22 @@ class AiMessage extends Model
     public function restsOnLegalRecords(): bool
     {
         return array_filter($this->requiredPermissions(), static fn (string $key): bool => str_starts_with($key, 'legal.')) !== [];
+    }
+
+    /**
+     * The papers of the legal centre this turn speaks of: those it cites, and the contract it was asked about.
+     *
+     * @return list<int>
+     */
+    public function legalPapers(): array
+    {
+        $papers = $this->sources->where('kind', 'legal_document')->pluck('record_id')->all();
+
+        if (($this->asked_about['kind'] ?? null) === AskedAbout::AGREEMENT) {
+            $papers[] = $this->asked_about['id'] ?? null;
+        }
+
+        return array_values(array_unique(array_map(intval(...), array_filter($papers))));
     }
 
     /**

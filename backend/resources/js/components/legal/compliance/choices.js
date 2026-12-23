@@ -5,13 +5,15 @@
  * Asked for when a form opens and not kept: somebody may have added the document this form is about
  * a minute ago, in another tab.
  */
-import { compliance as api } from '../../../api/endpoints.js';
+import { compliance as api, legalWork } from '../../../api/endpoints.js';
+import { calledApart } from '../../../lib/bilingual.js';
 import { forPeriod, said } from '../../../lib/compliance.js';
 
 const named = (rows, value, key) => rows.map((row) => ({ value: String(row[value]), label: row[key], label_ar: row[`${key}_ar`] ?? row[key] }));
 
 const LISTS = {
-    person: (entity, signal) => api.people(entity, signal).then(({ data }) => named(data, 'id', 'name')),
+    person: (entity, signal) => legalWork.holders({ kind: 'compliance_review', entity }, signal)
+        .then(({ data }) => data.map((person) => ({ value: String(person.id), label: calledApart(person) }))),
     place: (entity, signal) => api.places(signal).then(({ data }) => data),
     jurisdiction: (entity, signal) => api.jurisdictions(signal).then(({ data }) => named(data, 'id', 'name')),
     // A replaced copy proves nothing about today, so it is not offered.

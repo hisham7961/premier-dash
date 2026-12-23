@@ -445,7 +445,7 @@ void main() {
       tester,
       dutyAnswer('pending'),
       more: {
-        '$_duty/people': _people,
+        '/legal/tasks/people': _people,
         'POST $_duty/assign': <String, dynamic>{},
         'POST $_duty/progress': <String, dynamic>{},
       },

@@ -45,6 +45,16 @@ export function refusalsOf(error, t, locale) {
     return [t(error?.status === 403 ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown')];
 }
 
+/**
+ * What the server says about a page it keeps closed, which names the permission that is missing. Null
+ * where it only said that the page is closed.
+ */
+export function whyClosed(error, locale) {
+    const { message, message_ar: messageAr } = error?.payload ?? {};
+
+    return messageAr ? inLanguage(locale, message, messageAr) : null;
+}
+
 /** One sentence on why a request failed: about this field, or about all of it. What was not a request at all has the page's own. */
 export const reasonOf = (error, otherwise, field = null) =>
     (error?.status === undefined ? null : error.errors?.[field]?.[0] ?? error.message) || otherwise;

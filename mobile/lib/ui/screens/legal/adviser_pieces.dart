@@ -6,17 +6,21 @@ library;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/advisers_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'choosing.dart' show Choice;
 import 'compliance_pieces.dart';
+import 'form_asks.dart' show today;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
 
@@ -57,7 +61,6 @@ const invitationSignals = {'open': Signal.info, 'expired': Signal.warning};
 
 /// A licence was shown to somebody here and confirmed by nobody, so none of them is an all-clear.
 const licenceSignals = {'not_begun': Signal.info, 'ended': Signal.warning};
-const reviewSignals = {'open': Signal.info};
 const verdictSignals = {'queried': Signal.warning, 'accepted': Signal.positive};
 const roomSignals = {'preparing': Signal.info, 'not_begun': Signal.info, 'open': Signal.positive};
 const linkSignals = {'standing': Signal.positive};
@@ -65,6 +68,24 @@ const linkSignals = {'standing': Signal.positive};
 /// Where something stands, in the server's own words.
 StateChip stateOf(Strings strings, Json row, Map<String, Signal> signals) =>
     StateChip(nameOf(strings, row['state_label']) ?? '', signals['${row['state']}'] ?? Signal.none);
+
+/// Where a question to an adviser stands: what they said of it, or whom it waits for. [own] is how
+/// the adviser reads that, as something for them to do.
+StateChip reviewState(Strings strings, Json review, {bool own = false}) {
+  if (nameOf(strings, review['verdict_label']) case final verdict?) {
+    return StateChip(verdict, verdictSignals['${review['verdict']}'] ?? Signal.none);
+  }
+
+  return own && review['state'] == 'open'
+      ? StateChip(strings('legal.portal.reviews.yours'), Signal.warning)
+      : stateOf(strings, review, const {'open': Signal.info});
+}
+
+/// The day an answer is wanted by. One that passed while it is still awaited stands out.
+SaidText wantedBy(BuildContext context, String key, Object day, {required bool waits}) => SaidText((
+  text: Strings.of(context)(key, {'date': isolated(formatsOf(context).date('$day'))}),
+  tone: waits && '$day'.compareTo(today()) < 0 ? Urgency.danger : null,
+));
 
 /// Where a room stands. One that nobody has agreed to yet, and somebody was asked about, waits: that
 /// says more than that it is being put together.
@@ -77,7 +98,14 @@ StateChip roomState(Strings strings, Json room, {required bool waits}) =>
 String clockOf(Strings strings, Json from) =>
     isolated(nameOf(strings, from['zone_label']) ?? '${from['zone'] ?? ''}');
 
-/// "From 1 March 2027 until 31 March 2027".
+/// The field somebody is engaged for and its days, on one line.
+String fieldAndDays(BuildContext context, Json row, {String? field}) =>
+    together(Strings.of(context), [
+      field ?? nameOf(Strings.of(context), row['discipline_label']),
+      formatsOf(context).range('${row['from'] ?? ''}', '${row['until'] ?? ''}'),
+    ]);
+
+/// "From 1 March 2027 until 31 March 2027", where a line begins with it.
 String daysOf(BuildContext context, Json row) {
   final formats = formatsOf(context);
 
@@ -107,7 +135,6 @@ class TermsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
     String t(String key) => strings('legal.adviser.$key');
 
     List<String> parts({required bool opened}) => [
@@ -120,7 +147,6 @@ class TermsPanel extends StatelessWidget {
           name,
       if ((terms['copies'] == true) == opened) t('copies'),
     ];
-    final closed = parts(opened: false);
 
     return Panel(
       title: strings(forTheAdviser ? 'legal.portal.scope' : 'legal.adviser.scope'),
@@ -132,16 +158,65 @@ class TermsPanel extends StatelessWidget {
             children: [
               Fact(t('engage.field'), nameOf(strings, terms['discipline_label']) ?? ''),
               Fact(t('daysOf'), daysOf(context, terms)),
-              Fact(t('opens'), formats.list(parts(opened: true))),
-              Fact(
+              _Parts(t('opens'), parts(opened: true), opened: true),
+              _Parts(
                 t('staysClosed'),
-                closed.isEmpty ? t('nothingClosed') : formats.list(closed),
-                quiet: true,
+                parts(opened: false),
+                opened: false,
+                none: t('nothingClosed'),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The parts on one side of the door. Each has a line of its own, since most of their names say two
+/// things at once.
+class _Parts extends StatelessWidget {
+  const _Parts(this.label, this.names, {required this.opened, this.none});
+
+  final String label;
+  final List<String> names;
+  final bool opened;
+
+  /// What is said where there is no such part.
+  final String? none;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final colors = PremierColors.of(context);
+    final style = text.bodyLarge?.copyWith(color: opened ? null : colors.muted);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          Text(label, style: text.bodyMedium),
+          for (final name in names)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Icon(
+                    opened ? Icons.check_rounded : Icons.close_rounded,
+                    size: 16,
+                    color: opened ? colors.positive : colors.muted,
+                  ),
+                ),
+                Expanded(child: ProseText(name, style: style)),
+              ],
+            ),
+          if (names.isEmpty && none != null) ProseText(none!, style: style),
+        ],
+      ),
     );
   }
 }
@@ -218,64 +293,68 @@ String subjectName(Strings strings, Object? subject) {
       (about['gone'] == true ? strings('legal.adviser.gone', {'kind': kind}) : kind);
 }
 
-/// Its kind, its time and its version, on one line.
-String subjectLine(BuildContext context, Object? subject) {
-  final strings = Strings.of(context);
-  final formats = formatsOf(context);
+/// Its kind, its time and its version, on one line; for a file, the moment it was made and its
+/// format. A version keeps its number beside it where the line runs over.
+String subjectLine(BuildContext context, Object? subject) =>
+    lineAbout(Strings.of(context), formatsOf(context), subject);
+
+/// The same for what arrives after the page asked for it.
+String lineAbout(Strings strings, Formats formats, Object? subject) {
   final about = mapOf(subject);
   String? day(String name) => about[name] == null ? null : isolated(formats.date('${about[name]}'));
 
   return together(strings, [
     if (about['title'] != null) nameOf(strings, about['kind_label']),
+    if (about['version'] case final version?)
+      strings('legal.adviser.version', {'version': isolated('$version')}).replaceAll(' ', '\u00a0'),
     if (about['period'] case final period?)
-      isolated('$period')
+      periodName(strings, period)
     else if (day('from') case final from?)
       day('until') == null
-          ? strings('legal.shared.starting', {'on': from})
-          : daysOf(context, about),
-    if (about['version'] case final version?)
-      strings('legal.adviser.version', {'version': isolated('$version')}),
+          ? strings('legal.adviser.startsOn', {'date': from})
+          : formats.range('${about['from']}', '${about['until']}'),
     if (day('due_on') case final due?) strings('legal.adviser.due', {'date': due}),
+    if (about['made_at'] case final at?) isolated(formats.dateTime('$at')),
+    if (about['format'] case final format?) isolated('$format'.toUpperCase()),
   ]);
 }
 
-/// Who answered and when. Null for what nobody has answered.
-String? answeredBy(BuildContext context, Object? who, Object? at) => at == null
+/// Who answered and when. Null for what nobody has answered. [own] is said to the one who did.
+String? answeredBy(BuildContext context, Object? who, Object? at, {bool own = false}) => at == null
     ? null
-    : Strings.of(context)('legal.adviser.answeredBy', {
+    : Strings.of(context)(own ? 'legal.portal.reviews.answered' : 'legal.adviser.answeredBy', {
         'who': named(who),
         'date': isolated(formatsOf(context).dateTime('$at')),
       });
 
 /// A question put to an adviser, as a line of a list.
 class ReviewTile extends StatelessWidget {
-  const ReviewTile(this.review, {super.key, required this.onTap});
+  const ReviewTile(this.review, {super.key, required this.onTap, this.own = false});
 
   final Json review;
   final VoidCallback onTap;
 
+  /// It is read by the adviser it was put to.
+  final bool own;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
     final wanted = review['wanted_by'];
-    final verdict = nameOf(strings, review['verdict_label']);
 
     return RowTile(
       title: isolated(subjectName(strings, review['subject'])),
       quiet: review['state'] == 'withdrawn',
-      chips: [
-        verdict == null
-            ? stateOf(strings, review, reviewSignals)
-            : StateChip(verdict, verdictSignals['${review['verdict']}'] ?? Signal.none),
-      ],
+      chips: [reviewState(strings, review, own: own)],
       lines: [
         subjectLine(context, review['subject']),
-        if (review['state'] == 'open' && wanted != null)
-          strings('legal.adviser.wantedBy', {'date': isolated(formats.date('$wanted'))}),
-        ?answeredBy(context, mapOf(review['adviser'])['name'], review['answered_at']),
+        ?answeredBy(context, mapOf(review['adviser'])['name'], review['answered_at'], own: own),
       ],
       onTap: onTap,
+      children: [
+        if (review['state'] == 'open' && wanted != null)
+          wantedBy(context, 'legal.adviser.wantedBy', wanted as Object, waits: true),
+      ],
     );
   }
 }
@@ -303,12 +382,12 @@ class RequestTile extends StatelessWidget {
       chips: [
         stateOf(strings, request, {waitsOn: Signal.warning}),
       ],
-      lines: [
-        nameOf(strings, request['kind_label']),
-        if (needed != null && request['state'] == 'open')
-          strings('legal.adviser.neededOn', {'date': isolated(formatsOf(context).date('$needed'))}),
-      ],
+      lines: [nameOf(strings, request['kind_label'])],
       onTap: onTap,
+      children: [
+        if (needed != null && request['state'] == 'open')
+          wantedBy(context, 'legal.adviser.neededOn', needed as Object, waits: true),
+      ],
     );
   }
 }
@@ -327,10 +406,16 @@ class NoteTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
+    final body = '${note['body'] ?? ''}';
 
     return PanelRow(
       children: [
-        ProseText('${note['body'] ?? ''}', style: Theme.of(context).textTheme.bodyLarge),
+        // It runs over lines of its own, in the language it was written in.
+        Text(
+          isolateFiguresInProse(body),
+          textDirection: directionOf(body),
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
         ProseText(
           strings(
             note['by_the_adviser'] == true

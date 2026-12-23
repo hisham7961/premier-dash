@@ -433,9 +433,12 @@ FormSheet giveTaskSheet(Strings strings, Desk desk, Json letter, List<Json> peop
   action: strings('legal.letter.tasks.save'),
   asks: (_) => [
     FormAsk.words('title', strings('legal.letter.tasks.name'), required: true),
-    FormAsk.choice('assign_to', strings('legal.letter.tasks.who'), [
-      for (final person in people) ('${person['id']}', named(person['name']), null),
-    ], hint: people.isEmpty ? strings('legal.letter.tasks.nobody') : null),
+    FormAsk.choice(
+      'assign_to',
+      strings('legal.letter.tasks.who'),
+      peopleChoices(people),
+      hint: people.isEmpty ? strings('legal.letter.tasks.nobody') : null,
+    ),
     FormAsk.day('target_on', strings('legal.letter.tasks.target')),
     FormAsk.words('detail', strings('legal.letter.tasks.detail'), lines: 3),
   ],

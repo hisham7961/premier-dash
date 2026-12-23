@@ -178,10 +178,10 @@ test('work that comes round says when, for whom and what became of its last turn
 });
 
 test('recurring work is given to somebody who may open it, for the entity it is about', async () => {
-    const people = ({ query }) => ({ data: query.get('entity') === '2' ? [{ id: 5, name: 'Second clerk' }] : [{ id: 4, name: 'Example clerk' }] });
+    const people = ({ query }) => (assert.equal(query.get('kind'), 'general'), { data: query.get('entity') === '2' ? [{ id: 5, name: 'Second clerk' }] : [{ id: 4, name: 'Example clerk' }] });
 
     await read(inbox(), {
-        ...MANAGER, answers: { ...TWO, '/legal/standing-tasks/people': people, 'POST /legal/standing-tasks': ({ body }) => ({ data: comesRound(body) }) },
+        ...MANAGER, answers: { ...TWO, '/legal/tasks/people': people, 'POST /legal/standing-tasks': ({ body }) => ({ data: comesRound(body) }) },
         look: async (page) => {
             assert.match(page.text(), /Recurring work\nAdd recurring work\nNo recurring work is set up\./);
             await page.click('Add recurring work');
@@ -209,7 +209,7 @@ test('changing it sends the whole of it and keeps the company it is for, and rem
 
     await read(inbox(), {
         ...MANAGER, answers: {
-            '/legal/standing-tasks': () => (removed ? roundList() : roundList(row)), '/legal/standing-tasks/people': { data: [{ id: 4, name: 'Example clerk' }] },
+            '/legal/standing-tasks': () => (removed ? roundList() : roundList(row)), '/legal/tasks/people': { data: [{ id: 4, name: 'Example clerk' }] },
             'PUT /legal/standing-tasks/1': { data: row }, 'DELETE /legal/standing-tasks/1': () => { removed = true; return { data: { id: 1 } }; },
         },
         look: async (page) => {
@@ -247,6 +247,23 @@ test('the approvals page opens on the request that a link names', async () => {
     try {
         assert.equal(page.all('div').filter((piece) => piece.props.role === 'dialog').length, 1);
         assert.match(page.text(), /Accept evidence that a duty was met\n[^]*Asked by Example clerk[^]*This request is decided by somebody holding a permission you do not/);
+    } finally {
+        page.close();
+    }
+});
+
+test('the history of a request says in words why an attempt was turned down', async () => {
+    const tried = { action: 'refused', actor: 'Example clerk', note: null, at: '2026-12-20T09:00:00Z', because: [{ code: 'digest_mismatch', en: 'What you were shown has changed since.', ar: 'تغيّر ما عُرض عليك.' }] };
+    const page = await openPage('/legal/approvals?request=34&entity=1', { permissions: ['legal.view'], answers: {
+        '/legal/entities': legalEntities(), '/legal/approvals': { data: [], meta: { pending: 0, note: 'Approving carries nothing out.' } },
+        '/legal/approvals/34': { data: {
+            id: 34, operation: 'legal.evidence.accept', operation_label: 'Accept evidence that a duty was met', status: 'pending', payload: null, payload_withheld_because: 'the_operation_is_decided_by_somebody_else',
+            requested_by: 'Example clerk', requested_at: '2026-12-20T08:00:00Z', payload_digest: 'example-digest', events: [tried], may_decide: false, is_mine: false, needs_a_stated_qualification: false,
+        } },
+    } });
+    try {
+        assert.match(page.text(), /Turned down\n[^]*What you were shown has changed since\./);
+        assert.doesNotMatch(page.text(), /digest_mismatch/);
     } finally {
         page.close();
     }

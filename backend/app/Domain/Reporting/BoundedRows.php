@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting;
 
+use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Support\RefusedInBoth;
 use App\Models\ReportExport;
 use Carbon\CarbonImmutable;
@@ -36,15 +37,18 @@ final class BoundedRows
     private const CHUNK = 500;
 
     /**
-     * @param  Generator<int, array<int, mixed>>  $rows
-     * @return Generator<int, array<int, mixed>>
+     * A package hands over tables. What is counted there is the rows inside them, because it is those
+     * that take the time and the space.
+     *
+     * @param  Generator<int, array<int, mixed>|BundledTable>  $rows
+     * @return Generator<int, array<int, mixed>|BundledTable>
      */
     public static function wrap(Generator $rows, ReportExport $export, int $maxRows, int $budgetSeconds): Generator
     {
         $started = CarbonImmutable::now();
         $written = 0;
 
-        foreach ($rows as $row) {
+        $count = static function (bool $ofAPackage) use ($export, $maxRows, $budgetSeconds, $started, &$written): void {
             $written++;
 
             if ($written % self::CHUNK === 0) {
@@ -60,7 +64,10 @@ final class BoundedRows
                     // A real limit, reported as one. The alternative — letting the worker run
                     // until its own timeout kills it — ends with a row stuck at `running` and
                     // a reader with nothing to read.
-                    throw new RefusedInBoth(
+                    throw $ofAPackage ? new RefusedInBoth(
+                        "The package was still being written after {$elapsed}s, above the {$budgetSeconds}s limit, with {$written} rows written. Whoever runs the platform can raise the limit.",
+                        "استغرق إعداد الحزمة وقتاً أطول من المسموح، وهو {$budgetSeconds} ثانية. ويمكن لمن يدير المنصة رفع الحد.",
+                    ) : new RefusedInBoth(
                         "The report was still running after {$elapsed}s, above the {$budgetSeconds}s limit, with {$written} rows written. Narrow the date range.",
                         "استغرق إعداد التقرير وقتاً أطول من المسموح، وهو {$budgetSeconds} ثانية. اختر فترة أقصر.",
                     );
@@ -70,11 +77,24 @@ final class BoundedRows
             if ($written > $maxRows) {
                 // The same sentence the runner used to produce after writing the whole file
                 // and throwing it away, now produced at the row that crosses the line.
-                throw new RefusedInBoth(
+                throw $ofAPackage ? new RefusedInBoth(
+                    "The package has more than {$maxRows} rows, which is the most one may hold. Whoever runs the platform can raise the limit.",
+                    "يزيد عدد صفوف الحزمة على الحد المسموح للحزمة الواحدة، وهو {$maxRows}. ويمكن لمن يدير المنصة رفع الحد.",
+                ) : new RefusedInBoth(
                     "The report has more than {$maxRows} rows, above the {$maxRows} row limit. Narrow the date range.",
                     "يزيد عدد صفوف التقرير على الحد المسموح، وهو {$maxRows}. اختر فترة أقصر.",
                 );
             }
+        };
+
+        foreach ($rows as $row) {
+            if ($row instanceof BundledTable) {
+                yield $row->counting(static fn () => $count(true));
+
+                continue;
+            }
+
+            $count(false);
 
             yield $row;
         }

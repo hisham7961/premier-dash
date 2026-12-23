@@ -2,7 +2,7 @@
  * How a closing period is put into words and colours. A colour only ever repeats the word beside it.
  */
 import { figure } from '../components/figureText.js';
-import { asWritten } from './bilingual.js';
+import { asWritten, calledApart } from './bilingual.js';
 import { formatList, formatNumber } from './format.js';
 
 export const STAGE_TONES = { open: 'neutral', in_progress: 'info', in_review: 'brand', approved: 'positive', reopened: 'warning' };
@@ -34,7 +34,7 @@ export function takenBackLast({ approval }) {
 export const isDecidedOnThePeriod = (stage) => ['review', 'approval'].includes(stage);
 
 /** A person to choose, told apart by what they sign in with where two have the same name. */
-export const personOption = ({ id, name, sign_in: signIn }) => ({ value: id, label: signIn && signIn !== name ? `${name} (${signIn})` : name });
+export const personOption = (person) => ({ value: person.id, label: calledApart(person) });
 
 /** Names a line can hold, and how many there are besides. */
 const NAMED = 3;

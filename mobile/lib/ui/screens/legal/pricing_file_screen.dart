@@ -67,7 +67,7 @@ class PricingFileScreen extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final acts = PricingActs(context, auth, filters, entity);
-    final mayWrite = auth.may('legal.manage_obligations');
+    final mayWrite = auth.may('tax.prepare_calculations');
     final maySave = auth.may('reports.export') && auth.may('finance.view');
     final meta = mapOf(file['meta']);
     final rules = rowsOf(file['rules']);
@@ -95,7 +95,7 @@ class PricingFileScreen extends StatelessWidget {
               auth: auth,
               filters: filters,
               approval: mapOrNull(file['approval']),
-              may: file['approval'] == null ? mayWrite : auth.may('legal.approve_actions'),
+              may: file['approval'] == null ? mayWrite : auth.may('tax.review_calculations'),
               ask: acts.ask(file),
               carryOut: acts.approve(file),
             ),

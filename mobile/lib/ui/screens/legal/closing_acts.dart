@@ -252,7 +252,7 @@ class ClosingActs {
           asks: (_) => [
             FormAsk.choice('reviewer', _signs('reviewer'), [
               ('', _signs('nobodyChoice'), null),
-              for (final person in people) personChoice(person),
+              ...peopleChoices(people),
             ]),
           ],
           send: (answers) => _api.nameReviewer(_id, int.tryParse('${answers['reviewer']}')),

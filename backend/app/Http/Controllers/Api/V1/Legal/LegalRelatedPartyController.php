@@ -275,7 +275,7 @@ final class LegalRelatedPartyController extends Controller
 
         $found = $this->books->counterparties($entity)
             ->search($data['search'])
-            ->whereRaw('coalesce(commercial_partner_odoo_id, odoo_id) = odoo_id')
+            ->standingAlone()
             ->orderBy('name')->orderBy('id')
             ->limit(self::FOUND + 1)->get();
 

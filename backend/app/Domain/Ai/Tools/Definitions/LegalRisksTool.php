@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Legal\Risk\RiskDisclosure;
@@ -20,7 +21,7 @@ use Illuminate\Support\Collection;
 /**
  * What the legal risks are, with a possible charge and one that was imposed in columns of their own.
  */
-final class LegalRisksTool implements AiTool
+final class LegalRisksTool implements AiTool, OpensMore
 {
     private const MOST_ROWS = 40;
 
@@ -53,6 +54,11 @@ final class LegalRisksTool implements AiTool
     {
         // The register's own. The amounts cost another, and without it their columns are not there.
         return Permissions::LEGAL_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        return [Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

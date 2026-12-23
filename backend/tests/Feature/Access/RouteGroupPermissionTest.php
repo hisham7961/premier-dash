@@ -8,10 +8,10 @@ use App\Domain\Access\Permissions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route as RoutingRoute;
-use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KnocksOnDoors;
 use Tests\TestCase;
 
 /**
@@ -27,6 +27,7 @@ use Tests\TestCase;
  */
 final class RouteGroupPermissionTest extends TestCase
 {
+    use KnocksOnDoors;
     use RefreshDatabase;
 
     /** @return array<string, array{string}> */
@@ -225,27 +226,6 @@ final class RouteGroupPermissionTest extends TestCase
     /** @return list<array{0: string, 1: string, 2: RoutingRoute}> */
     private function legalDoors(): array
     {
-        $doors = [];
-
-        foreach (Route::getRoutes() as $route) {
-            if (! str_starts_with($route->uri(), 'api/v1/legal/')) {
-                continue;
-            }
-
-            // The number 1, a year, or a letter, whichever the route takes: an address it does not
-            // answer to is nobody's door, and knocking on it says nothing.
-            $address = preg_replace_callback(
-                '/\{(\w+)\??\}/',
-                static fn (array $part): string => array_values(preg_grep('/^(?:'.($route->wheres[$part[1]] ?? '.+').')$/', ['1', '2026', 'x']))[0]
-                    ?? self::fail($route->uri().' takes a '.$part[1].' this test has none of. Add one.'),
-                $route->uri(),
-            );
-
-            foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
-                $doors[] = [$verb, '/'.$address, $route];
-            }
-        }
-
-        return $doors;
+        return self::doorsUnder('legal/');
     }
 }

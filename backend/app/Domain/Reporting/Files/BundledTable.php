@@ -30,6 +30,24 @@ final readonly class BundledTable
         public bool $appendix = false,
     ) {}
 
+    /**
+     * The same table with something done to each of its rows as it is read.
+     *
+     * @param  \Closure(array<string, string|int|null>): void  $each
+     */
+    public function counting(\Closure $each): self
+    {
+        $rows = (function () use ($each): \Generator {
+            foreach ($this->rows as $row) {
+                $each($row);
+
+                yield $row;
+            }
+        })();
+
+        return new self($this->name, $this->title, $this->columns, $rows, $this->notes, $this->class, $this->appendix);
+    }
+
     /** @return list<string> */
     public function headings(): array
     {

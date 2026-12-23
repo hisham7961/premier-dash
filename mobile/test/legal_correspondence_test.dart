@@ -711,7 +711,7 @@ void main() {
         'tasks': [task()],
       }),
       more: {
-        '$_theirs/people': {
+        '/legal/tasks/people': {
           'data': [
             {'id': 5, 'name': 'A. Clerk'},
           ],
@@ -1408,10 +1408,8 @@ void main() {
     );
     expect(page.says(r'\Models'), isFalse, reason: 'a reader is not shown the name of a class');
 
-    await page.tap('Open');
+    await page.tap('Read and decide');
     expect(page.says('نرفق رخصتنا.'), isTrue);
-    Navigator.of(tester.element(find.text('Refuse'))).pop();
-    await page.settle();
 
     await page.tap('Open the letter');
     expect(page.says('Reply: Audited statements'), isTrue);

@@ -56,7 +56,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
       entity: true,
       follows: const {ViewPart.place},
       stillTakes: StillTakes.filed,
-      floatingAction: auth.may('legal.manage_obligations')
+      floatingAction: auth.may('tax.prepare_returns')
           ? FloatingActionButton.extended(
               onPressed: () => _register.currentState?.open(),
               icon: const Icon(Icons.add_rounded),
@@ -83,7 +83,9 @@ class _FilingsScreenState extends State<FilingsScreen> {
                 page: () => FilingReportsScreen(auth: auth, filters: widget.filters),
               ),
             // They are read with the taxes, which an engagement opens apart from the returns.
-            if (auth.may('legal.view_financial_exposure') && desk.opens('tax'))
+            if (auth.may('legal.view_financial_exposure') &&
+                auth.may('tax.view_exposure') &&
+                desk.opens('tax'))
               (
                 title: strings('legal.filing.tabs.adjustments'),
                 figure: null,
@@ -94,7 +96,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
           if (!desk.fromOutside)
             ProseText(strings('legal.filing.atDesk'), style: Theme.of(context).textTheme.bodySmall),
           // The last line stays clear of the button that floats over the page.
-          if (auth.may('legal.manage_obligations')) const SizedBox(height: 50),
+          if (auth.may('tax.prepare_returns')) const SizedBox(height: 50),
         ];
       },
     );

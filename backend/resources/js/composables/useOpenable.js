@@ -16,6 +16,6 @@ export function useOpenable() {
         const page = router.resolve(address);
         if (page.name === 'not-found' || (auth.isFromOutside && !mayFollow(auth.engagement, page))) return null;
 
-        return [page.meta.permission ?? []].flat().every((one) => auth.can(one)) ? address : null;
+        return [page.meta.permission ?? []].flat().every((one) => auth.canSomewhere(one)) ? address : null;
     };
 }

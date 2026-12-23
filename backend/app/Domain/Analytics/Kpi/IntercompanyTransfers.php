@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Models\AccountingEntryLine;
+use App\Models\Company;
 use App\Models\Scopes\CompanyScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Money the owner moved between two of their OWN companies, found in the ledger.
@@ -142,13 +144,15 @@ final class IntercompanyTransfers
             return $this->pairs[$key];
         }
 
-        // One company cannot hold both legs of a transfer between two companies, so there is
-        // nothing to look for and no query to run. This is the scope-awareness, stated once.
-        if (count($context->companyIds) < 2) {
+        // One company cannot hold both legs of a transfer between two companies, and two companies of
+        // two Odoo accounts are never a pair, so there is nothing to look for and no query to run.
+        $companies = $this->withASisterInScope($ids);
+
+        if ($companies === []) {
             return $this->pairs[$key] = ['liquidity' => [], 'counterparts' => []];
         }
 
-        $legs = $this->candidateLegs($context, $from, $to);
+        $legs = $this->candidateLegs($companies, $from, $to);
 
         if ($legs === []) {
             return $this->pairs[$key] = ['liquidity' => [], 'counterparts' => []];
@@ -158,7 +162,30 @@ final class IntercompanyTransfers
     }
 
     /**
+     * The companies of the scope that share their Odoo account with another one of it.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private function withASisterInScope(array $ids): array
+    {
+        if (count($ids) < 2) {
+            return [];
+        }
+
+        return Company::query()->whereKey($ids)->pluck('odoo_connection_id', 'id')
+            ->groupBy(static fn (mixed $connection): int => (int) $connection, preserveKeys: true)
+            ->filter(static fn ($companies): bool => $companies->count() > 1)
+            ->flatMap(static fn ($companies): array => $companies->keys()->all())
+            ->map(intval(...))->sort()->values()->all();
+    }
+
+    /**
      * Liquidity legs in scope that have at least one mirror candidate.
+     *
+     * Asked once for the lines that received and once for those that paid. Each amount then stands
+     * against one other, and the database can look it up. Asked together it compared every bank line
+     * with every other of the account, which took minutes on two companies that share a currency.
      *
      * The `whereExists` is what keeps this cheap: without it every bank line in the period
      * would be read into PHP to be paired off, and on a real ledger that is most of the bank
@@ -175,44 +202,15 @@ final class IntercompanyTransfers
      * `PresentInOdooScope`'s radar, and a bank line Odoo no longer has must not be allowed to
      * eliminate a collection that is still there.
      *
+     * @param  list<int>  $companies
      * @return list<object{id: int, company_id: int, odoo_connection_id: int, move_odoo_id: int, date: string, currency: string, amount: string, side: string}>
      */
-    private function candidateLegs(MetricContext $context, ?CarbonImmutable $from, CarbonImmutable $to): array
+    private function candidateLegs(array $companies, ?CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $rows = $this->liquidityQuery($context)
-            ->when(
-                $from !== null,
-                static fn (Builder $q): Builder => $q->where('date', '>=', $from->toDateString()),
-            )
-            ->where('date', '<=', $to->toDateString())
-            ->where(static fn (Builder $q): Builder => $q->where('debit', '>', 0)->orWhere('credit', '>', 0))
-            ->whereExists(function ($sub) use ($context): void {
-                $sub->selectRaw('1')
-                    ->from('accounting_entry_lines as mirror')
-                    ->whereColumn('mirror.odoo_connection_id', 'accounting_entry_lines.odoo_connection_id')
-                    ->whereColumn('mirror.company_id', '!=', 'accounting_entry_lines.company_id')
-                    ->whereColumn('mirror.company_currency_code', 'accounting_entry_lines.company_currency_code')
-                    ->whereIn('mirror.company_id', $context->companyIds)
-                    ->where('mirror.move_state', 'posted')
-                    ->whereIn('mirror.journal_type', ['bank', 'cash'])
-                    ->whereIn('mirror.account_type', AccountingEntryLine::LIQUIDITY_TYPES)
-                    ->whereNull('mirror.removed_at')
-                    ->whereRaw($this->windowPredicate())
-                    ->where(static function ($sides): void {
-                        $sides
-                            ->where(static function ($receiving): void {
-                                $receiving->whereColumn('mirror.credit', 'accounting_entry_lines.debit')
-                                    ->where('mirror.credit', '>', 0);
-                            })
-                            ->orWhere(static function ($paying): void {
-                                $paying->whereColumn('mirror.debit', 'accounting_entry_lines.credit')
-                                    ->where('mirror.debit', '>', 0);
-                            });
-                    });
-            })
-            ->orderBy('date')
-            ->orderBy('id')
-            ->get(['id', 'company_id', 'odoo_connection_id', 'move_odoo_id', 'date', 'company_currency_code', 'debit', 'credit']);
+        $rows = $this->legsWithAMirror('debit', 'credit', $companies, $from, $to)
+            ->concat($this->legsWithAMirror('credit', 'debit', $companies, $from, $to))
+            ->unique('id')
+            ->sortBy([['date', 'asc'], ['id', 'asc']]);
 
         $legs = [];
 
@@ -234,6 +232,38 @@ final class IntercompanyTransfers
         }
 
         return $legs;
+    }
+
+    /**
+     * The lines with an amount on one side that stands on the other side in a sister company.
+     *
+     * @param  list<int>  $companies
+     * @return Collection<int, AccountingEntryLine>
+     */
+    private function legsWithAMirror(string $here, string $there, array $companies, ?CarbonImmutable $from, CarbonImmutable $to): Collection
+    {
+        return $this->liquidityQuery($companies)
+            ->when(
+                $from !== null,
+                static fn (Builder $q): Builder => $q->where('date', '>=', $from->toDateString()),
+            )
+            ->where('date', '<=', $to->toDateString())
+            ->where($here, '>', 0)
+            ->whereExists(function ($sub) use ($here, $there, $companies): void {
+                $sub->selectRaw('1')
+                    ->from('accounting_entry_lines as mirror')
+                    ->whereColumn('mirror.odoo_connection_id', 'accounting_entry_lines.odoo_connection_id')
+                    ->whereColumn('mirror.company_id', '!=', 'accounting_entry_lines.company_id')
+                    ->whereColumn('mirror.company_currency_code', 'accounting_entry_lines.company_currency_code')
+                    ->whereColumn("mirror.{$there}", "accounting_entry_lines.{$here}")
+                    ->whereIn('mirror.company_id', $companies)
+                    ->where('mirror.move_state', 'posted')
+                    ->whereIn('mirror.journal_type', ['bank', 'cash'])
+                    ->whereIn('mirror.account_type', AccountingEntryLine::LIQUIDITY_TYPES)
+                    ->whereNull('mirror.removed_at')
+                    ->whereRaw($this->windowPredicate());
+            })
+            ->get(['id', 'company_id', 'odoo_connection_id', 'move_odoo_id', 'date', 'company_currency_code', 'debit', 'credit']);
     }
 
     /**
@@ -344,12 +374,15 @@ final class IntercompanyTransfers
         return array_values(array_map('intval', $ids->all()));
     }
 
-    /** @return Builder<AccountingEntryLine> */
-    private function liquidityQuery(MetricContext $context): Builder
+    /**
+     * @param  list<int>  $companies
+     * @return Builder<AccountingEntryLine>
+     */
+    private function liquidityQuery(array $companies): Builder
     {
         return AccountingEntryLine::query()
             ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('company_id', $context->companyIds)
+            ->whereIn('company_id', $companies)
             ->posted()
             ->liquidity();
     }

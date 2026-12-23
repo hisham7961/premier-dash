@@ -236,6 +236,7 @@ final class CorrespondenceThread
             [$approval, $problems] = match ($to) {
                 CorrespondenceVocabulary::APPROVED => $this->standingApproval($held),
                 CorrespondenceVocabulary::SENT => $this->approvals->consume(
+                    ApprovalOperation::CORRESPONDENCE_SEND,
                     (int) $approvalId,
                     $by,
                     $this->payloadFor($held),

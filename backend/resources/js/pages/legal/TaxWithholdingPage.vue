@@ -18,6 +18,7 @@ import LeadFigure from '../../components/LeadFigure.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import OtherTaxTabs from '../../components/legal/tax/OtherTaxTabs.vue';
 import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -130,7 +131,7 @@ const acts = useStandingActs(dialog, entityId);
       <template v-else>
         <LeadFigure :label="word('lead')" :metric="found.figures.to_withhold">
           <FactList :facts="facts" />
-          <router-link class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</router-link>
+          <OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink>
         </LeadFigure>
         <FigureStrip :figures="figures" basis />
 
@@ -147,7 +148,7 @@ const acts = useStandingActs(dialog, entityId);
                 <StatusChip v-if="row.state !== 'withheld'" :tone="TONES[row.state]" :label="said(row)" />
                 <p v-for="remark in row.remarks" :key="remark" class="remark">{{ isolateFigures(remark) }}</p>
                 <p v-if="row.treaty && meta.may_ask" class="acts">
-                  <router-link v-if="row.treaty.determination_id" class="go" :to="{ name: 'legal.taxStanding' }">{{ word('question') }}</router-link>
+                  <OpenableLink v-if="row.treaty.determination_id" class="go" :to="{ name: 'legal.taxStanding' }">{{ word('question') }}</OpenableLink>
                   <UiButton v-else size="sm" @click="acts.askTreaty(row)">{{ word('ask') }}</UiButton>
                 </p>
               </template>

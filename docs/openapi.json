@@ -4357,10 +4357,58 @@
                 }
             }
         },
+        "/api/v1/admin/sync/invoice-lines": {
+            "get": {
+                "operationId": "adminSyncInvoiceLines",
+                "summary": "Whether the invoice lines of one account are known well enough to count units: how many are of a known kind, what the last reconciliation of them did, and the one thing that comes next. Asks Odoo nothing.",
+                "tags": [
+                    "Synchronisation"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.view_sync_health"
+                ],
+                "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/admin/sync/run": {
             "post": {
                 "operationId": "adminSyncRun",
-                "summary": "Queue a sync run: incremental, or a confirmed full historical import, backfill or reconciliation. 409 while another run holds the connection.",
+                "summary": "Queue a sync run: incremental, or a confirmed full historical import, backfill or reconciliation. 409 while another run holds the connection. A reconciliation that would mark a large part of a table as gone marks nothing until `allow_large_removal` is sent, and `at_most` holds that to the number the refused run named.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -5983,7 +6031,7 @@
         "/api/v1/ai/conversations/attachments/{attachment}/download": {
             "get": {
                 "operationId": "aiConversationsAttachmentsDownload",
-                "summary": "The stored file as it was uploaded, streamed, under the name the reader gave it. Authorised at download as well as at upload, and served with `X-Content-Type-Options: nosniff`.",
+                "summary": "The stored file as it was uploaded, streamed, under the name the reader gave it. Authorised at download as well as at upload, compared with the hash taken when it arrived, and served with `X-Content-Type-Options: nosniff`. A stored copy that is no longer that file is refused with 409.",
                 "tags": [
                     "Analytics"
                 ],
@@ -6027,6 +6075,9 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -7078,7 +7129,7 @@
         "/api/v1/analytics/cash-flow/assumptions": {
             "get": {
                 "operationId": "analyticsCashFlowAssumptions",
-                "summary": "Every planning assumption entered for the companies in scope, decided or not. A planning assumption is a cash event somebody expects and no record contains — a loan instalment, a shareholder injection, a deposit promised by hand — entered here, approved here, and counted in the cash flow statement's assumed chain rather than beside the documents. Each row carries what was entered, who entered it, who decided on it and when, and says for itself whether it is counted in the statement, which is why the list holds back nothing: a rejected or withdrawn plan is the record of a decision somebody took. Nothing here is written to Odoo and no accounting record is created. Needs finance.view, the same grant the statement needs; changing anything needs finance.plan_cash on top.",
+                "summary": "Every planning assumption entered for the companies in scope, decided or not. A planning assumption is a cash event somebody expects and no record contains — a loan instalment, a shareholder injection, a deposit promised by hand — entered here, approved here, and counted in the cash flow statement's assumed chain rather than beside the documents. Each row carries what was entered, who entered it, who decided on it and when, and says for itself whether it is counted in the statement, which is why the list holds back nothing: a rejected or withdrawn plan is the record of a decision somebody took. Nothing here is written to Odoo and no accounting record is created. `waiting` is the request that still has to be answered, with the digest to send back when answering it, or null; `decision_note` is what whoever answered wrote beside the answer; `meta.needs_somebody_else` says whether the owner asks for two people. Needs finance.view, the same grant the statement needs; changing anything needs finance.plan_cash on top.",
                 "tags": [
                     "Analytics"
                 ],
@@ -7124,7 +7175,7 @@
             },
             "post": {
                 "operationId": "analyticsCashFlowAssumptionsStore",
-                "summary": "Enter one planned receipt or payment. It starts proposed, which means it is in no statement until somebody with the authority decides on it. The amount is unsigned and the direction carries the sign, so a plan cannot be entered as a negative receipt that reads as money arriving; the date must be today or later, because a plan about a day that has been and gone has no bucket to sit in. Amount, currency, direction, date and label cannot be changed afterwards: approving is the act of putting a figure into a forecast, so the figure has to stay the one the approver saw, and a different plan is a new row and a new decision. Needs finance.plan_cash, which no system role but the owner's carries, because adding money to a forecast on nobody's evidence but a person's word is not the same act as reading one. A company outside the reader's scope is refused as not found rather than as forbidden, since naming which ids exist is itself a disclosure.",
+                "summary": "Enter one planned receipt or payment. It starts proposed, which means it is in no statement until somebody with the authority decides on it, and entering it asks for that decision: the request, `finance.planned_cash.approve`, is in `data.waiting` and `meta.waits` says in words who may answer it. The amount is unsigned and the direction carries the sign, so a plan cannot be entered as a negative receipt that reads as money arriving; the date must be today or later, because a plan about a day that has been and gone has no bucket to sit in. Amount, currency, direction, date and label cannot be changed afterwards: approving is the act of putting a figure into a forecast, so the figure has to stay the one the approver saw, and a different plan is a new row and a new decision. Needs finance.plan_cash, which no system role but the owner's carries, because adding money to a forecast on nobody's evidence but a person's word is not the same act as reading one. A company outside the reader's scope is refused as not found rather than as forbidden, since naming which ids exist is itself a disclosure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -7174,7 +7225,7 @@
         "/api/v1/analytics/cash-flow/assumptions/{assumption}": {
             "patch": {
                 "operationId": "analyticsCashFlowAssumptionsDecide",
-                "summary": "Approve, reject or withdraw one planning assumption, with the decider's name and the minute on the row. Approving puts it in the statement's assumed chain; rejecting leaves it recorded and counted nowhere; withdrawing takes an approved plan back out, which is the one transition a decided row allows, so a plan that has happened or has changed can leave the forecast without the figure it was approved at being edited. A plan already rejected is not re-approved — it is entered again. Needs finance.plan_cash. A row in another company, or one no decision may touch, is refused as not found.",
+                "summary": "Approve, reject or withdraw one planning assumption, with the decider's name and the minute on the row. The answer is given on the request that waits, through the one approval gate and as `finance.planned_cash.approve`: `seen_digest` is the `payload_digest` of what the decider was shown, and another one is refused with 422 and both digests. Where the owner asks for two people, whoever asked cannot approve it, and is told so with `needs_a_second_person`; they may still withdraw it. `note` is kept beside the answer. Approving puts it in the statement's assumed chain; rejecting leaves it recorded and counted nowhere; withdrawing takes an approved plan back out, which is the one transition a decided row allows, so a plan that has happened or has changed can leave the forecast without the figure it was approved at being edited. A plan already rejected is not re-approved — it is entered again. Needs finance.plan_cash. A row in another company, or one no decision may touch, is refused as not found.",
                 "tags": [
                     "Analytics"
                 ],
@@ -7211,6 +7262,12 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -7219,7 +7276,9 @@
                     "dashboard.view",
                     "finance.plan_cash"
                 ],
-                "description": "Requires: dashboard.view, finance.plan_cash. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.plan_cash. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-requires-recent-authentication": true,
+                "x-guardrail": "approval.grant",
                 "x-rate-limit": "api, analytics",
                 "requestBody": {
                     "required": true,
@@ -7620,7 +7679,7 @@
         "/api/v1/analytics/reorder": {
             "get": {
                 "operationId": "analyticsReorder",
-                "summary": "What to buy, how much of it, when, and the arithmetic that said so — per company and product. A reorder point and an order-up-to level: the point is the demand expected over the supplier's wait plus the days until this list is read again, plus a safety stock, and crossing it is what says it is time to buy; the level is the demand expected over the target coverage plus the same safety stock, and the suggested quantity is the difference between it and the inventory position. The position is on hand less what is owed to customers plus what is already coming, with reserved stock counted once rather than subtracted twice, and the definition travels on the payload. Every term is measured rather than assumed: the demand is the same forecast the forecast endpoint publishes, over the last two years of confirmed order lines at a monthly grain, with a month the engine could not measure left out rather than read as a month nobody ordered in and a month still filling up left out of the fit; the wait is measured from this company's own completed purchase orders, falling back to that supplier's wider history and then to a figure an owner entered; and the safety stock is that forecast's own published error scaled to the cover window, combined with the measured spread of the supplier's deliveries, at the configured service level. Where the forecast published no error figure no safety stock is published either, the point covers the expected demand alone, and it is labelled a floor rather than a target. Service level, safety stock method, minimum and maximum coverage days, review frequency, lead time, minimum order quantity, packaging multiple and purchase budget are all configurable, each resolved field by field down a chain of product, supplier, brand, company and every company, and the recommendation reports which width each setting came from and which rule. The estimated purchase cost is the last price actually paid for the product in that company, in the currency that order was agreed in, with the date it was placed; no cost is attached where nothing needs ordering, and totals are reported per currency rather than converted. Risk runs out of stock, critical, at risk, adequate, and not assessable — a refusal naming the term that could not be measured, never a quantity computed as though the missing term were nought. A reader holding inventory.view without sales.view is answered with the shelf and the wait and refused the quantity by name. A period chosen on the dashboard does not move any of this: replenishment is a question about today. Name products to ask about any of them; name none and the configured low-stock list is used, which needs a threshold somebody typed. Group by supplier for the report the buying is actually done from. Nothing on this route creates a purchase order, here or in Odoo, and no recommendation is withheld to fit a budget.",
+                "summary": "What to buy, how much of it, when, and the arithmetic that said so — per company and product. A reorder point and an order-up-to level: the point is the demand expected over the supplier's wait plus the days until this list is read again, plus a safety stock, and crossing it is what says it is time to buy; the level is the demand expected over the target coverage plus the same safety stock, and the suggested quantity is the difference between it and the inventory position. The position is on hand less what is owed to customers plus what is already coming, with reserved stock counted once rather than subtracted twice, and the definition travels on the payload. Every term is measured rather than assumed: the demand is the same forecast the forecast endpoint publishes, over the last two years of confirmed order lines at a monthly grain, with a month the engine could not measure left out rather than read as a month nobody ordered in and a month still filling up left out of the fit; the wait is measured from this company's own completed purchase orders, falling back to that supplier's wider history and then to a figure an owner entered; and the safety stock is that forecast's own published error scaled to the cover window, combined with the measured spread of the supplier's deliveries, at the configured service level. Where the forecast published no error figure no safety stock is published either, the point covers the expected demand alone, and it is labelled a floor rather than a target. Service level, safety stock method, minimum and maximum coverage days, review frequency, lead time, minimum order quantity, packaging multiple and purchase budget are all configurable, each resolved field by field down a chain of product, supplier, brand, company and every company, and the recommendation reports which width each setting came from and which rule. The estimated purchase cost is the last price actually paid for the product in that company, in the currency that order was agreed in, with the date it was placed; no cost is attached where nothing needs ordering, and totals are reported per currency rather than converted. Risk runs out of stock, critical, at risk, adequate, and not assessable — a refusal naming the term that could not be measured, never a quantity computed as though the missing term were nought. A reader holding inventory.view without sales.view is answered with the shelf and the wait and refused the quantity by name. A period chosen on the dashboard does not move any of this: replenishment is a question about today. Name products to ask about any of them; name none and the configured low-stock list is used, which needs a threshold somebody typed. Group by supplier for the report the buying is actually done from. Nothing on this route creates a purchase order, here or in Odoo, and no recommendation is withheld to fit a budget. Each row carries `waiting`: the request about that product somebody still has to answer, or null, with the digest to send back when answering it and what it asks for where the reader may answer it or asked it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -7666,7 +7725,7 @@
             },
             "post": {
                 "operationId": "analyticsReorder",
-                "summary": "What to buy, how much of it, when, and the arithmetic that said so — per company and product. A reorder point and an order-up-to level: the point is the demand expected over the supplier's wait plus the days until this list is read again, plus a safety stock, and crossing it is what says it is time to buy; the level is the demand expected over the target coverage plus the same safety stock, and the suggested quantity is the difference between it and the inventory position. The position is on hand less what is owed to customers plus what is already coming, with reserved stock counted once rather than subtracted twice, and the definition travels on the payload. Every term is measured rather than assumed: the demand is the same forecast the forecast endpoint publishes, over the last two years of confirmed order lines at a monthly grain, with a month the engine could not measure left out rather than read as a month nobody ordered in and a month still filling up left out of the fit; the wait is measured from this company's own completed purchase orders, falling back to that supplier's wider history and then to a figure an owner entered; and the safety stock is that forecast's own published error scaled to the cover window, combined with the measured spread of the supplier's deliveries, at the configured service level. Where the forecast published no error figure no safety stock is published either, the point covers the expected demand alone, and it is labelled a floor rather than a target. Service level, safety stock method, minimum and maximum coverage days, review frequency, lead time, minimum order quantity, packaging multiple and purchase budget are all configurable, each resolved field by field down a chain of product, supplier, brand, company and every company, and the recommendation reports which width each setting came from and which rule. The estimated purchase cost is the last price actually paid for the product in that company, in the currency that order was agreed in, with the date it was placed; no cost is attached where nothing needs ordering, and totals are reported per currency rather than converted. Risk runs out of stock, critical, at risk, adequate, and not assessable — a refusal naming the term that could not be measured, never a quantity computed as though the missing term were nought. A reader holding inventory.view without sales.view is answered with the shelf and the wait and refused the quantity by name. A period chosen on the dashboard does not move any of this: replenishment is a question about today. Name products to ask about any of them; name none and the configured low-stock list is used, which needs a threshold somebody typed. Group by supplier for the report the buying is actually done from. Nothing on this route creates a purchase order, here or in Odoo, and no recommendation is withheld to fit a budget.",
+                "summary": "What to buy, how much of it, when, and the arithmetic that said so — per company and product. A reorder point and an order-up-to level: the point is the demand expected over the supplier's wait plus the days until this list is read again, plus a safety stock, and crossing it is what says it is time to buy; the level is the demand expected over the target coverage plus the same safety stock, and the suggested quantity is the difference between it and the inventory position. The position is on hand less what is owed to customers plus what is already coming, with reserved stock counted once rather than subtracted twice, and the definition travels on the payload. Every term is measured rather than assumed: the demand is the same forecast the forecast endpoint publishes, over the last two years of confirmed order lines at a monthly grain, with a month the engine could not measure left out rather than read as a month nobody ordered in and a month still filling up left out of the fit; the wait is measured from this company's own completed purchase orders, falling back to that supplier's wider history and then to a figure an owner entered; and the safety stock is that forecast's own published error scaled to the cover window, combined with the measured spread of the supplier's deliveries, at the configured service level. Where the forecast published no error figure no safety stock is published either, the point covers the expected demand alone, and it is labelled a floor rather than a target. Service level, safety stock method, minimum and maximum coverage days, review frequency, lead time, minimum order quantity, packaging multiple and purchase budget are all configurable, each resolved field by field down a chain of product, supplier, brand, company and every company, and the recommendation reports which width each setting came from and which rule. The estimated purchase cost is the last price actually paid for the product in that company, in the currency that order was agreed in, with the date it was placed; no cost is attached where nothing needs ordering, and totals are reported per currency rather than converted. Risk runs out of stock, critical, at risk, adequate, and not assessable — a refusal naming the term that could not be measured, never a quantity computed as though the missing term were nought. A reader holding inventory.view without sales.view is answered with the shelf and the wait and refused the quantity by name. A period chosen on the dashboard does not move any of this: replenishment is a question about today. Name products to ask about any of them; name none and the configured low-stock list is used, which needs a threshold somebody typed. Group by supplier for the report the buying is actually done from. Nothing on this route creates a purchase order, here or in Odoo, and no recommendation is withheld to fit a budget. Each row carries `waiting`: the request about that product somebody still has to answer, or null, with the digest to send back when answering it and what it asks for where the reader may answer it or asked it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -7760,14 +7819,34 @@
             },
             "post": {
                 "operationId": "analyticsReorderDecisionsStore",
-                "summary": "Record what somebody decided about one recommendation: approved, rejected, ordered or cleared, with an optional note and an optional reference of their own. Section 34 asks for local approval, rejection and notes and forbids both writing to Odoo and marking a recommendation as ordered without evidence or an explicit local status — this is that explicit local status, and it raises no purchase order anywhere. The company and the product are both required and the company is checked against what the reader was granted rather than defaulted from the scope in view: a decision filed against whichever company happened to be selected is the kind of mistake that is invisible until somebody buys for the wrong branch. The figures the decision is taken against are recomputed here rather than taken from the request, because a quantity a caller supplies is a quantity a caller can invent and the whole value of storing it is that the arithmetic produced it; a cleared decision stores no figures at all, since withdrawing a decision is not a decision about a number. Send against_quantity to name the figure you had on screen and the decision is refused with 409 if it has moved since, with both numbers: an owner clicking approve on two hundred units has not approved two hundred and forty, and filing the larger figure under their name because the page refreshed between the render and the click would forge a decision. Needs inventory.decide_reorder as well as inventory.view, because looking at a recommendation and committing somebody's money to it are different acts.",
+                "summary": "Record what somebody decided about one recommendation: approved, rejected, ordered or cleared, with an optional note and an optional reference of their own. Section 34 asks for local approval, rejection and notes and forbids both writing to Odoo and marking a recommendation as ordered without evidence or an explicit local status — this is that explicit local status, and it raises no purchase order anywhere. The company and the product are both required and the company is checked against what the reader was granted rather than defaulted from the scope in view: a decision filed against whichever company happened to be selected is the kind of mistake that is invisible until somebody buys for the wrong branch. The figures the decision is taken against are recomputed here rather than taken from the request, because a quantity a caller supplies is a quantity a caller can invent and the whole value of storing it is that the arithmetic produced it; a cleared decision stores no figures at all, since withdrawing a decision is not a decision about a number. Send against_quantity to name the figure you had on screen and the decision is refused with 409 if it has moved since, with both numbers: an owner clicking approve on two hundred units has not approved two hundred and forty, and filing the larger figure under their name because the page refreshed between the render and the click would forge a decision. Approving, rejecting and marking as ordered go through the one approval gate, as `inventory.reorder.approve`: the request holds the product, the quantity, the reorder point, the cost and the risk, and what is approved is that. Where one person is enough, asking and answering are this one call and the answer is 201. Where the owner asks for two people, the answer is 202 with `data.waiting`, `data.decision` is what still stands, and the second person answers with the same route and `seen_digest`, the `payload_digest` of what waits: another digest is refused with 422 and both digests, because what they read is not what would be approved. Marking as ordered uses the approval that stands, once; without one, or for another quantity, it is asked for like any other. `cleared` needs no answer: it takes back what waits (200), or ends what stands (201). Needs inventory.decide_reorder as well as inventory.view, because looking at a recommendation and committing somebody's money to it are different acts.",
                 "tags": [
                     "Analytics"
                 ],
                 "parameters": [],
                 "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
                     "201": {
                         "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7786,7 +7865,10 @@
                         "$ref": "#/components/responses/ValidationFailed"
                     },
                     "409": {
-                        "$ref": "#/components/responses/Conflict"
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -7796,7 +7878,9 @@
                     "dashboard.view",
                     "inventory.decide_reorder"
                 ],
-                "description": "Requires: dashboard.view, inventory.decide_reorder. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, inventory.decide_reorder. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-requires-recent-authentication": true,
+                "x-guardrail": "approval.grant",
                 "x-rate-limit": "api, analytics",
                 "requestBody": {
                     "required": true,
@@ -18545,7 +18629,7 @@
         "/api/v1/legal/approvals": {
             "get": {
                 "operationId": "legalApprovalsIndex",
-                "summary": "The approval queue: what is waiting for a decision and what has been decided, pending first. Scoped by ApprovalScope, which is three branches rather than one predicate — a global request is visible to anyone who may open the centre, a company-scoped one only inside the reader's company selection, an entity-scoped one only inside their legal-entity scope — so changing the company selector changes the answer. Each row carries may_decide, which is per row and not per reader: an operation needing a second person cannot be decided by whoever raised it, whoever they are, so a client that drew the button from the reader's permission alone would offer an act the gate refuses. meta.may_decide lists the operations this reader could decide at all, which is how a client tells nothing-is-waiting from things-are-waiting-and-none-are-yours.",
+                "summary": "The approval queue: what is waiting for a decision and what has been decided, pending first. Scoped by ApprovalScope, which is three branches rather than one predicate — a global request is visible to anyone who may open the centre, a company-scoped one only inside the reader's company selection, an entity-scoped one only inside their legal-entity scope — so changing the company selector changes the answer. Each row carries may_decide, which is per row and not per reader: an operation needing a second person cannot be decided by whoever raised it, whoever they are, so a client that drew the button from the reader's permission alone would offer an act the gate refuses. meta.may_decide lists the operations this reader could decide at all, which is how a client tells nothing-is-waiting from things-are-waiting-and-none-are-yours. why_not_yours says in both languages why this reader cannot decide a waiting request, and taken_back who took a given approval back, when and why.",
                 "tags": [
                     "Analytics"
                 ],
@@ -18592,7 +18676,7 @@
         "/api/v1/legal/approvals/{approval}": {
             "get": {
                 "operationId": "legalApprovalsShow",
-                "summary": "One request with the payload it is a decision about and the digest of that payload, plus every event in its history. The payload is returned in full deliberately: a decision recorded against something the decider could not read is what the digest exists to prevent, and showing a hash without the text it hashes would be exactly that. `summary` says the same request in words, a line at a time with its name in both languages: what, whose, for when, which version and which figures. It is drawn from the payload and is null whenever the payload is withheld.",
+                "summary": "One request with the payload it is a decision about and the digest of that payload, plus every event in its history. The payload is returned in full deliberately: a decision recorded against something the decider could not read is what the digest exists to prevent, and showing a hash without the text it hashes would be exactly that. `summary` says the same request in words, a line at a time with its name in both languages: what, whose, for when, which version and which figures. It is drawn from the payload and is null whenever the payload is withheld. may_take_back says whether this reader can take a given approval back now.",
                 "tags": [
                     "Analytics"
                 ],
@@ -18764,6 +18848,68 @@
                     "legal.view"
                 ],
                 "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/approvals/{approval}/taking-back": {
+            "post": {
+                "operationId": "legalApprovalsTakeBack",
+                "summary": "Take back an approval that was given, with a reason. It stops counting at once and what rested on it is reopened: a close goes back to whoever is doing the work, and its version ends. The decision, its digest and its author stay as they were recorded, and taking it back is one more event in the history. Open to whoever gave it and to an owner, while the operation allows it and nothing has been done with it that cannot be undone. Refusals are not_yours_to_take_back with 403, and not_approved, already_taken_back and stays_as_it_was_given with 422. Costs a re-typed password.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "approval",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -19795,6 +19941,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/closing/authority": {
+            "get": {
+                "operationId": "legalClosingAuthority",
+                "summary": "Who may prepare, review and approve a close, for each company of this reader's selection: the people, whether each holds it as an owner, by role or by a permission given for that company, and how many could approve. delegations lists the permissions given for named companies with their first and last day, whether they count today and who gave them. may_give is empty for anybody but an owner. Why a permission was given or taken back is shown to owners, its holder and whoever gave it.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/closing/catalogue": {
             "get": {
                 "operationId": "legalClosingCatalogue",
@@ -19901,7 +20094,7 @@
             },
             "delete": {
                 "operationId": "legalClosingDocumentsDestroy",
-                "summary": "Take a file off a period and delete its bytes. What stays is the audit entry, with the digest of what was removed. Refused on a period that is approved. Costs legal.manage_obligations.",
+                "summary": "Take a file off a period and delete its bytes. What stays is the audit entry, with the digest of what was removed. Refused on a period that is approved. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -19941,9 +20134,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -20008,7 +20201,7 @@
         "/api/v1/legal/closing/missing-data/{blocker}": {
             "post": {
                 "operationId": "legalClosingMissingDataSettle",
-                "summary": "Record that the missing data arrived, or that the entry should not have been raised. Marking an entry answered requires an answer — clearing a blocking entry in silence is exactly the move that turns a blocked close green — and the answer, its author and its instant are kept. Costs legal.manage_obligations.",
+                "summary": "Record that the missing data arrived, or that the entry should not have been raised. Marking an entry answered requires an answer — clearing a blocking entry in silence is exactly the move that turns a blocked close green — and the answer, its author and its instant are kept. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20051,9 +20244,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -20114,6 +20307,9 @@
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -20128,7 +20324,7 @@
         "/api/v1/legal/closing/periods": {
             "get": {
                 "operationId": "legalClosingPeriodsIndex",
-                "summary": "The closing periods within this reader's company selection, newest span first. Each row carries the span, the fiscal anchor it was resolved against, the lifecycle state and which states it may move to, who opened it and when, and the reason it was reopened where it was. The readiness is not computed here — it reads the checklist, the register and the reconciliation for each period — so ask for one period to see what is holding it.",
+                "summary": "The closing periods within this reader's company selection, newest span first. Each row carries the span, the fiscal anchor it was resolved against, the lifecycle state and which states it may move to, who opened it and when, and the reason it was reopened where it was. version is the version of the close, the approved one or the one being worked on, approved says who signed the approval that stands and when, and waiting names the decision it is waiting for and who asked. meta.may_open_for lists the companies this reader may open a close for. The readiness is not computed here — it reads the checklist, the register and the reconciliation for each period — so ask for one period to see what is holding it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20173,7 +20369,7 @@
             },
             "post": {
                 "operationId": "legalClosingPeriodsStore",
-                "summary": "Open the close of the period containing a date, for one company. The date is required and is never defaulted to today, because a close is *of* a period and a route that guessed would open the wrong three months for anybody working on last quarter. The span is resolved from the company's own fiscal year — the legal entity's recorded fiscal-period fact, through a verified link — and pinned onto the period, so a fact superseded next year cannot silently re-span a reviewed close. A quarter or a year for a company with no recorded fiscal period is refused by name rather than resolved against an assumed January: assuming is how twelve months of the wrong revenue end up under a filing window that does not exist. Opening the same span twice returns the one period. Costs legal.manage_obligations.",
+                "summary": "Open the close of the period containing a date, for one company. The date is required and is never defaulted to today, because a close is *of* a period and a route that guessed would open the wrong three months for anybody working on last quarter. The span is resolved from the company's own fiscal year — the legal entity's recorded fiscal-period fact, through a verified link — and pinned onto the period, so a fact superseded next year cannot silently re-span a reviewed close. A quarter or a year for a company with no recorded fiscal period is refused by name rather than resolved against an assumed January: assuming is how twelve months of the wrong revenue end up under a filing window that does not exist. Opening the same span twice returns the one period. Costs legal.prepare_closing, held in general or for this company, and whoever opens a period counts as one of those who prepared it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20203,10 +20399,9 @@
                     }
                 },
                 "x-required-permissions": [
-                    "legal.view",
-                    "legal.manage_obligations"
+                    "legal.view"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -20223,7 +20418,7 @@
         "/api/v1/legal/closing/periods/{period}": {
             "get": {
                 "operationId": "legalClosingPeriodsShow",
-                "summary": "One period's whole workspace: its span, its lifecycle state, and the readiness — what is holding the close, the declared checklist with what is outstanding, the register of data the accountant does not have, the reconciliation outcome, and the approval chain with whether each entry still binds the state the period is in now. A close is never reported ready while a blocking item is outstanding, and a reconciliation check that did not run is held as its own named reason rather than as an empty findings list: not checked is not clean. There is no readiness score and no percentage — a close is not seventy per cent closed — and the counts the verdict rests on travel beside it instead. No state is named compliant, audited or filed, and the payload carries, in both languages, the sentence saying a readiness view is neither an audited financial statement nor a legally compliant filing.",
+                "summary": "One period's whole workspace: its span, its lifecycle state, and the readiness — what is holding the close, the declared checklist with what is outstanding, the register of data the accountant does not have, the reconciliation outcome, and the approval chain with whether each entry still binds the state the period is in now and whether it was taken back. steps says for preparing, reviewing and approving who did it, who could, and why this reader may not; next names the act the close is waiting for and who can do it; may lists what this reader can do. exceptions lists what the close was allowed to go without, who accepted it and until when, and versions every earlier approval of the period. A close is never reported ready while a blocking item is outstanding, and a reconciliation check that did not run is held as its own named reason rather than as an empty findings list: not checked is not clean. There is no readiness score and no percentage — a close is not seventy per cent closed — and the counts the verdict rests on travel beside it instead. No state is named compliant, audited or filed, and the payload carries, in both languages, the sentence saying a readiness view is neither an audited financial statement nor a legally compliant filing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20279,7 +20474,7 @@
             },
             "patch": {
                 "operationId": "legalClosingPeriodsState",
-                "summary": "Move a period's lifecycle state by hand, within the declared transitions only; an undeclared move is refused naming both ends of it, and a move to the state it is already in is refused rather than ignored. Giving the final approval already marks the period approved. Marking one by hand requires that approval to stand against the state the period is in now, so the lifecycle column cannot become a second, cheaper way to say a close was signed off. Reopening is not available here: it is its own act with its own reason. Costs legal.manage_obligations.",
+                "summary": "Move a period's lifecycle state by hand, within the declared transitions only; an undeclared move is refused naming both ends of it, and a move to the state it is already in is refused rather than ignored. Giving the final approval already marks the period approved. Marking one by hand requires that approval to stand against the state the period is in now, so the lifecycle column cannot become a second, cheaper way to say a close was signed off. Reopening is not available here: it is its own act with its own reason. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20328,9 +20523,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "closing.advance",
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -20348,7 +20543,7 @@
         "/api/v1/legal/closing/periods/{period}/approval": {
             "post": {
                 "operationId": "legalClosingApprovalRequest",
-                "summary": "Ask for the final approval of a closing period. Refused while anything is holding the close, refused unless the period is in review, and refused unless an accountant review is already standing against this exact state: the two stages are ordered, and an approval of an earlier state does not authorise this one. Returns the approval to be decided, never an approved close. Costs legal.manage_obligations; giving the approval is a grant of its own.",
+                "summary": "Ask for the final approval of a closing period. Refused while anything is holding the close, refused unless the period is in review, and refused unless an accountant review is already standing against this exact state: the two stages are ordered, and an approval of an earlier state does not authorise this one. Returns the approval to be decided, never an approved close. A year takes two approvers, and the answer names how many. Costs legal.prepare_closing; giving the approval is a permission of its own.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20391,9 +20586,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -20410,7 +20605,7 @@
         "/api/v1/legal/closing/periods/{period}/approval/decision": {
             "post": {
                 "operationId": "legalClosingApprovalDecide",
-                "summary": "Give the final approval of a closing period, or refuse it with a reason. Costs legal.approve_closing, which no role ships with, plus a re-typed password and a stated qualification. One person may hold every key and take both steps, because a business with one owner still has to close its books; the chain names who asked and who decided each time. The state is checked again at this moment, not only when the approval was asked for. Something that has started holding the close since refuses it by name, and a period whose figures moved answers 409. Giving it marks the period approved; refusing it returns the period to whoever is doing the work.",
+                "summary": "Give the final approval of a closing period, or refuse it with a reason. Costs legal.approve_closing, which an owner holds and may give to a named person for named companies and for a time, plus a re-typed password and a stated qualification. Whoever prepared the period or reviewed it is refused, the owner included, with you_prepared_it or you_reviewed_it. A year takes two approvers: the first signature raises a second request, and the period is approved when a different person signs that one. The state is checked again at this moment, not only when the approval was asked for. Something that has started holding the close since refuses it by name, and a period whose figures moved answers 409. Refusing it returns the period to whoever is doing the work.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20717,7 +20912,7 @@
             },
             "post": {
                 "operationId": "legalClosingDocumentsStore",
-                "summary": "Attach a file to a period, or to one step of its checklist. A type that is not accepted is refused naming the type and the reason. Refused on a period that is approved: reopen it first. Costs legal.manage_obligations.",
+                "summary": "Attach a file to a period, or to one step of its checklist. A type that is not accepted is refused naming the type and the reason. Refused on a period that is approved: reopen it first. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20760,9 +20955,75 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/exceptions": {
+            "post": {
+                "operationId": "legalClosingExceptionsAsk",
+                "summary": "Ask for a close to be allowed to go without something: what is missing is named by hold_digest, taken from the hold on the period, with the reason and the last day it is accepted for. Two approvers who did not prepare the period decide it under /legal/approvals. Until they have, and again from the day after its last one, it holds the close as before. Some things cannot be accepted, such as books that could not be read, and answer cannot_be_accepted; a hold that has changed since the reader looked answers 409 with hold_gone. Costs legal.prepare_closing or legal.approve_closing.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.prepare_closing",
+                    "legal.approve_closing"
+                ],
+                "description": "Requires: legal.view, legal.prepare_closing, legal.approve_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -20779,7 +21040,7 @@
         "/api/v1/legal/closing/periods/{period}/findings/{check}/explanation": {
             "put": {
                 "operationId": "legalClosingFindingsExplain",
-                "summary": "Say why something a ledger check found is right as it stands. The finding stays in the list with its evidence and is never reported clean; it stops holding the close while it is the finding that was explained. finding_digest names the version the person was reading, and a finding that has changed since answers 409. A check that could not run cannot be explained. Costs legal.manage_obligations and finance.view.",
+                "summary": "Say why something a ledger check found is right as it stands. The finding stays in the list with its evidence and is never reported clean; it stops holding the close while it is the finding that was explained. finding_digest names the version the person was reading, and a finding that has changed since answers 409. A check that could not run cannot be explained. Costs legal.prepare_closing and finance.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20833,9 +21094,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -20850,7 +21111,7 @@
             },
             "delete": {
                 "operationId": "legalClosingFindingsWithdraw",
-                "summary": "Take back the explanation of a finding, which holds the close again. Costs legal.manage_obligations and finance.view.",
+                "summary": "Take back the explanation of a finding, which holds the close again. Costs legal.prepare_closing and finance.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20898,16 +21159,74 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/history": {
+            "get": {
+                "operationId": "legalClosingPeriodsHistory",
+                "summary": "Everything done to one close, newest first: who opened it, prepared it, sent it on, reviewed, approved, took back, accepted an exception or opened it again, with the time, the version of the close it belongs to and the reason where one was given. Read from the audit trail. meta.more says that there are older entries than are listed. Something the ledger checks found is named only to a reader who may see financial figures.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/closing/periods/{period}/missing-data": {
             "post": {
                 "operationId": "legalClosingMissingDataStore",
-                "summary": "Raise an entry in the register of what the accountant does not have: what is missing, what it affects, who it was asked of and when it is due, in both languages. Entries are blocking unless deliberately marked otherwise, because the safe reading of a missing figure is the one that stops the close. The register holds no amount column at all, which is how a missing figure is kept from ever being rendered as nought: there is nothing to render. Costs legal.manage_obligations.",
+                "summary": "Raise an entry in the register of what the accountant does not have: what is missing, what it affects, who it was asked of and when it is due, in both languages. Entries are blocking unless deliberately marked otherwise, because the safe reading of a missing figure is the one that stops the close. The register holds no amount column at all, which is how a missing figure is kept from ever being rendered as nought: there is nothing to render. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20950,9 +21269,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -20969,7 +21288,7 @@
         "/api/v1/legal/closing/periods/{period}/packages": {
             "get": {
                 "operationId": "legalClosingPackagesIndex",
-                "summary": "The packages made from this close and the kinds that can be made, each with what stops this reader from making it: not_permitted, or not_a_year for an annual report of a shorter period. stands says whether the period still says what the package says; when it does not, overtaken_because gives the reason in both languages and the package stays readable. kept is true for a package made from approved figures, which does not expire.",
+                "summary": "The packages made from this close and the kinds that can be made, each with what stops this reader from making it: not_permitted, or not_a_year for an annual report of a shorter period. stands says whether the period still says what the package says; when it does not, overtaken_because gives the reason in both languages and the package stays readable. kept is true for a package made from approved figures, which does not expire. version is the version of the close it was made from, null for one made while nothing was approved.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21025,7 +21344,7 @@
             },
             "post": {
                 "operationId": "legalClosingPackagesStore",
-                "summary": "Put together an audit_package or an annual_report from the figures of this close, in the language of the request. A period with a standing final approval is written from the figures that were approved, and the file is kept; any other is written from the figures as they are, says so in every file, and expires like any export. The same figures give the same content_digest. 403 without the grant for every figure in it, and an audit package holds tax, which takes tax.export to leave in a file. An annual report without that grant is written without tax numbers and says so.",
+                "summary": "Put together an audit_package or an annual_report from the figures of this close, in the language of the request. A period with a standing final approval is written from the figures that were approved, and the file is kept; any other is written from the figures as they are, says so in every file, and expires like any export. Send version for a package of an earlier approved version, written from the figures signed then; figures_not_kept says that none were stored for it. The same figures give the same content_digest. 403 without the grant for every figure in it, and an audit package holds tax, which takes tax.export to leave in a file. An annual report without that grant is written without tax numbers and says so.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21093,7 +21412,7 @@
         "/api/v1/legal/closing/periods/{period}/reopening": {
             "post": {
                 "operationId": "legalClosingReopen",
-                "summary": "Reopen an approved period, with a reason that is required and recorded. Every approval that rested on the period is kept and marked as no longer binding, and the instant of the reopening is part of the state fingerprint, so a period reopened and re-reviewed can never land back on a digest an earlier approval already holds. Costs legal.approve_closing and a re-typed password: undoing a sign-off costs what making it cost.",
+                "summary": "Ask for an approved period to be opened again, with a reason that is required and recorded. Nothing is opened by this call: it answers the request two approvers then decide on under /legal/approvals, neither of whom prepared the period. When the second agrees, every approval that rested on the period is kept and marked as no longer binding, the version it closed as ends, and the instant of the reopening is part of the state fingerprint, so a period reopened and reviewed again can never land back on a digest an earlier approval already holds. Refused with no_longer_signed on a period no approval stands on. Costs legal.prepare_closing or legal.approve_closing, and a re-typed password.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21108,8 +21427,8 @@
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "Success",
+                    "201": {
+                        "description": "Created",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -21142,9 +21461,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
+                    "legal.prepare_closing",
                     "legal.approve_closing"
                 ],
-                "description": "Requires: legal.view, legal.approve_closing. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.prepare_closing, legal.approve_closing. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "closing.reopen",
                 "x-rate-limit": "api",
@@ -21163,7 +21483,7 @@
         "/api/v1/legal/closing/periods/{period}/review": {
             "post": {
                 "operationId": "legalClosingReviewRequest",
-                "summary": "Ask for an accountant's review of a closing period, and put the period in review. Returns the approval to be decided, never a recorded review. The figures as they stand are stored first, and the request is bound to a digest of them together with the period's span, its completions, its register and its explanations, so a review stops binding the moment any of those changes. A period that is still held may be sent for review: reviewing what is outstanding is what a review is for. Costs legal.manage_obligations.",
+                "summary": "Ask for an accountant's review of a closing period, and put the period in review. Returns the approval to be decided, never a recorded review. The figures as they stand are stored first, and the request is bound to a digest of them together with the period's span, its completions, its register and its explanations, so a review stops binding the moment any of those changes. A period that is still held may be sent for review: reviewing what is outstanding is what a review is for. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21206,9 +21526,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -21225,7 +21545,7 @@
         "/api/v1/legal/closing/periods/{period}/review/decision": {
             "post": {
                 "operationId": "legalClosingReviewDecide",
-                "summary": "Record the review a period is waiting for, or send it back with a reason. Open to the reviewer named on the period while they can still read its figures, and to anybody holding legal.manage_obligations. seen_digest is the payload digest of the request the person was looking at. If the period has changed since, nothing is recorded and the answer is 409 with digest_mismatch or state_moved: nothing is wrong with the request, and the thing to do is look again. A review needs the reviewer's qualification stated. Also costs a re-typed password.",
+                "summary": "Record the review a period is waiting for, or send it back with a reason. Open to the reviewer named on the period while they can still read its figures, and otherwise to whoever holds legal.review_closing for its company. Nobody reviews what they helped to prepare. seen_digest is the payload digest of the request the person was looking at. If the period has changed since, nothing is recorded and the answer is 409 with digest_mismatch or state_moved: nothing is wrong with the request, and the thing to do is look again. A review needs the reviewer's qualification stated. Also costs a re-typed password.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21294,7 +21614,7 @@
         "/api/v1/legal/closing/periods/{period}/reviewer": {
             "put": {
                 "operationId": "legalClosingReviewerAssign",
-                "summary": "Name the person a period's review is waiting for, or clear the name with null. Somebody who cannot read the period's figures is refused, because their review could not mean anything. Being named lets them record this one review and nothing else. Costs legal.manage_obligations.",
+                "summary": "Name the person a period's review is waiting for, or clear the name with null. Somebody who cannot read the period's figures is refused, because their review could not mean anything. Being named lets them record this one review and nothing else. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21337,9 +21657,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -21356,7 +21676,7 @@
         "/api/v1/legal/closing/periods/{period}/reviewers": {
             "get": {
                 "operationId": "legalClosingReviewers",
-                "summary": "The people who could be named as the reviewer of this period: active, reaching its company, and able to read the close and its financial figures. Costs legal.manage_obligations.",
+                "summary": "The people who could be named as the reviewer of this period: active, reaching its company, and able to read the close and its financial figures. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21406,9 +21726,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -21480,6 +21800,72 @@
                 "parameters": [
                     {
                         "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/versions/{number}": {
+            "get": {
+                "operationId": "legalClosingPeriodsVersion",
+                "summary": "One approved version of a period as it was signed: who prepared, reviewed and approved it, when it stopped standing and why, and signed_on, which is the checklist, the register of missing data and the accepted exceptions as they stood then. signed_on is null where no figures were kept for that version. An unknown number answers 404.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "number",
                         "in": "path",
                         "required": true,
                         "schema": {
@@ -32568,7 +32954,7 @@
         "/api/v1/legal/entities/{entity}/documents/{document}": {
             "get": {
                 "operationId": "legalEntitiesDocumentsShow",
-                "summary": "One document: its file and whether it was scanned and read, every reading of it, the values and clauses found with the page and line of each, the records it is linked to, its versions, and who opened or changed it. A value read by machine is a proposal until a person confirms it, and says so. The words of the document are in no answer: they are read by downloading the original. Text in the file that tries to give instructions is flagged.",
+                "summary": "One document: its file and whether it was scanned and read, every reading of it, the values and clauses found with the page and line of each, the records it is linked to, what rests on any of its versions (`relied_on_for`: the duties it is evidence of and what it proves in a compliance area, each with the version relied on and the page it is read on; `withheld` counts what stands in an area the reader may not open), its versions, and who opened or changed it. A value read by machine is a proposal until a person confirms it, and says so. The words of the document are in no answer: they are read by downloading the original. Text in the file that tries to give instructions is flagged.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46742,6 +47128,9 @@
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -48932,7 +49321,7 @@
         "/api/v1/legal/inbox": {
             "get": {
                 "operationId": "legalInbox",
-                "summary": "What waits for the person asking: live tasks given to them, requests they may decide, and duties they were asked to step in on, by the date that matters and then by how long each has waited. Narrowed by entity, company, kind, due state or state; the counts are taken before the last three. `elsewhere` counts their work in entities they reach and are not looking at, so choosing a company never reads as having nothing to do.",
+                "summary": "What waits for the person asking: live tasks given to them, requests they may decide, and duties they were asked to step in on, by the date that matters and then by how long each has waited. Narrowed by entity, company, kind, due state or state; the counts are taken before the last three. `elsewhere` counts their work in entities they reach and are not looking at, so choosing a company never reads as having nothing to do. `may_hand_on` says whether the reader may give a row to somebody else, and `deadline_absence` names why the law's day is not there, in the codes of the work board.",
                 "tags": [
                     "Analytics"
                 ],
@@ -51007,7 +51396,7 @@
         "/api/v1/legal/obligations/{obligation}": {
             "get": {
                 "operationId": "legalObligationsShow",
-                "summary": "One obligation with everything behind it: the rule and the exact rule version that decided it applies, the separate version that dated it, the period, the deadline with its timezone and the sentence explaining how it was derived, every piece of evidence recorded against it with whether that evidence came from outside this platform, and the full applicability trace — which branches the rule took, which inputs it could not read, and which recorded facts did not answer it. Where there is no deadline there is a named reason instead of a blank. The trace explains the rule's reasoning and is not a conclusion about the company: an input listed as missing means nobody recorded it, not that it is zero.",
+                "summary": "One obligation with everything behind it: the rule and the exact rule version that decided it applies, the separate version that dated it, the period, the deadline with its timezone and the sentence explaining how it was derived, every piece of evidence recorded against it with whether that evidence came from outside this platform, and the full applicability trace — which branches the rule took, which inputs it could not read, and which recorded facts did not answer it. Where there is no deadline there is a named reason instead of a blank. `assignees` is the work open on it, what nobody has yet included, each with `may_hand_on`: whether the reader may give it to somebody else. A title that may name people is null for a reader who may not see them. The trace explains the rule's reasoning and is not a conclusion about the company: an input listed as missing means nobody recorded it, not that it is zero.",
                 "tags": [
                     "Analytics"
                 ],
@@ -56057,6 +56446,9 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"

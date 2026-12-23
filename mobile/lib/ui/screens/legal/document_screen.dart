@@ -18,7 +18,7 @@ import 'document_acts.dart';
 import 'document_file.dart';
 import 'document_part.dart';
 import 'document_readings.dart';
-import 'letter_screen.dart';
+import 'legal_links.dart';
 import 'paper_pieces.dart';
 import 'paper_words.dart';
 
@@ -56,6 +56,8 @@ class _Paper extends PaperPart {
     final clauses = rowsOf(paper['clauses']);
     final readings = PaperReadings(this);
     final onFile = PaperFile(this);
+    final rests = mapOf(paper['relied_on_for']);
+    final (uses, withheld) = (rowsOf(rests['entries']), (rests['withheld'] as num?)?.toInt() ?? 0);
 
     return [
       _head(),
@@ -96,8 +98,10 @@ class _Paper extends PaperPart {
       if (clauses.isNotEmpty) readings.clauses(clauses),
       _details(),
       _links(),
+      if (uses.isNotEmpty || withheld > 0) _restsOn(uses, withheld),
       FoldedParts([
         if (listOf(paper['version_chain']).length > 1) onFile.versions(),
+        if (listOf(paper['redacted_copies']).isNotEmpty) onFile.redactedCopies(),
         onFile.keeping(),
         onFile.about(),
         if (listOf(paper['access_history']).isNotEmpty) onFile.history(),
@@ -166,6 +170,7 @@ class _Paper extends PaperPart {
                   ),
                 ),
         ),
+      if (mapOrNull(paper['redacted_from']) case final source?) _redacted(source),
       if (file != null && file!['readable'] != true)
         NoteBox(
           tone: fileTone('$state'),
@@ -175,6 +180,35 @@ class _Paper extends PaperPart {
       for (final warning in listOf(file?['warnings']))
         NoteBox(tone: Urgency.warning, title: w('file.instructions'), lines: ['$warning']),
     ];
+  }
+
+  /// Words of the paper this one was made from are not in it, and nothing else here would say so.
+  Widget _redacted(Json source) {
+    String r(String key, [Json? args]) => strings('legal.redaction.$key', args);
+    final from = mapOrNull(source['document']);
+    // Each is a name on its own, and stands inside a sentence here.
+    final kinds = formatsOf(context).list([
+      for (final kind in rowsOf(source['kinds']))
+        if (nameOf(strings, kind) case final name? when name.isNotEmpty)
+          name[0].toLowerCase() + name.substring(1),
+    ]);
+
+    return NoteBox(
+      tone: Urgency.info,
+      title: r('title'),
+      lines: [
+        '${strings.plural('legal.redaction.places', (source['places'] as num?)?.toInt() ?? 0)}: $kinds',
+        if (source['reason'] case final why?) r('because', {'why': named(why)}),
+        if (from == null) '${r('madeFrom')} ${r('outOfReach')}',
+      ],
+      action: from == null
+          ? null
+          : LinkText(
+              '${r('madeFrom')} ${named(titleOf(strings, from) ?? w('nameWithheld'))}',
+              onTap: () =>
+                  openPage<void>(context, DocumentScreen(desk: desk, id: idOf(from['id']))),
+            ),
+    );
   }
 
   /// How long it has left, or what stands in the way of saying so.
@@ -294,6 +328,13 @@ class _Paper extends PaperPart {
 
   Widget _links() {
     final links = rowsOf(paper['links']);
+    // Nothing for whoever does not look after the rooms.
+    final rooms = legalLink(
+      context,
+      '/legal/data-room?entity=${desk.entityId}&document=$id',
+      auth: desk.auth,
+      filters: desk.filters,
+    );
 
     return Panel(
       title: w('links.title'),
@@ -303,17 +344,7 @@ class _Paper extends PaperPart {
           PanelRow(
             children: [
               Text(w('linkKind.${link['kind']}'), style: textTheme.labelLarge),
-              // Only a letter has a page of its own to open.
-              if (link['kind'] == 'correspondence')
-                LinkText(
-                  _named(link),
-                  onTap: () => openPage<void>(
-                    context,
-                    LetterScreen(desk: desk, id: idOf(link['record_id'])),
-                  ),
-                )
-              else
-                Text(_named(link), style: textTheme.bodyLarge),
+              _leadsTo(_named(link), link['page']),
               for (final more in [link['detail'], link['note']].nonNulls)
                 Text(isolated('$more'), style: textTheme.bodySmall),
               if (desk.mayFile)
@@ -326,6 +357,8 @@ class _Paper extends PaperPart {
                 ]),
             ],
           ),
+        if (rooms != null)
+          PanelRow(children: [LinkText(strings('legal.room.withThis'), onTap: rooms)]),
       ],
       foot: desk.mayFile
           ? ActRow([
@@ -337,6 +370,51 @@ class _Paper extends PaperPart {
           : null,
     );
   }
+
+  /// Replacing a paper leaves whatever was judged on it standing on the old text, so what rests on
+  /// any of its versions is here. A part this account may not open is counted and not named.
+  Widget _restsOn(List<Json> uses, int withheld) {
+    return Panel(
+      title: w('restsOn.title'),
+      rows: [
+        for (final use in uses)
+          PanelRow(
+            children: [
+              Text(
+                together(strings, [
+                  inLanguage(strings, use['sort'], use['sort_ar']),
+                  inLanguage(strings, use['area'], use['area_ar']),
+                ]),
+                style: textTheme.labelLarge,
+              ),
+              _leadsTo(
+                together(strings, [
+                  named(inLanguage(strings, use['title'], use['title_ar'])),
+                  named(use['period']),
+                ]),
+                use['page'],
+              ),
+              if (use['on'] case final String on)
+                line(strings('legal.compliance.evidence.addedOn', {'date': dayOf(on)})),
+              if (use['accepted'] == false) line(w('restsOn.waiting')),
+              if (use['document_id'] != id && use['version'] != null)
+                ProseText(
+                  w('restsOn.otherVersion', {'n': use['version']}),
+                  style: textTheme.bodyMedium?.copyWith(color: PremierColors.of(context).warning),
+                ),
+            ],
+          ),
+        if (withheld > 0)
+          PanelRow(children: [line(strings.plural('legal.document.restsOn.withheld', withheld))]),
+      ],
+    );
+  }
+
+  Widget _leadsTo(String name, Object? page) =>
+      switch (legalLink(context, page as String?, auth: desk.auth, filters: desk.filters)) {
+        final open? => LinkText(name, onTap: open),
+        null => Text(name, style: textTheme.bodyLarge),
+      };
 
   String _named(Json record) => switch (titleOf(strings, record)) {
     final name? => isolated(name),

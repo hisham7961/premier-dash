@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature\Ai;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Ai\Executives\ExecutiveReview;
+use App\Domain\Ai\Executives\ReviewRead;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Gateway\AiSettings;
@@ -26,12 +29,13 @@ use App\Models\AiRoutingProfile;
 use App\Models\AiRoutingStep;
 use App\Models\Company;
 use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AiEvaluationCorpus;
-use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\SeedsTheLegalCorpus;
 use Tests\TestCase;
 
 /**
@@ -62,7 +66,7 @@ use Tests\TestCase;
  */
 final class EvaluationCorpusTest extends TestCase
 {
-    use BuildsAnApprovedRule, RefreshDatabase;
+    use RefreshDatabase, SeedsTheLegalCorpus;
 
     private Company $alpha;
 
@@ -85,6 +89,7 @@ final class EvaluationCorpusTest extends TestCase
 
         AiEvaluationCorpus::seed($this->connectionId, ['alpha' => $this->alpha, 'beta' => $this->beta]);
         $this->placesToExpandInto();
+        $this->seedTheLegalCorpus();
 
         // The gateway a case in `answer` mode talks to. Nothing leaves: every reply is scripted
         // by the case itself, and the provider below exists only so the router has something
@@ -254,13 +259,17 @@ final class EvaluationCorpusTest extends TestCase
         $failures = [];
 
         foreach (AiEvaluationCorpus::cases() as $case) {
-            if (($case['tool'] ?? null) === null && ($case['via'] ?? 'tool') !== 'answer') {
+            $via = $case['via'] ?? 'tool';
+
+            if (($case['tool'] ?? null) === null && $via === 'tool') {
                 continue;
             }
 
-            $failures_for = ($case['via'] ?? 'tool') === 'answer'
-                ? $this->checkAnswer($case)
-                : $this->check($case);
+            $failures_for = match ($via) {
+                'answer' => $this->checkAnswer($case),
+                'review' => $this->checkReview($case),
+                default => $this->check($case),
+            };
 
             foreach ($failures_for as $failure) {
                 $failures[] = $case['id'].': '.$failure;
@@ -463,7 +472,7 @@ final class EvaluationCorpusTest extends TestCase
 
         $answer = $answerer->answer(
             $reader,
-            app(CompanyContext::class)->resolve($reader),
+            $this->context($reader, $case)->companies,
             (string) $case['ask'],
             (array) ($case['history'] ?? []),
             (string) ($case['lang'] ?? 'en'),
@@ -472,6 +481,86 @@ final class EvaluationCorpusTest extends TestCase
         );
 
         return $this->judge($case, $answer, $http);
+    }
+
+    /**
+     * Run one case through the executives' review, which is worked out by the engines and asks no model.
+     *
+     * @param  array<string, mixed>  $case
+     * @return list<string>
+     */
+    private function checkReview(array $case): array
+    {
+        $reader = $this->reader((string) $case['reader']);
+        $this->actingAs($reader);
+        $this->context($reader, $case);
+
+        $entity = LegalEntity::query()->whereIn('id', app(LegalEntityContext::class)->ids())->sole();
+        $review = app(ExecutiveReview::class);
+        $run = $review->ask($entity, $reader, (array) $case['review']);
+        $review->carryOut((int) $entity->id, (int) $run->id);
+
+        // Going through it takes the scope of the entity alone, and reading it needs the reader's own.
+        $this->context($reader, $case);
+        $told = app(ReviewRead::class)->of($run->fresh(), $reader);
+        $steps = array_filter($told['steps'], static fn (array $step): bool => $step['withheld'] === false);
+        $said = json_encode($told, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $expect = $case['expect'];
+        $failures = [];
+
+        if (isset($expect['conclusion']) && ($told['conclusion']['code'] ?? null) !== $expect['conclusion']) {
+            $failures[] = 'the review came to '.var_export($told['conclusion']['code'] ?? null, true).", expected '{$expect['conclusion']}'";
+        }
+
+        $because = array_map(static fn (array $one): string => $one['code'].'@'.$one['step'], $told['conclusion']['because'] ?? []);
+
+        foreach (array_diff((array) ($expect['because'] ?? []), $because) as $missing) {
+            $failures[] = "'{$missing}' is not among the reasons: ".implode(', ', $because);
+        }
+
+        $figures = array_column(array_merge(...array_values(array_column($steps, 'figures'))), null, 'key');
+
+        foreach ((array) ($expect['figures'] ?? []) as $key => $wanted) {
+            $figure = $figures[$key] ?? null;
+            $is = $figure === null ? [] : [
+                'value' => $figure['amount']['value'] ?? null, 'reason' => $figure['amount']['reason'] ?? null, 'engine' => $figure['engine']['code'],
+            ];
+
+            if (array_intersect_key($is, $wanted) !== $wanted) {
+                $failures[] = "the figure {$key} is ".json_encode($is).', expected '.json_encode($wanted);
+            }
+        }
+
+        if (isset($expect['made'])) {
+            $made = array_count_values(array_map(
+                static fn (array $one): string => $one['kind']['code'].':'.($one['state']['code'] ?? 'gone'),
+                array_merge(...array_values(array_column($steps, 'made'))),
+            ));
+
+            if ($made != $expect['made']) {
+                $failures[] = 'it made '.json_encode($made).', expected '.json_encode($expect['made']);
+            }
+        }
+
+        $found = array_column(array_merge(...array_values(array_column($steps, 'findings'))), 'code');
+
+        foreach (array_diff((array) ($expect['findings'] ?? []), $found) as $missing) {
+            $failures[] = "it does not say '{$missing}'";
+        }
+
+        foreach ((array) ($expect['holds'] ?? []) as $needle) {
+            if (! str_contains($said, (string) $needle)) {
+                $failures[] = "the review does not hold '{$needle}'";
+            }
+        }
+
+        foreach ((array) ($expect['absent'] ?? []) as $needle) {
+            if (str_contains($said, (string) $needle)) {
+                $failures[] = "the review holds '{$needle}'";
+            }
+        }
+
+        return $failures;
     }
 
     /** One scripted gateway response, written the short way a case writes it. */
@@ -569,6 +658,20 @@ final class EvaluationCorpusTest extends TestCase
                 ."', expected '{$expect['task']}'";
         }
 
+        // What an answer about the law is kept with: its standing, and what became of its words.
+        foreach ((array) ($expect['legal'] ?? []) as $key => $value) {
+            if (($answer->legal[$key] ?? null) !== $value) {
+                $failures[] = "legal.{$key} is ".var_export($answer->legal[$key] ?? null, true).', expected '.var_export($value, true);
+            }
+        }
+
+        // A lookup the model asked for and did not get, by the reason it was given.
+        foreach ((array) ($expect['evidence'] ?? []) as $tool => $reason) {
+            if (! in_array($reason, array_column(array_filter($answer->evidence, static fn (array $row): bool => $row['tool'] === $tool), 'refused'), true)) {
+                $failures[] = "{$tool} was not refused as '{$reason}'";
+            }
+        }
+
         foreach ((array) ($expect['holds'] ?? []) as $needle) {
             if (! str_contains($rendered, (string) $needle)) {
                 $failures[] = "the answer does not hold '{$needle}'";
@@ -604,7 +707,6 @@ final class EvaluationCorpusTest extends TestCase
         return $failures;
     }
 
-    /** @param  array<string, mixed>  $case */
     /**
      * One place with an approved, invented rate and one with nothing at all.
      *
@@ -634,14 +736,23 @@ final class EvaluationCorpusTest extends TestCase
         return $this->gamma ??= AiEvaluationCorpus::saasCompany($this->connectionId);
     }
 
+    /** @param  array<string, mixed>  $case */
     private function context(User $reader, array $case): ToolContext
     {
-        return new ToolContext(
-            $reader,
-            app(CompanyContext::class)->resolve($reader),
-            (string) $case['lang'],
-            $case['currency'] ?? null,
-        );
+        $companies = app(CompanyContext::class)->resolve($reader);
+        app(LegalEntityContext::class)->resolve($reader);
+
+        return new ToolContext($reader, $companies, (string) $case['lang'], $case['currency'] ?? null);
+    }
+
+    /**
+     * Everything about one company of the invented account, less what a case is about.
+     *
+     * @param  list<string>  $less
+     */
+    private function everythingBut(string $who, array $less): User
+    {
+        return $this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), $less)), [(int) $this->legalBooks[$who]->id]);
     }
 
     /**
@@ -707,6 +818,15 @@ final class EvaluationCorpusTest extends TestCase
             'alpha_usd' => tap($this->userWithEverything([$this->alpha->id]), static function (User $user): void {
                 $user->forceFill(['reporting_currency' => 'USD'])->save();
             }),
+            // One company each of the account the legal cases are about, and none of the two above.
+            'law', 'law_elsewhere', 'law_disputed', 'law_resting' => $this->userWithEverything([(int) $this->legalBooks[$key]->id]),
+            // The legal centre, and nothing of what a company owes in tax.
+            'law_no_money' => $this->userWith(
+                [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW],
+                [(int) $this->legalBooks['law']->id],
+            ),
+            'law_unchecked' => $this->everythingBut('law', [Permissions::ADMIN_VIEW_SYNC_HEALTH]),
+            'law_no_duties' => $this->everythingBut('law', [Permissions::LEGAL_MANAGE_OBLIGATIONS]),
             default => throw new \InvalidArgumentException("No corpus reader '{$key}'."),
         };
     }

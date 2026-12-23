@@ -115,6 +115,13 @@ class AuthController extends ChangeNotifier {
   /// The companies the reader is looking at, wired by the app to the filters for the same reason.
   Iterable<int> Function()? companiesInScope;
 
+  /// The same, once for each way a company is on the screen: what somebody was given for named
+  /// companies only is judged by it. Wired by the app as well.
+  List<Set<int>> Function()? companiesOnShow;
+
+  Future<SessionUser> _whoIsSignedIn() =>
+      auth.me(onShow: () => companiesOnShow?.call() ?? const []);
+
   /// The preferences that belong to the handset and outlive every session: how it looks,
   /// what language it is in, whether it asks for a fingerprint, and which server it talks
   /// to. Everything else this app writes to SharedPreferences belongs to the reader who set
@@ -269,7 +276,7 @@ class AuthController extends ChangeNotifier {
   /// Confirms the stored token still works and loads the person behind it.
   Future<void> refreshSession() async {
     try {
-      final me = await auth.me();
+      final me = await _whoIsSignedIn();
       user = me.under(user?.engagedBy);
       legalWaiting.value = me.legalWaiting;
       _waitingHeardAt = DateTime.now();
@@ -330,11 +337,30 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The reading of an adviser's engagements that is under way, if any.
+  Future<void>? _renewing;
+
   /// Asks again what an adviser is engaged for: an engagement can end while its pages are open. The
   /// one they are at work under stays the one, ended or not, so that the page can say that it ended.
-  Future<void> renewEngagements() async {
-    user = (await auth.me()).under(user?.engagedBy);
+  ///
+  /// The requests of one page are refused together, so one reading answers for them all.
+  Future<void> renewEngagements() => _renewing ??= () async {
+    final me = await _whoIsSignedIn();
+    // Whoever signed out meanwhile is not brought back by an answer that was on its way.
+    if (user?.id != me.id) return;
+    user = me.under(user?.engagedBy);
     notifyListeners();
+  }().whenComplete(() => _renewing = null);
+
+  /// Reading them can be refused too, and must not wait for its own end: no page would ever be told.
+  Future<void> _hearOfARefusal(String path) async {
+    if (!fromOutside || path == '/auth/me') return;
+
+    try {
+      await renewEngagements();
+    } catch (_) {
+      // What they were engaged for stands as it was, and the page says that it was refused.
+    }
   }
 
   /// Start-up did not finish, for a reason no screen below could name.
@@ -413,6 +439,7 @@ class AuthController extends ChangeNotifier {
         notifyListeners();
       },
       onReauthRequired: (refusal) => confirmIdentity(refusal, AuthRepository(client)),
+      onForbidden: _hearOfARefusal,
       onAdvised: _sayWhatAPolicySaid,
     );
     client
@@ -914,6 +941,10 @@ class FiltersController extends ChangeNotifier {
 
   /// The legal entity and the filing period the Legal Center is looking at.
   final LegalScope legal = LegalScope();
+
+  /// The companies on the screen, once for each way they are on it: those chosen, and those whose
+  /// books stand behind the legal entity being read.
+  List<Set<int>> get companiesOnShow => [companyIds, legal.companiesOnShow(companyIds)];
 
   /// The windows the filter sheet offers. The engine resolves nineteen; these are the ones
   /// worth a chip on a phone, and the rest are reachable as a custom range.

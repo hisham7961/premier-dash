@@ -12,6 +12,7 @@ import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../widgets/figures.dart';
+import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -62,9 +63,11 @@ class _ReportsPanelState extends State<ReportsPanel> {
       'entities': [widget.desk.repository.entityId, for (final one in others) idOf(one)],
   };
 
-  /// What can be asked, and what it can be narrowed by.
+  /// What can be asked, and what it can be narrowed by. The areas are pages of the business, and an
+  /// adviser from outside is given no list of them.
   Future<Json> _catalogue() async {
     final repository = widget.desk.repository;
+    final outside = widget.desk.auth.fromOutside;
     final [reports, places] = await Future.wait([repository.reports(), repository.jurisdictions()]);
 
     return {
@@ -73,8 +76,9 @@ class _ReportsPanelState extends State<ReportsPanel> {
       'documents': mapOf(reports['meta'])['documents'],
       'others': mapOf(reports['meta'])['entities'],
       'may_package': mapOf(reports['meta'])['may_package'],
+      'package_needs': mapOf(reports['meta'])['package_needs'],
       'places': places['data'],
-      'areas': await repository.openAreas(),
+      'areas': outside ? const <Json>[] : await repository.openAreas(),
     };
   }
 
@@ -101,22 +105,28 @@ class _ReportsPanelState extends State<ReportsPanel> {
             rows: 5,
             builder: (context, answer) => _report(context, known, answer),
           ),
-          if (_dataset == 'evidence' && known['may_package'] == true)
+          if (_dataset == 'evidence' &&
+              (known['may_package'] == true || known['package_needs'] != null))
             RowsCard(
               title: strings('legal.compliance.report.package'),
               note: strings('legal.compliance.report.packageNote'),
               head: [
-                ActBar(
-                  widget.desk,
-                  others: [
-                    PageAct.taking(strings('legal.compliance.report.packageTake'), (context) async {
-                      final file = await widget.desk.repository.takeEvidencePackage();
-                      if (context.mounted) await widget.desk.share(context, file.path, file.name);
+                if (known['may_package'] != true)
+                  FileNeeds(known['package_needs'])
+                else
+                  ActBar(
+                    widget.desk,
+                    others: [
+                      PageAct.taking(strings('legal.compliance.report.packageTake'), (
+                        context,
+                      ) async {
+                        final file = await widget.desk.repository.takeEvidencePackage();
+                        if (context.mounted) await widget.desk.share(context, file.path, file.name);
 
-                      return null;
-                    }),
-                  ],
-                ),
+                        return null;
+                      }),
+                    ],
+                  ),
               ],
             ),
         ],
@@ -296,14 +306,15 @@ class _ReportsPanelState extends State<ReportsPanel> {
         repository: widget.desk.repository,
         action: strings('filters.apply'),
         questions: [
-          Question(
-            'module',
-            'choice',
-            word('module'),
-            options: [
-              for (final area in rowsOf(known['areas'])) {...area, 'value': area['key']},
-            ],
-          ),
+          if (rowsOf(known['areas']) case final areas when areas.isNotEmpty)
+            Question(
+              'module',
+              'choice',
+              word('module'),
+              options: [
+                for (final area in areas) {...area, 'value': area['key']},
+              ],
+            ),
           Question('status', 'choice', word('status'), options: rowsOf(report['statuses'])),
           if (_ofItsOwn(report).contains('jurisdiction_id'))
             Question('jurisdiction_id', 'jurisdiction', strings('legal.compliance.form.country')),

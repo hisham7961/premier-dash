@@ -9,15 +9,20 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/legal/document_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/jurisdiction_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 
 import 'legal_advice.dart';
+import 'legal_company.dart' show companyOf, recordOf, sectionOf;
 import 'legal_papers.dart' show Reading, aroundPapers, paper, paperRow, papers, place;
 import 'legal_screen.dart';
 
 const _papers = '/legal/entities/1/documents';
+const _reports = '/legal/entities/1/compliance-reports';
 const _start = '/legal/portal/entities/1';
 
 /// Where links lead under [engagements]. They are pressed by their address.
@@ -43,6 +48,12 @@ Future<(LegalScreen, Future<void> Function()? Function(String link))> _links(
 
   return (page, open);
 }
+
+final _ended = engagement({
+  'state': 'revoked',
+  'state_label': named('Ended early', 'أُنهي مبكراً'),
+  'ended_at': '2026-06-30T09:00:00Z',
+});
 
 void main() {
   testWidgets('the app opens on what they are engaged for and offers nothing of the business', (
@@ -78,6 +89,119 @@ void main() {
         )
         .map((row) => (row.title as Text).data);
     expect(offered, [en('nav.notifications'), en('app.settings')]);
+  });
+
+  testWidgets('an engagement that ends while a page of it is open leads back to where they start', (
+    tester,
+  ) async {
+    var over = false;
+    Object unlessOver(Object answer) => over
+        ? (403, {'error': 'engagement_revoked', 'message': 'This engagement was ended early.'})
+        : answer;
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.documents,
+      page: (auth, filters) =>
+          ShellScreen(auth: auth, filters: filters, settings: SettingsController()),
+      engagements: [engagement()],
+      answers: {
+        ...aroundPapers,
+        '/auth/me': (Asked _) => signedIn(engagements: [over ? _ended : engagement()]),
+        _start: (Asked _) => unlessOver(start()),
+        _papers: (Asked _) => unlessOver(papers([paperRow()])),
+        '$_papers/1': (Asked _) => unlessOver(paper()),
+      },
+    );
+    // The register's. Their own list further down has the same name.
+    await tester.tap(find.text(en('legal.modules.documents')).first);
+    await page.settle();
+    expect(page.says('Trade licence'), isTrue);
+
+    over = true;
+    await page.tap('Trade licence');
+
+    expect(page.didAsk('$_papers/1'), isTrue);
+    expect(find.byType(DocumentScreen), findsNothing);
+    expect(page.says(en('legal.portal.closed.title')), isTrue);
+    expect(page.says('30 Jun 2026'), isTrue);
+    // What it opened is offered no longer, and nothing it had shown is left standing.
+    expect(page.lines, isNot(contains(en('legal.modules.documents'))));
+    expect(page.says('Trade licence'), isFalse);
+  });
+
+  testWidgets(
+    'a refusal is told once the engagements were read again, and one reading does for all',
+    (tester) async {
+      late AuthController session;
+      var opens = ['documents', 'cases'];
+      Object me(Asked _) => signedIn(
+        engagements: [
+          engagement({'areas': opens}),
+        ],
+      );
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.documents,
+        page: (auth, _) {
+          session = auth;
+
+          return const SizedBox.shrink();
+        },
+        engagements: [engagement()],
+        answers: {
+          '/auth/me': me,
+          for (final part in const ['documents', 'risks', 'cases'])
+            '/legal/entities/1/$part': (
+              403,
+              {'error': 'outside_engagement', 'message': 'Not part of it.'},
+            ),
+        },
+      );
+      expect(session.user!.engagedIn('cases'), isTrue);
+
+      opens = ['documents'];
+      page.asked.clear();
+      final told = Future.wait([
+        for (final part in const ['documents', 'risks', 'cases'])
+          session.api
+              .get('/legal/entities/1/$part')
+              .then((_) => true, onError: (_) => session.user!.engagedIn('cases')),
+      ]);
+      await page.settle();
+
+      // Each of them heard that it was refused when the session knew of it, and not before.
+      expect(await told, [false, false, false]);
+      expect(page.asked.where((one) => one.path == '/auth/me'), hasLength(1));
+    },
+  );
+
+  testWidgets('a refusal is told where the engagements cannot be read again either', (
+    tester,
+  ) async {
+    late AuthController session;
+    var shut = false;
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.documents,
+      page: (auth, _) {
+        session = auth;
+
+        return const SizedBox.shrink();
+      },
+      engagements: [engagement()],
+      answers: {
+        '/auth/me': (Asked _) => shut ? 403 : signedIn(engagements: [engagement()]),
+        _papers: 403,
+      },
+    );
+
+    shut = true;
+    final told = session.api.get(_papers).then((_) => 'read', onError: (_) => 'refused');
+    await page.settle();
+
+    expect(await told, 'refused');
+    // That is no answer to what they are engaged for, so nothing is taken from them here.
+    expect(session.user!.engagement!['state'], 'standing');
   });
 
   testWidgets('a page that is not part of their engagement says so and asks for nothing', (
@@ -187,6 +311,140 @@ void main() {
     expect(page.says(en('legal.law.whatWaits')), isFalse);
   });
 
+  testWidgets('what the registers hold is asked as a report, where the engagement opens that', (
+    tester,
+  ) async {
+    const columns = [
+      {'key': 'title', 'type': 'text', 'label': 'Requirement', 'label_ar': 'المتطلب'},
+      {'key': 'due_on', 'type': 'date', 'label': 'Due on', 'label_ar': 'تاريخ الاستحقاق'},
+    ];
+    final opened = engagement({
+      'areas': ['reports'],
+    });
+    Future<LegalScreen> open(Json terms, {List<String> off = const []}) => openLegalScreen(
+      tester,
+      LegalModule.documents,
+      page: (auth, filters) => PortalScreen(auth: auth, filters: filters),
+      engagements: [terms],
+      answers: {
+        if (off.isNotEmpty)
+          '/auth/me': {
+            'data': {
+              ...signedIn(engagements: [terms])['data'] as Json,
+              'legal_parts_off': off,
+            },
+          },
+        _start: start(terms: terms),
+        _reports: {
+          'data': {
+            'reports': [
+              {
+                'key': 'requirements',
+                'label': 'Requirements',
+                'label_ar': 'المتطلبات',
+                'columns': columns,
+                'statuses': const <Json>[],
+                'counts_documents': true,
+              },
+            ],
+            'saved': const <Json>[],
+          },
+          'meta': {
+            'formats': ['csv'],
+            'documents': const <Json>[],
+            'entities': const <Json>[],
+            'may_package': false,
+          },
+        },
+        '$_reports/requirements': {
+          'data': {
+            'dataset': 'requirements',
+            'columns': columns,
+            'rows': [
+              [
+                {'en': 'Hold a storage permit', 'ar': 'حيازة تصريح تخزين'},
+                '2027-01-31',
+              ],
+            ],
+          },
+          'meta': {'total': 1},
+        },
+      },
+    );
+
+    final page = await open(opened);
+    await page.tap(en('legal.portal.tabs.reports'));
+    expect(page.says('Hold a storage permit'), isTrue);
+    // Its areas are a list of the business, and this engagement lets no file be taken.
+    expect(page.didAsk('/legal/compliance-modules'), isFalse);
+    expect(page.says(en('legal.compliance.report.take', {'format': 'CSV'})), isFalse);
+
+    // Neither where it was not opened, nor where both parts they belong to are turned off.
+    for (final (terms, off) in [
+      (engagement(), const <String>[]),
+      (opened, const ['controls', 'technology']),
+    ]) {
+      final closed = await open(terms, off: off);
+      expect(closed.says(en('legal.portal.lead.nothing')), isTrue, reason: '$off');
+      expect(closed.lines, isNot(contains(en('legal.portal.tabs.reports'))), reason: '$off');
+    }
+  });
+
+  testWidgets('a place and an entity are read without the parts no engagement opens', (
+    tester,
+  ) async {
+    final law = await openLegalScreen(
+      tester,
+      LegalModule.rules,
+      page: (auth, filters) => JurisdictionScreen(auth: auth, filters: filters, id: 1),
+      engagements: [
+        engagement({
+          'areas': ['rules'],
+        }),
+      ],
+      answers: {
+        '/legal/jurisdictions/1': {'data': place},
+        '/legal/jurisdictions/1/coverage': {
+          'data': {
+            'summary': {'in_force': 1, 'of': 14},
+            'support': {'code': 'approved', 'name': 'Rules approved', 'name_ar': 'قواعد معتمدة'},
+            'topics': const <Json>[],
+          },
+        },
+        '/legal/rules/in-force': {
+          'data': {'on': '2026-12-22', 'governing': const <Json>[], 'ambiguous': const <Json>[]},
+        },
+      },
+    );
+
+    // Its law is there to read. What a company may be formed as there, and what a model drafted
+    // from its texts, are neither asked for nor named.
+    expect(law.says(en('legal.place.rulesInForce')), isTrue);
+    expect(law.didAsk('/legal/jurisdictions/1/forms-of-company'), isFalse);
+    expect(law.didAsk('/legal/jurisdictions/1/rule-research'), isFalse);
+
+    const formed = {'entity_form': 'Example form'};
+    final entity = await openLegalScreen(
+      tester,
+      LegalModule.entities,
+      engagements: [
+        engagement({
+          'areas': ['corporate'],
+        }),
+      ],
+      entities: legalEntities([companyOf(formed)]),
+      answers: recordOf(
+        company: formed,
+        sections: [sectionOf('identity', 'Who the company is', 'unknown')],
+      ),
+    );
+    await entity.tap('Who the company is');
+
+    expect(entity.says('Example form'), isTrue);
+    expect(entity.didAsk('/legal/entities/1/form-of-company'), isFalse);
+    expect(entity.says(en('legal.record.particulars.formAsks')), isFalse);
+  });
+
   testWidgets('a link opens where their engagement reaches and is drawn as words elsewhere', (
     tester,
   ) async {
@@ -204,6 +462,7 @@ void main() {
     for (final address in const [
       '/legal/portal?entity=1',
       '/legal/portal/reviews/7?entity=1',
+      '/legal/portal/reports?entity=1',
       '/legal/documents/5?entity=1',
       '/legal/jurisdictions/1',
       // What one business opened is not open in the next, either way round.

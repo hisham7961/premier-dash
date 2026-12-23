@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\DataRooms\DataRooms;
 use App\Domain\Legal\DataRooms\PaperFitness;
 use App\Domain\Legal\DataRooms\RoomReleases;
@@ -38,6 +39,7 @@ final class RoomView
         private readonly DataRooms $rooms,
         private readonly PaperFitness $fitness,
         private readonly RoomReleases $releases,
+        private readonly ApprovalGate $gate,
     ) {}
 
     /** What every answer about a room says, whoever it is for. @return array{text: string, text_ar: string} */
@@ -107,7 +109,7 @@ final class RoomView
         return $this->row($room) + [
             'documents' => $papers->map(fn (LegalDataRoomDocument $kept): array => $this->paper($room, $kept, $newer, $shown))->all(),
             'links' => $room->links->sortByDesc('id')->map(static fn (LegalDataRoomLink $link): array => self::link($room, $link))->values()->all(),
-            'waiting' => $this->waiting($room),
+            'waiting' => $this->waiting($room, $reader),
         ];
     }
 
@@ -254,7 +256,7 @@ final class RoomView
     }
 
     /** @return array<string, mixed>|null */
-    private function waiting(LegalDataRoom $room): ?array
+    private function waiting(LegalDataRoom $room, User $reader): ?array
     {
         $asked = RoomReleases::waitingFor($room)?->load('requester:id,name,deleted_at');
 
@@ -263,6 +265,7 @@ final class RoomView
             'until' => ((array) $asked->payload)['until'] ?? null,
             'asked_by' => $asked->requester?->name,
             'asked_at' => $asked->requested_at?->toIso8601String(),
+            'may_decide' => $this->gate->mayAnswer($reader, $asked),
             'note' => Words::text(self::WORDS.'.note.release_waits'),
         ];
     }

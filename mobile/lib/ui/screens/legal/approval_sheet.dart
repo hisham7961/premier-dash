@@ -83,7 +83,8 @@ class ApprovalChip extends StatelessWidget {
 
 typedef _Asked = ({Json request, Desk? desk, Json? authority});
 
-/// Answers true once a decision was recorded.
+/// Answers true once a decision was recorded, or the address of what the request is about where the
+/// reader goes on to that. Whoever opened it takes them there.
 class ApprovalSheet extends StatefulWidget {
   const ApprovalSheet({
     super.key,
@@ -97,7 +98,7 @@ class ApprovalSheet extends StatefulWidget {
   final FiltersController filters;
   final int id;
 
-  /// Whose request it is, where the page it is opened from knows.
+  /// Whose request it is, where it is opened from the page of what it is about.
   final Desk? desk;
 
   @override
@@ -189,8 +190,12 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
                   AsyncSection<_Asked>(
                     load: _ask,
                     rows: 4,
-                    builder: (context, asked) =>
-                        _Asking(asked, auth: widget.auth, filters: widget.filters),
+                    builder: (context, asked) => _Asking(
+                      asked,
+                      auth: widget.auth,
+                      filters: widget.filters,
+                      fromRecord: widget.desk != null,
+                    ),
                   ),
                   if (mayDecide || isMine) ...[
                     const SizedBox(height: 16),
@@ -296,11 +301,14 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
 
 /// Who asked, what for, and what became of it so far.
 class _Asking extends StatelessWidget {
-  const _Asking(this.asked, {required this.auth, required this.filters});
+  const _Asking(this.asked, {required this.auth, required this.filters, required this.fromRecord});
 
   final _Asked asked;
   final AuthController auth;
   final FiltersController filters;
+
+  /// The page of what it is about is the one beneath.
+  final bool fromRecord;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +318,7 @@ class _Asking extends StatelessWidget {
     final (:request, :desk, :authority) = asked;
     final payload = mapOrNull(request['payload']);
     final letter = desk == null ? null : payload;
+    final record = fromRecord ? null : request['record'] as String?;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -326,6 +335,11 @@ class _Asking extends StatelessWidget {
           }),
           style: theme.textTheme.bodyMedium,
         ),
+        if (legalLink(context, record, auth: auth, filters: filters) != null)
+          LinkText(
+            strings(isAboutLetter(request) ? 'legal.letter.openOne' : 'legal.approval.openRecord'),
+            onTap: () => Navigator.of(context).pop(record),
+          ),
         if (request['request_note'] case final note?) ...[
           const SizedBox(height: 8),
           QuoteText('$note'),
@@ -377,6 +391,9 @@ class _Asking extends StatelessWidget {
               ),
               if (event['note'] case final note?)
                 Text(named(note), style: theme.textTheme.bodyMedium),
+              for (final why in rowsOf(event['because']))
+                if (inLanguage(strings, why['en'], why['ar']) case final said?)
+                  ProseText(said, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 10),
             ],
             Text(strings('legal.letter.approval.digest'), style: theme.textTheme.labelLarge),

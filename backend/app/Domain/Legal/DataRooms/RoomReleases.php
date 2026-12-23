@@ -179,7 +179,7 @@ final class RoomReleases
             ->whereNull('approval_id')
             ->update(['approval_id' => $granted->id, 'updated_at' => now()]);
 
-        $this->gate->consume((int) $granted->id, $by, $asked, 'data_room:'.$room->id);
+        $this->gate->consume(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, (int) $granted->id, $by, $asked, 'data_room:'.$room->id);
         $this->audit->log(self::RELEASED, $room, [], [
             'approval_id' => (int) $granted->id,
             'asked_by' => (int) $granted->requested_by,

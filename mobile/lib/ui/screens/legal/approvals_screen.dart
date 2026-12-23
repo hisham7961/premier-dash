@@ -1,8 +1,10 @@
-/// What is waiting for a decision, and what was decided.
+/// Requests that wait for somebody's decision, those this reader may take first, and the decisions
+/// made.
 ///
 /// Whether a request can be decided here is the server's answer for each row, never a guess from
 /// this reader's permissions: one that needs a second person cannot be decided by whoever asked,
-/// and a button that only ever answers with a refusal teaches nothing.
+/// and a button that only ever answers with a refusal teaches nothing. A row opens the request
+/// itself, which is where it is read and decided.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -21,9 +24,10 @@ import 'approval_sheet.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'market_pieces.dart' show WaysOn;
+import 'market_pieces.dart' show RecordRow, WaysOn;
 import 'outside_screen.dart';
 import 'paper_pieces.dart';
+import 'request_words.dart';
 
 const _statuses = ['pending', 'approved', 'rejected', 'withdrawn', 'superseded', 'all'];
 
@@ -52,13 +56,22 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     }
   }
 
+  Widget _sheetOf(int id) => ApprovalSheet(auth: widget.auth, filters: widget.filters, id: id);
+
   Future<void> _open(int id) async {
     if (!mounted) return;
-    final decided = await showSheet<Object>(
-      context,
-      ApprovalSheet(auth: widget.auth, filters: widget.filters, id: id),
-    );
-    if (decided != null && mounted) setState(() => _asked += 1);
+    if (await showSheet<Object>(context, _sheetOf(id)) case final answer?) {
+      await _after(answer, () async => setState(() => _asked += 1));
+    }
+  }
+
+  /// A decision was recorded, or the reader goes on to what the request is about and may decide it
+  /// there. Either way the list is no longer what it was, and is asked for [again].
+  Future<void> _after(Object answer, Future<void> Function() again) async {
+    if (answer is String && mounted) {
+      await legalLink(context, answer, auth: widget.auth, filters: widget.filters)?.call();
+    }
+    if (mounted) await again();
   }
 
   @override
@@ -104,97 +117,142 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     final strings = Strings.of(context);
     final rows = rowsOf(answer['data']);
     final meta = mapOf(answer['meta']);
+    String counted(String key, num? n) => strings(key, {'n': formatsOf(context).count(n ?? 0)});
 
     if (rows.isEmpty) {
+      final waits = _status == 'pending';
+
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: StateBlock(
           state: LoadState.empty,
-          title: strings('legal.approval.none'),
-          body: strings('legal.approval.noneBody'),
+          title: strings(waits ? 'legal.approval.none' : 'legal.approval.noneOfThese'),
+          body: waits ? strings('legal.approval.noneBody') : null,
         ),
       );
     }
 
+    final yours = <Json>[], others = <Json>[], decided = <Json>[];
+    for (final row in rows) {
+      final part = switch (row) {
+        {'status': 'pending', 'may_decide': true} => yours,
+        {'status': 'pending'} => others,
+        _ => decided,
+      };
+      part.add(row);
+    }
+    final waits = decided.length < rows.length;
+    // Where other companies were chosen meanwhile, the page has asked for theirs already.
+    Future<void> again() async => context.mounted ? SectionedPage.refresh(context) : null;
+
+    List<Widget> part(String? named, List<Json> those, {String? why}) => [
+      if (those.isNotEmpty && named != null)
+        _PartHead(counted('legal.approval.$named', those.length), why: why),
+      for (final row in those)
+        _Request(
+          row,
+          sheet: () => _sheetOf(idOf(row['id'])),
+          after: (answer) => _after(answer, again),
+        ),
+    ];
+
     return Panel(
-      // One key with its figure in it, never two fragments the layout puts in order.
-      title: strings('legal.approval.waiting', {
-        'n': formatsOf(context).count((meta['pending'] as num?)?.toInt() ?? 0),
-      }),
+      title: waits
+          ? counted('legal.approval.waiting', meta['pending'] as num?)
+          : strings('legal.outside.tabs.requests'),
       note: meta['note'] == null ? null : '${meta['note']}',
       rows: [
-        for (final row in rows) _Request(auth: widget.auth, filters: widget.filters, row: row),
+        ...part('forYou', yours),
+        // Why, once for all of them: whoever asked for one of these sees that they did in its row.
+        ...part('forOthers', others, why: strings('legal.approval.forOthersWhy')),
+        ...part(waits ? 'decidedAlready' : null, decided),
       ],
+      foot: meta['more'] == true
+          ? ProseText(
+              counted('legal.approval.newestOnly', rows.length),
+              style: Theme.of(context).textTheme.bodySmall,
+            )
+          : null,
     );
   }
 }
 
-class _Request extends StatelessWidget {
-  const _Request({required this.auth, required this.filters, required this.row});
+/// Names a part of the one list, on the ground the card stands on.
+class _PartHead extends StatelessWidget {
+  const _PartHead(this.title, {this.why});
 
-  final AuthController auth;
-  final FiltersController filters;
+  final String title;
+  final String? why;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return ColoredBox(
+      color: theme.colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 2,
+          children: [
+            Semantics(header: true, child: ProseText(title, style: theme.textTheme.labelLarge)),
+            if (why case final words?) ProseText(words, style: theme.textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What a request is about and asks for, what the decision turns on, whose it is and who asked.
+class _Request extends StatelessWidget {
+  const _Request(this.row, {required this.sheet, required this.after});
+
   final Json row;
+
+  /// The request itself, and what becomes of what was done there.
+  final Widget Function() sheet;
+  final Future<void> Function(Object answer) after;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final formats = formatsOf(context);
-    final pending = row['status'] == 'pending';
-    final mayDecide = row['may_decide'] == true;
-    final isMine = row['is_mine'] == true;
-    final letter = isAboutLetter(row) && row['subject_id'] != null;
-    // The page of what it is about, where this reader can open it.
-    final open = legalLink(context, row['record'] as String?, auth: auth, filters: filters);
+    final words = requestWords(strings, row);
+    final waits = row['status'] == 'pending';
+    final mayDecide = waits && row['may_decide'] == true;
+    final whose =
+        saidOf(strings, row['whose']) ??
+        (row['scope_kind'] == 'global' ? strings('legal.approval.everybody') : null);
+    final note = waits
+        ? row['request_note']
+        : mapOf(row['taken_back'])['reason'] ?? row['decision_note'];
 
-    return PanelRow(
+    return RecordRow(
+      title: words.lead,
+      onTap: () async {
+        if (await showSheet<Object>(context, sheet()) case final answer?) await after(answer);
+      },
+      lines: [
+        words.act,
+        words.facts,
+        if (whose != null) named(whose),
+        ...requestHistory(strings, row),
+        // What the act itself says of it. The general reasons stand over the part it is in.
+        if (waits && !mayDecide) saidOf(strings, row['why_not_yours']),
+      ],
+      chips: [if (!waits) ApprovalChip(standingOf(row))],
       children: [
-        FigureRow(
-          start: Text(
-            '${row['operation_label'] ?? row['operation']}',
-            style: theme.textTheme.titleMedium,
-          ),
-          end: ApprovalChip(standingOf(row)),
-        ),
-        for (final line in [
-          if (!letter && row['subject_id'] != null)
-            strings('legal.approval.record', {'id': row['subject_id']}),
-          strings('legal.letter.approval.askedBy', {
-            'who': named(row['requested_by']),
-            'when': formats.dateTime('${row['requested_at'] ?? ''}'),
-          }),
-          if (row['decided_by'] != null)
-            '${strings('legal.approval.decidedBy')}: ${named(row['decided_by'])}',
-          ?takenBackBy(context, row),
-          if (row['expires_at'] != null)
-            '${strings('legal.approval.expiresAt')}: ${formats.dateTime('${row['expires_at']}')}',
-        ])
-          ProseText(line, style: theme.textTheme.bodySmall),
-        for (final note in [
-          row['request_note'],
-          row['decision_note'],
-          mapOrNull(row['taken_back'])?['reason'],
-        ].nonNulls)
-          Text(named(note), style: theme.textTheme.bodyMedium),
-        if (pending && !mayDecide)
-          ProseText(whyNotYours(strings, row), style: theme.textTheme.bodySmall),
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: ActRow([
-            if (!pending || mayDecide || isMine)
-              RecordAct.asking(
-                strings('legal.approval.look'),
-                () => ApprovalSheet(auth: auth, filters: filters, id: idOf(row['id'])),
-              ),
-            if (open != null)
-              RecordAct(
-                strings(letter ? 'legal.letter.openOne' : 'legal.approval.openRecord'),
-                () => open().then((_) => true),
-                quiet: true,
-              ),
-          ], done: (_) => SectionedPage.refresh(context)),
-        ),
+        if (note != null) QuoteText('$note'),
+        // A button only where there is something to be done: to decide it, or to take it back.
+        if (mayDecide || (waits && row['is_mine'] == true))
+          ActRow([
+            RecordAct.asking(
+              strings(mayDecide ? 'legal.approval.decide' : 'legal.approval.look'),
+              sheet,
+              quiet: !mayDecide,
+            ),
+          ], done: after),
       ],
     );
   }

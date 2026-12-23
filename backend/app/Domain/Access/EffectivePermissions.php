@@ -134,6 +134,9 @@ final class EffectivePermissions
                 // held, so the grant answers false. Null whenever `effective` agrees with the
                 // stored inputs, which is every ordinary row.
                 'inert' => $inert,
+                // What it opens nothing without: one of these has to be held as well. Sent with every
+                // row, so that an edit not saved yet can be judged as the application would judge it.
+                'refines' => Permissions::parentsOf($key),
                 'by_company' => in_array($key, Permissions::givenByCompany(), true),
                 'companies' => array_map(static fn (int $id): array => ['id' => $id, 'name' => $names[$id]?->displayName()], $companies),
                 'source' => match (true) {

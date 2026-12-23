@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
+use App\Models\CashFlowAssumption;
 use App\Models\ClosingException;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\ComplianceControl;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
@@ -63,6 +66,7 @@ use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
+use App\Models\Product;
 use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductRecall;
@@ -138,6 +142,8 @@ final class RecordPage
         LegalTaxPeriodResult::class => '/legal/tax-ledger/results',
         LegalTaxProvision::class => '/legal/tax-ledger/provisions',
         TaxTreatyVersion::class => '/legal/cross-border/treaties',
+        // Not a legal record. A plan is decided on where the cash it changes is forecast.
+        CashFlowAssumption::class => '/cash-flow',
     ];
 
     /** What a group of companies rests on, each read under the group. */
@@ -197,11 +203,14 @@ final class RecordPage
             // Kept at a desk, so the phone opens the filings that use them.
             $record instanceof LegalFormDefinition => '/legal/filings/forms/'.$record->id,
             $record instanceof LegalTaxonomy => '/legal/filings/taxonomies/'.$record->id,
+            $record instanceof ComplianceControl => DueItem::page(ComplianceModuleRegistry::INTERNAL_CONTROLS, DueItem::CONTROL_TEST, (int) $record->id),
             $record instanceof ComplianceNotice => self::about($record->record),
             $record instanceof ComplianceWorkflowRunStep => self::about($record->run?->record ?? $record->run?->requirement ?? $record->run?->obligation)
                 ?? ($record->run?->workflow === null ? null : DueItem::page((string) $record->run->workflow->module_key, DueItem::WORKFLOW_STEP, (int) $record->id)),
             // A company stands in the centre by the audit of its books.
             $record instanceof Company => '/legal/audit?company='.$record->id,
+            // What is asked about a product is whether to buy it. Its papers have a file of their own.
+            $record instanceof Product => '/reorder?product='.$record->id,
             default => null,
         };
     }

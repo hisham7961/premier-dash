@@ -5,6 +5,7 @@ use App\Providers\AuditServiceProvider;
 use App\Providers\ConsolidationServiceProvider;
 use App\Providers\HealthServiceProvider;
 use App\Providers\HorizonServiceProvider;
+use App\Providers\IntelligenceServiceProvider;
 use App\Providers\LegalServiceProvider;
 use App\Providers\NotificationServiceProvider;
 use App\Providers\OdooServiceProvider;
@@ -16,6 +17,7 @@ return [
     ConsolidationServiceProvider::class,
     HealthServiceProvider::class,
     HorizonServiceProvider::class,
+    IntelligenceServiceProvider::class,
     LegalServiceProvider::class,
     NotificationServiceProvider::class,
     OdooServiceProvider::class,

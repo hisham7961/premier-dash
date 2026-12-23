@@ -108,7 +108,7 @@ const ask = () => ({
     said: t('legal.adviser.ask.said'),
     fields: [
         { key: 'kind', type: 'choice', label: t('legal.adviser.ask.kind'), options: kinds.value.map((kind) => ({ value: kind, label: t(`legal.adviser.ask.kinds.${kind}`) })), start: kinds.value.length === 1 ? kinds.value[0] : '', required: true, wide: true },
-        ...kinds.value.map((kind) => ({ key: `of_${kind}`, as: 'subject_id', type: 'pick', label: t('legal.adviser.ask.which'), hint: t('legal.adviser.ask.whichHint'), search: find(kind), when: (values) => values.kind === kind, required: true })),
+        ...kinds.value.map((kind) => ({ key: `of_${kind}`, as: 'subject_id', type: 'pick', label: t('legal.adviser.ask.which'), hint: t(kind === 'report' ? 'legal.adviser.ask.ownReports' : 'legal.adviser.ask.whichHint'), search: find(kind), when: (values) => values.kind === kind, required: true })),
         { key: 'question', type: 'long', label: t('legal.adviser.ask.question'), hint: t('legal.adviser.ask.questionHint') },
         { key: 'wanted_by', type: 'date', label: t('legal.adviser.ask.wantedBy') },
     ],
@@ -148,7 +148,7 @@ const end = () => ({
 
 /* ── The pack: one file with the year's work in it, for whoever carries it out ─────────── */
 
-const mayPack = computed(() => ['reports.view', 'reports.export', 'legal.view_sensitive_parties', 'legal.view_financial_exposure', 'finance.view_tax'].every((permission) => auth.can(permission)));
+const mayPack = computed(() => ['reports.view', 'reports.export', 'legal.view_sensitive_parties', 'legal.view_financial_exposure', 'finance.view_tax', 'tax.view_exposure', 'tax.export'].every((permission) => auth.can(permission)));
 const PURPOSES = { tax: 'tax_review', audit: 'audit', accounting: 'audit' };
 
 const pack = () => ({

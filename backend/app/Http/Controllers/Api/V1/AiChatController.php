@@ -24,6 +24,7 @@ use App\Domain\Ai\Voice\RecordingRefused;
 use App\Domain\Ai\Voice\Recordings;
 use App\Domain\Support\Redactor;
 use App\Http\Controllers\Controller;
+use App\Http\Support\StoredFile;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
@@ -32,7 +33,6 @@ use App\Models\LegalEntity;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -76,6 +76,7 @@ class AiChatController extends Controller
         $allowed = $this->scope($request)->ids();
 
         $rows = AiConversation::query()
+            ->with('firstQuestion.sources')
             ->where('user_id', $request->user()->id)
             ->where('is_archived', $request->boolean('archived'))
             ->orderByDesc('last_message_at')
@@ -105,7 +106,7 @@ class AiChatController extends Controller
         $readScope = ReadScope::for($request->user(), $companies);
         $messages = $this->conversations->readable($conversation, $readScope, $locale === 'ar');
 
-        $files = $this->attachments->listFor($conversation, $allowed);
+        $files = $this->attachments->listFor($conversation, $readScope);
 
         return response()->json([
             'data' => [
@@ -230,7 +231,7 @@ class AiChatController extends Controller
                 $conversation,
                 $user,
                 array_map(intval(...), $validated['attachment_ids'] ?? []),
-                $companies->ids(),
+                ReadScope::for($user, $companies),
             );
         } catch (AttachmentRefused $refused) {
             throw $refused->asValidation($locale);
@@ -441,7 +442,7 @@ class AiChatController extends Controller
      * that reaches an uploaded file without passing through this method, and this method
      * checks ownership and today's company scope before it opens anything.
      */
-    public function download(Request $request, AiAttachment $attachment): StreamedResponse
+    public function download(Request $request, AiAttachment $attachment): StreamedResponse|JsonResponse
     {
         $this->myFile($request, $attachment);
 
@@ -452,16 +453,13 @@ class AiChatController extends Controller
 
         abort_if($attachment->path === null, 404);
 
-        $disk = Storage::disk($attachment->disk());
+        // Compared with the hash it was recorded under, like every other original. One that lies on the
+        // disk and is not the one that arrived is refused, and says so.
+        [$bytes, $problem] = $attachment->toHandOver();
 
-        abort_unless($disk->exists($attachment->path), 404);
+        abort_if($problem === 'integrity:file_missing', 404);
 
-        // `download()` sets the disposition to `attachment` with the reader's own file name,
-        // so nothing here opens in place: a `.pdf` or a `.docx` rendered by the browser is a
-        // document rendered by something other than this application, and nothing needs that.
-        return $disk->download($attachment->path, $attachment->original_name, [
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return $bytes === null ? StoredFile::refused((string) $problem) : StoredFile::stream($attachment, $bytes);
     }
 
     /**
@@ -479,7 +477,7 @@ class AiChatController extends Controller
     private function myFile(Request $request, AiAttachment $attachment): AiAttachment
     {
         abort_unless($attachment->ai_conversation_id !== null && $attachment->user_id === $request->user()->id, 404);
-        abort_unless($attachment->stillReadableBy($this->scope($request)->ids()), 403);
+        abort_unless(ReadScope::for($request->user(), $this->scope($request))->permitsFile($attachment), 403);
 
         return $attachment;
     }
@@ -537,7 +535,9 @@ class AiChatController extends Controller
          * see that the row is theirs and when they last used it; what they do not get is what
          * it was about. The flag is there so a client can say so rather than render a blank.
          */
-        $readable = $conversation->titleReadableBy($allowed, $this->entities->ids());
+        $readable = $conversation->titleReadableBy($allowed, $this->entities->ids())
+            // Asked from the page of a paper this reader can no longer open, it goes with the paper.
+            && ReadScope::opens($conversation->firstQuestion?->legalPapers() ?? []);
 
         return [
             'id' => $conversation->id,

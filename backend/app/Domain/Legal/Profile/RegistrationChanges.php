@@ -20,6 +20,7 @@ use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use Throwable;
 
 /**
  * A company's standing with a tax authority changes when a second person agrees, and not before.
@@ -81,6 +82,44 @@ final class RegistrationChanges implements DecisionRule
     public static function withoutABlankNumber(array $input): array
     {
         return trim(is_scalar($input[self::NUMBER] ?? null) ? (string) $input[self::NUMBER] : '') === '' ? array_diff_key($input, [self::NUMBER => true]) : $input;
+    }
+
+    /**
+     * What was sent about who a company is. Another tax number is asked for and the rest is written, both
+     * or neither, so that nobody is told no and finds half of it done.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{0: ?LegalEntity, 1: list<string>, 2: array<string, array{from: mixed, to: mixed}>, 3: ?Approval}
+     */
+    public function change(LegalEntity $entity, array $input, Statement $said, User $by): array
+    {
+        if ($entity->isPlanned() || ! self::movesTheNumber($entity, $input)) {
+            return [...$this->identity->change((int) $entity->id, $input, $said, $by), null];
+        }
+
+        DB::beginTransaction();
+
+        try {
+            [$asked, $problems] = $this->askForTheNumber($entity, $input, $said, $by);
+            [$updated, $problems, $moved] = $asked === null
+                ? [null, $problems, []]
+                : $this->identity->change((int) $entity->id, array_diff_key($input, [self::NUMBER => true]), $said, $by);
+        } catch (Throwable $fault) {
+            DB::rollBack();
+
+            throw $fault;
+        }
+
+        if ($updated === null) {
+            // The request that was kept a moment ago goes with it.
+            DB::rollBack();
+
+            return [null, $problems, [], null];
+        }
+
+        DB::commit();
+
+        return [$updated, [], $moved, $asked];
     }
 
     /**
@@ -159,7 +198,7 @@ final class RegistrationChanges implements DecisionRule
             throw new LogicException('An approved change of a tax registration was not written: '.implode(', ', $problems));
         }
 
-        $this->gate->consume((int) $decided->id, $by, $asked, 'legal_entity:'.$asked['legal_entity_id']);
+        $this->gate->consume(ApprovalOperation::TAX_REGISTRATION_CHANGE, (int) $decided->id, $by, $asked, 'legal_entity:'.$asked['legal_entity_id']);
         $with = ['approval_id' => (int) $decided->id, 'asked_by' => (int) $decided->requested_by];
 
         if ($written instanceof LegalEntityRegistration) {

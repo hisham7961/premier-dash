@@ -11,6 +11,7 @@ import { formatDecimal, moneyDecimals } from '../../../lib/money.js';
 import { inLanguage, nameOf } from '../../../lib/legalWords.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { mayChange } from '../../../lib/letterSteps.js';
+import { saidIn } from '../../../lib/bilingual.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useLetterActs } from './useLetterActs.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -26,7 +27,7 @@ const incoming = computed(() => props.letter.direction === 'incoming');
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 
 const amount = computed(() => {
-    if (props.letter.stated_amount_withheld) return t('legal.letter.amountWithheld');
+    if (props.letter.stated_amount_withheld) return saidIn(props.letter.stated_amount_withheld_because, locale.value) ?? t('legal.letter.amountWithheld');
     const stated = props.letter.stated_amount;
 
     return stated ? `${formatDecimal(stated.amount, { decimals: moneyDecimals(stated.decimals), locale: locale.value })} ${stated.currency}` : null;
@@ -44,7 +45,7 @@ const facts = computed(() => {
         ...(incoming.value ? [
             { key: 'issued', label: t('legal.letter.form.issued'), value: day(letter.issued_on) },
             { key: 'received', label: t('legal.letter.form.received'), value: day(letter.received_on) },
-            { key: 'amount', label: t('legal.letter.amount'), value: amount.value },
+            { key: 'amount', label: t('legal.letter.amount'), value: amount.value, sentence: props.letter.stated_amount_withheld === true },
             {
                 key: 'severity', label: t('legal.letter.severity'),
                 value: letter.severity ? words.label('letters', 'severity_labels', letter.severity) : null,

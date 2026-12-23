@@ -285,7 +285,8 @@ class _Packages extends StatelessWidget {
         inLanguage(strings, row['overtaken_because'], row['overtaken_because_ar']),
         if (stands && row['made_from_approved_figures'] != true) said('unapproved'),
         if (row['kept'] != true) said('gone'),
-        if (row['withheld'] == true) said('withheld'),
+        if (row['withheld'] == true)
+          [said('withheld'), ?wordsIn(strings, row['withheld_because'])].join('. '),
       ],
       children: [
         if (row['download_url'] != null)

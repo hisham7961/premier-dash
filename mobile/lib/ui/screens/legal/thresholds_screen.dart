@@ -53,12 +53,13 @@ class ThresholdsScreen extends StatelessWidget {
         ),
       ),
       WaysOn([
-        (
-          title: Strings.of(context)('legal.threshold.openRegistrations'),
-          figure: null,
-          signal: Signal.none,
-          page: () => LegalModule.taxRegistrations.screen(auth, filters),
-        ),
+        if (auth.opens(LegalModule.taxRegistrations))
+          (
+            title: Strings.of(context)('legal.threshold.openRegistrations'),
+            figure: null,
+            signal: Signal.none,
+            page: () => LegalModule.taxRegistrations.screen(auth, filters),
+          ),
       ]),
     ],
   );

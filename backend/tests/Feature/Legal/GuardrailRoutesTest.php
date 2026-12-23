@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\EngagesAnAdviser;
 use Tests\Support\GuardrailWorld;
 use Tests\TestCase;
 
@@ -35,6 +36,7 @@ use Tests\TestCase;
  */
 final class GuardrailRoutesTest extends TestCase
 {
+    use EngagesAnAdviser;
     use GuardrailWorld;
     use RefreshDatabase;
 
@@ -121,6 +123,40 @@ final class GuardrailRoutesTest extends TestCase
         self::assertStringContainsString('ضبط التصدير', rawurldecode((string) $answer->headers->get(GuardrailAnswer::HEADER_MESSAGE)));
         self::assertNull($answer->json('guardrail'));
         self::assertSame(1, $this->files());
+    }
+
+    /** That a breach is on record is for the business to say, and an engagement for its reports does not say it. */
+    #[Test]
+    public function somebody_from_outside_is_told_that_it_waits_and_not_over_what(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        $this->policyInForce($this->about(), self::says('approval'));
+
+        $held = $this->askFromOutside()->assertStatus(409);
+        $held->assertJsonPath('message', 'The business wants somebody there to look at this before it goes on. It is waiting for them.')
+            ->assertJsonPath('guardrail.reason_ar', 'تريد المنشأة أن يطّلع أحد فيها على هذا قبل أن يمضي، وهو بانتظاره.')
+            ->assertJsonPath('guardrail.release.state', 'waiting')
+            ->assertJsonPath('guardrail.policy.title', null)
+            ->assertJsonPath('guardrail.rule_version', null)
+            ->assertJsonPath('guardrail.may_open', false);
+
+        foreach (['Export control', 'ضبط التصدير', 'breach', 'fixture.records'] as $theirs) {
+            self::assertStringNotContainsString($theirs, json_encode($held->json(), JSON_UNESCAPED_UNICODE) ?: '');
+        }
+    }
+
+    #[Test]
+    public function somebody_from_outside_is_given_the_file_and_not_the_advice_beside_it(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        $this->policyInForce($this->about(), self::says('advisory', ['advice' => 'warn']));
+
+        $answer = $this->askFromOutside()->assertCreated();
+
+        foreach ([GuardrailAnswer::HEADER_EFFECT, GuardrailAnswer::HEADER_DECISION, GuardrailAnswer::HEADER_MESSAGE] as $header) {
+            self::assertNull($answer->headers->get($header), $header);
+        }
+        self::assertSame(1, LegalGuardrailDecision::query()->withoutGlobalScopes()->where('effect', 'warned')->count(), 'and the business has it on record');
     }
 
     #[Test]
@@ -275,6 +311,16 @@ final class GuardrailRoutesTest extends TestCase
     }
 
     private ?User $clerk = null;
+
+    /** An adviser asking for a file of the obligations they were let in to read. */
+    private function askFromOutside(): TestResponse
+    {
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->entity, ['areas' => ['obligations', 'reports'], 'may_take_copies' => true]);
+
+        return $this->actingAs($adviser->fresh() ?? $adviser)->withHeaders(['X-Locale' => 'en'])
+            ->postJson('/api/v1/legal/entities/'.$this->entity->id.'/compliance-reports/exports', ['dataset' => 'requirements', 'format' => 'csv']);
+    }
 
     /**
      * @param  array<string, string>  $headers

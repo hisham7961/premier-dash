@@ -78,6 +78,13 @@ const BEFORE = [
 /** The pages that were moved into the center since, by the name of the page that answers now. */
 const MOVED = { '/admin/tax': 'legal.tax' };
 
+/**
+ * What the owner has decided since. Tax was divided into permissions of its own, and the page of tax
+ * settings asks for the ones its answer asks for. Whoever could read that answer before was given the
+ * new one (docs/UPGRADE.md, "Who may do what with tax").
+ */
+const DECIDED_SINCE = { '/admin/tax': ['finance.view', 'finance.view_tax', 'tax.view_registrations'] };
+
 const router = createRouter({ history: createMemoryHistory(), routes });
 
 /** What an address opens, a redirect followed as a browser follows it. */
@@ -103,8 +110,9 @@ test('each opens a page of its own, or the page it was moved to', () => {
     }
 });
 
-test('each asks for what it asked, and for no more', () => {
-    for (const [address, held] of BEFORE) {
+test('each asks for what it asked, and for no more, but for what the owner decided since', () => {
+    for (const [address, before] of BEFORE) {
+        const held = DECIDED_SINCE[address] ?? before;
         const { matched } = opened(address);
 
         // A page inside a section answers for the section as well.

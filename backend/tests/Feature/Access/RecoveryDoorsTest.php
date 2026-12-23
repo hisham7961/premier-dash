@@ -15,6 +15,7 @@ use App\Models\AccountRecovery;
 use App\Models\AuditLog;
 use App\Models\DeviceToken;
 use App\Models\Notification;
+use App\Models\Permission;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -132,6 +133,40 @@ final class RecoveryDoorsTest extends TestCase
         $never = $this->begin(str_repeat('a', 64))->assertNotFound()->getContent();
 
         self::assertSame([$used, $used, $used], [$ranOut, $gone, $never]);
+    }
+
+    /** Whoever made a link has read the word in it, and could use it themselves. */
+    #[Test]
+    public function a_link_goes_with_the_right_of_whoever_made_it(): void
+    {
+        $never = $this->begin(str_repeat('a', 64))->assertNotFound()->getContent();
+        $permission = Permission::query()->where('key', Permissions::ADMIN_RECOVER_ACCOUNTS)->value('id');
+
+        foreach ([
+            'their permission was taken back' => static fn (User $one) => $one->permissionOverrides()->detach($permission),
+            'their account was turned off' => static fn (User $one) => $one->forceFill(['is_active' => false])->save(),
+            'their account is being recovered itself' => static fn (User $one) => $one->forceFill(['recovering_since' => now()])->save(),
+        ] as $since => $lost) {
+            [$administrator, $token] = $this->administrator();
+            [$subject] = $this->somebody();
+            [$recovery, $word] = $this->withALink($token, $subject, ['password_mode' => AccountRecovery::SET]);
+            $before = [$subject->refresh()->password, $subject->two_factor_secret];
+            $lost($administrator);
+
+            self::assertSame($never, $this->begin($word, 'Another-Horse-Battery-9!')->assertNotFound()->getContent(), $since);
+            self::assertSame(AccountRecovery::ISSUED, $recovery->refresh()->state, $since);
+            self::assertSame($before, [$subject->refresh()->password, $subject->two_factor_secret], $since);
+        }
+
+        // Nor is one finished that was begun before.
+        [$administrator, $token] = $this->administrator();
+        [$subject] = $this->somebody();
+        [, $word] = $this->withALink($token, $subject);
+        $started = $this->begin($word)->assertOk()->json('data');
+        $administrator->permissionOverrides()->detach($permission);
+
+        $this->finish((string) $started['session'], $this->codeOf((string) $started['secret']))->assertNotFound();
+        self::assertNotSame($started['secret'], $subject->refresh()->two_factor_secret);
     }
 
     #[Test]

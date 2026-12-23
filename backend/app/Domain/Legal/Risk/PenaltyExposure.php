@@ -89,6 +89,12 @@ use Illuminate\Support\Collection;
  */
 final class PenaltyExposure
 {
+    /** What a total of penalties that may come rests on. Some of them come from a rule and some were assumed. */
+    private const MAY_COME = [
+        'en' => 'Penalties that may come, added up from the risks recorded over this period. Nobody has imposed them, and they admit no fault.',
+        'ar' => 'غرامات قد تُفرض، جُمعت من المخاطر المسجَّلة خلال هذه الفترة. لم يفرضها أحد، وليست إقراراً بمخالفة.',
+    ];
+
     /** The entity's company whose exchange rates price a penalty stated in another currency. */
     private ?int $ratesOf = null;
 
@@ -860,7 +866,7 @@ final class PenaltyExposure
             // Every contribution was a point, or the bands happened to coincide.
             return $imposed
                 ? Metric::ok($lowMoney, $meta)
-                : Metric::estimated($lowMoney, 'penalty_rules_in_force', $meta);
+                : Metric::estimated($lowMoney, self::MAY_COME['en'], $meta, self::MAY_COME['ar']);
         }
 
         /*
@@ -869,7 +875,7 @@ final class PenaltyExposure
          * assertion is left to the constraint rather than repeated here as a guard that could
          * drift away from it.
          */
-        return Metric::range($lowMoney, $highMoney, 'penalty_rules_in_force', $meta);
+        return Metric::range($lowMoney, $highMoney, self::MAY_COME['en'], $meta, self::MAY_COME['ar']);
     }
 
     /**

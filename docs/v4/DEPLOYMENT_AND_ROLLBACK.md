@@ -1,0 +1,570 @@
+# From `main` to this release, and back
+
+The way of an installation that runs `main` at `d61d8c7` to this release, step by step, and the ways
+back. After it come the two things the upgrade itself does not do: the Odoo accounts have to be
+tested once more, and the invoice lines that were imported before quantities were corrected have to be
+read again.
+
+Every command here was run on 23 December 2026 against scratch databases with invented records, from a
+checkout of `d61d8c7` to this release and back, except those that section 8 names. **Not one of them
+has been run on a server, in the containers, or on the owner's own data.** Nothing here writes to
+Odoo, and nothing here is started by the platform by itself.
+
+| You want to | Read |
+|---|---|
+| know what the release needs and what `premier:upgrade` does | [UPGRADE.md](../UPGRADE.md) §1 and §4 |
+| prepare, days before | 1 |
+| do it with Docker, or on a host | 2, or 3 |
+| see that it worked | 4 |
+| bring the Odoo account back to work, add a second one, or find out why one is refused | 5 |
+| have quantities that can be trusted | 6 |
+| go back | 7 |
+| know what was tried | 8 |
+| know the limits of the platform | [LIMITS.md](../LIMITS.md) |
+
+---
+
+## 1. Before the day. Nothing changes yet
+
+### 1.1 The new release beside the old one
+
+The old release's own `scripts/backup.sh` takes the database and leaves the stored files out. So the
+backup is made with the scripts of the new release, from a second checkout. The running installation
+stays as it is.
+
+```bash
+cd /var/www/premier
+git fetch origin
+git worktree add ../premier-next <tag>
+```
+
+### 1.2 The settings
+
+```bash
+# What the new release knows and your file does not have. On a host: backend/.env and backend/.env.example.
+comm -13 <(grep -oE '^[A-Z_0-9]+=' .env.prod | sort -u) \
+         <(grep -oE '^[A-Z_0-9]+=' ../premier-next/infrastructure/.env.prod.example | sort -u)
+```
+
+Only one of them should be set before the upgrade:
+
+```bash
+printf 'AUDIT_SEAL_KEY=%s\n' "$(openssl rand -hex 32)" >> .env.prod
+```
+
+The audit trail is marked with it from the first entry of the new release on. Left empty, the marks are
+made from `APP_KEY`, and setting it later means that the earlier ones have to be read with the older
+key ([RUNBOOK.md](../RUNBOOK.md) §8). Keep a copy of `APP_KEY` and `AUDIT_SEAL_KEY` away from this
+server and away from the backups. All the others may stay empty, and each then leaves off what it is for.
+
+With Docker, `LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY` and `LITELLM_DB_PASSWORD` must not be empty either,
+also where the model gateway is never started. Compose reads the whole file before it does anything, and
+with one of them empty it refuses every command (tried with Compose 5.8.1). That is so in `main` as
+well, so an installation that runs in containers has them already.
+
+### 1.3 A backup, and proof that it can be restored
+
+With Docker:
+
+```bash
+export PREMIER_ENV_FILE=/var/www/premier/.env.prod
+export COMPOSE_FILE=/var/www/premier/infrastructure/docker-compose.prod.yml
+```
+
+On a host:
+
+```bash
+export PREMIER_ENV_FILE=/var/www/premier/backend/.env
+export PREMIER_STORAGE_DIR=/var/www/premier/backend/storage/app
+```
+
+Then the same for both:
+
+```bash
+BACKUP_PUBLIC_KEY=age1... bash ../premier-next/scripts/backup.sh /var/backups/premier
+BACKUP_IDENTITY=premier-backup.key bash ../premier-next/scripts/restore.sh /var/backups/premier/premier-<stamp>.sql.gz.age
+```
+
+The first writes five files and answers 0. The second restores them into a scratch database, compares
+every table and every stored file, throws the scratch database away and has to end with
+`Restore verified: ... everything in the manifest present as expected.` Copy the five files to another
+machine. The private key is not kept on this server: bring it for the drill and take it away again.
+
+### 1.4 What would be done
+
+With Docker, build the images first. The old release goes on running meanwhile:
+
+```bash
+export GIT_SHA="$(git -C ../premier-next rev-parse HEAD)"
+next() { APP_VERSION=<version> docker compose -f ../premier-next/infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+next build
+next run --rm --no-deps migrate php artisan premier:upgrade --dry-run
+```
+
+On a host:
+
+```bash
+cd ../premier-next/backend
+composer install --no-dev --optimize-autoloader
+cp /var/www/premier/backend/.env .env
+php artisan premier:upgrade --dry-run
+```
+
+It names the migrations, the permissions and the roles that are new, and what of it cannot be taken
+back later. It changes nothing: every row of the database was the same afterwards. Where it answers 2,
+the sentence above says what has to be put right first.
+
+Use `../premier-next` for nothing else. The certificate, the backups and the settings are in the first
+directory, and that is where the new release will run.
+
+## 2. The day, with Docker
+
+Choose an hour without work, and see in Administration, Synchronisation that no run is under way.
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+
+# 1. Close the door, and let the workers finish what they have in hand. They get 60 seconds.
+compose stop nginx scheduler worker
+
+# 2. The backup you would go back to, now that nobody writes. The variables are those of 1.3.
+BACKUP_PUBLIC_KEY=age1... bash ../premier-next/scripts/backup.sh /var/backups/premier
+
+# 3. The code and its version. Write the old two down: they are what you go back to.
+git rev-parse HEAD; grep '^APP_VERSION=' .env.prod
+git checkout <tag>
+sed -i 's/^APP_VERSION=.*/APP_VERSION=<version>/' .env.prod
+unset COMPOSE_FILE
+
+# 4. Do it. The old containers are only stopped: where this answers anything but 0, go to 7.
+compose run --rm --no-deps migrate php artisan premier:upgrade; echo "answered $?"
+
+# 5. The new release, with the images that were built in 1.4.
+compose up -d --no-build
+compose ps
+```
+
+The workers are stopped because the old release writes entries into the audit trail that carry no mark.
+Where it goes on writing after the new release has marked the first one, those entries are named by
+`premier:check-audit-trail` as not written by this application, every time it is run.
+
+## 3. The day, on a host
+
+```bash
+cd /var/www/premier/backend
+
+# 1. Close the door with the old release, stop its workers, and stop the clock. While the page says
+#    that the platform is down, nothing scheduled runs either.
+php artisan down --render="errors::503"
+systemctl stop premier-horizon
+
+# 2. The backup you would go back to, now that nobody writes. The variables are those of 1.3.
+BACKUP_PUBLIC_KEY=age1... bash ../../premier-next/scripts/backup.sh /var/backups/premier
+
+# 3. The code. Write the old commit down: it is what you go back to.
+git rev-parse HEAD
+git checkout <tag>
+composer install --no-dev --optimize-autoloader
+php artisan config:clear && php artisan route:clear && php artisan view:clear
+
+# 4. Do it. Where this answers anything but 0, go to 7.
+php artisan premier:upgrade; echo "answered $?"
+
+# 5. The pages, the caches, and open again.
+npm ci && npm run build
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+systemctl restart php8.3-fpm
+systemctl start premier-horizon
+php artisan up
+```
+
+Without `npm run build` the sign-in page answers 500, because the old release's pages are not those the
+new one asks for. That was seen here. The build itself was not run.
+
+## 4. What to look at afterwards
+
+With Docker put `compose exec php` in front of each. On a host, stand in `backend`.
+
+| Command | What it has to say |
+|---|---|
+| `php artisan premier:health` | `database and redis are reachable` |
+| `php artisan horizon:status` | `Horizon is running.` With Docker: `compose exec worker` |
+| `php artisan horizon:supervisors` | Five, each `running`: sync, notifications, exports, **legal** and default. The lane `legal` is new. An old unit file or an old worker that goes on running does not serve it, and then nothing in the legal centre is ever worked out |
+| `php artisan schedule:list` | About forty lines, `premier:evaluate-obligations` and `premier:seal-audit-trail` among them |
+| `php artisan premier:heartbeat --check` | How many seconds ago the clock ran. Answers 1 where it has stopped |
+| `php artisan premier:evaluate-obligations` | How many legal entities were queued. The upgrade has done it once already, and the night does it at 03:20 |
+| `php artisan queue:monitor redis:sync,redis:notifications,redis:exports,redis:legal,redis:default` | `legal` goes down to 0 within a minute of the line above. Where it stays, no worker serves that lane |
+| `php artisan premier:check-audit-trail` | `Nothing in the audit log was changed or removed.` The entries from before the upgrade are counted as such |
+| `php artisan odoo:status --all` | One line for each account, `Synchronises: yes`, or `NO` with the step it stands at. After this upgrade it says NO for every live account: see 5.1 |
+| `php artisan odoo:invoice-lines --all` | Whether quantities can be trusted: see 6 |
+
+`GET /up` answers 200. Then sign in, open one page of sales and one of finance, and compare the two
+figures you know best with what you wrote down before. The upgrade changes no amount.
+
+What is left for a person, permissions among it, is in [UPGRADE.md](../UPGRADE.md) §5. When all of it is
+well, take the second checkout away: `git worktree remove --force ../premier-next`.
+
+---
+
+## 5. The Odoo accounts
+
+### 5.1 The account that is already here
+
+After the upgrade no live account synchronises until it has been tested once. Before this release a
+test could end well while the user of the account could read nothing, or could change records in Odoo.
+Now both are asked for, for each kind of record, and a synchronisation does not begin before the answer
+is there. What has been copied so far stays, and is shown with its age.
+
+In Administration, Odoo connection, choose the account. The box "What is left to do" names the next step
+and carries its button. For an account that worked before it is usually these three:
+
+1. **Authorise the server address**, where the address stands only in `ODOO_ALLOWED_HOSTS` on the server.
+2. **Approve that address for this account.**
+3. **Test the connection.** It sends reads and nothing else. When it says that Odoo answered, a second
+   reading begins by itself: what kinds of record there are, which companies, and for each of the
+   36 kinds whether this user may read, write, create and delete. That takes a minute or two and needs
+   the workers.
+
+The step after it is "Confirm read-only access". Where the user of the account may change something, the
+step stays open and names it, for example `res.partner: write, create, unlink`. Take those rights away in
+Odoo and test again. The platform refuses to send a change in any case. The right is asked about because
+anybody else who had the key could use it.
+
+On the server:
+
+```bash
+php artisan odoo:status --connection=<id>           # where it stands, and the step it waits for
+php artisan odoo:test-connection --connection=<id>  # the same test, and what was learned
+php artisan odoo:verify-readonly --connection=<id>  # each kind of record with its four rights
+```
+
+### 5.2 A second account
+
+Each account has its own address, key, companies, clock and errors, and a record number that both use
+stands for two different records. Books, taxes and legal figures of two accounts are never added together
+outside an approved consolidation. The pages of sales and finance show one company, unless somebody who
+may view companies together chooses several. That is a simple combined view and no consolidation: what
+the companies sold to each other is still in it.
+
+In Odoo first: a user of its own for this platform, who may only read, with the companies you want among
+the companies it may see. Then an API key made **by that user, in that very database**. On Odoo Online the
+subscription has to be one that allows the external API ([ODOO_INTEGRATION.md](../ODOO_INTEGRATION.md) §9,
+step 0).
+
+| On the page | What it does, and what to look for |
+|---|---|
+| Authorised hosts: type the name of the server, Authorise | One full name, such as `example.odoo.com`. Not a pattern, not a number, not a name that exists only inside your network. It must be reached over HTTPS on port 443 |
+| Add an Odoo account: its name here, its address, a database name where one is needed | The account is made switched off and on demo data, so nothing is asked yet |
+| Approve this host | The installation may reach the address, and now this account may too |
+| Protocol and version: choose what fits, below | Odoo 19 and later need nothing here |
+| Install a key | With its expiry date, at most three months away, and your own password. Of the key only the last four characters are ever shown again |
+| Test the connection | See 5.3 where it is refused |
+| Go live | Before the first synchronisation. Records of the demo data that were read before stay in the copy until they are deleted |
+| Companies | Every company of the account is there and chosen. Take away those you do not want before the first reading |
+| Switch this account on | The clock begins to read it |
+| Open synchronisation: the full import | As the owner. Somebody else is told that there is no such account until a company of it has been given to them |
+
+Which protocol, by version and by where Odoo runs:
+
+| Odoo | Protocol | What the account needs | Tested against a real Odoo |
+|---|---|---|---|
+| 19 and later, Odoo Online, Odoo.sh or your own server | JSON-2 | the key | 19.0, by its documentation and invented answers. No |
+| 14 to 18, the same three | JSON-RPC, or XML-RPC | database name, login and key | No |
+| Community or Enterprise | the same | the same. What Community does not have is left out and not reported as an error | No |
+
+"No" is meant as it stands: there is no Odoo in the place where this was built. Going live with
+anything but 19.0 over JSON-2 therefore asks a second time. A version before 19 together with JSON-2 is
+refused, because that address does not exist there. "Ask the server" finds out both, and pins nothing
+you did not choose. On Odoo Online the database name is usually the first part of the address. On your
+own server it is what the page `/web/database/selector` lists, where that page is allowed.
+
+**What to try with the second account before you trust it:**
+
+1. Test the connection of the first account again. It has to be as before.
+2. `php artisan odoo:status --all`: two accounts, each with its own steps and times.
+3. `php artisan odoo:verify-completeness --connection=<id>`: every kind of record `complete`.
+4. Open a page of sales, choose one company of the second account and compare one month with Odoo itself.
+5. Sign in as somebody who was given only the companies of the first account. Nothing of the second is
+   there, neither in lists, nor in search, nor in exports.
+
+### 5.3 Why it is refused
+
+The test names what answered and the step that puts it right. Nothing was read in any of these cases,
+and what was copied before stays. **HTTP 303** is a redirection: something answered with another address
+in place of data. The platform never follows one, because that could carry the key to a server nobody
+approved. Where the redirection points tells them apart.
+
+| What the test says | What it is | What to do |
+|---|---|---|
+| Odoo redirected to its login page | 303 to `/web/login`. The key does not open this database: made in another one, by another user, revoked or expired | Make a key in this very database, as the user of this platform. Address and database name are right |
+| Odoo asked which database to use | 303 to `/web/database/selector`. The server holds several and the request named none | Fill in the database name. The key is right, and a new one changes nothing |
+| Something in front of Odoo answered | 303 to another host: a sign-in portal, a gateway, a maintenance page | Look at what stands before that address, or give the address behind it. The key was not sent on |
+| Odoo sent a redirect instead of an answer | 303 to somewhere else on the same server | Look at the address, then the key |
+| A redirect with nowhere to go | 303 that names no destination. A working Odoo does not do that | The address is not that of an Odoo |
+| Odoo does not know the database name sent with the request | JSON-RPC and XML-RPC say so when the name is wrong | Correct the name. The key is not the reason |
+| Nothing at this address knew the request | JSON-2 with 404. Three reasons look the same | Look at the address, then the database name, then the version: before 19 there is no JSON-2 |
+| Odoo did not accept the API key | 401, or a refused sign-in over the older two, which check database name, login and key together | JSON-2: a new key. JSON-RPC and XML-RPC: the login first, then the key |
+| Something in front of Odoo answered instead of Odoo | A web page came back with 200, or 502 or 503 | Wait and try again. It is no reason to change the key |
+| The server address could not be resolved, The server refused the connection, The server's certificate could not be verified | As they say | The address, the server, the certificate. The key was not sent |
+| The server address is not authorised on this installation, The address is not approved for this account | One of the two yeses is missing, and the words say which | The box on the page has the button |
+| The server address leads into a private network | The name belongs to a machine inside a network, not on the internet | Give the address at which Odoo is reached from outside. Authorising this one changes nothing |
+| This account has no API key, although the page shows its last four characters | The key cannot be opened with the `APP_KEY` this server has. That is so after a restore with another one | Put the right `APP_KEY` back, or install the key again |
+
+With a command: `php artisan odoo:test-connection --connection=<id>` says the same words and names the
+same step. Every refusal in this table was produced here with invented answers, over all three protocols.
+
+---
+
+## 6. The invoice lines that were imported before quantities were corrected
+
+### 6.1 What is wrong with them, and what is not
+
+Where Odoo values stock as it sells, it books the cost of a sale as two further lines on the same
+invoice. They carry the product and the quantity of the sale, and their amounts cancel out. Before the
+correction these lines were copied as if they were sales. A sale of ten pieces could so be counted as
+thirty. **Amounts were never touched by it**, because the two halves add up to nothing.
+
+The correction is in `main` already: such lines are no longer asked for, and each line is kept with the
+kind Odoo gives it. What remains are the lines an installation copied before. They are still held, their
+kind is not known, and a reading of what changed since yesterday never reaches them. The nightly
+comparison does reach them, and refuses to mark so many as gone without being told that it may.
+
+**No quantity is divided by anything.** On one document it would be three, on another one, and nobody
+could say which. The lines are read again, and Odoo says what each of them is.
+
+### 6.2 What the screens say until then
+
+- "Invoiced quantity (net of returns)" and "Credit-noted quantity", and the quantity of each product on a
+  customer's page, are **not available** while more lines have no known kind than have one. The reason is
+  written beside it. That is not zero, and it is never shown as zero.
+- Where at least half are known the figure is shown as an estimate that says how many are not.
+- Every amount is shown as before, and is right.
+- Administration, Synchronisation, choose the account: the card "Invoice lines" says where it stands and
+  carries the button for the next step. Administration, Data quality has two checks about these lines.
+
+### 6.3 The steps
+
+First the upgrade, then 5.1, because an account that has not been tested is not read. Take a backup
+(1.3): the way back in 6.5 does not need it, and it costs a minute.
+
+**1. See where each account stands.** It asks Odoo nothing.
+
+```bash
+php artisan odoo:invoice-lines --all
+```
+
+It counts for each company how many lines are held, how many are of a known kind and how many are not,
+says how many requests the next reading takes, and prints the next command with everything filled in. It
+answers 0 when there is nothing left to do and 1 otherwise.
+
+**2. Read the lines again.**
+
+```bash
+php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile
+```
+
+What it reads, and nothing else: from `account.move.line`, the lines that name a product, on customer and
+supplier invoices and credit notes, whose kind is a product or is not said, for the companies that are
+chosen. One page after another, in the order in which they were last changed. It writes nothing to Odoo. Here it writes the kind on
+every line that came back.
+
+*How long:* the number of lines divided by the page size of the account, 200 unless it was changed, plus
+one, is the number of requests. 100,000 lines are 501 requests. The command in step 1 counts them for you
+and, after the first pass, says how long the same took here before. On a real Odoo it was never measured.
+Over the page a pass may take 30 minutes. Where it needs more, use the command above, which has no limit.
+
+*What usually happens:* the pass ends with a number under **Refused**. Odoo did not return the cost
+lines, they are more than a quarter of what is held, and so nothing was marked as gone. That is the
+protection against an account that suddenly answers with half its records. It is not an error.
+
+**3. Look at what would go, before you allow it.**
+
+```bash
+php artisan odoo:invoice-lines --connection=<id>
+```
+
+It says how many lines on how many documents, their quantity, and on how many of these documents an
+amount would change. The two halves of a cost booking change none, so the sentence to look for is *"On
+every one of these documents their amounts cancel out"*. **Where it names documents whose amount would
+change, stop:** those lines are not cost lines. Open one of these invoices in Odoo and see whether the
+line is there. The usual reasons are a company the user of the account no longer sees, and invoices that
+were deleted in Odoo.
+
+**4. Allow exactly that number.** The command is printed in step 3 with the number in it.
+
+```bash
+php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile --allow-large-removal --at-most=<number>
+```
+
+It reads the lines once more and marks as gone those that did not come back. If clearly more than that
+number would go this time, it refuses again. Nothing is deleted: a marked line stays, with the moment it
+was marked, and no figure counts it.
+
+The page does the same: "Read the lines again", then "Mark ... lines as gone". It asks before each.
+
+Never use `--reset-mirror` for this, which empties the whole copy of the account, nor `--pages`, which
+stops early and is no comparison. Never set the kind of a line by hand in the database.
+
+### 6.4 How to see that it is complete, and that it is right
+
+| Look at | It is complete when |
+|---|---|
+| `php artisan odoo:invoice-lines --connection=<id>` | *"Every line held is known to be a line of its document. Quantities can be counted."*, and it answers 0 |
+| `php artisan odoo:verify-completeness --connection=<id> --step=invoice_items` | `complete`, with the same number under Odoo and Mirror. Up to 50,000 lines it compares them one by one, above that only their number |
+| Administration, Data quality | The checks on lines that are no sale, and on down payments, find nothing |
+| The quantities on the pages | A number, with no remark about kinds of line |
+
+Then compare with Odoo, on three levels:
+
+1. **One invoice** of a product that is kept in stock. Open it in Odoo and on the invoice's page here:
+   the same lines, the same quantity.
+2. **One product in one month.** Here "Invoiced quantity (net of returns)" for that product and month.
+   In Odoo, Accounting, Reporting, Invoice Analysis: posted customer invoices and credit notes of that
+   month, the measure "Product Quantity", by product. The platform leaves down payments out of a
+   quantity. *How that report of Odoo is called and what it counts is written from memory, it was not
+   compared with a running Odoo.*
+3. **The amounts of the same month**, before and after. They must be the same. Write the invoiced revenue
+   of two or three months down before step 2.
+
+An Odoo of version 15 or earlier keeps the kind of a line in another place. There the kind stays unknown,
+the first command says so, and the quantities stay unavailable. The amounts are right all the same.
+
+### 6.5 Taking it back
+
+```bash
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<marked at>"
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<marked at>" --apply
+```
+
+The first lists each pass with its moment and number, the second says what would come back, and the third
+does it. Only the copy here changes.
+
+---
+
+## 7. Going back
+
+Everything on the way back is done **with the new release's code and scripts**. The old code comes last.
+With the old code in place, `migrate:rollback` says "Migration not found" 134 times, answers 0 and has
+taken nothing back. That was tried.
+
+| | A. The old release on the new schema | B. The schema as well | C. The backup |
+|---|---|---|---|
+| When | Something in the new release does not work, and what was recorded in it is to be kept | The new release is given up, and nothing worth keeping was recorded in it | The database itself is in doubt, or the exact state of before is wanted |
+| What is lost | Nothing. The old release does not show what is new | Every record in the 193 new tables: papers, obligations, filings, closes, risks, approvals of them. Files stay on the disk without a name. The rest is in [UPGRADE.md](../UPGRADE.md) §6 | Everything anybody recorded since the backup, in the old parts too, and everything read from Odoo since, which is read again |
+| How long, here | a minute | 2 seconds and the old images | 4 seconds and the old images |
+| Coming forward again | `premier:upgrade` finds nothing to do | runs all migrations again. Tried | runs all migrations again. Tried |
+
+First, for all three: stop what writes.
+
+```bash
+compose stop nginx worker scheduler          # Docker
+php artisan down --render="errors::503" && systemctl stop premier-horizon      # on a host
+```
+
+### A. The old release on the new schema
+
+Go to "The old code" below. Nothing the old release reads was renamed or removed, no new column has to
+be filled, and all 101 plain addresses of the old release answered on the new schema as they did on their
+own. Its synchronisation, its workers and its schedule ran on it.
+
+Two limits. In its legal pages the database refuses what this release asks more for: a risk is not closed
+without an approval, and a rule without a worked example does not come into force. The old release then
+answers with an error. And what it writes into the audit trail carries no mark, so the check names those
+entries when the new release comes back.
+
+### B. The schema as well
+
+```bash
+php artisan migrate:status                              # the batch in brackets: the last one is this release
+php artisan migrate:rollback --batch=<n> --force; echo "answered $?"
+php artisan config:clear && php artisan route:clear && php artisan view:clear     # on a host
+```
+
+With Docker, in front of the first two: `compose run --rm --no-deps php`. `--batch` and not `--step`: the
+upgrade ran all its migrations as one batch, and where it was run on two days there are two batches, the
+later one first. Then "The old code".
+
+### C. The backup
+
+```bash
+# 1. Put away what waits in Redis, and end every sign-in. Both belong to the database that goes.
+php artisan premier:after-restore --write
+
+# 2. Restore over the live database. It refuses without the variable and without its name.
+#    The stored files that are missing are put back, and one that is there is left as it is.
+PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it BACKUP_IDENTITY=premier-backup.key \
+  bash scripts/restore.sh /var/backups/premier/premier-<stamp>.sql.gz.age <name of the database>
+
+# 3. The telephones that were signed in when the backup was taken. In the database just restored:
+#    delete from personal_access_tokens;
+```
+
+With Docker the first is `compose run --rm --no-deps php php artisan premier:after-restore --write`, and the
+third is typed into `compose exec postgres psql -U <user> -d <name>`. Then "The old code".
+
+Is it the new release that is to go on, on a database restored from before the upgrade, then the order is
+another: restore, `premier:upgrade`, `premier:after-restore --write`, start.
+
+### The old code
+
+With Docker:
+
+```bash
+git checkout <the old commit>
+sed -i 's/^APP_VERSION=.*/APP_VERSION=<the old version>/' .env.prod
+compose up -d --no-build
+```
+
+On a host:
+
+```bash
+git checkout <the old commit>
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+systemctl restart php8.3-fpm && systemctl start premier-horizon
+php artisan up
+```
+
+All three caches, not the first alone. A list of addresses kept by the new release names controllers the
+old one does not have, and the old release then answers with an error. That was tried too.
+
+Afterwards look at what section 4 lists, as far as the old release has it: `premier:health`,
+`horizon:status`, `odoo:status`. It has no lane `legal` and no audit check.
+
+---
+
+## 8. What was tried, and what could not be
+
+On 23 December 2026, PostgreSQL 16.16, Redis 7, PHP 8.3.6, on one development machine that others used at
+the same time. Invented records throughout. The new release was the branch at `@@HEAD@@`.
+
+| Rehearsal | What came of it |
+|---|---|
+| `main` at `d61d8c7` set up, filled by its own demo year and with invented records in every table: 123 of its 129 tables held some, 44,459 rows | the starting point |
+| Its own `scripts/backup.sh` | Three files, no stored files. That is why section 1 uses the new ones |
+| The new `backup.sh` and `restore.sh` from a second checkout | 1.8 seconds, five files. Drill 3.8 seconds: 129 tables and 32 stored files verified |
+| `premier:upgrade --dry-run` while the old workers ran | 0.4 seconds. Every row the same afterwards |
+| `premier:upgrade` | Answered 0 after 5.0 seconds, 134 migrations. All 129 tables read the same afterwards, apart from what an upgrade adds: one entry in the audit trail, 22 permissions, 4 roles and 10 grants for tax |
+| `premier:upgrade` again | 0.5 seconds, nothing to migrate |
+| `premier:upgrade` with a database user that is no superuser and owns the database | Answered 0. It installs both extensions itself |
+| The new workers, schedule, health and audit check | As section 4 says |
+| `main` with trading of six years in two Odoo accounts: 7.9 million rows, 3.3 GB | `premier:upgrade` answered 0 after 2.9 seconds, going back took 1.3 and forward again 2.9. No migration works through the sales or ledger lines. The backup took 2 minutes 39 seconds and 254 MB, the drill 1 minute 46 seconds |
+| The old release on the new schema | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error |
+| `migrate:rollback --batch=2`, with records in 311 of 321 tables | Answered 0 after 2.1 seconds. The schema was the old one again, apart from the extension `btree_gist` and seven rules of the old legal tables that stay as wide as the new release had made them, because records of the new kinds may stand there |
+| Forward again over what had stayed | Answered 0 after 3.7 seconds |
+| `migrate:rollback` with the old code in place | Answered 0 and did nothing |
+| The backup over the live database, with the old release after it | 3.3 seconds. All 129 tables and 44,459 rows the same as before the upgrade |
+| The invoice lines: 400 invoices of invented goods with three lines each, an invented Odoo | Before: quantity not available, amount 20,000. First pass: 400 read, 800 refused. Second: 800 marked as gone. After: quantity 4,000, amount 20,000 |
+| A second account from the first step to the first synchronisation, and each refusal in 5.3 over all three protocols, an invented Odoo | As sections 5.2 and 5.3 say |
+
+**Could not be tried here:**
+
+- anything in a container: there is no Docker service on this machine. That the file can be read, and that
+  the version on the command line wins over the one in the file, was tried with `docker compose config`
+- `docker compose build`, `composer install`, `npm ci` and `npm run build`
+- `systemctl`, `nginx`, `php-fpm` and a certificate
+- a real Odoo of any version, on any kind of hosting, and so the time a reading takes
+- the owner's own data, a server, and people working meanwhile

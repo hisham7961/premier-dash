@@ -149,6 +149,21 @@ final class JurisdictionRetentionTest extends TestCase
         self::assertSame([], array_diff_assoc($named, $keys), 'Make these columns foreign keys to the register they name.');
     }
 
+    /** A second table of countries or of authorities would be a second answer to which there are. */
+    #[Test]
+    public function there_is_one_register_of_places_and_one_of_authorities(): void
+    {
+        $tables = array_column(DB::select(<<<'SQL'
+            select table_name from information_schema.tables
+            where table_schema = 'public' and table_type = 'BASE TABLE'
+              and table_name ~ '(^|_)(country|countries|jurisdictions?|authority|authorities|territory|territories|regions?)(_|$)'
+            order by 1
+        SQL), 'table_name');
+
+        // What a place asks for is kept in packs, and each names the row of the register it is about.
+        self::assertSame(['country_pack_dry_runs', 'country_pack_versions', 'country_packs', 'jurisdictions', 'legal_authorities'], $tables);
+    }
+
     #[Test]
     public function nothing_cascades_into_a_jurisdiction_so_its_guard_always_fires(): void
     {

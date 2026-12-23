@@ -173,7 +173,7 @@ const claim = computed(() => ({
         <NothingYet v-else :text="t('legal.law.saysTheSame')" />
       </PageSection>
 
-      <TryRule :sheet="sheet" />
+      <TryRule v-if="!auth.isFromOutside" :sheet="sheet" />
 
       <PageSection v-if="versions.length > 1" :title="tn('legal.law.versionsOf', versions.length)">
         <RowList :rows="versions" />

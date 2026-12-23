@@ -6,6 +6,7 @@ namespace Tests\Feature\Reporting;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Reporting\BoundedRows;
+use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\ReportCancelled;
 use App\Jobs\RunReportExport;
 use App\Models\OdooConnection;
@@ -258,6 +259,40 @@ final class BoundedExportTest extends TestCase
         $this->expectExceptionMessage('more than 1000 rows, above the 1000 row limit');
 
         iterator_to_array(BoundedRows::wrap($this->rows(5_000), $export, 1_000, 0), false);
+    }
+
+    /** A package hands over tables, and it is the records inside them that take the time and the space. */
+    #[Test]
+    public function a_package_is_held_to_the_rows_of_all_its_tables_together(): void
+    {
+        $export = $this->row();
+        $table = fn (string $name, int $rows): BundledTable => new BundledTable($name, $name, ['n' => ['Number', 'number']], (function () use ($rows): Generator {
+            for ($i = 0; $i < $rows; $i++) {
+                yield ['n' => $i];
+            }
+        })());
+        $tables = fn (): Generator => yield from [$table('first', 700), $table('second', 500)];
+        $read = static function (Generator $package): int {
+            $seen = 0;
+
+            foreach ($package as $one) {
+                $seen += iterator_count($one->lines());
+            }
+
+            return $seen;
+        };
+
+        self::assertSame(1_200, $read(BoundedRows::wrap($tables(), $export, 1_200, 0)));
+        self::assertSame(1_200, (int) $export->fresh()?->progress_rows);
+
+        // One row fewer and it is refused, in words about a package: nobody can choose a shorter period for one.
+        try {
+            $read(BoundedRows::wrap($tables(), $export, 1_199, 0));
+            self::fail('A package above the limit must be refused.');
+        } catch (UnprocessableEntityHttpException $e) {
+            self::assertStringContainsString('The package has more than 1199 rows', $e->getMessage());
+            self::assertStringNotContainsString('date range', $e->getMessage());
+        }
     }
 
     #[Test]

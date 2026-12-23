@@ -165,8 +165,9 @@ final class LegalApprovalApiTest extends TestCase
 
         // Using it is an act of its own, and so is trying to use it twice.
         $gate = app(ApprovalGate::class);
-        self::assertSame([], $gate->consume((int) $agreed->id, $asker, ['paper' => 'one'])[1]);
-        self::assertSame(['already_consumed'], $gate->consume((int) $agreed->id, $asker, ['paper' => 'one'])[1]);
+        $use = static fn (): array => $gate->consume(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, (int) $agreed->id, $asker, ['paper' => 'one'])[1];
+        self::assertSame([], $use());
+        self::assertSame(['already_consumed'], $use());
         $spent = AuditLog::query()->where('subject_id', (string) $agreed->id)->orderByDesc('id')->limit(2)->get();
         self::assertSame(['legal.approval.decision_refused', 'legal.approval.used'], $spent->pluck('action')->all());
         self::assertSame(['used', ['already_consumed']], [$spent[0]->context['attempted'], $spent[0]->context['problems']]);
@@ -392,6 +393,31 @@ final class LegalApprovalApiTest extends TestCase
             (string) User::query()->findOrFail($approval->requested_by)->name,
             $body['events'][0]['actor'],
         );
+    }
+
+    #[Test]
+    public function its_history_says_in_words_why_an_attempt_was_turned_away(): void
+    {
+        $approver = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $approval = $this->pendingApproval($approver);
+        $at = "/api/v1/legal/approvals/{$approval->id}";
+
+        $this->actingAs($approver)->postJson($at.'/approval', ['seen_digest' => str_repeat('a', 64)])->assertStatus(422);
+        $this->actingAs($approver)->postJson($at.'/refusal', ['seen_digest' => $approval->payload_digest, 'note' => 'The citation does not support the rate.'])->assertOk();
+
+        [, $tried, $refused] = $this->actingAs($approver)->getJson($at)->assertOk()->json('data.events');
+
+        // The gate keeps its reasons as keys. A reader is shown a sentence, in either language, and no key.
+        self::assertSame(['refused', null], [$tried['action'], $tried['note']]);
+        self::assertSame(['digest_mismatch', 'needs_a_stated_qualification'], array_column($tried['because'], 'code'));
+
+        foreach ($tried['because'] as $why) {
+            self::assertMatchesRegularExpression('/^[A-Z][^_]+\.$/', $why['en']);
+            self::assertMatchesRegularExpression('/^\p{Arabic}[^_]+\.$/u', $why['ar']);
+        }
+
+        // What a person wrote stays as they wrote it.
+        self::assertSame(['rejected', 'The citation does not support the rate.', []], [$refused['action'], $refused['note'], $refused['because']]);
     }
 
     #[Test]

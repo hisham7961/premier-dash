@@ -10,6 +10,7 @@ import '../../../models/filings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/figures.dart';
+import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show FirstFew;
@@ -50,6 +51,7 @@ class CustomReportScreen extends StatelessWidget {
       next: (context, report, _) =>
           report['may_be_run'] == true &&
               desk.auth.may('reports.export') &&
+              report['file_needs'] == null &&
               listOf(mapOf(mapOf(report['answer'])['data'])['rows']).isNotEmpty
           ? RecordAct(
               said('take', {'format': formatName(report['format'])}),
@@ -65,6 +67,7 @@ class CustomReportScreen extends StatelessWidget {
         if (report['may_be_run'] == true) ...[
           _About(report, desk: desk),
           _Rows(report),
+          FileNeeds(report['file_needs']),
         ] else
           Panel(
             title: said('stopped'),

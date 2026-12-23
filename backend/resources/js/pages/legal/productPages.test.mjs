@@ -300,7 +300,7 @@ test('a case tells its whole story, names a batch the books do not hold, and say
 test('work is offered only to those who can open the case, and a closed case takes no more of it', async () => {
     await visit('/legal/products/recalls/1', {
         '/legal/product-recalls/1': recall(),
-        '/legal/choices/people': (request) => { assert.equal(request.query.get('company_id'), '1'); return { data: [{ id: 8, name: 'Third Person' }] }; },
+        '/legal/tasks/people': (request) => { assert.deepEqual(['kind', 'company'].map((key) => request.query.get(key)), ['recall_action', '1']); return { data: [{ id: 8, name: 'Third Person' }] }; },
         'POST /legal/product-recalls/1/tasks': recall(),
     }, {}, async (page) => {
         await page.click('Add a task');

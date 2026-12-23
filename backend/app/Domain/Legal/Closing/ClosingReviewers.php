@@ -80,9 +80,8 @@ final class ClosingReviewers
         $problems = $this->guard->problemsWriting($period);
         $reviewer = $reviewerId === null ? null : User::query()->with(['role', 'permissionOverrides'])->find($reviewerId);
 
-        if ($reviewerId !== null && ! $reviewer instanceof User) {
-            $problems[] = 'unknown:reviewer';
-        } elseif ($reviewer !== null && ! self::canReview($reviewer, (int) $period->company_id)) {
+        // A number that is nobody is answered as somebody who may not review, so that neither says which it is.
+        if ($reviewerId !== null && ($reviewer === null || ! self::canReview($reviewer, (int) $period->company_id))) {
             $problems[] = 'reviewer_cannot_read_the_figures';
         } elseif ($reviewer !== null && ($theirs = ClosingDuties::whyNotReview($period, $reviewer)) !== null) {
             $problems[] = $theirs === 'you_prepared_it' ? 'reviewer_prepared_it' : 'reviewer_approved_it';

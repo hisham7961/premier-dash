@@ -27,7 +27,7 @@ const here = route.path;
 // Following a link changes the address before this page is gone.
 const steps = computed((drawn) => (route.path !== here && drawn
     ? drawn
-    : trailOf(router, route, (permission) => auth.can(permission), props.within?.query).filter(({ to }) => opens(to) !== null)));
+    : trailOf(router, route, (permission) => auth.canSomewhere(permission), props.within?.query).filter(({ to }) => opens(to) !== null)));
 
 const says = ({ name, isBefore }) => (isBefore ? t('legal.trail.backTo', { place: t(name) }) : props.within?.label ?? t(name));
 </script>

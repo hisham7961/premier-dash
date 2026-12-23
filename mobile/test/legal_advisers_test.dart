@@ -8,6 +8,9 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/records.dart' show Company;
+import 'package:premier_dashboard/state/app_state.dart' show FiltersController;
+import 'package:premier_dashboard/ui/screens/legal/adviser_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/data_room_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/engagement_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -165,6 +168,42 @@ void main() {
     expect(page.says(en('legal.adviser.engage.waits')), isTrue);
   });
 
+  testWidgets('what somebody may not see themselves is not theirs to open to an adviser', (
+    tester,
+  ) async {
+    final page = await _advisers(
+      tester,
+      people: [adviser()],
+      more: {
+        _engaged: engagedHere(const [], {
+          'beyond_you': ['cases', 'accounting', 'copies'],
+        }),
+      },
+    );
+
+    await page.tap(en('legal.adviser.engage.title'));
+    // Beneath each of the two lists it is about, and in place of the answer about copies.
+    expect(page.times(en('legal.adviser.engage.beyond')), 2);
+    expect(page.says(en('legal.adviser.engage.noCopies')), isTrue);
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.widgetWithText(SwitchListTile, en('legal.adviser.engage.mayCopy')),
+          )
+          .onChanged,
+      isNull,
+    );
+
+    // Such an adviser usually reads the cases as well. They are not filled in here, nor offered.
+    await page.tap(en('legal.adviser.engage.field'));
+    await page.tap('Law');
+    expect(page.says('Documents and letters'), isTrue);
+    expect(page.says('Cases and risks'), isFalse);
+    await page.tap(en('legal.adviser.engage.parts'));
+    expect(page.says('Returns'), isTrue);
+    expect(page.says('Cases and risks'), isFalse);
+  });
+
   testWidgets('who waits for us leads the list, and one that has ended is folded away', (
     tester,
   ) async {
@@ -219,6 +258,73 @@ void main() {
     expect(page.lines, contains(en('legal.adviser.answer.title')));
     expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
+  });
+
+  testWidgets('an engagement with a company that is not on show opens all the same', (
+    tester,
+  ) async {
+    const second = {'id': 2, 'name': 'Second Trading Company W.L.L.', 'name_ar': 'شركة الثانية'};
+    const companies = [
+      Company(id: 1, name: 'First Trading', displayName: 'First Trading'),
+      Company(id: 2, name: 'Second Trading', displayName: 'Second Trading'),
+    ];
+    late final FiltersController shown;
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.advisors,
+      permissions: looksAfterAdvisers,
+      page: (auth, filters) {
+        shown = filters..setAvailable(companies, landing: const [1]);
+        auth.api.readCompanies = () => filters.companyIds;
+
+        return AdviserScreen(auth: auth, filters: filters, id: 41);
+      },
+      answers: {
+        '$_people/41': {
+          'data': adviser({
+            'engagements': [
+              engagement({'id': 8, 'entity': second}),
+            ],
+          }),
+          'meta': {'choices': choices, 'standing_note': worded('Nobody asked a register.', '')},
+        },
+        // The entities of the companies asked for, or the one asked for by its number.
+        '/legal/entities': (Asked request) => {
+          'data': [
+            if (request.query['entities[]'] == '2' || request.query['companies[]'] == '2')
+              {
+                ...second,
+                'kind': 'registered',
+                'company_links': const [
+                  {'company_id': 2, 'company_name': 'Second Trading', 'link_state': 'verified'},
+                ],
+              },
+          ],
+          'meta': {'registered': 1, 'planned': 0},
+        },
+        '/legal/entities/2/engagements/8': {
+          'data': _given({
+            'id': 8,
+            'entity': second,
+            for (final part in ['reviews', 'requests', 'notes', 'documents']) part: const <Json>[],
+          }),
+          'meta': {'choices': choices, 'verdicts': worded(whatAVerdictIs, 'رأي لا يحسم شيئاً.')},
+        },
+      },
+    );
+
+    await page.tap('Second Trading Company W.L.L.');
+
+    // The server looks for an entity among those of the companies a request names.
+    expect(shown.companyIds, {2});
+    expect(
+      [
+        for (final one in page.asked)
+          if (one.path.endsWith('/engagements/8')) one.query['companies[]'],
+      ],
+      ['2'],
+    );
+    expect(page.says('Now showing Second Trading'), isTrue);
   });
 
   // ─── A room for somebody without an account ───
@@ -323,6 +429,54 @@ void main() {
 
     expect(page.lines, contains(en('legal.room.release.again')));
     expect(page.lines, isNot(contains(en('legal.room.release.title'))));
+  });
+
+  testWidgets('a later day that waits is said beside the day that stands', (tester) async {
+    final page = await _room(
+      tester,
+      room({
+        'waiting': {
+          'asked_by': 'Reem Example',
+          'asked_at': '2026-12-21T08:00:00Z',
+          'until': '2027-02-20',
+        },
+      }),
+    );
+
+    expect(page.says('for its last day to be 20 Feb 2027'), isTrue);
+    expect(page.lines, contains('20 Jan 2027'));
+    // Nothing was put in, so nothing is said to have been asked for besides.
+    expect(page.says('asked for more to be released on'), isFalse);
+  });
+
+  testWidgets('letting more out does not say that the room was closed until now', (tester) async {
+    final whole = room();
+    final papers = (whole['data'] as Json)['documents'] as List;
+    final more = room({
+      'documents': [
+        ...papers,
+        {...papers.first as Json, 'id': 12, 'document_id': 2, 'released': false},
+      ],
+    });
+
+    for (final (waits, said) in const [(true, 'stays'), (false, 'added')]) {
+      final page = await _room(
+        tester,
+        more,
+        more: {
+          'POST $_rooms/3/release': {
+            ...more,
+            'meta': {...more['meta'] as Json, 'waits_for_approval': waits},
+          },
+        },
+      );
+      await page.tap(en('legal.room.release.again'));
+      await page.tap(en('legal.room.release.ask'));
+
+      expect(page.says(en('legal.room.release.$said')), isTrue, reason: said);
+      expect(page.says(en('legal.room.release.done')), isFalse, reason: said);
+      expect(page.says(en('legal.room.release.waits')), isFalse, reason: said);
+    }
   });
 
   testWidgets('nobody is given a link to a room that was not agreed to', (tester) async {

@@ -199,7 +199,7 @@ final readonly class ComplianceNotices
         }
 
         return DB::transaction(function () use ($notice, $input, $by, $at, $proof, $before): array {
-            [$consumed, $refused] = $this->approvals->consume((int) $notice->approval_id, $by, self::payloadFor($notice, (array) $notice->approval?->payload), 'notice:'.$notice->id);
+            [$consumed, $refused] = $this->approvals->consume(ApprovalOperation::COMPLIANCE_NOTICE_RELEASE, (int) $notice->approval_id, $by, self::payloadFor($notice, (array) $notice->approval?->payload), 'notice:'.$notice->id);
 
             if ($consumed === null || $refused !== []) {
                 return [null, $refused];

@@ -9,6 +9,7 @@ use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\ReportWriter;
+use App\Models\AuditLog;
 use App\Models\OdooConnection;
 use App\Models\Product;
 use App\Models\ReportExport;
@@ -245,6 +246,27 @@ final class ExportTest extends TestCase
             ->get("/api/v1/exports/download/{$export->download_token}")
             ->assertStatus(410)
             ->assertJson(['error' => 'expired']);
+    }
+
+    #[Test]
+    public function a_stored_file_that_is_no_longer_the_one_that_was_made_is_not_handed_over(): void
+    {
+        $user = $this->userWith([Permissions::REPORTS_EXPORT, Permissions::PRODUCTS_VIEW], [$this->companyId]);
+        $export = ReportExport::query()->findOrFail($this->actingAs($user)->postJson('/api/v1/exports', ['report' => 'products', 'format' => 'csv'])->json('data.id'));
+        $address = '/api/v1/exports/download/'.$export->download_token;
+
+        $given = $this->get($address)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        self::assertStringStartsWith('attachment;', (string) $given->headers->get('Content-Disposition'));
+        self::assertSame($export->content_sha256, hash('sha256', $given->streamedContent()));
+
+        Storage::disk('local')->put((string) $export->file_path, 'Code,Name');
+        $this->get($address)->assertConflict()->assertJsonPath('error', 'file_changed');
+
+        // One copy was taken, and one was refused. The trail tells them apart.
+        self::assertSame(
+            ['export.downloaded', 'export.integrity_failed'],
+            AuditLog::query()->whereIn('action', ['export.downloaded', 'export.integrity_failed'])->orderBy('id')->pluck('action')->all(),
+        );
     }
 
     #[Test]

@@ -6,7 +6,7 @@
  * typed here is written to it.
  */
 import { computed, inject, provide, ref, watch } from 'vue';
-import { entityRecord as api, legal } from '../api/endpoints.js';
+import { entityRecord as api, legal, legalWork } from '../api/endpoints.js';
 import { formatDate } from '../lib/format.js';
 import { inLanguage, today } from '../lib/legalRisk.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -29,11 +29,13 @@ export function provideEntityRecord(entityId) {
 
     const facts = useResource((signal) => api.facts(entityId.value, { history: 1 }, signal));
     const decisions = useResource((signal) => legal.governanceActs(entityId.value, { record_state: 'recorded' }, signal));
-    const people = useResource((signal) => api.people(entityId.value, signal));
+    const people = useResource((signal) => legalWork.holders({ kind: 'lifecycle_stage', entity: entityId.value }, signal));
     const version = ref(0);
 
     const may = {
         write: auth.can('legal.manage_entities'),
+        /** The number a tax authority gave it, and its registrations for a tax. */
+        taxNumber: auth.can('tax.manage_registrations'),
         parties: auth.can('legal.view_sensitive_parties'),
         money: auth.can('finance.view'),
         papers: auth.can('legal.manage_documents'),
@@ -63,6 +65,7 @@ export function provideEntityRecord(entityId) {
         data: computed(() => (catalogue.kindsState === 'ready' ? facts.data.value : null)),
         state: computed(() => [facts.state.value, catalogue.kindsState].find((state) => ['error', 'forbidden', 'offline'].includes(state))
             ?? (facts.state.value === 'ready' && catalogue.kindsState === 'ready' ? 'ready' : 'loading')),
+        error: facts.error,
         load: () => Promise.all([catalogue.ensureKinds(), facts.load()]),
     };
 

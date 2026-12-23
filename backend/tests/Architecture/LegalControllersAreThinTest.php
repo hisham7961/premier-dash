@@ -33,6 +33,46 @@ final class LegalControllersAreThinTest extends TestCase
         'AdviserPortalController' => 'the same, for a file an adviser sent in',
     ];
 
+    /**
+     * What the law says and who publishes it, the same for everybody. `EveryTableIsIsolatedTest` holds
+     * that these have nowhere to put an owner.
+     */
+    private const PUBLIC_KNOWLEDGE = [
+        'CountryPack', 'CountryPackVersion', 'Jurisdiction', 'LegalAuthority', 'LegalEvidenceRequest', 'LegalFormDefinition', 'LegalHolidayYear', 'LegalRule',
+        'LegalRuleMergeReview', 'LegalRuleResearchRun', 'LegalRuleVersion', 'LegalSource', 'LegalSourceChange', 'LegalSourceCheck', 'LegalSourceText', 'LegalSourceVersion',
+        'LegalTaxonomy', 'LegalTaxonomyFile', 'LegalTaxonomyMapping', 'TaxTreaty',
+    ];
+
+    /**
+     * The records that belong to somebody and do not narrow themselves, by who asks for them, and what
+     * narrows them there.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const NARROWED_THERE = [
+        'AdvisorController' => [
+            'AdvisorInvitation' => 'of the advisers this reader may know of',
+            'AdvisorStanding' => 'of the adviser in the address, found among those',
+            'User' => 'whether a name to sign in with is taken',
+        ],
+        'AdviserPortalController' => ['ReportExport' => 'the one file they were asked to look at, once the engagement has allowed it'],
+        'CustomReportController' => ['SavedAnalysis' => 'their own, and the questions somebody shared. A question holds no answer'],
+        'LegalApprovalController' => ['ApprovalEvent' => 'of the request in the address, which its own scope let through'],
+        'LegalEntityAccessController' => ['UserLegalEntityAccess' => 'of the entity in the address'],
+        'LegalWorkHealthController' => ['LegalWorkFailure' => 'work of the platform itself, which names the work and nobody it was for'],
+        // Somebody to give work to, or the name of whoever did something on a record already open.
+        'Concerns/AnswersForCompliance' => ['User' => 'asked by the board whether they may hold the work'],
+        'LegalCorrespondenceWorkController' => ['User' => 'asked whether they may hold the work'],
+        'LegalIntercompanyController' => ['User' => 'names on links already open'],
+        'LegalProductRecallController' => ['User' => 'asked whether they may hold the work'],
+        'LegalRiskController' => ['User' => 'asked whether they may hold the work'],
+        'LegalSourceController' => ['User' => 'asked whether they may read a source for the others'],
+        'LegalTaskController' => ['User' => 'asked whether they may hold the work'],
+        'LegalTreatyController' => ['User' => 'names on versions already open'],
+        'ObligationWorkController' => ['User' => 'asked whether they may hold the work'],
+        'OfficerSuggestionController' => ['User' => 'asked whether they may hold the work'],
+    ];
+
     #[Test]
     public function no_controller_of_the_centre_does_the_work_of_the_domain(): void
     {
@@ -59,6 +99,37 @@ final class LegalControllersAreThinTest extends TestCase
         );
     }
 
+    /**
+     * A list is asked for in the controller that shows it, and that is safe only where what is listed
+     * narrows itself to what its reader may see. Taking that off is never a controller's to do.
+     */
+    #[Test]
+    public function what_a_controller_lists_narrows_itself_or_says_here_what_narrows_it(): void
+    {
+        $open = [];
+        $byHand = [];
+
+        foreach (self::controllers(withWhatTheyShare: true) as $name => $code) {
+            self::assertDoesNotMatchRegularExpression('/without\w*Scopes?\w*\(/', $code, $name.' takes off what narrows a record to its reader');
+
+            foreach (self::askedFor($code) as $model) {
+                if (in_array($model, self::PUBLIC_KNOWLEDGE, true) || self::narrowsItself($model)) {
+                    continue;
+                }
+
+                isset(self::NARROWED_THERE[$name][$model]) ? $byHand[$name][$model] = true : $open[] = $name.' asks for '.$model;
+            }
+        }
+
+        self::assertSame([], $open, "Nothing narrows these to what their reader may see. Give the record its scope, or say here what narrows it:\n".implode("\n", $open));
+
+        foreach (self::NARROWED_THERE as $name => $models) {
+            self::assertEqualsCanonicalizing(array_keys($models), array_keys($byHand[$name] ?? []), $name.' is named here for a record it no longer asks for');
+        }
+
+        self::assertSame([], array_values(array_filter(self::PUBLIC_KNOWLEDGE, self::narrowsItself(...))), 'these belong to somebody and are called public here');
+    }
+
     /** @return iterable<string, array{string, bool}> */
     public static function work(): iterable
     {
@@ -71,8 +142,10 @@ final class LegalControllersAreThinTest extends TestCase
         yield 'a company looked up' => ['$company = Company::where("id", $id)->first();', true];
         yield 'a rule judged' => ['$verdict = $version->evaluate($inputs);', true];
         yield 'a rule read apart' => ['RuleExpression::validate($tree);', true];
+        yield 'a count worked out in the database' => ['LegalRisk::query()->selectRaw("legal_entity_id, count(*) as n")->groupBy("legal_entity_id")->get();', true];
+        yield 'two registers laid side by side' => ['LegalRisk::query()->join("legal_obligations", "legal_obligations.id", "=", "legal_risks.legal_obligation_id")->get();', true];
 
-        yield 'the centre\'s own records, listed' => ['LegalRisk::query()->where("state", "open")->paginate(20);', false];
+        yield 'the centre\'s own records, listed' => ['LegalRisk::query()->where("state", "open")->orderByRaw("due_on is null, due_on")->paginate(20);', false];
         yield 'the currencies a form offers' => ['["required", ...Currency::codeRules()];', false];
         yield 'the words a rule is written with' => ['["operators" => RuleExpression::OPERATORS];', false];
         yield 'the mirrored row a route was given' => ['public function show(Product $product): JsonResponse {}', false];
@@ -105,6 +178,8 @@ final class LegalControllersAreThinTest extends TestCase
         $kinds = [
             'works out an amount itself' => '/\bApp\\\\Domain\\\\Money\\\\|\bBrick\\\\|\bbc(?:add|sub|mul|div|mod|pow|comp)\(|\b(?:round|number_format|floatval|intdiv)\(|\(float\)|->(?:sum|avg|average)\(/',
             'writes SQL of its own' => '/\bDB::|\bFacades\\\\DB\b/',
+            // Which records, and in what order, is what a list is. More than that is an answer.
+            'has the database work something out' => '/->(?:selectRaw|(?:or)?[wW]hereRaw|(?:or)?[hH]aving\w*|\w*[jJ]oin(?:Sub|Lateral)?|from(?:Sub|Raw)|union(?:All)?|groupByRaw)\(/',
             // Which currencies a form may offer is a list of words, wherever they came from.
             'puts a question to the mirrored books' => '/\b(?:'.implode('|', self::mirroredModels()).')::(?!class\b|codes\(|codeRules\()[a-z]\w*/',
             // The words a rule is written with are shown to whoever writes one. Judging it is another thing.
@@ -121,13 +196,33 @@ final class LegalControllersAreThinTest extends TestCase
             || preg_match('/\b[A-Z]\w+::(?:query\(\)[^;]*->)?(?:create|forceCreate|insert|insertGetId|updateOrCreate|firstOrCreate|upsert|update|delete)\(/', $code) === 1;
     }
 
+    /** @return list<string> the records a piece of code asks for by their class */
+    private static function askedFor(string $code): array
+    {
+        preg_match_all('/^use App\\\\Models\\\\(\w+)(?: as (\w+))?;/m', $code, $models, PREG_SET_ORDER);
+
+        return array_values(array_unique(array_column(array_filter(
+            $models,
+            static fn (array $model): bool => preg_match('/\b'.($model[2] ?? $model[1]).'::(?:query|find\w*|where\w*|with\w*|all|first\w*|on|select|latest|oldest)\(/', $code) === 1,
+        ), 1)));
+    }
+
+    /** Whether a record answers a reader with their own rows alone, whoever asks for it. */
+    private static function narrowsItself(string $model): bool
+    {
+        $class = 'App\Models\\'.$model;
+
+        // One that was deleted, or that Odoo no longer has, is hidden from everybody alike.
+        return array_diff(array_map(class_basename(...), array_keys((new $class)->getGlobalScopes())), ['SoftDeletingScope', 'PresentInOdooScope']) !== [];
+    }
+
     /** @return array<string, string> */
-    private static function controllers(): array
+    private static function controllers(bool $withWhatTheyShare = false): array
     {
         $found = [];
 
         foreach (self::legalCode() as $path => $code) {
-            if (preg_match('#^Http/Controllers/Api/V1/Legal/(\w+)\.php$#', $path, $name) === 1) {
+            if (preg_match('#^Http/Controllers/Api/V1/Legal/('.($withWhatTheyShare ? '(?:Concerns/)?' : '').'\w+)\.php$#', $path, $name) === 1) {
                 $found[$name[1]] = $code;
             }
         }

@@ -53,7 +53,9 @@ export function usePaperDrafting(changed = () => {}) {
     };
     const policyHeld = (policy) => (policy ? {
         currency_code: policy.currency, flows_rate: policy.flows_rate?.code, equity_rate: policy.equity_rate?.code, rate_source: policy.rate_source?.code,
-        rate_company_id: policy.rate_company?.id, period_alignment: policy.period_alignment?.code, minority_method: policy.minority_method?.code,
+        rate_company_id: policy.rate_company?.id, period_alignment: policy.period_alignment?.code,
+        // `none` says that nothing was stated. It is none of the choices, and is refused if it goes back.
+        minority_method: policy.minority_method?.code === 'none' ? null : policy.minority_method?.code,
     } : {});
     const policySent = (body) => ({ ...body, ...(body.rate_company_id ? { rate_company_id: Number(body.rate_company_id) } : {}) });
 

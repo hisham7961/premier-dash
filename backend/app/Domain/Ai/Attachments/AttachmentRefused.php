@@ -89,18 +89,18 @@ final class AttachmentRefused extends \RuntimeException
     public static function withheld(): self
     {
         return new self('withheld', [
-            'en' => 'That file was attached under a company you no longer have access to.',
-            'ar' => 'أُرفق ذلك الملف ضمن شركة لم تعد تملك صلاحية الاطلاع عليها.',
+            'en' => 'That file covers something you no longer have access to.',
+            'ar' => 'ذلك الملف يخصّ ما لم يعد ضمن صلاحيتك.',
         ]);
     }
 
     /**
      * The reader may use the assistant but not attachments.
      *
-     * Distinct from `withheld()`, which is about the company a file was attached under. Saying
-     * "that file was attached under a company you no longer have access to" to someone whose
-     * company access is intact and whose `ai.use_attachments` grant is not would be a false
-     * sentence, and the reader would go looking for the wrong thing.
+     * Distinct from `withheld()`, which is about what a file was attached to. Saying "that file
+     * covers something you no longer have access to" to someone who still has all of it and only
+     * lacks the `ai.use_attachments` grant would be a false sentence, and the reader would go
+     * looking for the wrong thing.
      */
     public static function notPermitted(): self
     {
