@@ -529,6 +529,8 @@ export const routes = [
             },
             // Either of two permissions opens it, which the server decides and a list of keys cannot say.
             { path: '/legal/entities/:entity(\\d+)/from-file/:holds(facts|evidence|duties)?', name: 'legal.entity-file', component: () => import('./pages/legal/EntityFilePage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.entity', label: 'legal.trail.fromFile' } },
+            // The company as it stood on a day. The day is in the address, so that a link carries it.
+            { path: '/legal/entities/:entity(\\d+)/on/:day(\\d{4}-\\d{2}-\\d{2})?', name: 'legal.entity-day', component: () => import('./pages/legal/EntityDayPage.vue'), meta: { permission: 'legal.view', within: 'legal.entity', label: 'legal.trail.onADay' } },
             { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view', within: 'legal.entity', label: 'legal.trail.access' } },
             { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view', within: 'legal.risks', label: 'legal.trail.risk' } },
@@ -770,6 +772,7 @@ export const routes = [
             { path: '/legal/filings/adjustments', name: 'legal.filing.adjustments', component: () => import('./pages/legal/FilingAdjustmentsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'], label: 'legal.filing.tabs.adjustments' } },
             { path: '/legal/filings/forms', name: 'legal.filing.forms', component: () => import('./pages/legal/FilingFormsPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.forms' } },
             { path: '/legal/filings/forms/:form(\\d+)', name: 'legal.filing.form', component: () => import('./pages/legal/FilingFormPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.forms', label: 'legal.trail.form' } },
+            { path: '/legal/filings/layouts/:layout(\\d+)', name: 'legal.filing.layout', component: () => import('./pages/legal/FilingLayoutPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.forms', label: 'legal.trail.layout' } },
             { path: '/legal/filings/taxonomies', name: 'legal.filing.taxonomies', component: () => import('./pages/legal/FilingTaxonomiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.taxonomies' } },
             { path: '/legal/filings/taxonomies/:taxonomy(\\d+)', name: 'legal.filing.taxonomy', component: () => import('./pages/legal/FilingTaxonomyPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.taxonomies', label: 'legal.trail.taxonomy' } },
             { path: '/legal/filings/connections', name: 'legal.filing.connections', component: () => import('./pages/legal/FilingConnectionsPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.connections' } },

@@ -155,7 +155,8 @@ then the old containers may already have been replaced. That is why section 2 ru
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
 - **Invoice lines that were copied before quantities were corrected.** Whether they have to be read
   again, and with which command, `php artisan odoo:invoice-lines --all` says for each account. Until then
-  the quantities counted from them are shown as not available. The same document, §6.
+  the quantities counted from them are shown as not available. The same document, §6. The lines of orders
+  are asked about down payments by the first comparison of the night, and nobody has to do anything.
 - **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
   given theirs under Administration. Tax has permissions of its own from this release on, and those are
   the one exception: whoever worked on tax before is given what opens the same, as the table below says.
@@ -164,6 +165,11 @@ then the old containers may already have been replaced. That is why section 2 ru
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
   qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
   say so.
+- **Duties of periods that are over.** Where rules are in force, each company is looked back at once, over
+  24 months unless `LEGAL_LOOK_BACK_MONTHS` says another number. What the law of then asked for and nobody
+  recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was
+  missed. The people of a company are told once, not once for each duty. It begins with the first
+  evaluation after the upgrade.
 - **Bank statements and attached files.** Two checks of the financial audit read them from Odoo, which
   no earlier release did. Whoever administers Odoo decides whether the user that reads may read them;
   [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right

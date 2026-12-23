@@ -192,7 +192,7 @@ final readonly class RegisterRows implements LegalReports
 
                 return [
                     ...self::whose($entity),
-                    'books' => $filing->company?->displayName(),
+                    ...self::both('books', ['en' => $filing->whose()->displayName(), 'ar' => $filing->whose()->displayName('ar')]),
                     ...self::both('place', self::placeNamed(TowerScope::placed($filing->jurisdiction))),
                     ...self::both('authority', ['en' => $filing->authority?->name, 'ar' => $filing->authority?->name_ar]),
                     ...self::both('filing', $filing->obligation?->called() ?? self::say('filing')),

@@ -43,15 +43,15 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|
 | `planned` | 3 |
 | `partial` | 153 |
-| `implemented` | 302 |
-| `tested` | 212 |
-| `verified` | 255 |
+| `implemented` | 304 |
+| `tested` | 211 |
+| `verified` | 254 |
 | `externally blocked` | 10 |
 | **total** | **935** |
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | — | 25 | 38 | 41 | 31 | — | 135 |
+| M1 | — | 25 | 39 | 40 | 31 | — | 135 |
 | M2 | — | 18 | 22 | 27 | 12 | 4 | 83 |
 | M3 | — | 28 | 35 | 25 | 19 | 1 | 108 |
 | M4 | 1 | 20 | 22 | 39 | 34 | — | 116 |
@@ -59,7 +59,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M6 | — | 21 | 8 | 49 | 14 | — | 92 |
 | M7 | — | 10 | 31 | 2 | 35 | 4 | 82 |
 | M8 | — | 2 | 63 | 13 | 16 | — | 94 |
-| M9 | 2 | 10 | 20 | 1 | 26 | — | 59 |
+| M9 | 2 | 10 | 21 | 1 | 25 | — | 59 |
 | M10 | — | 6 | 61 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**114** now `partial`, **296** now `implemented`, **212** now `tested`, **255** now `verified`, **4** now `externally blocked` — 881 of 935 sub-capabilities.
+**114** now `partial`, **298** now `implemented`, **211** now `tested`, **254** now `verified`, **4** now `externally blocked` — 881 of 935 sub-capabilities.
 
 ## Index
 
@@ -480,7 +480,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 | `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 4 | 17 | 10 | 1 |
+| 4 | 18 | 9 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -503,7 +503,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.17` | M1 | `implemented` ⟵ | Build one shared, reusable approval/workflow primitive (subject type and id, stage, assignee, decision, decided_by/at, reopen invalidation, binding to an immutable payload hash) used by every legal module, and never a legal-only competing workflow engine. |
 | `R2.18` | M1 | `implemented` ⟵ | Give the legal modules a common domain registry and event contracts, with each legal capability in its own bounded module — do not collapse every legal function into one giant class or service. |
 | `R2.19` | M1 | `partial` ⟵ | Keep legal controllers thin: a controller validates, delegates to a domain service and shapes the response, and performs no business query, money computation or rule evaluation of its own. |
-| `R2.20` | M1 | `tested` ⟵ | Keep every V4 migration additive and tested: no destructive change to an existing table, each migration reversible or its irreversibility documented, and schema columns/indexes covered by the existing schema guards. |
+| `R2.20` | M1 | `implemented` ⟵ | Keep every V4 migration additive and tested: no destructive change to an existing table, each migration reversible or its irreversibility documented, and schema columns/indexes covered by the existing schema guards. |
 | `R2.21` | M3 | `tested` ⟵ | Make legal queues and scheduled evaluations idempotent: a re-run or a duplicate dispatch produces no duplicate obligation, alert, task or filing draft, and a unique-job lock always expires. |
 | `R2.22` | M1 | `tested` ⟵ | Authorize every legal business query on the server at run time: a company or connection id in a URL or request body is a request and never an authority, and a saved legal record is re-authorised against the access its reader holds now, not the access held when it was written. |
 | `R2.23` | M1 | `partial` ⟵ | Serve all legal modules from one shared jurisdiction / sub-jurisdiction registry — written by the Country Builder and read by everything else — with jurisdiction carried as a scope dimension on legal records and queries, and no module keeping its own country or authority list. |
@@ -760,13 +760,17 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* The convention is established in the existing codebase but there is no controller-thinness test today — the Architecture suite's controller-aware tests (HttpCompanyScopeTest, LayeringTest, ReportPermissionFieldsAreEnforcedTest, OpenApiResponseContractTest) each check a different property. Expect to write the test, not inherit it.
 
-**`R2.20` — M1 · `tested`**
+**`R2.20` — M1 · `implemented`**
 
 > Moved from `partial`.
 
 *Acceptance.* Legal migrations only create tables or insert rows (no drop/rename/narrowing of an existing column); tests/Architecture/SchemaColumnUseTest and SchemaIndexTest pass over the new tables; a migration rehearsal on a copy of a populated database runs clean in both directions or the documented one-way step is recorded.
 
-*Evidence.* Five additive migrations; no existing table altered or dropped; the only change to an existing table is eleven inserted permission rows. migrate, migrate:rollback --step=N and migrate again were all executed.
+*Evidence.* Every migration of V4 adds, and the ones that change something that was there say so at their head. The whole chain runs in order on an empty database at each joining (tools/v4/lead/fresh.sh); the first five were also taken back and run again.
+
+*Tests.* `every_legal_scoped_model_has_the_column_its_scope_filters_on`, `every_column_is_named_outside_the_migrations`, `every_removed_at_index_is_partial`
+
+*Remaining.* At the end of V4 the chain is taken back to the release before and run again once, and the guards of the schema are run.
 
 *Notes.* One additive migration exists (uncommitted); the legal schema itself is unwritten, and no migration rehearsal has been run for V4.
 
@@ -2205,6 +2209,8 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 *Acceptance.* A JurisdictionKind enum/registry holding the seven named values with bilingual labels, plus a test that a Wyoming entity resolves to {US federal, Wyoming, locality} and a UAE free-zone entity resolves to {free zone, emirate, UAE federal}, in precedence order.
 
 *Evidence.* jurisdictions.level ∈ country|state|province|emirate|free_zone|municipality|other, held by the CHECK constraint jurisdictions_level_known and by Jurisdiction::LEVELS.
+
+*Tests.* `a_rate_covers_its_tax_and_the_level_that_charges_it`, `the_list_filters_by_country_level_and_parent`
 
 *Notes.* Nothing in the tree models a sub-country scope today: grep -ri 'free zone|wyoming|new jersey|emirate' over backend/ and mobile/ returns only CountryCodes::MAP['united arab emirates'], Odoo demo country ids in app/Domain/Odoo/Fixtures/DemoDatasetGenerator.php:94/262/282/298/356, and a test variable named $emirates in tests/Feature/Intelligence/FilteredMoneyMetricTest.php.
 
@@ -4657,7 +4663,7 @@ The owner wants one specialised centre that tells a company whether it is ready 
 
 *Evidence.* app/Http/Controllers/Api/V1/Legal/ClosingFiguresController.php gives, for each bank and cash journal of the books, the balance the ledger holds (app/Domain/Reporting/Statements/LiquidityJournals.php), what is not reconciled, and a comparison with the bank's statement that is unavailable with its reason, because no bank statement is mirrored. The page calls the balances the ledger's own. Seen on the running application on both clients.
 
-*Tests.* `bank_and_cash_say_whose_figure_it_is_and_what_nobody_can_say`, `each_bank_journal_states_the_ledgers_balance_and_that_no_statement_was_compared`, `the balances are called the ledger\'s own, and tax recorded stands apart from what the rules give`
+*Tests.* `bank_and_cash_say_whose_figure_it_is_and_what_nobody_can_say`, `each_bank_journal_states_the_ledgers_balance_and_the_banks_statement_stands_apart_from_it`, `the balances are called the ledger\'s own, and tax recorded stands apart from what the rules give`
 
 *Remaining.* [S11.3] The closing page shows each bank account's balance in the books and what is not matched yet, and never the bank statement beside it, although statements entered in Odoo are now copied here and the financial audit compares them.
 
@@ -6741,9 +6747,9 @@ milestones.
 
 Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle inside the Legal Center: pre-incorporation country study, incorporation, government registrations, bank-account opening, licences and activities, shareholders and ownership, UBO, capital, management resolutions, delegations, authorized signatories, partner meetings, dividend distributions, company amendments, branch opening, expansion, mergers and acquisitions when needed, and liquidation with deregistration — plus a preserved dated history of every amendment, decision, ownership change and document. The normative English section adds the limits: a local governance workflow or draft resolution never legally incorporates, authorizes, transfers ownership or dissolves a company; every act needs versioned supporting documents, a legal approval gate and proof of external registration; prior company records and authority changes must be preserved historically. The M1 identity layer this section builds on already landed in this repository (legal_entities with its lifecycle statuses, dated legal facts including shareholder/UBO/director/licence keys, establishments, registrations, LegalEntityScope/Context and eleven legal permissions), so the bulk of §18 is the governance-act layer above it — resolutions, meetings, delegations, signatory authority, capital, dividends, amendments, M&A, liquidation process — none of which exists, along with every route and screen.
 
-| `partial` | `tested` | `verified` |
-|---|---|---|
-| 8 | 4 | 11 |
+| `partial` | `implemented` | `tested` | `verified` |
+|---|---|---|---|
+| 8 | 1 | 4 | 10 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -6769,7 +6775,7 @@ Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle in
 | `R18.20` | M5 | `tested` ⟵ | Prove structurally that no governance workflow legally incorporates, authorizes, transfers ownership or dissolves anything: every consequential governance act is approval-bound, performs no external submission by default, and writes nothing to Odoo. |
 | `R18.21` | M5 | `tested` ⟵ | Attach versioned supporting documents (constitutional documents, resolutions, minutes, powers of attorney, licences, registration and deregistration certificates) to governance records, so superseding a document keeps the prior version retrievable, and every download is authorised by legal-entity scope and written to the audit log. |
 | `R18.22` | M9 | `partial` ⟵ | Render Companies and governance as internal pages of the single Legal & Compliance Center entry: an entity list behind the unified company/entity selector, and an entity detail with a lifecycle timeline and tabs for ownership, UBO, directors and signatories, registrations, licences and activities, establishments, resolutions, meetings, delegations, capital, dividends and amendments — in Arabic RTL and English LTR, light and dark, with loading, empty, error, forbidden and unknown states. |
-| `R18.23` | M9 | `verified` ⟵ | Give the handset a read-only governance view of the selected entity (identity, lifecycle status, ownership summary, licences with expiry, signatories) in Arabic and English with both themes, or record governance editing as a documented narrow administrative web-only exception in the parity matrix. |
+| `R18.23` | M9 | `implemented` ⟵ | Give the handset a read-only governance view of the selected entity (identity, lifecycle status, ownership summary, licences with expiry, signatories) in Arabic and English with both themes, or record governance editing as a documented narrow administrative web-only exception in the parity matrix. |
 
 <details>
 <summary>Acceptance and evidence for §18</summary>
@@ -7058,17 +7064,17 @@ Owner §18 asks Premier Dash to manage a company's entire corporate lifecycle in
 
 *Notes.* No Vue page, route or component names a legal concept — backend/resources/js/pages has no Legal or Compliance page and the only 'legal' hits in resources/js are company.legal_name in pages/admin/CompaniesPage.vue:141 and the /legal/privacy link in pages/SettingsPage.vue:263. StateBlock.vue has no 'unknown' branch and neither i18n dictionary has states.unknownTitle/unknownBody — add them there, not as a legal-only empty state (inventory lines 3351-3352). Every new string goes in both resources/js/i18n/en.js and ar.js.
 
-**`R18.23` — M9 · `verified`**
+**`R18.23` — M9 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* The parity matrix gains a governance row naming either a Flutter screen path or an explicit administrative exception; mobile/test/strings_parity_test.dart still passes with the added Arabic and English strings; navigation and theme are exercised in both languages.
 
-*Evidence.* mobile/lib/ui/screens/legal/governance_screen.dart shows a company's standing, its owners, its licences with the day each ends and who may sign, and mobile/lib/ui/screens/legal/decision_screen.dart any decision with its proof. Writing a decision stays at a desk, and the screen says so. Drawn from the running application in both languages and both themes, and no figure turns round in Arabic.
+*Evidence.* mobile/lib/ui/screens/legal/governance_screen.dart shows a company's standing, its owners, its licences with the day each ends and who may sign, and mobile/lib/ui/screens/legal/decision_screen.dart any decision with its proof. A decision is written, changed, put on record and taken back there as well now, by whoever may do it.
 
-*Tests.* `one on record here is not called registered`, `each owner carries a per-cent sign, and what is not known is said`, `a licence says the day it ends, and one that is over is not listed`, `nothing is written from here, whatever its reader may do`, `in Arabic no figure is turned round and no English is left`, `a dark page says the same as a light one`
+*Tests.* `one on record here is not called registered`, `each owner carries a per-cent sign, and what is not known is said`, `a licence says the day it ends, and one that is over is not listed`, `in Arabic no figure is turned round and no English is left`, `a dark page says the same as a light one`, `what may be done is offered only to whoever may do it`
 
-*Remaining.* The parity matrix needs this line, which is the lead's to add. No real iOS or Android device was used.
+*Remaining.* What the phone writes was added after its tests last ran, so they are run again at the end. No real iOS or Android device was used.
 
 *Notes.* Nothing legal exists on mobile: docs/v4/ARCHITECTURE_AND_REUSE.md:4239-4241 records zero hits under mobile/lib for obligation, jurisdiction, penalty, governance or workflow, and no legal/compliance row in docs/v3/FEATURE_PARITY_MATRIX.md. Strings live in mobile/lib/l10n/strings.dart (both languages in one file). Real iOS/device build verification must be reported separately per §32.
 
@@ -9266,7 +9272,7 @@ Owner §24 asks for nineteen named compliance modules to be added inside the one
 
 *Evidence.* Permits are a register with authority, number, what each covers, its last day and the day to renew by, beside the entity's own registrations and what each country asks for. A last day that passed makes the entry expired and is announced. Seen on the running application: a fire safety certificate fifteen days past, a trade licence with 41 days left and its renewal in eleven. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the licence was seen on the day to renew it and on its last day, and the expired certificate among what has passed.
 
-*Tests.* `what_has_to_be_held_is_set_against_what_is_held_and_an_unresearched_country_is_not_known`, `a_renewed_permit_and_a_link_nobody_verified_raise_nothing`, `it_is_said_as_each_step_is_reached_and_not_every_day`, `what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page`, `a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so`
+*Tests.* `what_has_to_be_held_is_set_against_what_is_held_and_an_unresearched_country_is_not_known`, `a_renewed_permit_raises_nothing`, `it_is_said_as_each_step_is_reached_and_not_every_day`, `what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page`, `a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so`
 
 *Notes.* A licence can already be stored, dated and expired. Missing: the required-versus-held gap derivation from activity and jurisdiction, renewal lead times, any calendar or alert wiring (NotificationTypes declares no legal type), and any screen on web or mobile.
 
@@ -11771,6 +11777,8 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Evidence.* An entity with no company link carries its facts through POST api/v1/legal/entities/{entity}/facts as dated versions with provenance. LegalEntityApiTest: 17 passed.
 
+*Tests.* `a_person_cannot_record_a_fact_as_the_ai`, `recording_a_fact_supersedes_the_one_it_replaces_rather_than_editing_it`, `the_note_beside_a_masked_fact_is_masked_with_it`
+
 *Notes.* Uncommitted and unrun. `source_note` is a free-text note standing in until §8's source registry arrives in M2 — the migration says so explicitly, so M2 must replace it with a source_id and not leave both.
 
 **`R31.11` — M1 · `partial`**
@@ -13303,7 +13311,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Evidence.* pages/legal/InboxPage.vue and mobile/lib/ui/screens/legal/inbox_screen.dart hold in one list the tasks given to the reader, the decisions they may take and what they were asked to step in on, with the unread alerts of the center above them (components/legal/work/CenterAlerts.vue). Each row opens the record it is about: app/Domain/Legal/RecordPage.php holds the address of every record, and app/Domain/Legal/Work/RequestedRecords.php leads a request to what was asked about where the reader may open it. The one entry of each menu shows how much waits, from app/Domain/Legal/Work/Inbox.php, counted over what the reader may open and over nothing else; a part that is turned off waits for nobody, and no nought is shown. pages/legal/ApprovalsPage.vue keeps every request with its history, and which alerts arrive is chosen on both clients.
 
-*Tests.* `the_menu_counts_what_waits_in_all_a_reader_may_open_and_in_nothing_else`, `the_alerts_of_the_centre_stand_beside_the_work_until_they_are_read`, `a_request_leads_to_what_it_is_about_where_the_reader_may_open_that`, `work_of_an_entity_they_are_not_looking_at_is_counted_and_not_shown`, `what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again`, `a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere`, `only_the_count_of_a_readers_own_work_is_read_over_all_they_may_open`, `every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page`, `the_legal_inbox_is_one_place_and_the_notifications_page_is_still_its_own`
+*Tests.* `the_menu_counts_what_waits_in_all_a_reader_may_open_and_in_nothing_else`, `the_alerts_of_the_centre_stand_beside_the_work_until_they_are_read`, `a_request_leads_to_what_it_is_about_where_the_reader_may_open_that`, `work_of_an_entity_they_are_not_looking_at_is_counted_and_not_shown`, `what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again`, `a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere`, `only_what_is_about_the_reader_is_read_over_all_they_may_open`, `every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page`, `the_legal_inbox_is_one_place_and_the_notifications_page_is_still_its_own`
 
 *Remaining.* [S31.10] The inbox holds the reader's own work only.
 
@@ -13463,7 +13471,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Evidence.* The lists were taken from the last commit before the center and written down: the 59 pages of the web, the 248 addresses of the API with the permissions they ask for (tests/Fixtures/routes_before_the_center.json), the fourteen tax reports, and the four tabs and 32 rows of the handset's menu. Each still stands and asks for what it asked. docs/v4/REQUIREMENT_COMPLETION_MATRIX.md has an entry for each of the 35 sections.
 
-*Tests.* `each opens a page of its own, or the page it was moved to`, `each asks for what it asked, and for no more`, `every_address_asks_for_the_permissions_it_asked_for`, `a_tax_report_opens_for_whoever_could_open_it`, `every row of the menu is there, for the same readers, and opens the same screen`, `the four tabs are the same, in the same order`
+*Tests.* `each opens a page of its own, or the page it was moved to`, `each asks for what it asked, and for no more`, `every_address_asks_for_the_permissions_it_asked_for`, `a_tax_report_opens_for_whoever_could_open_it`, `every row of the menu is there, for the same readers, and opens the same screen`, `the four tabs are the same, for the same readers, in the same order`
 
 *Remaining.* The tests have not been run.
 
@@ -13546,7 +13554,7 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 *Acceptance.* The report states its currency and the policy version it came from; without an approved one no consolidated amount is given.
 
-*Evidence.* The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/RunView.php). On the phone the currency is chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart) and a report names the version of the policy that set it (mobile/lib/ui/screens/consolidation/report_screen.dart).
+*Evidence.* The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/GroupReportView.php). On the phone the currency is chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart) and a report names the version of the policy that set it (mobile/lib/ui/screens/consolidation/report_screen.dart).
 
 *Tests.* `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`
 
@@ -13606,7 +13614,7 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 *Acceptance.* A hand-computed example eliminates both sides once; a difference between the sides stays visible and is not forced to nought.
 
-*Evidence.* app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/Dealings.php). On the phone every line and every total of a report says what the companies come to, what was taken out and what the group entered, and one that nobody can say is said to be missing (mobile/lib/models/consolidation.dart, mobile/lib/ui/screens/consolidation/report_views.dart).
+*Evidence.* app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/IntercompanyDealings.php). On the phone every line and every total of a report says what the companies come to, what was taken out and what the group entered, and one that nobody can say is said to be missing (mobile/lib/models/consolidation.dart, mobile/lib/ui/screens/consolidation/report_views.dart).
 
 *Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`, `a report is read from what is owned down to what the group keeps, each sum once`
 

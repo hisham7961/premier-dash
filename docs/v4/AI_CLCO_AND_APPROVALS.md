@@ -222,6 +222,7 @@ for their own permission as well.
 | Operation | What is asked | What deciding takes | A second person | How often it is good | For how long | Standing has to be stated |
 |---|---|---|---|---|---|---|
 | `legal.risk.close` | Close a risk | `legal.approve_actions` | yes | once | 14 days | no |
+| `legal.risk_fine.lower` | Lower a fine that counts as imposed | `legal.approve_actions` | yes | once | 14 days | no |
 | `legal.tax_liability.resolve` | Change what is owed on a tax without a payment | `tax.review_calculations` | yes | once | 14 days | yes |
 | `legal.tax_settings.change` | Change how a company’s tax is set up | `tax.approve_settings` | yes | once | 7 days | no |
 | `legal.tax_registration.change` | Change a registration with a tax authority | `tax.approve_settings` | yes | once | 7 days | no |

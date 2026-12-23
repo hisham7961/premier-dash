@@ -186,6 +186,9 @@ final class GuardedDoorsTest extends TestCase
         // An instance is written against a taxonomy, and none is named here or on record.
         $this->postJson($filing, ['format' => 'xbrl'])->assertUnprocessable();
         $this->postJson($filing, ['format' => 'xbrl', 'taxonomy_id' => 999999])->assertUnprocessable();
+        // The same for a layout of the authority's own, which says itself which format it is in.
+        $this->postJson($filing, ['layout_id' => 999999])->assertUnprocessable();
+        $this->postJson($filing, ['format' => 'txt'])->assertUnprocessable();
 
         self::assertSame(0, LegalGuardrailDecision::query()->withoutGlobalScopes()->count());
     }

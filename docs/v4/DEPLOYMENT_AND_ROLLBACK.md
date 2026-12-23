@@ -372,7 +372,8 @@ php artisan odoo:invoice-lines --all
 
 It counts for each company how many lines are held, how many are of a known kind and how many are not,
 says how many requests the next reading takes, and prints the next command with everything filled in. It
-answers 0 when there is nothing left to do and 1 otherwise.
+answers 0 when there is nothing left to do and 1 otherwise. `premier:upgrade` names each account for which
+this is still to be done.
 
 **2. Read the lines again.**
 
@@ -456,6 +457,23 @@ php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<
 
 The first lists each pass with its moment and number, the second says what would come back, and the third
 does it. Only the copy here changes.
+
+### 6.6 The lines of orders, which put themselves right
+
+Odoo keeps a down payment on the order as a line of its own, and no earlier release asked which lines
+those are. Until Odoo has been asked, a quantity ordered, delivered or invoiced that is taken from orders
+is shown as an estimate where a line for a service, or for a product not known here, is among them. Goods
+are never in doubt, and no amount is.
+
+Nobody has to do anything. The comparison of the night, at 03:17, reads every line of an order again and
+keeps the answer. To have it at once:
+
+```bash
+php artisan odoo:sync --connection=<id> --step=sales_order_lines --mode=reconcile
+```
+
+Administration, Data quality, "Down payments counted on orders" says when no line is without an answer
+any more. An Odoo that does not have the field leaves these quantities estimates for good.
 
 ---
 

@@ -25,6 +25,7 @@ use App\Models\LegalOfficerProposal;
 use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceSearch;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -49,6 +50,7 @@ final class RecordNames
         'document' => ['attachment:id,company_ids,legal_entity_id'],
         'finding' => ['how:id,title,title_ar'],
         'rule_drafts' => ['jurisdiction:id,name,name_ar'],
+        'source_search' => ['jurisdiction:id,name,name_ar'],
     ];
 
     /** The names of these say who a matter is with, and their own pages ask the same for them. */
@@ -125,7 +127,7 @@ final class RecordNames
             $row instanceof BooksAuditFinding => [$row->how?->title, $row->how?->title_ar],
             $row instanceof LegalSourceChange => [$row->source?->name, $row->source?->name_ar],
             // Known by the subject it was asked on and the place whose law it is.
-            $row instanceof LegalRuleResearchRun => self::withPlace(RuleCitation::topics()[$row->topic] ?? ['en' => (string) $row->topic, 'ar' => (string) $row->topic], $row->jurisdiction),
+            $row instanceof LegalRuleResearchRun, $row instanceof LegalSourceSearch => self::withPlace(RuleCitation::topics()[$row->topic] ?? ['en' => (string) $row->topic, 'ar' => (string) $row->topic], $row->jurisdiction),
             // Some decisions are about people, and their titles say who.
             $row instanceof LegalGovernanceAct => $row->isSensitive() && ! $parties ? [null, null] : [$row->title, $row->title_ar],
             $row instanceof LegalDocument => DocumentDisclosure::visibleTo($reader)->showsWordsOf($row)

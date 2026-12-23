@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    bannersOf,
     failingModels,
     isDemo,
     isFailing,
@@ -102,4 +103,33 @@ test('a non-list where a list belongs is read as no names', () => {
 test('demo is read from the envelope as well as the session', () => {
     assert.equal(isDemo({ demo: true }), true);
     assert.equal(isDemo({ demo: 'true' }), false, 'only the boolean the API documents');
+});
+
+/* Two Odoo accounts behind one page. Together they are as old as the older one, and a banner that
+   did not say which is late would let a reader blame the figures of the account that is current. */
+const current = { id: 1, name: 'First account', read: true, state: 'fresh', demo: false };
+const late = { id: 2, name: 'Second account', read: true, state: 'stale', demo: false, stale_models: ['invoices'], data_as_of: '2026-11-23T09:00:00+00:00' };
+const drawn = (freshness, demoMode = false) => bannersOf(freshness, demoMode).map(({ kind, account }) => [kind, account]);
+
+test('over two accounts the banner names the one that is late', () => {
+    assert.deepEqual(drawn({ state: 'stale', accounts: [current, late] }), [['stale', 'Second account']]);
+});
+
+test('with one account in view nothing is named, because there is no other', () => {
+    assert.deepEqual(drawn({ state: 'stale', accounts: [late] }), [['stale', null]]);
+    assert.deepEqual(drawn({ state: 'stale', stale_models: ['invoices'] }), [['stale', null]]);
+});
+
+test('an account switched off is said to be switched off, and not to be late', () => {
+    const off = { ...late, read: false, stale_models: [] };
+
+    assert.deepEqual(drawn({ state: 'stale', accounts: [current, off] }), [['switched_off', 'Second account']]);
+});
+
+/* The installation runs on demonstration data for one of them, and the other one is the business. */
+test('demonstration data is said of the account that shows it', () => {
+    const shown = { ...current, demo: true };
+
+    assert.deepEqual(drawn({ state: 'fresh', accounts: [shown, { ...late, state: 'fresh', stale_models: [] }] }, true), [['demo', 'First account']]);
+    assert.deepEqual(drawn({ state: 'fresh', accounts: [shown] }), [['demo', null]]);
 });

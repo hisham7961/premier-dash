@@ -38,6 +38,9 @@ final class AiAnswer
 
     /**
      * @param  list<array{id: string, name: string, arguments: array<string, mixed>}>  $toolCalls
+     * @param  list<array{url: string, title: ?string}>  $citations  the pages the provider says it searched
+     *                                                               out for this answer, from its own fields
+     *                                                               and never from the text
      */
     public function __construct(
         public readonly string $content,
@@ -52,6 +55,7 @@ final class AiAnswer
         public readonly ?string $callId = null,
         /** The reason the gateway sent, when it was not one of the nine. */
         public readonly ?string $unexpectedReason = null,
+        public readonly array $citations = [],
     ) {}
 
     /** The model stopped because it ran out of room, so the text is cut off. */

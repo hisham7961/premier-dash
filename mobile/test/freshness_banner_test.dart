@@ -142,6 +142,38 @@ void main() {
       expect(find.text(staleTitle), findsNothing);
     });
 
+    /* Together two accounts are as old as the older one. Which of them that is has to be said, or
+       the figures of the account that is current look late as well. */
+    testWidgets('over two accounts the banner names the one that is late', (tester) async {
+      const current = {'id': 1, 'name': 'First account', 'read': true, 'state': 'fresh'};
+      const late = {
+        'id': 2,
+        'name': 'Second account',
+        'read': true,
+        'state': 'stale',
+        'age_seconds': 1728000,
+        'stale_models': ['invoices'],
+      };
+
+      await show(tester, {
+        'state': 'stale',
+        'age_seconds': 1728000,
+        'accounts': [current, late],
+      });
+      expect(find.textContaining('$staleTitle: '), findsOneWidget);
+      expect(find.textContaining('Second account'), findsOneWidget);
+      expect(find.textContaining('First account'), findsNothing);
+
+      // With one in view there is no other to take it for.
+      await show(tester, {
+        'state': 'stale',
+        'age_seconds': 1728000,
+        'accounts': [late],
+      });
+      expect(find.text(staleTitle), findsOneWidget);
+      expect(find.textContaining('Second account'), findsNothing);
+    });
+
     testWidgets('a failing sync and an unread dataset are both said in Arabic', (tester) async {
       await show(tester, {
         'state': 'never_synced',

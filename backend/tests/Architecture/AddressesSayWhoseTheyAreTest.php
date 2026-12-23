@@ -29,6 +29,8 @@ final class AddressesSayWhoseTheyAreTest extends TestCase
     private const NAME_NOBODY = [
         'POST legal/filings' => 'the duty in its body is looked for among the companies the permission is judged over',
         'GET legal/modules/{module}/stays' => 'every legal entity in view is asked about',
+        'GET legal/tax-registrations' => 'a list over the companies it names, and the permission is needed for every one of them',
+        'GET legal/tax-settlements' => 'a list over the companies it names, and the permission is needed for every one of them',
         'GET tax/settings' => 'a list of companies that leaves out each its reader may not read',
         'GET tax/consistency' => 'one figure over the chosen companies, and the permission is needed for all of them',
     ];

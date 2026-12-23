@@ -500,7 +500,8 @@ class _AskAgainState extends State<_AskAgain> with Acts {
             children: [
               if (recordName(formats, row) case final name?)
                 RecordLink(
-                  books: widget.books,
+                  auth: widget.books.auth,
+                  filters: widget.books.filters,
                   reference: name,
                   link: mapOrNull(row['link']),
                   companyId: widget.books.companyId!,
