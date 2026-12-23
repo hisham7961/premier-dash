@@ -12858,8 +12858,12 @@ export default {
         days: '{n} يوماً',
         minimumLabel: 'أدنى رصيد نقدي خلال المدى',
         minimumOn: 'يتحقق في {date}.',
+        minimumInWeek: 'يتحقق في الأسبوع الذي يبدأ في {date}.',
+        minimumInMonth: 'يتحقق خلال {date}.',
         throughTo: 'حتى {date}.',
         shortfallOn: 'أول هبوط تحت الصفر في {date}',
+        shortfallInWeek: 'أول هبوط تحت الصفر في الأسبوع الذي يبدأ في {date}',
+        shortfallInMonth: 'أول هبوط تحت الصفر خلال {date}',
         noShortfall: 'لا هبوط تحت الصفر',
         moreWarnings: {
             zero: 'لا شيء آخر',

@@ -986,7 +986,8 @@ final class OdooConnectionController extends Controller
         $answeredAt = in_array(CapabilityLadder::storedFailedAt($connection), [CapabilityLadder::REACHABLE, CapabilityLadder::AUTHENTICATION], true)
             ? $connection->verified_at
             : $connection->capabilities_checked_at ?? $connection->verified_at;
-        $readAt = SyncCheckpoint::query()->where('odoo_connection_id', $connection->id)->max('last_success_at');
+        // When anything of this one account was last read, and no answer to how old a figure is: that is `Freshness`.
+        $readAt = $connection->checkpoints()->max('last_success_at');
 
         $latest = SyncJob::query()
             ->where('odoo_connection_id', $connection->id)

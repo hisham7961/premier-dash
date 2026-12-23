@@ -198,6 +198,20 @@ class _Body extends StatelessWidget {
   /// the handoff), the client states it from the basis it asked for.
   bool get _scenarioApplies => basis == 'expected';
 
+  /// Nothing is known to have happened on the first day of a week or a month, which can lie before
+  /// today: [named] says it of the whole of it, and [onItsDay] of a day.
+  String _whenOf(
+    Strings strings,
+    Formats formats,
+    String? first,
+    Map<String, String> named,
+    String onItsDay,
+  ) => strings(named[plan.grain] ?? onItsDay, {
+    'date': isolated(
+      plan.grain == 'month' ? formats.bucket(first, 'month') : formats.date(first ?? ''),
+    ),
+  });
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -300,7 +314,10 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           plan.minimumOn != null
-              ? strings('cashFlow.minimumOn', {'date': isolated(formats.date(plan.minimumOn!))})
+              ? _whenOf(strings, formats, plan.minimumOn, const {
+                  'week': 'cashFlow.minimumInWeek',
+                  'month': 'cashFlow.minimumInMonth',
+                }, 'cashFlow.minimumOn')
               : strings('cashFlow.throughTo', {'date': isolated(formats.date(plan.to ?? ''))}),
           style: small,
         ),
@@ -315,9 +332,10 @@ class _Body extends StatelessWidget {
           children: [
             StatusChip(
               plan.firstShortfall != null
-                  ? strings('cashFlow.shortfallOn', {
-                      'date': isolated(formats.date(plan.firstShortfall!)),
-                    })
+                  ? _whenOf(strings, formats, plan.firstShortfall, const {
+                      'week': 'cashFlow.shortfallInWeek',
+                      'month': 'cashFlow.shortfallInMonth',
+                    }, 'cashFlow.shortfallOn')
                   : strings('cashFlow.noShortfall'),
               tone: plan.hasShortfall
                   ? PremierColors.of(context).negative

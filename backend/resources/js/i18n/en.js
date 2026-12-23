@@ -12241,8 +12241,12 @@ export default {
         days: '{n} days',
         minimumLabel: 'Lowest cash balance in the horizon',
         minimumOn: 'Reached on {date}.',
+        minimumInWeek: 'Reached in the week from {date}.',
+        minimumInMonth: 'Reached in {date}.',
         throughTo: 'Through to {date}.',
         shortfallOn: 'First below zero on {date}',
+        shortfallInWeek: 'First below zero in the week from {date}',
+        shortfallInMonth: 'First below zero in {date}',
         noShortfall: 'Never below zero',
         moreWarnings: {
             one: '{n} more thing this balance cannot see',
