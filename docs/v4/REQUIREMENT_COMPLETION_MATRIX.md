@@ -42,8 +42,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 3 |
-| `partial` | 153 |
-| `implemented` | 304 |
+| `partial` | 148 |
+| `implemented` | 309 |
 | `tested` | 211 |
 | `verified` | 254 |
 | `externally blocked` | 10 |
@@ -53,11 +53,11 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | — | 25 | 39 | 40 | 31 | — | 135 |
 | M2 | — | 18 | 22 | 27 | 12 | 4 | 83 |
-| M3 | — | 28 | 35 | 25 | 19 | 1 | 108 |
+| M3 | — | 24 | 39 | 25 | 19 | 1 | 108 |
 | M4 | 1 | 20 | 22 | 39 | 34 | — | 116 |
 | M5 | — | 13 | 2 | 13 | 68 | — | 96 |
 | M6 | — | 21 | 8 | 49 | 14 | — | 92 |
-| M7 | — | 10 | 31 | 2 | 35 | 4 | 82 |
+| M7 | — | 9 | 32 | 2 | 35 | 4 | 82 |
 | M8 | — | 2 | 63 | 13 | 16 | — | 94 |
 | M9 | 2 | 10 | 21 | 1 | 25 | — | 59 |
 | M10 | — | 6 | 61 | 2 | — | 1 | 70 |
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**114** now `partial`, **298** now `implemented`, **211** now `tested`, **254** now `verified`, **4** now `externally blocked` — 881 of 935 sub-capabilities.
+**110** now `partial`, **303** now `implemented`, **211** now `tested`, **254** now `verified`, **4** now `externally blocked` — 882 of 935 sub-capabilities.
 
 ## Index
 
@@ -186,7 +186,7 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 | `partial` | `implemented` | `tested` |
 |---|---|---|
-| 3 | 10 | 6 |
+| 2 | 11 | 6 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -200,7 +200,7 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 | `R1.8` | M1 | `implemented` ⟵ | Give every legal entity a jurisdiction profile carrying country, sub-jurisdiction (state/emirate/free zone) and legal form (LLC, free-zone company, branch) as owner-confirmed local facts that the Odoo sync never overwrites, covering the eight named jurisdictions: US-WY, US-NJ, UAE incl. free zones, Kuwait, Oman, Saudi Arabia, Iraq and Syria. |
 | `R1.9` | M1 | `partial` ⟵ | Represent legal entities that have no Odoo connection — the two US LLCs, free-zone and planned future companies — as first-class scoped entities with the same fail-closed authorization as Odoo-linked ones, without inventing source IDs. |
 | `R1.10` | M2 | `tested` ⟵ | Make adding a further country or sub-jurisdiction a data operation: a new jurisdiction can be onboarded and its companies managed with no code change, no new class and no redeploy. |
-| `R1.11` | M3 | `partial` ⟵ | Cover the whole group and each company in it: one authorized query path returns legal, tax and regulatory obligation status for every company in scope, filterable by country, activity and legal form, with group (multi-company) reads requiring the explicit combine authorization. |
+| `R1.11` | M3 | `implemented` ⟵ | Cover the whole group and each company in it: one authorized query path returns legal, tax and regulatory obligation status for every company in scope, filterable by country, activity and legal form, with group (multi-company) reads requiring the explicit combine authorization. |
 | `R1.12` | M9 | `implemented` ⟵ | Keep Premier Dash's name, product purpose, stack and main navigation intact: V4 adds one module and removes nothing — no rename, no second backend, no duplicate user directory, AI gateway or document store, and no existing route or deep link broken. |
 | `R1.13` | M1 | `implemented` ⟵ | Keep the center from becoming an alternative accounting system: modelled statutory liability is stored as a separate, versioned legal artifact that never overwrites or re-derives posted Odoo tax and financial amounts, and the legal modules do not add a second money engine. |
 | `R1.14` | M1 | `implemented` ⟵ | Hold Odoo strictly read-only even where an approval exists: no legal module may write to Odoo by any path, and an accounting correction is emitted as a recommendation for an authorized human to perform in the source system. |
@@ -331,17 +331,15 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 *Notes.* Delivered by the owner §6 Dynamic Global Country Builder; this row is owner §1's acceptance test on it ('add other companies and countries without rebuilding the system'). Existing precedent for the shape: a company added in Odoo appears after the next discovery run with no code change (docblock of backend/app/Models/Company.php), and registries in this codebase are data in one array, not class hierarchies. Nothing jurisdictional exists yet: there is no jurisdiction, authority, rule-pack or effective-date table in any of the 80+ migrations.
 
-**`R1.11` — M3 · `partial`**
+**`R1.11` — M3 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A group-level Control Tower response and a per-company response from the same scoped service; a test asserting a reader without the combine permission is narrowed to one company rather than silently served a combined figure, and that country/activity/legal-form filters are applied server-side.
 
-*Evidence.* `GET legal/obligations` (app/Http/Controllers/Api/V1/Legal/LegalObligationController.php): one query for one company or all of them, narrowed by country with everything inside it, by activity and by legal form, on the server. The entities come from the scope of the model. Several companies at once cost `reports.view_combined` (app/Domain/Access/ScopeSelection.php).
+*Evidence.* Duties and companies are narrowed on the server by country with everything inside it, by activity and by legal form: `GET legal/obligations` (app/Http/Controllers/Api/V1/Legal/LegalObligationController.php), one query for one company or all of them; the overview of duties, `GET legal/status` and `GET legal/status/duties` (app/Http/Controllers/Api/V1/Legal/ObligationStatusController.php); and the companies themselves by country and legal form (app/Http/Controllers/Api/V1/Legal/LegalEntityController.php). Every list over several companies takes the form too (app/Http/Support/ListAcross.php). Both clients ask for it where the country is asked for: backend/resources/js/pages/legal/EntitiesPage.vue and backend/resources/js/pages/legal/StatusPage.vue; mobile/lib/ui/screens/legal/companies_screen.dart and mobile/lib/ui/screens/legal/status_screen.dart. The forms offered are those the reader's own companies are recorded with (app/Http/Controllers/Api/V1/Legal/LegalChoiceController.php), and no list of forms is built in to the filter. The choice is kept with the others in backend/resources/js/stores/filters.js and mobile/lib/state/legal_scope.dart, so it is there after a visit to a record. The entities come from the scope of the model; several companies at once cost `reports.view_combined` (app/Domain/Access/ScopeSelection.php). Asked once by hand over three invented companies as a reader of two: each list gave the company of that form, and a stranger's form was neither offered nor answered. No test holds the legal form on the server.
 
-*Tests.* `a_reader_sees_only_the_obligations_of_entities_they_reach`, `the_obligation_list_is_refused_without_legal_view`
-
-*Remaining.* [S1.9] Duties and companies cannot be narrowed by legal form (LLC, branch, free-zone company) on either client; both offer only place, activity and day.
+*Tests.* `a_reader_sees_only_the_obligations_of_entities_they_reach`, `the_obligation_list_is_refused_without_legal_view`, `a page asks for exactly what it says it is narrowed to`, `the handset narrows the same pages by the same things`
 
 *Notes.* The scope machinery to reuse exists and must not be re-derived: backend/app/Domain/Access/CompanyContext.php (request-scoped singleton, intersection of asked-for and granted, `$combined` set when more than one company is requested), ScopeSelection, and Permissions::REPORTS_VIEW_COMBINED ('reports.view_combined', line 207) with CombinedScopeNotPermitted (403). Nothing legal reads them yet. Spec §29 adds that a jurisdiction filter is never an authorization grant.
 
@@ -8287,9 +8285,9 @@ milestones.
 
 Owner §22 asks for one secure, intelligent legal document centre covering twelve named categories (commercial licences, incorporation records, tax certificates, contracts, bank documents, government correspondence, shareholder records, product certificates, financial statements, audit reports, regulatory approvals and legal opinions), with OCR and extraction of names, numbers, dates and document expiry dates, contract analysis that flags risky clauses, obligations, auto-renewal, penalties and termination, plus automatic classification, search, version management, permissions and access history. The owner's closing rule is that extracted data must be approved before it is used in sensitive legal decisions. Normative §22 adds the security envelope: immutable originals, hashes, byte-level file verification, malware quarantine, extraction versions with page citations and confidence, retention and legal holds, encryption with controlled keys, authenticated downloads or short-lived revocable scoped links, no public buckets, and a strict separation between public legal knowledge and company-private evidence indexes.
 
-| `partial` | `verified` | `externally blocked` |
-|---|---|---|
-| 5 | 17 | 2 |
+| `partial` | `implemented` | `verified` | `externally blocked` |
+|---|---|---|---|
+| 4 | 1 | 17 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -8306,7 +8304,7 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 | `R22.11` | M7 | `verified` ⟵ | Decide a document's type from a fileinfo byte-sniff against one central allowlist, never from the client's claimed content type, and refuse a type/extension mismatch by name with a bilingual reason. |
 | `R22.12` | M7 | `externally blocked` ⟵ | Quarantine a document that fails a malware scan: scan between the disk write and extraction, add a quarantined state to the document state vocabulary and an AttachmentRefused::quarantined() factory, and withhold the bytes, the text and the extraction of a quarantined document from every reader, export and AI tool. |
 | `R22.13` | M7 | `verified` ⟵ | Treat all document text as untrusted: defuse structural markers and injection attempts on ingest, and read it back to any model only inside the single quoted-material envelope, with detected attempts surfaced to the reader. |
-| `R22.14` | M7 | `partial` ⟵ | Make documents searchable by content and by metadata (classification, counterparty, identifier, dates) within the reader's live company scope, using the established pg_trgm plus GIN pattern, with results that never cross company scope. |
+| `R22.14` | M7 | `implemented` ⟵ | Make documents searchable by content and by metadata (classification, counterparty, identifier, dates) within the reader's live company scope, using the established pg_trgm plus GIN pattern, with results that never cross company scope. |
 | `R22.15` | M7 | `verified` ⟵ | Gate every document read on the legal document permission plus the reader's live company/entity scope, evaluated on each read, so that a revoked grant withholds the document from listings, old conversations, links, exports and any index — with the withheld payload built as an allowlist of fields that are safe to keep. |
 | `R22.16` | M7 | `verified` ⟵ | Record access history for every document event — view, download, share-link use, classification change, extraction approval, hold and retirement — as document.* actions through the existing AuditLogger, with the security-relevant ones registered in SECURITY_ACTIONS, and show that history on the document. |
 | `R22.17` | M7 | `verified` ⟵ | Give each document a retention policy and a legal-hold flag: a prune command deletes the bytes and keeps the row marked expired, and refuses to delete while a hold is set; discard() and the model's deleting hook also refuse under hold. |
@@ -8483,17 +8481,15 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 
 *Notes.* scan() only detects — nothing is removed on its account — so a V4 document screen that does not render the flags wastes the detection (ARCHITECTURE_AND_REUSE.md:119). ARCHITECTURE_AND_REUSE.md:483 warns that a second fence string would let a document forge the application's own voice.
 
-**`R22.14` — M7 · `partial`**
+**`R22.14` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* A migration adds the document text and metadata columns to the searched set following the existing trigram pattern; a legal search endpoint returns document hits with their classification; an isolation test proves company A's document never appears in company B's results.
 
-*Evidence.* app/Domain/Legal/Documents/DocumentSearch.php searches the title, the number, the confirmed and the read values and the words through trigram indexes, folding Arabic letters and digits, inside the reader's live scope. A hit says where it matched and never repeats the words. How many papers were not searched, because this reader may not see their words or because they have none, is said with the result. Seen on the running application by the owner and by the reader.
+*Evidence.* app/Domain/Legal/Documents/DocumentSearch.php searches the title, the number, the confirmed and the read values and the words through trigram indexes, folding Arabic letters and digits, inside the reader's live scope; app/Domain/Legal/Documents/Correspondence/CorrespondenceSearch.php does it for letters. Both search one company or every company the reader may open: a hit names its company, opens under it, says where it matched and never repeats the words. How many papers were not searched, because this reader may not see their words or because they have none, is said with the result in both cases (backend/resources/js/pages/legal/DocumentsPage.vue, backend/resources/js/pages/legal/CorrespondencePage.vue; mobile/lib/ui/screens/legal/searched_list.dart). Several companies cost `reports.view_combined`. The search inside one company was seen on the running application by the owner and by the reader; over several it was asked once by hand over invented records, and nobody has looked at the page yet.
 
-*Tests.* `a_word_inside_a_document_finds_it_and_the_answer_does_not_repeat_the_words`, `a_name_is_found_however_its_letters_and_digits_were_written`, `another_legal_persons_documents_are_not_there_at_all`, `a_reader_who_may_not_see_the_words_is_told_the_search_skipped_them`, `a_search_says_how_many_papers_have_no_words_to_look_through`
-
-*Remaining.* [S22.15] Papers and letters can be searched by their words only inside one company at a time.
+*Tests.* `a_word_inside_a_document_finds_it_and_the_answer_does_not_repeat_the_words`, `a_name_is_found_however_its_letters_and_digits_were_written`, `another_legal_persons_documents_are_not_there_at_all`, `a_reader_who_may_not_see_the_words_is_told_the_search_skipped_them`, `a_search_says_how_many_papers_have_no_words_to_look_through`, `a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other`, `without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone`
 
 *Notes.* The existing trigram migration backend/database/migrations/2026_12_17_010000_trigram_indexes_for_global_search.php:65-71 lists exactly sales_orders, invoices, partners, purchase_orders and products; ai_attachments is absent and its longText text column has no index of any kind (that migration indexes only [ai_conversation_id, id] and [user_id, created_at]). Search lives in backend/app/Domain/Business/GlobalSearch.php over those five mirror tables. The migration's own docblock states the 'nobody searches it, it gets no index' rule — follow it.
 
@@ -13130,7 +13126,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 1 | 10 | 12 | 2 |
+| 1 | 7 | 15 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -13139,9 +13135,9 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.3` | M3 | `tested` ⟵ | All internal module routes are children of one `/legal` parent record in the single existing `routes` array in router.js, each child declaring its own `meta.permission`, with no second `router.beforeEach` added. |
 | `R35.4` | M3 | `partial` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
 | `R35.5` | M9 | `partial` ⟵ | Every module of owner §§1–34 has one navigation entry inside the centre and one feature-parity entry in a published matrix, so that consolidation can be shown not to have dropped a capability. |
-| `R35.6` | M3 | `partial` | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
-| `R35.7` | M3 | `partial` ⟵ | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
-| `R35.8` | M3 | `partial` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
+| `R35.6` | M3 | `implemented` ⟵ | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
+| `R35.7` | M3 | `implemented` ⟵ | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
+| `R35.8` | M3 | `implemented` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
 | `R35.9` | M9 | `implemented` ⟵ | Return-navigation context is preserved across legal drilldowns: a detail view reached from the Control Tower, a list or another module offers a trail back to where the reader came from, carried in the URL so a reload keeps it. |
 | `R35.10` | M3 | `implemented` ⟵ | Requests in flight when the reader switches company, jurisdiction or period are cancelled or segregated, so a late answer for the previous scope can never paint into the new one. |
 | `R35.11` | M3 | `partial` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
@@ -13229,37 +13225,39 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* Only docs/v4/ARCHITECTURE_AND_REUSE.md exists under docs/v4/. LEGAL_NAVIGATION_AND_PARITY.md is one of the fifteen documents required by spec §34. docs/IMPLEMENTATION_TRACKER.md has no V4 section yet (grep for 'v4' returns nothing).
 
-**`R35.6` — M3 · `partial`**
+**`R35.6` — M3 · `implemented`**
+
+> Moved from `partial` (reconciliation).
 
 *Acceptance.* Every legal page renders `<PageHeader>` and the existing ScopePill appears on it; a source-scan test asserts no file under resources/js/pages/legal/ defines its own company dropdown or calls `defineStore` for scope; switching to two companies without `reports.view_combined` is refused.
 
-*Evidence.* backend/resources/js/pages/legal/ControlTowerPage.vue:42 imports useFilterStore from the one existing stores/filters.js and :58 passes filters.companies straight into api.controlTower(). There is no second selector component and no second scope store — backend/resources/js/stores/ holds only auth, filters, readerScoped, terminology and ui — and the store already persists and restores the company selection.
+*Evidence.* One chooser stands on every page of one company, on the web (backend/resources/js/components/legal/EntityPicker.vue) and on the phone (mobile/lib/ui/screens/legal/legal_page.dart). It offers all the companies the reader may open where the list behind it can be read over them, one company stays the default, and a page that reads one at a time says so in the chooser and, where all were asked for, names the company it shows. The choice is kept where the others are (backend/resources/js/stores/filters.js, mobile/lib/state/legal_scope.dart) and stands in the web's address as `?entity=all`. Thirteen lists answer over several companies: papers, letters, filings, risks, cases, agreements, registers, what is asked there, tax registrations, tax ledger, engagements, rooms and duties (app/Http/Support/ListAcross.php over app/Http/Support/NamedEntities.php, which asks for `reports.view_combined` again behind the door). Each line names its company and opens under it, each company keeps its own counts (backend/resources/js/components/legal/EachCompany.vue), and nothing is added up across companies or currencies. A stranger's number is refused in the words of a number nobody has. What works out figures (exposure, forecast, comparison with the books) stays one company at a time and says so. Asked once by hand over three invented companies as a reader of two; no test was run.
 
-*Remaining.* [S31.4] With all authorised companies chosen, documents, letters, filings, cases, risks, duties, tax registrations, tax ledger, compliance registers, agreements, engagements and rooms are still shown for one legal entity at a time, and the chooser of the legal entity has no 'all' on either client.
+*Tests.* `a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other`, `without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone`, `naming_several_entities_or_all_of_them_costs_the_permission_to_combine`, `a_group_view_reaches_nothing_its_reader_was_not_granted_one_by_one`, `what a reader narrowed the center to is kept in the one scope store`, `the late answer of the entity just left is dropped`
 
 *Notes.* What exists is the V3 selector, app-wide; what is missing is the legal pages that inherit it plus a guard against a legal-only duplicate. Trap: ScopePill renders nothing when `route.path` starts with `/admin`, and nothing for a reader granted one company. Persistence is sessionStorage (per tab), not the account.
 
-**`R35.7` — M3 · `partial`**
+**`R35.7` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* resources/js/stores/filters.test.mjs asserts jurisdiction/sub-jurisdiction/activity/as-of round-trip through sessionStorage, fall back when unrecognised, and appear in the emitted query; DateFilterSheet gains a `'jurisdiction'` section reachable from its existing `section` prop.
 
-*Evidence.* A country, a part of it, an activity and a day are four values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Handset: mobile/lib/state/legal_scope.dart holds the same three beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The tests are written in stores/filters.test.mjs, stores/legalPlaces.test.mjs, legal_view_test.dart and LegalViewTest.php and wait for the run at the end of V4.
+*Evidence.* A country, a part of it, an activity, a day and a legal form are values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (backend/resources/js/components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Phone: mobile/lib/state/legal_scope.dart holds the same beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The registers under Controls & registers and Digital & technology, and what is asked there, follow country and activity too (app/Http/Controllers/Api/V1/Legal/ComplianceRegisterController.php), and a register is narrowed by its states and its closed lists: backend/resources/js/components/legal/compliance/RegisterSection.vue, where they stand in the address, and mobile/lib/ui/screens/legal/compliance_register.dart. An entry that names no country or no activity is left out by such a choice and is said to be (backend/resources/js/components/legal/LeftOut.vue).
 
-*Remaining.* [S31.9] The registers under Controls & registers and Digital & technology, and what is asked there, cannot be narrowed by country or activity on either client, nor by the choices of a register (its kinds and states).
+*Tests.* `a_register_asked_for_a_country_answers_with_its_parts_too`, `a_place_holds_everything_inside_it_however_deep_and_nothing_beside_it`, `a country, an activity and a day are sent under the names the server narrows by`, `what was chosen is there when the page is opened again, and what is not a choice is dropped`, `a place taken off the register, or an activity off the list, stops being a choice`, `sends the parts a page follows, under the names the server narrows by`
 
 *Notes.* `grep -rn jurisdiction backend/resources/js` → zero; `as_of|asOf` matches only `freshness.data_as_of` and `plan.horizon.as_of`. Store state today is exactly {range, start, end, companies, currency, taxBasis, tax} (filters.js:190-206). Server side already has the registry to populate it: backend/app/Models/Jurisdiction.php and the migration 2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php. Spec §29: a jurisdiction filter is not an authorization grant.
 
-**`R35.8` — M3 · `partial`**
+**`R35.8` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* Each legal page declares `watch(() => filters.query, () => load(), { deep: true })` (or folds `filters.query` into a shared list composable), asserted by a source-scan test over resources/js/pages/legal/; a scope switch on a legal list issues a new request and the rendered scope naming changes.
 
-*Evidence.* Fifteen registers on the web and fourteen on the handset follow the place, and the activity or the day where their answer has one: the calendar, the inbox, cases, risks with their exposure and grid, documents, letters, filings, entities, the status report, activities, their coverage, presence abroad, products and tax registrations; treaties are seen from the chosen country. `useLegalView` and `useLegalList` ask again when a part changes and clear the old answer first; `LegalPage` on the handset builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ. That test and those of the pages are written and wait for the run at the end of V4.
+*Evidence.* Twenty-eight pages on each client follow the choice, the same by the same things: 22 the place, 7 the activity, 8 the day and 14 the legal form, among them the registers and what is asked there; treaties are seen from the chosen country. backend/resources/js/composables/useLegalScope.js and backend/resources/js/composables/useLegalList.js ask again when a part changes and clear the old answer first; mobile/lib/ui/screens/legal/legal_page.dart builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. The phone has its list of companies (mobile/lib/ui/screens/legal/companies_screen.dart): where each is registered, its number, whose books it has and how it stands, found by name, number, country and legal form. Whoever may not read several companies at once sees there those of the books chosen at the top, as on the web. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ; it now holds the list of companies on the phone too. Written and not run.
 
-*Remaining.* [S31.9] The registers under Controls & registers and Digital & technology, and what is asked there, cannot be narrowed by country or activity on either client, nor by the choices of a register (its kinds and states). [S31.13] The phone has no list of the companies.
+*Tests.* `a page asks for exactly what it says it is narrowed to`, `the handset narrows the same pages by the same things`, `a_register_asked_for_a_country_answers_with_its_parts_too`
 
 *Notes.* Do not copy the seven V3 record pages (InvoicesPage, OrdersPage, PaymentsPage, DeliveriesPage, ProductsPage, StockPage, PurchaseOrdersPage): they never read `useFilterStore`, so a company switch does not refetch them — App.vue keys `<router-view>` on `current.path`, so a query-only change does not remount. The reacting pattern to copy is pages/SalesPage.vue:98, FinancePage.vue:119, CustomersPage.vue:148.
 

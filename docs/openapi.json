@@ -20633,7 +20633,7 @@
         "/api/v1/legal/closing/periods/{period}": {
             "get": {
                 "operationId": "legalClosingPeriodsShow",
-                "summary": "One period's whole workspace: its span, its lifecycle state, and the readiness — what is holding the close, the declared checklist with what is outstanding, the register of data the accountant does not have, the reconciliation outcome, and the approval chain with whether each entry still binds the state the period is in now and whether it was taken back. steps says for preparing, reviewing and approving who did it, who could, and why this reader may not; next names the act the close is waiting for and who can do it; may lists what this reader can do. exceptions lists what the close was allowed to go without, who accepted it and until when, and versions every earlier approval of the period. A close is never reported ready while a blocking item is outstanding, and a reconciliation check that did not run is held as its own named reason rather than as an empty findings list: not checked is not clean. A check that needs what the business may not keep, such as bank statements, carries required false and holds nothing when it could not be made; what it finds holds the close like any other finding. held_by on a step of the checklist names an open finding about the same thing. There is no readiness score and no percentage — a close is not seventy per cent closed — and the counts the verdict rests on travel beside it instead. No state is named compliant, audited or filed, and the payload carries, in both languages, the sentence saying a readiness view is neither an audited financial statement nor a legally compliant filing.",
+                "summary": "One period's whole workspace: its span, its lifecycle state, and the readiness — what is holding the close, the declared checklist with what is outstanding, the register of data the accountant does not have, the reconciliation outcome, and the approval chain with whether each entry still binds the state the period is in now and whether it was taken back. steps says for preparing, reviewing and approving who did it, who could, and why this reader may not; next names the act the close is waiting for and who can do it; may lists what this reader can do. exceptions lists what the close was allowed to go without, who accepted it and until when, and versions every earlier approval of the period. A close is never reported ready while a blocking item is outstanding, and a reconciliation check that did not run is held as its own named reason rather than as an empty findings list: not checked is not clean. A check that needs what the business may not keep, such as bank statements, carries required false and holds nothing when it could not be made; what it finds holds the close like any other finding. held_by on a step of the checklist names an open finding about the same thing. Each entry of missing_data says who has it, whether this reader may answer it or take it back, and why not. adviser_requests lists what an adviser from outside asked for that this close waits for, each with its state and who has it here, and an open one holds the close; adviser_requests_to_tie lists the open ones that no closing waits for, for whoever may say that this one does. The title of one is withheld from a reader who may not see who is named in the legal centre. There is no readiness score and no percentage — a close is not seventy per cent closed — and the counts the verdict rests on travel beside it instead. No state is named compliant, audited or filed, and the payload carries, in both languages, the sentence saying a readiness view is neither an audited financial statement nor a legally compliant filing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20753,6 +20753,131 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/adviser-requests/{adviceRequest}": {
+            "put": {
+                "operationId": "legalClosingAdviserRequestsTie",
+                "summary": "Say that this close waits for something an adviser of the same business asked for. While it is unanswered it holds the close by name; the answer is given where the question was asked, under the engagement, and releases it, and so does the adviser taking it back or the end of the engagement. Refused for a question that is answered or that another closing waits for. Doing it is work on the period. Costs legal.prepare_closing.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "adviceRequest",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.prepare_closing"
+                ],
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "legalClosingAdviserRequestsUntie",
+                "summary": "Say that this close does not wait for it after all. Only for one the business tied: where the adviser named the closing themselves the answer is named_by_the_adviser, and it is answered, or two approvers let the close go on without it. Costs legal.prepare_closing.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "adviceRequest",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.prepare_closing"
+                ],
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/closing/periods/{period}/approval": {
@@ -21383,7 +21508,7 @@
         "/api/v1/legal/closing/periods/{period}/history": {
             "get": {
                 "operationId": "legalClosingPeriodsHistory",
-                "summary": "Everything done to one close, newest first: who opened it, prepared it, sent it on, reviewed, approved, took back, accepted an exception or opened it again, with the time, the version of the close it belongs to and the reason where one was given. Read from the audit trail. meta.more says that there are older entries than are listed. Something the ledger checks found is named only to a reader who may see financial figures.",
+                "summary": "Everything done to one close, newest first: who opened it, prepared it, sent it on, reviewed, approved, took back, accepted an exception or opened it again, and what an adviser asked for that it waited for, with the time, the version of the close it belongs to and the reason where one was given. Read from the audit trail. meta.more says that there are older entries than are listed. Something the ledger checks found is named only to a reader who may see financial figures.",
                 "tags": [
                     "Analytics"
                 ],
@@ -35957,7 +36082,7 @@
         "/api/v1/legal/entities/{entity}/engagements/{engagement}/requests/{adviceRequest}/answer": {
             "post": {
                 "operationId": "legalEntitiesEngagementsRequestsAnswer",
-                "summary": "Answer what the adviser asked for, in words or with a paper from the register. Handing over a paper takes being allowed the file. The adviser closes the request when it is enough. Needs a recent re-authentication.",
+                "summary": "Answer what the adviser asked for, in words or with a paper from the register. Handing over a paper takes being allowed the file. The adviser closes the request when it is enough. Where a closing waits for it, whoever answers has worked on that period, so its reviewer and its approver are refused. Needs a recent re-authentication.",
                 "tags": [
                     "Analytics"
                 ],
@@ -58702,7 +58827,7 @@
         "/api/v1/legal/portal/entities/{entity}": {
             "get": {
                 "operationId": "legalPortalShow",
-                "summary": "Where an adviser starts for one entity: what they are engaged for and until when, the permissions the engagement gives, what waits for an answer from them, what they are waiting for, whom they can ask, and the standing a signature given today would rest on. It answers only the adviser themselves, and only while the engagement stands.",
+                "summary": "Where an adviser starts for one entity: what they are engaged for and until when, the permissions the engagement gives, what waits for an answer from them, what they are waiting for, whom they can ask, and the standing a signature given today would rest on. closings lists the periods being closed now that a question can be for, where the engagement opens the accounts, and is empty where it does not. It answers only the adviser themselves, and only while the engagement stands.",
                 "tags": [
                     "Analytics"
                 ],
@@ -59254,7 +59379,7 @@
             },
             "post": {
                 "operationId": "legalPortalRequestsStore",
-                "summary": "Ask the business for something: a task to be done or data that is missing, of one of the people `portal.show` lists. It becomes a task of theirs. Asking for the same thing again while it is open answers with the one that is there.",
+                "summary": "Ask the business for something: a task to be done or data that is missing, of one of the people `portal.show` lists. It becomes a task of theirs. closing_period_id says which closing it is for, out of the ones `portal.show` lists; that closing is then not approved before the answer is there. Asking for the same thing again while it is open answers with the one that is there.",
                 "tags": [
                     "Analytics"
                 ],

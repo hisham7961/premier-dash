@@ -240,9 +240,10 @@ final class ReportRunner
             $built = $build((string) ($meta['locale'] ?? 'en'));
 
             // A computed report asks for its figures when its first row is read, and only then is it
-            // known what is left out of the file. The sentence that says so stands above the rows.
-            if (($built['rows'] ?? null) instanceof Generator) {
-                $built['rows']->valid();
+            // known what is left out of the file. The sentence that says so stands above the rows. One
+            // that has nothing to give is over with that question, and cannot be gone through again.
+            if (($built['rows'] ?? null) instanceof Generator && ! $built['rows']->valid()) {
+                $built['rows'] = (static fn (): Generator => yield from [])();
             }
 
             // The sentences the report declares about itself travel with the file, so a

@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 16122,
-    "web_count": 14180,
-    "handset_count": 11966,
+    "count": 16124,
+    "web_count": 14182,
+    "handset_count": 11998,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -367,6 +367,8 @@
         "admin.audit.actions.legal.change_recommendation.accepted",
         "admin.audit.actions.legal.change_recommendation.proposed",
         "admin.audit.actions.legal.change_recommendation.rejected",
+        "admin.audit.actions.legal.closing_adviser_request_tied",
+        "admin.audit.actions.legal.closing_adviser_request_untied",
         "admin.audit.actions.legal.closing_approval_lapsed",
         "admin.audit.actions.legal.closing_approval_refused",
         "admin.audit.actions.legal.closing_approval_taken_back",

@@ -98,14 +98,15 @@
   "landed": "reconciliation"
  },
  "R1.11": {
-  "state": "partial",
-  "evidence": "`GET legal/obligations` (app/Http/Controllers/Api/V1/Legal/LegalObligationController.php): one query for one company or all of them, narrowed by country with everything inside it, by activity and by legal form, on the server. The entities come from the scope of the model. Several companies at once cost `reports.view_combined` (app/Domain/Access/ScopeSelection.php).",
+  "state": "implemented",
+  "evidence": "Duties and companies are narrowed on the server by country with everything inside it, by activity and by legal form: `GET legal/obligations` (app/Http/Controllers/Api/V1/Legal/LegalObligationController.php), one query for one company or all of them; the overview of duties, `GET legal/status` and `GET legal/status/duties` (app/Http/Controllers/Api/V1/Legal/ObligationStatusController.php); and the companies themselves by country and legal form (app/Http/Controllers/Api/V1/Legal/LegalEntityController.php). Every list over several companies takes the form too (app/Http/Support/ListAcross.php). Both clients ask for it where the country is asked for: backend/resources/js/pages/legal/EntitiesPage.vue and backend/resources/js/pages/legal/StatusPage.vue; mobile/lib/ui/screens/legal/companies_screen.dart and mobile/lib/ui/screens/legal/status_screen.dart. The forms offered are those the reader's own companies are recorded with (app/Http/Controllers/Api/V1/Legal/LegalChoiceController.php), and no list of forms is built in to the filter. The choice is kept with the others in backend/resources/js/stores/filters.js and mobile/lib/state/legal_scope.dart, so it is there after a visit to a record. The entities come from the scope of the model; several companies at once cost `reports.view_combined` (app/Domain/Access/ScopeSelection.php). Asked once by hand over three invented companies as a reader of two: each list gave the company of that form, and a stranger's form was neither offered nor answered. No test holds the legal form on the server.",
   "tests": [
    "a_reader_sees_only_the_obligations_of_entities_they_reach",
-   "the_obligation_list_is_refused_without_legal_view"
+   "the_obligation_list_is_refused_without_legal_view",
+   "a page asks for exactly what it says it is narrowed to",
+   "the handset narrows the same pages by the same things"
   ],
-  "landed": "M10",
-  "remaining": "[S1.9] Duties and companies cannot be narrowed by legal form (LLC, branch, free-zone company) on either client; both offer only place, activity and day."
+  "landed": "M10"
  },
  "R1.12": {
   "state": "implemented",
@@ -5858,17 +5859,18 @@
   ]
  },
  "R22.14": {
-  "state": "partial",
+  "state": "implemented",
   "landed": "M7",
-  "evidence": "app/Domain/Legal/Documents/DocumentSearch.php searches the title, the number, the confirmed and the read values and the words through trigram indexes, folding Arabic letters and digits, inside the reader's live scope. A hit says where it matched and never repeats the words. How many papers were not searched, because this reader may not see their words or because they have none, is said with the result. Seen on the running application by the owner and by the reader.",
+  "evidence": "app/Domain/Legal/Documents/DocumentSearch.php searches the title, the number, the confirmed and the read values and the words through trigram indexes, folding Arabic letters and digits, inside the reader's live scope; app/Domain/Legal/Documents/Correspondence/CorrespondenceSearch.php does it for letters. Both search one company or every company the reader may open: a hit names its company, opens under it, says where it matched and never repeats the words. How many papers were not searched, because this reader may not see their words or because they have none, is said with the result in both cases (backend/resources/js/pages/legal/DocumentsPage.vue, backend/resources/js/pages/legal/CorrespondencePage.vue; mobile/lib/ui/screens/legal/searched_list.dart). Several companies cost `reports.view_combined`. The search inside one company was seen on the running application by the owner and by the reader; over several it was asked once by hand over invented records, and nobody has looked at the page yet.",
   "tests": [
    "a_word_inside_a_document_finds_it_and_the_answer_does_not_repeat_the_words",
    "a_name_is_found_however_its_letters_and_digits_were_written",
    "another_legal_persons_documents_are_not_there_at_all",
    "a_reader_who_may_not_see_the_words_is_told_the_search_skipped_them",
-   "a_search_says_how_many_papers_have_no_words_to_look_through"
-  ],
-  "remaining": "[S22.15] Papers and letters can be searched by their words only inside one company at a time."
+   "a_search_says_how_many_papers_have_no_words_to_look_through",
+   "a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other",
+   "without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone"
+  ]
  },
  "R22.15": {
   "state": "verified",
@@ -9284,22 +9286,40 @@
   "landed": "M9"
  },
  "R35.6": {
-  "state": "partial",
-  "evidence": "backend/resources/js/pages/legal/ControlTowerPage.vue:42 imports useFilterStore from the one existing stores/filters.js and :58 passes filters.companies straight into api.controlTower(). There is no second selector component and no second scope store — backend/resources/js/stores/ holds only auth, filters, readerScoped, terminology and ui — and the store already persists and restores the company selection.",
-  "remaining": "[S31.4] With all authorised companies chosen, documents, letters, filings, cases, risks, duties, tax registrations, tax ledger, compliance registers, agreements, engagements and rooms are still shown for one legal entity at a time, and the chooser of the legal entity has no 'all' on either client.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "landed": "reconciliation",
+  "evidence": "One chooser stands on every page of one company, on the web (backend/resources/js/components/legal/EntityPicker.vue) and on the phone (mobile/lib/ui/screens/legal/legal_page.dart). It offers all the companies the reader may open where the list behind it can be read over them, one company stays the default, and a page that reads one at a time says so in the chooser and, where all were asked for, names the company it shows. The choice is kept where the others are (backend/resources/js/stores/filters.js, mobile/lib/state/legal_scope.dart) and stands in the web's address as `?entity=all`. Thirteen lists answer over several companies: papers, letters, filings, risks, cases, agreements, registers, what is asked there, tax registrations, tax ledger, engagements, rooms and duties (app/Http/Support/ListAcross.php over app/Http/Support/NamedEntities.php, which asks for `reports.view_combined` again behind the door). Each line names its company and opens under it, each company keeps its own counts (backend/resources/js/components/legal/EachCompany.vue), and nothing is added up across companies or currencies. A stranger's number is refused in the words of a number nobody has. What works out figures (exposure, forecast, comparison with the books) stays one company at a time and says so. Asked once by hand over three invented companies as a reader of two; no test was run.",
+  "tests": [
+   "a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other",
+   "without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone",
+   "naming_several_entities_or_all_of_them_costs_the_permission_to_combine",
+   "a_group_view_reaches_nothing_its_reader_was_not_granted_one_by_one",
+   "what a reader narrowed the center to is kept in the one scope store",
+   "the late answer of the entity just left is dropped"
+  ]
  },
  "R35.7": {
-  "state": "partial",
+  "state": "implemented",
   "landed": "M9",
-  "evidence": "A country, a part of it, an activity and a day are four values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Handset: mobile/lib/state/legal_scope.dart holds the same three beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The tests are written in stores/filters.test.mjs, stores/legalPlaces.test.mjs, legal_view_test.dart and LegalViewTest.php and wait for the run at the end of V4.",
-  "remaining": "[S31.9] The registers under Controls & registers and Digital & technology, and what is asked there, cannot be narrowed by country or activity on either client, nor by the choices of a register (its kinds and states)."
+  "evidence": "A country, a part of it, an activity, a day and a legal form are values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (backend/resources/js/components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Phone: mobile/lib/state/legal_scope.dart holds the same beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The registers under Controls & registers and Digital & technology, and what is asked there, follow country and activity too (app/Http/Controllers/Api/V1/Legal/ComplianceRegisterController.php), and a register is narrowed by its states and its closed lists: backend/resources/js/components/legal/compliance/RegisterSection.vue, where they stand in the address, and mobile/lib/ui/screens/legal/compliance_register.dart. An entry that names no country or no activity is left out by such a choice and is said to be (backend/resources/js/components/legal/LeftOut.vue).",
+  "tests": [
+   "a_register_asked_for_a_country_answers_with_its_parts_too",
+   "a_place_holds_everything_inside_it_however_deep_and_nothing_beside_it",
+   "a country, an activity and a day are sent under the names the server narrows by",
+   "what was chosen is there when the page is opened again, and what is not a choice is dropped",
+   "a place taken off the register, or an activity off the list, stops being a choice",
+   "sends the parts a page follows, under the names the server narrows by"
+  ]
  },
  "R35.8": {
-  "state": "partial",
+  "state": "implemented",
   "landed": "M9",
-  "evidence": "Fifteen registers on the web and fourteen on the handset follow the place, and the activity or the day where their answer has one: the calendar, the inbox, cases, risks with their exposure and grid, documents, letters, filings, entities, the status report, activities, their coverage, presence abroad, products and tax registrations; treaties are seen from the chosen country. `useLegalView` and `useLegalList` ask again when a part changes and clear the old answer first; `LegalPage` on the handset builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ. That test and those of the pages are written and wait for the run at the end of V4.",
-  "remaining": "[S31.9] The registers under Controls & registers and Digital & technology, and what is asked there, cannot be narrowed by country or activity on either client, nor by the choices of a register (its kinds and states). [S31.13] The phone has no list of the companies."
+  "evidence": "Twenty-eight pages on each client follow the choice, the same by the same things: 22 the place, 7 the activity, 8 the day and 14 the legal form, among them the registers and what is asked there; treaties are seen from the chosen country. backend/resources/js/composables/useLegalScope.js and backend/resources/js/composables/useLegalList.js ask again when a part changes and clear the old answer first; mobile/lib/ui/screens/legal/legal_page.dart builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. The phone has its list of companies (mobile/lib/ui/screens/legal/companies_screen.dart): where each is registered, its number, whose books it has and how it stands, found by name, number, country and legal form. Whoever may not read several companies at once sees there those of the books chosen at the top, as on the web. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ; it now holds the list of companies on the phone too. Written and not run.",
+  "tests": [
+   "a page asks for exactly what it says it is narrowed to",
+   "the handset narrows the same pages by the same things",
+   "a_register_asked_for_a_country_answers_with_its_parts_too"
+  ]
  },
  "R35.9": {
   "state": "implemented",

@@ -168,11 +168,6 @@ then the old containers may already have been replaced. That is why section 2 ru
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
   qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
   say so.
-- **Duties of periods that are over.** Where rules are in force, each company is looked back at once, over
-  24 months unless `LEGAL_LOOK_BACK_MONTHS` says another number. What the law of then asked for and nobody
-  recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was
-  missed. The people of a company are told once, not once for each duty. It begins with the first
-  evaluation after the upgrade.
 - **Rules that were in force before.** From this release on a rule goes in force only on texts that
   somebody compared with the official original. A rule that is in force already stays in force and goes on
   deciding. Each text it rests on that nobody compared is listed under Legal, Official sources, and the
@@ -186,6 +181,11 @@ then the old containers may already have been replaced. That is why section 2 ru
   administers the assistant marks it under Administration, AI Core, with what one search costs. Until then
   the page of a place says that this is missing. Pages that are found are proposals: a person makes a
   source of one, and its host is allowed in `LEGAL_FETCH_ALLOWED_HOSTS` before it is read.
+- **Duties of periods that are over.** Where rules are in force, each company is looked back at once, over
+  24 months unless `LEGAL_LOOK_BACK_MONTHS` says another number. What the law of then asked for and nobody
+  recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was
+  missed. The people of a company are told once, not once for each duty. It begins with the first
+  evaluation after the upgrade.
 - **Bank statements and attached files.** Two checks of the financial audit read them from Odoo, which
   no earlier release did. Whoever administers Odoo decides whether the user that reads may read them;
   [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right

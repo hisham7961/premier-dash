@@ -320,7 +320,8 @@
     "grep legal_form over backend/resources/js and mobile/lib: nothing"
    ],
    "where": "backend/resources/js/components/legal/ViewChoices.vue, the legal_view.dart of the phone, and LegalChoiceController on the server",
-   "state": "open"
+   "state": "closed",
+   "how": "The legal form is a filter beside country, activity and day: on the list of companies and the overview of duties of both clients, and on every list over several companies. The forms offered are those the reader's own companies are recorded with; none is built in. It is kept in backend/resources/js/stores/filters.js and mobile/lib/state/legal_scope.dart, so it is there after a visit to a record. On a page of one company it is not offered."
   },
   "S1.10": {
    "piece": "center",
@@ -1832,7 +1833,8 @@
     "PapersRepository on the phone builds every address from /legal/entities/{id}"
    ],
    "where": "backend/resources/js/pages/legal/DocumentsPage.vue and CorrespondencePage.vue; mobile/lib/ui/screens/legal/documents_screen.dart and correspondence_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Papers and letters are searched by their words over all the companies a reader may open, on their own pages: `GET legal/documents` and `GET legal/correspondence` with `entities=all` (backend/app/Domain/Legal/Documents/DocumentSearch.php and Correspondence/CorrespondenceSearch.php beside it). A hit names its company and opens under it, and how many papers the search skipped is said there too. Asked once by hand over invented records; not seen on a running page."
   },
   "S22.16": {
    "piece": "engines",
@@ -1982,7 +1984,8 @@
     "backend/resources/js/pages/legal/GroupComparisonPage.vue and compliance/panels/ReportsPanel.vue: the two places that take several"
    ],
    "where": "backend/resources/js/composables/useLegalList.js, backend/resources/js/components/legal/EntityPicker.vue, mobile/lib/ui/screens/legal/legal_page.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The chooser offers all the companies a reader may open for papers, letters, filings, cases, risks, duties, tax registrations, the tax ledger, registers and what is asked there, agreements, engagements and rooms, on both clients (backend/resources/js/components/legal/EntityPicker.vue, mobile/lib/ui/screens/legal/legal_page.dart). backend/app/Http/Support/ListAcross.php reads them through backend/app/Http/Support/NamedEntities.php for `reports.view_combined`; each line names its company and opens under it, nothing is added up, and a page that reads one at a time says so. backend/tests/Feature/Legal/LegalEntityIsolationTest.php asks all 13 lists as a reader of two companies out of three and as one without the permission; written, not run."
   },
   "S31.5": {
    "piece": "own",
@@ -2088,7 +2091,8 @@
     "grep 'filter[' over both clients: nothing; no compliance screen among the phone's follows"
    ],
    "where": "backend/resources/js/components/legal/compliance/RegisterSection.vue, backend/resources/js/pages/legal/ComplianceModulePage.vue and ComplianceWorkspacePage.vue; mobile/lib/ui/screens/legal/compliance_area_screen.dart, compliance_lists.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The registers and what is asked there follow the chosen country and activity on both clients, and a register is narrowed by its states and up to three of its closed lists that describe no person: backend/app/Http/Controllers/Api/V1/Legal/ComplianceRegisterController.php, backend/resources/js/components/legal/compliance/RegisterSection.vue (kept in the address), mobile/lib/ui/screens/legal/compliance_register.dart. Entries that name no country or activity are left out by such a choice and said to be."
   },
   "S31.10": {
    "piece": "work",
@@ -2168,7 +2172,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md: not among the exceptions"
    ],
    "where": "mobile/lib/ui/screens/legal/entities_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/legal/companies_screen.dart lists the companies with where each is registered, its number, whose books it has and how it stands, found by name, number, country and legal form. It opens from the page of the chosen company where there is more than one, and stands in its place where all companies are chosen. Not seen on a phone."
   },
   "S31.14": {
    "piece": "taxes",
