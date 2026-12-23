@@ -259,8 +259,8 @@ trait SeedsTheLegalCorpus
     }
 
     /**
-     * An assessment of 120.000 a second person agreed to, 45.000 of it paid, and the register turned off
-     * afterwards.
+     * An assessment of 120.000 a second person agreed to, 45.000 of it paid with a receipt on file, and the
+     * register turned off afterwards.
      */
     private function theLiabilityWhoseRegisterIsOff(LegalEntity $entity, Jurisdiction $xa): void
     {
@@ -282,9 +282,11 @@ trait SeedsTheLegalCorpus
         [, $problems] = app(ApprovalGate::class)->approve((int) $asked->id, $second, (string) $asked->payload_digest, null, 'Invented adviser');
         $this->assertNoProblems($problems, 'approval of the assessment');
 
+        // A payment without one is kept and shown, and lowers nothing.
+        [$receipt] = $this->aPaper(LegalEvaluationCases::RECEIPT, 'law_resting', 'government_correspondence', LegalEvaluationCases::WORDS_OF_THE_RECEIPT);
         $this->inTheLegalCorpusAs($by, 'law_resting');
         [, $problems] = app(TaxSettlements::class)->recordPayment($entity, $about + [
-            'amount' => '45.000', 'paid_on' => '2026-09-10', 'reference' => 'XA-PAID-1',
+            'amount' => '45.000', 'paid_on' => '2026-09-10', 'reference' => 'XA-PAID-1', 'document_id' => (int) $receipt->id,
         ], $by);
         $this->assertNoProblems($problems, 'payment');
 

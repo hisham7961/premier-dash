@@ -72,11 +72,11 @@ On a given day each of them stands at one of these words. Only the first is law 
 | Word | What it says |
 |---|---|
 | In force (ساري) | An approved version speaks on that day, and the pages answer from it. |
-| Approved, starts later (معتمد ويبدأ لاحقًا) | A version is approved and applies from a day still to come. Until then nothing is answered from it. |
+| Approved, starts later (معتمد ويبدأ لاحقاً) | A version is approved and applies from a day still to come. Until then nothing is answered from it. |
 | Waits to be approved (بانتظار الاعتماد) | A version was checked against its text, and somebody who may approve rules has not decided yet. |
 | Being written (قيد الكتابة) | Somebody is writing it. |
 | Being looked into (قيد البحث) | Somebody is looking for the text. |
-| No longer in force (لم يعد ساريًا) | The last version was withdrawn or came to its end and nothing took its place. The one before it is not brought back. |
+| No longer in force (لم يعد سارياً) | The last version was withdrawn or came to its end and nothing took its place. The one before it is not brought back. |
 | Looked for and not available (جرى البحث عنه ولم يتوفر) | Somebody looked, and the text could not be obtained. |
 | Cannot be held here (لا يمكن حفظه هنا) | Somebody looked, and the law is written in a way no kind of rule in section 3 can hold. |
 | Nothing on record (لا شيء مسجَّل) | Nobody has looked. It does not say that nothing is required. |

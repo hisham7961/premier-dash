@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Sync;
 
+use App\Domain\Odoo\Fixtures\DemoDatasetGenerator;
+use App\Domain\Odoo\Support\FixtureStore;
 use App\Jobs\RunOdooSyncCycle;
 use App\Models\OdooConnection;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -29,6 +32,17 @@ use Tests\TestCase;
 final class MultiConnectionScheduleTest extends TestCase
 {
     use RefreshDatabase;
+
+    private ?string $demonstration = null;
+
+    protected function tearDown(): void
+    {
+        if ($this->demonstration !== null) {
+            File::deleteDirectory($this->demonstration);
+        }
+
+        parent::tearDown();
+    }
 
     #[Test]
     public function a_cycle_is_queued_for_every_connected_account(): void
@@ -103,6 +117,7 @@ final class MultiConnectionScheduleTest extends TestCase
     #[Test]
     public function one_connection_is_answer_enough_on_its_own(): void
     {
+        $this->theDemonstrationHasData();
         [$only] = $this->seedCompanies();
 
         // A single-connection install must read exactly as it did before: no --connection,
@@ -120,6 +135,7 @@ final class MultiConnectionScheduleTest extends TestCase
     #[Test]
     public function a_named_account_is_the_one_worked_on(): void
     {
+        $this->theDemonstrationHasData();
         [, , , $beta] = $this->seedTwoConnections();
 
         $this->artisan('odoo:test-connection', ['--connection' => $beta->name])
@@ -130,6 +146,7 @@ final class MultiConnectionScheduleTest extends TestCase
     #[Test]
     public function a_disabled_account_can_still_be_named_and_says_so(): void
     {
+        $this->theDemonstrationHasData();
         [, , , $beta] = $this->seedTwoConnections();
         $beta->forceFill(['is_active' => false])->save();
 
@@ -218,6 +235,7 @@ final class MultiConnectionScheduleTest extends TestCase
     #[Test]
     public function all_works_through_every_active_account(): void
     {
+        $this->theDemonstrationHasData();
         [$alpha, , , $beta] = $this->seedTwoConnections();
 
         $this->artisan('odoo:test-connection', ['--all' => true])
@@ -228,5 +246,14 @@ final class MultiConnectionScheduleTest extends TestCase
         // Neither has been asked anything but demonstration data.
         self::assertSame('unknown', $alpha->fresh()->health_state);
         self::assertSame('unknown', $beta->fresh()->health_state);
+    }
+
+    /** Of its own: what somebody once had made under storage/ is there on one machine and not on the next. */
+    private function theDemonstrationHasData(): void
+    {
+        $this->demonstration = storage_path('framework/testing/accounts-'.uniqid());
+        $store = new FixtureStore($this->demonstration);
+        (new DemoDatasetGenerator($store, months: 1))->generate();
+        $this->app->instance(FixtureStore::class, $store);
     }
 }

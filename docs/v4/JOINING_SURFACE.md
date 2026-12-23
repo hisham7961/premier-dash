@@ -68,6 +68,7 @@ An interface stands in the module that asks. The class that answers is bound in 
 | | `ProductsInDemand` | `DemandOfProducts` | How much a business depends on a product |
 | | `ProductCaseNews` | `ProductCaseNotices` | Who is told of harm or a recall |
 | | `SanctionsNews` | `SanctionsNotices` | What follows from a confirmed match |
+| Work | `OpenChecks` | `ChecksOpenToAReader` | Which checks of the books somebody may read the findings of |
 | Advisers, officer, guardrails | `OpensReports` | `AskableRecords` | Whether an engagement opens a whole report |
 | | `ReviewsTogether` | `ExecutiveReview` | The review of the executives |
 | | `ReadsFindings` | `FindingReader` | What a guardrail knows. A port so that its outage can be rehearsed |

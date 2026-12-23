@@ -660,7 +660,7 @@ waits in the two is done by nobody there. After A it is done when this release c
 ## 8. What was tried, and what could not be
 
 On 23 December 2026, PostgreSQL 16.16, Redis 7, PHP 8.3.6, on one development machine that others used at
-the same time. Invented records throughout. The new release was the branch at `f28e685b` in the lines with
+the same time. Invented records throughout. The new release was the branch at `faae76c2` in the lines with
 a star and at `60612108` in the others, unless a line names another commit.
 
 | Rehearsal | What came of it |
@@ -668,8 +668,8 @@ a star and at `60612108` in the others, unless a line names another commit.
 | `main` at `d61d8c7` set up, filled by its own demo year and with invented records in 127 of its 128 tables: 44,000 records | the starting point |
 | Its own `scripts/backup.sh` | Three files, no stored files. That is why section 1 uses the new ones |
 | The new `backup.sh` and `restore.sh` from a second checkout | 1.8 seconds, five files. Drill 3.8 seconds: 129 tables and 32 stored files verified |
-| \* `premier:upgrade --dry-run` | 0.6 seconds. Every record the same afterwards |
-| \* `premier:upgrade` | Answered 0 after 5 seconds. 208 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, the description of one permission, and the day on which Odoo was last asked for eight kinds of record, which it is asked for again at the next synchronisation. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
+| \* `premier:upgrade --dry-run` | 0.3 seconds. Every record the same afterwards |
+| \* `premier:upgrade` | Answered 0 after 6 seconds. 208 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, the description of one permission, and the day on which Odoo was last asked for eight kinds of record, which it is asked for again at the next synchronisation. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
 | \* `premier:upgrade` again | Less than a second, nothing to do |
 | The same as a database user that owns the database and is no superuser | Answered 0. It installs both extensions itself. Going back answered 0 as well. At `ba6e1881` |
 | The new workers, schedule, health and audit check | As section 4 says |
@@ -677,9 +677,9 @@ a star and at `60612108` in the others, unless a line names another commit.
 | **The whole way in containers**, on a machine of GitHub's that was made for it, with nginx in front and a certificate it had made itself: the old release built and started from its own checkout, 426 records in its 128 tables, then sections 1, 2 and 4, and all three ways of section 7. At `63dd0cfc`, by [`tools/upgrade/containers.sh`](../../tools/upgrade/containers.sh) | Every step answered 0. `premier:upgrade` took 3 seconds for 208 migrations, the backup 2, the drill 2, the way back with the schema 3, the backup over the live database 4. After each step every record was there as it was, apart from what the lines above name. After every start the release that ran answered from outside, and knew the owner by the sign-in from before |
 | The new release alone in its containers, built from nothing: sign-in through nginx, a backup and its way back into the same containers, the upgrade run again. At `3fc21e99`, by [`scripts/tests/deployment.test.sh`](../../scripts/tests/deployment.test.sh) | 15 of 15 checks. The images were searched for known weaknesses as well |
 | `migrate:rollback` with the old code in place | Answered 0, said "Migration not found" 174 times and did nothing |
-| \* `migrate:rollback --batch=2` with those records in place | Answered 0 after 4 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
-| \* Forward again over what had stayed | Answered 0 after 5 seconds |
-| \* Back and forward over five more databases, each filled with other invented records | Answered 0 each time. Before that three migrations stopped half way. They were mended |
+| \* `migrate:rollback --batch=2` with those records in place | Answered 0 after 2 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
+| \* Forward again over what had stayed | Answered 0 after 6 seconds |
+| Back and forward over five more databases, each filled with other invented records. At `f28e685b` | Answered 0 each time. Before that three migrations stopped half way. They were mended |
 | A backup of the new release with its own scripts, and the drill | 3 seconds. Drill 7 to 12 seconds: 332 tables and 32 stored files verified |
 | The backup of before over the live database, with the old release after it | 7 seconds. All 129 tables and 44,459 rows the same as before the upgrade |
 | Section 1.5 from its first line to its last, with a backup of `main` | Restored in 4 seconds. The rehearsal ended with 0 after a minute and a half |

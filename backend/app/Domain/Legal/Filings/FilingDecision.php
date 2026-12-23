@@ -7,7 +7,6 @@ namespace App\Domain\Legal\Filings;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\NamesWhoPrepared;
-use App\Domain\Reporting\Definition\ReportPackages;
 use App\Models\Approval;
 use App\Models\LegalFiling;
 use App\Models\User;
@@ -54,7 +53,7 @@ final class FilingDecision implements DecisionRule, NamesWhoPrepared
         }
 
         // Nobody answers for figures they are not shown. Sending it back takes none of them.
-        if (! ReportPackages::mayBeRead(ReportPackages::FILING, $by, $this->figures->reportsBehind(FilingContents::figuresNamed($filing)))) {
+        if (! $this->figures->mayReadAFiling($by, FilingContents::figuresNamed($filing))) {
             return ['figures_not_shown_to_you'];
         }
 

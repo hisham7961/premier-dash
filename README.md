@@ -1,14 +1,15 @@
 # Premier Dashboard
 
-A private executive management platform for monitoring the owner's companies through one
-dashboard, powered by a **strictly read-only** integration with Odoo 19 Enterprise.
+A private executive management platform for the owner's companies: sales, finance, stock and customers
+in one dashboard, and one Legal & Compliance Center beside them. It reads Odoo and is **strictly
+read-only** there.
 
 | Surface | Stack |
 |---|---|
 | Executive web dashboard + admin panel | Laravel 13 · Vue 3 · Vite · Tailwind 4 · ECharts |
 | iOS & Android app | Flutter 3.50 · http · fl_chart |
 | Backend & API | Laravel 13 · PHP 8.3 · PostgreSQL 16 · Redis · Horizon · Sanctum |
-| Integration | Odoo 19 **JSON-2** External API (read-only allowlist) |
+| Integration | Odoo 14.0 to 20.1 over JSON-2, JSON-RPC or XML-RPC, several accounts side by side (read-only allowlist). Only 19.0 over JSON-2 was ever read on a real server |
 
 This is a private internal business application. It is **not** a SaaS product: there is no
 public registration, no subscription billing and no tenancy. Odoo remains the single
@@ -20,13 +21,18 @@ authoritative source of business data, and this platform **never writes to it**.
 
 | Document | What it covers |
 |---|---|
-| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Live build status, what is verified, what is outstanding |
+| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md) | The state of this release, in Arabic: what is built, tested and open, and what the owner has to do and decide |
+| [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | Every requirement of V4 with its state, evidence and tests |
+| [docs/UPGRADE.md](docs/UPGRADE.md), [docs/v4/DEPLOYMENT_AND_ROLLBACK.md](docs/v4/DEPLOYMENT_AND_ROLLBACK.md) | From the release before to this one, and back |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System shape, module boundaries, read-only guarantee, decisions |
 | [SECURITY.md](SECURITY.md) | Threat model, Odoo user setup, key rotation, hardening checklist |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | VPS deployment, Docker, backups, rollback |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md), [docs/LIMITS.md](docs/LIMITS.md) | What to do when something is wrong, and every ceiling of the platform |
+| [docs/v4/LEGAL_NAVIGATION_AND_PARITY.md](docs/v4/LEGAL_NAVIGATION_AND_PARITY.md), [docs/LEGAL_CAPABILITIES.md](docs/LEGAL_CAPABILITIES.md) | The pages of the Legal & Compliance Center on both clients, and what it can do |
+| [docs/v4/ARCHITECTURE_AND_REUSE.md](docs/v4/ARCHITECTURE_AND_REUSE.md) | What V4 reuses of the platform, and what it added |
 | [docs/KPI_DEFINITIONS.md](docs/KPI_DEFINITIONS.md) | Every financial formula, date basis and unavailability rule |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tokens, components, RTL rules, accessibility |
-| [docs/ODOO_INTEGRATION.md](docs/ODOO_INTEGRATION.md) | JSON-2 client, model mapping, capability detection, sync |
+| [docs/ODOO_INTEGRATION.md](docs/ODOO_INTEGRATION.md) | Clients, releases, model mapping, capability detection, sync |
 | [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md) | Alert types, rule precedence, thresholds, dedupe keys, push setup |
 | [docs/RELEASE.md](docs/RELEASE.md) | Android & iOS build, signing, store listings and privacy worksheets |
 
@@ -97,17 +103,17 @@ a real sync fails: a failure is reported as a failure.
 
 ## Status
 
-[PROJECT_STATUS.md](PROJECT_STATUS.md) is the honest account: what is built, what has been
-run, and what has not. In short — the backend, the dashboard and the mobile app are code
-complete and their tests pass; the live Odoo connection has never been attempted, no push
-notification has ever been sent through a real transport, no mobile binary has been built,
-and nothing has been deployed.
+The [final report](docs/v4/FINAL_OWNER_REPORT_AR.md) is the honest account of V4: what is built, what was run
+and with what result, and what nobody has tried. In short: no law of any country is shipped as approved,
+no government service, real model or real phone was used, and nothing of V4 is deployed until the owner
+orders it. [PROJECT_STATUS.md](PROJECT_STATUS.md) is the state of the first release and is kept as it was.
 
 ## Tests
 
 ```bash
-cd backend && php artisan test     # 194 tests
-cd mobile  && flutter test         # 26 tests
+cd backend && php artisan test     # needs PostgreSQL 16 and Redis; in eight parts in CI
+cd backend && npm test
+cd mobile  && flutter test
 ```
 
 Screens are checked by rendering them against captured API payloads and looking at the

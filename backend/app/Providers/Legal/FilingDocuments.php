@@ -105,7 +105,7 @@ final class FilingDocuments
     /** Whether this reader may be shown what a filing says. */
     public function mayRead(FilingContent $content, User $reader): bool
     {
-        return ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $this->figures->reportsBehind($content->figures()));
+        return $this->figures->mayReadAFiling($reader, $content->figures());
     }
 
     /** The first permission they lack for that, so that whatever is withheld can say what it needs. */

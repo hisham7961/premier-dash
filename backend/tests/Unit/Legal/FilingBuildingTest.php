@@ -180,6 +180,11 @@ final class FilingBuildingTest extends TestCase
             {
                 return true;
             }
+
+            public function mayReadAFiling(User $reader, array $names): bool
+            {
+                return true;
+            }
         };
     }
 }

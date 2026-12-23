@@ -50,4 +50,12 @@ interface FilingFigures
 
     /** @param  list<string>  $names */
     public function mayRead(User $reader, array $names): bool;
+
+    /**
+     * Whether somebody may be shown a filing that states these figures. It takes more than the reports
+     * they are on, and whoever answers for a filing is asked the same.
+     *
+     * @param  list<string>  $names
+     */
+    public function mayReadAFiling(User $reader, array $names): bool;
 }

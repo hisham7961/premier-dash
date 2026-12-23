@@ -21,6 +21,7 @@ use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Money\Money;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Statements\BalanceSheet;
 use App\Domain\Reporting\Statements\CashMovement;
 use App\Domain\Reporting\Statements\FinancialStatements;
@@ -221,6 +222,11 @@ final class BooksFilingFigures implements FilingFigures
             static fn (string $kind): string => $kind === self::POSITION ? VatReturn::KIND : $kind,
             array_keys(self::byKind($names)),
         )));
+    }
+
+    public function mayReadAFiling(User $reader, array $names): bool
+    {
+        return ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $this->reportsBehind($names));
     }
 
     public function mayRead(User $reader, array $names): bool

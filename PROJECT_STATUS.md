@@ -1,5 +1,9 @@
 # Project status
 
+> The state of the first release, kept as it was. For the present one see
+> [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md) and
+> [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md).
+
 Last updated: **2026-12-13**. Branch `claude/affectionate-cray-1vk336`, draft PR
 [hisham7961/premier-dash#1](https://github.com/hisham7961/premier-dash/pull/1).
 
