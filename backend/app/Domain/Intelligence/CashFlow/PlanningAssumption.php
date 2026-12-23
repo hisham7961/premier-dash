@@ -32,9 +32,11 @@ final class PlanningAssumption implements JsonSerializable
         public readonly ?CarbonImmutable $enteredAt,
         public readonly ?string $decidedBy,
         public readonly ?CarbonImmutable $decidedAt,
+        public readonly ?string $paysFor = null,
     ) {}
 
-    public static function fromRow(object $row): self
+    /** @param  bool  $mayNameTaxes  whether the reader may know which tax a plan pays */
+    public static function fromRow(object $row, bool $mayNameTaxes = false): self
     {
         return new self(
             id: (int) $row->id,
@@ -58,6 +60,7 @@ final class PlanningAssumption implements JsonSerializable
             decidedAt: $row->decided_at === null
                 ? null
                 : CarbonImmutable::parse((string) $row->decided_at),
+            paysFor: $mayNameTaxes && $row->pays_for !== null ? (string) $row->pays_for : null,
         );
     }
 
@@ -81,6 +84,8 @@ final class PlanningAssumption implements JsonSerializable
             'status' => $this->status,
             'counted_in_the_statement' => $this->counted(),
             'note' => $this->note,
+            // The tax it pays, named as the statement names it: company, place, tax and period.
+            'pays_for' => $this->paysFor,
             'entered_by' => $this->enteredBy,
             'entered_at' => $this->enteredAt?->toIso8601String(),
             'decided_by' => $this->decidedBy,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\CashFlow;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -44,9 +45,18 @@ use Carbon\CarbonImmutable;
  * a figure a person typed this morning. So it is converted at the as-of date's rate, which is the
  * only rate that exists, and the statement says so. Where that rate is missing the whole planned
  * layer is withheld rather than published smaller.
+ *
+ * ## A plan to pay a tax
+ *
+ * A tax reaches the statement from its own record. A plan that says which tax it pays is therefore
+ * counted only while the statement has no figure for that tax, and otherwise it is listed with the
+ * reason it is left out. A plan that names no tax is taken at its word.
  */
 final class PlannedCashSchedule
 {
+    /** It says which tax it pays, and the statement already answers for that tax. */
+    public const COUNTED_AS_A_TAX = 'counted_as_a_tax';
+
     private const BASIS = 'Entered by hand and approved locally. No record in Odoo contains it.';
 
     private const BASIS_AR = 'أُدخِلت يدويًا واعتُمدت محليًا. ولا يتضمّنها أي سجل في أودو.';
@@ -54,6 +64,7 @@ final class PlannedCashSchedule
     public function __construct(private readonly CurrencyConverter $converter) {}
 
     /**
+     * @param  array<string, string>  $spokenFor  the taxes the statement already answers for, and how {@see TaxLiabilitySchedule::schedule()}
      * @return array{
      *     inflows: array<string, Metric>,
      *     outflows: array<string, Metric>,
@@ -67,7 +78,7 @@ final class PlannedCashSchedule
      *     awaiting_decision: int,
      * }
      */
-    public function schedule(MetricContext $context, Horizon $horizon): array
+    public function schedule(MetricContext $context, Horizon $horizon, array $spokenFor = []): array
     {
         if (! $context->hasCompanies()) {
             return $this->withheld($horizon, Unavailable::NO_COMPANY_IN_SCOPE);
@@ -109,8 +120,11 @@ final class PlannedCashSchedule
 
             $inflow = $row->direction === CashFlowAssumption::INFLOW;
             $placement = 'in_window';
+            $tax = $row->pays_for === null ? null : ($spokenFor[(string) $row->pays_for] ?? null);
 
-            if ($on < $horizon->from) {
+            if ($tax !== null) {
+                $placement = self::COUNTED_AS_A_TAX;
+            } elseif ($on < $horizon->from) {
                 $passed = $passed->plus($amount);
                 $passedCount++;
                 $placement = 'expected_before_the_as_of_date';
@@ -133,7 +147,7 @@ final class PlannedCashSchedule
             // none. The ones dated past the window are a figure and a count and not a list: an
             // install that has been planning for years would otherwise carry its whole future in
             // every statement, and a plan two years out is not what the reader is looking at.
-            if ($placement === 'beyond_the_horizon') {
+            if ($placement === 'beyond_the_horizon' || ($tax !== null && $on > $horizon->to())) {
                 continue;
             }
 
@@ -148,6 +162,10 @@ final class PlannedCashSchedule
                 'entered_amount' => (string) $row->amount,
                 'entered_currency' => (string) $row->currency,
                 'placement' => $placement,
+                // Which tax it pays is the entity's legal record and costs its grant.
+                'pays_for' => $context->can(Permissions::LEGAL_VIEW) ? $row->pays_for : null,
+                'why' => $tax === null ? null : self::whyNotCounted($tax)[0],
+                'why_ar' => $tax === null ? null : self::whyNotCounted($tax)[1],
                 'decided_at' => $row->decided_at?->toIso8601String(),
                 'note' => $row->note === null ? null : (string) $row->note,
             ];
@@ -168,6 +186,29 @@ final class PlannedCashSchedule
             'beyond_count' => $beyondCount,
             'awaiting_decision' => $this->awaiting($context),
         ];
+    }
+
+    /** @return array{0: string, 1: string} why a plan to pay a tax is in no figure */
+    private static function whyNotCounted(string $standing): array
+    {
+        return match ($standing) {
+            TaxLiability::SETTLED => [
+                'Nothing of the tax this plan pays is left to pay, so the plan is not counted.',
+                'لم يبقَ من الضريبة التي تسددها هذه الخطة ما يُدفع، فلا تُحتسب الخطة.',
+            ],
+            TaxLiability::OWED_BACK => [
+                'More of the tax this plan pays was paid than was due, so the plan is not counted.',
+                'سُدِّد من الضريبة التي تسددها هذه الخطة أكثر من المستحق، فلا تُحتسب الخطة.',
+            ],
+            TaxLiability::IN_THE_BOOKS => [
+                'The tax this plan pays is among the bills to be paid, so the plan is not counted as well.',
+                'الضريبة التي تسددها هذه الخطة ضمن الفواتير المستحقة، فلا تُحتسب الخطة معها.',
+            ],
+            default => [
+                'The tax this plan pays is counted from its own record, so the plan is not counted as well.',
+                'الضريبة التي تسددها هذه الخطة محتسبة من سجلها، فلا تُحتسب الخطة معها.',
+            ],
+        };
     }
 
     /** How many plans are entered and undecided, and so in no figure here. */
