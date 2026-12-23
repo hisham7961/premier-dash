@@ -405,6 +405,7 @@ class Task extends Model
             ComplianceRecord::class => ['deadlines'],
             LegalAdviceReview::class => ['engagement'],
             LegalAdviceRequest::class => ['engagement'],
+            ProductComplianceProfile::class => ['product:id,name', 'jurisdiction:id,name,name_ar'],
         ])]);
     }
 

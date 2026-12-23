@@ -3999,7 +3999,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 Route::middleware('permission:legal.manage_obligations')
-                    ->whereNumber(['event', 'recall', 'text'])
+                    ->whereNumber(['event', 'recall', 'text', 'profile'])
                     ->group(function (): void {
                         Route::post('product-adverse-events', [LegalProductSafetyController::class, 'store'])->name('product-adverse-events.store');
                         Route::prefix('product-adverse-events/{event}')->name('product-adverse-events.')
@@ -4008,6 +4008,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 Route::post('corrections', [LegalProductSafetyController::class, 'correct'])->name('corrections.store');
                                 Route::post('tasks', [LegalProductSafetyController::class, 'storeTask'])->name('tasks.store');
                             });
+
+                        Route::post('product-files/{profile}/tasks', [LegalProductFileController::class, 'storeTask'])->name('product-files.tasks.store');
 
                         Route::post('product-recalls', [LegalProductRecallController::class, 'store'])->name('product-recalls.store');
                         Route::prefix('product-recalls/{recall}')->name('product-recalls.')->group(function (): void {

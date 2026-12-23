@@ -14,7 +14,10 @@ use App\Domain\Legal\Products\ProductFileView;
 use App\Domain\Legal\Products\ProductSafety;
 use App\Domain\Legal\Products\ProductSupplyChain;
 use App\Domain\Legal\Products\SoldAgainstFiles;
+use App\Domain\Legal\Work\TaskTrail;
+use App\Http\Controllers\Api\V1\Legal\Concerns\GivesWork;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ProductCaseView;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
 use App\Models\Product;
@@ -25,6 +28,7 @@ use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductMarketParty;
 use App\Models\ProductSiteCertificate;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,6 +42,8 @@ use Illuminate\Http\Request;
  */
 final class LegalProductFileController extends Controller
 {
+    use GivesWork;
+
     private const CATALOGUE = 'legal_products';
 
     public function __construct(private readonly ProductFileView $view, private readonly EntityClock $clock) {}
@@ -65,7 +71,7 @@ final class LegalProductFileController extends Controller
         }
 
         return response()->json([
-            'data' => $this->view->full($profile, $this->clock->date($entity), $request->user()),
+            'data' => $this->whole($profile, $this->clock->date($entity), $request->user()),
             'meta' => ['already_open' => ! $profile->wasRecentlyCreated],
         ], 201);
     }
@@ -79,7 +85,7 @@ final class LegalProductFileController extends Controller
 
         return response()->json([
             'data' => [
-                ...$this->view->full($profile, $asOf, $request->user()),
+                ...$this->whole($profile, $asOf, $request->user()),
                 'product' => $profile->product === null ? null : LegalProductController::product($profile->product),
                 // What is sold where this file holds and what is in stock. The country without a file is
                 // said on the product's own page.
@@ -138,6 +144,21 @@ final class LegalProductFileController extends Controller
             : $classes->takeBack($class, (string) $data['taken_back_because'], $request->user());
 
         return $row === null ? Refusal::because($problems, self::CATALOGUE) : $this->file($profile, $request);
+    }
+
+    /** Give somebody something the file asks for. It appears on the same task board as everything else. */
+    public function storeTask(Request $request, ProductComplianceProfile $profile, ProductFiles $files, TaskTrail $trail): JsonResponse
+    {
+        [$data, $to] = self::workFrom($request);
+        [$task, $problems] = $files->assign($profile, $data, $to, $request->user());
+
+        if ($task === null) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        $trail->opened($task, $request->user(), ['product_compliance_profile_id' => (int) $profile->id]);
+
+        return response()->json(['data' => $this->fresh($profile, $request)], 201);
     }
 
     public function storeDocument(Request $request, ProductComplianceProfile $profile, ProductFiles $files): JsonResponse
@@ -321,7 +342,13 @@ final class LegalProductFileController extends Controller
     {
         $file = $profile->fresh('legalEntity') ?? $profile;
 
-        return $this->view->full($file, $this->clock->date($file->legalEntity), $request->user());
+        return $this->whole($file, $this->clock->date($file->legalEntity), $request->user());
+    }
+
+    /** @return array<string, mixed> everything on file, and who has what to do about it */
+    private function whole(ProductComplianceProfile $file, CarbonImmutable $asOf, User $reader): array
+    {
+        return [...$this->view->full($file, $asOf, $reader), 'tasks' => ProductCaseView::work($file, $reader)];
     }
 
     /** @return array<string, list<string>> */

@@ -8,6 +8,8 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -17,6 +19,7 @@ use App\Models\Product;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductFormulation;
+use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +40,7 @@ final readonly class ProductFiles
         private CompanyContext $companies,
         private LegalEntityContext $entities,
         private ProductClasses $classes,
+        private TaskBoard $tasks,
     ) {}
 
     /**
@@ -124,6 +128,24 @@ final readonly class ProductFiles
         }
 
         return [$product, []];
+    }
+
+    /**
+     * Give somebody something the file asks for: a registration to renew, a label to put right.
+     *
+     * It changes no paper. What the file shows changes when somebody records what came of the work.
+     *
+     * @param  array{title: string, detail?: string|null, target_on?: string|null}  $values
+     * @return array{0: Task|null, 1: list<string>}
+     */
+    public function assign(ProductComplianceProfile $file, array $values, User $to, User $by): array
+    {
+        // Somebody who cannot open the file would be given a task they never see.
+        if (WorkHolder::problems($to, (int) $file->legal_entity_id, (int) $file->company_id, Task::PRODUCT_FILE_ACTION) !== []) {
+            return [null, ['this_person_cannot_open_the_file']];
+        }
+
+        return $this->tasks->openFor($file, Task::PRODUCT_FILE_ACTION, $values, $by, $to);
     }
 
     /**

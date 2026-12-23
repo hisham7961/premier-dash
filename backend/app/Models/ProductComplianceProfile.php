@@ -126,6 +126,20 @@ class ProductComplianceProfile extends Model
     }
 
     /**
+     * Which product and where, for a list that has other things in it. A product Odoo no longer has
+     * is told by its market alone.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public function called(): array
+    {
+        $product = (string) $this->product?->name;
+        $in = static fn (?string $market): string => $product === '' ? (string) $market : $product.' ('.$market.')';
+
+        return ['en' => $in($this->jurisdiction?->name), 'ar' => $in($this->jurisdiction?->name_ar ?? $this->jurisdiction?->name)];
+    }
+
+    /**
      * Whether anybody has established what this market requires.
      *
      * Asked of the row rather than compared inline, because §35's *"an unresearched product-market

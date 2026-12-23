@@ -21,6 +21,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
+use App\Models\ProductComplianceProfile;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -271,8 +272,9 @@ final class Inbox
                 'id' => (int) $task->id,
                 'title' => $withheld ? null : $task->called(),
                 'is_title_withheld' => $withheld,
-                // What was typed says what to do. The duty it is for says whose return and which one.
-                'about' => $duty?->called(),
+                // What was typed says what to do. The duty it is for says whose return and which one, and a
+                // product's file says which product and where.
+                'about' => ($duty ?? ($task->subject instanceof ProductComplianceProfile ? $task->subject : null))?->called(),
                 'period_key' => $duty?->period_key,
                 // Some work ends with what it is about, or with what proves it, and is finished there.
                 'closes_here' => ! in_array($task->kind, [...Task::CLOSES_WITH_ITS_SUBJECT, ...Task::CLOSES_ON_EVIDENCE], true),

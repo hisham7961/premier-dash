@@ -114,6 +114,7 @@ return [
         'somebody_still_has_work_to_do_on_it' => 'Somebody still has an open task on this case. Finish or cancel it first.',
         'the_recall_is_settled' => 'This case is settled. Open a new one if it has come back.',
         'this_person_cannot_open_the_case' => 'This person cannot open the case. Choose somebody who has this company and the legal center.',
+        'this_person_cannot_open_the_file' => 'This person cannot open the file of this product. Choose somebody who has this company and the legal center.',
         'say_which_markets_or_batches' => 'Name the countries or batches to add.',
         'say_who_the_text_is_for' => 'Say who the text is for.',
         'the_text_is_empty' => 'Write the text.',
