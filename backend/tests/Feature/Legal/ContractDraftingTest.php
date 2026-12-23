@@ -334,8 +334,11 @@ final class ContractDraftingTest extends TestCase
         $this->callAs($keeps, 'POST', $rooms.'/'.$room.'/documents', ['document_id' => $paper->id, 'allows' => 'view'])
             ->assertUnprocessable()->assertJsonPath('problems', ['paper_is_a_draft']);
 
-        // What came back signed is a paper of its own, and the draft has done its work.
+        // What came back signed is a paper of its own, and the draft has done its work. A copy of it with passages taken out is not it.
         $signed = $this->file($this->contractPaper(), 'signed.pdf', ['classification' => 'contract'], $this->writer);
+        $copy = LegalDocument::query()->withoutLegalEntityScope()->findOrFail($signed['id'])->replicate();
+        $copy->forceFill(['redacted_from_id' => $signed['id'], 'redacted_from_sha256' => hash('sha256', 'signed'), 'redaction' => ['passages' => 1]])->save();
+        $this->on($draft['id'], 'ending', ['document_id' => $copy->id])->assertUnprocessable()->assertJsonPath('problems', ['unknown_paper']);
         $this->on($draft['id'], 'ending', ['document_id' => $signed['id']])->assertOk()
             ->assertJsonPath('data.state', 'signed')->assertJsonPath('data.signed_paper.id', $signed['id']);
         self::assertSame(LegalDocument::RETIRED, $paper->fresh()->state);
