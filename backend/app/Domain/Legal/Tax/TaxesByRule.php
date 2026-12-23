@@ -138,6 +138,12 @@ final readonly class TaxesByRule
                 return $position['tax_currency_problem'] ?? $settled;
             }
 
+            // Where no approved rule states a rate, what the tax came to is not known. Every sale left open
+            // beside a total of nought would read as a tax that came to nothing.
+            if ($position['figures']['tax_estimated']->reason === Unavailable::NO_RATE_RULE_IN_FORCE) {
+                return $position['figures']['tax_estimated'];
+            }
+
             $worked = new TaxByRule((string) $position['currency']);
 
             foreach ($position['classification']['shapes'] as $shape) {

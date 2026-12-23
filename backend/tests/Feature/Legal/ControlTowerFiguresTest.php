@@ -278,7 +278,7 @@ final class ControlTowerFiguresTest extends TestCase
         // Two accounts in Odoo number their records apart, and nothing is added across them.
         $this->moveToAnotherAccount($this->second);
         $tower = $this->tower();
-        self::assertSame([null, Unavailable::DATA_NOT_AVAILABLE], [
+        self::assertSame([null, Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS], [
             $tower['figures']['potential_penalty_exposure']->decimal(), $tower['figures']['potential_penalty_exposure']->reason,
         ]);
         self::assertSame(['10.000', '100.00'], array_map(

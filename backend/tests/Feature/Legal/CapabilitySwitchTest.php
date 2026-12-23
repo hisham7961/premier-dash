@@ -12,6 +12,7 @@ use App\Jobs\WatchLegalEntity;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\LegalEntity;
+use App\Models\Permission;
 use App\Models\LegalRisk;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,6 +44,9 @@ final class CapabilitySwitchTest extends TestCase
             [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_SETTINGS],
             [(int) $this->company->id, (int) $this->otherCompany->id],
         );
+        // The list of both in one answer is a combined view.
+        $this->both->permissionOverrides()->syncWithoutDetaching(Permission::query()->where('key', Permissions::REPORTS_VIEW_COMBINED)->pluck('id')->all());
+        $this->both = $this->both->fresh();
     }
 
     #[Test]
@@ -169,7 +173,10 @@ final class CapabilitySwitchTest extends TestCase
     /** @param  array<string, mixed>  $body */
     private function turn(string $part, array $body): TestResponse
     {
-        return $this->callAs($this->manager, 'PUT', '/api/v1/legal/modules/'.$part, $body);
+        // What is decided for one entity is asked for with the company whose entity it is, as its page does.
+        $of = ($body['legal_entity_id'] ?? null) === $this->sister->id ? '?companies='.$this->otherCompany->id : '';
+
+        return $this->callAs($this->manager, 'PUT', '/api/v1/legal/modules/'.$part.$of, $body);
     }
 
     private function risk(): LegalRisk

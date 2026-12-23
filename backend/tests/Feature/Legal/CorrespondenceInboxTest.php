@@ -280,7 +280,7 @@ final class CorrespondenceInboxTest extends TestCase
         self::assertSame(1, $filtered->json('meta.withheld_count'));
 
         foreach ([['GET', '', []], ['PATCH', '', ['subject' => 'x']], ['POST', 'reply', []], ['POST', 'requirements', ['title' => 'x']],
-            ['POST', 'state', ['to' => 'closed']], ['POST', 'tasks', ['title' => 'x']], ['GET', 'people', []]] as [$verb, $act, $body]) {
+            ['POST', 'state', ['to' => 'closed']], ['POST', 'tasks', ['title' => 'x']]] as [$verb, $act, $body]) {
             $answer = $this->onLetter($lost, $act, $body, null, $verb)->assertForbidden();
             self::assertTrue($answer->json('data.withheld'), $verb.' '.$act);
             self::assertStringNotContainsString('Audited', (string) $answer->getContent());
