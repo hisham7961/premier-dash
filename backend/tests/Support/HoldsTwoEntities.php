@@ -48,6 +48,7 @@ trait HoldsTwoEntities
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_MANAGE_OBLIGATIONS,
             Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
             Permissions::LEGAL_APPROVE_ACTIONS, Permissions::FINANCE_VIEW,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_REVIEW_CALCULATIONS,
         ], $without)), array_map(static fn (Company $company): int => (int) $company->id, $companies));
     }
 

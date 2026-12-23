@@ -395,7 +395,7 @@ final class TaxLatenessTest extends TestCase
     {
         $this->penalty(self::DAILY, 'vat.interest', publish: false);
         $this->penalty(self::FIXED, 'vat.late_return');
-        $reader = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->company->id]);
+        $reader = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]);
         $answer = $this->asks($reader)->assertOk();
         $delays = collect($answer->json('data.late.0.delays'))->keyBy('for');
 
@@ -406,7 +406,7 @@ final class TaxLatenessTest extends TestCase
             self::assertStringNotContainsString($kept, (string) $answer->getContent());
         }
 
-        $this->asks($this->userWith([Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX], [(int) $this->company->id]))->assertForbidden();
+        $this->asks($this->userWith([Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]))->assertForbidden();
         $this->asks($this->userWithEverything([(int) Company::query()->withoutGlobalScopes()->whereKeyNot($this->company->id)->value('id')]))->assertNotFound();
     }
 

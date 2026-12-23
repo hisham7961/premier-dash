@@ -348,6 +348,7 @@ final class ClosingApiTest extends TestCase
             Permissions::LEGAL_VIEW,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]))
             ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/filing-draft?from=2026-01-01&to=2026-03-31')
             ->assertOk()->json();
@@ -369,7 +370,7 @@ final class ClosingApiTest extends TestCase
     #[Test]
     public function a_filing_draft_takes_no_default_period(): void
     {
-        $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX]))
+        $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]))
             ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/filing-draft')
             ->assertStatus(422)
             ->assertJsonValidationErrors(['from', 'to']);
@@ -423,7 +424,7 @@ final class ClosingApiTest extends TestCase
         $id = $this->openMonth();
         $othersEntity = $this->linkedEntity($this->other, 'Other Entity WLL');
         $both = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::REPORTS_VIEW_COMBINED],
+            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::REPORTS_VIEW_COMBINED],
             [(int) $this->company->id, (int) $this->other->id],
         );
         $query = $this->acrossCompanies('/filing-draft?from=2026-11-01&to=2026-11-30&closing_period_id='.$id);
@@ -445,7 +446,7 @@ final class ClosingApiTest extends TestCase
         $id = $this->openMonth();
 
         $stranger = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX],
+            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE],
             [(int) $this->other->id],
         );
         $othersEntity = $this->linkedEntity($this->other, 'Other Entity WLL');
@@ -483,6 +484,7 @@ final class ClosingApiTest extends TestCase
             Permissions::LEGAL_MANAGE_OBLIGATIONS,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
             Permissions::FINANCE_VIEW_EXPENSES,
             Permissions::FINANCE_VIEW_PAYABLES,
             Permissions::FINANCE_VIEW_RECEIVABLES,

@@ -77,6 +77,8 @@ final class CounterpartyVisibilityTest extends TestCase
             Permissions::REPORTS_EXPORT,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
+            Permissions::TAX_EXPORT,
             Permissions::SALES_VIEW,
         ], [$this->companyId]);
 
@@ -85,6 +87,7 @@ final class CounterpartyVisibilityTest extends TestCase
             'the fixture only means anything if this reader really lacks the permission',
         );
         self::assertTrue($user->hasPermission(Permissions::FINANCE_VIEW_TAX));
+        self::assertTrue($user->hasPermission(Permissions::TAX_VIEW_EXPOSURE));
 
         return $user;
     }
@@ -98,6 +101,8 @@ final class CounterpartyVisibilityTest extends TestCase
             Permissions::REPORTS_EXPORT,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
+            Permissions::TAX_EXPORT,
             Permissions::SALES_VIEW,
             Permissions::SALES_VIEW_CUSTOMERS,
         ], [$this->companyId]);

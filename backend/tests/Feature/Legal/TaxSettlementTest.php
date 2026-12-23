@@ -60,7 +60,7 @@ final class TaxSettlementTest extends TestCase
         $this->vatRate('100', ['basis' => RateBasis::INPUT_TAX], key: 'vat.recovery');
         $this->sold('1000.000', tax: '50.000');
         $this->clerk = $this->userWith([
-            P::LEGAL_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::LEGAL_MANAGE_OBLIGATIONS,
+            P::LEGAL_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE, P::TAX_PREPARE_CALCULATIONS,
         ], [(int) $this->book->id]);
     }
 
@@ -361,11 +361,11 @@ final class TaxSettlementTest extends TestCase
     {
         $this->pay('30.000')->assertCreated();
 
-        $this->clerk = $this->userWith([P::LEGAL_VIEW, P::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->book->id]);
+        $this->clerk = $this->userWith([P::LEGAL_VIEW, P::TAX_PREPARE_CALCULATIONS], [(int) $this->book->id]);
         $this->pay('5.000', ['reference' => 'FIX-PAY-9'])->assertCreated();
         $this->ask('GET', $this->registerUrl())->assertForbidden();
 
-        $this->clerk = $this->userWith([P::LEGAL_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->book->id]);
+        $this->clerk = $this->userWith([P::LEGAL_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE], [(int) $this->book->id]);
         $this->pay('5.000', ['reference' => 'FIX-PAY-10'])->assertForbidden();
 
         // What was paid is theirs to read. What is due is on a return they may not open, and with the
@@ -382,7 +382,7 @@ final class TaxSettlementTest extends TestCase
         $claim = $this->claim('30.000')->assertCreated()->json('data.id');
         $url = $this->registerUrl();
 
-        $this->clerk = $this->userWith([P::LEGAL_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::LEGAL_MANAGE_OBLIGATIONS], [$this->aStrangersBooks()]);
+        $this->clerk = $this->userWith([P::LEGAL_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE, P::TAX_PREPARE_CALCULATIONS], [$this->aStrangersBooks()]);
 
         $this->ask('GET', $url)->assertNotFound();
         $this->ask('DELETE', "tax-payments/{$payment}", ['reason' => 'It is not mine to take off.'])->assertNotFound();
