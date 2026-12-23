@@ -34,7 +34,10 @@ class CustomerMetrics
     /** The customer identity on `sales_orders`: the account and the commercial partner. */
     private const IDENTITY = "sales_orders.odoo_connection_id || '".CounterpartyKey::SEPARATOR."' || sales_orders.commercial_partner_odoo_id";
 
-    public function __construct(private readonly MoneyAggregator $aggregator) {}
+    public function __construct(
+        private readonly MoneyAggregator $aggregator,
+        private readonly WhatWasRead $read,
+    ) {}
 
     /**
      * New versus returning, by first-ever order date.
@@ -95,11 +98,10 @@ class CustomerMetrics
         $new = (int) ($rows->new_count ?? 0);
         $total = (int) ($rows->total_count ?? 0);
 
-        return [
-            'new' => Metric::ok($new),
-            'returning' => Metric::ok($total - $new),
-            'total' => Metric::ok($total),
-        ];
+        return array_map(
+            fn (int $customers): Metric => $this->read->marked(Metric::ok($customers), $context, WhatWasRead::ORDERS),
+            ['new' => $new, 'returning' => $total - $new, 'total' => $total],
+        );
     }
 
     public function activeCustomerCount(MetricContext $context): Metric
@@ -111,12 +113,12 @@ class CustomerMetrics
         // Distinct PAIRS. Counting distinct commercial ids reported two accounts' partner 42 as
         // one customer, so the headline undercounted by every collision — which on a two-account
         // installation is every partner.
-        return Metric::ok(
+        return $this->read->marked(Metric::ok(
             (int) $this->baseQuery($context)
                 ->whereNotNull('commercial_partner_odoo_id')
                 ->distinct()
                 ->count(DB::raw(self::IDENTITY)),
-        );
+        ), $context, WhatWasRead::ORDERS);
     }
 
     /**
@@ -204,6 +206,6 @@ class CustomerMetrics
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 
-        return null;
+        return $this->read->missing($context, WhatWasRead::ORDERS);
     }
 }

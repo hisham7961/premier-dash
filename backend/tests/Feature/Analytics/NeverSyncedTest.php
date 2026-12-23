@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature\Analytics;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\CustomerMetrics;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
+use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Kpi\ProductMetrics;
+use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Freshness;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Models\AccountingEntry;
@@ -30,7 +35,7 @@ use Tests\TestCase;
 /**
  * An absence is not a zero, and the two must never print the same.
  *
- * There are exactly two reasons a finance figure can come out empty, and the owner has to be
+ * There are exactly two reasons a figure can come out empty, and the owner has to be
  * able to tell them apart from the screen alone:
  *
  *   - Nothing was posted in the period. That is a measurement. A business that invoiced
@@ -152,6 +157,54 @@ final class NeverSyncedTest extends TestCase
         self::assertSame(Unavailable::NEVER_SYNCED, $this->finance->grossMarginPercent($this->context)->reason);
     }
 
+    #[Test]
+    public function orders_customers_and_stock_say_never_synced_rather_than_zero(): void
+    {
+        self::assertSame(0, SyncCheckpoint::query()->count());
+
+        foreach ($this->overOrdersAndStock($this->context) as $name => $metric) {
+            self::assertFalse($metric->isAvailable(), "{$name} reported a figure over an empty mirror");
+            self::assertSame(Unavailable::NEVER_SYNCED, $metric->reason, $name);
+        }
+
+        self::assertSame([], app(SalesMetrics::class)->trend($this->context)['points'], 'a line of zeros is a statement too');
+    }
+
+    #[Test]
+    public function orders_customers_and_stock_that_were_read_and_hold_nothing_are_a_real_zero(): void
+    {
+        foreach (['sales_orders' => 'sale.order', 'sales_order_lines' => 'sale.order.line', 'quants' => 'stock.quant'] as $step => $model) {
+            $this->checkpoint($step, $model);
+        }
+
+        $figures = $this->overOrdersAndStock($this->context);
+        // An average of no orders is no figure, and neither is the value of stock nobody valued.
+        unset($figures['average_order_value'], $figures['stock_value'], $figures['estimated_stock_value']);
+
+        foreach ($figures as $name => $metric) {
+            self::assertSame('ok', $metric->state, "{$name} withheld a zero it had actually measured");
+            self::assertStringStartsWith('0', (string) $metric->decimal(), $name);
+        }
+    }
+
+    /** What comes with an Odoo app of its own is not missing from an account that has no such app. */
+    #[Test]
+    public function an_account_without_the_sales_app_has_no_orders_and_nothing_is_missing(): void
+    {
+        SyncJob::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'model' => 'sale.order',
+            'step_key' => 'sales_orders',
+            'mode' => 'incremental',
+            'status' => 'skipped',
+            'batch_id' => (string) Str::uuid(),
+        ]);
+
+        self::assertSame('ok', app(SalesMetrics::class)->confirmedOrderValue($this->context)->state);
+        // The books are no app somebody does without.
+        self::assertSame(Unavailable::NEVER_SYNCED, $this->finance->ledgerRevenue($this->context)->reason);
+    }
+
     // ─── A real, verified zero ────────────────────────────────────────────────────────────
 
     #[Test]
@@ -264,10 +317,17 @@ final class NeverSyncedTest extends TestCase
             ...$this->finance->receivablesAgeing($both),
         ];
 
-        foreach ($figures as $name => $metric) {
+        foreach (['sales_orders' => 'sale.order', 'sales_order_lines' => 'sale.order.line', 'quants' => 'stock.quant'] as $step => $model) {
+            $this->checkpoint($step, $model);
+        }
+
+        $others = $this->overOrdersAndStock($both);
+        unset($others['average_order_value'], $others['stock_value'], $others['estimated_stock_value']);
+
+        foreach ([...$figures, ...$others] as $name => $metric) {
             self::assertTrue($metric->isEstimated(), "{$name} counts as measured although one account was never read");
             self::assertStringContainsString('never been read', (string) $metric->basisIn('en'), $name);
-            self::assertStringContainsString('لم تُقرأ قط', (string) $metric->basisIn('ar'), $name);
+            self::assertStringContainsString('لم تُقرأ منه قط', (string) $metric->basisIn('ar'), $name);
         }
 
         // What the other account holds is still said.
@@ -398,6 +458,30 @@ final class NeverSyncedTest extends TestCase
     }
 
     // ─── Fixtures ─────────────────────────────────────────────────────────────────────────
+
+    /** @return array<string, Metric> what the pages about sales, customers and stock begin with */
+    private function overOrdersAndStock(MetricContext $context): array
+    {
+        $sales = app(SalesMetrics::class);
+        $stock = app(InventoryMetrics::class);
+        $customers = app(CustomerMetrics::class);
+
+        return [
+            'confirmed_orders' => $sales->confirmedOrderValue($context),
+            ...$sales->confirmedOrderValueBoth($context),
+            'order_count' => $sales->confirmedOrderCount($context),
+            'average_order_value' => $sales->averageOrderValue($context),
+            'open_quotations' => $sales->openQuotationValue($context),
+            'trend' => $sales->trend($context)['total'],
+            'active_customers' => $customers->activeCustomerCount($context),
+            ...$customers->newVersusReturning($context),
+            'units_sold' => app(ProductMetrics::class)->unitsSold($context),
+            'quantity_on_hand' => $stock->quantityOnHand($context),
+            'stock_value' => $stock->stockValue($context),
+            'estimated_stock_value' => $stock->estimatedStockValue($context),
+            'products_in_stock' => $stock->productsInStock($context),
+        ];
+    }
 
     private function connection(): OdooConnection
     {
