@@ -108,7 +108,7 @@ inflates without end, a macro, a page whose type is a lie.
 - `backend/app/Domain/Ai/Attachments/Readers/PdfReader.php` stops a stream that would inflate past its ceiling.
 - `backend/app/Domain/Ai/Attachments/Limits.php` holds the ceilings on size, rows, columns and text.
 - `backend/app/Domain/Ai/Attachments/Scanning/FileScanner.php` is asked before anything is read out of a file, and a file it has not answered about waits. `backend/app/Domain/Ai/Attachments/Scanning/SetAside.php` keeps what it stopped shut for everybody.
-- `backend/app/Http/Middleware/ScanUploads.php` does the same for a file that is read once and never kept.
+- `backend/app/Http/Middleware/ScanUploads.php` does the same for a file that is read once and not kept as a file.
 - `backend/app/Domain/Ai/Attachments/Recognition/BoundedProgram.php` starts the programs that read photographs and scans without a shell, in an empty folder, with none of the settings and keys of the platform and a limit on time and memory.
 
 **Tests**
