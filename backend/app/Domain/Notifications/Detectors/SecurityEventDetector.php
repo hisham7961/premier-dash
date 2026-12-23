@@ -93,6 +93,11 @@ final class SecurityEventDetector implements Detector, ReportsTruncation
             'title' => 'Entries in the audit log were changed or removed after they were written',
             'title_ar' => 'عُدِّلت قيود في سجل التدقيق أو حُذفت بعد كتابتها',
         ],
+        'admin.company_authority_given' => [
+            'severity' => 'warning',
+            'title' => 'Somebody was given a permission for a named company',
+            'title_ar' => 'مُنح شخص صلاحية على شركة بعينها',
+        ],
         'legal.entity.access_granted' => [
             'severity' => 'warning',
             'title' => 'Somebody was given direct access to a legal entity\'s records',

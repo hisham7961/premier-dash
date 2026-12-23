@@ -88,6 +88,7 @@ final class RecurringCostReader
     /**
      * Every recurring cost in scope, with what it is expected to cost and when.
      *
+     * @param  list<string>  $taxes  the entries, as account and number, that are a tax the statement knows the next period of by itself
      * @return array{
      *     series: list<array<string, mixed>>,
      *     buckets: array<string, Metric>,
@@ -96,7 +97,7 @@ final class RecurringCostReader
      *     irregular: int,
      * }
      */
-    public function schedule(MetricContext $context, Horizon $horizon): array
+    public function schedule(MetricContext $context, Horizon $horizon, array $taxes = []): array
     {
         if (! $context->can(Permissions::FINANCE_VIEW_EXPENSES)) {
             return $this->withheld(
@@ -112,7 +113,7 @@ final class RecurringCostReader
         $missed = Money::zero($context->reportingCurrency);
         $broken = null;
 
-        foreach ($this->candidates($context, $horizon) as $candidate) {
+        foreach ($this->candidates($context, $horizon, $taxes) as $candidate) {
             $dates = array_map(
                 static fn (string $date): CarbonImmutable => CarbonImmutable::parse($date),
                 explode(',', (string) $candidate->dates),
@@ -224,11 +225,13 @@ final class RecurringCostReader
      * The dates come back as one ordered, comma-separated string rather than as a row per
      * occurrence, so that a company with two years of weekly costs is a few dozen rows rather than
      * a few thousand. Cost of sales is excluded: it moves with what was sold rather than on a
-     * cadence, and `operatingExpenses` excludes it for the same reason.
+     * cadence, and `operatingExpenses` excludes it for the same reason. So is an entry that somebody
+     * said is a tax, where the statement names the next period of that tax: it would be there twice.
      *
+     * @param  list<string>  $taxes
      * @return Collection<int, object>
      */
-    private function candidates(MetricContext $context, Horizon $horizon)
+    private function candidates(MetricContext $context, Horizon $horizon, array $taxes)
     {
         $since = $horizon->from->subMonths(self::LOOKBACK_MONTHS)->toDateString();
 
@@ -239,6 +242,7 @@ final class RecurringCostReader
             ->expense()
             ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES)
             ->whereBetween('date', [$since, $horizon->from->toDateString()])
+            ->when($taxes !== [], static fn ($lines) => $lines->whereNotIn(DB::raw("odoo_connection_id || ':' || move_odoo_id"), $taxes))
             ->selectRaw('company_id, odoo_connection_id, company_currency_code, account_odoo_id,
                 COALESCE(partner_odoo_id, 0) as partner_key, date,
                 SUM(debit - credit) as amount')

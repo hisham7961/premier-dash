@@ -21,6 +21,7 @@ import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'presence_screen.dart';
+import 'register_at_rest.dart';
 import 'tax_pieces.dart';
 import 'tax_standing_acts.dart';
 import 'tax_withholding_screen.dart';
@@ -92,6 +93,8 @@ class _Standing extends StatelessWidget {
       answers.where((one) => one['question'] != 'treaty_entitlement').toList(),
     );
     final open = answers.where((one) => mapOrNull(one['conclusion']) == null).length;
+    // Turned off, the register is read and takes no new question.
+    final rests = restsFor(desk.subject.entity, LegalModule.taxRegistrations);
     String said(String key) => strings('legal.taxRegister.standing.$key');
     Future<void> done(Object what) => settled(context, what);
 
@@ -104,7 +107,7 @@ class _Standing extends StatelessWidget {
             auth: desk.auth,
             filters: desk.filters,
             approval: mapOrNull(one['approval']),
-            may: meta['may_conclude'] == true,
+            may: !rests && meta['may_conclude'] == true,
             ask: acts.askConclusion(one),
             carryOut: acts.conclude(one),
             done: done,
@@ -132,7 +135,7 @@ class _Standing extends StatelessWidget {
               ? said('noneWhy')
               : inLanguage(strings, meta['standing_note'], meta['standing_note_ar']),
           answer: [
-            if (meta['may_ask'] == true) ActRow([acts.ask()], done: done),
+            if (!rests && meta['may_ask'] == true) ActRow([acts.ask()], done: done),
           ],
           facts: [
             Fact(strings('legal.shared.asOf'), formats.date('${meta['as_of']}')),
@@ -144,7 +147,9 @@ class _Standing extends StatelessWidget {
           Panel(
             title: place.name,
             rows: [for (final one in place.answers) row(one)],
-            foot: place.answers.any((one) => one['question'] == 'permanent_establishment')
+            foot:
+                desk.desk.opens('corporate') &&
+                    place.answers.any((one) => one['question'] == 'permanent_establishment')
                 ? LinkText(
                     said('presence'),
                     onTap: () => openAndReturn(

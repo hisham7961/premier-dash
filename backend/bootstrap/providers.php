@@ -7,6 +7,7 @@ use App\Providers\HorizonServiceProvider;
 use App\Providers\LegalServiceProvider;
 use App\Providers\NotificationServiceProvider;
 use App\Providers\OdooServiceProvider;
+use App\Providers\RecoveryServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -16,4 +17,5 @@ return [
     LegalServiceProvider::class,
     NotificationServiceProvider::class,
     OdooServiceProvider::class,
+    RecoveryServiceProvider::class,
 ];

@@ -90,11 +90,11 @@ class _Rule {
         ],
         scope: [
           ProseText(versionLine(strings, version), style: _text.bodySmall),
-          LinkLine(
-            isolated(titleIn(strings, pack) ?? ''),
-            () =>
-                openSubject(context, desk, pack['id'], version: mapOf(sheet['pack_version'])['id']),
-          ),
+          if (intoSubject(context, desk, pack['id'], version: mapOf(sheet['pack_version'])['id'])
+              case final open?)
+            LinkLine(isolated(titleIn(strings, pack) ?? ''), open)
+          else
+            ProseText(isolated(titleIn(strings, pack) ?? ''), style: _text.bodySmall),
           LinkLine(
             isolated(nameOf(strings, place) ?? ''),
             () => openPlace(context, desk, place['id']),
@@ -128,7 +128,8 @@ class _Rule {
         rows: [if (cases.isEmpty) NothingYet(_w('noCases')), for (final one in cases) CaseRow(one)],
       ),
       if (mapOrNull(sheet['changes']) case final changes?) _against(changes),
-      _Try(desk: desk, sheet: sheet),
+      // Trying it out is part of preparing it.
+      if (!desk.fromOutside) _Try(desk: desk, sheet: sheet),
       if (versions.length > 1)
         RowsCard(
           title: strings.plural('legal.law.versionsOf', versions.length),

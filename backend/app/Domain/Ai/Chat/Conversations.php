@@ -124,7 +124,7 @@ final class Conversations
             $about,
         );
 
-        $permissions = $this->permissionsBehind($answer);
+        $permissions = $this->permissionsBehind($answer, $user);
         $entities = $this->legalEntitiesBehind($permissions);
 
         if ($entities !== []) {
@@ -479,7 +479,7 @@ final class Conversations
      *
      * @return list<string>
      */
-    private function permissionsBehind(Answer $answer): array
+    private function permissionsBehind(Answer $answer, User $reader): array
     {
         $out = [];
 
@@ -492,11 +492,11 @@ final class Conversations
 
             // Built for one question out of its files, so the registry has never heard of it. What it
             // costs is what putting a file on a question costs.
-            $permission = $tool === self::READS_A_FILE ? Permissions::AI_USE_ATTACHMENTS : $this->tools->permissionOf($tool);
+            $needed = $tool === self::READS_A_FILE
+                ? [Permissions::AI_USE_ATTACHMENTS]
+                : $this->tools->restedOn($tool, (array) ($row['arguments'] ?? []), $reader);
 
-            if ($permission !== null) {
-                $out[$permission] = true;
-            }
+            $out += array_fill_keys($needed, true);
         }
 
         $out = array_keys($out);

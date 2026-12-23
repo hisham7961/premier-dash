@@ -409,6 +409,7 @@ return [
         'legal.tax_credit.approve' => 'Put a tax credit on the register',
         'legal.tax_period_result.approve' => 'Accept the taxable result of a period',
         'legal.tax_ledger.release' => 'Take an approved tax figure off its register',
+        'legal.tax_liability.resolve' => 'Change what is owed on a tax without a payment',
         // §12's two closing stages. Two entries because they are two claims: one says an
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
@@ -428,6 +429,7 @@ return [
         'legal.treaty_version.activate' => 'Put a verified treaty version in force',
         'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
         'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
+        'admin.account.recover' => 'Let somebody back into their account',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
     'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',
@@ -523,9 +525,8 @@ return [
         .'this platform for a person to act on.',
 
     'audit_figures_need_both_grants' => 'The figures in a finding put tax the accounting source '
-        .'posted beside tax an approved rule states, so seeing them needs permission to view tax '
-        .'and permission to view estimated liability. The finding, its periods, its evidence and '
-        .'the rule versions behind it are shown without them.',
+        .'posted beside tax an approved rule states. To see them you still need: :permissions. The '
+        .'finding, its periods, its evidence and the rule versions behind it are shown without them.',
 
     'audit_remediation_is_a_request_only' => 'This was recorded in this platform only. Nothing was '
         .'sent to the accounting source and no document was changed.',

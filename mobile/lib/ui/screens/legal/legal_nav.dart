@@ -20,8 +20,9 @@ class LegalNav extends StatelessWidget {
   /// The pages are siblings inside one workspace, so one takes the place of another. A back stack
   /// that grew with every page would have a reader press back five times to leave the center.
   ///
-  /// For an outside adviser the app itself opens on the center. There the next page goes on top:
-  /// in place of the first, it would take the menu, the settings and the way to sign out with it.
+  /// For somebody whose role has no dashboard the app itself opens on the center. There the next
+  /// page goes on top: in place of the first, it would take the menu, the settings and the way to
+  /// sign out with it.
   void _open(BuildContext context, LegalModule module) {
     if (module == current) return;
 
@@ -41,7 +42,11 @@ class LegalNav extends StatelessWidget {
       showDragHandle: true,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => _Directory(groups: groups, current: current),
+      builder: (context) => _Directory(
+        groups: groups,
+        current: current,
+        resting: auth.user?.partsResting ?? const [],
+      ),
     );
 
     if (chosen != null && context.mounted) _open(context, chosen);
@@ -53,6 +58,7 @@ class LegalNav extends StatelessWidget {
     final groups = legalNavigation(
       (permission) => auth.user?.can(permission) ?? false,
       off: auth.user?.partsOff ?? const [],
+      engagedFor: auth.user?.engagedFor,
     );
 
     // One page is nothing to choose between.
@@ -79,17 +85,20 @@ class LegalNav extends StatelessWidget {
       ),
     );
 
-    final search = IconButton(
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => SearchScreen(auth: auth, filters: filters, ofTheCenter: true),
-        ),
-      ),
-      tooltip: strings('legal.search.label'),
-      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      color: PremierColors.of(context).muted,
-      icon: const Icon(Icons.search_rounded),
-    );
+    // The search looks through everything, so it is not among what an engagement opens.
+    final search = auth.fromOutside
+        ? null
+        : IconButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SearchScreen(auth: auth, filters: filters, ofTheCenter: true),
+              ),
+            ),
+            tooltip: strings('legal.search.label'),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            color: PremierColors.of(context).muted,
+            icon: const Icon(Icons.search_rounded),
+          );
 
     final pages = beside.length < 2
         ? null
@@ -107,7 +116,7 @@ class LegalNav extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(child: button),
-                    search,
+                    ?search,
                   ],
                 ),
                 if (pages != null) ...[const SizedBox(height: 4), pages],
@@ -116,7 +125,7 @@ class LegalNav extends StatelessWidget {
           : Row(
               children: [
                 Flexible(flex: 0, child: button),
-                search,
+                ?search,
                 if (pages != null) Expanded(child: pages),
               ],
             ),
@@ -186,10 +195,13 @@ class _BesideState extends State<_Beside> {
 
 /// Every page this reader may open, under the name of its group.
 class _Directory extends StatelessWidget {
-  const _Directory({required this.groups, required this.current});
+  const _Directory({required this.groups, required this.current, required this.resting});
 
   final Map<LegalGroup, List<LegalModule>> groups;
   final LegalModule current;
+
+  /// The registers that are turned off and still read.
+  final List<String> resting;
 
   @override
   Widget build(BuildContext context) {
@@ -218,6 +230,12 @@ class _Directory extends StatelessWidget {
             for (final module in pages)
               ListTile(
                 title: Text(strings('legal.modules.${module.name}')),
+                trailing: resting.contains(module.name)
+                    ? Text(
+                        strings('legal.atRest.off'),
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                      )
+                    : null,
                 dense: true,
                 visualDensity: VisualDensity.compact,
                 minTileHeight: 44,

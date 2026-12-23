@@ -162,6 +162,7 @@ export function recordOf({ company = {}, facts = [], ...over } = {}) {
         '/legal/governance-act-kinds': decisionKinds(),
         [`${at}/facts`]: { data: facts, meta: { as_of: null, history: true } },
         [`${at}/registrations`]: none,
+        [`${at}/form-of-company`]: { data: { as_of: '2026-12-22', recorded: null, place: null, asks: [], offered: [], unsettled: [] } },
         [`${at}/establishments`]: { data: [], meta: { warehouses: [] } },
         [`${at}/ownership`]: { data: { as_of: '2026-12-22', withheld: false, state: 'unknown', classes: [], chain: [], beneficial_owners: { state: 'unknown', owners: [] } } },
         [`${at}/capital`]: { data: { as_of: '2026-12-22', withheld: false, state: 'unknown', classes: [], history: [] } },

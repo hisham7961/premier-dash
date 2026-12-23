@@ -35,6 +35,8 @@ class MissingData extends StatelessWidget {
     final strings = Strings.of(context);
 
     Widget? putRight(Object? what) => switch (what) {
+      // It is put right by whoever works here.
+      _ when desk.auth.fromOutside => null,
       'books' => companyFilePart(context, desk, 'identity'),
       'registration' => LegalModule.taxRegistrations.screen(desk.auth, desk.filters),
       'approved_rule' => LegalModule.sources.screen(desk.auth, desk.filters),

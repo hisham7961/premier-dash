@@ -43,9 +43,10 @@ async function signOut() {
             <span aria-hidden="true">&#9776;</span>
         </button>
 
-        <SearchBox />
+        <!-- It looks through the whole of the business, which nobody from outside is answered for. -->
+        <SearchBox v-if="!auth.isFromOutside" />
 
-        <div class="top__spacer" />
+        <div class="top__spacer" :class="{ 'top__spacer--alone': auth.isFromOutside }" />
 
         <StatusChip v-if="auth.demoMode" tone="warning" :label="t('freshness.demo')" dot />
 
@@ -118,6 +119,7 @@ async function signOut() {
 /* The search box takes the slack; the spacer only exists for the narrow viewports
    where the box is hidden. */
 .top__spacer { flex: 0 1 auto; }
+.top__spacer--alone { flex: 1; }
 .top__burger {
     flex: none;
     border: 1px solid var(--border-strong);

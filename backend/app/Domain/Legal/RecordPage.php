@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal;
 
 use App\Domain\Legal\Modules\Due\DueItem;
+use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -51,6 +52,7 @@ use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
@@ -98,6 +100,8 @@ final class RecordPage
         ProductRecall::class => '/legal/products/recalls/',
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
         WhatIfScenario::class => '/legal/simulator/',
+        // Not a legal record. A decision is asked about it as about the rest, and it is read where it is given.
+        AccountRecovery::class => '/admin/recoveries/',
     ];
 
     /** What is read on the page of something else: the column that names it, and what that is. */
@@ -119,6 +123,7 @@ final class RecordPage
         CrossBorderDetermination::class => '/legal/cross-border/presence',
         IntercompanyRelationship::class => '/legal/cross-border/related-parties',
         LegalTaxCredit::class => '/legal/tax-ledger/credits',
+        LegalTaxLiabilityEvent::class => '/legal/tax-ledger',
         LegalTaxPeriodResult::class => '/legal/tax-ledger/results',
         LegalTaxProvision::class => '/legal/tax-ledger/provisions',
         TaxTreatyVersion::class => '/legal/cross-border/treaties',
@@ -137,6 +142,12 @@ final class RecordPage
     public static function engagement(int $legalEntityId, int $id): string
     {
         return '/legal/advisors/'.$legalEntityId.'/engagements/'.$id;
+    }
+
+    /** What an adviser from outside starts on: their own engagement with one entity. */
+    public static function portal(int $legalEntityId): string
+    {
+        return '/legal/portal?entity='.$legalEntityId;
     }
 
     /** The page a record is read on: its own, or the page of what it is a part of. */

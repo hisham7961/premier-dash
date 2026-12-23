@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\InReadersCurrency;
@@ -65,7 +66,7 @@ class LegalTaxWorkingController extends Controller
         $reader = $request->user();
 
         return response()->json(['data' => $this->records->of($entity)
-            ->filter(static fn (CalculationArtifact $row): bool => self::mayRead($reader, (string) $row->inputs['kind']))
+            ->filter(static fn (CalculationArtifact $row): bool => ReportCatalogue::get((string) $row->inputs['kind'])->permits($reader))
             ->map(static fn (CalculationArtifact $row): array => self::entry($row))
             ->values()->all()]);
     }
@@ -94,6 +95,7 @@ class LegalTaxWorkingController extends Controller
 
         $kept = $found['artifact']->answer();
         $again = TaxComputation::again($kept);
+        $lacks = TaxWorkpapers::whatIsMissing($kind, $request->user());
 
         return response()->json(['data' => [
             ...self::entry($found['artifact']),
@@ -102,7 +104,8 @@ class LegalTaxWorkingController extends Controller
             'again' => $again,
             'agrees' => ! in_array(false, array_column($again, 'agrees'), true),
             'rules' => PackVersions::behind(array_merge(...array_values(array_column($found['artifact']->rule_pack_versions, 'rule_version_ids')))),
-            'may_export' => TaxWorkpapers::mayMake($kind, $request->user()),
+            'may_export' => $lacks === null,
+            'export_needs' => MissingPermission::field($lacks, $request->user()),
         ]]);
     }
 
@@ -114,9 +117,7 @@ class LegalTaxWorkingController extends Controller
     {
         $found = $this->records->open($working);
         abort_if($found === null, 404);
-        abort_unless(
-            TaxWorkpapers::mayMake((string) $found['artifact']->inputs['kind'], $request->user()), 403, __('legal.tax_working_not_permitted'),
-        );
+        self::unlessMissing(TaxWorkpapers::whatIsMissing((string) $found['artifact']->inputs['kind'], $request->user()), $request->user());
 
         $made = $this->workpapers->make($found['artifact'], $found['entity'], $request->user(), app()->getLocale());
 
@@ -151,15 +152,18 @@ class LegalTaxWorkingController extends Controller
         return [$asked['kind'], $book, $asked['from'], $asked['to']];
     }
 
+    /** A working and the report of the same name are one thing to a reader. */
     private function mustRead(User $reader, string $kind): void
     {
-        abort_unless(self::mayRead($reader, $kind), 403, __('legal.tax_working_not_permitted'));
+        self::unlessMissing(ReportCatalogue::get($kind)->whatIsMissing($reader), $reader);
     }
 
-    /** A working and the report of the same name are one thing to a reader. */
-    private static function mayRead(User $reader, string $kind): bool
+    /** @throws MissingPermission where one is, naming it */
+    private static function unlessMissing(?string $permission, User $reader): void
     {
-        return ReportCatalogue::get($kind)->permits($reader);
+        if ($permission !== null) {
+            throw MissingPermission::of($permission, $reader, 'legal.tax_working_not_permitted');
+        }
     }
 
     /** @return array<string, mixed> */

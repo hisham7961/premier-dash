@@ -110,7 +110,7 @@ final class InsightEngine
         foreach ($this->detectors as $detector) {
             $permission = $detector->permission();
 
-            if ($permission !== null && ! $user->hasPermission($permission)) {
+            if ($permission !== null && ! $user->mayReadFiguresOf($permission)) {
                 $withheld[] = $detector->key();
 
                 continue;

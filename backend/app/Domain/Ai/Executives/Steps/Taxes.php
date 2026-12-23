@@ -15,6 +15,7 @@ use App\Domain\Legal\Officer\OnBehalfOf;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Models\Company;
 use App\Models\LegalExecutiveStep;
 
@@ -54,7 +55,7 @@ final readonly class Taxes implements ExecutiveStep
 
     public function opens(): array
     {
-        return [Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+        return [...TaxDisclosure::RECORDED, ...TaxDisclosure::MODELLED];
     }
 
     public function take(StepAt $at): StepTold
@@ -126,7 +127,7 @@ final readonly class Taxes implements ExecutiveStep
             'from' => $tax['from'], 'to' => $tax['to'], 'on' => $tax['due_on'], 'standing' => $tax['basis'],
         ];
 
-        $told->figure('tax_owed', $tax['outstanding'], $tax['basis'] === 'filed' ? LegalExecutiveStep::MEASURED : LegalExecutiveStep::ESTIMATED, $id, $with, 'tax_balances', MetricRegistry::version());
+        $told->figure('tax_owed', $tax['outstanding'], $tax['kind'] === TaxRecordKind::ESTIMATED_OBLIGATION ? LegalExecutiveStep::ESTIMATED : LegalExecutiveStep::MEASURED, $id, $with, 'tax_balances', MetricRegistry::version());
 
         if (! $tax['outstanding']->isAvailable()) {
             $told->found('tax_not_known', $with, StepTold::UNKNOWN, $about, $id)->doubt('figure:tax_owed', ['figure' => 'tax_owed']);

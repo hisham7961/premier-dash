@@ -685,10 +685,9 @@ final class FactEvidence
      * The authoritative facts of one kind in force on a date, newest first.
      *
      * This class never drops the scope itself. Read from a request it sees exactly what the
-     * requester may see; read from {@see ObligationEngine}'s scheduled walk it sees everything,
-     * because that walk lifts the scope around itself for the length of one entity. Keeping the lift
-     * at the engine means there is one place to look for it, and a simulator that reaches this class
-     * from a controller cannot quietly read another entity's facts.
+     * requester may see; read from {@see ObligationEngine}'s scheduled walk it sees the one entity
+     * that walk is held to. A simulator that reaches this class from a controller cannot quietly
+     * read another entity's facts either.
      *
      * @return list<LegalEntityFact>
      */

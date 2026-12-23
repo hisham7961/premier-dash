@@ -10,6 +10,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -51,7 +52,7 @@ use App\Domain\Support\Redactor;
  * company this reader cannot see gets the reader's own scope, not an error that confirms the
  * company exists.
  */
-final class AnalyticsQueryTool implements AiTool
+final class AnalyticsQueryTool implements AiTool, OpensMore
 {
     public function __construct(
         private readonly QueryEngine $engine,
@@ -134,6 +135,12 @@ final class AnalyticsQueryTool implements AiTool
     public function permission(): ?string
     {
         return Permissions::DASHBOARD_VIEW;
+    }
+
+    /** Each figure costs what the dashboard asks for it, and is dropped here where the reader has not got it. */
+    public function opens(array $arguments): array
+    {
+        return MetricRegistry::permissionsBehind((array) ($arguments['metrics'] ?? []));
     }
 
     /**

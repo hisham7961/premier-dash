@@ -23,17 +23,15 @@ use Illuminate\Http\Request;
  *
  * ## Three authorities, because three different things are being done
  *
- * Reading costs `legal.view_financial_exposure`, which is what `TaxPosition` charges for
- * `tax_estimated`. Each of these is the same kind of disclosure — a figure this business has put
- * against an unsettled liability — so it costs the same thing rather than a new grant nobody has
- * assigned to anybody.
+ * Reading costs `legal.view_financial_exposure` and `tax.view_exposure`, which is what `TaxPosition`
+ * charges for `tax_estimated`. Each of these is the same kind of disclosure: a figure this business
+ * has put against an unsettled liability.
  *
- * Proposing costs `legal.manage_obligations`. A proposal carries nothing until it is approved.
+ * Proposing costs `tax.prepare_calculations`. A proposal carries nothing until it is approved.
  *
- * Deciding costs `legal.approve_actions`, the permission {@see ApprovalOperation} names for each of
- * the three operations. The two are different grants so that a business *can* give them to different
- * people. Nothing here requires it to: somebody holding both may approve what they proposed, which
- * is the choice the catalogue records and the reason a single-owner business can keep its own books.
+ * Deciding costs `tax.review_calculations`, the permission {@see ApprovalOperation} names for each
+ * of the three operations. Holding both makes nobody their own reviewer: the gate turns down a yes
+ * from whoever asked and from whoever proposed the figure, the owner among them.
  *
  * ## A write answers with the row it wrote and nothing else
  *
@@ -75,6 +73,8 @@ abstract class LegalTaxLedgerController extends Controller
         'period_ends_before_it_begins' => ['The period ends before it begins.', 'تنتهي الفترة قبل أن تبدأ.'],
         'the_period_has_not_ended' => ['This period has not ended yet.', 'لم تنتهِ هذه الفترة بعد.'],
         'not_permitted' => ['Your permissions do not cover this decision.', 'صلاحياتك لا تشمل هذا القرار.'],
+        'needs_a_second_person' => ['Somebody other than whoever asked has to decide this.', 'يجب أن يبتّ في هذا شخص غير الذي طلبه.'],
+        'you_prepared_it' => ['You prepared this, so somebody else has to decide it.', 'أنت من أعدّ هذا، فيبتّ فيه شخص غيرك.'],
         'not_approved' => ['Nobody has approved this yet.', 'لم يوافق أحد على هذا بعد.'],
         'expired' => ['That approval has run out. Ask for a new one.', 'انتهت مدة هذه الموافقة. اطلب موافقة جديدة.'],
         'already_consumed' => ['That approval has already been used.', 'استُخدمت هذه الموافقة من قبل.'],

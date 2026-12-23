@@ -93,6 +93,26 @@ final class UncoveredRegister
     }
 
     /**
+     * How many subjects an approved pack speaks for in each of some places on a day.
+     *
+     * @param  list<int>  $placeIds
+     * @return array<int, int> every place asked about, one nobody has rules for with a nought
+     */
+    public function subjectsSpokenFor(array $placeIds, string $day): array
+    {
+        $windows = $this->windows($placeIds);
+        $counts = [];
+
+        foreach ($placeIds as $id) {
+            $counts[$id] = count(array_filter($windows[$id] ?? [], static fn (array $spans): bool => array_filter(
+                $spans, static fn (array $span): bool => $span[0] <= $day && ($span[1] === null || $span[1] >= $day),
+            ) !== []));
+        }
+
+        return $counts;
+    }
+
+    /**
      * Duties on record whose rule nobody stands behind for their period.
      *
      * @param  list<int>|null  $within

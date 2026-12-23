@@ -122,6 +122,7 @@ final class FilingRegister
             'version' => 1,
             'answers' => [],
             'created_by' => $by->id,
+            'prepared_by' => [(int) $by->id],
         ]);
 
         $this->audit->log(self::OPENED, $filing, [
@@ -151,7 +152,11 @@ final class FilingRegister
 
         DB::transaction(function () use ($filing, $form, $by): void {
             $was = $filing->form_definition_id;
-            $filing->forceFill(['form_definition_id' => $form?->id, 'form_code' => $form?->code ?? $filing->form_code])->save();
+            $filing->forceFill([
+                'form_definition_id' => $form?->id,
+                'form_code' => $form?->code ?? $filing->form_code,
+                'prepared_by' => $filing->preparers($by),
+            ])->save();
             $filing->setRelation('form', $form);
 
             $this->audit->log(self::FORM_CHANGED, $filing, [
@@ -215,7 +220,7 @@ final class FilingRegister
         }
 
         DB::transaction(function () use ($filing, $kept, $answers, $by): void {
-            $filing->forceFill(['answers' => $kept])->save();
+            $filing->forceFill(['answers' => $kept, 'prepared_by' => $filing->preparers($by)])->save();
 
             $this->audit->log(self::ANSWERED, $filing, [
                 // Which ones. What was typed can be anybody's private business and is on the filing.
@@ -367,6 +372,7 @@ final class FilingRegister
             'supersedes_id' => $filing->id,
             'amendment_reason' => trim($reason),
             'created_by' => $by->id,
+            'prepared_by' => [(int) $by->id],
         ]);
 
         $this->audit->log(self::AMENDED, $next, [

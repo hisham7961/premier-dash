@@ -167,12 +167,12 @@ final class TaxPosition
         // still gets the other's shape: the basis counts, the rules in force and the reasons a
         // shape was not settled are the same answer whoever is asking.
         if (! $disclosure->recorded) {
-            $collected = TaxDisclosure::withheld('finance.view_tax');
-            $paid = TaxDisclosure::withheld('finance.view_tax');
-            $base = TaxDisclosure::withheld('finance.view_tax');
+            $collected = $disclosure->withheldFromTheRecord();
+            $paid = $disclosure->withheldFromTheRecord();
+            $base = $disclosure->withheldFromTheRecord();
 
             foreach (['total', 'covered', 'relieved', 'uncovered'] as $part) {
-                $classified[$part] = TaxDisclosure::withheld('finance.view_tax');
+                $classified[$part] = $disclosure->withheldFromTheRecord();
             }
         }
 
@@ -196,7 +196,7 @@ final class TaxPosition
                 'tax_paid' => $paid,
                 'tax_net' => $disclosure->recorded
                     ? $this->net($collected, $paid, $currency)
-                    : TaxDisclosure::withheld('finance.view_tax'),
+                    : $disclosure->withheldFromTheRecord(),
                 'taxable_base' => $base,
                 'sales_base' => $classified['total'],
                 'base_at_a_decided_rate' => $classified['covered'],
@@ -205,7 +205,7 @@ final class TaxPosition
                 'base_relieved' => $classified['relieved'],
                 'base_without_a_decided_rate' => $classified['uncovered'],
                 'tax_estimated' => match (true) {
-                    ! $disclosure->modelled => TaxDisclosure::withheld('legal.view_financial_exposure'),
+                    ! $disclosure->modelled => $disclosure->withheldFromTheEstimate(),
                     ! $disclosure->recorded => self::withoutTheSales($estimated),
                     default => $estimated,
                 },
@@ -213,8 +213,8 @@ final class TaxPosition
                 // and the reason says which grant is missing rather than reporting the two figures
                 // as incomparable — which would be true of the figures and false of the reader.
                 'estimate_difference' => match (true) {
-                    ! $disclosure->modelled => TaxDisclosure::withheld('legal.view_financial_exposure'),
-                    ! $disclosure->recorded => TaxDisclosure::withheld('finance.view_tax'),
+                    ! $disclosure->modelled => $disclosure->withheldFromTheEstimate(),
+                    ! $disclosure->recorded => $disclosure->withheldFromTheRecord(),
                     default => $this->difference($estimated, $collected, $classified, $currency),
                 },
             ],
@@ -261,11 +261,11 @@ final class TaxPosition
                 ],
                 $disclosure->recorded => ['state' => 'ok', 'reason' => null, 'reason_ar' => null, 'shapes' => $disclosure->modelled
                     ? $classified['groups']
-                    : array_map(self::withoutTheModelledTax(...), $classified['groups'])],
+                    : array_map(static fn (array $shape): array => self::withoutTheModelledTax($shape, $disclosure), $classified['groups'])],
                 default => [
                     'state' => 'not_permitted',
-                    'reason' => 'Seeing which goods fell under which rate needs permission to view tax.',
-                    'reason_ar' => 'يتطلب عرض السلع التي خضعت لكل نسبة صلاحية عرض الضريبة.',
+                    'reason' => $disclosure->withheldFromTheRecord()->detail,
+                    'reason_ar' => $disclosure->withheldFromTheRecord()->detailAr,
                     'shapes' => [],
                 ],
             },
@@ -304,7 +304,7 @@ final class TaxPosition
         $currency = EntityBooks::currencyFor($entity, $companies);
 
         if (! $disclosure->recorded) {
-            $withheld = TaxDisclosure::withheld('finance.view_tax');
+            $withheld = $disclosure->withheldFromTheRecord();
 
             return ['currency' => $currency, 'collected' => $withheld, 'paid' => $withheld, 'net' => $withheld];
         }
@@ -720,9 +720,9 @@ final class TaxPosition
      * @param  array<string, mixed>  $shape
      * @return array<string, mixed>
      */
-    private static function withoutTheModelledTax(array $shape): array
+    private static function withoutTheModelledTax(array $shape, TaxDisclosure $disclosure): array
     {
-        return [...$shape, 'tax' => TaxDisclosure::withheld('legal.view_financial_exposure'), 'working' => null];
+        return [...$shape, 'tax' => $disclosure->withheldFromTheEstimate(), 'working' => null];
     }
 
     /**

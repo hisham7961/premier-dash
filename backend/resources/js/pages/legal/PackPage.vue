@@ -15,6 +15,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PackChanges from '../../components/legal/law/PackChanges.vue';
 import PackEffect from '../../components/legal/law/PackEffect.vue';
+import FormsTable from '../../components/legal/law/FormsTable.vue';
 import PackRules from '../../components/legal/law/PackRules.vue';
 import PageSection from '../../components/PageSection.vue';
 import PathSteps from '../../components/legal/law/PathSteps.vue';
@@ -178,6 +179,9 @@ function done(answer) {
         </PageSection>
 
         <PackRules :rules="detail.rules" :pack="Number(id)" :version="shown.id" :open="mayKeep && detail.version.may_still_change" />
+        <PageSection v-if="detail.forms_of_company.length > 0" :title="t('legal.place.form.title')" framed>
+          <FormsTable :forms="detail.forms_of_company" :in-force="false" />
+        </PageSection>
         <PackChanges v-if="others.length > 0" :changes="detail.changes" :against="others" :chosen="compared" @choose="against = $event" />
         <TriedOut :run="detail.tried_out" :may-try="mayKeep && detail.version.may_still_change && detail.rules.length > 0" :busy="busy" @again="act('tried_out')" />
         <PackEffect v-if="!pack.test_only && detail.rules.length > 0" :key="shown.id" :pack="Number(id)" :version="shown.id" />

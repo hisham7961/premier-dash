@@ -63,7 +63,8 @@ const open = ref(false);
  * is company-scoped can be given the pill back deliberately; none is assumed to be.
  */
 const shown = computed(
-    () => auth.companies.length > 1 && !String(route?.path ?? '').startsWith('/admin'),
+    // An adviser chooses an engagement and not companies: those of the entity follow from it.
+    () => auth.companies.length > 1 && !auth.isFromOutside && !String(route?.path ?? '').startsWith('/admin'),
 );
 
 const scope = computed(() => scopeSummary(auth.companies, filters.companies));

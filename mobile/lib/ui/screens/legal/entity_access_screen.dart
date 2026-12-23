@@ -17,6 +17,7 @@ import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'adviser_acts.dart' show SignInField;
 import 'compliance_pieces.dart';
 import 'paper_pieces.dart';
 
@@ -227,7 +228,7 @@ class EntityAccessScreen extends StatelessWidget {
             'sign_in_name',
             t('signIn'),
             (value, onChanged, error) =>
-                _SignInField(value: value, onChanged: onChanged, error: error),
+                SignInField(value: value, onChanged: onChanged, error: error),
             required: true,
           ),
           if (kinds.length > 1)
@@ -315,36 +316,6 @@ class EntityAccessScreen extends StatelessWidget {
 
         return true;
       },
-    );
-  }
-}
-
-/// The name somebody signs in with, which is not a word and is not to be corrected into one.
-class _SignInField extends StatelessWidget {
-  const _SignInField({required this.value, required this.onChanged, required this.error});
-
-  final Object? value;
-  final ValueChanged<Object?> onChanged;
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return TextFormField(
-      initialValue: '${value ?? ''}',
-      onChanged: onChanged,
-      autocorrect: false,
-      enableSuggestions: false,
-      keyboardType: TextInputType.emailAddress,
-      textDirection: TextDirection.ltr,
-      decoration: InputDecoration(
-        labelText: strings('legal.access.signIn'),
-        helperText: strings('legal.access.signInHint'),
-        helperMaxLines: 3,
-        errorText: error,
-        errorMaxLines: 3,
-      ),
     );
   }
 }

@@ -18,6 +18,7 @@ import PageHeader from '../PageHeader.vue';
 import StateBlock from '../StateBlock.vue';
 import WhatItNeeds from './WhatItNeeds.vue';
 import { legalModuleAt, NEEDS_NOTHING } from '../../lib/legalModules.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -59,7 +60,8 @@ const waiting = computed(() => {
 /** The part of the center this page is, which can be turned off for one entity and on for the next. */
 const part = legalModuleAt(route.path);
 const isOff = computed(() => props.entity && (directory.entity?.parts_off ?? []).includes(part?.key));
-const saysWhatItNeeds = part !== null && route.path === part.to && !NEEDS_NOTHING.includes(part.key);
+// Told to whoever can do something about it, which an adviser cannot.
+const saysWhatItNeeds = part !== null && route.path === part.to && !NEEDS_NOTHING.includes(part.key) && !useAuthStore().isFromOutside;
 </script>
 
 <template>

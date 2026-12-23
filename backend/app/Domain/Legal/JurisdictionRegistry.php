@@ -6,6 +6,7 @@ namespace App\Domain\Legal;
 
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -284,6 +285,25 @@ final class JurisdictionRegistry
             $problems[] = 'not_a_url:website';
         }
 
+        $text = array_key_exists('legal_source_version_id', $attributes) ? $attributes['legal_source_version_id'] : $existing?->legal_source_version_id;
+
+        // One it already names is not named anew by somebody who corrects its website.
+        if (($attributes['legal_source_version_id'] ?? null) !== null && (int) $attributes['legal_source_version_id'] !== $existing?->legal_source_version_id) {
+            $named = LegalSourceVersion::query()->whereKey($attributes['legal_source_version_id'])->first();
+
+            if ($named === null) {
+                $problems[] = 'unknown:legal_source_version_id';
+            } elseif (! in_array((string) $named->status, LegalSourceVersion::CITABLE, true)) {
+                $problems[] = 'the_text_is_not_accepted:legal_source_version_id';
+            }
+        }
+
+        $where = array_key_exists('source_locator', $attributes) ? $attributes['source_locator'] : $existing?->source_locator;
+
+        if (trim((string) $where) !== '' && $text === null) {
+            $problems[] = 'a_place_in_a_text_names_the_text:source_locator';
+        }
+
         return array_values(array_unique($problems));
     }
 
@@ -520,11 +540,15 @@ final class JurisdictionRegistry
             }
         }
 
-        foreach (['website', 'notes'] as $field) {
+        foreach (['website', 'notes', 'source_locator'] as $field) {
             if (array_key_exists($field, $attributes)) {
                 $value = trim((string) $attributes[$field]);
                 $out[$field] = $value === '' ? null : $value;
             }
+        }
+
+        if (array_key_exists('legal_source_version_id', $attributes)) {
+            $out['legal_source_version_id'] = $attributes['legal_source_version_id'];
         }
 
         // Moving an authority between jurisdictions is a real correction — a registrar reassigned

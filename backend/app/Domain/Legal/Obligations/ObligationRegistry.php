@@ -74,6 +74,8 @@ final class ObligationRegistry
      * @var list<string>
      */
     private const REFRESHABLE = [
+        // Only ever towards the rule: one somebody added is taken over by the rule that finds it.
+        'origin',
         'legal_rule_id',
         'recurrence',
         'period_start',
@@ -145,6 +147,10 @@ final class ObligationRegistry
                 }
 
                 return [$this->judge->judge($obligation, LegalObligationEvaluation::FIRST, on: $on), [], 'recorded'];
+            }
+
+            if ($this->mayNotStayClosed($existing, $contribution)) {
+                $this->openAgain($existing);
             }
 
             if (in_array($existing->lifecycle_state, LegalObligation::FILED_STATES, true)) {
@@ -231,7 +237,64 @@ final class ObligationRegistry
             $derived['applicability_reason'] = $reason;
         }
 
-        return $derived;
+        return $existing->origin === LegalObligation::DERIVED ? $derived : self::besideWhatSomebodySaid($derived);
+    }
+
+    /**
+     * What the rules' answer makes of a duty somebody put on the register first.
+     *
+     * A rule that finds it takes it over: from then on it stands on the law, and who added it and on
+     * what basis stays beside it. A rule that says otherwise, or cannot tell, does not undo the word
+     * of a person who can be asked. The duty applies on that word still, the row says what the rule
+     * answered, and which of the two is right is for somebody to settle.
+     *
+     * @param  array<string, mixed>  $derived
+     * @return array<string, mixed>
+     */
+    private static function besideWhatSomebodySaid(array $derived): array
+    {
+        if (in_array($derived['applicability'], ['yes', 'exempt'], true)) {
+            return ['origin' => LegalObligation::DERIVED] + $derived;
+        }
+
+        return [
+            'applicability' => 'yes',
+            'applicability_reason' => [
+                ...(is_array($derived['applicability_reason'] ?? null) ? $derived['applicability_reason'] : []),
+                ...LegalObligation::SAID_BY_A_PERSON,
+                LegalObligation::RULE_ANSWERED => $derived['applicability'],
+            ],
+            // No version answered `yes`, and one that did not may not be cited for it.
+            'determined_rule_version_id' => null,
+        ] + $derived;
+    }
+
+    /**
+     * Whether a rule has just found a duty that somebody added and then took off the list again.
+     *
+     * Closing it was a word about their own entry. No rule had found it then, so it may not keep out
+     * of sight what one finds now.
+     *
+     * @param  array<string, mixed>|null  $contribution
+     */
+    private function mayNotStayClosed(LegalObligation $existing, ?array $contribution): bool
+    {
+        return $existing->lifecycle_state === LegalObligation::CLOSED
+            && $existing->origin !== LegalObligation::DERIVED
+            && ($contribution['applicability'] ?? null) === 'yes';
+    }
+
+    private function openAgain(LegalObligation $duty): void
+    {
+        $duty->forceFill(['lifecycle_state' => LegalObligation::DRAFT, 'closure_reason' => null])->save();
+
+        $this->audit->log(
+            'legal.obligation.opened_again',
+            $duty,
+            ['lifecycle_state' => ['from' => LegalObligation::CLOSED, 'to' => LegalObligation::DRAFT]],
+            ['legal_entity_id' => (int) $duty->legal_entity_id, 'because' => 'a_rule_found_it'],
+            companyId: ObligationJudge::companyOf($duty),
+        );
     }
 
     /**
@@ -373,6 +436,46 @@ final class ObligationRegistry
     }
 
     /**
+     * Put on the register a duty somebody says the company has.
+     *
+     * It goes by the same five columns as one a rule finds, so the two are one record: one that is
+     * here already is given back and not written again, and one that was added first is what the
+     * engine finds when it looks. {@see self::besideWhatSomebodySaid()} says what happens then.
+     *
+     * The caller has established that the person holds the entity, and what they say has been read.
+     *
+     * @param  array<string, mixed>  $identity  the five identity columns
+     * @param  array<string, mixed>  $duty  its origin, subject, basis, name, period and date
+     * @return array{0: LegalObligation, 1: bool} the duty, and whether it was written just now
+     */
+    public function bring(array $identity, array $duty, User $by): array
+    {
+        return DB::transaction(function () use ($identity, $duty, $by): array {
+            $existing = LegalObligation::query()->where($identity)->lockForUpdate()->first();
+
+            if ($existing instanceof LegalObligation) {
+                return [$existing, false];
+            }
+
+            $obligation = new LegalObligation;
+            $obligation->forceFill([
+                ...$identity,
+                ...$duty,
+                'applicability' => 'yes',
+                'applicability_reason' => [...LegalObligation::SAID_BY_A_PERSON, ...($duty['applicability_reason'] ?? [])],
+                'compliance_status' => LegalObligation::PENDING,
+                'lifecycle_state' => LegalObligation::DRAFT,
+                'determined_at' => CarbonImmutable::now(),
+                'owner_id' => $by->id,
+                'recorded_by' => $by->id,
+            ]);
+            $obligation->save();
+
+            return [$this->judge->judge($obligation, LegalObligationEvaluation::FIRST, $by), true];
+        });
+    }
+
+    /**
      * Record a duty a person took on, which no rule produced.
      *
      * Stands on its provenance and on the document that states its date, as a derived one stands on
@@ -422,7 +525,7 @@ final class ObligationRegistry
                 'origin' => LegalObligation::MANUAL,
                 'manual_provenance' => trim((string) $duty['manual_provenance']),
                 'applicability' => 'yes',
-                'applicability_reason' => ['recorded_by_a_person' => true],
+                'applicability_reason' => LegalObligation::SAID_BY_A_PERSON,
                 'compliance_status' => LegalObligation::PENDING,
                 'lifecycle_state' => LegalObligation::DRAFT,
                 'determined_at' => CarbonImmutable::now(),

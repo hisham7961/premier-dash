@@ -80,5 +80,15 @@ export function pieceName(piece, { t, locale }) {
     return piece.stops === 'date' && !piece.input ? t('legal.duty.dueDate') : piece.input;
 }
 
+/** Where a missing piece is supplied, by the start of the address the server names for it. */
+const SUPPLIED_ON = [['/legal/entities', 'openEntity'], ['/legal/jurisdictions', 'openPlaces'], ['/legal/rules', 'openRules']];
+
+/** What the link to that page says. */
+export function wayOut(path, t) {
+    const [, name] = SUPPLIED_ON.find(([start]) => path.startsWith(start)) ?? [null, 'openSources'];
+
+    return t(`legal.duty.${name}`);
+}
+
 /** Choices for a menu: the codes given, under the words of one family. */
 export const optionsOf = (codes, t, family) => codes.map((value) => ({ value, label: t(`${family}.${value}`) }));

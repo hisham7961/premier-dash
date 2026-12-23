@@ -3,7 +3,8 @@
  * Which parts of the center are on: for everybody, for a place, or for one company.
  *
  * The nearest decision holds. Turning a part off hides its page and stops what it does by itself,
- * and what was recorded in it is kept, so turning it on again brings everything back.
+ * and what was recorded in it is kept, so turning it on again brings everything back. A tax register
+ * that is off is read as before, and turning one off takes a reason and shows first what stays owed.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
@@ -11,6 +12,9 @@ import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
+import WhatStaysOwed from './WhatStaysOwed.vue';
+import { legalParts as api } from '../../../api/endpoints.js';
+import { useResource } from '../../../composables/useResource.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useLegalEntityStore } from '../../../stores/legalEntities.js';
@@ -25,12 +29,16 @@ store.ensure();
 
 const named = (one) => inLocale(one, 'name', locale.value);
 const exceptions = ({ decided }) => [...(decided?.places ?? []), ...(decided?.entities ?? [])];
+const because = (one) => one?.reason && t('legal.switches.whyRecorded', { reason: asWritten(one.reason) });
 
 const rows = computed(() => store.parts.filter((part) => part.may_be_turned_off).map((part) => ({
     key: part.key,
     part,
     name: named(part),
-    about: exceptions(part).map((one) => t(one.on ? 'legal.switches.onFor' : 'legal.switches.offFor', { name: asWritten(named(one)) })),
+    about: [
+        because(part.decided?.everywhere_because),
+        ...exceptions(part).map((one) => [t(one.on ? 'legal.switches.onFor' : 'legal.switches.offFor', { name: asWritten(named(one)) }), because(one)].filter(Boolean).join('. ')),
+    ],
     state: t(part.on ? 'legal.switches.on' : 'legal.switches.off'),
     tone: part.on ? 'positive' : 'neutral',
 })));
@@ -41,8 +49,37 @@ const changing = ref(null);
 function change(part) {
     entities.ensure();
     places.ensure();
+    stays.clear();
+    asked = null;
     changing.value = part;
 }
+
+/* ── What stays owed, before a register that keeps records is turned off ───────────────── */
+
+let asked = null;
+const stays = useResource((signal) => api.stays(changing.value.key, JSON.parse(asked), signal));
+
+/** Whom the decision is about, once that is said: nobody named is everybody. */
+const whom = ({ where, jurisdiction_id: place, legal_entity_id: entity }) => ({ everywhere: {}, place: place && { jurisdiction_id: place }, company: entity && { legal_entity_id: entity } }[where] || null);
+const turnsOff = ({ on }) => on === 'off';
+const keeps = computed(() => changing.value?.keeps_its_records === true);
+
+function look(values) {
+    const about = keeps.value && turnsOff(values) ? whom(values) : null;
+    const question = about && JSON.stringify(about);
+    if (question === asked) return;
+
+    asked = question;
+    stays.clear();
+    if (question) stays.load();
+}
+
+/** Offered only where a registration is on record as ended, or where not everybody could be listed. */
+const mayStop = computed(() => {
+    const { may_stop_estimates: may, not_listed: more, entities: listed } = stays.data.value?.data ?? {};
+
+    return may === true && (more > 0 || listed.some(({ books }) => books.some(({ estimates }) => estimates.some((row) => row.may_stop))));
+});
 
 const choices = (codes, prefix) => codes.map((value) => ({ value, label: t(`${prefix}.${value}`) }));
 const fields = computed(() => [
@@ -50,8 +87,12 @@ const fields = computed(() => [
     { key: 'where', type: 'choice', label: t('legal.switches.where'), required: true, start: 'everywhere', options: choices(['everywhere', 'place', 'company'], 'legal.switches.for') },
     { key: 'jurisdiction_id', type: 'choice', label: t('legal.switches.place'), required: true, when: ({ where }) => where === 'place', options: places.places.map((place) => ({ value: place.id, label: named(place) })) },
     { key: 'legal_entity_id', type: 'choice', label: t('legal.switches.company'), required: true, when: ({ where }) => where === 'company', options: entities.rows.map((entity) => ({ value: entity.id, label: named(entity) })) },
+    { key: 'reason', type: 'long', label: t('legal.switches.why'), hint: keeps.value ? t('legal.switches.whyHint') : null, required: keeps.value, when: turnsOff },
+    { key: 'estimates', type: 'choice', label: t('legal.switches.stopEstimates'), start: 'keep', required: true, wide: true, when: (said) => turnsOff(said) && mayStop.value, options: choices(['keep', 'stop'], 'legal.switches.estimates') },
 ]);
-const send = ({ on, where: _, ...about }) => store.decide(changing.value.key, { ...about, on: { on: true, off: false, left: null }[on] });
+const send = ({ on, where: _, estimates, ...about }) => store.decide(changing.value.key, {
+    ...about, on: { on: true, off: false, left: null }[on], ...(estimates === 'stop' ? { stops_estimates: true } : {}),
+});
 </script>
 
 <template>
@@ -72,8 +113,12 @@ const send = ({ on, where: _, ...about }) => store.decide(changing.value.key, { 
       :said="t('app.saved')"
       :fields="fields"
       :send="send"
+      size="lg"
+      @typed="look"
       @close="changing = null"
-    />
+    >
+      <template #after><ResourceState v-if="stays.state.value !== 'idle'" :resource="stays" :rows="3"><WhatStaysOwed :answer="stays.data.value.data" /></ResourceState></template>
+    </ActForm>
   </PageSection>
 </template>
 

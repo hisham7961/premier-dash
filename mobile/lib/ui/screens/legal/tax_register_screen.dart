@@ -144,7 +144,7 @@ class _Register extends StatelessWidget {
             if (inForce.isEmpty) NothingYet(own(entries.isEmpty ? 'none' : 'noneInForce')),
             for (final one in inForce) row(one),
           ],
-          foot: desk.mayRecord
+          foot: desk.mayRecord && !desk.rests
               ? ActRow([acts.propose()], done: (done) => settled(context, done))
               : null,
         ),
@@ -204,7 +204,7 @@ class _Entry extends StatelessWidget {
     final row = entry.row;
     final standing = entry.standing;
     final figure = entry.figure;
-    final (mayRecord, mayDecide) = (desk.mayRecord, desk.mayDecide);
+    final (mayRecord, mayDecide) = desk.rests ? (false, false) : (desk.mayRecord, desk.mayDecide);
     final approval = entry.approval;
     Future<void> done(Object said) => settled(context, said);
 

@@ -45,6 +45,44 @@ final class Escalation
     }
 
     /**
+     * The first of these companies for which `$actor` may not hand this permission on, or null.
+     *
+     * Given for one company, a permission is handed on for that company at most. {@see self::beyond()}
+     * asks what is held for all of them, which nothing given for one ever is.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public static function beyondFor(User $actor, string $permission, array $companyIds): ?int
+    {
+        foreach ($companyIds as $companyId) {
+            if (! CompanyAuthority::holds($actor, $permission, $companyId)) {
+                return $companyId;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The first permission of somebody's account that `$actor` does not hold as far as they do, or
+     * null. Whoever takes an account over has everything it may do, for one company as well.
+     */
+    public static function beyondAccount(User $actor, User $subject): ?string
+    {
+        if (($refused = self::beyond($actor, $subject->grantedPermissionKeys())) !== null) {
+            return $refused;
+        }
+
+        foreach ($subject->companyPermissions() as $permission => $companyIds) {
+            if (self::beyondFor($actor, $permission, $companyIds) !== null) {
+                return $permission;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The first permission in a role that `$actor` may not hand to somebody, or null.
      */
     public static function beyondRole(User $actor, Role $role): ?string

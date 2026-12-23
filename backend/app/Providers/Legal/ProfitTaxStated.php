@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -52,8 +51,10 @@ final readonly class ProfitTaxStated implements TaxOnProfit
             ));
         }
 
-        if (! ReportCatalogue::get(CorporateTaxComputation::KIND)->permits($reader)) {
-            return self::saying($row, TaxDisclosure::withheld(Permissions::FINANCE_VIEW_PROFIT));
+        $missing = ReportCatalogue::get(CorporateTaxComputation::KIND)->whatIsMissing($reader);
+
+        if ($missing !== null) {
+            return self::saying($row, TaxDisclosure::withheld($missing, $reader));
         }
 
         $book = $verified === [] ? null : $this->books->one($entity, $verified[0]);

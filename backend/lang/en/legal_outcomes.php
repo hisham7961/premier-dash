@@ -21,6 +21,9 @@ return [
         'cross_border_treatment' => 'Cross-border treatment',
         'loss_relief' => 'Relief for losses',
         'meeting_quorum' => 'Meeting quorum',
+        'entity_form' => 'Form of company',
+        'event_duty' => 'Duty that follows something happening',
+        'renewal_cycle' => 'Renewal',
     ],
 
     'over' => [

@@ -17,6 +17,7 @@ import 'act_sheet.dart';
 import 'expansion_forms.dart';
 import 'expansion_words.dart';
 import 'form_asks.dart';
+import 'law_pieces.dart' show openRule;
 import 'paper_pieces.dart';
 import 'risk_words.dart';
 import 'scenario_tables.dart' show whyNot;
@@ -25,6 +26,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
   const ExpansionSubjectScreen({
     super.key,
     required this.auth,
+    required this.filters,
     required this.study,
     required this.subject,
     required this.first,
@@ -33,6 +35,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
   });
 
   final AuthController auth;
+  final FiltersController filters;
   final Json study;
   final String subject;
 
@@ -95,13 +98,14 @@ class ExpansionSubjectScreen extends StatelessWidget {
                 for (final place in comparedIn(comparison))
                   _Place(
                     cellOf(row, place),
+                    desk: Desk(auth: auth, filters: filters, entity: const {}),
                     place: wordsOf(strings, place, 'name') ?? '',
                     foot: writable
                         ? ActRow(
                             [
                               RecordAct(
                                 strings(
-                                  isAnswered(cellOf(row, place))
+                                  isFound(cellOf(row, place))
                                       ? 'legal.expansion.correct'
                                       : 'legal.expansion.record',
                                 ),
@@ -126,9 +130,10 @@ class ExpansionSubjectScreen extends StatelessWidget {
 
 /// One place's answer whole.
 class _Place extends StatelessWidget {
-  const _Place(this.cell, {required this.place, required this.foot});
+  const _Place(this.cell, {required this.desk, required this.place, required this.foot});
 
   final Json cell;
+  final Desk desk;
   final String place;
   final Widget? foot;
 
@@ -231,8 +236,33 @@ class _Place extends StatelessWidget {
             style: small,
           ),
         ),
-      if (cell['rules'] == null && cell['needs_expert_verification'] == true)
+      ..._forms(context, strings),
+      if (cell['rules'] == null && isFound(cell) && cell['needs_expert_verification'] == true)
         Text(strings('legal.expansion.unchecked'), style: small),
+    ];
+  }
+
+  /// What the rules say form by form. It stands beside what somebody found about the place as a
+  /// whole.
+  List<Widget> _forms(BuildContext context, Strings strings) {
+    final theme = Theme.of(context).textTheme;
+    final forms = formsIn(cell);
+
+    return [
+      if (forms.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(strings('legal.expansion.byForm'), style: theme.bodyMedium),
+        ),
+      for (final form in forms) ...[
+        LinkText(
+          isolated(wordsOf(strings, form, 'name') ?? ''),
+          onTap: () => openRule(context, desk, mapOf(form['rule'])['rule_version_id']),
+        ),
+        for (final limit in ownersLimits(strings, form)) ProseText(limit, style: theme.bodyLarge),
+        ProseText(comesTo(strings, form), style: theme.bodySmall),
+      ],
+      if (contestedForms(strings, cell) case final words?) ProseText(words, style: theme.bodySmall),
     ];
   }
 
@@ -377,7 +407,7 @@ class _Place extends StatelessWidget {
   }
 
   List<(String, String)> _facts(Strings strings) {
-    if (cell['rules'] != null) return const [];
+    if (cell['rules'] != null || !isFound(cell)) return const [];
 
     final reasoned = answerFor(cell) != null && cell['outcome'] != 'unknown';
 

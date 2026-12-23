@@ -149,6 +149,21 @@ final class RuleWords
     }
 
     /**
+     * The same way to the answer without its groups: each thing the rule asked, and what was on
+     * record about it. A rule that names everybody asked nothing.
+     *
+     * @param  array<string, mixed>|null  $trace
+     * @param  array<string, array<string, mixed>>  $inputs
+     * @return list<array{text: array{en: string, ar: string}, answer: string, said: array{en: string, ar: string}, because: array{en: string, ar: string}|null}>
+     */
+    public static function facts(?array $trace, array $inputs): array
+    {
+        $line = self::trace($trace, $inputs);
+
+        return $line === null || $line['op'] === RuleExpression::ALWAYS ? [] : self::leaves($line);
+    }
+
+    /**
      * What each thing a rule reads is, and where it comes from.
      *
      * @param  array<string, array<string, mixed>>  $inputs
@@ -317,6 +332,17 @@ final class RuleWords
             '>=' => $aDay ? 'from' : 'at_least',
             default => 'is',
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $line  as {@see self::trace()} gives it
+     * @return list<array<string, mixed>>
+     */
+    private static function leaves(array $line): array
+    {
+        return $line['children'] === []
+            ? [array_diff_key($line, ['op' => true, 'children' => true])]
+            : array_merge(...array_map(self::leaves(...), $line['children']));
     }
 
     /**

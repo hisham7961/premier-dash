@@ -763,7 +763,9 @@ class _KeptPaperState extends State<_KeptPaper> with Acts {
       () => shareFile(
         context,
         open.desk,
-        open.desk.papers.letterFile(open.id, idOf(paper['id'])),
+        open.desk.fromOutside
+            ? open.desk.fileOf(idOf(paper['id']))
+            : open.desk.papers.letterFile(open.id, idOf(paper['id'])),
         '${paper['original_name'] ?? 'document-${paper['id']}'}',
       ),
     );
@@ -808,7 +810,7 @@ class _KeptPaperState extends State<_KeptPaper> with Acts {
                 ],
               ),
             ),
-            if (paper['may_download'] == true)
+            if (paper['may_download'] == true && widget.open.desk.mayTakeCopies)
               IconButton(
                 onPressed: busy ? null : _take,
                 tooltip: '${strings('legal.document.download')}: $name',

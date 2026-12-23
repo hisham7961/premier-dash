@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** Facts and evidence of a company brought in from a file. */
+/** Facts, duties and evidence of a company brought in from a file. */
 return [
     'not_saved' => 'Nothing was taken in. Some of this needs another look.',
     'not_found' => 'That company was not found.',
@@ -32,6 +32,17 @@ return [
             'paper' => 'Document number',
             'company' => 'Company',
         ],
+        'duties' => [
+            'duty' => 'Duty',
+            'duty_ar' => 'Duty in Arabic',
+            'basis' => 'What it rests on',
+            'place' => 'Place',
+            'subject' => 'Subject',
+            'period' => 'Period',
+            'due' => 'Due on',
+            'paper' => 'Document number',
+            'company' => 'Company',
+        ],
     ],
 
     'proofs' => [
@@ -50,6 +61,7 @@ return [
     'titles' => [
         'facts' => 'File of company records, taken in on :on',
         'evidence' => 'File of evidence, taken in on :on',
+        'duties' => 'List of duties, taken in on :on',
     ],
 
     'problems' => [
@@ -81,6 +93,9 @@ return [
         'none_due_that_day' => 'There is a duty by this name, and none that is due on this day.',
         'more_than_one' => 'More than one duty goes by this name. Give the day it is due, or its number.',
         'has_no_file_any_more' => 'The file of this document is no longer kept, so nothing can rest on it.',
+        'no_rule_by_this_name' => 'No approved rule in this place goes by this name, so it has no periods. Write the name the rule has, or leave the period empty to keep it as a duty of the company\'s own.',
+        'no_such_place' => 'No place on record goes by this name. Write it as it is under “Countries & places”.',
+        'several_places' => 'More than one place goes by this name. Write its code.',
         'some_rows_cannot_be_taken_in' => 'Some rows cannot be taken in, and a file is taken in whole or not at all. Put them right in the file and choose it again.',
         'nothing_new_in_it' => 'Every row in this file is already on record.',
         'not_the_file_you_looked_at' => 'This is not the file that was looked at. Look at it first.',

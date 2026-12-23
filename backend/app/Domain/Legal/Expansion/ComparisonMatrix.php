@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\NamedPlaces;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Support\PeriodName;
@@ -111,6 +112,9 @@ final class ComparisonMatrix
     /** @var array<int, array<int, array<string, mixed>>> the penalty rules of each place on that day, by rule */
     private array $penalties = [];
 
+    /** @var array<int, array{forms: list<array<string, mixed>>, unsettled: list<array<string, mixed>>}> the forms of company of each place on that day */
+    private array $forms = [];
+
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
         private readonly ProfileOutcome $outcomes = new ProfileOutcome,
@@ -118,6 +122,7 @@ final class ComparisonMatrix
         private readonly MarketRequirements $markets = new MarketRequirements,
         private readonly PlaceTaxRules $taxRules = new PlaceTaxRules,
         private readonly ActivityNames $activities = new ActivityNames,
+        private readonly PlaceForms $placeForms = new PlaceForms,
     ) {}
 
     /**
@@ -158,6 +163,7 @@ final class ComparisonMatrix
         $on ??= CarbonImmutable::now(BusinessTime::zone())->toDateString();
         $this->on = $on;
         $this->penalties = [];
+        $this->forms = [];
         $writes = $reader?->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS) === true;
         $rules = [];
         $toName = [];
@@ -166,6 +172,12 @@ final class ComparisonMatrix
             $rules[$id] = $this->taxRules->for($id, $on);
             $this->penalties[$id] = array_column($rules[$id]['penalties'], null, 'rule_id');
             $toName[$id] = $writes ? $this->taxRules->penaltyRulesOf($id) : [];
+        }
+
+        foreach ($jurisdictions as $place) {
+            if (isset($comparable[(int) $place->id])) {
+                $this->forms[(int) $place->id] = $this->placeForms->for($place, $on, $profile);
+            }
         }
 
         $rows = [];
@@ -218,7 +230,7 @@ final class ComparisonMatrix
             'converted_with' => $ratesOf === null ? null : Company::query()->whereKey($ratesOf)->value('name'),
             'rules_as_of' => $on,
             'jurisdictions' => array_values(array_map(
-                static fn (Jurisdiction $j): array => [
+                fn (Jurisdiction $j): array => [
                     'id' => (int) $j->id,
                     'country_code' => $j->country_code,
                     'level' => $j->level,
@@ -241,6 +253,9 @@ final class ComparisonMatrix
 
                     // What a finding about its risks may name, for whoever may write one down.
                     'penalty_rules' => $toName[(int) $j->id] ?? [],
+
+                    // What a finding may be said to hold for, by the names the approved rules use.
+                    'forms_of_company' => FormsOfCompany::offered($this->forms[(int) $j->id]['forms'] ?? []),
                 ],
                 $jurisdictions,
             )),
@@ -391,7 +406,7 @@ final class ComparisonMatrix
         if (! $fact instanceof ExpansionFact) {
             // Nobody has researched this cell. Said, not left blank — a blank reads as nothing to
             // pay, no restriction, or compliant, and all three are wrong.
-            return $this->envelope($dimension, $spec, Metric::unavailable(
+            return $this->ownedBy($dimension, $jurisdictionId) + $this->envelope($dimension, $spec, Metric::unavailable(
                 Unavailable::NOT_YET_MEASURED,
                 'Nobody has researched this yet. It is not a statement that there is no requirement.',
                 ['jurisdiction_id' => $jurisdictionId],
@@ -399,7 +414,22 @@ final class ComparisonMatrix
             ), null, $profile);
         }
 
-        return $this->envelope($dimension, $spec, $this->figure($fact, $currency), $fact, $profile);
+        return $this->ownedBy($dimension, $jurisdictionId) + $this->envelope($dimension, $spec, $this->figure($fact, $currency), $fact, $profile);
+    }
+
+    /**
+     * What the approved rules say of each form of company, beside what somebody looked up.
+     *
+     * A limit on foreign ownership usually belongs to a form and not to a place, so one answer for
+     * the place is wrong about some of them.
+     *
+     * @return array{by_form?: array{forms: list<array<string, mixed>>, unsettled: list<array<string, mixed>>}}
+     */
+    private function ownedBy(string $dimension, int $jurisdictionId): array
+    {
+        return $dimension === ExpansionDimension::FOREIGN_OWNERSHIP && isset($this->forms[$jurisdictionId])
+            ? ['by_form' => $this->forms[$jurisdictionId]]
+            : [];
     }
 
     /**
@@ -554,7 +584,7 @@ final class ComparisonMatrix
             'as_of' => $fact?->as_of?->toDateString(),
             'assumptions' => $fact?->assumptions ?? [],
             'applicability' => $fact?->conditions() ?? [],
-            'holds_under' => Conditions::inWords($fact, $this->called),
+            'holds_under' => Conditions::inWords($fact, $this->called, $this->forms[(int) $fact?->jurisdiction_id]['forms'] ?? []),
 
             /*
              * R19.5. A cell is `authoritative` only where somebody has looked: not a model's
@@ -589,6 +619,7 @@ final class ComparisonMatrix
 
             // What the approved rules say, for the two dimensions that are read from them.
             'rules' => null,
+            'by_form' => null,
 
             // Which of the profile's own fields this cell is answered against, where it is.
             'answered_against' => $spec['evaluated'] ? $this->profileFieldsFor($dimension, $profile) : [],

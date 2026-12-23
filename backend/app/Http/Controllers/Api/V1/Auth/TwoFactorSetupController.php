@@ -8,11 +8,8 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CredentialCheck;
 use App\Domain\Access\TwoFactor;
 use App\Http\Controllers\Controller;
+use App\Http\Support\AuthenticatorQr;
 use App\Models\User;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-use BaconQrCode\Writer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -60,7 +57,7 @@ class TwoFactorSetupController extends Controller
         return response()->json([
             'secret' => $enrolment['secret'],
             'otpauth_uri' => $enrolment['uri'],
-            'qr_svg' => $this->qrSvg($enrolment['uri']),
+            'qr_svg' => AuthenticatorQr::of($enrolment['uri']),
             'message' => 'Scan the code, then confirm with a six-digit code from your authenticator.',
         ]);
     }
@@ -198,13 +195,5 @@ class TwoFactorSetupController extends Controller
                 'code' => [__('auth.code_wrong')],
             ]);
         }
-    }
-
-    /** An inline SVG, so the client needs no QR library and the secret never leaves our origin. */
-    private function qrSvg(string $uri): string
-    {
-        $writer = new Writer(new ImageRenderer(new RendererStyle(240, 1), new SvgImageBackEnd));
-
-        return $writer->writeString($uri);
     }
 }

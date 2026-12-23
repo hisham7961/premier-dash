@@ -17,7 +17,7 @@ import { useRecordActs } from './useRecordActs.js';
 
 export function useLifecycleActs() {
     const { dialog, entityId, ready, people, paper, decision } = useEntityRecord();
-    const { places } = useRecordActs();
+    const { places, formsHere, suggested } = useRecordActs();
     const directory = useLegalEntityStore();
     const { t, locale } = useI18n();
 
@@ -132,7 +132,7 @@ export function useLifecycleActs() {
                 { key: 'registration_number', type: 'text', label: t('legal.record.particulars.registration_number'), required: true },
                 { key: 'formation_date', type: 'date', label: t('legal.record.particulars.formation_date'), start: proof?.registered_on ?? '', required: true },
                 { key: 'tax_identification_number', type: 'text', label: t('legal.record.particulars.tax_identification_number') },
-                { key: 'entity_form', type: 'text', label: t('legal.record.particulars.entity_form'), start: company.entity_form ?? '' },
+                { key: 'entity_form', type: 'text', label: t('legal.record.particulars.entity_form'), start: company.entity_form ?? '', ...suggested(await formsHere()) },
                 ...(company.jurisdiction_id === null ? [{ key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.within'), options: places(company.country_code) }] : []),
                 { key: 'source_note', type: 'text', label: t('legal.record.source'), wide: true },
             ],

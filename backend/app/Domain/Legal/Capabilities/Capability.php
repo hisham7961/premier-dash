@@ -22,6 +22,8 @@ final readonly class Capability
      * @param  list<string>  $notices  The notices that are only about it.
      * @param  list<string>  $waitsFor  What it can conclude nothing without: keys of {@see Prerequisite}.
      * @param  list<string>  $betterWith  What a part of it waits for, while the rest works.
+     * @param  bool  $keepsRecords  Whether what is on record in it is still read while it is off, because it is owed, filed or registered whatever this platform is set to.
+     * @param  list<string>  $whileOff  What can still be written then, as "METHOD address": what ends something that is on record, and nothing that begins something.
      */
     public function __construct(
         public string $key,
@@ -32,12 +34,20 @@ final readonly class Capability
         public array $notices = [],
         public array $waitsFor = [],
         public array $betterWith = [],
+        public bool $keepsRecords = false,
+        public array $whileOff = [],
     ) {}
 
     /** Whether anything happens in it without somebody asking. */
     public function worksByItself(): bool
     {
         return $this->work !== [] || $this->notices !== [];
+    }
+
+    /** Whether a request may go on while the part is off. */
+    public function answersWhileOff(string $method, string $address): bool
+    {
+        return $this->keepsRecords && (in_array($method, ['GET', 'HEAD'], true) || in_array($method.' '.$address, $this->whileOff, true));
     }
 
     /** @return array{en: string, ar: string} */

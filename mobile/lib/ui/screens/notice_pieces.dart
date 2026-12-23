@@ -14,6 +14,7 @@ import 'legal/act_sheet.dart';
 import 'legal/legal_links.dart';
 import 'legal/paper_pieces.dart';
 import 'record_detail_screens.dart';
+import 'recovery_screen.dart';
 
 /// The words of a notice in the language on screen, whichever one the server answered in.
 String noticeSays(Strings strings, Json row, String field) =>
@@ -37,7 +38,8 @@ Future<void> Function()? followNotice(
     if (legal != null) return legal;
   }
 
-  final record = RegExp(r'^/(orders|invoices|products)/(\d+)$').firstMatch(address);
+  final record = RegExp(r'^/(orders|invoices|products|admin/recoveries)/(\d+)$')
+      .firstMatch(address);
   if (record == null) return null;
 
   final id = int.parse(record[2]!);
@@ -46,6 +48,7 @@ Future<void> Function()? followNotice(
   return () => openPage<void>(context, switch (record[1]) {
     'orders' => RecordDetailScreen.order(auth: auth, id: id, title: title, filters: filters),
     'invoices' => RecordDetailScreen.invoice(auth: auth, id: id, title: title, filters: filters),
+    'admin/recoveries' => RecoveryScreen(auth: auth, id: id),
     _ => RecordDetailScreen.product(auth: auth, id: id, title: title, filters: filters),
   });
 }

@@ -668,6 +668,8 @@ return [
         'unknown:jurisdiction' => 'هذا المكان غير مدوَّن.',
         'unknown:jurisdiction_id' => 'هذا المكان غير مدوَّن.',
         'unknown:supersedes_id' => 'النسخة التي تحل محلها ليست من هذه القاعدة أو الحزمة.',
+        'the_text_is_not_accepted' => 'النص الذي لم يعتمده أحد بعد لا يثبت شيئًا. اعتمده أولًا.',
+        'a_place_in_a_text_names_the_text' => 'سمِّ النص قبل موضعه.',
         'unknown:legal_source_version_id' => 'هذا النص غير مدوَّن.',
         'unknown:country_pack_id' => 'هذه الحزمة غير مدوَّنة.',
         'unknown:canonical_rule_id' => 'هذه القاعدة غير مدوَّنة.',

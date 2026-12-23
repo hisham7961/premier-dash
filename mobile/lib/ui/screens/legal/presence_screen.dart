@@ -37,6 +37,7 @@ class PresenceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.crossBorder,
+    area: 'corporate',
     title: Strings.of(context)('legal.crossBorder.tabs.presence'),
     auth: auth,
     filters: filters,

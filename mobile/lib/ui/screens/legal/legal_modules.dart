@@ -8,6 +8,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
+import 'advisers_screen.dart';
 import 'approvals_screen.dart';
 import 'audit_screen.dart';
 import 'calendar_screen.dart';
@@ -17,6 +18,8 @@ import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
 import 'cross_border_screen.dart';
+import 'data_rooms_screen.dart';
+import 'discovery_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'expansion_screen.dart';
@@ -64,6 +67,7 @@ enum LegalGroup {
 enum LegalModule {
   overview(LegalGroup.overview, ['legal.view']),
   status(LegalGroup.overview, ['legal.view']),
+  discovery(LegalGroup.overview, ['legal.view']),
 
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
@@ -104,6 +108,9 @@ enum LegalModule {
   approvals(LegalGroup.work, ['legal.view']),
   monitoring(LegalGroup.work, ['legal.view']),
 
+  advisors(LegalGroup.advisors, ['legal.view', 'legal.manage_advisors']),
+  dataRoom(LegalGroup.advisors, ['legal.view', 'legal.manage_advisors']),
+
   officer(LegalGroup.assistant, ['legal.view']),
 
   guardrails(LegalGroup.settings, ['legal.view']);
@@ -112,6 +119,25 @@ enum LegalModule {
 
   final LegalGroup group;
   final List<String> permissions;
+
+  /// The part of the center an engagement has to open before an adviser from outside may read this
+  /// page. Null for one that no engagement opens: the server refuses it to every one of them.
+  String? get engagedArea => switch (this) {
+    status || calendar => 'obligations',
+    filings => 'filings',
+    taxPosition || otherTaxes || taxLedger || taxRegistrations || thresholds => 'tax',
+    documents || correspondence => 'documents',
+    entities || governance => 'corporate',
+    risks || cases => 'cases',
+    rules || sources => 'rules',
+    _ => null,
+  };
+
+  /// Whether it opens to somebody who holds what [can] says. [engagedFor] is what an adviser from
+  /// outside is engaged for, and null for whoever works here. A page behind it can be read in
+  /// another [area].
+  bool opensTo(bool Function(String permission) can, List<String>? engagedFor, {String? area}) =>
+      permissions.every(can) && (engagedFor == null || engagedFor.contains(area ?? engagedArea));
 
   /// The page's address on the web, which is its name with hyphens. `legal_frame_test.dart` holds
   /// it to the web's own list.
@@ -131,6 +157,7 @@ enum LegalModule {
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
     status => StatusScreen(auth: auth, filters: filters),
+    discovery => DiscoveryScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
     jurisdictions => JurisdictionsScreen(auth: auth, filters: filters),
@@ -159,12 +186,14 @@ enum LegalModule {
     inbox => InboxScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
     monitoring => MonitoringScreen(auth: auth, filters: filters),
+    advisors => AdvisersScreen(auth: auth, filters: filters),
+    dataRoom => DataRoomsScreen(auth: auth, filters: filters),
     officer => OfficerScreen(auth: auth, filters: filters),
     guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };
 }
 
-/// The pages of the center that stay at a desk, each with its reason.
+/// The pages of the center that stay on the web, each with its reason.
 const legalWebOnly = <String, String>{
   'tax':
       'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
@@ -177,22 +206,31 @@ const legalWebOnly = <String, String>{
   'onboarding':
       'Entering a company from nothing goes part by part with its documents at hand, and so do '
       'forming or closing one, writing its decisions down, taking in its books and bringing its '
-      'records or its evidence in from a spreadsheet. This app shows every part of a company, names '
-      'what it lacks and takes single changes to it.',
+      'records, its duties or its evidence in from a spreadsheet. This app shows every part of a '
+      'company, names what it lacks and takes single changes to it.',
+  'invitation':
+      'An adviser opens it once, from a link somebody passed on to them, to choose the password of '
+      'an account they have not signed in to yet. A link that opens in any browser asks nobody to '
+      'install an app before they have an account.',
+  'room':
+      'It is read by somebody who has a link and no account here, and never will have: a bank, a '
+      'buyer, another firm. This app begins with signing in. Whoever runs the rooms makes them, '
+      'follows them and ends them on this app.',
 };
 
 /// What this reader can open, group by group, without the pages that are turned [off] for every
-/// company they can open.
+/// company they can open. [engagedFor] is as in [LegalModule.opensTo].
 Map<LegalGroup, List<LegalModule>> legalNavigation(
   bool Function(String permission) can, {
   List<String> off = const [],
+  List<String>? engagedFor,
 }) {
   final groups = <LegalGroup, List<LegalModule>>{};
 
   for (final group in LegalGroup.values) {
     final pages = [
       for (final module in LegalModule.values)
-        if (module.group == group && !off.contains(module.name) && module.permissions.every(can))
+        if (module.group == group && !off.contains(module.name) && module.opensTo(can, engagedFor))
           module,
     ];
     if (pages.isNotEmpty) groups[group] = pages;

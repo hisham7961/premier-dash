@@ -58,6 +58,14 @@ class FederatedSignInBoundaryTest extends TestCase
         // AdviserDoorsTest walks up to.
         'api/v1/auth/invitation',
         'api/v1/auth/invitation/look',
+        // Somebody here who lost their phone and their recovery codes, with the link an administrator
+        // gave them, and somebody saying that they never asked for it. No session comes out of any of
+        // them: what they lead to is the sign-in page. RecoveryDoorsTest walks up to each.
+        'api/v1/auth/recovery/look',
+        'api/v1/auth/recovery/begin',
+        'api/v1/auth/recovery/enrolment',
+        'api/v1/auth/recovery/finish',
+        'api/v1/auth/recovery/contest',
         // A room of papers for somebody with a link and no account. The link's secret is the whole of
         // what lets them in, to one room and for as long as both stand, and nothing here signs anybody
         // in. DataRoomDoorsTest tries each of these doors.
@@ -142,7 +150,7 @@ class FederatedSignInBoundaryTest extends TestCase
         ]));
 
         // Said out loud, so a future reader can tell this checked something.
-        $this->assertCount(8, $public);
+        $this->assertCount(13, $public);
     }
 
     #[Test]

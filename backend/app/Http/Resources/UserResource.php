@@ -58,6 +58,9 @@ class UserResource extends JsonResource
                 'name_ar' => $this->role?->name_ar,
             ]),
             'permissions' => $this->grantedPermissionKeys(),
+            // What was given for named companies only, and which: a page about another company is
+            // answered as though none of this were held.
+            'company_permissions' => (object) $this->companyPermissions(),
             // Somebody from outside the business, and what for. Their pages are drawn from the
             // engagement they choose, and one that has ended is still named to them.
             'from_outside' => $this->isFromOutside(),
@@ -95,9 +98,11 @@ class UserResource extends JsonResource
             /*
              * The parts of the compliance centre that are on for none of the companies this reader
              * can open. Both clients leave them out of the menu. One that is off for a single
-             * company is said beside that company, in `GET /legal/entities`.
+             * company is said beside that company, in `GET /legal/entities`. A register that is off
+             * and still read stays in the menu, and is named by itself so that it can be marked.
              */
             'legal_parts_off' => app(CapabilityStates::class)->offForReader($this->resource),
+            'legal_parts_resting' => app(CapabilityStates::class)->offForReader($this->resource, resting: true),
             /*
              * How much waits for this reader in the compliance centre, for the one entry of the menu.
              * With the session, because the menu is drawn from it and nothing more need be asked. Null

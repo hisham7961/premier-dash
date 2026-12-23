@@ -6,15 +6,18 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Profile\Completeness;
 use App\Domain\Legal\Profile\EntityOnADay;
 use App\Domain\Legal\Profile\FiscalCalendar;
 use App\Domain\Legal\Profile\FiscalPeriod;
 use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\Statement;
+use App\Http\Support\EntityRecords;
 use App\Http\Support\EntityTwin;
 use App\Http\Support\ObservedFootprint;
 use App\Http\Support\Words;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -67,6 +70,30 @@ class EntityProfileController extends EntityRecordController
     public function footprint(Request $request, int $entity): JsonResponse
     {
         return $this->onADay($request, $entity, fn (EntityOnADay $day): array => $this->observed->of($day, $this->actor($request)));
+    }
+
+    /**
+     * The form it is on record as having, and what the approved rules of its place ask of that form.
+     *
+     * `asks` is empty where no approved rule describes the form recorded, which says nothing about
+     * whether the law asks anything of it.
+     */
+    public function formOfCompany(Request $request, int $entity): JsonResponse
+    {
+        return $this->onADay($request, $entity, static function (EntityOnADay $day): array {
+            $place = $day->entity->jurisdiction_id ?? Jurisdiction::query()
+                ->where('country_code', $day->entity->country_code)->where('level', 'country')->value('id');
+            $found = $place === null ? ['forms' => [], 'unsettled' => []] : (new FormsOfCompany)->in((int) $place, $day->date);
+
+            return [
+                'as_of' => $day->date,
+                'recorded' => $day->entity->entity_form,
+                'place' => $place === null ? null : EntityRecords::where(Jurisdiction::query()->find($place)),
+                'asks' => FormsOfCompany::meantBy($day->entity->entity_form, $found['forms']),
+                'offered' => FormsOfCompany::offered($found['forms']),
+                'unsettled' => $found['unsettled'],
+            ];
+        });
     }
 
     /**
