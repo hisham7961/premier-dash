@@ -95,11 +95,7 @@ final class LegalCrossingController extends Controller
 
     public function showClass(Request $request, LegalEntity $entity, CrossBorderFact $class): JsonResponse
     {
-        $supply = $this->classOf($entity, $class);
-
-        return $supply === null
-            ? Refusal::notFound(self::CATALOGUE)
-            : $this->whole($entity, $this->view->whole($entity, $supply, $request->user()));
+        return $this->whole($entity, $this->view->whole($entity, $this->classIn($entity, $class), $request->user()));
     }
 
     /** Say what is known about one document in the books. */
@@ -148,16 +144,18 @@ final class LegalCrossingController extends Controller
 
     public function confirm(Request $request, LegalEntity $entity, CrossBorderFact $record, CrossBorderRecords $records): JsonResponse
     {
+        $this->mustBeOpen($entity, $record);
         $data = $request->validate(['checked_against' => ['required', 'string', 'max:500']]);
 
-        return $this->after($entity, $record, fn (): array => $records->confirm($record, $data['checked_against'], $request->user()), $request->user());
+        return $this->after($entity, fn (): array => $records->confirm($record, $data['checked_against'], $request->user()), $request->user());
     }
 
     public function end(Request $request, LegalEntity $entity, CrossBorderFact $record, CrossBorderRecords $records): JsonResponse
     {
+        $this->mustBeOpen($entity, $record);
         $data = $request->validate(['last_day' => ['required', 'date_format:Y-m-d']]);
 
-        return $this->after($entity, $record, fn (): array => $records->end($record, CarbonImmutable::parse($data['last_day']), $request->user()), $request->user());
+        return $this->after($entity, fn (): array => $records->end($record, CarbonImmutable::parse($data['last_day']), $request->user()), $request->user());
     }
 
     /** Put the questions there are about one document to the approved rules, and keep the answers. */
@@ -176,12 +174,7 @@ final class LegalCrossingController extends Controller
 
     public function determineClass(Request $request, LegalEntity $entity, CrossBorderFact $class, CrossBorderReview $review): JsonResponse
     {
-        $supply = $this->classOf($entity, $class);
-
-        if ($supply === null) {
-            return Refusal::notFound(self::CATALOGUE);
-        }
-
+        $supply = $this->classIn($entity, $class);
         $review->ofSupply($entity, $supply, $request->user());
 
         return $this->whole($entity, $this->view->whole($entity, $supply, $request->user()));
@@ -230,11 +223,11 @@ final class LegalCrossingController extends Controller
 
     public function confirmClassification(Request $request, LegalEntity $entity, SupplyClassification $classification, CrossBorderRecords $records): JsonResponse
     {
-        $data = $request->validate(['checked_against' => ['required', 'string', 'max:500']]);
-
         // A product is in one company's books, and whoever holds another of the entity's says nothing about it.
-        // They are answered as for a number nobody has: in other words it would be said that it is there.
+        // They are answered as for a number nobody has, before the form is read: any other answer would say that it is there.
         abort_if((int) $classification->legal_entity_id !== (int) $entity->id || $this->books->product($entity, (int) $classification->product_id) === null, 404);
+
+        $data = $request->validate(['checked_against' => ['required', 'string', 'max:500']]);
 
         [$row, $problems] = $records->confirm($classification, $data['checked_against'], $request->user());
 
@@ -295,6 +288,15 @@ final class LegalCrossingController extends Controller
             ->find($id);
     }
 
+    /** The class an address names. Answered as a number nobody has where it names a description of a document instead. */
+    private function classIn(LegalEntity $entity, CrossBorderFact $class): Supply
+    {
+        $supply = $this->classOf($entity, $class);
+        abort_if($supply === null, 404);
+
+        return $supply;
+    }
+
     private function classOf(LegalEntity $entity, CrossBorderFact $class): ?Supply
     {
         return (int) $class->legal_entity_id === (int) $entity->id && $class->transaction_class !== null
@@ -302,16 +304,19 @@ final class LegalCrossingController extends Controller
             : null;
     }
 
-    /** @param  callable(): array{0: CrossBorderFact|null, 1: list<string>}  $write */
-    private function after(LegalEntity $entity, CrossBorderFact $record, callable $write, User $reader): JsonResponse
+    /**
+     * A document is in one company's books, and the entity may have two. Asked before the form is read and before
+     * anything is written, and answered as a number nobody has is: any other answer would say that the record is there.
+     */
+    private function mustBeOpen(LegalEntity $entity, CrossBorderFact $record): void
     {
-        $isOpen = (int) $record->legal_entity_id === (int) $entity->id
-            && ($record->invoice_id === null || $this->books->document($entity, (int) $record->invoice_id) !== null);
+        abort_unless((int) $record->legal_entity_id === (int) $entity->id
+            && ($record->invoice_id === null || $this->books->document($entity, (int) $record->invoice_id) !== null), 404);
+    }
 
-        // Asked before anything is written: a document is in one company's books, and the entity may have two.
-        // Answered as a number nobody has is: in other words it would be said that the record is there.
-        abort_unless($isOpen, 404);
-
+    /** @param  callable(): array{0: CrossBorderFact|null, 1: list<string>}  $write */
+    private function after(LegalEntity $entity, callable $write, User $reader): JsonResponse
+    {
         [$row, $problems] = $write();
 
         if ($row === null) {
