@@ -100,8 +100,8 @@ The hard part of an alerting system is the silence, not the noise.
   "Finished" is latched once, on `odoo_connections.initial_sync_completed_at`, when every step
   in `MapperRegistry` reports `backfill_complete`. It used to be a live question — "does any
   checkpoint say false?" — and because every checkpoint is *created* false, adding one model to
-  the registry a year after go-live answered yes at the next incremental tick and silenced all
-  twelve types. Nothing ever answered no again, either: only `initial` and `backfill` set the
+  the registry a year after go-live answered yes at the next incremental tick and silenced
+  every type. Nothing ever answered no again, either: only `initial` and `backfill` set the
   column, and the scheduler runs neither. A connection with no checkpoints at all has not
   started rather than stalled, so a demo or fixture install does not wait. Nor does anything wait
   for a model this Odoo does not have, or for the three datasets an account may do without
@@ -231,7 +231,7 @@ through an APNs key uploaded to the Firebase console. There is no separate APNs 
 because adding one would mean a second credential to rotate for no additional reach.
 
 A push carries a headline and an identifier. The headline comes from the **type**, not from
-the notification — `NotificationTypes::pushTextFor()`, the same twelve sentences for everyone
+the notification — `NotificationTypes::pushTextFor()`, the same sentence for everyone
 — because the row's own title and body were written for a screen that had already asked who
 was looking. The figures stay behind the lock screen, in the app: a notification shade is
 readable by whoever is holding the phone, and the text passes through Google on the way.

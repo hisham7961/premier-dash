@@ -172,6 +172,22 @@ final class BudgetApiTest extends TestCase
         self::assertStringContainsString('It can be budgeted by: company', $this->errorOn($response, 'scope'));
     }
 
+    /** The sentence stands under the field as it comes, so it is written for whoever filled the form in. */
+    #[Test]
+    public function why_a_budget_cannot_be_set_is_said_in_the_language_of_the_reader(): void
+    {
+        $ask = fn (array $of): string => $this->errorOn(
+            $this->postJson('/api/v1/budgets', [...$this->marketingBudget(), ...$of], ['X-Locale' => 'ar'])->assertStatus(422),
+            'scope',
+        );
+
+        self::assertStringContainsString('«العلامة التجارية»', $ask(['scope' => BudgetScope::BRAND, 'member_key' => '1']));
+        self::assertSame('تُوضع ميزانية الشركة على الشركة التي تخصها.', $ask(['scope' => BudgetScope::COMPANY, 'member_key' => '999999']));
+        self::assertStringNotContainsString('crypto_mining', $ask([
+            'measure' => 'ledger_revenue', 'scope' => BudgetScope::REVENUE_CATEGORY, 'member_key' => 'crypto_mining',
+        ]));
+    }
+
     /**
      * A revenue-category budget is measured against the ledger, so it needs the ledger's own figure.
      *
