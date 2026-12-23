@@ -530,8 +530,8 @@ watch(() => route.params.id, () => load());
                         <tr v-for="row in warehouses.rows" :key="row.keys.warehouse">
                             <th scope="row"><bdi>{{ warehouseName(row) }}</bdi></th>
                             <td v-for="one in held" :key="one.id" class="stock__figure" :class="{ stock__muted: one.id !== 'stock_quantity' }">
-                                <span v-if="isAvailable(one.of(row))" class="num">{{ quantity(one.of(row).value) }}</span>
-                                <template v-else>{{ t('metric.unavailable') }}</template>
+                                <template v-if="!isAvailable(one.of(row))">{{ t('metric.unavailable') }}</template>
+                                <span v-else class="num">{{ quantity(one.of(row).value) }}</span>
                                 {{ ' ' }}<EstimateMark :metric="one.of(row)" />
                             </td>
                         </tr>
@@ -540,8 +540,8 @@ watch(() => route.params.id, () => load());
                         <tr>
                             <th scope="row">{{ t('stock.allWarehouses') }}</th>
                             <td v-for="one in held" :key="one.id" class="stock__figure" :class="{ stock__muted: one.id !== 'stock_quantity' }">
-                                <span v-if="isAvailable(one.total)" class="num">{{ quantity(one.total.value) }}</span>
-                                <template v-else>{{ t('metric.unavailable') }}</template>
+                                <template v-if="!isAvailable(one.total)">{{ t('metric.unavailable') }}</template>
+                                <span v-else class="num">{{ quantity(one.total.value) }}</span>
                                 {{ ' ' }}<EstimateMark :metric="one.total" />
                             </td>
                         </tr>
