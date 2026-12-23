@@ -28,9 +28,6 @@ final class LegalControllersAreThinTest extends TestCase
     private const WRITES_ITSELF = [
         'ComplianceReportController' => 'a report somebody keeps under a name, which is a question and holds no answer',
         'CustomReportController' => 'the same, for a report of their own',
-        'ClosingDocumentController' => 'takes back a file that arrived and was then refused, which nothing points at',
-        'LegalDocumentController' => 'the same',
-        'AdviserPortalController' => 'the same, for a file an adviser sent in',
     ];
 
     /**
