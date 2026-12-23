@@ -27,7 +27,6 @@ import 'paper_pieces.dart';
 import 'product_case_parts.dart';
 import 'record_trail.dart';
 import 'searched_list.dart' show bothOf;
-import 'work_pieces.dart';
 
 const _sources = ['consumer', 'healthcare_professional', 'distributor', 'authority', 'other'];
 const _severities = ['not_known', 'not_serious', 'serious', 'life_threatening', 'fatal'];
