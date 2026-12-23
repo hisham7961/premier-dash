@@ -449,6 +449,85 @@ void main() {
     expect(arabic.driftingFigures(), isEmpty);
   });
 
+  group('sales taxed under a registration abroad', () {
+    Map<String, dynamic> money(String value, [String currency = 'KWD', int decimals = 3]) => {
+      'state': 'estimated',
+      'value': value,
+      'currency': currency,
+      'decimals': decimals,
+      'basis': 'By rule.',
+    };
+    Map<String, dynamic> taxed([Map<String, dynamic> over = const {}]) => {
+      'sales_under_another_tax': {
+        'state': 'ok',
+        'rows': [
+          {
+            'place': {'id': 9, 'name': 'Otherland', 'name_ar': 'بلاد أخرى'},
+            'treatment': 'unsettled',
+            'label': {'en': 'Not settled, and still in', 'ar': 'غير محسومة، وما زالت داخلة'},
+            'reason': 'no_rule',
+            'why': {
+              'en': 'No approved rule says whether they stay.',
+              'ar': 'لا تقول أي قاعدة هل تبقى.',
+            },
+            'rules': <Object>[],
+            'documents': 1,
+            'kinds': [
+              {
+                'kind': 'goods',
+                'label': {'en': 'Goods', 'ar': 'بضائع'},
+                'documents': 1,
+              },
+            ],
+            'base': money('200.000'),
+            'tax_at_home': money('10.000'),
+            'tax_there': money('360.00', 'AED', 2),
+            'both': {'en': 'The same sales are in both.', 'ar': 'المبيعات نفسها في التقديرين.'},
+            ...over,
+          },
+        ],
+      },
+    };
+
+    testWidgets('stand beside the figures, unsettled, with the reason', (tester) async {
+      final page = await open(tester, _position(over: taxed()));
+
+      for (final words in [
+        'Sales taxed under a registration abroad',
+        'Not settled, and still in',
+        'No approved rule says whether they stay.',
+        '10.000 KWD',
+        '360.00 AED',
+        'The same sales are in both.',
+        'Open country rules',
+      ]) {
+        expect(page.says(words), isTrue, reason: words);
+      }
+    });
+
+    testWidgets('lead to the rule that settled them', (tester) async {
+      final page = await open(
+        tester,
+        _position(
+          over: taxed({
+            'treatment': 'leaves',
+            'label': {'en': 'Left out of this estimate', 'ar': 'مستبعدة'},
+            'reason': null,
+            'both': null,
+            'tax_there': null,
+            'rules': [
+              {'rule_version_id': 77, 'title': 'Sales abroad (example)', 'title_ar': 'مبيعات'},
+            ],
+          }),
+        ),
+      );
+
+      expect(page.says('Left out of this estimate'), isTrue);
+      expect(page.says('Sales abroad (example)'), isTrue);
+      expect(page.says('Open country rules'), isFalse);
+    });
+  });
+
   group('Registered for a tax in another country', () {
     const otherland = {
       'id': 9,

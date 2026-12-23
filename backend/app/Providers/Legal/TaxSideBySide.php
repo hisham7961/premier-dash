@@ -14,6 +14,7 @@ use App\Domain\Legal\Tax\DocumentsThere;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Legal\Tax\RegisteredPlace;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
+use App\Domain\Legal\Tax\SalesUnderAnotherTax;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxOnRecord;
 use App\Domain\Legal\Tax\TaxType;
@@ -97,6 +98,12 @@ final class TaxSideBySide
         $place = $places[$row->place];
         $working = $this->working(VatReturn::KIND, $place, $entity, $book, $row);
         [$sales, $purchases] = $this->fallingAbroad($place, $entity, $book, $row, self::ON_SALES);
+
+        // Settled by a rule of this country, they are in both halves or in neither, and the two are alike again.
+        if ($working instanceof TaxComputation && $working->abroad(SalesUnderAnotherTax::UNSETTLED) === []) {
+            $sales = 0;
+        }
+
         $elsewhere = $sales + $purchases > 0 ? self::fallsAbroad($sales + $purchases) : null;
         $due = $elsewhere ?? ($working instanceof Metric ? $working : self::dueOf($working, $working->figure(VatReturn::NET)));
         $net = FilingContents::POSITION.'net_tax_recorded';

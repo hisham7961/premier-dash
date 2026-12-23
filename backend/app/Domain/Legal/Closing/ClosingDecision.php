@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
@@ -342,7 +341,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, HoldsItsR
             return ['cannot_read_what_is_missing'];
         }
 
-        if ($exception->until->toDateString() < BusinessTime::today()->toDateString()) {
+        if ($exception->until->toDateString() < BookClock::today($period->book())->toDateString()) {
             return ['day_has_passed'];
         }
 

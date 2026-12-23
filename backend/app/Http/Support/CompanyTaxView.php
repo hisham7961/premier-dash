@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Tax\RecordedTax;
 use App\Models\CompanyTaxSetting;
 use App\Models\CompanyTaxSettingVersion;
-use Carbon\CarbonImmutable;
 
 /**
  * What stands beside a company's tax settings: what is on record whatever they say, and the
@@ -35,7 +35,7 @@ final class CompanyTaxView
     private static function kindOf(CompanyTaxSetting $settings): ?array
     {
         return $settings->registration_state !== CompanyTaxSetting::REGISTERED ? null : TaxRecordKind::named(
-            $settings->registeredOn(CarbonImmutable::now()->toDateString()) ? TaxRecordKind::ACTIVE_REGISTRATION : TaxRecordKind::INACTIVE_REGISTRATION,
+            $settings->registeredOn(BusinessTime::today()->toDateString()) ? TaxRecordKind::ACTIVE_REGISTRATION : TaxRecordKind::INACTIVE_REGISTRATION,
         );
     }
 }

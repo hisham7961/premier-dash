@@ -80,7 +80,7 @@ async function chooseForm() {
         <bdi v-if="line.state === 'filled'" class="filled" :class="{ num: line.type === 'money' || line.type === 'number' }">{{ shown(line.type, line) }}</bdi>
         <template v-else>
           <span class="open" :class="{ 'open--must': line.required }">{{ said(line, 'state_label') }}</span>
-          <span v-if="line.state !== 'unanswered'" class="note">{{ isolateFigures(said(line, 'why')) }}</span>
+          <span v-if="line.state !== 'unanswered' || line.explains" class="note">{{ isolateFigures(said(line, 'why')) }}</span>
         </template>
         <span v-if="line.differs_from" class="beside">{{ beside(line) }}</span>
       </template>

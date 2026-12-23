@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Expansion\CostTotals;
 use App\Domain\Legal\Expansion\ExpansionDimension;
+use App\Domain\Legal\NamedPlaces;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\Money;
 use App\Models\ExpansionFact;
@@ -143,7 +144,8 @@ final class ScenarioCosts
         // A figure its author typed is of no day.
         $dates = array_filter(array_column($known, 'as_of'));
 
-        if (count($known) === 1) {
+        // A cost beside another that nobody knows is no total: it would make the plan that knows less the cheaper one.
+        if (count($items) === 1 && $known !== []) {
             return ['items' => $items, 'total' => $known[0]['amount'], 'as_of' => $known[0]['as_of'], 'currency' => $known[0]['currency']];
         }
 
@@ -157,6 +159,10 @@ final class ScenarioCosts
                 'as_of' => null,
                 'currency' => $known[0]['currency'],
             ];
+        }
+
+        if ($known !== [] && count($known) < count($items)) {
+            return ['items' => $items, 'total' => self::notAllKnown($items, $known), 'as_of' => $dates === [] ? null : min($dates), 'currency' => null];
         }
 
         return [
@@ -460,6 +466,29 @@ final class ScenarioCosts
             self::LICENCE_RENEWAL => ['en' => 'Renewing the licence', 'ar' => 'تجديد الرخصة'],
             self::ENTRY_COST => ['en' => 'Cost of entering', 'ar' => 'تكلفة الدخول'],
         ];
+    }
+
+    /**
+     * That some of the costs of a plan are known and others are not, and which are not.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @param  list<array<string, mixed>>  $known
+     */
+    private static function notAllKnown(array $items, array $known): Metric
+    {
+        $places = NamedPlaces::of(array_column($items, 'jurisdiction_id'));
+        $several = count(array_unique(array_column($items, 'jurisdiction_id'))) > 1;
+        $missing = array_filter($items, static fn (array $item): bool => ! in_array($item, $known, true));
+        $named = static fn (string $label, string $name): string => implode($label === 'label' ? ', ' : '، ', array_map(
+            static fn (array $item): string => $item[$label].($several && isset($places[$item['jurisdiction_id']]) ? ' ('.($places[$item['jurisdiction_id']][$name] ?? $places[$item['jurisdiction_id']]['name']).')' : ''),
+            $missing,
+        ));
+
+        return SimulatedBasis::unavailable(
+            Unavailable::DATA_NOT_AVAILABLE,
+            'Not every cost of this plan is known, so there is no total. Not known: '.$named('label', 'name').'.',
+            'لا تُعرف كل تكاليف هذه الخطة، فلا إجمالي لها. غير المعروف: '.$named('label_ar', 'name_ar').'.',
+        );
     }
 
     /** @return array<string, mixed> */

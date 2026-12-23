@@ -213,6 +213,10 @@ final class FilingRegister
             }
         }
 
+        foreach ($this->contents->of($filing)->asks as $line) {
+            $fields[$line->key] = FormField::read(['key' => $line->key, 'type' => $line->type, 'source' => $line->source]);
+        }
+
         $problems = [];
         // What was typed, a field each, null for one that was cleared.
         $typed = [];
