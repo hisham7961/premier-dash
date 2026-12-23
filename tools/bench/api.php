@@ -49,7 +49,8 @@ declare(strict_types=1);
  * A case that makes a file sends what a person would, is timed to the answer, and is taken back: the
  * records it wrote are rolled back and the file goes with the folder this script made for it.
  *
- * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept.
+ * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept. With `=`
+ * before it, it is the whole name of one case.
  * `--reverse` runs the kept cases back to front.
  *
  * EVERY CASE STATES ITS SCOPE
@@ -93,6 +94,7 @@ restore_exception_handler();
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -618,7 +620,7 @@ if ($options['filter'] !== '') {
         $cases,
         static function (string $label) use ($wanted): bool {
             foreach ($wanted as $needle) {
-                if (stripos($label, $needle) !== false) {
+                if ($needle[0] === '=' ? $label === substr($needle, 1) : stripos($label, $needle) !== false) {
                     return true;
                 }
             }
@@ -747,7 +749,7 @@ $worked = static function () use ($answering): ?float {
     return $worked;
 };
 
-$send = static function (string $method, string $url, ?array $body = null) use ($app, $kernel, $token, $worked): array {
+$send = static function (string $method, string $url, ?array $body = null) use ($app, $kernel, $token, $worked, $patience): array {
     // What a worker does between requests. Without it the next request inherits this one's
     // resolved company context and reads faster than it ever would behind a web server.
     $app->forgetScopedInstances();
@@ -769,6 +771,7 @@ $send = static function (string $method, string $url, ?array $body = null) use (
     $response = $kernel->handle($request);
     $elapsed = (hrtime(true) - $started) / 1e6;
     $after = $worked();
+    $broke = $response->exception ?? null;
 
     if ($body !== null) {
         DB::rollBack(0);
@@ -778,6 +781,10 @@ $send = static function (string $method, string $url, ?array $body = null) use (
         'ms' => $elapsed,
         'work' => $before === null || $after === null ? null : $after - $before,
         'status' => $response->getStatusCode(),
+        // 57014 is a statement that was ended for running longer than quiet.php allows.
+        'wrong' => $broke instanceof QueryException && (string) $broke->getCode() === '57014'
+            ? "no answer: a statement was ended after {$patience} s"
+            : 'HTTP '.$response->getStatusCode(),
         'body' => (string) $response->getContent(),
     ];
 };
@@ -832,8 +839,8 @@ foreach ($cases as $label => $case) {
      * where the route takes an identity.
      */
     if (! in_array($warm['status'], [200, 201], true)) {
-        printf("%-46s %s\n", $label, 'FAILED HTTP '.$warm['status'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
-        $failed[$label] = 'HTTP '.$warm['status'];
+        printf("%-46s %s\n", $label, 'FAILED '.$warm['wrong'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
+        $failed[$label] = $warm['wrong'];
 
         continue;
     }
@@ -874,8 +881,8 @@ foreach ($cases as $label => $case) {
         DB::disableQueryLog();
 
         if ($result['status'] !== $warm['status']) {
-            printf("%-46s %s\n", $label, 'FAILED HTTP '.$result['status'].' on run '.($i + 1));
-            $failed[$label] = 'HTTP '.$result['status'].' on run '.($i + 1);
+            printf("%-46s %s\n", $label, 'FAILED '.$result['wrong'].', on run '.($i + 1));
+            $failed[$label] = $result['wrong'].', on run '.($i + 1);
 
             continue 2;
         }

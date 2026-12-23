@@ -44,6 +44,14 @@ works and catches a page that asks once for every line it draws; it says nothing
 business has. Set `CACHE_STORE=array` where the Redis of the installation holds something of value, and
 always for `--cold`, which empties the store it is given.
 
+A dashboard keeps its answer for some minutes, so its figure is that of a kept one. `--cold` asks with
+nothing kept, which is what the first reader after those minutes waits for. `all.sh` does that for the
+pages that keep something, and the results have a table for it.
+
+A statement that has run for two minutes is ended, and the page that asked it is named as failed with that
+reason, so that one page without an end does not hold up the hours of the others. `PATIENCE=300` in the
+environment gives it five.
+
 A restored copy has the people of the business, their telephones and its keys in it. While one of the
 scripts that ask the platform runs, no mail and no notice is sent, no request reaches another machine and
 no job waits where the workers of the installation would take it: `quiet.php`, and `beside-evaluation.php`
