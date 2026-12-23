@@ -360,6 +360,8 @@ export const admin = {
      * endpoint was added to end.
      */
     odooDiagnostics: (id) => api.get(`/admin/odoo/${id}/diagnostics`),
+    /** What is left before this account can be synchronised, and what the last test left to be read. */
+    odooSetup: (id) => api.get(`/admin/odoo/${id}/setup`),
     /*
      * P2: which protocol and which Odoo version one account speaks, and optionally a probe of
      * what its server answers. Costs the password again, like the key and the address: it decides

@@ -106,6 +106,9 @@ final readonly class AccountCheck
      */
     public static function readBehind(OdooConnection $connection, OdooProvider $provider): void
     {
+        // Every field map is read afresh: what the last one lacked may be what was put right since.
+        CapabilityDiscovery::invalidate($connection);
+
         if ($connection->provider === 'json2' || ! Company::withoutGlobalScopes()->where('odoo_connection_id', $connection->id)->exists()) {
             (new SyncRunner($connection, $provider))->run('companies');
         }
