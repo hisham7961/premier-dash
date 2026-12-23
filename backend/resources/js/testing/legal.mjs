@@ -56,6 +56,16 @@ export const legalChoices = () => ({
     },
 });
 
+/** `GET /legal/product-priorities` of one Odoo account: nothing lacking and nothing without a file, unless told. */
+export const productPriorities = (...accounts) => ({
+    data: (accounts.length > 0 ? accounts : [{}]).map((over, place) => ({
+        id: place + 1, name: `Account ${place + 1}`, companies: ['First Trading Company'],
+        sales: { from: '2025-12-23', to: '2026-12-22', ranked: 5, read_from: null, withheld: null }, purchases: { withheld: null },
+        on_file: { total: 0, rows: [] }, without_a_file: { total: 0, rows: [] }, ...over,
+    })),
+    meta: { as_of: '2026-12-22', most: 50 },
+});
+
 /** A figure as the server sends one. */
 export const money = (value, over = {}) => ({ state: 'ok', value, currency: 'KWD', decimals: 3, ...over });
 
