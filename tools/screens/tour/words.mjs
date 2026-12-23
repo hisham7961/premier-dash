@@ -66,9 +66,13 @@ function bookOf(sentences, { whole: isWhole = false } = {}) {
     };
 }
 
-/** Both dictionaries and the server's sentences, read once for a whole tour. */
-export async function vocabulary() {
-    const load = async (language) => flat((await import(pathToFileURL(join(BACKEND, `resources/js/i18n/${language}.js`)).href)).default);
+/**
+ * Both dictionaries and the server's sentences, read once for a whole tour.
+ *
+ * @param {{ ar: object, en: object }?} dictionaries those of the web where no others are given
+ */
+export async function vocabulary(dictionaries = null) {
+    const load = async (language) => flat(dictionaries?.[language] ?? (await import(pathToFileURL(join(BACKEND, `resources/js/i18n/${language}.js`)).href)).default);
     const words = { ar: await load('ar'), en: await load('en') };
     const { stdout } = await run('php', [join(BACKEND, '../tools/screens/tour/sentences.php')], { maxBuffer: 256e6 });
     const { server, typed, labels } = JSON.parse(stdout);

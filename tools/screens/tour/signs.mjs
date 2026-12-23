@@ -19,7 +19,7 @@ export const SIGNS = [
     ['style', /\b(NOT|NEVER|ONLY|ALWAYS|MUST|CANNOT)\b/, 'capitals for emphasis'],
     ['plural', /(^|\s)(?:[3-9]|10) (?:يوم|شهر|سنة|ساعة|دقيقة|سجل|مستند|قاعدة|دولة|واجب|موعد|فترة|كيان|شركة|سطر|ملف|مهمة|طلب|عقد|بند|سؤال|مرة)(?:\s|$|[.،)])/, 'a number and a noun that do not agree'],
     ['plural', /(^|\s)[1-9][1-9] (?:أيام|أشهر|شهور|سنوات|ساعات|دقائق|سجلات|مستندات|قواعد|دول|واجبات|مواعيد|فترات|كيانات|شركات|سطور|أسطر|ملفات|مهام|طلبات|عقود|بنود|أسئلة|مرات)(?:\s|$|[.،)])/, 'a number and a noun that do not agree'],
-    ['plural', /(^|\s)1 (?!(?:address|business|process|basis|analysis|status|access|class|loss|series|plus|always|is|was|has|less|across|this|its|us|as)\b)[a-z]{3,}s\b/, 'one of something, said as many'],
+    ['plural', /(^|\s)1 (?:\w+ )?(?:accounts|advisers|agreements|amounts|answers|approvals|articles|assumptions|cases|changes|checks|clauses|comments|companies|contracts|copies|countries|customers|days|deadlines|decisions|documents|drafts|duties|engagements|entities|figures|files|filings|findings|fines|hours|invoices|items|letters|licences|lines|markets|matters|meetings|minutes|months|notices|obligations|orders|others|owners|pages|papers|parties|passages|payments|people|periods|places|products|purchases|questions|reasons|records|registrations|reminders|reports|requests|returns|reviews|risks|rooms|rows|rules|scenarios|shares|sites|sources|steps|studies|suppliers|tasks|texts|topics|transactions|versions|warnings|weeks|years)\b/, 'one of something, said as many'],
 ];
 
 /** Addresses, files and machines are written with dots and underscores, and are neither keys nor codes. */

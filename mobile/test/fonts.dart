@@ -68,7 +68,12 @@ Future<void> loadTestFonts() async {
   // DejaVu covers Latin and Arabic, which is the whole of what this app renders. Without a
   // real font the test runner draws every glyph as a filled box and the pictures are useless.
   final icons = materialIcons();
+  final roboto = [
+    for (final weight in ['Regular', 'Medium', 'Bold'])
+      '${flutterRoot()}/bin/cache/artifacts/material_fonts/Roboto-$weight.ttf',
+  ].where((path) => File(path).existsSync()).toList();
   final faces = {
+    if (roboto.isNotEmpty) handsetFont: roboto,
     'DejaVu': ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'],
     'DejaVuMono': ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'],
     if (icons != null) 'MaterialIcons': [icons],
@@ -96,12 +101,16 @@ Future<void> loadTestFonts() async {
 /// itself — the app bar title, the button label, the navigation bar label — so those are
 /// re-stated here. On a real device all of them inherit the platform font and none of this
 /// applies; it is the photograph that needs the help, not the app.
-ThemeData withTestFont(ThemeData base) {
-  TextStyle? named(TextStyle? style) => style?.copyWith(fontFamily: testFont);
+///
+/// In another [font], what that one has no letters for is drawn in [testFont].
+ThemeData withTestFont(ThemeData base, {String font = testFont}) {
+  const others = [testFont];
+  TextStyle? named(TextStyle? style) =>
+      style?.copyWith(fontFamily: font, fontFamilyFallback: others);
 
   return base.copyWith(
-    textTheme: base.textTheme.apply(fontFamily: testFont),
-    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: testFont),
+    textTheme: base.textTheme.apply(fontFamily: font, fontFamilyFallback: others),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: font, fontFamilyFallback: others),
     appBarTheme: base.appBarTheme.copyWith(
       titleTextStyle: named(base.appBarTheme.titleTextStyle),
       toolbarTextStyle: named(base.appBarTheme.toolbarTextStyle),
@@ -122,3 +131,6 @@ ThemeData withTestFont(ThemeData base) {
 }
 
 const testFont = 'DejaVu';
+
+/// What an Android handset draws Latin letters and figures with. The SDK keeps it beside the icons.
+const handsetFont = 'Roboto';

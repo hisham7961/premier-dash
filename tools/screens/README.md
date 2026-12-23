@@ -74,6 +74,28 @@ Of a form only the opening is tried. Nothing is written: with `--press` no reque
 leaves the browser. One language and width of the whole application take about ten minutes with four
 pages open at once, and a page is loaded once for both themes.
 
+### The same on a phone
+
+`tour-phone.mjs` does the same with the app: `mobile/test/live_tour.dart` starts it as it is over the
+running server and goes through its tabs, its menu, every address the browser's tour begins with, and
+whatever can be pressed on each page. The options, the two files and the exit code are those of
+`tour.mjs`, and the head of the file says where they differ.
+
+```bash
+export DB_DATABASE=pd_demo SHOT_TOKENS=/somewhere/tokens.json SHOT_DIR=/somewhere/tour-phone
+
+node tools/screens/tour-phone.mjs --serve=8099                            # the owner, in both languages and themes, with large text beside the ordinary
+node tools/screens/tour-phone.mjs --serve=8099 --as=all --languages=ar
+node tools/screens/tour-phone.mjs --serve=8099 --only='^/legal/tax' --press=none --pictures
+```
+
+It draws with the letters of an Android handset, reads the contrast off the painted page, and finds a
+part without a name, one that is too small for a finger, a line that runs out of its box and words that
+are cut off, at the ordinary size of text and at one and a half. A page that breaks the app is written
+down, and the walk goes on behind it. A page nothing led to is a fault of its own, as in the browser.
+Each phone takes a processor and more than a gigabyte, so three at once are the most this machine's
+kind carries; `live_shots.dart` still takes a picture of a page somebody names.
+
 ## The fixtures
 
 Captured from this application's own API running against the generated demo dataset

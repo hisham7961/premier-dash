@@ -27,89 +27,37 @@
  *   --again           only what had a fault the last time, read from `faults.json` in SHOT_DIR
  *   --list            say which addresses would be opened first, and stop
  */
-import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { asked as askedFor, stop } from './tour/asked.mjs';
 import { Lane, SIZES, opener } from './tour/opening.mjs';
-import { BACKEND, filesByMark, itinerary, mostDifferent, plainAddresses, recordsFor, theRouter, theServer } from './tour/pages.mjs';
+import { filesByMark, firstAddresses, plainAddresses, theRouter, theServer } from './tour/pages.mjs';
 import { write } from './tour/report.mjs';
+import { served } from './tour/server.mjs';
 import { vocabulary } from './tour/words.mjs';
 
-/** Those who read the application differently: who may do everything, who may do little, who is let in from outside, and who has nothing recorded yet. */
-const READERS = ['owner', 'reader', 'adviser', 'newcomer'];
-const HELD_BACK = ['loading', 'error', 'forbidden', 'offline'];
-
-const flags = Object.fromEntries(process.argv.slice(2).map((one) => /^--([\w-]+)(?:=(.*))?$/s.exec(one)?.slice(1)).filter(Boolean).map(([key, value]) => [key, value ?? true]));
-const listed = (key, otherwise) => (typeof flags[key] === 'string' ? flags[key].split(',').filter(Boolean) : otherwise);
-const stop = (why) => { console.error(why); process.exit(2); };
-
-const CORNERS = listed('corners', listed('languages', ['ar', 'en']).flatMap((language) => listed('widths', ['desktop', 'phone']).flatMap((width) => listed('themes', ['light', 'dark']).map((theme) => [language, theme, width].join('-')))))
-    .map((corner) => { const [language, theme, width] = corner.split('-'); return ['ar', 'en'].includes(language) && ['light', 'dark'].includes(theme) && SIZES[width] ? { language, theme, width } : stop(`There is no corner "${corner}".`); });
+const order = askedFor(Object.keys(SIZES));
+const { flags, corners: CORNERS, states: STATES, records: RECORDS, workers: WORKERS, only: ONLY, out: OUT, base: BASE, tokens, people, readers, fits } = order;
 /** One language and one width, with the themes to judge in it: a page is loaded once for them all. */
 const WINDOWS = [...Map.groupBy(CORNERS, ({ language, width }) => `${language} ${width}`).values()].map((mine) => ({ language: mine[0].language, width: mine[0].width, themes: mine.map(({ theme }) => theme) }));
-const STATES = listed('states', []);
-const [RECORDS, WORKERS] = [Number(flags.records ?? 2), Number(flags.workers ?? 4)];
-const ONLY = typeof flags.only === 'string' ? new RegExp(flags.only) : null;
-const TOKENS = process.env.SHOT_TOKENS ? resolve(process.env.SHOT_TOKENS) : stop('SHOT_TOKENS names no file of tokens: tools/screens/demo/legal.php writes one.');
-const OUT = resolve(process.env.SHOT_DIR ?? join(process.cwd(), 'tour-report'));
-const BASE = flags.serve ? `http://127.0.0.1:${flags.serve}` : (process.env.SHOT_BASE ?? 'http://127.0.0.1:8099').replace(/\/+$/, '');
-
-for (const state of STATES) if (!HELD_BACK.includes(state)) stop(`There is no state "${state}": ${HELD_BACK.join(', ')}.`);
-const tokens = JSON.parse(readFileSync(TOKENS, 'utf8'));
-const people = Object.keys(tokens).filter((key) => typeof tokens[key] === 'string');
-const readers = flags.as === 'all' ? READERS.filter((one) => people.includes(one)) : listed('as', ['owner']);
-for (const reader of readers) if (reader !== 'guest' && !people.includes(reader)) stop(`The file of tokens has nobody called ${reader}: ${people.join(', ')}.`);
-mkdirSync(join(OUT, 'pictures'), { recursive: true });
 
 /* ── What there is to open ─────────────────────────────────────────────────────────────── */
 
 const router = await theRouter();
 const { beside, fileOf } = await theServer();
 const pages = new Map([...router.pages, ...beside].map((page) => [page.name, page]));
-const fits = ({ name, address }) => ONLY === null || ONLY.test(address) || ONLY.test(name);
 const [faults, views, asked] = [[], [], []];
-
-/** Where a reader starts: every page that needs no record, and the records of the world that are theirs to open. */
-async function firstAddresses(reader) {
-    const route = itinerary(router, RECORDS);
-    for (const page of router.pages) for (const address of plainAddresses(page)) route.take(address, 'the router');
-
-    if (reader !== 'guest') {
-        const kinds = new Map();
-        for (const one of await recordsFor(TOKENS, reader)) {
-            const place = router.placeOf(one.path);
-            if (place) kinds.set(`${place.page} ? ${place.view}`, [...(kinds.get(`${place.page} ? ${place.view}`) ?? []), one]);
-            else faults.push({ kind: 'link', what: `the server gives ${one.is} an address that no page has: ${one.path}`, file: 'backend/app/Domain/Legal/RecordPage.php', at: null, theme: null, address: one.path, page: null, name: null, reader, ...WINDOWS[0], state: 'ordinary' });
-        }
-        for (const records of kinds.values()) for (const { path, is } of mostDifferent(records, RECORDS)) route.take(path, is);
-    }
-
-    return route;
-}
+const first = (reader) => firstAddresses(router, order, reader, (fault) => faults.push({ ...fault, ...WINDOWS[0], state: 'ordinary' }));
 
 if (flags.list) {
-    for (const reader of readers) for (const { address, name, found } of (await firstAddresses(reader)).all().filter(fits)) console.log([reader, address, name, found].join('\t'));
+    for (const reader of readers) for (const { address, name, found } of (await first(reader)).all().filter(fits)) console.log([reader, address, name, found].join('\t'));
     process.exit(0);
 }
 
 /* ── The application, and a browser ────────────────────────────────────────────────────── */
 
-let server = null;
-if (flags.serve) {
-    if (!/^pd_/.test(process.env.DB_DATABASE ?? '')) stop('--serve looks at the database that DB_DATABASE names, and its name starts with pd_.');
-    server = spawn('php', ['-d', 'opcache.enable_cli=1', '-d', 'opcache.max_accelerated_files=30000', '-S', `127.0.0.1:${flags.serve}`, '-t', 'public', '../tools/screens/tour/serve.php'], {
-        cwd: BACKEND, stdio: 'ignore', detached: true,
-        env: { ...process.env, CACHE_STORE: 'file', SESSION_DRIVER: 'file', QUEUE_CONNECTION: 'sync', APP_URL: BASE, PHP_CLI_SERVER_WORKERS: String(WORKERS + 2) },
-    });
-}
-const stopServer = () => { if (server) try { process.kill(-server.pid); } catch { /* It is gone already. */ } server = null; };
-process.on('exit', stopServer);
-for (let tries = 0; !await fetch(`${BASE}/up`).then((answer) => answer.ok, () => false); tries++) {
-    if (tries > 60) stop(`Nothing answers at ${BASE}.`);
-    await new Promise((done) => { setTimeout(done, 500); });
-}
-
+const stopServer = await served(order);
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH ?? 'playwright');
 // Stopped by hand, the tour still writes what it has: the browser is not to go before it does.
 const browser = await chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
@@ -177,7 +125,7 @@ async function through(queue, each) {
 async function find(reader, wanted = fits) {
     const who = await me(reader);
     if (who === null && reader !== 'guest') stop(`${reader} is not signed in to this database.`);
-    const route = await firstAddresses(reader);
+    const route = await first(reader);
     const seen = (one) => ({ ...one, reader, ...WINDOWS[0] });
     const queue = [];
     const judged = new Map();
