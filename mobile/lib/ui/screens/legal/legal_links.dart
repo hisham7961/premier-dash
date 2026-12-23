@@ -65,6 +65,7 @@ Future<void> Function()? legalLink(
   // What one business opened to an adviser from outside says nothing about what the next one did.
   final reader = entity == null ? auth.user : auth.user?.under(entity);
   if (reader == null ||
+      !_alsoAsks(address.path).every(reader.canSomewhere) ||
       !module.opensTo(reader.canSomewhere, reader.engagedFor, area: _readIn(address.path))) {
     return null;
   }
@@ -126,14 +127,24 @@ Widget? _businessPageAt(Uri address, AuthController auth, FiltersController filt
       _ => null,
     };
 
+/// What a page asks of its reader besides what the list it stands behind asks, as on the web.
+List<String> _alsoAsks(String path) => switch (path) {
+  '/legal/filings/adjustments' => const ['legal.view_financial_exposure', 'tax.view_exposure'],
+  _ when '$path/'.startsWith('/legal/filings/reports/') => const ['reports.view'],
+  _ when RegExp(r'^/legal/(entities/\d+/from-file|documents/\d+/redacted-copy)\b').hasMatch(path) =>
+    const ['legal.manage_documents'],
+  _ => const [],
+};
+
 /// The part of the center an adviser from outside reads a page in, where it is not the part of the
 /// list it stands behind. Nothing for a page that no engagement opens.
 String? _readIn(String path) {
   bool behind(String address) => path.startsWith('$address/');
 
   return switch (path) {
+    '/legal/filings/adjustments' => 'tax',
     _ when behind('/legal/jurisdictions') || behind('/legal/cross-border/treaties') => 'rules',
-    _ when behind('/legal/rules/packs') || behind('/legal/filings/reports') => '',
+    _ when behind('/legal/rules/packs') || '$path/'.startsWith('/legal/filings/reports/') => '',
     _
         when RegExp(
           r'^/legal/(entities/\d+/(access|from-file|on)|documents/(\d+/redacted-copy|contracts))\b',
