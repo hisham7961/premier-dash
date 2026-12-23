@@ -68,7 +68,8 @@ return static function (LegalDemoWorld $world): void {
         Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX,
         Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_RECEIVABLES,
         Permissions::FINANCE_VIEW_EXPENSES, Permissions::REPORTS_VIEW, Permissions::REPORTS_VIEW_COMBINED, Permissions::REPORTS_EXPORT,
-        Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+        Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_VIEW_EXPOSURE,
+        Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_PREPARE_RETURNS, Permissions::TAX_EXPORT,
     ]);
     $reviewer = $world->person('Example outside accountant', 'outside.accountant@example.test', [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::REPORTS_VIEW_COMBINED]);
 
