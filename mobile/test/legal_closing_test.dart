@@ -362,7 +362,7 @@ void main() {
               adviceFor(23, {
                 'title': 'Letter of the bank',
                 'state': 'answered',
-                'state_said': {'en': 'Answered', 'ar': 'تم الرد'},
+                'state_said': {'en': 'Answered', 'ar': 'رُدَّ عليه'},
                 'answered_by': 'Example manager',
                 'answered_at': '2026-12-14T06:00:00Z',
               }),

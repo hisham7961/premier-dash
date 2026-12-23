@@ -118,7 +118,7 @@ const work = (over = {}) => ({
 /** What an adviser from outside asked for, which this period waits for. */
 const advice = (over = {}) => ({
     id: 21, title: 'Lease of the warehouse', is_title_withheld: false, asked_by: 'Lantern Adviser', asked_at: '2026-12-11T06:00:00Z', needed_on: '2099-01-20', state: 'open',
-    state_said: { en: 'Waiting for an answer', ar: 'بانتظار الرد' }, answered_by: null, answered_at: null, work: work({ id: 82, holder: 'Example manager' }), link: '/legal/advisors/1/engagements/4', may_untie: false, ...over,
+    state_said: { en: 'Waiting for the business', ar: 'بانتظار المنشأة' }, answered_by: null, answered_at: null, work: work({ id: 82, holder: 'Example manager' }), link: '/legal/advisors/1/engagements/4', may_untie: false, ...over,
 });
 
 const clean = (key, label) => ({ key, label, label_ar: `${label} (ع)`, method: `How ${key} is checked.`, method_ar: `كيف يُفحص ${key}.`, status: 'clean', examined: 57, affected: 0, amount: null, currency: null, decimals: null, evidence: [], evidence_capped: false, finding_digest: null, explanation: null, explained_before: null });
@@ -273,7 +273,7 @@ test('what an adviser asked for holds the period, and is answered where it was a
         adviser_requests: [
             advice(),
             advice({ id: 22, title: null, is_title_withheld: true, asked_by: 'Birch Adviser', work: null, link: null, may_untie: true }),
-            advice({ id: 23, title: 'Letter of the bank', state: 'answered', state_said: { en: 'Answered', ar: 'تم الرد' }, answered_by: 'Example manager', answered_at: '2026-12-14T06:00:00Z', work: null }),
+            advice({ id: 23, title: 'Letter of the bank', state: 'answered', state_said: { en: 'Answered', ar: 'رُدَّ عليه' }, answered_by: 'Example manager', answered_at: '2026-12-14T06:00:00Z', work: null }),
         ],
         adviser_requests_to_tie: [{ id: 24, title: 'Agreement of a loan', is_title_withheld: false, asked_by: 'Lantern Adviser', asked_at: '2026-12-12T06:00:00Z', needed_on: null }],
     };
@@ -294,7 +294,7 @@ test('what an adviser asked for holds the period, and is answered where it was a
         assert.deepEqual(written(page).map(([act]) => act), [`DELETE ${at}/adviser-requests/22`, `PUT ${at}/adviser-requests/24`]);
     });
 
-    inOrder(await visit('/legal/closing/11', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])), 'Lease of the warehouse', 'Letter of the bank', 'تم الرد');
+    inOrder(await visit('/legal/closing/11', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])), 'Lease of the warehouse', 'Letter of the bank', 'رُدَّ عليه');
 });
 
 /* ── Signing ──────────────────────────────────────────────────────────────────────────── */
