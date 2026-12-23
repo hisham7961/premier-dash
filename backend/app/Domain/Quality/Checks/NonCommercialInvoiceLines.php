@@ -264,11 +264,10 @@ final class NonCommercialInvoiceLines extends MirrorCheck
             ]
             : [
                 'en' => 'No line in this company carries one, so either every row predates the '
-                    .'mirror holding the field or this Odoo is older than 16.0, which did not '
-                    .'answer it. The two cannot be told apart from here.',
+                    .'mirror holding the field or this Odoo does not say it. The two cannot be '
+                    .'told apart from here.',
                 'ar' => 'ولا سطر في هذه الشركة يحمل نوعاً، فإما أن كل الصفوف أقدم من حفظ النسخة '
-                    .'المرآة للحقل وإما أن أودو هذا أقدم من 16.0 ولم يكن يجيب عنه. ولا يمكن '
-                    .'التمييز بين الاثنين من هنا.',
+                    .'المرآة للحقل وإما أن أودو هذا لا يذكره. ولا يمكن التمييز بين الاثنين من هنا.',
             ];
 
         return $this->unknown(
