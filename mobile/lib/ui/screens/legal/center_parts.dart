@@ -372,7 +372,7 @@ class WhatStaysOwed extends StatelessWidget {
     final theme = Theme.of(context);
     final formats = formatsOf(context);
     String said(String key, [Json? args]) => strings('legal.switches.stays.$key', args);
-    final company = {'company': named(mapOf(book['company'])['name'])};
+    final company = {'company': named(nameOf(strings, book['company']))};
     final owed = rowsOf(book['owed']);
     final inAll = Metric.from(book['owed_in_all']);
 

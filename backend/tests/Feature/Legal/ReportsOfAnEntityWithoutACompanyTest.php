@@ -189,6 +189,6 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
 
     private function contentOf(ReportExport $export): string
     {
-        return (string) Storage::disk((string) config('premier.exports.disk', 'local'))->get((string) $export->file_path);
+        return (string) $export->file()?->contents();
     }
 }

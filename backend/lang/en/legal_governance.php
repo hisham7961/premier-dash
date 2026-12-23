@@ -309,7 +309,7 @@ return [
     ],
 
     'choices' => [
-        'draft' => 'Draft',
+        'draft' => 'Being prepared',
         'active' => 'Active',
         'dormant' => 'Dormant',
         'suspended' => 'Suspended',

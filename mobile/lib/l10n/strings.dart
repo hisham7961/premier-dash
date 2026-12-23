@@ -774,8 +774,7 @@ const Map<String, String> _en = {
   'legal.everybody.withSomebodyGone': 'With {name}, whose account is closed',
   'legal.everybody.none': 'There is no work to do',
   'legal.everybody.noneBody': 'Work given to anybody about the companies you may open is listed here, and so is work nobody has yet.',
-  'legal.everybody.latestOnly':
-      'The latest {n} are listed. Older work is on the page of what it was about.',
+  'legal.everybody.latestOnly': 'Only the latest {n} were looked through. Narrow the list by company, person or kind to find older work.',
   'legal.handOver.act': 'Give to somebody else',
   'legal.handOver.title': 'Who does this work?',
   'legal.handOver.body': 'It goes on their list of work.',
@@ -5765,6 +5764,7 @@ const Map<String, String> _en = {
   'legal.compliance.paperRead.title': 'Read in its document',
   'legal.compliance.paperRead.subtitle':
       'Each is beside the words it was read from. It is not in this entry until you take it over.',
+  'legal.compliance.paperRead.recognised': 'The document, or some of its pages, was read from a picture, so a word or a figure can be wrong. Compare each with the document itself.',
   'legal.compliance.paperRead.notRead':
       'No words could be read in its document, so nothing is proposed from it.',
   'legal.compliance.paperRead.nothing':
@@ -12672,8 +12672,7 @@ const Map<String, String> _en = {
   'legal.closing.advice.note': 'The period is not approved before these are answered. That is done on the page of the adviser\'s engagement.',
   'legal.closing.advice.none': 'An adviser waits for an answer that this period may need as well.',
   'legal.closing.advice.untitled': 'A request of {name}',
-  'legal.closing.advice.withheld':
-      'What it says is shown to whoever may see who is named in the legal centre.',
+  'legal.closing.advice.withheld': 'You may not read what was asked for.',
   'legal.closing.advice.add': 'Add what an adviser asked for',
   'legal.closing.advice.addBody':
       'The period then waits for the answer, which the adviser gets as before.',
@@ -13463,6 +13462,7 @@ const Map<String, String> _en = {
   'legal.filing.why.movedSince': 'The books have changed since it was handed in. What they say now stands beside each line that differs. An amendment may be needed.',
   'legal.filing.why.booksOpenAgain': 'The books behind it have been opened again since. If their figures change, it may need an amendment.',
   'legal.filing.why.amends': 'It replaces an earlier version, because: {reason}',
+  'legal.filing.why.toRead': 'The authority’s system answered something this platform cannot take for a decision. Somebody has to read it and record what it says.',
   'legal.filing.why.amended': 'A later version replaces this one.',
   'legal.filing.why.openLater': 'Open the later version',
   'legal.filing.view.label': 'Part of the filing',
@@ -13578,16 +13578,32 @@ const Map<String, String> _en = {
   'legal.filing.authorityPart.noReceipt': 'No receipt is recorded',
   'legal.filing.authorityPart.addReceipt': 'Add the receipt',
   'legal.filing.authorityPart.noAnswer': 'The authority has not answered yet',
+  'legal.filing.authorityPart.noDecision': 'No decision of the authority is recorded',
+  'legal.filing.authorityPart.asking.ask': 'Ask what became of it',
+  'legal.filing.authorityPart.asking.first':
+      'This platform asks the authority’s system by itself after {when}',
+  'legal.filing.authorityPart.asking.by':
+      'The authority’s system was last asked on {when}, by {name}. {came}',
+  'legal.filing.authorityPart.asking.byItself':
+      'The authority’s system was last asked on {when}, by this platform. {came}',
+  'legal.filing.authorityPart.asking.again': 'This platform asks again after {when}',
+  'legal.filing.authorityPart.asking.heard': 'What it answered on {when}: {said}',
+  'legal.filing.authorityPart.asking.heardNothing': 'It answered on {when} and named no decision',
+  'legal.filing.authorityPart.asking.dated': 'The date it gave: {date}',
+  'legal.filing.authorityPart.asking.because': 'The reason it gave: {reason}',
   'legal.filing.authorityPart.answered.accepted': 'Accepted, with an answer dated {date}',
   'legal.filing.authorityPart.answered.rejected': 'Rejected, with an answer dated {date}',
   'legal.filing.authorityPart.fromPaper': 'Read from the authority’s own document: {paper}',
   'legal.filing.authorityPart.fromSystem':
       'Read from the authority’s own system. Recorded by {name}, {date}',
+  'legal.filing.authorityPart.fromSystemItself':
+      'Read from the authority’s own system by this platform, {date}',
   'legal.filing.authorityPart.asTold':
       'Written down as told, without the authority’s document. Recorded by {name}, {date}',
   'legal.filing.authorityPart.outcome.accepted': 'Accepted',
   'legal.filing.authorityPart.outcome.rejected': 'Rejected',
   'legal.filing.authorityPart.outcome.waiting': 'No answer yet',
+  'legal.filing.authorityPart.outcome.unread': 'An answer to read',
   'legal.filing.authorityPart.outcome.record': 'Record the answer',
   'legal.filing.authorityPart.outcome.body':
       'What the authority said about this filing. It cannot be changed afterwards.',
@@ -13596,6 +13612,7 @@ const Map<String, String> _en = {
   'legal.filing.authorityPart.outcome.on': 'Dated',
   'legal.filing.authorityPart.outcome.reason': 'The reason the authority gave',
   'legal.filing.authorityPart.outcome.source': 'How it is known',
+  'legal.filing.authorityPart.outcome.from.its_system': 'From what the authority’s system answered',
   'legal.filing.authorityPart.outcome.from.authority_evidence': 'From the authority’s own document',
   'legal.filing.authorityPart.outcome.from.manual_entry': 'Somebody was told',
   'legal.filing.paper.receipt': 'The receipt',
@@ -13723,6 +13740,30 @@ const Map<String, String> _en = {
   'legal.filing.adjustments.left_out.body': 'Income in the books that the rules do not tax.',
   'legal.filing.adjustments.left_out.record': 'Record one left out',
   'legal.filing.adjustments.left_out.none': 'Nothing is left out in this period.',
+  'legal.filing.adjustments.places.title': 'Where the profit is taxed',
+  'legal.filing.adjustments.places.body': 'More than one place may tax this profit. An approved rule says which part of it each one taxes, and the figures it asks for are recorded here.',
+  'legal.filing.adjustments.places.open': 'Not settled',
+  'legal.filing.adjustments.places.unsettled': 'How the profit is divided is not settled',
+  'legal.filing.adjustments.places.unsettledWhy':
+      'For at least one place a rule or a figure is missing, so the tax there is unknown.',
+  'legal.filing.adjustments.places.counted': 'What the text counts: {what}',
+  'legal.filing.adjustments.places.missing':
+      'Nobody has recorded it for this period. If there was nothing, record nought.',
+  'legal.filing.adjustments.places.ofAll': 'Out of {all} in all places together',
+  'legal.filing.adjustments.places.record': 'Record another figure',
+  'legal.filing.adjustments.places.recordFor': 'Record a figure for {place}',
+  'legal.filing.adjustments.places.recordOf': 'Record for {place}: {what}',
+  'legal.filing.adjustments.places.correct': 'Correct it',
+  'legal.filing.adjustments.places.correctOf': 'Correct for {place}: {what}',
+  'legal.filing.adjustments.places.correctBody':
+      'The earlier figure stays on record with your reason.',
+  'legal.filing.adjustments.places.takeOutOf': 'Take out for {place}: {what}',
+  'legal.filing.adjustments.places.takeOutBody': 'It no longer counts towards the tax of this place for this period. Your reason is kept in the audit trail.',
+  'legal.filing.adjustments.places.what': 'What it is',
+  'legal.filing.adjustments.places.unit':
+      'An amount in {currency}, or a number for people employed.',
+  'legal.filing.adjustments.places.here': 'In {place}',
+  'legal.filing.adjustments.places.everywhere': 'In all places together',
   'legal.filing.why.open': '{n} things are still missing.',
   'legal.filing.why.openOne': '1 thing is still missing.',
   'legal.filing.needs.openFields': '{n} fields are still open. They are marked below.',
@@ -14423,7 +14464,8 @@ const Map<String, String> _ar = {
   'legal.everybody.none': 'لا توجد أعمال مطلوبة',
   'legal.everybody.noneBody':
       'يُعرض هنا ما أُسند إلى أي شخص من أعمال الشركات التي يمكنك فتحها، وما لم يتولَّه أحد بعد.',
-  'legal.everybody.latestOnly': 'المعروض أحدث {n}. وما هو أقدم تجده على صفحة ما يتعلق به.',
+  'legal.everybody.latestOnly':
+      'اقتصر البحث على أحدث {n}. ضيّق القائمة بالشركة أو الشخص أو نوع العمل لتجد ما هو أقدم.',
   'legal.handOver.act': 'إسناده إلى شخص آخر',
   'legal.handOver.title': 'من يتولى هذا العمل؟',
   'legal.handOver.body': 'يظهر في قائمة أعمال من تختاره.',
@@ -19692,6 +19734,8 @@ const Map<String, String> _ar = {
   'legal.compliance.paperRead.title': 'ما قُرئ في مستنده',
   'legal.compliance.paperRead.subtitle':
       'كل أمر بجانب العبارة التي قُرئ منها، ولا يدخل القيد قبل أن تعتمده فيه.',
+  'legal.compliance.paperRead.recognised':
+      'قُرئ المستند أو بعض صفحاته من صورة، فقد يكون في كلمة أو رقم خطأ. قارن كل أمر بالمستند نفسه.',
   'legal.compliance.paperRead.notRead': 'تعذّرت قراءة أي نص في مستنده، فلا يُقترح منه شيء.',
   'legal.compliance.paperRead.nothing': 'لم يُعثر في مستنده على ما له مكان في هذا القيد.',
   'legal.compliance.paperRead.allDone': 'بُتّ في كل ما قُرئ في مستنده.',
@@ -26778,8 +26822,7 @@ const Map<String, String> _ar = {
       'لا تُعتمد الفترة قبل الرد على هذه الطلبات، ويكون الرد في صفحة تكليف المستشار.',
   'legal.closing.advice.none': 'ينتظر أحد المستشارين رداً قد تحتاج إليه هذه الفترة أيضاً.',
   'legal.closing.advice.untitled': 'طلب من {name}',
-  'legal.closing.advice.withheld':
-      'يظهر نص الطلب لمن يحق له الاطلاع على أسماء الأطراف في المركز القانوني.',
+  'legal.closing.advice.withheld': 'لا يحق لك الاطلاع على نص الطلب.',
   'legal.closing.advice.add': 'إضافة ما طلبه مستشار',
   'legal.closing.advice.addBody': 'تنتظر الفترة عندها الرد، ويصل الرد إلى المستشار كما كان.',
   'legal.closing.advice.which': 'ما طُلب',
@@ -27609,6 +27652,7 @@ const Map<String, String> _ar = {
   'legal.filing.why.booksOpenAgain':
       'أُعيد فتح الدفاتر التي بُني عليها منذ تقديمه. وإن تغيّرت أرقامها فقد يلزم إقرار معدَّل.',
   'legal.filing.why.amends': 'يحل محل إصدار سابق، لأن: {reason}',
+  'legal.filing.why.toRead': 'ردّ نظام الجهة بما لا يمكن لهذه المنصة أن تعدّه قراراً. لا بد أن يقرأ أحدكم الرد ويسجّل ما جاء فيه.',
   'legal.filing.why.amended': 'يحل محل هذا الإصدار إصدار لاحق.',
   'legal.filing.why.openLater': 'فتح الإصدار اللاحق',
   'legal.filing.view.label': 'جزء من الإقرار',
@@ -27721,15 +27765,29 @@ const Map<String, String> _ar = {
   'legal.filing.authorityPart.noReceipt': 'لا إيصال مسجَّلاً',
   'legal.filing.authorityPart.addReceipt': 'إضافة الإيصال',
   'legal.filing.authorityPart.noAnswer': 'لم ترد الجهة بعد',
+  'legal.filing.authorityPart.noDecision': 'لا قرار مسجَّلاً من الجهة',
+  'legal.filing.authorityPart.asking.ask': 'سؤال الجهة عن مصيره',
+  'legal.filing.authorityPart.asking.first':
+      'تسأل هذه المنصة نظام الجهة عنه من تلقاء نفسها بعد {when}',
+  'legal.filing.authorityPart.asking.by': 'سأل {name} نظام الجهة عنه آخر مرة في {when}. {came}',
+  'legal.filing.authorityPart.asking.byItself':
+      'سألت هذه المنصة نظام الجهة عنه آخر مرة في {when}. {came}',
+  'legal.filing.authorityPart.asking.again': 'تسأل هذه المنصة عنه مجدداً بعد {when}',
+  'legal.filing.authorityPart.asking.heard': 'رد نظام الجهة في {when} كما ورد: {said}',
+  'legal.filing.authorityPart.asking.heardNothing': 'ردّ نظام الجهة في {when} ولم يذكر قراراً',
+  'legal.filing.authorityPart.asking.dated': 'التاريخ الذي ذكره: {date}',
+  'legal.filing.authorityPart.asking.because': 'السبب الذي ذكره: {reason}',
   'legal.filing.authorityPart.answered.accepted': 'قُبل برد مؤرخ في {date}',
   'legal.filing.authorityPart.answered.rejected': 'رُفض برد مؤرخ في {date}',
   'legal.filing.authorityPart.fromPaper': 'من مستند الجهة نفسها: {paper}',
   'legal.filing.authorityPart.fromSystem': 'من نظام الجهة نفسها. سجّله {name}، {date}',
+  'legal.filing.authorityPart.fromSystemItself': 'قرأته هذه المنصة من نظام الجهة نفسها، {date}',
   'legal.filing.authorityPart.asTold':
       'سُجِّل كما أُبلغنا به، دون مستند من الجهة. سجّله {name}، {date}',
   'legal.filing.authorityPart.outcome.accepted': 'قُبل',
   'legal.filing.authorityPart.outcome.rejected': 'رُفض',
   'legal.filing.authorityPart.outcome.waiting': 'لا رد بعد',
+  'legal.filing.authorityPart.outcome.unread': 'رد ينتظر من يقرؤه',
   'legal.filing.authorityPart.outcome.record': 'تسجيل الرد',
   'legal.filing.authorityPart.outcome.body':
       'ما قالته الجهة عن هذا الإقرار. ولا يمكن تغييره بعد تسجيله.',
@@ -27738,6 +27796,7 @@ const Map<String, String> _ar = {
   'legal.filing.authorityPart.outcome.on': 'تاريخه',
   'legal.filing.authorityPart.outcome.reason': 'السبب الذي ذكرته الجهة',
   'legal.filing.authorityPart.outcome.source': 'كيف عُرف',
+  'legal.filing.authorityPart.outcome.from.its_system': 'مما ردّ به نظام الجهة',
   'legal.filing.authorityPart.outcome.from.authority_evidence': 'من مستند الجهة نفسها',
   'legal.filing.authorityPart.outcome.from.manual_entry': 'أُبلغنا به',
   'legal.filing.paper.receipt': 'الإيصال',
@@ -27862,6 +27921,29 @@ const Map<String, String> _ar = {
   'legal.filing.adjustments.left_out.body': 'دخل في الدفاتر لا تُخضعه القواعد للضريبة.',
   'legal.filing.adjustments.left_out.record': 'تسجيل استبعاد',
   'legal.filing.adjustments.left_out.none': 'لا شيء يُستبعد في هذه الفترة.',
+  'legal.filing.adjustments.places.title': 'أين يخضع الربح للضريبة',
+  'legal.filing.adjustments.places.body': 'قد يُخضع أكثر من مكان هذا الربح للضريبة. وتبيّن قاعدة معتمدة ما يخص كلاً منها، وتُسجَّل هنا الأرقام التي تطلبها.',
+  'legal.filing.adjustments.places.open': 'غير محسوم',
+  'legal.filing.adjustments.places.unsettled': 'تقسيم الربح غير محسوم',
+  'legal.filing.adjustments.places.unsettledWhy':
+      'تنقص مكاناً واحداً على الأقل قاعدة أو رقم، فالضريبة هناك غير معروفة.',
+  'legal.filing.adjustments.places.counted': 'ما يحتسبه النص: {what}',
+  'legal.filing.adjustments.places.missing':
+      'لم يسجّله أحد لهذه الفترة. وإن لم يكن هناك شيء فسجّل صفراً.',
+  'legal.filing.adjustments.places.ofAll': 'من أصل {all} في الأماكن كلها معاً',
+  'legal.filing.adjustments.places.record': 'تسجيل رقم آخر',
+  'legal.filing.adjustments.places.recordFor': 'تسجيل رقم يخص {place}',
+  'legal.filing.adjustments.places.recordOf': 'تسجيل ما يخص {place}: {what}',
+  'legal.filing.adjustments.places.correct': 'تصحيحه',
+  'legal.filing.adjustments.places.correctOf': 'تصحيح ما يخص {place}: {what}',
+  'legal.filing.adjustments.places.correctBody': 'يبقى الرقم السابق في السجل مع سببك.',
+  'legal.filing.adjustments.places.takeOutOf': 'إزالة ما يخص {place}: {what}',
+  'legal.filing.adjustments.places.takeOutBody':
+      'لا يُحتسب بعدها في ضريبة هذا المكان لهذه الفترة. ويُحفظ سببك في سجل التدقيق.',
+  'legal.filing.adjustments.places.what': 'ما هو',
+  'legal.filing.adjustments.places.unit': 'مبلغ بعملة {currency}، أو عدد إن كان للعاملين.',
+  'legal.filing.adjustments.places.here': 'في {place}',
+  'legal.filing.adjustments.places.everywhere': 'في الأماكن كلها معاً',
   'legal.filing.why.open': 'ينقصه {n} أمراً.',
   'legal.filing.why.openZero': 'لا ينقصه شيء.',
   'legal.filing.why.openOne': 'ينقصه أمر واحد.',

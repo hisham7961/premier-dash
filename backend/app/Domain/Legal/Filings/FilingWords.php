@@ -201,6 +201,7 @@ final class FilingWords
         'outcome_already_recorded' => ['The authority\'s answer to this is already on record.', 'رد الجهة على هذا مسجَّل من قبل.'],
         'rejection_without_a_reason' => ['Write down the reason the authority gave.', 'اكتب السبب الذي ذكرته الجهة.'],
         'evidence_not_named' => ['An answer recorded from the authority\'s own document names that document.', 'الرد المأخوذ من مستند الجهة يذكر ذلك المستند.'],
+        'its_system_said_otherwise' => ['The authority\'s system answered the opposite. If it has decided otherwise since, name the document that says so.', 'ردّ نظام الجهة بعكس ذلك. إن كانت الجهة قد غيّرت قرارها فاذكر المستند الذي يثبت ذلك.'],
 
         // Sending it from here.
         'sending_is_off' => ['Sending filings from this platform is switched off.', 'إرسال الإقرارات من هذه المنصة متوقف.'],

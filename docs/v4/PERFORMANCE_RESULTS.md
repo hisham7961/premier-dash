@@ -15,7 +15,10 @@ Every table below was written by [`tools/bench/publish.py`](../../tools/bench/pu
 Nothing was measured on the owner's data, in containers or against an Odoo.
 
 `p50` is the request in the middle, `p95` the slowest seen, and a case is over its budget when the slowest
-is. No average is taken over several cases anywhere, because that is how one slow page disappears.
+is. `Work` is how long the processors were busy with the middle request, in PHP and in the database. Where
+others use the machine a request takes longer and works no longer, so the two releases are compared by it.
+All three are in milliseconds. No average is taken over several cases anywhere, because that is how one
+slow page disappears.
 
 ## 1. What was measured
 

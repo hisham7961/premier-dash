@@ -2,6 +2,8 @@
 ///
 /// Three questions, one at a time: what is open in the books now, what the same checks say about
 /// every year before, and what each past tax period should have come to under the rule in force then.
+/// A company that is not on Odoo has its own books checked over any days, so there the first is the
+/// second.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +14,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
+import '../../../state/legal_scope.dart' show isNotOnOdoo;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/states.dart';
 import 'account_roles_screen.dart';
@@ -19,8 +22,12 @@ import 'audit_check_screen.dart';
 import 'audit_comparison_screen.dart';
 import 'audit_pieces.dart';
 import 'audit_year_screen.dart';
+import 'company_pieces.dart' show CompanyDesk;
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'own_books.dart';
+import 'tax_pieces.dart' show TaxDesk;
+import 'tax_registrations_screen.dart' show companyFilePart;
 
 const _views = ['now', 'years', 'periods'];
 
@@ -54,22 +61,38 @@ class _AuditScreenState extends State<AuditScreen> {
           entityId: subject.entityId,
           companyId: widget.filters.legal.booksCompanyIn(subject.entity),
         );
+        final ofItsOwn = isNotOnOdoo(subject.entity);
+        final views = [
+          for (final view in _views)
+            if (!ofItsOwn || view != 'years') view,
+        ];
+        final shown = views.contains(_view) ? _view : views.first;
 
         return [
           ChoiceMenu<String>(
-            value: _view,
+            // Another company can have other questions, and the menu keeps what it was first given.
+            key: ValueKey(ofItsOwn),
+            value: shown,
             label: strings('legal.audit.show'),
-            choices: [for (final view in _views) (view, strings('legal.audit.view.$view'))],
+            choices: [for (final view in views) (view, strings('legal.audit.view.$view'))],
             onChanged: (view) {
               if (view != null) setState(() => _view = view);
             },
           ),
-          if (_view == 'periods')
+          if (shown == 'periods')
             AsyncSection<Map<String, dynamic>>(
               key: const ValueKey('periods'),
               panel: true,
               load: books.calls.comparisons,
               builder: (context, answer) => AuditComparisons(books: books, answer: answer),
+            )
+          else if (ofItsOwn)
+            OwnChecks(
+              CompanyDesk.of(widget.auth, widget.filters, subject),
+              onBooks: () => openPage<void>(
+                context,
+                companyFilePart(context, TaxDesk(widget.auth, widget.filters, subject), 'money'),
+              ),
             )
           else
             AsyncSection<Map<String, dynamic>>(
@@ -78,7 +101,7 @@ class _AuditScreenState extends State<AuditScreen> {
               rows: 5,
               panel: true,
               load: () => books.calls.books(companyId: books.companyId),
-              builder: (context, answer) => _Books(books: books, view: _view, answer: answer),
+              builder: (context, answer) => _Books(books: books, view: shown, answer: answer),
             ),
         ];
       },

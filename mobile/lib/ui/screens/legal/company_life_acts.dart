@@ -138,7 +138,8 @@ extension StepForms on RecordForms {
     return open(context, (strings, offered) {
       final isSettled = stage['is_settled'] == true;
       final before = [for (final one in rowsOf(stage['waits_for'])) named(nameOf(strings, one))];
-      final (proof, lacks) = _shownBy(strings, needs, offered, registrations, requests);
+      final shown = _shown(strings, stage);
+      final (proof, lacks) = _shownBy(strings, needs, offered, registrations, requests, shown);
       final outcomes = [
         if (before.isEmpty && lacks == null) 'done',
         if (stage['may_be_left_out'] == true) 'not_needed',
@@ -191,7 +192,7 @@ extension StepForms on RecordForms {
             ? {
                 if (outcomes.contains(stage['outcome'])) 'outcome': stage['outcome'],
                 'settled_on': stage['settled_on'],
-                ..._shown(strings, stage),
+                ...shown,
               }
             : {'settled_on': todayHere()},
         send: (said) =>
@@ -228,14 +229,20 @@ extension StepForms on RecordForms {
     Offered offered,
     List<Json> registrations,
     List<Json> requests,
+    Json shown,
   ) {
-    (List<Box>, String?) one(String key, String label, String lacks, List<Choice> choices) => (
-      [
-        if (choices.isNotEmpty)
-          Box.choice(key, label, choices: choices, required: true, when: _isDone),
-      ],
-      choices.isEmpty ? lacks : null,
-    );
+    (List<Box>, String?) one(String key, String label, String lacks, List<Choice> offers) {
+      // What a finished step names can still be kept, though nothing else is offered any more.
+      final choices = offers.isEmpty ? [?(shown[key] as Choice?)] : offers;
+
+      return (
+        [
+          if (choices.isNotEmpty)
+            Box.choice(key, label, choices: choices, required: true, when: _isDone),
+        ],
+        choices.isEmpty ? lacks : null,
+      );
+    }
 
     switch (needs['key']) {
       case 'decision' || 'registered_decision':
@@ -249,7 +256,14 @@ extension StepForms on RecordForms {
           when: _isDone,
         );
 
-        return (box, box.isEmpty ? 'decision' : null);
+        return box.isNotEmpty
+            ? (box, null)
+            : one(
+                'legal_governance_act_id',
+                strings('legal.record.decision'),
+                'decision',
+                const [],
+              );
 
       case 'registration':
         return one(
@@ -275,7 +289,14 @@ extension StepForms on RecordForms {
               ),
         ]);
 
-      // A paper has a box of its own, and the registration a step ends is known to the step.
+      // Which registration a step ends is known to the step and is not asked for.
+      case 'ended_registration':
+        return (
+          const [],
+          shown.containsKey('legal_entity_registration_id') ? null : 'registration',
+        );
+
+      // A paper has a box of its own.
       default:
         return (const [], null);
     }

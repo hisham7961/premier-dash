@@ -54,15 +54,34 @@ final readonly class ProfitTaxPlaces
     }
 
     /**
-     * The profit one of them taxes, or why how much of it belongs there is not known.
+     * Every place whose part of the profit may be asked about: those that tax it, and each other country
+     * the entity is in, where a profit can be earned whether or not a rule here taxes it.
+     *
+     * @return list<Jurisdiction>
+     */
+    public function concerned(): array
+    {
+        return [...$this->taxing, ...array_values(array_filter(
+            $this->present,
+            fn (Jurisdiction $place): bool => $this->isAbroad($place) && $place->level === 'country' && ! in_array((int) $place->id, $this->ids(), true),
+        ))];
+    }
+
+    public function isAbroad(Jurisdiction $place): bool
+    {
+        return $place->country_code !== $this->home;
+    }
+
+    /**
+     * The profit one of them taxes where no approved rule divides it, or why how much of it belongs there is not known.
      *
      * The whole of it in the entity's own country, and in the one part of that country it is in. Where
-     * it is in several parts, or in another country, the law divides the profit between them. No rule
-     * here states how, and no record says what was earned where.
+     * it is in several parts, or in another country, the law divides the profit between them, and
+     * {@see DivisionInForce} is asked first whether an approved rule says how.
      */
     public function shareOf(Metric $profit, Jurisdiction $place): Metric
     {
-        if ($place->country_code !== $this->home) {
+        if ($this->isAbroad($place)) {
             return Metric::unavailable(
                 Unavailable::NOBODY_RECORDED_IT,
                 'How much of the profit was earned in '.$place->name.' is not on record. The books hold one profit for the whole business.',
@@ -71,11 +90,7 @@ final readonly class ProfitTaxPlaces
             );
         }
 
-        $besides = $place->level === 'country' ? [] : array_values(array_filter(
-            $this->present,
-            fn (Jurisdiction $other): bool => $other->country_code === $this->home && $other->level !== 'country'
-                && ! $this->holds($place, $other) && ! $this->holds($other, $place),
-        ));
+        $besides = $this->besides($place);
 
         return $besides === [] ? $profit : Metric::unavailable(
             Unavailable::RULES_DO_NOT_SETTLE_IT,
@@ -83,6 +98,16 @@ final readonly class ProfitTaxPlaces
             [],
             'هذا الكيان موجود أيضاً في '.implode('، ', array_map(static fn (Jurisdiction $one): string => (string) ($one->name_ar ?? $one->name), $besides)).'، ولا توجد قاعدة معتمدة تبيّن كيف يُقسَّم ربحه بين هذه الأماكن.',
         );
+    }
+
+    /** @return list<Jurisdiction> the other parts of its country the entity is in, for a place that is a part itself */
+    public function besides(Jurisdiction $place): array
+    {
+        return $place->level === 'country' ? [] : array_values(array_filter(
+            $this->present,
+            fn (Jurisdiction $other): bool => $other->country_code === $this->home && $other->level !== 'country'
+                && ! $this->holds($place, $other) && ! $this->holds($other, $place),
+        ));
     }
 
     /** Whether one place is the other or lies above it. Everywhere the entity is brings what is above it. */
