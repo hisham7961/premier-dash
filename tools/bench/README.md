@@ -145,9 +145,10 @@ Sanctum bearer token. Route resolution, authentication, the permission middlewar
 request, the query, the serialisation and the JSON encoding are all inside the figure. Calling a
 controller method directly would leave most of that out.
 
-Between runs the scoped container bindings are forgotten and the auth guards are reset, which is
-what a worker does between requests. Without it the second request reuses the first one's
-resolved company context and reads faster than it ever would behind a web server.
+Between runs the scoped container bindings are forgotten, the auth guards are reset and the route
+lets go of its controller, because behind a web server every request begins without any of them.
+Otherwise the second request reuses the first one's resolved company context and whatever its
+services remembered, and reads faster than it ever would there.
 
 Rate limiters are replaced with unlimited ones **inside the script only**. The limiters have
 their own tests; a benchmark that sent twenty-five analytics requests in four seconds would
