@@ -10259,7 +10259,6 @@ const Map<String, String> _en = {
   'legal.closing.exceptions.because': 'Why the period can be closed without it',
   'legal.closing.exceptions.until': 'Accepted until',
   'legal.closing.exceptions.untilHint': 'From the day after, it holds the period again.',
-  'legal.closing.exceptions.said': 'The request is waiting for two approvers.',
   'legal.closing.exceptions.asked': 'Asked by {name}, {date}, until {until}',
   'legal.closing.exceptions.accepted': 'Accepted by {names}, until {until}',
   'legal.closing.exceptions.first':
@@ -10289,8 +10288,6 @@ const Map<String, String> _en = {
   'legal.closing.history.until': 'until {date}',
   'legal.closing.history.more': 'Only the latest are listed. The audit trail has the rest.',
   'legal.closing.people.title': 'Who closes the books',
-  'legal.closing.people.subtitle':
-      'Who may prepare, review and approve the closing of each company, and until when.',
   'legal.closing.people.lead': 'People who can approve',
   'legal.closing.people.count': '{n} people',
   'legal.closing.people.countOne': '1 person',
@@ -10299,7 +10296,6 @@ const Map<String, String> _en = {
   'legal.closing.people.shortOne': '1 company has too few',
   'legal.closing.people.needs':
       'A year, opening a period again, and closing without something each take two approvers. Neither of them may have prepared the period.',
-  'legal.closing.people.company': 'Company',
   'legal.closing.people.prepare': 'Prepares',
   'legal.closing.people.review': 'Reviews',
   'legal.closing.people.approve': 'Approves',
@@ -10337,7 +10333,6 @@ const Map<String, String> _en = {
   'legal.closing.people.until': 'Last day',
   'legal.closing.people.purpose': 'What it is for',
   'legal.closing.people.purposeHint': 'For example: while the finance director is on leave.',
-  'legal.closing.people.said': 'It is given, and counts from the first day.',
   'legal.closing.people.takeBack': 'Take it back',
   'legal.closing.people.takeBackBody':
       'From this moment {name} can no longer do this for {company}. What they signed before stays as it is.',
@@ -21525,7 +21520,6 @@ const Map<String, String> _ar = {
   'legal.closing.exceptions.because': 'لماذا يمكن إقفال الفترة بدونه',
   'legal.closing.exceptions.until': 'مقبول حتى',
   'legal.closing.exceptions.untilHint': 'من اليوم التالي يعود ليوقف الفترة.',
-  'legal.closing.exceptions.said': 'الطلب بانتظار معتمدَين اثنين.',
   'legal.closing.exceptions.asked': 'طلبه {name}، {date}، حتى {until}',
   'legal.closing.exceptions.accepted': 'قبله {names}، حتى {until}',
   'legal.closing.exceptions.first': 'قبله {name}، ولا بد أن يقبله شخص آخر.',
@@ -21554,7 +21548,6 @@ const Map<String, String> _ar = {
   'legal.closing.history.until': 'حتى {date}',
   'legal.closing.history.more': 'تظهر هنا أحدث الأعمال فقط، وبقيتها في سجل التدقيق.',
   'legal.closing.people.title': 'من يتولى الإقفال',
-  'legal.closing.people.subtitle': 'من يُعدّ إقفال كل شركة ومن يراجعه ومن يعتمده، وإلى متى.',
   'legal.closing.people.lead': 'من يستطيعون الاعتماد',
   'legal.closing.people.count': '{n} شخص',
   'legal.closing.people.countOne': 'شخص واحد',
@@ -21569,7 +21562,6 @@ const Map<String, String> _ar = {
   'legal.closing.people.shortZero': 'العدد كافٍ في كل شركة',
   'legal.closing.people.needs':
       'السنة، وإعادة فتح فترة، وإقفالها رغم نقص: يحتاج كل منها إلى معتمدَين اثنين لم يشاركا في إعدادها.',
-  'legal.closing.people.company': 'الشركة',
   'legal.closing.people.prepare': 'يُعدّ',
   'legal.closing.people.review': 'يراجع',
   'legal.closing.people.approve': 'يعتمد',
@@ -21609,7 +21601,6 @@ const Map<String, String> _ar = {
   'legal.closing.people.until': 'آخر يوم',
   'legal.closing.people.purpose': 'الغرض منها',
   'legal.closing.people.purposeHint': 'مثلاً: خلال إجازة المدير المالي.',
-  'legal.closing.people.said': 'مُنحت الصلاحية، وتسري من يومها الأول.',
   'legal.closing.people.takeBack': 'سحبها',
   'legal.closing.people.takeBackBody':
       'من هذه اللحظة لا يستطيع {name} القيام بذلك في {company}. وما وقّعه قبلها يبقى كما هو.',

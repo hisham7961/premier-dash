@@ -45,6 +45,8 @@ Map<String, dynamic> closingPeriod(
   'source_fingerprint': 'f$id',
   'next_filing': null,
   'open_work': {'steps': 0, 'missing': 0},
+  'waiting': null,
+  'version': 1,
   'approved': null,
   ...over,
 };
@@ -61,15 +63,21 @@ final september = closingPeriod(9, 'September 2026', 'سبتمبر 2026', {
   'status_label': 'Approved',
   'status_label_ar': 'معتمدة',
   'open_work': null,
-  'approved': {'by': 'Example owner', 'at': '2026-10-12T06:00:00Z'},
+  'approved': {'by': 'Example owner', 'with': null, 'at': '2026-10-12T06:00:00Z'},
 });
 
+/// The periods, and for which companies this reader may open another.
 Map<String, dynamic> closingList(
   List<Map<String, dynamic>> periods, [
   Map<String, dynamic> meta = const {},
 ]) => {
   'data': {'periods': periods},
-  'meta': {'total': periods.length, 'disclaimer': disclaimer, ...meta},
+  'meta': {
+    'total': periods.length,
+    'may_open_for': [1],
+    'disclaimer': disclaimer,
+    ...meta,
+  },
 };
 
 const closingCatalogue = {
@@ -184,6 +192,11 @@ const cleanCheck = {
 const signedOff = {
   'id': 81,
   'operation': 'legal.closing_period.review',
+  'label': 'Review',
+  'label_ar': 'المراجعة',
+  'about': 'legal.closing_period.review',
+  'beside': null,
+  'approvers': 1,
   'status': 'approved',
   'requested_by': 'Example accountant',
   'requested_at': '2026-12-13T06:00:00Z',
@@ -191,8 +204,63 @@ const signedOff = {
   'decided_at': '2026-12-14T06:00:00Z',
   'qualification': 'Finance manager',
   'note': 'Checked against the ledger.',
+  'taken_back': null,
   'binds_current_state': true,
 };
+
+/// The final approval of a period whose review is [signedOff].
+final approvedOff = <String, Object?>{
+  ...signedOff,
+  'id': 82,
+  'operation': 'legal.closing_period.approve',
+  'label': 'Final approval',
+  'label_ar': 'الاعتماد النهائي',
+  'about': 'legal.closing_period.approve',
+  'decided_by': 'Example owner',
+  'qualification': 'Owner',
+  'note': null,
+};
+
+/// Why somebody who prepared a period is kept from the rest of it.
+const preparedItYourself = {
+  'code': 'you_prepared_it',
+  'en': 'You prepared this period, so somebody else has to do this.',
+  'ar': 'أنت من أعدّ هذه الفترة، فيقوم بهذا شخص غيرك.',
+};
+
+/// One of the three parts of a period: whose it is, and why this reader may not take it.
+Map<String, dynamic> closingPart(
+  String step,
+  String state, [
+  Map<String, dynamic> over = const {},
+]) => {
+  'step': step,
+  'state': state,
+  'takes': 1,
+  'done_by': <Object>[],
+  'named': null,
+  'could': <Object>[],
+  'why_not': null,
+  ...over,
+};
+
+/// The parts of a period that the reader is still working on.
+final closingParts = [
+  closingPart('prepare', 'now', {
+    'done_by': [
+      {'name': 'Example accountant', 'at': null, 'qualification': null},
+    ],
+    'could': ['Example accountant'],
+  }),
+  closingPart('review', 'later', {
+    'could': ['Example reviewer'],
+    'why_not': preparedItYourself,
+  }),
+  closingPart('approve', 'later', {
+    'could': ['Example owner'],
+    'why_not': preparedItYourself,
+  }),
+];
 
 /// The whole of one period, as its page asks for it.
 Map<String, dynamic> wholePeriod(
@@ -202,9 +270,18 @@ Map<String, dynamic> wholePeriod(
   Map<String, dynamic> reconciliation = const {},
   Map<String, dynamic> may = const {},
   Map<String, dynamic>? waiting,
+  List<Object> versions = const [],
+  List<Map<String, dynamic>>? steps,
+  Map<String, dynamic> next = const {
+    'act': 'work',
+    'who': ['Example accountant'],
+  },
 }) => {
   'data': {
     ...period,
+    'versions': versions,
+    'steps': steps ?? closingParts,
+    'next': next,
     'readiness': {
       'state': 'blocked',
       'holding_the_close': [
@@ -213,14 +290,20 @@ Map<String, dynamic> wholePeriod(
           'subject': 'stock',
           'detail': 'A step is open.',
           'detail_ar': 'خطوة لم تكتمل.',
+          'digest': 'h1',
+          'may_be_accepted': true,
         },
         {
           'reason': 'books_never_read',
           'subject': 'books',
           'detail': 'The books were never read.',
           'detail_ar': 'لم تُقرأ الدفاتر.',
+          'digest': 'h2',
+          'may_be_accepted': false,
         },
       ],
+      'accepted_as_missing': <Object>[],
+      'exceptions': <Object>[],
       'noticed_since_approval': <Object>[],
       'checklist': {
         'items': [matchBank, countStock],
@@ -256,7 +339,9 @@ Map<String, dynamic> wholePeriod(
       'steps': ['stock', 'bank'],
       'request_review': true,
       'request_approval': false,
+      'ask_exception': false,
       'reopen': false,
+      'take_back': <Object>[],
       ...may,
     },
   },

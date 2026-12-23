@@ -8,6 +8,9 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
+import 'package:premier_dashboard/models/records.dart' show Company;
+import 'package:premier_dashboard/ui/screens/legal/closing_people_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/closing_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 
@@ -16,7 +19,8 @@ import 'legal_closing.dart';
 import 'legal_papers.dart' show Reading, fileHere, handsOver;
 import 'legal_screen.dart';
 
-const _worksOnThem = ['legal.view', 'legal.manage_obligations'];
+const _worksOnThem = ['legal.view', 'legal.prepare_closing'];
+const _books = [Company(id: 1, name: 'First Trading', displayName: 'First Trading')];
 
 Future<LegalScreen> _list(
   WidgetTester tester, {
@@ -35,6 +39,7 @@ Future<LegalScreen> _list(
   permissions: permissions,
   locale: locale,
   textScale: textScale,
+  page: (auth, filters) => ClosingScreen(auth: auth, filters: filters..setAvailable(_books)),
 );
 
 /// Opens November by pressing its row, and the part of it named [part].
@@ -108,11 +113,23 @@ void main() {
       await page.tap('Open a period');
       await page.tap('Open the period');
 
-      expect((page.last(closingPath).body! as Map)['scope'], 'month');
+      final sent = page.last(closingPath).body! as Map;
+      expect((sent['scope'], sent['company_id']), ('month', 1));
       expect(page.asked.last.path, '$closingPath/11', reason: 'the period it made is what opens');
 
-      final reader = await _list(tester, permissions: const ['legal.view']);
-      expect(reader.says('Open a period'), isFalse);
+      // The server says for whose books: a permission for one company is no permission of the person,
+      // and it opens nothing where the reader is looking at another.
+      for (final books in [
+        <int>[],
+        [3],
+      ]) {
+        final reader = await _list(
+          tester,
+          answer: closingList([november], {'may_open_for': books}),
+          permissions: const ['legal.view'],
+        );
+        expect(reader.says('Open a period'), isFalse, reason: '$books');
+      }
     });
   });
 
@@ -370,7 +387,11 @@ void main() {
       'requested_by': 'Example accountant',
       'requested_at': '2026-12-14T06:00:00Z',
       'overtaken': false,
+      'because': null,
+      'first_signed': null,
       'may_decide': true,
+      'may_send_back': true,
+      'why_not': null,
     };
 
     testWidgets('covers what is on the screen', (tester) async {
@@ -397,12 +418,7 @@ void main() {
     testWidgets('names what a later change undid, a review or the approval after it', (
       tester,
     ) async {
-      final approval = {
-        ...signedOff,
-        'operation': 'legal.closing_period.approve',
-        'decided_by': 'Example owner',
-      };
-      final review = {...signedOff, 'operation': 'legal.closing_period.review'};
+      final (approval, review) = (approvedOff, signedOff);
       Future<LegalScreen> fallen(List<Object> chain) => _period(
         tester,
         wholePeriod(
@@ -442,13 +458,101 @@ void main() {
         wholePeriod(
           november,
           readiness: {'state': 'review_recorded'},
-          waiting: {...asked, 'may_decide': false},
+          waiting: {
+            ...asked,
+            'may_decide': false,
+            'may_send_back': false,
+            'why_not': preparedItYourself,
+          },
         ),
       );
 
       expect(page.says('Approve the period'), isFalse);
       expect(page.says('Send it back'), isFalse);
       expect(page.says('asked for the final approval'), isTrue);
+      expect(page.says(preparedItYourself['en']!), isTrue, reason: 'and they are told why');
+    });
+
+    testWidgets('of a year is a second name, given where every request is answered', (
+      tester,
+    ) async {
+      final year = {...november, 'scope': 'year', 'scope_label': 'Year', 'scope_label_ar': 'سنة'};
+      final page = await _period(
+        tester,
+        wholePeriod(
+          year,
+          readiness: {'state': 'review_recorded'},
+          waiting: {
+            ...asked,
+            'id': 91,
+            'stage': 'second_approval',
+            'first_signed': {
+              'by': 'Example owner',
+              'at': '2026-12-15T06:00:00Z',
+              'qualification': 'Owner',
+            },
+          },
+          next: {
+            'act': 'sign_second',
+            'who': ['Example director'],
+          },
+        ),
+        more: {
+          'POST /legal/approvals/91/approval': {'data': <String, Object>{}},
+        },
+      );
+      expect(page.says('Example owner'), isTrue, reason: 'who signed it first is said');
+      expect(page.reads(['Whose turn it is', 'Example director']), isTrue, reason: '${page.lines}');
+
+      await page.tap('Give the second approval');
+      await page.enter('You sign as', 'Finance director');
+      await page.tap('Give the second approval');
+
+      expect(page.last('/legal/approvals/91/approval').body, {
+        'seen_digest': 'abc',
+        'qualification': 'Finance director',
+      });
+      expect(page.asked.last.path, '$closingPath/11', reason: 'the period is read again');
+    });
+
+    testWidgets('can be taken back by whoever the server says, with the reason', (tester) async {
+      Object answer(List<Object> mayTakeBack) => wholePeriod(
+        {...november, 'status': 'approved'},
+        readiness: {'state': 'approval_recorded', 'holding_the_close': <Object>[]},
+        approval: {
+          'standing': {...approvedOff, 'second': null},
+          'chain': [approvedOff, signedOff],
+        },
+        may: {'request_review': false, 'take_back': mayTakeBack},
+      );
+      const packages = {
+        'data': {'may_be_made': <Object>[], 'packages': <Object>[]},
+      };
+      var page = await _period(
+        tester,
+        answer(const []),
+        part: 'Signing',
+        more: {'$closingPath/11/packages': packages},
+      );
+      expect(page.says('Take it back'), isFalse);
+
+      page = await _period(
+        tester,
+        answer(const [82]),
+        part: 'Signing',
+        more: {
+          '$closingPath/11/packages': packages,
+          'POST /legal/approvals/82/taking-back': {'data': <String, Object>{}},
+        },
+      );
+      expect(page.times('Take it back'), 1, reason: 'one signature of the two is theirs to undo');
+      await page.tap('Take it back');
+      await page.enter('Why it is taken back', 'A supplier bill arrived late.');
+      await page.tap('Take it back');
+
+      expect(page.last('/legal/approvals/82/taking-back').body, {
+        'reason': 'A supplier bill arrived late.',
+      });
     });
 
     testWidgets('shows what was signed, and says which package cannot be made', (tester) async {
@@ -497,6 +601,17 @@ void main() {
         },
       );
 
+      // Who takes which part stands over what was signed, with why it is not this reader's.
+      expect(
+        page.reads(['Who does what', 'Preparing', 'Worked on by Example accountant', 'Review']),
+        isTrue,
+        reason: '${page.lines}',
+      );
+      expect(
+        page.says('Example reviewer was named to review it, by Example accountant on 12 Dec 2026.'),
+        isTrue,
+      );
+      expect(page.times(preparedItYourself['en']!), 2);
       expect(page.says('Signed as Finance manager'), isTrue, reason: '${page.lines}');
       expect(page.says('Covers the period as it stands now'), isTrue);
       expect(page.says('Checked against the ledger.'), isTrue);
@@ -504,6 +619,173 @@ void main() {
       expect(page.says('It is not a year.'), isFalse);
       expect(page.says('Make the audit package'), isFalse);
     });
+  });
+
+  // ─── What a period is closed without, and who may close it ───
+
+  testWidgets('what is missing is accepted by whoever may, as it was asked about', (tester) async {
+    const waits = {
+      'approval_id': 95,
+      'digest': 'e1',
+      'first_signed': null,
+      'who': ['Example owner', 'Example director'],
+      'may_decide': true,
+      'may_send_back': true,
+      'why_not': null,
+    };
+    Map<String, dynamic> asked(Map<String, dynamic> waiting) => {
+      'id': 12,
+      'about': 'checklist_item_outstanding',
+      'subject': 'stock',
+      'missing': 'Stock is counted',
+      'missing_ar': 'جُرد المخزون',
+      'because': 'The count is on the second of January.',
+      'until': '2099-01-10',
+      'state': 'asked',
+      'still_missing': true,
+      'asked_by': 'Example accountant',
+      'asked_at': '2026-12-20T06:00:00Z',
+      'accepted_at': null,
+      'accepted_by': <Object>[],
+      'waiting': waiting,
+      'refused_because': null,
+      'ended_at': null,
+      'ended_by': null,
+      'may_take_back': <Object>[],
+    };
+    final page = await _period(
+      tester,
+      wholePeriod(
+        november,
+        readiness: {
+          'exceptions': [asked(waits)],
+        },
+        may: {'ask_exception': true},
+      ),
+      more: {
+        'POST /legal/approvals/95/approval': {'data': <String, Object>{}},
+      },
+    );
+    expect(page.says('Who can accept it: Example owner and Example director'), isTrue);
+    expect(page.says('The count is on the second of January.'), isTrue);
+    expect(
+      page.says('Ask to close without something'),
+      isFalse,
+      reason: 'the one thing that may be accepted has been asked about',
+    );
+
+    await page.tap('Accept it');
+    await page.enter('You sign as', 'Owner');
+    await page.tap('Accept it');
+    expect(page.last('/legal/approvals/95/approval').body, {
+      'seen_digest': 'e1',
+      'qualification': 'Owner',
+    });
+
+    final other = await _period(
+      tester,
+      wholePeriod(
+        november,
+        readiness: {
+          'exceptions': [
+            asked({
+              ...waits,
+              'may_decide': false,
+              'may_send_back': false,
+              'why_not': preparedItYourself,
+            }),
+          ],
+        },
+      ),
+    );
+    expect(other.says('Accept it'), isFalse);
+    expect(other.says(preparedItYourself['en']!), isTrue, reason: '${other.lines}');
+  });
+
+  testWidgets('a part of the closing is given for one company and its days, by whoever may', (
+    tester,
+  ) async {
+    const approving = {
+      'part': 'approve',
+      'key': 'legal.approve_closing',
+      'label': 'Approve closings',
+      'label_ar': 'اعتماد الإقفالات',
+      'description': 'Signs a closed period.',
+      'description_ar': 'يوقّع فترة أُقفلت.',
+    };
+    Map<String, dynamic> people(List<Object> mayGive) => {
+      'data': {
+        'companies': [
+          {
+            'id': 1,
+            'name': 'First Trading',
+            'holders': {
+              'prepare': [
+                {'name': 'Example accountant', 'how': 'role'},
+              ],
+              'review': <Object>[],
+              'approve': [
+                {'name': 'Example owner', 'how': 'owner'},
+              ],
+            },
+            'approvers': 1,
+          },
+        ],
+        'delegations': <Object>[],
+        'may_give': mayGive,
+      },
+      'meta': {
+        'parts': [approving],
+        'approvers_of_a_sensitive_decision': 2,
+      },
+    };
+    Future<LegalScreen> open(List<Object> mayGive) => openLegalScreen(
+      tester,
+      LegalModule.closing,
+      answers: {
+        '/legal/closing/authority': people(mayGive),
+        'POST /admin/users/7/company-permissions': (201, {'data': <Object>[]}),
+      },
+      page: (auth, filters) =>
+          ClosingPeopleScreen(auth: auth, filters: filters..setAvailable(_books)),
+    );
+
+    final reader = await open(const []);
+    expect(reader.says('Only 1 person can approve here, and a year takes two.'), isTrue);
+    expect(reader.says('Reviews: Nobody'), isTrue, reason: '${reader.lines}');
+    expect(reader.says('Give somebody a part of it'), isFalse);
+
+    final page = await open(const [
+      {
+        'id': 7,
+        'name': 'Example director',
+        'sign_in': 'director@example.test',
+        'for': {
+          'legal.approve_closing': [1],
+        },
+      },
+    ]);
+    await page.tap('Give somebody a part of it');
+    await page.tap('Person');
+    await page.tap('Example director');
+    await page.tap('What they may do');
+    await page.tap('Approve closings');
+    await page.tap('Last day');
+    await tester.tap(find.byTooltip('Switch to input'));
+    await page.settle();
+    await tester.enterText(
+      find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField)),
+      '01/31/2027',
+    );
+    await page.tap('OK');
+    await page.enter('What it is for', 'While the owner is away in January.');
+    await page.tap('Give it');
+
+    final sent = page.last('/admin/users/7/company-permissions').body! as Map;
+    expect(sent['permission'], 'legal.approve_closing');
+    expect(sent['company_ids'], [1]);
+    expect(sent['until'], '2027-01-31');
+    expect(sent['purpose'], 'While the owner is away in January.');
   });
 
   testWidgets('an address opens the part it names', (tester) async {
