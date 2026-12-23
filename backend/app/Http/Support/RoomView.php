@@ -7,9 +7,11 @@ namespace App\Http\Support;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\DataRooms\DataRooms;
 use App\Domain\Legal\DataRooms\PaperFitness;
+use App\Domain\Legal\DataRooms\RoomLinks;
 use App\Domain\Legal\DataRooms\RoomReleases;
 use App\Domain\Legal\DataRooms\RoomTerms;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\Work\RequestsOutOfReach;
 use App\Models\AuditLog;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
@@ -40,6 +42,8 @@ final class RoomView
         private readonly PaperFitness $fitness,
         private readonly RoomReleases $releases,
         private readonly ApprovalGate $gate,
+        private readonly RoomLinks $links,
+        private readonly RequestsOutOfReach $elsewhere,
     ) {}
 
     /** What every answer about a room says, whoever it is for. @return array{text: string, text_ar: string} */
@@ -105,10 +109,14 @@ final class RoomView
         $papers = $this->papersIn($room);
         $newer = $this->newerThan($papers);
         $shown = DocumentDisclosure::visibleTo($reader);
+        $tooWide = $room->isOver() ? [] : $this->links->openingTooMuch($room);
 
         return $this->row($room) + [
             'documents' => $papers->map(fn (LegalDataRoomDocument $kept): array => $this->paper($room, $kept, $newer, $shown))->all(),
-            'links' => $room->links->sortByDesc('id')->map(static fn (LegalDataRoomLink $link): array => self::link($room, $link))->values()->all(),
+            'links' => $room->links->sortByDesc('id')->map(static fn (LegalDataRoomLink $link): array => self::link($room, $link) + [
+                // It holds back what is not let out yet, until it is taken back.
+                'in_the_way' => in_array((int) $link->id, $tooWide, true) ? Refusal::notes(['link_opens_too_much'], self::WORDS) : [],
+            ])->values()->all(),
             'waiting' => $this->waiting($room, $reader),
         ];
     }
@@ -230,7 +238,7 @@ final class RoomView
             'is_redacted_copy' => $kept->document?->redacted_from_id !== null,
             'newer' => $newer[(int) $kept->legal_document_id] ?? null,
             // What stands in the way of it going out now, said while there is still something to do about it.
-            'in_the_way' => $room->isOver() ? [] : Refusal::notes($this->fitness->problemsServing($kept), self::WORDS),
+            'in_the_way' => $room->isOver() ? [] : Refusal::notes($this->releases->inTheWayOf($kept), self::WORDS),
         ];
     }
 
@@ -265,7 +273,7 @@ final class RoomView
             'until' => ((array) $asked->payload)['until'] ?? null,
             'asked_by' => $asked->requester?->name,
             'asked_at' => $asked->requested_at?->toIso8601String(),
-            'may_decide' => $this->gate->mayAnswer($reader, $asked),
+            'may_decide' => $this->gate->mayAnswer($reader, $asked) && $this->elsewhere->among([$asked]) === [],
             'note' => Words::text(self::WORDS.'.note.release_waits'),
         ];
     }

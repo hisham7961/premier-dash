@@ -138,6 +138,7 @@ return [
         'paper_set_aside' => 'The file of this paper was set aside by the virus check.',
         'paper_awaits_a_scan' => 'The file of this paper is waiting for the virus check. It can be shared once that is done.',
         'paper_is_anothers' => 'The file of this paper belongs to a company that is not this entity\'s.',
+        'paper_is_not_yours' => 'You may not open the file of this paper yourself, so you can neither ask for it to go out nor agree to it. Somebody who may open it can.',
         'paper_takes_no_stamp' => 'Only a PDF, a picture or a plain text can carry the stamp. Save this file as a PDF, record that and share it.',
         'paper_is_not_the_one_kept' => 'The file on record is not the one that arrived, so it is not shared.',
         'paper_locked' => 'This PDF opens with a password or forbids changes, so the stamp cannot be put on it. Record a copy without that.',
@@ -150,6 +151,9 @@ return [
         'link_has_ended' => 'The last day of the link has already passed.',
         'link_outlasts_the_room' => 'A link cannot last longer than the room.',
         'link_already_revoked' => 'This link was taken back already.',
+        'papers_are_not_yours' => 'There is a paper in this room whose file you may not open yourself, so you cannot make a link to it. Somebody who may open it can.',
+        'a_link_opens_too_much' => 'Whoever made one of the links to this room may not open every paper that would go out now. Take that link back first, and let somebody who may open the papers make another.',
+        'link_opens_too_much' => 'Whoever made this link may not open every paper that waits to go out. Nothing more goes out until the link is taken back.',
 
         'state_moved' => 'The room has changed since this was asked. Ask again for what is in it now.',
         'unknown' => 'That room does not exist here.',

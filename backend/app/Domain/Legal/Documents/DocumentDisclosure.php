@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\Contracts\ContractStanding;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\LegalFactKey;
@@ -145,6 +147,19 @@ final readonly class DocumentDisclosure
     public function reaches(LegalDocument $document): bool
     {
         return $this->reader === null || $document->ai_attachment_id === null || $document->stillReachedBy($this->companies());
+    }
+
+    /**
+     * Whether they could take the file away themselves, which is what handing it to somebody else costs.
+     * Asked of the person this was made for, who need not be the one signed in.
+     */
+    public function mayHandOn(LegalDocument $document): bool
+    {
+        $file = $document->loadMissing('attachment')->attachment;
+
+        return $this->reader !== null && $this->files
+            && LegalEntityContext::keptFrom($this->reader, (int) $file?->legal_entity_id, $file?->companyIds() ?? []) === []
+            && ContractStanding::lackedForPaper($this->reader, $document) === null;
     }
 
     /** The same of a letter, which has a company of its own besides those its paper arrived under. */

@@ -188,6 +188,7 @@ const links = computed(() => room.value.links.map((link) => ({
             ? t('legal.room.link.opened', { first: when(link.first_opened_at), last: when(link.last_opened_at) })
             : t(link.state === 'standing' ? 'legal.room.link.notOpened' : 'legal.room.link.neverOpened'),
         t('legal.room.link.issued', { who: asWritten(link.issued_by), at: when(link.issued_at) }),
+        ...link.in_the_way.map((one) => ({ text: inLocale(one, 'text', locale.value), tone: 'danger' })),
     ],
     state: name(link.state_label),
     tone: LINK_TONES[link.state],

@@ -97,7 +97,7 @@ final class LegalDocumentView
      */
     public function mayHandOn(LegalDocument $document, User $reader): bool
     {
-        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->files && ContractStanding::lackedForPaper($reader, $document) === null;
+        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->mayHandOn($document);
     }
 
     /** @return array<string, mixed> */
