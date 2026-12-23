@@ -13,6 +13,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/primitives.dart';
 import 'legal/act_sheet.dart';
+import 'legal/compliance_pieces.dart' show Folded;
 
 /// Both keys of each page, in the order the routes nest them.
 bool mayManageAccounts(SessionUser? user) =>
@@ -134,6 +135,67 @@ class AccountHealthNote extends StatelessWidget {
         if (health.lastError case final words? when evidence && words.isNotEmpty)
           Text('${strings('odoo.diagnosis.said')}: ${isolated(words)}', style: muted),
       ],
+    );
+  }
+}
+
+/// What the Odoo of an account does not record, and what is read there under another name.
+///
+/// The server decides it: by what the account's own Odoo described of itself, and until then by the
+/// release as it is published. It is said before the account goes live, so that nobody learns from a
+/// figure that is missing what their release never had.
+class ReleaseDifferences extends StatelessWidget {
+  const ReleaseDifferences(this.release, {super.key});
+
+  /// `meta.release` of the account's models.
+  final Json release;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: PremierColors.of(context).muted);
+    final unknown = listOf(release['unknown']).whereType<Map>().toList();
+    final otherwise = listOf(release['otherwise']).whereType<Map>().toList();
+
+    Widget row(Map one, {List<String> names = const []}) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 2,
+        children: [
+          ProseText(
+            saidBoth(strings, one['what']),
+            style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (names.isNotEmpty) FactsLine(names, style: muted),
+          if (saidBoth(strings, one['says']) case final words when words.isNotEmpty)
+            ProseText(words, style: muted),
+        ],
+      ),
+    );
+
+    return SectionCard(
+      title: strings('odoo.release.title'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ProseText(saidBoth(strings, release['says']), style: muted),
+          if (unknown.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(strings('odoo.release.unknown'), style: text.titleSmall),
+            for (final one in unknown) row(one),
+          ],
+          if (otherwise.isNotEmpty)
+            Folded(
+              title: strings.plural('odoo.release.otherwise', otherwise.length),
+              children: [
+                for (final one in otherwise)
+                  row(one, names: [for (final name in listOf(one['names'])) '$name']),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

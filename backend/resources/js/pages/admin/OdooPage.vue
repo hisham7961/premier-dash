@@ -50,6 +50,7 @@ import AddConnectionDialog from '../../components/odoo/AddConnectionDialog.vue';
 import RemoveConnectionDialog from '../../components/odoo/RemoveConnectionDialog.vue';
 import AccountHealth from '../../components/odoo/AccountHealth.vue';
 import SetupGuide from '../../components/odoo/SetupGuide.vue';
+import ReleaseDifferences from '../../components/odoo/ReleaseDifferences.vue';
 import { HEALTH_TONES, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
@@ -384,8 +385,10 @@ async function saveProtocol(detect) {
             ui.toast(t('app.saved'), 'success');
         }
 
-        // And the ladder, which the save may have cleared. Re-read rather than guessed at.
+        // And the ladder, which the save may have cleared. Re-read rather than guessed at. The release
+        // that was named decides what is said about names.
         loadStoredLadder(selectedId.value);
+        capabilities.load();
     } catch (cause) {
         protocolErrors.value = errorsFrom(cause);
 
@@ -1030,6 +1033,8 @@ onMounted(async () => {
 
                     <p class="t-body-sm muted">{{ t('admin.odoo.protocol.retestHint') }}</p>
                 </UiCard>
+
+                <ReleaseDifferences v-if="capabilities.data.value?.meta?.release" :release="capabilities.data.value.meta.release" />
 
                 <!--
                     The account's companies, under the account. This is the "organised" half

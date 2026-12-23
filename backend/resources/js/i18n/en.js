@@ -13454,6 +13454,14 @@ export default {
                     'missing': 'That protocol needs a database name and an Odoo login as well as the key.',
                 },
             },
+            release: {
+                title: 'What is different in this release of Odoo',
+                unknown: 'Not known from this Odoo',
+                otherwise: {
+                    one: 'One thing is read under another name',
+                    other: '{n} things are read under another name',
+                },
+            },
             testPassed: 'The account answered and may be read.',
             setup: {
                 title: 'What is left to do for {name}',

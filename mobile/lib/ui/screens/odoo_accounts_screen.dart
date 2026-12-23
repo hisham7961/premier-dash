@@ -306,6 +306,11 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
           // and that decision costs the password again, which this screen does not ask for.
           _ProtocolCard(account: selected),
           const SizedBox(height: 14),
+          if (_detailsFor == selected.id)
+            if (mapOf(mapOf(_models)['meta'])['release'] case final Map release) ...[
+              ReleaseDifferences(mapOf(release)),
+              const SizedBox(height: 14),
+            ],
           _CapabilityCard(diagnosis: _diagnosis),
           const SizedBox(height: 14),
           _SyncCard(account: selected, diagnosis: _diagnosis, auth: widget.auth),
@@ -1147,10 +1152,12 @@ class _ModelsCard extends StatelessWidget {
     final rows = listOf(body['data']).whereType<Map>();
     final trouble = [
       for (final row in rows)
-        if (row['needed'] != false &&
-            (row['available'] != true ||
-                row['readable'] != true ||
-                (row['missing_fields'] as List?)?.isNotEmpty == true))
+        // A field this release has no name for hinders nothing, and the server knows which do.
+        if (row['incomplete'] as bool? ??
+            row['needed'] != false &&
+                (row['available'] != true ||
+                    row['readable'] != true ||
+                    (row['missing_fields'] as List?)?.isNotEmpty == true))
           '${row['model']}',
     ];
 

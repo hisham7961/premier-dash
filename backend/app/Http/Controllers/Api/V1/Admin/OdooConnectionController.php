@@ -18,6 +18,7 @@ use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProtocolProbe;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ReadOnlyRights;
+use App\Domain\Odoo\ReleaseDifferences;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Odoo\Support\AuthorizedHosts;
@@ -1184,16 +1185,16 @@ final class OdooConnectionController extends Controller
                 'notes' => $capability->notes,
                 'probed_at' => $capability->probed_at?->toIso8601String(),
                 'needed' => self::isNeeded($capability),
+                // Not copied, and it should be. A field this release has no name for hinders nothing.
+                'incomplete' => self::isIncomplete($capability),
                 // What would be copied if it were there. What is only asked about is not missed.
                 'left_out' => ModelRegistry::isCopied($capability->model)
                     && ModelRegistry::doesWithout($capability->model, $capability->obstacle()),
             ])->all(),
             'meta' => [
                 'probed' => $capabilities->count(),
-                'incomplete' => $capabilities->filter(
-                    fn (OdooCapability $c): bool => self::isNeeded($c)
-                        && (! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== [])
-                )->count(),
+                'incomplete' => $capabilities->filter(self::isIncomplete(...))->count(),
+                'release' => ReleaseDifferences::for($connection),
             ],
         ]);
     }
@@ -1204,6 +1205,11 @@ final class OdooConnectionController extends Controller
         return ModelRegistry::isCopied($capability->model)
             && ! ModelRegistry::mayBeLeftOut($capability->model)
             && ! ModelRegistry::doesWithout($capability->model, $capability->obstacle());
+    }
+
+    private static function isIncomplete(OdooCapability $capability): bool
+    {
+        return self::isNeeded($capability) && $capability->obstacle() !== null;
     }
 
     /**
