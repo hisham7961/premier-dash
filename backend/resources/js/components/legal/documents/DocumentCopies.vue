@@ -34,7 +34,7 @@ const kinds = computed(() => formatList(source.value.kinds.map((kind) => `${inLo
 <template>
   <PageSection v-if="source || copies.length > 0 || mayMake || maySeeRooms" :title="t('legal.redaction.copies')">
     <template #actions>
-      <UiButton v-if="mayMake" size="sm" variant="ghost" @click="make">{{ t('legal.redaction.title') }}</UiButton>
+      <UiButton v-if="mayMake" size="sm" variant="ghost" @click="make">{{ t('legal.redaction.makeOne') }}</UiButton>
     </template>
 
     <div v-if="source" class="from">

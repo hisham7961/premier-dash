@@ -350,7 +350,8 @@ final readonly class EntityTwin
                 'id' => (int) $row->id, 'name' => $row->number, 'name_ar' => null, 'kind' => $row->kind, 'status' => $row->status,
                 'where' => EntityRecords::where($row->jurisdiction),
             ], $day->taxRegistrations()),
-            RecordKind::PLANNED_SCENARIO => [
+            // What the business is thinking of doing is opened by no engagement.
+            RecordKind::PLANNED_SCENARIO => $reader->isFromOutside() ? [] : [
                 ...ExpansionStudy::query()->whereDoesntHave('revisedBy')->where('legal_entity_id', $id)->orderByDesc('id')->get()
                     ->map(static fn (ExpansionStudy $study): array => $scenario('study', (int) $study->id, $study->title, $study->title_ar)),
                 ...WhatIfScenario::query()->where('legal_entity_id', $id)->whereNotNull('legal_scenario_type')->orderByDesc('id')->get()

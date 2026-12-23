@@ -17,9 +17,9 @@ import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
 import { formatDate, formatNumber } from '../../lib/format.js';
+import { hasDaysLeft, ROOM_TONES } from '../../lib/dataRoom.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { legalRooms as api } from '../../api/endpoints.js';
-import { ROOM_TONES } from '../../lib/dataRoom.js';
 import { roomFields } from '../../components/legal/rooms/roomFields.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
@@ -42,7 +42,10 @@ const columns = computed(() => [
     { key: 'links', label: t('legal.room.linksOpen'), numeric: true },
     { key: 'state', label: t('legal.room.state') },
 ]);
-const isRunning = (row) => ['preparing', 'not_begun', 'open'].includes(row.state);
+/** A room nobody has agreed to yet, and somebody was asked to, waits: that says more than that it is being prepared. */
+const standing = (row) => (row.waits_for_approval && row.released_at === null
+    ? { tone: 'warning', label: t('legal.adviser.waitsForApproval') }
+    : { tone: ROOM_TONES[row.state], label: name(row.state_label) });
 
 const dialog = useDialog((made) => router.push(open(made.data)));
 const make = () => ({
@@ -50,7 +53,7 @@ const make = () => ({
     body: inLocale(meta.value.limits, 'text', locale.value),
     action: t('legal.room.make.act'),
     size: 'lg',
-    fields: roomFields(t, { today: meta.value.today, latestEnd: day(meta.value.latest_end), zone: meta.value.zone }),
+    fields: roomFields(t, { today: meta.value.today, latestEnd: day(meta.value.latest_end), zone: name(meta.value.zone_label) }),
     send: (body) => api.make(entityId.value, body),
 });
 </script>
@@ -76,12 +79,12 @@ const make = () => ({
           <template #cell-days="{ row }">
             <span class="cell">
               <bdi>{{ day(row.until) }}</bdi>
-              <span v-if="isRunning(row)" class="under"><DaysAway :on="row.until" :soon="3" /></span>
+              <span v-if="hasDaysLeft(row)" class="under"><DaysAway :on="row.until" :soon="3" /></span>
             </span>
           </template>
           <template #cell-papers="{ row }">{{ formatNumber(row.papers, { locale }) }}</template>
           <template #cell-links="{ row }">{{ formatNumber(row.links_standing, { locale }) }}</template>
-          <template #cell-state="{ row }"><StatusChip :tone="ROOM_TONES[row.state]" :label="name(row.state_label)" /></template>
+          <template #cell-state="{ row }"><StatusChip v-bind="standing(row)" /></template>
         </DataTable>
       </div>
       <TablePager v-if="meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />

@@ -84,7 +84,7 @@ async function change(note) {
 .notes__form { display: grid; gap: 10px; }
 .notes__send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .notes__send .btn { margin-inline-start: auto; }
-.notes__mark { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; max-width: 40rem; font-size: 13.5px; line-height: 1.7; }
+.notes__mark { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; max-width: 40rem; font-size: 13.5px; line-height: 1.7; }
 .notes__mark input { margin-block-start: 4px; accent-color: var(--brand-600); }
 .quiet { display: block; font-size: 13px; color: var(--text-muted); }
 .notes__all {

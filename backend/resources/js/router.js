@@ -28,7 +28,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { holdWayBack } from './lib/legalTrail.js';
 import { useAuthStore } from './stores/auth.js';
 import { useFilterStore } from './stores/filters.js';
-import { wayIn } from './lib/outsider.js';
+import { engagementFor, entityNamed, wayIn } from './lib/outsider.js';
 
 /** The section permission the API requires before any `/admin/*` route's own. */
 const ADMIN_SECTION = 'admin.view';
@@ -714,6 +714,7 @@ export const routes = [
             { path: '/legal/portal/requests', name: 'legal.portal.requests', component: () => import('./pages/legal/PortalRequestsPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.requests' } },
             { path: '/legal/portal/notes', name: 'legal.portal.notes', component: () => import('./pages/legal/PortalNotesPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.notes' } },
             { path: '/legal/portal/papers', name: 'legal.portal.papers', component: () => import('./pages/legal/PortalPapersPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.papers' } },
+            { path: '/legal/portal/reports', name: 'legal.portal.reports', component: () => import('./pages/legal/PortalReportsPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.reports' } },
             { path: '/legal/portal/log', name: 'legal.portal.log', component: () => import('./pages/legal/PortalLogPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.log' } },
             /*
              * The closing of the books, period by period. `legal.view` opens both: what holds a period is
@@ -818,7 +819,13 @@ export async function permissionGuard(to) {
 
     // Somebody from outside opens what their engagement opens, whatever its permissions would match here.
     if (auth.isFromOutside) {
-        return wayIn(to, auth.user.engagements ?? [], useFilterStore().entity) ?? { name: 'forbidden', query: { next: to.fullPath } };
+        const engagements = auth.user.engagements ?? [];
+        const filters = useFilterStore();
+        const named = entityNamed(to);
+        // Before the page asks for anything, because its requests name the entity its address names.
+        if (named !== null && engagementFor(engagements, named)) filters.setEntity(named);
+
+        return wayIn(to, engagements, filters.entity) ?? { name: 'forbidden', query: { next: to.fullPath } };
     }
 
     // An adviser's own pages, followed by somebody who works here: they read the same from the other side.

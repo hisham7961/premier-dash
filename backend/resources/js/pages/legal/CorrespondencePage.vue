@@ -41,7 +41,8 @@ const { t, tn, locale } = useI18n();
 const router = useRouter();
 const words = useLegalVocabulary();
 const { entityId } = useLegalEntity();
-const mayRecord = computed(() => useAuthStore().can('legal.manage_documents'));
+const auth = useAuthStore();
+const mayRecord = computed(() => auth.can('legal.manage_documents'));
 
 words.ensure('letters', 'authorities');
 
@@ -203,7 +204,7 @@ function added(letter) {
       <ListNotes :notes="notes" />
     </div>
 
-    <MailboxPanel />
+    <MailboxPanel v-if="!auth.isFromOutside" />
     <LetterDialog :open="adding" :entity="entityId" @close="adding = false" @added="added" />
   </LegalPage>
 </template>
