@@ -6576,6 +6576,8 @@ export default {
             question: 'The question, as it is put to a person',
             questionHint: 'It is asked each time the rule is used.',
             whichCountry: 'Country',
+            whichState: 'State',
+            whichStateHint: 'From the places on record. One that is missing is added there first.',
             over: 'Over',
             countedIn: 'Counted in',
             money: 'Money',

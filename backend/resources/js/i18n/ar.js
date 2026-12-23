@@ -7026,6 +7026,8 @@ export default {
             question: 'السؤال كما يُطرح على شخص',
             questionHint: 'يُسأل في كل مرة تُستخدم فيها القاعدة.',
             whichCountry: 'الدولة',
+            whichState: 'الولاية أو المحافظة',
+            whichStateHint: 'من الأماكن المدوَّنة. وما ينقص منها يُضاف هناك أولًا.',
             over: 'خلال',
             countedIn: 'يُقاس بـ',
             money: 'مبلغ من المال',

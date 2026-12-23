@@ -284,6 +284,12 @@ final class SalesTaxByPlace
         return new SoldTo($country, $part, $part === null ? [] : self::namesOf($place));
     }
 
+    /** @return list<string> the levels of the places that this part of an address names */
+    public static function levelsNamedBy(string $part): array
+    {
+        return array_keys(self::READ_FROM, $part, true);
+    }
+
     /**
      * The names an address may give a place, compared whole. One that is nearly the same is another place.
      *
@@ -292,8 +298,8 @@ final class SalesTaxByPlace
     private static function namesOf(Jurisdiction $place): array
     {
         return array_values(array_unique(array_filter([
-            mb_strtolower(trim((string) $place->name)),
-            mb_strtolower(trim((string) $place->name_ar)),
+            SoldTo::written((string) $place->name),
+            SoldTo::written((string) $place->name_ar),
         ])));
     }
 
