@@ -21,8 +21,8 @@
 #   premier-<stamp>.manifest           what was taken, from where, every table's row count, and how
 #                                      many files. Never the name of a file
 #
-# The files go in as they lie on the disk, so a legal paper sealed with APP_KEY is sealed twice
-# over, and opens only for somebody who has both keys.
+# The files go in as they lie on the disk. The application seals each with APP_KEY, so it is sealed
+# twice over, and opens only for somebody who has both keys.
 #
 # The manifest exists so a restore can be checked rather than hoped about: restore.sh
 # compares what came back against what was taken, table by table and file by file.

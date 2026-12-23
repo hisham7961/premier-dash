@@ -9,11 +9,10 @@ import { entityRecord, legal as api } from '../api/endpoints.js';
 import { detailBoxes, detailsOpened, draftBody, isReplaced } from '../lib/decisionForms.js';
 import { formatDate } from '../lib/format.js';
 import { inLanguage } from '../lib/legalRisk.js';
-import { nameOf, percentage } from '../lib/entityWords.js';
+import { nameOf, percentage, textOf } from '../lib/entityWords.js';
 import { useEntityRecord } from './useEntityRecord.js';
 import { useI18n } from '../i18n/index.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
-import { useUiStore } from '../stores/ui.js';
 
 /** The kind that ends an authority to sign or to act. It names the one it ends. */
 export const REVOCATION = 'authority_revocation';
@@ -38,10 +37,24 @@ export function useDecisionActs(given = null) {
         holders: holders(), paper: record.paper,
     });
 
+    /** What the reader has to know about something that was done all the same. */
+    function noticed(title, answer) {
+        const { applied, reasons } = answer?.meta ?? {};
+        // Whether what was registered changed the company's own record, and why where it did not.
+        const said = [applied, ...(applied?.reasons ?? []), ...(reasons ?? [])].filter((one) => one?.text).map((one) => textOf(one, locale.value));
+
+        record.changed();
+        if (said.length > 0) dialog.tell(title, said);
+    }
+
+    /** Something a second person has to agree to first. */
+    const askFor = (form) => ({ action: t('legal.shared.askApproval'), said: t('legal.shared.asked'), after: (answer) => noticed(form.title, answer), ...form });
+
     /* ── Writing one ───────────────────────────────────────────────────────────────────── */
 
     /** @param {(values: object) => boolean} ends whether what is written ends an authority, which has no term */
     const common = (ends) => [
+        // The register needs it in English.
         { key: 'title', type: 'both', label: t('legal.decision.form.title'), required: 'english' },
         { key: 'decided_by_body', type: 'choice', label: t('legal.governance.decidedBy'), required: true, options: choices('governance.body', catalogue.decisionLists.bodies) },
         { key: 'decision_mode', type: 'choice', label: t('legal.decision.form.mode'), required: true, options: choices('decision.mode', catalogue.decisionLists.decision_modes) },
@@ -124,10 +137,10 @@ export function useDecisionActs(given = null) {
 
     /* ── Putting it on record ──────────────────────────────────────────────────────────── */
 
-    const askToRecord = (act) => dialog.ask({
-        title: t('legal.decision.askTitle'), body: t('legal.decision.askBody'), action: t('legal.shared.askApproval'), said: t('legal.shared.asked'),
+    const askToRecord = (act) => dialog.ask(askFor({
+        title: t('legal.decision.askTitle'), body: t('legal.decision.askBody'),
         send: () => api.requestGovernanceRecording(entityId.value, act.id),
-    });
+    }));
     const putOnRecord = (act) => dialog.ask({
         title: t('legal.decision.recordTitle'), body: t('legal.decision.recordBody'), action: t('legal.decision.record'),
         send: () => api.recordGovernanceAct(entityId.value, act.id, { approval_id: act.asked.approval_id }),
@@ -142,8 +155,8 @@ export function useDecisionActs(given = null) {
         const registered = ({ outcome }) => outcome === 'registered';
         const standing = act.registrations.filter((proof) => proof.standing && !isReplaced(proof, act.registrations));
 
-        return {
-            title: t('legal.decision.proof.title'), body: t('legal.decision.proof.body'), action: t('legal.shared.askApproval'), size: 'lg', said: t('legal.shared.asked'),
+        return askFor({
+            title: t('legal.decision.proof.title'), body: t('legal.decision.proof.body'), size: 'lg',
             fields: [
                 { key: 'outcome', type: 'choice', label: t('legal.decision.proof.outcome'), required: true, wide: true, options: choices('decision.outcome', HAPPENED) },
                 { key: 'external_party', type: 'text', label: t('legal.decision.proof.party'), required: true, wide: true },
@@ -156,27 +169,27 @@ export function useDecisionActs(given = null) {
                     options: standing.map((proof) => ({ value: String(proof.id), label: [proof.external_party, proof.authority_reference].join(locale.value === 'ar' ? '، ' : ', ') })),
                     when: (values) => registered(values) && standing.length > 0,
                 },
-                { key: 'requirement', type: 'choice', label: t('legal.decision.proof.requirement'), start: act.default_requirement, options: choices('governance.requirement', lists.requirements), wide: true },
+                { key: 'requirement', type: 'choice', label: t('legal.decision.proof.requirement'), required: true, start: act.default_requirement, options: choices('governance.requirement', lists.requirements), wide: true },
                 { key: 'requirement_basis', type: 'text', label: t('legal.decision.proof.basis'), hint: t('legal.decision.proof.basisHint'), required: true, wide: true, when: ({ requirement }) => requirement === 'not_required' },
                 record.paper(),
             ],
             send: ({ evidence_document_id: paper, supersedes_registration_id: replaced, ...sent }) => api.requestGovernanceAttestation(entityId.value, act.id, {
                 ...sent, ...(paper ? { evidence_document_id: Number(paper) } : {}), ...(replaced ? { supersedes_registration_id: Number(replaced) } : {}),
             }),
-        };
+        });
     }, 'attest');
 
     /* ── Taking one back ───────────────────────────────────────────────────────────────── */
 
     const why = () => [{ key: 'reason', type: 'long', label: t('legal.shared.why'), required: true }];
-    const askToWithdraw = (act) => dialog.ask({
-        title: t('legal.decision.back.title'), body: t('legal.decision.back.body'), action: t('legal.shared.askApproval'), said: t('legal.shared.asked'), fields: why(),
+    const askToWithdraw = (act) => dialog.ask(askFor({
+        title: t('legal.decision.back.title'), body: t('legal.decision.back.body'), fields: why(),
         send: (sent) => api.requestGovernanceWithdrawal(entityId.value, act.id, sent),
-    });
-    const askToWithdrawProof = (act, proof) => dialog.ask({
-        title: t('legal.decision.back.proof'), body: t('legal.decision.back.proofBody'), action: t('legal.shared.askApproval'), said: t('legal.shared.asked'), fields: why(),
+    }));
+    const askToWithdrawProof = (act, proof) => dialog.ask(askFor({
+        title: t('legal.decision.back.proof'), body: t('legal.decision.back.proofBody'), fields: why(),
         send: (sent) => api.requestGovernanceProofWithdrawal(entityId.value, act.id, proof.id, sent),
-    });
+    }));
 
     /** Do what a second person agreed to. The request holds the words, so nothing is typed again. */
     const CARRY_OUT = {
@@ -187,11 +200,7 @@ export function useDecisionActs(given = null) {
     const carryOut = (act, request) => dialog.ask({
         title: t(`legal.decision.request.${request.does}`), body: t(`legal.decision.carryOut.${request.does}`), action: t(`legal.decision.request.${request.does}`), danger: request.does !== 'attest',
         send: () => CARRY_OUT[request.does](act, { approval_id: request.approval_id }, request),
-        after: (answer) => {
-            const applied = answer?.meta?.applied;
-            if (applied?.state === 'not_applied') useUiStore().toast(t('legal.decision.notApplied'), 'warning');
-            record.changed();
-        },
+        after: (answer) => noticed(t(`legal.decision.request.${request.does}`), answer),
     });
 
     /** One decision takes the place of another once it is on record itself, and has to say so when it is written. */

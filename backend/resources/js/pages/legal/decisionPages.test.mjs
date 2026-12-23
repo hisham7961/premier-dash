@@ -194,7 +194,7 @@ test('a second certificate names the one it replaces, and only the later one spe
         await page.fill('It takes the place of', '3');
         await page.fill('Does it have to be registered?', 'not_required');
         await press(page, 'Ask for approval');
-        assert.match(page.text(), /Still needed: Filed on and Why not/, 'both are asked for by the server');
+        assert.match(page.text(), /Still needed: Filed on, Why not\./, 'both are asked for by the server');
         assert.deepEqual(written(page), []);
 
         await page.fill('Filed on', '2026-12-01');
@@ -302,6 +302,38 @@ test('taking back a decision, or an answer to it, is carried out from the approv
         await page.click('Take the answer back');
         await press(page, 'Take the answer back');
         assert.deepEqual(written(page), [[`POST ${URL}/7/withdraw`, { approval_id: 31 }], [`POST ${URL}/7/registrations/5/withdraw`, { approval_id: 31 }]]);
+    });
+});
+
+test('an answer is taken back only by whoever may say what an authority did, and what that costs is told when it is asked and when it is done', async () => {
+    const CLERK = ['legal.view', 'legal.manage_entities'];
+    const buttons = (page) => page.all('button').map((button) => button.text().trim());
+    const told = (page) => page.all('div').find(({ props }) => props.role === 'dialog')?.text() ?? '';
+    const answered = (over = {}) => act({ effect: 'registered', registrations: [proof({ id: 5 })], ...over });
+    const agreed = { does: 'withdraw_proof', approval_id: 31, status: 'approved', registration_id: 5, reason: 'It was entered twice', says: null };
+    const costs = (text) => ({ data: {}, meta: { notices: ['x'], reasons: [{ key: 'x', text, text_ar: `${text} بالعربية` }] } });
+
+    await decision(answered(), {}, { permissions: CLERK }, (page) => {
+        assert.ok(buttons(page).includes('Enter an answer'), 'anybody who writes may ask for one to be entered');
+        assert.ok(!buttons(page).includes('Take this answer back'));
+    });
+    await decision(answered({ requests: [agreed] }), {}, { permissions: CLERK }, (page) => {
+        assert.match(page.text(), /Request 31 was approved\./);
+        assert.ok(!buttons(page).includes('Take the answer back'), 'it is named, and not offered');
+    });
+
+    await decision(answered(), { [`POST ${URL}/7/registrations/5/withdrawal`]: costs('It would be the last proof.') }, {}, async (page) => {
+        await page.click('Take this answer back');
+        await page.fill('Why', 'It was entered twice');
+        await press(page, 'Ask for approval');
+        assert.match(told(page), /It would be the last proof\./);
+        await press(page, 'Close');
+        assert.equal(told(page), '');
+    });
+    await decision(answered({ requests: [agreed] }), { [`POST ${URL}/7/registrations/5/withdraw`]: costs('It was the last proof.') }, {}, async (page) => {
+        await page.click('Take the answer back');
+        await press(page, 'Take the answer back');
+        assert.match(told(page), /It was the last proof\./);
     });
 });
 

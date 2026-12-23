@@ -10,9 +10,10 @@ import OpeningRows from '../OpeningRows.vue';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate } from '../../../lib/format.js';
-import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
 import { isReplaced } from '../../../lib/decisionForms.js';
 import { isolateFigures } from '../../figureText.js';
+import { nameIn } from '../../../lib/legalRisk.js';
+import { paperName } from '../../../lib/entityWords.js';
 import { useDecisionActs } from '../../../composables/useDecisionActs.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -20,7 +21,7 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({ act: { type: Object, required: true } });
 
 const { t, locale } = useI18n();
-const { may, dialog } = useEntityRecord();
+const { may, dialog, words } = useEntityRecord();
 const { askToAttest, askToWithdrawProof, carryOut } = useDecisionActs();
 
 const TONES = { registered: 'positive', refused: 'danger', filed: 'info' };
@@ -52,13 +53,15 @@ const rows = computed(() => props.act.registrations.map((proof) => ({
     proof, open: proof.standing && over(proof) === null,
     facts: [
         ...said(proof),
-        { key: 'paper', label: t('legal.record.paper'), value: proof.evidence ? (proof.evidence.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale.value, proof.evidence.title, proof.evidence.title_ar)) : null },
+        { key: 'paper', label: t('legal.record.paper'), value: paperName(proof.evidence, words.value) },
         { key: 'why', label: t('legal.record.whyOver'), value: proof.withdrawal_reason },
     ],
 })));
 const requests = computed(() => props.act.requests.filter(({ does }) => does !== 'withdraw'));
 const canAsk = computed(() => may.write && props.act.record_state === 'recorded');
-const canTakeBack = ({ isOver, proof }) => canAsk.value && !isOver && !requests.value.some(({ does, registration_id: of }) => does === 'withdraw_proof' && of === proof.id);
+/** Anybody who writes may ask for an answer to be entered. Taking one back, and carrying either out, is for whoever may say what an authority did. */
+const canAttest = computed(() => may.write && may.attest);
+const canTakeBack = ({ isOver, proof }) => canAttest.value && canAsk.value && !isOver && !requests.value.some(({ does, registration_id: of }) => does === 'withdraw_proof' && of === proof.id);
 </script>
 
 <template>
@@ -80,7 +83,7 @@ const canTakeBack = ({ isOver, proof }) => canAsk.value && !isOver && !requests.
         {{ isolateFigures(t(request.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: request.approval_id })) }}
         <ApprovalsLink v-if="request.status === 'pending'" class="proof__go" />
       </p>
-      <UiButton v-if="may.write && request.status === 'approved'" size="sm" variant="primary" @click="carryOut(act, request)">{{ t(`legal.decision.request.${request.does}`) }}</UiButton>
+      <UiButton v-if="canAttest && request.status === 'approved'" size="sm" variant="primary" @click="carryOut(act, request)">{{ t(`legal.decision.request.${request.does}`) }}</UiButton>
     </div>
   </PageSection>
 </template>

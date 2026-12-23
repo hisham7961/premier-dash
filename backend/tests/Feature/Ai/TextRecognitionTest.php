@@ -16,6 +16,11 @@ use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use App\Domain\Ai\Tools\Definitions\AttachmentTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\Reading\ClauseReader;
+use App\Domain\Legal\Documents\Reading\DocumentText;
+use App\Domain\Legal\Documents\Reading\NoticeBeforeTheEnd;
+use App\Domain\Legal\Documents\Reading\ProposedValue;
+use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Support\TemporaryFolder;
 use App\Jobs\ReadLegalDocument;
 use App\Models\AiAttachment;
@@ -116,6 +121,34 @@ final class TextRecognitionTest extends TestCase
         $page = $shown['readings'][0]['recognition']['pages'][0];
         self::assertSame([1, 62, 1], [$page['page'], $page['confidence'], $page['left_out']]);
         self::assertStringContainsString('[?]', implode(' ', $shown['file']['remarks']));
+    }
+
+    /** What a label speaks of and nobody could read is unknown. It is not the next date or amount on the line. */
+    #[Test]
+    public function a_figure_that_was_left_out_is_not_made_up_for_by_the_next_one(): void
+    {
+        $read = static fn (string $category, string $words): array => array_map(
+            static fn (ProposedValue $one): array => $one->value,
+            (new ValueReader)->read(new DocumentText(DocumentText::EXTRACTED, 'lease.pdf', $words, paged: true), $category, 'KWD'),
+        );
+
+        foreach (['Expiry date: 14 March 2026' => ['expires'], 'Expiry date: [?] Issue date: 14 March 2026' => ['issued'], "Expiry date\n[?] 14 March 2026" => []] as $words => $kinds) {
+            self::assertSame($kinds, array_column($read(DocumentCategory::COMMERCIAL_LICENCE, $words), 'kind'), $words);
+        }
+        self::assertSame([], $read(DocumentCategory::COMMERCIAL_LICENCE, 'Licence No: 1000 [?] 882'), 'half a number is a number nobody wrote');
+        self::assertSame(['4800'], array_column($read(DocumentCategory::UNCLASSIFIED, 'The rent is KWD 4,800 a year'), 'amount'));
+        foreach (['The rent is KWD [?] and the deposit KWD 500', 'The rent is KWD 12 [?] a year', 'الإيجار [?] دينار والتأمين 500 دينار'] as $words) {
+            self::assertSame([], $read(DocumentCategory::UNCLASSIFIED, $words), $words);
+        }
+        self::assertSame(1, NoticeBeforeTheEnd::in('قبل شهر من انتهاء العقد')?->count);
+        self::assertNull(NoticeBeforeTheEnd::in('قبل [?] شهر من انتهاء العقد'), 'a month in words is one month only where no number stood before it');
+
+        $duty = static fn (string $words): array => array_values(array_filter(
+            (new ClauseReader)->read(new DocumentText(DocumentText::EXTRACTED, 'lease.pdf', $words, paged: true), DocumentCategory::CONTRACT),
+            static fn (object $one): bool => $one->passage !== null && $one->clause === 'obligation',
+        ));
+        self::assertSame('2026-12-31', $duty('The tenant shall pay by 31 December 2026.')[0]->statedOn);
+        self::assertNull($duty('The tenant shall pay by [?] and the lease ends on 31 December 2026.')[0]->statedOn);
     }
 
     /** A copy goes to people outside, who cannot tell what is missing from it. */

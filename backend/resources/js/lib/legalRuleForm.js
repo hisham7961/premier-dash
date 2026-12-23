@@ -89,8 +89,12 @@ function shareOf(answers, body) {
  * @param {Array<{key: string, kind: {code: string}}>} rules the rules already in this version, which one rule can name
  */
 export function outcomeFields(kind, offers, rules, { t, locale }) {
-    return kind.fields.flatMap(({ field: key, type, required, label, hint, in_both_languages: both, list }) => {
-        const field = { key, label: said(label, locale), hint: hint ? said(hint, locale) : undefined, required };
+    return kind.fields.flatMap(({ field: key, type, required, label, hint, in_both_languages: both, list, beside }) => {
+        const field = {
+            key, label: said(label, locale), hint: hint ? said(hint, locale) : undefined, required: required || beside?.needed === true,
+            // Some are asked only beside certain answers to another question.
+            ...(beside ? { when: (values) => beside.is.includes(values[beside.field]) } : {}),
+        };
 
         if (type === 'unit') return unitFields(key, { label: field.label, offers, required }, { t, locale });
         if (type === 'share_of') return shareFields(field, offers.lists[list], { t, locale });

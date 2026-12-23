@@ -21,6 +21,8 @@ use App\Domain\Support\Redactor;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
+use App\Models\LegalObligation;
+use App\Models\LegalObligationEvidence;
 use App\Models\OdooConnection;
 use App\Providers\HealthServiceProvider;
 use Illuminate\Console\Command;
@@ -51,6 +53,9 @@ final class UpgradeInstallation extends Command
     protected $signature = 'premier:upgrade {--dry-run : Say what would be done, and do none of it}';
 
     protected $description = 'Check what this release needs, then bring the database, the permissions and the workers to it';
+
+    /** Duties called met on evidence nobody accepted, as they stood before they were worked out again. */
+    private int $metUnaccepted = 0;
 
     public function handle(
         DatabaseNeeds $database,
@@ -228,6 +233,16 @@ final class UpgradeInstallation extends Command
     private function workedOut(bool $migrated): void
     {
         if ($migrated || $this->entities()['never_worked_out'] > 0) {
+            // Entering evidence made a duty met before. Now somebody accepts it first, and until then
+            // the duty is under review, so afterwards nobody could tell which ones these were.
+            $this->metUnaccepted = DB::table('legal_obligations')
+                ->where('compliance_status', LegalObligation::COMPLIANT)
+                ->where('lifecycle_state', '!=', LegalObligation::CLOSED)
+                ->whereNotExists(static fn ($proof) => $proof->from('legal_obligation_evidence')
+                    ->whereColumn('legal_obligation_evidence.legal_obligation_id', 'legal_obligations.id')
+                    ->where('legal_obligation_evidence.review_state', LegalObligationEvidence::ACCEPTED))
+                ->count();
+
             $this->call('premier:evaluate-obligations', ['--again' => true]);
         }
     }
@@ -259,8 +274,17 @@ final class UpgradeInstallation extends Command
             $lines[] = 'Turned on or off, and no longer a part of the centre: '.implode(', ', array_unique($gone)).'. It has no effect.';
         }
 
+        if ($this->metUnaccepted > 0) {
+            $lines[] = "Duties that were marked as met, on evidence nobody has accepted: {$this->metUnaccepted}. They are under review until somebody accepts it, on the page of each duty.";
+        }
+
         if (($unsealed = app(UnsealedFiles::class)->left()) > 0) {
             $lines[] = "{$unsealed} stored files are from before every stored file was encrypted. They stay readable. Take a backup, and then premier:seal-files encrypts them.";
+        }
+
+        // This also runs before the migrations, when the tables may still be those of an older release.
+        if (Schema::hasColumn('ai_attachments', 'set_aside_decision') && ($unread = ReadScans::keptUnread()) > 0) {
+            $lines[] = "{$unread} photographs and scans were kept unread, or read without some of their pages. premier:read-scans has them read, and says so where the programs it needs are missing.";
         }
 
         // An account that stands still says why here, or it would do so without a word. One that was read

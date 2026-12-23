@@ -266,6 +266,7 @@ final class RightOfOneCompanyTest extends TestCase
             'tax-liability-events' => [...$november, ...$amount, 'kind' => LegalTaxLiabilityEvent::PENALTY, 'happened_on' => '2026-12-08', 'reason' => self::REASON],
             'tax-book-entries' => [...$november, 'number' => 'BILL/2026/0001'],
             'tax-adjustments' => [...$november, 'direction' => 'added_back', 'name' => 'A fine', 'basis' => self::REASON],
+            'tax-place-figures' => [...$november, 'measure' => 'profit', 'here' => '10.00', 'basis' => self::REASON],
         ];
     }
 
