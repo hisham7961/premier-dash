@@ -135,11 +135,14 @@ check "with the tools of the database's own container" \
       yes "$(grep -q "on compose service 'postgres'" "${work}/backup.log" && echo yes || echo no)"
 
 status=0
-BACKUP_IDENTITY="${work}/backup.key" bash "${root}/scripts/restore.sh" "${work}"/backups/premier-*.sql.gz.age \
-    > "${work}/restore.log" 2>&1 || status=$?
+mkdir "${work}/papers"
+PREMIER_RESTORE_FILES_TO="${work}/papers" BACKUP_IDENTITY="${work}/backup.key" \
+    bash "${root}/scripts/restore.sh" "${work}"/backups/premier-*.sql.gz.age > "${work}/restore.log" 2>&1 || status=$?
 check "it comes back" 0 "${status}"
-check "every table, and the paper" \
-      yes "$(grep -qE 'Restore verified: [1-9][0-9]+ tables and 1 stored files' "${work}/restore.log" && echo yes || echo no)"
+check "with every table" \
+      yes "$(grep -qE 'Restore verified: [1-9][0-9]+ tables and [1-9][0-9]* stored files' "${work}/restore.log" && echo yes || echo no)"
+check "and the paper as it was" \
+      "an invented paper" "$(find "${work}/papers" -name drill.txt -exec cat {} + 2>/dev/null || true)"
 
 # ---------------------------------------------------------------- 4. the same release once more
 

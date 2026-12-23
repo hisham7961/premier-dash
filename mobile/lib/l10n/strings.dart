@@ -13968,7 +13968,8 @@ const Map<String, String> _en = {
   'legal.scenario.reliefs.full': 'Takes it off entirely.',
   'legal.scenario.reliefs.reduced': 'Brings the rate to {rate}.',
   'legal.scenario.reliefs.underArticle': 'Brings the rate to {rate}, under article {article}.',
-  'legal.scenario.reliefs.notTakenOff': 'What might reduce this is listed below. None of it is taken off here.',
+  'legal.scenario.reliefs.notTakenOff':
+      'What might reduce this is listed below. None of it is taken off here.',
   'legal.scenario.reliefs.wouldWithhold': '{amount} would then be withheld.',
   'legal.scenario.reliefs.asks': 'Would have to be shown: {what}.',
   'legal.scenario.findings.title': 'What was looked up',

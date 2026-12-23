@@ -11,6 +11,9 @@
 # one of those four was missing when the deployment audit looked, which is why a key in three
 # web-facing containers and a front end frozen at release 1 both survived to be found by
 # reading rather than by a red build.
+#
+# A ninth, `upgrade`, runs only when it is asked for by itself: the way from the release before to this
+# one in containers, and back. It is true of one pair of releases and is asked before that release.
 
 name: CI
 
@@ -34,7 +37,7 @@ on:
         description: 'Everything, or one job by itself'
         type: choice
         default: everything
-        options: [everything, backend, backend-tests, frontend, mobile, android, secrets, dependencies, deployment]
+        options: [everything, backend, backend-tests, frontend, mobile, android, secrets, dependencies, deployment, upgrade]
 
 concurrency:
   # A second push to the same branch makes the first run's answer irrelevant. One job asked for by
@@ -910,7 +913,7 @@ jobs:
         run: |
           set -eo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          mapfile -t scripts < <(find scripts infrastructure -name '*.sh' -type f | sort)
+          mapfile -t scripts < <(find scripts infrastructure tools/upgrade -name '*.sh' -type f | sort)
           # A list that matched nothing would walk the loop zero times and pass.
           test "${#scripts[@]}" -gt 0
           printf '    %s\n' "${scripts[@]}"
@@ -1099,3 +1102,21 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq age
           scripts/tests/deployment.test.sh
+
+  upgrade:
+    name: Upgrade — from the release before, in containers
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: github.event_name == 'workflow_dispatch' && inputs.only == 'upgrade'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The release before is built from its own commit.
+          fetch-depth: 0
+
+      - name: The upgrade as its guide has it for Docker, and each way back
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+          bash tools/upgrade/containers.sh

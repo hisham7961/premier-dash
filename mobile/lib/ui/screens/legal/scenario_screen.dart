@@ -366,7 +366,10 @@ class _Lead extends StatelessWidget {
         // An approved relief is listed further down and in no figure: whether it applies is for a
         // person to decide.
         if (listOf(mapOf(answer['optimization'])['options']).isNotEmpty)
-          ProseText(strings('legal.scenario.reliefs.notTakenOff'), style: theme.textTheme.bodySmall),
+          ProseText(
+            strings('legal.scenario.reliefs.notTakenOff'),
+            style: theme.textTheme.bodySmall,
+          ),
         Wrap(
           spacing: 8,
           runSpacing: 6,
