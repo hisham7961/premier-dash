@@ -6,7 +6,7 @@
  */
 import { useRouter } from 'vue-router';
 import { entityRecord, legal as api } from '../api/endpoints.js';
-import { detailBoxes, detailsOpened, draftBody } from '../lib/decisionForms.js';
+import { detailBoxes, detailsOpened, draftBody, isReplaced } from '../lib/decisionForms.js';
 import { formatDate } from '../lib/format.js';
 import { inLanguage } from '../lib/legalRisk.js';
 import { nameOf, percentage } from '../lib/entityWords.js';
@@ -140,21 +140,29 @@ export function useDecisionActs(given = null) {
         await ready();
         const lists = catalogue.decisionLists;
         const registered = ({ outcome }) => outcome === 'registered';
+        const standing = act.registrations.filter((proof) => proof.standing && !isReplaced(proof, act.registrations));
 
         return {
             title: t('legal.decision.proof.title'), body: t('legal.decision.proof.body'), action: t('legal.shared.askApproval'), size: 'lg', said: t('legal.shared.asked'),
             fields: [
                 { key: 'outcome', type: 'choice', label: t('legal.decision.proof.outcome'), required: true, wide: true, options: choices('decision.outcome', HAPPENED) },
                 { key: 'external_party', type: 'text', label: t('legal.decision.proof.party'), required: true, wide: true },
-                { key: 'filed_on', type: 'date', label: t('legal.decision.proof.filed') },
+                { key: 'filed_on', type: 'date', label: t('legal.decision.proof.filed'), required: true },
                 { key: 'registered_on', type: 'date', label: t('legal.decision.proof.registered'), required: true, when: registered },
                 { key: 'authority_reference', type: 'text', label: t('legal.decision.proof.reference'), required: true, when: registered },
                 { key: 'instrument_kind', type: 'choice', label: t('legal.decision.proof.instrument'), required: true, options: choices('decision.instrument', lists.instruments), when: registered },
+                {
+                    key: 'supersedes_registration_id', type: 'choice', label: t('legal.decision.proof.replaces'), hint: t('legal.decision.proof.replacesHint'), wide: true,
+                    options: standing.map((proof) => ({ value: String(proof.id), label: [proof.external_party, proof.authority_reference].join(locale.value === 'ar' ? '، ' : ', ') })),
+                    when: (values) => registered(values) && standing.length > 0,
+                },
                 { key: 'requirement', type: 'choice', label: t('legal.decision.proof.requirement'), start: act.default_requirement, options: choices('governance.requirement', lists.requirements), wide: true },
-                { key: 'requirement_basis', type: 'text', label: t('legal.decision.proof.basis'), hint: t('legal.decision.proof.basisHint'), wide: true, when: ({ requirement }) => requirement === 'not_required' },
+                { key: 'requirement_basis', type: 'text', label: t('legal.decision.proof.basis'), hint: t('legal.decision.proof.basisHint'), required: true, wide: true, when: ({ requirement }) => requirement === 'not_required' },
                 record.paper(),
             ],
-            send: ({ evidence_document_id: paper, ...sent }) => api.requestGovernanceAttestation(entityId.value, act.id, { ...sent, ...(paper ? { evidence_document_id: Number(paper) } : {}) }),
+            send: ({ evidence_document_id: paper, supersedes_registration_id: replaced, ...sent }) => api.requestGovernanceAttestation(entityId.value, act.id, {
+                ...sent, ...(paper ? { evidence_document_id: Number(paper) } : {}), ...(replaced ? { supersedes_registration_id: Number(replaced) } : {}),
+            }),
         };
     }, 'attest');
 

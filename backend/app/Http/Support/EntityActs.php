@@ -42,7 +42,10 @@ use Illuminate\Support\Collection;
 final readonly class EntityActs
 {
     /** What a request to enter a proof says it will enter, for whoever decides or carries it out. */
-    private const SAID_BY_A_PROOF = ['outcome', 'external_party', 'filed_on', 'registered_on', 'authority_reference', 'instrument_kind', 'requirement'];
+    private const SAID_BY_A_PROOF = [
+        'outcome', 'external_party', 'filed_on', 'registered_on', 'authority_reference', 'instrument_kind', 'requirement', 'requirement_basis',
+        'supersedes_registration_id',
+    ];
 
     private function __construct(private bool $mayReadParties, private EntityRecords $records) {}
 

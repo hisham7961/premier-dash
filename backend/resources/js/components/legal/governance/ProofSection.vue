@@ -11,6 +11,7 @@ import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
+import { isReplaced } from '../../../lib/decisionForms.js';
 import { isolateFigures } from '../../figureText.js';
 import { useDecisionActs } from '../../../composables/useDecisionActs.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
@@ -24,14 +25,19 @@ const { askToAttest, askToWithdrawProof, carryOut } = useDecisionActs();
 
 const TONES = { registered: 'positive', refused: 'danger', filed: 'info' };
 const date = (value) => (value ? formatDate(value, locale.value) : null);
+const numberOf = (id) => props.act.registrations.find((proof) => proof.id === id)?.authority_reference;
 const said = (it) => [
     { key: 'party', label: t('legal.decision.proof.party'), value: it.external_party },
     { key: 'filed', label: t('legal.decision.proof.filed'), value: date(it.filed_on) },
     { key: 'registered', label: t('legal.decision.proof.registered'), value: date(it.registered_on) },
     { key: 'reference', label: t('legal.decision.proof.reference'), value: it.authority_reference },
     { key: 'instrument', label: t('legal.decision.proof.instrument'), value: it.instrument_kind ? t(`legal.decision.instrument.${it.instrument_kind}`) : null },
+    { key: 'replaces', label: t('legal.decision.proof.replaces'), value: numberOf(it.supersedes_registration_id) },
     { key: 'requirement', label: t('legal.decision.proof.requirement'), value: it.requirement ? t(`legal.governance.requirement.${it.requirement}`) : null, note: it.requirement_basis, sentence: true },
 ];
+
+/** Why an answer no longer speaks for the authority, or nothing for one that does. */
+const over = (proof) => (proof.withdrawn_at !== null ? t('legal.decision.proof.taken') : isReplaced(proof, props.act.registrations) ? t('legal.governance.state.superseded') : null);
 
 const rows = computed(() => props.act.registrations.map((proof) => ({
     key: proof.id,
@@ -40,10 +46,10 @@ const rows = computed(() => props.act.registrations.map((proof) => ({
     // The authority is named in the sentence where it registered the decision, which is what a reader looks for.
     name: proof.outcome === 'registered' ? t('legal.governance.registeredWithAuthority', { party: nameIn(proof.external_party) }) : t(`legal.decision.outcome.${proof.outcome}`),
     about: [proof.outcome === 'registered' ? null : proof.external_party, date(proof.registered_on ?? proof.filed_on)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
-    state: proof.withdrawn_at === null ? null : t('legal.decision.proof.taken'),
-    tone: proof.withdrawn_at === null ? TONES[proof.outcome] ?? 'neutral' : 'neutral',
+    state: over(proof),
+    tone: over(proof) === null ? TONES[proof.outcome] ?? 'neutral' : 'neutral',
     // The page says that its proof is below, so it is there without being asked for.
-    proof, open: proof.standing,
+    proof, open: proof.standing && over(proof) === null,
     facts: [
         ...said(proof),
         { key: 'paper', label: t('legal.record.paper'), value: proof.evidence ? (proof.evidence.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale.value, proof.evidence.title, proof.evidence.title_ar)) : null },
