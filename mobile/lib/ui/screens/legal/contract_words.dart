@@ -12,6 +12,7 @@ import '../../../models/contract_texts.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -118,7 +119,14 @@ class _ContractWordsState extends State<ContractWords> {
             ..._clauses(text['clauses'], language, mayAct: open.mayWrite),
             if (inLanguage(strings, mapOf(model['why_not'])['en'], mapOf(model['why_not'])['ar'])
                 case final why? when open.mayWrite && model['can_be_asked'] != true)
-              PanelRow(children: [ProseText(why, style: theme.textTheme.bodySmall)]),
+              PanelRow(
+                children: [
+                  ProseText(
+                    strings('legal.contractText.model.notNow', {'why': why}),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
           ] else
             AsyncSection<Json>(
               key: ValueKey(older),
@@ -229,6 +237,8 @@ class _Clause extends StatelessWidget {
     final colors = PremierColors.of(context);
     final (:heading, :words) = clauseIn(clause, language);
     final direction = language == 'ar' ? TextDirection.rtl : TextDirection.ltr;
+    // An amount written into an Arabic clause keeps its currency at its own end.
+    String whole(String said) => language == 'ar' ? isolateFiguresInProse(said) : said;
     final byModel = clause['by'] == 'model';
     final mayAsk = mayAct && mapOf(open.text['model'])['can_be_asked'] == true;
     // For the clauses that wait for words it stands in the open, for the others behind a mark.
@@ -244,7 +254,7 @@ class _Clause extends StatelessWidget {
               child: Semantics(
                 header: true,
                 child: Text(
-                  '$number. ${heading ?? ''}',
+                  whole('$number. ${heading ?? ''}'),
                   textDirection: direction,
                   style: theme.textTheme.titleSmall?.copyWith(height: 1.6),
                 ),
@@ -272,7 +282,7 @@ class _Clause extends StatelessWidget {
               children: [
                 for (final piece in atOpenPlaces(words))
                   TextSpan(
-                    text: piece.words,
+                    text: whole(piece.words),
                     // A line under it as on the paper, so that it is found without its colour.
                     style: piece.open
                         ? TextStyle(

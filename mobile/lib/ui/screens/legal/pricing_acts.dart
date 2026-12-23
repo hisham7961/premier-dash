@@ -15,6 +15,7 @@ import '../../../state/app_state.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
+import 'dated_records.dart' show periodOf;
 import 'paper_pieces.dart';
 
 /// What the file is about when it is about no agreement: what the two bought and sold.
@@ -63,7 +64,13 @@ class PricingActs {
             choices: [
               (_dealings, _said('onDealings'), null),
               for (final one in rowsOf(known.last['data']))
-                if (one['kind'] != 'dividend') ('${one['id']}', named(one['title']), null),
+                if (one['kind'] != 'dividend')
+                  (
+                    '${one['id']}',
+                    named(agreementName(strings, one)),
+                    // Two of one kind are told apart by their days where their names are kept back.
+                    one['title_withheld'] == true ? periodOf(context, one) : null,
+                  ),
             ],
             required: true,
           ),

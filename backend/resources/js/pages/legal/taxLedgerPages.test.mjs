@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
 import { estimate, legalEntities, money, unavailable } from '../../testing/legal.mjs';
+import { press } from '../../testing/visit.mjs';
 
 const BOOKS = [{ id: 1, name: 'First Trading', currency_code: 'KWD' }];
 const kuwait = { id: 7, code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -227,9 +228,23 @@ const entry = (over = {}) => ({
 const TAXES = ['vat', 'withholding', 'corporate_income'];
 const credits = (...rows) => ({
     data: { credits: rows, counts: { carried: rows.filter((row) => row.is_carried).length, awaiting_decision: rows.filter((row) => row.status === 'proposed').length, to_review: 0 } },
-    meta: { is_estimate: true, eligibility_note: 'A credit reduces a liability only while it is approved.', eligibility_note_ar: 'لا يُنقص الائتمان الالتزام إلا معتمَداً.', tax_types: TAXES },
+    meta: {
+        is_estimate: true, eligibility_note: 'A credit reduces a liability only while it is approved.', eligibility_note_ar: 'لا يُنقص الائتمان الالتزام إلا معتمَداً.', tax_types: TAXES,
+        taxed_on: ['branch_profit', 'income_received'], taxes_on_a_profit: ['corporate_income'],
+    },
 });
-const register = (name, key, answer, options = {}, look) => read(`/legal/tax-ledger/${name}`, { [`/legal/entities/1/tax-${key}`]: answer, ...options.answers }, options, look);
+/** What customers in other countries held back in one period, as `GET /legal/entities/1/tax-withheld-abroad` says it. */
+const heldBack = (over = {}) => ({
+    data: {
+        period: { from: '2026-07-01', to: '2026-09-30', name: 'Quarter 3, 2026', name_ar: 'الربع الثالث 2026' }, why: null, claimed_in: [{ id: 7, name: 'Kuwait', name_ar: 'الكويت' }],
+        countries: [], not_listed: 0, unplaced: 0, unsorted: 0, incomplete: null, ...over,
+    },
+    meta: { names_withheld: false, may_propose: true, eligibilities: ['eligible', 'uncertain', 'ineligible'], note: 'Nothing here comes off a tax before it is approved.', note_ar: 'لا يُنقص شيء هنا ضريبةً قبل اعتماده.' },
+});
+/** Only the credits ask what was held back, and only for a reader of recorded tax. */
+const register = (name, key, answer, options = {}, look) => read(`/legal/tax-ledger/${name}`, {
+    [`/legal/entities/1/tax-${key}`]: answer, '/legal/entities/1/tax-withheld-abroad': heldBack(), ...options.answers,
+}, options, look);
 
 test('a credit in force says what it rests on, and one still uncertain says that it reduces nothing', async () => {
     const text = await register('credits', 'credits', credits(entry(), entry({ id: 72, status: 'proposed', is_carried: false, eligibility: 'uncertain', evidence_kind: null, evidence_is_referenced: false, approval: { id: 219, status: 'pending' } })));
@@ -263,6 +278,141 @@ test('an entry against the wrong period is taken off through an approval of its 
         await page.click('Take it off');
         await page.click('Take it off');
         assert.deepEqual(page.asked.find((request) => request.method === 'POST').body, { approval_id: 5 });
+    });
+});
+
+/* An invented country, an invented customer, invented amounts. */
+const exampleland = { id: 20, code: 'YY', name: 'Exampleland', name_ar: 'بلد المثال' };
+const document = (id, over = {}) => ({ id, name: `INV/2026/00${id}`, on: '2026-08-04', customer: { name: 'Example Buyer LLC', name_withheld: false }, held_back: '50.000', income: '1000.000', currency: 'KWD', credit_id: null, ...over });
+const yy = (over = {}) => ({
+    code: 'YY', name: 'Exampleland', name_ar: 'بلد المثال', is_on_record: true, waiting: 2, held_back: money('150.000'), income: money('3000.000'),
+    documents: [document(11), document(12, { held_back: '100.000', income: '2000.000' })], ...over,
+});
+
+test('a credit for tax paid in another country says where, on what, and what proves it', async () => {
+    const paper = { id: 61, title: 'Certificate of the authority', title_ar: 'شهادة الجهة', withheld: false };
+    const text = await register('credits', 'credits', credits(
+        entry({ taxed_in: exampleland, taxed_on: 'income_received', income: '3000.000', paper, documents: 2, withheld_from: [{ name: 'INV/2026/0011', on: '2026-08-04', tax: '50.000', income: '1000.000' }, { name: 'INV/2026/0012', on: '2026-08-04', tax: '100.000', income: '2000.000' }] }),
+        entry({ id: 72, taxed_in: exampleland, taxed_on: 'branch_profit', income: null, evidence_kind: null, evidence_is_referenced: false, paper: { id: null, title: null, title_ar: null, withheld: true }, documents: 3, withheld_from: [] }),
+    ), {}, async (page) => {
+        const link = page.all('a').find((piece) => piece.text() === 'Certificate of the authority');
+        assert.equal(link.props.href, '/legal/documents/61');
+    });
+
+    assert.match(text, /Held back in Exampleland on money received from there\.\nIt was paid on 3,000\.000 ?KWD before costs\.\nA document is named for it\./);
+    assert.match(text, /2 documents\nINV\/2026\/0011\nAug 04, 2026\nOn 1,000\.000 ?KWD before tax\./, 'whoever may read the documents reads which they were');
+    assert.match(text, /Paid in Exampleland on the profit of a branch there\.\nMade from 3 documents in the books\.\nA document is named for it\.\nThe paper that proves it is not open to you\./);
+});
+
+test('tax held back abroad is listed by country, and says what is on the register and what no line holds', async () => {
+    const text = await register('credits', 'credits', credits(), {
+        answers: {
+            '/legal/entities/1/tax-withheld-abroad': heldBack({
+                countries: [
+                    yy({ waiting: 1, documents: [document(11), document(12, { credit_id: 71, customer: { name: null, name_withheld: true } })] }),
+                    yy({ code: 'QQ', name: 'Sampleland', name_ar: 'بلد العيّنة', is_on_record: false, waiting: 1, held_back: null, income: null, documents: [document(13)] }),
+                    yy({ code: 'WW', name: 'Otherland', name_ar: 'بلد آخر', waiting: 0, documents: [document(14, { credit_id: 72 })] }),
+                ],
+                not_listed: 3, unplaced: 1, unsorted: 2, incomplete: unavailable('missing_exchange_rate', 'A rate for one day is missing.', 'سعر يوم واحد ناقص.'),
+            }),
+        },
+    }, (page) => {
+        const { query } = page.asked.find((request) => request.path.endsWith('/tax-withheld-abroad'));
+        assert.equal(query.get('company_id'), '1');
+        assert.match(query.get('from'), /^\d{4}-\d{2}-01$/);
+        assert.ok(query.get('to') > query.get('from'));
+        assert.equal(page.all('button').filter((button) => button.text() === 'Put it on the register').length, 1, 'only for a country on record with something waiting');
+    });
+
+    assert.match(text, /Tax held back abroad\n/);
+    assert.match(text, /Exampleland\n1 document is not on the register yet\.\nIt was paid on 3,000\.000 ?KWD before costs\.\n/);
+    assert.match(text, /150\.000 ?KWD/);
+    assert.match(text, /INV\/2026\/0011\nAug 04, 2026\nExample Buyer LLC\nOn 1,000\.000 ?KWD before tax\./);
+    assert.match(text, /INV\/2026\/0012\nAug 04, 2026\nOn 1,000\.000 ?KWD before tax\./, 'a customer whose name is withheld is not named');
+    assert.match(text, /On the register/);
+    assert.match(text, /Sampleland\n1 document is not on the register yet\.\nThis country is not among the places on record/);
+    assert.match(text, /Otherland\nAll of it is on the register\./);
+    assert.match(text, /3 more documents are not listed\. Choose a shorter period\.\n1 document with tax held back names a customer with no country/);
+    assert.match(text, /2 documents to customers abroad have a tax taken off them that nobody has sorted\..*Sort taxes/s);
+    assert.match(text, /A rate for one day is missing\./);
+    assert.match(text, /Nothing here comes off a tax before it is approved\./);
+});
+
+test('what one country held back is put on the register with its paper, a document at a time', async () => {
+    const answers = {
+        '/legal/entities/1/tax-withheld-abroad': heldBack({ countries: [yy()], claimed_in: [{ id: 7, name: 'Kuwait', name_ar: 'الكويت' }, { id: 9, name: 'Second State', name_ar: 'الولاية الثانية' }] }),
+        '/legal/entities/1/documents': { data: [{ id: 61, title: 'Certificate of the authority', title_ar: 'شهادة الجهة', issued_on: '2026-10-02' }], meta: {} },
+        'POST /legal/entities/1/tax-withheld-abroad': { data: { id: 73 } },
+    };
+
+    await register('credits', 'credits', credits(), { answers }, async (page) => {
+        await page.click('Put tax held back in Exampleland on the register');
+        assert.match(page.text(), /The amounts are taken from the documents\. Nothing comes off a tax until somebody else approves it\./);
+        await page.fill('INV/2026/0012', false);
+        await page.fill('Comes off the tax in', '9');
+        await page.fill('May it be taken?', 'eligible');
+        await page.fill('What it rests on (In English)', 'The certificate names both payments.');
+        await page.fill('What it rests on (In Arabic)', 'الشهادة تسمّي الدفعتين.');
+        await page.fill('The paper that proves it', 'cert');
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await page.settle();
+        await page.fire(page.all('button').find((piece) => piece.text().startsWith('Certificate of the authority')), 'click');
+        await press(page, 'Put it on the register');
+
+        const { path, body } = page.asked.find((request) => request.method === 'POST');
+        assert.equal(path, '/legal/entities/1/tax-withheld-abroad');
+        assert.deepEqual(body, {
+            company_id: 1, country: 'YY', period_from: '2026-07-01', period_to: '2026-09-30', documents: [11], jurisdiction_id: '9',
+            eligibility: 'eligible', eligibility_basis: 'The certificate names both payments.', eligibility_basis_ar: 'الشهادة تسمّي الدفعتين.', document_id: 61,
+        });
+        assert.deepEqual(page.toasts(), ['It is on record. Ask for its approval next.']);
+        assert.equal(page.asked.filter((request) => request.path.endsWith('/tax-credits')).length, 2, 'the register is read again');
+        assert.equal(page.asked.filter((request) => request.method === 'GET' && request.path.endsWith('/tax-withheld-abroad')).length, 2, 'and so is the list');
+    });
+});
+
+test('books that cannot be read say why, and a reader without recorded tax is not shown the list', async () => {
+    const closed = await register('credits', 'credits', credits(), { answers: { '/legal/entities/1/tax-withheld-abroad': heldBack({ why: unavailable('no_company_in_scope', 'Its books hold no documents.', 'لا تحمل دفاترها مستندات.') }) } });
+    assert.match(closed, /Tax held back abroad\n.*Its books hold no documents\./s);
+    assert.ok(!closed.includes('No document of this period shows tax held back'), 'not known is not none');
+
+    const none = await register('credits', 'credits', credits());
+    assert.match(none, /No document of this period shows tax held back in another country\./);
+
+    const estimates = ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure', 'tax.prepare_calculations'];
+    const text = await register('credits', 'credits', credits(entry()), { permissions: estimates }, (page) => {
+        assert.ok(!page.asked.some((request) => request.path.endsWith('/tax-withheld-abroad')));
+    });
+    assert.ok(!text.includes('Tax held back abroad'));
+});
+
+test('a credit is recorded with the country the tax was paid in, on a tax on a profit alone', async () => {
+    const places = [{ ...kuwait, level: 'country', parent_id: null }, { ...exampleland, level: 'country', parent_id: null }, { id: 21, code: 'YY-1', name: 'North Province', name_ar: 'المقاطعة الشمالية', level: 'province', parent_id: 20 }];
+
+    await register('credits', 'credits', credits(), { answers: { '/legal/jurisdictions': { data: places }, 'POST /legal/entities/1/tax-credits': { data: { id: 73 } } } }, async (page) => {
+        await page.click('Record a credit');
+        await page.fill('Tax', 'vat');
+        assert.ok(!page.text().includes('Country it was paid in'), 'a tax on sales is given back by no other country');
+        await page.fill('Tax', 'corporate_income');
+        await page.fill('Country it was paid in', '20');
+        const offered = page.all('option').map((option) => option.text());
+        assert.ok(offered.includes('North Province'), 'it can be claimed in a province');
+        assert.equal(offered.filter((name) => name === 'Exampleland').length, 2);
+        assert.equal(offered.filter((name) => name === 'North Province').length, 1, 'but was paid in a country');
+        await page.fill('What was taxed there', 'branch_profit');
+        await page.fill('Income it was paid on', '3000');
+        await page.fill('First day', '2025-01-01');
+        await page.fill('Last day', '2025-12-31');
+        await page.fill('Amount of the credit', '500');
+        await page.fill('May it be taken?', 'eligible');
+        await page.fill('What it rests on (In English)', 'The assessment of the authority there.');
+        await press(page, 'Record');
+
+        const { body } = page.asked.find((request) => request.method === 'POST');
+        assert.equal(Number(body.taxed_in_id), 20);
+        assert.equal(body.taxed_on, 'branch_profit');
+        assert.equal(body.income_amount, '3000');
+        assert.equal(Number(body.jurisdiction_id), 7, 'claimed at home unless somebody says otherwise');
     });
 });
 
@@ -372,6 +522,9 @@ test('no figure drifts in Arabic on any of the four pages', async () => {
 
     await ledger({ balances: [balance({ in_books: { id: 1, number: 'MISC/2026/0012' }, given_back: money('10.000'), awaited: money('80.000') }), balance({ tax: 'withholding', basis: 'not_known', due: notSettled, outstanding: notSettled })], payments: [payment()], claims: [claim({ steps: [...claim().steps, { ...claim().steps[0], state: 'agreed', label_ar: 'وافقت الجهة', amount: '75.000' }] })] }, { ...ar, answers: { '/legal/entities/1/tax-lateness': lateness([[lateRule({ reached_the_cap: 'yes' })]]) } }, check);
     await register('credits', 'credits', credits(entry({ decision_note: 'Approved for 1,250.000 KWD' })), ar, check);
+    await register('credits', 'credits', credits(entry({ taxed_in: exampleland, taxed_on: 'income_received', income: '3000.000', documents: 2, withheld_from: [{ name: 'INV/2026/0011', on: '2026-08-04', tax: '50.000', income: '1000.000' }] })), {
+        ...ar, answers: { '/legal/entities/1/tax-withheld-abroad': heldBack({ countries: [yy()], not_listed: 3, unplaced: 1, unsorted: 2 }) },
+    }, check);
     await register('provisions', 'provisions', provisions(entry()), ar, check);
     await register('results', 'period-results', results(result()), { ...ar, answers: { '/legal/entities/1/tax-loss-schedule': schedule() } }, check);
 });

@@ -31,6 +31,8 @@ interface OdooProvider
     public function testConnection(): array;
 
     /**
+     * What the server says it is, or nulls where it does not say. Never throws.
+     *
      * @return array{server_version:?string, server_version_info:?array, server_serie:?string}
      */
     public function version(): array;
@@ -70,7 +72,8 @@ interface OdooProvider
     public function read(string $model, array $ids, array $fields, array $options = []): array;
 
     /**
-     * Server-side aggregation (read_group). Used only for verified read-only aggregates.
+     * Server-side aggregation. Used only for verified read-only aggregates. A group carries the fields it
+     * was grouped by, each sum under the name of its field, and `__count`, whatever the release calls them.
      *
      * @param  list<mixed>  $domain
      * @param  list<string>  $fields

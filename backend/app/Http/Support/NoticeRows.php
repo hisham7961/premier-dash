@@ -41,8 +41,9 @@ final class NoticeRows
             'deep_link' => $n->deep_link,
             'company_id' => $n->company_id,
             'legal_entity_id' => $n->legal_entity_id,
-            // One of these has to be selected for the page it opens to show what it is about.
-            'companies' => $n->legal_entity_id === null
+            // One of these has to be selected for the page it opens to show what it is about. What one
+            // company keeps or has in its books opens on that company, and on no other of the same entity.
+            'companies' => $n->legal_entity_id === null || $n->company_decides
                 ? array_values(array_filter([$n->company_id]))
                 : ($companiesFor[$n->legal_entity_id] ?? []),
             'level' => $n->level,

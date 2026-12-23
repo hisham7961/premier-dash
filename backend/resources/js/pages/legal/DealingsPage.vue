@@ -107,7 +107,8 @@ const notes = computed(() => {
     const unsorted = ['received', 'paid'].reduce((sum, part) => sum + (parts.value[part]?.unsorted ?? 0), 0);
 
     return [
-        inLocale(meta.value, 'note', locale.value),
+        // How a country was found, where one was: a company that is not on Odoo has no contacts there.
+        columns.value.length > 1 ? inLocale(meta.value, 'note', locale.value) : null,
         unsorted > 0 ? tn('legal.crossBorder.dealing.unsorted', unsorted) : null,
         ...missingAmounts([...countries.value, ...own.value], say.value),
         partsClosed(parts.value, say.value),
@@ -129,7 +130,7 @@ const notes = computed(() => {
       <NothingYet v-if="lead === null" :text="t('legal.crossBorder.dealing.closed')" />
       <LeadFigure v-else :label="leadLabel" :metric="leading.why ?? leading.abroad.amount">
         <p class="scope">{{ isolateFigures(formatDateRange(meta.from, meta.to, locale)) }}</p>
-        <p class="scope">{{ inLocale(leading, 'source', locale) }}</p>
+        <p v-if="!leading.why" class="scope">{{ inLocale(leading, 'source', locale) }}</p>
         <p v-if="!leading.why && leading.abroad.because && leading.abroad.at_least" class="scope">{{ saidIn(leading.abroad.because, locale) }}</p>
       </LeadFigure>
 

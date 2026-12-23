@@ -103,10 +103,13 @@ final class DocumentTotalsAgreement extends CompanyCheck
 
         if ($books->hasRead('invoice_items', 'ledger_lines', 'invoice_taxes')) {
             // What the document holds that this platform copied no line for.
-            $unknown = $books->table('accounting_entry_lines', 'l')
+            $unknown = AccountingEntryLine::whereKindIsNot(
+                $books->table('accounting_entry_lines', 'l'),
+                [AccountingEntryLine::RECEIVABLE_TYPE, AccountingEntryLine::PAYABLE_TYPE],
+                'l.account_type',
+            )
                 ->whereColumn('l.invoice_id', 'i.id')
                 ->whereNull('l.product_odoo_id')
-                ->whereNotIn('l.account_type', [AccountingEntryLine::RECEIVABLE_TYPE, AccountingEntryLine::PAYABLE_TYPE])
                 ->whereNotExists($books->table('invoice_taxes', 't')
                     ->selectRaw('1')
                     ->whereColumn('t.invoice_id', 'i.id')

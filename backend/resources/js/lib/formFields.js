@@ -142,6 +142,8 @@ export function sendable(fields, values, held = {}) {
         const value = values[field.key];
 
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
+        else if (field.type === 'password') put(field.key, value);
+        else if (field.type === 'code') put(field.key, plainNumber(value));
         else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
         else if (field.type === 'share') put(field.key, partOfOne(plainNumber(value)));
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);

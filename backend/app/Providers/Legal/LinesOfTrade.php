@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Intelligence\CustomerKind;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\LegalFactKey;
@@ -37,18 +38,6 @@ final readonly class LinesOfTrade implements TradeLines
     /** How many lines there are, and of how many of them Odoo has not said here what kind of line they are. */
     private const COUNTED = 'count(*) as lines, count(*) filter (where f.display_type is null) as kind_not_said';
 
-    /** What answers each thing a rule may ask of a sale. */
-    private const READ_FROM = [
-        SaleAttribute::PRODUCT_CATEGORY => 'category.complete_name',
-        SaleAttribute::PRODUCT_KIND => 'product.product_type',
-        SaleAttribute::PRODUCT_REFERENCE => 'product.default_code',
-        SaleAttribute::CUSTOMER_COUNTRY => 'customer.country_code',
-        SaleAttribute::SUPPLY_COUNTRY => 'seller.country_code',
-        SaleAttribute::CUSTOMER_IS_A_BUSINESS => 'customer.is_company',
-        SaleAttribute::CUSTOMER_HAS_A_TAX_NUMBER => "case when coalesce(customer.vat, '') = '' then false else true end",
-        SaleAttribute::FISCAL_POSITION => 'fiscal.name',
-    ];
-
     public function __construct(private RecordSets $books) {}
 
     public function of(bool $sales, array $companies, string $from, string $to): Collection
@@ -65,6 +54,10 @@ final readonly class LinesOfTrade implements TradeLines
             ->leftJoin('products as product', self::product(...))
             ->leftJoin('product_categories as category', self::category(...))
             ->leftJoin('companies as seller', 'seller.id', '=', 'f.company_id');
+
+        if (in_array(SaleAttribute::CUSTOMER_IS_A_BUSINESS, $attributes, true)) {
+            $sales->leftJoin('partners as business', self::business(...));
+        }
 
         if ($only?->documents !== null) {
             $sales->whereIntegerInRaw('h.id', $only->documents);
@@ -84,7 +77,7 @@ final readonly class LinesOfTrade implements TradeLines
                 continue;
             }
 
-            $sales->selectRaw(self::READ_FROM[$attribute].' as a'.$at)->groupByRaw(self::READ_FROM[$attribute]);
+            $sales->selectRaw(self::answerTo($attribute).' as a'.$at)->groupByRaw(self::answerTo($attribute));
         }
 
         return self::added($sales
@@ -177,9 +170,31 @@ final readonly class LinesOfTrade implements TradeLines
             ->get();
     }
 
+    /** What answers one thing a rule may ask of a sale, as SQL. */
+    private static function answerTo(string $attribute): string
+    {
+        return match ($attribute) {
+            SaleAttribute::PRODUCT_CATEGORY => 'category.complete_name',
+            SaleAttribute::PRODUCT_KIND => 'product.product_type',
+            SaleAttribute::PRODUCT_REFERENCE => 'product.default_code',
+            SaleAttribute::CUSTOMER_COUNTRY => 'customer.country_code',
+            SaleAttribute::SUPPLY_COUNTRY => 'seller.country_code',
+            SaleAttribute::CUSTOMER_IS_A_BUSINESS => 'case ('.CustomerKind::sql('business').") when '".CustomerKind::BUSINESS."' then true when '".CustomerKind::INDIVIDUAL."' then false end",
+            SaleAttribute::CUSTOMER_HAS_A_TAX_NUMBER => "case when coalesce(customer.vat, '') = '' then false else true end",
+            SaleAttribute::FISCAL_POSITION => 'fiscal.name',
+        };
+    }
+
     private static function customer(JoinClause $join): void
     {
         $join->on('customer.odoo_id', '=', 'h.partner_odoo_id')->on('customer.odoo_connection_id', '=', 'h.odoo_connection_id');
+    }
+
+    /** Whoever the contact on a document stands for: the business itself, and not one of its people or addresses. */
+    private static function business(JoinClause $join): void
+    {
+        $join->whereRaw('business.odoo_id = coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')
+            ->on('business.odoo_connection_id', '=', 'h.odoo_connection_id');
     }
 
     /** What lines are worth, as SQL over `f`: before tax, with a credit note taking away what it credits. */

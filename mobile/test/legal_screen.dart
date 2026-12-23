@@ -37,7 +37,7 @@ import 'adviser_doors.dart';
 import 'fonts.dart';
 
 /// One request the page made.
-typedef Asked = ({String method, String path, Map<String, String> query, Object? body});
+typedef Asked = ({String method, String path, Map<String, String> query, Object? body, Uri url});
 
 /// `GET /legal/entities`: the entities the reader may choose between. The first has books.
 Map<String, dynamic> legalEntities([List<Map<String, dynamic>> entities = const [{}]]) => {
@@ -404,6 +404,7 @@ class _Server extends http.BaseClient {
         },
         _ => null,
       },
+      url: request.url,
     );
     asked.add(question);
 

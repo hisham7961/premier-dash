@@ -226,8 +226,12 @@ final class LiquidityJournals
         $residual = AccountingEntryLine::residualAsOfSql($asOf, AccountingEntryLine::RECONCILED_ALIAS);
 
         $rows = AccountingEntryLine::joinReconciledUpTo(
-            DB::table('accounting_entry_lines')
-                ->join('accounting_accounts as a', 'a.id', '=', 'accounting_entry_lines.accounting_account_id'),
+            AccountingEntryLine::whereKindIsNot(
+                DB::table('accounting_entry_lines')
+                    ->join('accounting_accounts as a', 'a.id', '=', 'accounting_entry_lines.accounting_account_id'),
+                AccountingEntryLine::LIQUIDITY_TYPES,
+                'accounting_entry_lines.account_type',
+            ),
             $asOf,
             companyIds: [(int) $company->id],
         )
@@ -236,7 +240,6 @@ final class LiquidityJournals
             ->whereNull('accounting_entry_lines.removed_at')
             ->whereIn('accounting_entry_lines.journal_type', self::JOURNAL_TYPES)
             ->whereNotNull('accounting_entry_lines.journal_odoo_id')
-            ->whereNotIn('accounting_entry_lines.account_type', AccountingEntryLine::LIQUIDITY_TYPES)
             ->where('a.reconcile', true)
             ->where('accounting_entry_lines.date', '<=', $to)
             ->whereRaw($residual.' <> 0')

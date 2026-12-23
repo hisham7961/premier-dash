@@ -8,6 +8,7 @@ use App\Domain\Legal\Work\TaskBoard;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\InventoryLot;
+use App\Models\LegalEntityCompany;
 use App\Models\ProductRecallText;
 use App\Models\Task;
 use Illuminate\Database\QueryException;
@@ -225,6 +226,39 @@ final class ProductRecallTest extends TestCase
         // Another case's text is not this case's text.
         $second = $this->open(['title' => 'Another'])->assertCreated()->json('data.id');
         $this->ask($this->clerk, 'POST', "product-recalls/{$second}/texts/{$text}/withdraw")->assertNotFound();
+    }
+
+    /** A request is kept under the legal entity, and the recall under one company of it. */
+    #[Test]
+    public function what_is_asked_about_a_recall_says_nothing_to_another_company_of_the_entity_and_is_not_answered_there(): void
+    {
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->otherCompany->id, 'odoo_connection_id' => $this->otherCompany->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
+        ]);
+        $theirs = $this->userWith(['legal.view', 'legal.approve_actions'], [(int) $this->otherCompany->id]);
+        $id = (int) $this->open()->assertCreated()->json('data.id');
+        $text = $this->draft($id);
+        $request = (int) $this->ask($this->approverOf(), 'POST', "product-recalls/{$id}/texts/{$text}/approval-request")->assertStatus(202)->json('data.approval_id');
+
+        $page = $this->ask($theirs, 'GET', "approvals/{$request}")->assertOk();
+        self::assertSame(
+            ['it_is_about_a_company_you_do_not_reach', null, null, false],
+            array_map(static fn (string $field): mixed => $page->json('data.'.$field), ['payload_withheld_because', 'payload', 'record', 'may_decide']),
+        );
+        self::assertStringNotContainsString('L-7', (string) $page->getContent());
+        self::assertSame(0, $this->ask($theirs, 'GET', 'approvals')->assertOk()->json('meta.waiting'));
+
+        $seen = ['seen_digest' => $page->json('data.payload_digest')];
+
+        foreach (['approval', 'refusal', 'withdrawal'] as $answer) {
+            $this->ask($theirs, 'POST', "approvals/{$request}/{$answer}", $seen)->assertForbidden()->assertJsonPath('problems', ['not_permitted']);
+        }
+
+        // Whoever holds the company reads the words, and answers for them.
+        $colleague = $this->approverOf();
+        $this->ask($colleague, 'GET', "approvals/{$request}")->assertOk()->assertJsonPath('data.payload.body', 'Please stop using batch L-7.');
+        $this->ask($colleague, 'POST', "approvals/{$request}/approval", $seen)->assertOk()->assertJsonPath('data.status', 'approved');
     }
 
     #[Test]

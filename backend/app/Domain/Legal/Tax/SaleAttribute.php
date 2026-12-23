@@ -91,7 +91,12 @@ final class SaleAttribute
     /** Where the selling company is: the place of supply, from `companies.country_code`. */
     public const SUPPLY_COUNTRY = 'supply_country';
 
-    /** Whether the customer is recorded as a company rather than an individual. */
+    /**
+     * Whether the customer is a business rather than an individual.
+     *
+     * Asked of whoever the contact on the document stands for, because an invoice may be made out to one
+     * of the people of a business. Where the books do not say, it stays open.
+     */
     public const CUSTOMER_IS_A_BUSINESS = 'customer_is_a_business';
 
     /**
@@ -174,7 +179,7 @@ final class SaleAttribute
             self::CUSTOMER_IS_A_BUSINESS => [
                 'type' => RuleInputs::BOOLEAN,
                 'values' => [],
-                'read_from' => 'partners.is_company',
+                'read_from' => 'partners.is_company of whoever the invoice\'s partner stands for; open for a person with a tax number, or with neither that nor a country',
             ],
             self::CUSTOMER_HAS_A_TAX_NUMBER => [
                 'type' => RuleInputs::BOOLEAN,

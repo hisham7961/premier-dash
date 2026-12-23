@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class AccountingEntryLineMapper extends BaseMapper
 {
+    /** Lines of an invoice that only hold words. The second came with 19.0. */
+    private const HEADINGS = ['line_section', 'line_subsection', 'line_note'];
+
     /** @var array<int, array{id:int, code:?string, type:?string, group:?string}> */
     private array $accounts = [];
 
@@ -33,6 +36,9 @@ final class AccountingEntryLineMapper extends BaseMapper
 
     /** @var array<int, int> move odoo id => accounting_entry local id */
     private array $entries = [];
+
+    /** @var array<int, string> move odoo id => what kind of entry it is */
+    private array $kinds = [];
 
     /** @var array<int, string> */
     private array $companyCurrency = [];
@@ -85,15 +91,17 @@ final class AccountingEntryLineMapper extends BaseMapper
             foreach (DB::table('invoices')
                 ->where('odoo_connection_id', $resolver->connectionId())
                 ->whereIn('odoo_id', $moveIds)
-                ->get(['id', 'odoo_id']) as $row) {
+                ->get(['id', 'odoo_id', 'move_type']) as $row) {
                 $this->invoices[(int) $row->odoo_id] = (int) $row->id;
+                $this->kinds[(int) $row->odoo_id] = (string) $row->move_type;
             }
 
             foreach (DB::table('accounting_entries')
                 ->where('odoo_connection_id', $resolver->connectionId())
                 ->whereIn('odoo_id', $moveIds)
-                ->get(['id', 'odoo_id']) as $row) {
+                ->get(['id', 'odoo_id', 'move_type']) as $row) {
                 $this->entries[(int) $row->odoo_id] = (int) $row->id;
+                $this->kinds[(int) $row->odoo_id] = (string) $row->move_type;
             }
         }
     }
@@ -108,10 +116,8 @@ final class AccountingEntryLineMapper extends BaseMapper
             return null;
         }
 
-        // Odoo 19 uses display_type to mark section/note rows, which carry no amounts.
-        $displayType = OdooValue::string($record['display_type'] ?? null);
-
-        if (in_array($displayType, ['line_section', 'line_note'], true)) {
+        // Headings and notes are rows in Odoo and carry no amounts.
+        if (in_array(OdooValue::string($record['display_type'] ?? null), self::HEADINGS, true)) {
             return null;
         }
 
@@ -130,7 +136,8 @@ final class AccountingEntryLineMapper extends BaseMapper
             'invoice_id' => $this->invoices[$moveOdooId] ?? null,
             'accounting_entry_id' => $this->entries[$moveOdooId] ?? null,
             'move_name' => OdooValue::string($record['move_name'] ?? null) ?? OdooValue::label($record['move_id'] ?? null),
-            'move_type' => OdooValue::string($record['move_type'] ?? null),
+            // Up to 15.0 the line does not say it, and the entry it belongs to does.
+            'move_type' => OdooValue::string($record['move_type'] ?? null) ?? $this->kinds[$moveOdooId] ?? null,
             // parent_state is the MOVE's state. Only 'posted' lines are real.
             'move_state' => OdooValue::string($record['parent_state'] ?? null, 'draft'),
             'accounting_account_id' => $account['id'] ?? null,

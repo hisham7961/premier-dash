@@ -165,8 +165,7 @@ final class ReportAvailability
              */
             'expenses' => AccountingEntryLine::query()
                 ->where('move_state', 'posted')
-                ->where('internal_group', 'expense')
-                ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES)
+                ->operatingExpense()
                 ->exists(),
 
             // Not "does Odoo support subscriptions", which is a question about the installation

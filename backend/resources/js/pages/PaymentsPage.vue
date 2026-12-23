@@ -108,7 +108,7 @@ const typeOptions = computed(() => {
 
 const stateOptions = computed(() => [
     { value: '', label: t('payments.settledOnly') },
-    ...['draft', 'in_process', 'paid', 'posted', 'cancel'].map((key) => ({
+    ...['draft', 'in_process', 'paid', 'reconciled', 'posted', 'cancel', 'rejected'].map((key) => ({
         value: key,
         label: t(`payments.states.${key}`, {}, key),
     })),

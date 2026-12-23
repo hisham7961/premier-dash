@@ -391,7 +391,9 @@ class _Facts extends StatelessWidget {
         '$unit',
     ];
 
-    final hasUnits = ids.any((id) => unitsOf(id).isNotEmpty);
+    bool unitUnknown(String id) => performance.figure(id).meta['units_unknown'] == true;
+
+    final hasUnits = ids.any((id) => unitsOf(id).isNotEmpty || unitUnknown(id));
     final hasMovement = ids.any((id) => performance.movement(id) != null);
 
     return Table(
@@ -421,10 +423,12 @@ class _Facts extends StatelessWidget {
           TableRow(
             children: row((id) {
               final units = unitsOf(id);
-              if (units.isEmpty) return const SizedBox.shrink();
+              if (units.isEmpty && !unitUnknown(id)) return const SizedBox.shrink();
               final from = convertedFrom(id);
               return Text(
-                units.length > 1
+                units.isEmpty
+                    ? strings('products.unitUnknown')
+                    : units.length > 1
                     ? strings('products.mixedUnits', {'units': units.join('، ')})
                     : from.length > 1
                     ? strings('products.convertedUnits', {

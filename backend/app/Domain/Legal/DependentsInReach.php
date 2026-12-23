@@ -9,7 +9,6 @@ use App\Domain\Access\LegalEntityContext;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -64,7 +63,7 @@ final readonly class DependentsInReach
 
     private function count(string $table, string $column, int $id): int
     {
-        $rows = DB::table($table)->where($column, $id);
+        $rows = JurisdictionRetention::naming($table, $column, $id);
 
         if (in_array($table, self::NOBODYS, true) || $this->entities->user()?->is_owner) {
             return $rows->count();

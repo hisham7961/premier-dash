@@ -5,25 +5,35 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Access\Roles;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Notifications\NotificationTypes;
+use App\Models\CashFlowAssumption;
 use App\Models\ClosingPeriod;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceWorkflow;
 use App\Models\ComplianceWorkflowRun;
 use App\Models\ComplianceWorkflowRunStep;
+use App\Models\ConsolidationAdjustment;
+use App\Models\ConsolidationChart;
+use App\Models\ConsolidationGroup;
+use App\Models\ConsolidationPolicy;
+use App\Models\ConsolidationStructure;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalFormLayout;
 use App\Models\LegalStandingTask;
 use App\Models\LegalTaxonomy;
+use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
+use App\Providers\Legal\WaitingNotices;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -115,6 +125,42 @@ final class RecordPagesTest extends TestCase
         foreach (RequestedRecords::READ_ON as $path) {
             self::assertNotEmpty(array_filter(self::pages(), static fn (string $page): bool => preg_match($page, $path) === 1), "{$path} leads nowhere");
         }
+    }
+
+    /** A notice that leads somebody to a page they cannot open tells them nothing, and one that asks for more leaves people out. */
+    #[Test]
+    public function a_decision_told_with_its_page_asks_for_what_that_page_asks(): void
+    {
+        $routes = (string) file_get_contents(resource_path('js/router.js'));
+        $group = RecordPage::PAGES[ConsolidationGroup::class].':group(\\\\d+)/';
+        $on = [
+            ApprovalOperation::PLANNED_CASH_APPROVE => RecordPage::LISTED_ON[CashFlowAssumption::class],
+            ApprovalOperation::REORDER_APPROVE => (string) parse_url((string) RecordPage::about(self::standIn(Product::class)), PHP_URL_PATH),
+            ...RequestedRecords::READ_ON,
+            ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationStructure::class].'/:paper(\\\\d+)',
+            ApprovalOperation::CONSOLIDATION_POLICY_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationPolicy::class].'/:paper(\\\\d+)',
+            ApprovalOperation::CONSOLIDATION_CHART_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationChart::class].'/:paper(\\\\d+)',
+            ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationAdjustment::class].'/:paper(\\\\d+)',
+        ];
+
+        self::assertEqualsCanonicalizing(array_keys(WaitingNotices::ON_ITS_PAGE), array_keys($on));
+
+        foreach ($on as $operation => $path) {
+            self::assertSame(
+                1,
+                preg_match('~path: \''.preg_quote($path, '~').'\',.*?permission: (\[[^\]]+\]|\'[^\']+\')~s', $routes, $found),
+                "resources/js/router.js has no page {$path}",
+            );
+            preg_match_all("/'([a-z_.]+)'/", $found[1], $asked);
+
+            self::assertEqualsCanonicalizing($asked[1], WaitingNotices::ON_ITS_PAGE[$operation], $operation);
+        }
+
+        // Whoever may give one of these decisions is shown the switch of the notice.
+        self::assertEqualsCanonicalizing(
+            array_unique(array_map(ApprovalOperation::permissionFor(...), array_keys(WaitingNotices::ON_ITS_PAGE))),
+            NotificationTypes::catalogue()[NotificationTypes::DECISION_WAITING]['any_of'],
+        );
     }
 
     /** @param  class-string<Model>  $class */

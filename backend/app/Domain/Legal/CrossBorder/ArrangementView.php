@@ -8,12 +8,16 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleName;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Money\Money;
 use App\Models\CrossBorderDetermination;
 use App\Models\IntercompanyArrangement;
 use App\Models\IntercompanyArrangementEntry;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use App\Models\TaxTreatyVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -68,7 +72,7 @@ final readonly class ArrangementView
             'may_enter' => Arrangements::entriesOf($row),
             'worked_out' => self::workedOut($row, $from, $to, $modelled),
             'evidence' => $this->evidence->rows($entity, $row, $reader),
-            'withholding' => self::withholding($answer, $reader),
+            'withholding' => self::withholding($answer, $row, $reader),
         ];
     }
 
@@ -80,7 +84,7 @@ final readonly class ArrangementView
      *
      * @return array<string, mixed>|null
      */
-    public static function withholding(?CrossBorderDetermination $row, User $reader): ?array
+    public static function withholding(?CrossBorderDetermination $row, IntercompanyArrangement $under, User $reader): ?array
     {
         if ($row === null) {
             return null;
@@ -97,6 +101,7 @@ final readonly class ArrangementView
         return [
             ...DeterminationView::many([$row])[0],
             'payment_kind' => $row->case_put['kind'],
+            'we_pay' => Payment::isPaidByUs($under),
             'currency' => $currency,
             'figures_withheld' => ! $mayRead,
             'withheld_because' => $may->whyNotTheEstimate(),
@@ -113,7 +118,48 @@ final readonly class ArrangementView
                 'title_ar' => $treaty?->treaty?->title_ar,
                 'version_label' => $treaty?->version_label,
                 'article' => $result['article'] ?? null,
-                'residence_relief' => $result['residence_relief'] ?? null,
+                'residence_relief' => self::relief($result['residence_relief'] ?? null, $currency, $mayRead),
+            ],
+        ];
+    }
+
+    /**
+     * What the recipient's country does about the tax: the way a treaty names, and of a payment this
+     * business receives what comes back of it, by which rules.
+     *
+     * @param  array<string, mixed>|null  $relief
+     * @return array<string, mixed>|null
+     */
+    private static function relief(?array $relief, string $currency, bool $mayRead): ?array
+    {
+        if (! isset($relief['at_home'])) {
+            return $relief;
+        }
+
+        $found = $relief['at_home'];
+        $named = array_merge(...array_map(static fn (array $reason): array => $reason['names'] ?? [], $found['reasons']));
+        $versions = LegalRuleVersion::query()->with('rule')->whereKey(array_filter([$found['relief_version_id'], $found['rate_version_id'], ...$named]))->get()->keyBy('id');
+        $rule = $versions->get($found['relief_version_id'] ?? 0);
+        $rate = $versions->get($found['rate_version_id'] ?? 0);
+        $cited = static fn (?LegalRuleVersion $one): ?array => $one === null ? null : ['version_id' => (int) $one->id, 'title' => $one->rule?->title, 'title_ar' => $one->rule?->title_ar];
+        $say = static fn (string $locale): string => (string) __('legal_cross_border.at_home.'.($found['costs'] === null ? 'before_costs' : 'after_costs'), locale: $locale);
+
+        return [
+            'method' => $relief['method'],
+            'article' => $relief['article'],
+            'at_home' => [
+                'place' => DeterminationView::place(Jurisdiction::query()->find($found['jurisdiction_id'])),
+                'rule' => $cited($rule),
+                'says' => $rule === null ? null : DoubleTaxRelief::said((array) $rule->outcome),
+                'rate' => $cited($rate),
+                'percent' => $found['percent'],
+                'costs' => $mayRead && $found['costs'] !== null ? Money::of($found['costs'], $currency)->jsonSerialize() : null,
+                ...array_map(
+                    static fn (?string $amount): ?array => $mayRead && $amount !== null ? Money::of($amount, $currency)->jsonSerialize() : null,
+                    array_intersect_key($found, array_flip(ReliefAtHome::FIGURES)),
+                ),
+                'reasons' => DeterminationView::reasons($found['reasons'], collect(), $versions->map(static fn (LegalRuleVersion $one): array => RuleName::of($one->rule ?? []))->all()),
+                'taken_as' => $found['tax_here'] === null ? null : ['en' => $say('en'), 'ar' => $say('ar')],
             ],
         ];
     }
@@ -122,6 +168,7 @@ final readonly class ArrangementView
     private function brief(IntercompanyArrangement $row, ?CrossBorderDetermination $answer, User $reader): array
     {
         $recorded = $reader->hasPermission(Permissions::FINANCE_VIEW);
+        $isTitled = $this->parties->mayTitle($row, $reader);
         $missing = ArrangementEvidence::missing($row, $row->evidence);
         $paper = $row->workpapers->sortByDesc('version')->first();
         $needsAPaper = in_array($row->kind, CrossBorderVocabulary::WORKPAPER_CATEGORIES, true);
@@ -136,14 +183,17 @@ final readonly class ArrangementView
             'id' => (int) $row->id,
             'kind' => $row->kind,
             'our_side' => $row->our_side,
-            'title' => $row->title,
+            'title' => $isTitled ? $row->title : null,
             'covers' => $row->covers,
+            // Whoever receives a payment says what it cost to earn, so the page has to know who that is.
+            'we_pay' => isset(CrossBorderVocabulary::PAYMENT_OF[$row->kind]) ? Payment::isPaidByUs($row) : null,
             'party' => $row->party === null ? null : [
                 'id' => (int) $row->party->id, 'name' => $this->parties->mayName($row->party, $reader) ? $row->party->name : null,
             ],
             'currency' => $row->currency_code,
             'effective_from' => $row->effective_from->toDateString(),
             'effective_to' => $row->effective_to?->toDateString(),
+            'title_withheld' => ! $isTitled,
             'amounts_withheld' => ! $recorded,
             'terms' => self::terms($row, $recorded, $reader),
             // Two things are looked at and no figure is judged: whether the papers are there, and

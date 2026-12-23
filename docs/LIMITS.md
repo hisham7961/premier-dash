@@ -94,9 +94,10 @@ works it out, the others wait for it.
 |---|---|---|---|
 | Attempts on one account | 5 a minute | limiter `login` | 429 |
 | Attempts from one address | 20 a minute | limiter `login` | 429 |
-| Wrong passwords in a row | 5 | `premier.login.max_attempts`, `LOGIN_MAX_ATTEMPTS` | The account is locked, and an entry is written in the audit log |
+| Wrong passwords and codes in a row, at whatever door | 5 | `premier.login.max_attempts`, `LOGIN_MAX_ATTEMPTS` | The account is locked, and an entry is written in the audit log |
 | How long it stays locked | 15 minutes | `premier.login.lockout_minutes`, `LOGIN_LOCKOUT_MINUTES` | It opens by itself |
 | Codes of the second factor in one sign-in | 10 a minute | limiter `two-factor` | 429 |
+| A code from the authenticator that was right | 120 seconds | `SecondFactorCheck::A_CODE_LIVES_SECONDS` | It is remembered that long, which is longer than it is good for, and is not taken a second time at any door |
 | The password asked for again inside a session | 5 a minute | limiter `password-verify` | 429 |
 | A sign-in on one device | 10,080 minutes | `premier.token_ttl_minutes`, `SANCTUM_TOKEN_TTL_MINUTES` | The device signs in again |
 | After the password was given for an administrative act | 15 minutes | `premier.admin_reauth_window_minutes`, `ADMIN_REAUTH_WINDOW_MINUTES` | The password is asked for again |
@@ -111,6 +112,11 @@ works it out, the others wait for it.
 | A recovery nobody finished | 24 hours | `RecoveryTerms::STANDS_HOURS` | It ends within five minutes, and the person can sign in again |
 | Recoveries of one account in 7 days | 3 | `RecoveryTerms::OPENED_PER_PERSON` | Refused with a sentence |
 | Recoveries opened by one administrator in 24 hours | 10 | `RecoveryTerms::OPENED_PER_ADMINISTRATOR` | Refused with a sentence |
+| How long a second person has to agree to a recovery | 24 hours | `RecoveryTerms::SECOND_PERSON_HOURS` | The recovery is over, and the person can sign in again |
+| After somebody else gave a person a password or another name to sign in with | 14 days | `RecoveryTerms::CHANGED_DAYS` | Until then a recovery of their account takes a second person, unless an owner opens it |
+| After a person stopped a recovery of their account | 30 days | `RecoveryTerms::CONTESTED_DAYS` | Until then the next one takes a second person |
+| Attempts to stop a recovery, for one name from one address | 5 a minute | limiter `recovery-stop` | 429, and the answer names what else can be done. Nobody can use it up from another address |
+| The same from one address, whatever the name | 20 a minute | limiter `recovery-stop` | The same |
 
 ## 5. Work behind the screens
 
@@ -264,6 +270,9 @@ question that does not fit is refused.
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
 | Size of such a file | 10 MB | `EntityBooksController::LARGEST_KILOBYTES` | Refused with a sentence |
+| Accounts offered when an entry is typed | 300 | `OwnBooks::MOST_ACCOUNTS` | The form says how many there are. One that is not in the list is typed by its name |
+| Entries out of files shown under one month | 200 | `EntityEntriesController::LINES_SHOWN` | The latest are shown, and the page says how many there are |
+| Days in one statement or check of a company's own books | 3 years | `EntityStatementsController::LONGEST_YEARS` | Refused with a sentence |
 | A workbook once it is unpacked | 100 MB | `TableFile::MOST_UNPACKED` | Refused with a sentence |
 | Rows in one sanctions list | 100,000 | `SanctionsLists::MOST_ROWS` | The whole list is refused |
 | The files of one filing taxonomy, together | 24 MB | `TaxonomyLibrary::MOST_BYTES` | The file that crosses it is refused |
@@ -274,6 +283,8 @@ question that does not fit is refused.
 | Longest period in which counterparts are looked for | 370 days | `MatchFinder::LONGEST_DAYS` | Refused with a sentence |
 | A room of documents for somebody outside | 180 days | `premier.legal.data_rooms.longest_days`, `LEGAL_DATA_ROOM_LONGEST_DAYS` | A later day cannot be chosen |
 | Copies of one paper such a room gives | 100 | `DataRooms::MOST_DOWNLOADS` | More cannot be chosen; when the chosen number is reached, the paper is no longer given |
+| Dots of a picture such a room gives | 64,000,000 | `PaperFitness::MOST_DOTS` | It cannot be put in a room, and a sentence asks for a smaller copy. One that is in a room already is not given |
+| One part of a PDF such a room gives, once it is unpacked | 64 MB | `Packing::MOST` | The same |
 | Access of an adviser from outside | 366 days | `premier.legal.access.advisor_max_days`, `LEGAL_ADVISOR_ACCESS_MAX_DAYS` | A later day cannot be chosen |
 | An invitation to an adviser | 7 days | `premier.legal.advisers.invitation_days`, `LEGAL_ADVISER_INVITATION_DAYS` | The link no longer works |
 | An exception from a guardrail | 168 hours | `premier.legal.guardrails.override_max_hours`, `LEGAL_GUARDRAIL_OVERRIDE_MAX_HOURS` | It ends, and the guardrail holds again |

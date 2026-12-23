@@ -63,8 +63,9 @@ const whyHere = ({ known_from: from }) => (from && from.code !== 'the_entity_ans
 const leftOut = computed(() => (payload.value?.left_out ?? []).map((row) => ({
     rule_version_id: row.rule_version_id, title: titleOf(row), of: whose(row), why: inThisLanguage(row.because.en, row.because.ar),
 })));
-/** That a limit may be missing, which a list without the sentence would hide. */
-const mayMiss = computed(() => [payload.value?.may_miss].filter(Boolean).map(({ en, ar }) => inThisLanguage(en, ar)));
+/** That a limit may be missing, and that a registration may be on record: the page would hide both without the sentence. */
+const notSaid = computed(() => [payload.value?.may_miss, payload.value?.registrations_withheld]
+    .filter(Boolean).map(({ en, ar }) => inThisLanguage(en, ar)));
 
 /** One stretch of days over the limit. A day in the books' dark is the first or the last one known. */
 const stretch = ({ from, to, from_is_exact: starts, to_is_exact: ends }) => (starts && ends
@@ -234,7 +235,7 @@ const method = computed(() => {
         </PageSection>
       </template>
 
-      <ListNotes :notes="mayMiss" />
+      <ListNotes :notes="notSaid" />
 
       <LimitsLeftOut :rows="leftOut" />
 

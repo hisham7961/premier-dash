@@ -68,7 +68,8 @@ const notes = computed(() => [
 ].filter(Boolean));
 
 const facts = computed(() => [
-    { key: 'about', label: word('about'), value: paper.value.arrangement?.title ?? word('onDealings') },
+    // An agreement whose name this reader is not told is said by its kind, which is what the file is filed under.
+    { key: 'about', label: word('about'), value: paper.value.arrangement ? paper.value.arrangement.title ?? category.value : word('onDealings') },
     { key: 'period', label: word('period'), value: formatDateRange(paper.value.period_from, paper.value.period_to, locale.value) },
 ]);
 

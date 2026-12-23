@@ -319,15 +319,9 @@ final class CollectionsDefinitionTest extends TestCase
     /**
      * Every state that counts as settled is a state this platform can render.
      *
-     * `SETTLED_STATES` carried `reconciled`, from a pre-14 `account.payment` series, and
-     * `StatusLabels::PAYMENT_STATUS` — the whole of this platform's payment vocabulary — has
-     * never contained it. A payment arriving in that state would have been counted as money
-     * that moved and then rendered with no label at all.
-     *
-     * No figure was ever wrong, because a value Odoo never sends matches no row in a
-     * `whereIn`. The cost was a reader who could not tell which Odoo series contributes which
-     * value, and the invitation to write `reconciled`-specific logic for a state that never
-     * arrives. This is the part of that which is decidable from the tree: the two lists agree.
+     * A release adds a state now and then, as 18.0 did with `in_process` and 20.0 with `reconciled`.
+     * One that is counted as money that moved and has no label here would be shown by Odoo's own word
+     * for it, in English, on an Arabic page.
      */
     #[Test]
     public function every_settled_state_has_a_label_in_this_platforms_vocabulary(): void

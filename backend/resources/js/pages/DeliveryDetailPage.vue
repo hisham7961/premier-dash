@@ -100,13 +100,16 @@ const columns = computed(() => [
     { key: 'quantity_done', label: t('deliveries.moved'), align: 'end', numeric: true },
 ]);
 
+/** Nothing is said to have moved before it has, nor where Odoo does not say how much did. */
+const moved = (row) => row.quantity_done !== null && row.quantity_done !== undefined;
+
 /*
  * Both directions are worth a word. A short delivery is something to chase; an over-delivery
  * is a receipt of more than was ordered, which is equally something a reader should notice
  * rather than have to compare two columns to find.
  */
-const short = (row) => Number(row.quantity_done) < Number(row.quantity_demanded);
-const over = (row) => Number(row.quantity_done) > Number(row.quantity_demanded);
+const short = (row) => moved(row) && Number(row.quantity_done) < Number(row.quantity_demanded);
+const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quantity_demanded);
 
 onMounted(load);
 </script>
@@ -181,7 +184,8 @@ onMounted(load);
                         {{ formatNumber(row.quantity_demanded, { locale, decimals: 2 }) }}
                     </template>
                     <template #cell-quantity_done="{ row }">
-                        <span>{{ formatNumber(row.quantity_done, { locale, decimals: 2 }) }}</span>
+                        <span v-if="moved(row)">{{ formatNumber(row.quantity_done, { locale, decimals: 2 }) }}</span>
+                        <span v-else>{{ row.state === 'done' ? t('deliveries.movedUnknown') : '—' }}</span>
                         <StatusChip
                             v-if="short(row)"
                             tone="warning"
