@@ -63,6 +63,21 @@ return [
         'basis' => 'What approved rules would charge for the risks still open. Nobody has imposed it, and where only one of several penalties can apply only that one is counted.',
     ],
 
+    // What an amount is made of, part by part.
+    'made_of' => [
+        'collected' => 'Tax collected on sales',
+        'paid' => 'Tax paid on purchases, taken off',
+        'possible' => 'Possible penalty',
+        'imposed' => 'Penalty imposed or agreed',
+        'one_of_several' => 'One of several penalties',
+        'nobody_decided' => 'The law lets only one of these penalties apply, and nobody has decided which.',
+        'spent' => 'Spent on',
+        'falls_due' => 'Falls due on',
+        'found' => 'Found on',
+        'decided' => 'Decided on',
+        'a_projection' => 'These amounts were spent. The projection was worked out from them, and none of them is part of it.',
+    ],
+
     'licences' => [
         'none_on_record' => 'No licence, certificate or registration is on record. That does not show that none is needed.',
     ],

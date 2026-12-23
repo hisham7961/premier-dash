@@ -2880,6 +2880,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('control-tower.show');
                 Route::get('control-tower/brief', [LegalControlTowerController::class, 'brief'])
                     ->name('control-tower.brief');
+                // What one of its amounts is made of, asked for when somebody opens it.
+                Route::get('entities/{entity}/amounts/{amount}', [LegalControlTowerController::class, 'behind'])
+                    ->whereNumber('entity')->name('entities.amounts.show');
 
                 /*
                 | §24's additional compliance modules.

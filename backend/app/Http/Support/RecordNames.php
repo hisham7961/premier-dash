@@ -8,16 +8,19 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Domain\Legal\Rules\RuleCitation;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\BooksAuditFinding;
 use App\Models\ComplianceRecord;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalFiling;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalObligation;
@@ -136,6 +139,7 @@ final class RecordNames
             $row instanceof Task => in_array((string) $row->kind, Task::NAMES_PARTIES, true) && ! $parties
                 ? [null, null] : [$row->title, $row->title],
             $row instanceof LegalEntity => [$row->displayName('en'), $row->displayName('ar')],
+            $row instanceof LegalEntityRegistration => self::registration($row, $reader),
             default => [self::first($row, ['title', 'subject', 'name', 'label']), self::first($row, ['title_ar', 'subject_ar', 'name_ar', 'label_ar'])],
         };
     }
@@ -159,6 +163,16 @@ final class RecordNames
     private static function withPlace(array $called, ?Jurisdiction $place): array
     {
         return $place === null ? [$called['en'], $called['ar']] : [$called['en'].', '.$place->displayName('en'), $called['ar'].'، '.$place->displayName('ar')];
+    }
+
+    /** By its kind. Which tax one is for is told to whoever may see tax registrations. @return array{0: string, 1: string} */
+    private static function registration(LegalEntityRegistration $row, User $reader): array
+    {
+        $kind = RegistrationDisclosure::visibleTo($reader)->shown($row)['kind'];
+        $said = static fn (string $in): string => LegalRegistrationKind::isKnown((string) $kind)
+            ? (string) __('legal_entities.registration_kinds.'.$kind, [], $in) : (string) $kind;
+
+        return $kind === null ? RegistrationDisclosure::called() : [$said('en'), $said('ar')];
     }
 
     /** @param  list<string>  $columns */
