@@ -33,7 +33,7 @@ final readonly class ProductSafety
     public const CORRECTABLE = ['severity', 'jurisdiction_id', 'reported_on', 'occurred_on', 'source', 'batch'];
 
     /** What decides whether a law asks for something, and by when. */
-    private const COUNTED_FROM = ['severity', 'jurisdiction_id', 'reported_on'];
+    public const COUNTED_FROM = ['severity', 'jurisdiction_id', 'reported_on'];
 
     public function __construct(
         private AuditLogger $audit,

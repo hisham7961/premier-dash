@@ -3979,8 +3979,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber(['event', 'recall', 'text'])
                     ->group(function (): void {
                         Route::post('product-adverse-events', [LegalProductSafetyController::class, 'store'])->name('product-adverse-events.store');
-                        Route::patch('product-adverse-events/{event}', [LegalProductSafetyController::class, 'update'])
-                            ->middleware('permission:legal.view_adverse_events')->name('product-adverse-events.update');
+                        Route::prefix('product-adverse-events/{event}')->name('product-adverse-events.')
+                            ->middleware('permission:legal.view_adverse_events')->group(function (): void {
+                                Route::patch('/', [LegalProductSafetyController::class, 'update'])->name('update');
+                                Route::post('corrections', [LegalProductSafetyController::class, 'correct'])->name('corrections.store');
+                                Route::post('tasks', [LegalProductSafetyController::class, 'storeTask'])->name('tasks.store');
+                            });
 
                         Route::post('product-recalls', [LegalProductRecallController::class, 'store'])->name('product-recalls.store');
                         Route::prefix('product-recalls/{recall}')->name('product-recalls.')->group(function (): void {
