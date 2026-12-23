@@ -22,12 +22,14 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show LinkLine, RowTile, RowsCard;
+import 'forms_of_company.dart';
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, inTurn;
 import 'paper_pieces.dart';
 import 'searched_list.dart' show bothOf;
+import 'source_screen.dart';
 
 class JurisdictionScreen extends StatelessWidget {
   const JurisdictionScreen({
@@ -172,7 +174,13 @@ class _Place extends StatelessWidget {
               PanelRow(children: [ProseText(together(strings, untouched))]),
             ],
           ),
-        _InForce(desk: desk, place: idOf(place['id']), day: day, above: above),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _InForce(desk: desk, place: idOf(place['id']), day: day, above: above),
+            FormsOfPlace(desk: desk, place: idOf(place['id']), day: day),
+          ],
+        ),
         if (parts.isNotEmpty)
           Panel(
             title: strings('legal.place.partsOfIt'),
@@ -282,10 +290,34 @@ class _Place extends StatelessWidget {
               ProseText(saidOf(strings, one['kind_name']) ?? '', style: small),
               if (one['website'] case final String site) Text(isolated(site), style: small),
               if (one['notes'] case final String notes) ProseText(notes, style: small),
+              ..._knownFrom(context, strings, one),
             ],
           ),
       ],
     );
+  }
+
+  /// The text an authority is named in. One with no text, or whose text nobody accepted, says so.
+  List<Widget> _knownFrom(BuildContext context, Strings strings, Json one) {
+    final text = mapOf(one['text']);
+    final standing = mapOf(one['standing']);
+    final where = '${one['source_locator'] ?? ''}';
+
+    return [
+      if (nameOf(strings, text) case final name?)
+        LinkText(
+          where.isEmpty
+              ? strings('legal.place.namedIn', {'text': named(name)})
+              : strings('legal.place.namedAt', {'text': named(name), 'where': named(where)}),
+          onTap: () => openPage<void>(
+            context,
+            SourceScreen(desk: desk, id: idOf(text['source_version_id'])),
+          ),
+        ),
+      if (standing['code'] != 'named_in_an_accepted_text')
+        if (saidOf(strings, standing) case final words?)
+          ProseText(words, style: Theme.of(context).textTheme.bodySmall),
+    ];
   }
 }
 

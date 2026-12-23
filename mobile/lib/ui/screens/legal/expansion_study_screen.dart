@@ -319,6 +319,7 @@ class _Comparison extends StatelessWidget {
                       context,
                       ExpansionSubjectScreen(
                         auth: auth,
+                        filters: filters,
                         study: study,
                         subject: '${subject['dimension']}',
                         first: comparison,
@@ -549,7 +550,8 @@ class _InBrief extends StatelessWidget {
       children: [
         if (beside != null) FigureRow(start: named, end: beside) else if (place != null) named,
         if (lengthIn(strings, cell) case final length?) ProseText(length, style: small),
-        if (beside == null) Text(written(wordsOf(strings, cell, 'statement') ?? ''), style: words),
+        if (beside == null && isFound(cell))
+          Text(written(wordsOf(strings, cell, 'statement') ?? ''), style: words),
         if (risksOf(cell) case final risks when risks.isNotEmpty)
           Wrap(
             spacing: 6,
@@ -566,7 +568,13 @@ class _InBrief extends StatelessWidget {
         for (final one in requirementsOf(cell))
           Text(written(wordsOf(strings, one, 'statement') ?? ''), style: small),
         for (final condition in nearOf(strings, cell)) Text(condition, style: small),
-        if (cell['needs_expert_verification'] == true)
+        for (final form in formsIn(cell))
+          ProseText(
+            '${isolated(wordsOf(strings, form, 'name') ?? '')}: ${comesTo(strings, form)}',
+            style: small,
+          ),
+        if (contestedForms(strings, cell) case final words?) ProseText(words, style: small),
+        if (isFound(cell) && cell['needs_expert_verification'] == true)
           Text(strings('legal.expansion.unchecked'), style: small),
       ],
     );

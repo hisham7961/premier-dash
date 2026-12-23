@@ -955,6 +955,17 @@ const Map<String, String> _en = {
   'legal.place.code': 'Code',
   'legal.place.currency': 'Currency',
   'legal.place.find': 'Find a place',
+  'legal.place.form.title': 'Forms of company',
+  'legal.place.form.subtitle': 'What the rules in force ask of each.',
+  'legal.place.form.notSaid': 'Not said',
+  'legal.place.form.noneSays': 'No rule here says anything about: {fields}.',
+  'legal.place.form.onlySome': 'Open only to some. Its rule says to whom.',
+  'legal.place.form.lawOf': 'By the law of {place}',
+  'legal.place.form.cites': '{n} texts',
+  'legal.place.form.citesOne': '1 text',
+  'legal.place.form.suggested': 'The forms the rules in force there describe are suggested.',
+  'legal.place.namedIn': 'Named in {text}',
+  'legal.place.namedAt': 'Named in {text}, {where}',
   'legal.place.howInForce': 'A rule counts as in force only once it was approved, put in force, and the version it belongs to was published.',
   'legal.place.howItWorks': 'What this shows and what it does not',
   'legal.place.howList': 'A place is on the list because somebody added it. That does not mean its law is supported here.',
@@ -3546,6 +3557,10 @@ const Map<String, String> _en = {
   'legal.record.registration.group': 'Files as a group',
   'legal.record.registration.unchecked': '{status}, not checked',
   'legal.record.particulars.title': 'Who the company is',
+  'legal.record.particulars.formAsks': 'What the law asks of this form',
+  'legal.record.particulars.formUnknown':
+      'No rule in force here describes a form by this name. They describe {forms}.',
+  'legal.record.particulars.noForms': 'No rule in force here describes a form of company, so what the law asks of this one is not known.',
   'legal.record.particulars.fillIn': 'Fill in what is missing',
   'legal.record.particulars.change': 'Change what is on record',
   'legal.record.particulars.changeBody': 'A change the company made needs the decision it came of. A mistake needs only what was wrong.',
@@ -8850,6 +8865,7 @@ const Map<String, String> _en = {
   'legal.expansion.rateOn': '{rate} on {base}',
   'legal.expansion.notSettled':
       'Two approved versions of {rules} claim this day, so neither is quoted.',
+  'legal.expansion.byForm': 'By form of company',
   'legal.expansion.turnsOn': 'Turns on: {questions}',
   'legal.expansion.taxesUnsaid':
       'The rules on file say nothing about: {taxes}. That does not mean nothing is charged.',
@@ -10733,6 +10749,20 @@ const Map<String, String> _ar = {
   'legal.place.code': 'الرمز',
   'legal.place.currency': 'العملة',
   'legal.place.find': 'ابحث عن مكان',
+  'legal.place.form.title': 'أشكال الشركات',
+  'legal.place.form.subtitle': 'ما تطلبه القواعد السارية من كل شكل.',
+  'legal.place.form.notSaid': 'لم يُذكر',
+  'legal.place.form.noneSays': 'لا تذكر أي قاعدة هنا شيئًا عن: {fields}.',
+  'legal.place.form.onlySome': 'متاح للبعض فقط، وتبيّن قاعدته لمن.',
+  'legal.place.form.lawOf': 'بقانون {place}',
+  'legal.place.form.cites': '{n} نصًا',
+  'legal.place.form.citesZero': 'لا نصوص',
+  'legal.place.form.citesOne': 'نص واحد',
+  'legal.place.form.citesTwo': 'نصّان',
+  'legal.place.form.citesFew': '{n} نصوص',
+  'legal.place.form.suggested': 'تُقترح الأشكال التي تصفها القواعد السارية هناك.',
+  'legal.place.namedIn': 'مذكورة في {text}',
+  'legal.place.namedAt': 'مذكورة في {text}، {where}',
   'legal.place.howInForce':
       'لا تُعد القاعدة سارية إلا بعد اعتمادها وبدء العمل بها ونشر النسخة التي تنتمي إليها.',
   'legal.place.howItWorks': 'ما تعرضه هذه الصفحة وما لا تعرضه',
@@ -13436,6 +13466,11 @@ const Map<String, String> _ar = {
   'legal.record.registration.group': 'تقدّم إقراراتها ضمن مجموعة',
   'legal.record.registration.unchecked': '{status}، لم يُتحقَّق منه',
   'legal.record.particulars.title': 'هوية الشركة',
+  'legal.record.particulars.formAsks': 'ما يطلبه القانون من هذا الشكل',
+  'legal.record.particulars.formUnknown':
+      'لا تصف أي قاعدة سارية هنا شكلًا بهذا الاسم. وما تصفه هو {forms}.',
+  'legal.record.particulars.noForms':
+      'لا تصف أي قاعدة سارية هنا أشكال الشركات، فلا يُعرف ما يطلبه القانون من هذا الشكل.',
   'legal.record.particulars.fillIn': 'استكمال الناقص',
   'legal.record.particulars.change': 'تعديل المدوَّن',
   'legal.record.particulars.changeBody':
@@ -18936,6 +18971,7 @@ const Map<String, String> _ar = {
   'legal.expansion.rateOn': '{rate} على {base}',
   'legal.expansion.notSettled':
       'نسختان معتمدتان من {rules} تسريان في هذا اليوم، فلا يُستشهد بأيّ منهما.',
+  'legal.expansion.byForm': 'بحسب شكل الشركة',
   'legal.expansion.turnsOn': 'يتوقف على: {questions}',
   'legal.expansion.taxesUnsaid':
       'لا تقول القواعد المسجَّلة شيئاً عن: {taxes}. وهذا لا يعني أنه لا يُفرض شيء.',
