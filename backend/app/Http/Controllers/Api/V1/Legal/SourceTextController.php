@@ -15,6 +15,7 @@ use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Worded;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Models\AiAttachment;
 use App\Models\Jurisdiction;
 use App\Models\LegalEvidenceRequest;
 use App\Models\LegalSource;
@@ -87,6 +88,15 @@ final class SourceTextController extends Controller
                 : (string) $data['text'];
         } catch (AttachmentRefused $refused) {
             throw $refused->asValidation(app()->getLocale());
+        }
+
+        // A published text is taken for what it says. One the malware scan has not cleared says nothing
+        // yet, and a source is not asked to wait for it.
+        if ($given instanceof AiAttachment && ! $given->hasBeenRead()) {
+            $why = $given->isQuarantined() ? AttachmentRefused::quarantined() : AttachmentRefused::scannerSilent();
+            $given->letGo();
+
+            throw $why->asValidation(app()->getLocale());
         }
 
         [$text, $problems, $change] = $this->registry->recordText($source, $given, $request->user());

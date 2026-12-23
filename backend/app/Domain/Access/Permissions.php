@@ -287,6 +287,14 @@ final class Permissions
      */
     public const ADMIN_RECOVER_ACCOUNTS = 'admin.recover_accounts';
 
+    /**
+     * Deciding what becomes of a file the malware scan found something in.
+     *
+     * In no role as shipped. It opens no such file, and it says nothing about any other: whoever holds
+     * it can keep one shut or destroy it, and destroying is for good.
+     */
+    public const ADMIN_DECIDE_FILES = 'admin.decide_files';
+
     /** Ask the AI questions. Separate from configuring it, which is an owner's decision. */
     public const AI_USE = 'ai.use';
 
@@ -825,6 +833,7 @@ final class Permissions
             self::ADMIN_TRIAGE_ERRORS => ['admin', 'Triage errors', 'فرز الأعطال', true, 'Acknowledge, resolve or set aside a fault.', 'الإقرار بعطل أو حلّه أو تنحيته.'],
             self::ADMIN_MANAGE_INTEGRATIONS => ['admin', 'Manage outside services', 'إدارة الخدمات الخارجية', true, 'Connect monitoring and sign-in providers, and decide what may be sent to them.', 'ربط خدمات المراقبة وتسجيل الدخول، وتحديد ما يجوز إرساله إليها.'],
             self::ADMIN_RECOVER_ACCOUNTS => ['admin', 'Recover accounts', 'استعادة الحسابات', true, 'Let a colleague back in who lost their phone and their recovery codes, after checking who they are, and agree to a recovery somebody else opened.', 'إعادة زميل فقد هاتفه ورموز الاسترداد إلى حسابه بعد التحقق من هويته، والموافقة على استعادة فتحها غيره.'],
+            self::ADMIN_DECIDE_FILES => ['admin', 'Decide about files set aside', 'البتّ في الملفات المعزولة', true, 'See the files a malware scan found something in and keep each one shut or destroy it. It opens none of them.', 'الاطلاع على الملفات التي عثر فيها فحص البرمجيات الخبيثة على شيء، وإبقاء كل منها معزولاً أو إتلافه. ولا تفتح هذه الصلاحية أياً منها.'],
 
             self::AI_USE => ['ai', 'Ask the AI', 'سؤال الذكاء الاصطناعي', false, 'Ask business questions in the AI assistant.', 'طرح أسئلة عن العمل على المساعد الذكي.'],
             self::AI_USE_ATTACHMENTS => ['ai', 'Use AI attachments', 'استخدام مرفقات الذكاء الاصطناعي', false, 'Attach a file to a question and have the assistant read it, and open a file already attached. The route by which a document the platform never mirrored from Odoo is read by a model.', 'إرفاق ملف بالسؤال ليقرأه المساعد، وفتح ملف مرفَق من قبل. وهو السبيل الذي يقرأ به النموذج مستنداً لم يُنسَخ إلى هذه المنصة من أودو.'],

@@ -194,6 +194,7 @@ They grow. The first two are the ones to watch in a backup.
 | In what time | 120 seconds | `premier.ai.breaker.window_seconds`, `AI_BREAKER_WINDOW_SECONDS` | Older failures no longer count |
 | How long it is left alone | 60 seconds | `premier.ai.breaker.cooldown_seconds`, `AI_BREAKER_COOLDOWN_SECONDS` | One question is let through as a trial |
 | Size of an attached file | 10 MB | `premier.ai.attachments.max_bytes`, `AI_ATTACHMENT_MAX_BYTES` | Refused with a sentence. The same number holds for a legal document |
+| Waiting for the malware scan of an upload, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is held and opens for nobody. The scanner is asked again within five minutes, with more time |
 | Files in one conversation | 20 | `premier.ai.attachments.max_per_conversation`, `AI_ATTACHMENT_MAX_PER_CONVERSATION` | Refused with a sentence |
 | Files with one question | 4 | `premier.ai.attachments.max_per_question`, `AI_ATTACHMENT_MAX_PER_QUESTION` | Refused with a sentence |
 | Text kept of one file | 200,000 characters | `premier.ai.attachments.max_text_characters`, `AI_ATTACHMENT_MAX_TEXT_CHARACTERS` | The rest is not read, and the file is marked as read in part |
@@ -202,6 +203,8 @@ They grow. The first two are the ones to watch in a backup.
 | Columns read of a table | 64 | `premier.ai.attachments.max_columns`, `AI_ATTACHMENT_MAX_COLUMNS` | Marked as read in part |
 | Pages of a PDF that are told apart | 200 | `premier.ai.attachments.max_pages`, `AI_ATTACHMENT_MAX_PAGES` | The text of a longer one is read all the same, and no page is named for a passage of it |
 | One part of a PDF once it is unpacked | 32 MB | `premier.ai.attachments.max_inflated_stream_bytes`, `AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES` | That part is not read |
+| Waiting for the malware scanner while somebody uploads a file, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is kept and opens for nobody until the scanner has looked at it, which is tried again every five minutes |
+| The time the scanner is given then | 150 seconds | `ClamAvScanner::PATIENCE` | The same |
 | Length of a recording | 120 seconds | `premier.ai.voice.max_seconds`, `AI_VOICE_MAX_SECONDS` | Refused with a sentence |
 | Size of a recording | 25 MB | `premier.ai.voice.max_bytes`, `AI_VOICE_MAX_BYTES` | Refused with a sentence. The web server stops earlier, see section 10 |
 
@@ -218,6 +221,7 @@ question that does not fit is refused.
 | Products at or below their stock threshold that are looked at for it | 20,000 | `DemandOfProducts::MOST` | None is counted as running low, and the page says so |
 | Letters on one page | 100 | `CorrespondenceSearch::MAX_PER_PAGE` | Refused with 422 |
 | Duties in one compliance report on the screen | 200 | `StatusReport::LIMIT` | The number of all of them stands above. The file has every one |
+| How far back duties of periods already over are looked for | 24 months | `premier.legal.look_back_months`, `LEGAL_LOOK_BACK_MONTHS` | What fell due before that is on no list, and the page says from which day it was looked. A look back that somebody asks for goes further |
 | Entries of the calendar, in each of its three lists | 500 | `CalendarView::LIMIT` | The numbers above count all of them |
 | Longest period of the calendar | 366 days | `LegalCalendarController::LONGEST_DAYS` | Refused with 422 |
 | Pieces of work in the inbox | 500 | `Inbox::LIMIT` | The 500 with the nearest dates are listed; the numbers above count all |
@@ -225,6 +229,8 @@ question that does not fit is refused.
 | Entities compared side by side | 10 | `LegalGroupComparisonController::MOST_AT_ONCE` | The next page has the rest |
 | Plans compared side by side for what they would bring in law | 5 | `ScenariosSideBySide::LIMIT` | Refused with 422 |
 | Different kinds of sale in one tax period | 2,000 | `RateDecision::MAX_SIGNATURES` | No tax is worked out for the period, and the reason is given |
+| Longest period of three tax pages: tax withheld, tax beside the books, tax in other countries | 1,096 days | `LegalWithholdingController::LONGEST`, `LegalTaxReconciliationController::LONGEST`, `LegalTaxesAbroadController::LONGEST` | Refused with 422 |
+| Documents put to the rules to find the country they belong to, in one answer about one registration | 5,000 | `PlacedDocuments::MOST_ASKED` | No rule is asked, those documents stay without a country, and the answer names the reason |
 | Periods in one comparison of past filings | 480 | `HistoricalAudit::MAX_PERIODS` | Refused with a sentence that names the number asked for |
 | Periods worked out in one pass of it | 12 | `HistoricalAudit::BUDGET` | The next pass goes on |
 | How deep a condition of a rule may be nested | 12 | `RuleExpression::MAX_DEPTH` | The rule cannot be saved |
@@ -238,6 +244,8 @@ question that does not fit is refused.
 | Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
+| Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |
+| Readings of official texts the legal officer begins in one run | 2 | `LawCoverage::BEGUN_AT_ONCE` | The rest is left for its next run, which says how many |
 | Rows in one file of records | 500 | `RecordsFile::MOST_ROWS` | The whole file is refused and nothing is written |
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |

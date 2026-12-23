@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Money\Money;
 use App\Models\Concerns\CompanyScoped;
 use App\Models\Concerns\FoundByGrant;
+use App\Models\Concerns\KeptOverOneBook;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +32,7 @@ class LegalTaxLiabilityEvent extends Model
 {
     use CompanyScoped;
     use FoundByGrant;
+    use KeptOverOneBook;
     use LegalEntityScoped;
 
     /** The authority set the tax of the period at this amount, in place of what was filed or worked out. */

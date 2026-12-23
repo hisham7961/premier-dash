@@ -7,12 +7,15 @@ library;
 import '../core/api_client.dart';
 import '../models/json.dart';
 import '../models/papers.dart';
+import 'every_company.dart';
 
 class RisksRepository {
   const RisksRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
+
+  /// Null for every company the reader may open, over which only the register is read.
+  final int? entityId;
 
   String get _entity => '/legal/entities/$entityId';
   String get _risks => '$_entity/risks';
@@ -21,7 +24,7 @@ class RisksRepository {
   Future<List<Json>> _rows(Future<Json> answer) async => rowsOf((await answer)['data']);
 
   /// The register narrowed by [filters], with the critical breaches no filter removes.
-  Future<Json> list(Map<String, String> filters) => _api.get(_risks, query: filters);
+  Future<Json> list(Map<String, String> filters) => listOver(_api, entityId, 'risks', filters);
 
   Future<Json> risk(int id) => _data(_api.get('$_risks/$id'));
   Future<List<Json>> history(int id) => _rows(_api.get('$_risks/$id/history'));
@@ -96,7 +99,9 @@ class CasesRepository {
   const CasesRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
+
+  /// Null for every company the reader may open, over which only the list is read.
+  final int? entityId;
 
   String get _entity => '/legal/entities/$entityId';
   String get _cases => '$_entity/cases';
@@ -104,7 +109,7 @@ class CasesRepository {
   Future<Json> _data(Future<Json> answer) async => mapOf((await answer)['data']);
   Future<List<Json>> _rows(Future<Json> answer) async => rowsOf((await answer)['data']);
 
-  Future<Json> list(Map<String, String> filters) => _api.get(_cases, query: filters);
+  Future<Json> list(Map<String, String> filters) => listOver(_api, entityId, 'cases', filters);
 
   /// The case with what is said about all of it: `data` and `meta`.
   Future<Json> read(int id) => _api.get('$_cases/$id');

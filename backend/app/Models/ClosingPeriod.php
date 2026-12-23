@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\KeptOverOneBook;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,6 +43,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ClosingPeriod extends Model
 {
     use CompanyScoped;
+    use KeptOverOneBook;
 
     protected $table = 'legal_closing_periods';
 
@@ -68,6 +70,22 @@ class ClosingPeriod extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /**
+     * Whose own books they are, where no company on Odoo keeps them.
+     *
+     * @return BelongsTo<LegalEntity, $this>
+     */
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
+    /** Whose close it is, by name. */
+    public function books(string $locale = 'en'): ?string
+    {
+        return $this->company?->displayName() ?? $this->legalEntity?->displayName($locale);
     }
 
     public function opener(): BelongsTo

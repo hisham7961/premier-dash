@@ -21,9 +21,9 @@ use Tests\Support\LinksALegalEntity;
 use Tests\TestCase;
 
 /**
- * Each permission of the legal centre, of tax, of a group of companies and of recovering an account
- * opens what it says, opens nothing without what it rests on, and is asked for at every address that
- * names it.
+ * Each permission of the legal centre, of tax, of a group of companies, of recovering an account and of
+ * files a malware scan set aside opens what it says, opens nothing without what it rests on, and is
+ * asked for at every address that names it.
  *
  * The addresses come from the router and the permissions from the catalogue, so an address or a
  * permission added tomorrow is tried here tomorrow.
@@ -34,7 +34,7 @@ final class PermissionOpensWhatItSaysTest extends TestCase
     use LinksALegalEntity;
     use RefreshDatabase;
 
-    private const PARTS = ['legal/', 'tax/', 'finance/consolidation/', 'admin/recoveries'];
+    private const PARTS = ['legal/', 'tax/', 'finance/consolidation/', 'admin/recoveries', 'admin/files'];
 
     /**
      * An address for each permission that needs no more than a company to be asked. One that reads is
@@ -60,6 +60,7 @@ final class PermissionOpensWhatItSaysTest extends TestCase
         P::FINANCE_VIEW_CONSOLIDATION => ['GET', 'finance/consolidation/groups'],
         P::FINANCE_PREPARE_CONSOLIDATION => ['POST', 'finance/consolidation/groups'],
         P::ADMIN_RECOVER_ACCOUNTS => ['GET', 'admin/recoveries'],
+        P::ADMIN_DECIDE_FILES => ['GET', 'admin/files'],
     ];
 
     private Company $company;
@@ -121,7 +122,7 @@ final class PermissionOpensWhatItSaysTest extends TestCase
     #[Test]
     public function whoever_holds_a_permission_and_what_it_rests_on_is_let_through_and_nobody_with_half_of_it(): void
     {
-        $permissions = array_values(array_filter(P::all(), static fn (string $key): bool => preg_match('/^legal\.|^tax\.|^finance\.\w+_consolidation$|^admin\.recover_accounts$/', $key) === 1));
+        $permissions = array_values(array_filter(P::all(), static fn (string $key): bool => preg_match('/^legal\.|^tax\.|^finance\.\w+_consolidation$|^admin\.recover_accounts$|^admin\.decide_files$/', $key) === 1));
         self::assertGreaterThan(25, count($permissions));
 
         foreach ($permissions as $permission) {

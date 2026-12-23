@@ -101,6 +101,7 @@ const groups = computed(() => [
         items: [
             { to: '/admin/users', label: t('nav.adminUsers'), icon: 'users', permission: 'admin.manage_users' },
             { to: '/admin/recoveries', label: t('nav.adminRecoveries'), icon: 'recover', permission: 'admin.recover_accounts' },
+            { to: '/admin/files', label: t('nav.adminFiles'), icon: 'setAside', permission: 'admin.decide_files' },
             { to: '/admin/permissions', label: t('nav.adminPermissions'), icon: 'permissions', permission: 'admin.manage_users' },
             { to: '/admin/roles', label: t('nav.adminRoles'), icon: 'roles', permission: 'admin.manage_roles' },
             { to: '/admin/companies', label: t('nav.adminCompanies'), icon: 'companies', permission: 'admin.manage_companies' },

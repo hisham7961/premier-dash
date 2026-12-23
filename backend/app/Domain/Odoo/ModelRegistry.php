@@ -226,6 +226,9 @@ final class ModelRegistry
                     // `product_uom_id`; both are probed and the mapper reads whichever came
                     // back, so one mirror serves both versions.
                     'product_uom_id', 'product_uom',
+                    // Whether this line is a down payment and not goods. It belongs to the sales app, and
+                    // an instance without it is not asked: the lines then say that nobody answered.
+                    'is_downpayment',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
@@ -328,10 +331,11 @@ final class ModelRegistry
                     // Whether Odoo calls this line a down payment. A deposit is an ordinary
                     // `display_type = 'product'` line at quantity 1 against a deposit service
                     // product, so nothing else on the line tells it from a carton — and the
-                    // quantity measures have to tell them apart. Optional, so an instance that
-                    // does not carry the field is simply not asked for it and the column stays
-                    // null; the Data Quality Center reports those rows as unverified rather
-                    // than counting them as goods on the owner's word.
+                    // quantity measures have to tell them apart. Optional: Odoo has it on an
+                    // invoice line from release 16 on, where the sales app is installed. An
+                    // instance without it is not asked, the column stays null, the Data Quality
+                    // Center reports those rows as unverified, and every quantity that counts
+                    // them says that it is an estimate.
                     'is_downpayment',
                 ],
                 'order' => 'write_date asc, id asc',

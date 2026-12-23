@@ -1,4 +1,5 @@
-/// The case file of one legal entity: which matter has to be answered first, and every one there is.
+/// The case file of one legal entity, or of every one the reader may open: which matter has to be
+/// answered first, and every one there is.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'case_acts.dart';
 import 'case_screen.dart';
+import 'each_company.dart';
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -45,7 +47,8 @@ class _CasesScreenState extends State<CasesScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
-      follows: const {ViewPart.place},
+      several: true,
+      follows: const {ViewPart.place, ViewPart.form},
       floatingAction: widget.auth.user?.can('legal.manage_obligations') ?? false
           ? FloatingActionButton.extended(
               onPressed: () => _file.currentState?.open(),
@@ -54,7 +57,7 @@ class _CasesScreenState extends State<CasesScreen> {
             )
           : null,
       regions: (context, subject) {
-        final desk = Desk(auth: widget.auth, filters: widget.filters, entity: subject.entity);
+        final desk = deskOf(subject, widget.auth, widget.filters);
 
         return [
           AsyncSection<Json>(
@@ -95,10 +98,19 @@ class _FileState extends State<_File> with Acts {
   final _list = GlobalKey();
   Map<String, String> _filters = const {};
 
-  Future<void> _read(Object? id) async {
-    await openPage<void>(context, CaseScreen(desk: widget.desk, id: idOf(id)));
+  Future<void> _read(Json one) async {
+    await widget.desk.openUnder(
+      context,
+      one,
+      (desk) => CaseScreen(desk: desk, id: idOf(one['id'])),
+      title: Strings.of(context)('legal.case.title'),
+    );
     if (mounted) await SectionedPage.refresh(context);
   }
+
+  Future<Json> _ask(int page) =>
+      casesOf(widget.desk)
+          .list({...widget.view, ..._asked(_filters), if (page > 1) 'page': '$page'});
 
   Future<void> open() async {
     Object? made;
@@ -111,7 +123,7 @@ class _FileState extends State<_File> with Acts {
     });
     if (!mounted) return;
     if (!asked) return sayDone(context, refusals.first);
-    if (made case {'id': final Object id}) await _read(id);
+    if (made case {'id': final Object id}) await _read({'id': id});
   }
 
   void _narrow(Map<String, String> filters) => setState(
@@ -199,33 +211,52 @@ class _FileState extends State<_File> with Acts {
       spacing: 14,
       children: [
         _lead(context, strings),
-        FigureStrip(
-          figures: [
-            Figure(strings('legal.case.openCases'), counted(meta['open']), kind: MetricKind.count),
-            Figure(
-              strings('legal.case.late'),
-              late,
-              kind: MetricKind.count,
-              tone: danger,
-              onTap: late.decimal?.isZero ?? true
-                  ? null
-                  : () {
-                      _narrow(const {'passed': '1'});
-                      bringIntoView(_list);
-                    },
-            ),
-            Figure(
-              strings('legal.case.withoutDeadline'),
-              counted(meta['no_deadline']),
-              kind: MetricKind.count,
-            ),
-            Figure(
-              strings('legal.case.proposals'),
-              counted(meta['proposals']),
-              kind: MetricKind.count,
-            ),
-          ],
-        ),
+        if (widget.desk.every)
+          EachCompany(
+            meta,
+            desk: widget.desk,
+            figures: [
+              for (final (name, count, tone) in const [
+                ('openCases', 'open', null),
+                ('late', 'overdue', Urgency.danger),
+                ('withoutDeadline', 'no_deadline', null),
+                ('proposals', 'proposals', null),
+              ])
+                (label: strings('legal.case.$name'), count: (counts) => counts[count], tone: tone),
+            ],
+          )
+        else
+          FigureStrip(
+            figures: [
+              Figure(
+                strings('legal.case.openCases'),
+                counted(meta['open']),
+                kind: MetricKind.count,
+              ),
+              Figure(
+                strings('legal.case.late'),
+                late,
+                kind: MetricKind.count,
+                tone: danger,
+                onTap: late.decimal?.isZero ?? true
+                    ? null
+                    : () {
+                        _narrow(const {'passed': '1'});
+                        bringIntoView(_list);
+                      },
+              ),
+              Figure(
+                strings('legal.case.withoutDeadline'),
+                counted(meta['no_deadline']),
+                kind: MetricKind.count,
+              ),
+              Figure(
+                strings('legal.case.proposals'),
+                counted(meta['proposals']),
+                kind: MetricKind.count,
+              ),
+            ],
+          ),
         FoundList(
           key: _list,
           title: strings('legal.case.list'),
@@ -243,12 +274,12 @@ class _FileState extends State<_File> with Acts {
                 ),
               ),
               if (_filters.isEmpty)
-                _Rows(widget.first, narrowed: widget.view.isNotEmpty, onOpen: _read)
+                _rows(widget.first, narrowed: widget.view.isNotEmpty)
               else
                 AsyncSection<Json>(
                   key: ValueKey('$_filters'),
-                  load: () => casesOf(widget.desk).list({...widget.view, ..._asked(_filters)}),
-                  builder: (context, read) => _Rows(read, narrowed: true, onOpen: _read),
+                  load: () => _ask(1),
+                  builder: (context, read) => _rows(read, narrowed: true),
                 ),
             ],
           ),
@@ -256,6 +287,9 @@ class _FileState extends State<_File> with Acts {
       ],
     );
   }
+
+  Widget _rows(Json answer, {required bool narrowed}) =>
+      _Rows(answer, desk: widget.desk, narrowed: narrowed, page: _ask, onOpen: _read);
 
   /// What has to be answered first, whatever is chosen below.
   Widget _lead(BuildContext context, Strings strings) {
@@ -266,13 +300,12 @@ class _FileState extends State<_File> with Acts {
         .firstOrNull;
 
     if (first == null) {
+      final meta = mapOf(widget.first['meta']);
+      final open = widget.desk.every ? anyHas(meta, 'open') : meta['open'] != 0;
+
       return LeadFigure(
         label: strings('legal.case.nextDeadline'),
-        statement: strings(
-          mapOf(widget.first['meta'])['open'] == 0
-              ? 'legal.case.nothingOpen'
-              : 'legal.case.noDeadlines',
-        ),
+        statement: strings(open ? 'legal.case.noDeadlines' : 'legal.case.nothingOpen'),
         answer: [ProseText(strings('legal.case.nothingOpenNote'), style: small)],
       );
     }
@@ -285,7 +318,8 @@ class _FileState extends State<_File> with Acts {
       answer: [
         Text('${caseKind(strings, first)}: ${strings('legal.risk.caseStage.${first['stage']}')}'),
         Text(heardBy(strings, first), style: small),
-        LinkText(caseName(strings, first), onTap: () => _read(first['id'])),
+        if (widget.desk.whose(strings, first) case final whose?) WhoseLine(whose),
+        LinkText(caseName(strings, first), onTap: () => _read(first)),
       ],
     );
   }
@@ -293,11 +327,21 @@ class _FileState extends State<_File> with Acts {
 
 /// The cases a question found, by the day each has to be answered.
 class _Rows extends StatelessWidget {
-  const _Rows(this.answer, {required this.narrowed, required this.onOpen});
+  const _Rows(
+    this.answer, {
+    required this.desk,
+    required this.narrowed,
+    required this.page,
+    required this.onOpen,
+  });
 
   final Json answer;
+  final Desk desk;
   final bool narrowed;
-  final ValueChanged<Object?> onOpen;
+
+  /// A further page of them, where they are of several companies. One company's come all at once.
+  final Future<Json> Function(int page) page;
+  final ValueChanged<Json> onOpen;
 
   /// When it has to be answered, or how long ago it was over.
   Said? _next(BuildContext context, Strings strings, Json one) {
@@ -327,9 +371,8 @@ class _Rows extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
-    final rows = rowsOf(answer['data']);
 
-    if (rows.isEmpty) {
+    if (rowsOf(answer['data']).isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
         child: StateBlock(
@@ -347,15 +390,17 @@ class _Rows extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Text(strings('legal.risk.partiesWithheld'), style: small),
           ),
-        for (final one in rows) ...[
-          const Divider(),
-          PanelRow(
-            onTap: () => onOpen(one['id']),
+        PagedRows(
+          first: answer,
+          page: page,
+          row: (one) => PanelRow(
+            onTap: () => onOpen(one),
             children: [
               Text(
                 caseName(strings, one),
                 style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
+              if (desk.whose(strings, one) case final whose?) WhoseLine(whose),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -391,7 +436,7 @@ class _Rows extends StatelessWidget {
               ),
             ],
           ),
-        ],
+        ),
       ],
     );
   }

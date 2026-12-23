@@ -97,7 +97,10 @@ class ScenarioPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final small = Theme.of(context).textTheme.bodySmall;
     final rows = [...table.rows, ?table.total];
-    final notes = [...whyMissing(reading, rows, said: said), ...table.notes.nonNulls];
+    final notes = [
+      ...whyMissing(reading, rows, said: {?said, ...table.said}),
+      ...table.notes.nonNulls,
+    ];
 
     return Panel(
       title: table.title,
@@ -229,11 +232,12 @@ class NoRuleSays extends StatelessWidget {
 
 // ─── What it would cost, and when ───
 
-/// What it would take out of the bank and when, with each cost's own parts and where it was read.
+/// What it would take out of the bank and when, with each cost's own parts, who stated it and where
+/// it was read.
 ///
 /// A charge the page has worked out above comes back here only with its day. Without one, a
-/// sentence says why there is none. A cost nobody has looked up is named and not drawn: a row of
-/// "not available" beside real amounts reads as a small one.
+/// sentence says why there is none. A cost nobody has stated or looked up is named and not drawn: a
+/// row of "not available" beside real amounts reads as a small one.
 class CostsAndDates extends StatelessWidget {
   const CostsAndDates(this.reading, {super.key, this.onCashFlow});
 
@@ -242,7 +246,11 @@ class CostsAndDates extends StatelessWidget {
   /// Opens the payments that have a day beside the company's own.
   final VoidCallback? onCashFlow;
 
-  static bool _isResearched(Json one) => '${one['key']}'.startsWith('cost:');
+  static bool _isACost(Json one) => '${one['key']}'.startsWith('cost:');
+
+  /// What only the author can say, because nobody looks up what it costs.
+  static bool _isAskedOfTheAuthor(Json one) =>
+      const {'cost:licence_fee', 'cost:licence_renewal', 'cost:entry_cost'}.contains(one['key']);
 
   static Metric _amountOf(Json one) => Metric.from(one['amount']);
 
@@ -250,21 +258,24 @@ class CostsAndDates extends StatelessWidget {
   Widget build(BuildContext context) {
     final Reading(:strings, :formats) = reading;
     final payments = reading.rows('outflows');
-    List<String> lacking(String reason) => [
+    List<String> lacking(String reason, {bool? ofTheAuthor}) => {
       for (final one in payments)
-        if (_amountOf(one).reason == reason) ?reading.words(one, 'label'),
-    ];
+        if (_amountOf(one).reason == reason &&
+            (ofTheAuthor == null || _isAskedOfTheAuthor(one) == ofTheAuthor))
+          ?reading.words(one, 'label'),
+    }.toList();
     final known = [
       for (final one in payments)
         if (!const ['not_yet_measured', 'not_permitted'].contains(_amountOf(one).reason)) one,
     ];
     final drawn = [
       for (final one in known)
-        if (one['on'] != null || _isResearched(one)) one,
+        if (one['on'] != null || _isACost(one)) one,
     ];
     final whereIs = reading.whereOf(drawn);
     final dated = drawn.any((one) => one['on'] != null);
-    final unread = lacking('not_yet_measured');
+    final unread = lacking('not_yet_measured', ofTheAuthor: false);
+    final unsaid = lacking('not_yet_measured', ofTheAuthor: true);
     final notes = [
       ...sayOnce(strings, [
         for (final one in known)
@@ -272,6 +283,7 @@ class CostsAndDates extends StatelessWidget {
             (reading.words(one, 'label') ?? '', reading.words(one, 'why_undated')),
       ]),
       if (unread.isNotEmpty) strings('legal.scenario.costsUnread', {'costs': formats.list(unread)}),
+      if (unsaid.isNotEmpty) strings('legal.scenario.costsUnsaid', {'costs': formats.list(unsaid)}),
       if (lacking('not_permitted').isNotEmpty) strings('legal.expansion.costsWithheld'),
     ];
 
@@ -290,21 +302,20 @@ class CostsAndDates extends StatelessWidget {
                 else if (dated)
                   strings('legal.scenario.noDate'),
               ]),
-              ..._readIn(strings, one),
+              ..._statedIn(strings, one),
             ],
           ),
       ], notes: notes),
-      more: onCashFlow != null && drawn.any((one) => one['on'] != null && _isKnown(_amountOf(one)))
+      more: onCashFlow != null && drawn.any((one) => one['on'] != null && isKnown(_amountOf(one)))
           ? LinkText(strings('legal.scenario.onCashFlow'), onTap: onCashFlow!)
           : null,
     );
   }
 
-  static bool _isKnown(Metric amount) => amount.isAvailable || amount.isRange;
-
-  /// The parts of a cost somebody looked up, and where they read it.
-  List<String> _readIn(Strings strings, Json one) {
-    if (!_isResearched(one)) return const [];
+  /// Who stated a cost: the author, an approved rule, or somebody who looked it up, with its parts and
+  /// where they read it. What was looked up stands beside an amount the author put in its place.
+  List<String> _statedIn(Strings strings, Json one) {
+    if (!_isACost(one)) return const [];
 
     final item = rowsOf(mapOf(reading.answer['costs'])['items'])
         .where(
@@ -314,14 +325,28 @@ class CostsAndDates extends StatelessWidget {
         )
         .firstOrNull;
 
-    return item == null
-        ? const []
-        : [
-            for (final part in rowsOf(item['components']))
-              '${named(reading.words(part, 'label'))}: ${amountIn(strings, part['native_figure'])}',
-            if (item['as_of'] != null) readOn(strings, item),
-            if (item['needs_expert_verification'] == true) strings('legal.expansion.unchecked'),
-          ];
+    return switch (item) {
+      null => const [],
+      {'stated_by': 'rule'} => [
+        strings('legal.scenario.costOf.rule', {
+          'rule': named(reading.titleOf(mapOf(item['rule']))),
+        }),
+      ],
+      {'stated_by': 'author'} => [
+        strings('legal.scenario.costOf.author'),
+        if (item['found'] case final found?)
+          strings('legal.scenario.costOf.found', {
+            'amount': amountIn(strings, found),
+            'date': dayOf(strings, item['found_as_of']),
+          }),
+      ],
+      _ => [
+        for (final part in rowsOf(item['components']))
+          '${named(reading.words(part, 'label'))}: ${amountIn(strings, part['native_figure'])}',
+        if (item['as_of'] != null) readOn(strings, item),
+        if (item['needs_expert_verification'] == true) strings('legal.expansion.unchecked'),
+      ],
+    };
   }
 }
 
@@ -443,7 +468,7 @@ class IfDifferent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final beneath = [
-      for (final table in tables) ...whyMissing(reading, table.rows, said: said),
+      for (final table in tables) ...whyMissing(reading, table.rows, said: {?said}),
       ...notes,
     ];
 

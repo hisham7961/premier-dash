@@ -110,7 +110,7 @@ Schedule::command('odoo:key-reminders')
 // once each morning — evaluating them every ten minutes would do the same expensive work 144
 // times to produce one notification that the dedupe key would discard 143 times. The brief is
 // the most expensive of the three by far: it runs every insight detector once per reader.
-Schedule::command('notifications:evaluate --type=sync_failing --type=security_event '
+Schedule::command('notifications:evaluate --type=sync_failing --type=security_event --type=malware_scan '
     .'--type=large_order --type=large_payment --type=overdue_invoice '
     .'--type=low_stock --type=expiring_stock --type=legal_work_health')
     ->everyTenMinutes()
@@ -159,8 +159,9 @@ Schedule::command('premier:escalate-guardrail-holds')
 
 // Somebody is waiting for the answer, so this one does not wait for the morning. The legal officer runs
 // at an hour each entity chose, on its own clock, so what a run left is told here too. And whoever is
-// given something to do hears of it within the hour.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given')
+// given something to do hears of it within the hour. Serious harm and a recall are told when they are
+// recorded; one whose notice did not get through then is told here.
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')
@@ -248,6 +249,16 @@ Schedule::command('premier:check-audit-trail')
     ->withoutOverlapping(60)
     ->onOneServer()
     ->description('Read the whole audit log and say whether anything in it was changed or removed');
+
+// Files that came in while the malware scanner did not answer, and those from before it was connected.
+// Nobody can open one of them until this has been round. Where no scanner is connected it says so and ends.
+Schedule::command('premier:scan-files')
+    ->everyFiveMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('scan-files')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Have the malware scanner look at every kept file it has not looked at');
 
 Schedule::command('premier:prune-exports')
     ->dailyAt('02:30')

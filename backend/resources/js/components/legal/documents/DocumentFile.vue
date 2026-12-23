@@ -11,7 +11,7 @@ import UiButton from '../../UiButton.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolate } from '../../figureText.js';
 import { sizeOf } from '../../../lib/documentUpload.js';
-import { titleOf } from '../../../lib/legalWords.js';
+import { isShut, titleOf } from '../../../lib/legalWords.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -22,6 +22,8 @@ const { t, locale } = useI18n();
 const { busy, refusals, act, mayFile } = useDocumentActs(props, emit);
 
 const reading = computed(() => props.document.readings[0] ?? null);
+/** What the malware scan said. A file it holds is what the note at the top of the page is about. */
+const scanned = computed(() => (isShut(props.document) ? null : props.document.file.scan?.sentence ?? null));
 const facts = computed(() => {
     const paper = props.document;
     const { unit, n } = sizeOf(paper.bytes ?? 0);
@@ -51,7 +53,7 @@ const facts = computed(() => {
     <template v-else>
       <p v-if="document.file.readable" class="line">{{ document.file.sentence }}</p>
       <p v-if="document.file.readable && document.values.length === 0" class="line">{{ t('legal.document.values.none') }}</p>
-      <p v-if="document.file.scan && document.scan_state !== 'quarantined'" class="line">{{ document.file.scan.sentence }}</p>
+      <p v-if="scanned" class="line">{{ scanned }}</p>
       <p v-if="reading?.truncated" class="line">{{ t('legal.document.about.cut') }}</p>
       <FactList :facts="facts" />
       <div v-if="document.same_file_as.length > 0" class="same">
@@ -62,7 +64,7 @@ const facts = computed(() => {
           :to="{ name: 'legal.document', params: { document: other.id }, query: { entity: document.legal_entity_id } }"
         ><bdi>{{ titleOf(other, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
       </div>
-      <UiButton v-if="mayFile && document.bytes_available && document.scan_state !== 'quarantined'" class="again" size="sm" variant="ghost" :loading="busy" @click="act('readings')">{{ t('legal.document.about.again') }}</UiButton>
+      <UiButton v-if="mayFile && document.bytes_available && !isShut(document) && document.file.state !== 'waiting'" class="again" size="sm" variant="ghost" :loading="busy" @click="act('readings')">{{ t('legal.document.about.again') }}</UiButton>
       <RefusalNote :reasons="refusals" />
     </template>
   </PageSection>

@@ -6,6 +6,16 @@
  */
 
 import { api } from './client.js';
+import { EVERY } from '../lib/everyCompany.js';
+
+/*
+ * One list of the legal center: of one legal entity at its own address, or of every one the reader
+ * may open at the address that names each of them. Several together cost a permission of their own,
+ * which the server asks for whatever the page believes. `path` is the same word at both.
+ */
+const listOf = (entity, path, params, signal) => (entity === EVERY
+    ? api.get(`/legal/${path}`, { params: { ...params, companies: EVERY, entities: EVERY }, signal })
+    : api.get(`/legal/entities/${entity}/${path}`, { params, signal }));
 
 export const auth = {
     login: (payload) => api.post('/auth/login', payload),
@@ -322,6 +332,12 @@ export const recoveries = {
     terms: (body) => api.put('/admin/recoveries/terms', body),
 };
 
+/* The files a malware scan found something in: kept shut or destroyed, and never handed over. */
+export const filesAside = {
+    list: (params, signal) => api.get('/admin/files', { params, signal }),
+    decide: (id, body) => api.post(`/admin/files/${id}/decision`, body),
+};
+
 export const admin = {
     users: (params) => api.get('/admin/users', { params }),
     createUser: (payload) => api.post('/admin/users', payload),
@@ -588,7 +604,7 @@ export const legal = {
      * `downloadDocument` only, because a stored file has no address of its own.
      */
     documentVocabulary: (signal) => api.get('/legal/document-vocabulary', { signal }),
-    documents: (entity, params, signal) => api.get(`/legal/entities/${entity}/documents`, { params, signal }),
+    documents: (entity, params, signal) => listOf(entity, 'documents', params, signal),
     document: (entity, id, signal) => api.get(`/legal/entities/${entity}/documents/${id}`, { signal }),
     addDocument: (entity, form) => api.post(`/legal/entities/${entity}/documents`, form),
     editDocument: (entity, id, payload) => api.patch(`/legal/entities/${entity}/documents/${id}`, payload),
@@ -603,7 +619,7 @@ export const legal = {
      * `actOnLetter` is every other act on one letter, each at its own address beneath it.
      */
     letterVocabulary: (signal) => api.get('/legal/correspondence-vocabulary', { signal }),
-    letters: (entity, params, signal) => api.get(`/legal/entities/${entity}/correspondence`, { params, signal }),
+    letters: (entity, params, signal) => listOf(entity, 'correspondence', params, signal),
     letter: (entity, id, signal) => api.get(`/legal/entities/${entity}/correspondence/${id}`, { signal }),
     openLetter: (entity, payload) => api.post(`/legal/entities/${entity}/correspondence`, payload),
     editLetter: (entity, id, payload) => api.patch(`/legal/entities/${entity}/correspondence/${id}`, payload),
@@ -633,13 +649,14 @@ const risksOf = (entity) => `/legal/entities/${entity}/risks`;
 export const risks = {
     vocabulary: (signal) => api.get('/legal/risk-vocabulary', { signal }),
     places: (signal) => api.get('/legal/jurisdictions', { signal }),
-    list: (entity, params, signal) => api.get(risksOf(entity), { params, signal }),
+    list: (entity, params, signal) => listOf(entity, 'risks', params, signal),
     one: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}`, { signal }),
     history: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}/history`, { signal }),
     exposure: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-exposure`, { params, signal }),
     grid: (entity, params, signal) => api.get(`/legal/entities/${entity}/risk-heatmap`, { params, signal }),
     forecast: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-forecast`, { params, signal }),
     record: (entity, payload) => api.post(risksOf(entity), payload),
+    correct: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/corrections`, payload),
     rules: (entity, risk, params, signal) => api.get(`${risksOf(entity)}/${risk}/rules`, { params, signal }),
     // The conditions of the rule are read again each time, so nothing sent is a second look.
     nameRule: (entity, risk, payload) => api.put(`${risksOf(entity)}/${risk}/rule`, payload),
@@ -651,6 +668,12 @@ export const risks = {
     penaltyRules: (entity, risk, params, signal) => api.get(`${risksOf(entity)}/${risk}/penalty-rules`, { params, signal }),
     estimates: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}/penalty-estimates`, { signal }),
     estimate: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/penalty-estimates`, payload),
+    // What an authority decided: what the form chooses from, the decision, and what is paid of it.
+    fineChoices: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}/fine`, { signal }),
+    recordFine: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/fine`, payload),
+    putFineOnItsTax: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/fine/tax-register`, payload),
+    payFine: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/fine/payments`, payload),
+    loosenPayment: (entity, risk, cost) => api.delete(`${risksOf(entity)}/${risk}/fine/payments/${cost}`),
     // Asking and closing are two acts with a second person's decision between them.
     askToClose: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/closure-approval`, payload),
     close: (entity, risk, approval) => api.post(`${risksOf(entity)}/${risk}/closure`, { approval_id: approval }),
@@ -710,7 +733,7 @@ export const compliance = {
     duties: (entity, signal) => api.get('/legal/obligations', { params: { legal_entity_id: entity, per_page: 200 }, signal }),
     risks: (entity, signal) => api.get(`${entityAt(entity)}/risks`, { signal }),
 
-    records: (entity, params, signal) => api.get(`${entityAt(entity)}/compliance-records`, { params, signal }),
+    records: (entity, params, signal) => listOf(entity, 'compliance-records', params, signal),
     record: (entity, record, signal) => api.get(`${entityAt(entity)}/compliance-records/${record}`, { signal }),
     addRecord: (entity, payload) => api.post(`${entityAt(entity)}/compliance-records`, payload),
     reviseRecord: (entity, record, payload) => api.patch(`${entityAt(entity)}/compliance-records/${record}`, payload),
@@ -729,7 +752,7 @@ export const compliance = {
     recordHandover: (entity, notice, payload) => api.post(`${entityAt(entity)}/compliance-notices/${notice}/handover`, payload),
     withdrawNotice: (entity, notice, payload) => api.post(`${entityAt(entity)}/compliance-notices/${notice}/withdrawal`, payload),
 
-    requirements: (entity, params, signal) => api.get(`${entityAt(entity)}/compliance-requirements`, { params, signal }),
+    requirements: (entity, params, signal) => listOf(entity, 'compliance-requirements', params, signal),
     requirement: (entity, requirement, signal) => api.get(`${entityAt(entity)}/compliance-requirements/${requirement}`, { signal }),
     addRequirement: (entity, payload) => api.post(`${entityAt(entity)}/compliance-requirements`, payload),
     askTheRules: (entity) => api.post(`${entityAt(entity)}/compliance-requirements/derivation`, {}),
@@ -793,6 +816,8 @@ export const legalChoices = {
     place: (place, signal) => api.get(`/legal/jurisdictions/${place}`, { signal }),
     acceptedTexts: (search) => api.get('/legal/choices/accepted-texts', { params: { search } }),
     documents: (entity, params) => api.get(`/legal/entities/${entity}/documents`, { params }),
+    letters: (entity, params) => api.get(`/legal/entities/${entity}/correspondence`, { params }),
+    duties: (entity, params) => api.get('/legal/obligations', { params: { legal_entity_id: entity, ...params } }),
 };
 
 /*
@@ -831,11 +856,14 @@ export const productFiles = {
     report: (report, signal) => api.get(`/legal/product-adverse-events/${report}`, { signal }),
     recordReport: (payload) => api.post('/legal/product-adverse-events', payload),
     moveReport: (report, payload) => api.patch(`/legal/product-adverse-events/${report}`, payload),
+    // corrections, tasks, letters
+    addToReport: (report, what, payload) => api.post(`/legal/product-adverse-events/${report}/${what}`, payload),
 
     recalls: (params, signal) => api.get('/legal/product-recalls', { params, signal }),
     recall: (recall, signal) => api.get(`/legal/product-recalls/${recall}`, { signal }),
     openRecall: (payload) => api.post('/legal/product-recalls', payload),
     changeRecall: (recall, payload) => api.patch(`/legal/product-recalls/${recall}`, payload),
+    // tasks, texts, letters
     addToRecall: (recall, what, payload) => api.post(`/legal/product-recalls/${recall}/${what}`, payload),
     recallText: (recall, text, step, payload) => api.post(`/legal/product-recalls/${recall}/texts/${text}/${step}`, payload),
 };
@@ -900,7 +928,7 @@ export const crossBorder = {
     approveLink: (link, payload) => api.post(`/legal/intercompany-links/${link}/approval`, payload),
     revokeLink: (link, payload) => api.post(`/legal/intercompany-links/${link}/revocation`, payload),
 
-    agreements: (entity, params, signal) => api.get(under(entity, 'arrangements'), { params, signal }),
+    agreements: (entity, params, signal) => listOf(entity, 'arrangements', params, signal),
     agreement: (entity, id, params, signal) => api.get(under(entity, `arrangements/${id}`), { params, signal }),
     recordAgreement: (entity, payload) => api.post(under(entity, 'arrangements'), payload),
     changeAgreement: (entity, id, payload) => api.patch(under(entity, `arrangements/${id}`), payload),
@@ -927,8 +955,10 @@ export const crossBorder = {
 /** Duties: what is met, on what evidence, how fresh that is, and what nobody can say. */
 export const duties = {
     /** Every entity in reach, a line each. */
-    entities: (signal) => api.get('/legal/status', { signal }),
+    entities: (params, signal) => api.get('/legal/status', { params, signal }),
     report: (entity, params, signal) => api.get(`/legal/status/${entity}`, { params, signal }),
+    /** The duties of every company the reader may open, a line each with its company. */
+    ofEvery: (params, signal) => listOf(EVERY, 'status/duties', params, signal),
     /** Which duties the rules put on every company in view, and on one of them with the reasons. */
     whatApplies: (params, signal) => api.get('/legal/discovery', { params, signal }),
     whatAppliesTo: (entity, params, signal) => api.get(`/legal/discovery/${entity}`, { params, signal }),
@@ -1029,7 +1059,7 @@ export const legalAdvisers = {
     recordStanding: (adviser, body) => api.post(`/legal/advisors/${adviser}/credentials`, body),
     withdrawStanding: (adviser, standing, body) => api.post(`/legal/advisors/${adviser}/credentials/${standing}/withdrawal`, body),
 
-    engagements: (entity, signal) => api.get(`/legal/entities/${entity}/engagements`, { signal }),
+    engagements: (entity, params, signal) => listOf(entity, 'engagements', params, signal),
     engage: (entity, body) => api.post(`/legal/entities/${entity}/engagements`, body),
     engagement: (entity, engagement, signal) => api.get(engagementAt(entity, engagement), { signal }),
     end: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/end'), body),
@@ -1067,7 +1097,7 @@ const roomAt = (entity, room, rest = '') => `/legal/entities/${entity}/data-room
 
 /** Rooms of papers for one person outside, who comes in through a link and has no account. */
 export const legalRooms = {
-    all: (entity, params, signal) => api.get(`/legal/entities/${entity}/data-rooms`, { params, signal }),
+    all: (entity, params, signal) => listOf(entity, 'data-rooms', params, signal),
     one: (entity, room, signal) => api.get(roomAt(entity, room), { signal }),
     make: (entity, body) => api.post(`/legal/entities/${entity}/data-rooms`, body),
     change: (entity, room, body) => api.patch(roomAt(entity, room), body),
@@ -1123,6 +1153,8 @@ export const legalSources = {
     review: (source, body) => api.post(`/legal/sources/${source}/review`, body),
     nameReader: (source, person) => api.put(`/legal/sources/${source}/reader`, { user_id: person }),
     allowReading: (source, allowed) => api.put(`/legal/sources/${source}/fetch-permission`, { fetch_allowed: allowed }),
+    /** Read now and not at its hour. */
+    readNow: (source) => api.post(`/legal/sources/${source}/readings`),
     /** A file, or the words themselves. */
     bring: (source, { file, text }) => {
         if (!file) return api.post(`/legal/sources/${source}/texts`, { text });
@@ -1514,11 +1546,13 @@ export const benchmarks = {
 /** The case file: each matter, what it contests, and the papers only some people may know of. */
 const casesOf = (entity) => `/legal/entities/${entity}/cases`;
 export const cases = {
-    list: (entity, params, signal) => api.get(casesOf(entity), { params, signal }),
+    list: (entity, params, signal) => listOf(entity, 'cases', params, signal),
     one: (entity, id, signal) => api.get(`${casesOf(entity)}/${id}`, { signal }),
     history: (entity, id, signal) => api.get(`${casesOf(entity)}/${id}/history`, { signal }),
     open: (entity, payload) => api.post(casesOf(entity), payload),
     revise: (entity, id, payload) => api.patch(`${casesOf(entity)}/${id}`, payload),
+    // A new date or a corrected particular of a case that is under way, with why.
+    correct: (entity, id, payload) => api.post(`${casesOf(entity)}/${id}/corrections`, payload),
     move: (entity, id, payload) => api.post(`${casesOf(entity)}/${id}/stage`, payload),
     linkRisk: (entity, id, payload) => api.post(`${casesOf(entity)}/${id}/risks`, payload),
     contest: (entity, id, contested) => api.post(`${casesOf(entity)}/${id}/contest`, { contests_case_id: contested }),
@@ -1560,7 +1594,9 @@ export const simulations = {
 const filingAt = (filing, rest = '') => `/legal/filings/${filing}${rest}`;
 
 export const filings = {
-    list: (entity, params, signal) => api.get('/legal/filings', { params: { legal_entity_id: entity, ...params }, signal }),
+    list: (entity, params, signal) => (entity === EVERY
+        ? listOf(entity, 'filings', params, signal)
+        : api.get('/legal/filings', { params: { legal_entity_id: entity, ...params }, signal })),
     options: (entity, signal) => api.get(`/legal/entities/${entity}/filing-options`, { signal }),
     open: (body) => api.post('/legal/filings', body),
     one: (filing, signal) => api.get(filingAt(filing), { signal }),
@@ -1644,7 +1680,7 @@ export const customReports = {
 const taxEntry = (register, entry, step) => `/legal/tax-${register}/${entry}/${step}`;
 
 export const taxLedger = {
-    settlements: (entity, params, signal) => api.get(under(entity, 'tax-settlements'), { params, signal }),
+    settlements: (entity, params, signal) => listOf(entity, 'tax-settlements', params, signal),
     lateness: (entity, params, signal) => api.get(under(entity, 'tax-lateness'), { params, signal }),
     pay: (entity, body) => api.post(under(entity, 'tax-payments'), body),
     takeBackPayment: (payment, reason) => api.delete(`/legal/tax-payments/${payment}`, { body: { reason } }),
@@ -1669,7 +1705,7 @@ export const taxLedger = {
 
 /** Which taxes an entity is registered for, which matters have a rule behind them, and where it stands abroad. */
 export const taxRegister = {
-    all: (entity, signal, params = {}) => api.get(under(entity, 'tax-registrations'), { params, signal }),
+    all: (entity, signal, params = {}) => listOf(entity, 'tax-registrations', params, signal),
     ask: (entity, body) => api.post(under(entity, 'tax-standing'), body),
     askConclusion: (entity, answer, body) => api.post(under(entity, `tax-standing/${answer}/conclusion-request`), body),
     conclude: (entity, answer, body) => api.post(under(entity, `tax-standing/${answer}/conclusion`), body),

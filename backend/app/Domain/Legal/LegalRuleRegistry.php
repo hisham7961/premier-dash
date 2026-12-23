@@ -6,6 +6,7 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Packs\RuleCases;
@@ -304,6 +305,17 @@ final class LegalRuleRegistry
         }
 
         $problems = array_merge($problems, RuleOutcome::problemsWith((string) $rule->kind, $outcome));
+
+        // A limit on what was sold to a country or a state is of the one whose law it is.
+        if (is_array($outcome) && is_string($measured = $outcome['measures'] ?? null)) {
+            $law = RulePlace::of($packVersion->pack()->firstOrFail()->jurisdiction()->firstOrFail());
+
+            array_push($problems, ...match (true) {
+                DealingFigure::namesAState($measured) && $law?->state() === null => ['the_law_is_of_no_state:measures'],
+                DealingFigure::namesACountry($measured) && $law?->country === null => ['the_law_is_of_no_country:measures'],
+                default => [],
+            });
+        }
 
         $cases = $attributes['cases'] ?? $existing?->cases ?? [];
 

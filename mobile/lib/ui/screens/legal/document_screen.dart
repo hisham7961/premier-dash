@@ -173,7 +173,13 @@ class _Paper extends PaperPart {
                 ),
         ),
       if (mapOrNull(paper['redacted_from']) case final source?) _redacted(source),
-      if (file != null && file!['readable'] != true)
+      if (paper['scan_state'] == 'waiting')
+        NoteBox(
+          tone: fileTone('waiting'),
+          title: w('file.unscanned'),
+          lines: [?mapOf(file?['scan'])['sentence'] as String?],
+        )
+      else if (file != null && file!['readable'] != true)
         NoteBox(
           tone: fileTone('$state'),
           title: w('file.$state'),

@@ -28,6 +28,37 @@ final readonly class BankBalances
     /** Those with somebody on the other side who issues a statement. */
     private const WITH_A_BANK = ['bank', 'credit'];
 
+    // ─── How a month end stands ───
+
+    /** Both sides are known, and may be held against each other. */
+    public const COMPARED = 'compared';
+
+    /** Nothing from the bank is recorded for the month, so there is no balance of its to compare either. */
+    public const WITHOUT_THE_BANK = 'without_the_bank';
+
+    /** The account holds several currencies, and has no one balance. */
+    public const SEVERAL_CURRENCIES = 'several_currencies';
+
+    /** No statement says what the account held on the day. */
+    public const NOT_STATED = 'not_stated';
+
+    // ─── Why an account has no month end at all ───
+
+    /** Nothing ever went through it. */
+    public const UNUSED = 'unused';
+
+    /** A cash box nobody draws up a statement for. */
+    public const NONE_EXPECTED = 'none_expected';
+
+    /** Odoo names no account of the ledger for the journal. */
+    public const NO_ACCOUNT = 'no_account';
+
+    /** Two journals are kept on the account. */
+    public const SHARED = 'shared';
+
+    /** The journal serves another company as well, or its lines came without their order. */
+    public const HELD_IN_PART = 'held_in_part';
+
     /**
      * @param  Collection<int, object>  $journals  by Odoo id
      * @param  Collection<int, object>  $statements  in the order the bank issued them, journal by journal
@@ -56,16 +87,19 @@ final readonly class BankBalances
      * part of the difference that was not there a month earlier: the same difference stands at every
      * later month end until it is put right.
      *
+     * `aside` is every account in use that has no month end to compare, each with why.
+     *
      * @param  list<string>  $ends  as `2026-03-31`, in order
-     * @return array{months: list<object>, not_comparable: int}
+     * @return array{months: list<object>, aside: list<object>, not_comparable: int}
      */
     public function atMonthEnds(array $ends): array
     {
         $months = [];
+        $aside = [];
         $notComparable = 0;
 
         if ($ends === []) {
-            return ['months' => [], 'not_comparable' => 0];
+            return ['months' => [], 'aside' => [], 'not_comparable' => 0];
         }
 
         $ledger = $this->ledger();
@@ -80,24 +114,34 @@ final readonly class BankBalances
             $seen = $recorded[$id] ?? [];
             $issued = $this->statements->where('journal_odoo_id', $id);
 
-            if ($posted === [] && $seen === [] && ($journal->account !== null || ! $journal->active)) {
-                // Nothing ever went through it.
-                continue;
-            }
-
-            if (! in_array($journal->type, self::WITH_A_BANK, true) && $issued->isEmpty()) {
-                // A cash box nobody draws up a statement for. None is expected of it.
-                continue;
-            }
-
-            if ($journal->account === null || $named[$journal->account] > 1 || isset($inPart[$id])) {
-                $notComparable++;
-
-                continue;
-            }
-
             // An account with several currencies on it has no one balance, and still has months.
             $single = $this->holdsOneMoney($posted, $journal);
+            $why = match (true) {
+                $posted === [] && $seen === [] && ($journal->account !== null || ! $journal->active) => self::UNUSED,
+                // None is expected of it.
+                ! in_array($journal->type, self::WITH_A_BANK, true) && $issued->isEmpty() => self::NONE_EXPECTED,
+                $journal->account === null => self::NO_ACCOUNT,
+                $named[$journal->account] > 1 => self::SHARED,
+                isset($inPart[$id]) => self::HELD_IN_PART,
+                default => null,
+            };
+
+            if ($why !== null) {
+                $notComparable += in_array($why, [self::NO_ACCOUNT, self::SHARED, self::HELD_IN_PART], true) ? 1 : 0;
+
+                if ($why !== self::UNUSED || $journal->active) {
+                    $aside[] = (object) [
+                        'journal_odoo_id' => (int) $id,
+                        'on_date' => end($ends),
+                        'kept_in' => $journal->kept_in,
+                        'books' => $journal->account === null || ! $single ? null : (string) $this->inTheBooks($posted, $journal, end($ends))[0],
+                        'why' => $why,
+                    ];
+                }
+
+                continue;
+            }
+
             $notComparable += $single ? 0 : 1;
             [$earlier] = $this->inTheBooks($posted, $journal, $before);
             $last = $single ? self::atTheBank($issued, $since, $before)?->minus($earlier) : null;
@@ -108,6 +152,7 @@ final readonly class BankBalances
                 $bank = $single ? self::atTheBank($issued, $since, $end) : null;
                 $difference = $bank?->minus($balance);
                 $months[] = (object) [
+                    'journal_odoo_id' => (int) $id,
                     'reference' => $journal->label.' '.$month,
                     'on_date' => $end,
                     'journal' => $journal->label,
@@ -124,7 +169,23 @@ final readonly class BankBalances
             }
         }
 
-        return ['months' => $months, 'not_comparable' => $notComparable + self::unnamed($ledger, $named, $ends)];
+        return [
+            'months' => $months,
+            'aside' => $aside,
+            'not_comparable' => $notComparable + self::unnamed($ledger, $named, $ends),
+        ];
+    }
+
+    /** How one of those month ends stands, for whoever compares the two sides and whoever shows them. */
+    public static function standing(object $month): string
+    {
+        return match (true) {
+            ! $month->recorded && $month->issues_statements => self::WITHOUT_THE_BANK,
+            $month->books === null => self::SEVERAL_CURRENCIES,
+            // A cash box nobody counted in this month is held against no older count.
+            ! $month->recorded || $month->difference === null => self::NOT_STATED,
+            default => self::COMPARED,
+        };
     }
 
     /** @return Collection<int, object> each with the currency it is kept in */

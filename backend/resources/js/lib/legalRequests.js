@@ -16,7 +16,8 @@ export const standingOf = (row) => (row.taken_back ? 'taken_back' : row.status);
 /** Facts that can stand at the head of a row where no record names it. The others only qualify something. */
 const CAN_LEAD = ['what', 'who', 'amount'];
 
-function written(fact, locale) {
+/** A value the server sent as `{ kind, … }`: an amount, a day, days, or words in both languages. */
+export function written(fact, locale) {
     if (fact.kind === 'money') return figure(formatDecimal(fact.amount, { decimals: fact.decimals, locale }), fact.currency);
     // A day reads in the direction of its month's name, never in that of a figure.
     if (fact.kind === 'day') return asWritten(formatDate(fact.on, locale));

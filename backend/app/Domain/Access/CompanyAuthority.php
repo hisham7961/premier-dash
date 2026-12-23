@@ -117,6 +117,65 @@ final class CompanyAuthority
         };
     }
 
+    /**
+     * Whether it is held for these books: the company's where they are a company's, and those of the
+     * legal entity itself where they are its own.
+     *
+     * What was given for named companies does not reach the second kind. No company stands behind it,
+     * so it is held with a role, by an owner, or by whoever an engagement lets in.
+     */
+    public static function holdsAt(User $user, string $permission, Book $book): bool
+    {
+        return $book->companyId !== null
+            ? self::holds($user, $permission, $book->companyId)
+            : self::holdsForEntity($user, $permission, (int) $book->entityId);
+    }
+
+    /**
+     * Everybody who holds it for these books, by name and on the same terms.
+     *
+     * @return Collection<int, User>
+     */
+    public static function peopleHoldingAt(string $permission, Book $book): Collection
+    {
+        if ($book->companyId !== null) {
+            return self::peopleHolding($permission, $book->companyId);
+        }
+
+        return self::peopleReaching($book)
+            ->filter(static fn (User $person): bool => $person->is_owner || in_array($permission, $person->grantedPermissionKeys(), true))
+            ->values();
+    }
+
+    /**
+     * Everybody of the business who can open these books, by name, whatever they may do in them.
+     *
+     * @return Collection<int, User>
+     */
+    public static function peopleReaching(Book $book): Collection
+    {
+        return User::query()
+            ->where('is_active', true)
+            ->when($book->companyId !== null, static fn (Builder $all) => $all->where(static fn (Builder $theirs) => $theirs
+                ->where('is_owner', true)
+                ->orWhereHas('companyAccess', static fn (Builder $access) => $access->where('company_id', $book->companyId))))
+            ->with(['role.permissions', 'permissionOverrides'])
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get()
+            ->filter(static fn (User $person): bool => ! $person->isFromOutside()
+                && ($person->is_owner || self::reaches($person, $book)))
+            ->values();
+    }
+
+    /** Whether somebody can open these books at all: the company, or the entity whose own they are. */
+    public static function reaches(User $user, Book $book): bool
+    {
+        return $book->companyId !== null
+            ? $user->canAccessCompany($book->companyId)
+            : in_array((int) $book->entityId, LegalEntityContext::grantedTo($user), true);
+    }
+
     /** Whether it is held at all: for every company, or for one of them. */
     public static function holdsSomewhere(User $user, string $permission): bool
     {

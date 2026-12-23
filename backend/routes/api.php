@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
 use App\Http\Controllers\Api\V1\Admin\CompanyAuthorityController;
 use App\Http\Controllers\Api\V1\Admin\DataQualityController;
 use App\Http\Controllers\Api\V1\Admin\ExpenseCategoryController;
+use App\Http\Controllers\Api\V1\Admin\FilesSetAsideController;
 use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
 use App\Http\Controllers\Api\V1\Admin\ReconciliationController;
 use App\Http\Controllers\Api\V1\Admin\RevenueCategoryController;
@@ -138,6 +139,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalPenaltyEstimateController;
 use App\Http\Controllers\Api\V1\Legal\LegalPresenceController;
+use App\Http\Controllers\Api\V1\Legal\LegalProductCaseLetterController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductFileController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductPartyController;
@@ -148,6 +150,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRelatedPartyController;
 use App\Http\Controllers\Api\V1\Legal\LegalReplyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskClosureController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
+use App\Http\Controllers\Api\V1\Legal\LegalRiskFineController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSettingsController;
@@ -192,6 +195,7 @@ use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
+use App\Http\Controllers\Api\V1\Legal\SourceReadingController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
 use App\Http\Controllers\Api\V1\Legal\TextComparisonController;
@@ -788,7 +792,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 | owner metering the assistant has a second reason to grant the two separately.
                 */
                 Route::post('voice/transcribe', [AiChatController::class, 'transcribe'])
-                    ->middleware(['permission:ai.use_voice', 'throttle:ai'])
+                    ->middleware(['permission:ai.use_voice', 'throttle:ai', 'scanned'])
                     ->name('voice.transcribe');
 
                 Route::get('{conversation}', [AiChatController::class, 'show'])->name('show');
@@ -1733,7 +1737,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{entity}/books/entries', [EntityEntriesController::class, 'index'])->name('entries.index');
                         Route::get('{entity}/books/{import}', [EntityBooksController::class, 'show'])->name('show');
                         Route::middleware('permission:legal.manage_entities')->group(function (): void {
-                            Route::post('{entity}/books', [EntityBooksController::class, 'store'])->name('store');
+                            // Read once and not kept, so it is looked at for malware on the way in. Every other file is
+                            // held where it is kept until it was.
+                            Route::post('{entity}/books', [EntityBooksController::class, 'store'])->middleware('scanned')->name('store');
                             Route::post('{entity}/books/{import}/accept', [EntityBooksController::class, 'accept'])->name('accept');
                             Route::post('{entity}/books/{import}/close', [EntityBooksController::class, 'close'])->name('close');
                             Route::post('{entity}/books/entries', [EntityEntriesController::class, 'store'])->name('entries.store');
@@ -1904,6 +1910,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('risk')->name('closure-approval');
                             Route::post('{risk}/closure', [LegalRiskClosureController::class, 'close'])
                                 ->whereNumber('risk')->name('closure');
+
+                            // What an authority decided about its fine, what was paid of it and which
+                            // tax it is on. All of it is amounts. What touches the register of a tax
+                            // takes `tax.prepare_calculations` as well, which the controller asks.
+                            Route::middleware('permission:legal.view_financial_exposure')->whereNumber('risk')->group(function (): void {
+                                Route::get('{risk}/fine', [LegalRiskFineController::class, 'show'])->name('fine.show');
+                                Route::post('{risk}/fine', [LegalRiskFineController::class, 'store'])->name('fine.store');
+                                Route::post('{risk}/fine/payments', [LegalRiskFineController::class, 'pay'])->name('fine.payments.store');
+                                Route::delete('{risk}/fine/payments/{cost}', [LegalRiskFineController::class, 'loosen'])->whereNumber('cost')->name('fine.payments.destroy');
+                                Route::post('{risk}/fine/tax-register', [LegalRiskFineController::class, 'putOnItsTax'])->name('fine.tax-register');
+                            });
 
                             // It answers with an amount, so it takes the grant for amounts as well.
                             Route::post('{risk}/penalty-estimates', [LegalPenaltyEstimateController::class, 'store'])
@@ -2079,17 +2096,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // Facts, duties and evidence from a file somebody saved. The file joins the company's papers,
                     // so bringing one in costs what filing a paper costs besides what its rows cost.
                     Route::whereNumber('entity')->middleware('permission:legal.manage_documents')->group(function (): void {
-                        Route::middleware('permission:legal.manage_entities')->prefix('{entity}/facts/from-file')->name('facts.from-file.')->group(function (): void {
+                        Route::middleware(['permission:legal.manage_entities', 'scanned'])->prefix('{entity}/facts/from-file')->name('facts.from-file.')->group(function (): void {
                             Route::get('/', [EntityIntakeController::class, 'facts'])->name('show');
                             Route::post('look', [EntityIntakeController::class, 'lookAtFacts'])->name('look');
                             Route::post('/', [EntityIntakeController::class, 'takeFacts'])->name('store');
                         });
-                        Route::middleware('permission:legal.manage_obligations')->prefix('{entity}/evidence/from-file')->name('evidence.from-file.')->group(function (): void {
+                        Route::middleware(['permission:legal.manage_obligations', 'scanned'])->prefix('{entity}/evidence/from-file')->name('evidence.from-file.')->group(function (): void {
                             Route::get('/', [EntityIntakeController::class, 'evidence'])->name('show');
                             Route::post('look', [EntityIntakeController::class, 'lookAtEvidence'])->name('look');
                             Route::post('/', [EntityIntakeController::class, 'takeEvidence'])->name('store');
                         });
-                        Route::middleware('permission:legal.manage_obligations')->prefix('{entity}/obligations/from-file')->name('obligations.from-file.')->group(function (): void {
+                        Route::middleware(['permission:legal.manage_obligations', 'scanned'])->prefix('{entity}/obligations/from-file')->name('obligations.from-file.')->group(function (): void {
                             Route::get('/', [EntityIntakeController::class, 'duties'])->name('show');
                             Route::post('look', [EntityIntakeController::class, 'lookAtDuties'])->name('look');
                             Route::post('/', [EntityIntakeController::class, 'takeDuties'])->name('store');
@@ -2355,6 +2372,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('source')->name('update');
                         Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
                             ->whereNumber('source')->name('versions.store');
+                        // Read it now and not at its hour. The leave to read it is given further down, and
+                        // this asks for nothing that leave does not cover.
+                        Route::post('{source}/readings', [SourceReadingController::class, 'store'])
+                            ->whereNumber('source')->name('readings.store');
                         // A text held beside the original, and how it came out. It decides nothing: a rule
                         // may enter into force on the text afterwards, with its own approval.
                         Route::post('{source}/versions/{version}/comparisons', [TextComparisonController::class, 'store'])
@@ -3042,7 +3063,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 */
                 Route::get('sanctions-lists', [SanctionsController::class, 'lists'])->name('sanctions-lists.index');
                 Route::post('sanctions-lists', [SanctionsController::class, 'upload'])
-                    ->middleware(['permission:legal.manage_settings', 'reauth'])->name('sanctions-lists.store');
+                    ->middleware(['permission:legal.manage_settings', 'reauth', 'scanned'])->name('sanctions-lists.store');
 
                 Route::prefix('entities/{entity}')->whereNumber('entity')->name('entities.')
                     ->middleware('permission:legal.view_sensitive_parties')->group(function (): void {
@@ -3967,12 +3988,24 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         });
                     });
 
+                // A letter to the authority about either, which costs what every letter costs.
+                Route::middleware('permission:legal.manage_documents')->whereNumber(['event', 'recall'])->group(function (): void {
+                    Route::post('product-adverse-events/{event}/letters', [LegalProductCaseLetterController::class, 'aboutAReport'])
+                        ->middleware('permission:legal.view_adverse_events')->name('product-adverse-events.letters.store');
+                    Route::post('product-recalls/{recall}/letters', [LegalProductCaseLetterController::class, 'aboutARecall'])
+                        ->name('product-recalls.letters.store');
+                });
+
                 Route::middleware('permission:legal.manage_obligations')
                     ->whereNumber(['event', 'recall', 'text'])
                     ->group(function (): void {
                         Route::post('product-adverse-events', [LegalProductSafetyController::class, 'store'])->name('product-adverse-events.store');
-                        Route::patch('product-adverse-events/{event}', [LegalProductSafetyController::class, 'update'])
-                            ->middleware('permission:legal.view_adverse_events')->name('product-adverse-events.update');
+                        Route::prefix('product-adverse-events/{event}')->name('product-adverse-events.')
+                            ->middleware('permission:legal.view_adverse_events')->group(function (): void {
+                                Route::patch('/', [LegalProductSafetyController::class, 'update'])->name('update');
+                                Route::post('corrections', [LegalProductSafetyController::class, 'correct'])->name('corrections.store');
+                                Route::post('tasks', [LegalProductSafetyController::class, 'storeTask'])->name('tasks.store');
+                            });
 
                         Route::post('product-recalls', [LegalProductRecallController::class, 'store'])->name('product-recalls.store');
                         Route::prefix('product-recalls/{recall}')->name('product-recalls.')->group(function (): void {
@@ -4281,6 +4314,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{recovery}/refusal', [AccountRecoveryController::class, 'refuse'])->middleware('reauth')->name('refuse');
                         Route::post('{recovery}/withdrawal', [AccountRecoveryController::class, 'withdraw'])->middleware('reauth')->name('withdraw');
                         Route::put('terms', [AccountRecoveryController::class, 'terms'])->middleware('reauth')->name('terms');
+                    });
+
+                // The files a malware scan found something in. A permission of its own, which no role holds as
+                // shipped, and nothing here opens one: it is kept shut or destroyed.
+                Route::middleware(['permission:admin.decide_files', 'two_factor'])
+                    ->prefix('files')->name('files.')->whereNumber('attachment')->group(function (): void {
+                        Route::get('/', [FilesSetAsideController::class, 'index'])->name('index');
+                        Route::post('{attachment}/decision', [FilesSetAsideController::class, 'decide'])->middleware('reauth')->name('decide');
                     });
 
                 Route::middleware(['permission:admin.manage_roles', 'two_factor'])

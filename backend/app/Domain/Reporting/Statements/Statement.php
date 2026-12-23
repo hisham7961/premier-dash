@@ -18,13 +18,14 @@ use Brick\Math\BigDecimal;
 final readonly class Statement
 {
     /**
+     * @param  int|string  $companyId  the company's, or the name of a legal entity's own books where no company keeps them
      * @param  list<StatementLine>  $lines
      * @param  list<string>  $columns  the money columns its lines carry
      * @param  array{reason: string, en: string, ar: string}|null  $withheldBecause
      */
     public function __construct(
         public string $kind,
-        public int $companyId,
+        public int|string $companyId,
         public string $company,
         public ?string $currency,
         public string $from,

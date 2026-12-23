@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
@@ -391,6 +392,40 @@ final class TaxInCashFlowTest extends TestCase
             ->where('action', 'like', 'legal.tax_book_entry%')->orderBy('id')->pluck('action')->all());
         // The books themselves are as they were.
         self::assertSame(1, DB::table('accounting_entry_lines')->where('move_name', 'TAX/2026/11')->where('account_code', '2100')->whereNull('removed_at')->count());
+    }
+
+    /** @return iterable<string, array{0: ?string, 1: bool, 2: string, 3: string}> its day, whether the books hold it, what is counted and what is said */
+    public static function daysItMayFallDue(): iterable
+    {
+        yield 'in these weeks' => ['2026-12-28', false, '39.000', 'cash_holds'];
+        yield 'on the last day of them' => ['2027-03-09', false, '39.000', 'cash_holds'];
+        yield 'on the day after' => ['2027-03-10', false, '0.000', 'cash_holds'];
+        yield 'on no day that anybody stated' => [null, false, '0.000', 'tax_not_in_cash'];
+        yield 'on no day, and an open entry of the books is it' => [null, true, '0.000', 'cash_holds'];
+        yield 'last week, and nobody said whether it was paid' => ['2026-12-05', false, '0.000', 'tax_not_in_cash'];
+    }
+
+    /** The executives' review reads this statement, and says that the cash holds only where it answers for every tax. */
+    #[Test]
+    #[DataProvider('daysItMayFallDue')]
+    public function a_review_says_the_cash_holds_only_where_the_statement_answers_for_every_tax(?string $due, bool $isInTheBooks, string $counted, string $said): void
+    {
+        $this->isOf($this->duty, TaxType::VAT, $due);
+
+        if ($isInTheBooks) {
+            $this->owedInTheBooks('TAX/2026/11', '39.000', '2026-12-28');
+            $this->tied('TAX/2026/11')->assertCreated();
+        }
+
+        $reviews = '/api/v1/legal/entities/'.$this->entity->id.'/executive-reviews';
+        $id = $this->callAs($this->owner, 'POST', $reviews, ['from' => '2026-11-01', 'to' => '2026-11-30', 'days_ahead' => 90])->assertAccepted()->json('data.id');
+        $steps = collect($this->callAs($this->owner, 'GET', $reviews.'/'.$id)->assertOk()->json('data.steps'))->keyBy('step');
+        $cash = collect($steps['liquidity']['figures'])->keyBy('key');
+
+        self::assertSame(['39.000'], collect($steps['taxes']['figures'])->where('key', 'tax_owed')->pluck('amount.value')->all());
+        self::assertSame([$counted, [$said]], [$cash['tax_out_worked_out']['amount']['value'], array_column($steps['liquidity']['findings'], 'code')]);
+        // It is counted in weeks, and this one began before today: the lowest cash to come is on no day that is past.
+        self::assertGreaterThanOrEqual('2026-12-10', substr($cash['minimum_cash']['about']['en'], -10));
     }
 
     /** No amount to come is projected from a trend here: the schedule reads what is on record. */

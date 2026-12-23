@@ -21,7 +21,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_form.dart';
 import 'legal_modules.dart';
-import 'paper_pieces.dart' show Desk;
+import 'paper_pieces.dart' show Desk, WhoseLine;
 
 /// Whose file a compliance page reads and what its reader may do there, handed on to every page
 /// opened from it.
@@ -519,6 +519,7 @@ class RowTile extends StatelessWidget {
   const RowTile({
     super.key,
     required this.title,
+    this.company,
     this.figure,
     this.chips = const [],
     this.lines = const [],
@@ -530,6 +531,9 @@ class RowTile extends StatelessWidget {
   }) : assert(onTap == null || acts.length == 0);
 
   final String title;
+
+  /// Whose it is, in a list of several companies.
+  final String? company;
 
   /// What the row comes to, at the end of its first line.
   final Widget? figure;
@@ -583,6 +587,7 @@ class RowTile extends StatelessWidget {
               spacing: 5,
               children: [
                 if (figure case final figure?) FigureRow(start: name, end: figure) else name,
+                if (company case final whose?) WhoseLine(whose),
                 if (chips.isNotEmpty)
                   Wrap(
                     spacing: 8,

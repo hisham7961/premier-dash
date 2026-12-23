@@ -17,6 +17,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'document_screen.dart';
+import 'duty_pieces.dart' show linkerOf;
 import 'finish_work.dart';
 import 'letter_acts.dart';
 import 'letter_screen.dart';
@@ -36,8 +37,11 @@ class OpenLetter {
   bool get masked => letter['masked'] == true;
   bool get ours => isOurs(letter);
 
+  /// What became of it may be recorded by this reader.
+  bool get mayRecord => desk.mayFile && !masked;
+
   /// Its papers and its answer may be worked on by this reader.
-  bool get mayFile => desk.mayFile && !masked;
+  bool get mayFile => mayRecord && letter['may_be_written'] != false;
 
   /// What it says and what it needs may still be settled.
   bool get maySettle => mayFile && mayChange(letter);
@@ -118,6 +122,20 @@ class LetterDeadline extends LetterPart {
           'date': period['from'] == null ? '' : day(context, period['from']),
         });
 
+    // Where the period runs in working days: what counting it passed over, or what nobody has on record
+    // yet, and the day it ends on by what is on record now.
+    final working = mapOrNull(period?['working']);
+    final ends = working?['ends_on'];
+
+    String? offDays(Json? working) => working == null || working['missing'] != null
+        ? null
+        : together(strings, [
+            if (working['weekend_days'] case final int weekend when weekend > 0)
+              strings.plural('legal.letter.deadline.weekendDays', weekend),
+            for (final off in rowsOf(working['holidays']))
+              '${named(inLanguage(strings, off['name'], off['name_ar']) ?? '')} (${day(context, off['on'])})',
+          ]);
+
     return LeadFigure(
       label: w(context, switch (days) {
         null || 0 => 'deadline.title',
@@ -173,6 +191,15 @@ class LetterDeadline extends LetterPart {
             if (passages.length > 1) w(context, 'deadline.several'),
             if (period != null) from(period),
             if (period?['day_type'] == 'unstated') w(context, 'deadline.unsure'),
+            if (offDays(working) case final days? when days.isNotEmpty)
+              w(context, 'deadline.passedOver', {'days': days}),
+            if (mapOrNull(working?['missing']) case final missing?)
+              w(context, 'deadline.missing.${missing['what']}', {
+                'place': named(nameOf(strings, letter['jurisdiction']) ?? ''),
+                'year': '${missing['year'] ?? ''}',
+              }),
+            if (!finished && on != null && ends != null && ends != on)
+              w(context, 'deadline.countsOtherwise', {'date': day(context, ends)}),
             if (on != null && deadline['zone'] != null)
               w(context, 'deadline.zone', {
                 'zone': named(nameOf(strings, letter['jurisdiction']) ?? deadline['zone']),
@@ -250,6 +277,62 @@ class LetterDemand extends LetterPart {
                 quiet: asked != null,
               ),
             ]),
+    );
+  }
+}
+
+/// The amounts of money read in a letter, each with the words it was read from, until one of them is
+/// recorded as what the letter wants.
+///
+/// How serious a letter is counts an amount that is recorded, so none of these does anything before
+/// somebody takes one over. The same button settles it on the document.
+class LetterAmounts extends LetterPart {
+  const LetterAmounts(super.open, {super.key});
+
+  /// Nothing waits on a letter whose amount is recorded, or that is finished with.
+  static bool waitsOn(Json letter) =>
+      letter['stated_amount'] == null &&
+      letter['stated_amount_withheld'] != true &&
+      mayChange(letter) &&
+      rowsOf(mapOf(letter['paper'])['amounts']).isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final amounts = rowsOf(mapOf(letter['paper'])['amounts']);
+    // Withheld together or not at all: they are figures of one letter.
+    final withheld = amounts.where((row) => row['masked'] == true).firstOrNull;
+    Future<Json> settle(Json row, {bool none = false}) => open.act('extraction-review', {
+      'field': 'stated_amount',
+      'saw_value': row['value_sha256'],
+      if (none) 'none': true,
+    });
+
+    return Panel(
+      title: w(context, 'read.title'),
+      note: withheld == null
+          ? w(context, 'read.subtitle')
+          : [w(context, 'read.withheld'), ?saidOf(strings, withheld['withheld_because'])].join(' '),
+      rows: [
+        if (withheld == null)
+          for (final row in amounts)
+            ReadRow(
+              name: strings('legal.document.valueKind.${row['kind']}'),
+              passage: row,
+              value: isolateFigure(valueText(strings, mapOrNull(row['value'])) ?? ''),
+              marks: [
+                if (row['state'] == 'confirmed')
+                  StatusChip(w(context, 'read.onPaper'), tone: PremierColors.of(context).positive),
+              ],
+              acts: [
+                if (open.mayFile) ...[
+                  RecordAct(w(context, 'read.record'), () => settle(row)),
+                  if (row['state'] == 'proposed')
+                    RecordAct(w(context, 'read.leave'), () => settle(row, none: true), quiet: true),
+                ],
+              ],
+            ),
+      ],
     );
   }
 }
@@ -604,7 +687,7 @@ class LetterTimeline extends LetterPart {
 /// Recording what became of a letter: received, refused, accepted, closed or withdrawn. Null where
 /// there is nothing of the kind to record, or no authority to.
 RecordAct? recordEvent(Strings strings, OpenLetter open) {
-  final events = open.mayFile ? eventsOf(open.letter) : const <String>[];
+  final events = open.mayRecord ? eventsOf(open.letter) : const <String>[];
   if (events.isEmpty) return null;
 
   return RecordAct.asking(
@@ -655,6 +738,11 @@ class LetterDetails extends LetterPart {
               final country? => named(country),
               null => null,
             }),
+            if (mapOrNull(letter['about']) case final about?)
+              LinkText(
+                '${w(context, 'case.${about['kind']}')} ${named(about['reference'])}',
+                onTap: linkerOf(context, open.desk)('${about['link']}'),
+              ),
             // Only a letter that came to us has a day it came, an amount it asks for and a grade. On
             // one of ours "not recorded" would read as something still to be filled in.
             if (!open.ours) ...[
@@ -667,6 +755,7 @@ class LetterDetails extends LetterPart {
                           w(context, 'amountWithheld')
                     : _amount(context, mapOrNull(letter['stated_amount'])),
                 quiet: letter['stated_amount_withheld'] == true,
+                note: _readAt(strings),
               ),
               fact(
                 w(context, 'severity'),
@@ -688,6 +777,23 @@ class LetterDetails extends LetterPart {
             ])
           : null,
     );
+  }
+
+  /// Where the letter gives the recorded amount, once somebody took it over from there.
+  String? _readAt(Strings strings) {
+    final stated = mapOrNull(letter['stated_amount']);
+    if (stated == null) return null;
+
+    for (final row in rowsOf(mapOf(letter['paper'])['amounts'])) {
+      final value = mapOf(row['value']);
+      if (row['state'] == 'confirmed' &&
+          value['amount'] == stated['amount'] &&
+          value['currency'] == stated['currency']) {
+        return placeOf(strings, row);
+      }
+    }
+
+    return null;
   }
 
   /// The figure as the letter gives it, with the places its currency carries.

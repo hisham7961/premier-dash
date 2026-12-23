@@ -1,5 +1,6 @@
 /// How this business runs the center: which decisions take two people, how often each subject is
-/// looked at, whether a look may cost money, which parts are on, and what is needed from outside.
+/// looked at, whether a look may cost money, which parts are on, and what is needed from outside. The
+/// way to what each account of the books is for stands beneath, as this client has no other.
 ///
 /// Turning a part on or off is saved by itself. Of the rest nothing is saved until somebody says so,
 /// and then all of it at once: one recent sign-in covers it, and the trail has one line for what was
@@ -18,12 +19,14 @@ import '../../../state/app_state.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'account_roles_screen.dart';
 import 'act_sheet.dart';
 import 'center_parts.dart';
 import 'compliance_pieces.dart' show RowTile, RowsCard;
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'paper_pieces.dart' show ReachBar;
+import 'market_pieces.dart' show Rights;
+import 'paper_pieces.dart' show LinkText, ReachBar;
 
 class CenterSettingsScreen extends StatefulWidget {
   const CenterSettingsScreen({super.key, required this.auth, required this.filters});
@@ -77,6 +80,11 @@ class _CenterSettingsScreenState extends State<CenterSettingsScreen> with Acts {
     regions: (context, _) => [
       AsyncSection<Json>(load: _ask, rows: 8, builder: (context, _) => _choices(context)),
       CenterParts(auth: widget.auth, filters: widget.filters),
+      if (widget.auth.may('admin.view') && widget.auth.may('admin.manage_settings'))
+        LinkText(
+          Strings.of(context)('legal.audit.classify'),
+          onTap: () => nameAccounts(context, widget.auth, widget.filters),
+        ),
     ],
   );
 

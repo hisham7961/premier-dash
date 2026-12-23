@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Support;
+
+use Closure;
+
+/**
+ * For as long as somebody only looks, some of what is on record is read once.
+ *
+ * A page over several companies asks for the law of a place, for whose books an entity has and for the
+ * exchange rates of a pair again with each company, each tax and each period. Asked of the database each
+ * time, that was a third of what such a page took.
+ *
+ * It has to be begun, and it ends with the work it was begun for, so nothing is kept from one request or
+ * one job to the next. Never around work that writes any of it: what was read at its beginning is what it
+ * is told to its end.
+ */
+final class ReadOnce
+{
+    /** @var array<string, mixed>|null null where nobody has begun */
+    private static ?array $read = null;
+
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public static function during(Closure $work): mixed
+    {
+        if (self::$read !== null) {
+            return $work();
+        }
+
+        self::$read = [];
+
+        try {
+            return $work();
+        } finally {
+            self::$read = null;
+        }
+    }
+
+    /**
+     * @template T
+     *
+     * @param  string  $what  the question, with everything the answer depends on
+     * @param  Closure(): T  $read
+     * @return T
+     */
+    public static function of(string $what, Closure $read): mixed
+    {
+        if (self::$read === null) {
+            return $read();
+        }
+
+        return array_key_exists($what, self::$read) ? self::$read[$what] : self::$read[$what] = $read();
+    }
+}

@@ -65,6 +65,7 @@ export function supposedInWords(one, { currency, placeOf, companyOf, t, tn, loca
     if (kind === 'decimal') return amount(value, currency, locale);
     if (kind === 'percent') return percent(value, locale);
     if (kind === 'integer') return formatNumber(value, { locale });
+    if (kind === 'rate') return formatNumber(value, { locale, decimals: decimalsOf(value, 0) });
     if (kind === 'boolean') return t(value ? 'app.yes' : 'app.no');
     if (kind === 'date') return formatDate(value, locale);
     if (kind === 'period') return formatDateRange(value.from, value.to, locale);
@@ -111,6 +112,9 @@ export const isFromTheBooks = (kind) => FROM_THE_BOOKS.includes(kind);
 const RANGES = ['last_month', 'last_quarter', 'year_to_date', 'last_year', 'last_365_days', 'custom'];
 const AMOUNTS = ['decimal', 'amounts_by_jurisdiction', 'bands'];
 
+/** What is asked of each destination stands in one line of the form, whichever input of the question keeps it. */
+const COLUMN_OF = { sales_by_jurisdiction: 'sales', costs_by_jurisdiction: 'costs', entry_cost_by_jurisdiction: 'entry' };
+
 /** The input whose codes in the rules another one takes. */
 const CODES_OF = { from_form: 'entity_form', to_form: 'entity_form' };
 
@@ -128,6 +132,7 @@ const inputsOf = (kind, { meta }) => Object.entries(meta.fields[kind])
  */
 export function fieldsOf(kind, catalogue, offered, { t, locale }) {
     const asks = inputsOf(kind, catalogue);
+    const ofEachPlace = asks.filter(([, { kind: of }]) => of === 'amounts_by_jurisdiction');
     const words = (name) => {
         const { en, ar, help, help_ar: helpAr } = catalogue.meta.field_labels[name];
 
@@ -139,6 +144,7 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
         codes: (name) => ({ type: 'words', options: named(name) }),
         decimal: () => ({ type: 'number' }),
         integer: () => ({ type: 'number' }),
+        rate: () => ({ type: 'number' }),
         percent: () => ({ type: 'percent' }),
         date: () => ({ type: 'date' }),
         boolean: () => ({ type: 'yes_no', placeholder: t('legal.scenario.form.notSaid') }),
@@ -146,14 +152,18 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
         product_kind: () => ({ type: 'choice', options: ['goods', 'service'].map((value) => ({ value, label: t(`legal.scenario.form.sells.${value}`) })), placeholder: t('legal.scenario.form.notSaid') }),
         entity: () => ({ type: 'choice', options: offered.companies }),
         currency: () => ({ type: 'choice', options: offered.currencies.map((code) => ({ value: code, label: code })), start: offered.currency }),
-        amounts_by_jurisdiction: (name, required) => ({
+        amounts_by_jurisdiction: () => ({
             key: 'destinations',
             type: 'rows',
+            label: t('legal.scenario.table.destinations'),
+            hint: null,
             required: true,
             add: t('legal.scenario.form.addDestination'),
             of: [
                 { key: 'place', type: 'choice', label: t('legal.scenario.form.destination'), options: offered.places, required: true },
-                { key: 'sales', type: 'number', label: t('legal.scenario.form.salesThere'), required },
+                ...ofEachPlace.map(([name, { required }]) => ({
+                    ...words(name), ...(COLUMN_OF[name] === 'sales' ? { label: t('legal.scenario.form.salesThere') } : {}), key: COLUMN_OF[name], type: 'number', required,
+                })),
             ],
         }),
         bands: () => ({
@@ -166,7 +176,7 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
         }),
     };
     const field = ([name, { kind: of, required }]) => ({ key: name, required, ...words(name), ...own[of](name, required) });
-    const placesAreNamed = asks.some(([, { kind: of }]) => of === 'amounts_by_jurisdiction' || of === 'entity');
+    const placesAreNamed = ofEachPlace.length > 0 || asks.some(([, { kind: of }]) => of === 'entity');
 
     return [
         { key: 'name', type: 'text', label: t('legal.scenario.form.name'), required: true, wide: true },
@@ -183,7 +193,7 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
                 { key: 'by', type: 'percent', label: t('legal.scenario.form.by'), required: true },
             ],
         }] : []),
-        ...asks.map(field),
+        ...asks.filter((one) => !ofEachPlace.slice(1).includes(one)).map(field),
         ...(placesAreNamed ? [] : [{ key: 'jurisdiction_ids', type: 'several', label: t('legal.scenario.where'), hint: t('legal.scenario.form.whereHint'), options: offered.places, required: true }]),
         ...(kind === 'relocation' ? [] : [{ key: 'legal_entity_id', type: 'choice', label: t('legal.scenario.form.company'), options: offered.companies, placeholder: t(kind === 'sales_growth' ? 'legal.scenario.inView' : 'legal.expansion.notFormed'), start: kind === 'sales_growth' ? offered.company : null, wide: true }]),
         ...(isFromTheBooks(kind) ? [
@@ -200,18 +210,19 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
 
 /** What the form opens with when a question that is already written is changed. */
 export function heldIn(scenario) {
-    const { as_of: asOf, jurisdiction_ids: places = [], sales_by_jurisdiction: sales = {}, ...inputs } = scenario.definition.stored_definition;
+    const { as_of: asOf, jurisdiction_ids: places = [], ...inputs } = scenario.definition.stored_definition;
     const { range, assumptions } = scenario.financial_definition;
+    const ofEachPlace = Object.entries(COLUMN_OF);
 
     return {
-        ...inputs,
+        ...Object.fromEntries(Object.entries(inputs).filter(([input]) => !COLUMN_OF[input])),
         name: scenario.name,
         description: scenario.description,
         legal_entity_id: scenario.legal_entity_id,
         opens: scenario.shared ? 'colleagues' : 'me',
         as_of: asOf,
         jurisdiction_ids: places,
-        destinations: places.map((place) => ({ place, sales: sales[place] ?? '' })),
+        destinations: places.map((place) => ({ place, ...Object.fromEntries(ofEachPlace.map(([input, column]) => [column, inputs[input]?.[place] ?? ''])) })),
         range: range?.start ? 'custom' : range?.preset,
         start: range?.start,
         end: range?.end,
@@ -246,8 +257,10 @@ export function bodyOf(kind, typed, catalogue, { placeOfCompany, answers = {}, t
         where = destinations.map(({ place }) => Number(place)).filter(Boolean);
         if (new Set(where).size < where.length) refuse(t('legal.scenario.form.twice'));
 
-        const sold = destinations.filter(({ sales }) => sales !== undefined);
-        if (sold.length > 0) inputs.sales_by_jurisdiction = Object.fromEntries(sold.map(({ place, sales }) => [place, sales]));
+        for (const [input, column] of Object.entries(COLUMN_OF)) {
+            const stated = destinations.filter((row) => row[column] !== undefined);
+            if (stated.length > 0) inputs[input] = Object.fromEntries(stated.map((row) => [row.place, row[column]]));
+        }
     }
 
     if (kind === 'relocation') {

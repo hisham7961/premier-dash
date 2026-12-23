@@ -125,7 +125,7 @@ return [
         'cash_short' => 'Cash runs short in the days from :on',
         'cash_short_with_assumptions' => 'Cash holds on what is on paper, and runs short in the days from :on once recurring costs and plans are counted',
         'cash_holds' => 'Cash holds over the whole of these days',
-        'tax_not_in_cash' => 'Not every tax is in this cash: for one at least, what it comes to, the day it falls due or whether it was paid is not known.',
+        'tax_not_in_cash' => 'Not every tax is in this cash: for one at least, this review does not know what it comes to, the day it falls due or whether it was paid.',
         'loss' => 'The books show a loss for these months',
         'risk_open' => 'A risk is open on the register, rated :severity',
         'risks_not_read' => '{1} One suggested risk has not been read by anybody.|[2,*] :count suggested risks have not been read by anybody.',
@@ -139,6 +139,7 @@ return [
         'more_to_ask' => '{1} One more act is wanted. The next review asks about it.|[2,*] :count more acts are wanted. The next review asks about them.',
     ],
     'on_no_day' => 'a day no rule states',
+    'days_from' => 'In the days from :on',
 
     // How much was found open, beside whatever the review concluded.
     'open' => [
@@ -168,6 +169,7 @@ return [
         'books_not_checked' => 'The books were not checked.',
         'no_books' => 'No set of books is confirmed as belonging to this entity.',
         'duties_not_decided' => '{1} One duty could not be decided.|[2,*] :count duties could not be decided.',
+        'duties_nothing_recorded' => '{1} Nothing is recorded about one duty of an earlier period.|[2,*] Nothing is recorded about :count duties of earlier periods.',
         'no_place_on_record' => 'No country is on record for this entity.',
         'no_law_on_file' => 'No approved law is on file for :place.',
         'rules_conflict' => 'Two approved versions of a rate claim the same dates.',

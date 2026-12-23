@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Domain\Legal\Products\WordsAboutAPerson;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceDraft;
 use App\Models\User;
@@ -33,6 +34,7 @@ final class ReplyDrafts
         private readonly LegalEntityContext $entities,
         private readonly CorrespondenceThread $letters,
         private readonly StatementSupport $support,
+        private readonly WordsAboutAPerson $words,
         private readonly ReplyComposer $composer = new ReplyComposer,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
@@ -87,6 +89,29 @@ final class ReplyDrafts
             [$draft, $problems] = $this->write($reply, $this->composer->compose($notice), LegalCorrespondenceDraft::COMPOSED, $by);
 
             return $draft === null ? [null, $problems] : [$reply, []];
+        });
+    }
+
+    /**
+     * Open a letter of ours that answers nobody's, with a first version of its words.
+     *
+     * @param  array<string, mixed>  $attributes  what it is about and whom it goes to
+     * @param  list<array<string, mixed>>  $paragraphs
+     * @param  string  $composer  which composer put them together, and which version of it
+     * @return array{0: LegalCorrespondence|null, 1: list<string>}
+     */
+    public function begin(array $attributes, array $paragraphs, string $composer, User $by): array
+    {
+        return self::together(function () use ($attributes, $paragraphs, $composer, $by): array {
+            [$letter, $problems] = $this->letters->open([...$attributes, 'direction' => CorrespondenceVocabulary::OUTGOING], $by);
+
+            if ($letter === null) {
+                return [null, $problems];
+            }
+
+            [$draft, $problems] = $this->write($letter, $paragraphs, LegalCorrespondenceDraft::COMPOSED, $by, composer: $composer);
+
+            return $draft === null ? [null, $problems] : [$letter, []];
         });
     }
 
@@ -148,6 +173,7 @@ final class ReplyDrafts
             [$next, $problems] = $this->letters->open($reply->only([
                 'legal_entity_id', 'company_id', 'jurisdiction_id', 'authority_id', 'authority_reference',
                 'direction', 'classification', 'subject', 'subject_ar', 'legal_document_id', 'replies_to_id',
+                'product_adverse_event_id', 'product_recall_id',
             ]), $by);
 
             if ($next === null) {
@@ -216,11 +242,37 @@ final class ReplyDrafts
     }
 
     /**
+     * Paragraphs nobody typed just now, each one that would say something about a person left as a place
+     * to write in: an authority that names them in its question is answered without repeating it.
+     *
+     * @param  list<array<string, mixed>>  $paragraphs
+     * @return list<array<string, mixed>>
+     */
+    private function withoutThePerson(LegalCorrespondence $reply, array $paragraphs, User $by): array
+    {
+        return array_map(fn (array $paragraph): array => $this->words->repeatInLetter($reply, CorrespondenceThread::wordsOf([$paragraph]), $by)
+            ? ReplyComposer::gap('about_the_person')
+            : $paragraph, $paragraphs);
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $paragraphs
      * @return array{0: LegalCorrespondenceDraft|null, 1: list<string>}
      */
-    private function write(LegalCorrespondence $reply, array $paragraphs, string $method, User $by, bool $carriedOver = false): array
-    {
+    private function write(
+        LegalCorrespondence $reply,
+        array $paragraphs,
+        string $method,
+        User $by,
+        bool $carriedOver = false,
+        string $composer = ReplyComposer::VERSION,
+    ): array {
+        if ($method === LegalCorrespondenceDraft::COMPOSED || $carriedOver) {
+            $paragraphs = $this->withoutThePerson($reply, $paragraphs, $by);
+        } elseif ($this->words->repeatInLetter($reply, CorrespondenceThread::wordsOf($paragraphs), $by)) {
+            return [null, [CorrespondenceThread::ABOUT_A_PERSON]];
+        }
+
         [$checked, $problems] = $this->support->check($reply, $paragraphs, $carriedOver);
 
         if ($problems !== []) {
@@ -232,7 +284,7 @@ final class ReplyDrafts
             'legal_correspondence_id' => (int) $reply->id,
             'version' => 1 + (int) LegalCorrespondenceDraft::query()->where('legal_correspondence_id', $reply->id)->max('version'),
             'method' => $method,
-            'method_version' => $method === LegalCorrespondenceDraft::COMPOSED ? ReplyComposer::VERSION : null,
+            'method_version' => $method === LegalCorrespondenceDraft::COMPOSED ? $composer : null,
             'paragraphs' => $checked,
             'text_sha256' => self::hashOf($checked),
             'unsupported' => StatementSupport::unsupportedAmong($checked),

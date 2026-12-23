@@ -171,6 +171,9 @@ const _ranges = [
 /// The shapes that are an amount of money, or hold one.
 const _amounts = {'decimal', 'amounts_by_jurisdiction', 'bands'};
 
+/// The shapes that are typed as a figure, and sent as one.
+const _figures = {'decimal', 'integer', 'percent', 'rate'};
+
 /// Questions whose codes are those of another: a legal form is one today and another tomorrow.
 const _codesOf = {'from_form': 'entity_form', 'to_form': 'entity_form'};
 
@@ -201,7 +204,14 @@ class _Question {
 
   bool _asksFor(Set<String> shapes) => _asked.values.any((one) => shapes.contains(one.$1));
 
-  late final bool _namesDestinations = _asksFor(const {'amounts_by_jurisdiction'});
+  /// What is asked of each destination. One line of the form asks for all of it, whichever input of
+  /// the question keeps it.
+  late final List<String> _ofEachPlace = [
+    for (final MapEntry(key: name, value: (of, _)) in _asked.entries)
+      if (of == 'amounts_by_jurisdiction') name,
+  ];
+
+  bool get _namesDestinations => _ofEachPlace.isNotEmpty;
 
   late final List<Choice> _places = placesOffered(strings, choices.offered);
   late final List<Choice> _countries = countriesOffered(strings, choices.offered);
@@ -232,7 +242,8 @@ class _Question {
         required: true,
       ),
     for (final MapEntry(key: name, value: shape) in _asked.entries)
-      if (name != 'currency' || _asksFor(_amounts)) _ask(name, shape, answers),
+      if ((name != 'currency' || _asksFor(_amounts)) && !_ofEachPlace.skip(1).contains(name))
+        _ask(name, shape, answers),
     if (kind != 'relocation')
       FormAsk.choice('legal_entity_id', strings('legal.scenario.form.company'), [
         (
@@ -325,7 +336,7 @@ class _Question {
         required: required,
       ),
       'entity' => FormAsk.choice(name, label, _companies, hint: hint, required: required),
-      'amounts_by_jurisdiction' => _destinations(label, hint, required, answers),
+      'amounts_by_jurisdiction' => _destinations(answers),
       'bands' => _bands(name, label, hint, required, answers),
       _ => FormAsk.words(
         name,
@@ -358,10 +369,21 @@ class _Question {
     ),
   );
 
-  FormAsk _destinations(String label, String? hint, bool required, Json answers) => rowsAsk(
+  /// What one amount of a destination is called, and what it is for.
+  (String, String?) _ofPlace(String name) {
+    final said = mapOf(mapOf(meta['field_labels'])[name]);
+
+    return (
+      name == 'sales_by_jurisdiction'
+          ? strings('legal.scenario.form.salesThere')
+          : _called(strings, said),
+      inLanguage(strings, said['help'], said['help_ar']),
+    );
+  }
+
+  FormAsk _destinations(Json answers) => rowsAsk(
     'destinations',
-    label,
-    hint: hint,
+    strings('legal.scenario.table.destinations'),
     add: strings('legal.scenario.form.addDestination'),
     required: true,
     of: (_) => [
@@ -371,15 +393,19 @@ class _Question {
         choices: _places,
         required: true,
       ),
-      FormAsk.words(
-        'sales',
-        strings('legal.scenario.form.salesThere'),
-        number: true,
-        required: required,
-      ),
+      for (final name in _ofEachPlace)
+        if (_ofPlace(name) case (final label, final hint))
+          FormAsk.words(name, label, number: true, hint: hint, required: _asked[name]!.$2),
     ],
     said: (row) => (row['place'] as Choice).$2,
-    detail: (row) => _amount(row['sales'], answers),
+    detail: (row) => switch ([
+      for (final name in _ofEachPlace)
+        if (_amount(row[name], answers) case final amount?)
+          _ofEachPlace.length > 1 ? '${_ofPlace(name).$1}: $amount' : amount,
+    ]) {
+      [] => null,
+      final amounts => together(strings, amounts),
+    },
   );
 
   FormAsk _bands(String name, String label, String? hint, bool required, Json answers) => rowsAsk(
@@ -445,7 +471,6 @@ class _Question {
 
   Json held(Json scenario, String? currency) {
     final stored = _storedIn(scenario);
-    final sales = mapOf(stored['sales_by_jurisdiction']);
     final figures = mapOf(scenario['financial_definition']);
     final range = mapOf(figures['range']);
 
@@ -465,7 +490,10 @@ class _Question {
       'jurisdiction_ids': picked(stored['jurisdiction_ids']),
       'destinations': [
         for (final place in listOf(stored['jurisdiction_ids']))
-          {'place': _of(_places, place), 'sales': sales['$place']},
+          {
+            'place': _of(_places, place),
+            for (final name in _ofEachPlace) name: mapOf(stored[name])['$place'],
+          },
       ],
       if (range['start'] != null) ...{
         'range': 'custom',
@@ -555,7 +583,7 @@ class _Question {
   Object? _given(String name, String of, Json answers) => switch (of) {
     'amounts_by_jurisdiction' => _unlessEmpty({
       for (final row in rowsOf(answers['destinations']))
-        (row['place'] as Choice).$1: ?_sent(row['sales'], figure: true),
+        (row['place'] as Choice).$1: ?_sent(row[name], figure: true),
     }),
     'bands' => _unlessEmpty({
       for (final (at, row) in rowsOf(answers[name]).indexed)
@@ -565,7 +593,7 @@ class _Question {
         },
     })?.values.toList(),
     'entity' => int.tryParse('${answers[name]}'),
-    _ => _sent(answers[name], figure: const {'decimal', 'integer', 'percent'}.contains(of)),
+    _ => _sent(answers[name], figure: _figures.contains(of)),
   };
 }
 

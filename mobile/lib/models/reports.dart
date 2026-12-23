@@ -398,6 +398,7 @@ class ReportAnswer {
     required this.reasonAr,
     required this.methodology,
     required this.methodologyAr,
+    this.remarks = const [],
     this.withheldDimensions = const [],
     this.taxBasisNote,
     this.taxBasisNoteAr,
@@ -426,6 +427,9 @@ class ReportAnswer {
   final String? reasonAr;
   final String? methodology;
   final String? methodologyAr;
+
+  /// What is not known about the rows of this period, a sentence in each language.
+  final List<Map<String, dynamic>> remarks;
 
   /// Columns this reader's role does not open, named rather than silently absent.
   ///
@@ -503,6 +507,7 @@ class ReportAnswer {
       reasonAr: meta['unavailable_reason_ar'] as String?,
       methodology: meta['methodology'] as String?,
       methodologyAr: meta['methodology_ar'] as String?,
+      remarks: listOf(meta['remarks']).map(mapOf).toList(),
       withheldDimensions: listOf(meta['withheld_dimensions'])
           .map((raw) => WithheldDimension.from(mapOf(raw)))
           .toList(),
