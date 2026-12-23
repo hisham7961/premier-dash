@@ -28,6 +28,8 @@ import 'company_day_screen.dart';
 import 'company_life_screen.dart';
 import 'company_pieces.dart';
 import 'compliance_links.dart';
+import 'contract_text_screen.dart';
+import 'contract_texts_screen.dart';
 import 'crossing_screen.dart';
 import 'custom_report_screen.dart';
 import 'data_room_screen.dart';
@@ -136,6 +138,7 @@ Widget? _ofTax(Uri address, AuthController auth, FiltersController filters) {
 
 /// A page behind the first one of a part, where the web has a tab for it.
 Widget? _behind(String path, AuthController auth, FiltersController filters) => switch (path) {
+  '/legal/documents/contracts' => ContractTextsScreen(auth: auth, filters: filters),
   '/legal/filings/reports' => FilingReportsScreen(auth: auth, filters: filters),
   '/legal/filings/adjustments' => FilingAdjustmentsScreen(auth: auth, filters: filters),
   '/legal/industries/coverage' => IndustryCoverageScreen(auth: auth, filters: filters),
@@ -430,6 +433,10 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     '/legal/documents' => inTheName(
       LegalModule.documents,
       (desk) => DocumentScreen(desk: desk, id: id),
+    ),
+    '/legal/documents/contracts' => inTheName(
+      LegalModule.documents,
+      (desk) => ContractTextScreen(desk: desk, id: id),
     ),
     '/legal/correspondence' => inTheName(
       LegalModule.correspondence,

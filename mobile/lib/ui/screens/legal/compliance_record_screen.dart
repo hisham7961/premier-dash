@@ -22,6 +22,7 @@ import 'compliance_notices.dart';
 import 'compliance_paper.dart';
 import 'compliance_pieces.dart';
 import 'compliance_register.dart';
+import 'contract_pieces.dart' show ItsDraft;
 import 'listed_mark.dart';
 import 'paper_pieces.dart' show QuoteText;
 import 'work_pieces.dart';
@@ -68,6 +69,8 @@ class ComplianceEntryScreen extends StatelessWidget {
               record,
               replace: (context, taken) => _newVersion(context, desk, record, taken),
             ),
+          // No engagement opens the drafts of a business to an adviser.
+          if (record['kind'] == 'contract' && !desk.auth.fromOutside) ItsDraft(desk.center, record),
           for (final child in rowsOf(record['registers_under'])) _Under(desk, record, child),
           if (requirements.isNotEmpty)
             RequirementsCard(desk, requirements, words: mapOf(meta['words']), open: true),
