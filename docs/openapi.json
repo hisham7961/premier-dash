@@ -18653,7 +18653,7 @@
         "/api/v1/legal/advisors/{advisor}": {
             "get": {
                 "operationId": "legalAdvisorsShow",
-                "summary": "One adviser with their engagements and their professional standing: the body, the number, the place, the field, the days it holds and who here saw it. No register is asked about any of it, and the answer says so.",
+                "summary": "One adviser with their engagements and their professional standing: the body, the number, the place, the field, the days it holds and who here saw it. No register is asked about any of it, and the answer says so. `vouching` names who says that the account is the adviser's own and how they know, or what ended the last word of it. `meta.cannot_vouch` says why it is not this reader's to say.",
                 "tags": [
                     "Analytics"
                 ],
@@ -18910,6 +18910,132 @@
             "post": {
                 "operationId": "legalAdvisorsInvitationWithdraw",
                 "summary": "Take an unused invitation back. The link stops working at once and the account stays shut. Needs a recent re-authentication.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "advisor",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_advisors"
+                ],
+                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/advisors/{advisor}/vouching": {
+            "post": {
+                "operationId": "legalAdvisorsVouchingStore",
+                "summary": "Say that an adviser's account is in the adviser's own hands, with how that is known. Not by whoever made the link or gave the password it was opened with, nor by anybody who is no second person to them. A signature is asked for, and taken, only while somebody says so who is not whoever asks for it. It ends by itself when somebody else makes a link into the account, or changes its password, its name or the name or address it is signed in to with. Needs a recent re-authentication.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "advisor",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_advisors"
+                ],
+                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/advisors/{advisor}/vouching/withdrawal": {
+            "post": {
+                "operationId": "legalAdvisorsVouchingWithdraw",
+                "summary": "Take it back, with the reason. Signatures given while it stood stay as they are. Needs a recent re-authentication.",
                 "tags": [
                     "Analytics"
                 ],
