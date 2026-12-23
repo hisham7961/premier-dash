@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Rules;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Tax\SaleAttribute;
 use Brick\Math\BigDecimal;
@@ -34,7 +35,8 @@ use Brick\Math\Exception\MathException;
  * a declared `LegalFactKey`. `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
  * `DerivedFigures`, naming which figure it means with a `derived_key` from that catalogue, which
  * window with a `period` and, for a figure that is of one country or of one state, which with a `country`
- * or a `state`. `supplied` is given by the caller, which
+ * or a `state`. One of what was sold or bought may be kept to goods, to services or to a category of
+ * products with `of` ({@see PartOfTrade}). `supplied` is given by the caller, which
  * is what a simulator does. `sale` is a property of the sale being taxed, read off the mirror
  * under a declared `SaleAttribute`, which is how a rate rule asks what was sold. `record` is a
  * field of one recorded row - a product's file in a market, a supply that crosses a border - under
@@ -249,7 +251,7 @@ final class RuleInputs
         $problems = [];
         $known = [
             'type', 'source', 'unit', 'fact_key', 'sale_key', 'record_key', 'derived_key', 'entity_key', 'registration', 'where',
-            'country', 'state', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit',
+            'country', 'state', 'of', 'category', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit',
         ];
 
         if (array_diff(array_keys($spec), $known) !== []) {
@@ -366,11 +368,16 @@ final class RuleInputs
                 // The same for how many sales there were: a sum of money is never compared with it.
                 $problems[] = 'a_number_of_sales_is_counted:'.$name;
             }
+
+            if (is_string($key) && DealingFigure::isOfADay($key) && array_key_exists('period', $spec)) {
+                // Taken by its author for the days it is counted over, and nothing would.
+                $problems[] = 'it_is_counted_as_it_stands_on_a_day:'.$name;
+            }
         } elseif (array_key_exists('derived_key', $spec)) {
             $problems[] = 'derived_key_without_a_derived_source:'.$name;
         }
 
-        $problems = array_merge($problems, self::problemsWithPlace($name, $spec, (string) $source));
+        $problems = array_merge($problems, self::problemsWithPlace($name, $spec, (string) $source), PartOfTrade::problemsWith($name, $spec));
 
         $problems = array_merge($problems, self::problemsWithReading($name, $spec, $type, (string) $source));
 
