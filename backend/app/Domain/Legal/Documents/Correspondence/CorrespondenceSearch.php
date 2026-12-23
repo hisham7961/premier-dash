@@ -88,14 +88,15 @@ final class CorrespondenceSearch
     }
 
     /**
-     * The same, entity by entity over everything in scope. No figure is given for several together.
+     * The same, entity by entity. No figure is given for several together.
      *
+     * @param  list<int>  $entityIds
      * @param  list<int>  $companyIds
-     * @return array<int, array<string, int>> by the number of the entity, for each that has a letter
+     * @return array<int, array<string, int>> by the number of the entity
      */
-    public function summaryOfEach(array $companyIds, ?int $jurisdictionId = null): array
+    public function summaryOfEach(array $entityIds, array $companyIds, ?int $jurisdictionId = null): array
     {
-        return DocumentSearch::countedForEach($this->askingForSomething($companyIds, null, $jurisdictionId), 'legal_correspondence.legal_entity_id');
+        return DocumentSearch::countedForEach($entityIds, $this->askingForSomething($companyIds, null, $jurisdictionId), 'legal_correspondence.legal_entity_id');
     }
 
     /**

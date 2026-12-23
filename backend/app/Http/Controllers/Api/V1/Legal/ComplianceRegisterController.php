@@ -151,7 +151,8 @@ class ComplianceRegisterController extends Controller
         }
 
         return [
-            array_map(static fn (ComplianceRecord $record): array => $disclosure->line($record, $today[(int) $record->legal_entity_id]), $page->items()),
+            array_map(static fn (ComplianceRecord $record): array => ['legal_entity_id' => (int) $record->legal_entity_id]
+                + $disclosure->line($record, $today[(int) $record->legal_entity_id]), $page->items()),
             [
                 'total' => $page->total(),
                 'page' => $page->currentPage(),
