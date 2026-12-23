@@ -148,16 +148,30 @@ final class DueAlertsTest extends TestCase
     }
 
     #[Test]
-    public function a_renewed_permit_and_a_link_nobody_verified_raise_nothing(): void
+    public function a_renewed_permit_raises_nothing(): void
     {
         $id = $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-20']);
         $this->patchJson($this->url("compliance-records/{$id}"), ['fields' => ['ends_on' => '2027-06-20']])->assertOk();
         $this->morning();
-        self::assertSame([], $this->heard());
+        self::assertSame(0, Notification::query()->count());
+    }
 
+    /**
+     * A business need not be on Odoo to have a permit that runs out. A link nobody confirmed still gives
+     * nobody anything, so whoever reached the entity through that company alone is not told.
+     */
+    #[Test]
+    public function the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it(): void
+    {
         $this->record('permit', 'Fixture other', ['permit_type' => 'signage', 'ends_on' => '2026-06-20']);
         LegalEntityCompany::query()->withoutLegalEntityScope()->update(['link_state' => LegalEntityCompany::PROPOSED]);
         $this->morning();
-        self::assertSame(0, Notification::query()->count());
+
+        self::assertSame([], $this->heard());
+        $told = Notification::query()->sole();
+        self::assertSame(
+            [$this->manager()->id, (int) $this->entity()->id, null],
+            [(int) $told->user_id, (int) $told->legal_entity_id, $told->company_id],
+        );
     }
 }
