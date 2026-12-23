@@ -41,6 +41,8 @@ final class Intents
 
     public const REVIEW = 'review';
 
+    public const DRAFT_CONTRACT = 'draft_contract';
+
     /**
      * Which questions each subject offers, in the order they should be shown.
      *
@@ -61,7 +63,7 @@ final class Intents
             AskedAbout::DASHBOARD => [self::ANALYSE, self::EXPLAIN_CHANGE, self::COMPARE_YEAR, self::RISKS],
             AskedAbout::METRIC => [self::EXPLAIN_CHANGE, self::COMPARE_YEAR, self::ANALYSE],
             AskedAbout::REPORT => [self::ANALYSE, self::EXPLAIN_CHANGE],
-            AskedAbout::LEGAL_ENTITY => [self::STANDING, self::DUE, self::MISSING, self::RISKS],
+            AskedAbout::LEGAL_ENTITY => [self::STANDING, self::DUE, self::MISSING, self::RISKS, self::DRAFT_CONTRACT],
             AskedAbout::AGREEMENT => [self::REVIEW],
         ];
     }
@@ -87,6 +89,7 @@ final class Intents
             self::DUE => ['en' => 'What tax is due?', 'ar' => 'ما الضرائب المستحقة؟'],
             self::MISSING => ['en' => 'What is missing?', 'ar' => 'ما الناقص؟'],
             self::REVIEW => ['en' => 'What needs a second look?', 'ar' => 'ما الذي يحتاج إلى مراجعة؟'],
+            self::DRAFT_CONTRACT => ['en' => 'Draft a contract', 'ar' => 'صياغة عقد'],
         ];
     }
 
@@ -153,6 +156,8 @@ final class Intents
                 self::RISKS => 'ما المخاطر النظامية المسجَّلة على هذه الشركة؟ اذكر ما تسنده القواعد والسجلات فقط، '
                     .'ولا تجمع ما قد يُفرض مع ما فُرض.',
                 self::REVIEW => 'ما البنود التي تستحق مراجعة في هذا العقد، وما الذي بُحث عنه ولم يوجد، وما الذي لم يؤكده أحد بعد؟',
+                self::DRAFT_CONTRACT => 'أي عقود هذه الشركة يمكن أن تُعدّ له مسودة عقد من القوالب المعتمدة؟ اذكر ما يُملأ مما هو مسجّل '
+                    .'وما يبقى مفتوحاً، وإن لم يوجد قالب مناسب فقل ذلك.',
                 default => 'ما موقف هذه الشركة النظامي اليوم: ما المتأخر، وما الذي يحين خلال الأشهر الثلاثة القادمة، '
                     .'وما الذي تعذّر تقييمه؟',
             };
@@ -167,6 +172,9 @@ final class Intents
                 .'and never add what could be imposed to what was imposed.',
             self::REVIEW => 'Which clauses of this contract deserve a second look, which were looked for and not found, and '
                 .'which has nobody confirmed yet?',
+            self::DRAFT_CONTRACT => 'For which contracts of this company can the draft of a contract be begun from its approved '
+                .'templates? Say what would be filled in from what is on record and what would stay open, and say so where no '
+                .'template fits.',
             default => 'Where does this company stand with the law today: what is overdue, what falls due in the next three '
                 .'months, and what could not be evaluated?',
         };

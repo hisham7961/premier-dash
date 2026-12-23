@@ -51,6 +51,7 @@ function tick(field, value, on) {
         v-model:arabic="values[`${field.key}_ar`]"
         class="fields__wide"
         :label="field.label"
+        :hint="field.hint"
         :long="field.type === 'bothLong'"
         :required="Boolean(field.required)"
       />

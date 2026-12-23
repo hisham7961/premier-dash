@@ -387,6 +387,7 @@ return [
         'legal.obligation_status.override' => 'إحلال تقدير شخص محل حالة الالتزام المحسوبة',
         'legal.filing.submit_external' => 'تقديم إقرار إلى جهة',
         'legal.correspondence.send' => 'إرسال مراسلة إلى جهة',
+        'legal.contract_text.approve' => 'الموافقة على نص عقد',
         'legal.document.share_external' => 'مشاركة مستند خارج هذا النظام',
         'legal.advisor.engage' => 'تكليف مستشار خارجي لكيان قانوني واحد',
         'legal.advisor.rule_sign_off' => 'توقيع مستشار على نسخة قاعدة',

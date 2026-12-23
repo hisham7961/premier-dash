@@ -1997,6 +1997,7 @@ const Map<String, String> _en = {
   'legal.document.status': 'Status',
   'legal.document.anyStatus': 'Every status',
   'legal.document.state.active': 'In use',
+  'legal.document.state.draft': 'Draft, not signed',
   'legal.document.state.superseded': 'Replaced by a newer version',
   'legal.document.state.retired': 'Out of use',
   'legal.document.clear': 'Clear the filters',
@@ -2759,6 +2760,7 @@ const Map<String, String> _en = {
   'legal.problem.not_approved:reply': 'Only an approved answer is changed this way.',
   'legal.problem.too_many:paragraphs': 'There are too many paragraphs.',
   'legal.problem.not_active:document': 'That document is no longer in use.',
+  'legal.problem.is_a_draft:document': 'This is the paper of a contract that is still being drafted. Change the draft, and its paper follows.',
   'legal.problem.privileged:document':
       'That document is privileged. Lift the privilege first if it has to go out.',
   'legal.problem.already_authorised:mailbox': 'This company already has an authorised mailbox.',
@@ -15829,6 +15831,7 @@ const Map<String, String> _ar = {
   'legal.document.status': 'الحالة',
   'legal.document.anyStatus': 'كل الحالات',
   'legal.document.state.active': 'قيد الاستعمال',
+  'legal.document.state.draft': 'مسودة غير موقّعة',
   'legal.document.state.superseded': 'حلّت محله نسخة أحدث',
   'legal.document.state.retired': 'خارج الاستعمال',
   'legal.document.clear': 'مسح عوامل التصفية',
@@ -16623,6 +16626,7 @@ const Map<String, String> _ar = {
   'legal.problem.not_approved:reply': 'لا يُغيَّر بهذه الطريقة إلا الرد المعتمد.',
   'legal.problem.too_many:paragraphs': 'عدد الفقرات أكبر من المقبول.',
   'legal.problem.not_active:document': 'لم يعد ذلك المستند سارياً.',
+  'legal.problem.is_a_draft:document': 'هذا مستند عقد ما زال قيد الصياغة. عدّل المسودة فيتبعها مستندها.',
   'legal.problem.privileged:document':
       'ذلك المستند سرّي. ارفع السرّية عنه أولاً إن كان لا بد من إرساله.',
   'legal.problem.already_authorised:mailbox': 'لهذه الشركة صندوق بريد مأذون به من قبل.',

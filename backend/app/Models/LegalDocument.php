@@ -55,8 +55,14 @@ class LegalDocument extends Model
     /** Withdrawn from use without being replaced. */
     public const RETIRED = 'retired';
 
+    /**
+     * The words of a contract nobody has signed, made here from its draft. It is not a paper in use, so
+     * nothing that asks for a contract on file finds it.
+     */
+    public const DRAFT = 'draft';
+
     /** @var list<string> */
-    public const STATES = [self::ACTIVE, self::SUPERSEDED, self::RETIRED];
+    public const STATES = [self::ACTIVE, self::DRAFT, self::SUPERSEDED, self::RETIRED];
 
     /**
      * What a withheld row reports as its state. Not a stored value, and the CHECK refuses it.
@@ -211,6 +217,12 @@ class LegalDocument extends Model
         return $this->hasMany(LegalDocumentExtraction::class, 'legal_document_id')->orderByDesc('version');
     }
 
+    /** The version of a drafted contract this is the paper of. */
+    public function draftedAs(): HasOne
+    {
+        return $this->hasOne(LegalContractTextVersion::class, 'legal_document_id');
+    }
+
     /** The reading everything shown about it rests on. */
     public function latestExtraction(): HasOne
     {
@@ -319,7 +331,13 @@ class LegalDocument extends Model
      */
     public function mayLeaveWithALetter(): bool
     {
-        return ! $this->bytesAreGone() && $this->state !== self::RETIRED && $this->privileged_at === null;
+        return ! $this->bytesAreGone() && $this->state !== self::RETIRED && $this->privileged_at === null && ! $this->isADraft();
+    }
+
+    /** Whether it is the paper of a draft, the newest or one a later version took the place of. */
+    public function isADraft(): bool
+    {
+        return $this->state === self::DRAFT || $this->draftedAs()->exists();
     }
 
     /** The bytes are gone — retention took them — but the account of them is still here. */
