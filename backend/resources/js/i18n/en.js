@@ -16517,7 +16517,7 @@ export default {
             entryOn: 'Date',
             entryOnHint: 'Balances count from this day on, income and expenses in the period it falls in.',
             lines: 'Lines',
-            linesHint: 'In the currency of the group. Debit and credit have to come to the same.',
+            linesHint: 'In the currency of the group. Debit and credit have to come to the same. To take out what two companies hold with each other, name each of them on a line.',
             addLine: 'Add a line',
             account: 'Account',
             debit: 'Debit',

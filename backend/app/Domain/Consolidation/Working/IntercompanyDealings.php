@@ -270,7 +270,8 @@ final readonly class IntercompanyDealings
 
         foreach ($found as $number => $accounts) {
             foreach ($accounts as $account) {
-                if ($account->isEmpty() || AccountClass::isBeside($account->type)) {
+                // One that comes to nothing by now is kept: it says that the two dealt with each other there.
+                if (AccountClass::isBeside($account->type)) {
                     continue;
                 }
 

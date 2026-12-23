@@ -222,7 +222,9 @@ then the old containers may already have been replaced. That is why section 2 ru
   that joined inside a period needs an exchange rate of that day on record, and every day of a period needs an
   approved structure. Until then a report says which of these it lacks, and it is not called complete. An entry
   that is approved already is given the names its accounts had when it was written. Where one of them is another
-  account by now, the report names the entry, which is then taken back and entered again.
+  account by now, the report names the entry, which is then taken back and entered again. An entry that takes
+  out what one company owes another counts for that only where it names both. A report lists one that does
+  not, and it is entered again as well.
 - **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`

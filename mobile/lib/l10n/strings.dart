@@ -10265,7 +10265,7 @@ const Map<String, String> _en = {
       'Balances count from this day on, income and expenses in the period it falls in.',
   'consolidation.drafting.lines': 'Lines',
   'consolidation.drafting.linesHint':
-      'In the currency of the group. Debit and credit have to come to the same.',
+      'In the currency of the group. Debit and credit have to come to the same. To take out what two companies hold with each other, name each of them on a line.',
   'consolidation.drafting.addLine': 'Add a line',
   'consolidation.drafting.account': 'Account',
   'consolidation.drafting.debit': 'Debit',
@@ -24832,7 +24832,7 @@ const Map<String, String> _ar = {
   'consolidation.drafting.entryOnHint':
       'تُحتسب الأرصدة من هذا اليوم، والإيرادات والمصروفات في الفترة التي يقع فيها.',
   'consolidation.drafting.lines': 'السطور',
-  'consolidation.drafting.linesHint': 'بعملة المجموعة. ويجب أن يتساوى المدين والدائن.',
+  'consolidation.drafting.linesHint': 'بعملة المجموعة. ويجب أن يتساوى المدين والدائن. ولاستبعاد ما بين شركتين، اذكر كلاً منهما في سطر.',
   'consolidation.drafting.addLine': 'إضافة سطر',
   'consolidation.drafting.account': 'الحساب',
   'consolidation.drafting.debit': 'مدين',
