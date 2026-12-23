@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Tax\TaxType;
+use App\Models\Company;
 use App\Models\LegalTaxLiabilityEvent;
+use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\FilesUnderTwoCompanies;
@@ -115,11 +121,8 @@ final class NamedAsProofTest extends TestCase
         $advice = (int) $this->filedPaper('Merlin', $this->holdsBoth, [
             'privileged_at' => now(), 'privileged_by' => $this->holdsBoth->id, 'privilege_reason' => 'Advice in an invented dispute',
         ])->id;
-        // Everything but the key to privileged papers, which are not there for whoever lacks it.
-        $withoutTheKey = $this->userWith(
-            array_values(array_diff(array_keys(Permissions::catalogue()), [Permissions::LEGAL_VIEW_PRIVILEGED])),
-            [(int) $this->first->id, (int) $this->second->id],
-        );
+        // Privileged papers are not there for whoever lacks the key to them.
+        $withoutTheKey = $this->holdsAllBut(Permissions::LEGAL_VIEW_PRIVILEGED, $this->first, $this->second);
 
         foreach ([[$this->holdsTheFirst, $paper], [$this->holdsTheFirst, self::NOBODYS], [$withoutTheKey, $advice], [$withoutTheKey, self::NOBODYS]] as [$who, $number]) {
             $this->send($who, 'POST', $at.'attestation', $proof + ['evidence_document_id' => $number])
@@ -134,6 +137,40 @@ final class NamedAsProofTest extends TestCase
         $this->assertDatabaseHas('legal_governance_act_registrations', ['legal_governance_act_id' => $act, 'evidence_document_id' => $paper]);
     }
 
+    /**
+     * Whoever may not read of harm may not answer a letter about it either, and is told why. Said of a
+     * letter they could not open, that would tell them what it is about.
+     */
+    #[Test]
+    public function an_answer_to_a_letter_they_could_not_open_is_not_told_what_it_is_about(): void
+    {
+        $product = (int) DB::table('products')->insertGetId(['odoo_connection_id' => $this->second->odoo_connection_id, 'odoo_id' => 1, 'name' => 'Synthetic cream']);
+        $report = (int) DB::table('product_adverse_events')->insertGetId([
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->second->id, 'product_id' => $product, 'reference' => 'EX-1', 'reported_on' => '2026-12-01',
+            'source' => 'consumer', 'severity' => 'serious',
+        ]);
+        $letter = (int) $this->filedLetter('Osprey', $this->holdsBoth, ['product_adverse_event_id' => $report])->id;
+        $answer = static fn (int $number): array => [
+            'direction' => CorrespondenceVocabulary::OUTGOING, 'classification' => CorrespondenceVocabulary::INFORMATION_REQUEST, 'subject' => 'Our records', 'replies_to_id' => $number,
+        ];
+
+        [$told, $nobodys] = array_map(fn (int $number): TestResponse => $this->send(
+            $this->holdsAllBut(Permissions::LEGAL_VIEW_ADVERSE_EVENTS, $this->first), 'POST', 'correspondence', $answer($number),
+        )->assertUnprocessable()->assertJsonPath('problems', ['unknown:replies_to']), [$letter, self::NOBODYS]);
+        self::assertSame($nobodys->json(), $told->json());
+
+        $this->send($this->holdsAllBut(Permissions::LEGAL_VIEW_ADVERSE_EVENTS, $this->first, $this->second), 'POST', 'correspondence', $answer($letter))->assertForbidden();
+        $this->send($this->holdsBoth, 'POST', 'correspondence', $answer($letter))->assertCreated();
+    }
+
+    private function holdsAllBut(string $permission, Company ...$companies): User
+    {
+        return $this->userWith(
+            array_values(array_diff(array_keys(Permissions::catalogue()), [$permission])),
+            array_map(static fn (Company $one): int => (int) $one->id, array_values($companies)),
+        );
+    }
+
     /** @return array<string, array{0: string, 1: string, 2: Closure(int): array<string, mixed>}> where it is sent, what is named there, and all that is sent */
     private function doors(): array
     {
@@ -142,6 +179,10 @@ final class NamedAsProofTest extends TestCase
             'company_id' => $this->first->id, 'tax' => TaxType::VAT, 'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => '10.00', 'currency' => 'KWD',
         ];
         $change = ['kind' => LegalTaxLiabilityEvent::PENALTY, 'reason' => self::REASON];
+        $owner = (int) $this->factOn($this->entity, LegalFactKey::SHAREHOLDER, ['name' => 'Example Owner', 'percentage' => '100'])->id;
+        $dividend = (int) $this->recordedAct($this->entity, GovernanceActKind::DIVIDEND_DECLARATION, [
+            'total_amount' => '1000.00', 'currency' => 'KWD', 'record_date' => '2026-11-01', 'payment_date' => '2026-12-01',
+        ], ['decided_on' => '2026-10-20'])->id;
 
         return [
             'a duty written by hand' => ['obligations', 'paper', static fn (int $number): array => $place + [
@@ -160,9 +201,16 @@ final class NamedAsProofTest extends TestCase
             'a related party' => ['related-parties', 'paper', static fn (int $number): array => [
                 'name' => 'Example Holding', 'basis' => 'control', 'effective_from' => '2026-01-01', 'legal_document_id' => $number,
             ]],
+            'what an owner was paid' => ["governance-acts/{$dividend}/dividend-payments", 'paper', static fn (int $number): array => [
+                'holding_id' => $owner, 'paid_on' => '2026-12-01', 'amount' => '10', 'reference' => 'EX-PAY-1', 'evidence_document_id' => $number,
+            ]],
             'an entry of a register' => ['compliance-records', 'paper', static fn (int $number): array => [
                 'kind' => 'contract', 'label' => 'Fixture lease', 'retain_until' => '2036-12-31', 'legal_document_id' => $number,
                 'fields' => ['contract_type' => 'lease', 'parties' => ['Fixture Landlord'], 'value' => ['amount' => '90000', 'currency' => 'AED'], 'governing_law' => 'Fixture law'],
+            ]],
+            // The last, because it closes the version it names.
+            'a newer version of a paper' => ['documents', 'paper', static fn (int $number): array => $place + [
+                'classification' => DocumentCategory::COMMERCIAL_LICENCE, 'title' => 'Renewed licence', 'supersedes_id' => $number,
             ]],
         ];
     }

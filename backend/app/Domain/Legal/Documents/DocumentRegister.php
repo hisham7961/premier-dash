@@ -715,8 +715,9 @@ final class DocumentRegister
     {
         // Resolved through the scope rather than around it: a predecessor the reader cannot reach
         // is a predecessor that does not exist as far as this call is concerned, which is the
-        // 404-not-403 rule the rest of the module answers by.
-        $supersedes = LegalDocument::query()->whereKey($id)->first();
+        // 404-not-403 rule the rest of the module answers by. One they could not open is no other:
+        // a new version closes it, and "the same file" would tell what is in it.
+        $supersedes = LegalDocument::query()->openToWhoeverAsks()->whereKey($id)->first();
 
         return match (true) {
             $supersedes === null => ['unknown:supersedes'],
