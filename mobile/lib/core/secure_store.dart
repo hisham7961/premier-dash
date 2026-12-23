@@ -39,7 +39,7 @@ class SecureStore {
   /// phone may put this app away while its reader is in the authenticator app.
   Future<String?> readRecovery() => _storage.read(key: _recoveryKey);
 
-  Future<void> writeRecovery(String word) => _storage.write(key: _recoveryKey, value: word);
+  Future<void> writeRecovery(String kept) => _storage.write(key: _recoveryKey, value: kept);
 
   Future<void> clearRecovery() => _storage.delete(key: _recoveryKey);
 

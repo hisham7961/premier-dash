@@ -644,11 +644,23 @@ class AuthController extends ChangeNotifier {
     return answer;
   }
 
-  /// The word a recovery goes on with on this phone after its link is used up. See [SecureStore].
-  Future<String?> keptRecovery() => _store.readRecovery();
+  /// The word a recovery goes on with on this phone after its link is used up, while it is good. See
+  /// [SecureStore].
+  Future<String?> keptRecovery() async {
+    try {
+      final kept = (await _store.readRecovery())?.split(' ');
+      if (kept != null && DateTime.parse(kept.first).isAfter(DateTime.now())) return kept.last;
+    } catch (_) {
+      // A phone that keeps nothing asks for the link again.
+    }
 
-  Future<void> keepRecovery(String? word) =>
-      word == null ? _store.clearRecovery() : _store.writeRecovery(word);
+    return null;
+  }
+
+  Future<void> keepRecovery(String word, {required String until}) =>
+      _store.writeRecovery('$until $word').catchError((_) {});
+
+  Future<void> forgetRecovery() => _store.clearRecovery().catchError((_) {});
 
   Future<bool> _showReauthSheet({
     required bool twoFactorEnabled,
