@@ -48,7 +48,7 @@ final class OfficerAutonomyTest extends TestCase
 {
     use GuardrailWorld, RefreshDatabase, SignsInAfresh;
 
-    private string $officer;
+    private string $address;
 
     protected function setUp(): void
     {
@@ -59,7 +59,7 @@ final class OfficerAutonomyTest extends TestCase
         Http::preventStrayRequests();
         Http::fake();
         Queue::fake([RunExecutiveReview::class]);
-        $this->officer = '/api/v1/legal/entities/'.$this->entity->id.'/officer';
+        $this->address = '/api/v1/legal/entities/'.$this->entity->id.'/officer';
     }
 
     #[Test]
@@ -122,7 +122,7 @@ final class OfficerAutonomyTest extends TestCase
         self::assertSame(['law_coverage' => null, 'stages' => OfficerCycle::LEAVE_TAKEN_BACK], $this->stepsOf($run)->pluck('why', 'step')->all());
         self::assertSame(LegalOfficerRun::INCOMPLETE, $run->state);
 
-        $this->callAs($this->owner, 'DELETE', $this->officer.'/leave')->assertOk();
+        $this->callAs($this->owner, 'DELETE', $this->address.'/leave')->assertOk();
         $run = $this->turned($inHand, 'asked:two');
         self::assertSame([LegalOfficerRun::REFUSED, OfficerCycle::LEAVE_TAKEN_BACK], [$run->state, $run->why]);
         self::assertSame([LegalOfficerStep::REFUSED], $this->stepsOf($run)->pluck('state')->unique()->values()->all());
@@ -225,7 +225,7 @@ final class OfficerAutonomyTest extends TestCase
     /** @param  list<string>  $operations */
     private function leave(array $operations, ?User $by = null, bool $freshPassword = true): TestResponse
     {
-        return $this->callAs($by ?? $this->owner, 'PUT', $this->officer.'/leave', self::asked($operations), $freshPassword);
+        return $this->callAs($by ?? $this->owner, 'PUT', $this->address.'/leave', self::asked($operations), $freshPassword);
     }
 
     /**
@@ -239,7 +239,7 @@ final class OfficerAutonomyTest extends TestCase
 
     private function runNow(): TestResponse
     {
-        return $this->callAs($this->owner, 'POST', $this->officer.'/runs');
+        return $this->callAs($this->owner, 'POST', $this->address.'/runs');
     }
 
     /** One turn on the leave a worker has in hand, as the job takes it. */
