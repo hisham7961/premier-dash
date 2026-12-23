@@ -185,7 +185,7 @@ final readonly class Treaties
         }
 
         return DB::transaction(function () use ($row, $approvalId, $by): array {
-            [$approval, $refused] = $this->approvals->consume($approvalId, $by, self::payload($row), 'treaty:'.$row->id);
+            [$approval, $refused] = $this->approvals->consume(ApprovalOperation::TREATY_ACTIVATE, $approvalId, $by, self::payload($row), 'treaty:'.$row->id);
 
             if (! $approval instanceof Approval) {
                 return [null, $refused];

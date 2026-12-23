@@ -57,7 +57,7 @@ final class RecoveryApproval implements SecondPerson
     public function spend(AccountRecovery $recovery, User $by): array
     {
         [, $problems] = $this->here(fn (): array => $this->gate->consume(
-            (int) $recovery->approval_id, $by, self::whatIsAsked($recovery), 'account_recovery:'.$recovery->id,
+            ApprovalOperation::ACCOUNT_RECOVER, (int) $recovery->approval_id, $by, self::whatIsAsked($recovery), 'account_recovery:'.$recovery->id,
         ));
 
         return $problems;

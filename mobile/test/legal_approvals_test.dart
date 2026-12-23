@@ -163,7 +163,23 @@ class _Client extends http.BaseClient {
                       'to_status': 'pending',
                       'actor': 'Rawan Al-Saleh',
                       'note': null,
+                      'because': <dynamic>[],
                       'at': '2026-12-21T09:12:00+03:00',
+                    },
+                    {
+                      'action': 'refused',
+                      'from_status': 'pending',
+                      'to_status': 'approved',
+                      'actor': 'Rawan Al-Saleh',
+                      'note': null,
+                      'because': [
+                        {
+                          'code': 'digest_mismatch',
+                          'en': 'What you were shown has changed since.',
+                          'ar': 'تغيّر ما عُرض عليك.',
+                        },
+                      ],
+                      'at': '2026-12-21T10:12:00+03:00',
                     },
                   ],
                 },
@@ -292,6 +308,19 @@ void main() {
       expect(hasText(tester, 'rate: 5'), isTrue);
       expect(find.text('Approve'), findsOneWidget);
       expect(find.text('Refuse'), findsOneWidget);
+    });
+
+    testWidgets('its history says in words why an attempt was turned down', (tester) async {
+      await open(tester, _queue([_row()]));
+
+      await tester.tap(find.text('Read and decide'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('history')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Turned down'), findsOneWidget);
+      expect(hasText(tester, 'What you were shown has changed since.'), isTrue);
+      expect(hasText(tester, 'digest_mismatch'), isFalse);
     });
 
     testWidgets('sends back the digest the screen rendered', (tester) async {

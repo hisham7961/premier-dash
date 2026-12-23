@@ -49,6 +49,9 @@ class _FakeStore extends SecureStore {
   Future<void> writeDeviceId(String id) async {}
 }
 
+/// Somebody who may read what the tax pages say.
+const _reader = ['legal.view', 'tax.view_exposure'];
+
 /// Pages the web has and this app is still to get. V4 is not finished while a name stands here.
 const _stillToCome = <String>{};
 
@@ -84,7 +87,7 @@ final _entities = [
 ];
 
 class _Client extends http.BaseClient {
-  _Client({List<Map<String, dynamic>>? entities, this.permissions = const ['legal.view']})
+  _Client({List<Map<String, dynamic>>? entities, this.permissions = _reader})
     : entities = entities ?? _entities;
 
   final List<Map<String, dynamic>> entities;
@@ -158,7 +161,7 @@ void main() {
     LegalModule module = LegalModule.thresholds,
     String locale = 'en',
     List<Map<String, dynamic>>? entities,
-    List<String> permissions = const ['legal.view'],
+    List<String> permissions = _reader,
     Size size = const Size(390, 844),
     double scale = 1,
     Widget Function(AuthController auth)? page,
@@ -387,6 +390,23 @@ void main() {
 
       expect(page.says('Not permitted'), isTrue);
       expect(page.asked.where((asked) => asked.path.startsWith('/legal')), isEmpty);
+    });
+
+    testWidgets('a tax page names the permission its reader is missing', (tester) async {
+      for (final (locale, named) in const [
+        ('en', 'View amounts of tax'),
+        ('ar', 'عرض المبالغ الضريبية'),
+      ]) {
+        final page = await openLegalScreen(
+          tester,
+          LegalModule.taxPosition,
+          answers: const {},
+          locale: locale,
+        );
+
+        expect(page.says(named), isTrue, reason: locale);
+        expect(page.asked.where((asked) => asked.path.startsWith('/legal')), isEmpty);
+      }
     });
 
     testWidgets('is not drawn where there is one page to choose from', (tester) async {

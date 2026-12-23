@@ -759,6 +759,7 @@ final class SourceRegistry
         }
 
         [$consumed, $problems] = $this->approvals->consume(
+            ApprovalOperation::SOURCE_ACCEPT,
             $approvalId,
             $by,
             $this->acceptancePayload($version),

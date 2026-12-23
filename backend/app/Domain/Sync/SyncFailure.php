@@ -71,6 +71,8 @@ final class SyncFailure
         'not_configured' => [self::PERMANENT, OdooSetupGuide::CREDENTIAL],
         'unsafe_host' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
         'host_not_approved' => [self::PERMANENT, OdooSetupGuide::HOST_APPROVED],
+        // Authorising it changes nothing: the address itself has to be another one.
+        'address_not_public' => [self::PERMANENT, null],
         'forbidden_method' => [self::PERMANENT, null],
         'circuit_open' => [self::TRANSIENT, null],
 

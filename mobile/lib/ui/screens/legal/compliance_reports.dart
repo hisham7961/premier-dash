@@ -12,6 +12,7 @@ import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../widgets/figures.dart';
+import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -75,6 +76,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
       'documents': mapOf(reports['meta'])['documents'],
       'others': mapOf(reports['meta'])['entities'],
       'may_package': mapOf(reports['meta'])['may_package'],
+      'package_needs': mapOf(reports['meta'])['package_needs'],
       'places': places['data'],
       'areas': outside ? const <Json>[] : await repository.openAreas(),
     };
@@ -103,22 +105,28 @@ class _ReportsPanelState extends State<ReportsPanel> {
             rows: 5,
             builder: (context, answer) => _report(context, known, answer),
           ),
-          if (_dataset == 'evidence' && known['may_package'] == true)
+          if (_dataset == 'evidence' &&
+              (known['may_package'] == true || known['package_needs'] != null))
             RowsCard(
               title: strings('legal.compliance.report.package'),
               note: strings('legal.compliance.report.packageNote'),
               head: [
-                ActBar(
-                  widget.desk,
-                  others: [
-                    PageAct.taking(strings('legal.compliance.report.packageTake'), (context) async {
-                      final file = await widget.desk.repository.takeEvidencePackage();
-                      if (context.mounted) await widget.desk.share(context, file.path, file.name);
+                if (known['may_package'] != true)
+                  FileNeeds(known['package_needs'])
+                else
+                  ActBar(
+                    widget.desk,
+                    others: [
+                      PageAct.taking(strings('legal.compliance.report.packageTake'), (
+                        context,
+                      ) async {
+                        final file = await widget.desk.repository.takeEvidencePackage();
+                        if (context.mounted) await widget.desk.share(context, file.path, file.name);
 
-                      return null;
-                    }),
-                  ],
-                ),
+                        return null;
+                      }),
+                    ],
+                  ),
               ],
             ),
         ],

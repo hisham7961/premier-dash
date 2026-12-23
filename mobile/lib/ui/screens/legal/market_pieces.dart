@@ -22,6 +22,13 @@ import 'searched_list.dart';
 
 extension Rights on AuthController {
   bool may(String permission) => user?.can(permission) ?? false;
+
+  /// Whether a page of the center is theirs to open, for one company at least.
+  bool opens(LegalModule page) {
+    final reader = user;
+
+    return reader != null && page.opensTo(reader.canSomewhere, reader.engagedFor);
+  }
 }
 
 /// What a list is added to by: the words on its button, the sheet that asks, and what becomes of

@@ -89,7 +89,7 @@ final readonly class EstablishmentConclusions
 
         return DB::transaction(function () use ($row, $conclusion, $why, $approvalId, $by): array {
             [$approval, $refused] = $this->approvals->consume(
-                $approvalId, $by, self::payload($row, $conclusion, $why), 'establishment:'.$row->id,
+                self::CONCLUDED[$row->question][0], $approvalId, $by, self::payload($row, $conclusion, $why), 'establishment:'.$row->id,
             );
 
             if (! $approval instanceof Approval) {

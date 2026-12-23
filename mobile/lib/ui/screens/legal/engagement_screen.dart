@@ -74,6 +74,8 @@ const _packTakes = [
   'legal.view_sensitive_parties',
   'legal.view_financial_exposure',
   'finance.view_tax',
+  'tax.view_exposure',
+  'tax.export',
 ];
 
 class _Engagement {

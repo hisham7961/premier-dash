@@ -145,7 +145,7 @@ final readonly class CompanyTaxChanges implements DecisionRule
         $asked = (array) $decided->payload;
         $author = (int) $decided->requested_by;
         $with = ['approval_id' => (int) $decided->id, 'asked_by' => $author];
-        $this->gate->consume((int) $decided->id, $by, $asked, $asked['about'] === self::CATEGORY ? 'tax:'.$asked['tax_id'] : 'company:'.$asked['company_id']);
+        $this->gate->consume(ApprovalOperation::TAX_SETTINGS_CHANGE, (int) $decided->id, $by, $asked, $asked['about'] === self::CATEGORY ? 'tax:'.$asked['tax_id'] : 'company:'.$asked['company_id']);
 
         if ($asked['about'] === self::CATEGORY) {
             $this->putOnTheLine($asked, $author, $by, $with);

@@ -78,6 +78,11 @@ class ApiException implements Exception {
   /// has ended, for one. Null for every other failure.
   String? get saidAtTheDoor => _doors.contains(code) ? message : null;
 
+  /// What the server says about something it keeps closed: which permission is missing, or why an
+  /// adviser was turned away. Null where it said nothing that a reader could act on.
+  String? get whyClosed =>
+      saidAtTheDoor ?? (isForbidden && payload['message_ar'] != null ? message : null);
+
   /// The token is good; its holder has not proved who they are lately.
   ///
   /// `EnsureRecentAuthentication` answers 403 with this code before an administrative act,
