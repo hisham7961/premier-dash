@@ -226,11 +226,15 @@ jobs:
       # as a pass in the same green summary as one that ran — so the tool has to be here.
       # Rendering needs a headless browser, which the image does have; `ReportWriter::browser()`
       # finds it and asks it for its version before trusting it.
-      - name: Install the PDF toolchain the report assertions read with
+      #
+      # The image reads words off a scanned page with tesseract, in Arabic and in English, so the
+      # test that asks it is run against the same engine here and not left out.
+      - name: Install the tools the assertions about papers read with
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara
           pdftotext -v
+          test "$(tesseract --list-langs | grep -cxE 'ara|eng')" = 2
 
       - name: Run this part of the suite
         env:
