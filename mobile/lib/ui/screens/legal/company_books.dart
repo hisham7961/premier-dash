@@ -23,7 +23,7 @@ import 'choosing.dart';
 import 'common_asks.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
-import 'entity_file_screen.dart' show FileRows, WrongLine;
+import 'entity_file_pieces.dart' show FileRows, WrongLine;
 import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
 

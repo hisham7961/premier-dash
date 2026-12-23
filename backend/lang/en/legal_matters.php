@@ -24,7 +24,31 @@ return [
         'posture' => 'Which side we are on',
         'counterparty' => 'The other side',
         'reference' => 'Reference',
+        'fine' => 'Fine',
+        'decided_on' => 'Decided on',
+        'due_on' => 'To be paid by',
+        'paid' => 'Payment',
+        'paid_on' => 'Day of the payment',
         'rewritten' => 'Written anew',
+    ],
+
+    /* The figures a piece of evidence can bear on. */
+    'affects' => [
+        'penalty' => 'The penalty',
+        'financial_impact' => 'The other cost',
+        'sales' => 'Sales',
+        'purchases' => 'Purchases',
+        'tax_on_sales' => 'Tax on sales',
+        'tax_on_purchases' => 'Tax on purchases',
+        'tax_on_profit' => 'Tax on profit',
+        'tax_withheld' => 'Tax withheld',
+        'filed_return' => 'A return that was handed in',
+        'customer_balances' => 'What customers owe',
+        'supplier_balances' => 'What suppliers are owed',
+        'stock' => 'Stock',
+        'cash_and_bank' => 'Cash and bank',
+        'wages' => 'Wages',
+        'fixed_assets' => 'Fixed assets',
     ],
 
     /* As parts of a list, after "Written anew". */

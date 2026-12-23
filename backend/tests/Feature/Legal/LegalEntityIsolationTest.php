@@ -153,6 +153,7 @@ use App\Models\LegalRestatement;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskChange;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalRuleResearchRun;
@@ -286,6 +287,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
         yield 'correction of a risk' => [LegalRiskChange::class, 'legal_entity_id'];
+        yield 'decision about a fine' => [LegalRiskFine::class, 'legal_entity_id'];
         yield 'penalty estimate' => [LegalPenaltyEstimate::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'what a case concerns' => [LegalCaseRisk::class, 'legal_entity_id'];
@@ -1775,6 +1777,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->penaltyEstimateFor($this->riskEvidenceFor($this->riskFor($entity)));
         $this->caseRiskFor($this->caseFor($entity), $this->riskFor($entity));
         $this->correctionsFor($this->caseFor($entity), $this->riskFor($entity));
+        $this->fineFor($this->riskFor($entity));
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
         $this->taxCreditFor($entity);
@@ -2815,6 +2818,16 @@ final class LegalEntityIsolationTest extends TestCase
         LegalCaseChange::query()->withoutLegalEntityScope()->create($why + [
             'legal_case_id' => $case->id, 'legal_entity_id' => $case->legal_entity_id, 'kind' => LegalCaseChange::CORRECTED,
             'changes' => ['action_deadline' => ['from' => null, 'to' => '2026-12-01']],
+        ]);
+    }
+
+    /** What an authority decided about the fine of that risk. */
+    private function fineFor(LegalRisk $risk): LegalRiskFine
+    {
+        return LegalRiskFine::query()->withoutLegalEntityScope()->create([
+            'legal_risk_id' => $risk->id, 'legal_entity_id' => $risk->legal_entity_id, 'amount' => '10', 'currency' => 'AED',
+            'decided_on' => '2026-05-02', 'due_on' => '2026-06-20', 'reason' => 'Written by the isolation fixture', 'paper' => 'Notice '.$risk->id,
+            'was' => (object) [], 'state' => LegalRiskFine::STANDS, 'recorded_at' => now(),
         ]);
     }
 

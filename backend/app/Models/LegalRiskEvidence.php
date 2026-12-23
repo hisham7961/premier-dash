@@ -15,9 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * a year later: a closure recorded against a digest can be re-verified against the documents still
  * attached, and a document quietly replaced stops matching.
  *
- * `affects` names the stored figures the risk bears on — a VAT return, an invoice, a filing — by
- * their own identifiers rather than by a foreign key, because the things it can name live in
- * different tables and a polymorphic pair would claim they are all rows here.
+ * `affects` names the figures it bears on, each by its word in `AffectedFigure`: what was sold, the
+ * tax on it, what a return declared. A list of names and not of keys, because the figures live in
+ * different tables and some of them are only worked out when they are read.
  *
  * `legal_entity_id` is denormalised so `LegalEntityScope` reaches this table directly, and the
  * two-column foreign key onto `legal_risks (id, legal_entity_id)` is what makes that safe.
@@ -64,6 +64,12 @@ class LegalRiskEvidence extends Model
     public function risk(): BelongsTo
     {
         return $this->belongsTo(LegalRisk::class, 'legal_risk_id');
+    }
+
+    /** The paper of the archive it is, where it was chosen from there. */
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'legal_document_id');
     }
 
     public function recorder(): BelongsTo

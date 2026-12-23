@@ -395,6 +395,7 @@ return [
         'legal.country_pack.publish' => 'Publish a country pack version',
         'legal.obligation.close' => 'Close an obligation',
         'legal.risk.close' => 'Close a risk',
+        'legal.risk_fine.lower' => 'Lower a fine that counts as imposed',
         'legal.obligation_evidence.accept' => 'Accept evidence that an obligation was met or was not',
         'legal.obligation_status.override' => 'Replace a worked-out compliance status with a judgement',
         'legal.filing.submit_external' => 'Submit a filing to an authority',

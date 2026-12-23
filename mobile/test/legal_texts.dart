@@ -120,6 +120,7 @@ Json sourceRow({
   'terms_note': null,
   'monitoring_state': 'healthy',
   'staleness_days': 30,
+  'reading': {'why_not': null, 'is_under_way': false, 'asked': null},
   'last_checked_at': '2026-12-22T08:00:00+00:00',
   'last_succeeded_at': '2026-12-22T08:00:00+00:00',
   'consecutive_failures': 0,

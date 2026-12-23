@@ -305,6 +305,7 @@ final class MetricRegistry
                     Unavailable::NO_COST_BASIS,
                     $without === 0 ? null : "None of the {$without} lines in scope carries a recorded cost.",
                     ['lines_without_cost' => $without],
+                    $without === 0 ? null : 'لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها '.$without.'.',
                 );
             }
 
@@ -430,6 +431,7 @@ final class MetricRegistry
                     Unavailable::VALUATION_NOT_AVAILABLE,
                     "None of the {$unvalued} stock record".($unvalued === 1 ? '' : 's').' in scope carries a value.',
                     ['valued_rows' => 0, 'unvalued_rows' => $unvalued],
+                    'لا قيمة مسجّلة على أي من سجلات المخزون الداخلة في النطاق، وعددها '.$unvalued.'.',
                 );
             }
 
@@ -525,6 +527,7 @@ final class MetricRegistry
                     'None of the '.$unmeasured.' running subscription'.($unmeasured === 1 ? '' : 's')
                         .' in scope carries a monthly amount in Odoo.',
                     ['measured_subscriptions' => 0, 'unmeasured_subscriptions' => $unmeasured],
+                    'لا يسجّل أودو مبلغاً شهرياً لأي من الاشتراكات الجارية الداخلة في النطاق، وعددها '.$unmeasured.'.',
                 );
             }
 

@@ -21,13 +21,13 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'choosing.dart' show Choice, chooseOne;
 import 'company_pieces.dart';
 import 'company_words.dart';
+import 'entity_file_pieces.dart';
 import 'legal_links.dart';
 import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
-import 'searched_list.dart' show PagedRows, bringIntoView;
+import 'searched_list.dart' show bringIntoView;
 import 'source_pieces.dart' show Pick;
 
 /// What a file can hold, and what writing it takes besides filing the file itself.
@@ -39,12 +39,6 @@ const _held = <String, String>{
 
 /// What the server reads.
 const _formats = ['csv', 'xlsx'];
-
-/// What is said of a column that has nothing to do with the records.
-const _leftOut = 'left_out';
-
-/// What is wrong with a column, and is put right by saying what it holds.
-const _ofAColumn = {'no_such_heading', 'no_heading', 'twice'};
 
 /// What a file has to say and, for records, the kinds their fields are named after.
 typedef _Asked = ({Json needs, List<Json> kinds});
@@ -112,17 +106,19 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
 
   /// What there is to do with the file as it stands. What was said of a column since it was looked at
   /// is not what was seen, so the file is read again before it is taken in.
-  (String, Future<void> Function())? get _next => switch ((_file, _looked)) {
-    (final file?, null) => (_t('look'), () => _look(file)),
-    (final file?, final looked?)
-        when rowsOf(looked['columns']).any((one) => _told[one['letter']] != one['read_as']) =>
-      (_t('columns.again'), () => _look(file)),
-    (final file?, final looked?) when looked['may_be_taken_in'] == true => (
-      _t('take'),
-      () => _take(file, '${looked['file_sha256']}'),
-    ),
-    _ => null,
-  };
+  ({String words, String doing, Future<void> Function() work})? get _next =>
+      switch ((_file, _looked)) {
+        (final file?, null) => (words: _t('look'), doing: _t('reading'), work: () => _look(file)),
+        (final file?, final looked?)
+            when rowsOf(looked['columns']).any((one) => _told[one['letter']] != one['read_as']) =>
+          (words: _t('columns.again'), doing: _t('reading'), work: () => _look(file)),
+        (final file?, final looked?) when looked['may_be_taken_in'] == true => (
+          words: _t('take'),
+          doing: Strings.of(context)('legal.document.upload.saving'),
+          work: () => _take(file, '${looked['file_sha256']}'),
+        ),
+        _ => null,
+      };
 
   Future<void> _look(ChosenFile file) async {
     final looked = await _record.lookAtFile(_holds!, file, _told);
@@ -157,13 +153,13 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(_t('title'))),
       bottomNavigationBar: switch (_next) {
-        (final words, final work) => ReachBar(
+        (:final words, :final doing, :final work) => ReachBar(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              if (busy) const LinearProgressIndicator(),
+              if (busy) UnderWay(doing),
               FilledButton(
                 onPressed: busy ? null : () => _do(work),
                 child: Text(words, textAlign: TextAlign.center),
@@ -203,7 +199,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
                         ?_done(holds),
                         _choosing(asked),
                         if (_looked case final looked?) ..._found(holds, looked, asked),
-                        _whatItSays(holds, asked.needs),
+                        FileNeeds(holds: holds, needs: asked.needs),
                       ],
                     ),
                   ),
@@ -283,9 +279,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
         if (rowsOf(row['problems']) case final all when all.isNotEmpty)
           {'line': row['line'], 'problems': all},
     ];
-    final isAsking = wrong.any(
-      (row) => rowsOf(row['problems']).any((problem) => _ofAColumn.contains(problem['code'])),
-    );
+    final isAsking = wrong.any((row) => rowsOf(row['problems']).any(FileColumns.settles));
     final (fresh, refused) = (countOf(counts['new']), countOf(counts['refused']));
 
     return [
@@ -327,7 +321,14 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
         ),
       ),
       if (rowsOf(looked['columns']) case final columns when columns.isNotEmpty)
-        _whichColumns(columns, asked.needs),
+        FileColumns(
+          columns: columns,
+          needs: asked.needs,
+          told: _told,
+          onTold: busy
+              ? null
+              : (letter, holds) => setState(() => _told = {..._told, letter: holds}),
+        ),
       if (wrong.isNotEmpty)
         FileRows(
           key: ObjectKey((looked, 'wrong')),
@@ -347,72 +348,6 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
         ),
     ];
   }
-
-  /// What each column holds that its heading does not tell. Only whoever has the file knows.
-  Widget _whichColumns(List<Json> columns, Json needs) {
-    final strings = Strings.of(context);
-    // What every file can have, and what its kinds of record say. Two of those can share a name.
-    final names = {
-      for (final one in [
-        ...rowsOf(needs['columns']),
-        for (final kind in rowsOf(needs['kinds'])) ...[
-          ...rowsOf(kind['needs']),
-          ...rowsOf(kind['may_have']),
-        ],
-      ])
-        ?nameOf(strings, one),
-    };
-    final choices = <Choice>[
-      (_leftOut, _t('columns.leaveOut'), null),
-      for (final name in names) (name, name, null),
-    ];
-
-    return SectionCard(
-      title: _t('columns.title'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          for (final {'letter': String letter, 'heading': String heading} in columns)
-            _whichColumn(
-              letter,
-              _t(heading.isEmpty ? 'columns.unnamed' : 'columns.one', {
-                'letter': letter,
-                'heading': named(heading),
-              }),
-              choices,
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _whichColumn(String letter, String called, List<Choice> choices) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        // A heading can be as long as somebody made it, so it is no label of the field.
-        ProseText(called, style: Theme.of(context).textTheme.titleSmall),
-        PressField(
-          label: _t('columns.holds'),
-          value: _told[letter] == _leftOut ? _t('columns.leaveOut') : _told[letter],
-          onTap: busy
-              ? null
-              : () async {
-                  final chosen = await chooseOne(
-                    context,
-                    title: called,
-                    choices: choices,
-                    chosen: _told[letter],
-                  );
-                  if (chosen == null || !mounted) return;
-                  setState(() => _told = {..._told, letter: chosen.$1});
-                },
-        ),
-      ],
-    ),
-  );
 
   RecordRow _asRecord(String holds, Json row, List<Json> kinds) {
     final strings = Strings.of(context);
@@ -492,209 +427,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
       ],
     );
   }
-
-  // ─── What a file has to say ───
-
-  Widget _whatItSays(String holds, Json needs) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final theme = Theme.of(context);
-    String names(Object? rows) =>
-        formats.list([for (final row in rowsOf(rows)) isolated(nameOf(strings, row) ?? '')]);
-    Widget quiet(String words) => ProseText(words, style: theme.textTheme.bodyMedium);
-
-    return FoldedParts([
-      (
-        title: _t('needs'),
-        said: _t('needsBody'),
-        children: [
-          for (final column in rowsOf(needs['columns']))
-            Fact(
-              nameOf(strings, column) ?? '',
-              _t(column['needed'] == true ? 'everyRow' : 'whereItApplies'),
-              quiet: column['needed'] != true,
-            ),
-        ],
-      ),
-      ...switch (holds) {
-        'facts' => [
-          (
-            title: _t('kinds'),
-            said: _t('kindsBody'),
-            children: [
-              for (final kind in rowsOf(needs['kinds']))
-                FoldedPart(
-                  title: nameOf(strings, kind) ?? '',
-                  said: names(kind['needs']),
-                  inset: 0,
-                  children: [
-                    Fact(_t('needsThese'), names(kind['needs'])),
-                    if (rowsOf(kind['may_have']).isNotEmpty)
-                      Fact(_t('mayHave'), names(kind['may_have'])),
-                    for (final field in [...rowsOf(kind['needs']), ...rowsOf(kind['may_have'])])
-                      if (rowsOf(field['choices']).isNotEmpty)
-                        Fact(
-                          _t('oneOf', {'field': nameOf(strings, field) ?? ''}),
-                          names(field['choices']),
-                        ),
-                  ],
-                ),
-            ],
-          ),
-        ],
-        'evidence' => [
-          (
-            title: _t('proofs'),
-            said: null,
-            children: [
-              Fact(
-                _t('oneOf', {'field': strings('legal.duty.evidence.kind')}),
-                names(needs['proofs']),
-              ),
-              Fact(
-                _t('oneOf', {'field': strings('legal.duty.evidence.shows')}),
-                names(needs['shows']),
-              ),
-            ],
-          ),
-          (
-            title: _t('duties'),
-            said: _t('dutiesBody'),
-            children: [
-              if (rowsOf(needs['duties']) case final duties when duties.isNotEmpty) ...[
-                Fact(_t('duty'), _t('number'), quiet: true),
-                for (final duty in duties)
-                  Fact(
-                    isolated(nameOf(strings, duty) ?? ''),
-                    // As it is typed into the file, so with no marks between its digits.
-                    isolated('${duty['number']}'),
-                    note: switch (dayIn(strings, duty['due_on'])) {
-                      null => null,
-                      final on => _t('dueOn', {'on': on}),
-                    },
-                  ),
-                if (countOf(needs['duties_in_all']) > duties.length)
-                  quiet(
-                    _t('first', {
-                      'n': formats.count(duties.length),
-                      'all': formats.count(countOf(needs['duties_in_all'])),
-                    }),
-                  ),
-              ] else
-                quiet(_t('noDuties')),
-            ],
-          ),
-        ],
-        _ => [
-          (title: _t('subjects'), said: null, children: [quiet(names(needs['subjects']))]),
-          (
-            title: _t('ruled'),
-            said: _t('ruledBody'),
-            children: [
-              if (rowsOf(needs['places']).every((place) => rowsOf(place['duties']).isEmpty))
-                quiet(_t('noneRuled'))
-              else
-                Fact(_t('duty'), _t('asWritten'), quiet: true),
-              for (final place in rowsOf(needs['places']))
-                for (final duty in rowsOf(place['duties']))
-                  Fact(
-                    isolated(nameOf(strings, duty) ?? ''),
-                    duty['period_key'] == null ? '' : isolated('${duty['period_key']}'),
-                    note: nameOf(strings, place),
-                  ),
-            ],
-          ),
-        ],
-      },
-    ]);
-  }
 }
 
 /// What the line of a record that is not one yet is drawn from.
 typedef _Said = ({String name, String? aside, String? about, List<RecordLine> lines});
-
-/// Rows that came in one answer, drawn a page at a time: a file can hold hundreds.
-class FileRows extends StatefulWidget {
-  const FileRows({super.key, required this.title, required this.rows, required this.row});
-
-  final String title;
-  final List<Json> rows;
-  final Widget Function(Json row) row;
-
-  @override
-  State<FileRows> createState() => _FileRowsState();
-}
-
-class _FileRowsState extends State<FileRows> {
-  static const _atOnce = 25;
-
-  late final Json _first = _page(1);
-
-  Json _page(int page) => {
-    'data': widget.rows.skip((page - 1) * _atOnce).take(_atOnce).toList(),
-    'meta': {'current_page': page, 'last_page': (widget.rows.length / _atOnce).ceil()},
-  };
-
-  @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Semantics(
-            header: true,
-            child: Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
-          ),
-        ),
-        PagedRows(first: _first, page: (page) async => _page(page), row: widget.row),
-      ],
-    ),
-  );
-}
-
-/// A line of a file and everything that is wrong with it.
-class WrongLine extends StatelessWidget {
-  const WrongLine(this.row, {super.key, required this.called});
-
-  /// `{line, problems}`. The line is null for what is wrong with the whole file.
-  final Json row;
-
-  /// What the page calls a line.
-  final String called;
-
-  /// Problems that each name their line, as one row for every line.
-  static List<Json> byLine(List<Json> problems) => [
-    for (final line in {for (final problem in problems) problem['line']})
-      {
-        'line': line,
-        'problems': [
-          for (final problem in problems)
-            if (problem['line'] == line) problem,
-        ],
-      },
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return PanelRow(
-      children: [
-        // As a spreadsheet numbers it, so with no marks between its digits.
-        if (row['line'] case final line?)
-          Text('$called ${isolated('$line')}', style: theme.textTheme.titleSmall),
-        for (final problem in rowsOf(row['problems']))
-          ProseText(
-            [
-              if (nameOf(strings, problem['column']) case final column?) named(column),
-              textIn(strings, problem),
-            ].join(': '),
-            style: theme.textTheme.bodyMedium,
-          ),
-      ],
-    );
-  }
-}
