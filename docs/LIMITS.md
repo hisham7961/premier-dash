@@ -111,7 +111,7 @@ works it out, the others wait for it.
 
 ## 5. Work behind the screens
 
-Eight lanes, read by five groups of workers. A job on a lane whose workers are busy waits. It is not
+Nine lanes, read by six groups of workers. A job on a lane whose workers are busy waits. It is not
 lost and not skipped, and no other lane waits for it. The numbers are those of `production` in
 `backend/config/horizon.php`.
 
@@ -123,11 +123,13 @@ lost and not skipped, and no other lane waits for it. The numbers are those of `
 | `sync-4` | The fourth Odoo account | 4 | 1,860 seconds | 512 MB | 300 seconds |
 | `notifications` | Notices to devices and by mail | 4 | 120 seconds | 192 MB | 60 seconds |
 | `exports` | Files somebody asked for | 2 | 600 seconds | 768 MB | 180 seconds |
-| `legal` | Duties, official pages, documents, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
+| `legal` | Duties, official pages, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
+| `reading` | Files read in the background: photographs, scans, and what the malware scan let through | 1 | 960 seconds | 512 MB | 900 seconds |
 | `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
 
 The four lanes of the Odoo accounts share four workers. A job may name a longer time of its own: an
-export stops itself after its budget of section 2 and is given two minutes more to say so.
+export stops itself after its budget of section 2 and is given two minutes more to say so. The worker
+of `reading` starts programs that recognise text, and those take up to 2 GB beside its own memory.
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
@@ -195,6 +197,10 @@ They grow. The first two are the ones to watch in a backup.
 | How long it is left alone | 60 seconds | `premier.ai.breaker.cooldown_seconds`, `AI_BREAKER_COOLDOWN_SECONDS` | One question is let through as a trial |
 | Size of an attached file | 10 MB | `premier.ai.attachments.max_bytes`, `AI_ATTACHMENT_MAX_BYTES` | Refused with a sentence. The same number holds for a legal document |
 | Waiting for the malware scan of an upload, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is held and opens for nobody. The scanner is asked again within five minutes, with more time |
+| Pages read of one scan or photograph | 50 | `premier.ai.attachments.recognition.max_pages`, `TEXT_RECOGNITION_MAX_PAGES` | The rest is not read, and the file is marked as read in part |
+| Time for reading one such page | 60 seconds | `premier.ai.attachments.recognition.page_seconds`, `TEXT_RECOGNITION_PAGE_SECONDS` | Nothing of that page is taken, and the file names it |
+| Time for reading one such file | 600 seconds | `premier.ai.attachments.recognition.seconds`, `TEXT_RECOGNITION_SECONDS` | The pages read by then are kept, and the file is marked as read in part. No more than 840 seconds count |
+| Dots of one picture that is not drawn anew first | 64,000,000 | `TesseractRecognition::MOST_DOTS` | It is not read, and the file asks for a smaller copy |
 | Files in one conversation | 20 | `premier.ai.attachments.max_per_conversation`, `AI_ATTACHMENT_MAX_PER_CONVERSATION` | Refused with a sentence |
 | Files with one question | 4 | `premier.ai.attachments.max_per_question`, `AI_ATTACHMENT_MAX_PER_QUESTION` | Refused with a sentence |
 | Text kept of one file | 200,000 characters | `premier.ai.attachments.max_text_characters`, `AI_ATTACHMENT_MAX_TEXT_CHARACTERS` | The rest is not read, and the file is marked as read in part |

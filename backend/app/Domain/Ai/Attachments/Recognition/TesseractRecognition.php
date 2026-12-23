@@ -24,7 +24,7 @@ final class TesseractRecognition implements ReadsPageByPage
     private const DOTS = 3508;
 
     /** For a picture the engine opens itself. More than any camera or scanner makes of one page. */
-    private const MOST_DOTS = 64_000_000;
+    public const MOST_DOTS = 64_000_000;
 
     /**
      * How the pictures begin that the engine opens by itself. It takes a file it does not know for a list

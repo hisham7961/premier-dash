@@ -50,7 +50,7 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
         public readonly int $documentId,
         public readonly ?int $askedBy = null,
     ) {
-        $this->onQueue('legal');
+        $this->onQueue('reading');
     }
 
     public function uniqueId(): string

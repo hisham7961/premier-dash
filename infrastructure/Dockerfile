@@ -79,6 +79,15 @@ RUN apk add --no-cache chromium font-noto-arabic ttf-dejavu fontconfig \
  && fc-cache -f \
  && chromium --version
 
+# What reads the words on photographs and scanned pages: Tesseract with its data for Arabic and
+# English and for pages that lie on their side, and poppler, whose `pdftoppm` draws the pages of a
+# PDF for it. About 48 MB. Without them the application says of every scan that it is kept and that
+# nothing in it was read, so a language that has gone missing would be noticed by nobody. It fails
+# the build here instead.
+RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-ara tesseract-ocr-data-eng tesseract-ocr-data-osd poppler-utils \
+ && test "$(tesseract --list-langs | grep -cxE 'ara|eng|osd')" = 3 \
+ && test -x /usr/bin/pdftoppm && test -x /usr/bin/pdfinfo
+
 COPY infrastructure/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY infrastructure/php/php.ini /usr/local/etc/php/conf.d/premier.ini
 COPY infrastructure/php/www.conf /usr/local/etc/php-fpm.d/zz-premier.conf

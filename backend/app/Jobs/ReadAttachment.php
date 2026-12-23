@@ -35,7 +35,7 @@ final class ReadAttachment implements ShouldBeUnique, ShouldQueue
 
     public function __construct(public readonly int $attachmentId)
     {
-        $this->onQueue('legal');
+        $this->onQueue('reading');
     }
 
     /** By the job for where it lies. Does nothing for a file that was read already, or has no paper yet. */
