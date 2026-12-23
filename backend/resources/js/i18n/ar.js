@@ -10764,6 +10764,8 @@ export default {
         sales_team: 'فريق المبيعات',
         country: 'الدولة',
         supplier_country: 'دولة المورّد',
+        customer_state: 'الولاية أو المحافظة',
+        customer_kind: 'منشأة أو فرد',
         city: 'المدينة',
         currency: 'العملة',
         invoice_status: 'حالة الفوترة',
