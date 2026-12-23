@@ -23,7 +23,8 @@ use Illuminate\Support\Collection;
  * what has to be ordered now comes first, then what sells most.
  *
  * A product that sells and that nobody has opened a file for is in a list of its own. What a market asks
- * of it is not known, so it is neither missing something nor in order.
+ * of it is not known, so it is neither missing something nor in order. One that is on file and goes to
+ * customers in a country where it is not is missing that file, and {@see SoldAgainstFiles} says so.
  *
  * For a reader who may not see those figures the order is by what is missing and by name, and the second
  * list is not given: its products are there because they sell, so their names alone would tell it.
@@ -61,6 +62,7 @@ final readonly class ProductsToSeeTo
         private ProductsInDemand $demand,
         private MarketStatusResolver $resolver,
         private ProductRequirements $requirements,
+        private SoldAgainstFiles $trade,
         private EntityClock $clock = new EntityClock,
     ) {}
 
@@ -99,7 +101,7 @@ final readonly class ProductsToSeeTo
             ->when($places !== null, static fn (Builder $those): Builder => $those->whereIn('jurisdiction_id', $places));
 
         $onFile = $files->clone()->distinct()->pluck('product_id')->map(intval(...))->all();
-        $lacks = $this->lacks($files, $asked);
+        $lacks = $this->lacks($files, $asked, $this->soldWithoutAFile(self::stillDealtIn($account, $onFile, goodsOnly: true), $ids, $places, $asked));
         $low = array_flip($stock['products']);
 
         $inOrder = static fn (Collection $products, array $outlook): Collection => $products->sortBy(static fn (Product $product): array => [
@@ -169,11 +171,11 @@ final readonly class ProductsToSeeTo
      * files kept there, as in the table of markets.
      *
      * @param  Builder<ProductComplianceProfile>  $files
+     * @param  array<int, array<string, array<string, mixed>>>  $lacks  those that no file can show
      * @return array<int, array<string, array<string, mixed>>> by product id
      */
-    private function lacks(Builder $files, ?CarbonImmutable $asked): array
+    private function lacks(Builder $files, ?CarbonImmutable $asked, array $lacks): array
     {
-        $lacks = [];
         $days = [];
         $rules = [];
 
@@ -200,6 +202,38 @@ final readonly class ProductsToSeeTo
 
             return $ofOne;
         }, $lacks);
+    }
+
+    /**
+     * The countries each of these products goes to and has no file in.
+     *
+     * @param  Collection<int, Product>  $products
+     * @param  list<int>  $companies
+     * @param  list<int>|null  $places
+     * @return array<int, array<string, array<string, mixed>>> by product id
+     */
+    private function soldWithoutAFile(Collection $products, array $companies, ?array $places, ?CarbonImmutable $asked): array
+    {
+        $lacks = [];
+
+        foreach ($products->isEmpty() ? [] : $this->trade->of($products, $asked)['lines'] as $product => $lines) {
+            foreach ($lines as $line) {
+                if ($line['flag'] === SoldAgainstFiles::NO_FILE && in_array($line['company_id'], $companies, true)
+                    && ($places === null || in_array($line['country']['id'], $places, true))) {
+                    $lacks[$product][$line['country']['code'].' '.ProductRequirement::REGISTRATION] = [
+                        'file_id' => null,
+                        'market' => $line['country'],
+                        'what' => ProductRequirement::REGISTRATION,
+                        'status' => ProductComplianceVocabulary::NOT_RECORDED,
+                        'state' => null,
+                        'expires_on' => null,
+                        'rule' => null,
+                    ];
+                }
+            }
+        }
+
+        return $lacks;
     }
 
     /**
@@ -233,7 +267,7 @@ final readonly class ProductsToSeeTo
 
     /**
      * @param  array<string, mixed>|null  $rule  what an approved rule found, where one asks for it
-     * @return array{file_id: int, market: array{id: int, name: string|null, name_ar: string|null}, what: string, status: string|null, state: string|null, expires_on: string|null, rule: array{title: string, title_ar: string|null, version_id: int}|null}
+     * @return array{file_id: int|null, market: array{id: int|null, name: string|null, name_ar: string|null}, what: string, status: string|null, state: string|null, expires_on: string|null, rule: array{title: string, title_ar: string|null, version_id: int}|null}
      */
     private static function lack(ProductComplianceProfile $file, string $what, ?string $status, ?string $expires, ?array $rule): array
     {
