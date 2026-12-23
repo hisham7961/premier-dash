@@ -5611,7 +5611,8 @@ const Map<String, String> _en = {
   'permissions.byCompany.note': 'A permission given here counts for the company on its line and opens nothing in another. One from the role, or decided below, counts for every company this person reaches.',
   'permissions.byCompany.none': 'Nothing is given for named companies only.',
   'permissions.byCompany.give': 'Give one for some companies',
-  'permissions.byCompany.giveBody': 'It counts for the companies and the days you name, and you can take it back at any time.',
+  'permissions.byCompany.giveBody':
+      'It counts for the companies and the days you name, and you can take it back at any time.',
   'permissions.byCompany.which': 'Permission',
   'permissions.byCompany.untilHint': 'Leave it empty if it has no last day.',
   'permissions.byCompany.purposeHint': 'For example: prepares the returns of this company.',
@@ -9351,14 +9352,18 @@ const Map<String, String> _en = {
   'legal.products.expiringMore': 'The {n} soonest are shown, of {total}.',
   'legal.products.first.title': 'What to see to first',
   'legal.products.first.note': 'A missing registration or licence matters most where the product sells or has to be bought again.',
-  'legal.products.first.order.demand': 'What has to be ordered now comes first, then what sells most.',
+  'legal.products.first.order.demand':
+      'What has to be ordered now comes first, then what sells most.',
   'legal.products.first.order.sales': 'What sells most comes first.',
-  'legal.products.first.order.orders': 'What has to be ordered now comes first, then what is furthest from being in order.',
+  'legal.products.first.order.orders':
+      'What has to be ordered now comes first, then what is furthest from being in order.',
   'legal.products.first.order.open': 'What is furthest from being in order comes first.',
   'legal.products.first.openNone': 'No market file shows a missing registration or licence. Products without a file are not counted.',
   'legal.products.first.unopened': 'Sold or running low, without a market file',
-  'legal.products.first.unopenedNote': 'What a market asks of them is not known. Services are left out.',
-  'legal.products.first.unopenedNone': 'Every product sold in the past year or running low has a market file.',
+  'legal.products.first.unopenedNote':
+      'What a market asks of them is not known. Services are left out.',
+  'legal.products.first.unopenedNone':
+      'Every product sold in the past year or running low has a market file.',
   'legal.products.first.unopenedWithheld': 'Products that sell without a market file are left out, because their names alone would tell what sells.',
   'legal.products.first.orderNow': 'To be ordered now: {what}',
   'legal.products.first.orderBy': 'Next order around {on}',
@@ -9368,7 +9373,8 @@ const Map<String, String> _en = {
   'legal.products.first.rank': 'Number {rank} of {ranked} by sales, {share} of them',
   'legal.products.first.notSold': 'No confirmed order in the past year',
   'legal.products.first.period': 'Sales are the confirmed orders from {from} to {to}.',
-  'legal.products.first.readFrom': 'Orders before {on} have not been read, so they are not counted.',
+  'legal.products.first.readFrom':
+      'Orders before {on} have not been read, so they are not counted.',
   'legal.products.first.notInForce': 'Not in force',
   'legal.products.first.until': 'Valid until {on}',
   'legal.products.first.noBooks': 'The books of this entity are not among those you are looking at, so there is nothing to put in order.',
@@ -17775,7 +17781,8 @@ const Map<String, String> _ar = {
   'permissions.inertWhy.other': 'لا تفتح شيئاً حتى يحمل هذا الشخص أيضاً إحدى هذه: {names}',
   'permissions.sensitive': 'حسّاسة',
   'permissions.reachTitle': 'الشركات التي يقرأها هذا الشخص',
-  'permissions.reachNone': 'لا شركة. وحتى تُمنح له شركة من شاشة المستخدمين، لن تُظهر له أيّ صلاحية أدناه شيئاً.',
+  'permissions.reachNone':
+      'لا شركة. وحتى تُمنح له شركة من شاشة المستخدمين، لن تُظهر له أيّ صلاحية أدناه شيئاً.',
   'permissions.ownerTitle': 'المالك يملك كل شيء',
   'permissions.ownerBody': 'حساب المالك لا يحكمه دور، ولا يمكن تضييق صلاحياته من هنا — وهذا ما يمنع إغلاق المنصة على الجميع.',
   'permissions.outsideTitle': 'تكليفاته هي ما يحدد هذا',
@@ -21568,16 +21575,20 @@ const Map<String, String> _ar = {
   'legal.products.expiringNone': 'لا شيء مسجَّل ينتهي خلال {n} يوماً.',
   'legal.products.expiringMore': 'يُعرض الأقرب انتهاءً، وعددها {n} من أصل {total}.',
   'legal.products.first.title': 'ما يُنظر فيه أولاً',
-  'legal.products.first.note': 'التسجيل أو الترخيص الناقص أهم ما يكون حيث يُباع المنتج أو يلزم شراؤه من جديد.',
+  'legal.products.first.note':
+      'التسجيل أو الترخيص الناقص أهم ما يكون حيث يُباع المنتج أو يلزم شراؤه من جديد.',
   'legal.products.first.order.demand': 'يأتي أولاً ما يلزم طلبه الآن، ثم الأكثر مبيعاً.',
   'legal.products.first.order.sales': 'يأتي أولاً الأكثر مبيعاً.',
   'legal.products.first.order.orders': 'يأتي أولاً ما يلزم طلبه الآن، ثم الأبعد عن الاكتمال.',
   'legal.products.first.order.open': 'يأتي أولاً الأبعد عن الاكتمال.',
-  'legal.products.first.openNone': 'لا يُظهر أي ملف سوق تسجيلاً أو ترخيصاً ناقصاً، ولا تُحسب هنا المنتجات التي ليس لها ملف.',
+  'legal.products.first.openNone':
+      'لا يُظهر أي ملف سوق تسجيلاً أو ترخيصاً ناقصاً، ولا تُحسب هنا المنتجات التي ليس لها ملف.',
   'legal.products.first.unopened': 'تُباع أو أوشكت على النفاد، وليس لها ملف سوق',
   'legal.products.first.unopenedNote': 'ما يطلبه السوق منها غير معروف، ولا تظهر الخدمات هنا.',
-  'legal.products.first.unopenedNone': 'كل منتج بيع خلال السنة الماضية أو أوشك على النفاد له ملف سوق.',
-  'legal.products.first.unopenedWithheld': 'لا تُذكر المنتجات التي تُباع وليس لها ملف سوق، لأن أسماءها وحدها تدل على ما يُباع.',
+  'legal.products.first.unopenedNone':
+      'كل منتج بيع خلال السنة الماضية أو أوشك على النفاد له ملف سوق.',
+  'legal.products.first.unopenedWithheld':
+      'لا تُذكر المنتجات التي تُباع وليس لها ملف سوق، لأن أسماءها وحدها تدل على ما يُباع.',
   'legal.products.first.orderNow': 'يلزم طلبه الآن: {what}',
   'legal.products.first.orderBy': 'الطلب التالي قرابة {on}',
   'legal.products.first.perDay': 'المتوقع بيعه يومياً نحو {what}',
