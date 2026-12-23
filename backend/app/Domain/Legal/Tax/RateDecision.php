@@ -106,6 +106,9 @@ final class RateDecision
     /** A rule could not answer, so no rate is settled either way. */
     public const NOT_SETTLED = 'not_settled';
 
+    /** The exchange rates of the period being classified, read once for every kind of sale in it. */
+    private ?CurrencyConverter $exchange = null;
+
     /**
      * @param  int  $maxSignatures  overridable so the refusal above can be driven by a test rather
      *                              than merely described by one. A guard nothing exercises is a
@@ -160,6 +163,7 @@ final class RateDecision
         bool $naming = false,
         ?SupposedRelief $supposing = null,
     ): array {
+        $this->exchange = $this->converter ?? CurrencyConverter::make();
         $in = is_string($in) ? TaxCurrency::ofTheBooks($in, $to) : $in;
         $rates = $this->ratesAmong($rules);
         [$noRate, $noRateAr] = $rates === [] && $contested === []
@@ -559,7 +563,7 @@ final class RateDecision
                 $rate,
                 $rate === null ? null : self::cited($by),
                 $reliefs,
-                $this->converter,
+                $this->exchange,
             )
             : Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
@@ -764,7 +768,7 @@ final class RateDecision
     /** @param  list<Row>  $rows */
     private function summed(array $rows, TaxCurrency $in): MoneySum
     {
-        $sum = new MoneySum($in->code, $this->converter ?? CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $this->exchange ??= $this->converter ?? CurrencyConverter::make());
 
         foreach ($rows as $row) {
             $sum->add($row['amount'], $row['code'], $in->dayFor($row['date']), $row['company_id']);
