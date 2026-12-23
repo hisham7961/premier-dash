@@ -233,14 +233,14 @@ class PartRecords {
   /// answers to, where that is on record.
   String? _years() {
     final said = [
-      ?switch (mapOf(read.section['year'])) {
+      ?switch (mapOf(section['year'])) {
         {'name': final String name, 'from': final Object from, 'to': final Object to} => strings(
           'legal.record.yearNow',
           {'name': named(name), 'span': formatsOf(context).range('$from', '$to')},
         ),
         final none => inLanguage(strings, none['text'], none['text_ar']),
       },
-      for (final year in rowsOf(read.section['years_of_places']))
+      for (final year in rowsOf(section['years_of_places']))
         ?inLanguage(strings, year['text'], year['text_ar']),
     ];
 

@@ -1408,6 +1408,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('correspondence', [LegalCorrespondenceController::class, 'search'])->name('correspondence.search');
 
                 /*
+                | One list over several companies: the ones named in `entities`, or `all` the reader may
+                | open. More than one costs `reports.view_combined`. Each company is answered by the code
+                | of its own address below and under the same permission, every line names its company, and
+                | what is counted is counted company by company. Whoever comes from outside the business
+                | reads one company at a time, so none of these is open to them.
+                */
+                Route::name('across.')->group(function (): void {
+                    Route::get('risks', [LegalRiskController::class, 'across'])->name('risks');
+                    Route::get('cases', [LegalCaseController::class, 'across'])->name('cases');
+                    Route::get('arrangements', [LegalArrangementController::class, 'across'])->name('arrangements');
+                    Route::get('compliance-records', [ComplianceRegisterController::class, 'across'])->name('compliance-records');
+                    Route::get('compliance-requirements', [ComplianceRequirementController::class, 'across'])->name('compliance-requirements');
+                    Route::get('tax-registrations', [LegalTaxRegistrationController::class, 'across'])
+                        ->middleware('permission:tax.view_registrations')->name('tax-registrations');
+                    Route::get('tax-settlements', [LegalTaxSettlementController::class, 'across'])
+                        ->middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])->name('tax-settlements');
+
+                    Route::middleware('permission:legal.manage_advisors')->group(function (): void {
+                        Route::get('engagements', [EngagementController::class, 'across'])->name('engagements');
+                        Route::get('data-rooms', [DataRoomController::class, 'across'])->name('data-rooms');
+                    });
+                });
+
+                /*
                 | The people from outside the business. Inviting one makes an account that opens
                 | nothing: what they reach is an engagement, given for one entity under it.
                 */
@@ -2623,6 +2647,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('status')->name('status.')->group(function (): void {
                     Route::get('/', [ObligationStatusController::class, 'index'])->name('index');
+                    // The duties themselves, of the companies named in `entities`.
+                    Route::get('duties', [ObligationStatusController::class, 'across'])->name('duties');
                     Route::get('{legalEntity}', [ObligationStatusController::class, 'show'])
                         ->whereNumber('legalEntity')->name('show');
                     Route::get('{legalEntity}/missing', [ObligationStatusController::class, 'missing'])

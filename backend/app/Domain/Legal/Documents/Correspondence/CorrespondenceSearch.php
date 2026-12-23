@@ -84,15 +84,35 @@ final class CorrespondenceSearch
      */
     public function summary(array $companyIds, ?int $entityId = null, ?int $jurisdictionId = null): array
     {
+        return array_map(static fn (Builder $letters): int => $letters->count(), $this->askingForSomething($companyIds, $entityId, $jurisdictionId));
+    }
+
+    /**
+     * The same, entity by entity over everything in scope. No figure is given for several together.
+     *
+     * @param  list<int>  $companyIds
+     * @return array<int, array<string, int>> by the number of the entity, for each that has a letter
+     */
+    public function summaryOfEach(array $companyIds, ?int $jurisdictionId = null): array
+    {
+        return DocumentSearch::countedForEach($this->askingForSomething($companyIds, null, $jurisdictionId), 'legal_correspondence.legal_entity_id');
+    }
+
+    /**
+     * @param  list<int>  $companyIds
+     * @return array<string, Builder<LegalCorrespondence>>
+     */
+    private function askingForSomething(array $companyIds, ?int $entityId, ?int $jurisdictionId): array
+    {
         $letters = fn (): Builder => self::in($this->reached($entityId, $companyIds), $jurisdictionId);
 
         return [
-            'total' => $letters()->count(),
-            'unanswered' => $letters()->unanswered()->count(),
-            'overdue' => ResponseDeadline::standing($letters(), ResponseDeadline::OVERDUE)->count(),
-            'due_soon' => $this->within(ResponseDeadline::standing($letters(), ResponseDeadline::DUE), self::SOON_DAYS)->count(),
-            'deadline_not_settled' => $this->deadlineOpen($letters())->count(),
-            'replies_in_preparation' => $letters()->beingWritten()->count(),
+            'total' => $letters(),
+            'unanswered' => $letters()->unanswered(),
+            'overdue' => ResponseDeadline::standing($letters(), ResponseDeadline::OVERDUE),
+            'due_soon' => $this->within(ResponseDeadline::standing($letters(), ResponseDeadline::DUE), self::SOON_DAYS),
+            'deadline_not_settled' => $this->deadlineOpen($letters()),
+            'replies_in_preparation' => $letters()->beingWritten(),
         ];
     }
 
