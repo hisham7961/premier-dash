@@ -28,7 +28,10 @@ use Illuminate\Support\Collection;
  */
 class ProductMetrics
 {
-    public function __construct(private readonly MoneyAggregator $aggregator) {}
+    public function __construct(
+        private readonly MoneyAggregator $aggregator,
+        private readonly WhatWasRead $read,
+    ) {}
 
     /**
      * Top sellers by revenue or by quantity.
@@ -160,7 +163,11 @@ class ProductMetrics
     {
         $metric = Metric::ok(BigDecimal::of((string) ($row?->raw_qty ?? '0') ?: '0'));
 
-        return OrderLineBasis::decide(UnitBasis::decide($metric, (array) $row), (array) $row);
+        return $this->read->marked(
+            OrderLineBasis::decide(UnitBasis::decide($metric, (array) $row), (array) $row),
+            $context,
+            WhatWasRead::ORDER_LINES,
+        );
     }
 
     /**
@@ -227,6 +234,6 @@ class ProductMetrics
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 
-        return null;
+        return $this->read->missing($context, WhatWasRead::ORDER_LINES);
     }
 }

@@ -233,6 +233,8 @@ question that does not fit is refused.
 | Entries of the calendar, in each of its three lists | 500 | `CalendarView::LIMIT` | The numbers above count all of them |
 | Longest period of the calendar | 366 days | `LegalCalendarController::LONGEST_DAYS` | Refused with 422 |
 | Pieces of work in the inbox | 500 | `Inbox::LIMIT` | The 500 with the nearest dates are listed; the numbers above count all |
+| Finished work on the list of everybody's work | 500 | `Inbox::LIMIT` | The latest 500 of what was asked for are listed, and the page says that only those were looked through. What is still to do is listed whole |
+| Finished work on the page of what it was about | 10 | `WorkAbout::FINISHED` | The latest 10 are shown. What is still to do is all there, and what is older is on the list of everybody's work |
 | Records behind one number of the control tower | 50 | `References::CAP` | The number is exact, the first 50 are linked |
 | Entities compared side by side | 10 | `LegalGroupComparisonController::MOST_AT_ONCE` | The next page has the rest |
 | Plans compared side by side for what they would bring in law | 5 | `ScenariosSideBySide::LIMIT` | Refused with 422 |
@@ -291,7 +293,7 @@ Notices have ceilings that keep one bad night from becoming a thousand messages:
 |---|---|---|---|
 | Records one kind of notice looks at in one run | 200 | `premier.notifications.detector_row_limit`, `PREMIER_DETECTOR_ROW_LIMIT` | The rest is not told, now or later. The run and the log say that there was more |
 | How old something may be to be told | 48 hours | `premier.notifications.max_event_age_hours` | No notice. It is still on its page |
-| Before a notice nobody took on is sent again | 48 hours | `premier.notifications.escalate_after_hours`, `NOTIFICATIONS_ESCALATE_AFTER_HOURS` | It is sent once more, to the people who can act on it, and never a third time |
+| Before a notice nobody took on is sent again | 48 hours | `premier.notifications.escalate_after_hours`, `NOTIFICATIONS_ESCALATE_AFTER_HOURS` | It is sent once more, to the people who can act on it, and never a third time. What is still open after its day is asked about again under a notice of its own: once a week for a month, then every 30 days |
 
 ## 10. The server in front
 

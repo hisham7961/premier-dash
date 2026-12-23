@@ -117,8 +117,6 @@ return [
     // Closing a period of them.
     'closing' => [
         'never' => 'No entry of this company\'s own books was ever brought in, so there are no books to close.',
-        'on_odoo' => 'This company\'s books are read from Odoo. Close the period of its Odoo company instead.',
-        'planned' => 'This company has not been formed yet, so it has no period to close.',
     ],
 
     // What is known of one month of them.

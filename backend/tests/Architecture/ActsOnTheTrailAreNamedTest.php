@@ -36,6 +36,7 @@ use App\Domain\Legal\Risk\FinePayments;
 use App\Domain\Legal\Risk\RiskFines;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Tax\FinesOnTaxes;
+use App\Domain\Legal\Tax\PlaceFigures;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
@@ -103,6 +104,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.exchange_rates.recorded', 'legal.exchange_rates.corrected', 'legal.exchange_rates.approved',
             'legal.exchange_rates.refused', 'legal.exchange_rates.withdrawn',
         ],
+        PlaceFigures::class => ['legal.tax_place_figure_recorded', 'legal.tax_place_figure_corrected', 'legal.tax_place_figure_removed'],
         OutwardDoor::class => [OutwardDoor::BLOCKED, OutwardDoor::HANDED_OVER, OutwardDoor::NO_ANSWER],
         OfficerProposals::class => [OfficerProposals::ACCEPTED, OfficerProposals::DECLINED],
         Corrections::class => [RiskRegister::CORRECTED, CaseFile::CORRECTED],

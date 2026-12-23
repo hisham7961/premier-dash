@@ -1167,6 +1167,16 @@ class FiltersController extends ChangeNotifier {
     return available.where((company) => company.id == companies.first).firstOrNull;
   }
 
+  /// Every company the reader may choose comes into view, for a page that is about all of them. As
+  /// above, nothing is stored.
+  void bringAllIntoView() {
+    final all = {for (final company in available) company.id};
+    if (all.length == companyIds.length && all.containsAll(companyIds)) return;
+
+    companyIds = all;
+    notifyListeners();
+  }
+
   void setCurrency(String? value) {
     currency = value;
     notifyListeners();

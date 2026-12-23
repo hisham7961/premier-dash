@@ -14,6 +14,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../state/legal_scope.dart' show ownBooks;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
@@ -57,8 +58,10 @@ class FineActs {
     for (final place in rowsOf(offer['places'])) ('${place['id']}', nameOf(strings, place)!, null),
   ];
 
+  /// The books an entity keeps by itself have no number, so they are chosen by the one of nobody.
   List<Choice> _books(Json offer) => [
-    for (final book in rowsOf(offer['books'])) ('${book['id']}', '${book['name']}', null),
+    for (final book in rowsOf(offer['books']))
+      ('${book['id'] ?? ownBooks}', nameOf(strings, book) ?? '', null),
   ];
 
   /// Penalties a tax register has already, each by what it is and where.
@@ -141,7 +144,10 @@ class FineActs {
       if (body['tax'] != null)
         'tax': {
           for (final name in ofATax) name: ?body[name],
-          'company_id': body['company_id'] ?? rowsOf(offer['books']).first['id'],
+          'company_id': switch (body['company_id']) {
+            null => rowsOf(offer['books']).first['id'],
+            final book => '$book' == '$ownBooks' ? null : book,
+          },
         },
       ...amountOf(body, 'amount', 'currency'),
     };

@@ -85,9 +85,20 @@ final class LegalDocumentView
     /** Whether they could open the paper of this number, which is what naming it as proof of something costs. */
     public function opens(int $paper): bool
     {
-        $document = LegalDocument::query()->with('attachment')->find($paper);
+        return $this->opened([$paper]) !== [];
+    }
 
-        return $document !== null && $this->reaches($document);
+    /**
+     * Of these numbers, the ones whose papers they could open.
+     *
+     * @param  list<int>  $papers
+     * @return list<int>
+     */
+    public function opened(array $papers): array
+    {
+        return LegalDocument::query()->with('attachment:id,legal_entity_id,company_ids')
+            ->whereKey($papers)->get(['id', 'legal_entity_id', 'ai_attachment_id'])
+            ->filter($this->reaches(...))->map(static fn (LegalDocument $paper): int => (int) $paper->id)->values()->all();
     }
 
     /**

@@ -13,6 +13,7 @@ import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show calledApart;
 import '../../../theme/app_theme.dart';
@@ -80,7 +81,7 @@ Future<Map<String, List<Option>>> _choices(
       ], 'title'),
       _ => [
         for (final row in rowsOf((await repository.duties())['data']))
-          ('${row['id']}', forPeriod(strings, formats, said(strings, row, 'rule_title'), row)),
+          ('${row['id']}', forPeriod(strings, formats, saidOf(strings, row['title']) ?? '', row)),
       ],
     };
   }

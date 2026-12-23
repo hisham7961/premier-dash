@@ -176,7 +176,7 @@ Map<String, dynamic> adviceFor(int id, [Map<String, dynamic> over = const {}]) =
   'asked_at': '2026-12-11T06:00:00Z',
   'needed_on': '2099-01-20',
   'state': 'open',
-  'state_said': {'en': 'Waiting for an answer', 'ar': 'بانتظار الرد'},
+  'state_said': {'en': 'Waiting for the business', 'ar': 'بانتظار المنشأة'},
   'answered_by': null,
   'answered_at': null,
   'work': null,

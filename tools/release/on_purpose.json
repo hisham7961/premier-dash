@@ -21,7 +21,9 @@
   "GET v1/legal/control-tower": {
     "data.figures.source_changes_to_review.meta.definition": "The figure says what it counts in two languages now, as `counts` and `counts_ar`.",
     "data.figures.cases_open.": "It was not measured, and said why. It is measured now.",
-    "data.figures.legal_health.": "It was not measured, and said why. It is measured now."
+    "data.figures.legal_health.": "It was not measured, and said why. It is measured now.",
+    "data.figures.audit_readiness.": "It was not measured, and said why. It is measured now.",
+    "data.figures.obligations_in_breach.meta.obligation_ids": "Whether a duty was met is worked out again when an installation is brought here, from its rule and its evidence alone. No page of the release before could record a breach."
   },
   "GET v1/legal/entities/{entity}/risks/{risk}": {
     "data.conditions": "It was the trace of a rule with the recorded facts in it. `applicability` names the rule and says whether each of its conditions is met.",
