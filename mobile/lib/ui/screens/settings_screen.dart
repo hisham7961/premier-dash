@@ -22,6 +22,49 @@ import 'recoveries_screen.dart';
 import 'second_factor_screen.dart';
 import 'users_screen.dart';
 
+/// The pages of the administration that Settings leads to and this reader may open: the icon, the name,
+/// what is done there and the page. The search finds them by the same names.
+///
+/// Each asks for both keys its addresses nest, the one for the administration at all and its own, so
+/// nobody is offered a page that refuses them.
+List<(IconData, String, String, Widget Function())> administrationPages(AuthController auth) {
+  final user = auth.user;
+  final seesFaults = user != null && user.can('admin.view') && user.can('admin.view_errors');
+
+  return [
+    if (canAdministerUsers(user))
+      (Icons.group_outlined, 'settings.users', 'settings.usersBody', () => UsersScreen(auth: auth)),
+    if (mayRecoverAccounts(user))
+      (
+        Icons.lock_reset_rounded,
+        'recovery.title',
+        'recovery.settingsBody',
+        () => RecoveriesScreen(auth: auth),
+      ),
+    if (mayDecideFiles(user))
+      (
+        Icons.gpp_maybe_outlined,
+        'filesAside.title',
+        'filesAside.settingsBody',
+        () => FilesSetAsideScreen(auth: auth),
+      ),
+    if (seesFaults)
+      (
+        Icons.error_outline_rounded,
+        'settings.errors',
+        'settings.errorsBody',
+        () => ErrorsScreen(auth: auth),
+      ),
+    if (_canAdministerOdoo(user))
+      (
+        Icons.hub_outlined,
+        'settings.odooAccounts',
+        'settings.odooAccountsBody',
+        () => OdooAccountsScreen(auth: auth),
+      ),
+  ];
+}
+
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.auth, required this.settings});
 
@@ -205,75 +248,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // same question one level out, about which Odoo accounts this server reads. The
             // navigation sheet in `shell_screen.dart` should carry it too; that file belongs to
             // another cluster and the exact entry is in F4's handoffs.
-            if (_canAdministerOdoo(user) ||
-                canAdministerUsers(user) ||
-                mayRecoverAccounts(user) ||
-                mayDecideFiles(user)) ...[
+            if (administrationPages(widget.auth) case final pages when pages.isNotEmpty) ...[
               SectionCard(
                 title: strings('settings.administration'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Note ٤: creating a colleague's account from the phone. Gated on both
-                    // keys the routes nest — `admin.view` then `admin.manage_users` — so a
-                    // role holding only the second is not offered a screen that answers 403
-                    // the moment it opens.
-                    if (canAdministerUsers(user))
+                    for (final (icon, name, body, page) in pages)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(strings('settings.users')),
-                        subtitle: Text(strings('settings.usersBody')),
-                        trailing: const Icon(Icons.group_outlined, size: 18),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: widget.auth)),
-                        ),
-                      ),
-                    if (mayRecoverAccounts(user))
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(strings('recovery.title')),
-                        subtitle: Text(strings('recovery.settingsBody')),
-                        trailing: const Icon(Icons.lock_reset_rounded, size: 18),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => RecoveriesScreen(auth: widget.auth),
-                          ),
-                        ),
-                      ),
-                    if (mayDecideFiles(user))
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(strings('filesAside.title')),
-                        subtitle: Text(strings('filesAside.settingsBody')),
-                        trailing: const Icon(Icons.gpp_maybe_outlined, size: 18),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => FilesSetAsideScreen(auth: widget.auth),
-                          ),
-                        ),
-                      ),
-                    if ((user?.can('admin.view') ?? false) &&
-                        (user?.can('admin.view_errors') ?? false))
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(strings('settings.errors')),
-                        subtitle: Text(strings('settings.errorsBody')),
-                        trailing: const Icon(Icons.error_outline_rounded, size: 18),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => ErrorsScreen(auth: widget.auth)),
-                        ),
-                      ),
-                    if (_canAdministerOdoo(user))
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(strings('settings.odooAccounts')),
-                        subtitle: Text(strings('settings.odooAccountsBody')),
-                        trailing: const Icon(Icons.hub_outlined, size: 18),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => OdooAccountsScreen(auth: widget.auth),
-                          ),
-                        ),
+                        title: Text(strings(name)),
+                        subtitle: Text(strings(body)),
+                        trailing: Icon(icon, size: 18),
+                        onTap: () =>
+                            Navigator.of(context)
+                                .push(MaterialPageRoute<void>(builder: (_) => page())),
                       ),
                   ],
                 ),
