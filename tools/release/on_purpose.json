@@ -36,6 +36,12 @@
     "data.widgets[].rows[].metrics.gross_profit.": "A comparison is as sure as its less sure side, and says so.",
     "data.widgets[].totals.gross_profit.": "The same."
   },
+  "GET v1/sales": {
+    "data.top_brands[].quantity": "Pieces and kilograms were added to each other. Where what a brand sold is not counted in one unit it has no quantity now, and says why."
+  },
+  "GET v1/ai/capabilities": {
+    "data.attachments.refused_extensions.": "A kind of file is refused no more once it is taken. Pictures are taken where text recognition is set up, and stand in `accepted_extensions` then."
+  },
   "GET v1/reports/{report}": {
     "data.rows[].metrics.qty_ordered.state": "Some of the order lines may be a down payment, which is no quantity. Until Odoo has said which are, the figure says how many there are and that it is an estimate.",
     "data.rows[].metrics.average_selling_price.state": "The same."
