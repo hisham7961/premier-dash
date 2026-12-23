@@ -143,22 +143,9 @@ final class PenaltyExposure
             // No single currency to state a total in. An entity whose verified companies disagree
             // and which declares no functional currency has no answer to "how much", and inventing
             // one by picking a company's currency would publish a figure in a unit nobody chose.
-            $answer = [
-                'currency' => null,
-                'potential' => Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    'This legal entity declares no functional currency and its verified companies do not agree on one, so there is no currency to total the exposure in.',
-                    ['verified_companies' => count($companies)],
-                    'لا تُعلن هذه الجهة القانونية عملةً وظيفية، ولا تتفق شركاتها المُوثَّقة على عملة واحدة، فلا توجد عملة يُجمَع بها التعرُّض.',
-                ),
-                'imposed' => Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    'This legal entity declares no functional currency and its verified companies do not agree on one.',
-                    ['verified_companies' => count($companies)],
-                    'لا تُعلن هذه الجهة القانونية عملةً وظيفية، ولا تتفق شركاتها المُوثَّقة على عملة واحدة.',
-                ),
-                'by_jurisdiction' => [],
-            ];
+            $why = EntityBooks::whyNoCurrency($entity, $companies);
+            $unstated = Metric::missing(Unavailable::DATA_NOT_AVAILABLE, $why['en'], $why['ar'], ['verified_companies' => count($companies)]);
+            $answer = ['currency' => null, 'potential' => $unstated, 'imposed' => $unstated, 'by_jurisdiction' => []];
         } else {
             $groups = $this->resolveExclusivity($counted, $currency, $disclosure);
             $excluded['mutually_exclusive'] = $groups['excluded'];

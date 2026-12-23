@@ -130,6 +130,7 @@ final class BudgetVarianceInsightTest extends TestCase
         $this->assertSame('300.000 KWD', $found[0]['figures']['variance']);
         $this->assertSame('-300.000 KWD', $found[0]['figures']['remaining']);
         $this->assertStringContainsString('Spent 900.000 KWD of 600.000 KWD', $found[0]['body']);
+        $this->assertSame('/budgets', $found[0]['where']['route'], 'it opens the page of the budgets');
     }
 
     #[Test]
