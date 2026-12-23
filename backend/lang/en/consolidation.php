@@ -156,6 +156,7 @@ return [
         'income' => 'Income',
         'income_other' => 'Other income',
         'expense' => 'Expenses',
+        'expense_other' => 'Other expenses',
         'expense_depreciation' => 'Depreciation',
         'expense_direct_cost' => 'Cost of revenue',
     ],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -175,6 +176,12 @@ class FinanceMetrics
      */
     public function costOfSales(MetricContext $context): Metric
     {
+        return $this->withKindsWeighed($context, $this->costPosted($context));
+    }
+
+    /** The cost of sales the ledger names as such. */
+    private function costPosted(MetricContext $context): Metric
+    {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
             return $guard;
         }
@@ -186,11 +193,17 @@ class FinanceMetrics
         $query = $this->ledgerQuery($context)->cogs();
 
         if ((clone $query)->doesntExist()) {
-            return Metric::unavailable(
-                Unavailable::NO_COST_BASIS,
-                'No cost-of-revenue entries were posted in this period.',
-                detailAr: 'لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد.',
-            );
+            return $this->expensesOfUnknownKind($context) === 0
+                ? Metric::unavailable(
+                    Unavailable::NO_COST_BASIS,
+                    'No cost-of-revenue entries were posted in this period.',
+                    detailAr: 'لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد.',
+                )
+                : Metric::missing(
+                    Unavailable::ACCOUNTS_NOT_CLASSIFIED,
+                    'No entry of this period is known to be the cost of what was sold, and Odoo does not say what kind of expense some of the others are.',
+                    'لا يُعرف في هذه الفترة قيد لتكلفة ما بيع، ولا يقول أودو ما نوع المصروف في بعض القيود الأخرى.',
+                );
         }
 
         return $this->summed(
@@ -210,6 +223,12 @@ class FinanceMetrics
      */
     public function grossProfit(MetricContext $context): Metric
     {
+        return $this->withKindsWeighed($context, $this->grossPosted($context));
+    }
+
+    /** Revenue less the cost of sales the ledger names as such. */
+    private function grossPosted(MetricContext $context): Metric
+    {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
             return $guard;
         }
@@ -220,7 +239,7 @@ class FinanceMetrics
             return $revenue;
         }
 
-        $cost = $this->costOfSales($context);
+        $cost = $this->costPosted($context);
 
         if (! $cost->isAvailable()) {
             return $cost;
@@ -291,9 +310,16 @@ class FinanceMetrics
      * Operating expenses: expense accounts other than cost of revenue.
      *
      * COGS is excluded here so that revenue − COGS − expenses is a clean chain and no amount
-     * is subtracted twice.
+     * is subtracted twice. An expense whose kind Odoo does not say is counted here, so that none
+     * is left out of the chain, and {@see ExpenseBasis} says so.
      */
     public function operatingExpenses(MetricContext $context): Metric
+    {
+        return $this->withKindsWeighed($context, $this->expensesPosted($context));
+    }
+
+    /** Every expense but the cost of sales the ledger names as such. */
+    private function expensesPosted(MetricContext $context): Metric
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_EXPENSES)) !== null) {
             return $guard;
@@ -306,28 +332,31 @@ class FinanceMetrics
         return $this->summed(
             $context,
             self::LEDGER_STEP,
-            $this->ledgerQuery($context)
-                ->expense()
-                ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES),
+            $this->ledgerQuery($context)->operatingExpense(),
             'debit - credit',
             'date',
         );
     }
 
-    /** Net profit = ledger revenue − cost of sales − operating expenses. */
+    /**
+     * Net profit = ledger revenue − cost of sales − operating expenses.
+     *
+     * An expense of unknown kind is subtracted once whichever of the two it is, so it does not make
+     * this figure an estimate as it does the two before it.
+     */
     public function netProfit(MetricContext $context): Metric
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
             return $guard;
         }
 
-        $gross = $this->grossProfit($context);
+        $gross = $this->grossPosted($context);
 
         if (! $gross->isAvailable()) {
             return $gross;
         }
 
-        $expenses = $this->operatingExpenses($context);
+        $expenses = $this->expensesPosted($context);
 
         if (! $expenses->isAvailable()) {
             return $expenses;
@@ -824,6 +853,20 @@ class FinanceMetrics
         return $this->accounts($context, $stepKey)['unread'] === 0
             ? $figure
             : $figure->doubted(self::PARTLY_READ, self::PARTLY_READ_AR);
+    }
+
+    /** The same figure, doubted where some of the period's expenses are of unknown kind. */
+    private function withKindsWeighed(MetricContext $context, Metric $figure): Metric
+    {
+        return $figure->isAvailable()
+            ? ExpenseBasis::decide($figure, [ExpenseBasis::UNKNOWN => $this->expensesOfUnknownKind($context)])
+            : $figure;
+    }
+
+    /** Asked anew each time: an index holds these postings alone, and most books have none. */
+    private function expensesOfUnknownKind(MetricContext $context): int
+    {
+        return $this->ledgerQuery($context)->expense()->whereNull('account_type')->count();
     }
 
     /**

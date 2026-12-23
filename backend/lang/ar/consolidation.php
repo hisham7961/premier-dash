@@ -140,6 +140,7 @@ return [
         'income' => 'الإيرادات',
         'income_other' => 'إيرادات أخرى',
         'expense' => 'المصروفات',
+        'expense_other' => 'مصروفات أخرى',
         'expense_depreciation' => 'الإهلاك',
         'expense_direct_cost' => 'تكلفة الإيرادات',
     ],
