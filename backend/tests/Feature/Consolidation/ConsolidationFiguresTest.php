@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Consolidation;
 
 use App\Domain\Approvals\ApprovalGate;
-use App\Domain\Consolidation\Matching\MatchDesk;
 use App\Domain\Consolidation\Matching\MatchFinder;
 use App\Domain\Consolidation\Papers\PaperDesk;
 use App\Domain\Consolidation\Papers\ReversalDesk;
@@ -20,8 +19,6 @@ use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationRun;
 use App\Models\ConsolidationRunPart;
 use App\Models\ConsolidationStructure;
-use App\Models\LegalEntity;
-use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -264,13 +261,27 @@ final class ConsolidationFiguresTest extends TestCase
     #[Test]
     public function a_verified_pair_stops_counting_once_one_of_its_documents_changes(): void
     {
-        [, $bill] = $this->oneInvoicesTheOther();
+        [$invoice, $bill] = $this->oneInvoicesTheOther();
         $this->approveTheBasis();
         $this->decided($this->proposed(), ConsolidationMatch::VERIFIED);
         DB::table('invoices')->where('id', $bill->id)->update(['amount_total' => '201']);
         $run = $this->report();
 
         self::assertSame('6065.1', $this->plain($this->stated($run, 'assets')));
+        self::assertContains('dealings_changed', $this->lacking($run, $this->dollars));
+        self::assertFalse($run->is_complete);
+
+        // The bill is as it was, and the invoice was made out anew to somebody outside, over the same amount.
+        DB::table('invoices')->where('id', $bill->id)->update(['amount_total' => '200']);
+        $run = $this->report();
+        self::assertSame('6004.1', $this->plain($this->stated($run, 'assets')));
+        self::assertNotContains('dealings_changed', $this->lacking($run, $this->dollars));
+
+        $outside = $this->headBooks->partner('An Outside Customer');
+        DB::table('invoices')->where('id', $invoice->id)->update(['partner_odoo_id' => $outside, 'commercial_partner_odoo_id' => $outside, 'partner_name' => 'An Outside Customer']);
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '6065.1', 'liabilities' => '61', 'income' => '911.2', 'expenses' => '296', 'result' => '615.2'], $run);
         self::assertContains('dealings_changed', $this->lacking($run, $this->dollars));
         self::assertFalse($run->is_complete);
     }
@@ -407,7 +418,12 @@ final class ConsolidationFiguresTest extends TestCase
         $run = $this->report(ConsolidationRun::COMBINED);
 
         self::assertSame('6109.7', $this->plain($this->stated($run, 'assets')), '5180 + 320 + 396.5 + 213.2');
-        self::assertEqualsCanonicalizing(['it_is_no_consolidation', 'by_types_and_not_accounts'], array_column($run->coverage['notes'], 'code'));
+        // No contact of any of them is another company of the group, and a line that names none is found by nobody.
+        // The last rates of the dollar and of the riyal are of the first of March, and the period ends on the last.
+        self::assertEqualsCanonicalizing(
+            ['it_is_no_consolidation', 'by_types_and_not_accounts', 'entries_are_found_by_their_contact', 'no_contact_recognised', 'closing_rate_is_older', 'closing_rate_is_older'],
+            array_column($run->coverage['notes'], 'code'),
+        );
         self::assertNull($this->lineOf($run, 'own:outside_owners_net_worth'));
 
         $this->approved(ConsolidationStructure::class, $this->structure());
@@ -443,72 +459,12 @@ final class ConsolidationFiguresTest extends TestCase
 
     // --------------------------------------------------------------
 
-    /** @return array{0: object, 1: object} the invoice of one and the bill of the other */
-    private function oneInvoicesTheOther(): array
-    {
-        return [
-            $this->headBooks->invoice('INV/2026/0001', '2026-02-10', ['untaxed' => '62', 'partner' => $this->headBooks->partner('Beta Second Company')]),
-            $this->dollarBooks->bill('BILL/2026/0001', '2026-02-12', ['untaxed' => '200', 'partner' => $this->dollarBooks->partner('First Company'), 'ref' => 'INV/2026/0001']),
-        ];
-    }
-
-    private function proposed(): ConsolidationMatch
-    {
-        $this->contextFor($this->preparer);
-        self::assertSame(1, app(MatchFinder::class)->find($this->group, '2026-01-01', '2026-03-31', $this->preparer)['proposed']);
-
-        return ConsolidationMatch::query()->sole();
-    }
-
-    private function decided(ConsolidationMatch $match, string $state): void
-    {
-        $this->contextFor($this->preparer);
-        self::assertSame([], app(MatchDesk::class)->decide($match, $this->preparer, $state, null)[1]);
-    }
-
     /** A verified link to a legal person of its own, whose year is on record. */
     private function yearOpensIn(Company $company, int $month): void
     {
-        $entity = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Entity '.$company->id, 'country_code' => 'XA']);
-        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $entity->id, 'company_id' => $company->id, 'odoo_connection_id' => $company->odoo_connection_id,
-            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->approver->id, 'verified_at' => now(),
-        ]);
         LegalEntityFact::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $entity->id, 'fact_key' => LegalFactKey::FISCAL_PERIOD, 'value' => ['start_month' => $month, 'start_day' => 1],
+            'legal_entity_id' => $this->entityOf($company)->id, 'fact_key' => LegalFactKey::FISCAL_PERIOD, 'value' => ['start_month' => $month, 'start_day' => 1],
             'provenance' => 'asserted', 'effective_from' => '2020-01-01', 'recorded_at' => now(),
         ]);
-    }
-
-    /** @return list<string> what each company brings to the line of one of Odoo's types, lowest company number first */
-    private function partsOf(ConsolidationRun $run, string $type): array
-    {
-        return $this->lineOf($run, 'account:'.$this->groupAccount($type))->madeOf->where('side', ConsolidationRunPart::COMPANIES)->sortBy('company_id')->pluck('amount')->values()->all();
-    }
-
-    /** @return list<string> */
-    private function plainParts(ConsolidationRun $run, string $key): array
-    {
-        return array_map($this->plain(...), $this->lineOf($run, $key)->madeOf->sortBy('company_id')->pluck('amount')->values()->all());
-    }
-
-    /** @param  array<string, string>  $expected */
-    private function assertTotals(array $expected, ConsolidationRun $run): void
-    {
-        self::assertSame($expected, array_map(fn (string $what): string => $this->plain($this->stated($run, $what)), array_combine(array_keys($expected), array_keys($expected))));
-    }
-
-    /**
-     * @param  list<string>  $expected
-     * @param  list<string>  $amounts
-     */
-    private function assertAmounts(array $expected, array $amounts): void
-    {
-        self::assertSame($expected, array_map($this->plain(...), array_values($amounts)));
-    }
-
-    private function plain(?string $amount): string
-    {
-        return $amount === null ? 'none' : (string) BigDecimal::of($amount)->strippedOfTrailingZeros()->toBigDecimal();
     }
 }

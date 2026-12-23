@@ -150,10 +150,11 @@ class _DealingsState extends State<_Dealings> {
             scope: [
               if (formatsOf(context).range('${meta['from']}', '${meta['to']}') case final days?)
                 ProseText(days, style: small),
-              ProseText(
-                inLanguage(strings, leading['source'], leading['source_ar']) ?? '',
-                style: small,
-              ),
+              if (leading['why'] == null)
+                ProseText(
+                  inLanguage(strings, leading['source'], leading['source_ar']) ?? '',
+                  style: small,
+                ),
               if (leading['why'] == null && abroad['at_least'] == true)
                 if (labelOf(strings, abroad['because'], '') case final why when why.isNotEmpty)
                   ProseText(why, style: small),

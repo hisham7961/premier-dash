@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Workspace\Memory;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\RequestsOutOfReach;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
@@ -22,7 +22,7 @@ use App\Models\User;
  */
 final readonly class DecisionsInMemory implements MemoryStore
 {
-    public function __construct(private CorrespondenceThread $letters) {}
+    public function __construct(private RequestsOutOfReach $elsewhere) {}
 
     public function kind(): string
     {
@@ -64,7 +64,7 @@ final readonly class DecisionsInMemory implements MemoryStore
     private function approvals(array $ids): array
     {
         $rows = Approval::query()->with(['requester:id,name', 'decider:id,name'])->whereKey($ids)->get();
-        $lost = $this->letters->withheldAmong($rows);
+        $lost = $this->elsewhere->among($rows);
         $out = [];
 
         foreach ($rows as $row) {

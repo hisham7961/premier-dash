@@ -9,7 +9,6 @@ use App\Domain\Consolidation\Reason;
 use App\Domain\Reporting\Statements\LedgerCoverage;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Models\ConsolidationAdjustment;
-use App\Models\ConsolidationAdjustmentLine;
 use App\Models\ConsolidationMember;
 
 /**
@@ -43,7 +42,7 @@ final class Coverage
     /**
      * What the figures of one company lack.
      *
-     * @param  array{verified: int, waiting: int, changed: int, left_in: int}  $dealings
+     * @param  array{verified: int, waiting: int, changed: int, left_in: int, may_be: int}  $dealings
      * @return list<array{code: string, with: array<string, scalar|null>}>
      */
     public static function figures(Worked $worked, array $dealings): array
@@ -62,6 +61,7 @@ final class Coverage
                 $count('accounts_without_a_type', count($worked->accounts['without_a_type'])),
                 $count('dealings_changed', $dealings['changed']),
                 $count('dealings_left_in', $dealings['left_in']),
+                $count('dealings_may_be_inside', $dealings['may_be']),
             ])),
             ...$missing,
         ];
@@ -88,17 +88,10 @@ final class Coverage
         }
 
         // One that was turned round again took nothing out in the end, and neither did what turned it.
-        $turned = [];
+        $turned = GroupEntries::turned($entries);
 
         foreach ($entries as $entry) {
-            if ($entry->reverses_id !== null) {
-                array_push($turned, (int) $entry->id, (int) $entry->reverses_id);
-            }
-        }
-
-        foreach ($entries as $entry) {
-            if ($entry->kind === ConsolidationAdjustment::INVESTMENT && ! in_array((int) $entry->id, $turned, true)
-                && $entry->lines->contains(static fn (ConsolidationAdjustmentLine $line): bool => (int) $line->company_id === $company)) {
+            if (in_array($company, GroupEntries::bought($entry), true) && ! in_array((int) $entry->id, $turned, true)) {
                 return [];
             }
         }

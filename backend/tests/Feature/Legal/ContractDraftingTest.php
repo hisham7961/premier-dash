@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Tools\Definitions\LegalContractDraftTool;
 use App\Domain\Ai\Tools\ToolContext;
@@ -62,7 +63,7 @@ final class ContractDraftingTest extends TestCase
         $this->keepLegalDocuments();
 
         $reads = [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::FINANCE_VIEW];
-        $this->writer = $this->person([...$reads, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->writer = $this->person([...$reads, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::AI_USE]);
         $this->approver = $this->person([...$reads, Permissions::LEGAL_APPROVE_ACTIONS]);
 
         $this->model = new class implements WordsAClause
@@ -175,6 +176,39 @@ final class ContractDraftingTest extends TestCase
     }
 
     #[Test]
+    public function having_a_clause_worded_takes_the_use_of_the_assistant(): void
+    {
+        $draft = $this->draft($this->entry());
+        $this->model->said = ClauseWorded::said('[Our name] looks after the goods.', null, 'synthetic-model');
+        $writes = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_DOCUMENTS]);
+
+        $this->callAs($writes, 'GET', $this->texts('/'.$draft['id']))->assertOk()->assertJsonPath('data.may_write', true)
+            ->assertJsonPath('data.model', ['can_be_asked' => false, 'why_not' => MissingPermission::field(Permissions::AI_USE, $writes)]);
+        $this->on($draft['id'], 'wording', ['based_on_version' => 1, 'clause' => $draft['clauses'][1]['key'], 'says' => 'Say who looks after the goods'], $writes)
+            ->assertForbidden();
+
+        self::assertSame([], $this->model->asked);
+        self::assertSame(['can_be_asked' => true, 'why_not' => null], $this->read($draft['id'])['model']);
+    }
+
+    /** What is asked of a model is searched for the names on record. Whoever may not read them learns nothing from trying some. */
+    #[Test]
+    public function a_guess_at_whom_a_contract_is_with_is_not_answered(): void
+    {
+        $draft = $this->draft($this->entry());
+        $noNames = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::AI_USE]);
+
+        foreach ([self::THEM, 'Another Distribution FZE'] as $guess) {
+            foreach ([$draft['clauses'][1]['key'], 'no-such-clause'] as $clause) {
+                $this->on($draft['id'], 'wording', ['based_on_version' => 1, 'clause' => $clause, 'says' => 'Say what '.$guess.' does'], $noNames)
+                    ->assertUnprocessable()->assertJsonPath('problems', ['needs:'.Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]);
+            }
+        }
+
+        self::assertSame([], $this->model->asked);
+    }
+
+    #[Test]
     public function whoever_may_not_read_the_names_reads_no_word_of_a_draft_and_neither_writes_nor_approves_one(): void
     {
         $draft = $this->draft($this->entry(self::PRICED), priced: true);
@@ -256,9 +290,16 @@ final class ContractDraftingTest extends TestCase
         self::assertSame(2, $printed['of_version'], 'the paper is of the words that were approved');
         $paper = LegalDocument::query()->withoutLegalEntityScope()->findOrFail($printed['id']);
         self::assertSame([LegalDocument::DRAFT, 'contract'], [$paper->state, $paper->classification]);
-        $this->callAs($this->writer, 'GET', $this->documentsUrl().'/'.$paper->id)->assertOk()->assertJsonPath('data.drafted_as.id', $draft['id']);
+        $its = $this->documentsUrl().'/'.$paper->id;
+        $this->callAs($this->writer, 'GET', $its)->assertOk()->assertJsonPath('data.drafted_as.id', $draft['id'])
+            ->assertJsonPath('data.file.state', 'extracted')->assertJsonPath('data.may_be_redacted', false);
 
-        $pages = $this->pagesOf($this->callAs($this->writer, 'GET', $this->documentsUrl().'/'.$paper->id.'/download')->assertOk()->streamedContent());
+        // Its words are the draft's own. No reader puts its guess in their place, and no copy leaves "draft" out.
+        $this->callAs($this->writer, 'POST', $its.'/readings')->assertUnprocessable()->assertJsonPath('problems', ['is_a_draft:document']);
+        $this->callAs($this->writer, 'POST', $its.'/redacted-copies', ['passages' => [['text' => self::THEM, 'kind' => 'commercial']], 'reason' => 'For the bank'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['paper_is_a_draft']);
+
+        $pages = $this->pagesOf($this->callAs($this->writer, 'GET', $its.'/download')->assertOk()->streamedContent());
         self::assertGreaterThan(1, count($pages));
 
         foreach ($pages as $page) {

@@ -180,4 +180,23 @@ final class ProductPaperExpiryTest extends TestCase
         self::assertSame([], $this->heardAt((int) $outsider->id));
         self::assertSame([], $this->heardAt((int) $seller->id));
     }
+
+    /** Two companies can stand behind one entity, and a file opens for the one that keeps it. */
+    #[Test]
+    public function another_company_of_the_entity_is_not_told_and_whoever_holds_both_is_led_to_the_one_that_keeps_the_paper(): void
+    {
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->otherCompany->id, 'odoo_connection_id' => $this->otherCompany->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
+        ]);
+        $theirs = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->otherCompany->id]);
+        $both = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id, (int) $this->otherCompany->id]);
+
+        $this->registeredFile(paper: ['expires_on' => '2026-06-20']);
+        $this->evaluate();
+
+        self::assertSame([[], [5]], [$this->heardAt((int) $theirs->id), $this->heardAt((int) $both->id)]);
+        $this->actingAs($both)->getJson('/api/v1/notifications?companies='.$this->otherCompany->id)
+            ->assertOk()->assertJsonPath('data.0.companies', [(int) $this->company->id]);
+    }
 }

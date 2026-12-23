@@ -1769,6 +1769,9 @@ export const taxLedger = {
     /** `step` is approval, approve, reject, withdraw, release-approval or release. */
     step: (register, entry, step, body = {}) => api.post(taxEntry(register, entry, step), body),
     losses: (entity, params, signal) => api.get(under(entity, 'tax-loss-schedule'), { params, signal }),
+    /** Tax that customers in other countries held back, from the documents of one period, and putting one country's on the register. */
+    heldBackAbroad: (entity, params, signal) => api.get(under(entity, 'tax-withheld-abroad'), { params, signal }),
+    putHeldBackAbroad: (entity, body) => api.post(under(entity, 'tax-withheld-abroad'), body),
 };
 
 /** Which taxes an entity is registered for, which matters have a rule behind them, and where it stands abroad. */

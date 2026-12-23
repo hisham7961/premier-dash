@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Odoo;
 
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\Exceptions\CircuitOpenException;
 use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\Exceptions\OdooTransportException;
+use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 
@@ -25,7 +29,13 @@ use Carbon\CarbonImmutable;
  * an endpoint.
  *
  * So the probe is a real call per protocol, through the real client, with every guard in place.
- * What it records is what answered.
+ * What it records is what answered. The version is asked first, because the server says it to anybody,
+ * and it is used for one thing only: a protocol that release does not have is not asked for.
+ *
+ * ## Every protocol gets an answer
+ *
+ * The two older ones sign in with a login and the name of the database, and an account set up for JSON-2
+ * has neither. Such a one is not asked, and what it lacks is the answer: that is what somebody can act on.
  *
  * ## It never changes a manual choice
  *
@@ -42,54 +52,65 @@ use Carbon\CarbonImmutable;
  */
 final class ProtocolProbe
 {
+    /** It let this account read. */
+    public const ANSWERS = 'answers';
+
+    /** It was asked, and nothing was read. `reason` is the name of the refusal. */
+    public const REFUSES = 'refuses';
+
+    /** Nothing was sent. The account lacks what is in `missing`, or its address answers nobody. */
+    public const NOT_ASKED = 'not_asked';
+
+    /** This release does not have it. */
+    public const NOT_THERE = 'not_there';
+
+    /** Somebody waits at a button. A server that takes longer than this for a count has not answered. */
+    private const SECONDS = 15;
+
     public function __construct(private readonly ProviderFactory $providers) {}
 
     /**
-     * Ask this account's server which protocols it answers.
+     * Ask this account's server which release it is and which protocols it answers.
      *
      * @return array{
      *     detected: ?string,
-     *     answers: array<string, array{ok: bool, reason: ?string}>,
+     *     version: array<string, mixed>,
+     *     answers: list<array{protocol: string, state: string, reason: ?string, missing: list<string>, series: ?string}>,
      *     probed_at: string
      * }
      */
     public function probe(OdooConnection $connection): array
     {
+        $version = $this->asking($connection, $connection->protocol ?? OdooProtocol::DEFAULT)->version();
+        // What the server says of itself comes before what anybody typed or once read.
+        $series = ServerIdentity::readSeries($version)['series'] ?? $connection->configured_series ?? $connection->server_series;
+
         $answers = [];
         $detected = null;
+        $nobodyThere = false;
 
-        foreach (OdooProtocol::candidatesFor($connection->configured_series ?? $connection->server_series) as $protocol) {
-            /*
-             * A clone per protocol, so the probe does not leave the account speaking something
-             * nobody chose if it throws halfway. `replicate()` would drop the key; this is the
-             * same row with one attribute set in memory and never saved.
-             */
-            $candidate = clone $connection;
-            $candidate->protocol = $protocol;
-            // The server and never the demo dataset, which answers whatever protocol it is asked in.
-            // Without a key nothing is sent, and the answer is that there is none.
-            $candidate->provider = 'json2';
+        foreach (OdooProtocol::ALL as $protocol) {
+            $missing = self::missingFor($protocol, $connection);
 
-            try {
-                /*
-                 * The lightest authenticated read there is. Not `version()`: on JSON-RPC and
-                 * XML-RPC the version lives on the `common` service and answers *without*
-                 * authenticating, so a server that would refuse every real call would report its
-                 * protocol as working. A count of companies goes through the whole path.
-                 */
-                $this->providers->for($candidate)->searchCount('res.company', []);
+            [$state, $reason] = match (true) {
+                ! OdooProtocol::existsIn($protocol, $series) => [self::NOT_THERE, null],
+                $nobodyThere || $missing !== [] => [self::NOT_ASKED, null],
+                default => $this->ask($connection, $protocol, $nobodyThere),
+            };
 
-                $answers[$protocol] = ['ok' => true, 'reason' => null];
-                $detected ??= $protocol;
-            } catch (OdooException $e) {
-                // The category, not the message: a probe's record is read on a screen and written
-                // to a log, and the sentence belongs to whatever reports the failure properly.
-                $answers[$protocol] = ['ok' => false, 'reason' => $e->errorCode];
-            }
+            $detected ??= $state === self::ANSWERS ? $protocol : null;
+            $answers[] = [
+                'protocol' => $protocol,
+                'state' => $state,
+                'reason' => $reason,
+                'missing' => $state === self::NOT_ASKED ? $missing : [],
+                'series' => $state === self::NOT_THERE ? $series : null,
+            ];
         }
 
         return [
             'detected' => $detected,
+            'version' => $version,
             'answers' => $answers,
             'probed_at' => CarbonImmutable::now()->toIso8601String(),
         ];
@@ -102,26 +123,75 @@ final class ProtocolProbe
      * health state or a capability: a protocol answering is not a connection working, and the
      * ladder is what says the second.
      *
-     * @return array{detected: ?string, answers: array<string, array{ok: bool, reason: ?string}>, probed_at: string, switched: bool}
+     * @return array{detected: ?string, version: array<string, mixed>, answers: list<array{protocol: string, state: string, reason: ?string, missing: list<string>, series: ?string}>, probed_at: string, switched: bool}
      */
     public function refresh(OdooConnection $connection): array
     {
         $result = $this->probe($connection);
 
-        $switched = false;
-
-        $connection->detected_protocol = $result['detected'];
-        $connection->protocol_detected_at = CarbonImmutable::now();
-
-        if ($connection->protocol_mode === OdooProtocol::AUTOMATIC
+        $switched = $connection->protocol_mode === OdooProtocol::AUTOMATIC
             && $result['detected'] !== null
-            && $result['detected'] !== $connection->protocol) {
-            $connection->protocol = $result['detected'];
-            $switched = true;
-        }
+            && $result['detected'] !== $connection->protocol;
 
-        $connection->save();
+        $connection->forceFill([
+            'detected_protocol' => $result['detected'],
+            'protocol_detected_at' => CarbonImmutable::now(),
+            'protocol_answers' => $result['answers'],
+            ...($switched ? ['protocol' => $result['detected']] : []),
+        ])->save();
+
+        // Beside what was typed and never over it. Nothing is written where it was not said.
+        ServerIdentity::record($connection, $result['version']);
 
         return [...$result, 'switched' => $switched];
+    }
+
+    /**
+     * The lightest authenticated read there is. Not the version, which every server says to anybody: one
+     * that would refuse every real call would have its protocol reported as working.
+     *
+     * @return array{0: string, 1: ?string} the state, and the name of the refusal
+     */
+    private function ask(OdooConnection $connection, string $protocol, bool &$nobodyThere): array
+    {
+        try {
+            $this->asking($connection, $protocol)->searchCount('res.company', []);
+
+            return [self::ANSWERS, null];
+        } catch (OdooException $e) {
+            // It is the same address for every protocol, so the next one would wait for the same silence.
+            $nobodyThere = $e instanceof OdooTransportException
+                || $e instanceof UnsafeOdooHostException
+                || $e instanceof CircuitOpenException;
+
+            // The name and not the message: this is kept and shown, and the words belong to the name.
+            return [self::REFUSES, $e->kind()];
+        }
+    }
+
+    /**
+     * This account's own server in one protocol, asked once.
+     *
+     * A copy that is never saved, so that the account speaks what it spoke if this stops halfway. The
+     * server and never the demo dataset, which answers whatever protocol it is asked in.
+     */
+    private function asking(OdooConnection $connection, string $protocol): OdooProvider
+    {
+        $candidate = clone $connection;
+        $candidate->protocol = $protocol;
+        $candidate->provider = 'json2';
+        $candidate->max_retries = 0;
+        $candidate->timeout_seconds = min($connection->timeout_seconds ?? self::SECONDS, self::SECONDS);
+
+        return $this->providers->for($candidate);
+    }
+
+    /** @return list<string> what this protocol signs in with and the account does not have */
+    private static function missingFor(string $protocol, OdooConnection $connection): array
+    {
+        return array_values(array_filter(
+            OdooProtocol::requires($protocol),
+            static fn (string $field): bool => $field === 'api_key' ? ! $connection->hasApiKey() : blank($connection->getAttribute($field)),
+        ));
     }
 }

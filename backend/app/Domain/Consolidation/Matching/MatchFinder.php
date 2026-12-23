@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Consolidation\Matching;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Consolidation\Governing;
 use App\Domain\Consolidation\Holding;
-use App\Domain\Consolidation\Papers\StructurePaper;
 use App\Domain\Consolidation\Ports\PairsDocuments;
 use App\Models\ConsolidationGroup;
 use App\Models\ConsolidationMatch;
-use App\Models\ConsolidationStructure;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -18,9 +17,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Proposes which documents of two companies are one dealing, for a person to verify.
  *
- * It looks at what each company holds with a partner that is another company of the group. What it
- * proposes carries why it was proposed, and changes no figure. A pair somebody refused is not proposed
- * again.
+ * It looks at what each company holds with a contact that is another company of the group, or may be
+ * one. What it proposes carries why it was proposed, and changes no figure. A pair somebody refused is
+ * not proposed again.
  */
 final readonly class MatchFinder
 {
@@ -30,8 +29,12 @@ final readonly class MatchFinder
     /** How far outside the period the other side is looked for: a bill is often entered a month late. */
     private const DAYS_AROUND = 45;
 
+    /** Nobody has said yet which company the contact on one of the two is. */
+    public const NOT_SETTLED = 'contact_not_settled';
+
     public function __construct(
         private Holding $holding,
+        private Governing $governing,
         private KnownPartners $partners,
         private Documents $documents,
         private PairsDocuments $pairing,
@@ -41,8 +44,9 @@ final readonly class MatchFinder
     /** @return array{proposed: int, known: int, alone: int} proposed now, there already, and documents with nothing on the other side */
     public function find(ConsolidationGroup $group, string $from, string $to, User $by): array
     {
-        $companies = self::counted($group, $this->holding->of($group));
-        $known = $this->partners->among($companies);
+        // Without the copy of a company that is kept twice, once somebody said which of the two counts.
+        $companies = array_values(array_diff($this->holding->of($group), array_keys($this->governing->copies((int) $group->id))));
+        $contacts = $this->partners->standFor((int) $group->id, $companies);
         [$first, $last] = [
             CarbonImmutable::parse($from)->subDays(self::DAYS_AROUND)->toDateString(),
             CarbonImmutable::parse($to)->addDays(self::DAYS_AROUND)->toDateString(),
@@ -50,8 +54,8 @@ final readonly class MatchFinder
         $sold = $bought = [];
 
         foreach ($companies as $company) {
-            $sold[$company] = $this->documents->inside($company, $known[$company], Documents::SOLD, $first, $last);
-            $bought[$company] = $this->documents->inside($company, $known[$company], Documents::BOUGHT, $first, $last);
+            $sold[$company] = $this->documents->inside($company, $contacts[$company], Documents::SOLD, $first, $last);
+            $bought[$company] = $this->documents->inside($company, $contacts[$company], Documents::BOUGHT, $first, $last);
         }
 
         [$pairs, $alone] = $this->paired($companies, $sold, $bought, $from, $to);
@@ -75,22 +79,6 @@ final readonly class MatchFinder
     }
 
     /**
-     * Without the copy of a company that is kept twice, once somebody said which of the two counts.
-     *
-     * @param  list<int>  $companies
-     * @return list<int>
-     */
-    public static function counted(ConsolidationGroup $group, array $companies): array
-    {
-        $approved = ConsolidationStructure::query()->where('consolidation_group_id', $group->id)
-            ->where('status', ConsolidationStructure::APPROVED)
-            ->orderByDesc('effective_from')->orderByDesc('version')->with('rulings')->first();
-        $copies = $approved === null ? [] : $approved->rulings->map(StructurePaper::copy(...))->filter()->all();
-
-        return array_values(array_diff($companies, $copies));
-    }
-
-    /**
      * @param  list<int>  $companies
      * @param  array<int, list<array<string, mixed>>>  $sold
      * @param  array<int, list<array<string, mixed>>>  $bought
@@ -100,12 +88,14 @@ final readonly class MatchFinder
     {
         $pairs = [];
         $within = static fn (array $one): bool => Documents::isPosted($one) && $one['on'] >= $from && $one['on'] <= $to;
+        $canBe = static fn (int $company): \Closure => static fn (array $one): bool => $one['with'] === $company || in_array($company, $one['may_be'], true);
         $documents = $found = [];
 
         foreach ($companies as $seller) {
             foreach ($companies as $buyer) {
-                $ours = array_values(array_filter($sold[$seller], static fn (array $one): bool => $one['with'] === $buyer));
-                $theirs = array_values(array_filter($bought[$buyer], static fn (array $one): bool => $one['with'] === $seller));
+                $ours = array_values(array_filter($sold[$seller], $canBe($buyer)));
+                $theirs = array_values(array_filter($bought[$buyer], $canBe($seller)));
+                $isOpen = array_fill_keys(array_column(array_filter([...$ours, ...$theirs], static fn (array $one): bool => $one['with'] === null), 'id'), true);
                 $documents = [...$documents, ...array_column(array_filter([...$ours, ...$theirs], $within), 'id')];
 
                 foreach ($ours === [] || $theirs === [] ? [] : $this->pairing->pairs($ours, $theirs, $from, $to) as $pair) {
@@ -113,7 +103,8 @@ final readonly class MatchFinder
                     $pairs[] = [
                         'seller_company_id' => $seller, 'buyer_company_id' => $buyer,
                         'seller_invoice_id' => $pair['sold'], 'buyer_invoice_id' => $pair['bought'],
-                        'basis' => $pair['basis'], 'remarks' => $pair['remarks'],
+                        'basis' => $pair['basis'],
+                        'remarks' => [...$pair['remarks'], ...isset($isOpen[$pair['sold']]) || isset($isOpen[$pair['bought']]) ? [self::NOT_SETTLED] : []],
                     ];
                 }
             }

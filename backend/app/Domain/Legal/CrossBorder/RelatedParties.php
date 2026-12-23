@@ -231,6 +231,17 @@ final readonly class RelatedParties
     }
 
     /**
+     * Whether this reader may be told what an agreement is called. Somebody typed it, and often named
+     * the other side in it, so it goes by the rule for that name. Needs `party` loaded.
+     */
+    public function mayTitle(IntercompanyArrangement $row, User $reader): bool
+    {
+        return $row->party === null
+            ? $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES)
+            : $this->mayName($row->party, $reader);
+    }
+
+    /**
      * Whether the same party is there already at any time these dates cover.
      *
      * One party is one row at a time, whatever the footings, so that nothing it did is listed twice.

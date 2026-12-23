@@ -82,6 +82,7 @@ final class ConnectionTestEndpointTest extends TestCase
          * assertion below would have been pinning the bug.
          */
         Http::fake([
+            '*/web/webclient/version_info' => Http::response(['jsonrpc' => '2.0', 'id' => 1, 'result' => ['server_version' => '19.0', 'server_serie' => '19.0']]),
             '*/json/2/res.company/search_count' => Http::response('2'),
             '*/json/2/res.partner/search_count' => Http::response('41'),
             '*/json/2/res.company/search_read' => Http::response([

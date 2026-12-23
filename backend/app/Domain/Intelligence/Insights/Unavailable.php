@@ -74,7 +74,7 @@ final class Unavailable implements JsonSerializable
     ): self {
         return new self(self::TOO_LITTLE_HISTORY, [
             'en' => 'Not enough history: '.$needs.' '.$what.' are needed and '.$has.' are available.',
-            'ar' => 'التاريخ غير كافٍ: المطلوب '.$needs.' '.($whatAr ?? 'فترة').' والمتاح '.$has.'.',
+            'ar' => 'التاريخ غير كافٍ: المطلوب '.$needs.' والمتاح '.$has.' ('.($whatAr ?? 'فترة').').',
         ], $needs, $has);
     }
 

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Audit;
 
 use App\Domain\Legal\Derived\LimitPassages;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\Happening;
 use App\Domain\Legal\Obligations\NotWorkedOut;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Rules\DutyEvent;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\StatusJudgement;
@@ -18,6 +20,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRun;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -31,7 +34,9 @@ use Illuminate\Support\Collection;
  * be more than a page can show.
  *
  * A limit that was passed says how much was sold, and so does one that was not. Those lines are for whoever
- * may see the sales, and how a tax on profit came out is for whoever may see the profit.
+ * may see the sales, and how a tax on profit came out is for whoever may see the profit. Beside a limit, and
+ * beside a tax registration that ended, stands whether the company registered and on which day. Those lines
+ * are for whoever may see its tax registrations.
  */
 final readonly class WhatWasCompared
 {
@@ -45,7 +50,15 @@ final readonly class WhatWasCompared
         DutiesOnRecord::OF_OTHER_DAYS, DutiesOnRecord::TAX_WITHOUT_A_RETURN, DutiesOnRecord::NOTHING_FOLLOWED, DutiesOfAYear::NOT_ALL_KNOWN,
     ];
 
-    public function __construct(private LegalAuditRun $run, private bool $showsLimits, private bool $showsTaxes) {}
+    /** @var list<int> the tax registrations whose end this reader is not told about */
+    private array $registrationsKept;
+
+    public function __construct(private LegalAuditRun $run, private bool $showsSales, private bool $showsRegistrations, private bool $showsTaxes)
+    {
+        $this->registrationsKept = $showsRegistrations || ! $this->isOfDuties() ? [] : LegalEntityRegistration::query()
+            ->where('legal_entity_id', $run->legal_entity_id)->whereIn('kind', LegalRegistrationKind::TAXES)
+            ->pluck('id')->map(intval(...))->values()->all();
+    }
 
     /**
      * How the lines of one period stand, or null where it was compared by a single figure and has none.
@@ -107,17 +120,46 @@ final readonly class WhatWasCompared
         ];
     }
 
-    /** Whether this reader is shown a finding. One about a limit tells what its lines do. */
-    public function shows(LegalAuditFinding $finding): bool
+    /** Whether this reader is shown a finding of this period. One made of lines that are kept back tells what they do. */
+    public function shows(LegalAuditFinding $finding, ?LegalAuditPeriod $period): bool
     {
-        return $this->showsLimits || ($finding->evidence[0]['rule_kind'] ?? null) !== RuleOutcome::REGISTRATION_THRESHOLD;
+        $about = $finding->evidence[0] ?? [];
+
+        return ! array_any($this->keptBack($period), static fn (array $line): bool => [$line['rule_id'], $line['jurisdiction_id']]
+            === [$about['rule_id'] ?? null, $about['jurisdiction_id'] ?? null]);
     }
 
-    /** Whether lines of this period are there that this reader is not shown. */
+    /** Whether lines of this period are there that this reader is not shown because they may not see the sales. */
     public function keepsLimitsBack(LegalAuditPeriod $period): bool
     {
-        return ! $this->showsLimits && $this->isOfDuties() && is_array($period->compared)
-            && array_any($period->compared['items'] ?? [], static fn (array $line): bool => $line['kind'] === RuleOutcome::REGISTRATION_THRESHOLD);
+        return ! $this->showsSales && array_any($this->keptBack($period), self::isALimit(...));
+    }
+
+    /** The same for whoever may not see the tax registrations. */
+    public function keepsRegistrationsBack(LegalAuditPeriod $period): bool
+    {
+        return ! $this->showsRegistrations && $this->keptBack($period) !== [];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function keptBack(?LegalAuditPeriod $period): array
+    {
+        return array_values(array_filter($period?->compared['items'] ?? [], $this->isKeptBack(...)));
+    }
+
+    /** @param  array<string, mixed>  $line */
+    private function isKeptBack(array $line): bool
+    {
+        $event = $line['event'] ?? null;
+
+        return (self::isALimit($line) && ! ($this->showsSales && $this->showsRegistrations))
+            || (($event['code'] ?? null) === DutyEvent::REGISTRATION_ENDING && in_array((int) ($event['record']['id'] ?? 0), $this->registrationsKept, true));
+    }
+
+    /** @param  array<string, mixed>  $line */
+    private static function isALimit(array $line): bool
+    {
+        return ($line['kind'] ?? null) === RuleOutcome::REGISTRATION_THRESHOLD;
     }
 
     private function isOfDuties(): bool
@@ -131,10 +173,7 @@ final readonly class WhatWasCompared
      */
     private function linesOf(array $compared): array
     {
-        return array_values(array_filter(
-            $compared['items'] ?? [],
-            fn (array $line): bool => $this->showsLimits || ($line['kind'] ?? null) !== RuleOutcome::REGISTRATION_THRESHOLD,
-        ));
+        return array_values(array_filter($compared['items'] ?? [], fn (array $line): bool => ! $this->isKeptBack($line)));
     }
 
     /**

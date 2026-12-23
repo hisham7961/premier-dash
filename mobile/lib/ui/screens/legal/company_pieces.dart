@@ -16,6 +16,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'company_words.dart';
+import 'law_pieces.dart' show unlessGone;
 import 'legal_page.dart';
 import 'paper_pieces.dart';
 
@@ -106,12 +107,16 @@ class CompanyPage<T> extends StatelessWidget {
     required this.title,
     required this.load,
     required this.regions,
+    this.notFound,
   });
 
   final CompanyDesk desk;
   final String title;
   final Future<T> Function() load;
   final List<Widget> Function(BuildContext context, T read) regions;
+
+  /// Said where the page is about one record and the company has none under that number.
+  final ({String title, String body})? notFound;
 
   @override
   Widget build(BuildContext context) {
@@ -131,14 +136,23 @@ class CompanyPage<T> extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
-            AsyncSection<T>(
-              load: load,
+            AsyncSection<T?>(
+              load: () => notFound == null ? load() : unlessGone(load),
               rows: 5,
-              builder: (context, read) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
-                children: regions(context, read),
-              ),
+              builder: (context, read) => read == null
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: StateBlock(
+                        state: LoadState.empty,
+                        title: notFound!.title,
+                        body: notFound!.body,
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 14,
+                      children: regions(context, read),
+                    ),
             ),
           ],
         ),

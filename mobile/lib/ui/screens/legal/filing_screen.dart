@@ -631,8 +631,9 @@ class _Authority extends StatelessWidget {
 
     /// What came of asking the authority's own system, for one that was sent from here. An answer
     /// nobody could take for a decision is shown as it came.
-    List<String> asked(Json asking) {
-      final heard = mapOrNull(asking['heard']);
+    List<String> asked(Json row) {
+      final asking = mapOf(row['asking']);
+      final heard = answerToRead(row);
 
       return [
         if (asking['asked_at'] case final last?)
@@ -648,8 +649,7 @@ class _Authority extends StatelessWidget {
           }),
           if (heard['dated'] case final date?) said('asking.dated', {'date': written('$date')}),
           if (heard['reason'] case final why?) said('asking.because', {'reason': written('$why')}),
-          for (final why in rowsOf(heard['not_recorded_because']))
-            inLanguage(strings, why['message'], why['message_ar']) ?? '',
+          ...notTakenBecause(strings, row),
         ],
         if (asking['ask_again_at'] case final next?)
           said(asking['asked_at'] == null ? 'asking.first' : 'asking.again', {
@@ -659,10 +659,7 @@ class _Authority extends StatelessWidget {
     }
 
     List<String> answer(Json row) => row['outcome'] == null
-        ? [
-            said(answerToRead(row) == null ? 'noAnswer' : 'noDecision'),
-            ...asked(mapOf(row['asking'])),
-          ]
+        ? [said(answerToRead(row) == null ? 'noAnswer' : 'noDecision'), ...asked(row)]
         : [
             said('answered.${row['outcome']}', {'date': day(row['outcome_on'])}),
             if (row['outcome_source'] == 'authority_evidence' && row['outcome_paper'] != null)

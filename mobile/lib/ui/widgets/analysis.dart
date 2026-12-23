@@ -278,7 +278,9 @@ class _Secondary extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('${result.definition(id)?.name(arabic) ?? id} ', style: labelStyle),
+              Flexible(
+                child: Text('${result.definition(id)?.name(arabic) ?? id} ', style: labelStyle),
+              ),
               MetricFigure(
                 metric: row.metrics[id] ?? Metric.missing,
                 info: result.definition(id),

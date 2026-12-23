@@ -61,5 +61,22 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    // The key of a new second factor, to whichever app on this phone keeps such keys. No other
+    // address is opened from here. See `lib/platform/authenticator_app.dart`.
+    let authenticator = FlutterMethodChannel(
+      name: "premier/authenticator",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    authenticator.setMethodCallHandler { call, result in
+      guard call.method == "open", let written = call.arguments as? String,
+        let key = URL(string: written), key.scheme == "otpauth"
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+
+      UIApplication.shared.open(key, options: [:]) { taken in result(taken) }
+    }
   }
 }

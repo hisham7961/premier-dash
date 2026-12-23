@@ -810,6 +810,16 @@ final class Permissions
         ];
     }
 
+    /**
+     * The ones that open the books of several companies added together.
+     *
+     * @return list<string>
+     */
+    public static function overAGroup(): array
+    {
+        return [self::FINANCE_VIEW_CONSOLIDATION, self::FINANCE_PREPARE_CONSOLIDATION, self::FINANCE_APPROVE_CONSOLIDATION];
+    }
+
     public static function catalogue(): array
     {
         return [

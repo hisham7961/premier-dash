@@ -23,7 +23,9 @@ declare(strict_types=1);
  * nothing in it, and taken back: a refusal for want of a right comes before one for want of a value, so
  * the first is seen and nothing is done. A record that stands in an address is the reader's own where it
  * is somebody's, and else the oldest there is. `--same` names the answers of the first run, and asks for
- * the records it asked for.
+ * the records it asked for. `--only` asks the addresses with these words in them and no others, once one
+ * of them was mended for instance. The first answers are given whole then too: an address they do not
+ * name is asked for another record, which may well answer otherwise.
  *
  * Not for an installation somebody uses: it makes accounts that open everything.
  */

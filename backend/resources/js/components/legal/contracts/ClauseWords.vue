@@ -47,8 +47,8 @@ const history = (clause) => {
     <li v-for="(clause, at) in clauses" :key="clause.key" class="clause">
       <div class="clause__sides">
         <div v-for="side in sides(clause)" :key="side.language" :lang="side.language" :dir="side.direction" class="side">
-          <h3 class="side__heading"><bdi class="figures">{{ numberOf(at) }}.</bdi> {{ side.heading }}</h3>
-          <p v-if="side.words" class="side__words"><template v-for="(piece, index) in atOpenPlaces(side.words)" :key="index"><mark v-if="piece.open">{{ piece.words }}</mark><template v-else>{{ piece.words }}</template></template></p>
+          <h3 class="side__heading"><bdi class="figures">{{ numberOf(at) }}.</bdi> {{ isolateFigures(side.heading) }}</h3>
+          <p v-if="side.words" class="side__words"><template v-for="(piece, index) in atOpenPlaces(side.words)" :key="index"><mark v-if="piece.open">{{ piece.words }}</mark><template v-else>{{ isolateFigures(piece.words) }}</template></template></p>
           <p v-else class="side__none">{{ word('notWritten') }}</p>
         </div>
       </div>

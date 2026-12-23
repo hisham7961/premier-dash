@@ -121,9 +121,9 @@ final class DistributionScenario implements ScenarioBlocks
                 SimulatedBasis::unavailable(
                     Unavailable::DATA_NOT_AVAILABLE,
                     'Whether the company may pay this out depends on its distributable reserves, which '
-                        .'are not in its Odoo records. State them to have the distribution set against them.',
-                    'جواز دفع الشركة هذا المبلغ يتوقّف على احتياطياتها القابلة للتوزيع، وهي ليست في '
-                        .'سجلاتها في Odoo. اذكرها لتُقارَن بالتوزيع.',
+                        .'its books do not state here. State them to have the distribution set against them.',
+                    'جواز دفع الشركة هذا المبلغ يتوقّف على احتياطياتها القابلة للتوزيع، وهي غير مذكورة '
+                        .'في دفاترها هنا. اذكرها لتُقارَن بالتوزيع.',
                 ),
             )];
         }

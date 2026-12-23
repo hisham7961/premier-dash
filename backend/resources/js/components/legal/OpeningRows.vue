@@ -21,7 +21,8 @@ defineEmits(['opened']);
 
 <template>
   <ul class="opening">
-    <li v-for="row in rows" :id="row.id" :key="row.key">
+    <!-- A record's own number is no name for a link: two lists on one page would both have a 1. -->
+    <li v-for="row in rows" :id="typeof row.id === 'string' ? row.id : undefined" :key="row.key">
       <details :open="row.open || undefined" @toggle="$event.target.open && $emit('opened', row)">
         <summary>
           <span class="opening__what">

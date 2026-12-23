@@ -130,6 +130,7 @@ final class ThresholdPosition
      * has a branch or a registration, and where it only sells.
      *
      * @param  bool  $sinceWhen  whether to look in the documents for the day each limit was passed as well
+     * @param  bool  $maySeeRegistrations  whether the registration on record for the tax of a limit may be told
      * @return array{
      *     entity: array<string, mixed>,
      *     as_of: string,
@@ -144,7 +145,7 @@ final class ThresholdPosition
      *     problem_ar: ?string,
      * }
      */
-    public function for(LegalEntity $entity, CarbonImmutable $asOf, bool $mayReadFigures = true, bool $sinceWhen = false): array
+    public function for(LegalEntity $entity, CarbonImmutable $asOf, bool $mayReadFigures = true, bool $sinceWhen = false, bool $maySeeRegistrations = true): array
     {
         $companies = EntityBooks::verifiedCompanies($entity);
 
@@ -186,7 +187,8 @@ final class ThresholdPosition
         foreach ($inForce as [$rule, $version]) {
             $row = $this->stand($rule, $version, $entity, $asOf, $figures);
             $row['known_from'] = self::knownFrom($places, $version);
-            $row['registered'] = self::registered($registrations, $rule, $version, $asOf);
+            // Where it may not be told, everything below is answered as if there were none.
+            $row['registered'] = $maySeeRegistrations ? self::registered($registrations, $rule, $version, $asOf) : null;
 
             if ($sinceWhen && $mayReadFigures && $row['figure']?->isAvailable() === true) {
                 // Of an entity that is registered nothing hangs on the day any more, so nobody goes back

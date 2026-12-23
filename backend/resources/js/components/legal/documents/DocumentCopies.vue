@@ -23,7 +23,8 @@ const router = useRouter();
 const source = computed(() => props.document.redacted_from);
 const copies = computed(() => props.document.redacted_copies ?? []);
 const mayMake = computed(() => props.document.may_be_redacted && auth.can('legal.manage_documents'));
-const maySeeRooms = computed(() => auth.can('legal.manage_advisors'));
+/** The paper of a draft is shown to nobody outside. */
+const maySeeRooms = computed(() => auth.can('legal.manage_advisors') && !props.document.drafted_as);
 
 const make = () => router.push({ name: 'legal.redacted-copy', params: { document: props.document.id }, query: { entity: props.document.legal_entity_id } });
 const pageOf = ({ id }) => ({ name: 'legal.document', params: { document: id }, query: { entity: props.document.legal_entity_id } });

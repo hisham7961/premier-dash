@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Roles;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -32,13 +34,16 @@ final class UserRestoreAuthorityTest extends TestCase
 
     private int $companyId;
 
+    private int $secondCompanyId;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seedPermissions();
-        [, $first] = $this->seedCompanies();
+        [, $first, $second] = $this->seedCompanies();
         $this->companyId = $first->id;
+        $this->secondCompanyId = $second->id;
     }
 
     #[Test]
@@ -110,6 +115,42 @@ final class UserRestoreAuthorityTest extends TestCase
             ->assertJsonPath('error', 'role_beyond_your_own');
 
         self::assertTrue(User::onlyTrashed()->whereKey($dormant->id)->exists());
+    }
+
+    /**
+     * Whoever has such an account in hand reads what it reads and says what its holder would say. What an
+     * adviser signs is worth something because nobody who works here can sign it for them.
+     */
+    #[Test]
+    public function an_advisers_account_and_one_that_reaches_more_are_opened_by_an_owner_only(): void
+    {
+        $adviser = $this->userWith([]);
+        $adviser->forceFill(['role_id' => Role::query()->where('key', Roles::EXTERNAL_ACCOUNTANT)->value('id')])->save();
+        $further = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId, $this->secondCompanyId]);
+        $administrator = $this->administrator([Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_USERS, Permissions::DASHBOARD_VIEW]);
+        $owner = $this->userWith([], isOwner: true);
+        $password = ['password' => 'Said-Out-Loud-4-You!'];
+
+        foreach (['outside_account' => $adviser, 'reaches_more_than_you' => $further] as $because => $one) {
+            $refused = fn (string $act, TestResponse $answer): TestResponse => $answer->assertForbidden()
+                ->assertJsonPath('error', $because)
+                ->assertJsonPath('message', __("company_authority.people.{$act}.{$because}", locale: 'en'))
+                ->assertJsonPath('message_ar', __("company_authority.people.{$act}.{$because}", locale: 'ar'));
+
+            $refused('password', $this->actingAs($administrator)->putJson("/api/v1/admin/users/{$one->id}/password", $password));
+            self::assertSame($one->password, $one->fresh()?->password, $because);
+
+            $this->deactivated($one);
+            $refused('restore', $this->actingAs($administrator)->postJson("/api/v1/admin/users/{$one->id}/restore"));
+            self::assertTrue(User::onlyTrashed()->whereKey($one->id)->exists(), $because);
+
+            $this->actingAs($owner)->postJson("/api/v1/admin/users/{$one->id}/restore")->assertOk();
+            $this->actingAs($owner)->putJson("/api/v1/admin/users/{$one->id}/password", $password)->assertOk();
+        }
+
+        // Within what the administrator reaches it is theirs to do, as before.
+        $within = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId]);
+        $this->actingAs($administrator)->putJson("/api/v1/admin/users/{$within->id}/password", $password)->assertOk();
     }
 
     #[Test]

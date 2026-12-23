@@ -38,8 +38,8 @@ final readonly class Candidate
      *                                reach that company as well as the entity.
      * @param  list<int>  $needsCompanies  The companies whose books were added together to know it. A
      *                                     reader must hold every one of them. Asked again too.
-     * @param  int|null  $notForUserId  Somebody it would be untrue for: whoever asked for a decision
-     *                                  that a second person has to give.
+     * @param  list<int>  $notForUserIds  Whoever it would be untrue for: somebody who asked for a decision
+     *                                    that a second person has to give, or is told of it another way.
      * @param  string|null  $matter  What several reminders are about. Whoever takes the matter on has
      *                               answered the ones before and the ones still to come.
      * @param  list<string>  $askedBefore  The matters it was asked about under before, where this asks
@@ -80,7 +80,7 @@ final readonly class Candidate
         public int $level = 1,
         public array $alsoRequires = [],
         public bool $companyDecides = false,
-        public ?int $notForUserId = null,
+        public array $notForUserIds = [],
         public ?string $matter = null,
         public array $needsCompanies = [],
         public array $askedBefore = [],

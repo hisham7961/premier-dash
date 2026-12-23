@@ -111,9 +111,10 @@ final readonly class OrderBook
      */
     public function linesWhere(string $quantity, string $condition, ?Builder $lines = null): Builder
     {
-        // Multiplied first, divided once and rounded once, to the places the books are kept in.
+        // Multiplied first, divided once and rounded once, to the places the books are kept in. An older
+        // Odoo has no discount on a purchase order, and its price is then the price.
         $worth = "case when x.ordered <> 0 then ({$quantity}) * x.price_subtotal::numeric / x.ordered "
-            ."else ({$quantity}) * x.price_unit::numeric * (100 - x.discount::numeric) / 100 end";
+            ."else ({$quantity}) * x.price_unit::numeric * (100 - coalesce(x.discount, 0)::numeric) / 100 end";
 
         return DB::query()->fromSub($lines ?? $this->lines(), 'x')
             ->whereRaw($condition)

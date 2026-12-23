@@ -9,8 +9,10 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ApprovalStep from '../../components/legal/ApprovalStep.vue';
+import CreditProof from '../../components/legal/tax/CreditProof.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
+import HeldBackAbroad from '../../components/legal/tax/HeldBackAbroad.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -34,6 +36,7 @@ import { useResting } from '../../composables/useResting.js';
 import { REGISTERS, useEntryActs } from '../../components/legal/tax/useEntryActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { counted } from '../../lib/legalRisk.js';
+import { paidAbroad } from '../../lib/taxCredits.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -77,11 +80,16 @@ const losses = useEntityResource(
 const schedule = computed(() => losses.data.value?.data ?? null);
 
 const dialog = useDialog(() => { list.load(); losses.load(); });
-const acts = useEntryActs(dialog, { entity, entityId, register, taxTypes: computed(() => meta.value.tax_types ?? []) });
+const acts = useEntryActs(dialog, {
+    entity, entityId, register, taxTypes: computed(() => meta.value.tax_types ?? []),
+    abroad: computed(() => ({ on: meta.value.taxed_on ?? [], taxes: meta.value.taxes_on_a_profit ?? [] })),
+});
 // Turned off, the register is read and takes nothing new.
 const rests = useResting('taxLedger');
 const mayRecord = computed(() => !rests.value && auth.can('tax.prepare_calculations'));
 const mayDecide = computed(() => !rests.value && auth.can('tax.review_calculations'));
+// What a customer held back is read from the documents of the books, which is another right.
+const readsTheBooks = computed(() => register.value === 'credits' && auth.can('finance.view_tax'));
 
 /* ── The entries ───────────────────────────────────────────────────────────────────────── */
 
@@ -102,7 +110,9 @@ function said(row) {
         about: [
             formatDateRange(row.period.from, row.period.to, locale.value),
             register.value === 'credits' && t(`legal.taxEntry.credits.mayLine.${row.eligibility}`),
-            register.value === 'credits' && t(row.evidence_kind || row.evidence_is_referenced ? 'legal.taxEntry.credits.proven' : 'legal.taxEntry.credits.unproven'),
+            ...(register.value === 'credits' ? paidAbroad(row, { t, tn, locale: locale.value }) : []),
+            register.value === 'credits' && t(row.paper || row.evidence_kind || row.evidence_is_referenced ? 'legal.taxEntry.credits.proven' : 'legal.taxEntry.credits.unproven'),
+            row.paper?.withheld && t('legal.taxEntry.credits.paperWithheld'),
             row.supersedes_id !== null && !row.is_carried && t('legal.taxEntry.revises'),
             why && t('legal.taxEntry.note', { why: asWritten(why) }),
         ],
@@ -160,6 +170,7 @@ const notes = computed(() => [
 
       <PageSection v-if="waiting.length > 0" :title="t('legal.taxEntry.waiting')" :subtitle="t('legal.taxEntry.waitingNote')">
         <RowList :rows="waiting">
+          <template v-if="register === 'credits'" #within="{ row }"><CreditProof :credit="row.row" /></template>
           <template #aside="{ row }"><MoneyText class="amount" :value="row.metric.value" :currency="row.metric.currency" /></template>
           <template #acts="{ row }">
             <ApprovalStep :approval="row.row.approval" :may="row.row.approval ? mayDecide : mayRecord" :action="t('legal.taxEntry.approve')" @ask="acts.askApproval(row.row)" @carry-out="acts.approve(row.row)" />
@@ -172,6 +183,7 @@ const notes = computed(() => [
       <PageSection :title="register === 'results' ? word('recorded') : t('legal.taxEntry.inForce')" :subtitle="inForce.length > 0 ? t('legal.taxEntry.inForceNote') : null">
         <template v-if="mayRecord && rows.length > 0" #actions><UiButton size="sm" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton></template>
         <RowList v-if="inForce.length > 0" :rows="inForce">
+          <template v-if="register === 'credits'" #within="{ row }"><CreditProof :credit="row.row" /></template>
           <template #aside="{ row }"><MoneyText class="amount" :value="row.metric.value" :currency="row.metric.currency" /></template>
           <template #acts="{ row }">
             <ApprovalStep v-if="row.row.approval" :approval="row.row.approval" :may="mayDecide" :action="t('legal.taxEntry.release')" @carry-out="acts.release(row.row)" />
@@ -187,8 +199,13 @@ const notes = computed(() => [
       </PageSection>
 
       <PageSection v-if="closed.length > 0" :title="t('legal.taxEntry.closed')">
-        <RowList :rows="closed"><template #aside="{ row }"><MoneyText class="amount amount--gone" :value="row.metric.value" :currency="row.metric.currency" /></template></RowList>
+        <RowList :rows="closed">
+          <template v-if="register === 'credits'" #within="{ row }"><CreditProof :credit="row.row" /></template>
+          <template #aside="{ row }"><MoneyText class="amount amount--gone" :value="row.metric.value" :currency="row.metric.currency" /></template>
+        </RowList>
       </PageSection>
+
+      <HeldBackAbroad v-if="readsTheBooks" :may-record="mayRecord" @changed="list.load()" />
 
       <ExplainNotes :notes="notes" />
     </ResourceState>

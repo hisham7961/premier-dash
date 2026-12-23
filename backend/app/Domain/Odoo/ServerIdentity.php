@@ -26,14 +26,15 @@ use Carbon\CarbonImmutable;
  * tried over one protocol says nothing about another, so an account is asked about by the one it
  * speaks: Odoo 19 read over XML-RPC is not a verified server.
  *
- * §9's twenty per-connection fields include hosting type and edition. Neither is DETECTED,
- * and the honest reason is in the migration: `ir.module.module` — the only model that would
- * answer the edition question — is restricted to the system group by Odoo's own ACLs, so a
- * correctly minimal read-only integration user is refused. They are therefore declared by the
- * owner and labelled as declared. Nothing in the platform relies on them: what it relies on is
- * the capability probe, which asks the server itself, model by model. That is also §10's own
- * instruction — "do not assume an edition or hosting choice determines actual installed
- * modules".
+ * The version is asked of the server before anybody signs in, where every release says it. What the
+ * owner typed about it stays beside that as what the owner typed.
+ *
+ * §9's twenty per-connection fields include hosting type and edition. Both are declared by the owner
+ * and labelled as declared. No server says how it is hosted. An Enterprise server ends its version in
+ * an "e", which is reported beside what was declared; that a version ends otherwise says nothing.
+ * Nothing in the platform relies on either: what it relies on is the capability probe, which asks the
+ * server itself, model by model. That is also §10's own instruction — "do not assume an edition or
+ * hosting choice determines actual installed modules".
  */
 final class ServerIdentity
 {
@@ -70,10 +71,13 @@ final class ServerIdentity
         public readonly ?string $hostingType,
         public readonly ?string $edition,
         public readonly ?CarbonImmutable $detectedAt,
+        public readonly ?string $editionSaid = null,
     ) {}
 
     public static function of(OdooConnection $connection): self
     {
+        $answered = is_array($connection->version_info) ? $connection->version_info : [];
+
         return new self(
             transport: self::spokenBy($connection),
             series: $connection->server_series,
@@ -83,6 +87,7 @@ final class ServerIdentity
             detectedAt: $connection->server_detected_at !== null
                 ? CarbonImmutable::parse($connection->server_detected_at)
                 : null,
+            editionSaid: self::readEdition(is_array($answered['version'] ?? null) ? $answered['version'] : []),
         );
     }
 
@@ -99,7 +104,8 @@ final class ServerIdentity
      *
      * Odoo reports `server_version` in several shapes depending on how it was asked —
      * "19.0", "19.0+e", "19.0-20260101", and `ir.module.module`'s `latest_version` for the
-     * base module is "19.0.1.3". All of them start with the series. A probe that could not
+     * base module is "19.0.1.3". All of them start with the series, and a release between two
+     * numbered ones puts a word before it: 20.1 calls itself "saas~20.1". A probe that could not
      * answer returns nulls, and nulls stay nulls: a version this platform did not read is
      * not a version it may assume.
      *
@@ -110,15 +116,25 @@ final class ServerIdentity
     {
         $raw = $version['server_serie'] ?? $version['server_version'] ?? null;
 
-        if (! is_string($raw) || $raw === '') {
-            return ['series' => null, 'major' => null];
-        }
-
-        if (preg_match('/^(\d{1,2})\.(\d{1,2})/', $raw, $m) !== 1) {
+        if (! is_string($raw) || preg_match('/^(?:saas[~-])?(\d{1,2})\.(\d{1,2})(?!\d)/', $raw, $m) !== 1) {
             return ['series' => null, 'major' => null];
         }
 
         return ['series' => $m[1].'.'.$m[2], 'major' => (int) $m[1]];
+    }
+
+    /**
+     * Enterprise where the server says so, and null where it says nothing of it.
+     *
+     * The mark is the one Odoo's own pages go by: an "e" at the end of what the version is made of.
+     *
+     * @param  array<string, mixed>  $version  as returned by OdooProvider::version()
+     */
+    public static function readEdition(array $version): ?string
+    {
+        $parts = $version['server_version_info'] ?? null;
+
+        return is_array($parts) && end($parts) === 'e' ? 'enterprise' : null;
     }
 
     /**
@@ -191,6 +207,7 @@ final class ServerIdentity
             hostingType: $this->hostingType,
             edition: $this->edition,
             detectedAt: $this->detectedAt,
+            editionSaid: $this->editionSaid,
         );
     }
 
@@ -239,30 +256,41 @@ final class ServerIdentity
                 'en' => "Odoo {$this->series}, which this platform is tested against end to end.",
                 'ar' => "أودو {$this->series}، وهي النسخة التي جرى اختبار المنصّة عليها بالكامل.",
             ],
-            'unverified' => $this->transport === OdooProtocol::JSON2 ? [
-                'en' => "This server reports Odoo {$this->series}. Premier has been tested against "
-                    ."Odoo {$verified} only, over the JSON-2 endpoint that Odoo introduced in 19. On an "
-                    .'earlier server that endpoint does not exist, so every read will fail. Nothing here '
-                    .'claims to support this version.',
-                'ar' => "يُبلِغ هذا الخادم أنّه أودو {$this->series}. جرى اختبار بريمير على أودو {$verified} فقط، "
-                    .'عبر واجهة JSON-2 التي أضافتها أودو في الإصدار 19. لا توجد هذه الواجهة في الإصدارات الأقدم، '
-                    .'فتفشل كل عمليات القراءة. لا تدّعي المنصّة دعم هذا الإصدار.',
-            ] : [
-                'en' => "This server reports Odoo {$this->series}, and this account reads it over an older protocol than "
-                    ."JSON-2. Premier has been tested against Odoo {$verified} over JSON-2 only. The older protocols were "
-                    .'tried with invented answers and never with a server. It may work, and nothing here claims that it does.',
-                'ar' => "يُبلِغ هذا الخادم أنّه أودو {$this->series}، ويقرؤه هذا الحساب عبر بروتوكول أقدم من JSON-2. جرى اختبار "
-                    ."بريمير على أودو {$verified} عبر JSON-2 فقط. أمّا البروتوكولات الأقدم فجُرّبت بإجابات مصطنعة ولم تُجرَّب مع "
-                    .'خادم حقيقي. قد تعمل، ولا تدّعي المنصّة أنّها تعمل.',
-            ],
+            'unverified' => match (true) {
+                $this->transport !== OdooProtocol::JSON2 => [
+                    'en' => "This server reports Odoo {$this->series}, and this account reads it over an older protocol than "
+                        ."JSON-2. Premier has been tested against Odoo {$verified} over JSON-2 only. The older protocols were "
+                        .'tried with invented answers and never with a server. It may work, and nothing here claims that it does.',
+                    'ar' => "يُبلِغ هذا الخادم أنّه أودو {$this->series}، ويقرؤه هذا الحساب عبر بروتوكول أقدم من JSON-2. جرى اختبار "
+                        ."بريمير على أودو {$verified} عبر JSON-2 فقط. أمّا البروتوكولات الأقدم فجُرّبت بإجابات مصطنعة ولم تُجرَّب مع "
+                        .'خادم حقيقي. قد تعمل، ولا تدّعي المنصّة أنّها تعمل.',
+                ],
+                OdooProtocol::existsIn(OdooProtocol::JSON2, $this->series) => [
+                    'en' => "This server reports Odoo {$this->series}. Premier has been tested against Odoo {$verified} only. "
+                        .'What it knows of other versions comes from the source Odoo publishes and was tried with '
+                        .'invented answers, never with a server. It may work, and nothing here claims that it does.',
+                    'ar' => "يُبلِغ هذا الخادم أنّه أودو {$this->series}. جرى اختبار بريمير على أودو {$verified} فقط. أمّا ما "
+                        .'تعرفه المنصّة عن الإصدارات الأخرى فمأخوذ من الشيفرة التي تنشرها أودو، وجُرّب بإجابات مصطنعة ولم '
+                        .'يُجرَّب مع خادم حقيقي. قد يعمل، ولا تدّعي المنصّة أنّه يعمل.',
+                ],
+                default => [
+                    'en' => "This server reports Odoo {$this->series}. Premier has been tested against "
+                        ."Odoo {$verified} only, over the JSON-2 endpoint that Odoo introduced in 19. On an "
+                        .'earlier server that endpoint does not exist, so every read will fail. Choose one of the two '
+                        .'older protocols for this account.',
+                    'ar' => "يُبلِغ هذا الخادم أنّه أودو {$this->series}. جرى اختبار بريمير على أودو {$verified} فقط، "
+                        .'عبر واجهة JSON-2 التي أضافتها أودو في الإصدار 19. لا توجد هذه الواجهة في الإصدارات الأقدم، '
+                        .'فتفشل كل عمليات القراءة. اختر لهذا الحساب أحد البروتوكولين الأقدم.',
+                ],
+            },
             default => [
-                'en' => 'This server did not say which version it runs. The version probe reads '
-                    .'`ir.module.module`, which Odoo restricts to the system group, so a correctly '
-                    .'minimal integration user is refused — that is expected and not a fault. '
-                    .'Capability discovery asks the server what it exposes regardless.',
-                'ar' => 'لم يُفصِح هذا الخادم عن إصداره. يقرأ فحص الإصدار النموذج `ir.module.module` الذي تقصره '
-                    .'أودو على مجموعة النظام، فيُرفض المستخدم التكاملي محدود الصلاحيات — وهذا متوقّع وليس خطأ. '
-                    .'يسأل اكتشاف القدرات الخادمَ عمّا يتيحه على أي حال.',
+                'en' => 'It is not known which version this server runs. Odoo says it to anybody who asks, without a '
+                    .'sign-in, and a test of the connection asks for it. Where a test leaves it open, something in front '
+                    .'of the server holds the question back. That stops nothing: what the server has is asked of it '
+                    .'model by model.',
+                'ar' => 'إصدار هذا الخادم غير معروف. يذكره أودو لكل من يسأل دون تسجيل دخول، ويسأل عنه اختبار الاتصال. '
+                    .'وإن بقي غير معروف بعد الاختبار، فإنّ شيئاً أمام الخادم يحجب السؤال. لا يوقف ذلك شيئاً: تسأل المنصّة '
+                    .'الخادم عمّا لديه نموذجاً نموذجاً.',
             ],
         };
     }
@@ -283,6 +311,8 @@ final class ServerIdentity
             'hosting_type' => $this->hostingType,
             'edition' => $this->edition,
             'declared' => ['hosting_type', 'edition'],
+            // What the server itself says of the edition. Null is not Community: it is nothing said.
+            'edition_said' => $this->editionSaid,
             'verified_series' => self::VERIFIED,
             'says' => $this->describe(),
         ];

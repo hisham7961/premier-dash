@@ -1,8 +1,13 @@
 package com.premiercare.premier_dashboard
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 /**
  * FlutterFragmentActivity rather than FlutterActivity: local_auth shows the system biometric
@@ -25,5 +30,29 @@ class MainActivity : FlutterFragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(false)
         }
+    }
+
+    /**
+     * The key of a new second factor, to whichever app on this phone keeps such keys. No other
+     * address is opened from here. See `lib/platform/authenticator_app.dart`.
+     */
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "premier/authenticator")
+            .setMethodCallHandler { call, result ->
+                val key = (call.arguments as? String)?.let(Uri::parse)
+
+                if (call.method != "open" || key?.scheme != "otpauth") {
+                    result.notImplemented()
+                } else {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, key))
+                        result.success(true)
+                    } catch (_: ActivityNotFoundException) {
+                        result.success(false)
+                    }
+                }
+            }
     }
 }

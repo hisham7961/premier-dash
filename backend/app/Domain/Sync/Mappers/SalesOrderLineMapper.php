@@ -114,7 +114,7 @@ final class SalesOrderLineMapper extends BaseMapper
     /**
      * The Odoo id of the unit this line was written in.
      *
-     * Odoo 18 renamed `product_uom` to `product_uom_id`; both are requested and whichever came
+     * Odoo 19 renamed `product_uom` to `product_uom_id`; both are requested and whichever came
      * back is read, so one mirror serves both versions and a database that exposes neither
      * leaves the unit unknown rather than assumed.
      *

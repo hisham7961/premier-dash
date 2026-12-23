@@ -25,6 +25,11 @@ final class LegalController extends Controller
     {
         $language = (string) $request->query('lang', '');
 
+        // The browser's own language where it names one, as on every page that asks for no signing in.
+        if ($language === '' && $request->headers->has('Accept-Language')) {
+            $language = (string) $request->getPreferredLanguage(['en', 'ar']);
+        }
+
         if (! array_key_exists($language, self::LANGUAGES)) {
             $language = in_array(app()->getLocale(), array_keys(self::LANGUAGES), true)
                 ? app()->getLocale()

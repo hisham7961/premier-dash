@@ -328,7 +328,8 @@ class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSec
   Widget build(BuildContext context) {
     final result = _result;
 
-    if (result.hasValue) {
+    // Where a question may be answered with nothing, that is an answer too, and no failure.
+    if (result.hasValue || (result.state == LoadState.ready && null is T)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

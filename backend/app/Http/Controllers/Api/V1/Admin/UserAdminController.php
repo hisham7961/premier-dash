@@ -11,17 +11,20 @@ use App\Domain\Access\Escalation;
 use App\Domain\Access\OutsideAccounts;
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Recovery\PrivilegedAccount;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Domain\Access\WhoDecides;
 use App\Http\Controllers\Controller;
 use App\Http\Support\AuthorityRefusal;
 use App\Http\Support\CompanyGrantView;
 use App\Http\Support\RecoveryView;
+use App\Http\Support\SignInNameIsFree;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -102,6 +105,7 @@ final class UserAdminController extends Controller
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly CompanyAuthorityDesk $desk,
+        private readonly PrivilegedAccount $privileged,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -233,7 +237,7 @@ final class UserAdminController extends Controller
                 // underscore — enough for `ali`, `ali.hassan` or `warehouse-2`, and nothing
                 // that reads as an address or a path.
                 'regex:/^[A-Za-z0-9._-]+$/',
-                Rule::unique('users', 'username')->withoutTrashed(),
+                new SignInNameIsFree,
             ],
 
             // 'rfc' without 'dns': the dns rule performs a live MX lookup, which makes creating
@@ -245,7 +249,7 @@ final class UserAdminController extends Controller
                 'required_without:username',
                 'email:rfc',
                 'max:190',
-                Rule::unique('users', 'email')->withoutTrashed(),
+                new SignInNameIsFree,
             ],
 
             /*
@@ -386,12 +390,6 @@ final class UserAdminController extends Controller
             ], 403);
         }
 
-        // The recovery asks its holder for the password they have, which proves something only while
-        // nobody else decides what that is.
-        if ($user->recovering_since !== null) {
-            return RecoveryView::passwordWaits();
-        }
-
         // The same gauntlet `restore()` runs, and for the same reason: an administrator who
         // cannot grant themselves the profit figures must not be able to take over an account
         // that already holds them.
@@ -400,6 +398,12 @@ final class UserAdminController extends Controller
         }
 
         $revoked = DB::transaction(function () use ($user, $data, $actor): int {
+            // The recovery asks its holder for the password they have, which proves something only while
+            // nobody else decides what that is.
+            if ($this->isBeingRecovered($user)) {
+                throw new HttpResponseException(RecoveryView::passwordWaits());
+            }
+
             $user->givePassword(Hash::make($data['password']), $actor, (bool) ($data['must_change_password'] ?? false))->forceFill([
                 // The streak and the lockout belong to the old password. An account locked out
                 // by somebody guessing is an account whose owner is now being handed a new
@@ -450,9 +454,9 @@ final class UserAdminController extends Controller
                 // See `store()`: no '@', so usernames and addresses stay disjoint namespaces
                 // and the sign-in lookup can never match two accounts.
                 'regex:/^[A-Za-z0-9._-]+$/',
-                Rule::unique('users', 'username')->ignore($user->id)->withoutTrashed(),
+                new SignInNameIsFree($user),
             ],
-            'email' => ['sometimes', 'nullable', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($user->id)->withoutTrashed()],
+            'email' => ['sometimes', 'nullable', 'email:rfc', 'max:190', new SignInNameIsFree($user)],
             'role_id' => ['sometimes', Rule::exists('roles', 'id')],
             'is_active' => ['sometimes', 'boolean'],
             'company_ids' => ['sometimes', 'array'],
@@ -505,7 +509,9 @@ final class UserAdminController extends Controller
         $before = $user->getAttributes();
         $reached = self::reach($user);
 
-        $ended = DB::transaction(function () use ($user, $data, $request): Collection {
+        $ended = DB::transaction(function () use ($user, $data, $request, $reached): Collection {
+            $recovered = $this->isBeingRecovered($user);
+
             $user->fill(array_intersect_key($data, array_flip([
                 'name', 'role_id', 'is_active', 'locale', 'timezone', 'reporting_currency',
             ])));
@@ -528,6 +534,12 @@ final class UserAdminController extends Controller
 
             if (array_key_exists('permission_overrides', $data)) {
                 $this->syncOverrides($user, $data['permission_overrides']);
+            }
+
+            // What they sign in with is how they stop it, and their role and rights are why one person or
+            // two had to open it. Turning the account off stays possible: no link works for one that is.
+            if ($recovered && ($user->wasChanged(['name', 'email', 'username', 'role_id']) || self::reach($user->refresh()) !== $reached)) {
+                throw new HttpResponseException(RecoveryView::accountWaits());
             }
 
             return $this->desk->endWithTheCompanies($request->user(), $user, array_map(intval(...), $lost));
@@ -641,10 +653,6 @@ final class UserAdminController extends Controller
             ], 403);
         }
 
-        if ($user->recovering_since !== null) {
-            return RecoveryView::passwordWaits();
-        }
-
         if ($actor !== null && ($refused = $this->refuseTheAccount('restore', $actor, $user)) !== null) {
             return $refused;
         }
@@ -652,6 +660,10 @@ final class UserAdminController extends Controller
         $temporaryPassword = Str::password(16);
 
         DB::transaction(function () use ($user, $temporaryPassword, $actor): void {
+            if ($this->isBeingRecovered($user)) {
+                throw new HttpResponseException(RecoveryView::passwordWaits());
+            }
+
             $user->restore();
             $user->is_active = true;
             $user->givePassword(Hash::make($temporaryPassword), $actor, mustChange: true)->save();
@@ -668,6 +680,15 @@ final class UserAdminController extends Controller
                 'note' => 'Shown once. The password the account had before it was deactivated no longer works, and this one must be changed at first sign-in.',
             ],
         ]);
+    }
+
+    /**
+     * Whether somebody is letting them back in now, asked with the row held: a recovery that is opened
+     * at the same moment waits for this change, or this change for it.
+     */
+    private function isBeingRecovered(User $user): bool
+    {
+        return User::query()->withTrashed()->whereKey($user->id)->lockForUpdate()->value('recovering_since') !== null;
     }
 
     /**
@@ -758,6 +779,16 @@ final class UserAdminController extends Controller
      */
     private function refuseTheAccount(string $act, User $actor, User $user): ?JsonResponse
     {
+        if ($actor->is_owner) {
+            return null;
+        }
+
+        // Somebody from outside chooses their own from the invitation, and what they sign is worth
+        // something because nobody who works here can sign it for them.
+        if ($user->isFromOutside()) {
+            return AuthorityRefusal::toHaveTheAccount($act, 'outside_account');
+        }
+
         $user->loadMissing(['role', 'permissionOverrides']);
 
         if ($user->role !== null && ($refused = Escalation::beyondRole($actor, $user->role)) !== null) {
@@ -768,7 +799,7 @@ final class UserAdminController extends Controller
             return AuthorityRefusal::toHaveTheAccount($act, 'permission_not_held', $refused);
         }
 
-        return null;
+        return $this->privileged->reachesMoreThan($actor, $user) ? AuthorityRefusal::toHaveTheAccount($act, 'reaches_more_than_you') : null;
     }
 
     /**

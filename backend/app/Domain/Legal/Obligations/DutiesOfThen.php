@@ -5,22 +5,26 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\CrossBorder\RecordedDealings;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxType;
+use App\Models\CompanyTaxSetting;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderFact;
 use App\Models\CrossBorderPresence;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityChange;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\SupplyClassification;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -141,7 +145,8 @@ final class DutiesOfThen
 
     /**
      * What decides the answer, as far as it can be read cheaply: how many records there are of each
-     * kind it is read from and when one of them last changed.
+     * kind it is read from and when one of them last changed. What the company is, and what its tax
+     * settings say of a registration, are among them, because a rule may ask for either.
      *
      * Two of these that are the same mean that asking again would say the same. What is read out of the
      * books is not among them, and whoever keeps an answer asks again now and then for that.
@@ -151,7 +156,9 @@ final class DutiesOfThen
     public function restsOn(LegalEntity $entity, CarbonImmutable $today): array
     {
         $state = static fn (Builder $query): array => (array) $query->toBase()->selectRaw('count(*) as how_many, max(updated_at) as changed')->first();
-        $held = [LegalEntityRegistration::class, LegalEntityEstablishment::class, LegalEntityFact::class, CrossBorderFact::class, CrossBorderPresence::class, LegalGovernanceAct::class];
+        $held = [LegalEntityRegistration::class, LegalEntityEstablishment::class, LegalEntityFact::class, CrossBorderFact::class, CrossBorderPresence::class, SupplyClassification::class, LegalGovernanceAct::class];
+        $companies = EntityBooks::verifiedCompanies($entity);
+        sort($companies);
 
         $places = array_unique([
             ...array_keys($this->placesOn($entity, $today)),
@@ -163,10 +170,13 @@ final class DutiesOfThen
 
         return [
             $entity->formation_date?->toDateString(), $entity->dissolution_date?->toDateString(), $entity->jurisdiction_id, $countries,
+            $entity->country_code, $entity->entity_form,
+            LegalEntityChange::query()->where('legal_entity_id', $entity->id)->where('subject', LegalEntityChange::IDENTITY)->max('id'),
+            $companies, $state(CompanyTaxSetting::query()->whereIn('company_id', $companies)),
             array_map(static fn (string $model): array => $state($model::query()->where('legal_entity_id', $entity->id)), $held),
             $state(CountryPackVersion::query()->whereHas('pack', $packs)),
             $state(LegalRuleVersion::query()->whereHas('packVersion.pack', $packs)->whereHas('rule', static fn (Builder $rule): Builder => $rule->whereIn('kind', [
-                RuleOutcome::FILING_REQUIREMENT, RuleOutcome::EXEMPTION, RuleOutcome::DUE_DATE, ...ObligationEngine::EVENT_KINDS,
+                RuleOutcome::FILING_REQUIREMENT, RuleOutcome::EXEMPTION, RuleOutcome::DUE_DATE, RuleOutcome::ENTITY_FORM, ...ObligationEngine::EVENT_KINDS,
             ]))),
             Jurisdiction::idsSwitchedOff(),
         ];

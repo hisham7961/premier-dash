@@ -35,6 +35,12 @@ final readonly class RecoveryView
         return self::whileItLasts('in_recovery', $status);
     }
 
+    /** The answer to whoever would change such an account: what is recovered is the account as it stood. */
+    public static function accountWaits(): JsonResponse
+    {
+        return self::whileItLasts('account_waits', 409);
+    }
+
     /** The answer to an administrator who would give such an account another password. */
     public static function passwordWaits(): JsonResponse
     {
@@ -65,6 +71,7 @@ final readonly class RecoveryView
         $waits = $recovery->stateNow() === AccountRecovery::WAITING;
         $isTheirs = $waits && ! in_array((int) $reader->id, [(int) $recovery->opened_by, (int) $recovery->user_id], true);
         $samePerson = $isTheirs ? TwoPeople::whyNot($reader, [(int) $recovery->opened_by]) : null;
+        $gone = $this->recoveries->noLongerGood($recovery);
 
         return $this->row($recovery) + [
             'identity' => [
@@ -90,6 +97,8 @@ final readonly class RecoveryView
             'no_agreement_because' => $samePerson === null ? null : Refusal::sentences([$samePerson], self::WORDS)[0],
             // Only where it says something to do about it. That it is over is said by the state.
             'no_link_because' => $against === null || $against === 'already_over' ? null : Refusal::sentences([$against], self::WORDS)[0],
+            // The link somebody may have already opens nothing any more, for whoever reads this.
+            'no_longer_good_because' => $gone === null ? null : Refusal::sentences([$gone], self::WORDS)[0],
             'digest' => $waits ? $this->digest($recovery) : null,
             'steps' => $this->steps($recovery),
         ];
@@ -149,10 +158,26 @@ final readonly class RecoveryView
         ];
     }
 
+    /**
+     * The answer to whoever tries to stop one too often. It names the ways that are left, because the
+     * recovery goes on while they wait.
+     *
+     * @param  array<string, int|string>  $headers  how long to wait, from the limit that was met
+     */
+    public static function stopTriedTooOften(array $headers): JsonResponse
+    {
+        return self::said('too_many_tries', 'stop_tried_too_often', 429)->withHeaders($headers);
+    }
+
     private static function whileItLasts(string $said, int $status): JsonResponse
     {
+        return self::said('account_in_recovery', $said, $status);
+    }
+
+    private static function said(string $error, string $said, int $status): JsonResponse
+    {
         return response()->json([
-            'error' => 'account_in_recovery',
+            'error' => $error,
             'message' => __(self::WORDS.'.'.$said, locale: 'en'),
             'message_ar' => __(self::WORDS.'.'.$said, locale: 'ar'),
         ], $status);

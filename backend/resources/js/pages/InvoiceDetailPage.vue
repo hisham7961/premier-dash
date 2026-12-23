@@ -87,6 +87,7 @@ const PAYMENT_TONES = {
     partial: 'warning',
     in_payment: 'info',
     not_paid: 'danger',
+    blocked: 'danger',
     reversed: 'neutral',
 };
 

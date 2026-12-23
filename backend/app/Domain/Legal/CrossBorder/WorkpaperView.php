@@ -122,13 +122,17 @@ final readonly class WorkpaperView
      */
     private function brief(TransferPricingWorkpaper $row, array $people, User $reader): array
     {
+        $isTitled = $row->arrangement !== null && $this->parties->mayTitle($row->arrangement, $reader);
+
         return [
             'id' => (int) $row->id,
             'version' => (int) $row->version,
             'state' => $row->state,
             'category' => $row->category,
             'party' => ['id' => (int) $row->related_party_id, 'name' => $row->party !== null && $this->parties->mayName($row->party, $reader) ? $row->party->name : null],
-            'arrangement' => $row->arrangement === null ? null : ['id' => (int) $row->arrangement->id, 'title' => $row->arrangement->title],
+            'arrangement' => $row->arrangement === null ? null : [
+                'id' => (int) $row->arrangement->id, 'title' => $isTitled ? $row->arrangement->title : null, 'title_withheld' => ! $isTitled,
+            ],
             'period_from' => $row->period_from->toDateString(),
             'period_to' => $row->period_to->toDateString(),
             'method' => $row->method,

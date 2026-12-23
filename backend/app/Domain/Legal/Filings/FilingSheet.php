@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalTaxonomy;

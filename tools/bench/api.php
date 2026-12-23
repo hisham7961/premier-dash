@@ -717,7 +717,8 @@ $answering = (int) DB::selectOne('select pg_backend_pid() as pid')->pid;
 $answering = @file_get_contents("/proc/{$answering}/comm") === "postgres\n" ? $answering : null;
 
 /**
- * How long this process and the one that answers it in the database have worked so far, in milliseconds.
+ * How long this process, the programs it started and the one that answers it in the database have worked so
+ * far, in milliseconds.
  *
  * A request that waits behind somebody else's work takes longer and works no longer. On a machine others
  * use, this is what two releases can be compared by. Null where the database runs somewhere else. A query
@@ -730,11 +731,15 @@ $worked = static function () use ($answering): ?float {
         return null;
     }
 
-    $here = getrusage();
+    $worked = (int) $there / 1e6;
 
-    return ($here['ru_utime.tv_sec'] + $here['ru_stime.tv_sec']) * 1000
-        + ($here['ru_utime.tv_usec'] + $here['ru_stime.tv_usec']) / 1000
-        + (int) $there / 1e6;
+    // This process, and the programs it started that have ended: the browser that makes a PDF is one.
+    foreach ([0, 1] as $whose) {
+        $here = getrusage($whose);
+        $worked += ($here['ru_utime.tv_sec'] + $here['ru_stime.tv_sec']) * 1000 + ($here['ru_utime.tv_usec'] + $here['ru_stime.tv_usec']) / 1000;
+    }
+
+    return $worked;
 };
 
 $send = static function (string $method, string $url, ?array $body = null) use ($app, $kernel, $token, $worked): array {
@@ -876,16 +881,16 @@ foreach ($cases as $label => $case) {
     }
 
     sort($times);
-    sort($work);
     $p = static fn (float $q): float => $times[max(0, (int) ceil($q * count($times)) - 1)];
     $p95 = $p(0.95);
-    $middle = in_array(null, $work, true) ? null : round($work[intdiv(count($work) - 1, 2)], 1);
+    // The least, because what else runs on the machine makes a processor slower and never faster.
+    $least = in_array(null, $work, true) ? null : round(min($work), 1);
 
     $results[$label] = [
         'p50' => round($p(0.5), 1),
         'p95' => round($p95, 1),
         'max' => round($times[count($times) - 1], 1),
-        'work' => $middle,
+        'work' => $least,
         'target' => $target,
         'queries' => (int) round(array_sum($queries) / count($queries)),
         'rows' => $rows,
@@ -912,7 +917,7 @@ foreach ($cases as $label => $case) {
         $results[$label]['p50'],
         $p95,
         $results[$label]['max'],
-        $middle === null ? '-' : number_format($middle, 1, '.', ''),
+        $least === null ? '-' : number_format($least, 1, '.', ''),
         $target,
         $results[$label]['queries'],
         $rows,

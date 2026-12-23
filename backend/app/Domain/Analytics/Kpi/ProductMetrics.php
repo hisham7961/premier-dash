@@ -111,7 +111,11 @@ class ProductMetrics
             return $guard;
         }
 
-        return self::inItsUnit($this->ordered($context)->toBase()->first());
+        return $this->read->marked(
+            self::inItsUnit($this->ordered($context)->toBase()->first()),
+            $context,
+            WhatWasRead::ORDER_LINES,
+        );
     }
 
     /**
@@ -163,11 +167,7 @@ class ProductMetrics
     {
         $metric = Metric::ok(BigDecimal::of((string) ($row?->raw_qty ?? '0') ?: '0'));
 
-        return $this->read->marked(
-            OrderLineBasis::decide(UnitBasis::decide($metric, (array) $row), (array) $row),
-            $context,
-            WhatWasRead::ORDER_LINES,
-        );
+        return OrderLineBasis::decide(UnitBasis::decide($metric, (array) $row), (array) $row);
     }
 
     /**

@@ -142,8 +142,9 @@ class _Files extends StatelessWidget {
   }
 }
 
-/// What a file is about: the agreement it prices, or the kind of thing the two dealt in.
-String pricingName(Strings strings, Json file) => switch (mapOrNull(file['arrangement'])) {
-  final agreement? => named(agreement['title']),
-  null => strings('legal.crossBorder.pricing.category.${file['category']}'),
+/// What a file is about: the agreement it prices, or the kind of thing the two dealt in, which is
+/// also what is said of an agreement whose name this reader is not told.
+String pricingName(Strings strings, Json file) => switch (mapOf(file['arrangement'])['title']) {
+  final String name when name.isNotEmpty => named(name),
+  _ => strings('legal.crossBorder.pricing.category.${file['category']}'),
 };

@@ -314,6 +314,29 @@ Nothing was lost and nobody lost access. The lists were taken from the last comm
   Reports Center (`backend/tests/Feature/Platform/BeforeTheCenterTest.php`);
 - the four tabs and the 32 entries of the phone's menu (`mobile/test/before_the_center_test.dart`).
 
+The same is held for the release before this one, `main` at `d61d8c7`. `tools/release/fixture.sh` reads the
+lists out of that release itself, into `backend/tests/Fixtures/release_before.json`:
+
+- the 398 addresses of the server with what stands before each, its permissions and roles, figures, reports,
+  notices, commands and keys (`backend/tests/Architecture/ReleaseBeforeTest.php`);
+- the 65 pages of the web, its menu and what the pages ask for (`backend/resources/js/releaseBefore.test.mjs`);
+- the 33 rows of the phone's menu and what the app asks for (`mobile/test/release_before_test.dart`).
+
+What is different on purpose is named in each of them with the reason. `tools/release/walk.sh` sets that
+release up, asks it everything as people of every kind, brings it here and asks the same again.
+
+## What each page says
+
+Every page in the tables above is opened on both clients while the server is silent, refuses, has the part
+turned off, cannot be reached and fails (`pageStates.test.mjs`, `mobile/test/legal_page_states_test.dart`).
+Each draws that state, asks for nothing the server has not got, and says no name and no figure that nobody
+sent. Whoever may open a page on the phone may on the web, and nobody else
+(`mobile/test/legal_page_rights_test.dart`).
+
+What a page says where nothing is on record, where nobody knows a figure and where something is needed from
+outside is read over the real server, on the first day of an installation, by `tools/legal-pages/open.mjs`
+and `mobile/test/legal_pages_first_day.dart`. Each prints one table: the page, what it asks and what it says.
+
 ## What has not been checked
 
 The tests named here are written and have not been run yet. No page was tried on a real phone, and no build
