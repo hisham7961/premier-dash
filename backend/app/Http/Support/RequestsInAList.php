@@ -87,6 +87,7 @@ final readonly class RequestsInAList
         ApprovalOperation::SOURCE_CHANGE_ACCEPT => [['from', 'day', 'takes_effect_on']],
         ApprovalOperation::FILING_FORM_ADOPT => self::A_FORM,
         ApprovalOperation::TAXONOMY_ADOPT => self::A_FORM,
+        ApprovalOperation::FILING_LAYOUT_ADOPT => self::A_FORM,
 
         ApprovalOperation::TAX_PROVISION_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
         ApprovalOperation::TAX_CREDIT_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],

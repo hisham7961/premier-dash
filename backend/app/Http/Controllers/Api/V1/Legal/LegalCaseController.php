@@ -14,6 +14,7 @@ use App\Domain\Legal\Risk\RiskMoney;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CorrectionInWords;
 use App\Http\Support\ListAcross;
+use App\Http\Support\NamedAsProof;
 use App\Http\Support\RecordTrail;
 use App\Http\Support\RiskFineView;
 use App\Models\Jurisdiction;
@@ -69,6 +70,7 @@ final class LegalCaseController extends Controller
         private readonly CaseChain $chain,
         private readonly CorrectionInWords $corrections,
         private readonly RiskFineView $fines,
+        private readonly NamedAsProof $proof,
     ) {}
 
     /**
@@ -348,6 +350,10 @@ final class LegalCaseController extends Controller
         if (! $this->disclosure($request)->parties
             && array_intersect_key($data, array_flip([...CaseFile::SENTENCES, ...CaseFile::PARTIES])) !== []) {
             return $this->refused(['not_shown_to_you']);
+        }
+
+        if (! $this->proof->opensPaper($data['document_id'] ?? null) || ! $this->proof->opensLetter($data['correspondence_id'] ?? null)) {
+            return $this->refused(['the_paper_was_not_found']);
         }
 
         [$corrected, $problems] = $this->cases->correct(

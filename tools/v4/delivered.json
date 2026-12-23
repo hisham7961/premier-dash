@@ -394,8 +394,14 @@
   "landed": "M9"
  },
  "R2.20": {
-  "state": "tested",
-  "evidence": "Five additive migrations; no existing table altered or dropped; the only change to an existing table is eleven inserted permission rows. migrate, migrate:rollback --step=N and migrate again were all executed."
+  "state": "implemented",
+  "evidence": "Every migration of V4 adds, and the ones that change something that was there say so at their head. The whole chain runs in order on an empty database at each joining (tools/v4/lead/fresh.sh); the first five were also taken back and run again.",
+  "remaining": "At the end of V4 the chain is taken back to the release before and run again once, and the guards of the schema are run.",
+  "tests": [
+   "every_legal_scoped_model_has_the_column_its_scope_filters_on",
+   "every_column_is_named_outside_the_migrations",
+   "every_removed_at_index_is_partial"
+  ]
  },
  "R2.21": {
   "state": "tested",
@@ -1331,7 +1337,11 @@
  },
  "R6.2": {
   "state": "tested",
-  "evidence": "jurisdictions.level ∈ country|state|province|emirate|free_zone|municipality|other, held by the CHECK constraint jurisdictions_level_known and by Jurisdiction::LEVELS."
+  "evidence": "jurisdictions.level ∈ country|state|province|emirate|free_zone|municipality|other, held by the CHECK constraint jurisdictions_level_known and by Jurisdiction::LEVELS.",
+  "tests": [
+   "a_rate_covers_its_tax_and_the_level_that_charges_it",
+   "the_list_filters_by_country_level_and_parent"
+  ]
  },
  "R6.3": {
   "state": "partial",
@@ -2634,7 +2644,7 @@
  },
  "R10.33": {
   "state": "implemented",
-  "evidence": "Web, group tax: pages/legal/TaxPositionPage.vue, pages/legal/TaxReconciliationPage.vue, pages/legal/TaxWorkingsPage.vue, pages/legal/TaxWorkingPage.vue, pages/legal/TaxAlternativesPage.vue, pages/legal/OtherTaxesPage.vue, pages/legal/TaxWithholdingPage.vue, pages/legal/ThresholdsPage.vue, pages/legal/TaxLedgerPage.vue, pages/legal/TaxLedgerRegisterPage.vue, pages/legal/TaxRegistrationsPage.vue, pages/legal/TaxStandingPage.vue and pages/legal/TaxMattersPage.vue. The same pages stand on the phone under lib/ui/screens/legal/: tax_position_screen, tax_reconciliation_screen, tax_workings_screen, tax_working_screen, tax_alternatives_screen, other_taxes_screen, tax_withholding_screen, thresholds_screen, tax_ledger_screen, tax_register_screen, tax_registrations_screen, tax_standing_screen and tax_matters_screen. The existing tax reports open from the tax position with the company and the period kept (components/legal/tax/TaxReports.vue, lib/ui/screens/legal/tax_position_pieces.dart). One exception, an administrator's: tax settings are changed on the web, and the phone says so (lib/ui/screens/legal/legal_modules.dart). The web's pages passed their tests when they were built (taxLedgerPages 21, taxRegistrationPages 17, taxFigurePages 25) and have not been run since the last merges.",
+  "evidence": "Web, group tax: pages/legal/TaxPositionPage.vue, pages/legal/TaxReconciliationPage.vue, pages/legal/TaxWorkingsPage.vue, pages/legal/TaxWorkingPage.vue, pages/legal/TaxAlternativesPage.vue, pages/legal/OtherTaxesPage.vue, pages/legal/TaxWithholdingPage.vue, pages/legal/ThresholdsPage.vue, pages/legal/TaxLedgerPage.vue, pages/legal/TaxLedgerRegisterPage.vue, pages/legal/TaxRegistrationsPage.vue, pages/legal/TaxStandingPage.vue and pages/legal/TaxMattersPage.vue. The same pages stand on the phone under lib/ui/screens/legal/: tax_position_screen, tax_reconciliation_screen, tax_workings_screen, tax_working_screen, tax_alternatives_screen, other_taxes_screen, tax_withholding_screen, thresholds_screen, tax_ledger_screen, tax_register_screen, tax_registrations_screen, tax_standing_screen and tax_matters_screen. The existing tax reports open from the tax position with the company and the period kept (components/legal/tax/TaxReports.vue, lib/ui/screens/legal/tax_position_pieces.dart). The tax settings are read and changed on both (pages/legal/TaxPage.vue, lib/ui/screens/legal/tax_settings_screen.dart), and none of these pages is on the web alone. The web's pages passed their tests when they were built (taxLedgerPages 21, taxRegistrationPages 17, taxFigurePages 25) and have not been run since the last merges.",
   "tests": [],
   "remaining": "The phone's new pages have never been run: their tests (thirteen of the ledger, five of the cash flow, nine beside them) are written and wait for the full run. No picture of them has been looked at, and nothing has been seen on a real device."
  },
@@ -2762,25 +2772,27 @@
   "landed": "M4"
  },
  "R11.11": {
-  "state": "partial",
-  "evidence": "app/Domain/Intelligence/Audit/Checks/OwnerMovements.php lists what moved on the accounts named as the owners', by direction and amount, with the party as an identifier only. Who may not see sensitive parties is told the check exists and nothing of what it found. Accounts are named on the account categories page (app/Domain/Business/AccountRoles.php).",
+  "state": "implemented",
+  "evidence": "app/Domain/Intelligence/Audit/Checks/OwnerMovements.php lists what moved on the accounts named as the owners', by direction and amount, with the party as an identifier only. Who may not see sensitive parties is told the check exists and nothing of what it found. What an account is for is kept in app/Domain/Business/AccountRoles.php. Which accounts are which is said on both clients: on the web in pages/admin/AccountCategoriesPage.vue, on the phone in lib/ui/screens/legal/account_roles_screen.dart, which the checks that wait for it open. It offers an account only the roles its part of the chart allows, suggests nothing from its name, takes a role back, and is offered only to whoever may change it.",
   "tests": [
    "movements_with_owners_are_listed_by_direction_with_the_party_as_an_identifier_only",
    "a_reader_who_may_not_see_owners_is_told_the_check_exists_and_nothing_of_what_it_found",
-   "who_a_finding_is_with_is_told_to_who_may_see_parties"
+   "who_a_finding_is_with_is_told_to_who_may_see_parties",
+   "an account is offered the roles its part of the chart allows, and gives one back",
+   "a reader is offered what they may do and told what their role leaves out"
   ],
-  "landed": "M4",
-  "remaining": "[S11.7] Five checks (owner movements, loans and dividends, deferred revenue, stock against the books, fixed assets) answer 'not checked' until somebody says which accounts are which."
+  "landed": "M4"
  },
  "R11.12": {
-  "state": "partial",
-  "evidence": "app/Domain/Intelligence/Audit/Checks/LoansAndDistributions.php lists draw-downs, repayments, interest and distributions on the accounts the company named for them, and totals them month by month. Until an account is named the check waits and says so.",
+  "state": "implemented",
+  "evidence": "app/Domain/Intelligence/Audit/Checks/LoansAndDistributions.php lists draw-downs, repayments, interest and distributions on the accounts the company named for them, and totals them month by month. Until an account is named the check waits and says so. Which accounts are which is said on both clients: on the web in pages/admin/AccountCategoriesPage.vue, on the phone in lib/ui/screens/legal/account_roles_screen.dart, which the checks that wait for it open. It offers an account only the roles its part of the chart allows, suggests nothing from its name, takes a role back, and is offered only to whoever may change it.",
   "tests": [
    "loans_interest_and_dividends_are_listed_and_totalled_month_by_month",
-   "a_check_that_needs_a_role_is_not_run_and_never_reads_an_account_by_its_name"
+   "a_check_that_needs_a_role_is_not_run_and_never_reads_an_account_by_its_name",
+   "an account is offered the roles its part of the chart allows, and gives one back",
+   "a reader is offered what they may do and told what their role leaves out"
   ],
-  "landed": "M4",
-  "remaining": "[S11.7] Five checks (owner movements, loans and dividends, deferred revenue, stock against the books, fixed assets) answer 'not checked' until somebody says which accounts are which."
+  "landed": "M4"
  },
  "R11.13": {
   "state": "tested",
@@ -2818,17 +2830,18 @@
   "landed": "M4"
  },
  "R11.15": {
-  "state": "partial",
-  "evidence": "app/Domain/Intelligence/Audit/Checks/DeferredRevenue.php shows for each month what was put aside, what was released and what is left on the accounts named as deferred revenue, and finds an account that released more than it held and one that releases nothing. Without a named account it answers that nothing was checked. app/Domain/Intelligence/Audit/Checks/PeriodCutoff.php finds a document whose accounting date falls in another month than its own, and app/Domain/Intelligence/Audit/Checks/InvoicedNotDelivered.php the goods invoiced and not delivered on each order, valued at the order's own price.",
+  "state": "implemented",
+  "evidence": "app/Domain/Intelligence/Audit/Checks/DeferredRevenue.php shows for each month what was put aside, what was released and what is left on the accounts named as deferred revenue, and finds an account that released more than it held and one that releases nothing. Without a named account it answers that nothing was checked. app/Domain/Intelligence/Audit/Checks/PeriodCutoff.php finds a document whose accounting date falls in another month than its own, and app/Domain/Intelligence/Audit/Checks/InvoicedNotDelivered.php the goods invoiced and not delivered on each order, valued at the order's own price. Which accounts are which is said on both clients: on the web in pages/admin/AccountCategoriesPage.vue, on the phone in lib/ui/screens/legal/account_roles_screen.dart, which the checks that wait for it open. It offers an account only the roles its part of the chart allows, suggests nothing from its name, takes a role back, and is offered only to whoever may change it.",
   "tests": [
    "what_was_put_aside_and_released_is_shown_for_each_month_even_when_nothing_is_wrong",
    "an_account_that_released_too_much_and_one_that_releases_nothing_are_two_findings",
    "a_sale_booked_in_another_month_is_found_and_a_late_bill_is_not",
    "goods_invoiced_and_not_delivered_are_found_and_what_may_be_on_its_way_is_counted",
-   "where_no_delivery_was_ever_recorded_nothing_is_concluded_from_its_absence"
+   "where_no_delivery_was_ever_recorded_nothing_is_concluded_from_its_absence",
+   "an account is offered the roles its part of the chart allows, and gives one back",
+   "a reader is offered what they may do and told what their role leaves out"
   ],
-  "landed": "M4",
-  "remaining": "[S11.7] Five checks (owner movements, loans and dividends, deferred revenue, stock against the books, fixed assets) answer 'not checked' until somebody says which accounts are which."
+  "landed": "M4"
  },
  "R11.16": {
   "state": "tested",
@@ -3032,7 +3045,7 @@
   "evidence": "app/Http/Controllers/Api/V1/Legal/ClosingFiguresController.php gives, for each bank and cash journal of the books, the balance the ledger holds (app/Domain/Reporting/Statements/LiquidityJournals.php), what is not reconciled, and a comparison with the bank's statement that is unavailable with its reason, because no bank statement is mirrored. The page calls the balances the ledger's own. Seen on the running application on both clients.",
   "tests": [
    "bank_and_cash_say_whose_figure_it_is_and_what_nobody_can_say",
-   "each_bank_journal_states_the_ledgers_balance_and_that_no_statement_was_compared",
+   "each_bank_journal_states_the_ledgers_balance_and_the_banks_statement_stands_apart_from_it",
    "the balances are called the ledger\\'s own, and tax recorded stands apart from what the rules give"
   ],
   "remaining": "[S11.3] The closing page shows each bank account's balance in the books and what is not matched yet, and never the bank statement beside it, although statements entered in Odoo are now copied here and the financial audit compares them."
@@ -4812,17 +4825,17 @@
   "landed": "M4"
  },
  "R18.23": {
-  "state": "verified",
-  "evidence": "mobile/lib/ui/screens/legal/governance_screen.dart shows a company's standing, its owners, its licences with the day each ends and who may sign, and mobile/lib/ui/screens/legal/decision_screen.dart any decision with its proof. Writing a decision stays at a desk, and the screen says so. Drawn from the running application in both languages and both themes, and no figure turns round in Arabic.",
+  "state": "implemented",
+  "evidence": "mobile/lib/ui/screens/legal/governance_screen.dart shows a company's standing, its owners, its licences with the day each ends and who may sign, and mobile/lib/ui/screens/legal/decision_screen.dart any decision with its proof. A decision is written, changed, put on record and taken back there as well now, by whoever may do it.",
   "tests": [
    "one on record here is not called registered",
    "each owner carries a per-cent sign, and what is not known is said",
    "a licence says the day it ends, and one that is over is not listed",
-   "nothing is written from here, whatever its reader may do",
    "in Arabic no figure is turned round and no English is left",
-   "a dark page says the same as a light one"
+   "a dark page says the same as a light one",
+   "what may be done is offered only to whoever may do it"
   ],
-  "remaining": "The parity matrix needs this line, which is the lead's to add. No real iOS or Android device was used.",
+  "remaining": "What the phone writes was added after its tests last ran, so they are run again at the end. No real iOS or Android device was used.",
   "landed": "M4"
  },
  "R19.1": {
@@ -6457,7 +6470,7 @@
   "evidence": "Permits are a register with authority, number, what each covers, its last day and the day to renew by, beside the entity's own registrations and what each country asks for. A last day that passed makes the entry expired and is announced. Seen on the running application: a fire safety certificate fifteen days past, a trade licence with 41 days left and its renewal in eleven. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the licence was seen on the day to renew it and on its last day, and the expired certificate among what has passed.",
   "tests": [
    "what_has_to_be_held_is_set_against_what_is_held_and_an_unresearched_country_is_not_known",
-   "a_renewed_permit_and_a_link_nobody_verified_raise_nothing",
+   "a_renewed_permit_raises_nothing",
    "it_is_said_as_each_step_is_reached_and_not_every_day",
    "what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page",
    "a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so"
@@ -6649,16 +6662,17 @@
   ]
  },
  "R25.5": {
-  "state": "partial",
+  "state": "implemented",
   "landed": "M3",
-  "evidence": "app/Domain/Legal/Monitoring/Watch/MonitoringSubjects.php ships the owner's five groups as a default, and a setting moves one subject to another rhythm, read again on every pass. It is changed on the page of settings, with a recent sign-in, and on the trail. Seen on the running application.",
+  "evidence": "app/Domain/Legal/Monitoring/Watch/MonitoringSubjects.php ships the owner's five groups as a default, and a setting moves one subject to another rhythm, read again on every pass. It is changed with a recent sign-in, and on the trail, on the page of settings of both clients (pages/legal/SettingsPage.vue, lib/ui/screens/legal/center_settings_screen.dart), with how many people a decision needs, whether paid research may run and which parts of the center are on. The page of monitoring leads there whoever may change it. The page of the web was seen on the running application.",
   "tests": [
    "what_ships_is_the_owners_five_groups_and_every_subject_has_one_watcher",
    "a_subject_moved_to_another_rhythm_is_looked_at_by_that_one_from_its_next_run",
    "how_the_centre_is_run_is_changed_only_by_whoever_may_with_a_recent_sign_in_and_on_record",
-   "what is changed is counted and saved together, and only what changed is sent"
-  ],
-  "remaining": "[S22.12] How often each subject is watched can be changed only on the web, and so can whether paid research may run, how many people a decision needs and which parts of the center are on."
+   "what is changed is counted and saved together, and only what changed is sent",
+   "the decisions that take two people are sent whole, and those that always do never",
+   "the way to where the rhythm is changed is offered only to whoever may change it"
+  ]
  },
  "R25.6": {
   "state": "tested",
@@ -7782,29 +7796,37 @@
   "landed": "M9"
  },
  "R29.4": {
-  "state": "verified",
-  "evidence": "app/Domain/Legal/Guardrails/ModeResolver.php compares the seven questions in one stated order and answers with a read-only EffectiveMode that says which policy speaks, why it and not another, and what each of the others was passed over for. Between two equally close the firmer speaks and then the older; with none, the operation is watched. The order of the rows changes nothing. Seen on the running application: six operations over three entities each answered with one mode and the policy that spoke.",
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Guardrails/ModeResolver.php compares the seven questions in one stated order and answers with a read-only EffectiveMode that says which policy speaks, why it and not another, and what each of the others was passed over for. Between two equally close the firmer speaks and then the older; with none, the platform advises: a confirmed breach is said to whoever acts, and nothing is stopped. The order of the rows changes nothing. Seen on the running application: six operations over three entities each answered with one mode and the policy that spoke.",
   "tests": [
-   "with_no_policy_an_operation_is_watched_and_never_stopped",
    "the_closer_policy_speaks_whatever_order_the_rows_come_in",
    "between_two_equally_close_the_firmer_speaks_and_then_the_older",
    "a_severity_means_this_severe_or_worse",
-   "the_answer_cannot_be_changed_after_it_is_given_and_the_resolver_remembers_nothing"
+   "the_answer_cannot_be_changed_after_it_is_given_and_the_resolver_remembers_nothing",
+   "with_no_policy_the_platform_advises_and_never_stops_anything"
   ],
   "landed": "M9"
  },
  "R29.5": {
-  "state": "partial",
-  "evidence": "app/Domain/Legal/Guardrails/GuardrailGate.php lets an operation under advice through, records what was found and tells the people who work on that company through app/Providers/Legal/GuardrailDetector.php. The advice comes in headers beside the answer, so a file is the file that was asked for. What would settle the finding is said beside it, one sentence per kind of finding (`what_to_do` in app/Domain/Legal/Guardrails/GuardrailVocabulary.php), on both clients and in the alert. Seen on the running application: a file about an entity under advice was made (201) with the advice in its headers, and collected.",
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Guardrails/GuardrailGate.php lets an operation under advice through, records what was found and tells the people who work on that company through app/Providers/Legal/GuardrailDetector.php. The advice comes in headers beside the answer, so a file is the file that was asked for. What would settle the finding is said beside it, one sentence per kind of finding (`what_to_do` in app/Domain/Legal/Guardrails/GuardrailVocabulary.php), on both clients and in the alert. Seen on the running application: a file about an entity under advice was made (201) with the advice in its headers, and collected. Advising is what the platform does before anybody writes a policy (app/Domain/Legal/Guardrails/GuardrailMode.php): over a confirmed breach whoever acts is told what is on record and what to do, and the operation goes ahead unchanged. A breach that rests on a rule speaks only while that rule is approved, in force and still relied on; a suspicion, a gap in the file and a suggestion of a model are written down and announce nothing (app/Domain/Legal/Guardrails/GuardrailEvaluator.php). Those who keep the registers of the entity get one notice for a breach, however many operations go ahead over it, and none where it was put right first. Watching in silence is a policy somebody writes, and the database refuses a hold or a refusal that names no policy.",
   "tests": [
    "advice_lets_the_operation_through_and_changes_nothing",
    "advice_arrives_beside_the_file_and_not_in_place_of_it",
    "a_policy_that_advises_lets_the_operation_finish_and_tells_the_people_who_should_know",
    "an_entity_with_no_company_is_heard_by_whoever_was_let_into_it",
-   "every_code_has_a_word_in_both_languages_and_every_word_has_a_code"
+   "every_code_has_a_word_in_both_languages_and_every_word_has_a_code",
+   "with_no_policy_the_platform_advises_and_never_stops_anything",
+   "a_breach_with_no_policy_is_said_and_stops_and_changes_nothing",
+   "with_no_policy_a_breach_of_no_named_rule_is_said_too",
+   "with_no_policy_nothing_less_than_a_confirmed_breach_is_said_aloud",
+   "a_policy_that_only_watches_keeps_the_platform_quiet",
+   "with_no_policy_the_people_responsible_are_told_once_however_many_operations_go_ahead",
+   "a_breach_put_right_before_anybody_was_told_is_not_announced",
+   "a breach over which nobody wrote a policy is advised about, and the page says why",
+   "where no policy covers anything the page says that the platform only advises"
   ],
-  "landed": "M9",
-  "remaining": "[S22.10] As the platform ships, an operation that goes ahead over a confirmed breach is only written down."
+  "landed": "M9"
  },
  "R29.6": {
   "state": "verified",
@@ -7831,12 +7853,13 @@
   "landed": "M9"
  },
  "R29.8": {
-  "state": "tested",
-  "evidence": "No migration, seeder or onboarding step writes a policy, and app/Domain/Legal/Guardrails/ModeResolver.php answers an operation nobody wrote one for with watching. A new policy is a proposal: it speaks only after somebody agreed to it and somebody put it in force.",
+  "state": "implemented",
+  "evidence": "No migration, seeder or onboarding step writes a policy, and app/Domain/Legal/Guardrails/ModeResolver.php answers an operation nobody wrote one for with advice that stops nothing. A new policy is a proposal: it speaks only after somebody agreed to it and somebody put it in force.",
   "tests": [
    "a_new_installation_refuses_nothing",
    "a_fresh_platform_says_every_operation_would_go_ahead_and_that_no_policy_covers_it",
-   "a_policy_is_written_agreed_and_put_in_force_by_three_separate_acts"
+   "a_policy_is_written_agreed_and_put_in_force_by_three_separate_acts",
+   "with_no_policy_the_platform_advises_and_never_stops_anything"
   ],
   "landed": "M9"
  },
@@ -8011,17 +8034,22 @@
   "landed": "M9"
  },
  "R29.25": {
-  "state": "partial",
-  "evidence": "Web: resources/js/pages/legal/GuardrailsPage.vue, GuardrailDecisionPage.vue, GuardrailPolicyPage.vue and GuardrailPolicyForm.vue. Phone: lib/ui/screens/legal/guardrails_screen.dart, guardrail_decision_screen.dart and guardrail_policy_screen.dart. Both open on what waits for a person, say what each operation would meet and why, and let the people who may agree, release, correct or take back do so; policies are written and put in force on the web, and the phone says so. Seen on the running application: every page was looked at in pictures on both clients, in Arabic and English, light and dark.",
+  "state": "implemented",
+  "evidence": "Web: resources/js/pages/legal/GuardrailsPage.vue, GuardrailDecisionPage.vue, GuardrailPolicyPage.vue and GuardrailPolicyForm.vue. Phone: lib/ui/screens/legal/guardrails_screen.dart, guardrail_decision_screen.dart and guardrail_policy_screen.dart. Both open on what waits for a person, say what each operation would meet and why, and let the people who may agree, release, correct or take back do so; both write a policy, try it on past days while it is written, propose it, put it in force with the password, go back to an earlier version and end one for a reason (on the phone lib/ui/screens/legal/guardrail_policy_form.dart, lib/ui/screens/legal/guardrail_trial.dart and guardrail_policy_screen.dart). A refusal cannot be written before its operation and an approved rule in force are named. Seen on the running application, before the phone could write a policy: every page was looked at in pictures on both clients, in Arabic and English, light and dark.",
   "tests": [
    "the page opens on what waits, and says what each operation would meet",
    "each operation says what would happen to it now, under which policy, and why",
    "a decision says what was tried, why it was stopped and what people did since",
    "an operation opens on the policy that speaks, over what, and why no other does",
-   "in Arabic nothing is left in English, turned round or cut, at large text"
+   "in Arabic nothing is left in English, turned round or cut, at large text",
+   "a policy refuses nothing before its operation and its rule are named",
+   "a change starts from what the policy says, and is tried before it is proposed",
+   "an earlier version is proposed again by its number, and an end for a reason",
+   "words are put in force by whoever may, once somebody agreed to them",
+   "a policy says what it does, who wrote it, agreed to it and put it in force"
   ],
-  "remaining": "[S22.11] On the phone a guardrail policy cannot be written, changed, tried while it is being written, put in force, taken back to an earlier version or ended.",
-  "landed": "M9"
+  "landed": "M9",
+  "remaining": "Nobody has looked at a picture of the form with which the phone writes a policy."
  },
  "R30.1": {
   "state": "implemented",
@@ -8065,8 +8093,12 @@
  },
  "R30.5": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/Steps/Liquidity.php asks CashFlowEngine::statement() for each set of books, with the taxes the engine already takes out of the cash. The balance with the assumptions stays a second figure, and nothing is added across books. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/Steps/Liquidity.php asks CashFlowEngine::statement() for each set of books, with the taxes the engine already takes out of the cash. The balance with the assumptions stays a second figure, and nothing is added across books. The first test holds that the taxes stand in the cash, the second that the review shows the cash of its own page.",
+  "tests": [
+   "what_was_paid_of_it_has_left_already",
+   "a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone",
+   "the_cash_and_the_profit_in_it_are_the_figures_of_their_own_pages"
+  ],
   "landed": "M7"
  },
  "R30.6": {
@@ -8079,8 +8111,10 @@
  },
  "R30.7": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/Steps/Profitability.php reads SimulationEngine::baseline() for each set of books and works out no profit of its own. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/Steps/Profitability.php reads SimulationEngine::baseline() for each set of books and works out no profit of its own.",
+  "tests": [
+   "the_cash_and_the_profit_in_it_are_the_figures_of_their_own_pages"
+  ],
   "landed": "M7"
  },
  "R30.8": {
@@ -8157,7 +8191,7 @@
  },
  "R30.16": {
   "state": "implemented",
-  "evidence": "A review of the executives is a page on both clients, pages/legal/ReviewPage.vue with components/legal/workspace/ReviewStep.vue and ui/screens/legal/executive_review_screen.dart. Each step says who took it, which engine gave each figure and in which version, whether it is on record or worked out, and what still waits for approval. A step the reader may no longer see keeps its place and says so, and so does the conclusion that rests on it: app/Domain/Ai/Executives/ReviewRead.php. One that had no books to read says so and calls nothing a record: app/Domain/Ai/Executives/StepTold.php. Both pages stand in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md.",
+  "evidence": "A review of the executives is a page on both clients, pages/legal/ReviewPage.vue with components/legal/workspace/ReviewStep.vue and ui/screens/legal/executive_review_screen.dart. Each step says who took it, which engine gave each figure and in which version, whether it is on record or worked out, and what still waits for approval. A step the reader may no longer see keeps its place and says so, and so does the conclusion that rests on it: app/Domain/Ai/Executives/ReviewRead.php. One that had no books to read says so and calls nothing a record: app/Domain/Ai/Executives/StepTold.php. It says that the cash holds only where the statement of cash answers for every tax of the same books: app/Domain/Ai/Executives/Steps/Liquidity.php. Both pages stand in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md.",
   "tests": [
    "a step says who took it, where each figure was read, which of them was worked out, and what still waits for approval",
    "a step that may not be shown keeps its place and says so, and so does the conclusion that rests on it",
@@ -8170,7 +8204,9 @@
    "what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once",
    "a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it",
    "half_of_what_an_amount_of_tax_takes_closes_nothing_to_whoever_asked",
-   "a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record"
+   "a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record",
+   "the_cash_and_the_profit_in_it_are_the_figures_of_their_own_pages",
+   "a_review_says_the_cash_holds_only_where_the_statement_answers_for_every_tax"
   ],
   "remaining": "Its tests are written and have not been run, and the pages have not been looked at. The view on a real handset cannot be checked in a container.",
   "landed": "M9"
@@ -8274,7 +8310,12 @@
  },
  "R31.10": {
   "state": "tested",
-  "evidence": "An entity with no company link carries its facts through POST api/v1/legal/entities/{entity}/facts as dated versions with provenance. LegalEntityApiTest: 17 passed."
+  "evidence": "An entity with no company link carries its facts through POST api/v1/legal/entities/{entity}/facts as dated versions with provenance. LegalEntityApiTest: 17 passed.",
+  "tests": [
+   "a_person_cannot_record_a_fact_as_the_ai",
+   "recording_a_fact_supersedes_the_one_it_replaces_rather_than_editing_it",
+   "the_note_beside_a_masked_fact_is_masked_with_it"
+  ]
  },
  "R31.11": {
   "state": "partial",
@@ -9305,7 +9346,7 @@
    "work_of_an_entity_they_are_not_looking_at_is_counted_and_not_shown",
    "what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again",
    "a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere",
-   "only_the_count_of_a_readers_own_work_is_read_over_all_they_may_open",
+   "only_what_is_about_the_reader_is_read_over_all_they_may_open",
    "every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page",
    "the_legal_inbox_is_one_place_and_the_notifications_page_is_still_its_own"
   ],
@@ -9323,14 +9364,16 @@
   "landed": "M9"
  },
  "R35.14": {
-  "state": "partial",
-  "evidence": "pages/legal/SettingsPage.vue stands at `/legal/settings` in the one frame of the center, so the companies are chosen above it like above any other page. No page of the center is under `/admin`: the tax settings moved to `/legal/tax` and the old address leads there, with the permissions they had.",
+  "state": "implemented",
+  "evidence": "pages/legal/SettingsPage.vue stands at `/legal/settings` in the one frame of the center, so the companies are chosen above it like above any other page. No page of the center is under `/admin`: the tax settings moved to `/legal/tax` and the old address leads there, with the permissions they had. On the phone both stand inside the center as well: its settings in lib/ui/screens/legal/center_settings_screen.dart, and what is said about the tax of each company, which Odoo taxes count and how each is read in lib/ui/screens/legal/tax_settings_screen.dart. A change of tax that waits is shown there with who has to agree, and is agreed to, refused or taken back over the request itself (lib/ui/screens/legal/waiting_changes.dart).",
   "tests": [
    "nothing of the center stands under /admin, where the companies cannot be chosen",
    "the companies the center is read for are chosen on its settings page like on any other",
-   "every redirect lands on a route that exists and declares its own requirement"
+   "every redirect lands on a route that exists and declares its own requirement",
+   "the registration is asked for by one permission, and how tax is divided by another",
+   "a change of tax that waits is decided where it stands, over what was read",
+   "is the web’s, but for the pages that stay at a desk by name"
   ],
-  "remaining": "[S31.6] On the phone nobody can read or change the settings of the center (how many people a decision needs, how often each subject is looked at, paid research, which parts are on) or the tax settings (each company's tax registration as declared, which Odoo taxes count and how each is read).",
   "landed": "M9"
  },
  "R35.15": {
@@ -9449,7 +9492,7 @@
    "every_address_asks_for_the_permissions_it_asked_for",
    "a_tax_report_opens_for_whoever_could_open_it",
    "every row of the menu is there, for the same readers, and opens the same screen",
-   "the four tabs are the same, in the same order"
+   "the four tabs are the same, for the same readers, in the same order"
   ],
   "remaining": "The tests have not been run.",
   "landed": "M9"
@@ -9468,7 +9511,7 @@
  },
  "R36.2": {
   "state": "implemented",
-  "evidence": "The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/RunView.php). On the phone the currency is chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart) and a report names the version of the policy that set it (mobile/lib/ui/screens/consolidation/report_screen.dart).",
+  "evidence": "The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/GroupReportView.php). On the phone the currency is chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart) and a report names the version of the policy that set it (mobile/lib/ui/screens/consolidation/report_screen.dart).",
   "tests": [
    "a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing",
    "income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was"
@@ -9520,7 +9563,7 @@
  },
  "R36.7": {
   "state": "implemented",
-  "evidence": "app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/Dealings.php). On the phone every line and every total of a report says what the companies come to, what was taken out and what the group entered, and one that nobody can say is said to be missing (mobile/lib/models/consolidation.dart, mobile/lib/ui/screens/consolidation/report_views.dart).",
+  "evidence": "app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/IntercompanyDealings.php). On the phone every line and every total of a report says what the companies come to, what was taken out and what the group entered, and one that nobody can say is said to be missing (mobile/lib/models/consolidation.dart, mobile/lib/ui/screens/consolidation/report_views.dart).",
   "tests": [
    "a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays",
    "a_verified_pair_stops_counting_once_one_of_its_documents_changes",
@@ -9871,15 +9914,16 @@
  },
  "R38.6": {
   "state": "implemented",
-  "evidence": "tax.approve_settings. Changing a scheme, a period, which taxes count and how, a registration, a tax number, or whether a register is used becomes a request in app/Domain/Approvals/ApprovalGate.php (app/Domain/Approvals/WaitingChange.php, app/Providers/Legal/CompanyTaxChanges.php, app/Domain/Legal/Profile/RegistrationChanges.php, app/Domain/Legal/Capabilities/RegisterSwitches.php). Nothing changes until another holder agrees, the owner and the first set-up included, and an answer is to exactly what was asked. It is read and decided on the page of what it would change (backend/resources/js/components/legal/WaitingChanges.vue, mobile/lib/ui/screens/legal/waiting_changes.dart), which names the permission it waits for. The tax settings have no page on the phone yet.",
+  "evidence": "tax.approve_settings. Changing a scheme, a period, which taxes count and how, a registration, a tax number, or whether a register is used becomes a request in app/Domain/Approvals/ApprovalGate.php (app/Domain/Approvals/WaitingChange.php, app/Providers/Legal/CompanyTaxChanges.php, app/Domain/Legal/Profile/RegistrationChanges.php, app/Domain/Legal/Capabilities/RegisterSwitches.php). Nothing changes until another holder agrees, the owner and the first set-up included, and an answer is to exactly what was asked. It is read and decided on the page of what it would change (backend/resources/js/components/legal/WaitingChanges.vue, mobile/lib/ui/screens/legal/waiting_changes.dart), which names the permission it waits for. The tax settings have that page on both clients (pages/legal/TaxPage.vue, lib/ui/screens/legal/tax_settings_screen.dart), and a register that is to be turned off or on is decided in the settings of the center.",
   "tests": [
    "it_takes_effect_when_somebody_else_who_may_approve_it_agrees",
    "a_no_leaves_it_as_it_was",
    "a_yes_is_to_what_was_asked_and_to_nothing_that_moved_since",
-   "an_owner_who_asks_does_not_agree_to_it_either"
+   "an_owner_who_asks_does_not_agree_to_it_either",
+   "a change of tax that waits is decided where it stands, over what was read"
   ],
-  "remaining": "Its tests are written and have not been run.",
-  "landed": "M10"
+  "landed": "M10",
+  "remaining": "Its tests are written and have not been run."
  },
  "R38.7": {
   "state": "implemented",
@@ -10103,13 +10147,14 @@
  },
  "R40.6": {
   "state": "implemented",
-  "evidence": "app/Domain/Legal/Capabilities/CapabilitySwitches.php refuses to turn a tax register off without a reason, and to somebody who may not see what is owed; the switch waits for a second person (app/Domain/Legal/Capabilities/RegisterSwitches.php). app/Providers/Legal/WhatStaysOwed.php lists beforehand what stays owed, company by company and without a sum across them, and which estimates could stop: only those of periods still to begin, for a tax whose registration is itself on record as ended, and only where whoever decides asks for it (app/Domain/Legal/Tax/TaxLedgerRest.php). The confirmation is resources/js/components/legal/settings/WhatStaysOwed.vue. It says that a setting here is no evidence about anybody's duties and concludes nothing about the law. Turning a part of the centre off is done on the web; the phone shows that it is off, since when, by whom and why.",
+  "evidence": "app/Domain/Legal/Capabilities/CapabilitySwitches.php refuses to turn a tax register off without a reason, and to somebody who may not see what is owed; the switch waits for a second person (app/Domain/Legal/Capabilities/RegisterSwitches.php). app/Providers/Legal/WhatStaysOwed.php lists beforehand what stays owed, company by company and without a sum across them, and which estimates could stop: only those of periods still to begin, for a tax whose registration is itself on record as ended, and only where whoever decides asks for it (app/Domain/Legal/Tax/TaxLedgerRest.php). The confirmation is resources/js/components/legal/settings/WhatStaysOwed.vue. It says that a setting here is no evidence about anybody's duties and concludes nothing about the law. A register is turned off and on from both clients, with the same reason, the same list and the same wait (on the phone lib/ui/screens/legal/center_parts.dart), and its page says that it is off, since when, by whom and why.",
   "tests": [
    "turning_it_off_asks_for_a_reason_and_lists_what_stays_owed",
-   "only_estimates_of_periods_to_come_stop_and_only_where_a_registration_ended"
+   "only_estimates_of_periods_to_come_stop_and_only_where_a_registration_ended",
+   "a tax register is turned off for a reason, over what stays owed, and then waits"
   ],
-  "remaining": "Its tests are written and have not been run. On the phone a register is not turned off or on: the settings of the centre have no page there yet (gap S31.6, piece `run`).",
-  "landed": "M10"
+  "landed": "M10",
+  "remaining": "Its tests are written and have not been run."
  },
  "R40.7": {
   "state": "implemented",

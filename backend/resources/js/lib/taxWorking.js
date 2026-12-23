@@ -11,13 +11,13 @@ import { rateInWords } from './publishedRates.js';
 
 export const KINDS = ['vat_return', 'sales_tax', 'corporate_tax', 'withholding_tax'];
 
-/** `read` says how many records a line was worked out from, in the reader's language. */
+/** `read` says which records a line was worked out from, in the reader's language. */
 export function statementRows(working, company, read) {
     return working.lines.map((line) => {
         const { amount, base } = line;
-        const count = line.working?.records?.count ?? 0;
+        const records = line.working?.records;
         // How it was reached, or why there is no figure, then what it was read from. A heading has neither.
-        const note = (key) => [line[key.how] ?? amount?.[key.detail], count > 0 && read(count)].filter(Boolean).join(' ') || null;
+        const note = (key) => [line[key.how] ?? amount?.[key.detail], records?.count > 0 && read(records)].filter(Boolean).join(' ') || null;
 
         return {
             key: line.key,

@@ -433,12 +433,14 @@ void main() {
     );
 
     // Its law is there to read, and the exchange rates its authority publishes. What a company may
-    // be formed as there, and what a model drafted from its texts, are neither asked for nor named.
+    // be formed as there, what a model drafted from its texts and what a search of the web brought
+    // up are neither asked for nor named.
     expect(law.says(en('legal.place.rulesInForce')), isTrue);
     expect(law.says('100 USD = 30.75 KWD'), isTrue);
     expect(law.says(en('legal.place.rates.record')), isFalse);
     expect(law.didAsk('/legal/jurisdictions/1/forms-of-company'), isFalse);
     expect(law.didAsk('/legal/jurisdictions/1/rule-research'), isFalse);
+    expect(law.didAsk('/legal/jurisdictions/1/source-searches'), isFalse);
 
     const formed = {'entity_form': 'Example form'};
     final entity = await openLegalScreen(

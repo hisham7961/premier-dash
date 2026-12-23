@@ -14,7 +14,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\FilingPresenter;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
-use App\Models\LegalTaxonomy;
+use App\Models\LegalFormLayout;
 use App\Providers\Legal\FilingDocuments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,22 +40,25 @@ class FilingDocumentController extends Controller
     public function store(Request $request, LegalFiling $filing): JsonResponse
     {
         $data = $request->validate([
-            'format' => ['required', Rule::in(FilingDocuments::formats())],
+            // An authority's own layout is in one format, and says which.
+            'format' => ['required_without:layout_id', 'nullable', Rule::in([...FilingDocuments::formats(), LegalFormLayout::TEXT])],
             'taxonomy_id' => ['sometimes', 'nullable', 'integer'],
+            'layout_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
-        if ($data['format'] === 'pdf' && ReportWriter::browser() === null) {
+        $number = static fn (string $key): ?int => isset($data[$key]) ? (int) $data[$key] : null;
+        [$writtenIn, $format, $problems] = FilingDocuments::asked($data['format'] ?? null, $number('taxonomy_id'), $number('layout_id'));
+
+        if ($problems !== []) {
+            return self::refused($problems);
+        }
+
+        if ($format === 'pdf' && ReportWriter::browser() === null) {
             return response()->json(MissingPdfBrowser::answer(), 503);
         }
 
-        $taxonomy = isset($data['taxonomy_id']) ? LegalTaxonomy::query()->find((int) $data['taxonomy_id']) : null;
-
-        if (isset($data['taxonomy_id']) && $taxonomy === null) {
-            return self::refused(['unknown:taxonomy']);
-        }
-
         $filing->loadMissing(FilingPresenter::RELATIONS);
-        [$document, $problems] = $this->documents->make($filing, (string) $data['format'], $taxonomy, app()->getLocale(), self::reader($request));
+        [$document, $problems] = $this->documents->make($filing, $format, $writtenIn, app()->getLocale(), self::reader($request));
 
         return $document === null
             ? self::refused($problems)

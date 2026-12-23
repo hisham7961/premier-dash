@@ -682,12 +682,14 @@ final class ObligationEngine
         $isCycle = $rule->kind === RuleOutcome::RENEWAL_CYCLE;
         $asked = [];
 
+        $day = $asOf->toDateString();
+
         foreach ($happened as $one) {
             if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere, ($today->outcome['abroad_too'] ?? false) === true)) {
                 continue;
             }
 
-            $isComing = $one->isAnnounced() && ! $one->on->lessThan($asOf);
+            $isComing = $one->isAnnounced() && $one->on->toDateString() >= $day;
             $on = $isComing ? $asOf : $one->on;
             $settled = $isComing ? ['governing' => [[$rule, $today]], 'ambiguous' => []] : (new RulesInForce)->ofRule($rule, $on->toDateString());
             $version = $settled['governing'][0][1] ?? null;
@@ -700,7 +702,7 @@ final class ObligationEngine
             }
 
             if (! $version instanceof LegalRuleVersion || ! ($isCycle || self::isAbout($outcome, $one))
-                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->greaterThan($asOf))) {
+                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->toDateString() > $day)) {
                 continue;
             }
 

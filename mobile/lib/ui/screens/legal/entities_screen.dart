@@ -3,6 +3,8 @@
 ///
 /// What is missing is named and counted. A share of a list is not a measure of compliance, and none
 /// is given.
+///
+/// Where every company was asked for, the page is the list of them.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -22,11 +24,13 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../ask_sheet.dart';
 import 'act_sheet.dart';
+import 'companies_screen.dart';
+import 'company_day_screen.dart';
 import 'company_life_screen.dart';
 import 'company_part_screen.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
-import 'compliance_pieces.dart' show RowTile;
+import 'compliance_pieces.dart' show LinkLine, RowTile;
 import 'entity_access_screen.dart';
 import 'entity_file_screen.dart';
 import 'governance_screen.dart';
@@ -37,10 +41,18 @@ import 'onboarding_screen.dart';
 import 'paper_pieces.dart';
 
 class EntitiesScreen extends StatelessWidget {
-  const EntitiesScreen({super.key, required this.auth, required this.filters});
+  const EntitiesScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.fromTheList = false,
+  });
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// It was opened out of the list of companies, which is behind it. It leads to no second one.
+  final bool fromTheList;
 
   @override
   Widget build(BuildContext context) => LegalPage(
@@ -49,22 +61,41 @@ class EntitiesScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    several: true,
     regions: (context, subject) {
+      if (subject.every) return [CompaniesFound(auth: auth, filters: filters, every: true)];
+
       final desk = CompanyDesk.of(auth, filters, subject);
+      final list = fromTheList
+          ? null
+          : () => openAndReturn(context, CompaniesScreen(auth: auth, filters: filters));
 
       return [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CompanyLine(desk.company),
-            AskAboutButton(
-              auth: auth,
-              filters: filters,
-              subject: AskSubject(
-                kind: AskSubject.legalEntity,
-                id: '${subject.entityId}',
-                label: nameOf(Strings.of(context), desk.company) ?? '',
-              ),
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                AskAboutButton(
+                  auth: auth,
+                  filters: filters,
+                  subject: AskSubject(
+                    kind: AskSubject.legalEntity,
+                    id: '${subject.entityId}',
+                    label: nameOf(Strings.of(context), desk.company) ?? '',
+                  ),
+                ),
+                // One company is no list.
+                if (list != null && listOf(subject.directory['data']).length > 1)
+                  TextButton.icon(
+                    onPressed: list,
+                    icon: const Icon(Icons.format_list_bulleted_rounded, size: 18),
+                    label: Text(Strings.of(context)('legal.entities.all')),
+                  ),
+              ],
             ),
           ],
         ),
@@ -105,6 +136,7 @@ class EntitiesScreen extends StatelessWidget {
           ),
         _Everyone(
           mapOf(subject.directory['meta']),
+          onList: list,
           onAdd: auth.opens(LegalModule.onboarding)
               ? () => openAndReturn(context, OnboardingScreen(auth: auth, filters: filters))
               : null,
@@ -152,22 +184,32 @@ Set<Object> connectionsOf(Json company) => {
     if (link['link_state'] == 'verified') ?link['odoo_connection_id'] as Object?,
 };
 
+/// How a company stands, and where its figures come from.
+List<Widget> standingsOf(Strings strings, Json company) => [
+  // One that does not exist yet has no standing to speak of.
+  if (company['kind'] != 'planned')
+    StandingChip((
+      label: strings('legal.governance.entityStatus.${company['status']}'),
+      mark: company['status'] == 'active' ? Mark.none : Mark.warning,
+    )),
+  StandingChip((
+    label: strings('legal.entities.source.${company['source']}'),
+    mark: const {'multi_source', 'link_proposed'}.contains(company['source'])
+        ? Mark.warning
+        : Mark.none,
+  )),
+];
+
 /// What a company is, where, and where its figures come from.
 class CompanyLine extends StatelessWidget {
   const CompanyLine(this.company, {super.key});
 
   final Json company;
 
-  static const _sources = <String, Mark>{
-    'multi_source': Mark.warning,
-    'link_proposed': Mark.warning,
-  };
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final source = company['source'];
     final systems = connectionsOf(company).length;
 
     return Padding(
@@ -184,22 +226,7 @@ class CompanyLine extends StatelessWidget {
             ]),
             style: theme.textTheme.bodyMedium,
           ),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              // One that does not exist yet has no standing to speak of.
-              if (company['kind'] != 'planned')
-                StandingChip((
-                  label: strings('legal.governance.entityStatus.${company['status']}'),
-                  mark: company['status'] == 'active' ? Mark.none : Mark.warning,
-                )),
-              StandingChip((
-                label: strings('legal.entities.source.$source'),
-                mark: _sources[source] ?? Mark.none,
-              )),
-            ],
-          ),
+          Wrap(spacing: 6, runSpacing: 6, children: standingsOf(strings, company)),
           if (systems > 1)
             ProseText(
               strings.plural('legal.entities.manyConnections', systems),
@@ -302,6 +329,13 @@ class _Overview extends StatelessWidget {
             CompanyLifeScreen(desk: desk, onWritten: () => _again(context)),
           ),
         ),
+        // One that nobody has formed yet stood on no day before this one.
+        if (!desk.isPlanned && !desk.auth.fromOutside)
+          row(
+            strings('legal.onADay.link'),
+            strings('legal.onADay.choose'),
+            () => openPage<void>(context, CompanyDayScreen(desk: desk)),
+          ),
       ],
     );
   }
@@ -611,9 +645,12 @@ class _Kinds extends StatelessWidget {
 /// How many companies this reader may see. Those that exist and those that are only planned are two
 /// figures: a company nobody has formed owes nothing, and is in no other count.
 class _Everyone extends StatelessWidget {
-  const _Everyone(this.meta, {this.onAdd});
+  const _Everyone(this.meta, {this.onList, this.onAdd});
 
   final Json meta;
+
+  /// The list of them. Null where it is behind this page already.
+  final VoidCallback? onList;
 
   /// Null where this reader enters no company.
   final VoidCallback? onAdd;
@@ -625,22 +662,24 @@ class _Everyone extends StatelessWidget {
     final (registered, planned) = (meta['registered'] as num?, meta['planned'] as num?);
     final systems = listOf(mapOf(meta['scope'])['connection_ids']).toSet().length;
 
+    Widget counted(String kind, int n) {
+      final words = strings.plural('legal.entities.group.$kind', n);
+
+      return switch (onList) {
+        final list? when n > 0 => LinkLine(words, list),
+        _ => Text(words, style: theme.textTheme.bodyLarge),
+      };
+    }
+
     return SectionCard(
       title: strings('legal.entities.all'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          if (registered != null)
-            Text(
-              strings.plural('legal.entities.group.registered', registered.toInt()),
-              style: theme.textTheme.bodyLarge,
-            ),
+          if (registered != null) counted('registered', registered.toInt()),
           if (planned != null && planned > 0) ...[
-            Text(
-              strings.plural('legal.entities.group.planned', planned.toInt()),
-              style: theme.textTheme.bodyLarge,
-            ),
+            counted('planned', planned.toInt()),
             ProseText(strings('legal.entities.plannedBody'), style: theme.textTheme.bodySmall),
           ],
           if (systems > 1)

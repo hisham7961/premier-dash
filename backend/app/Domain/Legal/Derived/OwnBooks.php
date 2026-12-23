@@ -59,6 +59,9 @@ final class OwnBooks
     /** What an expense was for: a cost of what was sold, or of running the company. */
     public const COSTS = 'costs';
 
+    /** Which kind of asset, debt, income or expense an account is, beyond that it is one. */
+    public const KINDS = 'kinds';
+
     /** Whether anything counts: an entry, or somebody's word that a month had none. */
     public static function areKept(LegalEntity $entity): bool
     {
@@ -330,7 +333,7 @@ final class OwnBooks
     /**
      * The answer to a question no entry can answer.
      *
-     * @param  string  $what  one of the six above
+     * @param  string  $what  one of the seven above
      */
     public static function doNotSay(string $what): Metric
     {

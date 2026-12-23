@@ -447,6 +447,7 @@ return [
         'legal.filing.approve' => 'Approve a filing',
         'legal.filing_form.adopt' => 'Take a description of an authority’s form into use',
         'legal.taxonomy.adopt' => 'Take a reporting taxonomy into use',
+        'legal.filing_layout.adopt' => 'Take an authority’s own layout for a file into use',
         'legal.planning_scenario.approve' => 'Approve a planning scenario as a basis for planning',
         'legal.product_claim.decide' => 'Decide what a market makes of a marketing claim',
         'legal.product_recall_text.approve' => 'Approve words drafted about a recall for a person to use',
@@ -701,6 +702,9 @@ return [
         'listed' => 'Each company\'s own amount is listed.',
         'apart' => 'Read each company\'s books by themselves, and have an accountant say what they come to together.',
     ],
+
+    // Stands in the preview of an authority's own layout, where a file says what it is.
+    'layout_preview' => 'Every value is invented, to show what the file looks like. It is nobody’s filing.',
 
     'advisor_pack_period' => 'One pack covers at most three years.',
     'executive_review_period' => 'One review looks back over at most two years.',

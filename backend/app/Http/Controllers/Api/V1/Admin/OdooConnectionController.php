@@ -867,6 +867,8 @@ final class OdooConnectionController extends Controller
                 'capabilities' => $demo ? null : $ladder->toArray(),
                 'capabilities_verified' => $demo ? null : $ladder->verified(),
                 'capabilities_failed_at' => $demo ? null : $ladder->failedAt(),
+                // A page that keeps this open says when it was shown, and not that it is so now.
+                'capabilities_checked_at' => $demo ? null : CarbonImmutable::now()->toIso8601String(),
                 'failure' => $ladder->category() === null ? null : SyncFailure::describe($ladder->category()),
             ],
         ]);
@@ -925,6 +927,7 @@ final class OdooConnectionController extends Controller
                 'capabilities' => $ladder?->toArray(),
                 'capabilities_verified' => false,
                 'capabilities_failed_at' => $ladder?->failedAt(),
+                'capabilities_checked_at' => $ladder === null ? null : CarbonImmutable::now()->toIso8601String(),
             ],
         ], 502);
     }
@@ -983,6 +986,8 @@ final class OdooConnectionController extends Controller
         $answeredAt = in_array(CapabilityLadder::storedFailedAt($connection), [CapabilityLadder::REACHABLE, CapabilityLadder::AUTHENTICATION], true)
             ? $connection->verified_at
             : $connection->capabilities_checked_at ?? $connection->verified_at;
+        // When anything of this one account was last read, and no answer to how old a figure is: that is `Freshness`.
+        $readAt = $connection->checkpoints()->max('last_success_at');
 
         $latest = SyncJob::query()
             ->where('odoo_connection_id', $connection->id)
@@ -1095,9 +1100,7 @@ final class OdooConnectionController extends Controller
                 'capabilities_verified' => $connection->capability_ladder === null ? null : CapabilityLadder::storedIsVerified($connection),
                 'capabilities_checked_at' => $connection->capabilities_checked_at?->toIso8601String(),
                 'last_successful_connection_at' => $answeredAt?->toIso8601String(),
-                'last_successful_sync_at' => SyncCheckpoint::query()
-                    ->where('odoo_connection_id', $connection->id)
-                    ->max('last_success_at'),
+                'last_successful_sync_at' => $readAt === null ? null : CarbonImmutable::parse($readAt)->toIso8601String(),
                 'setup' => OdooSetupGuide::for($connection),
             ],
             'meta' => [
@@ -1105,10 +1108,7 @@ final class OdooConnectionController extends Controller
                 // "it worked until Tuesday" are the two answers an owner is choosing between, and a
                 // null date is not an answer to either.
                 'has_ever_connected' => $answeredAt !== null,
-                'has_ever_synchronised' => SyncCheckpoint::query()
-                    ->where('odoo_connection_id', $connection->id)
-                    ->whereNotNull('last_success_at')
-                    ->exists(),
+                'has_ever_synchronised' => $readAt !== null,
             ],
         ]);
     }

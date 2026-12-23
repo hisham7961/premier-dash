@@ -148,7 +148,7 @@ export function wholeDuty({ meta = {}, status = {}, ...over } = {}) {
 /** A piece of evidence as the duty's own page shows it. */
 export const evidence = (over = {}) => ({
     ...proof(), reference: 'EXAMPLE-RECEIPT-1', description: null, recorded_at: '2026-07-22T08:00:00.000000Z', recorded_by: 'Example owner',
-    review_note: null, version: 1, replaces_id: null, legal_document_id: null, is_independent: true, legal_hold: false, legal_hold_reason: null, legal_hold_by: null,
+    review_note: null, version: 1, replaces_id: null, legal_document_id: null, document: null, transaction: null, reference_is_a_number: false, is_independent: true, legal_hold: false, legal_hold_reason: null, legal_hold_by: null,
     ...over,
 });
 

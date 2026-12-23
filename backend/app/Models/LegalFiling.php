@@ -123,6 +123,12 @@ class LegalFiling extends Model
         return $this->belongsTo(Company::class);
     }
 
+    /** Whose books it is filled in from: a company's on Odoo, or the entity's own where it has none there. */
+    public function whose(): Company|LegalEntity
+    {
+        return $this->company ?? $this->legalEntity;
+    }
+
     /** @return BelongsTo<Jurisdiction, $this> */
     public function jurisdiction(): BelongsTo
     {

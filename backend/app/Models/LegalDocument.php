@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Models\Concerns\LegalEntityScoped;
@@ -286,6 +287,16 @@ class LegalDocument extends Model
         return DocumentCategory::namesAParty((string) $this->classification)
             || (string) $this->classification === DocumentCategory::UNCLASSIFIED
             || $this->classifiedByMachine();
+    }
+
+    /** Whether it is about a tax: a certificate of one, or the paper of a letter that assesses one. */
+    public function isAboutTax(): bool
+    {
+        return (string) $this->classification === DocumentCategory::TAX_CERTIFICATE
+            || once(fn (): bool => LegalCorrespondence::query()
+                ->where('legal_document_id', $this->id)
+                ->where('classification', CorrespondenceVocabulary::TAX_ASSESSMENT)
+                ->exists());
     }
 
     /** A classifier chose the kind and no person has confirmed it. */

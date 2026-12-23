@@ -178,10 +178,13 @@ class WorkingBody extends StatelessWidget {
   /// How a line was reached, or why it has no figure, and then what it was read from. A heading has
   /// neither.
   String? _note(Strings strings, Json line, String how, String detail) {
-    final read = counted(mapOf(mapOf(line['working'])['records'])['count']).count ?? 0;
+    final records = mapOf(mapOf(line['working'])['records']);
+    final read = counted(records['count']).count ?? 0;
+    final unknown = counted(records['kind_not_said']).count ?? 0;
     final said = [
       ?(line[how] ?? mapOf(line['amount'])[detail]) as String?,
       if (read > 0) strings.plural('legal.taxWork.working.records', read),
+      if (unknown > 0) strings.plural('legal.tax.linesOfNoKind', unknown),
     ];
 
     return said.isEmpty ? null : said.join(' ');

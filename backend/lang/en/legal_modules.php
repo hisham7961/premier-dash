@@ -179,6 +179,11 @@ return [
             'who' => 'Whoever administers the assistant, with a provider’s key and a spending limit.',
             'until_then' => 'Documents and changed texts are read by a person. Nothing is put into plain words.',
         ],
+        'web_search' => [
+            'name' => 'A model that searches the web',
+            'who' => 'Whoever administers the assistant, with a provider that searches the web for its model and what each search costs.',
+            'until_then' => 'Nobody looks for where a law is published. Sources and authorities are the ones somebody adds by hand.',
+        ],
         'odoo_account' => [
             'name' => 'An Odoo account that has been read once in full',
             'who' => 'Whoever administers Odoo, with a key that only reads.',

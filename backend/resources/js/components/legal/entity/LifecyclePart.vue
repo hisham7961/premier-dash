@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import CaseSection from './CaseSection.vue';
+import ChangesSection from './ChangesSection.vue';
 import PageSection from '../../PageSection.vue';
 import RecordRows from './RecordRows.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -16,11 +17,13 @@ import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useDecisionActs } from '../../../composables/useDecisionActs.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useLifecycleActs } from '../../../composables/useLifecycleActs.js';
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 const { company, may } = useEntityRecord();
 const { dialog, open, promote, succeed, withdrawSuccession } = useLifecycleActs();
 const { draft } = useDecisionActs();
@@ -80,6 +83,9 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
   <StandingSection v-if="company.kind !== 'planned'" />
 
   <TimelineSection />
+
+  <!-- An engagement opens what happened to a company, and not who wrote what in its record here. -->
+  <ChangesSection v-if="!auth.isFromOutside" />
 
   <ResourceState v-if="company.kind !== 'planned'" :resource="successions" :rows="1">
     <RecordRows :title="t('legal.succession.title')" :subtitle="t('legal.succession.body')" :rows="passed(true)" :earlier="passed(false)" :empty="t('legal.succession.none')">

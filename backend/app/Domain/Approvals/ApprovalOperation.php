@@ -388,7 +388,8 @@ final class ApprovalOperation
     public const FILING_APPROVE = 'legal.filing.approve';
 
     /**
-     * Take a description of an authority's form, or of its taxonomy, as the one filings are made on.
+     * Take a description of an authority's form, of its taxonomy or of its own layout for a file, as the
+     * one filings are made on.
      *
      * A field described wrongly puts the right figure in the wrong box on every filing made from it,
      * so it costs what taking a source's text as authoritative costs.
@@ -396,6 +397,8 @@ final class ApprovalOperation
     public const FILING_FORM_ADOPT = 'legal.filing_form.adopt';
 
     public const TAXONOMY_ADOPT = 'legal.taxonomy.adopt';
+
+    public const FILING_LAYOUT_ADOPT = 'legal.filing_layout.adopt';
 
     /**
      * Let somebody from outside the business into one legal entity's records, for a purpose and a
@@ -805,7 +808,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
             self::FILING_APPROVE => [
                 'permission' => Permissions::TAX_APPROVE_RETURNS,
@@ -813,9 +815,8 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
-            // Returns are made from both, so nobody takes into use what they wrote or asked for.
+            // Returns are made from all three, so nobody takes into use what they wrote or asked for.
             self::FILING_FORM_ADOPT => [
                 'permission' => Permissions::LEGAL_APPROVE_RULES,
                 'second_person' => true,
@@ -824,6 +825,13 @@ final class ApprovalOperation
                 'qualified_reviewer' => true,
             ],
             self::TAXONOMY_ADOPT => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::FILING_LAYOUT_ADOPT => [
                 'permission' => Permissions::LEGAL_APPROVE_RULES,
                 'second_person' => true,
                 'single_use' => false,

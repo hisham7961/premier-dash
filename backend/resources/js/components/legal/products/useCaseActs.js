@@ -1,18 +1,20 @@
 /*
- * Recording that a product hurt somebody, and opening a case to take it back.
+ * Recording that a product hurt somebody, opening a case to take it back, and giving somebody work
+ * about either.
  *
- * Both can start from a product or from a report, which then says what it is about, and both end on
- * the record that was made.
+ * The first two can start from a product or from a report, which then says what it is about, and both
+ * end on the record that was made.
  */
 import { useRouter } from 'vue-router';
-import { productFiles as api } from '../../../api/endpoints.js';
+import { legalWork, productFiles as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
+import { calledApart } from '../../../lib/bilingual.js';
 import { heldBy } from '../../../lib/holders.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const SOURCES = ['consumer', 'healthcare_professional', 'distributor', 'authority', 'other'];
-const SEVERITIES = ['not_known', 'not_serious', 'serious', 'life_threatening', 'fatal'];
+export const SOURCES = ['consumer', 'healthcare_professional', 'distributor', 'authority', 'other'];
+export const SEVERITIES = ['not_known', 'not_serious', 'serious', 'life_threatening', 'fatal'];
 const KINDS = ['recall', 'field_corrective_action'];
 
 export function useCaseActs(dialog) {
@@ -77,5 +79,25 @@ export function useCaseActs(dialog) {
         };
     }, 'recall');
 
-    return { recordReport, openRecall };
+    /**
+     * Something to do about one record, given to one of the people who can open it.
+     *
+     * @param {{ kind: string, record: object, send: (body: object) => Promise, held?: object }} work `held` is what is proposed.
+     */
+    const giveWork = ({ kind, record, send, held = {} }) => dialog.ask(async () => ({
+        title: t('legal.products.recalls.addTask'),
+        fields: [
+            { key: 'title', type: 'text', label: t('legal.products.recalls.task'), required: true, wide: true },
+            { key: 'detail', type: 'long', label: t('legal.products.recalls.detail') },
+            {
+                key: 'responsible_user_id', type: 'choice', label: t('legal.products.recalls.responsible'), hint: t('legal.products.recalls.responsibleHint'), required: true,
+                options: (await legalWork.holders({ kind, entity: record.legal_entity_id, company: record.company_id })).data.map((person) => ({ value: person.id, label: calledApart(person) })),
+            },
+            { key: 'target_on', type: 'date', label: t('legal.products.recalls.dueOn') },
+        ],
+        held,
+        send,
+    }), 'task');
+
+    return { recordReport, openRecall, giveWork };
 }

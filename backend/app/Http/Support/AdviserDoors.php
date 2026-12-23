@@ -84,6 +84,7 @@ final class AdviserDoors
             'legal.filings.documents.download',
             'legal.entities.filing-draft', 'legal.entities.filing-options',
             'legal.filing-forms.index', 'legal.filing-forms.show', 'legal.filing-forms.vocabulary',
+            'legal.filing-layouts.index', 'legal.filing-layouts.show', 'legal.filing-layouts.preview',
             'legal.taxonomies.index', 'legal.taxonomies.show', 'legal.taxonomies.concepts',
         ],
         'tax' => [

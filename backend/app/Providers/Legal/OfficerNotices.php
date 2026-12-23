@@ -34,7 +34,8 @@ final class OfficerNotices
             ->where('legal_entity_id', '=', $entity->id)
             ->whereIn('state', LegalOfficerRun::ENDED)
             ->where('finished_at', '>=', $since)
-            ->withCount(['items as made_count' => static fn ($query) => $query->where('part', '=', LegalOfficerItem::MADE)])
+            // A reading of texts or a search it only began has left nobody anything yet.
+            ->withCount(['items as made_count' => static fn ($query) => $query->where('part', '=', LegalOfficerItem::MADE)->whereNotIn('kind', ['rule_drafts', 'source_search'])])
             ->orderBy('id')
             ->get();
 

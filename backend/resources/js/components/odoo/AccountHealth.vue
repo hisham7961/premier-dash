@@ -1,0 +1,56 @@
+<script setup>
+/*
+ * What one Odoo account last met with: the reason in words, what to do about it, and until when it is
+ * left alone after failures.
+ *
+ * The chip beside the account says only how it is doing. Every reading writes this, so it is about the
+ * account as it is now and not as it was when somebody last tested it.
+ */
+import { computed } from 'vue';
+import { formatDateTime, formatFacts } from '../../lib/format.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    /** The `health` of an account, as the server sends it. */
+    health: { type: Object, default: null },
+    /** What was answered is evidence for whoever administers the account, and for nobody else. */
+    evidence: { type: Boolean, default: false },
+});
+
+const { t, tn, locale } = useI18n();
+
+const said = (pair) => (locale.value === 'ar' ? pair?.ar : pair?.en) ?? '';
+const reason = computed(() => props.health?.reason ?? null);
+const failures = computed(() => props.health?.consecutive_failures ?? 0);
+const paused = computed(() => (props.health?.circuit_state ?? 'closed') !== 'closed');
+
+const facts = computed(() => formatFacts([
+    props.health?.checked_at ? t('admin.odoo.healthSaid.lastAsked', { when: formatDateTime(props.health.checked_at, locale.value) }) : null,
+    failures.value > 0 ? tn('admin.odoo.healthSaid.inARow', failures.value) : null,
+], locale.value));
+</script>
+
+<template>
+    <div v-if="reason || paused || facts" class="health">
+        <template v-if="reason">
+            <p class="health__what">{{ said(reason.title) }}</p>
+            <p>{{ said(reason.fix) }}</p>
+        </template>
+        <p v-if="paused">
+            {{ health.retry_at
+                ? t('admin.odoo.healthSaid.pausedUntil', { when: formatDateTime(health.retry_at, locale) })
+                : t('admin.odoo.healthSaid.pausedTrying') }}
+        </p>
+        <p v-if="facts" class="health__facts">{{ facts }}</p>
+        <p v-if="evidence && health.last_error" class="health__facts">
+            {{ t('admin.sync.diagnosis.message') }}: <bdi>{{ health.last_error }}</bdi>
+        </p>
+    </div>
+</template>
+
+<style scoped>
+.health { display: grid; gap: 4px; max-inline-size: 72ch; }
+.health p { margin: 0; font-size: 0.875rem; }
+.health .health__what { font-weight: 600; }
+.health .health__facts { color: var(--text-muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+</style>

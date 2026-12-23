@@ -166,6 +166,18 @@ export function formatNumber(value, { locale = 'en', decimals = 0 } = {}) {
 }
 
 /**
+ * How many decimals a quantity is written with: those that carry a digit, and never more than three.
+ *
+ * The server names the decimals of an amount and not those of a quantity, which Odoo keeps at six
+ * places. Written with none, two and a half kilograms read as two and half a kilogram as nothing.
+ */
+export function quantityDecimals(value) {
+    const [, fraction = ''] = String(value ?? '').split('.');
+
+    return Math.min(fraction.replace(/0+$/, '').length, 3);
+}
+
+/**
  * Add decimal strings exactly, in minor units.
  *
  * Money arrives from the API as a decimal string precisely so that nothing on the way to the

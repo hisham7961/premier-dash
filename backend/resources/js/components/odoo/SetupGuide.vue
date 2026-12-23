@@ -70,6 +70,7 @@ const act = computed(() => {
             :title="locale === 'ar' ? failure.title.ar : failure.title.en"
             :body="locale === 'ar' ? failure.fix.ar : failure.fix.en"
         />
+        <AlertBanner v-if="guide.meta?.carried_over" tone="info" icon="i" :body="guide.meta.carried_over" />
         <AlertBanner v-if="check.says" :tone="reading ? 'info' : 'warning'" :icon="reading ? 'i' : '!'" :body="check.says" />
 
         <div v-if="next" class="next">

@@ -163,9 +163,9 @@ async function refuse(error, path) {
 }
 
 /*
- * A policy that advises lets the operation through and says so beside the answer, which may be a
- * file with no room in it for a sentence. The shell registers what shows it, so that no page has to
- * remember to. An operation that was stopped needs nothing here: it is an error with a message.
+ * Advice lets the operation through and is said beside the answer, which may be a file with no room
+ * in it for a sentence. The shell registers what shows it, so that no page has to remember to. An
+ * operation that was stopped needs nothing here: it is an error with a message.
  */
 let onAdvised = () => {};
 
@@ -175,7 +175,14 @@ export function setAdviceHandler(handler) {
 
 function passOnAdvice(response) {
     const said = response.headers?.get('X-Guardrail-Message');
-    if (said) onAdvised(decodeURIComponent(said));
+    if (!said) return;
+
+    try {
+        onAdvised(decodeURIComponent(said));
+    } catch (error) {
+        // Cut short on the way. What it was said about has gone ahead, and is not to look as if it had failed.
+        if (!(error instanceof URIError)) throw error;
+    }
 }
 
 export function getToken() {

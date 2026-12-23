@@ -21,6 +21,7 @@ import PageSection from '../../components/PageSection.vue';
 import PublishedRates from '../../components/legal/law/PublishedRates.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RulesOfPlace from '../../components/legal/law/RulesOfPlace.vue';
+import SourcesLookedFor from '../../components/legal/law/SourcesLookedFor.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import SubjectTable from '../../components/legal/law/SubjectTable.vue';
@@ -190,10 +191,11 @@ function done(answer) {
       </ResourceState>
 
       <RulesOfPlace :place-id="id" :on="view.as_of ?? null" :above="above" />
-      <!-- Neither is among what an engagement opens. -->
+      <!-- None of them is among what an engagement opens. -->
       <template v-if="!auth.isFromOutside">
         <FormsOfPlace :place-id="id" :on="view.as_of ?? null" />
         <DraftsFromTexts v-if="place" :place="place" :may-keep="mayKeep" @changed="law.load()" />
+        <SourcesLookedFor v-if="place" :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
       </template>
 
       <ResourceState :resource="record" :rows="4">

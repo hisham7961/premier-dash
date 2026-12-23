@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\DB;
  *
  * A part of a record is of the same books as the record. The keys that say so carry the company and
  * are not asked where it is empty, so each gets a second one that carries the entity.
+ *
+ * Going back leaves all of this where a record of an entity's own books is there, so every statement here
+ * can also run over what stayed.
  */
 return new class extends Migration
 {
@@ -31,21 +34,26 @@ return new class extends Migration
     {
         DB::unprepared(<<<'SQL'
             alter table legal_closing_periods
+                drop constraint if exists legal_closing_periods_of_one_book,
+                drop constraint if exists legal_closing_periods_id_entity_unique cascade;
+
+            alter table legal_closing_periods
                 alter column company_id drop not null,
-                add column legal_entity_id bigint references legal_entities (id) on delete restrict,
+                add column if not exists legal_entity_id bigint references legal_entities (id) on delete restrict,
                 add constraint legal_closing_periods_of_one_book check (num_nonnulls(company_id, legal_entity_id) = 1),
                 add constraint legal_closing_periods_id_entity_unique unique (id, legal_entity_id);
 
-            create unique index legal_closing_periods_own_span on legal_closing_periods (legal_entity_id, scope, period_start) where company_id is null;
-            create index legal_closing_periods_own_status on legal_closing_periods (legal_entity_id, status) where company_id is null;
+            create unique index if not exists legal_closing_periods_own_span on legal_closing_periods (legal_entity_id, scope, period_start) where company_id is null;
+            create index if not exists legal_closing_periods_own_status on legal_closing_periods (legal_entity_id, status) where company_id is null;
 
             alter table calculation_artifacts
+                drop constraint if exists calculation_artifacts_of_one_book,
                 alter column company_id drop not null,
-                add column legal_entity_id bigint references legal_entities (id) on delete cascade,
+                add column if not exists legal_entity_id bigint references legal_entities (id) on delete cascade,
                 add constraint calculation_artifacts_of_one_book check (num_nonnulls(company_id, legal_entity_id) = 1);
 
-            create unique index calculation_artifacts_own_one_per_answer on calculation_artifacts (legal_entity_id, artifact_key, payload_digest) where company_id is null;
-            create index calculation_artifacts_own_subject on calculation_artifacts (legal_entity_id, subject, id) where company_id is null;
+            create unique index if not exists calculation_artifacts_own_one_per_answer on calculation_artifacts (legal_entity_id, artifact_key, payload_digest) where company_id is null;
+            create index if not exists calculation_artifacts_own_subject on calculation_artifacts (legal_entity_id, subject, id) where company_id is null;
             SQL);
 
         foreach (self::PARTS_OF_A_CLOSE as $part) {
@@ -53,13 +61,15 @@ return new class extends Migration
 
             DB::unprepared(<<<SQL
                 alter table {$table}
+                    drop constraint if exists {$table}_of_one_book,
+                    drop constraint if exists {$table}_own_period_foreign,
                     alter column company_id drop not null,
-                    add column legal_entity_id bigint,
+                    add column if not exists legal_entity_id bigint,
                     add constraint {$table}_of_one_book check (num_nonnulls(company_id, legal_entity_id) = 1),
                     add constraint {$table}_own_period_foreign foreign key (closing_period_id, legal_entity_id)
                         references legal_closing_periods (id, legal_entity_id) on delete cascade;
 
-                create index {$table}_own_period on {$table} (legal_entity_id, closing_period_id) where company_id is null;
+                create index if not exists {$table}_own_period on {$table} (legal_entity_id, closing_period_id) where company_id is null;
                 SQL);
         }
 
@@ -69,6 +79,7 @@ return new class extends Migration
 
         DB::unprepared(<<<'SQL'
             alter table legal_filings
+                drop constraint if exists legal_filings_id_entity_unique cascade,
                 add constraint legal_filings_id_entity_unique unique (id, legal_entity_id),
                 drop constraint legal_filings_one_row_per_version,
                 add constraint legal_filings_one_row_per_version unique nulls not distinct (legal_obligation_id, company_id, period_from, period_to, version);
@@ -78,20 +89,22 @@ return new class extends Migration
             alter table legal_filing_submissions add constraint legal_filing_submissions_own_filing_foreign
                 foreign key (legal_filing_id, legal_entity_id) references legal_filings (id, legal_entity_id) on delete cascade;
 
-            alter table legal_tax_refund_claims add constraint legal_tax_refund_claims_id_entity_unique unique (id, legal_entity_id);
+            alter table legal_tax_refund_claims
+                drop constraint if exists legal_tax_refund_claims_id_entity_unique cascade,
+                add constraint legal_tax_refund_claims_id_entity_unique unique (id, legal_entity_id);
             alter table legal_tax_refund_steps add constraint legal_tax_refund_steps_own_claim_foreign
                 foreign key (claim_id, legal_entity_id) references legal_tax_refund_claims (id, legal_entity_id) on delete cascade;
 
-            create unique index legal_tax_payments_once_in_own_books on legal_tax_payments
+            create unique index if not exists legal_tax_payments_once_in_own_books on legal_tax_payments
                 (legal_entity_id, jurisdiction_id, tax_domain, period_from, period_to, lower(btrim(reference)), paid_on, amount, currency_code)
                 where withdrawn_at is null and company_id is null;
-            create unique index legal_tax_liability_events_once_in_own_books on legal_tax_liability_events
+            create unique index if not exists legal_tax_liability_events_once_in_own_books on legal_tax_liability_events
                 (legal_entity_id, jurisdiction_id, tax_domain, period_from, period_to, kind, happened_on, amount, currency_code,
                  coalesce(document_id, 0::bigint), coalesce(correspondence_id, 0::bigint), lower(btrim(coalesce(reference, ''))))
                 where state in ('waiting', 'stands') and company_id is null;
 
             -- The entity key above lets a part name no company under a record that names one.
-            create function premier_a_part_is_of_the_same_books() returns trigger language plpgsql as $$
+            create or replace function premier_a_part_is_of_the_same_books() returns trigger language plpgsql as $$
                 declare
                     company bigint;
                 begin
@@ -106,11 +119,11 @@ return new class extends Migration
                 end;
             $$;
 
-            create trigger legal_filing_artifacts_same_books before insert or update of company_id on legal_filing_artifacts
+            create or replace trigger legal_filing_artifacts_same_books before insert or update of company_id on legal_filing_artifacts
                 for each row when (new.company_id is null) execute function premier_a_part_is_of_the_same_books('legal_filings', 'legal_filing_id');
-            create trigger legal_filing_submissions_same_books before insert or update of company_id on legal_filing_submissions
+            create or replace trigger legal_filing_submissions_same_books before insert or update of company_id on legal_filing_submissions
                 for each row when (new.company_id is null) execute function premier_a_part_is_of_the_same_books('legal_filings', 'legal_filing_id');
-            create trigger legal_tax_refund_steps_same_books before insert or update of company_id on legal_tax_refund_steps
+            create or replace trigger legal_tax_refund_steps_same_books before insert or update of company_id on legal_tax_refund_steps
                 for each row when (new.company_id is null) execute function premier_a_part_is_of_the_same_books('legal_tax_refund_claims', 'claim_id');
             SQL);
 
@@ -119,10 +132,12 @@ return new class extends Migration
 
     public function down(): void
     {
-        // A record of an entity's own books has nowhere to go back to, and going back is not worth losing one.
+        // A record of an entity's own books has no company to go back to, and going back is not worth losing
+        // one. Refusing would leave the schema half way back, so where there is one all of this stays. It goes
+        // with the tables where those are taken back as well.
         foreach ([...self::OF_AN_ENTITY, 'legal_closing_periods', 'calculation_artifacts', ...array_map(static fn (string $part): string => 'legal_closing_'.$part, self::PARTS_OF_A_CLOSE)] as $table) {
             if (DB::table($table)->whereNull('company_id')->exists()) {
-                throw new RuntimeException($table.' holds records of the own books of a company that is not on Odoo. Take them out before going back.');
+                return;
             }
         }
 

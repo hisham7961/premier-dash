@@ -138,6 +138,35 @@ final class TaxMissingDataTest extends TestCase
         self::assertFalse($answer['figures']['estimate_difference']['state'] === 'ok');
     }
 
+    /**
+     * What Odoo posts as the cost of a sale is two more lines of the same goods that cancel each other
+     * out: the tax is right with them, and three lines are not three sales.
+     */
+    #[Test]
+    public function lines_that_may_be_the_cost_of_a_sale_are_counted_as_that_and_the_tax_stands(): void
+    {
+        $this->everythingIsOnRecord();
+        self::assertSame([1, 0], [$this->answer()['classification']['shapes'][0]['lines'], $this->answer()['classification']['shapes'][0]['kind_not_said']]);
+
+        foreach ([1, -1] as $half) {
+            DB::table('invoice_items')->insert([
+                ...array_diff_key((array) DB::table('invoice_items')->orderBy('id')->first(), ['id' => true]),
+                'odoo_id' => $this->anOdooId(), 'price_subtotal' => 600 * $half, 'price_total' => 600 * $half, 'display_type' => null,
+            ]);
+        }
+
+        $answer = $this->answer();
+        $shape = $answer['classification']['shapes'][0];
+        $item = $this->only($answer, Missing::LINE_KINDS);
+
+        self::assertSame([3, 2, '1000.000'], [$shape['lines'], $shape['kind_not_said'], $shape['base']['value']]);
+        self::assertSame(['kind' => 'sale_lines', 'count' => 3, 'kind_not_said' => 2], $shape['working']['records']);
+        self::assertSame([Unavailable::LINES_NOT_CLASSIFIED, 2], [$item['reason'], $item['count']]);
+        self::assertStringContainsString('2 of these 3 lines', $item['detail']);
+        self::assertStringContainsString('2 من هذه البنود الـ3', $item['detail_ar']);
+        self::assertSame('50.000', $answer['figures']['tax_estimated']['value']);
+    }
+
     #[Test]
     public function with_no_approved_rule_the_answer_is_not_nought_and_the_list_says_why(): void
     {
