@@ -44,17 +44,48 @@ final readonly class ContractBeginnings
             ->limit(self::MOST)
             ->get()
             ->filter(static fn (LegalContractText $one): bool => ContractStanding::inUse($one) !== null)
+            ->map(static fn (LegalContractText $one): LegalContractText => $one->setRelation('legalEntity', $entity))
             ->values();
     }
 
     /**
-     * Contracts of the register nobody has filed a paper for, newest first, each with its open draft.
+     * Those written for this kind of contract, and the ones for any kind where it has none of its own.
+     *
+     * @param  Collection<int, LegalContractText>  $templates
+     * @return Collection<int, LegalContractText>
+     */
+    public static function fitting(Collection $templates, mixed $type): Collection
+    {
+        $its = $templates->where('contract_type', $type);
+
+        return $its->isEmpty() ? $templates->where('contract_type', 'other') : $its;
+    }
+
+    /**
+     * Contracts of the register nobody has filed a paper for, newest first.
      *
      * @return Collection<int, ComplianceRecord>
      */
     public function contracts(LegalEntity $entity): Collection
     {
         return $this->withoutAPaper($entity)->orderByDesc('id')->limit(self::MOST)->get();
+    }
+
+    /**
+     * The open draft of each of these contracts, where somebody has begun one.
+     *
+     * @param  Collection<int, ComplianceRecord>  $contracts
+     * @return array<int, int> the contract's number to the draft's
+     */
+    public function draftsOf(Collection $contracts): array
+    {
+        return $contracts->isEmpty() ? [] : LegalContractText::query()->drafts()->open()
+            ->whereIn('legal_entity_id', $contracts->pluck('legal_entity_id')->unique()->values()->all())
+            ->whereIn('compliance_record_id', $contracts->pluck('id')->all())
+            ->orderBy('id')
+            ->pluck('id', 'compliance_record_id')
+            ->map(intval(...))
+            ->all();
     }
 
     /**

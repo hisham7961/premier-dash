@@ -9,10 +9,8 @@ use App\Domain\Legal\Documents\Contracts\ContractBeginnings;
 use App\Domain\Legal\Documents\Contracts\ContractTexts;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\OfficerTurn;
-use App\Models\ComplianceRecord;
 use App\Models\LegalContractText;
 use App\Models\LegalOfficerItem;
-use Illuminate\Support\Collection;
 
 /**
  * A first draft of each contract on the register that nobody has begun to write.
@@ -64,7 +62,7 @@ final readonly class Contracts implements OfficerStep
         $templates = $this->beginnings->templates($turn->entity);
 
         foreach ($contracts as $contract) {
-            $fitting = self::fitting($templates, $contract);
+            $fitting = ContractBeginnings::fitting($templates, $contract->fieldValue('contract_type'));
 
             if ($fitting->count() !== 1) {
                 $turn->couldNot($fitting->isEmpty() ? 'no_template_for_it' : 'more_than_one_template_for_it');
@@ -88,18 +86,5 @@ final readonly class Contracts implements OfficerStep
                 $turn->couldNot('its_paper_was_not_printed');
             }
         }
-    }
-
-    /**
-     * Those for this kind of contract, and the ones for any kind where it has none of its own.
-     *
-     * @param  Collection<int, LegalContractText>  $templates
-     * @return Collection<int, LegalContractText>
-     */
-    private static function fitting(Collection $templates, ComplianceRecord $contract): Collection
-    {
-        $its = $templates->where('contract_type', $contract->fieldValue('contract_type'));
-
-        return $its->isEmpty() ? $templates->where('contract_type', 'other') : $its;
     }
 }

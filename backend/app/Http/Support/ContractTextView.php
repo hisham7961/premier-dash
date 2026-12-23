@@ -184,9 +184,7 @@ final readonly class ContractTextView
         }
 
         $contracts = $this->beginnings->contracts($entity);
-        $begun = LegalContractText::query()->drafts()->open()
-            ->where('legal_entity_id', $entity->id)->whereIn('compliance_record_id', $contracts->modelKeys())
-            ->pluck('id', 'compliance_record_id');
+        $begun = $this->beginnings->draftsOf($contracts);
 
         return [
             'templates' => $this->beginnings->templates($entity)->map(static fn (LegalContractText $one): array => [
@@ -200,7 +198,7 @@ final readonly class ContractTextView
             'contracts' => $contracts->map(static fn (ComplianceRecord $one): array => [
                 ...(array) self::entry($one),
                 'contract_type' => $one->fieldValue('contract_type'),
-                'draft_id' => $begun->has($one->id) ? (int) $begun[$one->id] : null,
+                'draft_id' => $begun[(int) $one->id] ?? null,
             ])->all(),
             // A template names nobody. A draft does, and is begun by whoever may read whom it is with.
             'no_draft_because' => MissingPermission::field($reader->firstMissing([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]), $reader),

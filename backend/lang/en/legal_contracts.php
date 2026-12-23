@@ -113,9 +113,15 @@ return [
     ],
 
     'offer' => [
+        'label' => 'Draft of a contract',
+        'by_number' => ':kind, number :number in the register of contracts',
         'from' => 'From the template ":title", version :version',
-        'about' => 'A draft for ":contract"',
-        'holds_open' => 'What is not on record stays open in the text, under its name.',
+        'not_in_the_register' => 'For a contract that is not in the register yet',
+        'filled' => 'Filled from what is on record: :places',
+        'open' => 'Stays open until somebody fills it in: :places',
+        'and_more' => ':places and :count more',
+        'grounding' => 'A draft is the words this business approved, with what is on record in them. Whether they fit this contract is for a person to say.',
+        'basis' => 'The templates this business approved, and the contract as the register has it.',
         'holds_review' => 'It is read and approved here before anybody takes it outside. Nothing is sent and nothing is signed.',
         'why_not' => [
             'no_template' => 'There is no approved template for this kind of contract yet. Write one on the page of contract drafts and have it approved.',
