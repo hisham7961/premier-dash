@@ -16,6 +16,7 @@ import DocumentHistory from '../../components/legal/documents/DocumentHistory.vu
 import DocumentKeeping from '../../components/legal/documents/DocumentKeeping.vue';
 import DocumentLinks from '../../components/legal/documents/DocumentLinks.vue';
 import DocumentStanding from '../../components/legal/documents/DocumentStanding.vue';
+import DocumentUses from '../../components/legal/documents/DocumentUses.vue';
 import DocumentValues from '../../components/legal/documents/DocumentValues.vue';
 import DocumentVersions from '../../components/legal/documents/DocumentVersions.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -135,6 +136,7 @@ function replaced(document) {
         <div class="column">
           <DocumentDetails :document="paper" @changed="changed" />
           <DocumentLinks :document="paper" @changed="changed" />
+          <DocumentUses :document="paper" />
           <DocumentVersions :document="paper" />
           <DocumentCopies :document="paper" />
           <DocumentKeeping :document="paper" @changed="changed" />

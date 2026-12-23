@@ -4498,6 +4498,12 @@ export default {
                 withheld: 'Name withheld',
                 chooseKind: 'Choose a kind',
             },
+            restsOn: {
+                title: 'What rests on it',
+                waiting: 'Waits to be accepted',
+                otherVersion: 'It rests on version {n}, not on this one.',
+                withheld: { one: 'One thing in an area your account does not open', other: '{n} things in areas your account does not open' },
+            },
             linkKind: {
                 obligation: 'Obligation',
                 correspondence: 'Letter',
