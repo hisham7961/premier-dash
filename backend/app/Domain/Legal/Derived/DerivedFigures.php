@@ -713,6 +713,49 @@ final class DerivedFigures
         return $told;
     }
 
+    /**
+     * Where the entity's customers were between two days, with how many sales there were into each country
+     * and state.
+     *
+     * Books in two Odoo accounts are read one after the other: a place found in either is one it sells
+     * into, and nothing is added. `rows` is null where nobody can say anything. Where the books have been
+     * read back over part of the days only, what they show is certain, and `why` says that they may hold more.
+     *
+     * @return array{rows: list<array{country: string|null, state: string|null, invoices: int, ...}>|null, why: string|null}
+     */
+    public function soldByPlace(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $refused = match (true) {
+            $companies === [] => OwnBooks::areKept($entity) ? 'an_entry_of_its_own_books_does_not_say_this' : 'no_company_is_linked_to_this_entity_with_a_verified_link',
+            $this->isForAReader && EntityBooks::whyNotReadable($companies) !== null => 'not_every_company_of_this_entity_is_open_to_the_reader',
+            EntityBooks::whyNotReadBackTo($companies, $to->toDateString()) !== null => FigureByDay::NOT_READ,
+            default => null,
+        };
+
+        if ($refused !== null) {
+            return ['rows' => null, 'why' => $refused];
+        }
+
+        $from = $this->tradesFrom($entity, $from);
+        $heldFrom = EntityBooks::readBackTo($companies);
+        $rows = [];
+
+        foreach (EntityBooks::byAccount($companies) as $some) {
+            // The sales are counted and no amount of them is kept, so any currency of these books will do.
+            $currency = EntityBooks::currencyFor($entity, [$some[0]]);
+            $sold = $currency === null ? null : $this->dealings()->places($some, $heldFrom?->max($from) ?? $from, $to, $currency);
+
+            if (! is_array($sold)) {
+                return ['rows' => null, 'why' => $sold?->reason === Unavailable::NOT_PERMITTED ? Dealings::NOT_OPEN : 'the_figure_could_not_be_computed'];
+            }
+
+            $rows = [...$rows, ...$sold];
+        }
+
+        return ['rows' => $rows, 'why' => $heldFrom?->greaterThan($from) === true ? FigureByDay::NOT_READ : null];
+    }
+
     private static function ownEntriesByDay(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to, ?string $begins, ?LimitCurrency $in): FigureByDay|string
     {
         $entries = OwnBooks::incomeByDay($entity, $from->toDateString(), $to->toDateString(), $in);

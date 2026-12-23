@@ -117,6 +117,17 @@ final class Dealings
     }
 
     /**
+     * What was sold into each country and state, by the address of the customer.
+     *
+     * @param  list<int>  $companies
+     * @return list<array{country: string|null, state: string|null, invoices: int, ...}>|Metric
+     */
+    public function places(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): array|Metric
+    {
+        return $this->sales($companies, $from, $to, $currency, byState: true);
+    }
+
+    /**
      * @param  list<int>  $companies
      * @return array<string, KnownAmount>|Metric
      */
