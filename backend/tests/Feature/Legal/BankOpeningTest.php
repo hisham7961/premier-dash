@@ -175,11 +175,11 @@ final class BankOpeningTest extends TestCase
     {
         $opening = $this->ask()->json('data');
         $blind = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], $this->company);
-        $at = fn (string $then = ''): string => $this->entityUrl($this->entity, 'bank-openings'.$then);
+        $at = $this->entityUrl($this->entity, 'bank-openings');
 
-        $this->actingAs($blind)->postJson($at(), ['bank_name' => 'Example Hill Bank', 'jurisdiction_id' => $this->place->id])->assertForbidden();
-        $this->actingAs($blind)->patchJson($at('/'.$opening['id']), ['bank_name' => 'Example Hill Bank'])->assertForbidden();
-        $this->actingAs($blind)->postJson($at('/'.$opening['id'].'/answer'), ['status' => 'refused', 'reason' => 'No'])->assertForbidden();
+        $this->actingAs($blind)->postJson($at, ['bank_name' => 'Example Hill Bank', 'jurisdiction_id' => $this->place->id])->assertForbidden();
+        $this->actingAs($blind)->patchJson($this->entityUrl($this->entity, 'bank-openings/'.$opening['id']), ['bank_name' => 'Example Hill Bank'])->assertForbidden();
+        $this->actingAs($blind)->postJson($this->entityUrl($this->entity, 'bank-openings/'.$opening['id'].'/answer'), ['status' => 'refused', 'reason' => 'No'])->assertForbidden();
 
         $this->assertSame(['requested'], LegalBankOpening::query()->withoutLegalEntityScope()->pluck('status')->all());
     }
