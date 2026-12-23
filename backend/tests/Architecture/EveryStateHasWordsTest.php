@@ -40,8 +40,6 @@ final class EveryStateHasWordsTest extends TestCase
         'legal_audit_periods.state' => 'Counted in columns with headings of their own.',
         'legal_audit_remediation_requests.state' => 'It follows its task, and the task is what is shown.',
         'legal_audit_runs.state' => 'The page says in a sentence how far it came and when it stopped.',
-        'legal_closing_exceptions.ended_because' => 'Kept for the record of the close. An exception that ended lifts nothing, and what it held is listed again.',
-        'legal_closing_versions.ended_because' => 'Kept for the record of the close. The history of the period says who opened it again and why.',
         'legal_form_definitions.status' => '`ReferencePresenter` sends its words with it.',
         'legal_obligation_evidence.review_state' => 'What it is worth is said by `EvidenceStanding`, which begins at the review.',
         'legal_source_checks.outcome' => 'Each that failed has a sentence under `monitoring.why_asked`. One that was read needs none.',
