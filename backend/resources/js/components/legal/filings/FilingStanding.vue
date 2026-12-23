@@ -81,6 +81,9 @@ const facts = computed(() => [
     { key: 'opened', label: t('legal.filing.opened'), value: t('legal.filing.openedBy', { date: day(props.one.opened_at), name: asWritten(props.one.opened_by) }), sentence: true },
 ].filter(Boolean));
 
+/** Its system answered something this platform could not take for a decision, and nobody has recorded what it says. */
+const toRead = computed(() => filed.value && Boolean(last.value?.asking?.heard));
+
 const next = computed(() => nextOf(props.one));
 </script>
 
@@ -88,6 +91,9 @@ const next = computed(() => nextOf(props.one));
   <StandingLead :label="t('legal.filing.stage')" :standing="word" :tone="STANDING_TONES[standing]" :why="why">
     <template #answer>
       <p v-for="note in notes" :key="note" class="also">{{ isolateFigures(note) }}</p>
+      <p v-if="toRead" class="also">
+        {{ t('legal.filing.why.toRead') }} <router-link :to="{ query: { ...$route.query, view: 'authority' } }">{{ t('legal.filing.why.readIt') }}</router-link>
+      </p>
       <p v-if="one.amended_by_id" class="also">
         {{ t('legal.filing.why.amended') }} <router-link :to="{ name: 'legal.filing', params: { filing: one.amended_by_id } }">{{ t('legal.filing.why.openLater') }}</router-link>
       </p>

@@ -81,11 +81,8 @@ class LegalFilingSubmission extends Model
         return match ($cameTo) {
             self::DECIDED => ['en' => 'It has decided.', 'ar' => 'بتّت الجهة فيه.'],
             self::UNDECIDED => ['en' => 'It has not decided yet.', 'ar' => 'لم تبتّ الجهة فيه بعد.'],
-            self::SILENT => ['en' => 'Its system did not answer.', 'ar' => 'لم يردّ نظام الجهة.'],
-            self::UNREAD => [
-                'en' => 'It answered, and this platform cannot take the answer for a decision.',
-                'ar' => 'ردّ نظام الجهة، ولا يمكن لهذه المنصة أن تعدّ ردّه قراراً.',
-            ],
+            self::SILENT => ['en' => 'It did not answer.', 'ar' => 'لم يردّ.'],
+            self::UNREAD => ['en' => 'It answered, and somebody has to read what it said.', 'ar' => 'ردّ، ولا بد أن يقرأ أحدكم ما جاء في ردّه.'],
         };
     }
 
