@@ -31,13 +31,13 @@ const attempted = computed(() => {
     <div class="forbidden">
         <StateBlock
             state="forbidden"
-            :title="t('states.forbiddenTitle')"
-            :body="t('states.forbiddenBody')"
+            :title="t(auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
+            :body="t(auth.isFromOutside ? 'legal.portal.notPartBody' : 'states.forbiddenBody')"
             :retryable="false"
         />
         <p v-if="attempted" class="forbidden__path">{{ attempted }}</p>
         <!-- Somebody refused at the start has no page of their own to be sent to. -->
-        <router-link v-if="attempted !== '/'" to="/" class="forbidden__link">{{ t(auth.can('dashboard.view') ? 'nav.dashboard' : 'states.start') }}</router-link>
+        <router-link v-if="attempted !== '/'" to="/" class="forbidden__link">{{ t(auth.isFromOutside ? 'legal.portal.title' : auth.can('dashboard.view') ? 'nav.dashboard' : 'states.start') }}</router-link>
     </div>
 </template>
 

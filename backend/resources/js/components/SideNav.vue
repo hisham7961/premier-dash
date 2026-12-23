@@ -22,7 +22,7 @@ const { t, tn } = useI18n();
  * navigation they saw before this existed.
  */
 const terminology = useTerminologyStore();
-terminology.load();
+if (!auth.isFromOutside) terminology.load();
 
 const groups = computed(() => [
     {
@@ -124,8 +124,13 @@ const groups = computed(() => [
     },
 ]);
 
+/** Somebody from outside comes for one thing. A figure their engagement shows them is on its own page, and not on ours. */
+const OUTSIDE = ['/legal', '/notifications'];
+
 /** Everything under `/admin` asks for the section as well as for its own permission, as the router does. */
-const mayOpen = ({ to, permission }) => (!to.startsWith('/admin/') || auth.can('admin.view')) && (!permission || auth.can(permission));
+const mayOpen = ({ to, permission }) => (auth.isFromOutside
+    ? OUTSIDE.includes(to)
+    : (!to.startsWith('/admin/') || auth.can('admin.view')) && (!permission || auth.can(permission)));
 
 const visibleGroups = computed(() =>
     groups.value

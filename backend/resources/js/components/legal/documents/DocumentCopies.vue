@@ -1,0 +1,72 @@
+<script setup>
+/*
+ * What of this paper can leave, or did: the copies made without some of its words, the paper this one
+ * was made from in that way, and the rooms it was put in for somebody outside.
+ */
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import PageSection from '../../PageSection.vue';
+import UiButton from '../../UiButton.vue';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { titleOf } from '../../../lib/legalWords.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ document: { type: Object, required: true } });
+
+const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
+const router = useRouter();
+
+const source = computed(() => props.document.redacted_from);
+const copies = computed(() => props.document.redacted_copies ?? []);
+const mayMake = computed(() => props.document.may_be_redacted && auth.can('legal.manage_documents'));
+const maySeeRooms = computed(() => auth.can('legal.manage_advisors'));
+
+const make = () => router.push({ name: 'legal.redacted-copy', params: { document: props.document.id }, query: { entity: props.document.legal_entity_id } });
+const pageOf = ({ id }) => ({ name: 'legal.document', params: { document: id }, query: { entity: props.document.legal_entity_id } });
+const name = (paper) => titleOf(paper, locale.value) ?? t('legal.document.nameWithheld');
+const kinds = computed(() => formatList(source.value.kinds.map((kind) => `${inLocale(kind, 'name', locale.value)} (${formatNumber(kind.count, { locale: locale.value })})`), locale.value));
+</script>
+
+<template>
+  <PageSection v-if="source || copies.length > 0 || mayMake || maySeeRooms" :title="t('legal.redaction.copies')">
+    <template #actions>
+      <UiButton v-if="mayMake" size="sm" variant="ghost" @click="make">{{ t('legal.redaction.title') }}</UiButton>
+    </template>
+
+    <div v-if="source" class="from">
+      <p>
+        {{ t('legal.redaction.madeFrom') }}
+        <router-link v-if="source.document" :to="pageOf(source.document)"><bdi>{{ name(source.document) }}</bdi></router-link>
+        <template v-else>{{ t('legal.redaction.outOfReach') }}</template>
+      </p>
+      <p class="quiet">{{ isolateFigures(`${tn('legal.redaction.places', source.places)}: ${kinds}`) }}</p>
+      <p v-if="source.reason" class="quiet">{{ t('legal.redaction.because', { why: asWritten(source.reason) }) }}</p>
+    </div>
+
+    <ul v-if="copies.length > 0" class="copies">
+      <li v-for="copy in copies" :key="copy.id">
+        <router-link :to="pageOf(copy)"><bdi>{{ name(copy) }}</bdi></router-link>
+        <span class="quiet">{{ isolateFigures(t('legal.redaction.madeOn', { date: formatDate(copy.made_at, locale) })) }}</span>
+      </li>
+    </ul>
+    <p v-else-if="!source" class="quiet">{{ t('legal.redaction.noCopies') }}</p>
+
+    <p v-if="maySeeRooms" class="rooms">
+      <router-link :to="{ name: 'legal.data-rooms', query: { entity: document.legal_entity_id, document: document.id } }">{{ t('legal.room.withThis') }}</router-link>
+    </p>
+  </PageSection>
+</template>
+
+<style scoped>
+p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.quiet { font-size: 13px; color: var(--text-muted); }
+.copies { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.copies li { display: grid; line-height: 1.7; }
+.rooms { margin-block-start: 10px; }
+</style>

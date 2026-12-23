@@ -112,7 +112,7 @@ export function useFilingPeriod() {
  * @param {(signal: AbortSignal) => Promise<object>} loader
  * @param {Array<() => unknown>} question what the answer depends on
  */
-function followed(ready, loader, question) {
+export function followed(ready, loader, question) {
     const resource = useResource(loader);
 
     watch(question, () => {
