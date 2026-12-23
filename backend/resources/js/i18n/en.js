@@ -86,6 +86,7 @@ export default {
         },
     },
     app: {
+        menu: 'Menu',
         noFile: 'You cannot take this in a file. {why}',
         inCurrency: '{label} ({currency})',
         name: 'Premier Dashboard',
