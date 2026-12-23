@@ -162,6 +162,7 @@ final class ReportFile
             'headers' => array_map(static fn (ReportColumn $c): string => $arabic ? $c->labelAr : $c->label, $columns),
             'rows' => $rows,
             'notes' => [
+                ...array_column($shape['remarks'] === null ? [] : ($shape['remarks'])(), $arabic ? 'ar' : 'en'),
                 ...$this->notes($report, $filters, $arabic, $check),
                 // Only the columns that survived the permission filter. A caveat about cost
                 // would otherwise tell a reader without the cost permission that costs exist.

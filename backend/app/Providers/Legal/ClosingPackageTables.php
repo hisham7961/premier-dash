@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Analytics\KpiDefinitions;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ValueType;
@@ -493,9 +494,13 @@ final readonly class ClosingPackageTables
     /** How the worked-out tax was reached: each kind of sale, and the rate that applied or why none did. */
     private function traces(): BundledTable
     {
+        $shapes = $this->answer['tax']['basis']['shapes'] ?? [];
+        $notSaid = CommercialBasis::remarks((int) array_sum(array_column($shapes, 'lines')), (int) array_sum(array_column($shapes, 'kind_not_said')));
+
         return new BundledTable('how-the-tax-was-worked-out', $this->say('How the tax was worked out', 'كيف احتُسبت الضريبة'), $this->columns([
             'sales' => ['Kind of sale', 'نوع البيع', 'text'],
             'lines' => ['Lines', 'السطور', ValueType::COUNT],
+            'kind_not_said' => ['Of them of no known kind', 'منها ما لم يُعرف نوعه', ValueType::COUNT],
             'base' => ['Sales', 'المبيعات', ValueType::MONEY],
             'currency' => ['Currency', 'العملة', 'text'],
             'rate' => ['Rate %', 'النسبة %', ValueType::DECIMAL],
@@ -504,16 +509,17 @@ final readonly class ClosingPackageTables
         ]), array_map(fn (array $shape): array => [
             'sales' => SaleAttribute::describe((array) $shape['attributes'], $this->arabic),
             'lines' => $shape['lines'],
+            'kind_not_said' => $shape['kind_not_said'] ?? null,
             'base' => $this->figure($shape['base']),
             'currency' => $shape['base']['currency'] ?? null,
             'rate' => $shape['rate'],
             'rule_version' => $shape['rule_version_id'],
             'why' => $this->text($shape, 'reason') ?: $this->relief($shape['relief'] ?? null),
-        ], $this->answer['tax']['basis']['shapes'] ?? []), $this->whenEmpty(
-            $this->answer['tax']['basis']['shapes'] ?? [],
+        ], $shapes), [...array_map(fn (array $said): string => $this->say($said['en'], $said['ar']), $notSaid), ...$this->whenEmpty(
+            $shapes,
             'No tax was worked out from a rule for this period, so there is no working to show.',
             'لم تُحتسب ضريبة من قاعدة لهذه الفترة، فلا يوجد احتساب يُعرض.',
-        ));
+        )]);
     }
 
     /**

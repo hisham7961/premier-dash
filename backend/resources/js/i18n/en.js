@@ -1763,6 +1763,7 @@ export default {
             baseUndecided: 'Sales with no settled rate',
             shapesCovered: 'A rate is settled for {covered} of {total} kinds of sale',
             shapesWithoutValue: { one: 'The value of 1 of them is not known', other: 'The value of {n} of them is not known' },
+            linesOfNoKind: { one: '1 line is of no known kind and may be the cost of a sale.', other: '{n} lines are of no known kind and may be the cost of a sale.' },
             ratesInForce: 'Rates in force',
             noRates: 'No approved rule states a rate for this jurisdiction over this period.',
             rule: 'Rule',
@@ -1808,6 +1809,7 @@ export default {
                 exchange_rate: 'An exchange rate',
                 approved_rule: 'An approved rule',
                 sales: 'What the rules read on some sales',
+                line_kinds: 'What kind of line some sales are',
                 taxes: 'What each tax in Odoo is',
                 registration: 'A tax registration',
             },
@@ -10287,6 +10289,7 @@ export default {
         line_tax_state: {
             none: 'None recorded',
             unread: 'Not read by this mirror',
+            kind_unknown: 'May be a cost and not a sale',
         },
         review_severity: {
             high: 'Needs a decision',
