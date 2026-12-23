@@ -26,6 +26,7 @@ use App\Domain\Legal\CrossBorder\Workpapers;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Legal\Governance\GovernanceRegistry;
+use App\Domain\Legal\Modules\Records\PaperReadings;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\Outward\OutwardDoor;
@@ -96,6 +97,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         OutwardDoor::class => [OutwardDoor::BLOCKED, OutwardDoor::HANDED_OVER, OutwardDoor::NO_ANSWER],
         OfficerProposals::class => [OfficerProposals::ACCEPTED, OfficerProposals::DECLINED],
         Corrections::class => [RiskRegister::CORRECTED, CaseFile::CORRECTED],
+        PaperReadings::class => ['legal.record.reading_taken', 'legal.record.reading_left'],
         ApprovalGate::class => [
             'legal.approval.requested', 'legal.approval.granted', 'legal.approval.refused', 'legal.approval.withdrawn',
             'legal.approval.superseded', 'legal.approval.used', 'legal.approval.decision_refused', 'legal.approval.taken_back',

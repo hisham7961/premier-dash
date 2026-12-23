@@ -1921,8 +1921,7 @@ const Map<String, String> _en = {
   'legal.document.links.withheld': 'Name withheld',
   'legal.document.links.chooseKind': 'Choose a kind',
   // What rests on a paper, in whichever of its versions.
-  'legal.document.contract.unrecorded':
-      'This contract is not on the register of contracts, so nothing follows its dates or what each side owes.',
+  'legal.document.contract.unrecorded': 'This contract is not on the register of contracts, so nothing follows its dates or what each side owes.',
   'legal.document.contract.record': 'Record this contract',
   'legal.document.contract.check':
       'The dates and the parties are the ones read in this document. Check them before you save.',
@@ -5090,8 +5089,7 @@ const Map<String, String> _en = {
   'legal.compliance.paperRead.nothing':
       'Nothing this entry has a place for was found in its document.',
   'legal.compliance.paperRead.allDone': 'Everything read in its document has been dealt with.',
-  'legal.compliance.paperRead.withheld':
-      'Not compared with this entry yet: {n}. Comparing needs the permission to see sensitive parties, because the words can name people.',
+  'legal.compliance.paperRead.withheld': 'Not compared with this entry yet: {n}. Comparing needs the permission to see sensitive parties, because the words can name people.',
   'legal.compliance.paperRead.take': 'Take it over',
   'legal.compliance.paperRead.record': 'Record it',
   'legal.compliance.paperRead.leave': 'Leave it out',
@@ -14161,8 +14159,7 @@ const Map<String, String> _ar = {
   'legal.document.contract.unrecorded':
       'هذا العقد غير مسجَّل في سجل العقود، فلا متابعة لتواريخه ولا لما على كل طرف.',
   'legal.document.contract.record': 'تسجيل هذا العقد',
-  'legal.document.contract.check':
-      'التواريخ والأطراف هي ما قُرئ في هذا المستند. راجعها قبل الحفظ.',
+  'legal.document.contract.check': 'التواريخ والأطراف هي ما قُرئ في هذا المستند. راجعها قبل الحفظ.',
   'legal.document.restsOn.title': 'ما يستند إليه',
   'legal.document.restsOn.waiting': 'بانتظار القبول',
   'legal.document.restsOn.otherVersion': 'يستند إلى النسخة {n} لا إلى هذه.',
@@ -17463,8 +17460,7 @@ const Map<String, String> _ar = {
   'legal.compliance.paperRead.notRead': 'تعذّرت قراءة أي نص في مستنده، فلا يُقترح منه شيء.',
   'legal.compliance.paperRead.nothing': 'لم يُعثر في مستنده على ما له مكان في هذا القيد.',
   'legal.compliance.paperRead.allDone': 'بُتّ في كل ما قُرئ في مستنده.',
-  'legal.compliance.paperRead.withheld':
-      'ما لم يُقارَن بهذا القيد بعد: {n}. تتطلب المقارنة صلاحية الاطلاع على الأطراف الحساسة، لأن النص قد يذكر أسماء أشخاص.',
+  'legal.compliance.paperRead.withheld': 'ما لم يُقارَن بهذا القيد بعد: {n}. تتطلب المقارنة صلاحية الاطلاع على الأطراف الحساسة، لأن النص قد يذكر أسماء أشخاص.',
   'legal.compliance.paperRead.take': 'اعتماده في القيد',
   'legal.compliance.paperRead.record': 'تسجيله',
   'legal.compliance.paperRead.leave': 'استبعاده',

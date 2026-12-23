@@ -364,5 +364,3 @@ export const costHeld = (entry) => starting({
 
 /** The amount and its currency are two columns there and one thing to a person. */
 export const costPayload = ({ amount: written, ...values }) => ({ ...values, amount: written?.amount ?? null, currency: written?.currency ?? null });
-
-export { starting };
