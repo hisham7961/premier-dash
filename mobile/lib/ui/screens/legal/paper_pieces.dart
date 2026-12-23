@@ -431,10 +431,22 @@ class _ActRowState extends State<ActRow> with Acts {
 /// Fetches a file and hands it to the phone's own sheet, to open or to keep. The copy on this phone
 /// goes with the session. Without a [name] it keeps the one it has on the server.
 Future<Json?> shareFile(BuildContext context, Desk desk, String path, [String? name]) async {
+  await handOver(context, desk.auth, path, name);
+
+  return null;
+}
+
+/// The same for a page that is not about papers.
+Future<void> handOver(
+  BuildContext context,
+  AuthController auth,
+  String path, [
+  String? name,
+]) async {
   final box = context.findRenderObject() as RenderBox?;
 
   try {
-    final file = await desk.auth.downloads.fetch(path, filename: name);
+    final file = await auth.downloads.fetch(path, filename: name);
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],
@@ -445,8 +457,6 @@ Future<Json?> shareFile(BuildContext context, Desk desk, String path, [String? n
   } on FileSystemException catch (cause) {
     throw ApiException(status: 500, code: 'client', message: cause.message);
   }
-
-  return null;
 }
 
 // ─── What a page is drawn with ───

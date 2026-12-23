@@ -69,6 +69,30 @@ FormAsk severalAsk(
   required: required,
 );
 
+/// One of [choices], without a form around it. Null when it was put away.
+Future<Choice?> chooseOne(
+  BuildContext context, {
+  required String title,
+  required List<Choice> choices,
+  String? chosen,
+}) async {
+  final picked = await showSheet<List<Choice>>(
+    context,
+    _ChooseSheet(
+      title: title,
+      choices: choices,
+      search: null,
+      chosen: [
+        for (final one in choices)
+          if (one.$1 == chosen) one,
+      ],
+      several: false,
+    ),
+  );
+
+  return picked?.firstOrNull;
+}
+
 /// The same words in both languages, the reader's own first. Neither is filled in from the other: a
 /// translation nobody checked is not what somebody wrote.
 List<FormAsk> inBoth(Strings strings, String name, String label, {int lines = 1}) {
