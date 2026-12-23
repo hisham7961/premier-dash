@@ -1959,6 +1959,7 @@ export default {
                 referenceHint: 'A file, a folder, or a reference in Odoo.',
                 note: 'Note',
                 retired: 'Steps no longer asked for',
+                heldBy: 'Still open in the books. {what}',
             },
             missing: {
                 title: 'Information asked for',
@@ -2011,6 +2012,8 @@ export default {
                 withdraw: 'Withdraw it',
                 withdrawTitle: 'Withdraw the explanation',
                 withdrawBody: 'The finding holds the close again.',
+                holdsNothing: 'It does not hold the close.',
+                inTheAudit: 'See this check in the audit',
             },
             bank: {
                 title: 'Bank and cash',
@@ -2021,6 +2024,15 @@ export default {
                 balance: 'Balance in the books',
                 unmatched: 'Not matched yet',
                 none: 'These books have no bank or cash account.',
+            },
+            statements: {
+                title: 'The bank statement beside the books',
+                day: 'At the end of',
+                bank: 'According to the bank',
+                books: 'In the books',
+                difference: 'Difference',
+                arose: 'Of which arose in that month',
+                unnamed: 'Account without a name',
             },
             tax: {
                 title: 'Tax recorded in the books',

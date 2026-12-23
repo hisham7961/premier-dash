@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingAuthority;
 use App\Domain\Legal\Closing\ClosingExceptions;
@@ -60,7 +61,7 @@ class ClosingRecordController extends Controller
         return response()->json(['data' => [
             ...$version,
             // Null where it was signed before the figures were kept with a signature.
-            'signed_on' => $kept === null ? null : self::signedOn($kept, $this->user($request)->hasPermission(Permissions::FINANCE_VIEW)),
+            'signed_on' => $kept === null ? null : self::signedOn($kept, $this->user($request)),
         ]]);
     }
 
@@ -144,24 +145,23 @@ class ClosingRecordController extends Controller
      * @param  array<string, mixed>  $kept
      * @return array<string, mixed>
      */
-    private static function signedOn(array $kept, bool $seesLedger): array
+    private static function signedOn(array $kept, User $reader): array
     {
-        $accepted = $kept['accepted_as_missing'] ?? [];
-
         return [
             'books_read_at' => $kept['books_read_at'],
             'checklist' => $kept['checklist']['items'],
             'missing_data' => $kept['missing_data'],
-            'accepted_as_missing' => $seesLedger ? $accepted : array_map(ClosingExceptions::withheld(...), $accepted),
+            'accepted_as_missing' => array_map(static fn (array $one): array => ClosingExceptions::shownTo($reader, $one), $kept['accepted_as_missing'] ?? []),
             // What somebody said about a finding says what was found.
-            'explained' => $seesLedger ? array_values(array_map(
+            'explained' => $reader->hasPermission(Permissions::FINANCE_VIEW) ? array_values(array_map(
                 static fn (array $finding): array => [
                     'key' => $finding['key'],
                     'label' => $finding['label'] ?? null,
                     'label_ar' => $finding['label_ar'] ?? null,
                     ...array_intersect_key($finding['explanation'], array_flip(['explanation', 'explained_by', 'explained_at'])),
                 ],
-                array_filter($kept['reconciliation']['findings'], static fn (array $finding): bool => ($finding['explanation'] ?? null) !== null),
+                array_filter($kept['reconciliation']['findings'], static fn (array $finding): bool => ($finding['explanation'] ?? null) !== null
+                    && ChecklistRegistry::mayReadCheck($reader, (string) $finding['key'])),
             )) : null,
         ];
     }
