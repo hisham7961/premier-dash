@@ -6426,6 +6426,7 @@ export default {
                 notFoundBody: 'It may be a question to another adviser, or one from another engagement.',
                 movedAnswered: 'The record has changed since you answered',
                 movedAnsweredBody: 'Your answer holds for the version you were shown. If the business wants to know about the new one, it asks again.',
+                closed: 'You can no longer answer this',
                 movedAsked: 'The record has changed since you were asked',
                 movedAskedBody: 'This page shows it as it is now, and your answer is about that.',
                 movedAskedSigned: 'What you were asked to sign is no longer the text. The business has to ask you again about the version as it is now.',

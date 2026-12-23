@@ -25,6 +25,7 @@ use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Advisers\EngagementDecision;
+use App\Domain\Legal\Advisers\OpensReports;
 use App\Domain\Legal\Advisers\SignOffDecision;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Capabilities\RegisterSwitches;
@@ -84,6 +85,7 @@ use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Quality\LegalReadiness;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
+use App\Http\Support\AskableRecords;
 use App\Jobs\Contracts\LegalWork;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -140,6 +142,9 @@ class LegalServiceProvider extends ServiceProvider
         // An interface with one implementation, so that an outage of the registers can be rehearsed:
         // every guardrail says what it does then, and a test has to be able to make it happen.
         $this->app->bind(ReadsFindings::class, FindingReader::class);
+
+        // What a file holds, and so whether an engagement opens it, is known where reports are read.
+        $this->app->bind(OpensReports::class, AskableRecords::class);
 
         // The legal module may not know how accounts arrive, so it is handed the question already
         // joined to the answer the freshness line on every screen gives.

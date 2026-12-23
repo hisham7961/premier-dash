@@ -12,12 +12,9 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Approval;
-use App\Models\LegalAdviceRequest;
-use App\Models\LegalAdviceReview;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -43,6 +40,7 @@ final class EngagementDesk
         private readonly LegalEntityAccessDesk $access,
         private readonly Reviews $reviews,
         private readonly AdviceRequests $requests,
+        private readonly WhatMayBeAsked $asked,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -149,11 +147,29 @@ final class EngagementDesk
             'replaces_id' => $before->first()?->id,
         ]);
 
-        foreach ($before as $replaced) {
-            $this->moveOpenWork($replaced, $engagement);
-        }
+        // A longer end or a wider list is the same work going on, so nothing already asked is asked again.
+        $this->settleOpenWork($engagement->user, $entityId, User::query()->withTrashed()->find($approval->requested_by));
 
         return $engagement;
+    }
+
+    /**
+     * Put what is open between an adviser and an entity where it belongs now.
+     *
+     * It goes on under the engagement that stands where that one opens the record, and is taken back
+     * otherwise. That is done when an engagement is given or ended, and by a schedule for those whose last
+     * day has passed, because nobody does anything on that day.
+     *
+     * @param  ?User  $by  nobody where a schedule does it
+     */
+    public function settleOpenWork(User $adviser, int $legalEntityId, ?User $by): void
+    {
+        $now = $this->asked->standing($adviser, $legalEntityId);
+
+        DB::transaction(function () use ($adviser, $legalEntityId, $now, $by): void {
+            $this->reviews->settleWith($adviser, $legalEntityId, $now, $by);
+            $this->requests->settleWith($adviser, $legalEntityId, $now, $by);
+        });
     }
 
     /**
@@ -169,12 +185,15 @@ final class EngagementDesk
                 ? $this->callOff($by, $engagement, $reason)
                 : $this->access->takeBack($by, $engagement, $reason);
 
+            // One whose last day has passed is over already, and what was asked under it may not be.
+            if ($ended !== null || $problems === ['already_ended']) {
+                $this->settleOpenWork($engagement->user, (int) $engagement->legal_entity_id, $by);
+            }
+
             if ($ended === null) {
                 return [null, $problems];
             }
 
-            $this->reviews->withdrawAllUnder($ended, $by);
-            $this->requests->endAllUnder($ended, $by);
             $this->audit->log(self::ENDED, $ended->user, [], [
                 'legal_entity_id' => (int) $ended->legal_entity_id,
                 'engagement_id' => (int) $ended->id,
@@ -325,19 +344,5 @@ final class EngagementDesk
             ->where(static fn ($end) => $end->whereNull('expires_at')->orWhere('expires_at', '>', $terms->begins()))
             ->where(static fn ($start) => $start->whereNull('starts_at')->orWhere('starts_at', '<=', $terms->ends()))
             ->orderBy('id');
-    }
-
-    /** A longer end or a wider list is the same work going on, so nothing already asked is asked again. */
-    private function moveOpenWork(UserLegalEntityAccess $before, UserLegalEntityAccess $after): void
-    {
-        $at = CarbonImmutable::now();
-
-        foreach ([LegalAdviceReview::class => [LegalAdviceReview::OPEN], LegalAdviceRequest::class => LegalAdviceRequest::LIVE] as $model => $states) {
-            $model::query()
-                ->where('legal_entity_id', $after->legal_entity_id)
-                ->where('engagement_id', $before->id)
-                ->whereIn('state', $states)
-                ->update(['engagement_id' => $after->id, 'updated_at' => $at]);
-        }
     }
 }
