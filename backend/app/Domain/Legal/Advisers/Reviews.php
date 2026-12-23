@@ -81,8 +81,10 @@ final class Reviews
                 'state' => LegalAdviceReview::OPEN,
             ]);
 
+            // A task has one title, so it is written for whoever has to do it.
+            $language = $adviser->locale === 'en' ? 'en' : 'ar';
             [$task, $refused] = $this->board->openFor($review, Task::ADVISER_REVIEW, [
-                'title' => (string) __('legal_advisers.task.review.'.$subject->kind, ['name' => $subject->title], 'en'),
+                'title' => (string) __('legal_advisers.task.review.'.$subject->kind, ['name' => $language === 'en' ? $subject->title : $subject->titleAr], $language),
                 'detail' => $review->question,
                 'target_on' => $review->wanted_by,
             ], $by, $adviser);
