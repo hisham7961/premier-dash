@@ -66,6 +66,8 @@ with an adviser's session, looking for answers of 403 and 422.
 - A link that may lead to another part goes through `useOpenable()`, which gives the address back or
   null. Without it the words are drawn and not the link. `ModuleTabs` and `LegalTrail` do this already.
 - `api/client.js` names the entity on their requests, so no page has to.
+- An engagement can end while its page is open. On any refusal the auth store reads their engagements
+  again and `App.vue` leads to the page that says what became of it, so no page has to do that either.
 
 Their own pages are in `components/legal/portal/`, and their routes carry `fromOutside: true`.
 

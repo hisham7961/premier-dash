@@ -146,6 +146,23 @@ export function setReauthHandler(handler) {
 export const confirmIdentity = (asked = {}) => onReauthRequired(new ApiError(403, { error: 'reauth_required', ...asked }));
 
 /*
+ * What somebody from outside may open can end while they have a page open, and being refused is how
+ * this tab hears of it. The auth store reads again what they are engaged for before the page is told,
+ * so that no page says that a permission is missing where an engagement has ended.
+ */
+let onForbidden = async () => {};
+
+export function setForbiddenHandler(handler) {
+    onForbidden = handler;
+}
+
+/** Hand a refusal to whoever asked, once everybody else who has to know of it does. */
+async function refuse(error) {
+    if (error.isForbidden && !error.needsReauth) await onForbidden(error);
+    throw error;
+}
+
+/*
  * A policy that advises lets the operation through and says so beside the answer, which may be a
  * file with no room in it for a sentence. The shell registers what shows it, so that no page has to
  * remember to. An operation that was stopped needs nothing here: it is an error with a message.
@@ -245,7 +262,7 @@ async function request(method, path, { body = null, params = null, signal = null
             return request(method, path, { body, params, signal, raw, retried: true });
         }
 
-        throw error;
+        return refuse(error);
     }
 
     const payload = await safeJson(response);
@@ -262,7 +279,8 @@ async function request(method, path, { body = null, params = null, signal = null
                 return request(method, path, { body, params, signal, raw, retried: true });
             }
         }
-        throw error;
+
+        return refuse(error);
     }
 
     return payload;
