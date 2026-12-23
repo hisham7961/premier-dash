@@ -73,9 +73,9 @@ final class RelocationScenario implements ScenarioBlocks
         $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
 
         $over = static function (RuleReading $reading, string $when) use ($run, $entity): ?Metric {
-            [$figure] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
+            [$figure, , $there] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
 
-            return $figure === null ? null : ($run->over($entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''))[$when] ?? null);
+            return $figure === null ? null : ($run->over($entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''), $there)[$when] ?? null);
         };
 
         $today = $this->duties->at(

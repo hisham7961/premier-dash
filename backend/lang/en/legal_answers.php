@@ -27,6 +27,8 @@ return [
         'undecided' => 'Could not be evaluated',
     ],
 
+    'nothing_recorded' => '{1} Nothing is recorded about one duty of an earlier period, so nobody can say whether it was done.|[2,*] Nothing is recorded about :count duties of earlier periods, so nobody can say whether they were done.',
+
     'gap' => [
         'registration_lapsed' => 'A registration that has lapsed',
         'duty_applies_with_no_registration_on_record' => 'A duty applies and no registration is on record',

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
-use App\Domain\Legal\ReadOnce;
+use App\Domain\Support\ReadOnce;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;

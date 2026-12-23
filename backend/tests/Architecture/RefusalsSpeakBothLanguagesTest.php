@@ -70,6 +70,24 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
         self::assertSame([], self::refusals($done));
     }
 
+    /** What was done is told in an answer as well, and a page may show it as it comes. */
+    #[Test]
+    public function what_was_done_is_told_in_both_languages(): void
+    {
+        $alone = [];
+
+        foreach ($this->sources('app') as $path => $code) {
+            foreach (self::answers($code) as [$line, $entries]) {
+                if (self::isWrittenOut($entries['message'] ?? null) && ! isset($entries['message_ar'])) {
+                    $alone[] = $path.':'.$line;
+                }
+            }
+        }
+
+        self::assertSame([], $alone, 'Put `message_ar` beside `message` in each of these answers.');
+        self::assertCount(1, self::answers('<?php return response()->json(["message" => "Saved here."], $new ? 201 : 200);'));
+    }
+
     /**
      * A sentence given to `abort` travels alone, so its Arabic is looked up among the words of the platform.
      * One that is put together cannot be looked up: it is thrown as `RefusedInBoth`, with both.
@@ -135,20 +153,29 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
      */
     private static function refusals(string $code): array
     {
+        return array_values(array_filter(self::answers($code), static function (array $answer): bool {
+            if ($answer[2] === null) {
+                return false;
+            }
+
+            $numbers = array_map(static fn (Int_ $one): int => $one->value, (new NodeFinder)->findInstanceOf([$answer[2]], Int_::class));
+
+            return $numbers === [] || max($numbers) >= 400;
+        }));
+    }
+
+    /**
+     * @return list<array{0: int, 1: array<string, Node\Expr>, 2: Node\Expr|null}> the line of each JSON answer, its entries by name and its status
+     */
+    private static function answers(string $code): array
+    {
         $found = [];
         $calls = (new NodeFinder)->findInstanceOf((new ParserFactory)->createForHostVersion()->parse($code) ?? [], MethodCall::class);
 
         foreach ($calls as $call) {
             $body = $call->args[0]->value ?? null;
-            $status = $call->args[1]->value ?? null;
 
-            if (! $call->name instanceof Identifier || $call->name->name !== 'json' || ! $body instanceof Array_ || $status === null) {
-                continue;
-            }
-
-            $numbers = array_map(static fn (Int_ $one): int => $one->value, (new NodeFinder)->findInstanceOf([$status], Int_::class));
-
-            if ($numbers !== [] && max($numbers) < 400) {
+            if (! $call->name instanceof Identifier || $call->name->name !== 'json' || ! $body instanceof Array_) {
                 continue;
             }
 
@@ -160,7 +187,7 @@ final class RefusalsSpeakBothLanguagesTest extends TestCase
                 }
             }
 
-            $found[] = [$call->getStartLine(), $entries];
+            $found[] = [$call->getStartLine(), $entries, $call->args[1]->value ?? null];
         }
 
         return $found;

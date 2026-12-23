@@ -62,7 +62,7 @@ final class ClosingDocuments
         }
 
         $row = ClosingDocument::query()->create([
-            'company_id' => $period->company_id,
+            ...$period->book()->columns(),
             'closing_period_id' => $period->id,
             'item_key' => $itemKey,
             'ai_attachment_id' => $file->id,
@@ -75,7 +75,7 @@ final class ClosingDocuments
             'item_key' => $itemKey,
             'sha256' => (string) $file->sha256,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$row, []];
     }
@@ -104,7 +104,7 @@ final class ClosingDocuments
             'item_key' => $document->item_key,
             'sha256' => $document->attachment?->sha256,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         $file = $document->attachment;
         $document->delete();
@@ -141,7 +141,7 @@ final class ClosingDocuments
             return null;
         }
 
-        return $this->companies->isGranted((int) $row->company_id) || (int) $row->attached_by === (int) $reader->id
+        return $row->book()->isHeld() || (int) $row->attached_by === (int) $reader->id
             ? $row
             : null;
     }
@@ -149,7 +149,7 @@ final class ClosingDocuments
     /** Whether this reader may open the file: the company, and the grant every figure in it costs. */
     public function mayOpen(ClosingDocument $document, User $reader): bool
     {
-        return $this->companies->isGranted((int) $document->company_id)
+        return $document->book()->isHeld()
             && $reader->hasPermission(Permissions::FINANCE_VIEW)
             && $document->attachment?->stillReadableBy($this->companies->grantedIds()) === true;
     }
@@ -203,7 +203,7 @@ final class ClosingDocuments
         $this->audit->log(self::DOWNLOADED, $document, [], [
             'closing_period_id' => (int) $document->closing_period_id,
             'sha256' => $document->attachment?->sha256,
-        ], $by, (int) $document->company_id);
+        ], $by, $document->book()->companyId);
     }
 
     /** What is on the disk is not the file that was attached. */
@@ -212,6 +212,6 @@ final class ClosingDocuments
         $this->audit->log(self::ALTERED, $document, [], [
             'closing_period_id' => (int) $document->closing_period_id,
             'problems' => [$problem],
-        ], $by, (int) $document->company_id);
+        ], $by, $document->book()->companyId);
     }
 }

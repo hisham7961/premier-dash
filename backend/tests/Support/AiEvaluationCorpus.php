@@ -5767,8 +5767,10 @@ final class AiEvaluationCorpus
                 'move_state' => 'posted',
                 'invoice_date' => $on->format('Y-m-d'),
                 'sign' => $sign,
-                // As above: a line of an Odoo 19 mirror says what kind of line it is.
+                // As above: a line of an Odoo 19 mirror says what kind of line it is, and that it is
+                // no down payment.
                 'display_type' => 'product',
+                'is_downpayment' => false,
                 'synced_at' => now(),
             ]);
 

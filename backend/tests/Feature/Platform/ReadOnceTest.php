@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Legal;
+namespace Tests\Feature\Platform;
 
-use App\Domain\Legal\ReadOnce;
+use App\Domain\Support\ReadOnce;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;

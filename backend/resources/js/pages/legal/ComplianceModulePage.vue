@@ -5,6 +5,9 @@
  *
  * Every module of both workspaces is this page. What it draws follows what the server says the
  * module has, so a module declared on the server needs nothing here.
+ *
+ * The country and the activity the center is narrowed to narrow its registers, what is asked and
+ * what falls due. Whether the duty applies is worked out for the company as a whole.
  */
 import { computed, ref, watch } from 'vue';
 import CasesPanel from '../../components/legal/compliance/panels/CasesPanel.vue';
@@ -18,13 +21,16 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import HeldPanel from '../../components/legal/compliance/panels/HeldPanel.vue';
 import InvoicePanel from '../../components/legal/compliance/panels/InvoicePanel.vue';
 import KnowledgePanel from '../../components/legal/compliance/panels/KnowledgePanel.vue';
+import LeftOut from '../../components/legal/LeftOut.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import MarketsPanel from '../../components/legal/compliance/panels/MarketsPanel.vue';
 import ModuleApplies from '../../components/legal/compliance/ModuleApplies.vue';
 import PageSection from '../../components/PageSection.vue';
 import PartiesPanel from '../../components/legal/compliance/panels/PartiesPanel.vue';
 import RegimePanel from '../../components/legal/compliance/panels/RegimePanel.vue';
 import RegisterSection from '../../components/legal/compliance/RegisterSection.vue';
+import RegistersOfEvery from '../../components/legal/compliance/RegistersOfEvery.vue';
 import RegistrationsPanel from '../../components/legal/compliance/panels/RegistrationsPanel.vue';
 import ReportsPanel from '../../components/legal/compliance/panels/ReportsPanel.vue';
 import RequirementGroups from '../../components/legal/compliance/RequirementGroups.vue';
@@ -37,10 +43,12 @@ import UiSelect from '../../components/UiSelect.vue';
 import WorkflowsPanel from '../../components/legal/compliance/panels/WorkflowsPanel.vue';
 import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
-import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useEntityResource, useLegalEntity, useLegalView, useRecordId } from '../../composables/useLegalScope.js';
+import { useLegalList } from '../../composables/useLegalList.js';
 import { useI18n } from '../../i18n/index.js';
 import { choicesFrom, isTool, said, whyNothingAsked } from '../../lib/compliance.js';
 import { entryFields, entryPayload, requirementFields } from '../../lib/complianceForms.js';
+import { EVERY } from '../../lib/everyCompany.js';
 
 const props = defineProps({ workspace: { type: String, required: true } });
 
@@ -62,20 +70,31 @@ const version = ref(0);
 const actions = useComplianceActions(() => { version.value += 1; });
 const { form, mayWrite } = actions;
 
-const answer = useEntityResource((entity, signal) => api.module(entity, key.value, signal), () => key.value);
-const module = computed(() => answer.data.value?.data ?? null);
-const tool = computed(() => isTool(module.value));
+/* What is asked, of one company or of every one the reader may open. No longer asked is kept with the one. */
+const asked = useLegalList(
+    (whose, params, signal) => api.requirements(whose, { module: key.value, include_retired: whose === EVERY ? null : 1, ...params }, signal),
+    ['status'], ['place', 'activity', 'form'], { several: true, also: () => key.value },
+);
+const { resource: requirements, every } = asked;
+const { view, viewed } = useLegalView(['place', 'activity', 'form'], () => every.value);
+const words = computed(() => asked.meta.value?.words);
 
-const due = useEntityResource((entity, signal) => api.due(entity, { module: key.value, within_days: 90 }, signal), () => key.value);
-const requirements = useEntityResource((entity, signal) => api.requirements(entity, { module: key.value, include_retired: 1 }, signal), () => key.value);
-const asked = computed(() => requirements.data.value?.data ?? []);
-const words = computed(() => requirements.data.value?.meta.words);
+const answer = useEntityResource((entity, signal) => api.module(entity, key.value, signal), () => key.value, { alone: true });
+const due = useEntityResource(
+    (entity, signal) => api.due(entity, { module: key.value, within_days: 90, ...view.value }, signal),
+    () => `${key.value} ${JSON.stringify(view.value)}`, { alone: true },
+);
+/** What the module is and how much each company has on its registers. One company's page is told both by `answer`. */
+const across = useEntityResource(
+    async (whose, signal) => (whose === EVERY ? api.records(EVERY, { module: key.value, per_page: 1, ...view.value }, signal) : null),
+    () => `${key.value} ${JSON.stringify(view.value)}`, { several: true },
+);
+const module = computed(() => (every.value ? across.data.value?.meta.module : answer.data.value?.data) ?? null);
+const tool = computed(() => isTool(module.value));
 
 watch(version, () => { answer.load(); due.load(); requirements.load(); });
 
-const status = ref('');
-watch(key, () => { status.value = ''; });
-const listed = computed(() => (status.value === '' ? asked.value : asked.value.filter((row) => row.status === status.value)));
+const status = computed(() => asked.filters.value.status);
 
 const used = computed(() => module.value.registers.filter((kind) => kind.live + kind.ended > 0));
 /** An answer that a part of the page above already asks for is not also offered as an empty register. */
@@ -124,18 +143,27 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
     :title="module ? said(module, locale) : t(`legal.modules.${workspace}`)"
     :subtitle="module ? said(module, locale, 'about') : null"
     entity
-    :period="module?.panels.includes('invoice_readiness') ?? false"
+    several
+    :follows="['place', 'activity', 'form']"
+    :period="module?.panels?.includes('invoice_readiness') ?? false"
   >
-    <ResourceState :resource="answer" :rows="6">
-      <ModuleApplies v-if="!tool" :module="module" :planned="planned" />
+    <ResourceState v-if="every" :resource="across" :rows="6">
+      <RegistersOfEvery :answer="across.data.value" :asked="asked" :workspace="workspace" />
+    </ResourceState>
+    <ResourceState v-else :resource="answer" :rows="6">
+      <div v-if="!tool">
+        <ModuleApplies :module="module" :planned="planned" />
+        <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
+      </div>
 
       <PageSection v-if="due.state.value === 'ready' && due.data.value.data.length > 0" :title="t('legal.compliance.due.title')" framed>
         <DueTable :items="due.data.value.data" :modules="[module]" :workspace="workspace" :entity="entityId" :most="5" />
       </PageSection>
+      <LeftOut :meta="due.data.value?.meta" />
 
       <component :is="panel" v-for="{ name, panel, given } in panels" :key="name" v-bind="given" />
 
-      <RegisterSection v-for="kind in used" :key="`${entityId}:${kind.key}`" :kind="kind" :entity="entityId" :workspace="workspace" :may-write="mayWrite" :version="version" @add="add" />
+      <RegisterSection v-for="kind in used" :key="`${entityId}:${kind.key}`" :kind="kind" :held="kind.live + kind.ended" :workspace="workspace" :may-write="mayWrite" :version="version" @add="add" />
 
       <PageSection v-if="unused.length > 0" :title="t(used.length > 0 ? 'legal.compliance.otherRegisters' : 'legal.compliance.registers')">
         <ul class="unused">
@@ -148,20 +176,19 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
         </ul>
       </PageSection>
 
-      <PageSection v-if="!tool" :title="t('legal.compliance.asked')" :subtitle="asked.length > 0 ? t('legal.compliance.askedApart') : null">
+      <PageSection v-if="!tool" :title="t('legal.compliance.asked')" :subtitle="asked.rows.value.length > 0 ? t('legal.compliance.askedApart') : null">
         <template v-if="mayWrite && words" #actions>
           <UiButton v-if="!planned" size="sm" :loading="actions.busy.value === 'rules'" @click="askTheRules">{{ t('legal.compliance.requirement.askTheRules') }}</UiButton>
           <UiButton size="sm" @click="addRequirement">{{ t('legal.compliance.requirement.add') }}</UiButton>
         </template>
+        <UiField v-if="words && (asked.meta.value.total > 6 || status)" :label="t('legal.compliance.report.status')" for-id="requirement-status" class="only">
+          <UiSelect id="requirement-status" :model-value="status" :options="choicesFrom(words.statuses, locale)" :placeholder="t('legal.compliance.report.every')" @update:model-value="asked.set({ status: $event })" />
+        </UiField>
         <ResourceState :resource="requirements" :rows="3">
-          <p v-if="asked.length === 0" class="none">{{ t(`legal.compliance.requirement.${whyNothingAsked([module], entity)}`) }}</p>
-          <template v-else>
-            <UiField v-if="asked.length > 6" :label="t('legal.compliance.report.status')" for-id="requirement-status" class="only">
-              <UiSelect id="requirement-status" v-model="status" :options="choicesFrom(words.statuses, locale)" :placeholder="t('legal.compliance.report.every')" />
-            </UiField>
-            <StateBlock v-if="listed.length === 0" state="empty" :title="t('legal.compliance.requirement.noneOfStatus')" />
-            <RequirementGroups v-else :requirements="listed" :words="words" :totals="module.requirements.by_source" :workspace="workspace" :entity="entityId" />
-          </template>
+          <RequirementGroups v-if="asked.rows.value.length > 0 && words" :requirements="asked.rows.value" :words="words" :totals="asked.meta.value.by_source" :workspace="workspace" :entity="entityId" />
+          <StateBlock v-else-if="status" state="empty" :title="t('legal.compliance.requirement.noneOfStatus')" />
+          <p v-else class="none">{{ t(viewed ? 'legal.view.nothing' : `legal.compliance.requirement.${whyNothingAsked([module], entity)}`) }}</p>
+          <LeftOut :meta="asked.meta.value" />
         </ResourceState>
       </PageSection>
 

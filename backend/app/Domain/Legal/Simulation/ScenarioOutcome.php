@@ -319,11 +319,11 @@ final class ScenarioOutcome
             return null;
         }
 
-        [$figure, $why] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
+        [$figure, $why, $there] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
 
         return $figure === null
             ? SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $why[0], $why[1])
-            : $run->over($run->entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''))['after'] ?? null;
+            : $run->over($run->entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''), $there)['after'] ?? null;
     }
 
     /**

@@ -250,7 +250,8 @@ void main() {
       answers: recordOf(
         sections: [sectionOf('money', 'Bank accounts and books', 'unknown')],
         more: {
-          ..._months,
+          // No engagement opens the months of them, and what it does open is read all the same.
+          '$_books/months': 403,
           _books: _list([_file()]),
           _one: _inFull(_file()),
         },

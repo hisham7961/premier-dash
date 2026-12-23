@@ -6,6 +6,7 @@ namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\OrderLineBasis;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Models\SalesOrder;
@@ -43,15 +44,15 @@ class ProductMetrics
 
         $groups = $this->baseQuery($context)
             ->join('products', 'products.id', '=', 'sales_order_items.product_id')
-            ->selectRaw('sales_order_items.product_id as dim_key,
+            ->selectRaw("sales_order_items.product_id as dim_key,
                 MAX(products.name) as dim_name,
                 MAX(products.default_code) as dim_sku,
                 sales_order_items.currency_code as agg_currency,
                 sales_order_items.order_date::date as agg_date,
                 sales_order_items.company_id as agg_company,
                 SUM(sales_order_items.price_subtotal) as agg_amount,
-                SUM(sales_order_items.product_uom_qty) as dim_qty,
-                COUNT(*) as agg_count')
+                {$this->unitsOrdered()} as dim_qty,
+                COUNT(*) as agg_count")
             ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('dim_key');
@@ -83,7 +84,7 @@ class ProductMetrics
                 sales_order_items.order_date::date as agg_date,
                 sales_order_items.company_id as agg_company,
                 SUM(sales_order_items.price_subtotal) as agg_amount,
-                SUM(sales_order_items.product_uom_qty) as dim_qty,
+                {$this->unitsOrdered()} as dim_qty,
                 COUNT(*) as agg_count")
             ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
@@ -107,21 +108,33 @@ class ProductMetrics
             return $guard;
         }
 
-        $selects = ['SUM(sales_order_items.product_uom_qty) as raw_qty'];
+        $goods = SalesOrderItem::physicalQuantityPredicate('sales_order_items');
+        $selects = [$this->unitsOrdered().' as raw_qty'];
 
-        foreach (UnitBasis::columns('sales_order_items.product_uom_qty') as $name => $expression) {
+        foreach (UnitBasis::columns('sales_order_items.product_uom_qty', $goods) as $name => $expression) {
+            $selects[] = "{$expression} as {$name}";
+        }
+
+        foreach (OrderLineBasis::columns('sales_order_items') as $name => $expression) {
             $selects[] = "{$expression} as {$name}";
         }
 
         $row = $this->baseQuery($context)
             ->leftJoin('units_of_measure as dim_uom', 'dim_uom.id', '=', 'sales_order_items.uom_id')
+            ->leftJoin('products as dim_product', 'dim_product.id', '=', 'sales_order_items.product_id')
             ->selectRaw(implode(', ', $selects))
             ->toBase()
             ->first();
 
         $metric = Metric::ok(BigDecimal::of((string) ($row?->raw_qty ?? '0') ?: '0'));
 
-        return UnitBasis::decide($metric, (array) $row);
+        return OrderLineBasis::decide(UnitBasis::decide($metric, (array) $row), (array) $row);
+    }
+
+    /** What was ordered on these lines, without a down payment, which is no unit of anything. */
+    private function unitsOrdered(): string
+    {
+        return 'coalesce(SUM(sales_order_items.product_uom_qty) FILTER (WHERE '.SalesOrderItem::physicalQuantityPredicate('sales_order_items').'), 0)';
     }
 
     /**

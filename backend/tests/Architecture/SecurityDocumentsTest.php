@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\TestsNamedInDocuments;
 use Tests\TestCase;
 
 /**
@@ -13,6 +14,8 @@ use Tests\TestCase;
  */
 final class SecurityDocumentsTest extends TestCase
 {
+    use TestsNamedInDocuments;
+
     private const THREATS = 'docs/V4_THREAT_MODEL.md';
 
     private const MATRIX = 'docs/V4_ISOLATION_MATRIX.md';
@@ -22,12 +25,6 @@ final class SecurityDocumentsTest extends TestCase
         'IDOR', 'Cross-company leakage', 'Prompt injection', 'Unsafe document parsing', 'SSRF', 'Malicious rule packs',
         'Approval replay', 'Stale law', 'Unauthorized exports', 'Role escalation', 'External connector retries',
     ];
-
-    /** A test is named by its class and method, or by the browser's file and the words of the test. */
-    private const NAMED = '/`([A-Za-z]+Test)::([a-z_0-9]+)`|`([A-Za-z]+\.test\.mjs)::([^`]+)`/';
-
-    /** @var array<string, string>|null file name => what it holds */
-    private static ?array $tests = null;
 
     #[Test]
     public function every_threat_has_a_control_that_is_there_a_test_that_is_there_and_says_what_is_left(): void
@@ -72,13 +69,7 @@ final class SecurityDocumentsTest extends TestCase
     public function every_file_either_document_names_is_there(): void
     {
         foreach ([self::THREATS, self::MATRIX] as $document) {
-            preg_match_all('/`((?:backend|docs|scripts)\/[^`]+)`|\]\(([^)#]+)\)|^(scripts\/\S+)$/m', $this->document($document), $named, PREG_SET_ORDER);
-            self::assertNotEmpty($named);
-
-            foreach ($named as $match) {
-                $path = ($match[2] ?? '') !== '' ? dirname($document).'/'.$match[2] : ($match[3] ?? $match[1]);
-                self::assertFileExists(base_path('../'.$path), "{$document} names it");
-            }
+            $this->assertEveryFileIsThere($document);
         }
     }
 
@@ -89,49 +80,5 @@ final class SecurityDocumentsTest extends TestCase
             '/^Last run: \d{4}-\d{2}-\d{2}, \d+ server tests passed \([\d,]+ assertions\) and \d+ in the browser\'s suite, none failed\.$/m',
             $this->document(self::MATRIX),
         );
-    }
-
-    private function assertEveryTestIsThere(string $text, string $where): void
-    {
-        self::assertGreaterThan(0, preg_match_all(self::NAMED, $text, $named, PREG_SET_ORDER), "{$where} names no test");
-        self::assertSame(substr_count($text, '::'), count($named), "{$where} names a test in a way this cannot read");
-
-        foreach ($named as $test) {
-            $browser = ($test[3] ?? '') !== '';
-            $file = $browser ? $test[3] : $test[1].'.php';
-            self::assertArrayHasKey($file, self::tests(), "{$where} names {$file}");
-            self::assertStringContainsString(
-                $browser ? "test('{$test[4]}'" : "function {$test[2]}(",
-                self::tests()[$file],
-                "{$where} names a test that is not in {$file}",
-            );
-        }
-    }
-
-    /** @return array<string, string> */
-    private static function tests(): array
-    {
-        if (self::$tests === null) {
-            self::$tests = [];
-
-            foreach ([base_path('tests'), resource_path('js')] as $folder) {
-                foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($folder, \FilesystemIterator::SKIP_DOTS)) as $file) {
-                    /** @var \SplFileInfo $file */
-                    if (preg_match('/Test\.php$|\.test\.mjs$/', $file->getFilename()) === 1) {
-                        self::$tests[$file->getFilename()] = (self::$tests[$file->getFilename()] ?? '').file_get_contents($file->getPathname());
-                    }
-                }
-            }
-        }
-
-        return self::$tests;
-    }
-
-    private function document(string $path): string
-    {
-        $file = base_path('../'.$path);
-        self::assertFileExists($file);
-
-        return (string) file_get_contents($file);
     }
 }

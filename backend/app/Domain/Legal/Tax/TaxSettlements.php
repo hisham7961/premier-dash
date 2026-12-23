@@ -121,7 +121,7 @@ final readonly class TaxSettlements
                 'legal_entity_id' => (int) $entity->id, 'tax' => $row->tax_domain,
                 'period_from' => $about['period_from'], 'period_to' => $about['period_to'],
                 'has_a_paper' => $row->document_id !== null,
-            ], actor: $by, companyId: (int) $row->company_id);
+            ], actor: $by, companyId: $row->book()->companyId);
 
             return [$row, []];
         }));
@@ -140,7 +140,7 @@ final readonly class TaxSettlements
             $held->forceFill(['withdrawn_at' => now(), 'withdrawn_by' => $by->id, 'withdrawal_reason' => trim($reason)])->save();
             $this->audit->log(self::TAKEN_OFF, $held, [
                 'legal_entity_id' => (int) $held->legal_entity_id, 'tax' => $held->tax_domain,
-            ], actor: $by, companyId: (int) $held->company_id);
+            ], actor: $by, companyId: $held->book()->companyId);
 
             return true;
         }));
@@ -167,7 +167,7 @@ final readonly class TaxSettlements
         }
 
         $payment->forceFill(['document_id' => $documentId])->save();
-        $this->audit->log(self::PAPER_ADDED, $payment, ['document_id' => $documentId], actor: $by, companyId: (int) $payment->company_id);
+        $this->audit->log(self::PAPER_ADDED, $payment, ['document_id' => $documentId], actor: $by, companyId: $payment->book()->companyId);
 
         return [];
     }
@@ -199,7 +199,7 @@ final readonly class TaxSettlements
             $this->audit->log(self::CLAIM_OPENED, $claim, [
                 'legal_entity_id' => (int) $entity->id, 'tax' => $claim->tax_domain,
                 'period_from' => $claim->period_from->toDateString(), 'period_to' => $claim->period_to->toDateString(),
-            ], actor: $by, companyId: (int) $claim->company_id);
+            ], actor: $by, companyId: $claim->book()->companyId);
 
             return $claim->load('steps');
         })), []];
@@ -260,7 +260,7 @@ final readonly class TaxSettlements
             $this->audit->log(self::CLAIM_MOVED, $claim, [
                 'legal_entity_id' => (int) $claim->legal_entity_id, 'state' => $step->state,
                 'has_a_paper' => $step->document_id !== null,
-            ], actor: $by, companyId: (int) $claim->company_id);
+            ], actor: $by, companyId: $claim->book()->companyId);
 
             return [];
         }));
