@@ -116,9 +116,9 @@ const addressOf = (row) => ({ name: 'legal.duty', params: { duty: row.id }, quer
 /** Each company is judged by the day it is where that company is. */
 const todayOf = (row) => (every.value ? report.value.companies.find((one) => one.legal_entity_id === row.legal_entity_id)?.counts.today : report.value.today);
 const late = (row) => row.due_on !== null && row.due_on < todayOf(row) && !isUntold(row) && !['compliant', 'not_applicable'].includes(row.status);
-const untold = computed(() => (every.value ? report.value.companies.map((one) => one.counts.counts) : [counts.value]).some((its) => its.nothing_recorded > 0));
 /** What earlier periods asked for is left out of the list until somebody asks for it. */
-const none = computed(() => t(list.narrowed(NARROWS) === 0 && untold.value ? 'legal.duty.earlier.nothingElse' : 'legal.duty.noneMatch'));
+const leftOut = computed(() => (every.value ? report.value.companies.map((one) => one.counts.counts) : [counts.value]).some((one) => one.nothing_recorded > 0));
+const none = computed(() => t(list.narrowed(NARROWS) === 0 && leftOut.value ? 'legal.duty.earlier.nothingElse' : 'legal.duty.noneMatch'));
 const where = (row) => placeAndPeriod(inLocale(row.jurisdiction, 'name', locale.value), row.period_key, { t, locale: locale.value });
 
 /* ── Every entity ──────────────────────────────────────────────────────────────────────── */
@@ -205,7 +205,7 @@ function open(id) {
       </PageSection>
 
       <EarlierPeriods
-        v-if="report.earlier"
+        v-if="!every && report.earlier"
         :earlier="report.earlier"
         :to="{ ...list.address({ status: undefined, topic: undefined, due: 'nothing_recorded' }), hash: '#duties' }"
       />
