@@ -201,8 +201,9 @@ final class AiMemoryIsolationTest extends TestCase
 
         // 6. the permissions that evidence required, so a later read can revalidate them.
         //    Both of those tools read the dashboard, so the list is one entry rather than two:
-        //    what is recorded is the set of permissions, not one row per call.
-        self::assertSame([Permissions::DASHBOARD_VIEW], $answer->requiredPermissions());
+        //    what is recorded is the set of permissions, not one row per call. The checks behind the
+        //    second say more to whoever may see sales, as this reader may, so that is in it too.
+        self::assertSame([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], $answer->requiredPermissions());
 
         // 7. relevant entity scope — null here because nothing was asked from a record's
         //    screen, which `AskedAboutTest` covers; the column exists and is written there.
