@@ -22,7 +22,7 @@ const { t, tn } = useI18n();
  * navigation they saw before this existed.
  */
 const terminology = useTerminologyStore();
-terminology.load();
+if (!auth.isFromOutside) terminology.load();
 
 const groups = computed(() => [
     {
@@ -100,6 +100,7 @@ const groups = computed(() => [
         key: 'admin',
         items: [
             { to: '/admin/users', label: t('nav.adminUsers'), icon: 'users', permission: 'admin.manage_users' },
+            { to: '/admin/recoveries', label: t('nav.adminRecoveries'), icon: 'recover', permission: 'admin.recover_accounts' },
             { to: '/admin/permissions', label: t('nav.adminPermissions'), icon: 'permissions', permission: 'admin.manage_users' },
             { to: '/admin/roles', label: t('nav.adminRoles'), icon: 'roles', permission: 'admin.manage_roles' },
             { to: '/admin/companies', label: t('nav.adminCompanies'), icon: 'companies', permission: 'admin.manage_companies' },
@@ -125,8 +126,13 @@ const groups = computed(() => [
     },
 ]);
 
+/** Somebody from outside comes for one thing. A figure their engagement shows them is on its own page, and not on ours. */
+const OUTSIDE = ['/legal', '/notifications'];
+
 /** Everything under `/admin` asks for the section as well as for its own permission, as the router does. */
-const mayOpen = ({ to, permission }) => (!to.startsWith('/admin/') || auth.can('admin.view')) && (!permission || auth.can(permission));
+const mayOpen = ({ to, permission }) => (auth.isFromOutside
+    ? OUTSIDE.includes(to)
+    : (!to.startsWith('/admin/') || auth.can('admin.view')) && (!permission || auth.can(permission)));
 
 const visibleGroups = computed(() =>
     groups.value

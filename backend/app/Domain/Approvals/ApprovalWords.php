@@ -26,6 +26,7 @@ final class ApprovalWords
         'digest_mismatch' => ['What you were shown has changed since. Read it again before deciding.', 'تغيّر ما عُرض عليك. اقرأه من جديد قبل أن تقرّر.'],
         'needs_a_stated_qualification' => ['State in what capacity you are deciding.', 'اذكر الصفة التي تقرّر بها.'],
         'needs_a_second_person' => ['Somebody other than whoever asked has to decide this.', 'يجب أن يبتّ في هذا شخص غير الذي طلبه.'],
+        'you_prepared_it' => ['You prepared this, so somebody else has to decide it.', 'أنت من أعدّ هذا، فيبتّ فيه شخص غيرك.'],
         'not_approved' => ['This has not been approved.', 'لم يُعتمد هذا الأمر.'],
         'already_consumed' => ['This approval has already been used.', 'استُخدم هذا الاعتماد من قبل.'],
         'expired' => ['This approval has run out.', 'انتهت مدة هذا الاعتماد.'],

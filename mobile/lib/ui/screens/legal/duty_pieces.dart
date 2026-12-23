@@ -203,17 +203,56 @@ class MissingPieces extends StatelessWidget {
             strings('legal.duty.holdsUp', {'duties': formatsOf(context).list(waiting)}),
             style: theme.textTheme.bodySmall,
           ),
-        if (open != null)
-          LinkText(
-            strings(
-              '$path'.startsWith('/legal/entities')
-                  ? 'legal.duty.openEntity'
-                  : 'legal.duty.openSources',
-            ),
-            onTap: open,
-          ),
+        if (open != null) LinkText(wayOut(strings, '$path'), onTap: open),
       ],
     );
+  }
+}
+
+/// Where no approved rule says anything: one line a place, its subjects in a sentence, and the dates
+/// only where part of the year is covered. Folded, since how many there are is said higher up.
+class UncoveredSubjects extends StatelessWidget {
+  const UncoveredSubjects(this.places, {super.key, this.note});
+
+  /// `[{name, name_ar, topics: [{topic, why, periods}]}]`
+  final List<Json> places;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final formats = formatsOf(context);
+
+    String subject(Json gap) {
+      final topic = strings('legal.topic.${gap['topic']}');
+      if (gap['why'] != 'part_of_the_year') return topic;
+
+      return strings('legal.duty.partOfYear', {
+        'topic': topic,
+        'periods': formats.list([
+          for (final one in rowsOf(gap['periods']))
+            ?formats.range('${one['from']}', '${one['to']}'),
+        ]),
+      });
+    }
+
+    return FoldedParts([
+      (
+        title: strings('legal.duty.uncovered'),
+        said: note,
+        children: [
+          for (final (index, place) in places.indexed) ...[
+            if (index > 0) const SizedBox(height: 12),
+            Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.labelLarge),
+            ProseText(
+              formats.list([for (final gap in rowsOf(place['topics'])) subject(gap)]),
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ],
+      ),
+    ]);
   }
 }
 

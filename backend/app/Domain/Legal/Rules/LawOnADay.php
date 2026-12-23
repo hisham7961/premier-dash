@@ -74,12 +74,10 @@ final readonly class LawOnADay
             return $last->wasWithdrawn() ? new self(self::NO_LONGER, nearest: $last) : new self(self::IN_FORCE, $last);
         }
 
-        $later = $approved
-            ->filter(static fn (CountryPackVersion $version): bool => $version->isActive() && $version->effective_from?->toDateString() > $date)
-            ->first();
+        $next = self::nextToStart($approved, $date);
 
-        if ($later !== null) {
-            return new self(self::STARTS_LATER, nearest: $later);
+        if ($next !== null) {
+            return new self(self::STARTS_LATER, nearest: $next);
         }
 
         if ($approved->isNotEmpty()) {
@@ -103,7 +101,39 @@ final readonly class LawOnADay
     /** What a figure that needed this law says instead, or null where the law is here. */
     public function whyNot(): ?Metric
     {
-        return $this->isInForce() ? null : Metric::unavailable(Unavailable::NO_LEGAL_COVERAGE, ['standing' => $this->standing]);
+        if ($this->isInForce()) {
+            return null;
+        }
+
+        $said = RuleWords::say('standing.'.$this->standing);
+
+        return Metric::missing(Unavailable::NO_LEGAL_COVERAGE, $said['en'], $said['ar'], ['standing' => $this->standing]);
+    }
+
+    /**
+     * The version that speaks on the first day after this one that any of them governs.
+     *
+     * Not the one in force today: a question about the year before the law was written is answered
+     * by when it began, and by then another version may have taken over from the first.
+     *
+     * @param  Collection<int, CountryPackVersion>  $approved
+     */
+    private static function nextToStart(Collection $approved, string $date): ?CountryPackVersion
+    {
+        $days = $approved
+            ->map(static fn (CountryPackVersion $version): string => (string) $version->effective_from?->toDateString())
+            ->filter(static fn (string $day): bool => $day > $date)
+            ->unique()->sort();
+
+        foreach ($days as $day) {
+            $speaks = self::lastWordOn($approved, $day);
+
+            if ($speaks !== null && ! $speaks->wasWithdrawn()) {
+                return $speaks;
+            }
+        }
+
+        return null;
     }
 
     /**

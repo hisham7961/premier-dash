@@ -46,6 +46,9 @@ final class EveryTableIsIsolatedTest extends TestCase
             'expansion_facts', 'expansion_comparable_jurisdictions',
         ],
         'What trying out a draft of the law said: its own declared cases, and no business\'s records' => ['country_pack_dry_runs'],
+        'What a model was asked about a place\'s law, over which official texts, and the words its drafts stand on' => [
+            'legal_rule_research_runs', 'legal_rule_research_texts', 'legal_rule_research_proposals',
+        ],
         'What an authority published to file with: its forms, its taxonomies and its address' => [
             'legal_form_definitions', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
         ],
@@ -56,7 +59,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'How this installation is set up' => [
             'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'platform_integrations', 'locales', 'locale_messages',
             'ai_providers', 'ai_models', 'ai_routing_profiles', 'ai_routing_steps', 'ai_benchmark_cases', 'ai_benchmark_runs',
-            'product_brands', 'product_brand_mappings', 'roles', 'permissions', 'permission_role', 'legal_module_switches',
+            'product_brands', 'product_brand_mappings', 'roles', 'permissions', 'permission_role', 'legal_module_switches', 'legal_module_decisions',
         ],
         'The people who may sign in. What each may see is in the two tables of grants' => ['users'],
         'Exchange rates, which every company converts with' => ['currency_rate_days', 'currency_rate_calendar_state'],
@@ -84,6 +87,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'report_schedules' => 'tests/Feature/Reporting/ScheduledReportTest.php::somebody_elses_schedule_does_not_exist',
         'saved_analyses' => 'tests/Feature/Reporting/SavedReportTest.php::somebody_elses_private_setup_does_not_exist',
         'user_company_access' => 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_one_company_sees_only_that_company',
+        'user_company_permissions' => 'tests/Feature/Access/CompanyAuthorityTest.php::a_permission_given_for_one_company_opens_nothing_at_another',
         'user_preferences' => 'tests/Feature/Access/ScopeStickinessTest.php::a_selection_the_reader_may_not_see_is_refused',
         // One that names a legal entity is also held to those who reach it, which SharedScenarioScopeTest asks.
         'what_if_scenarios' => 'tests/Feature/Intelligence/WhatIfScenarioTest.php::another_readers_scenario_is_invisible_until_they_share_it',
@@ -116,12 +120,16 @@ final class EveryTableIsIsolatedTest extends TestCase
         'user_legal_entity_access' => ['The grant itself, which the scope is worked out from.', 'tests/Feature/Legal/LegalEntityIsolationTest.php::a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one'],
         // A question about a company nobody has formed names no legal person, and a scope that fails closed on a missing one would hide it from its author.
         'expansion_studies' => ['Bounded by who wrote it, or by the entity it names, in the model\'s own readableBy.', 'tests/Feature/Legal/ExpansionApiTest.php::another_readers_prospect_study_is_a_404_and_not_a_403'],
+        // An adviser is one person for every business that asks them, so neither of these names a business.
+        'advisor_invitations' => ['Who asked somebody from outside in, and a digest of the link they were sent. Read with the adviser, through OutsideAdvisers.', 'tests/Feature/Legal/AdviserEngagementTest.php::an_adviser_is_known_to_whoever_engaged_them_and_to_nobody_else'],
+        'advisor_standings' => ['The licence an adviser showed. Read with the adviser, by whoever asked them in and whoever reaches an entity they are engaged for.', 'tests/Feature/Legal/AdviserEngagementTest.php::an_adviser_is_known_to_whoever_engaged_them_and_to_nobody_else'],
 
         // The framework's own, and never what a request is answered from: the API reads a token.
         'sessions' => ['Written for the one page a browser is served, which holds no company\'s data.', 'tests/Feature/Access/HardeningTest.php::the_privacy_policy_is_the_only_page_served_without_a_token'],
 
         // Read across companies by design, by people given a permission that says so.
         'audit_logs' => ['Read behind admin.view_audit_log, and an entry about a company or a legal entity only by somebody who reaches it.', 'tests/Feature/Access/AuditTrailTest.php::the_trail_is_read_under_the_same_grants_as_the_records_it_is_about'],
+        'account_recoveries' => ['Who was let back into their account, and how it was made sure that it was them. Behind a permission of its own that no role holds as shipped.', 'tests/Feature/Access/AccountRecoveryTest.php::a_recovery_is_read_only_by_whoever_may_recover_accounts'],
         'audit_seals' => ['Numbers and digests over the trail above, for the check that reads it. No screen shows one.', 'tests/Feature/Access/AuditTrailTest.php::the_seals_answer_for_each_other'],
         'platform_error_events' => ['Faults of the platform, behind their own permission, and scrubbed before they are stored.', 'tests/Feature/Platform/PlatformApiTest.php::reading_faults_and_triaging_them_are_two_permissions'],
         'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
@@ -151,6 +159,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'cash_flow_assumptions' => ['Plans somebody entered for one company.', 'tests/Feature/Intelligence/CashFlowPlanningAssumptionTest.php::a_plan_for_a_company_outside_the_readers_scope_is_not_found'],
         'company_business_activities' => ['What one company does.', 'tests/Feature/Business/BusinessProfileTest.php::one_companys_profile_is_not_anothers'],
         'company_tax_settings' => ['Whether one company is registered for tax.', 'tests/Feature/Tax/TaxSettingsTest.php::a_reader_cannot_see_or_change_a_company_they_have_no_access_to'],
+        'company_tax_setting_versions' => ['What one company\'s tax settings said before somebody changed them.', 'tests/Feature/Tax/EarlierRegistrationsTest.php::whoever_does_not_hold_the_company_reads_none_of_it'],
         'tax_category_assignments' => ['What one company calls each of its taxes.', 'tests/Feature/Tax/TaxSettingsTest.php::a_reader_cannot_see_or_change_a_company_they_have_no_access_to'],
         'dashboards' => ['A layout somebody made, and may share with people who hold the same company.', 'tests/Feature/Access/DashboardRecordScopeTest.php::a_shared_dashboard_about_a_company_the_reader_does_not_hold_is_not_readable_by_its_id'],
         'inventory_thresholds' => ['When stock of something is low, for one company or for all.', 'tests/Feature/Analytics/LowStockScopeTest.php::a_rule_naming_one_company_does_not_set_another_companys_threshold'],
@@ -340,6 +349,12 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
         'app/Providers/Legal/ClosingDeadlineDetector.php::legal_closing_periods' => 'A scheduled check, choosing which books have a period open. Only two numbers a row come out; each is then read under that one company and that one legal person, and the dispatcher asks who may be told.',
         'app/Console/Commands/AuditBooks.php::legal_entity_companies' => 'A scheduled run, asking which companies a legal person answers for. Only their numbers come out, and what a run finds is shown to whoever may open that company.',
+        'app/Providers/Legal/LegalCostsInCash.php::legal_entity_companies' => 'Which companies make up each legal person behind a cash statement, found from the companies the statement is about. What is then read of a legal person is held to those the reader reaches.',
+        'app/Http/Support/EngagementView.php::legal_entities' => 'The names of the businesses one adviser was engaged for, by the numbers on that adviser\'s own engagements, so that one that has ended is still named to them.',
+        'app/Domain/Legal/Restore/EntityRestore.php::user_legal_entity_access' => 'A command run on the server, ending an engagement that comes back out of a copy. Only the day the same adviser was next engaged for the same business is read.',
+        'app/Console/Commands/UpgradeInstallation.php::legal_entity_module_switches' => 'A command run on the server, asking which parts of the centre were ever turned on or off. Only the names of parts come out, and of no business.',
+        'app/Console/Commands/UpgradeInstallation.php::legal_monitoring_runs' => 'The same command, counting the businesses nothing was ever worked out for. Only a number comes out.',
+        'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
 
     /** A question put to the database without the model is a question put without the scope. */

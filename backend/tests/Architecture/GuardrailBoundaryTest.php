@@ -86,15 +86,16 @@ final class GuardrailBoundaryTest extends TestCase
     ];
 
     /**
-     * Grants that are about the law and belong to no company and no legal person, which is as far as
-     * a policy reaches.
+     * Grants that are about the law, or about somebody's account, and belong to no company and no legal
+     * person, which is as far as a policy reaches.
      *
      * @var array<string, array<string, string>>
      */
-    private const GRANTS_ABOUT_THE_LAW = [
+    private const GRANTS_OF_NO_COMPANY = [
         'app/Domain/Legal/Monitoring/SourceChanges.php' => ['api.v1.legal.changes.accept' => ApprovalOperation::SOURCE_CHANGE_ACCEPT],
         'app/Domain/Legal/Monitoring/SourceCoverage.php' => ['api.v1.legal.sources.coverage.certify' => ApprovalOperation::JURISDICTION_CERTIFY],
         'app/Domain/Legal/SourceRegistry.php' => ['api.v1.legal.sources.versions.accept' => ApprovalOperation::SOURCE_ACCEPT],
+        'app/Providers/Access/RecoveryApproval.php' => ['api.v1.admin.recoveries.approve' => ApprovalOperation::ACCOUNT_RECOVER],
     ];
 
     /** The one grant that takes no password: a clerk accepts the evidence for a duty all day long. */
@@ -244,7 +245,7 @@ final class GuardrailBoundaryTest extends TestCase
         }
 
         self::assertEqualsCanonicalizing(
-            [...array_keys(self::GRANTS), ...array_keys(self::GRANTS_ABOUT_THE_LAW)],
+            [...array_keys(self::GRANTS), ...array_keys(self::GRANTS_OF_NO_COMPANY)],
             array_keys($granting),
             'Code grants an approval at a door nobody listed. Put `guardrail:approval.grant,<operation>` on its route and teach GuardedGrant to read it.',
         );
@@ -256,7 +257,7 @@ final class GuardrailBoundaryTest extends TestCase
             self::assertSame(! in_array($name, self::NEEDS_NO_PASSWORD, true), in_array('reauth', $route->gatherMiddleware(), true), $name);
         }
 
-        foreach (array_merge(...array_values(self::GRANTS_ABOUT_THE_LAW)) as $name => $operation) {
+        foreach (array_merge(...array_values(self::GRANTS_OF_NO_COMPANY)) as $name => $operation) {
             $route = Route::getRoutes()->getByName($name);
             self::assertNotNull($route, $name);
             self::assertContains('reauth', $route->gatherMiddleware(), $name);

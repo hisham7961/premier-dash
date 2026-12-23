@@ -275,7 +275,7 @@ abstract class TaxLedger
         }
 
         try {
-            return DB::transaction(fn (): array => $this->carry($entry, $signed, $by));
+            return DB::transaction(fn (): array => $this->carry($entry, $signed, $consumed, $by));
         } catch (QueryException $refused) {
             // Caught out here, where the transaction has already rolled back and the entry that was
             // about to be replaced is carried again.
@@ -379,7 +379,7 @@ abstract class TaxLedger
             return [null, $problems];
         }
 
-        return DB::transaction(function () use ($entry, $by, $signed, $reason): array {
+        return DB::transaction(function () use ($entry, $by, $signed, $reason, $consumed): array {
             $live = $this->query()->whereKey($entry->getKey())->lockForUpdate()->first();
 
             if ($live === null || ! $live->isCarried() || ! hash_equals($signed, $live->signature())) {
@@ -388,7 +388,7 @@ abstract class TaxLedger
 
             $live->forceFill([
                 'status' => $live::RELEASED,
-                'released_by' => (int) $by->id,
+                'released_by' => (int) ($consumed->decided_by ?? $by->id),
                 'released_at' => CarbonImmutable::now(),
                 'release_note' => $reason,
             ])->save();
@@ -525,12 +525,12 @@ abstract class TaxLedger
      * The write, with the row locked and the claim checked against what was signed.
      *
      * Answers a problem only before it has written anything, so there is never half a change to
-     * commit.
+     * commit. Whoever decided it is the one who gave the approval, whoever put it on the register.
      *
      * @param  TEntry  $entry
      * @return array{0: ?TEntry, 1: list<string>}
      */
-    private function carry(Model $entry, string $signed, User $by): array
+    private function carry(Model $entry, string $signed, Approval $granted, User $by): array
     {
         $live = $this->query()->whereKey($entry->getKey())->lockForUpdate()->first();
 
@@ -553,7 +553,7 @@ abstract class TaxLedger
 
         $live->forceFill([
             'status' => $live::APPROVED,
-            'decided_by' => (int) $by->id,
+            'decided_by' => (int) ($granted->decided_by ?? $by->id),
             'decided_at' => $now,
         ])->save();
 

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CombinedScopeNotPermitted;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
@@ -59,6 +60,7 @@ class ComplianceReportController extends Controller
     {
         $reader = $this->reader($request);
         $mayCombine = $reader->hasPermission(Permissions::REPORTS_VIEW_COMBINED);
+        $lacks = EvidencePackages::whatIsMissing($reader);
 
         return response()->json([
             'data' => [
@@ -68,14 +70,17 @@ class ComplianceReportController extends Controller
                 ),
                 'saved' => ComplianceReportDefinition::query()->where('legal_entity_id', $entity->id)
                     ->with('creator:id,name')->orderBy('name')->get()
-                    ->map(fn (ComplianceReportDefinition $saved): array => $this->saved($saved, $mayCombine))->all(),
+                    // Its name was typed for the people here, and may be that of the other entity.
+                    ->reject(static fn (ComplianceReportDefinition $saved): bool => $reader->isFromOutside() && isset($saved->filters['entities']))
+                    ->map(fn (ComplianceReportDefinition $saved): array => $this->saved($saved, $mayCombine))->values()->all(),
             ],
             'meta' => [
                 'formats' => ReportWriter::browser() === null ? ['csv', 'xlsx'] : ['csv', 'xlsx', 'pdf'],
                 'documents' => self::choices(ComplianceReports::documentLabels()),
                 // For whoever may read several together.
                 'entities' => $mayCombine ? $this->reports->others($entity) : [],
-                'may_package' => EvidencePackages::mayMake($reader),
+                'may_package' => $lacks === null,
+                'package_needs' => MissingPermission::field($lacks, $reader),
             ],
         ]);
     }
@@ -203,7 +208,10 @@ class ComplianceReportController extends Controller
     public function package(Request $request, LegalEntity $entity, EvidencePackages $packages): JsonResponse
     {
         $reader = $this->reader($request);
-        abort_unless(EvidencePackages::mayMake($reader), 403, __('legal.evidence_package_not_permitted'));
+
+        if (($lacks = EvidencePackages::whatIsMissing($reader)) !== null) {
+            throw MissingPermission::of($lacks, $reader, 'legal.evidence_package_not_permitted');
+        }
 
         return response()->json(['data' => self::exported($packages->make($entity, $reader, app()->getLocale()))], 201);
     }

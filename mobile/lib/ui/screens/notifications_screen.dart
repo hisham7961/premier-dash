@@ -97,11 +97,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         actions: [
           if (_unread > 0)
             TextButton(onPressed: _markAllRead, child: Text(strings('notifications.markRead'))),
-          IconButton(
-            tooltip: strings('notifications.rules'),
-            icon: const Icon(Icons.tune_rounded, size: 20),
-            onPressed: () => openPage<void>(context, AlertRulesScreen(auth: widget.auth)),
-          ),
+          // The rules are about the figures of the whole business, which no adviser is asked about.
+          if (!(widget.auth.fromOutside))
+            IconButton(
+              tooltip: strings('notifications.rules'),
+              icon: const Icon(Icons.tune_rounded, size: 20),
+              onPressed: () => openPage<void>(context, AlertRulesScreen(auth: widget.auth)),
+            ),
         ],
       ),
       body: PagedList<Json>(

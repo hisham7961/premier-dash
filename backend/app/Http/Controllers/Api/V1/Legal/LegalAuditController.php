@@ -23,6 +23,7 @@ use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -36,18 +37,19 @@ use Illuminate\Validation\ValidationException;
  *
  * ## Opening a sweep is a write, and advancing it is another
  *
- * Both cost `legal.manage_obligations`, which is the grant that already covers recording what a
- * business owes and the evidence that closes it. They are separate routes because they are separate
- * decisions: opening enumerates the work, and a caller that wanted to know how much work there is
- * before committing to it should be able to ask. Advancing is a POST rather than a GET for the
- * reason every bounded pass in this codebase is: it changes the stored state, and a GET that
- * advanced a cursor would be advanced by a browser's prefetch.
+ * Both cost `tax.prepare_calculations`: a sweep works out what each period should have come to in tax
+ * and keeps it. They are separate routes because they are separate decisions: opening enumerates the
+ * work, and a caller that wanted to know how much work there is before committing to it should be able
+ * to ask. Advancing is a POST rather than a GET for the reason every bounded pass in this codebase is:
+ * it changes the stored state, and a GET that advanced a cursor would be advanced by a browser's
+ * prefetch.
  *
  * ## Reading is gated three times, and a withheld figure is still named
  *
  * `legal.view` reaches the workspace. The figures inside a finding are the same two disclosures the
  * tax position makes — tax Odoo posted costs `finance.view_tax`, what a rule says it should have
- * been costs `legal.view_financial_exposure` — so {@see TaxDisclosure} decides them here as well. A
+ * been costs `legal.view_financial_exposure`, and both `tax.view_exposure` — so {@see TaxDisclosure}
+ * decides them here as well. A
  * legal surface must not be a second, cheaper address for figures a narrower grant already gates.
  *
  * A sweep adds up every company of the entity, so its figures cost every one of those companies as
@@ -173,7 +175,7 @@ class LegalAuditController extends Controller
             return response()->json(['message' => __('legal.audit_run_not_found')], 404);
         }
 
-        $withheld = self::whyFiguresAreWithheld(TaxDisclosure::visibleTo($request->user()), $run);
+        $withheld = self::whyFiguresAreWithheld($request->user(), $run);
 
         $periods = LegalAuditPeriod::query()
             ->where('legal_audit_run_id', $run->id)
@@ -182,7 +184,7 @@ class LegalAuditController extends Controller
 
         $findings = LegalAuditFinding::query()
             ->where('legal_audit_run_id', $run->id)
-            ->with(['remediationRequests' => static fn ($rows) => $rows->with(['requester', 'task.assignee'])->orderByDesc('id')])
+            ->with(['remediationRequests' => static fn ($rows) => $rows->with(RemediationRequestResource::RELATIONS)->orderByDesc('id')])
             ->orderBy('id')
             ->get();
 
@@ -407,24 +409,28 @@ class LegalAuditController extends Controller
     /**
      * Why the figures of a sweep are kept from this reader, or null where they are not.
      *
-     * Both permissions, because a finding puts a figure Odoo posted beside a figure a rule produced and
-     * there is no useful half of that pair. And every company the sweep read, because neither figure is
+     * The permissions for both halves, because a finding puts a figure Odoo posted beside a figure a rule
+     * produced and there is no useful half of that pair. Each one that is missing is named. And every company the sweep read, because neither figure is
      * of one of them. The finding, its periods, its evidence and its methodology are shown either way.
      *
      * @return array{needs: string, reason: string, reason_ar: string}|null
      */
-    private static function whyFiguresAreWithheld(TaxDisclosure $disclosure, LegalAuditRun $run): ?array
+    private static function whyFiguresAreWithheld(User $reader, LegalAuditRun $run): ?array
     {
-        $missing = array_keys(array_filter([
-            Permissions::FINANCE_VIEW_TAX => ! $disclosure->recorded,
-            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE => ! $disclosure->modelled,
-        ]));
+        $missing = array_values(array_filter(
+            array_unique([...TaxDisclosure::RECORDED, ...TaxDisclosure::MODELLED]),
+            static fn (string $permission): bool => ! $reader->hasPermission($permission),
+        ));
 
         if ($missing !== []) {
+            $names = Permissions::namesOf($missing);
+            $english = '“'.implode('”, “', array_column($names, 'name')).'”';
+            $arabic = '«'.implode('»، «', array_column($names, 'name_ar')).'»';
+
             return [
                 'needs' => implode(', ', $missing),
-                'reason' => __('legal.audit_figures_need_both_grants', [], 'en'),
-                'reason_ar' => __('legal.audit_figures_need_both_grants', [], 'ar'),
+                'reason' => __('legal.audit_figures_need_both_grants', ['permissions' => $english], 'en'),
+                'reason_ar' => __('legal.audit_figures_need_both_grants', ['permissions' => $arabic], 'ar'),
             ];
         }
 
@@ -466,7 +472,10 @@ class LegalAuditController extends Controller
         $mayAct = $request->user()->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS);
 
         return [
-            'may' => ['run' => $mayAct && self::everyBookIsOpen($entity), 'act' => $mayAct],
+            'may' => [
+                'run' => $request->user()->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS) && self::everyBookIsOpen($entity),
+                'act' => $mayAct,
+            ],
 
             // R11.26, on every response. See the class docblock for why this is not decoration.
             'not_an_audit_opinion' => __('legal.audit_is_not_an_audit_opinion', [], 'en'),

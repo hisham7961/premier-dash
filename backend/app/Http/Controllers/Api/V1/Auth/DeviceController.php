@@ -57,6 +57,7 @@ class DeviceController extends Controller
                 'device_model' => $data['device_model'] ?? null,
                 'last_seen_at' => now(),
                 'revoked_at' => null,
+                'account_recovery_id' => null,
                 ...$locale,
             ],
         );

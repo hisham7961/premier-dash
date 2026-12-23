@@ -27,6 +27,8 @@ use App\Models\User;
  *                   disagree with the role. It is marked because an administrator looking at
  *                   "View profit: off" needs to know whether that is the role or a decision
  *                   somebody made about this person, and those are undone differently.
+ *  - `companies`  — the companies it was given for by name, where it is not held for all of
+ *                   them. `effective` stays the answer for every company the person reaches.
  *
  * The owner is reported as holding everything from their account rather than from a role,
  * because that is what `is_owner` means everywhere else in the codebase.
@@ -51,6 +53,9 @@ final class EffectivePermissions
 
     /** Somebody from outside: only an engagement opens anything, whatever their role or account says. */
     public const FROM_ENGAGEMENT = 'engagement';
+
+    /** Given for named companies and for no others. */
+    public const FOR_COMPANIES = 'companies';
 
     /**
      * Every permission in the catalogue, with where this person's answer comes from.
@@ -93,6 +98,10 @@ final class EffectivePermissions
          */
         $granted = array_flip($user->grantedPermissionKeys());
         $outside = $user->isFromOutside();
+        $named = $user->companyPermissions();
+        $names = $named === [] ? collect() : Company::query()
+            ->whereKey(array_values(array_unique(array_merge(...array_values($named)))))
+            ->get()->keyBy('id');
 
         foreach ($catalogue as $key => [$group, $label, $labelAr, $sensitive, $description, $descriptionAr]) {
             $role = isset($fromRole[$key]);
@@ -108,6 +117,7 @@ final class EffectivePermissions
              * `false` does not tell them that.
              */
             $inert = $stored && ! $effective ? Permissions::refines($key) : null;
+            $companies = $effective ? [] : ($named[$key] ?? []);
 
             $rows[] = [
                 'key' => $key,
@@ -124,9 +134,12 @@ final class EffectivePermissions
                 // held, so the grant answers false. Null whenever `effective` agrees with the
                 // stored inputs, which is every ordinary row.
                 'inert' => $inert,
+                'by_company' => in_array($key, Permissions::givenByCompany(), true),
+                'companies' => array_map(static fn (int $id): array => ['id' => $id, 'name' => $names[$id]?->displayName()], $companies),
                 'source' => match (true) {
                     $user->is_owner => self::FROM_OWNER,
                     $outside => $effective ? self::FROM_ENGAGEMENT : self::FROM_NOWHERE,
+                    $companies !== [] => self::FOR_COMPANIES,
                     $override !== null => self::FROM_OVERRIDE,
                     $role => self::FROM_ROLE,
                     default => self::FROM_NOWHERE,
@@ -149,7 +162,7 @@ final class EffectivePermissions
      */
     public static function summarise(array $rows): array
     {
-        $counts = ['total' => count($rows), 'held' => 0, 'sensitive' => 0, 'overridden' => 0, 'conflicts' => 0];
+        $counts = ['total' => count($rows), 'held' => 0, 'for_some_companies' => 0, 'sensitive' => 0, 'overridden' => 0, 'conflicts' => 0];
 
         foreach ($rows as $row) {
             if ($row['effective']) {
@@ -158,6 +171,10 @@ final class EffectivePermissions
                 if ($row['sensitive']) {
                     $counts['sensitive']++;
                 }
+            }
+
+            if ($row['companies'] !== []) {
+                $counts['for_some_companies']++;
             }
 
             if ($row['override'] !== null) {

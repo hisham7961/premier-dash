@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications\Channels;
 
+use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Notifications\Push\PushMessage;
 use App\Domain\Notifications\Push\PushTransport;
 use App\Models\DeviceToken;
 use App\Models\Notification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -51,9 +53,12 @@ final class PushChannel implements Channel
             return [DeliveryAttempt::notConfigured()];
         }
 
+        $signedOutBy = self::recoveryIn($notification);
+
         $devices = DeviceToken::query()
             ->where('user_id', $recipient->id)
-            ->whereNull('revoked_at')
+            ->where(static fn (Builder $q): Builder => $q->whereNull('revoked_at')
+                ->when($signedOutBy !== null, static fn (Builder $q): Builder => $q->orWhere('account_recovery_id', $signedOutBy)))
             ->get();
 
         if ($devices->isEmpty()) {
@@ -90,6 +95,19 @@ final class PushChannel implements Channel
         }
 
         return $attempts;
+    }
+
+    /**
+     * The recovery a notice is about, whose opening signed the person's devices out.
+     *
+     * Those are the devices this person is known to have, and the news that somebody is being let into
+     * their account is the one thing that still goes to them.
+     */
+    private static function recoveryIn(Notification $notification): ?int
+    {
+        $recovery = $notification->type === NotificationTypes::ACCOUNT_RECOVERY ? ($notification->data['recovery_id'] ?? null) : null;
+
+        return is_int($recovery) ? $recovery : null;
     }
 
     /**

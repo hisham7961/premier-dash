@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Reporting\Definition\ReportPackages;
@@ -44,7 +45,7 @@ class ClosingPackageController extends Controller
             'may_be_made' => array_map(static function (string $kind) use ($period, $user): array {
                 $problems = ClosingPackages::problemsMaking($period, $kind, $user);
 
-                return ['kind' => $kind, ...self::named($kind), 'problems' => $problems, 'details' => ClosingProblems::explain($problems)];
+                return ['kind' => $kind, ...self::named($kind), 'problems' => $problems, 'details' => self::explain($problems, $kind, $user)];
             }, ClosingPackages::KINDS),
             'packages' => $made
                 ->map(fn (ClosingPackage $package): array => $this->present($package, $period, $stateNow, $user))
@@ -65,7 +66,7 @@ class ClosingPackageController extends Controller
                 [
                     'error' => $problems === ['not_permitted'] ? 'forbidden' : 'unprocessable',
                     'problems' => $problems,
-                    'details' => ClosingProblems::explain($problems),
+                    'details' => self::explain($problems, (string) $data['kind'], $user),
                 ],
                 $problems === ['not_permitted'] ? 403 : 422,
             );
@@ -86,11 +87,15 @@ class ClosingPackageController extends Controller
     {
         $user = $this->user($request);
 
-        if (! ReportPackages::permits((string) $package->kind, $user)) {
+        if (! ReportPackages::permits((string) $package->kind, $user, self::carriedBy($package))) {
+            $lacks = ReportPackages::whatIsMissing((string) $package->kind, $user, self::carriedBy($package));
+            $needs = MissingPermission::field($lacks, $user) ?? ['en' => '', 'ar' => ''];
+
             return response()->json([
                 'error' => 'not_permitted',
-                'message' => 'This package holds figures your role does not include.',
-                'message_ar' => 'تتضمن هذه الحزمة أرقاماً لا يشملها دورك.',
+                'message' => trim('This package holds figures your role does not include. '.$needs['en']),
+                'message_ar' => trim('تتضمن هذه الحزمة أرقاماً لا يشملها دورك. '.$needs['ar']),
+                'permission' => $lacks,
             ], 403);
         }
 
@@ -116,7 +121,7 @@ class ClosingPackageController extends Controller
     {
         $overtaken = $this->packages->overtaken($package, $period, $stateNow);
         $export = $package->export;
-        $may = ReportPackages::permits((string) $package->kind, $user);
+        $may = ReportPackages::permits((string) $package->kind, $user, self::carriedBy($package));
 
         return [
             'id' => (int) $package->id,
@@ -139,7 +144,27 @@ class ClosingPackageController extends Controller
                 ? '/api/v1/legal/closing/packages/'.$package->id.'/download'
                 : null,
             'withheld' => ! $may,
+            'withheld_because' => $may ? null : MissingPermission::field(ReportPackages::whatIsMissing((string) $package->kind, $user, self::carriedBy($package)), $user),
         ];
+    }
+
+    /**
+     * What stops one from being made. A permission that is missing is named.
+     *
+     * @param  list<string>  $problems
+     * @return list<array{code: string, en: string, ar: string}>
+     */
+    private static function explain(array $problems, string $kind, User $user): array
+    {
+        $needs = $problems === ['not_permitted'] ? MissingPermission::field(ReportPackages::whatIsMissing($kind, $user), $user) : null;
+
+        return $needs === null ? ClosingProblems::explain($problems) : [['code' => 'not_permitted', ...$needs]];
+    }
+
+    /** @return list<string> what this one holds and another of its kind need not */
+    private static function carriedBy(ClosingPackage $package): array
+    {
+        return array_values(array_filter((array) ($package->export?->filters['carries'] ?? []), is_string(...)));
     }
 
     /** @return array{label: string, label_ar: string} */

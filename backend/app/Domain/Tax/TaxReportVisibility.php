@@ -42,13 +42,30 @@ final class TaxReportVisibility
      *
      * An empty scope is not hidden either: no company at all is not every company, and the
      * reports themselves already fail closed on an empty scope.
+     *
+     * And never while tax is on record for one of them. The owner decided afterwards that turning
+     * tax off for a company must not take what it already owes, filed or paid out of the
+     * statements, and a report nobody is offered is one nobody reads. The shelf stays, and says
+     * why it does: {@see keptBecauseTaxIsOnRecord()}.
      */
     public static function taxCategoryIsHidden(?CompanyContext $companies = null): bool
     {
-        $companies ??= app(CompanyContext::class);
+        $ids = ($companies ?? app(CompanyContext::class))->ids();
 
-        $ids = $companies->ids();
+        return self::isTurnedOffFor($ids) && ! RecordedTax::existsFor($ids);
+    }
 
+    /** Whether the shelf is offered although every company in scope has it turned off. */
+    public static function keptBecauseTaxIsOnRecord(?CompanyContext $companies = null): bool
+    {
+        $ids = ($companies ?? app(CompanyContext::class))->ids();
+
+        return self::isTurnedOffFor($ids) && RecordedTax::existsFor($ids);
+    }
+
+    /** @param  list<int>  $ids */
+    private static function isTurnedOffFor(array $ids): bool
+    {
         if ($ids === []) {
             return false;
         }

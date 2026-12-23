@@ -1,9 +1,10 @@
 /// The tax a cash-flow statement knows of: what each authority is owed, for which period, on which
 /// day, and what of it the statement counts.
 ///
-/// A return that was handed in is a commitment. What the rules work out for a period with no return
-/// is counted with the assumptions and in no other balance. One that is listed and not counted says
-/// why.
+/// A return that was handed in and an assessment are commitments. What the rules work out for a
+/// period with neither is counted with the assumptions and in no other balance. Each says whether it
+/// is on record or estimated, and one that is listed and not counted says why, so that nothing is
+/// taken for counted twice.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -84,7 +85,10 @@ class _Tax extends StatelessWidget {
 
     return RecordRow(
       title: strings('cashFlow.tax.item', {'tax': called('label'), 'place': called('place')}),
-      lines: [formats.range('${period['from']}', '${period['to']}')],
+      lines: [
+        formats.range('${period['from']}', '${period['to']}'),
+        inLanguage(strings, mapOf(one['kind'])['label'], mapOf(one['kind'])['label_ar']),
+      ],
       children: [
         Fact(strings('cashFlow.tax.due'), switch (one['placement']) {
           _ when one['on'] == null => strings('legal.scenario.noDate'),
@@ -103,7 +107,8 @@ class _Tax extends StatelessWidget {
           if (!amount.isAvailable)
             for (final note in figureNotes([('', amount)], strings)) note.text
           else if (one['standing'] != 'owed')
-            strings('cashFlow.tax.standing.${one['standing']}'),
+            inLanguage(strings, one['why'], one['why_ar']) ??
+                strings('cashFlow.tax.standing.${one['standing']}'),
         ]),
       ],
     );

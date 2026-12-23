@@ -23,6 +23,7 @@ import 'agreements_screen.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'crossing_screen.dart';
 import 'dated_records.dart';
+import 'dealings_screen.dart';
 import 'entities_compared_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -120,6 +121,7 @@ class _Summary extends StatelessWidget {
         WaysOn([
           for (final (key, page) in <(String, Widget Function())>[
             ('kinds', () => SupplyKindsScreen(auth: auth, filters: filters)),
+            ('dealings', () => DealingsScreen(auth: auth, filters: filters)),
             ('presence', () => PresenceScreen(auth: auth, filters: filters)),
             ('parties', () => RelatedPartiesScreen(auth: auth, filters: filters)),
             ('agreements', () => AgreementsScreen(auth: auth, filters: filters)),

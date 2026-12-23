@@ -22,7 +22,7 @@ final readonly class PackSheet
      */
     public function of(CountryPackVersion $version, ?CountryPackVersion $against = null): array
     {
-        $version->loadMissing(['supersedes:id,version_label,status', 'recorder:id,name']);
+        $version->loadMissing(['supersedes:id,version_label,status', 'recorder:id,name', 'pack']);
         $rules = PackComparison::rulesOf($version);
         $paths = $this->path->ofRules($rules->values());
         $before = $against ?? $version->supersedes ?? PackDryRuns::inForceBeside($version);
@@ -47,6 +47,8 @@ final readonly class PackSheet
             'path' => $version->isActive() || self::isOnItsWay($version) ? $this->path->ofPack($version) : null,
             'rules' => $rules->map(static fn (LegalRuleVersion $rule): array => self::rule($rule, $paths[(int) $rule->id]))
                 ->sortBy('key')->values()->all(),
+            // The forms of company it describes, side by side with what each asks.
+            'forms_of_company' => FormsOfCompany::writtenIn($rules, (int) $version->pack?->jurisdiction_id),
             'compared_with' => $before?->only(['id', 'version_label', 'status']),
             'changes' => $before === null ? [] : PackComparison::between($before, $version),
             'tried_out' => PackDryRuns::told(PackDryRuns::last($version), $version, true),

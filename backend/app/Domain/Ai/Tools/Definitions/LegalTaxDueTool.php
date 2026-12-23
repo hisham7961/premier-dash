@@ -9,6 +9,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\EngineReading;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
@@ -21,6 +22,7 @@ use App\Domain\Legal\Tax\OtherTaxPosition;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -34,7 +36,7 @@ use Illuminate\Support\Collection;
  * handed in, the payments and what is left. They sit in columns of their own. What an approved rule
  * comes to is never written over what the books recorded, and never called a posted amount.
  */
-final class LegalTaxDueTool implements AiTool
+final class LegalTaxDueTool implements AiTool, OpensMore
 {
     /** Three years of monthly returns, which is as far as one page of the tax centre reads. */
     private const MOST_DAYS = 1096;
@@ -55,8 +57,9 @@ final class LegalTaxDueTool implements AiTool
     {
         return 'What tax a legal entity owes over a period and what is expected, for each tax and each '
             .'filing period: what the books posted, what an approved rule comes to, what the return that '
-            .'was handed in says, what was paid and what is left, with the day it falls due and the rule '
-            .'version behind each worked-out figure. Use it for "what tax is due", "what will we owe" and '
+            .'was handed in or the authority’s assessment says, what was paid and what is left, whether it '
+            .'is recorded, estimated or settled, with the day it falls due and the rule version behind '
+            .'each worked-out figure. Use it for "what tax is due", "what will we owe" and '
             .'"how much VAT for the quarter". The period is required: ask for it if the reader named none.';
     }
 
@@ -85,13 +88,22 @@ final class LegalTaxDueTool implements AiTool
         return Permissions::LEGAL_VIEW;
     }
 
+    public function opens(array $arguments): array
+    {
+        return [...TaxDisclosure::RECORDED, ...TaxDisclosure::MODELLED];
+    }
+
     public function run(array $arguments, ToolContext $context): ToolResult
     {
         [$from, $to] = LegalGround::period($arguments, self::MOST_DAYS);
         $disclosure = TaxDisclosure::visibleTo($context->user);
 
         if (! $disclosure->allowsAnything()) {
-            throw ToolRefused::notPermitted(Permissions::FINANCE_VIEW_TAX);
+            // Both halves take the permission to see amounts of tax, so that is the one to ask for first.
+            throw ToolRefused::notPermitted(
+                $context->user->hasPermission(Permissions::TAX_VIEW_EXPOSURE) ? Permissions::FINANCE_VIEW_TAX : Permissions::TAX_VIEW_EXPOSURE,
+                $context->user,
+            );
         }
 
         $entities = LegalGround::entities();
@@ -134,9 +146,10 @@ final class LegalTaxDueTool implements AiTool
                     ['tax', 'Tax', 'الضريبة', 'dimension'],
                     ['period', 'Period', 'الفترة', 'dimension'],
                     ['due_on', 'Due on', 'تاريخ الاستحقاق', 'dimension'],
+                    ['kind', 'Recorded or estimated', 'مسجَّل أم مقدَّر', 'dimension'],
                     ['posted', 'Posted in the books', 'المُرحَّل في الدفاتر', 'metric'],
                     ['worked_out', 'Worked out from approved rules', 'المحتسب من القواعد المعتمدة', 'metric'],
-                    ['on_the_return', 'On the return handed in', 'في الإقرار المقدَّم', 'metric'],
+                    ['on_the_return', 'On the return or the assessment', 'في الإقرار أو الربط', 'metric'],
                     ['left', 'Left to pay', 'المتبقي للسداد', 'metric'],
                     ['rule', 'Rule version', 'نسخة القاعدة', 'dimension'],
                 ]),
@@ -152,11 +165,13 @@ final class LegalTaxDueTool implements AiTool
             ],
             sources: $this->citations($read, $versions, $arabic),
             note: LegalDisclosure::statement(),
-            direction: 'Keep the columns apart: what was posted, what the rules come to, what the return says and what is left are '
-                .'four different figures and are never added, averaged or substituted for one another. Call the worked-out figure an '
-                .'estimate from the rule version beside it, never the tax that was charged or filed. Where a figure is not '
-                .'available give the reason in `findings` and do not write a zero. Do not say that a tax is due unless '
-                .'grounding.state is "grounded".',
+            direction: 'Keep the columns apart: what was posted, what the rules come to, what the return or the assessment says and '
+                .'what is left are four different figures and are never added, averaged or substituted for one another. Call the '
+                .'worked-out figure an estimate from the rule version beside it, never the tax that was charged or filed. A recorded '
+                .'liability stays owed until it is paid or a documented event ends it: never call it gone because a register is turned '
+                .'off or a registration ended, and never conclude from either that nothing is due. Where a figure is not '
+                .'available give the reason in `findings` and do not write a zero. Do not say that the law makes a tax '
+                .'due unless grounding.state is "grounded": without it, say that a return or an assessment records it as owed.',
         );
     }
 
@@ -252,16 +267,17 @@ final class LegalTaxDueTool implements AiTool
         foreach ($read['owed'] as $index => $row) {
             $key = $row['tax'].'|'.$row['from'].'|'.$row['to'];
             $same = $oneBook && isset($lines[$key]) ? $key : 'register|'.$index;
-            $filed = $row['basis'] === 'filed';
+            $stated = in_array($row['basis'], ['filed', 'assessed'], true);
             $lines[$same] = [
                 ...($lines[$same] ?? ['posted' => null, 'worked_out' => null, 'rules' => []]),
                 'tax' => ($arabic ? $row['label_ar'].'، '.$row['place_ar'] : $row['label'].', '.$row['place']).($oneBook ? '' : ' ('.$row['book'].')'),
                 'from' => $row['from'], 'to' => $row['to'], 'due_on' => $row['due_on'],
-                'on_the_return' => $filed ? $row['due'] : null,
+                'kind' => $arabic ? $row['kind_label_ar'] : $row['kind_label'],
+                'on_the_return' => $stated ? $row['due'] : null,
                 'left' => $row['outstanding'],
             ];
 
-            if (! $filed && $lines[$same]['worked_out'] === null) {
+            if (! $stated && $lines[$same]['worked_out'] === null) {
                 $lines[$same]['worked_out'] = $row['due'];
                 $lines[$same]['rules'] = $read['rules'][$row['tax'] === $read['sales']['tax'] ? 'sales' : $row['tax']] ?? [];
             }
@@ -273,6 +289,8 @@ final class LegalTaxDueTool implements AiTool
                 'tax' => $line['tax'],
                 'period' => $line['from'].' – '.$line['to'],
                 'due_on' => $line['due_on'] ?? ($arabic ? 'لا تاريخ مسجَّل' : 'no day on record'),
+                // A line that only the engines speak of has no record of its own behind it.
+                'kind' => $line['kind'] ?? TaxRecordKind::named(TaxRecordKind::ESTIMATED_OBLIGATION)[$arabic ? 'label_ar' : 'label'],
                 'rule' => self::called($line['rules'], $versions, $arabic),
             ],
             'metrics' => [

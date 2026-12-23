@@ -69,6 +69,15 @@ Widget? pageOfMatter(TaxDesk desk, Object? matter) {
   Widget register(TaxRegister register) =>
       TaxRegisterScreen(auth: auth, filters: filters, register: register);
 
+  // The part of the center each is read in, where it is not the taxes themselves.
+  final area = switch (matter) {
+    'treaties' => 'rules',
+    'permanent_establishment' => 'corporate',
+    'filing' => 'filings',
+    _ => 'tax',
+  };
+  if (!desk.desk.opens(area)) return null;
+
   return switch (matter) {
     'vat' || 'gst' || 'sales_tax' => LegalModule.taxPosition.screen(auth, filters),
     'corporate_income' ||
@@ -131,7 +140,7 @@ class _Matters extends StatelessWidget {
           Panel(
             title: said('us'),
             rows: [_American(mapOrNull(data['us_classification']), viewed: desk.subject.viewed)],
-            foot: CompanyFileLink(desk, 'tax'),
+            foot: desk.auth.fromOutside ? null : CompanyFileLink(desk, 'tax'),
           ),
         for (final group in _groups)
           if (matters.where((one) => one['group'] == group).toList() case final rows

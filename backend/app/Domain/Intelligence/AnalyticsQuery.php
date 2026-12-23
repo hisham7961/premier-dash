@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Access\DimensionPermissions;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\User;
@@ -153,8 +154,10 @@ final class AnalyticsQuery implements JsonSerializable
 
             $definition = MetricRegistry::get($id);
 
-            if ($user !== null && ! $user->hasPermission($definition->permission)) {
-                throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'.", 403, "لا تسمح صلاحياتك بالاطلاع على «{$definition->labelAr}».");
+            if ($user !== null && ($lacks = $user->missingForFiguresOf($definition->permission)) !== null) {
+                [$needs, $needsAr] = MissingPermission::said($lacks, $user);
+
+                throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'. {$needs}", 403, "لا تسمح صلاحياتك بالاطلاع على «{$definition->labelAr}». {$needsAr}");
             }
 
             $definitions[$id] = $definition;
@@ -165,12 +168,14 @@ final class AnalyticsQuery implements JsonSerializable
             foreach (self::componentsOf($definition) as $componentId) {
                 $component = MetricRegistry::get($componentId);
 
-                if ($user !== null && ! $user->hasPermission($component->permission)) {
+                if ($user !== null && ($lacks = $user->missingForFiguresOf($component->permission)) !== null) {
+                    [$needs, $needsAr] = MissingPermission::said($lacks, $user);
+
                     throw new InvalidAnalyticsQuery(
                         'metrics',
-                        "The metric '{$definition->id}' is computed from '{$componentId}', which your role does not open.",
+                        "The metric '{$definition->id}' is computed from '{$componentId}', which your role does not open. {$needs}",
                         403,
-                        "يُحسب «{$definition->labelAr}» من «{$component->labelAr}»، ولا تسمح صلاحياتك بالاطلاع عليه.",
+                        "يُحسب «{$definition->labelAr}» من «{$component->labelAr}»، ولا تسمح صلاحياتك بالاطلاع عليه. {$needsAr}",
                     );
                 }
             }

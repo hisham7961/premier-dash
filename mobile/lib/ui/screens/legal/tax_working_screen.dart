@@ -47,10 +47,11 @@ class TaxWorkingScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final entity = nameOf(strings, kept['legal_entity']) ?? '';
     final working = mapOf(kept['working']);
-    final company = filters.available
-        .where((one) => one.id == kept['company_id'])
-        .firstOrNull
-        ?.displayName;
+    final company = Desk(
+      auth: auth,
+      filters: filters,
+      entity: const {},
+    ).companies.where((one) => one.id == kept['company_id']).firstOrNull?.displayName;
     final moved = mapOf(kept['again']).values
         .where((again) => mapOf(again)['agrees'] != true)
         .length;
@@ -69,7 +70,7 @@ class TaxWorkingScreen extends StatelessWidget {
               fontWeight: moved == 0 ? null : FontWeight.w600,
             ),
           ),
-          if (kept['may_export'] == true) ...[
+          if (kept['may_export'] == true && !auth.fromOutside) ...[
             ProseText(said('workpaperBody'), style: theme.textTheme.bodySmall),
             ActRow([_workpaper(context, said('workpaper'))]),
           ],

@@ -90,7 +90,9 @@ class Notification extends Model
      * @param  list<int>  $companies  the companies the reader may see right now
      * @param  list<string>  $withheldTypes  the types whose permission they do not hold right now
      * @param  list<int>  $legalEntities  the legal entities they may reach right now
-     * @param  list<string>  $permissions  every permission they hold right now
+     * @param  list<string>  $permissions  every permission they hold right now, for every company
+     * @param  array<int, list<string>>  $forCompanies  the same and what they hold for one company, by company
+     * @param  array<int, list<string>>  $forEntities  the same by legal entity
      */
     public function scopeVisibleTo(
         Builder $query,
@@ -99,11 +101,26 @@ class Notification extends Model
         array $withheldTypes,
         array $legalEntities,
         array $permissions,
+        array $forCompanies,
+        array $forEntities,
     ): Builder {
+        $within = static fn (Builder $one, array $held): Builder => $one
+            ->whereRaw('also_requires <@ ?::jsonb', [json_encode(array_values($held), JSON_THROW_ON_ERROR)]);
+
         return $query
             ->where('user_id', $user->id)
             ->whereNotIn('type', $withheldTypes)
-            ->whereRaw('also_requires <@ ?::jsonb', [json_encode(array_values($permissions), JSON_THROW_ON_ERROR)])
+            ->where(static function (Builder $held) use ($within, $permissions, $forCompanies, $forEntities): void {
+                $held->where(static fn (Builder $everywhere): Builder => $within($everywhere, $permissions));
+
+                foreach ($forCompanies as $company => $more) {
+                    $held->orWhere(static fn (Builder $one): Builder => $within($one->whereNull('legal_entity_id')->where('company_id', $company), $more));
+                }
+
+                foreach ($forEntities as $entity => $more) {
+                    $held->orWhere(static fn (Builder $one): Builder => $within($one->where('legal_entity_id', $entity), $more));
+                }
+            })
             ->when(! $user->is_owner, static fn (Builder $theirs): Builder => $theirs
                 ->whereRaw('needs_companies <@ ?::jsonb', [json_encode(array_values($companies), JSON_THROW_ON_ERROR)]))
             ->where(static fn (Builder $decided): Builder => $decided

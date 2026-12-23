@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
-use App\Domain\Legal\Derived\DerivedFigure;
-use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Simulation\SuppositionName;
@@ -150,6 +149,21 @@ final class RuleWords
     }
 
     /**
+     * The same way to the answer without its groups: each thing the rule asked, and what was on
+     * record about it. A rule that names everybody asked nothing.
+     *
+     * @param  array<string, mixed>|null  $trace
+     * @param  array<string, array<string, mixed>>  $inputs
+     * @return list<array{text: array{en: string, ar: string}, answer: string, said: array{en: string, ar: string}, because: array{en: string, ar: string}|null}>
+     */
+    public static function facts(?array $trace, array $inputs): array
+    {
+        $line = self::trace($trace, $inputs);
+
+        return $line === null || $line['op'] === RuleExpression::ALWAYS ? [] : self::leaves($line);
+    }
+
+    /**
      * What each thing a rule reads is, and where it comes from.
      *
      * @param  array<string, array<string, mixed>>  $inputs
@@ -213,14 +227,10 @@ final class RuleWords
             return self::say('record.'.$key);
         }
 
-        if (is_string($key = $spec['derived_key'] ?? null)) {
-            $called = DerivedFigure::catalogue()[$key] ?? OwnershipFigure::catalogue()[$key] ?? null;
+        $called = FigureName::read($spec);
 
-            if ($called !== null) {
-                $what = ['en' => $called['label'], 'ar' => $called['label_ar']];
-
-                return is_string($spec['period'] ?? null) ? self::over($what, $spec['period']) : $what;
-            }
+        if ($called !== null) {
+            return is_string($spec['period'] ?? null) ? self::over($called, $spec['period']) : $called;
         }
 
         // A question put to a person, under one of the names this platform asks it by.
@@ -322,6 +332,17 @@ final class RuleWords
             '>=' => $aDay ? 'from' : 'at_least',
             default => 'is',
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $line  as {@see self::trace()} gives it
+     * @return list<array<string, mixed>>
+     */
+    private static function leaves(array $line): array
+    {
+        return $line['children'] === []
+            ? [array_diff_key($line, ['op' => true, 'children' => true])]
+            : array_merge(...array_map(self::leaves(...), $line['children']));
     }
 
     /**

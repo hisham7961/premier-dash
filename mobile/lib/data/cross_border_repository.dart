@@ -38,6 +38,11 @@ class CrossBorderRepository {
   Future<Json> confirmClassification(int id, Json body) =>
       _post('crossings/classifications/$id/confirmation', body);
 
+  // ─── Whom it dealt with, country by country ───
+
+  Future<Json> dealings(Json query) => _get('dealings', query);
+  Future<Json> dealingRecords(Json query) => _get('dealings/records', query);
+
   // ─── Who is there ───
 
   Future<Json> presences([Map<String, String> view = const {}]) => _get('presences', view);

@@ -279,6 +279,14 @@ final class Permissions
      */
     public const ADMIN_MANAGE_INTEGRATIONS = 'admin.manage_integrations';
 
+    /**
+     * Letting a colleague back in who lost their telephone and their codes.
+     *
+     * Apart from `admin.manage_users`, and in no role as shipped: whoever holds it can end somebody
+     * else's sessions and hand over the link their next second factor is set up with.
+     */
+    public const ADMIN_RECOVER_ACCOUNTS = 'admin.recover_accounts';
+
     /** Ask the AI questions. Separate from configuring it, which is an owner's decision. */
     public const AI_USE = 'ai.use';
 
@@ -524,6 +532,40 @@ final class Permissions
      */
     public const LEGAL_VIEW_ADVERSE_EVENTS = 'legal.view_adverse_events';
 
+    /*
+     * Tax, apart from the rest of finance and of the legal centre: who may see that a company is
+     * registered, who may see what its tax comes to, who prepares and who answers for it.
+     *
+     * Where a page belongs to finance or to the legal centre, that module's own permission is still
+     * asked for, and one of these besides. `finance.view_tax` opens the tax part of finance and
+     * `legal.view_financial_exposure` whatever is estimated; an amount of tax needs
+     * {@see self::TAX_VIEW_EXPOSURE} on top of the one it falls under.
+     *
+     * Every one of them can be given for a single company: {@see self::givenByCompany()}.
+     */
+    public const TAX_VIEW_REGISTRATIONS = 'tax.view_registrations';
+
+    public const TAX_VIEW_EXPOSURE = 'tax.view_exposure';
+
+    public const TAX_MANAGE_SETTINGS = 'tax.manage_settings';
+
+    public const TAX_MANAGE_REGISTRATIONS = 'tax.manage_registrations';
+
+    public const TAX_PREPARE_CALCULATIONS = 'tax.prepare_calculations';
+
+    /** Nobody reviews what they prepared themselves, whatever else they hold. */
+    public const TAX_REVIEW_CALCULATIONS = 'tax.review_calculations';
+
+    public const TAX_PREPARE_RETURNS = 'tax.prepare_returns';
+
+    /** Nobody approves a return they prepared themselves, whatever else they hold. */
+    public const TAX_APPROVE_RETURNS = 'tax.approve_returns';
+
+    public const TAX_EXPORT = 'tax.export';
+
+    /** Attached to no role. A change that waits for it waits for the owner until the owner gives it. */
+    public const TAX_APPROVE_SETTINGS = 'tax.approve_settings';
+
     /**
      * key => [group, name, name_ar, sensitive, description, description_ar]
      *
@@ -579,7 +621,135 @@ final class Permissions
     /** The key this one refines, or null when it stands on its own. */
     public static function refines(string $key): ?string
     {
-        return self::refinements()[$key] ?? null;
+        return self::parentsOf($key)[0] ?? null;
+    }
+
+    /**
+     * The keys of which one at least has to be open for this one to open anything.
+     *
+     * Most refine one other. A tax permission can be reached from finance or from the legal centre,
+     * so either of the two is enough for it.
+     *
+     * @return list<string> empty for a permission that stands on its own
+     */
+    public static function parentsOf(string $key): array
+    {
+        return match ($key) {
+            self::TAX_VIEW_REGISTRATIONS => [self::FINANCE_VIEW_TAX, self::LEGAL_VIEW],
+            self::TAX_VIEW_EXPOSURE => [self::FINANCE_VIEW_TAX, self::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            self::TAX_MANAGE_SETTINGS, self::TAX_MANAGE_REGISTRATIONS, self::TAX_APPROVE_SETTINGS => [self::TAX_VIEW_REGISTRATIONS],
+            self::TAX_PREPARE_CALCULATIONS, self::TAX_REVIEW_CALCULATIONS,
+            self::TAX_PREPARE_RETURNS, self::TAX_APPROVE_RETURNS => [self::LEGAL_VIEW],
+            self::TAX_EXPORT => [self::REPORTS_EXPORT],
+            default => array_values(array_intersect_key(self::refinements(), [$key => true])),
+        };
+    }
+
+    /**
+     * Every permission a reader needs for a figure that is declared behind this one.
+     *
+     * The permission on a report, a metric or a check names the part of the business it belongs to.
+     * For tax that is not enough: `finance.view_tax` opens the tax part of finance, and an amount in
+     * it needs the permission to see amounts of tax as well. Asked through
+     * `User::mayReadFiguresOf()`, so that a figure added later is behind both from the start.
+     *
+     * @param  bool  $inAFile  whether it is to leave in a file, which for anything about tax is a
+     *                         permission of its own
+     * @return non-empty-list<string>
+     */
+    public static function figuresNeed(string $permission, bool $inAFile = false): array
+    {
+        $needs = $permission === self::FINANCE_VIEW_TAX ? [$permission, self::TAX_VIEW_EXPOSURE] : [$permission];
+
+        return $inAFile && array_filter($needs, self::isAboutTax(...)) !== []
+            ? array_values(array_unique([...$needs, self::TAX_EXPORT]))
+            : $needs;
+    }
+
+    /**
+     * Every permission it takes to have a file of figures, by the permissions they are declared behind:
+     * the one to export at all, and what each figure needs in a file.
+     *
+     * Asked where a file is made, where it is handed over and where one is offered, so that the three
+     * cannot come to differ.
+     *
+     * @param  list<string>  $permissions
+     * @return non-empty-list<string>
+     */
+    public static function filesNeed(array $permissions): array
+    {
+        return array_values(array_unique([
+            self::REPORTS_EXPORT,
+            ...array_merge(...array_map(static fn (string $one): array => self::figuresNeed($one, inAFile: true), $permissions)),
+        ]));
+    }
+
+    /** Whether a permission is one of those on tax. */
+    public static function isAboutTax(string $key): bool
+    {
+        return (self::catalogue()[$key][0] ?? null) === 'tax';
+    }
+
+    /**
+     * Whether a key opens something beside these others: it stands on its own, or one it refines is
+     * open as well.
+     *
+     * @param  array<string, mixed>  $held  by key
+     */
+    public static function opensWith(string $key, array $held): bool
+    {
+        $parents = self::parentsOf($key);
+
+        foreach ($parents as $parent) {
+            if (array_key_exists($parent, $held) && self::opensWith($parent, $held)) {
+                return true;
+            }
+        }
+
+        return $parents === [];
+    }
+
+    /**
+     * The permissions that can be given to one person for named companies, beside what a role gives
+     * for every company its holder reaches.
+     *
+     * A closed list. Each of these is asked where the company is known, and one given for a single
+     * company opens nothing at another. Any other permission is asked without naming a company, so
+     * giving it for one would open it for all of them.
+     *
+     * @return list<string>
+     */
+    public static function givenByCompany(): array
+    {
+        return [
+            self::LEGAL_APPROVE_CLOSING,
+            self::TAX_VIEW_REGISTRATIONS,
+            self::TAX_VIEW_EXPOSURE,
+            self::TAX_MANAGE_SETTINGS,
+            self::TAX_MANAGE_REGISTRATIONS,
+            self::TAX_PREPARE_CALCULATIONS,
+            self::TAX_REVIEW_CALCULATIONS,
+            self::TAX_PREPARE_RETURNS,
+            self::TAX_APPROVE_RETURNS,
+            self::TAX_EXPORT,
+            self::TAX_APPROVE_SETTINGS,
+        ];
+    }
+
+    /**
+     * The ones among them that only an owner hands out. They decide, and whoever was trusted with a
+     * decision does not pass it on.
+     *
+     * @return list<string>
+     */
+    public static function givenByAnOwnerOnly(): array
+    {
+        return [
+            self::LEGAL_APPROVE_CLOSING,
+            self::TAX_REVIEW_CALCULATIONS,
+            self::TAX_APPROVE_RETURNS,
+            self::TAX_APPROVE_SETTINGS,
+        ];
     }
 
     public static function catalogue(): array
@@ -602,7 +772,7 @@ final class Permissions
             self::FINANCE_VIEW_BANK_BALANCES => ['finance', 'View bank and cash balances', 'عرض أرصدة البنوك والنقد', true, 'Balances recorded in Odoo for bank and cash accounts.', 'الأرصدة المسجّلة في أودو لحسابات البنوك والنقد.'],
             self::FINANCE_PLAN_CASH => ['finance', 'Plan cash flow assumptions', 'إدارة افتراضات التدفق النقدي', false, 'Enter, approve, reject or withdraw a planning assumption in the cash flow forecast. Local only: nothing is written to Odoo and no accounting record is created.', 'إدخال افتراض تخطيطي في توقّع التدفق النقدي أو اعتماده أو رفضه أو سحبه. محلي فقط: لا يُكتب شيء إلى أودو ولا يُنشأ قيد محاسبي.'],
             self::FINANCE_VIEW_SIMULATIONS => ['finance', 'View simulations', 'عرض المحاكاة', false, 'Ask what happens if a price, a volume or a cost moves, and save the suppositions. Every figure inside still needs its own permission, and nothing is written.', 'سؤال عمّا يحدث لو تغيّر سعر أو حجم أو تكلفة، وحفظ تلك الافتراضات. ويظل كل رقم بداخلها محتاجاً إلى صلاحيته الخاصة، ولا يُكتب شيء.'],
-            self::FINANCE_VIEW_TAX => ['finance', 'View tax', 'عرض الضريبة', false, 'The tax screen: what the owner has recorded about each company\'s tax registration, and where that disagrees with what Odoo posted.', 'شاشة الضريبة: ما سجّله المالك عن التسجيل الضريبي لكل شركة، وأين يخالف ذلك ما رحَّله أودو.'],
+            self::FINANCE_VIEW_TAX => ['finance', 'View tax', 'عرض الضريبة', false, 'The tax pages and tax reports of finance. The registrations on them need "View tax registrations and settings", and the amounts need "View amounts of tax".', 'صفحات الضريبة وتقاريرها في المالية. وتحتاج التسجيلات فيها إلى «عرض التسجيلات والإعدادات الضريبية»، والمبالغ إلى «عرض المبالغ الضريبية».'],
             self::FINANCE_VIEW_CONSOLIDATION => ['finance', 'View group consolidation', 'عرض توحيد المجموعة', true, 'The books of several companies of a group added together, with what was eliminated and adjusted. It opens no company: the reader must hold every company in it, and hold what one company\'s own balance sheet takes.', 'دفاتر عدة شركات في المجموعة مجموعةً معاً، مع ما استُبعد وما سُوّي. لا تفتح أي شركة: يجب أن تكون كل شركة فيها ضمن صلاحيات القارئ، ومعها ما تتطلبه ميزانية الشركة الواحدة.'],
             self::FINANCE_PREPARE_CONSOLIDATION => ['finance', 'Prepare group consolidation', 'إعداد توحيد المجموعة', true, 'Draft who belongs to the group, the policy, the group accounts and the adjustments, and verify or refuse dealings between its companies. Nothing drafted governs a figure until somebody else approves it, and nothing is written to Odoo.', 'صياغة عضوية المجموعة وسياستها وحساباتها وتسوياتها، وتوثيق التعاملات بين شركاتها أو رفضها. لا تحكم أي مسودة رقماً حتى يعتمدها شخص آخر، ولا يُكتب شيء في أودو.'],
             self::FINANCE_APPROVE_CONSOLIDATION => ['finance', 'Approve group consolidation', 'اعتماد توحيد المجموعة', true, 'Approve or refuse what somebody else prepared for the group: its members, its policy, its accounts and its adjustments. Nobody approves their own, the owner included.', 'اعتماد ما أعدّه شخص آخر للمجموعة أو رفضه: أعضاؤها وسياستها وحساباتها وتسوياتها. ولا يعتمد أحد ما أعدّه بنفسه، والمالك كذلك.'],
@@ -640,6 +810,7 @@ final class Permissions
             self::ADMIN_VIEW_ERRORS => ['admin', 'View errors', 'عرض الأعطال', true, 'The platform\'s own faults, grouped, with the screen each one happened on.', 'أعطال المنصة نفسها، مجمَّعة، مع الشاشة التي وقع فيها كل عطل.'],
             self::ADMIN_TRIAGE_ERRORS => ['admin', 'Triage errors', 'فرز الأعطال', true, 'Acknowledge, resolve or set aside a fault.', 'الإقرار بعطل أو حلّه أو تنحيته.'],
             self::ADMIN_MANAGE_INTEGRATIONS => ['admin', 'Manage outside services', 'إدارة الخدمات الخارجية', true, 'Connect monitoring and sign-in providers, and decide what may be sent to them.', 'ربط خدمات المراقبة وتسجيل الدخول، وتحديد ما يجوز إرساله إليها.'],
+            self::ADMIN_RECOVER_ACCOUNTS => ['admin', 'Recover accounts', 'استعادة الحسابات', true, 'Let a colleague back in who lost their phone and their recovery codes, after checking who they are, and agree to a recovery somebody else opened.', 'إعادة زميل فقد هاتفه ورموز الاسترداد إلى حسابه بعد التحقق من هويته، والموافقة على استعادة فتحها غيره.'],
 
             self::AI_USE => ['ai', 'Ask the AI', 'سؤال الذكاء الاصطناعي', false, 'Ask business questions in the AI assistant.', 'طرح أسئلة عن العمل على المساعد الذكي.'],
             self::AI_USE_ATTACHMENTS => ['ai', 'Use AI attachments', 'استخدام مرفقات الذكاء الاصطناعي', false, 'Attach a file to a question and have the assistant read it, and open a file already attached. The route by which a document the platform never mirrored from Odoo is read by a model.', 'إرفاق ملف بالسؤال ليقرأه المساعد، وفتح ملف مرفَق من قبل. وهو السبيل الذي يقرأ به النموذج مستنداً لم يُنسَخ إلى هذه المنصة من أودو.'],
@@ -660,6 +831,17 @@ final class Permissions
             self::LEGAL_MANAGE_ADVISORS => ['legal', 'Manage advisors and the data room', 'إدارة المستشارين وغرفة البيانات', true, 'Invite an accountant or a lawyer, grant them a scoped and expiring view, and revoke it. The one key that discloses records outside this business.', 'دعوة محاسب أو محامٍ ومنحه اطّلاعاً محدوداً ومنتهي الصلاحية وسحبه. وهي الصلاحية الوحيدة التي تُفصح بسجلات خارج هذا العمل.'],
             self::LEGAL_MANAGE_SETTINGS => ['legal', 'Manage legal settings', 'إدارة الإعدادات القانونية', false, 'The guardrail mode, the AI legal officer\'s autonomy level, retention and legal holds, and which sources the centre may read.', 'نمط الضوابط، ومستوى استقلالية المدير القانوني الذكي، والاحتفاظ والحجز القانوني، والمصادر التي يجوز للمركز قراءتها.'],
             self::LEGAL_VIEW_ADVERSE_EVENTS => ['legal', 'View who was harmed by a product', 'الاطلاع على هوية من تضرّر من منتج', true, 'The names, contact details and medical description in a report of harm. Without it a reader sees the product, the market, the date and how serious it was, and nobody\'s name.', 'الأسماء وبيانات الاتصال والوصف الطبي في بلاغ الضرر. وبدونها يرى القارئ المنتج والسوق والتاريخ ودرجة الخطورة، ولا يرى اسم أحد.'],
+
+            self::TAX_VIEW_REGISTRATIONS => ['tax', 'View tax registrations and settings', 'عرض التسجيلات والإعدادات الضريبية', true, 'Where each company is registered for tax, its number and dates, and the tax settings on record. No amount of tax.', 'أين سُجّلت كل شركة ضريبياً، ورقم التسجيل وتواريخه، والإعدادات الضريبية المسجّلة. ولا يُظهر أي مبلغ ضريبي.'],
+            self::TAX_VIEW_EXPOSURE => ['tax', 'View amounts of tax', 'عرض المبالغ الضريبية', true, 'What tax comes to, in the books and as the approved rules work it out, and what is still owed. Tax in the books also needs "View tax" in finance; an estimate also needs "View estimated liability and exposure".', 'كم تبلغ الضريبة، في الدفاتر وبحسب القواعد المعتمدة، وكم بقي منها مستحقاً. وتحتاج ضريبة الدفاتر أيضاً إلى «عرض الضريبة» في المالية، ويحتاج التقدير إلى «عرض الالتزام المقدَّر والتعرُّض».'],
+            self::TAX_MANAGE_SETTINGS => ['tax', 'Change tax settings', 'تعديل الإعدادات الضريبية', false, 'The tax settings of a company and the category of each tax. A change that alters what is worked out or shown waits for somebody else to approve it.', 'الإعدادات الضريبية للشركة وفئة كل ضريبة. والتغيير الذي يمسّ ما يُحتسب أو يُعرض ينتظر اعتماد شخص آخر.'],
+            self::TAX_MANAGE_REGISTRATIONS => ['tax', 'Manage tax registrations', 'إدارة التسجيلات الضريبية', false, 'Record a tax registration, its number, its state and its dates. A change waits for somebody else to approve it.', 'تسجيل قيد ضريبي ورقمه وحالته وتواريخه. وينتظر التغيير اعتماد شخص آخر.'],
+            self::TAX_PREPARE_CALCULATIONS => ['tax', 'Prepare tax calculations', 'إعداد الحسابات الضريبية', false, 'Keep a working, and record the adjustments, credits, provisions, results and payments behind it. Whoever prepared one does not review it.', 'حفظ حساب ضريبي، وتسجيل ما وراءه من تعديلات وأرصدة دائنة ومخصصات ونتائج ومدفوعات. ومن أعدّ حساباً لا يراجعه.'],
+            self::TAX_REVIEW_CALCULATIONS => ['tax', 'Review tax calculations', 'مراجعة الحسابات الضريبية', true, 'Approve or turn down a calculation somebody else prepared.', 'اعتماد حساب ضريبي أعدّه شخص آخر أو رفضه.'],
+            self::TAX_PREPARE_RETURNS => ['tax', 'Prepare returns', 'إعداد الإقرارات', false, 'Open a return for an authority, fill it in, make its document and record what was handed in. Whoever prepared one does not approve it.', 'فتح إقرار لجهة رسمية وتعبئته وإنشاء مستنده وتسجيل ما سُلِّم. ومن أعدّ إقراراً لا يعتمده.'],
+            self::TAX_APPROVE_RETURNS => ['tax', 'Approve returns', 'اعتماد الإقرارات', true, 'Approve a return somebody else prepared. Approving one sends nothing.', 'اعتماد إقرار أعدّه شخص آخر. والاعتماد لا يُرسل شيئاً.'],
+            self::TAX_EXPORT => ['tax', 'Export tax information', 'تصدير المعلومات الضريبية', true, 'Take tax out of here in a file: a report, a working paper, a return or a package that carries it. Needs the permission to export as well.', 'إخراج المعلومات الضريبية في ملف: تقرير أو ورقة عمل أو إقرار أو حزمة تتضمنها. ويحتاج أيضاً إلى صلاحية التصدير.'],
+            self::TAX_APPROVE_SETTINGS => ['tax', 'Approve changes to tax settings', 'اعتماد تغيير الإعدادات الضريبية', true, 'Decide on a change to a registration or a tax setting that somebody else asked for. Only the owner holds it until the owner gives it.', 'البتّ في تغيير على تسجيل أو إعداد ضريبي طلبه شخص آخر. ولا يملكها إلا المالك حتى يمنحها.'],
         ];
     }
 

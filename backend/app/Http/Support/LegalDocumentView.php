@@ -81,6 +81,14 @@ final class LegalDocumentView
         return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds());
     }
 
+    /** Whether they could open the paper of this number, which is what naming it as proof of something costs. */
+    public function opens(int $paper): bool
+    {
+        $document = LegalDocument::query()->with('attachment')->find($paper);
+
+        return $document !== null && $this->reaches($document);
+    }
+
     /**
      * Whether this reader could take the file away themselves, which is what handing it to somebody
      * else costs.

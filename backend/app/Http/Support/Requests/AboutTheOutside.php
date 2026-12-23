@@ -18,7 +18,7 @@ final class AboutTheOutside implements SaysWhatIsAsked
     {
         match ((string) $request->operation) {
             ApprovalOperation::CORRESPONDENCE_SEND => $this->letter($asked, $said),
-            ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => $this->shared($asked, $said),
+            ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => isset($asked['room']) ? $this->room($request, $asked, $said) : $this->shared($asked, $said),
             ApprovalOperation::PAYMENT_AUTHORISE => $this->payment($asked, $said),
             ApprovalOperation::CONTRACT_SIGN => $this->contract($asked, $said),
             ApprovalOperation::PROCEDURE_PERFORM => $this->procedure($asked, $said),
@@ -50,6 +50,36 @@ final class AboutTheOutside implements SaysWhatIsAsked
             ->typed('purpose', $asked['purpose'] ?? null)
             ->day('until', $asked['until'] ?? null)
             ->words('privilege', ($asked['as_privileged'] ?? false) === true ? Said::both('as_privileged') : null);
+    }
+
+    /**
+     * All that a room would let out, each with what may be done with it there.
+     *
+     * A paper this reader is not told of is still counted: a yes lets it out with the others.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function room(Approval $request, array $asked, Said $said): void
+    {
+        $told = array_values((array) ($asked['documents'] ?? []));
+        $named = $said->papers(array_map(static fn (array $kept): array => ['id' => $kept['document_id'] ?? null, 'version' => $kept['version'] ?? null], $told));
+
+        $papers = array_map(static function (array $paper, array $kept): array {
+            $copies = $kept['download_limit'] ?? null;
+            $words = ['what' => $paper, 'allows' => Said::listed('legal_data_rooms.allows', (string) ($kept['allows'] ?? ''))];
+
+            return ['href' => $paper['href']] + ($copies === null
+                ? Said::both('paper_allows', $words)
+                : Said::both('paper_allows_copies', $words, (int) $copies));
+        }, $named, $told);
+
+        $untold = count((array) ($request->payload['documents'] ?? [])) - count($told);
+
+        $said->typed('data_room', $asked['room'])
+            ->items('lets_out', $untold > 0 ? [...$papers, Said::both('papers_not_open', [], $untold)] : $papers)
+            ->typed('goes_to', $asked['recipient'] ?? null)
+            ->typed('purpose', $asked['purpose'] ?? null)
+            ->days('period', $asked['from'] ?? null, $asked['until'] ?? null);
     }
 
     /** @param array<string, mixed> $asked */

@@ -246,7 +246,8 @@ final class LegalSearch
             return $kind;
         }
 
-        $awake = $this->parts->awake($part, $this->entities->ids());
+        // What was filed is found whether or not anything more is filed here.
+        $awake = $this->parts->readable($part, $this->entities->ids());
 
         if ($awake === []) {
             return null;

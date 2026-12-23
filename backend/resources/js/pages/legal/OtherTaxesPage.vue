@@ -23,6 +23,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { legal as api } from '../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { figureNotes } from '../../lib/figureNotes.js';
@@ -31,6 +32,8 @@ import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { creditFigures, leadRow, taxRows } from '../../lib/otherTaxes.js';
 
 const { t, tn, locale } = useI18n();
+/** Where kinds of supply are answered for, for a reader who can open it. */
+const classifying = useOpenable()({ name: 'legal.supply-kinds' });
 const { period } = useFilingPeriod();
 
 const position = useEntityResource(
@@ -136,7 +139,7 @@ function whyNone(row) {
         <FigureStrip v-else :figures="figuresOf(row)" basis />
         <ContestedRules :rules="row.contested" />
         <RatesTable v-if="row.rules.length > 0" class="other__rates" :rates="row.rules" />
-        <p v-for="one in row.waiting" :key="one.key" class="places__left">{{ isolateFigures(inThisLanguage(one.text, one.text_ar)) }} <router-link :to="{ name: 'legal.supply-kinds' }">{{ t('legal.otherTax.classify') }}</router-link></p>
+        <p v-for="one in row.waiting" :key="one.key" class="places__left">{{ isolateFigures(inThisLanguage(one.text, one.text_ar)) }} <router-link v-if="classifying" :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
       </PageSection>
 
       <PageSection v-if="silent.length > 0" :title="t('legal.otherTax.others')" :subtitle="t('legal.otherTax.othersNote')">
@@ -144,7 +147,7 @@ function whyNone(row) {
           <li v-for="row in silent" :key="row.tax" class="other">
             <div class="other__head"><h3 class="other__name">{{ nameOf(row.tax) }}</h3></div>
             <p class="other__why">{{ isolateFigures(whyNone(row)) }}</p>
-            <p v-if="row.waiting.length > 0" class="other__why"><router-link :to="{ name: 'legal.supply-kinds' }">{{ t('legal.otherTax.classify') }}</router-link></p>
+            <p v-if="classifying && row.waiting.length > 0" class="other__why"><router-link :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
             <ContestedRules :rules="row.contested" />
             <RatesTable v-if="row.rules.length > 0" class="other__rates" :rates="row.rules" />
           </li>

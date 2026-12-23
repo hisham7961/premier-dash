@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Calendar\CalendarView;
 use App\Domain\Legal\Calendar\LegalCalendar;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Worded;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
+use App\Http\Support\AdviserDoors;
 use App\Models\LegalEntity;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,7 +31,7 @@ final class LegalCalendarController extends Controller
 
     private const USUAL_DAYS = 90;
 
-    public function index(Request $request, LegalCalendar $calendar, CalendarView $view): JsonResponse
+    public function index(Request $request, LegalCalendar $calendar, CalendarView $view, EngagementInForce $engagements): JsonResponse
     {
         $asked = $request->validate([
             'from' => ['sometimes', 'date_format:Y-m-d'],
@@ -60,15 +64,36 @@ final class LegalCalendarController extends Controller
             return $refusal;
         }
 
-        return response()->json($view->answer(
+        $kinds = isset($asked['kinds']) && $asked['kinds'] !== [] ? array_values($asked['kinds']) : null;
+        $theirs = $this->openTo($request->user(), $engagements);
+
+        $answer = $view->answer(
             $from,
             $to,
             $entity,
             $company,
-            isset($asked['kinds']) && $asked['kinds'] !== [] ? array_values($asked['kinds']) : null,
+            $theirs === null ? $kinds : array_values(array_intersect($kinds ?? $theirs, $theirs)),
             $request->boolean('with_settled'),
             $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
             isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
-        ));
+        );
+
+        if ($theirs !== null) {
+            $answer['meta']['kinds'] = Worded::all('calendar_kind', $theirs);
+        }
+
+        return response()->json($answer);
+    }
+
+    /**
+     * The kinds of day somebody from outside is given: those of the records their engagement opens.
+     *
+     * @return list<string>|null null for whoever works here
+     */
+    private function openTo(User $reader, EngagementInForce $engagements): ?array
+    {
+        return $reader->isFromOutside()
+            ? AdviserDoors::daysUnder($engagements->current($reader)?->areas ?? [])
+            : null;
     }
 }

@@ -61,6 +61,23 @@ class ApiException implements Exception {
   bool get isTurnedOff => status == 403 && code == 'not_turned_on';
   bool get isValidation => status == 422;
 
+  /// What the door for people from outside turns a request away with.
+  static const _doors = {
+    'outside_engagement',
+    'one_entity_at_a_time',
+    'which_engagement',
+    'no_engagement',
+    'engagement_not_begun',
+    'engagement_ended',
+    'engagement_revoked',
+    'no_copies',
+    'turned_off',
+  };
+
+  /// Why an adviser from outside was turned away, in the server's own words: that their engagement
+  /// has ended, for one. Null for every other failure.
+  String? get saidAtTheDoor => _doors.contains(code) ? message : null;
+
   /// The token is good; its holder has not proved who they are lately.
   ///
   /// `EnsureRecentAuthentication` answers 403 with this code before an administrative act,
@@ -164,6 +181,12 @@ class ApiClient {
   /// another and not found.
   Iterable<int> Function() readCompanies = _noCompanies;
   static Iterable<int> _noCompanies() => const [];
+
+  /// The business an adviser from outside is at work for, named on every request of the legal center
+  /// that names none. They are held to one engagement at a time, and a request that is about nobody
+  /// in particular would be about all of them. Null for whoever works here.
+  int? Function() readEngagement = _noEngagement;
+  static int? _noEngagement() => null;
 
   /// The contract the server reported on its last answer. Shown in Settings next to the
   /// build's own number, so a mismatch can be read off the screen rather than guessed at.
@@ -486,6 +509,9 @@ class ApiClient {
     }
   }
 
+  /// Says in its address whose it is.
+  static final _namesItsEntity = RegExp(r'^/legal/(portal/)?entities/\d+');
+
   /// Where a request goes, with the reader's companies on it where it names none itself.
   ///
   /// Not under `/auth/`: signing in and the session are about the reader, not a company.
@@ -497,7 +523,15 @@ class ApiClient {
         body?['companies'] == null &&
         !uri.queryParametersAll.keys.any((key) => key.startsWith('companies'));
     final companies = silent ? (readCompanies().toList()..sort()) : const <int>[];
-    final flat = _flatten({...?query, if (companies.isNotEmpty) 'companies': companies});
+    final named =
+        _namesItsEntity.hasMatch(path) ||
+        const ['entities', 'legal_entity_id'].any((name) => query?[name] != null);
+    final engaged = path.startsWith('/legal/') && !named ? readEngagement() : null;
+    final flat = _flatten({
+      ...?query,
+      if (companies.isNotEmpty) 'companies': companies,
+      if (engaged != null) 'entities': [engaged],
+    });
     if (flat == null) return uri;
 
     // Added to whatever the path already carries: `replace` alone would drop it.

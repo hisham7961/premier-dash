@@ -1,0 +1,104 @@
+<script setup>
+/*
+ * What the business and its adviser wrote for one another, the newest first, and the box for the
+ * next one. A note marked privileged is given only to readers who may read privileged papers, so
+ * the mark is offered to nobody else.
+ */
+import { ref } from 'vue';
+import NothingYet from '../NothingYet.vue';
+import RefusalNote from '../RefusalNote.vue';
+import StatusChip from '../../StatusChip.vue';
+import UiButton from '../../UiButton.vue';
+import UiField from '../../UiField.vue';
+import UiTextArea from '../../UiTextArea.vue';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDateTime } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { useAct } from '../../../composables/useAct.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    notes: { type: Array, required: true },
+    /** This reader may read privileged papers, and so may mark a note as one. */
+    mayMark: { type: Boolean, default: false },
+    /** Who is shown a privileged note, in the server's own words. */
+    about: { type: String, default: null },
+    /** `(body) => Promise`, or null where nothing more can be written. */
+    write: { type: Function, default: null },
+    /** `(note, privileged) => Promise`, or null where a mark is not changed here. */
+    mark: { type: Function, default: null },
+});
+const emit = defineEmits(['changed']);
+
+const { t, locale } = useI18n();
+const { busy, refusals, run } = useAct();
+const body = ref('');
+const privileged = ref(false);
+
+async function send() {
+    if (body.value.trim() === '') return;
+    if (!await run(() => props.write({ body: body.value.trim(), privileged: privileged.value }))) return;
+
+    body.value = '';
+    privileged.value = false;
+    emit('changed');
+}
+
+async function change(note) {
+    if (await run(() => props.mark(note.id, !note.privileged))) emit('changed');
+}
+</script>
+
+<template>
+  <div class="notes">
+    <form v-if="write" class="notes__form" @submit.prevent="send">
+      <UiField :label="t('legal.adviser.note.write')" for-id="advice-note">
+        <UiTextArea id="advice-note" v-model="body" :rows="3" />
+      </UiField>
+      <div class="notes__send">
+        <label v-if="mayMark" class="notes__mark">
+          <input v-model="privileged" type="checkbox" />
+          <span>{{ t('legal.adviser.note.privileged') }} <span class="quiet">{{ about }}</span></span>
+        </label>
+        <UiButton type="submit" variant="secondary" :loading="busy" :disabled="body.trim() === ''">{{ t('legal.adviser.note.add') }}</UiButton>
+      </div>
+      <RefusalNote :reasons="refusals" />
+    </form>
+
+    <NothingYet v-if="notes.length === 0" :text="t('legal.adviser.note.none')" />
+    <ol v-else class="notes__all">
+      <li v-for="note in notes" :key="note.id">
+        <p class="notes__who">
+          <span>{{ isolateFigures(t(note.by_the_adviser ? 'legal.adviser.note.byAdviser' : 'legal.adviser.note.by', { who: asWritten(note.written_by), at: formatDateTime(note.written_at, locale) })) }}</span>
+          <StatusChip v-if="note.privileged" tone="info" :label="t('legal.document.privileged.chip')" />
+          <button v-if="mark && note.mine && mayMark" type="button" class="notes__change" :disabled="busy" @click="change(note)">{{ t(note.privileged ? 'legal.adviser.note.unmark' : 'legal.adviser.note.mark') }}</button>
+        </p>
+        <p class="notes__body"><bdi>{{ note.body }}</bdi></p>
+      </li>
+    </ol>
+  </div>
+</template>
+
+<style scoped>
+.notes { display: grid; gap: 14px; }
+.notes__form { display: grid; gap: 10px; }
+.notes__send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.notes__send .btn { margin-inline-start: auto; }
+.notes__mark { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; max-width: 40rem; font-size: 13.5px; line-height: 1.7; }
+.notes__mark input { margin-block-start: 4px; accent-color: var(--brand-600); }
+.quiet { display: block; font-size: 13px; color: var(--text-muted); }
+.notes__all {
+    margin: 0;
+    padding: 0 16px;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+.notes__all li { padding-block: 12px; }
+.notes__all li + li { border-block-start: 1px solid var(--border); }
+.notes__who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.notes__body { margin: 4px 0 0; max-width: 46rem; font-size: 14px; line-height: 1.75; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.notes__change { padding: 4px 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
+.notes__change:hover { text-decoration: underline; }
+</style>

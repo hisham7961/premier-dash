@@ -85,8 +85,11 @@ final class LegalMonitoringBoundaryTest extends TestCase
         }
     }
 
-    /** Reads the public list of sources, or the registers written in the code. Neither belongs to a company. */
-    private const PUBLIC_KNOWLEDGE = ['Jobs/CheckLegalSource.php', 'Console/Commands/CheckLegalSources.php', 'Console/Commands/GenerateCapabilityDoc.php'];
+    /** Reads the public list of sources and their texts, or the registers written in the code. None of it belongs to a company. */
+    private const PUBLIC_KNOWLEDGE = [
+        'Jobs/CheckLegalSource.php', 'Jobs/ResearchPlaceRules.php', 'Console/Commands/CheckLegalSources.php',
+        'Console/Commands/GenerateCapabilityDoc.php', 'Console/Commands/GenerateCoverageDoc.php',
+    ];
 
     /**
      * Run in a terminal by whoever answers for the installation, and never by the schedule. Each says
@@ -116,13 +119,14 @@ final class LegalMonitoringBoundaryTest extends TestCase
     private const HOLDS_ITSELF = [
         'Domain/Legal/Officer/OnBehalfOf.php' => 'Looks the person up again inside it, and does nothing where they no longer reach the entity.',
         'Domain/Legal/Officer/OfficerCycle.php' => 'One turn of the officer. A job begins it, on the leave somebody gave.',
+        'Domain/Legal/Obligations/ObligationEngine.php' => 'One entity worked through, begun by a job. It writes what is owed and shows it to nobody.',
         'Domain/Ai/Executives/ExecutiveReview.php' => 'One review. A page may ask for it, and a job carries it out as whoever asked.',
         'Providers/Consolidation/RegistersOfCompanies.php' => 'Asks one entity when its financial year ends, for whoever holds the company whose books are being read. Only the day comes out.',
         'Domain/Legal/DataRooms/RoomGuests.php' => 'Somebody with a link has no account to be asked about. The link names the entity, and is itself asked about on every request.',
     ];
 
     /** What a page may never call, because it would work for a person nobody asked about. */
-    private const NOT_FROM_A_PAGE = '/\b(LegalNotices|CentreNotices|ClosingDeadlineDetector|OnBehalfOf|OfficerCycle)\b|->(carryOut|wasCutOff)\(/';
+    private const NOT_FROM_A_PAGE = '/\b(LegalNotices|CentreNotices|ClosingDeadlineDetector|OnBehalfOf|OfficerCycle)\b|->(carryOut|wasCutOff|evaluateEntity)\(/';
 
     /** The one way in for somebody without an account, and what serves it. */
     private const FOR_A_GUEST = '#^Http/(Controllers/Api/V1/Outside/GuestRoomController|Support/Room(Delivery|Proof))\.php$#';

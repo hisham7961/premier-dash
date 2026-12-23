@@ -1,0 +1,39 @@
+<script setup>
+/* Any number of a few choices, each able to say what it does before it is ticked. */
+defineProps({
+    legend: { type: String, required: true },
+    /** `{ value, label, body? }` */
+    options: { type: Array, required: true },
+    hint: { type: String, default: null },
+});
+const chosen = defineModel({ type: Array, required: true });
+
+const tick = (value, on) => { chosen.value = on ? [...chosen.value, value] : chosen.value.filter((one) => one !== value); };
+</script>
+
+<template>
+  <fieldset class="ticks">
+    <legend>{{ legend }}</legend>
+    <p v-if="hint" class="ticks__hint">{{ hint }}</p>
+    <div :class="{ ticks__short: options.every(({ body }) => !body) }">
+      <label v-for="option in options" :key="option.value" class="tick">
+        <input type="checkbox" :checked="chosen.includes(option.value)" @change="tick(option.value, $event.target.checked)" />
+        <span>
+          <span class="tick__name">{{ option.label }}</span>
+          <span v-if="option.body" class="tick__does">{{ option.body }}</span>
+        </span>
+      </label>
+    </div>
+  </fieldset>
+</template>
+
+<style scoped>
+.ticks { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ticks legend { padding: 0; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+.ticks__hint { margin: 2px 0 4px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.ticks__short { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); column-gap: 16px; }
+.tick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding-block: 6px; cursor: pointer; }
+.tick input { width: 16px; height: 16px; margin-block-start: 4px; accent-color: var(--brand-600); }
+.tick__name { display: block; font-size: 14px; line-height: 1.7; color: var(--text); }
+.tick__does { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+</style>

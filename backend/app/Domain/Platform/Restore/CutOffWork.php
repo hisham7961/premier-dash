@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Platform\Restore;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Recovery\RecoveryDoor;
+use App\Models\AccountRecovery;
 use App\Models\AiBenchmarkRun;
 use App\Models\LegalEntity;
 use App\Models\LegalExecutiveRun;
@@ -14,6 +16,7 @@ use App\Models\ReconciliationRun;
 use App\Models\ReportExport;
 use App\Models\SyncJob;
 use App\Models\SyncRun;
+use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -71,6 +74,15 @@ final class CutOffWork
             'benchmarks of a model' => [
                 AiBenchmarkRun::query()->whereNotIn('state', AiBenchmarkRun::SETTLED),
                 ['state' => AiBenchmarkRun::STOPPED, 'finished_at' => $now, 'detail' => self::WHY],
+            ],
+            // A link that was used or taken back after the backup was taken would work once more.
+            'recoveries of an account' => [
+                AccountRecovery::query()->open(),
+                [...RecoveryDoor::nothingToUse(), 'state' => AccountRecovery::EXPIRED, 'ended_at' => $now],
+            ],
+            'accounts such a recovery kept shut' => [
+                User::query()->withTrashed()->whereNotNull('recovering_since'),
+                ['recovering_since' => null],
             ],
         ];
     }

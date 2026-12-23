@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
@@ -130,7 +129,7 @@ final class CreditsApplied
         [$note, $noteAr] = in_array($tax, TaxType::VALUE_ADDED, true) ? self::SALES_TAX_NOTE : [null, null];
 
         if (! $disclosure->modelled) {
-            $withheld = TaxDisclosure::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
+            $withheld = $disclosure->withheldFromTheEstimate();
 
             return [
                 'liability_before_credits' => $withheld,

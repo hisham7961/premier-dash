@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Models\CashFlowAssumption;
 use App\Models\Currency;
@@ -47,6 +48,13 @@ class CashFlowPlanRequest extends AnalyticsRequest
             'amount_currency' => ['required', ...Currency::codeRules()],
             'expected_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.BusinessTime::today()->toDateString()],
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            // Named as the statement names it, by somebody who may know which taxes there are. The
+            // company is the plan's own, so no other company's tax can be named here.
+            'pays_for' => ['sometimes', 'nullable', 'string', 'max:96',
+                'regex:/^'.$this->companyId().':\d+:[a-z_]+:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}$/',
+                'prohibited_if:direction,'.CashFlowAssumption::INFLOW,
+                Rule::prohibitedIf(fn (): bool => ! $this->user()->hasPermission(Permissions::LEGAL_VIEW)),
+            ],
         ];
     }
 
@@ -62,6 +70,7 @@ class CashFlowPlanRequest extends AnalyticsRequest
             'amount_currency.required' => (string) __('requests.plan_currency'),
             'amount_currency.size' => (string) __('requests.currency_code'),
             'expected_on.after_or_equal' => (string) __('requests.plan_day_to_come'),
+            'pays_for.*' => (string) __('requests.plan_tax'),
         ];
     }
 
@@ -93,6 +102,13 @@ class CashFlowPlanRequest extends AnalyticsRequest
     public function expectedOn(): CarbonImmutable
     {
         return CarbonImmutable::parse((string) $this->input('expected_on'))->startOfDay();
+    }
+
+    public function paysFor(): ?string
+    {
+        $tax = $this->input('pays_for');
+
+        return is_string($tax) && $tax !== '' ? $tax : null;
     }
 
     public function note(): ?string

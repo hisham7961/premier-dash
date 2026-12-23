@@ -20,6 +20,7 @@ use App\Models\LegalObligationOverride;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use App\Models\ProductRecallText;
@@ -50,6 +51,7 @@ final readonly class RequestsInAList
         LegalTaxProvision::class => ['jurisdiction', 'jurisdiction_id'],
         LegalTaxCredit::class => ['jurisdiction', 'jurisdiction_id'],
         LegalTaxPeriodResult::class => ['jurisdiction', 'jurisdiction_id'],
+        LegalTaxLiabilityEvent::class => ['jurisdiction', 'jurisdiction_id'],
         CrossBorderDetermination::class => ['jurisdiction', 'jurisdiction_id'],
     ];
 
@@ -82,6 +84,10 @@ final readonly class RequestsInAList
         ApprovalOperation::TAX_PROVISION_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
         ApprovalOperation::TAX_CREDIT_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
         ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => [['amount', 'money', 'result', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
+        ApprovalOperation::TAX_LIABILITY_RESOLVE => [['amount', 'money', 'amount', 'currency'], ['period', 'days', 'period_from', 'period_to']],
+        ApprovalOperation::TAX_REGISTRATION_CHANGE => [['from', 'day', 'effective_on']],
+        ApprovalOperation::TAX_REGISTER_SWITCH => [['what', 'code', 'module', 'legal_modules.name']],
+        ApprovalOperation::TAX_SETTINGS_CHANGE => [['what', 'typed', 'tax']],
         ApprovalOperation::CLOSING_REVIEW => self::A_CLOSE,
         ApprovalOperation::CLOSING_APPROVE => self::A_CLOSE,
         ApprovalOperation::FILING_REVIEW => self::A_RETURN,

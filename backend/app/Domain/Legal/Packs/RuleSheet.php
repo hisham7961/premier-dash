@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Packs;
 
 use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\Packs\Research\ResearchShown;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\Jurisdiction;
@@ -93,6 +94,8 @@ final readonly class RuleSheet
             'gives' => self::withLinks(RuleWords::outcome((string) $rule?->kind, $outcome), $version),
             'tried' => $place === null ? null : $this->cases->run($version, $place),
             'trust' => RuleProvenance::of([(int) $version->id])[(int) $version->id] ?? null,
+            // The words a model said it took it from. Null for a rule no model drafted.
+            'stands_on' => ResearchShown::behind($version),
             'changes' => $before === null ? null : [
                 'from' => $before->only(['id', 'version_label']),
                 // Another version is in force and this one does not say it replaces it, so it could

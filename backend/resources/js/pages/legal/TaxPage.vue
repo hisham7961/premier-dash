@@ -16,6 +16,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
 import DateRangePill from '../../components/DateRangePill.vue';
+import EarlierRegistrations from '../../components/legal/tax/EarlierRegistrations.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FindingRows from '../../components/legal/FindingRows.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
@@ -27,7 +28,7 @@ import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import { tax as taxApi } from '../../api/endpoints.js';
-import { formatDate, formatList } from '../../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -62,6 +63,7 @@ const declared = computed(() => {
     const said = current.value.settings;
 
     return [
+        { key: 'kind', label: t('admin.tax.kept.kind'), value: inLocale(current.value.registration_kind, 'label', locale.value) },
         { key: 'number', label: t('admin.tax.registrationNumber'), value: said.registration_number },
         { key: 'from', label: t('admin.tax.registeredFrom'), value: said.registered_from && formatDate(said.registered_from, locale.value) },
         { key: 'until', label: t('admin.tax.registeredUntil'), value: said.registered_until && formatDate(said.registered_until, locale.value) },
@@ -70,6 +72,21 @@ const declared = computed(() => {
         { key: 'note', label: t('admin.tax.note'), value: said.note },
     ];
 });
+
+/** What is on record about its tax, which stays whatever is chosen here. */
+const kept = computed(() => {
+    const held = current.value.on_record;
+    const count = (n) => formatNumber(n, { locale: locale.value });
+
+    return [
+        { key: 'books', label: t('admin.tax.kept.inTheBooks'), value: t(held.in_the_books ? 'app.yes' : 'app.no') },
+        { key: 'returns', label: t('admin.tax.kept.returns'), value: count(held.returns) },
+        { key: 'payments', label: t('admin.tax.kept.payments'), value: count(held.payments) },
+        { key: 'claims', label: t('admin.tax.kept.claims'), value: count(held.claims) },
+        { key: 'events', label: t('admin.tax.kept.events'), value: count(held.other_events) },
+    ];
+});
+const earlier = computed(() => (current.value.earlier_registrations ?? []).map((one, at) => ({ ...one, key: at })));
 
 /** A tax nobody has decided about is why this page exists, so it is counted aloud. */
 const undecided = computed(() => (current.value?.taxes ?? []).filter(({ category }) => category === null).length);
@@ -159,6 +176,11 @@ const decide = (row) => dialog.ask({
             <p v-if="!current.settings.configured" class="note">{{ t('admin.tax.notConfigured') }}</p>
           </div>
         </PageSection>
+
+        <PageSection v-if="current.on_record" :title="t('admin.tax.kept.title')" :subtitle="inLocale(current.on_record, 'text', locale)">
+          <div class="declared"><FactList :facts="kept" /></div>
+        </PageSection>
+        <PageSection v-if="earlier.length > 0" :title="t('legal.taxRegister.before.title')" :subtitle="t('legal.taxRegister.before.note')"><EarlierRegistrations :registrations="earlier" /></PageSection>
 
         <AlertBanner v-if="undecided > 0" tone="warning" :title="tn('admin.tax.uncategorisedCount', undecided)" :body="t('admin.tax.uncategorisedWarning')" />
 

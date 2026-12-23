@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Tools\Definitions;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -57,7 +59,7 @@ use Throwable;
  * asks whether protecting tool output protects the whole request; for a register the honest
  * answer is that it cannot, so the register stays in the application.
  */
-final class ReportTool implements AiTool
+final class ReportTool implements AiTool, OpensMore
 {
     /** Rows handed to the model from one analysis report. Enough to read, not a dump. */
     public const MAX_ROWS = 50;
@@ -136,6 +138,13 @@ final class ReportTool implements AiTool
     public function permission(): ?string
     {
         return Permissions::REPORTS_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        $id = $arguments['report'] ?? null;
+
+        return is_string($id) && ReportCatalogue::has($id) ? ReportCatalogue::get($id)->opensWith() : [];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult
@@ -313,9 +322,9 @@ final class ReportTool implements AiTool
     /**
      * What the reader may do with the report that was just run.
      *
-     * Formats are intersected with what this reader may actually ask for: a reader without
-     * `reports.export` is offered none, because offering a button that answers 403 is worse
-     * than not offering it. Saving the parameters as a reusable view sits under `reports.view`
+     * Formats are intersected with what this reader may actually ask for: a reader who may not have
+     * this report as a file is offered none and told what it takes, because offering a button that
+     * answers 403 is worse than not offering it. Saving the parameters as a reusable view sits under `reports.view`
      * itself — a saved report stores a question and never an answer, so it carries no grant —
      * and this tool cannot be reached without that permission, which is why `can_save` is true
      * whenever the report ran.
@@ -325,7 +334,7 @@ final class ReportTool implements AiTool
      */
     private function offer(ReportDefinition $definition, array $meta, ToolContext $context): array
     {
-        $mayExport = $context->user->hasPermission(Permissions::REPORTS_EXPORT);
+        $lacks = $definition->whatAFileLacks($context->user);
 
         return [
             'key' => $definition->id,
@@ -341,8 +350,9 @@ final class ReportTool implements AiTool
             // is one page that opens a report from `?report=`; there is no `/reports/{id}`
             // route in either client, and a link to one would open nothing.
             'href' => '/reports?report='.$definition->id,
-            'formats' => $mayExport ? array_values($definition->formats) : [],
-            'can_export' => $mayExport,
+            'formats' => $lacks === null ? array_values($definition->formats) : [],
+            'can_export' => $lacks === null,
+            'file_needs' => MissingPermission::field($lacks, $context->user),
             'can_save' => true,
             'parameters' => [
                 'range' => is_array($meta['range'] ?? null) ? $meta['range'] : null,

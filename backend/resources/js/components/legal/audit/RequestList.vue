@@ -1,32 +1,58 @@
 <script setup>
-/* What has already been asked for about a finding, and how far whoever has it has got. */
+/*
+ * What has already been asked for about a finding, how far whoever has it has got, and once it is
+ * done what was done and the paper that shows it.
+ */
 import StatusChip from '../../StatusChip.vue';
+import UiButton from '../../UiButton.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate } from '../../../lib/format.js';
+import { titleOf } from '../../../lib/legalWords.js';
 
-defineProps({ requests: { type: Array, required: true } });
+defineProps({
+    requests: { type: Array, required: true },
+    /** The legal entity whose papers can show the work was done. */
+    entity: { type: Number, default: null },
+});
+defineEmits(['finish']);
 
 const { t, locale } = useI18n();
 const TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning', done: 'positive', cancelled: 'neutral' };
 
-const where = (task) => [
-    task.assigned_to ?? t('legal.audit.finding.nobodyYet'),
-    task.target_on && isolateFigures(t('legal.audit.finding.due', { date: formatDate(task.target_on, locale.value) })),
-].filter(Boolean);
+const date = (value) => formatDate(value, locale.value);
+const by = (name, when) => isolateFigures(t('legal.audit.finding.saidBy', { name: name ?? '—', when: date(when) }));
+
+/** Who has it and by when, or who finished it. */
+const where = (task) => (task.completed_at
+    ? [by(task.completed_by, task.completed_at)]
+    : [
+        task.assigned_to ?? t('legal.audit.finding.nobodyYet'),
+        task.target_on && isolateFigures(t('legal.audit.finding.due', { date: date(task.target_on) })),
+    ].filter(Boolean));
 </script>
 
 <template>
   <ul class="asked">
     <li v-for="request in requests" :key="request.id">
       <p class="asked__note"><bdi>{{ request.withheld ? t('legal.audit.finding.wordsWithheld') : request.note }}</bdi></p>
-      <p class="asked__by">
-        {{ isolateFigures(t('legal.audit.finding.saidBy', { name: request.requested_by ?? '—', when: formatDate(request.requested_at, locale) })) }}
-      </p>
-      <p v-if="request.task" class="asked__task">
-        <StatusChip :tone="TONES[request.task.state]" :label="t(`legal.audit.task.${request.task.state}`)" />
-        <span v-for="said in where(request.task)" :key="said"><bdi>{{ said }}</bdi></span>
-      </p>
+      <p class="asked__by">{{ by(request.requested_by, request.requested_at) }}</p>
+      <template v-if="request.task">
+        <p class="asked__task">
+          <StatusChip :tone="TONES[request.task.state]" :label="t(`legal.audit.task.${request.task.state}`)" />
+          <span v-for="said in where(request.task)" :key="said"><bdi>{{ said }}</bdi></span>
+        </p>
+        <p v-if="request.task.completion_note || request.task.completion_note_withheld" class="asked__note">
+          <bdi>{{ request.task.completion_note ?? t('legal.audit.finding.wordsWithheld') }}</bdi>
+        </p>
+        <p v-if="request.task.completion_document" class="asked__paper">
+          {{ t('legal.audit.finding.shownWith') }}
+          <router-link :to="{ name: 'legal.document', params: { document: request.task.completion_document.id }, query: { entity } }">
+            <bdi>{{ titleOf(request.task.completion_document, locale) ?? t('legal.document.nameWithheld') }}</bdi>
+          </router-link>
+        </p>
+        <UiButton v-if="request.task.may_finish" class="asked__finish" size="sm" @click="$emit('finish', request.task)">{{ t('legal.audit.finding.finish') }}</UiButton>
+      </template>
     </li>
   </ul>
 </template>
@@ -38,6 +64,8 @@ const where = (task) => [
 .asked li:last-child { padding-block-end: 0; border-block-end: 0; }
 .asked p { margin: 0; line-height: 1.7; }
 .asked__note { font-size: 14px; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
-.asked__by { font-size: 13px; color: var(--text-muted); }
+.asked__by, .asked__paper { font-size: 13px; color: var(--text-muted); }
 .asked__task { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block-start: 6px; font-size: 13px; color: var(--text-muted); }
+.asked__paper a { font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
+.asked__finish { margin-block-start: 8px; }
 </style>

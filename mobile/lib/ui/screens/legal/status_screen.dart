@@ -20,6 +20,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'add_duty.dart';
 import 'duty_pieces.dart';
 import 'duty_screen.dart';
 import 'legal_modules.dart';
@@ -27,7 +28,7 @@ import 'legal_page.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart';
 
-class StatusScreen extends StatelessWidget {
+class StatusScreen extends StatefulWidget {
   const StatusScreen({super.key, required this.auth, required this.filters, this.only = const {}});
 
   final AuthController auth;
@@ -37,23 +38,32 @@ class StatusScreen extends StatelessWidget {
   final Map<String, String> only;
 
   @override
+  State<StatusScreen> createState() => _StatusScreenState();
+}
+
+class _StatusScreenState extends State<StatusScreen> {
+  final _report = GlobalKey<_ReportState>();
+
+  @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.status,
     title: Strings.of(context)('legal.duty.title'),
-    auth: auth,
-    filters: filters,
+    auth: widget.auth,
+    filters: widget.filters,
     entity: true,
     follows: const {ViewPart.place, ViewPart.activity},
+    floatingAction: addDutyButton(context, widget.auth, () => _report.currentState?.add()),
     regions: (context, subject) => [
       AsyncSection<Json>(
         rows: 5,
         panel: true,
-        load: () => DutiesRepository(auth.api).report(subject.entityId, subject.view),
+        load: () => DutiesRepository(widget.auth.api).report(subject.entityId, subject.view),
         builder: (context, answer) => _Report(
-          desk: Desk(auth: auth, filters: filters, entity: subject.entity),
+          key: _report,
+          desk: Desk(auth: widget.auth, filters: widget.filters, entity: subject.entity),
           view: subject.view,
           answer: answer,
-          only: only,
+          only: widget.only,
         ),
       ),
     ],
@@ -61,7 +71,13 @@ class StatusScreen extends StatelessWidget {
 }
 
 class _Report extends StatefulWidget {
-  const _Report({required this.desk, required this.view, required this.answer, required this.only});
+  const _Report({
+    super.key,
+    required this.desk,
+    required this.view,
+    required this.answer,
+    required this.only,
+  });
 
   final Desk desk;
   final Map<String, String> view;
@@ -87,6 +103,8 @@ class _ReportState extends State<_Report> {
   String _due(Strings strings, String day) => day == 'overdue'
       ? strings('legal.duty.pastItsDay')
       : strings('legal.duty.withinDays', {'days': formatsOf(context).count(_soon)});
+
+  Future<void> add() => addDuty(context, _desk);
 
   Future<void> _open(int id) async {
     await openPage<void>(context, DutyScreen(desk: _desk, id: id));
@@ -187,8 +205,8 @@ class _ReportState extends State<_Report> {
             link: link,
           ),
         if (rowsOf(uncovered['jurisdictions']) case final places when places.isNotEmpty)
-          _uncovered(context, strings, places, uncovered),
-        _Everyone(desk: _desk),
+          UncoveredSubjects(places, note: saidOf(strings, uncovered['note'])),
+        if (!_desk.fromOutside) _Everyone(desk: _desk),
         ExplainNotes([
           saidOf(strings, mapOf(mapOf(score.meta['method'])['how_this_was_measured'])),
           saidOf(strings, meta['boundary']),
@@ -281,43 +299,6 @@ class _ReportState extends State<_Report> {
         ],
       ],
     );
-  }
-
-  /// One line a place, its subjects in a sentence, and the dates only where part of the year is
-  /// covered. How many there are is said under the share, so the list itself waits to be opened.
-  Widget _uncovered(BuildContext context, Strings strings, List<Json> places, Json uncovered) {
-    final theme = Theme.of(context);
-    final formats = formatsOf(context);
-
-    String subject(Json gap) {
-      final topic = strings('legal.topic.${gap['topic']}');
-      if (gap['why'] != 'part_of_the_year') return topic;
-
-      return strings('legal.duty.partOfYear', {
-        'topic': topic,
-        'periods': formats.list([
-          for (final one in rowsOf(gap['periods']))
-            ?formats.range('${one['from']}', '${one['to']}'),
-        ]),
-      });
-    }
-
-    return FoldedParts([
-      (
-        title: strings('legal.duty.uncovered'),
-        said: saidOf(strings, uncovered['note']),
-        children: [
-          for (final (index, place) in places.indexed) ...[
-            if (index > 0) const SizedBox(height: 12),
-            Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.labelLarge),
-            ProseText(
-              formats.list([for (final gap in rowsOf(place['topics'])) subject(gap)]),
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ],
-      ),
-    ]);
   }
 }
 

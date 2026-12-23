@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Tax\TaxDisclosure;
 
 /** Whether what was posted agrees with itself: the ledger checks, over the stretch that ended. */
 final class LedgerWatcher implements Watcher
@@ -46,7 +47,7 @@ final class LedgerWatcher implements Watcher
                     $code,
                     Sighting::records('ledger_check', $checks),
                     $company,
-                    [$code === self::TAX_FOUND ? Permissions::FINANCE_VIEW_TAX : Permissions::FINANCE_VIEW],
+                    $code === self::TAX_FOUND ? TaxDisclosure::RECORDED : [Permissions::FINANCE_VIEW],
                     '/legal/audit',
                     // Each stretch is its own books, so the same check failing again is news again.
                     lasts: false,

@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Tools;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Support\Redactor;
+use App\Models\User;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -106,6 +107,21 @@ final class ToolRegistry
     public function permissionOf(string $key): ?string
     {
         return isset($this->tools[$key]) ? $this->tools[$key]->permission() : null;
+    }
+
+    /**
+     * What an answer of this tool rested on for this reader: the tool's own permission, and each other
+     * that opened something of it.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @return list<string>
+     */
+    public function restedOn(string $key, array $arguments, User $reader): array
+    {
+        $tool = $this->tools[$key] ?? null;
+        $more = $tool instanceof OpensMore ? array_filter($tool->opens($arguments), $reader->hasPermission(...)) : [];
+
+        return array_values(array_unique(array_filter([$tool?->permission(), ...$more])));
     }
 
     /**
@@ -248,7 +264,7 @@ final class ToolRegistry
         // Re-read now, from the server's own user, not from anything carried in the
         // conversation and not from anything the model said.
         if ($permission !== null && ! $context->user->hasPermission($permission)) {
-            throw ToolRefused::notPermitted($permission);
+            throw ToolRefused::notPermitted($permission, $context->user);
         }
 
         if ($context->companies->isEmpty()) {

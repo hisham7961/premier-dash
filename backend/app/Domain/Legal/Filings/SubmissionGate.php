@@ -204,7 +204,7 @@ final class SubmissionGate
 
         return array_values(array_filter([
             self::isOpen() ? null : 'sending_is_off',
-            $by->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS) ? null : 'not_permitted',
+            $by->hasPermission(Permissions::TAX_APPROVE_RETURNS) ? null : 'not_permitted',
             $endpoint === null ? 'no_endpoint' : null,
             $endpoint !== null && ! $endpoint->isVerified() ? 'endpoint_not_verified' : null,
             $endpoint !== null && ! $endpoint->hostIsApproved() ? 'host_not_approved' : null,

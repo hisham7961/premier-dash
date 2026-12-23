@@ -210,7 +210,7 @@ final class BooksAudit
             static fn (LedgerCheck $check): string => $check->key(),
             array_filter(
                 $this->checks,
-                static fn (LedgerCheck $check): bool => $check->permission() === null || $reader->hasPermission($check->permission()),
+                static fn (LedgerCheck $check): bool => $check->permission() === null || $reader->mayReadFiguresOf($check->permission()),
             ),
         ));
     }
@@ -274,7 +274,7 @@ final class BooksAudit
                     $this->checks,
                     static fn (LedgerCheck $check): bool => in_array($check->key(), $only, true),
                 )),
-                static fn (?string $permission): bool => $permission === null || $reader->hasPermission($permission),
+                static fn (?string $permission): bool => $permission === null || $reader->mayReadFiguresOf($permission),
                 static fn (array $evidence): array => Evidence::allShownTo($reader, $evidence),
             );
         });

@@ -13,6 +13,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
 use App\Domain\Legal\Modules\Requirements\InputWords;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\LegalCase;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
@@ -44,7 +45,7 @@ final readonly class EntityFile
     ];
 
     /** @return list<array<string, mixed>>|null Null where the module has no registrations of its own. */
-    public function registrations(LegalEntity $entity, ComplianceModule $module): ?array
+    public function registrations(LegalEntity $entity, ComplianceModule $module, User $reader): ?array
     {
         $kinds = self::REGISTRATIONS[$module->key] ?? null;
 
@@ -53,6 +54,7 @@ final readonly class EntityFile
         }
 
         $today = (new EntityClock)->today($entity)->toDateString();
+        $taxes = RegistrationDisclosure::visibleTo($reader);
 
         return LegalEntityRegistration::query()
             ->where('legal_entity_id', $entity->id)
@@ -60,12 +62,23 @@ final readonly class EntityFile
             ->with(['jurisdiction', 'authority'])
             ->orderBy('kind')->orderBy('id')
             ->get()
-            ->map(static function (LegalEntityRegistration $row) use ($today): array {
+            ->map(static function (LegalEntityRegistration $row) use ($today, $taxes): array {
                 $ends = $row->effective_to?->toDateString();
                 $called = InputWords::registrations([$row->kind]);
 
+                if (! $taxes->opens((int) $row->legal_entity_id, (string) $row->kind)) {
+                    [$label, $labelAr] = RegistrationDisclosure::called();
+
+                    return [
+                        'id' => (int) $row->id, 'kind' => null, 'label' => $label, 'label_ar' => $labelAr,
+                        'number' => null, 'status' => null, 'lapsed' => null, 'jurisdiction' => null, 'authority' => null, 'authority_ar' => null,
+                        'registered_on' => null, 'ends_on' => null, 'withheld_because' => $taxes->why((int) $row->legal_entity_id),
+                    ];
+                }
+
                 return [
                     'id' => (int) $row->id,
+                    'withheld_because' => null,
                     'kind' => $row->kind,
                     'label' => ucfirst($called['en']),
                     'label_ar' => $called['ar'],

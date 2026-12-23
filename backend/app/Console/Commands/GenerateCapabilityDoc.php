@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\WritesDownADocument;
 use App\Domain\Legal\Capabilities\Capability;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\PlaceSupport;
@@ -22,6 +23,8 @@ use Illuminate\Console\Command;
  */
 final class GenerateCapabilityDoc extends Command
 {
+    use WritesDownADocument;
+
     private const WHERE = 'docs/LEGAL_CAPABILITIES.md';
 
     /** What earns each word about a place, for whoever reads the document and not the class. */
@@ -39,25 +42,9 @@ final class GenerateCapabilityDoc extends Command
 
     public function handle(): int
     {
-        $path = (string) ($this->option('output') ?: base_path('../'.self::WHERE));
-        $text = implode("\n", [...$this->opening(), ...$this->parts(), ...$this->prerequisites(), ...$this->places(), ...$this->odoo(), ...$this->waysIn()])."\n";
-
-        if ($this->option('check')) {
-            if (! is_file($path) || trim((string) file_get_contents($path)) !== trim($text)) {
-                $this->error(self::WHERE.' no longer says what the registers say. Write it again: php artisan premier:capabilities-doc');
-
-                return self::FAILURE;
-            }
-
-            $this->info(self::WHERE.' says what the registers say.');
-
-            return self::SUCCESS;
-        }
-
-        file_put_contents($path, $text);
-        $this->info('Written: '.$path);
-
-        return self::SUCCESS;
+        return $this->writtenDown(self::WHERE, implode("\n", [
+            ...$this->opening(), ...$this->parts(), ...$this->prerequisites(), ...$this->places(), ...$this->odoo(), ...$this->waysIn(),
+        ])."\n");
     }
 
     /** @return list<string> */

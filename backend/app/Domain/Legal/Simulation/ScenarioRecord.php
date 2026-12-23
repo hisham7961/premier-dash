@@ -99,14 +99,14 @@ final class ScenarioRecord
      * What is on file about an entity that answers one input of a rule.
      *
      * @param  array<string, mixed>  $spec
-     * @return array{0: mixed, 1: string|null} the evidence, or why there is none
+     * @return array{0: mixed, 1: string|null} the evidence, why there is none, or both where part of it is not certain
      */
     public function evidence(LegalEntity $entity, array $spec, CarbonImmutable $asOf): array
     {
         $now = function () use ($entity, $spec, $asOf): array {
             [$found, $missing] = FactEvidence::gather($entity, ['asked' => $spec], $asOf, derived: $this->figures);
 
-            return array_key_exists('asked', $found) ? [$found['asked'], null] : [null, $missing['asked'] ?? 'nothing_on_record'];
+            return [$found['asked'] ?? null, $missing['asked'] ?? (array_key_exists('asked', $found) ? null : 'nothing_on_record')];
         };
 
         $factKey = $spec['fact_key'] ?? null;
@@ -116,7 +116,7 @@ final class ScenarioRecord
         }
 
         // Everything that decides the answer, and none of the wording around it.
-        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'period', 'reads', 'unit', 'order_unit']));
+        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'country', 'period', 'reads', 'unit', 'order_unit']));
         ksort($asked);
 
         /** @var array{0: mixed, 1: string|null} */

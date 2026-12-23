@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -44,7 +43,7 @@ final readonly class ProfitTaxStated implements TaxOnProfit
         $verified = EntityBooks::verifiedCompanies($entity);
 
         if (count($verified) > 1) {
-            return self::saying($row, Metric::unavailable(
+            return self::saying($row, EntityBooks::whyKeptApart($verified, EntityBooks::CHOOSE_ONE) ?? Metric::unavailable(
                 Unavailable::RULES_DO_NOT_SETTLE_IT,
                 'This entity keeps several sets of books, and the tax on profit is worked out from the profit of each. Open the report for one of them.',
                 [],
@@ -52,8 +51,10 @@ final readonly class ProfitTaxStated implements TaxOnProfit
             ));
         }
 
-        if (! ReportCatalogue::get(CorporateTaxComputation::KIND)->permits($reader)) {
-            return self::saying($row, TaxDisclosure::withheld(Permissions::FINANCE_VIEW_PROFIT));
+        $missing = ReportCatalogue::get(CorporateTaxComputation::KIND)->whatIsMissing($reader);
+
+        if ($missing !== null) {
+            return self::saying($row, TaxDisclosure::withheld($missing, $reader));
         }
 
         $book = $verified === [] ? null : $this->books->one($entity, $verified[0]);

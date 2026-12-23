@@ -50,6 +50,7 @@ final readonly class RequestInWords
         ApprovalOperation::TAX_CREDIT_APPROVE => AboutFigures::class,
         ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => AboutFigures::class,
         ApprovalOperation::TAX_LEDGER_RELEASE => AboutFigures::class,
+        ApprovalOperation::TAX_LIABILITY_RESOLVE => AboutFigures::class,
         ApprovalOperation::CLOSING_REVIEW => AboutFigures::class,
         ApprovalOperation::CLOSING_APPROVE => AboutFigures::class,
         ApprovalOperation::TRANSFER_PRICING_APPROVE => AboutFigures::class,
@@ -72,12 +73,17 @@ final readonly class RequestInWords
         ApprovalOperation::CONSOLIDATION_CHART_APPROVE => AboutAGroup::class,
         ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => AboutAGroup::class,
 
+        ApprovalOperation::TAX_SETTINGS_CHANGE => AboutTaxSetUp::class,
+        ApprovalOperation::TAX_REGISTRATION_CHANGE => AboutTaxSetUp::class,
+        ApprovalOperation::TAX_REGISTER_SWITCH => AboutTaxSetUp::class,
+
         ApprovalOperation::POLICY_CHANGE => AboutWhoMayDoWhat::class,
         ApprovalOperation::ENFORCEMENT_ACTIVATE => AboutWhoMayDoWhat::class,
         ApprovalOperation::GUARDRAIL_RELEASE => AboutWhoMayDoWhat::class,
         ApprovalOperation::ADVISER_ENGAGE => AboutWhoMayDoWhat::class,
         ApprovalOperation::ADVISER_RULE_SIGN_OFF => AboutWhoMayDoWhat::class,
         ApprovalOperation::ADVISER_REPORT_APPROVAL => AboutWhoMayDoWhat::class,
+        ApprovalOperation::ACCOUNT_RECOVER => AboutWhoMayDoWhat::class,
     ];
 
     /** These say themselves which entities they are for. */

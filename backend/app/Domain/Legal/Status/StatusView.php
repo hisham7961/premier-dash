@@ -33,7 +33,7 @@ final class StatusView
     /** Why a rule's answer is what it is, in one sentence. The trace beside it holds every step. */
     public const APPLIES_BECAUSE = [
         'the_rule_names_everybody', 'its_conditions_are_met', 'its_conditions_are_not_met',
-        'something_it_reads_is_missing', 'an_exemption_lets_it_go', 'recorded_by_hand',
+        'something_it_reads_is_missing', 'an_exemption_lets_it_go', 'recorded_by_hand', 'added_against_the_rule', 'added_where_the_rule_cannot_tell',
     ];
 
     /**
@@ -43,7 +43,12 @@ final class StatusView
     public static function appliesBecause(?string $applicability, ?array $trace, bool $byHand = false): array
     {
         return Worded::of('applies_because', match (true) {
-            $byHand => 'recorded_by_hand',
+            // On somebody's word. Where a rule describes the duty and answered otherwise, that is said too.
+            $byHand && $applicability === 'yes' => match ($trace[LegalObligation::RULE_ANSWERED] ?? null) {
+                'no' => 'added_against_the_rule',
+                'unknown' => 'added_where_the_rule_cannot_tell',
+                default => 'recorded_by_hand',
+            },
             $applicability === 'yes' => ($trace['trace']['reason'] ?? null) === 'always' ? 'the_rule_names_everybody' : 'its_conditions_are_met',
             $applicability === 'no' => 'its_conditions_are_not_met',
             $applicability === 'exempt' => 'an_exemption_lets_it_go',

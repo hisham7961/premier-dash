@@ -72,8 +72,10 @@ final readonly class RegisterRows implements LegalReports
         return array_merge(...array_map(function (LegalEntity $entity) use ($report, $scope): array {
             $part = self::KEPT_BY[$report] ?? null;
 
-            if ($part !== null && ! $this->states->isOn($part, (int) $entity->id)) {
-                return [self::remark($entity, self::notTurnedOn($part))];
+            $isOff = $part !== null && ! $this->states->isOn($part, (int) $entity->id);
+
+            if ($isOff && ! $this->states->staysOpen($part)) {
+                return [self::remark($entity, self::saidOf($part, 'not_turned_on'))];
             }
 
             $rows = match ($report) {
@@ -84,6 +86,8 @@ final readonly class RegisterRows implements LegalReports
             };
 
             return [
+                // Turned off, and what was recorded in it is listed all the same.
+                ...($isOff ? [self::remark($entity, self::saidOf($part, 'takes_nothing_new'))] : []),
                 ...($rows === [] ? [self::remark($entity, self::say('nothing.'.$report))] : $rows),
                 ...($report === self::DUTIES ? $this->placesWithoutRules($scope, $entity) : []),
             ];
@@ -289,14 +293,14 @@ final readonly class RegisterRows implements LegalReports
         return [...self::whose($entity), ...self::both('note', $said), 'level' => StatementLine::MEMO];
     }
 
-    /** Nothing was looked at, which is not the same as nothing being there. @return array{en: string, ar: string} */
-    private static function notTurnedOn(string $part): array
+    /** That it is off, so that a list nobody looked for is not taken for one with nothing on it. @return array{en: string, ar: string} */
+    private static function saidOf(string $part, string $what): array
     {
         $called = self::words('legal_modules.name.'.$part);
 
         return [
-            'en' => (string) __('legal_modules.not_turned_on', ['part' => $called['en']], 'en'),
-            'ar' => (string) __('legal_modules.not_turned_on', ['part' => $called['ar']], 'ar'),
+            'en' => (string) __('legal_modules.'.$what, ['part' => $called['en']], 'en'),
+            'ar' => (string) __('legal_modules.'.$what, ['part' => $called['ar']], 'ar'),
         ];
     }
 

@@ -69,6 +69,9 @@ final class NotificationTypes
     /** What the legal officer's run left for people, a run that did not get through, or an attempt outside with no answer. */
     public const LEGAL_OFFICER = 'legal_officer';
 
+    /** An adviser from outside asked the business for something, or has an answer waiting. */
+    public const LEGAL_ADVISER_REQUEST = 'legal_adviser_request';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -78,6 +81,9 @@ final class NotificationTypes
 
     public const SECURITY_EVENT = 'security_event';
 
+    /** Somebody is being let back into their account: opened, used, over. */
+    public const ACCOUNT_RECOVERY = 'account_recovery';
+
     /**
      * `escalates_to` is the permission a person needs to be told the second time, when nobody
      * answered the first. A type without it is news rather than something to be taken on.
@@ -85,10 +91,13 @@ final class NotificationTypes
      * `about` says whose audience decides: `legal_entity` for a notice that belongs to one legal
      * person and is refused without naming it.
      *
+     * `urgent` goes out at any hour, by every channel that is connected and past the daily limit. For
+     * what somebody has to be able to stop while it is still going on.
+     *
      * @return array<string, array{
      *     name: string, name_ar: string, permission: ?string, configurable: bool,
      *     thresholds: list<string>, description: string, description_ar: string,
-     *     push_body: string, push_body_ar: string, escalates_to?: string, about?: string
+     *     push_body: string, push_body_ar: string, escalates_to?: string, about?: string, urgent?: bool
      * }>
      */
     public static function catalogue(): array
@@ -370,6 +379,18 @@ final class NotificationTypes
                 'push_body_ar' => 'ترك لك المسؤول القانوني ما يحتاج إلى نظرك.',
                 'about' => 'legal_entity',
             ],
+            self::LEGAL_ADVISER_REQUEST => [
+                'name' => 'Requests between you and an adviser',
+                'name_ar' => 'الطلبات بينك وبين مستشار خارجي',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'An adviser from outside asked you for something that is missing or has to be done, or what you asked for as an adviser was answered.',
+                'description_ar' => 'طلب منك مستشار خارجي شيئاً ناقصاً أو عملاً يُنجز، أو وصل الرد على ما طلبته أنت بصفتك مستشاراً.',
+                'push_body' => 'A request between the business and an adviser needs a look.',
+                'push_body_ar' => 'طلب بين المنشأة ومستشارها يحتاج إلى نظرك.',
+                'about' => 'legal_entity',
+            ],
             self::LEGAL_WORK_HEALTH => [
                 'name' => 'Legal work in trouble',
                 'name_ar' => 'تعثّر في الأعمال القانونية',
@@ -414,6 +435,21 @@ final class NotificationTypes
                 'push_body' => 'Something changed in account security.',
                 'push_body_ar' => 'حدث تغيير يخص أمان الحسابات.',
             ],
+            self::ACCOUNT_RECOVERY => [
+                'name' => 'Account recovery',
+                'name_ar' => 'استعادة حساب',
+                // The person whose account it is hears of it whatever they may see here.
+                'permission' => null,
+                'configurable' => false,
+                'urgent' => true,
+                'thresholds' => [],
+                'description' => 'Somebody who lost their phone and their recovery codes is being let back into their account. It goes to them and to whoever may recover accounts, at any hour and by every channel that is connected.',
+                'description_ar' => 'إعادة شخص فقد هاتفه ورموز الاسترداد إلى حسابه. يصل إليه وإلى من يملك صلاحية استعادة الحسابات، في أي ساعة وبكل قناة موصولة.',
+                // One sentence for the opening, the use and the end, because it is told by its kind
+                // alone. It has to be true of each, and to say what to do for whoever never asked.
+                'push_body' => 'There is news about the recovery of an account. If the account is yours and you did not ask for this, stop it from the sign-in page.',
+                'push_body_ar' => 'هناك جديد بشأن استعادة أحد الحسابات. إن كان الحساب حسابك ولم تطلب استعادته فأوقفها من صفحة الدخول.',
+            ],
         ];
     }
 
@@ -450,6 +486,12 @@ final class NotificationTypes
             self::catalogue(),
             static fn (array $meta): bool => isset($meta['escalates_to']),
         ));
+    }
+
+    /** Whether it goes out at any hour and by every channel there is, whatever the person chose. */
+    public static function isUrgent(string $type): bool
+    {
+        return (self::catalogue()[$type]['urgent'] ?? false) === true;
     }
 
     public static function isAboutALegalEntity(string $type): bool

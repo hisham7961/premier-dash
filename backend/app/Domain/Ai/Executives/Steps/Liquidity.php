@@ -58,7 +58,7 @@ final readonly class Liquidity implements ExecutiveStep
         return [
             Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES,
             Permissions::FINANCE_VIEW_EXPENSES, Permissions::PURCHASES_VIEW, Permissions::FINANCE_VIEW_TAX,
-            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE,
         ];
     }
 

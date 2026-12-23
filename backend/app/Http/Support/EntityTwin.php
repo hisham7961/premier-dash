@@ -23,6 +23,7 @@ use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Domain\Legal\Profile\PlaceRegister;
 use App\Domain\Legal\Profile\RecordKind;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Money\Money;
@@ -65,7 +66,7 @@ final readonly class EntityTwin
 
         return [
             'as_of' => $day->date,
-            'entity' => self::identity($day->entity),
+            'entity' => self::identity($day->entity, $records->taxes()),
             'record' => Completeness::counted($gaps),
             'sections' => array_map(
                 fn (string $section): array => $this->section($day, $section, $gaps, $records),
@@ -98,7 +99,7 @@ final readonly class EntityTwin
      *
      * @return array<string, mixed>
      */
-    public static function identity(LegalEntity $entity): array
+    private static function identity(LegalEntity $entity, RegistrationDisclosure $taxes): array
     {
         return [
             'id' => (int) $entity->id,
@@ -113,7 +114,8 @@ final readonly class EntityTwin
                 : Jurisdiction::query()->whereKey($entity->jurisdiction_id)->first()),
             'entity_form' => $entity->entity_form,
             'registration_number' => $entity->registration_number,
-            'tax_identification_number' => $entity->tax_identification_number,
+            'tax_identification_number' => $taxes->opensAt((int) $entity->id) ? $entity->tax_identification_number : null,
+            'tax_number_withheld_because' => $taxes->why((int) $entity->id),
             'formation_date' => $entity->formation_date?->toDateString(),
             'dissolution_date' => $entity->dissolution_date?->toDateString(),
             'functional_currency' => $entity->functional_currency,
@@ -346,11 +348,18 @@ final readonly class EntityTwin
                     'company_id' => (int) $warehouse->company_id,
                     'stands_for' => $places->firstWhere('warehouse_id', $warehouse->id)?->id,
                 ])->all(),
-            RecordKind::TAX_REGISTRATION => array_map(static fn (LegalEntityRegistration $row): array => [
-                'id' => (int) $row->id, 'name' => $row->number, 'name_ar' => null, 'kind' => $row->kind, 'status' => $row->status,
-                'where' => EntityRecords::where($row->jurisdiction),
-            ], $day->taxRegistrations()),
-            RecordKind::PLANNED_SCENARIO => [
+            RecordKind::TAX_REGISTRATION => array_map(static function (LegalEntityRegistration $row) use ($records): array {
+                $shown = $records->taxes()->shown($row);
+
+                return [
+                    'id' => (int) $row->id, 'name' => $shown['number'], 'name_ar' => null, 'kind' => $shown['kind'],
+                    'status' => $shown['kind'] === null ? null : $row->status,
+                    'where' => $shown['kind'] === null ? null : EntityRecords::where($row->jurisdiction),
+                    'withheld_because' => $shown['withheld_because'],
+                ];
+            }, $day->taxRegistrations()),
+            // What the business is thinking of doing is opened by no engagement.
+            RecordKind::PLANNED_SCENARIO => $reader->isFromOutside() ? [] : [
                 ...ExpansionStudy::query()->whereDoesntHave('revisedBy')->where('legal_entity_id', $id)->orderByDesc('id')->get()
                     ->map(static fn (ExpansionStudy $study): array => $scenario('study', (int) $study->id, $study->title, $study->title_ar)),
                 ...WhatIfScenario::query()->where('legal_entity_id', $id)->whereNotNull('legal_scenario_type')->orderByDesc('id')->get()

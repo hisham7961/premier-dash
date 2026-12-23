@@ -7,7 +7,8 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
@@ -21,15 +22,19 @@ use App\Domain\Legal\Profile\IdentityRegister;
 use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Domain\Legal\Profile\PlaceRegister;
+use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Profile\RegistrationRegister;
 use App\Domain\Legal\Profile\ShareTransfers;
 use App\Domain\Legal\Profile\Statement;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EntityLifecycle;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Refusal;
+use App\Http\Support\WaitingChanges;
 use App\Http\Support\Words;
 use App\Jobs\ReevaluateAfterChange;
+use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -37,8 +42,10 @@ use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\User;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * V4 §5's legal entities: the identity half of the Legal & Compliance Center.
@@ -72,6 +79,8 @@ class LegalEntityController extends Controller
         private readonly IdentityRegister $identity,
         private readonly AuditLogger $audit,
         private readonly CapabilityStates $parts,
+        private readonly RegistrationChanges $registrations,
+        private readonly WaitingChanges $waiting,
     ) {}
 
     /**
@@ -115,13 +124,16 @@ class LegalEntityController extends Controller
             ->get()
             ->groupBy('legal_entity_id');
 
-        $off = $this->parts->offForEach($entities->pluck('id')->map(intval(...))->all());
+        $ids = $entities->pluck('id')->map(intval(...))->all();
+        $taxes = RegistrationDisclosure::visibleTo($request->user());
+        [$off, $resting] = [$this->parts->offForEach($ids), $this->parts->offForEach($ids, resting: true)];
 
         return response()->json([
             'data' => $entities->map(fn (LegalEntity $entity): array => $this->present(
                 $entity,
                 $links->get($entity->id)?->all() ?? [],
-                $off[(int) $entity->id],
+                $taxes,
+                ['parts_off' => $off[(int) $entity->id], 'parts_resting' => $resting[(int) $entity->id]],
             ))->all(),
             'meta' => [
                 // §4: a count the reader can trust is a count that says what it excludes. Planned
@@ -159,7 +171,7 @@ class LegalEntityController extends Controller
         $records = EntityRecords::for($request->user());
 
         return response()->json([
-            'data' => $this->present($row, $this->linksOf($row)) + [
+            'data' => $this->present($row, $this->linksOf($row), $records->taxes()) + [
                 'facts' => $records->facts($facts),
                 'establishments' => $records->places($row->establishments()->orderByRaw('closed_on is not null')->orderBy('name')->get()),
                 'registrations' => $records->registrations($row->registrations()->orderBy('kind')->get()),
@@ -182,6 +194,7 @@ class LegalEntityController extends Controller
 
         /** @var User $actor */
         $actor = $request->user();
+        self::demandForTheNumber(null, $attributes, $actor);
 
         $entity = $this->directory->create($attributes, $actor);
 
@@ -195,29 +208,34 @@ class LegalEntityController extends Controller
         // here keeps the response consistent with what the next request will see.
         $this->entities->resolve($actor);
 
-        return response()->json(['data' => $this->present($entity->fresh(), [])], 201);
+        return response()->json(['data' => $this->present($entity->fresh(), [], RegistrationDisclosure::visibleTo($actor))], 201);
     }
 
     /**
      * Change what is recorded about who the entity is.
      *
      * {@see IdentityRegister} decides what each field needs first. A registered company's name is not
-     * changed by typing another one.
+     * changed by typing another one. Its tax number takes the permission to manage tax registrations,
+     * and another one waits until somebody else agrees to it. What was sent beside it is written now.
      */
     public function update(Request $request, int $entity): JsonResponse
     {
         /** @var User $actor */
         $actor = $request->user();
-
         $row = LegalEntity::query()->find($entity);
-        $today = $row === null ? BusinessTime::today() : (new EntityClock)->today($row);
-        $said = Statement::read($request->all(), $today->toDateString(), 'effective_on');
-        [$updated, $problems, $moved] = $this->identity->change($entity, $request->all(), $said, $actor);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.entity_not_found')], 404);
+        }
+
+        $taxes = RegistrationDisclosure::visibleTo($actor);
+        $given = $taxes->opensAt($entity) ? $request->all() : RegistrationChanges::withoutABlankNumber($request->all());
+        self::demandForTheNumber($row, $given, $actor);
+        $said = Statement::read($given, (new EntityClock)->today($row)->toDateString(), 'effective_on');
+        [$updated, $problems, $moved, $asked] = $this->changed($row, $given, $said, $actor);
 
         if ($updated === null) {
-            return $problems === ['unknown:legal_entity']
-                ? response()->json(['message' => __('legal.entity_not_found')], 404)
-                : $this->refused($problems, $request->all(), $entity);
+            return $this->refused($problems, $given, $entity);
         }
 
         if ($moved !== []) {
@@ -232,7 +250,51 @@ class LegalEntityController extends Controller
             ReevaluateAfterChange::ask($entity);
         }
 
-        return response()->json(['data' => $this->present($updated->load('jurisdiction'), $this->linksOf($updated))]);
+        $shown = ['data' => $this->present($updated->load('jurisdiction'), $this->linksOf($updated), $taxes)];
+
+        return $asked === null ? response()->json($shown) : response()->json([
+            ...$shown, 'meta' => ['waits' => Words::text('company_tax.waits'), 'waiting' => $this->waiting->of([$asked], $actor)],
+        ], 202);
+    }
+
+    /**
+     * Another tax number is asked for, and the rest of what was sent is written. Both or neither, so that
+     * nobody is told no and finds half of it done.
+     *
+     * @param  array<string, mixed>  $given
+     * @return array{0: ?LegalEntity, 1: list<string>, 2: array<string, array{from: mixed, to: mixed}>, 3: ?Approval}
+     */
+    private function changed(LegalEntity $row, array $given, Statement $said, User $by): array
+    {
+        if ($row->isPlanned() || ! RegistrationChanges::movesTheNumber($row, $given)) {
+            return [...$this->identity->change((int) $row->id, $given, $said, $by), null];
+        }
+
+        return DB::transaction(function () use ($row, $given, $said, $by): array {
+            [$asked, $problems] = $this->registrations->askForTheNumber($row, $given, $said, $by);
+            [$updated, $problems, $moved] = $asked === null
+                ? [null, $problems, []]
+                : $this->identity->change((int) $row->id, array_diff_key($given, ['tax_identification_number' => true]), $said, $by);
+
+            if ($updated === null) {
+                // Thrown, so that a request that was kept a moment ago goes with it.
+                throw new HttpResponseException($this->refused($problems, $given, (int) $row->id));
+            }
+
+            return [$updated, [], $moved, $asked];
+        });
+    }
+
+    /**
+     * The number a tax authority gave it is written by whoever manages tax registrations, wherever it is typed.
+     *
+     * @param  array<string, mixed>  $given
+     */
+    private static function demandForTheNumber(?LegalEntity $row, array $given, User $by): void
+    {
+        if (RegistrationChanges::movesTheNumber($row, $given) && ! $by->hasPermission(Permissions::TAX_MANAGE_REGISTRATIONS)) {
+            throw MissingPermission::of(Permissions::TAX_MANAGE_REGISTRATIONS, $by);
+        }
     }
 
     /**
@@ -404,10 +466,10 @@ class LegalEntityController extends Controller
 
     /**
      * @param  list<LegalEntityCompany>  $links
-     * @param  list<string>|null  $off  the parts of the centre that are off for it, where they are known already
+     * @param  array{parts_off: list<string>, parts_resting: list<string>}|null  $off  the parts of the centre that are off for it, where they are known already
      * @return array<string, mixed>
      */
-    private function present(LegalEntity $entity, array $links, ?array $off = null): array
+    private function present(LegalEntity $entity, array $links, RegistrationDisclosure $taxes, ?array $off = null): array
     {
         $nameable = $this->companies->nameableCompanyIds();
         $named = static fn (LegalEntityCompany $link): bool => in_array((int) $link->company_id, $nameable, true);
@@ -424,14 +486,19 @@ class LegalEntityController extends Controller
             'jurisdiction' => $entity->relationLoaded('jurisdiction') ? $entity->jurisdiction : null,
             'entity_form' => $entity->entity_form,
             'registration_number' => $entity->registration_number,
-            'tax_identification_number' => $entity->tax_identification_number,
+            'tax_identification_number' => $taxes->opensAt((int) $entity->id) ? $entity->tax_identification_number : null,
+            'tax_number_withheld_because' => $taxes->why((int) $entity->id),
             'formation_date' => $entity->formation_date?->toDateString(),
             'dissolution_date' => $entity->dissolution_date?->toDateString(),
             'functional_currency' => $entity->functional_currency,
             'tax_residency_country' => $entity->tax_residency_country,
             'accent_color' => $entity->accent_color,
             'notes' => $entity->notes,
-            'parts_off' => $off ?? $this->parts->offForEach([(int) $entity->id])[(int) $entity->id],
+            // The parts that are closed for it, and the registers that are off and still read.
+            ...$off ?? [
+                'parts_off' => $this->parts->offForEach([(int) $entity->id])[(int) $entity->id],
+                'parts_resting' => $this->parts->offForEach([(int) $entity->id], resting: true)[(int) $entity->id],
+            ],
             'fact_count' => $entity->facts_count ?? null,
             'establishment_count' => $entity->establishments_count ?? null,
             'registration_count' => $entity->registrations_count ?? null,

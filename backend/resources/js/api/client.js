@@ -44,6 +44,26 @@ export function setRequestScope(read) {
     requestScope = typeof read === 'function' ? read : () => [];
 }
 
+/*
+ * The legal entity somebody from outside is reading. They are answered for one at a time, and one
+ * who is engaged for two has to say which wherever an address names none. The auth store sets this.
+ */
+let requestEntity = () => null;
+
+export function setRequestEntity(read) {
+    requestEntity = typeof read === 'function' ? read : () => null;
+}
+
+/** Addresses of the center that say themselves which entity they are about, or list them all. */
+const NAMES_AN_ENTITY = /^\/legal\/(entities|portal)(\/|$)/;
+
+function entityFor(path, params, body) {
+    if (!path.startsWith('/legal/') || NAMES_AN_ENTITY.test(path)) return null;
+    if ([params, body].some((said) => said?.entities !== undefined || said?.legal_entity_id !== undefined)) return null;
+
+    return requestEntity();
+}
+
 /** The query a request goes out with: its own, plus the reader's companies where it is silent. */
 export function scopedParams(path, params, body) {
     // Signing in and the session itself are about the reader, not about any company.
@@ -52,8 +72,10 @@ export function scopedParams(path, params, body) {
     }
 
     const companies = requestScope() ?? [];
+    const entity = entityFor(path, params, body);
+    const narrowed = entity === null ? params : { ...params, entities: entity };
 
-    return companies.length > 0 ? { ...params, companies } : params;
+    return companies.length > 0 ? { ...narrowed, companies } : narrowed;
 }
 
 const TOKEN_KEY = 'premier.token';
@@ -112,6 +134,16 @@ let onReauthRequired = async () => false;
 export function setReauthHandler(handler) {
     onReauthRequired = handler;
 }
+
+/**
+ * Ask for the confirmation an act takes before the act is sent.
+ *
+ * For the few whose refusals are written down. Sent without it, each of them would stand on the audit
+ * trail as an attempt that was turned away.
+ *
+ * @returns {Promise<boolean>} whether it was given
+ */
+export const confirmIdentity = (asked = {}) => onReauthRequired(new ApiError(403, { error: 'reauth_required', ...asked }));
 
 /*
  * A policy that advises lets the operation through and says so beside the answer, which may be a

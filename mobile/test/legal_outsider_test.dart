@@ -1,0 +1,238 @@
+/// What an adviser from outside meets in the app and in the pages they share with whoever works
+/// here.
+///
+/// The server opens a list of addresses to them and writes down every other one they tried. So these
+/// pages ask for nothing that is not on the list, which `openLegalScreen` holds every test here to,
+/// and they offer no way that ends in a refusal.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/shell_screen.dart';
+
+import 'legal_advice.dart';
+import 'legal_papers.dart' show Reading, aroundPapers, paper, paperRow, papers, place;
+import 'legal_screen.dart';
+
+const _papers = '/legal/entities/1/documents';
+const _start = '/legal/portal/entities/1';
+
+/// Where links lead under [engagements]. They are pressed by their address.
+Future<(LegalScreen, Future<void> Function()? Function(String link))> _links(
+  WidgetTester tester,
+  List<Json> engagements, {
+  Map<String, Object> answers = const {},
+}) async {
+  late Future<void> Function()? Function(String link) open;
+  final page = await openLegalScreen(
+    tester,
+    LegalModule.documents,
+    page: (auth, filters) => Builder(
+      builder: (context) {
+        open = (link) => legalLink(context, link, auth: auth, filters: filters);
+
+        return const Scaffold(body: SizedBox.shrink());
+      },
+    ),
+    engagements: engagements,
+    answers: answers,
+  );
+
+  return (page, open);
+}
+
+void main() {
+  testWidgets('the app opens on what they are engaged for and offers nothing of the business', (
+    tester,
+  ) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.documents,
+      page: (auth, filters) =>
+          ShellScreen(auth: auth, filters: filters, settings: SettingsController()),
+      // The accounts were opened to them, for the pages about tax. The app's own finance page is
+      // not among what an engagement opens.
+      engagements: [
+        engagement({
+          'permissions': ['legal.view', 'finance.view', 'finance.view_tax'],
+        }),
+      ],
+      answers: {_start: start()},
+      size: const Size(390, 1400),
+    );
+
+    expect(page.says(en('legal.portal.title')), isTrue);
+    expect(find.byType(NavigationDestination), findsNWidgets(2));
+
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await page.settle();
+    final offered = tester
+        .widgetList<ListTile>(
+          find.descendant(
+            of: find.byType(DraggableScrollableSheet),
+            matching: find.byType(ListTile),
+          ),
+        )
+        .map((row) => (row.title as Text).data);
+    expect(offered, [en('nav.notifications'), en('app.settings')]);
+  });
+
+  testWidgets('a page that is not part of their engagement says so and asks for nothing', (
+    tester,
+  ) async {
+    for (final module in LegalModule.values) {
+      if (module.engagedArea == 'documents') continue;
+      final page = await openLegalScreen(
+        tester,
+        module,
+        engagements: [engagement()],
+        // The page is looked at and not the keys: with every one of them it stays closed.
+        answers: {
+          '/auth/me': signedIn(
+            engagements: [
+              engagement({
+                'permissions': ['*'],
+              }),
+            ],
+          ),
+        },
+      );
+
+      expect(page.says(en('legal.portal.notPart')), isTrue, reason: module.name);
+      expect(page.asked, isEmpty, reason: module.name);
+    }
+  });
+
+  testWidgets('a paper of the register is taken away through their own pages', (tester) async {
+    const file = '$_start/documents/1/download';
+    const refused = 'This engagement does not let files be taken away.';
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.documents,
+      engagements: [
+        engagement({
+          'copies': true,
+          'permissions': ['legal.view', 'legal.view_sensitive_parties', 'reports.export'],
+        }),
+      ],
+      answers: {
+        ...aroundPapers,
+        _papers: papers([paperRow()]),
+        '$_papers/1': paper(),
+        file: (403, {'error': 'no_copies', 'message': refused}),
+      },
+    );
+
+    await page.tap('Trade licence');
+    await page.tap('Download');
+
+    expect(page.didAsk(file), isTrue);
+    // Why it was refused is said in the server's own words: it can end while the page is open.
+    expect(page.says(refused), isTrue);
+  });
+
+  testWidgets('the law in force is read where the business is, and not what is being prepared', (
+    tester,
+  ) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.rules,
+      engagements: [
+        engagement({
+          'areas': ['rules'],
+        }),
+      ],
+      entities: legalEntities([
+        {'jurisdiction': place},
+      ]),
+      answers: {
+        '/legal/rules/in-force': {
+          'data': {
+            'on': '2026-12-22',
+            'governing': [
+              {
+                'rule': {'id': 7, 'title': 'Example filing rule', 'title_ar': 'قاعدة إيداع للمثال'},
+                'version_id': 71,
+                'version_label': '2026.01',
+                'effective_from': '2026-01-01',
+                'effective_to': null,
+              },
+            ],
+            'ambiguous': const <Json>[],
+          },
+        },
+        '/legal/packs': {
+          'data': [
+            {
+              'id': 3,
+              'title': 'Example taxes',
+              'title_ar': 'ضرائب للمثال',
+              'jurisdiction': place,
+              'standing': {'code': 'in_force', 'en': 'In force', 'ar': 'سارية'},
+            },
+          ],
+        },
+      },
+    );
+
+    expect(page.last('/legal/rules/in-force').query['jurisdiction_id'], '1');
+    expect(page.says('Example filing rule'), isTrue);
+
+    // A subject is named, and its own page, where law is prepared, is not theirs to open.
+    await page.tap('Example taxes');
+    expect(page.didAsk('/legal/packs/3'), isFalse);
+    expect(page.says(en('legal.law.whatWaits')), isFalse);
+  });
+
+  testWidgets('a link opens where their engagement reaches and is drawn as words elsewhere', (
+    tester,
+  ) async {
+    final (_, open) = await _links(tester, [
+      engagement({
+        'areas': ['documents', 'rules'],
+      }),
+      engagement({
+        'id': 5,
+        'areas': ['cases'],
+        'entity': {'id': 2, 'name': 'Second Trading', 'name_ar': 'الثانية للتجارة'},
+      }),
+    ]);
+
+    for (final address in const [
+      '/legal/portal?entity=1',
+      '/legal/portal/reviews/7?entity=1',
+      '/legal/documents/5?entity=1',
+      '/legal/jurisdictions/1',
+      // What one business opened is not open in the next, either way round.
+      '/legal/cases/5?entity=2',
+    ]) {
+      expect(open(address), isNotNull, reason: address);
+    }
+    for (final address in const [
+      '/legal/cases/5?entity=1',
+      '/legal/documents/5?entity=2',
+      '/legal/advisors/1/engagements/4',
+      '/legal/data-room/3?entity=1',
+      '/legal/entities/1/access',
+      '/legal/rules/packs/3',
+      '/legal/approvals?entity=1',
+    ]) {
+      expect(open(address), isNull, reason: address);
+    }
+  });
+
+  testWidgets('a link about a business that never engaged them opens nothing of another', (
+    tester,
+  ) async {
+    final (page, open) = await _links(tester, [engagement()]);
+
+    open('/legal/documents/5?entity=9')!();
+    await page.settle();
+
+    expect(page.says(en('legal.frame.outOfReach')), isTrue);
+    expect(page.asked.where((one) => one.path.contains('/documents')), isEmpty);
+  });
+}

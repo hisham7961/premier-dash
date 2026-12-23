@@ -54,6 +54,18 @@ final readonly class FirstPlaces
         private CountryPackRegistry $packs,
     ) {}
 
+    /**
+     * What is added, as it is added. None of it is about a law.
+     *
+     * @return list<array{code: string, level: string, within: ?string, name: string, name_ar: string, timezone: ?string, with_packs: bool}>
+     */
+    public static function all(): array
+    {
+        return array_map(static fn (array $place): array => array_combine(
+            ['code', 'level', 'within', 'name', 'name_ar', 'timezone', 'with_packs'], $place,
+        ), self::PLACES);
+    }
+
     /** How many of them are not on record yet. */
     public function missing(): int
     {

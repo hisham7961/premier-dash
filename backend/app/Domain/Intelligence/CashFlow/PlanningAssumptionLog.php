@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\CashFlow;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Models\CashFlowAssumption;
 use App\Models\User;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  *
  * ## What cannot be changed
  *
- * The amount, the currency, the direction, the date and the label. A decision may set the status
+ * The amount, the currency, the direction, the date, the label and the tax it pays. A decision may set the status
  * and nothing else. An owner who wants a different figure withdraws the row and enters another,
  * which keeps an approval attached permanently to the figure the approver saw. The cost of that
  * choice is one more row in the list; the cost of the alternative is an approval that means
@@ -33,6 +34,7 @@ final class PlanningAssumptionLog
      * Enter a plan. It starts at `proposed` and is in no statement until somebody decides on it.
      *
      * @param  string  $amount  unsigned; `$direction` carries the sign
+     * @param  ?string  $paysFor  the tax it pays, as the statement names it, so that the two are counted once
      */
     public function record(
         MetricContext $context,
@@ -44,6 +46,7 @@ final class PlanningAssumptionLog
         CarbonImmutable $expectedOn,
         User $by,
         ?string $note = null,
+        ?string $paysFor = null,
     ): ?PlanningAssumption {
         if (! in_array($companyId, $context->companyIds, true)) {
             return null;
@@ -61,6 +64,7 @@ final class PlanningAssumptionLog
             'currency' => strtoupper($currency),
             'expected_on' => $expectedOn->toDateString(),
             'note' => $note,
+            'pays_for' => $paysFor,
             'status' => CashFlowAssumption::PROPOSED,
             'created_by' => $by->id,
         ]);
@@ -133,8 +137,10 @@ final class PlanningAssumptionLog
             ->orderBy('a.id')
             ->get();
 
+        $mayNameTaxes = $context->can(Permissions::LEGAL_VIEW);
+
         return array_map(
-            static fn (object $row): PlanningAssumption => PlanningAssumption::fromRow($row),
+            static fn (object $row): PlanningAssumption => PlanningAssumption::fromRow($row, $mayNameTaxes),
             $rows->all(),
         );
     }
@@ -150,7 +156,7 @@ final class PlanningAssumptionLog
             ->where('a.id', $id)
             ->first();
 
-        return $row === null ? null : PlanningAssumption::fromRow($row);
+        return $row === null ? null : PlanningAssumption::fromRow($row, $context->can(Permissions::LEGAL_VIEW));
     }
 
     /**

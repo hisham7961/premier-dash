@@ -455,7 +455,7 @@ final class KpiDefinitions
 
     /**
      * Only the definitions the caller is allowed to see, so the help text cannot hint at
-     * figures their role hides.
+     * figures their role hides. A figure of tax takes the permission on amounts of it as well.
      *
      * @param  list<string>  $permissionKeys
      * @return array<string, mixed>
@@ -466,7 +466,7 @@ final class KpiDefinitions
             self::all(),
             static fn (array $definition) => $isOwner
                 || $definition['permission'] === self::FOLLOWS_THE_FIGURE
-                || in_array($definition['permission'], $permissionKeys, true),
+                || array_diff(Permissions::figuresNeed($definition['permission']), $permissionKeys) === [],
         );
     }
 }

@@ -8,7 +8,9 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
@@ -76,6 +78,9 @@ final class StandingReading
     /** @var list<string> */
     public const VERDICTS = [self::NO_OPEN_ITEMS, self::OPEN_ITEMS, self::UNKNOWN];
 
+    /** What a gap says in place of the kind of registration, where which tax it is for is kept back. */
+    public const SOME_TAX = 'tax';
+
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly RulesInForce $rules,
@@ -90,11 +95,15 @@ final class StandingReading
      * filter is not an authorisation grant cuts both ways, and an argument naming an entity would
      * be an authorisation claim arriving from the model.
      *
+     * @param  RegistrationDisclosure|null  $taxes  what whoever is answered may be told of registrations
+     *                                              with tax authorities. Without it their list says of
+     *                                              none which tax it is, and a gap still names the kind
+     *                                              that lapsed, which is a duty and not the register.
      * @return array{as_of: string, verdict: string, reason: ?string, entities: list<array<string, mixed>>,
      *               gaps: list<array<string, mixed>>, coverage_unknown: list<array<string, mixed>>,
      *               evidence_complete: bool}
      */
-    public function read(?CarbonImmutable $asOf = null): array
+    public function read(?CarbonImmutable $asOf = null, ?RegistrationDisclosure $taxes = null): array
     {
         $date = ($asOf ?? BusinessTime::today())->toDateString();
 
@@ -127,7 +136,7 @@ final class StandingReading
         foreach ($entities as $entity) {
             // Each on its own day, where nobody asked about one.
             $day = $asOf === null ? $this->clock->date($entity) : CarbonImmutable::parse($date);
-            $read[] = $this->oneEntity($entity, $day, $day->toDateString(), $gaps, $uncovered);
+            $read[] = $this->oneEntity($entity, $day, $day->toDateString(), $gaps, $uncovered, $taxes);
         }
 
         // Coverage decides the verdict before any finding does. An entity whose jurisdiction this
@@ -163,18 +172,21 @@ final class StandingReading
         string $date,
         array &$gaps,
         array &$uncovered,
+        ?RegistrationDisclosure $taxes,
     ): array {
         $registrations = [];
         $registeredJurisdictions = [];
 
         foreach ($entity->registrations as $registration) {
             $lapsed = $this->hasLapsed($registration, $asOf);
+            $isTax = LegalRegistrationKind::isTax((string) $registration->kind);
+            $opens = ! $isTax || $taxes?->opensAt((int) $entity->id) === true;
 
             if ($registration->jurisdiction_id !== null) {
                 $registeredJurisdictions[(int) $registration->jurisdiction_id] = true;
             }
 
-            $registrations[] = [
+            $registrations[] = ! $opens ? ['is_tax' => true, 'withheld' => $taxes?->why((int) $entity->id)['en'] ?? true] : [
                 'kind' => (string) $registration->kind,
                 // The number itself is a registration identifier an authority issued, not a
                 // commercial secret, and a reader checking a filing needs it. It is `internal`
@@ -195,7 +207,7 @@ final class StandingReading
                     'legal_entity_id' => (int) $entity->id,
                     'topic' => null,
                     'jurisdiction' => $registration->jurisdiction?->code,
-                    'detail' => (string) $registration->kind,
+                    'detail' => $opens || $taxes === null ? (string) $registration->kind : self::SOME_TAX,
                 ];
             }
         }
