@@ -43,7 +43,10 @@ final class ComparisonNote
     public const MODEL_ABSENT = 'model_absent';
 
     /** The run stopped before reaching this unit. Carries the reason it stopped. */
+    /** Of runs that were stopped before the reason had a sentence of its own. */
     public const NOT_ATTEMPTED = 'not_attempted';
+
+    public const SWITCHED_OFF = 'switched_off';
 
     /** @var array<string, array{en: string, ar: string}> */
     private const SAID = [
@@ -80,6 +83,10 @@ final class ComparisonNote
         self::NOT_ATTEMPTED => [
             'en' => 'This comparison was not attempted: :detail',
             'ar' => 'لم تُجرَ هذه المقارنة: :detail',
+        ],
+        self::SWITCHED_OFF => [
+            'en' => 'The account was switched off before the comparison finished.',
+            'ar' => 'أُوقف الحساب قبل أن تكتمل المقارنة.',
         ],
     ];
 

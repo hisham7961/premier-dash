@@ -145,6 +145,7 @@ final class ReconciliationController extends Controller
                 'meta' => [
                     'note' => 'No financial reconciliation has been run against this connection. '
                         .'Nothing has been compared, which is not the same as agreement.',
+                    'note_ar' => 'لم تُجرَ أي مقارنة مالية لهذا الحساب بعد. ولا يعني ذلك أن الأرقام متطابقة.',
                 ],
             ]);
         }
@@ -174,6 +175,7 @@ final class ReconciliationController extends Controller
                     'started_at' => $run->started_at?->toIso8601String(),
                     'finished_at' => $run->finished_at?->toIso8601String(),
                     'note' => $run->note,
+                    'note_said' => $run->state === ReconciliationRun::STOPPED ? ComparisonNote::said([ComparisonNote::SWITCHED_OFF]) : null,
                 ],
                 'summary' => $this->summary($rows->all()),
                 'measures' => array_map(

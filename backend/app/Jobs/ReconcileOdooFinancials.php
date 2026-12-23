@@ -69,7 +69,7 @@ class ReconcileOdooFinancials implements ShouldBeUniqueUntilProcessing, ShouldQu
             // Every unit the run never reached is written as not attempted, so the page and the
             // export can tell "we did not look" from "we looked and agreed".
             (new FinancialReconciler(app(ProviderFactory::class)->for($connection), $connection))
-                ->abandon($run, 'The connection was deactivated before the comparison finished.');
+                ->abandon($run);
 
             return;
         }

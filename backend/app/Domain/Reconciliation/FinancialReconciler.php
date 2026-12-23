@@ -169,7 +169,7 @@ final class FinancialReconciler
     /**
      * Write every unit a stopped run never reached, so silence is never read as agreement.
      */
-    public function abandon(ReconciliationRun $run, string $why): void
+    public function abandon(ReconciliationRun $run): void
     {
         $cursor = $run->cursor ?? ['at' => 0, 'units' => []];
         $units = array_slice($cursor['units'] ?? [], (int) ($cursor['at'] ?? 0));
@@ -177,14 +177,13 @@ final class FinancialReconciler
 
         foreach ($units as $unit) {
             foreach ($companies as $company) {
-                $this->write($run, $unit, (int) $company->id, null, self::NOT_ATTEMPTED, null, null,
-                    [ComparisonNote::with(ComparisonNote::NOT_ATTEMPTED, $why)]);
+                $this->write($run, $unit, (int) $company->id, null, self::NOT_ATTEMPTED, null, null, [ComparisonNote::SWITCHED_OFF]);
             }
         }
 
         $run->forceFill([
             'state' => ReconciliationRun::STOPPED,
-            'note' => $why,
+            'note' => ComparisonNote::said([ComparisonNote::SWITCHED_OFF])['en'] ?? null,
             'finished_at' => CarbonImmutable::now(),
         ])->save();
     }
