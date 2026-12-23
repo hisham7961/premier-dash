@@ -8,6 +8,7 @@ use App\Console\Commands\CheckAuditTrail;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Registry\LegalRecords;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -72,6 +73,7 @@ final class AuditLogController extends Controller
                 'subject' => $log->subject_type === null ? null : [
                     'type' => class_basename($log->subject_type),
                     'id' => $log->subject_id,
+                    'called' => self::called((string) $log->subject_type),
                 ],
                 'company_id' => $log->company_id,
                 'legal_entity_id' => $log->legal_entity_id,
@@ -128,5 +130,17 @@ final class AuditLogController extends Controller
             'at' => $check->created_at->toIso8601String(),
             ...Arr::only($check->context ?? [], ['verdict', 'entries', 'altered', 'missing', 'foreign', 'broken_seals', 'unreadable', 'cut_short']),
         ];
+    }
+
+    /**
+     * What a reader calls the kind of record an entry is about. Null where it is known by its class alone.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    private static function called(string $class): ?array
+    {
+        $kind = LegalRecords::keyOf($class);
+
+        return $kind === null ? null : ['en' => LegalRecords::get($kind)->label, 'ar' => LegalRecords::get($kind)->labelAr];
     }
 }
