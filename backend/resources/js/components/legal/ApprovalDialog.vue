@@ -11,6 +11,8 @@
  *
  * Who may decide is the server's answer for this reader and this request, not a reading of their
  * permissions. Where the act asks for a recent password, the sign-in prompt opens by itself.
+ *
+ * An approval that may still be taken back says so here as well, and asks why.
  */
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -47,11 +49,14 @@ const note = ref('');
 const qualification = ref('');
 /** Which of the buttons was pressed, so that only that one shows it is working. */
 const doing = ref(null);
+/** Whether the reader is taking back what was approved, which asks for a reason first. */
+const undoing = ref(false);
 
 watch(() => props.approval, (id) => {
     detail.clear();
     note.value = '';
     qualification.value = '';
+    undoing.value = false;
     forget();
     if (id !== null) detail.load();
 }, { immediate: true });
@@ -61,6 +66,14 @@ const TONES = { pending: 'info', approved: 'positive', rejected: 'danger', withd
 const isLetter = computed(() => request.value?.operation === 'legal.correspondence.send' && Boolean(request.value.payload));
 const payload = computed(() => (request.value?.payload ? JSON.stringify(request.value.payload, null, 2) : null));
 const waits = computed(() => request.value?.status === 'pending');
+const undone = computed(() => request.value?.taken_back ?? null);
+const standing = computed(() => (undone.value ? { tone: 'neutral', word: 'taken_back' } : { tone: TONES[request.value.status], word: request.value.status }));
+/** Why this one is not theirs: what the act itself says, or whichever of the two general reasons it is. */
+const notTheirs = computed(() => {
+    const { why_not_yours: why, is_mine: isMine, needs_a_second_person: second } = request.value;
+
+    return why?.[locale.value] ?? t(isMine && second ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours');
+});
 
 /** The page of what it is about, unless this was opened from there. */
 const route = useRoute();
@@ -75,6 +88,7 @@ const decisions = {
     approve: (row) => api.approveRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined, qualification: qualification.value || undefined }),
     reject: (row) => api.rejectRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined }),
     withdraw: (row) => api.withdrawRequest(row.id, { note: note.value || undefined }),
+    takeBack: (row) => api.takeBackApproval(row.id, note.value),
 };
 async function decide(how) {
     doing.value = how;
@@ -90,11 +104,15 @@ async function decide(how) {
     <ResourceState :resource="detail" :rows="5">
       <div class="ask">
         <div class="ask__head">
-          <StatusChip :tone="TONES[request.status]" :label="t(`legal.approval.state.${request.status}`)" />
+          <StatusChip :tone="standing.tone" :label="t(`legal.approval.state.${standing.word}`)" />
           <p>{{ isolateFigures(t('legal.letter.approval.askedBy', { who: named(request.requested_by), when: when(request.requested_at) ?? '' })) }}</p>
           <router-link v-if="about" :to="about">{{ t(request.operation === 'legal.correspondence.send' ? 'legal.letter.openOne' : 'legal.approval.openRecord') }}</router-link>
         </div>
         <p v-if="request.request_note" class="ask__note"><bdi>{{ request.request_note }}</bdi></p>
+        <template v-if="undone">
+          <p>{{ isolateFigures(t('legal.approval.closed.taken_back', { who: named(undone.by), when: when(undone.at) ?? '' })) }}</p>
+          <p v-if="undone.reason" class="ask__note"><bdi>{{ undone.reason }}</bdi></p>
+        </template>
 
         <LetterRequest v-if="isLetter" :payload="request.payload" />
         <template v-else-if="payload">
@@ -132,14 +150,25 @@ async function decide(how) {
           </UiField>
           <p v-if="request.may_decide && request.needs_a_recent_password" class="ask__quiet">{{ t('legal.letter.approval.password') }}</p>
         </template>
-        <p v-if="waits && !request.may_decide" class="ask__quiet">
-          {{ t(request.is_mine && request.needs_a_second_person ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours') }}
-        </p>
+        <p v-if="waits && !request.may_decide" class="ask__quiet">{{ notTheirs }}</p>
+        <template v-if="undoing">
+          <p>{{ t('legal.approval.takeBackBody') }}</p>
+          <UiField :label="t('legal.approval.whyTakeBack')" for-id="approval-why" required>
+            <UiInput id="approval-why" v-model="note" dir="auto" />
+          </UiField>
+        </template>
         <RefusalNote :reasons="refusals" />
       </div>
     </ResourceState>
 
-    <template v-if="detail.isReady.value && waits && (request.may_decide || request.is_mine)" #footer>
+    <template v-if="detail.isReady.value && request.may_take_back" #footer>
+      <UiButton v-if="!undoing" variant="ghost" @click="undoing = true">{{ t('legal.approval.takeBack') }}</UiButton>
+      <template v-else>
+        <UiButton variant="ghost" @click="undoing = false">{{ t('legal.approval.keep') }}</UiButton>
+        <UiButton variant="danger" :disabled="note.trim() === ''" :loading="busy && doing === 'takeBack'" @click="decide('takeBack')">{{ t('legal.approval.takeBack') }}</UiButton>
+      </template>
+    </template>
+    <template v-else-if="detail.isReady.value && waits && (request.may_decide || request.is_mine)" #footer>
       <UiButton v-if="request.is_mine" variant="ghost" :loading="busy && doing === 'withdraw'" @click="decide('withdraw')">{{ t('legal.approval.withdraw') }}</UiButton>
       <template v-if="request.may_decide">
         <UiButton variant="secondary" :loading="busy && doing === 'reject'" @click="decide('reject')">{{ t('legal.approval.reject') }}</UiButton>

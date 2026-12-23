@@ -14,7 +14,7 @@ import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { useDownload } from '../../../composables/useDownload.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { fileSize } from '../../../lib/closing.js';
-import { formatDateTime } from '../../../lib/format.js';
+import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ one: { type: Object, required: true } });
@@ -27,6 +27,10 @@ const list = useCompanyResource((signal) => api.packages(props.one.id, signal), 
 const answer = computed(() => list.data.value?.data ?? { may_be_made: [], packages: [] });
 
 const label = (row) => inLocale(row, 'label', locale.value);
+/** Which version of the period its figures are, once there has been more than one. */
+const named = (row) => (row.version && props.one.version > 1
+    ? t('legal.closing.packages.ofVersion', { what: asWritten(label(row)), n: formatNumber(row.version, { locale: locale.value }) })
+    : label(row));
 const ready = computed(() => answer.value.may_be_made.filter(({ problems }) => problems.length === 0));
 /** Why one of them cannot be made. A close of a month is no annual report, and nobody has to be told that. */
 const notes = computed(() => answer.value.may_be_made
@@ -36,7 +40,7 @@ const notes = computed(() => answer.value.may_be_made
 const rows = computed(() => answer.value.packages.map((row) => ({
     key: row.id,
     row,
-    name: label(row),
+    name: named(row),
     about: [
         t('legal.closing.packages.made', { name: asWritten(row.made_by), date: formatDateTime(row.made_at, locale.value), language: t(`legal.closing.packages.inLanguage.${row.language}`), size: fileSize(row.bytes, locale.value) ?? '' }),
         inLocale(row, 'overtaken_because', locale.value),

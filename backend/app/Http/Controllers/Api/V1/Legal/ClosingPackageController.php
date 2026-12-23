@@ -35,7 +35,7 @@ class ClosingPackageController extends Controller
         $user = $this->user($request);
         $made = ClosingPackage::query()
             ->where('closing_period_id', '=', $period->id)
-            ->with(['export', 'maker', 'approval'])
+            ->with(['export', 'maker', 'version'])
             ->orderByDesc('id')
             ->limit(50)
             ->get();
@@ -56,10 +56,14 @@ class ClosingPackageController extends Controller
 
     public function store(Request $request, ClosingPeriod $period): JsonResponse
     {
-        $data = $request->validate(['kind' => ['required', 'string', 'max:32']]);
+        $data = $request->validate([
+            'kind' => ['required', 'string', 'max:32'],
+            // A version of the period as it was signed. Left out, it is the period as it is.
+            'version' => ['sometimes', 'nullable', 'integer', 'min:1'],
+        ]);
         $user = $this->user($request);
 
-        [$package, $problems] = $this->packages->make($period, (string) $data['kind'], $user, app()->getLocale());
+        [$package, $problems] = $this->packages->make($period, (string) $data['kind'], $user, app()->getLocale(), isset($data['version']) ? (int) $data['version'] : null);
 
         if ($package === null) {
             return response()->json(
@@ -73,7 +77,7 @@ class ClosingPackageController extends Controller
         }
 
         return response()->json(
-            ['data' => $this->present($package->load('approval'), $period, (string) $package->source_fingerprint, $user)],
+            ['data' => $this->present($package, $period, (string) $package->source_fingerprint, $user)],
             201,
         );
     }
@@ -131,6 +135,8 @@ class ClosingPackageController extends Controller
             'made_by' => $package->maker?->name,
             'made_at' => $package->created_at?->toIso8601String(),
             'made_from_approved_figures' => $package->wasSigned(),
+            // Which version of the period these figures are, where they were signed.
+            'version' => $package->version?->number,
             'stands' => $overtaken === null,
             'overtaken_because' => $overtaken['en'] ?? null,
             'overtaken_because_ar' => $overtaken['ar'] ?? null,

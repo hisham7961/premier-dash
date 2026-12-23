@@ -204,8 +204,8 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->singleton(DecisionRules::class, static function (Application $app): DecisionRules {
             $rules = new DecisionRules($app);
 
-            foreach (ClosingApproval::STAGES as $stage) {
-                $rules->register($stage, ClosingDecision::class);
+            foreach (ClosingApproval::DECISIONS as $operation) {
+                $rules->register($operation, ClosingDecision::class);
             }
 
             foreach (FilingApproval::STAGES as $stage) {
