@@ -125,13 +125,13 @@
  },
  "R1.12": {
   "state": "implemented",
-  "evidence": "Nothing was taken away: each of the 59 pages of the web and the 248 calls of the API that stood before the center (commit 59c594a) stands today, compared one by one. The tax settings moved into the center and the old address leads there.",
+  "evidence": "Nothing was taken away: each of the 59 pages of the web and the 248 calls of the API that stood before the center (commit 59c594a) stands today, compared one by one. The tax settings moved into the center and the old address leads there. docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says where each part of the center is on both clients and what is on one of them alone.",
   "tests": [
    "the_migrated_tax_routes_keep_their_own_gate",
    "every redirect lands on a route that exists and declares its own requirement"
   ],
   "landed": "M10",
-  "remaining": "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, which the lead writes with the other documents of section 34."
+  "remaining": "Its tests wait for the round over the last tree."
  },
  "R1.13": {
   "state": "implemented",
@@ -6633,7 +6633,7 @@
    "somebody who may not see parties reads no name, no value and no quotation",
    "${path} says that it failed, waits with nothing made up, and shows what came"
   ],
-  "remaining": "The camera and the iOS file picker have not run on a device, and a photograph taken when Android stops the app meanwhile is lost. The parity document is the lead's to regenerate."
+  "remaining": "The camera and the iOS file picker have not run on a device, and a photograph taken when Android stops the app meanwhile is lost."
  },
  "R23.1": {
   "state": "verified",
@@ -6918,7 +6918,7 @@
    "a photographed letter is filed first, and the letter then names it",
    "in Arabic nothing is left in English, turned round or cut, at large text"
   ],
-  "remaining": "It has not run on a device, on iOS least of all. The parity document is the lead's to regenerate."
+  "remaining": "It has not run on a device, on iOS least of all."
  },
  "R24.1": {
   "state": "tested",
@@ -8957,7 +8957,7 @@
  },
  "R31.6": {
   "state": "implemented",
-  "evidence": "Evidence out of the books is a key to the mirrored row, which carries its account, or one of Odoo's numbers in a row that has to say whose books it is out of. backend/tests/Architecture/LegalSchemaScopeTest.php asks this of every column of every table of the centre. backend/tests/Architecture/OdooNumbersNameTheirAccountTest.php reads every match on an Odoo number in the code of the centre and fails on one that leaves the account out. backend/tests/Feature/Legal/EvidenceFromTwoAccountsTest.php gives one legal entity a company in each of two accounts that number their entries and contacts alike and gets two records.",
+  "evidence": "Evidence out of the books is a key to the mirrored row, which carries its account, or one of Odoo's numbers in a row that has to say whose books it is out of. backend/tests/Architecture/LegalSchemaScopeTest.php asks this of every column of every table of the centre. backend/tests/Architecture/OdooNumbersNameTheirAccountTest.php reads every match on an Odoo number in the code of the centre and fails on one that leaves the account out. backend/tests/Feature/Legal/EvidenceFromTwoAccountsTest.php gives one legal entity a company in each of two accounts that number their entries and contacts alike and gets two records. What two accounts come to together inside one legal entity is not added: backend/app/Domain/Legal/EntityBooks.php answers that the books are kept in several accounts, and backend/tests/Architecture/BooksOfTwoAccountsAreKeptApartTest.php finds whoever adds without asking it.",
   "tests": [
    "what_is_drawn_from_the_books_says_which_account_they_are_kept_in",
    "the_centre_matches_no_record_on_its_number_alone",
@@ -8967,7 +8967,7 @@
    "one_legal_entity_may_hold_companies_in_two_odoo_accounts",
    "a_partner_of_the_same_id_in_another_account_is_somebody_else"
   ],
-  "remaining": "The two that need a database are written, not run; the one that reads the code was run by itself and passed. The acceptance names a column on every table: a record that is a key to a mirrored row has none, on purpose (R2.4 forbids it on records that are the platform's own), and what one account and the other come to together inside one entity is being closed by the work on the audit of the books.",
+  "remaining": "The two that need a database are written, not run; the one that reads the code was run by itself and passed. The acceptance names a column on every table: a record that is a key to a mirrored row has none, on purpose (R2.4 forbids it on records that are the platform's own).",
   "landed": "M9"
  },
  "R31.7": {

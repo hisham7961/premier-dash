@@ -68,12 +68,24 @@ echo "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SELECT pg_export_snapshot
 read -r -t 60 -u "${moment_out}" snapshot || true
 
 if [[ ! "${snapshot:-}" =~ ^[0-9A-Fa-f-]+$ ]]; then
-    echo "The database did not answer, so nothing was taken." >&2
+    echo "The database did not answer, so nothing was taken. Where it runs in a container, COMPOSE_FILE has to name the file that starts it." >&2
     exit 3
 fi
 
 counts="$(run_table_counts "${db_name}" "${snapshot}")"
 version="$(run_psql "${db_name}" -At -c 'SHOW server_version;')"
+
+# A dump begins with the settings of the release that wrote it, and an older server ends at the first
+# it does not know. Such an archive looks whole and cannot be brought back. Where the database is
+# reached through its own container the two are one release.
+if [[ "${db_mode}" == direct ]]; then
+    writes="$(pg_dump --version | sed -E 's/^[^0-9]*([0-9]+).*/\1/')"
+
+    if [[ "${writes}" -gt "${version%%.*}" ]]; then
+        echo "Nothing was taken: pg_dump here is ${writes} and the server is ${version%%.*}, which could not read it back. Put the tools of PostgreSQL ${version%%.*} first in PATH." >&2
+        exit 3
+    fi
+fi
 
 # Straight through: dump, compress, encrypt. The plaintext never touches the disk, not even
 # as a temporary file.

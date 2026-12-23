@@ -6,9 +6,10 @@
 # The application's own .env is the source of truth for the connection, so a backup cannot
 # quietly dump a different database from the one the application uses.
 #
-# Two ways to reach Postgres, chosen by what is on the machine rather than by a flag:
-#   - directly, when psql and pg_dump are installed (a Postgres host, or a dev machine);
-#   - through `docker compose exec postgres`, when they are not (the compose deployment).
+# Two ways to reach Postgres:
+#   - through `docker compose exec postgres`, where COMPOSE_FILE names the containers or this machine
+#     has no psql and pg_dump of its own (the compose deployment);
+#   - directly, with the psql and pg_dump that are installed (a Postgres host, or a dev machine).
 #
 # Nothing here prints the password, the key, or anything derived from them.
 
@@ -34,7 +35,7 @@ db_user="$(premier_read_env DB_USERNAME premier)"
 db_password="$(premier_read_env DB_PASSWORD)"
 
 # shellcheck disable=SC2034  # db_where is read by backup.sh and restore.sh, which source this.
-if command -v psql >/dev/null 2>&1 && command -v pg_dump >/dev/null 2>&1; then
+if [[ -z "${COMPOSE_FILE:-}" ]] && command -v psql >/dev/null 2>&1 && command -v pg_dump >/dev/null 2>&1; then
     db_mode=direct
     db_where="${db_host}:${db_port}"
 else

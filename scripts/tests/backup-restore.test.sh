@@ -259,6 +259,40 @@ check "keeps the database it took" \
 check "its manifest does not claim any files" \
       0 "$(grep -c '^files:' "${work}"/second/*.manifest || true)"
 
+# ---------------------------------------------------------------- 11. tools newer than the server
+
+echo
+echo "11. a pg_dump newer than the server"
+mkdir -p "${work}/newer"
+# shellcheck disable=SC2016  # the line is for the stand-in, which reads its own first argument.
+printf '#!/bin/sh\n[ "$1" = --version ] && echo "pg_dump (PostgreSQL) 99.1"\n' > "${work}/newer/pg_dump"
+chmod +x "${work}/newer/pg_dump"
+status=0
+PATH="${work}/newer:${PATH}" BACKUP_DIR="${work}/third" bash "${root}/scripts/backup.sh" \
+    > "${work}/newer.log" 2>&1 || status=$?
+
+check "exits 3" 3 "${status}"
+check "takes nothing that could not be brought back" \
+      0 "$(find "${work}/third" -name '*.age' | wc -l | tr -d ' ')"
+check "says in its last line which two do not fit" \
+      yes "$(grep -q 'pg_dump here is 99 and the server is [0-9]' <<<"$(tail -n 1 "${work}/newer.log")" && echo yes || echo no)"
+
+# ---------------------------------------------------------------- 12. the containers, by their file
+
+echo
+echo "12. containers named, on a machine that has tools of its own"
+mkdir -p "${work}/docker"
+# shellcheck disable=SC2016  # the line is for the stand-in, which writes down its own arguments.
+printf '#!/bin/sh\necho "$@" >> "$ASKED_OF_DOCKER"\nexit 1\n' > "${work}/docker/docker"
+chmod +x "${work}/docker/docker"
+status=0
+ASKED_OF_DOCKER="${work}/asked" COMPOSE_FILE="${work}/compose.yml" PATH="${work}/docker:${PATH}" BACKUP_DIR="${work}/fourth" \
+    bash "${root}/scripts/backup.sh" > "${work}/docker.log" 2>&1 || status=$?
+
+check "exits 3 where they do not answer" 3 "${status}"
+check "asks the containers and not the tools of this machine" \
+      yes "$(grep -q "compose -f ${work}/compose.yml .*exec .*psql" "${work}/asked" && echo yes || echo no)"
+
 # ----------------------------------------------------------------
 
 echo
