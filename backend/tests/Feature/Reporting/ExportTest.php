@@ -456,7 +456,7 @@ final class ExportTest extends TestCase
                 self::assertNotNull($export->file_path, "{$report}.{$format} wrote no file");
                 self::assertGreaterThan(0, (int) $export->file_size, "{$report}.{$format} is empty");
 
-                $bytes = Storage::disk('local')->get($export->file_path);
+                $bytes = (string) $export->file()?->contents();
 
                 // Each format by its own signature, so a writer that quietly produced CSV
                 // under an .xlsx name would be caught.
@@ -717,6 +717,6 @@ final class ExportTest extends TestCase
         self::assertSame('completed', $export->status, (string) $export->error);
         self::assertNotNull($export->file_path);
 
-        return Storage::disk('local')->get($export->file_path);
+        return (string) $export->file()?->contents();
     }
 }

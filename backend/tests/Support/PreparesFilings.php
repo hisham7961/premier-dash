@@ -336,6 +336,6 @@ trait PreparesFilings
 
     private function bytesOf(LegalFilingArtifact $document): string
     {
-        return (string) Storage::disk((string) config('premier.exports.disk'))->get((string) $this->exportOf($document)->file_path);
+        return (string) $this->exportOf($document)->file()?->contents();
     }
 }

@@ -353,7 +353,7 @@ final class ScheduledReportTest extends TestCase
             'a reader who cannot combine companies was posted a file covering several',
         );
 
-        $file = (string) Storage::disk('local')->get((string) $export->file_path);
+        $file = (string) $export->file()?->contents();
 
         self::assertStringContainsString('Olive Oil 1L', $file);
         self::assertStringNotContainsString(
@@ -394,7 +394,7 @@ final class ScheduledReportTest extends TestCase
             array_map(intval(...), (array) $export->filters['companies']),
         );
 
-        $file = (string) Storage::disk('local')->get((string) $export->file_path);
+        $file = (string) $export->file()?->contents();
 
         self::assertStringContainsString('Olive Oil 1L', $file);
         self::assertStringContainsString('Date Syrup 500ml', $file);

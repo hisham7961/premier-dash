@@ -119,7 +119,7 @@ final class BoundedExportTest extends TestCase
         self::assertNotNull($export->file_path);
         self::assertSame($export->row_count, $export->progress_rows);
         self::assertSame(1, $export->attempts);
-        self::assertStringContainsString('Queued Product', (string) Storage::disk('local')->get($export->file_path));
+        self::assertStringContainsString('Queued Product', (string) $export->file()?->contents());
     }
 
     #[Test]

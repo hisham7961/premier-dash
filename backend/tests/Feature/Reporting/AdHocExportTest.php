@@ -258,7 +258,7 @@ final class AdHocExportTest extends TestCase
 
         self::assertNotNull($export->file_path);
         self::assertTrue(Storage::disk('local')->exists($export->file_path));
-        self::assertStringStartsWith('PK', (string) Storage::disk('local')->get($export->file_path));
+        self::assertStringStartsWith('PK', (string) $export->file()?->contents());
     }
 
     #[Test]
@@ -278,7 +278,7 @@ final class AdHocExportTest extends TestCase
         self::assertSame('completed', $export->status, (string) $export->error);
 
         $path = $this->dir.'/ranking-ar.pdf';
-        file_put_contents($path, (string) Storage::disk('local')->get((string) $export->file_path));
+        file_put_contents($path, (string) $export->file()?->contents());
 
         self::assertStringStartsWith('%PDF', (string) file_get_contents($path));
 
@@ -404,7 +404,7 @@ final class AdHocExportTest extends TestCase
 
         self::assertSame('completed', $export->status, (string) $export->error);
 
-        return (string) Storage::disk('local')->get((string) $export->file_path);
+        return (string) $export->file()?->contents();
     }
 
     /** @param array<string, mixed> $body */
