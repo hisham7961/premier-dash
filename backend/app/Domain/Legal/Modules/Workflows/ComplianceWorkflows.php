@@ -353,7 +353,7 @@ final readonly class ComplianceWorkflows
             return [$step->refresh(), ['not_approved']];
         }
 
-        [$consumed, $refused] = $this->approvals->consume((int) $approval->id, $by, self::payloadFor($step), 'workflow_step:'.$step->id);
+        [$consumed, $refused] = $this->approvals->consume(ApprovalOperation::WORKFLOW_STEP_APPROVE, (int) $approval->id, $by, self::payloadFor($step), 'workflow_step:'.$step->id);
 
         return $consumed === null || $refused !== [] ? [null, $refused] : $this->finish($step, Words::AWAITING_APPROVAL, $by);
     }

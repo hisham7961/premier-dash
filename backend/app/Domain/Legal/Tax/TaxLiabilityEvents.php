@@ -185,7 +185,7 @@ final readonly class TaxLiabilityEvents
     {
         if ($decision->isApproved()) {
             // Spent on this one event, so that no other can be rested on it.
-            $this->approvals->consume((int) $decision->id, $by, (array) $decision->payload, 'tax_liability_event:'.$event->id);
+            $this->approvals->consume(ApprovalOperation::TAX_LIABILITY_RESOLVE, (int) $decision->id, $by, (array) $decision->payload, 'tax_liability_event:'.$event->id);
         }
 
         if (self::asksToTakeBack($decision)) {

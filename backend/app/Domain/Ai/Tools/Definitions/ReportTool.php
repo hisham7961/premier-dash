@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Tools\Definitions;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\DimensionPermissions;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
@@ -144,7 +145,9 @@ final class ReportTool implements AiTool, OpensMore
     {
         $id = $arguments['report'] ?? null;
 
-        return is_string($id) && ReportCatalogue::has($id) ? ReportCatalogue::get($id)->opensWith() : [];
+        return is_string($id) && ReportCatalogue::has($id)
+            ? [...ReportCatalogue::get($id)->opensWith(), ...DimensionPermissions::behind((array) ($arguments['dimensions'] ?? []))]
+            : [];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

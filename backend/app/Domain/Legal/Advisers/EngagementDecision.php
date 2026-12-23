@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Advisers;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Models\Approval;
 use App\Models\LegalEntity;
@@ -63,7 +64,7 @@ final class EngagementDecision implements DecisionRule
         }
 
         $engagement = $this->desk->write($decided);
-        $this->gate->consume((int) $decided->id, $by, (array) $decided->payload, 'engagement:'.$engagement->id);
+        $this->gate->consume(ApprovalOperation::ADVISER_ENGAGE, (int) $decided->id, $by, (array) $decided->payload, 'engagement:'.$engagement->id);
 
         $terms = EngagementTerms::read((array) $decided->payload);
         $this->audit->log(EngagementDesk::GIVEN, $engagement->user, [], $this->desk->said($engagement->legalEntity, $terms) + [

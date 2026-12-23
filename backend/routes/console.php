@@ -281,6 +281,16 @@ Schedule::command('premier:prune-notifications')
     ->onOneServer()
     ->description('Delete delivered notifications past their retention window');
 
+// The count of a fault stays for ever, its single occurrences do not: a fault that repeats all night
+// would otherwise be the largest table by the morning.
+Schedule::command('premier:prune-fault-events')
+    ->dailyAt('02:50')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('prune-fault-events')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Delete the occurrences of faults beyond the number and the age they are kept for');
+
 /*
  * Horizon's Metrics page is built from snapshots, and nothing was taking them: the queue-throughput
  * and job-runtime graphs an operator reads during an incident were empty for ever. `horizon:status`

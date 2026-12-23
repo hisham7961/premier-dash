@@ -64,7 +64,7 @@ final class OutwardDoor
         }
 
         $approval = $this->approvalFor($act, $approvalId);
-        [$spent, $problems] = $this->approvals->consume((int) $approval?->id, $caller->user, (array) $act->payload, $this->referenceOf($act));
+        [$spent, $problems] = $this->approvals->consume((string) AutonomyCatalogue::approvalFor($act->operation), (int) $approval?->id, $caller->user, (array) $act->payload, $this->referenceOf($act));
 
         if ($spent === null) {
             return $this->refuse($act, $caller, array_map(self::approvalReason(...), $problems), $approvalId);

@@ -71,12 +71,13 @@ class OtherTaxesScreen extends StatelessWidget {
           signal: Signal.none,
           page: () => TaxWithholdingScreen(auth: auth, filters: filters),
         ),
-        (
-          title: Strings.of(context)('legal.taxWork.openLedger'),
-          figure: null,
-          signal: Signal.none,
-          page: () => LegalModule.taxLedger.screen(auth, filters),
-        ),
+        if (auth.opens(LegalModule.taxLedger))
+          (
+            title: Strings.of(context)('legal.taxWork.openLedger'),
+            figure: null,
+            signal: Signal.none,
+            page: () => LegalModule.taxLedger.screen(auth, filters),
+          ),
       ]),
     ],
   );

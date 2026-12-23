@@ -137,7 +137,7 @@ final readonly class BuyingDecisions implements DecisionRule
             // The figures as the log has them, so that an approval covers what it was given for and nothing else.
             $approval = Approval::query()->usable()->find($stands->approvalId);
             $used = $approval === null ? null : $this->gate->consume(
-                (int) $approval->id, $by, [...(array) $approval->payload, ...$stands->figures()], 'product:'.$product->id,
+                ApprovalOperation::REORDER_APPROVE, (int) $approval->id, $by, [...(array) $approval->payload, ...$stands->figures()], 'product:'.$product->id,
             )[0];
 
             if ($used === null) {
@@ -187,7 +187,7 @@ final readonly class BuyingDecisions implements DecisionRule
         $this->write($decided, $status, $by, $note, $asked['reference'] ?? null);
 
         if ($status === ReorderDecision::ORDERED) {
-            $this->gate->consume((int) $decided->id, $by, $asked, 'product:'.$asked['product_id']);
+            $this->gate->consume(ApprovalOperation::REORDER_APPROVE, (int) $decided->id, $by, $asked, 'product:'.$asked['product_id']);
         }
     }
 

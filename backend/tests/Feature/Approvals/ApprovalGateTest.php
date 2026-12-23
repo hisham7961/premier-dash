@@ -524,7 +524,7 @@ final class ApprovalGateTest extends TestCase
 
         $this->assertFalse($approved->fresh()?->isUsable());
 
-        [$used, $problems] = $this->gate()->consume($row->id, $approver, self::PAYLOAD);
+        [$used, $problems] = $this->gate()->consume(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, $row->id, $approver, self::PAYLOAD);
 
         $this->assertNull($used);
         $this->assertContains('expired', $problems);
@@ -548,8 +548,8 @@ final class ApprovalGateTest extends TestCase
         $this->resolveFor($approver);
         $this->gate()->approve($row->id, $approver, $row->payload_digest, null, 'tax agent');
 
-        [$once, $firstProblems] = $this->gate()->consume($row->id, $approver, self::PAYLOAD, 'receipt-1');
-        [$twice, $secondProblems] = $this->gate()->consume($row->id, $approver, self::PAYLOAD, 'receipt-2');
+        [$once, $firstProblems] = $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $approver, self::PAYLOAD, 'receipt-1');
+        [$twice, $secondProblems] = $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $approver, self::PAYLOAD, 'receipt-2');
 
         $this->assertSame([], $firstProblems);
         $this->assertNotNull($once);
@@ -576,9 +576,9 @@ final class ApprovalGateTest extends TestCase
 
         $this->resolveFor($approver);
         $this->gate()->approve($row->id, $approver, $row->payload_digest, null, 'tax agent');
-        $this->gate()->consume($row->id, $approver, self::PAYLOAD);
-        $this->gate()->consume($row->id, $approver, self::PAYLOAD);
-        $this->gate()->consume($row->id, $approver, self::PAYLOAD);
+        $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $approver, self::PAYLOAD);
+        $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $approver, self::PAYLOAD);
+        $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $approver, self::PAYLOAD);
 
         $refusals = ApprovalEvent::query()
             ->where('approval_id', '=', $row->id)
@@ -605,11 +605,41 @@ final class ApprovalGateTest extends TestCase
         $this->resolveFor($approver);
         $this->gate()->approve($row->id, $approver, $row->payload_digest);
 
-        [$used, $problems] = $this->gate()->consume($row->id, $approver, $swapped);
+        [$used, $problems] = $this->gate()->consume(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, $row->id, $approver, $swapped);
 
         $this->assertNull($used);
         $this->assertContains('digest_mismatch', $problems);
         $this->assertNull($row->fresh()?->consumed_at);
+    }
+
+    /** The number of an approval comes from whoever asks, and says by itself nothing about what it was given for. */
+    #[Test]
+    public function an_approval_is_spent_on_the_act_it_was_given_for_and_on_no_other(): void
+    {
+        [, $first] = $this->seedCompanies();
+        $requester = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+        $approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS], [$first->id]);
+
+        $this->resolveFor($requester);
+        [$row] = $this->gate()->request(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, $requester, self::PAYLOAD, companyId: $first->id);
+        $this->assertNotNull($row);
+
+        $this->resolveFor($approver);
+        $this->gate()->approve($row->id, $approver, $row->payload_digest);
+
+        // The same payload to the letter, so nothing but the act tells the two apart.
+        [$used, $problems] = $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $approver, self::PAYLOAD, 'receipt-1');
+
+        $this->assertNull($used);
+        $this->assertSame(['unknown:approval'], $problems);
+        $this->assertNull($row->fresh()?->consumed_at);
+        // Its own history says what was tried, though whoever tried it is told no more than that.
+        $this->assertSame('given_for_something_else', ApprovalEvent::query()
+            ->where('approval_id', $row->id)->where('action', ApprovalEvent::REFUSED)->sole()->note);
+
+        [$used, $problems] = $this->gate()->consume(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, $row->id, $approver, self::PAYLOAD);
+        $this->assertSame([], $problems);
+        $this->assertNotNull($used?->consumed_at, 'an attempt at something else used it up');
     }
 
     #[Test]
@@ -626,8 +656,8 @@ final class ApprovalGateTest extends TestCase
         $this->resolveFor($approver);
         $this->gate()->approve($row->id, $approver, $row->payload_digest);
 
-        [$once, $firstProblems] = $this->gate()->consume($row->id, $approver, self::PAYLOAD);
-        [$twice, $secondProblems] = $this->gate()->consume($row->id, $approver, self::PAYLOAD);
+        [$once, $firstProblems] = $this->gate()->consume(ApprovalOperation::OBLIGATION_CLOSE, $row->id, $approver, self::PAYLOAD);
+        [$twice, $secondProblems] = $this->gate()->consume(ApprovalOperation::OBLIGATION_CLOSE, $row->id, $approver, self::PAYLOAD);
 
         $this->assertSame([], $firstProblems);
         $this->assertSame([], $secondProblems);
@@ -647,7 +677,7 @@ final class ApprovalGateTest extends TestCase
         [$row] = $this->gate()->request(ApprovalOperation::PAYMENT_AUTHORISE, $requester, self::PAYLOAD, companyId: $first->id);
         $this->assertNotNull($row);
 
-        [$used, $problems] = $this->gate()->consume($row->id, $requester, self::PAYLOAD);
+        [$used, $problems] = $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $requester, self::PAYLOAD);
 
         $this->assertNull($used);
         $this->assertContains('not_approved', $problems);
@@ -676,7 +706,7 @@ final class ApprovalGateTest extends TestCase
         $this->assertNull($decided);
         $this->assertContains('unknown:approval', $problems);
 
-        [$used, $useProblems] = $this->gate()->consume($betaRow->id, $alphaReader, self::PAYLOAD);
+        [$used, $useProblems] = $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $betaRow->id, $alphaReader, self::PAYLOAD);
         $this->assertNull($used);
         $this->assertContains('unknown:approval', $useProblems);
     }
@@ -805,7 +835,7 @@ final class ApprovalGateTest extends TestCase
         $this->gate()->approve($row->id, $approver, $row->payload_digest, null, 'tax agent');
         $this->assertNotNull($this->gate()->standingFor(ApprovalOperation::PAYMENT_AUTHORISE, 'filing', 42));
 
-        $this->gate()->consume($row->id, $approver, self::PAYLOAD);
+        $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $approver, self::PAYLOAD);
         $this->assertNull($this->gate()->standingFor(ApprovalOperation::PAYMENT_AUTHORISE, 'filing', 42));
     }
 
@@ -872,7 +902,7 @@ final class ApprovalGateTest extends TestCase
 
         $this->resolveFor($actor);
         $this->gate()->approve($row->id, $actor, $row->payload_digest, null, 'tax agent');
-        $this->gate()->consume($row->id, $actor, self::PAYLOAD);
+        $this->gate()->consume(ApprovalOperation::PAYMENT_AUTHORISE, $row->id, $actor, self::PAYLOAD);
 
         // `consumed_by` is ON DELETE SET NULL, and `approvals_consumption_follows_approval`
         // forbids a consumption with no name on it. So the erasure is refused rather than

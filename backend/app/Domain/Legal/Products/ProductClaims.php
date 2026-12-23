@@ -205,7 +205,7 @@ final readonly class ProductClaims
 
         return DB::transaction(function () use ($verdict, $file, $by, $approvalId): array {
             [$consumed, $problems] = $this->approvals->consume(
-                $approvalId, $by, $this->payload($verdict), reference: 'product_claim_verdict:'.$verdict->id,
+                ApprovalOperation::PRODUCT_CLAIM_DECIDE, $approvalId, $by, $this->payload($verdict), reference: 'product_claim_verdict:'.$verdict->id,
             );
 
             if ($consumed === null) {

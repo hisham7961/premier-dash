@@ -6,6 +6,7 @@ namespace Tests\Feature\Odoo;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Odoo\Support\AuthorizedHosts;
+use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Sync\AccountCheck;
 use App\Jobs\RunOdooSyncCycle;
 use App\Models\Company;
@@ -152,6 +153,32 @@ final class AccountSetupJourneyTest extends TestCase
         yield 'JSON-RPC, a page in front of Odoo' => [$rpc, $page, 'server_unavailable', null];
         yield 'XML-RPC, no database of that name' => [$xml, $wrote('<fault><value><struct><member><name>faultCode</name><value><int>1</int></value></member><member><name>faultString</name><value><string>psycopg2.OperationalError: FATAL:  database "nowhere" does not exist</string></value></member></struct></value></fault>'), 'database_unknown', 'database_name'];
         yield 'XML-RPC, a refused sign-in' => [$xml, $wrote('<params><param><value><boolean>0</boolean></value></param></params>'), 'auth', 'credential'];
+        yield 'XML-RPC, a page in front of Odoo' => [$xml, $page, 'server_unavailable', null];
+    }
+
+    /** @param  list<string>  $leadsTo */
+    #[Test]
+    #[DataProvider('addressesNeverOpened')]
+    public function an_address_that_is_not_opened_is_told_by_what_is_wrong_with_it(bool $approved, array $leadsTo, string $kind, ?string $setting): void
+    {
+        $id = $this->anAccountWithAKey();
+        if (! $approved) {
+            $this->deleteJson("/api/v1/admin/odoo/$id/host-approval", ['host' => self::HOST])->assertOk();
+        }
+        $this->app->bind(HostGuard::class, static fn (): HostGuard => new HostGuard([self::HOST], [443], true, static fn (): array => $leadsTo));
+
+        $this->tested($id)->assertStatus(502)
+            ->assertJsonPath('meta.failure.category', $kind)
+            ->assertJsonPath('meta.failure.setup_step', $setting);
+        Http::assertNothingSent();
+    }
+
+    /** @return iterable<string, array{bool, list<string>, string, ?string}> */
+    public static function addressesNeverOpened(): iterable
+    {
+        yield 'authorised, and not approved for this account' => [false, ['8.8.8.8'], 'host_not_approved', 'host_approved'];
+        yield 'a name that leads nowhere' => [true, [], 'dns_failure', null];
+        yield 'a name that leads into a private network' => [true, ['10.0.0.5'], 'address_not_public', null];
     }
 
     #[Test]

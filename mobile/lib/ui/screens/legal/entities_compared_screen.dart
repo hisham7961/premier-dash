@@ -267,7 +267,10 @@ class _ComparedState extends State<_Compared> with Acts {
                       figure,
                       kind: line.kind,
                       tone: signalColor(context, line.signal),
-                      onTap: _known(figure) && widget.opens.contains(idOf(entity['id']))
+                      onTap:
+                          _known(figure) &&
+                              widget.opens.contains(idOf(entity['id'])) &&
+                              widget.auth.opens(line.opens)
                           ? () => _open(line, entity)
                           : null,
                     ),

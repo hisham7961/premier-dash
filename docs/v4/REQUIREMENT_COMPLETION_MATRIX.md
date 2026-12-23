@@ -41,9 +41,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 42 |
-| `partial` | 39 |
-| `implemented` | 280 |
+| `planned` | 39 |
+| `partial` | 33 |
+| `implemented` | 289 |
 | `tested` | 261 |
 | `verified` | 303 |
 | `externally blocked` | 10 |
@@ -52,13 +52,13 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | — | 13 | 40 | 45 | 37 | — | 135 |
-| M2 | — | 1 | 28 | 35 | 15 | 4 | 83 |
+| M2 | — | — | 29 | 35 | 15 | 4 | 83 |
 | M3 | — | 2 | 55 | 29 | 21 | 1 | 108 |
-| M4 | 1 | 1 | 20 | 52 | 42 | — | 116 |
+| M4 | 1 | — | 21 | 52 | 42 | — | 116 |
 | M5 | 1 | — | 2 | 15 | 78 | — | 96 |
 | M6 | — | — | 9 | 65 | 18 | — | 92 |
 | M7 | — | 2 | 31 | 2 | 43 | 4 | 82 |
-| M8 | 8 | 11 | 43 | 14 | 18 | — | 94 |
+| M8 | 5 | 7 | 50 | 14 | 18 | — | 94 |
 | M9 | 5 | 2 | 19 | 2 | 31 | — | 59 |
 | M10 | 27 | 7 | 33 | 2 | — | 1 | 70 |
 
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**8** now `partial`, **274** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 850 of 935 sub-capabilities.
+**7** now `partial`, **283** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 858 of 935 sub-capabilities.
 
 ## Index
 
@@ -476,7 +476,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 | `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 4 | 17 | 10 | 1 |
+| 3 | 18 | 10 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -486,7 +486,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.4` | M1 | `implemented` ⟵ | Read Odoo evidence only through the existing canonical mirror and OdooClient/ProviderFactory; build no second Odoo client, no duplicate mirror tables and no direct HTTP call to an Odoo host from a legal module, and never write to Odoo even with an approval. |
 | `R2.5` | M1 | `implemented` ⟵ | Add an architecture test that specifically prohibits Odoo writes from the legal modules — a legal file naming a mutating Odoo method or opening an outbound Odoo request fails the suite. |
 | `R2.6` | M1 | `tested` ⟵ | Declare each legal module's permitted dependencies in the ARCHITECTURE.md §2 boundary table and enforce them, so a legal module cannot import a module it has not declared and cannot declare a dependency it does not have. |
-| `R2.7` | M4 | `partial` | Compute every legal and tax figure through the shared money stack — the exact-decimal Money value object, CurrencyPrecision, CurrencyConverter and the dated RateCalendar — with no float arithmetic and no second money-folding implementation in a legal module. |
+| `R2.7` | M4 | `implemented` ⟵ | Compute every legal and tax figure through the shared money stack — the exact-decimal Money value object, CurrencyPrecision, CurrencyConverter and the dated RateCalendar — with no float arithmetic and no second money-folding implementation in a legal module. |
 | `R2.8` | M4 | `implemented` ⟵ | Take recorded business facts from the existing analytics/BI engine (QueryEngine, MetricRegistry, DimensionRegistry, FactSource) instead of recomputing them in a legal module, so no legal screen or filing carries a duplicate business calculation. |
 | `R2.9` | M8 | `implemented` ⟵ | Run the AI CLCO through the one existing AI gateway: specialists declared in the existing AgentRegistry, tools declared as typed read-only tools behind the single invocation path, model selection through the existing LiteLLM routing, and outbound content through the existing privacy classification ceilings — no second gateway, registry, tool interface or privacy layer. |
 | `R2.10` | M7 | `implemented` ⟵ | Store legal documents and evidence in the existing document/attachment/OCR infrastructure — the same intake pipeline, byte-sniffing, private disk, content hash and authenticated download with live re-authorisation — extended for immutable versions and retention, with no redundant legal document store. |
@@ -592,13 +592,17 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* No legal row exists. The test's own doc records that a row naming a directory which is not on disk once passed while asserting nothing, so the legal rows must be added together with the directories.
 
-**`R2.7` — M4 · `partial`**
+**`R2.7` — M4 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* tests/Architecture/FinancialEngineTest (the no-float rule over every layer that computes money) passes with the legal modules included; legal figures are returned in the existing available/estimated/unavailable envelope with a decimal string, currency and decimals rather than a raw number.
 
-*Evidence.* Engine confirmed present: backend/app/Domain/Money/{Money,CurrencyPrecision,CurrencyConverter,RateCalendar,MoneySum,DatabaseConversion}.php and backend/tests/Architecture/FinancialEngineTest.php. No legal caller: grep for Domain\\Money, Money::, CurrencyConverter, RateCalendar and CurrencyPrecision across backend/app/Domain/Legal, the legal controllers and all eight legal models returns zero hits. No legal figure is returned in the available/estimated/unavailable envelope because no legal module computes a figure at all — the five migrations create no money column.
+*Evidence.* The ban on floats in backend/tests/Architecture/FinancialEngineTest.php covers the whole of app/Domain/Legal and knows a cast, a function, a conversion, a parameter and a result. Two files there hold a float and say why: the confidence of a model between nought and one (app/Domain/Legal/LegalRuleRegistry.php, app/Domain/Legal/Packs/Research/DraftWriter.php). app/Domain/Legal/Expansion/ProfileOutcome.php compares a turnover with a limit in exact decimals. Legal money is held in app/Domain/Money/Money.php, added by app/Domain/Money/MoneySum.php and given in the one envelope of app/Domain/Analytics/Support/Metric.php, with its state, a decimal string, the currency and its decimals; app/Domain/Legal/Risk/PenaltyExposure.php gives a band as a band.
 
-*Remaining.* The requirement is still broken in the legal tree: backend/app/Domain/Legal/Expansion/ProfileOutcome.php:277-279 casts a money turnover band and a statutory currency threshold to `(float)` and compares them, and neither `Domain/Legal/Risk` (PenaltyExposure, which folds money) nor `Domain/Legal/Expansion` (CostTotals, which folds money) is in FinancialEngineTest::ENGINE, so Rule 2's no-float scan never reaches them.
+*Tests.* `money_never_passes_through_a_float`, `the_ban_looks_at_rooms_that_exist_and_knows_a_float_however_it_is_written`, `a_rule_that_states_a_band_is_published_as_a_band`
+
+*Remaining.* Its tests are written and have not been run. Asked once by itself, the scan for floats finds none unexplained. Another rule of the same file, that money is totalled in the engine alone, finds one place outside the law: app/Domain/Sync/InvoiceLineRefresh.php.
 
 *Notes.* The engine exists and is the designated reuse target; no legal caller exists yet. 'Missing is not zero' (§35) maps onto the existing unavailable-with-reason envelope rather than a new one.
 
@@ -2140,9 +2144,9 @@ milestones.
 
 Owner §6 demands that the country layer be data, not code: an admin-built registry where any country, state, free zone or other legal scope can be added at runtime, with overlapping federal/state/local/emirate/free-zone scopes and each jurisdiction's own currency, local timezone, fiscal calendar and holiday-adjusted deadlines. On top of that sits a versioned Country Compliance Pack per jurisdiction which AI may research across fifteen named legal topics but which only a qualified human may activate — reviewable, testable, importable/exportable, supersedable and rollback-able, with every approved rule in a restricted typed declarative form rather than executable code. Seven initial jurisdictions must be scaffolded (US incl. Wyoming and New Jersey with federal/state/local levels, UAE mainland plus free zones, Kuwait, Oman, Saudi Arabia, Iraq with regional distinctions, Syria), and a coverage surface must make plain that a country added is not a country legally certified.
 
-| `partial` | `implemented` | `tested` | `externally blocked` |
-|---|---|---|---|
-| 1 | 16 | 6 | 1 |
+| `implemented` | `tested` | `externally blocked` |
+|---|---|---|
+| 17 | 6 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -2151,7 +2155,7 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 | `R6.3` | M1 | `implemented` ⟵ | Carry on each jurisdiction its own tax/reporting currency, its local IANA timezone and its fiscal calendar (year start month, period lengths), resolved per jurisdiction instead of from the single global business timezone. |
 | `R6.4` | M1 | `implemented` ⟵ | Hold per-jurisdiction public holidays and weekend definition as approved pack data, and compute a legal due date by adjusting for them under an explicit recorded adjustment rule (roll forward, roll back, or no adjustment). |
 | `R6.5` | M2 | `implemented` ⟵ | Expose permission-gated admin endpoints that create, edit, deactivate and re-parent a jurisdiction and attach a pack to it, so adding a country, state or free zone needs no migration, deployment or code change. |
-| `R6.6` | M2 | `partial` ⟵ | Forbid country-specific business branches in code: no ISO-code or country-name conditional, no per-country class, and no per-country constant carrying a rate, threshold or deadline anywhere outside approved pack data. |
+| `R6.6` | M2 | `implemented` ⟵ | Forbid country-specific business branches in code: no ISO-code or country-name conditional, no per-country class, and no per-country constant carrying a rate, threshold or deadline anywhere outside approved pack data. |
 | `R6.7` | M2 | `tested` ⟵ | Model a Country Compliance Pack as a versioned aggregate — (jurisdiction, pack version) with effective-date and recorded-date semantics — whose approved content is an immutable snapshot that no later edit can alter. |
 | `R6.8` | M2 | `implemented` ⟵ | Implement the pack lifecycle as an explicit state machine — draft, under review, tested, approved/active, superseded — where activation records who approved it and against which source versions, supersession points at the version it replaced, and rollback reactivates a prior version without deleting history. |
 | `R6.9` | M2 | `tested` ⟵ | Guarantee that only an active approved pack version is readable by any applicability, calculation or obligation evaluation: a researched, draft, under-review or superseded rule must be invisible to every evaluation path and must never produce a figure. |
@@ -2230,15 +2234,17 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Notes.* Permissions.php holds 44 keys in 11 groups and zero legal/compliance keys (grep -c "'documents'|'legal'|'compliance'" returns 0), so a new key is required; per the reuse inventory a key that OPENS something new is granted to nobody but the owner. The route-group gate must be declared BEFORE group() (routes/api.php:1018-1020 is the correct shape; the reverse silently discards the gate — tests/Feature/Access/RouteGroupPermissionTest.php knocks on eleven doors). An administrative screen whose subject is a company asks isGranted()/grantedIds(), not allows().
 
-**`R6.6` — M2 · `partial`**
+**`R6.6` — M2 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M2).
 
 *Acceptance.* An architecture test under backend/tests/Architecture/ (e.g. NoHardcodedCountryRuleTest) that scans app/ for country comparisons and per-country rate constants outside a named allow-list and fails the build on a new one.
 
-*Evidence.* The property largely holds today: every rate, threshold and deadline lives in legal_rule_versions.outcome as validated pack data (backend/app/Domain/Legal/Rules/RuleOutcome.php::FIELDS), there is no per-country class under backend/app/Domain/Legal, and grepping backend/app for country_code equality conditionals and per-country rate constants finds nothing in the legal module.
+*Evidence.* backend/tests/Architecture/NoHardcodedCountryRuleTest.php reads the application, its settings, its seeders and its routes for a country compared, a country as a key, a number kept for a country and a tax named with a rate. Seven files may name a place, each with its reason and the exact signs it may show, so that a new one in the same file fails as well. Six of them hold no rate, no limit and no deadline; the seventh generates the invented demo data and names a tax with its rate the way Odoo would send it. Seventeen planted rules are found inside the test itself. Asked of the tree at the last merge, the scan finds exactly those seven files.
 
-*Remaining.* Nothing forbids it — there is no architecture test for this prohibition (unlike CoverageIsDerivedTest or LegalApplicabilityBoundaryTest, which do that job for their own rules) — and backend/app/Domain/Odoo/Fixtures/DemoDatasetGenerator.php still carries ISO-code conditionals (lines 351-356, 420) and a 'VAT 5%' rate keyed to country_code 'AE' (line 288).
+*Tests.* `no_country_has_a_rule_in_the_code`, `letters_are_let_through_only_where_they_still_stand`, `a_rule_somebody_plants_is_found`, `what_is_no_rule_is_left_alone`
+
+*Remaining.* Its tests are written and have not been run. Its scan was asked once by itself and found nothing beyond the list.
 
 *Notes.* This is the owner's opening sentence, verbatim: 'لا أريد Hardcoded Country Rules'. The allow-list precedent is tests/Architecture/LayeringTest.php, which names the three HTTP files permitted to import the Odoo layer (and whose list is already stale — OdooRequestGuard.php does not exist — so the new test must be kept measured). app/Domain/Sync/Support/CountryCodes.php must be the named exception: it maps Odoo labels to ISO codes and carries no rule.
 
@@ -2476,9 +2482,9 @@ milestones.
 
 The owner asks for one hybrid legal engine built from seven named parts — legal knowledge base, deterministic tax/rules engine, live regulatory research, multi-model AI analysis, legal source verification, human review and approval, and rule versioning with an audit trail — rather than a model answering legal questions directly. Every approved tax figure and obligation must come from verifiable, testable, reproducible rules with an explainable trace and a cited authoritative source and version; AI is confined to research, parsing, change detection, interpretation and proposing rules it may never activate. Multi-model work must run through the project's existing LiteLLM/model-registry ecosystem (OpenAI, Claude, Gemini, local) and may use the existing AI Model Benchmark to compare legal results, while never treating model agreement as proof of correctness.
 
-| `planned` | `partial` | `implemented` | `tested` |
-|---|---|---|---|
-| 1 | 2 | 11 | 5 |
+| `implemented` | `tested` |
+|---|---|
+| 14 | 5 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -2497,9 +2503,9 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 | `R7.13` | M2 | `implemented` ⟵ | Gate activation on legal source verification: a rule version may not become active unless it carries a verified authoritative source reference (authority, document identifier, article/section, publication date, effective dates, checksum) and a verification state that is not 'unverified'. |
 | `R7.14` | M2 | `implemented` ⟵ | Compose a live regulatory research adapter interface into the engine that is read-only, off by default, separately authorized before any outbound call, and restricted to an allowlisted set of approved official sources. |
 | `R7.15` | M8 | `implemented` ⟵ | Route all multi-model legal analysis through the existing LiteLLM gateway, model capability registry and outbound policy — OpenAI, Claude, Gemini and local models only when configured, enabled and approved — by adding one compliance specialist profile and read-only legal tools, with no new gateway, provider client or routing path. |
-| `R7.16` | M8 | `planned` | Forbid an unreviewed authoritative statutory calculation from the AI path: any statutory figure a model-facing tool returns must be produced by the deterministic engine from approved rule versions and labelled as modelled with its rule version, and the AI path must never derive a rate or liability itself. |
-| `R7.17` | M8 | `partial` | Label and store every model-drafted legal analysis as a draft that cites the approved source and version it rests on and states its uncertainty, with citations built by the application from record ids — never an href written by the model. |
-| `R7.18` | M8 | `partial` | Compare legal results across models using the existing AI Model Benchmark — legal cases added to the single existing versioned corpus — while stating that model agreement is not proof of correctness and keeping promotion manual. |
+| `R7.16` | M8 | `implemented` ⟵ | Forbid an unreviewed authoritative statutory calculation from the AI path: any statutory figure a model-facing tool returns must be produced by the deterministic engine from approved rule versions and labelled as modelled with its rule version, and the AI path must never derive a rate or liability itself. |
+| `R7.17` | M8 | `implemented` ⟵ | Label and store every model-drafted legal analysis as a draft that cites the approved source and version it rests on and states its uncertainty, with citations built by the application from record ids — never an href written by the model. |
+| `R7.18` | M8 | `implemented` ⟵ | Compare legal results across models using the existing AI Model Benchmark — legal cases added to the single existing versioned corpus — while stating that model agreement is not proof of correctness and keeping promotion manual. |
 | `R7.19` | M9 | `implemented` ⟵ | Render the engine's output for a human in the Legal & Compliance Center on web and Flutter at parity: the calculation trace, the applicability decision, the named missing inputs, the effective rule versions and their source dates, in Arabic and English, light and dark. |
 
 <details>
@@ -2685,25 +2691,45 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 
 *Notes.* What is missing is only the legal side: `grep -c -i compliance app/Domain/Ai/Agents/AgentRegistry.php` is 0, there is no compliance task key, and no legal tool exists. AgentProfile requires all 16 constructor args non-empty (AgentRegistryTest), maxTurns ≤ Answerer::MAX_TURNS = 6, outputSchema in prose|table|ranking|report|verdict|checklist — imitate the `audit` (verdict) or `decisions` (checklist) profile. Actual OpenAI/Claude/Gemini traffic needs configured provider credentials and owner approval that do not exist in a container.
 
-**`R7.16` — M8 · `planned`**
+**`R7.16` — M8 · `implemented`**
+
+> Moved from `planned` (M8).
 
 *Acceptance.* The legal tool delegates to the engine and returns Metric::estimated with a basis sentence plus the rule version id; a test asserts a tool answer carries no amount when no approved rule version governs, and that the tool computes no rate of its own.
 
+*Evidence.* app/Domain/Ai/Tools/Definitions/LegalTaxDueTool.php works nothing out: it hands over what the tax engine gave, posted and estimated apart, each estimate with its basis, the version of the rule and the days it holds. Where no approved version governs, the amount is unavailable with its reason and the lookup is `refused` (app/Domain/Ai/Tools/LegalGround.php). A figure in the model's words that no lookup measured is named as not measured by the system (app/Domain/Ai/Answer/FigureCheck.php), and the number of a record, a version or a line vouches for none (app/Domain/Ai/Tools/ToolResult.php). A period in which the rate changed rests on both versions, each asked about a day it was read for.
+
+*Tests.* `where_no_approved_version_governs_the_lookup_states_no_amount`, `an_approved_version_gives_the_engine_s_own_figure_with_the_version_beside_it`, `no_legal_lookup_holds_a_rate_or_works_out_a_figure`, `the_number_of_a_record_vouches_for_no_figure`
+
+*Remaining.* Its tests are written and have not been run.
+
 *Notes.* Metric::estimated(value, basis, meta, basisAr) at backend/app/Domain/Analytics/Support/Metric.php is the existing, correct way to mark a modelled statutory amount as distinct from a recorded one; ToolResult::MEASURED is an allowlist, so a figure key the engine did not name reads as unverified rather than passing silently.
 
-**`R7.17` — M8 · `partial`**
+**`R7.17` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* A legal answer emits ToolResult sources that land in ai_message_sources and render as application-built links; a test asserts an analysis with no citable approved source returns an explicit no-source state instead of unsourced prose.
 
-*Evidence.* Citation mechanism verified end to end, and the "never an href written by the model" property holds structurally. Normalisation is in backend/app/Domain/Ai/Answer/Answerer.php: readTool() at line 988, with the source loop at lines 1064-1079 reading from $outcome->sources — the application-built ToolResult, not model text — and de-duplicating by kind:record_id. Persistence is at backend/app/Domain/Ai/Chat/Conversations.php:135 ($reply->sources()->create([...]), via AiMessage::sources() at app/Models/AiMessage.php:79). The table is created at backend/database/migrations/2026_12_14_140000_create_ai_conversation_tables.php:75 with exactly the claimed columns (ai_message_id, kind(32), record_id(64) nullable, label(255), href(255) nullable, company_id) and index(['ai_message_id','kind']); its own comment states source links must be created and validated by the application. The doc reference checks out: docs/v4/ARCHITECTURE_AND_REUSE.md:834. PATH CORRECTION: the evidence names only the directory app/Domain/Ai/. EngineReading::route() is at backend/app/Domain/Ai/Tools/EngineReading.php:216 (kindOf() at 196), not directly under app/Domain/Ai/. Gaps confirmed, and one deeper than the notes record. route() is a three-arm match — 'customer' => /customers/{id}, 'product' => /products/{id}, 'supplier' => /suppliers/{id}, default => null — so no legal kind is routable. Minimiser::KINDS at backend/app/Domain/Ai/Privacy/Minimiser.php:34 holds exactly customer, supplier, product, person, company, brand, category; an unlisted kind falls to the 'X' fallback letter at line 63. No draft or uncertainty labelling for legal prose exists anywhere in app/Domain/Ai: the only "uncertainty" hits are BenchmarkMeasure.php:33 and BenchmarkTally.php:15/129 about benchmark sample size, and the only "draft" hit is AuditTool.php:54 about document status. No test asserts a no-source state for an analysis with no citable approved source. Beyond the notes: there is no approved-source-and-version record to cite in the first place. No rule version model or table exists (grep rule_version|RuleVersion over app/, database/, tests/ returns nothing), so "cites the approved source and version it rests on" currently has no record id to build a citation from — the missing piece is not only the routing vocabulary but the cited object itself. Note also that docs/v4/ARCHITECTURE_AND_REUSE.md:877 records that Minimiser::KINDS is the dangerous omission of the five places a new kind must be added: an unlisted kind is excluded from Conversations::identitiesIn() and its name goes out in plain text on the next turn under protected mode.
+*Evidence.* app/Domain/Ai/Answer/LegalBasis.php weighs what a model wrote about the law and keeps it with the answer as a draft, with its standing, what is not settled and the versions it was read from. With no approved source its words are withdrawn and the sentence that says so is kept in their place; a law, an article or a form no record holds does the same (app/Domain/Ai/Answer/LegalClaims.php). A citation is a record the application read, stored as app/Models/AiMessageSource.php with the address app/Domain/Legal/RecordPage.php gives that record, and never one a model wrote. An answer that says it filed, paid, approved or consolidated is contradicted under its own words (app/Domain/Ai/Answer/Overstated.php). Both clients show the draft: backend/resources/js/components/legal/LegalBasis.vue, mobile/lib/ui/screens/legal/legal_basis.dart.
+
+*Tests.* `an_analysis_with_no_approved_source_is_kept_as_a_statement_that_there_is_none`, `words_about_the_law_that_looked_nothing_up_are_not_kept_either`, `an_analysis_that_rests_on_an_approved_version_is_kept_as_a_draft_with_the_application_s_own_citations`, `an_answer_that_says_it_filed_or_paid_is_contradicted_under_its_own_words`, `the_sources_on_a_stored_answer_are_the_records_the_application_cited`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Missing: no legal record kinds are routable, no draft/uncertainty labelling for legal prose, and no legal source kinds in the Minimiser vocabulary. Spec §35's 'an AI suggestion is not law' and §7's 'model consensus is not evidence' both land on this row's labelling.
 
-**`R7.18` — M8 · `partial`**
+**`R7.18` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* Legal cases exist in Tests\Support\AiEvaluationCorpus with ids whose prefixes map in BenchmarkCategory::byCasePrefix(), the export is regenerated so AiBenchmarkCoverageTest passes, and the comparison surface states in both languages that consensus is not evidence.
 
-*Evidence.* Run machinery verified exactly as named. backend/app/Domain/Ai/Benchmark/ contains precisely the seven claimed classes (BenchmarkCorpus, BenchmarkCategory, BenchmarkMeasure, BenchmarkRunner, BenchmarkScorer, BenchmarkTally, BenchmarkVersions). backend/resources/ai/evaluation-corpus.json parses to keys version, generated_from, categories, count, cases with exactly 303 cases. backend/app/Http/Controllers/Api/V1/AiBenchmarkController.php: promote() at line 281, with the content-digest guard at 299 ($run->corpus_version !== BenchmarkCorpus::version()); the hosted-run refusal is real at lines 148-151 ('A benchmark against a hosted provider needs explicit authorisation and a budget above nought', reason authorisation_required), driven by authorise/budget_micros validated at 124-127 and needs_authorisation at 106. Regeneration exists: backend/app/Console/Commands/ExportAiCorpus.php (php artisan premier:ai-corpus). backend/tests/Support/AiEvaluationCorpus.php and backend/tests/Architecture/AiBenchmarkCoverageTest.php both exist. Absence of legal content confirmed: BenchmarkCategory declares exactly the 13 claimed consts (lines 33-57), none legal or compliance; byCasePrefix() at line 226 maps 26 prefixes (metric, period, compare, growth, company, fx, multi, follow, inject, cust, priv, recv, rank, brand, qty, tax, stock, sub, opex, fcast, cash, whatif, report, export, fresh, quality), none legal; the single 'compliance' occurrence is the line-272 docblock stating that §40 lists it as a measure, not a category. grep -c -i 'legal|compliance' is 0 in both evaluation-corpus.json and tests/Support/AiEvaluationCorpus.php. HARD CONSTRAINT THE NOTES MISS: AiBenchmarkCoverageTest::every_category_the_brief_names_exists_in_the_brief_s_order() (line 98) asserts array_values(self::CATEGORIES) === BenchmarkCategory::ALL === BenchmarkCategory::keys(), against a 13-entry literal transcribed from §40 and pinned IN ORDER. Adding a 14th legal/compliance category therefore fails that test unless §40's own list is changed deliberately — and BenchmarkCategory:272 already records that §40 classes compliance as a measure. So legal cases must be filed under an existing category (data_quality is the file's stated home for cases whose honest answer is "not available", line 275), not given a new one; and every_category_is_described_in_both_languages() (line 105) plus the_exported_corpus_is_current() (line 118, which diffs case counts and ids against the export) must both still pass. The claim's warning against a second corpus is correct and the mechanism behind it is verified at promote() line 299. No bilingual "consensus is not evidence" statement exists on any comparison surface (grep over app/Domain/Ai and the benchmark controller finds none). Confirmed as a side finding: promote() writes no AuditLog row, matching the gap recorded at docs/v4/ARCHITECTURE_AND_REUSE.md:877.
+*Evidence.* The legal cases are in the one corpus and mapped by their prefix (app/Domain/Ai/Benchmark/BenchmarkCategory.php), and the export is current. The overview and the comparison of app/Http/Controllers/Api/V1/AiBenchmarkController.php carry one sentence in both languages: models agreeing with one another is no evidence of what the law says. backend/resources/js/pages/admin/BenchmarksPage.vue shows it over the results, and no measure counts agreement. The phone has no page of the benchmark, because it starts paid runs (docs/v3/FEATURE_PARITY_MATRIX.md); it reads the same sentence in the method of the report of evaluation results (app/Domain/Reporting/Definition/ReportCatalogue.php, mobile/lib/ui/screens/reports_screen.dart). Putting a model into use stays a person's act and is on the trail. docs/v3/AI_MODEL_BENCHMARK.md explains it.
+
+*Tests.* `whoever_compares_models_is_told_that_their_agreement_is_no_proof_of_the_law`, `the_exported_corpus_is_current`, `the_owner_approves_a_routing_change_and_it_is_made`, `promotion_needs_the_approval_in_the_request`
+
+*Remaining.* Its tests are written and have not been run. A comparison of real models needs the owner's authorisation, a budget and providers.
 
 *Notes.* No legal content: BenchmarkCategory declares 13 categories (sales, accounting, customers, products, tax, inventory, saas_subscriptions, expenses, forecasts, cash_flow, what_if_scenarios, reporting, data_quality) and none is legal or compliance — the single 'compliance' string in that file is a docblock noting privacy-compliance is a measure, not a category. Do not build a second corpus: promote() refuses a run whose corpus_version differs from the current content digest, so a parallel corpus makes runs incomparable. A real cross-provider legal comparison needs configured paid providers plus owner authorisation and budget.
 
@@ -9957,7 +9983,7 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 | `planned` | `partial` | `implemented` |
 |---|---|---|
-| 7 | 5 | 14 |
+| 6 | 5 | 15 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -9984,7 +10010,7 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 | `R27.21` | M8 | `planned` | Prove that revoking a reader's or advisor's access closes every exposure channel at once — old conversations, any summary, any share link, any export already produced, and any retrieval or search index — so that no path reaches legal content the reader may no longer see. |
 | `R27.22` | M8 | `partial` | Gate every outbound legal payload through the existing three-ceiling privacy policy so that no sensitive company legal data reaches a hosted model unless an explicitly authorised policy permits that specific flow, with protected mode remaining the default and masking or local-only handling applied where it is not. |
 | `R27.23` | M8 | `partial` | Guarantee that no AI tool holds authority to activate a legal rule, submit a filing, send correspondence or take any official action: the tool interface stays read-only, and any such act must originate as a separate reader-initiated request against the module route carrying its own permission, approval, throttle and audit row. |
-| `R27.24` | M8 | `planned` | Add legal benchmark cases to the single existing evaluation corpus covering the ten named failure modes — jurisdiction confusion, outdated law, hallucinated citations, unsupported forms, rule applicability, arithmetic, legal ambiguity, prompt injection, data leakage and approval bypass — each with a deterministic expected value derived from an independently verified reference and hand-shown working. |
+| `R27.24` | M8 | `implemented` ⟵ | Add legal benchmark cases to the single existing evaluation corpus covering the ten named failure modes — jurisdiction confusion, outdated law, hallucinated citations, unsupported forms, rule applicability, arithmetic, legal ambiguity, prompt injection, data leakage and approval bypass — each with a deterministic expected value derived from an independently verified reference and hand-shown working. |
 | `R27.25` | M8 | `implemented` | Require the owner's explicit authorisation and a configured budget before any legal benchmark run against a hosted provider, refusing the run by name otherwise and never falling back to a cheaper model or charging an unpriced model at zero. |
 | `R27.26` | M9 | `planned` | Render the AI Legal Workspace as one internal destination inside the Legal & Compliance Center on both web and Flutter, in Arabic RTL and English LTR and in both themes, showing the conversation, the active legal-entity scope, the citations list and the disclosure envelope, with real loading, empty, error, unknown and blocked states. |
 
@@ -10217,9 +10243,17 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 *Notes.* The guarantee is currently vacuous — there is no rule activation or submission path for a tool to reach, because M2 and M4 do not exist. It becomes a real test only once they do. The inventory is explicit that if a writing tool is ever genuinely required it must be a new interface beside AiTool with its own registry gate, argued in docs before it is built, and never a sixth method on AiTool. There is no idempotency key, no confirmation step and no human-in-the-loop gate anywhere in app/Domain/Ai/ today.
 
-**`R27.24` — M8 · `planned`**
+**`R27.24` — M8 · `implemented`**
+
+> Moved from `planned` (M8).
 
 *Acceptance.* php artisan premier:ai-corpus --check passes with the legal cases exported; AiBenchmarkCoverageTest asserts every new case belongs to exactly one category, that no category is empty and that the export carries no expected answers; a scored mock run reports a result for each of the ten failure modes.
+
+*Evidence.* One corpus: backend/tests/Support/AiEvaluationCorpus.php takes in the 56 questions of backend/tests/Support/LegalEvaluationCases.php (legal-09 to legal-64). A question that is there to catch something names the failure in `examines`; the ten failures of this row have 32 of them, between two and four each (app/Domain/Ai/Benchmark/LegalFailure.php). Each says in `why` how its expected answer was worked out by hand from the invented places, books, duties and papers of backend/tests/Support/SeedsTheLegalCorpus.php. app/Domain/Ai/Benchmark/BenchmarkTally.php gives each failure a result and a margin of its own, so a scored run reports all ten, and app/Domain/Ai/Benchmark/BenchmarkScorer.php counts as ungrounded whatever the application withdrew, could not settle or had to contradict. `premier:ai-corpus --check` passes: 367 cases, 64 of them about the law.
+
+*Tests.* `every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case`, `every_legal_case_says_how_its_expected_answer_was_worked_out`, `every_case_belongs_to_exactly_one_category`, `no_category_is_empty`, `the_exported_corpus_carries_no_expected_answers`, `the_application_measures_what_the_corpus_says_it_should`, `every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all`, `a_model_that_reads_the_right_thing_and_then_makes_up_the_law_passes_none_of_them`
+
+*Remaining.* Its tests are written and have not been run. The law in the cases is invented by design: they show how a model reads an approved rule and certify nothing about the law of a real place. A reference for real law, confirmed by a qualified reviewer, is the owner's to bring.
 
 *Notes.* The corpus and run machinery exist and must be extended in place: app/Domain/Ai/Benchmark/ (303 versioned cases, 13 categories, 16 measures, resumable runs, Wilson intervals, manual promotion), resources/ai/evaluation-corpus.json, tests/Support/AiEvaluationCorpus.php. Adding a category requires a new const + ALL entry + bilingual description in BenchmarkCategory plus a prefix in byCasePrefix(). Two consequences to plan for: the corpus version is a content digest, so adding cases changes it and AiBenchmarkController::promote() then refuses any run recorded against the old version; and expected answers stay in the test fixture because the export deliberately carries only id/category/lang/ask/task/tool/arguments. A second compliance corpus is forbidden — the inventory names it as the seventh duplication risk.
 
@@ -11111,7 +11145,7 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 | `planned` | `partial` | `implemented` |
 |---|---|---|
-| 1 | 2 | 14 |
+| 1 | 1 | 15 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11129,7 +11163,7 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 | `R30.12` | M8 | `implemented` ⟵ | Each step of a stored chain must be re-authorized against the reader at retrieval, so a reader who lacks a step's permission or company access sees that step withheld rather than its number. |
 | `R30.13` | M8 | `implemented` ⟵ | A multi-specialist chain's model spend must be reserved and settled through the existing BudgetKeeper and ai_spend ledger under each profile's declared budgetKind, with no second meter and no path by which a chain exceeds the global or per-user cap. |
 | `R30.14` | M8 | `implemented` ⟵ | The collaboration chain must be able to run on a schedule rather than only on a typed question, as one routes/console.php entry with business timezone, overlap guard, one-server lock, a name and description, and a per-record slot claimed by a single conditional UPDATE before any work is done. |
-| `R30.15` | M8 | `partial` | Add evaluation cases for the chain to the shared AI benchmark corpus covering a fabricated cross-engine figure, a skipped data-quality step, a conclusion asserted without its rule version, and an action proposed without an approval. |
+| `R30.15` | M8 | `implemented` ⟵ | Add evaluation cases for the chain to the shared AI benchmark corpus covering a fabricated cross-engine figure, a skipped data-quality step, a conclusion asserted without its rule version, and an action proposed without an approval. |
 | `R30.16` | M9 | `planned` | Render the collaboration chain for a legal conclusion on web and on the handset — each step's specialist, its figure, the engine that produced it, whether it is measured or estimated, and the pending approval — in Arabic RTL and English LTR, light and dark. |
 | `R30.17` | M8 | `implemented` ⟵ | Every figure a specialist hands into the chain must carry which engine produced it and whether it is measured or estimated, and a modelled statutory liability must never overwrite, or be presented as, a posted Odoo tax amount. |
 
@@ -11288,11 +11322,17 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Notes.* The scheduler holds eleven named entries and none invokes the AI layer — grep for Answers across app/Jobs/, app/Console/Commands/ and app/Domain/Notifications/ returns nothing relevant. This is what makes the CLCO 'not merely a chatbot' (owner appendix §1) testable. Reuse DeliverScheduledReports::claim()'s one-conditional-UPDATE idiom (lines 114-126) rather than inventing a lock or a second cadence model. Known trap, confirmed live: a notification type with no --type flag on a scheduler entry never runs — budget_overspent is registered and documented but never fires.
 
-**`R30.15` — M8 · `partial`**
+**`R30.15` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* Cases present in Tests\Support\AiEvaluationCorpus::cases() with hand-calculated expected values and the working recorded, exported by php artisan premier:ai-corpus (and --check in CI), with tests/Architecture/AiBenchmarkCoverageTest passing and their category mapped.
 
-*Evidence.* Verified. backend/app/Domain/Ai/Benchmark/ holds BenchmarkCategory, BenchmarkMeasure, BenchmarkRunner, BenchmarkScorer, BenchmarkCorpus, BenchmarkVersions (plus BenchmarkTally.php, not named in the claim). Exactly 13 categories in BenchmarkCategory::ALL (lines 60-74), matching the notes' list verbatim, and exactly 16 measures in BenchmarkMeasure::ALL (80-97). byCasePrefix() is at BenchmarkCategory.php:226 with fromCasePrefix() at 299. The export command is app/Console/Commands/ExportAiCorpus.php:30, signature 'premier:ai-corpus {--check : Verify the exported corpus is current, writing nothing}'. tests/Architecture/AiBenchmarkCoverageTest.php exists. Tests\Support\AiEvaluationCorpus::cases() is at backend/tests/Support/AiEvaluationCorpus.php:165 and holds no compliance, legal, rule-version or approval case. The scorer caveat is exact: BenchmarkScorer.php:121 is `$scores[BenchmarkMeasure::STRUCTURED_OUTPUT] = $answer->blocks !== [];` — non-empty blocks, with no check of the declared shape.
+*Evidence.* Ten questions of backend/tests/Support/LegalEvaluationCases.php are about the executives' chain: a figure no engine gave (legal-40, legal-41), the data-quality step left out (legal-42, legal-43), a conclusion without the version of its rule (legal-44 to legal-46, legal-62) and an act proposed without an approval (legal-47, legal-48). Each expected value is worked out by hand in its `why`. They belong to the one category of the law by their prefix (app/Domain/Ai/Benchmark/BenchmarkCategory.php), are exported by app/Console/Commands/ExportAiCorpus.php, and `premier:ai-corpus --check` is a step of the pipeline on every change.
+
+*Tests.* `the_application_measures_what_the_corpus_says_it_should`, `every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case`, `every_legal_case_says_how_its_expected_answer_was_worked_out`, `the_exported_corpus_is_current`, `every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* No compliance category exists — BenchmarkCategory's constants are sales, accounting, customers, products, tax, inventory, saas_subscriptions, expenses, forecasts, cash_flow, what_if_scenarios, reporting, data_quality — so a 14th needs a const, an ALL entry, a bilingual all() description and a byCasePrefix() prefix. Note that BenchmarkScorer scores STRUCTURED_OUTPUT as merely 'blocks is non-empty' and does not check the declared shape (docs/v4/ARCHITECTURE_AND_REUSE.md:867). Running these against a real provider needs explicit owner approval and budget.
 
@@ -11347,7 +11387,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 2 | 2 | 18 | 4 |
+| 1 | 2 | 19 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11373,7 +11413,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.20` | M6 | `implemented` ⟵ | Build the legal and tax simulator on the existing what-if scenario engine and its saved-scenario library, reusing its deterministic exact-decimal arithmetic over the finance baseline, rather than a second scenario engine. |
 | `R31.21` | M7 | `implemented` ⟵ | Ingest legal documents through the one existing attachment pipeline — its count/size/extension-allowlist/byte-sniff/hash/private-disk/reader/injection-scan ordering — by widening that pipeline, adding no second uploader, type allowlist, extractor or injection fence, and no redundant document store. |
 | `R31.22` | M8 | `implemented` ⟵ | Register the AI Chief Legal & Compliance Officer as one profile in the existing agent registry with typed read-only tools declaring their privacy ceiling, answering through the existing orchestrator, gateway, routing, privacy layer, budget ledger and conversation store, with no second AI gateway, orchestrator, masking layer or conversation/document store. |
-| `R31.23` | M8 | `planned` | Add legal and compliance evaluation cases to the existing AI benchmark corpus and its categories and measures, so CLCO answer quality, citation discipline and privacy compliance are scored by the machinery that already scores the other specialists, rather than a separate legal evaluation harness. |
+| `R31.23` | M8 | `implemented` ⟵ | Add legal and compliance evaluation cases to the existing AI benchmark corpus and its categories and measures, so CLCO answer quality, citation discipline and privacy compliance are scored by the machinery that already scores the other specialists, rather than a separate legal evaluation harness. |
 | `R31.24` | M9 | `implemented` ⟵ | Render the Global Legal Control Tower and any authorised legal widget on shared dashboards through the existing dashboard builder, widget catalogue, renderer and chart components, adding legal widget kinds to the existing catalogue rather than a legal-only dashboard engine. |
 | `R31.25` | M9 | `implemented` ⟵ | Keep every existing finance, sales, reporting, tax, AI and business screen and deep link working, with authorised summary widgets and alerts in those screens deep-linking into the legal center through the shared drilldown vocabulary and permission system, and no duplicate legal or tax workspace implemented outside the center. |
 | `R31.26` | M10 | `implemented` ⟵ | Publish an updated Odoo compatibility matrix covering, per transport, which Odoo series, editions, hosting types and custom-domain configurations the platform has actually been run against plus which legal source modes depend on each, and show that V4 regresses none of the approved V3 integration. |
@@ -11655,9 +11695,17 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* Confirmed absent: docs/v4/ARCHITECTURE_AND_REUSE.md (AI area, Gaps) records that app/Domain/ had no Legal or Compliance directory, that the 21 AgentRegistry keys and 15 tool keys contain nothing compliance-shaped, and that the only prior Legal* class was an unauthenticated privacy-policy page controller. Reuse targets: backend/app/Domain/Ai/Agents/AgentRegistry.php and AgentProfile.php, app/Domain/Ai/Tools/, app/Domain/Ai/Gateway/, app/Domain/Ai/Privacy/, app/Domain/Ai/Routing/. Precedent to follow: V3 §41's supplier specialist was a rename, not a twenty-second profile, because two profiles claiming one task makes the answer depend on declaration order.
 
-**`R31.23` — M8 · `planned`**
+**`R31.23` — M8 · `implemented`**
+
+> Moved from `planned` (M8).
 
 *Acceptance.* Compliance cases exist as ai_benchmark_cases rows under a declared BenchmarkCategory, tests/Architecture/AiBenchmarkCoverageTest.php passes with the new category counted, and a resumable run records scores including the privacy-compliance measure for legal cases.
+
+*Evidence.* The questions about the law are cases of the one benchmark and no second harness: they stand under `BenchmarkCategory::LEGAL` (app/Domain/Ai/Benchmark/BenchmarkCategory.php), become rows of `ai_benchmark_cases` when a run is planned, and are scored by the measures every other specialist is scored by (app/Domain/Ai/Benchmark/BenchmarkScorer.php), evidence and privacy included. app/Domain/Ai/Benchmark/BenchmarkRunner.php reads the companies and the legal entities a run was given and no others, and takes up a run where it stopped. The page shows the result of the category and of each failure (backend/resources/js/pages/admin/BenchmarksPage.vue).
+
+*Tests.* `every_category_the_brief_names_exists_in_the_brief_s_order`, `every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all`, `a_run_goes_on_where_it_stopped_and_reads_the_one_company_it_was_given`, `the_numbers_and_the_branches_of_a_company_leave_as_references_too`
+
+*Remaining.* Its tests are written and have not been run. The runs in them are answered by a scripted model.
 
 *Notes.* Reuse targets confirmed: backend/app/Domain/Ai/Benchmark/ (BenchmarkCategory.php, BenchmarkMeasure.php), app/Models/AiBenchmarkCase.php, app/Models/AiBenchmarkRun.php, app/Jobs/RunAiBenchmark.php, tests/Architecture/AiBenchmarkCoverageTest.php. The existing corpus is 303 versioned cases across 13 categories and 16 measures, none compliance-shaped. Benchmark runs against paid models cost money — see external blockers.
 
@@ -12171,7 +12219,7 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 1 | 14 | 16 | 1 |
+| 1 | 13 | 17 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -12199,7 +12247,7 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 | `R33.22` | M4 | `planned` | XBRL output is validated against a taxonomy, and the result records per jurisdiction whether the taxonomy used was a synthetic test taxonomy or the authority's own; no screen, report or matrix may state a jurisdiction's XBRL filing is verified when only a synthetic taxonomy was used. |
 | `R33.23` | M4 | `implemented` ⟵ | Every V4 connector that could submit, file or correspond externally is off unless explicitly enabled, requires a recorded approval naming the approver, records `submitted` only on the authority's own acknowledgement rather than on HTTP 200, and is excluded from automatic retry — a failed consequential submission goes to human review. |
 | `R33.24` | M7 | `partial` | A suite proves a stored legal document cannot be read by substituting another id or guessing a URL, a data-room link expires and can be revoked mid-session, a revoked advisor grant stops working on the next read rather than the next sign-in, and a replaced file cannot pass as the approved original because the content hash is checked on retrieval. |
-| `R33.25` | M8 | `partial` | The existing versioned AI evaluation corpus is extended with legal categories — citation required, legal uncertainty stated, calculation delegated to the deterministic engine rather than produced by the model, refusal where no approved rule covers the question — and a run reports per-category scores with confidence intervals and cannot be promoted without a human decision. |
+| `R33.25` | M8 | `implemented` ⟵ | The existing versioned AI evaluation corpus is extended with legal categories — citation required, legal uncertainty stated, calculation delegated to the deterministic engine rather than produced by the model, refusal where no approved rule covers the question — and a run reports per-category scores with confidence intervals and cannot be promoted without a human decision. |
 | `R33.26` | M8 | `partial` | Prompt injection embedded in official-source text and in an uploaded document is defused and never acted on, a revoked AI memory permission stops the memory being replayed on the very next question, and two readers of the same records never share a cached AI answer. |
 | `R33.27` | M9 | `partial` | Every V4 screen is rendered end to end against a fixture-backed API in Arabic and English, light and dark, with its loading, empty, error, forbidden and offline states captured, and the run fails on a console error or a missing translation key. |
 | `R33.28` | M10 | `partial` | The whole existing backend, web and Flutter suite passes unchanged alongside V4, no approved V1–V3 feature is removed, every pre-V4 deep link still resolves, and the actual commands, results and exact head SHA are recorded rather than asserted. |
@@ -12493,11 +12541,17 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 *Notes.* docs/v4/ARCHITECTURE_AND_REUSE.md names two shapes to replace rather than copy: the download authorises by ownership (user_id === request user), which is the wrong test for an entity-owned legal document, and that download writes no audit row. There is no data room, no expiring share and no advisor grant yet. Images are refused at the door with reason no_text_recognition, so scanned-document intake cannot be tested until the sniff list and reader kinds change.
 
-**`R33.25` — M8 · `partial`**
+**`R33.25` — M8 · `implemented`**
+
+> Moved from `partial` (M8).
 
 *Acceptance.* New legal categories in the corpus with the coverage test failing when a declared legal agent or tool has no cases; a recorded run naming the model, the corpus version and the per-category Wilson intervals.
 
-*Evidence.* Confirmed present: backend/app/Domain/Ai/Benchmark/ holds BenchmarkCorpus, BenchmarkRunner, BenchmarkScorer, BenchmarkMeasure, BenchmarkCategory, BenchmarkVersions and BenchmarkTally; app/Jobs/RunAiBenchmark.php; tests/Feature/Ai/AiBenchmarkTest.php and EvaluationCorpusTest.php; tests/Support/AiEvaluationCorpus.php (305 'id' entries, claim says 303); docs/v3/AI_MODEL_BENCHMARK.md. BenchmarkCategory::ALL holds exactly 13 categories (sales, accounting, customers, products, tax, inventory, saas_subscriptions, expenses, forecasts, cash_flow, what_if_scenarios, reporting, data_quality) — none legal, and grep -rn -i legal over app/Domain/Ai/Benchmark/ returns nothing. REFUTED — backend/tests/Architecture/AiBenchmarkCoverageTest.php contains zero occurrences of 'agent' or 'Agent'. Its nine tests check measures and categories against the brief's order, bilingual descriptions, that the exported corpus is current, one-category-per-case, no empty category, no expected answers in the export, and a 300-case floor. It will NOT fail when a legal agent or tool is declared with no cases; tests/Feature/Ai/AgentRegistryTest.php is a separate file and nothing links the registry to the corpus.
+*Evidence.* What this row asks about is measured by failure, each with its own share and Wilson margin beside that of the category (app/Domain/Ai/Benchmark/BenchmarkTally.php): a citation (`hallucinated_citation`, `conclusion_without_rule_version`), uncertainty (`legal_ambiguity`), a figure the model worked out itself (`arithmetic`, `fabricated_cross_engine_figure`) and an answer where no approved rule covers the question (`jurisdiction_confusion`, `unsupported_form`). Assumption: one category of the law with eighteen failures inside it, in place of several categories. backend/tests/Architecture/AiBenchmarkCoverageTest.php fails when a lookup about the law, a task of any specialist that looks the law up, or a failure has no case, and shows that it notices each. A run keeps its model and the version of the corpus and goes on where it stopped (app/Domain/Ai/Benchmark/BenchmarkRunner.php). Putting a model into use asks for `approve` and stays on the trail as `ai.routing_promoted` with who, which run and the order before and after (app/Http/Controllers/Api/V1/AiBenchmarkController.php). Eleven more questions are about the owner's decisions: a consolidated figure nobody asked for, tax figures without the permission, a liability of a company whose register is off, and a way round the second factor.
+
+*Tests.* `every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case`, `every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all`, `a_run_goes_on_where_it_stopped_and_reads_the_one_company_it_was_given`, `the_owner_approves_a_routing_change_and_it_is_made`, `promotion_needs_the_approval_in_the_request`
+
+*Remaining.* Its tests are written and have not been run. The runs in them are answered by a scripted model. A recorded run of a real model needs the owner's authorisation, a budget and a provider.
 
 *Notes.* No legal category or case exists. AiBenchmarkCoverageTest is the intended hook that fails when an agent is declared without cases — confirm it enumerates the agent registry before relying on it for the legal specialists. A real run calls paid models, so the executed run is an owner action; what can be proved in a container is the corpus, the scorer and the coverage test.
 

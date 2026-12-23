@@ -212,6 +212,7 @@ final class RuleMergeReviews
         }
 
         [$consumed, $approvalProblems] = $this->approvals->consume(
+            ApprovalOperation::RULE_MERGE,
             $approvalId,
             $by,
             $this->payload($review),

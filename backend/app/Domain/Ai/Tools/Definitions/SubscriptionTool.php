@@ -10,6 +10,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -56,7 +57,7 @@ use App\Domain\Business\Subscriptions\SubscriptionMovement;
  * the extra one is checked here, against the reader, and refused by name — the same answer the HTTP
  * route would give, rather than a narrower view silently standing in for the one that was asked for.
  */
-final class SubscriptionTool implements AiTool
+final class SubscriptionTool implements AiTool, OpensMore
 {
     /** The four answers, in the order a question usually wants them. */
     private const VIEWS = ['movement', 'renewals', 'cohorts', 'coverage'];
@@ -134,6 +135,11 @@ final class SubscriptionTool implements AiTool
         // `/analytics/subscriptions/*` does; `Permissions::refinements()` is what makes the
         // single key mean both, so a reader refused the screen is refused the assistant too.
         return Permissions::SALES_VIEW_SUBSCRIPTIONS;
+    }
+
+    public function opens(array $arguments): array
+    {
+        return ($arguments['view'] ?? null) === 'cohorts' ? [Permissions::SALES_VIEW_CUSTOMERS] : [];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

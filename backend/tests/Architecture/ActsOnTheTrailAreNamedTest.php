@@ -9,6 +9,11 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\EngagementDesk;
+use App\Domain\Legal\Closing\ClosingDecision;
+use App\Domain\Legal\Closing\ClosingDocuments;
+use App\Domain\Legal\Closing\ClosingExceptions;
+use App\Domain\Legal\Closing\ClosingExplanations;
+use App\Domain\Legal\Closing\ClosingReopening;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\CrossBorder\ArrangementEvidence;
 use App\Domain\Legal\CrossBorder\Arrangements;
@@ -59,6 +64,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.governance_act.withdrawn', 'legal.governance_act.superseded', 'legal.governance_act.proof_recorded',
         ],
         ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn'],
+        ClosingExplanations::class => ['legal.closing_finding_explained_withdrawn'],
+        ClosingDocuments::class => ['legal.closing_document_attached_withdrawn'],
+        ClosingReopening::class => [ClosingWorkspace::REOPENED],
+        ClosingDecision::class => [ClosingExceptions::ENDED, ClosingReopening::REFUSED],
         UserAdminController::class => ['admin.company_access_changed', 'admin.permissions_changed'],
         EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn'],
         TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
@@ -85,7 +94,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         OfficerProposals::class => [OfficerProposals::ACCEPTED, OfficerProposals::DECLINED],
         ApprovalGate::class => [
             'legal.approval.requested', 'legal.approval.granted', 'legal.approval.refused', 'legal.approval.withdrawn',
-            'legal.approval.superseded', 'legal.approval.used', 'legal.approval.decision_refused',
+            'legal.approval.superseded', 'legal.approval.used', 'legal.approval.decision_refused', 'legal.approval.taken_back',
         ],
     ];
 

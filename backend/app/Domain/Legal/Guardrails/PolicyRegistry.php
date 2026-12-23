@@ -193,9 +193,16 @@ final class PolicyRegistry
             LegalGuardrailPolicy::query()->whereKey($policy->id)->lockForUpdate()->first();
 
             $live = $policy->live()->first();
-            $payload = PolicyDefinition::payload($policy, $version, $live, $this->firmerPoliciesBehind($policy, $version));
+            $behind = $this->firmerPoliciesBehind($policy, $version);
 
-            [$spent, $refused] = $this->gate->consume((int) $approval->id, $by, $payload, 'guardrail version '.$version->version_number);
+            [$spent, $refused] = $this->gate->consume(
+                // What it takes now, which is not what it took when it was asked where the policy it replaces has begun to refuse since.
+                self::approvalNeeded($version, $live, $behind),
+                (int) $approval->id,
+                $by,
+                PolicyDefinition::payload($policy, $version, $live, $behind),
+                'guardrail version '.$version->version_number,
+            );
 
             if ($spent === null) {
                 return [null, $refused];

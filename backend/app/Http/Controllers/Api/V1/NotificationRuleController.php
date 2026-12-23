@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Notifications\Channels\ChannelRegistry;
 use App\Domain\Notifications\Channels\Channels;
@@ -50,7 +51,7 @@ final class NotificationRuleController extends Controller
         foreach (NotificationTypes::catalogue() as $type => $meta) {
             $permission = $meta['permission'];
 
-            if ($permission !== null && ! $user->hasPermission($permission)) {
+            if ($permission !== null && ! CompanyAuthority::holdsSomewhere($user, $permission)) {
                 continue;
             }
 
@@ -105,7 +106,7 @@ final class NotificationRuleController extends Controller
 
         $meta = NotificationTypes::catalogue()[$data['type']];
 
-        if ($meta['permission'] !== null && ! $user->hasPermission($meta['permission'])) {
+        if ($meta['permission'] !== null && ! CompanyAuthority::holdsSomewhere($user, $meta['permission'])) {
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'This alert reports a figure your role does not include.',

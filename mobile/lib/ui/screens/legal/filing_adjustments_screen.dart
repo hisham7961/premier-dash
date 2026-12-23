@@ -118,7 +118,7 @@ class _Adjustments extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
-    final mayRecord = desk.auth.may('legal.manage_obligations');
+    final mayRecord = desk.auth.may('tax.prepare_calculations');
     final parts = {for (final direction in _directions) direction: _entries(direction)};
     final all = [for (final entries in parts.values) ...entries];
     final open = all.where((one) => !_settled(one)).length;

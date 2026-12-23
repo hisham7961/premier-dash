@@ -600,6 +600,7 @@ final class CountryPackRegistry
             CountryPackVersion::query()->whereKey($version->id)->lockForUpdate()->first(['id']);
 
             [$consumed, $approvalProblems] = $this->approvals->consume(
+                ApprovalOperation::COUNTRY_PACK_PUBLISH,
                 $approvalId,
                 $by,
                 $this->publicationPayload($version),

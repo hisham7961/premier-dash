@@ -170,7 +170,7 @@ final readonly class PlannedCashDecisions implements DecisionRule, HearsWhenDrop
 
         if ($approved && $kept) {
             // It is counted from now on, which is all that was asked.
-            $this->gate->consume((int) $decided->id, $by, (array) $decided->payload, 'planned_cash:'.$decided->subject_id);
+            $this->gate->consume(ApprovalOperation::PLANNED_CASH_APPROVE, (int) $decided->id, $by, (array) $decided->payload, 'planned_cash:'.$decided->subject_id);
         }
     }
 
