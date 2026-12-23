@@ -64,7 +64,8 @@ final class DesignDocumentsTest extends TestCase
     public function every_milestone_is_closed_by_tests_that_are_there(): void
     {
         $tracker = (string) file_get_contents(base_path('../docs/IMPLEMENTATION_TRACKER.md'));
-        preg_match_all('/^\| (M\d+|Decisions) \|[^`]*`([^`]+)`/m', $tracker, $gates, PREG_SET_ORDER);
+        $tracker = (string) strstr((string) strstr($tracker, '### 10.2'), '### 10.3', true);
+        preg_match_all('/^\| (M\d+|Decisions) \|[^`\n]*`([^`]+)`/m', $tracker, $gates, PREG_SET_ORDER);
         $files = [];
 
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path('tests'))) as $file) {
@@ -74,7 +75,7 @@ final class DesignDocumentsTest extends TestCase
         self::assertSame(['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'Decisions', 'M10'], array_column($gates, 1));
 
         foreach ($gates as [, $milestone, $command]) {
-            preg_match_all('/(?<=gate|[A-Za-z]) ([A-Z]\w+)/', $command, $names);
+            preg_match_all('/(?<=[A-Za-z]) ([A-Z]\w+)/', $command, $names);
 
             foreach ($names[1] as $name) {
                 self::assertSame(1, $files[$name.'Test.php'] ?? 0, "The gate of {$milestone} names {$name}Test, which is not one file.");
