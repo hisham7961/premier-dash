@@ -209,7 +209,8 @@ final class Dealings
         }
 
         // One reason is told at a time, and the widest comes first: a customer with no country has no state either.
-        $why = array_values(array_filter([self::NO_COUNTRY_ON_SOME, self::NO_STATE_ON_SOME, self::NO_CHARACTER_ON_SOME, self::NO_SUCH_STATE], static fn (string $one): bool => isset($because[$one])))[0] ?? '';
+        $why = array_values(array_filter([self::NO_COUNTRY_ON_SOME, self::NO_STATE_ON_SOME, self::NO_CHARACTER_ON_SOME, self::NO_SUCH_STATE], static fn (string $one): bool => isset($because[$one])))[0]
+            ?? array_key_first($because) ?? '';
 
         if ($counted) {
             [$certain, $more] = [array_sum(array_column($there, 'invoices')), array_sum(array_column($unplaced, 'invoices'))];

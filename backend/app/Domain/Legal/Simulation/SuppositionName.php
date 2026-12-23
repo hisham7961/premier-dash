@@ -257,6 +257,8 @@ final class SuppositionName
             // Before the names a question goes by: the recipient of a payment is not a shareholder.
             ?? (RecordAttribute::exists($field) ? RuleWords::say('record.'.$field) : null)
             ?? EntityAttribute::called($spec)
+            // A figure of one place, or of one part of what is sold, is not what its name in the rule may say.
+            ?? (isset($spec['of']) || isset($spec['country']) || isset($spec['state']) ? FigureName::read($spec) : null)
             ?? self::labels()[$name]
             ?? self::labels()[(string) ($spec['sale_key'] ?? '')]
             ?? self::sales()[(string) ($spec['sale_key'] ?? '')]

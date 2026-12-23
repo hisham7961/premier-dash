@@ -9,6 +9,7 @@ use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
@@ -56,6 +57,10 @@ final class RuleGrammar
             'windows' => array_map(static fn (string $one): array => ['code' => $one, ...RuleWords::period($one)], DerivedFigure::WINDOWS),
             // The states, emirates and governorates on record, for a figure that is of one of them.
             'states' => StateInTheBooks::offered(),
+            // The part of what was sold or bought a figure can be kept to, and how it then reads.
+            'parts' => array_map(static fn (string $of): array => [
+                'code' => $of, ...RuleWords::say('part_of_trade.'.$of), 'named' => RuleWords::say('kept_to.'.$of),
+            ], PartOfTrade::ALL),
             // What a company can be registered for, where that or a place of its own is asked about,
             // and the forms the rules on file describe, for a rule that asks about the company itself.
             'registrations' => RuleWords::offered('registered_for', LegalRegistrationKind::KNOWN),
@@ -202,17 +207,18 @@ final class RuleGrammar
         return $offered;
     }
 
-    /** @return list<array<string, mixed>> what the platform works out, whether it is over a window, and whether it is of one country or state */
+    /** @return list<array<string, mixed>> what the platform works out, whether it is over a window, whether it is of one country or state, and what it can be kept to */
     private static function figures(): array
     {
         $one = static fn (string $key, bool $over, ?string $unit): array => [
             'code' => $key, ...(array) FigureName::of($key), 'type' => RuleInputs::DECIMAL,
             'over' => $over, 'unit' => $unit, 'country' => DealingFigure::namesACountry($key), 'state' => DealingFigure::namesAState($key),
+            'parts' => PartOfTrade::offeredFor($key),
         ];
 
         return [
             ...array_map(
-                static fn (string $key): array => $one($key, true, DealingFigure::isANumber($key) ? 'count' : null),
+                static fn (string $key): array => $one($key, ! DealingFigure::isOfADay($key), DealingFigure::isANumber($key) ? 'count' : null),
                 [...DerivedFigure::all(), ...array_keys(DealingFigure::catalogue())],
             ),
             ...array_map(static fn (string $key): array => $one($key, false, OwnershipFigure::UNIT), array_keys(OwnershipFigure::catalogue())),

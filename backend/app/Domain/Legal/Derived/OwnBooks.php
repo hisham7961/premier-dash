@@ -51,6 +51,9 @@ final class OwnBooks
 
     public const PURCHASES = 'purchases';
 
+    /** What was sold or bought: goods, a service, a subscription. */
+    public const TRADED = 'traded';
+
     public const TAXABLE = 'taxable';
 
     public const JOURNALS = 'journals';
@@ -327,7 +330,7 @@ final class OwnBooks
     /**
      * The answer to a question no entry can answer.
      *
-     * @param  string  $what  one of the seven above
+     * @param  string  $what  one of the eight above
      */
     public static function doNotSay(string $what): Metric
     {

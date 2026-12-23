@@ -36,6 +36,7 @@ use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
+use App\Domain\Legal\Derived\TradeInTheBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Filings\AdoptionDecision;
@@ -91,6 +92,7 @@ use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksOfDealings;
+use App\Providers\Legal\BooksOfTrade;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
@@ -269,6 +271,7 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
         $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);
         $this->app->bind(TradeLines::class, LinesOfTrade::class);
+        $this->app->bind(TradeInTheBooks::class, BooksOfTrade::class);
         $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
         $this->app->bind(ProductsInDemand::class, DemandOfProducts::class);
 

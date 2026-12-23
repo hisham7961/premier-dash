@@ -277,6 +277,20 @@ return [
         'abroad' => 'Outside the country it was formed in',
         'anywhere' => 'Anywhere',
     ],
+    // The part of what was sold or bought a figure is kept to: as it is chosen, and as it is then read.
+    'part_of_trade' => [
+        'goods' => 'Goods',
+        'services' => 'Services, those supplied online among them',
+        'services_online' => 'Services supplied online',
+        'category' => 'One category of products',
+    ],
+    'kept_to' => [
+        'named' => ':what, :only',
+        'goods' => 'goods only',
+        'services' => 'services only',
+        'services_online' => 'services supplied online only',
+        'category' => 'only the category :category',
+    ],
     'registered_for' => [
         'vat' => 'Registered for value added tax',
         'gst' => 'Registered for goods and services tax',
@@ -946,7 +960,10 @@ return [
         'record_key_is_recorded_in_another_unit' => 'That part of the item is recorded in another unit.',
         'a_rule_asks_about_one_kind_of_record' => 'One rule can ask about one kind of item. Write a second rule for the other.',
         'an_ownership_figure_is_a_percentage' => 'A share of ownership is a percentage.',
-        'a_number_of_sales_is_counted' => 'How many sales there were is a number and not a sum of money.',
+        'a_number_of_sales_is_counted' => 'How many there are is a number and not a sum of money.',
+        'it_is_counted_as_it_stands_on_a_day' => 'This is counted as it stands on the day the rule is read, so it has no period.',
+        'not_a_part_of_what_is_traded' => 'Choose from the list what part of it the rule asks about.',
+        'the_category_is_not_named' => 'Name the category of products, as Odoo names it.',
         'not_a_state_on_the_register' => 'Choose the state from the places on record. One that is missing is added there first.',
         'the_unit_is_not_what_is_measured' => 'A limit on how many sales there are is a number, and a limit on what they come to is an amount in a currency.',
         'the_law_is_of_no_state' => 'This law is of no state, so what is sold to its own state cannot be measured. Choose another figure.',

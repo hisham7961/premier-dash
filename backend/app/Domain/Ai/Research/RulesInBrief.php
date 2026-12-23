@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Research;
 
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleGrammar;
@@ -55,6 +56,7 @@ final class RulesInBrief
             'INPUTS, an object that holds every NAME the expression uses and no other. A NAME is small letters, digits and underscores. Each is one of:',
             '{"type": T, "source": "fact", "fact_key": K}, what is on record about the company. A decimal also has a "unit". K with its T: '.self::typed($offered['records'][RuleInputs::FROM_FACT]),
             '{"type": "decimal", "source": "derived", "derived_key": K, "unit": U, "period": P}, what its books add up to over a window. P is '.implode(' | ', DerivedFigure::WINDOWS).'. K: '.self::figures($offered['records'][RuleInputs::FROM_DERIVED]),
+            self::parts($offered),
             'STATE: '.($offered['states'] === [] ? 'none is on record, so no figure of one state can be asked for' : implode(' | ', array_column($offered['states'], 'code'))),
             '{"type": T, "source": "entity", "entity_key": K}, about the company itself. K with its T: '.self::typed($offered['records'][RuleInputs::FROM_ENTITY]),
             self::theCompany($offered),
@@ -106,6 +108,22 @@ final class RulesInBrief
             .($one['unit'] === null ? '' : ' (unit '.$one['unit'].($one['over'] ? '' : ', no period').')')
             .($one['country'] ? ' (with "country": the two letters of the country)' : '')
             .($one['state'] ? ' (with "state": a STATE)' : ''), $figures));
+    }
+
+    /** @param  array<string, mixed>  $offered */
+    private static function parts(array $offered): string
+    {
+        $of = [];
+
+        foreach ($offered['records'][RuleInputs::FROM_DERIVED] as $figure) {
+            $of[implode(' | ', $figure['parts'])][] = $figure['code'];
+        }
+
+        unset($of['']);
+
+        return 'Where the text speaks of a part of them only, these also have "of": '
+            .implode('; ', array_map(static fn (string $parts, array $keys): string => implode(', ', $keys).' with '.$parts, array_keys($of), $of))
+            .'. Beside "of": "'.PartOfTrade::CATEGORY.'" stands "category": the category of products as the business files them.';
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\HeldSet;
@@ -429,8 +430,8 @@ final class FactEvidence
      * conversion needs a rate, and a threshold test decided by an unstated rate is a figure this
      * engine invented.
      *
-     * A figure about whom an entity dealt with may be certain only up to a point. It is handed over
-     * with the other end beside it, and with the gap that says why there may be more.
+     * A figure about whom an entity dealt with and in what may be certain only up to a point. It is handed
+     * over with the other end beside it, and with the gap that says why there may be more.
      *
      * @param  array<string, mixed>  $input
      * @return array{0: mixed, 1: string|null}
@@ -454,18 +455,19 @@ final class FactEvidence
             return $gap === null ? [['value' => $share, 'unit' => OwnershipFigure::UNIT], null] : [null, $gap];
         }
 
-        if (! is_string($window) || $window === '') {
+        if ((! is_string($window) || $window === '') && ! DealingFigure::isOfADay($key)) {
             return [null, 'the_rule_does_not_say_over_what_window'];
         }
 
         if ((string) ($input['type'] ?? '') !== RuleInputs::DECIMAL) {
-            // Every figure in the catalogue is an amount or a number of sales. An input asking for a
+            // Every figure in the catalogue is an amount, or says how many. An input asking for a
             // word or a date from one would be comparing it against something it is not.
             return [null, 'no_computed_figure_answers_this_type'];
         }
 
         [$country, $state] = [$input['country'] ?? null, $input['state'] ?? null];
-        $answer = $derived->for($entity, $key, $window, $asOf, is_string($country) ? $country : null, is_string($state) ? $state : null);
+        $answer = $derived->keptTo(PartOfTrade::read($input))
+            ->for($entity, $key, (string) $window, $asOf, is_string($country) ? $country : null, is_string($state) ? $state : null);
 
         /** @var Metric $metric */
         $metric = $answer['metric'];
