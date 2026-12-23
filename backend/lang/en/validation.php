@@ -94,6 +94,7 @@ return [
         'contests_case_id' => 'case it contests',
         'contests_risk_id' => 'risk it contests',
         'context' => 'what the question is about',
+        'costs' => 'costs of earning it',
         'covers' => 'what it covers',
         'covers_from' => 'first day it covers',
         'customer_is_a_business' => 'whether the customer is a business',
