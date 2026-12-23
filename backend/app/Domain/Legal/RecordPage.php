@@ -42,6 +42,7 @@ use App\Models\LegalEntityRegistration;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGuardrailDecision;
@@ -63,6 +64,7 @@ use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceSearch;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxLiabilityEvent;
@@ -141,6 +143,7 @@ final class RecordPage
         LegalRiskFine::class => ['legal_risk_id', LegalRisk::class],
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
         LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
+        LegalSourceSearch::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
         // A claim is decided for one market, on the product's papers for it.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
@@ -223,6 +226,7 @@ final class RecordPage
             // Kept at a desk, so the phone opens the filings that use them.
             $record instanceof LegalFormDefinition => '/legal/filings/forms/'.$record->id,
             $record instanceof LegalTaxonomy => '/legal/filings/taxonomies/'.$record->id,
+            $record instanceof LegalFormLayout => '/legal/filings/layouts/'.$record->id,
             $record instanceof ComplianceControl => DueItem::page(ComplianceModuleRegistry::INTERNAL_CONTROLS, DueItem::CONTROL_TEST, (int) $record->id),
             $record instanceof ComplianceNotice => self::about($record->record),
             $record instanceof ComplianceWorkflowRunStep => self::about($record->run?->record ?? $record->run?->requirement ?? $record->run?->obligation)

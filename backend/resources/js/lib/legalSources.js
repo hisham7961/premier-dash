@@ -115,6 +115,16 @@ export function sourceBody(body, places) {
     };
 }
 
+/**
+ * A name to begin with for what a search brought up: the one a model gave it, or the title of the page
+ * in whichever of the two languages it is written.
+ */
+export function heldFromFind({ name, name_ar: arabic, title }) {
+    if (name || arabic || !title) return { name, name_ar: arabic };
+
+    return /\p{Script=Arabic}/u.test(title) ? { name_ar: title } : { name: title };
+}
+
 /** A translation is a copy in other words, so it is asked for only where a copy may be kept. */
 const translationFields = ({ t, locale }) => [
     { key: 'translation', type: 'long', label: t('legal.source.translation'), hint: t('legal.source.translationHint') },

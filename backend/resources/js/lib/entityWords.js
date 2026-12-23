@@ -7,9 +7,10 @@
  */
 import { countryName } from './countries.js';
 import { saidIn } from './bilingual.js';
-import { formatDate, formatNumber } from './format.js';
+import { formatDate, formatList, formatNumber } from './format.js';
 import { monthOptions } from './entityForms.js';
 import { inLanguage, nameIn } from './legalRisk.js';
+import { placeName } from './legalPlaces.js';
 import { isolateFigures } from '../components/figureText.js';
 
 export const nameOf = (row, locale) => inLanguage(locale, row?.name, row?.name_ar);
@@ -86,6 +87,9 @@ export const SOON = 90;
 
 const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
+/** The day before one, for a link to how things stood until then. */
+export const dayBefore = (on) => new Date(Date.parse(`${on}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
 /** "Since 1 March 2015", or the days a record held. */
 export function heldFor({ effective_from: from, effective_to: to }, { t, locale }) {
     if (from && to) return t('legal.record.heldBetween', { from: formatDate(from, locale), to: formatDate(to, locale) });
@@ -94,8 +98,21 @@ export function heldFor({ effective_from: from, effective_to: to }, { t, locale 
     return from ? t('legal.shared.since', { on: formatDate(from, locale) }) : null;
 }
 
-/** How a record stands, in one word and its colour. */
-export function standingOf(record, { t, tn, today }) {
+/**
+ * How a record stands, in one word and its colour.
+ *
+ * `day` is given where a page shows an earlier day. Everything on it held then, and what is said of a
+ * record's last day is said of that day and not of this one.
+ */
+export function standingOf(record, { t, tn, today, day = null }) {
+    if (day) {
+        if (record.expiry?.on && record.expiry.on < day) return { label: t('legal.record.state.expired'), tone: 'danger' };
+
+        return record.verified_at || record.provenance === 'verified'
+            ? { label: t('legal.record.checked'), tone: 'positive' }
+            : { label: t(record.provenance === 'observed' ? 'legal.record.fromOdoo' : 'legal.record.notChecked'), tone: 'neutral' };
+    }
+
     const state = record.state ?? (record.withdrawn_at ? 'withdrawn' : 'in_force');
     if (state !== 'in_force') return { label: t(`legal.record.state.${state}`), tone: state === 'proposed' ? 'info' : 'neutral' };
 
@@ -118,14 +135,19 @@ const paperOf = (paper, { t, locale }) => {
     return paper.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale, paper.title, paper.title_ar);
 };
 
+/** Who did something, and when. */
+const byWhom = (name, at, { t, locale }) => {
+    if (!at) return null;
+
+    return name ? t('legal.record.byOn', { who: nameIn(name), on: formatDate(at, locale) }) : formatDate(at, locale);
+};
+
 /** Who stands behind a record and since when, as lines of a list of facts. */
 export function behind(record, { t, locale }) {
-    const by = (name, at) => (name ? t('legal.record.byOn', { who: nameIn(name), on: formatDate(at, locale) }) : formatDate(at, locale));
-
     return [
         { key: 'held', label: t('legal.record.true'), value: heldFor(record, { t, locale }), sentence: true },
-        { key: 'recorded', label: t('legal.record.writtenDown'), value: record.recorded_at ? by(record.recorded_by, record.recorded_at) : null, sentence: true },
-        { key: 'checked', label: t('legal.record.checkedBy'), value: record.verified_at ? by(record.verified_by, record.verified_at) : null, sentence: true },
+        { key: 'recorded', label: t('legal.record.writtenDown'), value: byWhom(record.recorded_by, record.recorded_at, { t, locale }), sentence: true },
+        { key: 'checked', label: t('legal.record.checkedBy'), value: byWhom(record.verified_by, record.verified_at, { t, locale }), sentence: true },
         { key: 'source', label: t('legal.record.source'), value: record.source_note_masked ? t('legal.record.noteWithheld') : record.source_note },
         { key: 'paper', label: t('legal.record.paper'), value: paperOf(record.evidence, { t, locale }) },
         { key: 'closing', label: t('legal.record.whyOver'), value: record.closing_note_masked ? t('legal.record.noteWithheld') : record.closing_note },
@@ -160,7 +182,7 @@ export function factRow(fact, kind, words) {
         key: `${fact.fact_key}-${fact.id}`,
         id: fact.id,
         name,
-        about: fact.expiry?.on && fact.state === 'in_force'
+        about: fact.expiry?.on && (words.day || fact.state === 'in_force')
             ? words.t('legal.record.goodUntil', { on: formatDate(fact.expiry.on, locale) })
             : heldFor(fact, words),
         aside: fact.masked && isWithheld(beside) ? null : beside,
@@ -184,7 +206,9 @@ function nameOfFact(kind, value, said, { t }) {
 
 export function placeRow(place, words) {
     const { t, locale } = words;
-    const { label, tone } = standingOf({ ...place, state: place.is_open ? 'in_force' : 'ended' }, words);
+    // On an earlier day it is asked whether the place was open then.
+    const isOpen = words.day ? place.closed_on === null || place.closed_on >= words.day : place.is_open;
+    const { label, tone } = standingOf({ ...place, state: isOpen ? 'in_force' : 'ended' }, words);
 
     return {
         key: `place-${place.id}`,
@@ -192,7 +216,7 @@ export function placeRow(place, words) {
         name: inLanguage(locale, place.name, place.name_ar),
         about: [nameOf(place.kind_name, locale), nameOf(place.jurisdiction, locale) ?? countryName(place.country_code, locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', '),
         aside: null,
-        state: place.is_open ? label : t('legal.record.state.closed'),
+        state: isOpen ? label : t('legal.record.state.closed'),
         tone,
         record: place,
         facts: [
@@ -246,6 +270,90 @@ export function registrationRow(registration, words) {
         ],
     };
 }
+
+/** Who a company is, a line each: the same for today and for a day that is past. */
+export function particularRows(it, { t, locale }) {
+    const line = (key, value, more = {}) => ({ key, label: t(`legal.record.particulars.${key}`), value, ...more });
+
+    return [
+        line('name', it.name),
+        line('name_ar', it.name_ar),
+        line('short_name', it.short_name),
+        line('jurisdiction_id', it.jurisdiction ? placeName(it.jurisdiction, locale) : countryName(it.country_code, locale),
+            it.kind === 'planned' ? { label: t('legal.entities.plannedIn') } : {}),
+        line('entity_form', it.entity_form),
+        line('registration_number', it.registration_number),
+        // Withheld is not the same as nobody having recorded one.
+        it.tax_number_withheld_because
+            ? line('tax_identification_number', saidIn(it.tax_number_withheld_because, locale), { sentence: true })
+            : line('tax_identification_number', it.tax_identification_number),
+        line('formation_date', it.formation_date ? formatDate(it.formation_date, locale) : null),
+        line('dissolution_date', it.dissolution_date ? formatDate(it.dissolution_date, locale) : null),
+        line('functional_currency', it.functional_currency),
+        // Where a company is registered does not say where it is taxed as a resident.
+        line('tax_residency_country', it.tax_residency_country ? countryName(it.tax_residency_country, locale) : null),
+    ];
+}
+
+/** One value of a change, as `{ kind, text | on | amount }` of the server says it. */
+function saidText(value, locale) {
+    if (!value) return null;
+    if (value.kind === 'day') return formatDate(value.on, locale);
+
+    return value.kind === 'money' ? amount(value.amount, value.currency, locale) : inLanguage(locale, value.text.en, value.text.ar);
+}
+
+/** More particulars than this in one change are counted and not listed beside its name. */
+const NAMED = 3;
+
+/**
+ * One change to a record as a row that opens: each particular as it is now and as it was before, who
+ * wrote it down, why, and the paper it was read from.
+ *
+ * @param {object} change a row of `/legal/entities/{id}/changes`
+ */
+export function changeRow(change, { t, tn, locale }) {
+    const label = (line) => inLanguage(locale, line.label.en, line.label.ar);
+    const before = (was) => t(change.action === 'corrected' ? 'legal.changes.wrong' : 'legal.changes.before', { was });
+    const now = (line) => saidText(line.now, locale)
+        ?? t(change.action === 'withdrawn' ? 'legal.changes.neverTrue' : 'legal.changes.nothing');
+
+    return {
+        key: `change-${change.id}`,
+        id: change.id,
+        name: nameOf(change.about, locale),
+        about: change.said.length > NAMED ? tn('legal.changes.fields', change.said.length) : formatList(change.said.map(label), locale) || null,
+        aside: formatDate(change.effective_on, locale),
+        state: nameOf(change.action_name, locale),
+        tone: 'neutral',
+        record: change,
+        facts: [
+            { key: 'withheld', label: t('legal.shared.withheld'), value: change.masked ? saidIn(change.withheld_because, locale) ?? t('legal.changes.withheld') : null, sentence: true },
+            ...change.said.map((line) => ({
+                key: line.key, label: label(line), value: now(line),
+                note: line.was ? isolateFigures(before(saidText(line.was, locale))) : null,
+            })),
+            { key: 'recorded', label: t('legal.record.writtenDown'), value: byWhom(change.recorded_by, change.recorded_at, { t, locale }), sentence: true },
+            { key: 'why', label: t('legal.changes.why'), value: change.source_note_masked ? t('legal.record.noteWithheld') : change.source_note },
+            { key: 'paper', label: t('legal.record.paper'), value: paperOf(change.evidence, { t, locale }) },
+        ],
+    };
+}
+
+/**
+ * Who stands behind an owner that is itself a company. An owner with nobody behind it is on the list
+ * of owners already.
+ *
+ * @param {Array<object>|null} chain `chain` of `/legal/entities/{id}/ownership`
+ * @param {(id: number) => string|null} company what a company the reader may open is called
+ */
+export const throughRows = (chain, company, { t, locale }) => (chain ?? []).filter(({ path, ends }) => path.length > 1 || ends !== 'here').map((one, at) => ({
+    key: at,
+    name: one.holder.masked ? t('legal.record.nameWithheld') : one.holder.value.name,
+    share: percentage(one.percentage),
+    by: formatList(one.path.slice(1).map((id) => company(id) ?? t('legal.shared.withheld')), locale),
+    ends: one.ends,
+}));
 
 /** What falls short before what is missing, and both before what is only waiting to be checked. */
 const WORST_FIRST = ['confirmed', 'unknown', 'warning'];

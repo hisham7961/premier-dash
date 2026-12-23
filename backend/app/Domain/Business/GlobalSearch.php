@@ -52,27 +52,43 @@ final class GlobalSearch
      * the shape `definitions()` uses, and is told who is asking, because what may be searched can
      * depend on more than one permission.
      *
+     * A page is found by its name before any record. The clients know their own pages, so a family
+     * hands in only those that it alone has a name for.
+     *
      * @param  array<string, callable(User): array<string, array{permission: string, opens?: string, route: string, named?: list<string>, recency: string, order: string, query: callable(string): ?Builder, present: callable(mixed): list<array<string, mixed>>}>>  $families
+     * @param  array<string, callable(User, string): list<array{to: string, title: string, within: string}>>  $pages
      */
-    public function __construct(private readonly array $families = []) {}
+    public function __construct(private readonly array $families = [], private readonly array $pages = []) {}
 
     /**
-     * @return array{groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}
+     * @return array{pages: list<array{to: string, title: string, within: string}>, groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}
      */
     public function run(User $user, string $term, int $perGroup = self::DEFAULT_PER_GROUP): array
     {
-        return $this->answer($this->askedOf($user), $term, $perGroup);
+        return ['pages' => $this->pagesCalled($this->pages, $user, $term), ...$this->answer($this->askedOf($user), $term, $perGroup)];
     }
 
     /**
      * The same search over the records of one other module, for the box that stands inside it. There
      * each kind its reader may not search is named by itself.
      *
-     * @return array{groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}
+     * @return array{pages: list<array{to: string, title: string, within: string}>, groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}
      */
     public function within(string $family, User $user, string $term, int $perGroup = self::DEFAULT_PER_GROUP): array
     {
-        return $this->answer(self::permitted($user, $this->families[$family]($user)), $term, $perGroup);
+        return [
+            'pages' => $this->pagesCalled(array_intersect_key($this->pages, [$family => null]), $user, $term),
+            ...$this->answer(self::permitted($user, $this->families[$family]($user)), $term, $perGroup),
+        ];
+    }
+
+    /**
+     * @param  array<string, callable(User, string): list<array{to: string, title: string, within: string}>>  $named
+     * @return list<array{to: string, title: string, within: string}>
+     */
+    private function pagesCalled(array $named, User $user, string $term): array
+    {
+        return array_merge(...array_values(array_map(static fn (callable $its): array => $its($user, $term), $named)));
     }
 
     /**

@@ -61,6 +61,10 @@ final class NoHardcodedCountryRuleTest extends TestCase
             [self::NAMED, self::COMPARED, self::NUMBERED, self::TAXED],
             'Invented companies with invented customers and taxes, in the shape Odoo would send them. No figure of a real company passes through it.',
         ],
+        'app/Domain/Legal/Filings/LayoutPlace.php' => [
+            [self::NAMED],
+            'The letters a date is laid out with, `MM` for the month among them, which is a country\'s code as well. No country is meant.',
+        ],
         'app/Domain/Legal/Packs/FirstPlaces.php' => [
             [self::NAMED],
             'What the first places are called and where each lies, and nothing of their law.',

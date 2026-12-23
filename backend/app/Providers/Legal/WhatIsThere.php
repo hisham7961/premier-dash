@@ -7,6 +7,7 @@ namespace App\Providers\Legal;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Legal\Capabilities\Prerequisite;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
+use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Filings\FilingConnectors;
 use App\Domain\Legal\Filings\NoTaxonomyValidator;
 use App\Domain\Legal\Filings\TaxonomyValidator;
@@ -44,7 +45,11 @@ final class WhatIsThere implements TellsWhatIsThere
     /** @var array<string, bool> */
     private array $known = [];
 
-    public function __construct(private readonly FilingConnectors $connectors, private readonly TaxonomyValidator $validator) {}
+    public function __construct(
+        private readonly FilingConnectors $connectors,
+        private readonly TaxonomyValidator $validator,
+        private readonly FindsOfficialPages $web,
+    ) {}
 
     public function has(string $prerequisite): bool
     {
@@ -69,6 +74,7 @@ final class WhatIsThere implements TellsWhatIsThere
             Prerequisite::SANCTIONS_LISTS => SanctionsListVersion::query()->exists(),
             Prerequisite::TAXONOMY_VALIDATOR => ! $this->validator instanceof NoTaxonomyValidator,
             Prerequisite::LANGUAGE_MODEL => AiGateway::enabled(),
+            Prerequisite::WEB_SEARCH => $this->web->whyNot() === null,
             Prerequisite::ODOO_ACCOUNT => OdooConnection::query()->where('is_active', true)->whereNotNull('initial_sync_completed_at')->exists(),
             // The platform reads no mailbox: there is nothing to look at, and nothing to switch on.
             Prerequisite::MAIL_SERVICE => false,

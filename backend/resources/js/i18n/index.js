@@ -93,6 +93,16 @@ export function t(key, values = {}, fallback = null) {
     return interpolate(found, values);
 }
 
+/**
+ * What a key says in one of the two languages everything here is written in, whichever the reader's
+ * own is: a page is looked for by either of its names.
+ */
+export function tIn(language, key) {
+    const found = lookup(dictionaries[language], key);
+
+    return typeof found === 'string' ? found : key;
+}
+
 const plurals = {};
 
 /**

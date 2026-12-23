@@ -19,6 +19,7 @@ use App\Models\ComplianceWorkflowRunStep;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalStandingTask;
 use App\Models\LegalTaxonomy;
 use App\Models\Role;
@@ -69,8 +70,7 @@ final class RecordPagesTest extends TestCase
         self::assertGreaterThan(12, count($kinds), 'what the board opens tasks about could not be read');
 
         foreach ($kinds as $class) {
-            $record = new $class;
-            $record->forceFill(['id' => 41, 'legal_entity_id' => 7, 'module_key' => array_key_first(ComplianceModuleRegistry::every())]);
+            $record = self::standIn($class);
 
             foreach ($record instanceof LegalAuditRemediationRequest ? self::requests() : [$record] as $about) {
                 $path = RecordPage::about($about);
@@ -89,7 +89,7 @@ final class RecordPagesTest extends TestCase
     public function every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page(): void
     {
         // These name themselves: the ones a method shared by several kinds asks about.
-        $kinds = [...array_values(RequestedRecords::CALLED), ClosingPeriod::class, LegalFormDefinition::class, LegalTaxonomy::class, ...array_keys(RecordPage::OF_A_GROUP)];
+        $kinds = [...array_values(RequestedRecords::CALLED), ClosingPeriod::class, LegalFormDefinition::class, LegalFormLayout::class, LegalTaxonomy::class, ...array_keys(RecordPage::OF_A_GROUP)];
 
         foreach (self::phpFiles() as $file => $code) {
             preg_match_all('/subjectType: (?:(\w+)::class|\'(\w+)\')/', $code, $asked, PREG_SET_ORDER);
