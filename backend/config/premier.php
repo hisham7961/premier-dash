@@ -295,7 +295,8 @@ return [
 
             // Where ClamAV listens, as host:port. Empty, as shipped, means that nothing looks at a
             // file and every screen says so. With an address every file is held until the scanner
-            // has looked at it, so an address nobody answers at holds them all.
+            // has looked at it, so an address nobody answers at holds them all. The file goes there
+            // as it is, so a host outside a private network is sent none, and holds them all too.
             'clamav' => [
                 'address' => env('CLAMAV_ADDRESS', ''),
                 // How long an upload waits for the answer. What takes longer is held and looked at
