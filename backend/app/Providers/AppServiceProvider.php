@@ -298,6 +298,10 @@ class AppServiceProvider extends ServiceProvider
         // caller sends, because what they send is what is being guessed.
         RateLimiter::for('outside', fn (Request $request) => Limit::perMinute(30)->by('ip:'.$request->ip()));
 
+        // The pages those links open. Counted apart from the above, so that opening one takes nothing
+        // from what it may then ask for.
+        RateLimiter::for('outside-page', fn (Request $request) => Limit::perMinute(60)->by('ip:'.$request->ip()));
+
         // Opening the way back into somebody's account. What may be opened in a day is counted where it
         // is opened; this is about attempts, the refused ones among them.
         RateLimiter::for('recovery-open', fn (Request $request) => Limit::perHour(20)
