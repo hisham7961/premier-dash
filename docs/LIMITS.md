@@ -250,6 +250,7 @@ question that does not fit is refused.
 | Documents shown of tax that customers in other countries held back, for one period | 500 | `TaxWithheldAbroad::MOST` | The page says how many more there are, and a shorter period shows them |
 | Exchange rates in one list copied from an authority's text | 400 | `RateLists::MOST_RATES` | Refused with 422. A longer table is copied down as several lists |
 | Taxes worked out for one look at whether books, rules and register agree | 24 | `TaxInThreePlaces::MOST` | The last period of each tax comes first. A tax there was no room for is counted, and the page asks for one company |
+| Periods of one tax in that look | 4 | `TaxInThreePlaces::PERIODS_AT_MOST` | The one that ended last is always among them. Older ones are not looked at, and the page says so |
 | Periods in one comparison of past filings | 480 | `HistoricalAudit::MAX_PERIODS` | Refused with a sentence that names the number asked for |
 | Periods worked out in one pass of it | 12 | `HistoricalAudit::BUDGET` | The next pass goes on |
 | How deep a condition of a rule may be nested | 12 | `RuleExpression::MAX_DEPTH` | The rule cannot be saved |

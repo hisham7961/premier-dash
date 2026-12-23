@@ -110,7 +110,7 @@ final class TaxInAgreement extends MirrorCheck implements AsksWhoIsReading
         $found = array_values(array_filter($found));
 
         return $found !== [] ? $found : [$this->clean(
-            self::said('clean'), ['taxes' => count($told['taxes']), 'periods_compared' => array_sum(array_column($told['taxes'], 'compared'))], $readAt,
+            self::said('clean', static fn (): array => ['most' => (string) TaxAgreement::PERIODS_AT_MOST]), ['taxes' => count($told['taxes']), 'periods_compared' => array_sum(array_column($told['taxes'], 'compared'))], $readAt,
         )];
     }
 

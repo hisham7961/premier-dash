@@ -18,6 +18,9 @@ interface TaxAgreement
     /** The permission a recorded amount of tax stands behind. What a rule gives takes others besides. */
     public const PERMISSION = 'finance.view_tax';
 
+    /** How many periods of one tax are looked at, the one that ended last always among them. */
+    public const PERIODS_AT_MOST = 4;
+
     /** What was set beside what. The first is on record, and so is any other that is not the rules'. */
     public const SALES = 'sales';
 

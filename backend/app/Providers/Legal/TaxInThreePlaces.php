@@ -33,9 +33,6 @@ use Illuminate\Support\Collection;
  */
 final class TaxInThreePlaces implements TaxAgreement
 {
-    /** How many periods of one tax are looked at. */
-    private const PERIODS = 4;
-
     /**
      * How many are worked out for one answer, over every set of books in view: each takes the time of a tax
      * page. The last period of each tax comes before an earlier one of any, and a tax there was no room
@@ -139,7 +136,7 @@ final class TaxInThreePlaces implements TaxAgreement
                 array_values($periods),
                 static fn (array $of, int $at): bool => $at === 0 || array_filter($of, static fn (TaxOnRecord $row): bool => $row->isRecorded()) !== [],
                 ARRAY_FILTER_USE_BOTH,
-            )), 0, self::PERIODS),
+            )), 0, self::PERIODS_AT_MOST),
         ], $taxes))];
     }
 
@@ -152,7 +149,7 @@ final class TaxInThreePlaces implements TaxAgreement
     {
         $left = self::MOST;
 
-        for ($round = 0; $round < self::PERIODS; $round++) {
+        for ($round = 0; $round < self::PERIODS_AT_MOST; $round++) {
             foreach ($taxes as $at => $tax) {
                 $rows = $tax['periods'][$round] ?? null;
                 $costs = $rows !== null && TaxSideBySide::takesAWorking($rows) ? 1 : 0;

@@ -83,6 +83,10 @@ final class TaxAgreementTest extends TestCase
         self::assertCount(1, $found);
         self::assertSame([Finding::HEALTHY, ['taxes' => 1, 'periods_compared' => 1]], [$agrees->state, $agrees->evidence]);
 
+        // How far back that is, so that nobody takes it for every year there was.
+        self::assertStringContainsString('At most 4 periods of each tax were looked at', $agrees->detail['en']);
+        self::assertStringContainsString('في 4 فترات على الأكثر', $agrees->detail['ar']);
+
         // 71.400 against 72.450 is more than that.
         $this->tradedWith('ZZ', '2026-02-21', '30.000', '0.400');
         [$differs] = $this->found();

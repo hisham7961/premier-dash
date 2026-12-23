@@ -56,7 +56,7 @@ return [
 
     // Two amounts of one tax for the same days. Neither is ever said to be the right one.
     'tax_agreement' => [
-        'clean' => 'For every period that was compared, the tax in the books, the tax by the approved rules and the tax on the register agree, but for what rounding makes.',
+        'clean' => 'For every period that was compared, the tax in the books, the tax by the approved rules and the tax on the register agree, but for what rounding makes. At most :most periods of each tax were looked at: the one that ended last, and those of about the year before it with something on record.',
         'remediation' => 'Open the comparison and look at the documents and the rule behind each amount. Then correct the entry in Odoo, have the rule reviewed against the text it cites, or record an amended return. Nothing is changed from this page.',
         'title' => '{1} :company: the amounts of :tax in :place do not agree for one period|[2,*] :company: the amounts of :tax in :place do not agree for :count periods',
         'apart' => [
