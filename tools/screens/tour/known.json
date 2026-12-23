@@ -13,8 +13,8 @@
     },
     {
         "file": "mobile/lib/ui/screens/filter_sheet.dart",
-        "kinds": ["cut", "hand"],
-        "what": "^53 by 42 points|\"(?:yyyy/mm/dd|mm/dd/yyyy|[^\"]* – [^\"]*)\"",
+        "kinds": ["cut", "hand", "contrast"],
+        "what": "^53 by 42 points|\"(?:yyyy/mm/dd|mm/dd/yyyy|[^\"]* – [^\"]*)\"|\"(?:تاريخ (?:البدء|الانتهاء)|(?:Start|End) [Dd]ate)\"",
         "why": "The calendar with two ends is a part of Flutter, and draws itself."
     },
     {
@@ -31,7 +31,7 @@
     },
     {
         "file": "mobile/lib/ui/screens/legal/approval_sheet.dart",
-        "kinds": ["code", "language", "time"],
+        "kinds": ["code", "language", "time", "nothing"],
         "what": "",
         "why": "The words that were signed, as they were signed."
     },
@@ -76,5 +76,29 @@
         "kinds": ["code"],
         "what": "\"(?:trade|audit)\"",
         "why": "The set of rules a rule stands in goes by the short name it was published under."
+    },
+    {
+        "file": "mobile/lib/ui/screens/legal/act_sheet.dart",
+        "kinds": ["language"],
+        "what": "^(?:English|Arabic) where the (?:Arabic|English) is on record",
+        "why": "A field holds what is on record, each language in a field of its own."
+    },
+    {
+        "file": "mobile/lib/ui/screens/legal/act_sheet.dart",
+        "kinds": ["code"],
+        "what": "quarterly_vat_return",
+        "why": "An example of a short name, for whoever chooses one."
+    },
+    {
+        "file": "mobile/lib/ui/screens/legal/risk_evidence.dart",
+        "kinds": ["time"],
+        "what": "\"[^\"]+, \\d{4}-\\d{2}-\\d{2}, [^\"]+\"",
+        "why": "The reference of a list, written once for both languages when the decision was put on record."
+    },
+    {
+        "file": "mobile/lib/ui/screens/legal/scenario_screen.dart",
+        "kinds": ["answer"],
+        "what": "This scenario cannot be answered as it stands",
+        "why": "The server says which rule or fact a scenario lacks now, and the page tells it."
     }
 ]

@@ -255,7 +255,11 @@ async function tour() {
     const add = async (reader) => {
         const addresses = join(LOOKS, `${reader}.json`);
         const lost = (fault) => faults.push({ ...fault, language: corners[0].language, width: null, state: 'ordinary' });
-        writeFileSync(addresses, JSON.stringify((await firstAddresses(router, order, reader, lost)).all().map(({ address }) => address)));
+        const who = reader === 'guest' ? null : await me(reader);
+        const theirs = [];
+        // No link and no notice sends somebody to a page that is closed to them.
+        for (const { address } of (await firstAddresses(router, order, reader, lost)).all()) if (who === null || (await router.leadsTo(address, who)) !== 'forbidden') theirs.push(address);
+        writeFileSync(addresses, JSON.stringify(theirs));
         for (const [at, [language, mine]] of [...Map.groupBy(corners, (corner) => corner.language)].entries()) {
             const names = again === null ? null : [...new Set(again.filter((view) => view.reader === reader && view.language === language).map(({ address }) => address))];
             if (names?.length === 0) continue;
