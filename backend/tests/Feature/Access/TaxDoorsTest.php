@@ -238,6 +238,32 @@ final class TaxDoorsTest extends TestCase
         }
     }
 
+    /**
+     * Every address that can be read and every tool of the assistant, asked by somebody who holds all
+     * there is but the two permissions to see tax. A page added tomorrow that shows it anyway is found
+     * here, by its address.
+     */
+    #[Test]
+    public function nothing_that_can_be_read_shows_tax_to_whoever_lacks_both_permissions_to_see_it(): void
+    {
+        $reader = $this->without(P::TAX_VIEW_EXPOSURE, P::TAX_VIEW_REGISTRATIONS);
+        $found = [];
+        $read = 0;
+
+        foreach ($this->everythingToRead() as $address) {
+            $answer = $this->callAs($reader, 'GET', $address);
+            $read += $answer->getStatusCode() === 200 ? 1 : 0;
+            $found[$address] = self::taxIn(json_decode((string) $answer->getContent(), true));
+        }
+
+        foreach (app(ToolRegistry::class)->keys() as $tool) {
+            $found[$tool] = self::taxIn($this->broughtBack($tool, ['from' => '2026-11-01', 'to' => '2026-11-30'], $reader));
+        }
+
+        self::assertGreaterThan(250, $read, 'most of what is asked for is not answered, so nothing is held here');
+        self::assertSame([], array_filter($found));
+    }
+
     #[Test]
     public function a_file_with_tax_in_it_takes_what_its_page_takes_and_the_permission_to_take_tax_along(): void
     {
@@ -418,6 +444,58 @@ final class TaxDoorsTest extends TestCase
     }
 
     /**
+     * Every address that is read, for this company, its close, its return and its working. Those that
+     * name another kind of record are left out: there is none here.
+     *
+     * @return list<string>
+     */
+    private function everythingToRead(): array
+    {
+        $known = [
+            '{entity}' => $this->entity->id, '{company}' => $this->company->id, '{period}' => $this->period, '{filing}' => $this->filing,
+            '{working}' => $this->working, '{obligation}' => $this->duty->id,
+        ];
+        $november = ['range' => 'custom', 'start' => '2026-11-01', 'end' => '2026-11-30'];
+        $all = [
+            'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'from' => '2026-11-01', 'to' => '2026-11-30', 'until' => '2026-12-31',
+            'kind' => 'vat_return', 'legal_entity_id' => $this->entity->id, 'entity' => $this->entity->id, ...$november,
+        ];
+        $addresses = [];
+
+        foreach (Route::getRoutes() as $route) {
+            $address = '/'.strtr($route->uri(), array_map(strval(...), $known));
+
+            if (in_array('GET', $route->methods(), true) && str_starts_with($address, '/api/v1/') && ! str_contains($address, '{')) {
+                $addresses[] = $address.'?'.http_build_query($all);
+            }
+        }
+
+        foreach (ReportCatalogue::ids() as $report) {
+            // The books say what each account stands at, those of tax among them. Without one they would not add up.
+            if (! in_array($report, ['trial_balance', 'general_ledger', 'balance_sheet'], true)) {
+                $addresses[] = '/api/v1/reports/'.$report.'?'.http_build_query($november);
+            }
+        }
+
+        return $addresses;
+    }
+
+    /** @return list<string> the amounts of tax and the tax numbers in an answer, an amount only where it is the whole of what is said */
+    private static function taxIn(mixed $said): array
+    {
+        if (is_array($said)) {
+            return array_values(array_unique(array_merge([], ...array_map(self::taxIn(...), array_values($said)))));
+        }
+
+        $said = is_scalar($said) ? (string) $said : '';
+
+        return array_values(array_filter(
+            [self::IN_THE_BOOKS, self::BY_THE_RULES, self::HELD_BACK, self::TAX_NUMBER, self::REGISTRATION],
+            static fn (string $mark): bool => $said === $mark || (in_array($mark, [self::TAX_NUMBER, self::REGISTRATION], true) && str_contains($said, $mark)),
+        ));
+    }
+
+    /**
      * @param  list<string>  $marks
      * @return list<string> those of them that this reader is shown there
      */
@@ -435,18 +513,27 @@ final class TaxDoorsTest extends TestCase
      */
     private function lookedUp(string $tool, array $asked, User $reader, array $marks): array
     {
+        $said = (string) json_encode($this->broughtBack($tool, $asked, $reader), JSON_UNESCAPED_UNICODE);
+
+        return array_values(array_filter($marks, static fn (string $mark): bool => str_contains($said, $mark)));
+    }
+
+    /**
+     * @param  array<string, mixed>  $asked
+     * @return array<string, mixed> what a tool of the assistant answers this reader, or nothing where it refuses
+     */
+    private function broughtBack(string $tool, array $asked, User $reader): array
+    {
         $this->app->forgetScopedInstances();
         $this->actingAs($reader);
         $companies = app(CompanyContext::class)->resolve($reader, [(int) $this->company->id]);
         app(LegalEntityContext::class)->resolve($reader);
 
         try {
-            $said = (string) json_encode(app(ToolRegistry::class)->invoke($tool, $asked, new ToolContext($reader, $companies, 'en'))->payload(), JSON_UNESCAPED_UNICODE);
+            return app(ToolRegistry::class)->invoke($tool, $asked, new ToolContext($reader, $companies, 'en'))->payload();
         } catch (ToolRefused) {
             return [];
         }
-
-        return array_values(array_filter($marks, static fn (string $mark): bool => str_contains($said, $mark)));
     }
 
     /** Somebody at this company who holds every permission there is but these. */
