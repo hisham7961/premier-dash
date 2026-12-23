@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Odoo;
 
+use App\Domain\Odoo\PrivateNetwork\PrivateDestinations;
 use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Models\Company;
 use App\Models\OdooAuthorizedHost;
@@ -362,12 +363,16 @@ final class OdooSetupGuide
     /** A key is there, and whose it is has to be said as well. That is part of the choice of a protocol. */
     private const NO_LOGIN = 'this_odoo_signs_in_with_a_login';
 
+    /** Asked for and not open yet, so that authorising the host would be the wrong thing to do. */
+    private const WAITS_INSIDE = 'this_address_inside_the_network_is_not_open_yet';
+
     /** One step is two acts, and its reason says which of them is left. */
     private static function actionFor(string $key, string $reason): ?string
     {
         return match ($reason) {
             self::SWITCHED_OFF => 'api.v1.admin.odoo.update',
             self::NO_LOGIN => 'api.v1.admin.odoo.protocol',
+            self::WAITS_INSIDE => 'api.v1.admin.odoo.private.show',
             default => self::ACTIONS[$key] ?? null,
         };
     }
@@ -389,6 +394,10 @@ final class OdooSetupGuide
         $allowedBy = AuthorizedHosts::saidBy($host);
         $portIsOpen = $allowedBy !== null && AuthorizedHosts::allowsPort($host, HostApprovals::portOf((string) $connection->base_url));
         $approved = HostApprovals::isApproved($connection);
+        // The other yes to the same question, for an address inside the company's own network.
+        $inside = PrivateDestinations::isOpenFor($connection);
+        $asked = $inside ? null : PrivateDestinations::latestOf($connection);
+        $askedInside = $asked !== null && $asked->revoked_at === null && $asked->host === $host;
 
         $hasKey = $connection->api_key_encrypted !== null && $connection->api_key_encrypted !== '';
         $keyExpired = KeyLife::isOver($connection);
@@ -422,9 +431,11 @@ final class OdooSetupGuide
 
         return [
             self::HOST_AUTHORIZED => [
-                $portIsOpen,
+                $portIsOpen || $inside,
                 match (true) {
                     $host === '' => 'the_base_url_names_no_host',
+                    $inside => 'somebody_opened_this_address_inside_the_network',
+                    ! $portIsOpen && $askedInside => self::WAITS_INSIDE,
                     $allowedBy !== null && ! $portIsOpen => 'the_port_is_not_allowed_on_this_host',
                     $allowedBy === OdooAuthorizedHost::BY_A_PERSON => 'somebody_authorised_this_host_here',
                     $allowedBy === OdooAuthorizedHost::BY_THE_SERVER => 'the_server_itself_allows_this_host',

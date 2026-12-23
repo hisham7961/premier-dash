@@ -28,6 +28,7 @@ final class PublicAddress
         '10.0.0.0/8' => 'private',
         '100.64.0.0/10' => 'shared by a carrier',
         '127.0.0.0/8' => 'loopback',
+        '168.63.129.16/32' => 'a cloud answering its own servers',
         '169.254.0.0/16' => 'link-local',
         '172.16.0.0/12' => 'private',
         '192.0.0.0/24' => 'protocol assignments',

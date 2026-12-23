@@ -92,6 +92,7 @@ final class ConnectionRetention
      */
     public const CONNECTION_RECORD_TABLES = [
         'odoo_host_approvals',
+        'odoo_private_destinations',
     ];
 
     /**

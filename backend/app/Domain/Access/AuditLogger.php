@@ -60,6 +60,12 @@ class AuditLogger
         // password is replaced, and it is indistinguishable, from the outside, from taking
         // over the account. It belongs in the security channel for that reason alone.
         'admin.user_password_set',
+        // A way into the network behind this server, step by step.
+        'admin.odoo_private_requested',
+        'admin.odoo_private_approved',
+        'admin.odoo_private_tested',
+        'admin.odoo_private_activated',
+        'admin.odoo_private_closed',
         // Letting somebody back in who lost their second factor, step by step, and every attempt at it
         // that was turned away. A way into an account besides signing in to it is watched the closest.
         'admin.account_recovery_opened',

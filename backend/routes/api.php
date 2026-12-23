@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Admin\DataQualityController;
 use App\Http\Controllers\Api\V1\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\Admin\FilesSetAsideController;
 use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
+use App\Http\Controllers\Api\V1\Admin\OdooPrivateDestinationController;
 use App\Http\Controllers\Api\V1\Admin\ReconciliationController;
 use App\Http\Controllers\Api\V1\Admin\RevenueCategoryController;
 use App\Http\Controllers\Api\V1\Admin\RoleAdminController;
@@ -4616,6 +4617,24 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         });
 
                         Route::get('data', [OdooConnectionController::class, 'dataInventory'])->name('data');
+
+                        /*
+                        | An Odoo inside the company's own network, for this account alone. The server's own
+                        | file has to allow it first. The acts that open the way further take a password and a
+                        | code of a moment ago; closing it takes neither, so that nothing delays it.
+                        */
+                        Route::prefix('private-destination')->name('private.')->group(function (): void {
+                            Route::get('/', [OdooPrivateDestinationController::class, 'show'])->name('show');
+                            Route::delete('/', [OdooPrivateDestinationController::class, 'destroy'])->name('close');
+                            Route::post('/', [OdooPrivateDestinationController::class, 'store'])->middleware('reauth.strong')->name('ask');
+
+                            Route::middleware(['permission:admin.approve_private_odoo', 'reauth.strong'])->group(function (): void {
+                                Route::post('approval', [OdooPrivateDestinationController::class, 'approve'])->name('approve');
+                                Route::post('activation', [OdooPrivateDestinationController::class, 'activate'])->name('open');
+                            });
+                            Route::post('test', [OdooPrivateDestinationController::class, 'test'])
+                                ->middleware(['permission:admin.approve_private_odoo', 'throttle:sync'])->name('test');
+                        });
                     });
 
                 Route::prefix('sync')->name('sync.')->group(function (): void {

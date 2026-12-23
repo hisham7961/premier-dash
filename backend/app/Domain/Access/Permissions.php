@@ -288,6 +288,14 @@ final class Permissions
     public const ADMIN_RECOVER_ACCOUNTS = 'admin.recover_accounts';
 
     /**
+     * Opening the way to one Odoo inside a private network, for one account.
+     *
+     * Apart from `admin.manage_odoo`, which it needs, and in no role as shipped: whoever asks for such an
+     * address is not by that the one who opens it. Closing it takes no more than managing Odoo.
+     */
+    public const ADMIN_APPROVE_PRIVATE_ODOO = 'admin.approve_private_odoo';
+
+    /**
      * Deciding what becomes of a file the malware scan found something in.
      *
      * In no role as shipped. It opens no such file, and it says nothing about any other: whoever holds
@@ -632,6 +640,7 @@ final class Permissions
             self::LEGAL_VIEW_FINANCIAL_EXPOSURE => self::LEGAL_VIEW,
             self::LEGAL_VIEW_ADVERSE_EVENTS => self::LEGAL_VIEW,
             self::LEGAL_VIEW_PRIVILEGED => self::LEGAL_VIEW,
+            self::ADMIN_APPROVE_PRIVATE_ODOO => self::ADMIN_MANAGE_ODOO,
         ];
     }
 
@@ -779,6 +788,7 @@ final class Permissions
             self::TAX_APPROVE_RETURNS,
             self::TAX_APPROVE_SETTINGS,
             self::ADMIN_RECOVER_ACCOUNTS,
+            self::ADMIN_APPROVE_PRIVATE_ODOO,
         ];
     }
 
@@ -799,6 +809,7 @@ final class Permissions
             self::ADMIN_MANAGE_ROLES,
             self::ADMIN_MANAGE_COMPANIES,
             self::ADMIN_MANAGE_ODOO,
+            self::ADMIN_APPROVE_PRIVATE_ODOO,
             self::ADMIN_RUN_SYNC,
             self::ADMIN_VIEW_AUDIT_LOG,
             self::ADMIN_MANAGE_SETTINGS,
@@ -878,6 +889,7 @@ final class Permissions
             self::ADMIN_VIEW_ERRORS => ['admin', 'View errors', 'عرض الأعطال', true, 'The platform\'s own faults, grouped, with the screen each one happened on.', 'أعطال المنصة نفسها، مجمَّعة، مع الشاشة التي وقع فيها كل عطل.'],
             self::ADMIN_TRIAGE_ERRORS => ['admin', 'Triage errors', 'فرز الأعطال', true, 'Acknowledge, resolve or set aside a fault.', 'الإقرار بعطل أو حلّه أو تنحيته.'],
             self::ADMIN_MANAGE_INTEGRATIONS => ['admin', 'Manage outside services', 'إدارة الخدمات الخارجية', true, 'Connect monitoring and sign-in providers, and decide what may be sent to them.', 'ربط خدمات المراقبة وتسجيل الدخول، وتحديد ما يجوز إرساله إليها.'],
+            self::ADMIN_APPROVE_PRIVATE_ODOO => ['admin', 'Open a private Odoo address', 'فتح عنوان أودو في شبكة خاصة', true, 'Approve and open one address inside a private network for one Odoo account. The server has to allow it first.', 'اعتماد عنوان واحد داخل شبكة خاصة وفتحه لحساب أودو واحد. ويجب أن يسمح الخادم بذلك أولاً.'],
             self::ADMIN_RECOVER_ACCOUNTS => ['admin', 'Recover accounts', 'استعادة الحسابات', true, 'Let a colleague back in who lost their phone and their recovery codes, after checking who they are, and agree to a recovery somebody else opened.', 'إعادة زميل فقد هاتفه ورموز الاسترداد إلى حسابه بعد التحقق من هويته، والموافقة على استعادة فتحها غيره.'],
             self::ADMIN_DECIDE_FILES => ['admin', 'Decide about files set aside', 'البتّ في الملفات المعزولة', true, 'See the files a malware scan found something in and keep each one shut or destroy it. It opens none of them.', 'الاطلاع على الملفات التي عثر فيها فحص البرمجيات الخبيثة على شيء، وإبقاء كل منها معزولاً أو إتلافه. ولا تفتح هذه الصلاحية أياً منها.'],
 

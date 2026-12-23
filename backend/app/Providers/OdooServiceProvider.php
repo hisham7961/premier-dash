@@ -8,6 +8,7 @@ use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\DatabaseConversion;
@@ -18,10 +19,14 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooClient;
+use App\Domain\Odoo\PrivateNetwork\NeverReached;
+use App\Domain\Odoo\PrivateNetwork\PrivateDestinations;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\SubscriptionConnectors;
 use App\Domain\Odoo\Support\FixtureStore;
 use App\Domain\Odoo\Support\HostGuard;
+use App\Domain\Support\HostNames;
+use App\Domain\Support\ReservedHosts;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
@@ -75,6 +80,20 @@ class OdooServiceProvider extends ServiceProvider
         $this->app->scoped(SubscriptionConnectors::class, fn () => new SubscriptionConnectors);
 
         $this->app->bind(HostGuard::class, fn () => HostGuard::fromConfig());
+
+        // What this platform stands on, by name. An approval of an address inside opens none of them.
+        $this->app->singleton(NeverReached::class, fn ($app) => new NeverReached(
+            $app->make(HostNames::class),
+            static fn (): array => self::hostsOfOwnServices(),
+            NeverReached::interfacesOfThisMachine(...),
+        ));
+
+        $this->app->singleton(ReservedHosts::class, static function ($app): ReservedHosts {
+            $reserved = new ReservedHosts;
+            $reserved->keep(static fn (string $host): bool => $app->make(PrivateDestinations::class)->holds($host));
+
+            return $reserved;
+        });
 
         /*
          * The ambient account, for the bindings below.
@@ -166,5 +185,28 @@ class OdooServiceProvider extends ServiceProvider
 
         // For the same reason a record of what an account offers is told here what it has to offer.
         OdooCapability::cannotDoWithout(ModelRegistry::missingFrom(...));
+    }
+
+    /**
+     * The database, Redis, the mail server, the AI gateway, the malware scanner and the store of files.
+     *
+     * @return list<string>
+     */
+    private static function hostsOfOwnServices(): array
+    {
+        $named = [];
+
+        foreach ([...(array) config('database.connections'), ...(array) config('database.redis'), ...(array) config('mail.mailers'), ...(array) config('filesystems.disks')] as $one) {
+            foreach (['host', 'url', 'endpoint'] as $key) {
+                $named = [...$named, ...(is_array($one) ? (array) ($one[$key] ?? []) : [])];
+            }
+        }
+
+        $named = [...$named, AiGateway::baseUrl(), (string) config('premier.ai.attachments.clamav.address')];
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn (mixed $address): string => trim((string) (parse_url(str_contains((string) $address, '://') ? (string) $address : 'tcp://'.$address, PHP_URL_HOST) ?: ''), '[]'),
+            $named,
+        ))));
     }
 }

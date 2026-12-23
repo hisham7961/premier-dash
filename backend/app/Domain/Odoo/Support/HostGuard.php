@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Odoo\Support;
 
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
+use App\Domain\Odoo\PrivateNetwork\PrivateDestinations;
 use App\Domain\Support\PublicAddress;
+use App\Models\OdooConnection;
 
 /**
  * SSRF guard for outbound Odoo calls.
@@ -83,6 +85,37 @@ final class HostGuard
         );
     }
 
+    /** The account whose own way inside counts beside the public rules, or nobody. */
+    private ?OdooConnection $account = null;
+
+    private bool $onTrial = false;
+
+    private string|bool $checkedAgainst = true;
+
+    /**
+     * This guard, for the requests of one account.
+     *
+     * The only one that ever lets an address inside through: the one somebody opened for this account, in
+     * the four acts of {@see PrivateDestinations}. `OdooClient` asks for it and nobody else does, so a
+     * guard that anything else holds refuses that address like every other.
+     *
+     * @param  bool  $onTrial  for the test, which asks before anything is open and asks for nothing else
+     */
+    public function forAccount(OdooConnection $account, bool $onTrial = false): self
+    {
+        $guard = clone $this;
+        $guard->account = $account;
+        $guard->onTrial = $onTrial;
+
+        return $guard;
+    }
+
+    /** What the certificate of the address judged last is checked against. Never nothing. */
+    public function checkedAgainst(): string|bool
+    {
+        return $this->checkedAgainst;
+    }
+
     /**
      * Judge a URL, and hand back the addresses the judgement was made against.
      *
@@ -102,6 +135,39 @@ final class HostGuard
      * @throws UnsafeOdooHostException
      */
     public function assertSafe(string $url): array
+    {
+        $this->checkedAgainst = true;
+
+        try {
+            // The test is about the way inside, so what the public rules would say is not its answer.
+            if (! $this->onTrial) {
+                return $this->assertPublic($url);
+            }
+        } catch (UnsafeOdooHostException $e) {
+            if ($this->account === null) {
+                throw $e;
+            }
+        }
+
+        $inside = $this->account === null ? null : app(PrivateDestinations::class)->judge($this->account, $url, $this->onTrial);
+
+        if ($inside === null) {
+            throw $e ?? new UnsafeOdooHostException('No way inside was asked for.', ['category' => 'private_destination_not_approved']);
+        }
+
+        $this->checkedAgainst = $inside['checked_against'];
+
+        return $inside['addresses'];
+    }
+
+    /**
+     * The public rules alone.
+     *
+     * @return list<string>
+     *
+     * @throws UnsafeOdooHostException
+     */
+    private function assertPublic(string $url): array
     {
         $parts = parse_url($url);
 
