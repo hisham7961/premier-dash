@@ -139,7 +139,7 @@ class _Position extends StatelessWidget {
       children: [
         LeadFigure(
           label: strings('legal.tax.netLabel'),
-          metric: Metric.from(figures[saysTax ? 'tax_net' : 'tax_collected']),
+          metric: Metric.from(figures['tax_net']),
           answer: [
             if (!saysTax) ...[
               ProseText(strings('legal.tax.own.body')),

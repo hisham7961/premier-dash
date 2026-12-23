@@ -14,6 +14,7 @@ final readonly class SourceReading
     /**
      * @param  string  $state  one of the states of `LegalSourceText`, never `not_kept`
      * @param  list<string>  $flags  what the text tried to say to an assistant
+     * @param  list<int>  $pictures  pages that are pictures, so that what stands on them is not among the words
      */
     private function __construct(
         public string $state,
@@ -21,16 +22,20 @@ final readonly class SourceReading
         public array $flags = [],
         public bool $truncated = false,
         public ?int $pages = null,
+        public array $pictures = [],
     ) {}
 
-    /** @param  list<string>  $flags */
-    public static function read(string $words, array $flags = [], bool $truncated = false, ?int $pages = null): self
+    /**
+     * @param  list<string>  $flags
+     * @param  list<int>  $pictures
+     */
+    public static function read(string $words, array $flags = [], bool $truncated = false, ?int $pages = null, array $pictures = []): self
     {
         $words = trim($words);
 
         return $words === ''
             ? new self(LegalSourceText::EMPTY, null, $flags, $truncated, $pages)
-            : new self(LegalSourceText::READ, $words, $flags, $truncated, $pages);
+            : new self(LegalSourceText::READ, $words, $flags, $truncated, $pages, $pictures);
     }
 
     public static function unread(string $state, ?int $pages = null): self

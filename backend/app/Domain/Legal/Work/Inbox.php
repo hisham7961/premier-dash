@@ -24,6 +24,7 @@ use App\Models\LegalAdviceRequest;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
+use App\Models\ProductComplianceProfile;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -132,7 +133,7 @@ final class Inbox
      * the place asked about, so that they stand still while the list is narrowed further.
      *
      * @param  array{assigned_to?: ?int, unassigned?: bool, work?: ?string, state?: ?string, due?: ?string, entity?: ?int, company?: ?int, jurisdiction?: ?int}  $only
-     * @return array{items: list<array<string, mixed>>, total: int, counts: array<string, int>, people: list<int>, works: list<string>}
+     * @return array{items: list<array<string, mixed>>, total: int, is_cut: bool, counts: array<string, int>, people: list<int>, works: list<string>}
      */
     public function everybodys(User $reader, array $only = [], int $page = 1, int $perPage = self::PAGE): array
     {
@@ -149,14 +150,11 @@ final class Inbox
         }
 
         $settled = in_array($only['state'] ?? null, Task::SETTLED, true);
-        // The latest of what is over. All of it since the first day is on the pages of what it was about.
-        $rows = $settled
-            ? $this->belongingTo($this->open($this->tasks($reader, Task::query()->where('state', $only['state'])
-                ->when($only['assigned_to'] ?? null, static fn (Builder $query, int $who): Builder => $query->where('assigned_to', $who))
-                ->when($only['work'] ?? null, static fn (Builder $query, string $kind): Builder => $query->where('kind', $kind))
-                ->when($only['entity'] ?? null, static fn (Builder $query, int $id): Builder => $query->where('legal_entity_id', $id))
-                ->orderByDesc('updated_at')->limit(self::LIMIT))), $only)
-            : $toDo;
+        // The latest of what is over. What is older is found by narrowing the list.
+        $over = $settled
+            ? $this->tasks($reader, $this->over($only)->orderByDesc('updated_at')->orderByDesc('id')->limit(self::LIMIT))
+            : [];
+        $rows = $settled ? $this->belongingTo($this->open($over), $only) : $toDo;
 
         $items = array_values(array_filter($rows, static fn (array $item): bool => (($only['assigned_to'] ?? null) === null || ($item['holder']['id'] ?? null) === $only['assigned_to'])
             && (! ($only['unassigned'] ?? false) || $item['holder'] === null)
@@ -171,10 +169,40 @@ final class Inbox
         return [
             'items' => $this->worded(array_slice($items, (max(1, $page) - 1) * $perPage, $perPage)),
             'total' => count($items),
+            'is_cut' => count($over) === self::LIMIT,
             'counts' => $counts,
             'people' => array_values(array_unique(array_filter(array_map(static fn (array $item): ?int => $item['holder']['id'] ?? null, $toDo)))),
             'works' => array_values(array_intersect(Task::KINDS, array_column($toDo, 'work'))),
         ];
+    }
+
+    /**
+     * What is over, narrowed before it is cut to the latest, so that asking for one company's or one
+     * person's finds theirs however much of everybody else's is newer.
+     *
+     * @param  array<string, mixed>  $only
+     * @return Builder<Task>
+     */
+    private function over(array $only): Builder
+    {
+        $within = ($only['jurisdiction'] ?? null) === null ? null : Jurisdiction::idsWithin((int) $only['jurisdiction']);
+        $company = $only['company'] ?? null;
+
+        return Task::query()->where('state', $only['state'])
+            ->when($only['assigned_to'] ?? null, static fn (Builder $query, int $who): Builder => $query->where('assigned_to', $who))
+            ->when($only['unassigned'] ?? false, static fn (Builder $query): Builder => $query->whereNull('assigned_to'))
+            ->when($only['work'] ?? null, static fn (Builder $query, string $kind): Builder => $query->where('kind', $kind))
+            ->when($only['entity'] ?? null, static fn (Builder $query, int $id): Builder => $query->where('legal_entity_id', $id))
+            ->when($company !== null, fn (Builder $query): Builder => $query->where(fn (Builder $either): Builder => $either
+                ->where('company_id', $company)
+                ->orWhere(fn (Builder $entitys): Builder => $entitys->whereNull('company_id')->whereIn('legal_entity_id', $this->holding((int) $company)))))
+            // The place it names, else where its entity is registered.
+            ->when($within !== null, fn (Builder $query): Builder => $query->where(fn (Builder $either): Builder => $either
+                ->whereIn('jurisdiction_id', $within)
+                ->orWhere(fn (Builder $entitys): Builder => $entitys->whereNull('jurisdiction_id')->whereIn('legal_entity_id', array_keys(array_filter(
+                    $this->entities,
+                    static fn (?LegalEntity $entity): bool => $entity?->jurisdiction_id !== null && in_array((int) $entity->jurisdiction_id, $within, true),
+                ))))));
     }
 
     /** The entities in view, each with the place whose clock says what is late. */
@@ -274,9 +302,10 @@ final class Inbox
                 'id' => (int) $task->id,
                 'title' => $withheld ? null : $task->called(),
                 'is_title_withheld' => $withheld,
-                // What was typed says what to do. The duty it is for says whose return and which one, and
-                // a closing which period of whose books.
-                'about' => $duty?->called() ?? self::closingBehind($task),
+                // What was typed says what to do. The duty it is for says whose return and which one, a product's
+                // file which product and where, and a closing which period of whose books.
+                'about' => ($duty ?? ($task->subject instanceof ProductComplianceProfile ? $task->subject : null))?->called()
+                    ?? self::closingBehind($task),
                 'period_key' => $duty?->period_key,
                 // Some work ends with what it is about, or with what proves it, and is finished there.
                 'closes_here' => ! in_array($task->kind, [...Task::CLOSES_WITH_ITS_SUBJECT, ...Task::CLOSES_ON_EVIDENCE], true),

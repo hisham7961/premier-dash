@@ -6,7 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, proof, recordOf } from '../../testing/company.mjs';
+import { act, proof, recordOf, registration } from '../../testing/company.mjs';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
 const LIFE = '/legal/entities/1/lifecycle';
@@ -127,6 +127,36 @@ test('a step ends with what shows it, and finishing one twice is a correction th
     });
 });
 
+test('a correction opens with what was said before, so that nothing is lost that nobody took back', async () => {
+    const outcome = (one) => `POST /legal/entities/1/lifecycle/stages/${one.id}/outcome`;
+    const of = (one, more = {}) => recordOf({ company: planned, '/lifecycle': lifecycle({ kind: 'planned', cases: [work('incorporation', [one])] }), [outcome(one)]: { data: {} }, ...more });
+    const cited = { outcome: 'done', settled_on: '2026-12-02', evidence: { id: 12, title: 'Reservation letter', title_ar: 'خطاب الحجز', title_masked: false } };
+
+    const decided = stage('Commercial register', 'done', 'registered_decision', { ...cited, decision: { id: 71, kind: 'incorporation', masked: true, title: null, title_ar: null, decided_on: '2026-11-28' } });
+    await visit(LIFE, of(decided), {}, async (page) => {
+        await page.click('Correct this step');
+        assert.match(page.all('div').find(({ props }) => props.role === 'dialog').text(), /Title withheld[\s\S]*Reservation letter/);
+        await page.fill('On', '2026-12-01');
+        await press(page, 'Save');
+        assert.deepEqual(written(page), [], 'a correction says why');
+        await page.fill('Why', 'The letter carries another day');
+        await press(page, 'Save');
+        assert.deepEqual(written(page), [[outcome(decided), {
+            outcome: 'done', settled_on: '2026-12-01', legal_governance_act_id: 71, evidence_document_id: 12, note: 'The letter carries another day', correction: true,
+        }]], 'the decision and the paper stay, though this reader may not see what was decided');
+    });
+
+    const registered = stage('Registered for taxes', 'waiting', 'registration');
+    const rows = [registration({ id: 41 }), registration({ id: 42, number: 'EXAMPLE-VAT-0', status: 'deregistered' }), registration({ id: 43, kind_name: named('chamber', 'Chamber of commerce'), is_tax: false })];
+    await visit(LIFE, of(registered, { '/registrations': { data: rows } }), {}, async (page) => {
+        await page.click('Finish this step');
+        await page.fill('How it ended', 'done');
+        const offered = page.all('option').map((option) => option.text()).filter((label) => /EXAMPLE-VAT|Chamber/.test(label));
+        assert.equal(offered.length, 1, 'one that has ended, or is for no tax, shows no registration for a tax');
+        assert.match(offered[0], /EXAMPLE-VAT-1/);
+    });
+});
+
 test('a step nothing on record can show says what to enter first, and does not offer to be finished', async () => {
     const asks = async (needs, more = {}) => {
         const one = stage('Commercial register', 'waiting', needs);
@@ -177,7 +207,11 @@ test('closing a company names what still stands in the way, and only while it is
 
     const over = await read({ status: 'dissolved', cases: [work('dissolution', [stage('Debts settled', 'done', 'paper', { settled_on: '2026-12-01' })], { state: 'finished', state_name: named('finished', 'Finished', 'انتهى'), closed_on: '2026-12-02' })] });
     inOrder(over, '1 of 1 steps finished', 'Finished Dec 02, 2026', 'Debts settled');
-    assert.doesNotMatch(over, /Finish this step|Correct this step|Closing a company takes work/, 'what is over is read and not worked on');
+    assert.doesNotMatch(over, /Finish this step|Closing a company takes work/, 'what is over is read and not worked on');
+    assert.match(over, /Correct this step/, 'what was said wrong of it can still be put right');
+
+    const left = await read({ cases: [work('dissolution', [stage('Debts settled', 'done', 'paper', { settled_on: '2026-12-01' })], { state: 'given_up', state_name: named('given_up', 'Given up', 'تُرك'), closed_on: '2026-12-02' })] });
+    assert.doesNotMatch(left, /Finish this step|Correct this step/, 'work given up stays as it was left');
 });
 
 /* ── What passed between companies, and everything that happened ─────────────────────── */

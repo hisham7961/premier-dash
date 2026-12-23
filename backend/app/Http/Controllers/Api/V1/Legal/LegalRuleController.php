@@ -9,6 +9,7 @@ use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Monitoring\RuleProvenance;
@@ -555,9 +556,10 @@ class LegalRuleController extends Controller
                 // `derived_key` and a `registration_threshold` outcome names with `measures`.
                 'derived_figures' => DerivedFigure::catalogue(),
                 'derived_windows' => DerivedFigure::WINDOWS,
-                // Over a window as well: whom the entity dealt with. Those of one country or of one
-                // state name it in `country` or in `state`.
+                // Over a window as well: whom the entity dealt with and in what. Those of one country or of
+                // one state name it in `country` or in `state`, and some can be kept to a part with `of`.
                 'dealing_figures' => DealingFigure::catalogue(),
+                'parts_of_trade' => PartOfTrade::ALL,
                 // Asked for the same way and over no window: who owns an entity is so on a day.
                 'ownership_figures' => OwnershipFigure::catalogue(),
                 'kinds' => RuleOutcome::KINDS,

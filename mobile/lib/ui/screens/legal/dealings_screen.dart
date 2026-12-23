@@ -1,5 +1,5 @@
-/// Which countries this entity sold to, was paid from and paid into, and what it did with the
-/// owner's other legal entities.
+/// Which countries this entity sold to, was paid from and paid into, what it did with the owner's
+/// other legal entities, and beneath that what it sold and bought over the same days.
 ///
 /// It leads with sales abroad. A customer with no country in Odoo may be anywhere, so where there
 /// is one the figure is a span; and a payment nobody entered in Odoo is not in Odoo, so what was
@@ -29,6 +29,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'what_is_traded.dart';
 
 class DealingsScreen extends StatelessWidget {
   const DealingsScreen({super.key, required this.auth, required this.filters});
@@ -45,15 +46,21 @@ class DealingsScreen extends StatelessWidget {
     entity: true,
     period: true,
     regions: (context, subject) => [
-      _Dealings(auth: auth, entity: subject.entityId, period: subject.period),
+      _Dealings(auth: auth, filters: filters, entity: subject.entityId, period: subject.period),
     ],
   );
 }
 
 class _Dealings extends StatefulWidget {
-  const _Dealings({required this.auth, required this.entity, required this.period});
+  const _Dealings({
+    required this.auth,
+    required this.filters,
+    required this.entity,
+    required this.period,
+  });
 
   final AuthController auth;
+  final FiltersController filters;
   final int entity;
   final FilingPeriod period;
 
@@ -68,12 +75,25 @@ class _DealingsState extends State<_Dealings> {
   Json get _about => {...widget.period.span, 'company': ?_company};
 
   @override
-  Widget build(BuildContext context) => AsyncSection<Json>(
-    key: ValueKey(_company),
-    load: () => CrossBorderRepository(widget.auth.api, widget.entity).dealings(_about),
-    panel: true,
-    rows: 6,
-    builder: _shown,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      AsyncSection<Json>(
+        key: ValueKey(_company),
+        load: () => CrossBorderRepository(widget.auth.api, widget.entity).dealings(_about),
+        panel: true,
+        rows: 6,
+        builder: _shown,
+      ),
+      WhatIsTraded(
+        key: ValueKey(('traded', _company)),
+        auth: widget.auth,
+        filters: widget.filters,
+        entity: widget.entity,
+        about: _about,
+      ),
+    ],
   );
 
   Widget _shown(BuildContext context, Json answer) {

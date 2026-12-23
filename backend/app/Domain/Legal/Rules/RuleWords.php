@@ -33,7 +33,7 @@ final class RuleWords
     private const VALUES_SHOWN = 12;
 
     /** Fields that are the other half of the one before them, and are shown with it. */
-    private const SHOWN_WITH_ANOTHER = ['unit', 'evidence_ar', 'restriction_ar', 'called_ar', 'licence_first_ar', 'authority_ar'];
+    private const SHOWN_WITH_ANOTHER = ['unit', 'evidence_ar', 'restriction_ar', 'called_ar', 'licence_first_ar', 'authority_ar', 'what_counts_ar'];
 
     /** The figures a rule's `unit` belongs to. */
     private const COUNTED_IN_THE_UNIT = ['amount', 'rate', 'cap', 'limit', 'share', 'least_capital'];
@@ -453,7 +453,7 @@ final class RuleWords
             return self::say('cross_border_answer.'.$value);
         }
 
-        if ($field === 'most_held_from_abroad') {
+        if (in_array($field, ['most_held_from_abroad', 'left_out_percent'], true)) {
             return self::figure($value, 'percent');
         }
 
@@ -481,6 +481,9 @@ final class RuleWords
             'relief_treatment' => self::say('relief.'.$value),
             'duty_event' => self::say('event.'.$value),
             'renewable' => self::say('renewable.'.$value),
+            'division' => self::say('division.'.$value),
+            'division_moment' => self::say('division_moment.'.$value),
+            'relief_method', 'credit_limit', 'income_counted', 'limited_for' => self::say($type.'.'.$value),
             'taxable_base' => ['en' => ucfirst(RateTerms::nameOf((string) $value)[0]), 'ar' => RateTerms::nameOf((string) $value)[1]],
             'rate_share', 'penalty_share' => ($name = ShareOf::nameOf($value, $type === 'rate_share' ? RuleOutcome::RATE : RuleOutcome::PENALTY)) === null
                 ? self::same($value)

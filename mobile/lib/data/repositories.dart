@@ -896,8 +896,8 @@ class TargetsRepository {
 
   /// The budgets this reader may see, with their periods and the years behind them.
   ///
-  /// Read-only on the handset, as it is on the web: a budget is typed once, deliberately, and
-  /// nothing about reading one against the ledger needs a form.
+  /// They are read here and set nowhere here, as on the web. The one for legal and compliance costs is
+  /// set on the page of those costs ([ComplianceRepository.setBudget]).
   Future<BudgetBook> budgets(Map<String, dynamic> query) async =>
       BudgetBook.from(await _api.get('/budgets', query: query));
 
@@ -1709,6 +1709,10 @@ class ComplianceRepository {
     ...view,
   });
 
+  /// Whatever is on the registers of one area, for a form that chooses an entry.
+  Future<Map<String, dynamic>> entriesOf(String? area) =>
+      listOver(_api, entityId, 'compliance-records', {'module': ?area, 'per_page': 200});
+
   /// What an area is, its registers as they are declared, and how much each company has on them, for
   /// a page of every company.
   Future<Map<String, dynamic>> held(String area, [Map<String, String> view = const {}]) =>
@@ -1915,6 +1919,37 @@ class ComplianceRepository {
       _api.patch('$_entity/legal-cost-entries/$id', body: cost);
 
   Future<Map<String, dynamic>> removeCost(int id) => _api.delete('$_entity/legal-cost-entries/$id');
+
+  /// What legal costs were meant to come to in a year, each set of books with what was spent of it.
+  Future<Map<String, dynamic>> costBudget([int? year]) =>
+      _api.get('$_entity/cost-budget', query: {'year': ?year});
+
+  /// A budget belongs to one set of books, so each of these names whose it is. [at] is its number, or
+  /// `plans/` and the number of a plan.
+  Future<Map<String, dynamic>> setBudget(int company, Map<String, dynamic> budget) => _api.post(
+    '/budgets',
+    body: {
+      ...budget,
+      'company_id': company,
+      'companies': [company],
+    },
+  );
+
+  Future<Map<String, dynamic>> changeBudget(String at, int company, Map<String, dynamic> budget) =>
+      _api.patch(
+        '/budgets/$at',
+        body: {
+          ...budget,
+          'companies': [company],
+        },
+      );
+
+  Future<Map<String, dynamic>> removeBudget(String at, int company) => _api.delete(
+    '/budgets/$at',
+    body: {
+      'companies': [company],
+    },
+  );
 
   // ─── What a form chooses from ───
 

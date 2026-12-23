@@ -124,6 +124,8 @@ final class FilingSubmissions
     public function recordSent(LegalFiling $filing, LegalFilingArtifact $document, string $connector, array $answered, User $by): LegalFilingSubmission
     {
         $now = CarbonImmutable::now();
+        // The document has left. Whatever is wrong with the answer, that much is written down.
+        $answered = self::keepable($answered);
         $reference = self::textOrNull($answered['reference']);
 
         return $this->handedIn($filing, $document, $by, $now, [
@@ -192,6 +194,7 @@ final class FilingSubmissions
             return [];
         }
 
+        $answer = self::keepable($answer);
         $heard = ['at' => CarbonImmutable::now()->toIso8601String(), ...$answer];
         $problems = in_array($answer['outcome'], LegalFilingSubmission::OUTCOMES, true) && self::isADay($answer['on'])
             ? $this->decided($submission, [
@@ -304,6 +307,8 @@ final class FilingSubmissions
                 $input['outcome'] === LegalFilingSubmission::REJECTED && $reason === null ? 'rejection_without_a_reason' : null,
                 // An answer of its system that nobody could take for a decision is a paper of its own.
                 $input['source'] === LegalFilingSubmission::EVIDENCE && $paper === null && $heard === null && $submission->heard === [] ? 'evidence_not_named' : null,
+                // And it is no paper for the opposite of what it says.
+                $input['source'] === LegalFilingSubmission::EVIDENCE && $paper === null && $heard === null && self::saysOtherwise($submission->lastHeard(), $input['outcome']) ? 'its_system_said_otherwise' : null,
                 $paper !== null && ! self::isOnFile($filing, (int) $paper) ? 'unknown:document' : null,
             ]));
 
@@ -408,16 +413,42 @@ final class FilingSubmissions
         return $before !== null && array_diff_key($before, ['at' => true]) == array_diff_key($now, ['at' => true]);
     }
 
+    /**
+     * Whether the last thing its system answered names the other decision. A word nobody here knows names none.
+     *
+     * @param  array<string, mixed>|null  $heard
+     */
+    private static function saysOtherwise(?array $heard, string $outcome): bool
+    {
+        $said = $heard['outcome'] ?? null;
+
+        return in_array($said, LegalFilingSubmission::OUTCOMES, true) && $said !== $outcome;
+    }
+
+    /**
+     * What another system said, as far as the database takes it: a letter that is not in UTF-8 is marked
+     * where it stood, and what is no letter at all is left out.
+     */
+    private static function keepable(mixed $said): mixed
+    {
+        return match (true) {
+            is_string($said) => str_replace("\0", '', mb_scrub($said, 'UTF-8')),
+            is_array($said) => array_combine(array_map(self::keepable(...), array_keys($said)), array_map(self::keepable(...), array_values($said))),
+            default => $said,
+        };
+    }
+
     private static function isADay(mixed $said): bool
     {
         return is_string($said) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $said, $part) === 1
             && checkdate((int) $part[2], (int) $part[3], (int) $part[1]);
     }
 
-    /** Whether a paper is on this entity's own file. */
+    /** Whether a paper is on this entity's own file, and one that whoever names it could open. */
     private static function isOnFile(LegalFiling $filing, int $documentId): bool
     {
         return LegalDocument::query()
+            ->openToWhoeverAsks()
             ->whereKey($documentId)
             ->where('legal_entity_id', '=', $filing->legal_entity_id)
             ->exists();

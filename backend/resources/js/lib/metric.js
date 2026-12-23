@@ -99,6 +99,16 @@ export function unavailableText(metric, t, locale) {
 }
 
 /**
+ * What stands in the place of a list or a chart that holds nothing.
+ *
+ * "Nothing is below its threshold" is a statement about the stock, and nobody can make it over stock
+ * that was never read. The figure the same rows are made of knows which of the two it is.
+ */
+export function emptyText(metric, otherwise, t, locale) {
+    return metric?.state === 'unavailable' ? unavailableText(metric, t, locale) : otherwise;
+}
+
+/**
  * The translated basis for an estimated metric — why the figure is approximate.
  *
  * Shaped exactly like `unavailableText` above, and for the same reason: the server sends either

@@ -1,21 +1,20 @@
 <script setup>
 /* Work that is done the same way every time: its steps, who is on which one now, and what is late. */
 import { computed, ref } from 'vue';
-import DateDue from '../DateDue.vue';
 import FoldedRow from '../FoldedRow.vue';
 import PageSection from '../../../PageSection.vue';
 import ResourceState from '../../../ResourceState.vue';
+import RunRows from '../RunRows.vue';
 import StateBlock from '../../../StateBlock.vue';
 import StatusChip from '../../../StatusChip.vue';
 import UiButton from '../../../UiButton.vue';
-import WorkflowRun from '../WorkflowRun.vue';
 import { isolateFigures } from '../../../figureText.js';
 import { compliance as api } from '../../../../api/endpoints.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
 import { useI18n } from '../../../../i18n/index.js';
-import { choicesFrom, isTool, runIsFor, said, toneOf, wordFor } from '../../../../lib/compliance.js';
+import { choicesFrom, isTool, said, wordFor } from '../../../../lib/compliance.js';
 import { startFields, workflowFields, workflowHeld, workflowPayload } from '../../../../lib/complianceForms.js';
-import { formatDate, formatNumber } from '../../../../lib/format.js';
+import { formatNumber } from '../../../../lib/format.js';
 
 const props = defineProps({
     entity: { type: Number, required: true },
@@ -54,7 +53,8 @@ async function write(workflow = null) {
 }
 const start = (workflow) => props.actions.ask({
     title: said(workflow, locale.value, 'title'),
-    fields: startFields(t),
+    note: t('legal.compliance.workflow.startNote'),
+    fields: startFields(t, workflow.module),
     saveLabel: t('legal.compliance.workflow.start'),
     save: async (values) => {
         const answer = await api.startRun(props.entity, workflow.id, values);
@@ -83,24 +83,13 @@ const start = (workflow) => props.actions.ask({
           </template>
 
           <p v-if="workflow.purpose" class="quiet"><bdi>{{ workflow.purpose }}</bdi></p>
-          <ul v-if="workflow.runs.length > 0" class="runs">
-            <li v-for="run in workflow.runs" :key="run.id">
-              <p v-if="run.about" class="about">{{ runIsFor(t, run.about, locale) }}</p>
-              <div class="run">
-                <span>{{ t('legal.compliance.workflow.startedOn', { date: formatDate(run.started_on, locale) }) }}</span>
-                <StatusChip :tone="toneOf(run.state)" :label="wordFor(words.run_states, run.state, locale)" />
-                <span class="quiet">{{ isolateFigures(t('legal.compliance.workflow.doneOf', { done: count(run.done), of: count(run.of) })) }}</span>
-                <span v-if="run.now" class="run__now"><bdi>{{ said(run.now, locale, 'title') }}</bdi> <DateDue :on="run.now.due_on" /> <strong v-if="run.now.overdue" class="bad">{{ t('legal.compliance.control.late') }}</strong></span>
-                <UiButton size="sm" variant="ghost" @click="shown = shown === run.id ? null : run.id">{{ t(shown === run.id ? 'legal.compliance.workflow.hideSteps' : 'legal.compliance.workflow.showSteps') }}</UiButton>
-              </div>
-              <WorkflowRun v-if="shown === run.id" :run="run.id" :entity="entity" :actions="actions" :version="version" />
-            </li>
-          </ul>
+          <RunRows v-if="workflow.runs.length > 0" v-model:shown="shown" :runs="workflow.runs" :entity="entity" :actions="actions" :version="version" />
 
           <ol v-else class="plan">
             <li v-for="step in workflow.steps" :key="step.position">
               <bdi>{{ said(step, locale, 'title') }}</bdi>
               <span class="quiet">{{ isolateFigures(tn('legal.compliance.workflow.afterDays', step.due_offset_days, { n: count(step.due_offset_days) })) }}</span>
+              <span v-if="step.owner" class="quiet"><bdi>{{ step.owner.name }}</bdi></span>
               <span v-if="step.needs_approval" class="quiet">{{ t('legal.compliance.workflow.needsApproval') }}</span>
             </li>
           </ol>
@@ -119,12 +108,6 @@ const start = (workflow) => props.actions.ask({
 .frame { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .quiet { font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
 .block { display: block; }
-.bad { font-weight: 600; color: var(--danger-text); }
-.runs { margin: 0; padding: 0; list-style: none; }
-.runs > li { padding-block: 8px; border-block-start: 1px solid var(--border); }
-.about { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
-.run { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--text); }
-.run__now { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 13.5px; }
 .plan { margin: 0; padding-inline-start: 1.5rem; font-size: 14px; line-height: 1.8; color: var(--text); }
 .plan li { padding-inline-start: 4px; }
 .plan .quiet { margin-inline-start: 12px; }

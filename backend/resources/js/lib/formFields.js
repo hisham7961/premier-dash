@@ -12,7 +12,7 @@
  * | `text`, `long`, `date` | words, several lines of them, a day; a text may suggest `options` |
  * | `password` | a password, sent exactly as it was typed; `autocomplete` where it is not the one in use |
  * | `code` | the digits an authenticator shows, sent without the spaces somebody reads them with |
- * | `both`, `bothLong` | the same in English and in Arabic: `key` and `key_ar` |
+ * | `both`, `bothLong` | the same in English and in Arabic: `key` and `key_ar`; a needed one is `required` in both, or says `'english'` where the Arabic may wait and `'either'` where one of them is enough |
  * | `number` | a figure, sent as the plain decimal the server reads |
  * | `share` | a percentage, sent as a part of one |
  * | `percent` | a percentage, sent as it is written |
@@ -102,10 +102,20 @@ const isUnchosen = (field, values) => (field.type === 'rows'
 /** The pickers somebody typed in and chose nothing from, by label. What was typed would be lost without a word. */
 export const notChosen = (fields, values) => shownFields(fields, values).filter((field) => isUnchosen(field, values)).map(({ label }) => label);
 
-/** What must be filled in and is not, by its label. The server's own word for it is a column's name. */
-export const stillNeeded = (fields, values) => shownFields(fields, values)
-    .filter((field) => field.required && !isUnchosen(field, values) && Object.keys(sendable([field], values)).length === 0)
-    .map(({ label }) => label);
+/**
+ * What must be filled in and is not, by its label. The server's own word for it is a column's name.
+ *
+ * @param {string} [inEnglish] said after the label where only the English is missing
+ */
+export const stillNeeded = (fields, values, inEnglish = null) => shownFields(fields, values).flatMap((field) => {
+    if (!field.required || isUnchosen(field, values)) return [];
+    const filledIn = sendable([field], values);
+
+    if (Object.keys(filledIn).length === 0) return [field.label];
+    if (field.required !== 'english' || field.key in filledIn) return [];
+
+    return [inEnglish ? `${field.label} (${inEnglish})` : field.label];
+});
 
 /** One value as it is compared: `1000`, `"1000.000"` and `1000.0` are one amount. */
 function plainly(value) {

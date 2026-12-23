@@ -11,6 +11,8 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\ExpenseClassification;
+use App\Domain\Business\RevenueCategory;
+use App\Domain\Business\RevenueClassification;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
@@ -238,26 +240,30 @@ final class BudgetProgress
     }
 
     /**
-     * Why nothing can be said of what was spent on a kind of expense, or null where it can.
+     * Why nothing can be said of a kind of expense or of revenue, or null where it can.
      *
      * The books know a kind only by the accounts an owner gave it. Until one is given, no line is of
-     * that kind, and a nought beside the plan would read as money saved.
+     * that kind, and a nought beside the plan would read as money saved, or as nothing sold.
      */
     private function withoutAccounts(BudgetSubject $subject): ?Metric
     {
-        if ($subject->scope !== BudgetScope::EXPENSE_CATEGORY
-            || ! ExpenseCategory::isGivenByHand($subject->memberKey)
-            || ExpenseClassification::hasAccounts($subject->companyId, $subject->memberKey)) {
-            return null;
-        }
+        [$company, $kind] = [$subject->companyId, $subject->memberKey];
 
-        $kind = ExpenseCategory::catalogue()[$subject->memberKey];
-
-        return Metric::missing(
-            Unavailable::ACCOUNTS_NOT_CLASSIFIED,
-            'No account of the books was given to '.mb_strtolower($kind['label']).' yet, so what was spent is not known.',
-            'لم يُحدَّد بعد أي حساب في الدفاتر لبند '.$kind['label_ar'].'، فما أُنفق عليه غير معروف.',
-        );
+        return match (true) {
+            $subject->scope === BudgetScope::EXPENSE_CATEGORY
+                && ExpenseCategory::isGivenByHand($kind) && ! ExpenseClassification::hasAccounts($company, $kind) => Metric::missing(
+                    Unavailable::ACCOUNTS_NOT_CLASSIFIED,
+                    'No account of the books was given to '.mb_strtolower(ExpenseCategory::catalogue()[$kind]['label']).' yet, so what was spent is not known.',
+                    'لم يُحدَّد بعد أي حساب في الدفاتر لبند '.ExpenseCategory::catalogue()[$kind]['label_ar'].'، فما أُنفق عليه غير معروف.',
+                ),
+            $subject->scope === BudgetScope::REVENUE_CATEGORY
+                && RevenueCategory::isGivenByHand($kind) && ! RevenueClassification::hasAccounts($company, $kind) => Metric::missing(
+                    Unavailable::ACCOUNTS_NOT_CLASSIFIED,
+                    'No account of the books was given to '.mb_strtolower(RevenueCategory::catalogue()[$kind]['label']).' yet, so what was earned is not known.',
+                    'لم يُحدَّد بعد أي حساب في الدفاتر لبند '.RevenueCategory::catalogue()[$kind]['label_ar'].'، فما تحقق منه غير معروف.',
+                ),
+            default => null,
+        };
     }
 
     private static function notBegun(): Metric

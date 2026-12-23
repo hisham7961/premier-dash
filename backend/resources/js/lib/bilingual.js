@@ -7,5 +7,8 @@ export const saidIn = (words, locale) => words?.[locale] ?? words?.en ?? null;
 /** A name inside a sentence of ours, which keeps the direction it is written in. */
 export const asWritten = (name) => (name ? `\u2068${name}\u2069` : '');
 
+/** Words to be kept as if they had been typed: without the marks that hold a name together in a sentence. */
+export const asTyped = (words) => words.replace(/[\u2066-\u2069]/g, '');
+
 /** Somebody in a list of people. Where two have one name, the server sends what each signs in with. */
 export const calledApart = ({ name, sign_in: signIn }) => (signIn ? `${name} (${signIn})` : name);

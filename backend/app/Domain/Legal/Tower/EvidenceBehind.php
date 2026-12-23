@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tower;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Models\LegalDocument;
 use App\Models\LegalObligation;
@@ -65,12 +64,6 @@ final class EvidenceBehind
         return $found;
     }
 
-    /** @param  list<int>  $papers */
-    public static function mayRead(array $papers, TowerScope $scope): bool
-    {
-        return array_diff($papers, self::readable($papers, $scope)) === [];
-    }
-
     /**
      * Those of some papers whose words this reader may see. One kept privileged, or filed with a
      * company they do not reach, is not found.
@@ -78,17 +71,15 @@ final class EvidenceBehind
      * @param  list<int>  $papers
      * @return list<int>
      */
-    private static function readable(array $papers, TowerScope $scope): array
+    public static function readable(array $papers, TowerScope $scope): array
     {
         if ($papers === [] || $scope->reader === null) {
             return [];
         }
 
-        $all = $scope->may(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
-        $disclosure = DocumentDisclosure::visibleTo($scope->reader);
-
-        return LegalDocument::query()->whereKey($papers)->get(['id', 'legal_entity_id', 'classification', 'classification_method'])
-            ->filter(static fn (LegalDocument $paper): bool => $all || $disclosure->showsWordsOf($paper))
+        return LegalDocument::query()->whereKey($papers)->with(LegalDocument::FILED_UNDER)
+            ->get(['id', 'legal_entity_id', 'classification', 'classification_method', 'ai_attachment_id'])
+            ->filter(DocumentDisclosure::visibleTo($scope->reader)->showsWordsOf(...))
             ->map(static fn (LegalDocument $paper): int => (int) $paper->id)->values()->all();
     }
 }

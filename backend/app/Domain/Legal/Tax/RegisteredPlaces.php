@@ -108,7 +108,7 @@ final class RegisteredPlaces
      */
     public static function homeOf(LegalEntity $entity): string
     {
-        return strtoupper(trim((string) ($entity->jurisdiction?->country_code ?: $entity->country_code)));
+        return strtoupper(trim((string) ($entity->loadMissing('jurisdiction')->jurisdiction?->country_code ?: $entity->country_code)));
     }
 
     /** The currency of the place, or of the country it is a part of. */

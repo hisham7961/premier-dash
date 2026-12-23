@@ -172,6 +172,7 @@ final class WordsOfCodesTest extends TestCase
         'legal.shared',
         'legal.source',
         'legal.taxEntry.status',
+        'legal.threshold',
         'legal.threshold.state',
         // What a button does.
         'legal.duty.work',
@@ -241,7 +242,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.topic' => CountryPack::TOPICS,
             'legal.change.passage' => self::written('Domain/Legal/Monitoring/TextComparison.php', '/\'(changed|added|removed)\' => \$count/'),
             'legal.change.*By' => array_diff(LegalSourceChange::STATES, [LegalSourceChange::OPEN]),
-            'legal.tower.paperKind' => self::written('Domain/Legal/Tower/LicencesInScope.php', '/\'(licence|certificate|registration)\'/'),
+            'legal.tower.paperKind' => self::written('Domain/Legal/Tower/LicencesInScope.php', '/\'(licence|certificate|registration|product_paper|site_certificate)\'/'),
             'legal.twin.duty' => LegalObligation::STATUSES,
 
             // Approvals and guardrails

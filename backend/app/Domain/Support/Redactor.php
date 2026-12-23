@@ -48,6 +48,8 @@ final class Redactor
         // Which wording of a rule, which answers it was given, and which evidence or figures an act rests on.
         'expression_digest', 'inputs_digest', 'reason_digest', 'evidence_digest', 'closure_evidence_digest',
         'finding_digest', 'figures_digest', 'source_fingerprint',
+        // Which version an adviser was asked about or answered, and which one whoever decided had read.
+        'version_sha256', 'seen_digest',
     ];
 
     /** md5 through sha512, lowercase, and nothing either side of it. */

@@ -11,10 +11,15 @@ import UiInput from '../UiInput.vue';
 import UiTextArea from '../UiTextArea.vue';
 import { useI18n } from '../../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     label: { type: String, required: true },
     long: { type: Boolean, default: false },
-    required: { type: Boolean, default: true },
+    /** How many lines a long one opens with. */
+    lines: { type: Number, default: 3 },
+    /** In both, in English at least (`'english'`), or in one of the two (`'either'`). */
+    required: { type: [Boolean, String], default: true },
+    /** Said once for the two of them. */
+    hint: { type: String, default: null },
 });
 const english = defineModel('english', { type: String, default: '' });
 const arabic = defineModel('arabic', { type: String, default: '' });
@@ -24,8 +29,8 @@ const id = useId();
 
 const fields = computed(() => {
     const both = [
-        { key: 'en', says: t('legal.frame.inEnglish'), model: english },
-        { key: 'ar', says: t('legal.frame.inArabic'), model: arabic },
+        { key: 'en', says: t('legal.frame.inEnglish'), model: english, isNeeded: [true, 'english'].includes(props.required) },
+        { key: 'ar', says: t('legal.frame.inArabic'), model: arabic, isNeeded: props.required === true },
     ];
 
     return locale.value === 'ar' ? both.reverse() : both;
@@ -34,10 +39,12 @@ const fields = computed(() => {
 
 <template>
   <div class="two">
-    <UiField v-for="field in fields" :key="field.key" :label="`${label} (${field.says})`" :for-id="`${id}-${field.key}`" :required="required">
-      <UiTextArea v-if="long" :id="`${id}-${field.key}`" v-model="field.model.value" />
+    <UiField v-for="field in fields" :key="field.key" :label="`${label} (${field.says})`" :for-id="`${id}-${field.key}`" :required="field.isNeeded">
+      <UiTextArea v-if="long" :id="`${id}-${field.key}`" v-model="field.model.value" :rows="lines" />
       <UiInput v-else :id="`${id}-${field.key}`" v-model="field.model.value" :dir="field.key === 'ar' ? 'rtl' : 'ltr'" />
     </UiField>
+    <p v-if="hint" class="t-body-sm two__below">{{ hint }}</p>
+    <p v-if="required === 'either'" class="t-body-sm two__below">{{ t('legal.frame.oneLanguage') }}</p>
   </div>
 </template>
 
@@ -47,4 +54,5 @@ const fields = computed(() => {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 14px;
 }
+.two__below { grid-column: 1 / -1; margin: -8px 0 0; color: var(--text-subtle); }
 </style>

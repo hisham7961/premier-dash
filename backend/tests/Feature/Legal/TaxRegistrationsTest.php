@@ -245,7 +245,7 @@ final class TaxRegistrationsTest extends TestCase
         self::assertSame(['AE', 1, '12.500000'], [$finding['evidence']['country'], $finding['evidence']['lines'], $finding['evidence']['amount']]);
         self::assertSame('KWD', $finding['evidence']['currency']);
         self::assertStringContainsString('AE', $finding['detail_ar']);
-        self::assertStringContainsString('1 tax line(s) of AE', $finding['detail']);
+        self::assertStringContainsString('1 tax line of AE', $finding['detail']);
         self::assertSame([TaxConsistency::RECORDED_WHERE_NOT_REGISTERED], $this->codes(), 'The tax at home is under its registration and is no finding.');
     }
 

@@ -712,7 +712,32 @@ $resolvedScope = static function (array $payload): ?array {
     return $ids;
 };
 
-$send = static function (string $method, string $url, ?array $body = null) use ($app, $kernel, $token): array {
+// The process of the database that answers this script, where it runs on this machine.
+$answering = (int) DB::selectOne('select pg_backend_pid() as pid')->pid;
+$answering = @file_get_contents("/proc/{$answering}/comm") === "postgres\n" ? $answering : null;
+
+/**
+ * How long this process and the one that answers it in the database have worked so far, in milliseconds.
+ *
+ * A request that waits behind somebody else's work takes longer and works no longer. On a machine others
+ * use, this is what two releases can be compared by. Null where the database runs somewhere else. A query
+ * the database divides among several processes is counted in part.
+ */
+$worked = static function () use ($answering): ?float {
+    $there = $answering === null ? false : @file_get_contents("/proc/{$answering}/schedstat");
+
+    if ($there === false) {
+        return null;
+    }
+
+    $here = getrusage();
+
+    return ($here['ru_utime.tv_sec'] + $here['ru_stime.tv_sec']) * 1000
+        + ($here['ru_utime.tv_usec'] + $here['ru_stime.tv_usec']) / 1000
+        + (int) $there / 1e6;
+};
+
+$send = static function (string $method, string $url, ?array $body = null) use ($app, $kernel, $token, $worked): array {
     // What a worker does between requests. Without it the next request inherits this one's
     // resolved company context and reads faster than it ever would behind a web server.
     $app->forgetScopedInstances();
@@ -729,9 +754,11 @@ $send = static function (string $method, string $url, ?array $body = null) use (
         DB::beginTransaction();
     }
 
+    $before = $worked();
     $started = hrtime(true);
     $response = $kernel->handle($request);
     $elapsed = (hrtime(true) - $started) / 1e6;
+    $after = $worked();
 
     if ($body !== null) {
         DB::rollBack(0);
@@ -739,6 +766,7 @@ $send = static function (string $method, string $url, ?array $body = null) use (
 
     return [
         'ms' => $elapsed,
+        'work' => $before === null || $after === null ? null : $after - $before,
         'status' => $response->getStatusCode(),
         'body' => (string) $response->getContent(),
     ];
@@ -755,8 +783,10 @@ printf(
     $cold ? 'cold (flushed before every run)' : 'warm',
 );
 printf("period: %s … %s\n\n", $period['all'][0], $period['all'][1]);
-printf("%-46s %8s %8s %8s %8s %7s %6s  %s\n", 'case', 'p50', 'p95', 'max', 'target', 'queries', 'rows', '');
-echo str_repeat('─', 110), "\n";
+printf("%-46s %8s %8s %8s %8s %8s %7s %6s  %s\n", 'case', 'p50', 'p95', 'max', 'work', 'target', 'queries', 'rows', '');
+echo str_repeat('─', 119), "\n";
+
+$busyAtFirst = sys_getloadavg()[0] ?? null;
 
 $results = [];
 $over = [];
@@ -820,6 +850,7 @@ foreach ($cases as $label => $case) {
     }
 
     $times = [];
+    $work = [];
     $queries = [];
 
     for ($i = 0; $i < $runs; $i++) {
@@ -840,17 +871,21 @@ foreach ($cases as $label => $case) {
         }
 
         $times[] = $result['ms'];
+        $work[] = $result['work'];
         $queries[] = count(DB::getQueryLog());
     }
 
     sort($times);
+    sort($work);
     $p = static fn (float $q): float => $times[max(0, (int) ceil($q * count($times)) - 1)];
     $p95 = $p(0.95);
+    $middle = in_array(null, $work, true) ? null : round($work[intdiv(count($work) - 1, 2)], 1);
 
     $results[$label] = [
         'p50' => round($p(0.5), 1),
         'p95' => round($p95, 1),
         'max' => round($times[count($times) - 1], 1),
+        'work' => $middle,
         'target' => $target,
         'queries' => (int) round(array_sum($queries) / count($queries)),
         'rows' => $rows,
@@ -872,11 +907,12 @@ foreach ($cases as $label => $case) {
     }
 
     printf(
-        "%-46s %8.1f %8.1f %8.1f %8d %7d %6d  %s\n",
+        "%-46s %8.1f %8.1f %8.1f %8s %8d %7d %6d  %s\n",
         $label,
         $results[$label]['p50'],
         $p95,
         $results[$label]['max'],
+        $middle === null ? '-' : number_format($middle, 1, '.', ''),
         $target,
         $results[$label]['queries'],
         $rows,
@@ -889,7 +925,7 @@ foreach ($nothingThere as $label => $why) {
     $empty[$label] = $why;
 }
 
-echo str_repeat('─', 110), "\n";
+echo str_repeat('─', 119), "\n";
 printf(
     "%d measured, %d over target, %d withheld or empty, %d failed\n",
     count($results),
@@ -937,6 +973,8 @@ if ($options['json'] !== '') {
         'database' => $options['database'],
         'runs' => $runs,
         'cache' => $cold ? 'cold' : 'warm',
+        // How many processes wanted the processors in the minute before the first case and before the last.
+        'load' => array_map(static fn (float $of): float => round($of, 1), array_filter([$busyAtFirst, sys_getloadavg()[0] ?? null], is_float(...))),
         'php' => PHP_VERSION,
         'bcmath' => extension_loaded('bcmath'),
         'opcache' => extension_loaded('Zend OPcache'),

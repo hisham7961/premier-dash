@@ -88,7 +88,10 @@ Json review([Json over = const {}]) => {
     'moved_since_asked': false,
     'moved_since_answered': false,
   },
+  'given_outside': null,
+  'taken_back_because': null,
   'may_answer': true,
+  'cannot_answer': const <Json>[],
   'has_a_file': false,
   ...over,
 };
@@ -146,6 +149,7 @@ Json request([Json over = const {}]) => {
   'answered_at': null,
   'document': null,
   'closed_at': null,
+  'taken_back_because': null,
   'may_close': true,
   ...over,
 };

@@ -16,7 +16,7 @@ use App\Models\LegalDocumentExtraction;
  */
 final readonly class OnRecord
 {
-    /** @param  list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool}>  $pages */
+    /** @param  list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool, arabic_digits?: bool}>  $pages */
     private function __construct(
         public ?string $engine,
         public ?string $version,
@@ -68,7 +68,7 @@ final readonly class OnRecord
     /**
      * As a reading of a legal paper keeps it, or null where no page was a picture.
      *
-     * @return array{whole: bool, pages: list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool}>, not_looked_at: list<int>}|null
+     * @return array{whole: bool, pages: list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool, arabic_digits?: bool}>, not_looked_at: list<int>}|null
      */
     public function kept(): ?array
     {
@@ -80,7 +80,7 @@ final readonly class OnRecord
     /**
      * The same for a paper made from these words, in which that many pages of its own stand before them.
      *
-     * @return array{whole: bool, pages: list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool}>, not_looked_at: list<int>}|null
+     * @return array{whole: bool, pages: list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool, arabic_digits?: bool}>, not_looked_at: list<int>}|null
      */
     public function keptBehind(int $pages): ?array
     {
@@ -111,6 +111,11 @@ final readonly class OnRecord
         if ($this->withFiguresLeftOut() !== []) {
             $said[] = 'Where '.RecognisedPage::LEFT_OUT.' stands, a figure is on the page and could not be read. Never guess it, and tell '
                 .'the reader to look it up in the file itself.';
+        }
+
+        if (($arabic = $this->withArabicDigits()) !== []) {
+            $said[] = 'Figures in the digits ٠ to ٩ were not read, and some on '.PagesInWords::en($arabic).' may be missing without a mark, so '
+                .'do not say of any figure that the file does not give it.';
         }
 
         if (($faint = $this->faint()) !== []) {
@@ -154,6 +159,12 @@ final readonly class OnRecord
         return $this->numbers(static fn (array $page): bool => $page['left_out'] > 0);
     }
 
+    /** @return list<int> pages with figures in the digits ٠ to ٩, of which some may be missing without a mark */
+    public function withArabicDigits(): array
+    {
+        return $this->numbers(static fn (array $page): bool => $page['arabic_digits'] ?? false);
+    }
+
     public function figuresLeftOut(): int
     {
         return array_sum(array_column($this->pages, 'left_out'));
@@ -178,7 +189,7 @@ final readonly class OnRecord
     }
 
     /**
-     * @param  callable(array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool}): bool  $which
+     * @param  callable(array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool, arabic_digits?: bool}): bool  $which
      * @return list<int>
      */
     private function numbers(callable $which): array

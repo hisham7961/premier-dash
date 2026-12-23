@@ -285,7 +285,7 @@ final class CompletenessVerifier
         }
 
         if ($demo > 0) {
-            $notes[] = "{$demo} mirrored row(s) were last written before the switch to the live server (demo residue).";
+            $notes[] = "Mirrored rows last written before the switch to the live server (demo residue): {$demo}.";
         }
 
         return $notes === [] ? null : implode(' ', $notes);

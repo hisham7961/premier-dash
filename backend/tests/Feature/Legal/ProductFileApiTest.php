@@ -129,6 +129,27 @@ final class ProductFileApiTest extends TestCase
     }
 
     #[Test]
+    public function a_file_another_company_of_the_entity_keeps_is_said_to_be_there_and_is_not_opened_twice(): void
+    {
+        $this->openFile();
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->otherCompany->id, 'odoo_connection_id' => $this->otherCompany->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
+        ]);
+
+        $refused = $this->ask(
+            $this->userWith(['legal.view', 'legal.manage_documents'], [(int) $this->otherCompany->id]),
+            'POST',
+            "products/{$this->product->id}/files",
+            ['legal_entity_id' => $this->entity->id, 'company_id' => $this->otherCompany->id, 'jurisdiction_id' => $this->here->id, 'role' => 'importer'],
+        )->assertUnprocessable();
+
+        self::assertSame(['another_company_keeps_this_file'], $refused->json('problems'));
+        self::assertStringNotContainsString($this->company->name, (string) $refused->getContent(), 'which of the companies it is stays unsaid');
+        self::assertSame(1, ProductComplianceProfile::query()->withoutGlobalScopes()->count());
+    }
+
+    #[Test]
     public function a_file_is_opened_only_for_a_verified_company_and_a_product_in_its_own_books(): void
     {
         [, $alpha, , , $beta] = $this->seedTwoConnections();
