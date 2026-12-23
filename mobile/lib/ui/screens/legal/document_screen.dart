@@ -385,7 +385,7 @@ class _Paper extends PaperPart {
             children: [
               Text(w('linkKind.${link['kind']}'), style: textTheme.labelLarge),
               _leadsTo(_named(link), link['page']),
-              for (final more in [link['detail'], link['note']].nonNulls)
+              for (final more in [besides(context, link['detail']), link['note']].nonNulls)
                 Text(isolated('$more'), style: textTheme.bodySmall),
               if (desk.mayFile)
                 ActRow([

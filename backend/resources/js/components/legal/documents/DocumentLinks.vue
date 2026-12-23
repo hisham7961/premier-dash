@@ -11,6 +11,7 @@ import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
 import UiSwitch from '../../UiSwitch.vue';
 import { legal as api } from '../../../api/endpoints.js';
+import { formatDate } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
@@ -28,13 +29,16 @@ const { busy, refusals, act, unlink, forget, mayFile } = useDocumentActs(props, 
 
 const nameOf = (record) => (record.masked ? t('legal.document.links.withheld') : inLanguage(locale.value, record.title, record.title_ar));
 
+/* What tells one record from another: its number, or the day it falls on. */
+const besides = ({ detail }) => (/^\d{4}-\d{2}-\d{2}$/.test(detail ?? '') ? formatDate(detail, locale.value) : detail);
+
 const adding = ref(false);
 const chosen = ref({});
 const targets = useResource((signal) => api.documentLinkTargets(props.document.legal_entity_id, chosen.value.kind, signal));
 const kinds = computed(() => (words.read('documents')?.link_kinds ?? []).map((kind) => ({ value: kind, label: t(`legal.document.linkKind.${kind}`) })));
 const records = computed(() => (targets.data.value?.data ?? []).map((record) => ({
     value: record.record_id,
-    label: [nameOf(record), record.detail].filter(Boolean).join(', '),
+    label: [nameOf(record), besides(record)].filter(Boolean).join(', '),
 })));
 
 function open() {
@@ -75,7 +79,7 @@ function remove(link) {
           <span class="links__kind">{{ t(`legal.document.linkKind.${link.kind}`) }}</span>
           <router-link v-if="opens(link.page)" :to="link.page"><bdi>{{ nameOf(link) }}</bdi></router-link>
           <bdi v-else class="links__name">{{ nameOf(link) }}</bdi>
-          <bdi v-if="link.detail" class="links__more">{{ link.detail }}</bdi>
+          <bdi v-if="link.detail" class="links__more">{{ besides(link) }}</bdi>
           <bdi v-if="link.note" class="links__more">{{ link.note }}</bdi>
         </div>
         <UiButton v-if="mayFile" size="sm" variant="ghost" :loading="busy && removing === link.id" @click="remove(link)">{{ t('legal.document.links.remove') }}</UiButton>
