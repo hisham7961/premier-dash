@@ -1,0 +1,7 @@
+# run: how the centre is run, on both clients
+
+Gaps: `gaps.py --list run` (S6.12, S11.7, S22.10, S22.11, S22.12, S31.6, S31.8). Prefix `2027_03_26_`.
+
+- **S22.10**: the owner's default is the mode that finds, alerts and recommends without stopping anything. The product ships the one that watches in silence. Where no policy is written the posture is advisory: whoever acts over a confirmed breach sees it said with what to do, the responsible people get one notice (not one for each operation), nothing is ever stopped or changed. Only an approved rule and a confirmed breach speak, never a model's reading. Observing in silence stays possible as a policy somebody writes. Tests that hold the silent default are changed to the owner's sentence.
+- **S6.12**: a change of tax settings that waits for a second person is shown as waiting, with who has to agree, and is agreed, refused or taken back on the page the notice opens. d3 rebuilt these permissions (§38, `tax.approve_settings`): read it first.
+- **On the phone**: the settings of the centre, the tax settings, writing a guardrail policy (draft, trial on past days, putting it in force with the password, going back, ending) and saying which account is which. Same words, same refusals, same confirmations as the web. Then these are no longer "only on the web": say which lines of the parity document and of `legalWebOnly` go (the lead edits the document, you edit the Dart).

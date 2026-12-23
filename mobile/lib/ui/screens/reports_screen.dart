@@ -29,6 +29,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/analysis.dart';
 import '../widgets/choice_menu.dart';
+import '../widgets/file_needs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/report_tables.dart';
 import '../widgets/states.dart';
@@ -938,7 +939,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                       label: Text(strings('reports.saveSetup')),
                     ),
-                    if ((widget.auth.user?.can('reports.export') ?? false))
+                    if ((widget.auth.user?.can('reports.export') ?? false) &&
+                        report.fileNeeds == null)
                       OutlinedButton.icon(
                         onPressed: answer?.available == false ? null : _schedule,
                         icon: const Icon(Icons.schedule_outlined, size: 18),
@@ -947,7 +949,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ],
                 ),
 
-                if ((widget.auth.user?.can('reports.export') ?? false) &&
+                if (report.fileNeeds != null) ...[
+                  const SizedBox(height: 12),
+                  FileNeeds(report.fileNeeds),
+                ] else if ((widget.auth.user?.can('reports.export') ?? false) &&
                     answer != null &&
                     answer.available) ...[
                   const SizedBox(height: 12),
@@ -1339,8 +1344,8 @@ class _DeliveryTile extends StatelessWidget {
                   Text(formats.dateTime(row.lastRunAt), style: const TextStyle(fontSize: 11.5)),
                 // A skipped delivery says why: a report that stopped arriving without
                 // explanation reads as a report that broke.
-                if (row.lastReason != null)
-                  Text(row.lastReason!, style: const TextStyle(fontSize: 11.5)),
+                if (inLanguage(strings, row.lastReason, row.lastReasonAr) case final why?)
+                  Text(why, style: const TextStyle(fontSize: 11.5)),
               ],
             ),
         ],

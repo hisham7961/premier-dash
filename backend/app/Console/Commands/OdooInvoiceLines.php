@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\TargetsOdooConnections;
-use App\Domain\Sync\InvoiceLineRefresh;
+use App\Domain\Reconciliation\InvoiceLineRefresh;
 use App\Models\Company;
 use App\Models\OdooConnection;
 use Illuminate\Console\Command;

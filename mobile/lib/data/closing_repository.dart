@@ -132,14 +132,4 @@ class ClosingRepository {
   // ─── Who may do which part ───
 
   Future<Json> people() => _api.get('$_base/authority');
-
-  Future<bool> give(int person, Json body) =>
-      _done(_api.post('/admin/users/$person/company-permissions', body: body));
-
-  Future<bool> takeFrom(int person, int given, String reason) => _done(
-    _api.post(
-      '/admin/users/$person/company-permissions/$given/revocation',
-      body: {'reason': reason},
-    ),
-  );
 }

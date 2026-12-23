@@ -15,7 +15,6 @@ use App\Domain\Legal\Packs\PackImpact;
 use App\Domain\Legal\Packs\PackSheet;
 use App\Domain\Legal\Packs\PathToForce;
 use App\Domain\Legal\Packs\WorkInHand;
-use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Http\Controllers\Controller;
 use App\Http\Support\NamedEntities;
 use App\Http\Support\Refusal;
@@ -112,7 +111,8 @@ final class PackVersionController extends Controller
 
     /**
      * What publishing it would change for the companies named: the duties that begin, end, move or
-     * stop being answerable, and what they would be charged. Nothing of it is kept.
+     * stop being answerable, and what they would be charged. A duty that turns on something this
+     * reader may not see says so. Nothing of it is kept.
      */
     public function impact(Request $request, int $pack, int $version, PackImpact $impact): JsonResponse
     {
@@ -132,7 +132,7 @@ final class PackVersionController extends Controller
 
         return $entities === []
             ? Refusal::notFound('legal_rules')
-            : response()->json(['data' => $impact->of($row, $entities, TaxDisclosure::visibleTo($request->user()))]);
+            : response()->json(['data' => $impact->of($row, $entities, $request->user())]);
     }
 
     /**

@@ -12,6 +12,7 @@ import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/country_names.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/figure_text.dart';
@@ -353,6 +354,16 @@ const _registered = <String, Mark>{
 };
 
 RecordRow registrationRow(Strings strings, Json registration) {
+  // One for a tax, and which one is not for this reader. That it is there is said, and why no more is.
+  if (registration['masked'] == true) {
+    return RecordRow(
+      record: registration,
+      name: nameOf(strings, registration['kind_name']) ?? strings('legal.shared.withheld'),
+      standing: (label: strings('legal.shared.withheld'), mark: Mark.none),
+      about: saidOf(strings, registration['withheld_because']),
+    );
+  }
+
   final status = nameOf(strings, registration['status_name']) ?? '${registration['status']}';
   final mark = _registered[registration['status']] ?? Mark.none;
   // Nobody has compared it with its document yet, so it is not drawn as settled.
@@ -475,7 +486,12 @@ List<RecordLine> particulars(Strings strings, Json company) {
     ),
     line('entity_form', company['entity_form']),
     line('registration_number', company['registration_number']),
-    line('tax_identification_number', company['tax_identification_number']),
+    // Withheld is not the same as nobody having recorded one.
+    line(
+      'tax_identification_number',
+      saidOf(strings, company['tax_number_withheld_because']) ??
+          company['tax_identification_number'],
+    ),
     line('formation_date', dayIn(strings, company['formation_date'])),
     if (company['dissolution_date'] != null)
       line('dissolution_date', dayIn(strings, company['dissolution_date'])),

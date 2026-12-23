@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Approvals\ApprovalGate;
 use App\Http\Support\Requests\RequestInWords;
 use App\Http\Support\Requests\Said;
@@ -52,6 +53,8 @@ final readonly class WaitingChanges
                 'may_withdraw' => $one->isPending() && ($mine || $this->gate->holdsItsPermission($reader, $one)),
                 // Said beside the button that is not there: their permission is not what stops them.
                 'needs_somebody_else' => $mine && ! $mayDecide && $this->gate->holdsItsPermission($reader, $one),
+                // And where it is, by its name, so that whoever waits knows whom to ask.
+                'why_not_yours' => MissingPermission::field($this->gate->permissionMissingFor($reader, $one), $reader),
             ];
         }
 

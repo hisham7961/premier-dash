@@ -7,8 +7,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/entering_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/ask_about.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
@@ -29,6 +31,8 @@ import 'entity_access_screen.dart';
 import 'governance_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'market_pieces.dart' show Rights, openAndReturn;
+import 'onboarding_screen.dart';
 import 'paper_pieces.dart';
 
 class EntitiesScreen extends StatelessWidget {
@@ -84,7 +88,20 @@ class EntitiesScreen extends StatelessWidget {
                   openPage<void>(context, EntityAccessScreen(auth: auth, id: subject.entityId)),
             ),
           ),
-        _Everyone(mapOf(subject.directory['meta'])),
+        if (auth.opens(LegalModule.onboarding))
+          AsyncSection<Json>(
+            title: Strings.of(context)('legal.onboarding.unfinished'),
+            load: EnteringRepository(auth.api).begun,
+            builder: (context, start) => BegunCompanies.areIn(start)
+                ? BegunCompanies(start, auth: auth, filters: filters)
+                : const SizedBox.shrink(),
+          ),
+        _Everyone(
+          mapOf(subject.directory['meta']),
+          onAdd: auth.opens(LegalModule.onboarding)
+              ? () => openAndReturn(context, OnboardingScreen(auth: auth, filters: filters))
+              : null,
+        ),
       ];
     },
   );
@@ -504,6 +521,11 @@ class _Kinds extends StatelessWidget {
           row['stands_for'] == null ? 'legal.twin.standsForNothing' : 'legal.twin.standsForPlace',
         ),
       ),
+      // That there is one is said, and which one only to whoever may see them.
+      'tax_registration' when row['withheld_because'] != null => (
+        strings('legal.shared.withheld'),
+        saidOf(strings, row['withheld_because']),
+      ),
       'tax_registration' => (
         called('registration_kinds', row['kind']),
         nameOf(strings, row['where']),
@@ -545,9 +567,12 @@ class _Kinds extends StatelessWidget {
 /// How many companies this reader may see. Those that exist and those that are only planned are two
 /// figures: a company nobody has formed owes nothing, and is in no other count.
 class _Everyone extends StatelessWidget {
-  const _Everyone(this.meta);
+  const _Everyone(this.meta, {this.onAdd});
 
   final Json meta;
+
+  /// Null where this reader enters no company.
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -578,6 +603,14 @@ class _Everyone extends StatelessWidget {
             ProseText(
               strings.plural('legal.entities.manyConnections', systems),
               style: theme.textTheme.bodySmall,
+            ),
+          if (onAdd case final add?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: OutlinedButton(onPressed: add, child: Text(strings('legal.entities.add'))),
+              ),
             ),
         ],
       ),

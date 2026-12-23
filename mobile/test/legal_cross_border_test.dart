@@ -39,6 +39,9 @@ const _owner = [
   'legal.view_sensitive_parties',
   'legal.view_financial_exposure',
   'finance.view',
+  'tax.view_exposure',
+  'tax.prepare_calculations',
+  'tax.review_calculations',
 ];
 
 const _kuwait = <String, dynamic>{

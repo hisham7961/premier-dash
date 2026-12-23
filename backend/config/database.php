@@ -97,6 +97,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // What a query was asked with is the record itself. A fault says which query it was, and
+            // is kept in places that do not have the record's readers.
+            'mask_bindings_in_exception_messages' => true,
         ],
 
         'sqlsrv' => [

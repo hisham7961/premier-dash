@@ -140,6 +140,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalPresenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductFileController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductPartyController;
+use App\Http\Controllers\Api\V1\Legal\LegalProductPriorityController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductRecallController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductSafetyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRelatedPartyController;
@@ -3866,6 +3867,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                 Route::get('product-vocabulary', [LegalProductController::class, 'vocabulary'])->name('product-vocabulary');
                 Route::get('product-summary', [LegalProductController::class, 'summary'])->name('products.summary');
+                Route::get('product-priorities', [LegalProductPriorityController::class, 'index'])->name('products.priorities');
                 Route::get('products', [LegalProductController::class, 'index'])->name('products.index');
                 Route::get('products/{product}', [LegalProductController::class, 'show'])->whereNumber('product')->name('products.show');
                 Route::get('products/{product}/batches', [LegalProductController::class, 'batches'])->whereNumber('product')->name('products.batches');

@@ -124,6 +124,7 @@ class ReportOffer {
     required this.href,
     this.formats = const [],
     this.canExport = false,
+    this.fileNeeds,
     this.canSave = false,
     this.methodology = '',
     this.methodologyAr = '',
@@ -145,6 +146,9 @@ class ReportOffer {
 
   final List<String> formats;
   final bool canExport;
+
+  /// Why the reader cannot take it in a file, as `{en, ar}`, or null.
+  final Object? fileNeeds;
   final bool canSave;
   final String methodology;
   final String methodologyAr;
@@ -170,6 +174,7 @@ class ReportOffer {
       href: '${map['href'] ?? ''}',
       formats: ((map['formats'] as List?) ?? const []).map((f) => '$f').toList(),
       canExport: map['can_export'] == true,
+      fileNeeds: map['file_needs'],
       canSave: map['can_save'] == true,
       methodology: '${map['methodology'] ?? ''}',
       methodologyAr: '${map['methodology_ar'] ?? ''}',

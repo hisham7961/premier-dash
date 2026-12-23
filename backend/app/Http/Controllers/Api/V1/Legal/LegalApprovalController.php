@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
@@ -26,6 +27,7 @@ use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Http\Support\RequestsInAList;
 use App\Http\Support\RoomView;
+use App\Http\Support\WhoAsked;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\LegalDataRoom;
@@ -403,11 +405,13 @@ class LegalApprovalController extends Controller
     private function answer(Approval $asked, ?Approval $row, array $problems, Request $request): JsonResponse
     {
         if ($row === null) {
-            return BothDigests::beside(response()->json([
+            $refusal = response()->json([
                 'message' => __('legal.approval_rejected'),
                 'problems' => $problems,
                 'details' => self::inWords($asked, $problems),
-            ], array_intersect(['not_permitted', 'not_yours_to_take_back'], $problems) !== [] ? 403 : 422), $request->input('seen_digest'), (string) $asked->payload_digest);
+            ], array_intersect(['not_permitted', 'not_yours_to_take_back'], $problems) !== [] ? 403 : 422);
+
+            return WhoAsked::beside(BothDigests::beside($refusal, $request->input('seen_digest'), (string) $asked->payload_digest), $asked->requester?->name);
         }
 
         $this->records = RequestedRecords::pagesOf([$row]);
@@ -522,13 +526,24 @@ class LegalApprovalController extends Controller
     }
 
     /**
-     * What keeps somebody who holds the permission from saying yes to this one, in both languages.
+     * What keeps this reader from saying yes to this one, in both languages: the permission they lack,
+     * by its name, or what stops them although they hold it.
      *
      * @return array{code: string, en: string, ar: string}|null
      */
     private function whyNotTheirs(Approval $row, ?User $user): ?array
     {
-        $why = $user !== null && $row->isPending() && $this->gate->mayDecideThis($user, $row) ? $this->gate->whyNotTheirs($user, $row) : null;
+        if ($user === null || ! $row->isPending()) {
+            return null;
+        }
+
+        $lacks = MissingPermission::field($this->gate->permissionMissingFor($user, $row), $user);
+
+        if ($lacks !== null) {
+            return ['code' => 'needs_a_permission', ...$lacks];
+        }
+
+        $why = $this->gate->mayDecideThis($user, $row) ? $this->gate->whyNotTheirs($user, $row) : null;
 
         return $why === null ? null : (self::inWords($row, [$why])[0] ?? null);
     }

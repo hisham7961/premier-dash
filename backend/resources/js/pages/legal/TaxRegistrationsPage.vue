@@ -17,7 +17,7 @@ import StandingLead from '../../components/legal/StandingLead.vue';
 import TaxRegisterTabs from '../../components/legal/tax/TaxRegisterTabs.vue';
 import { taxRegister as api } from '../../api/endpoints.js';
 import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
@@ -134,7 +134,7 @@ const facts = computed(() => [
         <RowList v-if="differences.length > 0" :rows="differences">
           <template #acts="{ row }"><router-link v-if="row.settings && settings" class="go" :to="settings">{{ t('legal.taxRegister.findings.settings') }}</router-link></template>
         </RowList>
-        <NothingYet v-if="found.findings === null" :text="t('legal.taxRegister.findings.withheld')" />
+        <NothingYet v-if="found.findings === null" :text="saidIn(meta.recorded_withheld_because, locale) ?? t('legal.taxRegister.findings.withheld')" />
         <NothingYet v-else-if="differences.length === 0" :text="t(viewed ? 'legal.view.nothing' : 'legal.taxRegister.findings.none')" />
       </PageSection>
     </ResourceState>

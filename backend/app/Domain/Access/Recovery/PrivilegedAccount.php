@@ -41,9 +41,7 @@ final class PrivilegedAccount
     /** @return list<string> nothing where the administrator may act alone */
     public function because(User $subject, User $by): array
     {
-        // What is written on the account, not what it opens today: a right that waits for another one
-        // to be given is still a right of whoever holds the account. So is one for a single company.
-        $keys = array_values(array_unique([...$subject->permissionKeys(), ...$this->givenByCompany($subject)]));
+        $keys = $this->keysOf($subject);
         $holds = static fn (callable $kind): bool => array_filter($keys, $kind) !== [];
 
         return array_keys(array_filter([
@@ -51,9 +49,43 @@ final class PrivilegedAccount
             self::ADMINISTERS => $holds(static fn (string $key): bool => str_starts_with($key, 'admin.')),
             self::APPROVES => $holds(static fn (string $key): bool => str_contains($key, '.approve_')),
             self::CONSOLIDATES => $holds(static fn (string $key): bool => str_contains($key, 'consolidation')),
-            self::MORE_THAN_YOU => $this->reachesMore($subject, $by, $keys),
+            self::MORE_THAN_YOU => $this->reachesMoreThan($by, $subject),
             self::CONTESTED => $this->wasContestedLately($subject),
         ]));
+    }
+
+    /** Whether this account opens anything that `$by` does not have themselves. Whoever gets into it has all of it. */
+    public function reachesMoreThan(User $by, User $subject): bool
+    {
+        if ($by->is_owner) {
+            return false;
+        }
+
+        ['companies' => $companies, 'entities' => $entities] = $subject->isFromOutside()
+            ? $this->engagements->everythingOf($subject)
+            : [
+                'companies' => $subject->companyAccess()->pluck('company_id')->map(intval(...))->all(),
+                'entities' => LegalEntityContext::grantedTo($subject),
+            ];
+
+        return $subject->is_owner
+            || Escalation::beyond($by, $this->keysOf($subject)) !== null
+            || array_filter($companies, static fn (int $company): bool => ! $by->canAccessCompany($company)) !== []
+            || array_diff($entities, LegalEntityContext::grantedTo($by)) !== [];
+    }
+
+    /**
+     * What is written on the account, not what it opens today: a right that waits for another one to be
+     * given is still a right of whoever holds the account. So is one for a single company, and so is
+     * what any one engagement of an adviser opens.
+     *
+     * @return list<string>
+     */
+    private function keysOf(User $subject): array
+    {
+        return $subject->isFromOutside()
+            ? $this->engagements->everythingOf($subject)['keys']
+            : array_values(array_unique([...$subject->permissionKeys(), ...$this->givenByCompany($subject)]));
     }
 
     /** @return list<string> what was given for named companies and has not ended, begun or not */
@@ -64,23 +96,6 @@ final class PrivilegedAccount
             ->map(static fn (UserCompanyPermission $grant): string => (string) $grant->permission->key)
             ->values()
             ->all();
-    }
-
-    /** @param  list<string>  $keys */
-    private function reachesMore(User $subject, User $by, array $keys): bool
-    {
-        if ($by->is_owner) {
-            return false;
-        }
-
-        $companies = $subject->isFromOutside()
-            ? $this->engagements->companyIds($subject)
-            : $subject->companyAccess()->pluck('company_id')->map(intval(...))->all();
-
-        return $subject->is_owner
-            || Escalation::beyond($by, $keys) !== null
-            || array_filter($companies, static fn (int $company): bool => ! $by->canAccessCompany($company)) !== []
-            || array_diff(LegalEntityContext::grantedTo($subject), LegalEntityContext::grantedTo($by)) !== [];
     }
 
     private function wasContestedLately(User $subject): bool

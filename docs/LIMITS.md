@@ -1,0 +1,296 @@
+# Limits
+
+Every ceiling this installation runs into on purpose: how much, where the number stands, and what
+happens when it is reached. A number that is only a threshold of one check or one notice is not here;
+that is explained where the check is.
+
+How to read the third column:
+
+- A name with dots is a setting. The name in capitals beside it is its variable in `.env`. After a change
+  the configuration is cached again and the workers start again, as at the end of [`UPGRADE.md`](UPGRADE.md).
+  A setting without a variable is changed in its file under `backend/config/`.
+- A name with `::` is fixed in the program. Changing it is a change of the program.
+- "limiter" is a count per minute or hour, kept in Redis. All of them answer 429 with the seconds to
+  wait.
+- The numbers are the ones the program is delivered with. What an installation really uses is in its
+  own `.env`.
+
+1 MB is 1,048,576 bytes. `backend/tests/Architecture/LimitsTableTest.php` compares every row with the
+program and finds a setting that is missing here.
+
+What is never done: no ceiling shortens a figure without saying so. An answer that would be too large
+is withheld with a sentence, a list that was cut says how many there are, and a file that crosses its
+ceiling is deleted and reported as failed.
+
+## 1. Figures, lists and periods
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Dimensions in one question | 3 | `AnalyticsQuery::MAX_DIMENSIONS` | Refused with 422, naming the field |
+| Metrics in one question | 12 | `AnalyticsQuery::MAX_METRICS` | Refused with 422, naming the field |
+| Rows on one page of an answer | 500 | `AnalyticsQuery::MAX_LIMIT` | Refused with 422; the next page has the rest |
+| Groups one question may form | 20,000 | `AnalyticsQuery::MAX_GROUPS` | No figure is given. The answer says that it is too large and asks for a shorter period or fewer dimensions |
+| Rows added up in memory for one question | 100,000 | `premier.analytics.max_fold_rows`, `PREMIER_ANALYTICS_MAX_FOLD_ROWS`; when it is empty `AnalyticsQuery::MAX_FOLD_ROWS` | The same. No figure from part of the rows |
+| Longest period of a question | 1,830 days | `AnalyticsRequest::MAX_RANGE_DAYS` | Refused with 422 |
+| Longest period of a report of one's own | 1,830 days | `CustomReport::LONGEST_CUSTOM_PERIOD` | Refused with a sentence |
+| Cash flow looked ahead | 365 days | `Horizon::MAX_DAYS` | Refused with 422 |
+| Renewals looked ahead | 365 days | `RenewalSchedule::MAX_DAYS` | Refused with 422 |
+| Forecast looked ahead | 24 months | `ForecastRequest::MAX_HORIZON` | Refused with 422 |
+| Days an exchange rate is carried forward | 31 days | `premier.fx_rate_tolerance_days` | The amount is reported as not convertible. A rate of 1 is never used instead |
+| Rows on one page of a list | 200 | `ListQuery::MAX_PER_PAGE` | Refused with 422 |
+| Rows of a report on the screen | 200 | `ReportExecutor::MAX_PER_PAGE` | 200 are given; the next page has the rest |
+| Products of one customer | 500 | `CustomerProducts::MAX_LIMIT` | The rest is not listed. The number of all of them stands beside the list, and the total is the total of what is listed |
+| Results of the search box, for each kind of record | 20 | `GlobalSearch::MAX_PER_GROUP` | Refused with 422 |
+| Budgets measured in one answer | 240 | `BudgetProgress::MAX_BUDGETS` | No figure. The answer asks for one company or a shorter period |
+| Products sized for reordering in one answer | 100 | `ReorderEngine::MAX_PRODUCTS` | Refused with 422 when they are named; the list of low stock is sized for its first 100 |
+| Plans compared side by side | 5 | `ScenarioLibrary::COMPARISON_LIMIT` | Refused with 422 |
+| Widgets on one dashboard | 24 | `DashboardLayout::MAX_WIDGETS` | Refused with a sentence |
+| Months in one comparison with Odoo | 36 months | `FinancialReconciler::MAX_MONTHS` | The first month is moved, and the run shows the period it covered |
+
+Some answers take seconds to work out, and a dozen readers may ask in the same second. One of them
+works it out, the others wait for it.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Waiting for a dashboard somebody else is working out | 5 seconds | `premier.kpi_build_wait_seconds`, `PREMIER_KPI_BUILD_WAIT_SECONDS` | The reader's own request works it out |
+| How long the first one keeps the others waiting | 30 seconds | `premier.kpi_build_lock_seconds`, `PREMIER_KPI_BUILD_LOCK_SECONDS` | The next request works it out |
+| Waiting for the insights | 8 seconds | `premier.insight_build_wait_seconds` | The reader's own request works them out |
+| How long the first one keeps the others waiting | 60 seconds | `premier.insight_build_lock_seconds` | The next request works them out |
+| Waiting for the data quality checks | 8 seconds | `premier.quality_build_wait_seconds` | The reader's own request works them out |
+| How long the first one keeps the others waiting | 60 seconds | `premier.quality_build_lock_seconds` | The next request works them out |
+
+## 2. Exports and packages of papers
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Rows in one file | 100,000 | `premier.exports.max_rows`, `EXPORT_MAX_ROWS` | Writing stops at the row that crosses it, the half-written file is deleted and the export is marked as failed with a sentence |
+| Rows in one package of papers, all its tables together | 500,000 | `premier.exports.package_max_rows`, `EXPORT_PACKAGE_MAX_ROWS` | The same |
+| Time to write one file | 600 seconds | `premier.exports.budget_seconds`, `EXPORT_BUDGET_SECONDS` | The same. The clock is read every 500 rows |
+| Longest period written while somebody waits | 93 days | `premier.exports.inline_days`, `EXPORT_INLINE_DAYS` | A longer one goes to the exports lane, and so does one without a period |
+| How long the request waits for that lane | 3 seconds | `premier.exports.inline_wait_seconds`, `EXPORT_INLINE_WAIT_SECONDS` | It answers 202 and the page asks again until the file is there |
+| Files written at the same time | 2 | `horizon.defaults.supervisor-exports.maxProcesses` | The next one waits |
+| Exports one person may ask for | 6 a minute | limiter `exports` | 429 |
+| Keeping a file | 48 hours | `premier.exports.retention_hours`, `EXPORT_RETENTION_HOURS` | Deleted at 02:30. The entry in the history stays and says that it has expired. A file under a legal hold stays |
+
+## 3. How often somebody may ask
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Requests of one signed-in person | 300 a minute | limiter `api` | 429 |
+| Requests of one address without a sign-in | 30 a minute | limiter `api` | 429 |
+| Questions to the statistics centre | 90 a minute | limiter `analytics` | 429 |
+| Searches | 60 a minute | limiter `search` | 429 |
+| Questions to the assistant | 12 a minute | limiter `ai` | 429, before any money is spent |
+| Synchronisations started by hand | 4 a minute | limiter `sync` | 429 |
+| Requests with a link and no account | 30 a minute | limiter `outside` | 429 |
+| Pages opened with such a link | 60 a minute | limiter `outside-page` | 429 |
+
+## 4. Signing in, and getting an account back
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Attempts on one account | 5 a minute | limiter `login` | 429 |
+| Attempts from one address | 20 a minute | limiter `login` | 429 |
+| Wrong passwords in a row | 5 | `premier.login.max_attempts`, `LOGIN_MAX_ATTEMPTS` | The account is locked, and an entry is written in the audit log |
+| How long it stays locked | 15 minutes | `premier.login.lockout_minutes`, `LOGIN_LOCKOUT_MINUTES` | It opens by itself |
+| Codes of the second factor in one sign-in | 10 a minute | limiter `two-factor` | 429 |
+| The password asked for again inside a session | 5 a minute | limiter `password-verify` | 429 |
+| A sign-in on one device | 10,080 minutes | `premier.token_ttl_minutes`, `SANCTUM_TOKEN_TTL_MINUTES` | The device signs in again |
+| After the password was given for an administrative act | 15 minutes | `premier.admin_reauth_window_minutes`, `ADMIN_REAUTH_WINDOW_MINUTES` | The password is asked for again |
+| The password together with a code, for letting somebody back into an account | 5 minutes | `StrongReauthentication::MINUTES` | Both are asked for again. It is good for one act |
+| Recoveries one administrator may open | 20 an hour | limiter `recovery-open` | 429 |
+| Attempts on one recovery link | 10 a minute | limiter `recovery-use` | 429 |
+| Before a recovery link works | 30 minutes | `RecoveryTerms::LEAST_WAIT` | It works. The owner may make the wait longer and not shorter |
+| The same for an account with wide rights | 120 minutes | `RecoveryTerms::LEAST_WAIT_PRIVILEGED` | The same, after a second person agreed |
+| A recovery link, from when it works | 60 minutes | `RecoveryTerms::LINK_MINUTES` | It no longer works. A new one is made |
+| Links for one recovery | 5 | `RecoveryTerms::LINKS_AT_MOST` | A new recovery has to be opened |
+| Wrong passwords or codes on one link | 5 | `RecoveryTerms::WRONG_AT_MOST` | The link is used up. A new one is made |
+| A recovery nobody finished | 24 hours | `RecoveryTerms::STANDS_HOURS` | It ends within five minutes, and the person can sign in again |
+| Recoveries of one account in 7 days | 3 | `RecoveryTerms::OPENED_PER_PERSON` | Refused with a sentence |
+| Recoveries opened by one administrator in 24 hours | 10 | `RecoveryTerms::OPENED_PER_ADMINISTRATOR` | Refused with a sentence |
+
+## 5. Work behind the screens
+
+Eight lanes, read by five groups of workers. A job on a lane whose workers are busy waits. It is not
+lost and not skipped, and no other lane waits for it. The numbers are those of `production` in
+`backend/config/horizon.php`.
+
+| Lane | What runs on it | Workers | Longest job | Memory of one worker | Horizon warns after |
+|---|---|---|---|---|---|
+| `sync` | The first Odoo account | 4 | 1,860 seconds | 512 MB | 300 seconds |
+| `sync-2` | The second Odoo account | 4 | 1,860 seconds | 512 MB | 300 seconds |
+| `sync-3` | The third Odoo account | 4 | 1,860 seconds | 512 MB | 300 seconds |
+| `sync-4` | The fourth Odoo account | 4 | 1,860 seconds | 512 MB | 300 seconds |
+| `notifications` | Notices to devices and by mail | 4 | 120 seconds | 192 MB | 60 seconds |
+| `exports` | Files somebody asked for | 2 | 600 seconds | 768 MB | 180 seconds |
+| `legal` | Duties, official pages, documents, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
+| `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
+
+The four lanes of the Odoo accounts share four workers. A job may name a longer time of its own: an
+export stops itself after its budget of section 2 and is given two minutes more to say so.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Lanes for Odoo accounts | 4 | `SyncLane::LANES` | A fifth account shares a lane, and the page of the accounts says so |
+| Before Redis gives a job to another worker | 2,000 seconds | `queue.connections.redis.retry_after`, `REDIS_QUEUE_RETRY_AFTER` | The job would run twice. It has to stay above the longest job of the table |
+
+## 6. Odoo
+
+The numbers of an account are chosen on its form. What stands here is where the form starts.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Requests to one account at the same time | 4 | `odoo.max_concurrency`, `ODOO_MAX_CONCURRENCY` | The step is left out and comes again at its next turn. The form takes 1 to 8 |
+| Records read at a time | 200 | `odoo.page_size`, `ODOO_PAGE_SIZE` | The next page is read. The form takes 20 to 2,000, and never fewer than 50 are used |
+| Waiting for one answer | 30 seconds | `odoo.timeout`, `ODOO_TIMEOUT` | Tried again. The form takes 5 to 300 |
+| Trying again | 3 times | `odoo.max_retries`, `ODOO_MAX_RETRIES` | The step is reported as failed. The form takes 0 to 5 |
+| Failures in a row before an account is left alone | 5 | `odoo.circuit.failure_threshold`, `ODOO_CIRCUIT_FAILURE_THRESHOLD` | Nothing is asked of it for a while |
+| How long at first | 60 seconds | `odoo.circuit.cooldown_seconds`, `ODOO_CIRCUIT_COOLDOWN` | One request is tried. If it fails, the time doubles |
+| How long at most | 900 seconds | `odoo.circuit.max_cooldown_seconds`, `ODOO_CIRCUIT_MAX_COOLDOWN` | It does not grow further |
+| How far back the first reading goes | 3 years | `odoo.backfill_years`, `SYNC_BACKFILL_YEARS` | Older records are not read. Open documents and lists without a date are read whole |
+| How far each reading goes back over the last one | 10 minutes | `odoo.overlap_minutes`, `SYNC_OVERLAP_MINUTES` | A record saved in that time is read again and written once |
+| Records named one by one when a reading goes on | 5,000 | `odoo.resume_id_limit`, `SYNC_RESUME_ID_LIMIT` | It goes on by position instead |
+| Records marked as gone in one comparison | 25% | `odoo.max_removal_share`, `SYNC_MAX_REMOVAL_SHARE` | None is marked. It is reported as refused, and somebody allows it by hand with `--allow-large-removal` |
+| Below how many that share is not looked at | 100 | `odoo.max_removal_floor`, `SYNC_MAX_REMOVAL_FLOOR` | Fewer than that are marked whatever their share is |
+| Records compared one by one with Odoo | 50,000 | `CompletenessVerifier::ID_LIMIT` | Above it the two numbers are compared, and the screen says that it was only the numbers |
+| What an account can do is looked up again | 24 hours | `odoo.capability_ttl_hours`, `ODOO_CAPABILITY_TTL_HOURS` | Before the next synchronisation |
+| An API key for which no other day was given | 90 days | `odoo.key_max_lifetime_days` | It is reported as run out, and a notice is sent. Odoo decides whether it still works |
+| Reminders before that | 30, 14, 7, 1 days | `odoo.key_expiry_reminder_days`, `API_KEY_EXPIRY_REMINDERS` | One notice on each of these days |
+| The port of an Odoo address | 443 | `odoo.allowed_ports`, `ODOO_ALLOWED_PORTS` | Any other is refused before anything is sent |
+
+## 7. How long things are kept
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Files of exports | 48 hours | `premier.exports.retention_hours`, `EXPORT_RETENTION_HOURS` | See section 2 |
+| Notices somebody has read | 90 days | `premier.notifications.retention_days`, `NOTIFICATION_RETENTION_DAYS` | Deleted at 02:45. One nobody has read stays four times as long. 0 keeps all of them |
+| Occurrences of one fault | 50 | `platform.errors.events_per_group`, `PLATFORM_ERROR_EVENTS_PER_GROUP` | The older ones are deleted at 02:50. The fault keeps its count, and the last occurrence of each person stays |
+| Occurrences of a fault somebody settled | 30 days | `platform.errors.quiet_group_event_days`, `PLATFORM_ERROR_QUIET_DAYS` | The same |
+| The daily runs of the checks on the books | 90 days | `BooksSweep::KEPT_DAYS` | The run is deleted. What it found stays |
+| Jobs that failed, in Horizon | 10,080 minutes | `horizon.trim.failed` | No longer shown there |
+| Jobs that were done, in Horizon | 60 minutes | `horizon.trim.completed` | No longer shown there |
+
+Without a setting of their own: sign-ins that ran out are deleted after 24 hours, and failed jobs in the
+database after 336 hours.
+
+A legal document is deleted only when somebody recorded a day until which it has to be kept, the day has
+passed, no legal hold stands over it and no letter that is still open needs it.
+
+Nothing deletes the audit log and its seals, the runs of the synchronisation, the conversations with the
+assistant (their owner can), the versions of a legal source, a legal duty, an approval or a consolidation.
+They grow. The first two are the ones to watch in a backup.
+
+## 8. The assistant
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Length of a question | 4,000 characters | `Conversations::MAX_QUESTION` | Refused with 422 |
+| Time for one answer | 90 seconds | `premier.ai.answer_deadline_seconds`, `AI_ANSWER_DEADLINE_SECONDS` | It says that it took too long and asks for a narrower question. Nothing is answered from part of a reading |
+| Turns with the model in one answer | 6 | `Answerer::MAX_TURNS` | It says that it reached no answer |
+| Look-ups in the figures and records in one answer | 12 | `ToolRegistry::CALL_CEILING` | Further ones are refused to the model |
+| Legal entities in one answer | 8 | `LegalGround::MOST_ENTITIES` | The answer says how many were left out |
+| Records cited under one answer | 60 | `LegalBasis::MOST_CITED` | The first 60 are listed |
+| Failures in a row before the model is left alone | 4 | `premier.ai.breaker.failures`, `AI_BREAKER_FAILURES` | Questions are refused with a sentence, and nothing is spent |
+| In what time | 120 seconds | `premier.ai.breaker.window_seconds`, `AI_BREAKER_WINDOW_SECONDS` | Older failures no longer count |
+| How long it is left alone | 60 seconds | `premier.ai.breaker.cooldown_seconds`, `AI_BREAKER_COOLDOWN_SECONDS` | One question is let through as a trial |
+| Size of an attached file | 10 MB | `premier.ai.attachments.max_bytes`, `AI_ATTACHMENT_MAX_BYTES` | Refused with a sentence. The same number holds for a legal document |
+| Files in one conversation | 20 | `premier.ai.attachments.max_per_conversation`, `AI_ATTACHMENT_MAX_PER_CONVERSATION` | Refused with a sentence |
+| Files with one question | 4 | `premier.ai.attachments.max_per_question`, `AI_ATTACHMENT_MAX_PER_QUESTION` | Refused with a sentence |
+| Text kept of one file | 200,000 characters | `premier.ai.attachments.max_text_characters`, `AI_ATTACHMENT_MAX_TEXT_CHARACTERS` | The rest is not read, and the file is marked as read in part |
+| Text of one file sent to the model at a time | 12,000 characters | `premier.ai.attachments.max_model_characters`, `AI_ATTACHMENT_MAX_MODEL_CHARACTERS` | It is told which part it has and may ask for the next |
+| Rows read of a table | 5,000 | `premier.ai.attachments.max_rows`, `AI_ATTACHMENT_MAX_ROWS` | Marked as read in part |
+| Columns read of a table | 64 | `premier.ai.attachments.max_columns`, `AI_ATTACHMENT_MAX_COLUMNS` | Marked as read in part |
+| Pages of a PDF that are told apart | 200 | `premier.ai.attachments.max_pages`, `AI_ATTACHMENT_MAX_PAGES` | The text of a longer one is read all the same, and no page is named for a passage of it |
+| One part of a PDF once it is unpacked | 32 MB | `premier.ai.attachments.max_inflated_stream_bytes`, `AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES` | That part is not read |
+| Length of a recording | 120 seconds | `premier.ai.voice.max_seconds`, `AI_VOICE_MAX_SECONDS` | Refused with a sentence |
+| Size of a recording | 25 MB | `premier.ai.voice.max_bytes`, `AI_VOICE_MAX_BYTES` | Refused with a sentence. The web server stops earlier, see section 10 |
+
+What may be spent is a budget the owner sets on its page. It is checked before each question, and a
+question that does not fit is refused.
+
+## 9. The legal centre
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Passages a search in the law and in the papers gives | 30 | `KnowledgeSearch::MOST_RESULTS` | The best 30 are shown, and the page says that 30 are the most |
+| Legal documents on one page | 100 | `DocumentSearch::MAX_PER_PAGE` | Refused with 422 |
+| Products whose papers come first, in each of the two lists of them | 50 | `ProductsToSeeTo::MOST` | The number of all of them stands above. More are refused with 422 |
+| Products at or below their stock threshold that are looked at for it | 20,000 | `DemandOfProducts::MOST` | None is counted as running low, and the page says so |
+| Letters on one page | 100 | `CorrespondenceSearch::MAX_PER_PAGE` | Refused with 422 |
+| Duties in one compliance report on the screen | 200 | `StatusReport::LIMIT` | The number of all of them stands above. The file has every one |
+| Entries of the calendar, in each of its three lists | 500 | `CalendarView::LIMIT` | The numbers above count all of them |
+| Longest period of the calendar | 366 days | `LegalCalendarController::LONGEST_DAYS` | Refused with 422 |
+| Pieces of work in the inbox | 500 | `Inbox::LIMIT` | The 500 with the nearest dates are listed; the numbers above count all |
+| Records behind one number of the control tower | 50 | `References::CAP` | The number is exact, the first 50 are linked |
+| Entities compared side by side | 10 | `LegalGroupComparisonController::MOST_AT_ONCE` | The next page has the rest |
+| Plans compared side by side for what they would bring in law | 5 | `ScenariosSideBySide::LIMIT` | Refused with 422 |
+| Different kinds of sale in one tax period | 2,000 | `RateDecision::MAX_SIGNATURES` | No tax is worked out for the period, and the reason is given |
+| Periods in one comparison of past filings | 480 | `HistoricalAudit::MAX_PERIODS` | Refused with a sentence that names the number asked for |
+| Periods worked out in one pass of it | 12 | `HistoricalAudit::BUDGET` | The next pass goes on |
+| How deep a condition of a rule may be nested | 12 | `RuleExpression::MAX_DEPTH` | The rule cannot be saved |
+| Parts of one condition | 200 | `RuleExpression::MAX_NODES` | The rule cannot be saved |
+| Values in one list of a condition | 1,000 | `RuleExpression::MAX_SET_VALUES` | The rule cannot be saved |
+| Records one rule may look at together | 500 | `RuleEvaluator::MAX_SET_MEMBERS` | The rule is not decided. It never answers from the first 500 |
+| Rules in one file of a law pack | 300 | `PackFile::MOST_RULES` | The file is refused |
+| Test cases of one rule | 40 | `RuleCases::MOST` | The rule cannot be saved |
+| An official page that is fetched | 8 MB | `premier.legal.fetch.max_bytes`, `LEGAL_FETCH_MAX_BYTES` | It is not kept, and the source shows that it could not be read |
+| Waiting for such a page | 20 seconds | `premier.legal.fetch.timeout_seconds`, `LEGAL_FETCH_TIMEOUT_SECONDS` | The same |
+| Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
+| Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
+| How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
+| Rows in one file of records | 500 | `RecordsFile::MOST_ROWS` | The whole file is refused and nothing is written |
+| Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
+| Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
+| Size of such a file | 10 MB | `EntityBooksController::LARGEST_KILOBYTES` | Refused with a sentence |
+| A workbook once it is unpacked | 100 MB | `TableFile::MOST_UNPACKED` | Refused with a sentence |
+| Rows in one sanctions list | 100,000 | `SanctionsLists::MOST_ROWS` | The whole list is refused |
+| The files of one filing taxonomy, together | 24 MB | `TaxonomyLibrary::MOST_BYTES` | The file that crosses it is refused |
+| Documents of one period compared between two companies | 2,000 | `IntercompanyLedgers::MOST_ROWS` | No comparison is given; a shorter period is asked for |
+| Pairs of documents settled at once | 200 | `MatchDesk::MOST_AT_ONCE` | Refused with 422 |
+| Documents without a counterpart shown at once | 300 | `LeftAlone::MOST` | A shorter period shows the rest |
+| Longest period in which counterparts are looked for | 370 days | `MatchFinder::LONGEST_DAYS` | Refused with a sentence |
+| A room of documents for somebody outside | 180 days | `premier.legal.data_rooms.longest_days`, `LEGAL_DATA_ROOM_LONGEST_DAYS` | A later day cannot be chosen |
+| Copies of one paper such a room gives | 100 | `DataRooms::MOST_DOWNLOADS` | More cannot be chosen; when the chosen number is reached, the paper is no longer given |
+| Access of an adviser from outside | 366 days | `premier.legal.access.advisor_max_days`, `LEGAL_ADVISOR_ACCESS_MAX_DAYS` | A later day cannot be chosen |
+| An invitation to an adviser | 7 days | `premier.legal.advisers.invitation_days`, `LEGAL_ADVISER_INVITATION_DAYS` | The link no longer works |
+| An exception from a guardrail | 168 hours | `premier.legal.guardrails.override_max_hours`, `LEGAL_GUARDRAIL_OVERRIDE_MAX_HOURS` | It ends, and the guardrail holds again |
+| Leave to correct something first | 720 hours | `premier.legal.guardrails.correction_max_hours`, `LEGAL_GUARDRAIL_CORRECTION_MAX_HOURS` | The same |
+| An emergency release | 24 hours | `premier.legal.guardrails.emergency_max_hours`, `LEGAL_GUARDRAIL_EMERGENCY_MAX_HOURS` | The same |
+| How long a refusal stands | 24 hours | `premier.legal.guardrails.refusal_stands_hours`, `LEGAL_GUARDRAIL_REFUSAL_STANDS_HOURS` | Until then the same request meets the same refusal and nobody is asked again. After it, somebody is |
+| How long the same answer to the same person is not written down again | 60 minutes | `premier.legal.guardrails.quiet_minutes`, `LEGAL_GUARDRAIL_QUIET_MINUTES` | It is written again |
+| Years in one check of the whole books | 40 years | `BooksSweep::MAX_YEARS` | Refused with a sentence |
+
+How much law and how many papers the search looks through has no ceiling. It finds them through an index
+in the database, so it grows more slowly than they do. A year's evidence package has no ceiling of its own:
+it is held to the rows of a package in section 2.
+
+Notices have ceilings that keep one bad night from becoming a thousand messages:
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Records one kind of notice looks at in one run | 200 | `premier.notifications.detector_row_limit`, `PREMIER_DETECTOR_ROW_LIMIT` | The rest is not told, now or later. The run and the log say that there was more |
+| How old something may be to be told | 48 hours | `premier.notifications.max_event_age_hours` | No notice. It is still on its page |
+| Before a notice nobody took on is sent again | 48 hours | `premier.notifications.escalate_after_hours`, `NOTIFICATIONS_ESCALATE_AFTER_HOURS` | It is sent once more, to the people who can act on it, and never a third time |
+
+## 10. The server in front
+
+These are in the files of `infrastructure/`, and an installation built another way has its own.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Size of one request | 12 MB | `client_max_body_size` in `infrastructure/nginx/premier.conf` | 413 from the web server, before the program sees it |
+| The same in PHP | 12 MB | `post_max_size` in `infrastructure/php/php.ini` | Refused |
+| Size of one file in it | 12 MB | `upload_max_filesize` in `infrastructure/php/php.ini` | Refused |
+| Time for one request | 120 seconds | `fastcgi_read_timeout` in `infrastructure/nginx/premier.conf` | 504 |
+| The same in PHP | 120 seconds | `max_execution_time` in `infrastructure/php/php.ini` | The request is ended |
+| Requests worked on at the same time | 12 | `pm.max_children` in `infrastructure/php/www.conf` | The next one waits |
+| Memory of one request | 512 MB | `memory_limit` in `infrastructure/php/php.ini` | The request fails and is recorded as a fault |
+
+A file larger than 12 MB never reaches the program, whatever the sections above allow. That concerns only
+a recording, and one of two minutes is far smaller.
+
+## 11. What has no ceiling
+
+Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
+makes both slower and neither wrong. What the installation does as it grows is measured in
+[`docs/v4/PERFORMANCE_RESULTS.md`](v4/PERFORMANCE_RESULTS.md).

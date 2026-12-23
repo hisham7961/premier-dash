@@ -44,7 +44,11 @@ class LatenessPanels extends StatelessWidget {
           for (final tax in late)
             Panel(
               title: strings('legal.taxLedger.late.title'),
-              note: taxAndPlace(strings, tax),
+              // The kind is of the tax that is late, and not of what a rule could charge for it.
+              note: together(strings, [
+                taxAndPlace(strings, tax),
+                inLanguage(strings, mapOf(tax['kind'])['label'], mapOf(tax['kind'])['label_ar']),
+              ]),
               rows: [
                 for (final charge in rowsOf(tax['charged_by_an_authority'])) _Imposed(charge),
                 for (final delay in rowsOf(tax['delays']))
