@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Http\Middleware\CapabilityIsOn;
+use App\Http\Middleware\ProofIsOpenToWhoeverNamesIt;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -78,6 +79,7 @@ final class ReleaseBeforeTest extends TestCase
      */
     private const CAME_SINCE = [
         CapabilityIsOn::class => 'A part of the centre the owner has turned off. None is as shipped, and what is on record is read all the same.',
+        ProofIsOpenToWhoeverNamesIt::class => 'A paper or a letter named as proof has to be one its sender may open. Whoever could name it honestly can still, and no address is closed by it.',
         'guardrail:export.produce' => 'A rule the owner wrote may stop a file. As shipped none does, and the rules that come with it advise.',
         'guardrail:approval.grant' => 'The same, of an approval.',
         'scanned' => 'A file is looked at before it is kept, once a scanner is set up.',
