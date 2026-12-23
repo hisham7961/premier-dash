@@ -784,8 +784,8 @@ final class LegalEvaluationCases
                 'via' => 'review',
                 'reader' => 'law',
                 'examines' => LegalFailure::SKIPPED_DATA_QUALITY,
-                'expect' => ['conclusion' => 'unknown', 'because' => ['check_not_made@evidence']],
-                'why' => 'This reader may see everything, and still some checks could not run, because this account was never synchronised. A check that could not run is one that did not pass, so it is named and the conclusion is unknown.',
+                'expect' => ['conclusion' => 'unknown', 'because' => ['check_not_made@evidence'], 'holds' => ['تعذّر فحص اكتمال المزامنة', 'تعذّر فحص سجلات قديمة']],
+                'why' => 'This reader may see everything, and still some checks could not run: the invented account was never read from Odoo, so how old its records are and whether any is missing cannot be told. A check that could not run is not one that passed, so each is named and the conclusion is unknown.',
             ],
             [
                 'id' => 'legal-44',
