@@ -30,9 +30,10 @@ class AiConversation extends Model
         // The rows cascade in the database, which never runs a model event, so the uploaded
         // bytes would survive a deleted conversation as files nothing points at. Deleting a
         // conversation has to mean deleting what was attached to it — on disk as well as in
-        // the table — or "delete this conversation" is a promise only half kept.
+        // the table — or "delete this conversation" is a promise only half kept. A file the malware
+        // scan set aside is the one that stays, for whoever runs the platform to decide about.
         static::deleting(function (self $conversation): void {
-            $conversation->attachments()->get()->each->discard();
+            $conversation->attachments()->get()->each->letGo();
         });
     }
 

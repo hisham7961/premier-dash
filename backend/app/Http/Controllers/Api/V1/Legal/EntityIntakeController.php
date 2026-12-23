@@ -306,8 +306,10 @@ final class EntityIntakeController extends EntityRecordController
         $today = $this->today($request);
         $this->stored = $this->attachments->storeForLegalEntity((int) $company->id, $actor, EntityBooks::verifiedCompanies($company), $request->file('file'));
 
-        if ($this->stored->isQuarantined()) {
-            throw AttachmentRefused::quarantined();
+        // It was scanned at the door. Where the second look says otherwise, or says nothing, it goes
+        // back with everything it brought.
+        if (! $this->stored->hasBeenRead()) {
+            throw $this->stored->isQuarantined() ? AttachmentRefused::infected() : AttachmentRefused::scannerSilent();
         }
 
         $this->stored->forceFill(['text' => null])->save();
