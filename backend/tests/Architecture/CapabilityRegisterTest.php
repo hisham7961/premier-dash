@@ -86,8 +86,12 @@ final class CapabilityRegisterTest extends TestCase
         preg_match('/foreach \(\[([^\]]+)\] as \$page\)/', $this->read('routes/web.php'), $behindALink);
         preg_match_all("/'(\\w+)'/", $behindALink[1] ?? '', $linked);
 
+        $phones = [...$onThePhone[1], ...$atADesk[1]];
+
         self::assertEqualsCanonicalizing($declared, $onTheWeb[1]);
-        self::assertEqualsCanonicalizing([...$declared, ...$linked[1]], [...$onThePhone[1], ...$atADesk[1]]);
+        self::assertSame([], array_values(array_diff($declared, $phones)), 'the phone neither has these nor says why');
+        self::assertSame([], array_values(array_diff($phones, $declared, $linked[1])), 'the phone names parts the centre does not have');
+        self::assertSame($phones, array_unique($phones));
 
         // Both menus leave out what is off, and neither keeps a list of its own of what may be.
         self::assertStringContainsString('!off.includes(module.key)', $web);
