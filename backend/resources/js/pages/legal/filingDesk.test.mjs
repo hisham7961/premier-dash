@@ -240,6 +240,28 @@ test('each place that taxes the profit says its rule, what is recorded and what 
     assert.doesNotMatch(await visit('/legal/filings/adjustments', { '/legal/entities/1/tax-adjustments': adjusted({ places: [], measures: MEASURES }) }, { companies: TWO }), /Where the profit is taxed/);
 });
 
+test('what the law at home makes of a profit taxed abroad stands with its place, settled or not', async () => {
+    const abroad = (also) => ({ id: 23, name: 'Exampleland', name_ar: 'بلد المثال', why: 'It taxes what is earned there.', why_ar: 'يخضع هناك ما كُسب فيه.', is_open: also.some((one) => one.is_open), rule: null, figures: [], also });
+    const open = (page, words) => page.all('p').filter((piece) => piece.text() === words).map((piece) => /late/.test([piece.props.class].flat().join(' ')));
+    const settled = { en: 'The tax paid there comes off the tax here, up to 300.000 KWD.', ar: 'تُخصم الضريبة المدفوعة هناك من الضريبة هنا في حدود 300.000 KWD.', is_open: false };
+    const waits = { en: 'The profit earned there is not recorded, so nothing comes off yet.', ar: 'الربح المحقَّق هناك غير مسجَّل، فلا يُخصم شيء بعد.', is_open: true };
+    const at = (...also) => ({ '/legal/entities/1/tax-adjustments': adjusted({ places: [abroad(also)], measures: MEASURES, adjustments: [], rules: { added_back: [], left_out: [] } }) });
+
+    await visit('/legal/filings/adjustments', at(settled), { companies: TWO }, (page) => {
+        inOrder(page.text(), 'Exampleland', 'It taxes what is earned there.', settled.en);
+        assert.deepEqual(open(page, settled.en), [false]);
+        assert.ok(!page.text().includes('Not settled'));
+    });
+    await visit('/legal/filings/adjustments', at(settled, waits), { companies: TWO }, (page) => {
+        inOrder(page.text(), 'Exampleland', settled.en, waits.en, 'Not settled');
+        assert.deepEqual(open(page, waits.en), [true]);
+    });
+    await visit('/legal/filings/adjustments', at(settled, waits), { companies: TWO, locale: 'ar' }, (page) => {
+        inOrder(page.text(), 'بلد المثال', waits.ar);
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+});
+
 test('a figure of a place is recorded with the total for all places, corrected and taken out with a reason', async () => {
     const answers = {
         '/legal/entities/1/tax-adjustments': adjusted({ places: PLACES, measures: MEASURES }),
