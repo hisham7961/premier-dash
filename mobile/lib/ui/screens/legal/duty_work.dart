@@ -38,10 +38,7 @@ class DutyWork extends DutyPart {
             ),
             if (duty['given_by'] != null)
               quiet(
-                w('givenBy', {
-                  'name': named(duty['given_by']),
-                  'date': dayOf(duty['given_at']),
-                }),
+                w('givenBy', {'name': named(duty['given_by']), 'date': dayOf(duty['given_at'])}),
               ),
             if (duty['closure_reason'] != null)
               Fact(w('stages.closed'), isolated('${duty['closure_reason']}')),

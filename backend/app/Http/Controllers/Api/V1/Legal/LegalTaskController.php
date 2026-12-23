@@ -138,8 +138,8 @@ class LegalTaskController extends Controller
         // An adviser's verdict stays with the adviser who was asked for it.
         $asked = $request->validate([
             'kind' => ['required', Rule::in(array_diff(Task::KINDS, [Task::ADVISER_REVIEW]))],
-            // A changed official text belongs to no company. All other work does.
-            'entity' => [Rule::requiredIf($request->query('kind') !== Task::SOURCE_REVIEW && $named('company') === null), 'nullable', 'integer'],
+            // An official text belongs to no company, whether it changed or has to be compared. All other work does.
+            'entity' => [Rule::requiredIf(! in_array($request->query('kind'), [Task::SOURCE_REVIEW, Task::RULE_REVIEW], true) && $named('company') === null), 'nullable', 'integer'],
             'company' => ['nullable', 'integer'],
         ]);
 

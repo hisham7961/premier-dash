@@ -63,6 +63,7 @@ class Task extends Model
 
     public const SOURCE_REVIEW = 'source_review';
 
+    /** A rule is in force on a text nobody compared with its original. Somebody compares it. */
     public const RULE_REVIEW = 'rule_review';
 
     public const REGISTRATION_RENEWAL = 'registration_renewal';
@@ -110,7 +111,7 @@ class Task extends Model
     public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION, self::ADVISER_REQUEST];
 
     /** The kinds that end with a decision on what they are about, and are not ticked off a list. */
-    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW, self::ADVISER_REVIEW, self::ADVISER_REQUEST];
+    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW, self::RULE_REVIEW, self::ADVISER_REVIEW, self::ADVISER_REQUEST];
 
     /** The kinds the database refuses to leave unassigned. */
     public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
@@ -355,16 +356,22 @@ class Task extends Model
     }
 
     /**
-     * What it is called, in both languages. A changed text goes by the name of its source; the rest
-     * were typed once, in whichever language that person works in.
+     * What it is called, in both languages. A changed text goes by the name of its source, and one
+     * that has to be compared by that name and its own; the rest were typed once, in whichever
+     * language that person works in.
      *
      * @return array{en: string, ar: string}
      */
     public function called(): array
     {
-        $source = $this->kind === self::SOURCE_REVIEW && $this->subject instanceof LegalSourceChange ? $this->subject->source : null;
+        $about = $this->subject;
+        $name = match (true) {
+            $this->kind === self::SOURCE_REVIEW && $about instanceof LegalSourceChange => $about->source?->name_ar,
+            $this->kind === self::RULE_REVIEW && $about instanceof LegalSourceVersion && $about->source?->name_ar !== null => $about->source->name_ar.'، '.$about->version_label,
+            default => null,
+        };
 
-        return ['en' => (string) $this->title, 'ar' => (string) ($source?->name_ar ?? $this->title)];
+        return ['en' => (string) $this->title, 'ar' => (string) ($name ?? $this->title)];
     }
 
     /**
@@ -377,6 +384,7 @@ class Task extends Model
         return $query->with(['subject' => static fn (MorphTo $subject): MorphTo => $subject->morphWith([
             LegalAuditRemediationRequest::class => ['finding'],
             LegalSourceChange::class => ['source'],
+            LegalSourceVersion::class => ['source'],
             LegalObligation::class => ['rule'],
             // A list asks each of them for its day.
             ComplianceRecord::class => ['deadlines'],

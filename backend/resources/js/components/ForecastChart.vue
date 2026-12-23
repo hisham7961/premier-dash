@@ -32,7 +32,10 @@ import { chrome, seriesColour, seriesWash } from '../lib/chartPalette.js';
 echarts.use([LineChart, GridComponent, TooltipComponent, MarkLineComponent, CanvasRenderer]);
 
 const props = defineProps({
-    /** `[{ bucket, value }]` — what was measured. A `value` of null is a period with nothing recorded. */
+    /**
+     * `[{ bucket, value, state? }]`: what was measured, or what is an estimate where `state` says so. A
+     * `value` of null is a period with nothing recorded.
+     */
     history: { type: Array, default: () => [] },
     /** `[{ bucket, value, lower, upper }]` — what is projected. */
     points: { type: Array, default: () => [] },
@@ -62,6 +65,10 @@ let resizeObserver = null;
 const bucketLabel = (bucket) => formatBucket(bucket, props.grain, locale.value);
 
 const flagged = computed(() => new Set(props.anomalies.map((anomaly) => anomaly.bucket)));
+
+/** What a point of the history is. An estimate among measured months is named as one wherever it is read. */
+const isEstimate = (point) => point?.state === 'estimated';
+const basisOf = (point) => t(isEstimate(point) ? 'outlook.estimate' : 'outlook.measured');
 
 /*
  * One axis for both. The projection's first point repeats the last measured one so the two
@@ -133,7 +140,7 @@ function buildOption() {
                 const ahead_ = index > cut;
                 const point = ahead_ ? props.points[index - props.history.length] : props.history[index];
                 const rows = [`<strong>${formatDate(bucket, locale.value)}</strong>`];
-                rows.push(`${ahead_ ? t('outlook.projected') : t('outlook.measured')}: ${printed(read(point?.value))}`);
+                rows.push(`${ahead_ ? t('outlook.projected') : basisOf(point)}: ${printed(read(point?.value))}`);
                 if (ahead_ && point?.lower != null) {
                     rows.push(`${t('outlook.range')}: ${printed(Number(point.lower))} – ${printed(Number(point.upper))}`);
                 }
@@ -196,7 +203,10 @@ function buildOption() {
                 itemStyle: { color: solid, borderColor: markerRing, borderWidth: 2 },
                 lineStyle: { width: 2, color: solid },
                 connectNulls: false,
-                data: measured.value,
+                // A hollow point where a period is an estimate, so the line does not pass it off as measured.
+                data: measured.value.map((value, index) => (isEstimate(props.history[index])
+                    ? { value, symbol: 'circle', symbolSize: 7, itemStyle: { color: markerRing, borderColor: solid, borderWidth: 2 } }
+                    : value)),
                 markLine: props.points.length
                     ? {
                           silent: true,
@@ -280,7 +290,7 @@ watch(
                     <tr v-for="point in history" :key="`h-${point.bucket}`">
                         <th scope="row">{{ formatDate(point.bucket, locale) }}</th>
                         <td>{{ printed(read(point.value)) }}</td>
-                        <td>{{ t('outlook.measured') }}</td>
+                        <td>{{ basisOf(point) }}</td>
                     </tr>
                     <tr v-for="point in points" :key="`p-${point.bucket}`">
                         <th scope="row">{{ formatDate(point.bucket, locale) }}</th>

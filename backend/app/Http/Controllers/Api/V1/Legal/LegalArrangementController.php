@@ -12,6 +12,7 @@ use App\Domain\Legal\CrossBorder\ArrangementView;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ListAcross;
 use App\Http\Support\Refusal;
 use App\Models\IntercompanyArrangement;
 use App\Models\IntercompanyArrangementEntry;
@@ -37,6 +38,28 @@ final class LegalArrangementController extends Controller
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
+        return response()->json($this->list($request, $entity));
+    }
+
+    /**
+     * What every company that was asked about has arranged with a related party, the latest first.
+     *
+     * An arrangement between two of them is on file with each, and is a line of each.
+     */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        return $lists->answer(
+            $request,
+            fn (LegalEntity $entity): array => $this->list($request, $entity),
+            static fn (array $row): array => [-(int) str_replace('-', '', $row['effective_from']), -$row['id']],
+            counts: ['count', 'to_review'],
+            same: ['kinds', 'names_withheld', 'amounts_withheld', 'note', 'note_ar'],
+        );
+    }
+
+    /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
+    private function list(Request $request, LegalEntity $entity): array
+    {
         $data = $request->validate([
             'kind' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', CrossBorderVocabulary::ARRANGEMENT_KINDS)],
             'party' => ['sometimes', 'nullable', 'integer'],
@@ -48,9 +71,10 @@ final class LegalArrangementController extends Controller
             ->orderByDesc('effective_from')->orderByDesc('id')->get();
         $shown = $this->view->many($entity, $rows, $request->user());
 
-        return response()->json([
+        return [
             'data' => $shown,
             'meta' => [
+                'count' => count($shown),
                 'to_review' => count(array_filter($shown, static fn (array $row): bool => $row['status'] === CrossBorderVocabulary::REVIEW_REQUIRED)),
                 'kinds' => array_map(static fn (string $kind): array => [
                     'kind' => $kind, 'terms' => Arrangements::TERMS_OF[$kind], 'evidence_needed' => CrossBorderVocabulary::EVIDENCE_NEEDED[$kind],
@@ -63,7 +87,7 @@ final class LegalArrangementController extends Controller
                 'amounts_withheld' => ! $request->user()->hasPermission(Permissions::FINANCE_VIEW),
                 ...self::note(),
             ],
-        ]);
+        ];
     }
 
     public function show(Request $request, LegalEntity $entity, IntercompanyArrangement $arrangement): JsonResponse

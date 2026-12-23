@@ -11,6 +11,7 @@ use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\Money;
@@ -146,7 +147,7 @@ final class CorporateTaxComputation
             'The adjusted profit less the losses set against it.', 'الربح المعدَّل ناقص الخسائر المقابَلة به.',
         );
 
-        $charge = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable, $supposing);
+        [$bands, $charge] = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable, $supposing);
         [$credits, $counted] = $this->credits->against(
             $entity, TaxType::CORPORATE_INCOME, $from, $to, $charge->amount?->money()?->currency ?? $currency, $charge->amount ?? $taxable,
             $jurisdiction, $elsewhere,
@@ -167,6 +168,7 @@ final class CorporateTaxComputation
             ),
             ...$this->onRecord($entity, $jurisdiction, $from, $to, $before),
             TaxComputationLine::heading('tax', 'Tax', 'الضريبة'),
+            ...$bands,
             $charge,
             ...$credits,
             new TaxComputationLine(self::CREDITS, TaxComputationLine::TOTAL, 'Credits counted', 'الائتمانات المحتسبة', $counted, how: $counted->basis, howAr: $counted->basisAr),
@@ -327,7 +329,12 @@ final class CorporateTaxComputation
         );
     }
 
-    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $taxable, ?SupposedRelief $supposing): TaxComputationLine
+    /**
+     * The tax itself, and before it each band of the profit where the law charges by band.
+     *
+     * @return array{0: list<TaxComputationLine>, 1: TaxComputationLine}
+     */
+    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $taxable, ?SupposedRelief $supposing): array
     {
         $line = static fn (Metric $amount, ?array $rate = null, ?string $how = null, ?string $howAr = null, ?TaxWorking $working = null): TaxComputationLine => new TaxComputationLine(
             self::CHARGE, TaxComputationLine::LINE, 'Tax on the taxable profit', 'الضريبة على الربح الخاضع لها', $amount,
@@ -336,42 +343,89 @@ final class CorporateTaxComputation
             $rate['rate'] ?? null, $rate['rule_key'] ?? null, $rate['rule_version_id'] ?? null, $how, $howAr, working: $working,
         );
 
-        $rate = $this->rateChangedInside($jurisdiction, $from, $to) ?? $this->rates->one($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, null, [
+        $charged = $this->rateChangedInside($jurisdiction, $from, $to) ?? $this->rates->onProfit($entity, $jurisdiction, $to, [
             'Approved rules state a tax on profit here and none of them covers this entity.',
             'تنصّ القواعد المعتمدة هنا على ضريبة على الأرباح ولا تنطبق أيٌّ منها على هذا الكيان.',
         ], $supposing);
 
-        if ($rate instanceof Metric) {
-            return $line($rate);
+        if ($charged instanceof Metric) {
+            return [[], $line($charged)];
         }
 
+        $bands = $charged instanceof ProfitBands ? $charged : null;
+        $rate = $bands === null ? $charged : null;
         $profit = $taxable->money()?->rounded();
+        $open = static fn (Metric $why): array => [self::bandsStated($bands), $line($why, $rate)];
 
         if ($profit === null) {
-            return $line($taxable, $rate);
+            return $open($taxable);
         }
 
         $in = $this->currencyOf($jurisdiction, $from, $to, $currency);
 
         if ($in instanceof Metric) {
-            return $line($in, $rate);
+            return $open($in);
         }
 
         if (! $profit->isPositive()) {
-            return $line(Metric::estimated(
+            return [self::bandsStated($bands, Money::zero($in->code), $to), $line(Metric::estimated(
                 Money::zero($in->code), 'There is no profit for the rate to be charged on.', [], 'لا يوجد ربح تُحتسب عليه النسبة.',
-            ), $rate, 'There is no profit for the rate to be charged on.', 'لا يوجد ربح تُحتسب عليه النسبة.');
+            ), $rate, 'There is no profit for the rate to be charged on.', 'لا يوجد ربح تُحتسب عليه النسبة.')];
         }
 
-        $working = TaxWorking::at(
-            [['amount' => $profit->toDecimalString(), 'code' => $profit->currency, 'date' => $to]],
-            ['kind' => self::TAXABLE_PROFIT, 'count' => 1], $in, $rate,
-        );
+        $amounts = [['amount' => $profit->toDecimalString(), 'code' => $profit->currency, 'date' => $to]];
+        $read = ['kind' => self::TAXABLE_PROFIT, 'count' => 1];
+        $working = $bands === null ? TaxWorking::at($amounts, $read, $in, $rate) : TaxWorking::inBands($amounts, $read, $in, $bands);
 
-        return $working instanceof Metric ? $line($working, $rate) : $line(
-            Metric::estimated($working->tax, 'The approved rate on the taxable profit.', [], 'النسبة المعتمدة على الربح الخاضع للضريبة.'),
+        if ($working instanceof Metric) {
+            return $open($working);
+        }
+
+        // Asked in the currency of the tax, which is the one its bands are written in.
+        $why = $bands?->whyNot($working->base, $from, $to);
+
+        return $why !== null ? $open($why) : [self::bandsStated($bands, $working->base, $to), $line(
+            Metric::estimated(
+                $working->tax,
+                $bands === null ? 'The approved rate on the taxable profit.' : 'Each part of the taxable profit at the approved rate for it.', [],
+                $bands === null ? 'النسبة المعتمدة على الربح الخاضع للضريبة.' : 'كل جزء من الربح الخاضع للضريبة بالنسبة المعتمدة له.',
+            ),
             $rate, ...[...$working->inWords(), $working],
-        );
+        )];
+    }
+
+    /**
+     * Each band of the profit with its own rate and rule, and what it comes to where that is known.
+     *
+     * They are in no total: the tax under them is worked out from all of them at once, so that it is
+     * rounded once.
+     *
+     * @return list<TaxComputationLine>
+     */
+    private static function bandsStated(?ProfitBands $bands, ?Money $profit = null, string $on = ''): array
+    {
+        $lines = [];
+
+        foreach ($bands?->rates ?? [] as $at => $rate) {
+            $band = $rate['terms']->band;
+            [$part, $partAr] = $band->inWords();
+            [$named, $namedAr] = RuleName::of($rate, $rate['rule_version_id']);
+            $working = $profit === null ? null : TaxWorking::at(
+                [['amount' => (string) $band->of($profit->amount), 'code' => $profit->currency, 'date' => $on]],
+                ['kind' => self::TAXABLE_PROFIT, 'count' => 0], TaxCurrency::ofTheBooks($profit->currency, $on), $rate,
+            );
+            [$how, $howAr] = $working instanceof TaxWorking ? $working->inWords() : ['The rate is set by '.$named.'.', 'النسبة منصوصة في '.$namedAr.'.'];
+            $figure = static fn (string $of): ?Metric => $working instanceof TaxWorking
+                ? Metric::estimated($working->{$of}, 'The part of the taxable profit inside this band.', [], 'ما يقع من الربح الخاضع للضريبة ضمن هذه الشريحة.')
+                : null;
+
+            $lines[] = new TaxComputationLine(
+                'band:'.($at + 1), TaxComputationLine::MEMO, ucfirst($part), $partAr, $figure('tax'), $figure('base'),
+                $rate['rate'], $rate['rule_key'], $rate['rule_version_id'], $how, $howAr, working: $working instanceof TaxWorking ? $working : null,
+            );
+        }
+
+        return $lines;
     }
 
     /**

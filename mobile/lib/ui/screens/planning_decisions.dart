@@ -34,7 +34,7 @@ class WaitingRequest extends StatelessWidget {
     this.waiting, {
     super.key,
     required this.send,
-    required this.onAnswered,
+    required this.onChanged,
     this.about = const [],
   });
 
@@ -43,7 +43,9 @@ class WaitingRequest extends StatelessWidget {
 
   /// The answer is `approved`, `refused` or `withdrawn`.
   final Future<Object?> Function(String answer, String? note) send;
-  final Future<void> Function() onAnswered;
+
+  /// It was answered, or it may no longer be as the page has it.
+  final Future<void> Function() onChanged;
 
   /// What is asked, over who asked it, where the thing itself does not say so.
   final List<Widget> about;
@@ -55,10 +57,29 @@ class WaitingRequest extends StatelessWidget {
     final mayDecide = waiting['may_decide'] == true;
     final isMine = waiting['is_mine'] == true;
 
+    // Refused, it may be that somebody else was quicker or that what was asked has moved. The page is
+    // read again, and the reason stays beside what stands now.
     Future<String> answer(String how, [String? note]) async {
-      await send(how, note);
+      try {
+        await send(how, note);
+      } on ApiException catch (cause) {
+        if (const {404, 409, 422}.contains(cause.status)) onChanged().ignore();
+        rethrow;
+      }
 
       return how;
+    }
+
+    Future<String> press(String how) async {
+      try {
+        return await answer(how);
+      } on ApiException catch (cause) {
+        // It leaves the page, and would take the reason with it.
+        if (cause.status == 404 && context.mounted) {
+          sayDone(context, refusalsOf(strings, cause).first);
+        }
+        rethrow;
+      }
     }
 
     return Column(
@@ -86,14 +107,14 @@ class WaitingRequest extends StatelessWidget {
                 if (mayDecide)
                   RecordAct(
                     strings('legal.approval.approve'),
-                    () => answer('approved'),
+                    () => press('approved'),
                     primary: true,
                   ),
                 // Whoever asked takes it back. Anybody else says no to it, and may say why.
                 if (isMine)
                   RecordAct(
                     strings('legal.approval.withdraw'),
-                    () => answer('withdrawn'),
+                    () => press('withdrawn'),
                     quiet: true,
                   )
                 else
@@ -110,7 +131,7 @@ class WaitingRequest extends StatelessWidget {
               done: (how) {
                 sayDone(context, strings('planning.$how'));
 
-                return onAnswered();
+                return onChanged();
               },
             ),
           ),
@@ -287,7 +308,7 @@ class BuyingDecision extends StatelessWidget {
           WaitingRequest(
             waiting,
             send: _answer,
-            onAnswered: onChanged,
+            onChanged: onChanged,
             about: [
               what(
                 asked == null

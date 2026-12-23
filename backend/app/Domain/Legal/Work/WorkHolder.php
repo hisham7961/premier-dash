@@ -36,6 +36,9 @@ final class WorkHolder
     /** Whoever reads what changed in an official text decides what becomes of it. */
     public const MAY_NOT_DECIDE = 'the_person_may_not_decide_a_change';
 
+    /** Whoever compares a text with its original writes down how it came out. */
+    public const MAY_NOT_COMPARE = 'the_person_may_not_compare_a_text';
+
     /**
      * @param  ?string  $kind  the kind of work, where it takes more of its holder than the rest does, or less
      * @return list<string>
@@ -58,11 +61,31 @@ final class WorkHolder
             return [self::MAY_NOT_DECIDE];
         }
 
+        if ($kind === Task::RULE_REVIEW && ! $person->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS)) {
+            return [self::MAY_NOT_COMPARE];
+        }
+
         if ($legalEntityId !== null && ! in_array($legalEntityId, LegalEntityContext::grantedTo($person), true)) {
             return [self::NOT_THIS_ENTITY];
         }
 
         return $companyId !== null && ! $person->canAccessCompany($companyId) ? [self::NOT_THIS_COMPANY] : [];
+    }
+
+    /**
+     * What is wrong with an account a form named by its number. Naming nobody is nothing wrong.
+     *
+     * @return list<string>
+     */
+    public static function problemsWith(mixed $userId, int $legalEntityId): array
+    {
+        if ($userId === null) {
+            return [];
+        }
+
+        $person = User::query()->find((int) $userId);
+
+        return $person instanceof User ? self::problems($person, $legalEntityId) : [self::NO_ACCOUNT];
     }
 
     /** The same question about an account a form named by its number. */

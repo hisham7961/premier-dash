@@ -171,13 +171,13 @@ final class DataFormatsTest extends TestCase
         [$held] = $this->export('balance_sheet', 'csv');
         [$ordinary] = $this->export('trial_balance', 'csv');
         app(ReportRunner::class)->hold($held, ReportExport::HELD_FOR_FILING);
-        $before = Storage::disk('local')->get((string) $held->file_path);
+        $before = $held->file()?->contents();
 
         $this->travel(90)->days();
         $this->artisan('premier:prune-exports')->assertSuccessful();
 
         self::assertSame(ReportExport::COMPLETED, $held->fresh()->status);
-        self::assertSame($before, Storage::disk('local')->get((string) $held->fresh()->file_path));
+        self::assertSame($before, $held->fresh()->file()?->contents());
         self::assertSame(ReportExport::EXPIRED, $ordinary->fresh()->status);
 
         $this->actingAs($this->owner)->get('/api/v1/exports/download/'.$held->download_token)->assertOk();
@@ -225,6 +225,6 @@ final class DataFormatsTest extends TestCase
             ->assertCreated()->json('data.id');
         $export = ReportExport::query()->findOrFail($id);
 
-        return [$export, (string) Storage::disk('local')->get((string) $export->file_path)];
+        return [$export, (string) $export->file()?->contents()];
     }
 }

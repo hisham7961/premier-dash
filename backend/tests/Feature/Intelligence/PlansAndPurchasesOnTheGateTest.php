@@ -204,6 +204,20 @@ final class PlansAndPurchasesOnTheGateTest extends TestCase
     }
 
     #[Test]
+    public function a_plan_that_was_decided_is_answered_like_one_that_is_nobodys_business(): void
+    {
+        $plan = $this->plan();
+        $this->answer($this->asks, $plan, 'approved')->assertOk();
+
+        // A moment later than somebody else, and somebody of another company: neither can tell which it was.
+        $late = $this->answer($this->answers, $plan, 'approved')->assertNotFound()->json();
+        $stranger = $this->answer($this->userWith(self::NEEDS, [$this->other->id]), $plan, 'approved')->assertNotFound()->json();
+
+        self::assertSame('This plan was not found, or it has been decided already.', $late['message']);
+        self::assertSame($late, $stranger);
+    }
+
+    #[Test]
     public function a_reader_who_may_not_decide_sees_that_something_waits_and_not_what(): void
     {
         $this->twoPeopleFor(ApprovalOperation::REORDER_APPROVE);

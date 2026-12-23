@@ -15,6 +15,8 @@ import EvidenceList from '../../components/legal/compliance/EvidenceList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NoticeList from '../../components/legal/compliance/NoticeList.vue';
 import PageSection from '../../components/PageSection.vue';
+import QuoteText from '../../components/legal/QuoteText.vue';
+import ReadInItsPaper from '../../components/legal/compliance/ReadInItsPaper.vue';
 import RecordDeadlines from '../../components/legal/compliance/RecordDeadlines.vue';
 import RequirementGroups from '../../components/legal/compliance/RequirementGroups.vue';
 import RecordState from '../../components/legal/RecordState.vue';
@@ -62,19 +64,28 @@ const wrong = computed(() => {
 
 /** What is known about the entry besides its register's own fields, where it is known. */
 const about = computed(() => {
-    const { jurisdiction, authority, owner, citation, confirmed_by: by, confirmed_at: at, retain_until: until, personal_data_erased_at: erased } = record.value;
+    const { jurisdiction, authority, owner, confirmed_by: by, confirmed_at: at, retain_until: until, personal_data_erased_at: erased } = record.value;
 
     return [
         [t('legal.compliance.form.country'), jurisdiction && said(jurisdiction, locale.value, 'name')],
         [t('legal.compliance.registration.authority'), authority && said(authority, locale.value, 'name')],
         [t('legal.compliance.form.owner'), quoted(owner?.name) || t('legal.compliance.nobody')],
-        [t('legal.compliance.form.citation'), quoted(citation)],
         [t('legal.compliance.entry.confirmedBy'), at && t('legal.compliance.entry.byOn', { name: quoted(by), moment: formatDateTime(at, locale.value) })],
         [t('legal.compliance.form.retainUntil'), until && formatDate(until, locale.value)],
         [t('legal.compliance.entry.erasedOn'), erased && formatDate(erased, locale.value)],
         [t('legal.compliance.entry.recordedBy'), t('legal.compliance.entry.byOn', { name: quoted(record.value.recorded_by), moment: formatDateTime(record.value.recorded_at, locale.value) })],
     ].filter(([, words]) => words);
 });
+
+/** The words of the document an entry was read from, as a quotation draws them. */
+const passageOf = (one) => ({ quote: one.citation, quote_withheld: one.citation_withheld, cited_page: one.cited_page, cited_line: one.cited_line, cited_section: one.cited_section });
+const wasRead = (one) => Boolean(one.citation || one.citation_withheld || one.cited_line);
+/** What the document says of an obligation, once: where the entry repeats its passage word for word, the passage. */
+const wordingOf = (one) => {
+    const line = one.fields.find((field) => field.key === 'wording');
+
+    return line && !line.withheld && line.value !== one.citation ? line.value : null;
+};
 
 const subject = computed(() => `compliance-records/${id.value}`);
 
@@ -84,11 +95,12 @@ const revise = () => actions.ask({
     held: entryHeld(record.value),
     save: (values) => api.reviseRecord(entityId.value, id.value, entryPayload(values)),
 });
-const replace = () => actions.ask({
+/** `taken` is what somebody just took from the document, over what the version before it says. */
+const replace = (taken = {}) => actions.ask({
     title: t('legal.compliance.entry.newVersion'),
     note: t('legal.compliance.entry.newVersionNote'),
     fields: entryFields(kind.value, t),
-    held: entryHeld(record.value),
+    held: [...entryHeld(record.value), ...Object.entries(taken).map(([key, value]) => ({ key, value }))],
     async save(values) {
         const made = await api.addVersion(entityId.value, id.value, entryPayload(values));
         router.push(recordPlace(props.workspace, moduleKey.value, made.data.id, entityId.value));
@@ -149,7 +161,7 @@ const addUnder = (child) => actions.ask({
           <UiButton v-if="record.may.confirm" size="sm" variant="primary" :loading="busy === 'confirm'" @click="confirm">{{ t('legal.compliance.entry.confirm') }}</UiButton>
           <UiButton v-if="record.may.ask_for_decision" size="sm" variant="primary" @click="askDecision">{{ t('legal.compliance.decision.ask') }}</UiButton>
           <UiButton v-if="record.may.revise" size="sm" @click="revise">{{ t('legal.compliance.revise') }}</UiButton>
-          <UiButton v-if="record.may.supersede" size="sm" @click="replace">{{ t('legal.compliance.entry.newVersion') }}</UiButton>
+          <UiButton v-if="record.may.supersede" size="sm" @click="replace()">{{ t('legal.compliance.entry.newVersion') }}</UiButton>
           <UiButton v-if="!isAsked" size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
           <UiButton v-for="status in record.may.move_to" :key="status" size="sm" variant="ghost" :loading="busy === `move-${status}`" @click="move(status)">
             {{ t('legal.compliance.entry.markAs', { status: wordFor(kind.statuses, status, locale) }) }}
@@ -184,9 +196,18 @@ const addUnder = (child) => actions.ask({
             <dt>{{ said(field, locale) }}</dt>
             <dd><DeclaredValue :field="field" :line="line(field.key)" :place="place" /></dd>
           </div>
+          <div v-if="wasRead(record)" class="fields__wide">
+            <dt>{{ t('legal.compliance.form.citation') }}</dt>
+            <dd>
+              <span v-if="record.citation_withheld" class="quiet">{{ t('legal.compliance.withheld') }}</span>
+              <QuoteText :passage="passageOf(record)" />
+            </dd>
+          </div>
           <div v-for="[label, words] in about" :key="label"><dt>{{ label }}</dt><dd>{{ words }}</dd></div>
         </dl>
       </PageSection>
+
+      <ReadInItsPaper v-if="record.from_its_paper" :record="record" :entity="entityId" :workspace="workspace" :actions="actions" @replace="replace" />
 
       <PageSection v-for="child in record.registers_under" :key="child.key" :title="said(child, locale, 'plural')">
         <template v-if="mayWrite" #actions><UiButton size="sm" @click="addUnder(child)">{{ t('legal.compliance.addTo') }}</UiButton></template>
@@ -195,6 +216,8 @@ const addUnder = (child) => actions.ask({
           <li v-for="one in record.under_it.filter((entry) => entry.kind === child.key)" :key="one.id">
             <div class="under__what">
               <router-link :to="recordPlace(workspace, one.module, one.id, entityId)" class="under__name">{{ entryName(child, one, { t, locale }) }}</router-link>
+              <span v-if="wordingOf(one)" class="quiet" dir="auto">{{ wordingOf(one) }}</span>
+              <QuoteText v-if="wasRead(one)" :passage="passageOf(one)" />
               <span v-for="finding in one.findings" :key="finding.key" class="warn">{{ locale === 'ar' ? finding.ar : finding.en }}</span>
             </div>
             <StatusChip :tone="toneOf(one.standing)" :label="said(one, locale, 'standing_label')" />
@@ -231,11 +254,12 @@ const addUnder = (child) => actions.ask({
 .fields { display: grid; gap: 0 32px; margin: 0; border-block-end: 1px solid var(--border); }
 .fields > div { padding: 10px 0; border-block-start: 1px solid var(--border); }
 .fields dt { font-size: 13px; color: var(--text-muted); }
+.fields__wide { grid-column: 1 / -1; }
 .fields dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
 .under { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
 .under li { display: grid; gap: 4px 20px; align-items: baseline; padding: 12px 2px; }
 .under li + li { border-block-start: 1px solid var(--border); }
-.under__what { display: grid; gap: 2px; }
+.under__what { display: grid; gap: 4px; min-width: 0; }
 .under__name { font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
 .under__name:hover { text-decoration: underline; }
 @media (min-width: 760px) { .fields { grid-template-columns: 1fr 1fr; } .under li { grid-template-columns: minmax(0, 1fr) 9rem 16rem; } }

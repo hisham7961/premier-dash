@@ -11,6 +11,7 @@ use App\Domain\Legal\Fetch\FetchOutcome;
 use App\Domain\Legal\Monitoring\EvidenceRequests;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Monitoring\SourceTexts;
+use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
@@ -436,13 +437,19 @@ final class SourceRegistry
             $problems[] = 'text_not_permitted_for_this_source';
         }
 
+        $translation = isset($attributes['translation']) ? trim((string) $attributes['translation']) : '';
+
+        // The whole of it in other words is a copy as well.
+        if ($translation !== '' && $text === '' && ! $source->text_is_permitted) {
+            $problems[] = 'text_not_permitted_for_this_source';
+        }
+
         $language = (string) ($attributes['original_language'] ?? $source->original_language);
 
         if (preg_match('/^[A-Za-z]{2}$/', trim($language)) !== 1) {
             $problems[] = 'not_a_language_code:original_language';
         }
 
-        $translation = isset($attributes['translation']) ? trim((string) $attributes['translation']) : '';
         $translationLanguage = isset($attributes['translation_language'])
             ? trim((string) $attributes['translation_language'])
             : '';
@@ -465,6 +472,11 @@ final class SourceRegistry
 
         if (! in_array($verification, LegalSourceVersion::VERIFICATION_STATES, true)) {
             $problems[] = 'unknown:verification_state';
+        }
+
+        // Whoever says that somebody compared it says with what, where the source itself is not the original.
+        if ($verification === LegalSourceVersion::HUMAN_VERIFIED) {
+            $problems = [...$problems, ...TextComparisons::problemsWith($source, self::comparisonIn($attributes))];
         }
 
         // A confidence figure is a machine's hedge. §7 keeps AI readings and human verification
@@ -509,6 +521,9 @@ final class SourceRegistry
     /**
      * Record a version of a source's text. It enters `draft`; nothing is in force yet.
      *
+     * One recorded as compared with the original keeps who says so and with what, like a comparison
+     * made later.
+     *
      * Both digests are computed here, from the text if there is one and from the evidence reference
      * if there is not, so that a caller cannot supply a digest that does not match what was stored.
      * §8 asks for a checksum; a checksum somebody else calculated is a claim about a checksum.
@@ -541,7 +556,32 @@ final class SourceRegistry
         $text = (string) $kept?->words();
         $digestSubject = $text !== '' ? $text : $evidence;
 
-        $version = LegalSourceVersion::query()->create([
+        return DB::transaction(function () use ($source, $attributes, $by, $kept, $text, $evidence, $digestSubject): array {
+            $version = $this->writeVersion($source, $attributes, $by, $kept, $text, $evidence, $digestSubject);
+
+            if ($version->verification_state === LegalSourceVersion::HUMAN_VERIFIED) {
+                TextComparisons::write($version, $source, self::comparisonIn($attributes), $by);
+            }
+
+            return [$version, []];
+        });
+    }
+
+    /**
+     * What was said of a comparison while a text was being recorded.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
+    private static function comparisonIn(array $attributes): array
+    {
+        return array_intersect_key($attributes, array_flip(['compared_with', 'compared_with_url', 'compared_on']));
+    }
+
+    /** @param  array<string, mixed>  $attributes */
+    private function writeVersion(LegalSource $source, array $attributes, User $by, ?LegalSourceText $kept, string $text, string $evidence, string $digestSubject): LegalSourceVersion
+    {
+        return LegalSourceVersion::query()->create([
             'legal_source_id' => $source->id,
             'legal_source_text_id' => $kept?->id,
             'text_came_from' => $kept->came_from ?? LegalSourceText::TYPED,
@@ -574,7 +614,7 @@ final class SourceRegistry
             'exceptions_note' => isset($attributes['exceptions_note'])
                 ? trim((string) $attributes['exceptions_note']) ?: null
                 : null,
-            'verification_state' => $attributes['verification_state'] ?? 'unverified',
+            'verification_state' => $attributes['verification_state'] ?? LegalSourceVersion::UNVERIFIED,
             'confidence' => $attributes['confidence'] ?? null,
             'supersedes_id' => $attributes['supersedes_id'] ?? null,
             'change_kind' => $attributes['change_kind'] ?? 'initial',
@@ -582,8 +622,6 @@ final class SourceRegistry
             'recorded_by' => $by->id,
             'source_note' => isset($attributes['source_note']) ? trim((string) $attributes['source_note']) ?: null : null,
         ]);
-
-        return [$version, []];
     }
 
     /**

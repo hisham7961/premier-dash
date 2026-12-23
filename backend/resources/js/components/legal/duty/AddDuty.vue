@@ -12,7 +12,7 @@ import ActForm from '../ActForm.vue';
 import UiButton from '../../UiButton.vue';
 import { duties as api } from '../../../api/endpoints.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { inOneLine, optionsOf, periodName } from '../../../lib/legalDuty.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useChoices } from '../../../composables/useChoices.js';
@@ -58,7 +58,9 @@ const start = () => ask(async () => {
     const named = (label, isTaken) => (isTaken ? t('legal.duty.add.onRecord', { what: label }) : label);
     const unsettled = places.flatMap((place) => place.unsettled).map((rule) => inLocale(rule, 'title', locale.value));
     const fromEvents = places.reduce((sum, place) => sum + place.from_events, 0);
+    const off = places.filter((place) => place.is_switched_off).map((place) => asWritten(inLocale(place, 'name', locale.value)));
     const notOffered = [
+        off.length > 0 && t('legal.duty.add.switchedOff', { places: formatList(off, locale.value) }),
         fromEvents > 0 && tn('legal.duty.add.fromEvents', fromEvents),
         unsettled.length > 0 && t('legal.duty.add.unsettled', { rules: formatList([...new Set(unsettled)], locale.value) }),
     ].filter(Boolean).join(' ');
@@ -67,7 +69,7 @@ const start = () => ask(async () => {
 
     return {
         title: t('legal.duty.add.open'), action: t('legal.duty.add.do'), size: 'lg', said: t('legal.duty.add.done'),
-        body: t(offered.length > 0 ? 'legal.duty.add.body' : 'legal.duty.add.noRule'),
+        body: offered.length > 0 ? t('legal.duty.add.body') : [t('legal.duty.add.noRule'), notOffered].filter(Boolean).join(' '),
         fields: [
             ...(offered.length === 0 ? [] : [{
                 key: 'which', as: 'legal_rule_id', type: 'choice', label: t('legal.duty.duty'), hint: notOffered || null, required: true, wide: true,

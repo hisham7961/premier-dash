@@ -483,9 +483,11 @@ class _Change {
   /// The words are taken from the copy that was compared. Without one they are asked for.
   FormSheet _recordSheet() {
     final kept = mapOf(mapOf(change['after'])['state'])['code'];
-    final asks = textAsks(
+    List<FormAsk> asks(Json answers) => textAsks(
       strings,
+      answers,
       mayCopy: kept != 'not_kept',
+      authoritative: source['is_authoritative'] == true,
       states: meta['verification_states'],
       wordsKept: kept == 'read',
     );
@@ -497,9 +499,9 @@ class _Change {
         'effective_from': change['takes_effect_on'],
         'verification_state': firstCode(meta['verification_states']),
       },
-      asks: (_) => asks,
+      asks: asks,
       send: (answers) => desk.law
-          .recordChanged(id, textBody(asks, answers))
+          .recordChanged(id, textBody(asks(answers), answers))
           .then((_) => strings('legal.source.recorded')),
     );
   }

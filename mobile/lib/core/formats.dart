@@ -68,6 +68,9 @@ class Formats {
     return _latinDigits(DateFormat('d MMM', locale).format(parsed));
   }
 
+  /// A month of the year by its number, as "April".
+  String monthName(int month) => DateFormat('MMMM', locale).format(DateTime(2000, month));
+
   String dateTime(String? iso) => _moment(_parse(iso));
 
   /// A moment by the clock of the place it was written for: `2026-12-23T06:00:00+03:00` is six
@@ -133,6 +136,10 @@ class Formats {
 
     return _latinDigits(DateFormat(pattern, locale).format(parsed));
   }
+
+  /// Whole months as one run, for a period of them that is no quarter: "February 2026 – April 2026".
+  String monthRange(String from, String to) =>
+      '$firstStrongIsolate${bucket('$from-01', 'month')} – ${bucket('$to-01', 'month')}$popDirectionalIsolate';
 
   /// The same, short enough for a chart axis: "Dec 26", "12:00", "9 Dec".
   String bucketShort(String? iso, String? grain) {

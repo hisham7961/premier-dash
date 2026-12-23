@@ -99,6 +99,17 @@ final class Crossings
     }
 
     /**
+     * Documents named by number, for a caller that has already settled whose they are.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Supply>
+     */
+    public function named(LegalEntity $entity, array $ids): Collection
+    {
+        return $this->supplies($entity, Invoice::query()->withoutCompanyScope()->whereKey($ids)->with(self::parties())->orderBy('id')->get());
+    }
+
+    /**
      * The classes of supply and the transfers of data somebody described, as they stand on a day.
      *
      * @return Collection<int, CrossBorderFact>
@@ -226,7 +237,8 @@ final class Crossings
 
         $kinds = $this->kindsOn($entity, $ids);
 
-        return $invoices->map(static fn (Invoice $invoice): Supply => Supply::onAnInvoice(
+        // Not a list of models any more, not even where it is empty: what it is joined to has no number.
+        return $invoices->toBase()->map(static fn (Invoice $invoice): Supply => Supply::onAnInvoice(
             $invoice,
             $facts->get($invoice->id),
             $kinds[(int) $invoice->id] ?? ['kind' => null, 'id' => null, 'provenance' => null],

@@ -126,7 +126,8 @@ return [
         'copies' => 'Copies',
         'form' => 'Form',
         'taxonomy' => 'Reporting taxonomy',
-        'published_on' => 'Published on',
+        'published_at' => 'Where it is published',
+        'made_for' => 'What it is for',
         'filing' => 'Return',
         'format' => 'File',
         'sent_through' => 'Sent through',
@@ -167,7 +168,9 @@ return [
         'authority_id' => 'Authority',
         'effective_from' => 'In force from',
         'effective_to' => 'In force until',
+        'filing_frequency' => 'How often it files',
         'filing_period_days' => 'Days in a filing period',
+        'filing_periods_from' => 'A day one of its periods begins',
         'group_registration' => 'Registered as part of a tax group',
         'notes' => 'Notes',
         'correction' => 'What kind of change it is',
@@ -263,6 +266,9 @@ return [
     ],
 
     'word' => [
+        'made_for' => [
+            'trying' => 'It is invented, for trying the software. It never counts as law, or as an authority’s own.',
+        ],
         'registration_state' => [
             'registered' => 'Registered',
             'not_registered' => 'Not registered',

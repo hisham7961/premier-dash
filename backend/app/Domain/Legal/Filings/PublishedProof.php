@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
  * Approving a version says that somebody read it and takes it into use. It does not say that the
  * authority takes what is made with it. Only an acceptance says that, in the authority's own words
  * and on record, and for a taxonomy only where a maintained validator had found the document valid.
+ * What was invented for trying the software is nobody's, and no acceptance proves it.
  */
 final class PublishedProof
 {
@@ -35,7 +36,7 @@ final class PublishedProof
             default => null,
         };
 
-        if ($version !== null && $version->proven_on === null) {
+        if ($version !== null && ! $version->isInvented() && $version->proven_on === null) {
             $version->forceFill(['proven_on' => $submission->outcome_on])->save();
         }
     }

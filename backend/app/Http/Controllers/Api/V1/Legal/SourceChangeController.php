@@ -210,7 +210,15 @@ final class SourceChangeController extends Controller
             'effective_from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'effective_to' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'verification_state' => ['sometimes', Rule::in(LegalSourceVersion::VERIFICATION_STATES)],
+            'compared_with' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'compared_with_url' => ['sometimes', 'nullable', 'string', 'max:2048'],
+            'compared_on' => ['sometimes', 'nullable', 'string', 'max:10'],
+            'confidence' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:1'],
             'interpretation' => ['sometimes', 'nullable', 'string', 'max:20000'],
+            'translation' => ['sometimes', 'nullable', 'string', 'max:2000000'],
+            'translation_language' => ['sometimes', 'nullable', 'string', 'size:2'],
+            'applicability_note' => ['sometimes', 'nullable', 'string', 'max:20000'],
+            'exceptions_note' => ['sometimes', 'nullable', 'string', 'max:20000'],
         ]);
 
         [$version, $problems] = $registry->recordVersionFrom($change, $data, $request->user());

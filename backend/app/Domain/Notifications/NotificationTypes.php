@@ -20,6 +20,9 @@ final class NotificationTypes
 
     public const EXECUTIVE_BRIEF = 'executive_brief';
 
+    /** A file somebody asked to have made for them, day after day, is there. */
+    public const SCHEDULED_REPORT = 'scheduled_report';
+
     public const LARGE_ORDER = 'large_order';
 
     public const LARGE_PAYMENT = 'large_payment';
@@ -72,7 +75,7 @@ final class NotificationTypes
     /** An adviser from outside asked the business for something, or has an answer waiting. */
     public const LEGAL_ADVISER_REQUEST = 'legal_adviser_request';
 
-    /** Somebody was given a duty or a task, or was asked to step in on a duty. */
+    /** Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. */
     public const LEGAL_WORK_GIVEN = 'legal_work_given';
 
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
@@ -128,6 +131,17 @@ final class NotificationTypes
                 'description_ar' => 'ما وجده مركز الرؤى، مرة كل صباح. وكل فحص يلتزم بصلاحياتك وشركاتك.',
                 'push_body' => 'Your executive brief is ready.',
                 'push_body_ar' => 'موجزك التنفيذي جاهز.',
+            ],
+            self::SCHEDULED_REPORT => [
+                'name' => 'Scheduled report ready',
+                'name_ar' => 'التقرير المجدول جاهز',
+                'permission' => Permissions::REPORTS_EXPORT,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A report you scheduled has been made. It goes to you alone.',
+                'description_ar' => 'أُعد تقرير وضعت له جدولة. يصل إليك وحدك.',
+                'push_body' => 'A report you scheduled is ready.',
+                'push_body_ar' => 'تقرير وضعت له جدولة جاهز.',
             ],
             self::LARGE_ORDER => [
                 'name' => 'Large order confirmed',
@@ -400,8 +414,8 @@ final class NotificationTypes
                 'permission' => Permissions::LEGAL_VIEW,
                 'configurable' => true,
                 'thresholds' => [],
-                'description' => 'You were given a duty or a task, or were asked to step in on a duty.',
-                'description_ar' => 'أُسند إليك التزام أو مهمة، أو طُلب منك التدخل في التزام.',
+                'description' => 'You were given a duty, a task, a risk or a case, or were asked to step in on a duty.',
+                'description_ar' => 'أُسند إليك التزام أو مهمة أو مخاطرة أو قضية، أو طُلب منك التدخل في التزام.',
 
                 // True of the person it was given to and, when they do not answer, of those who give it out.
                 'push_body' => 'Work was given out and waits to be taken on.',

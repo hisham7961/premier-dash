@@ -93,7 +93,7 @@ final class LegalSearch
                 'order' => 'asc',
                 'query' => fn (string $like): Builder => Jurisdiction::query()
                     ->with('parent:id,name,name_ar')
-                    ->where('is_active', true)
+                    ->inUse()
                     ->where(fn (Builder $q) => $q
                         ->where('name', 'ilike', $like)
                         ->orWhere('name_ar', 'ilike', $like)),

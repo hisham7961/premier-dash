@@ -33,7 +33,8 @@ use Tests\TestCase;
  * `load()` and `loadMissing()` calls under `app/Http`, resolves each relation name against the
  * models that declare it, and checks the columns against that model's table. Where a relation
  * name is declared on several models with different related tables, the name alone does not
- * say which one is meant, so the entry is recorded as unresolved rather than guessed at — and
+ * say which one is meant. A query that begins with its model says so itself, and the relations
+ * are followed from there. Anything else is recorded as unresolved rather than guessed at — and
  * the test asserts the unresolved list is empty too, so a new ambiguous relation is a thing
  * somebody has to look at rather than a silent gap.
  */
@@ -54,7 +55,7 @@ final class EagerLoadColumnTest extends TestCase
         $unresolved = [];
         $checked = 0;
 
-        foreach ($this->eagerLoads() as [$path, $line, $entry]) {
+        foreach ($this->eagerLoads() as [$path, $line, $entry, $from]) {
             [$relation, $columns] = explode(':', $entry, 2);
 
             // `company.currency:id,code` loads through a chain; the columns belong to the last
@@ -62,7 +63,8 @@ final class EagerLoadColumnTest extends TestCase
             $segments = explode('.', $relation);
             $name = (string) end($segments);
 
-            $tables = $relations[$name] ?? [];
+            $followed = self::endOf($from, $segments);
+            $tables = $followed === null ? ($relations[$name] ?? []) : [$followed];
 
             if (count($tables) !== 1) {
                 $unresolved[] = $path.':'.$line.'  '.$entry
@@ -150,9 +152,47 @@ final class EagerLoadColumnTest extends TestCase
     }
 
     /**
+     * The table a chain of relations ends at, from the model its query begins with, or null where
+     * the query does not say or the chain cannot be followed.
+     *
+     * @param  class-string<Model>|null  $from
+     * @param  list<string>  $chain
+     */
+    private static function endOf(?string $from, array $chain): ?string
+    {
+        $table = null;
+
+        foreach ($chain as $relation) {
+            if ($from === null || ! method_exists($from, $relation)) {
+                return null;
+            }
+
+            $related = (new $from)->{$relation}()->getRelated();
+            $from = $related::class;
+            $table = $related->getTable();
+        }
+
+        return $table;
+    }
+
+    /** The model a statement begins with, where the call at the end of it belongs to that same query. */
+    private static function beginsWith(string $before): ?string
+    {
+        $statement = (string) substr($before, (int) strrpos($before, ';'));
+
+        if (preg_match('/\b([A-Z]\w+)::query\(\)(.*)$/s', $statement, $found) !== 1 || substr_count($found[2], '(') !== substr_count($found[2], ')')) {
+            return null;
+        }
+
+        $model = 'App\\Models\\'.$found[1];
+
+        return is_subclass_of($model, Model::class) ? $model : null;
+    }
+
+    /**
      * Every `relation:col,col` entry inside a with()/load()/loadMissing() call under app/Http.
      *
-     * @return list<array{0: string, 1: int, 2: string}>
+     * @return list<array{0: string, 1: int, 2: string, 3: class-string<Model>|null}>
      */
     private function eagerLoads(): array
     {
@@ -168,14 +208,15 @@ final class EagerLoadColumnTest extends TestCase
                 PREG_OFFSET_CAPTURE,
             );
 
-            foreach ($matches[1] as [$body, $offset]) {
+            foreach ($matches[1] as $at => [$body, $offset]) {
+                $from = self::beginsWith(substr($source, 0, (int) $matches[0][$at][1]));
                 $line = substr_count(substr($source, 0, (int) $offset), "\n") + 1;
 
                 $entries = [];
                 preg_match_all('/\'([a-zA-Z_][a-zA-Z_.]*:[a-zA-Z_0-9,\s]+)\'/', (string) $body, $entries);
 
                 foreach ($entries[1] as $entry) {
-                    $out[] = [$path, $line, trim((string) $entry)];
+                    $out[] = [$path, $line, trim((string) $entry), $from];
                 }
             }
         }

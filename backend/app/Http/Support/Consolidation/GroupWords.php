@@ -10,7 +10,7 @@ namespace App\Http\Support\Consolidation;
  * Both clients show the words that come with an answer, so a method or a state has one name, and a new
  * one needs no change on either.
  */
-final class Worded
+final class GroupWords
 {
     private const WORDS = 'consolidation.words.';
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Engagement;
 use App\Domain\Access\LegalEntityAccessDesk;
 use App\Domain\Access\OutsideAdvisers;
 use App\Domain\Approvals\ApprovalGate;
@@ -24,6 +25,7 @@ use App\Http\Support\AskableRecords;
 use App\Http\Support\AskedEngagement;
 use App\Http\Support\EngagementView;
 use App\Http\Support\LegalDocumentView;
+use App\Http\Support\ListAcross;
 use App\Http\Support\Refusal;
 use App\Http\Support\Words;
 use App\Models\Approval;
@@ -62,6 +64,25 @@ final class EngagementController extends Controller
 
     public function index(Request $request, LegalEntity $entity, ApprovalGate $gate): JsonResponse
     {
+        return response()->json($this->list($request, $entity, $gate));
+    }
+
+    /** Whoever is engaged for any of the companies that were asked about, the latest engagement first. */
+    public function across(Request $request, ApprovalGate $gate, ListAcross $lists): JsonResponse
+    {
+        return $lists->answer(
+            $request,
+            fn (LegalEntity $entity): array => $this->list($request, $entity, $gate),
+            static fn (array $row): array => [-$row['id']],
+            counts: ['count', 'running', 'asked_for'],
+            same: ['choices', 'beyond_you', 'needs_a_second_person', 'today', 'latest_end', 'notes'],
+            joined: ['waiting'],
+        );
+    }
+
+    /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
+    private function list(Request $request, LegalEntity $entity, ApprovalGate $gate): array
+    {
         /** @var User $reader */
         $reader = $request->user();
         $rows = OutsideAdvisers::engagementsFor((int) $entity->id)
@@ -69,10 +90,16 @@ final class EngagementController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return response()->json([
-            'data' => array_values(EngagementView::each($rows)),
+        $engaged = array_values(EngagementView::each($rows));
+        $waiting = $this->waiting($entity, $gate, $reader);
+
+        return [
+            'data' => $engaged,
             'meta' => [
-                'waiting' => $this->waiting($entity, $gate, $reader),
+                'count' => count($engaged),
+                'running' => count(array_filter($engaged, static fn (array $row): bool => $row['state'] === Engagement::STANDING)),
+                'asked_for' => count($waiting),
+                'waiting' => $waiting,
                 'choices' => EngagementView::choices(),
                 'beyond_you' => EngagementDesk::beyond($reader),
                 'needs_a_second_person' => ApprovalOperation::needsASecondPerson(ApprovalOperation::ADVISER_ENGAGE),
@@ -80,7 +107,7 @@ final class EngagementController extends Controller
                 'latest_end' => LegalEntityAccessDesk::longestForAnAdvisor()->setTimezone(EngagementTerms::zone())->toDateString(),
                 'notes' => ['accounts' => Words::text(self::WORDS.'.note.whole_accounts')],
             ],
-        ]);
+        ];
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Profile\ExistingCompanies;
 use App\Domain\Odoo\OdooSetupGuide;
+use App\Domain\Platform\UnsealedFiles;
 use App\Domain\Platform\Upgrade\DatabaseNeeds;
 use App\Domain\Platform\Upgrade\Finding;
 use App\Domain\Platform\Upgrade\InstallationNeeds;
@@ -257,9 +258,18 @@ final class UpgradeInstallation extends Command
             $lines[] = 'Turned on or off, and no longer a part of the centre: '.implode(', ', array_unique($gone)).'. It has no effect.';
         }
 
-        // An upgrade asks no Odoo anything, and an account that was live on an earlier release may lack
-        // an answer this one waits for. It would stand still without a word.
-        foreach (OdooConnection::query()->where('is_active', true)->where('provider', 'json2')->orderBy('id')->get() as $account) {
+        if (($unsealed = app(UnsealedFiles::class)->left()) > 0) {
+            $lines[] = "{$unsealed} stored files are from before every stored file was encrypted. They stay readable. Take a backup, and then premier:seal-files encrypts them.";
+        }
+
+        // An account that stands still says why here, or it would do so without a word. One that was read
+        // before the upgrade goes on being read, and what this release asks of it besides is asked with
+        // its next reading. Which those are is known only once the tables are this release's.
+        $accounts = Schema::hasColumn('odoo_connections', 'carried_over_at')
+            ? OdooConnection::query()->where('is_active', true)->where('provider', 'json2')->orderBy('id')->get()
+            : [];
+
+        foreach ($accounts as $account) {
             if (($step = OdooSetupGuide::blockingSynchronisation($account)) !== null) {
                 $lines[] = "The Odoo account {$account->name} is not synchronised until its setup is finished. First: "
                     .__('odoo.setup.step.'.$step['key'], [], 'en').'. '.__('odoo.setup.reason.'.$step['reason'], [], 'en');

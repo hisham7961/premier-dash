@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Cases\CaseFile;
+use App\Domain\Legal\Cases\CaseVocabulary;
+use App\Domain\Legal\Risk\RiskRegister;
+use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligationEscalation;
+use App\Models\LegalRuleVersion;
 use App\Models\Notification;
 use App\Models\Task;
 use App\Models\User;
@@ -17,13 +24,15 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\LinksALegalEntity;
 use Tests\Support\WritesDatedLegalRecords;
 use Tests\TestCase;
 
-/** Whoever is given a duty or a piece of work, or is asked to step in, is told of it, and nobody else is. */
+/** Whoever is given a duty, a piece of work, a risk or a case, or is asked to step in, is told of it, and nobody else is. */
 final class GivenWorkNoticesTest extends TestCase
 {
+    use BuildsAnApprovedRule;
     use LinksALegalEntity;
     use RefreshDatabase;
     use WritesDatedLegalRecords;
@@ -57,6 +66,12 @@ final class GivenWorkNoticesTest extends TestCase
         Queue::fake();
     }
 
+    /** A duty has a day only because a rule gives it one. */
+    private function dated(): LegalRuleVersion
+    {
+        return $this->approvedRule($this->place, RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_months' => 2], key: 'vat.due', packCode: 'KW.vat');
+    }
+
     private function tell(): void
     {
         $this->artisan('notifications:evaluate --type='.NotificationTypes::LEGAL_WORK_GIVEN)->assertSuccessful();
@@ -73,7 +88,7 @@ final class GivenWorkNoticesTest extends TestCase
     public function whoever_is_given_a_duty_is_told_once_and_silence_climbs_only_where_no_day_will_ask_again(): void
     {
         $undated = $this->duty($this->entity, $this->place, null, null);
-        $dated = $this->duty($this->entity, $this->place, null, '2027-05-31');
+        $dated = $this->duty($this->entity, $this->place, $this->dated(), '2027-05-31');
         $own = $this->duty($this->entity, $this->place, null, null);
 
         foreach ([[$undated, $this->holder], [$dated, $this->holder], [$own, $this->manager]] as [$duty, $to]) {
@@ -98,7 +113,7 @@ final class GivenWorkNoticesTest extends TestCase
     #[Test]
     public function whoever_is_asked_to_step_in_is_told_and_answers_by_taking_the_notice_on(): void
     {
-        $duty = $this->duty($this->entity, $this->place, null, '2027-01-31');
+        $duty = $this->duty($this->entity, $this->place, $this->dated(), '2027-01-31');
         $this->actingAs($this->manager)->postJson(self::DUTIES.$duty->id.'/escalate', ['raised_to' => $this->holder->id, 'reason' => 'Saffron has not answered.'])->assertOk();
         $this->tell();
 
@@ -116,6 +131,38 @@ final class GivenWorkNoticesTest extends TestCase
         $this->travel(49)->hours();
         $this->artisan('notifications:escalate')->assertSuccessful();
         self::assertSame(1, Notification::query()->count());
+    }
+
+    /** What a risk or a case is about can name anybody, so its notice says that there is one and the page says what. */
+    #[Test]
+    public function whoever_answers_for_a_risk_or_a_case_is_told_without_what_it_is_about_and_nobody_after_them(): void
+    {
+        $about = ['legal_entity_id' => $this->entity->id, 'title' => 'Saffron', 'title_ar' => 'زعفران', 'description' => 'Saffron', 'description_ar' => 'زعفران', 'responsible_user_id' => $this->holder->id];
+        $this->app->make(LegalEntityContext::class)->resolve($this->manager->fresh());
+        [$risk, $wrong] = $this->app->make(RiskRegister::class)->record($about + [
+            'severity' => RiskVocabulary::HIGH, 'likelihood' => RiskVocabulary::LIKELY, 'provenance' => 'observed', 'detected_on' => '2026-12-12',
+        ], $this->manager);
+        [$case, $also] = $this->app->make(CaseFile::class)->open($about + [
+            'type' => CaseVocabulary::TYPES[0], 'forum' => CaseVocabulary::BETWEEN_THE_PARTIES, 'posture' => CaseVocabulary::POSTURES[0],
+        ], $this->manager);
+        [$own, $either] = $this->app->make(RiskRegister::class)->record(['responsible_user_id' => $this->manager->id] + $about + [
+            'severity' => RiskVocabulary::LOW, 'likelihood' => RiskVocabulary::LIKELY, 'provenance' => 'observed', 'detected_on' => '2026-12-12',
+        ], $this->manager);
+        self::assertSame([[], [], []], [$wrong, $also, $either]);
+
+        $this->tell();
+        $this->tell();
+        self::assertSame([[$this->holder->id, 'risk', 1], [$this->holder->id, 'case', 1]], $this->told());
+        self::assertSame(['/legal/risks/'.$risk->id.'?entity='.$this->entity->id, '/legal/cases/'.$case->id.'?entity='.$this->entity->id], Notification::query()->orderBy('id')->pluck('deep_link')->all());
+
+        $said = (string) json_encode(Notification::query()->get()->toArray(), JSON_UNESCAPED_UNICODE);
+        self::assertStringNotContainsString('Saffron', $said);
+        self::assertStringNotContainsString('زعفران', $said);
+
+        // Its silence does not climb: whoever gives work out is not told whose dispute it is.
+        $this->travel(49)->hours();
+        $this->artisan('notifications:escalate')->assertSuccessful();
+        self::assertSame(2, Notification::query()->count());
     }
 
     /** Work about a company's books was given to somebody who has since lost that company. */

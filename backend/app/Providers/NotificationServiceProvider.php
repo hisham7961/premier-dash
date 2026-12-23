@@ -118,7 +118,7 @@ class NotificationServiceProvider extends ServiceProvider
                     $app->make(DueNotices::class)->worthSaying($now),
                 )),
                 $app->make(ClosingDeadlineDetector::class),
-                new GuardrailDetector,
+                $app->make(GuardrailDetector::class),
                 new TargetDetector($app->make(TargetMetrics::class)),
                 new BudgetDetector($app->make(BudgetProgress::class)),
                 new DailySummaryDetector(

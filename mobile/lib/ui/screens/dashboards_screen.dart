@@ -807,7 +807,7 @@ class WidgetCard extends StatelessWidget {
             MetricTile(
               label: answer.definition(id)?.name(arabic) ?? id,
               metric: built.figure(id),
-              change: built.movement(id),
+              change: built.series(id),
               dense: true,
             ),
         ],

@@ -44,6 +44,9 @@ export async function press(page, label) {
     await page.fire(found, 'click');
 }
 
+/** Which of these the page has a button for. */
+export const offers = (page, ...labels) => labels.filter((label) => page.all('button').some((button) => button.text().trim() === label));
+
 /** What the page wrote: the method and address, and the body where there is one. */
 export const written = (page) => page.asked
     .filter(({ method }) => method !== 'GET')

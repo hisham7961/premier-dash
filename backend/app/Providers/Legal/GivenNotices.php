@@ -6,16 +6,20 @@ namespace App\Providers\Legal;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Capabilities\PagesOfParts;
+use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\LegalAdviceRequest;
+use App\Models\LegalCase;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
+use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
@@ -23,10 +27,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Told to whoever was given a duty or a task, or was asked to step in: once, when it was given.
+ * Told to whoever was given a duty, a task, a risk or a case, or was asked to step in: once, when it was given.
  *
  * What has a day is asked about again as that day comes and after it. So only a request to step in, and
- * what was given with no day at all, is raised a level when nobody takes it on.
+ * what was given with no day at all, is raised a level when nobody takes it on. A risk or a case is told
+ * to nobody but whoever answers for it, and without saying what it is about, because that can name anybody.
  */
 final class GivenNotices
 {
@@ -37,6 +42,10 @@ final class GivenNotices
     public const TASK = 'task';
 
     public const STEP_IN = 'step_in';
+
+    public const RISK = 'risk';
+
+    public const DISPUTE = 'case';
 
     /** What was given out longer ago, and nobody was told of, is found on the list and is no longer news. */
     private const DAYS = 7;
@@ -50,6 +59,8 @@ final class GivenNotices
             ...$this->duties($entity),
             ...$this->requests($entity),
             ...$this->tasks(Task::query()->where('scope_kind', Task::SCOPE_LEGAL_ENTITY)->where('legal_entity_id', $entity->id), $entity),
+            ...$this->answeredFor(self::RISK, LegalRisk::query()->stillOpen(), $entity),
+            ...$this->answeredFor(self::DISPUTE, LegalCase::query()->whereNotIn('stage', CaseVocabulary::CLOSED_STAGES), $entity),
         ];
     }
 
@@ -194,6 +205,49 @@ final class GivenNotices
                 CarbonImmutable::instance($task->assigned_at),
                 $task->target_on?->toDateString(),
                 $page ?? '/legal/inbox?task='.$task->id,
+            );
+        }
+
+        return $told;
+    }
+
+    /**
+     * @param  Builder<LegalRisk>|Builder<LegalCase>  $records
+     * @return list<Candidate>
+     */
+    private function answeredFor(string $what, Builder $records, LegalEntity $entity): array
+    {
+        $given = $records
+            ->where('legal_entity_id', $entity->id)
+            ->whereNotNull('responsible_user_id')
+            ->where('responsible_named_at', '>=', self::lately())
+            ->whereRaw('responsible_user_id is distinct from responsible_named_by')
+            ->with('responsible')
+            ->orderBy('id')
+            ->get();
+        $by = User::query()->withTrashed()->whereKey($given->pluck('responsible_named_by')->filter()->unique()->all())->get(['id', 'name'])->keyBy('id');
+        $told = [];
+
+        foreach ($given as $record) {
+            $page = (string) RecordPage::about($record);
+
+            // Whoever has lost sight of it since is not told that it is theirs.
+            if ($record->responsible === null || WorkHolder::problems($record->responsible, (int) $entity->id) !== [] || ! $this->pages->isOpen($page, (int) $entity->id)) {
+                continue;
+            }
+
+            $told[] = $this->notice(
+                $what,
+                $what.':'.$record->id.':'.$record->responsible_named_at?->getTimestamp(),
+                (int) $record->responsible_user_id,
+                ['record_id' => (int) $record->id],
+                $entity,
+                null,
+                null,
+                $by->get((int) $record->responsible_named_by),
+                CarbonImmutable::instance($record->responsible_named_at),
+                null,
+                $page,
             );
         }
 

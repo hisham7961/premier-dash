@@ -28,8 +28,14 @@ final class ProductSafetyVocabulary
     /** @var list<string> */
     public const SAFETY_STATES = [self::HELD, self::STALE, self::ABSENT];
 
+    /** Nobody has said yet how serious it was. Never read as a mild one. */
+    public const NOT_KNOWN = 'not_known';
+
     /** @var list<string> */
-    public const SEVERITIES = ['not_serious', 'serious', 'life_threatening', 'fatal', 'not_known'];
+    public const SERIOUS = ['serious', 'life_threatening', 'fatal'];
+
+    /** @var list<string> */
+    public const SEVERITIES = ['not_serious', ...self::SERIOUS, self::NOT_KNOWN];
 
     /** @var list<string> */
     public const EVENT_SOURCES = ['consumer', 'healthcare_professional', 'distributor', 'authority', 'other'];

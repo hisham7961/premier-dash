@@ -21,10 +21,11 @@ final class ReportMeta
 {
     /**
      * `$about` adds what only some documents have: the legal `entity` they are for, the `rules` they
-     * were worked out from and the `taxonomy` they are written in, each already in words.
+     * were worked out from, the `taxonomy` they are written in and what they were `scheduled` as, each
+     * already in words.
      *
      * @param  array<string, mixed>  $filters
-     * @param  array{entity?: ?string, rules?: ?string, taxonomy?: ?string}  $about
+     * @param  array{entity?: ?string, rules?: ?string, taxonomy?: ?string, scheduled?: string}  $about
      * @return array<string, mixed>
      */
     public static function build(array $filters, string $locale, array $about = []): array
