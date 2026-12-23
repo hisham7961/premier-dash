@@ -164,7 +164,10 @@ final class FactsByPlaceTest extends TestCase
      */
     private function asked(array $declared, Jurisdiction $place, ?LegalEntity $entity = null): array
     {
-        return $this->within(fn (): array => FactEvidence::gather($entity ?? $this->entity, $declared, CarbonImmutable::parse('2026-12-23'), place: $place->fresh()));
+        [$facts, $missing, $lacks] = $this->within(fn (): array => FactEvidence::gather($entity ?? $this->entity, $declared, CarbonImmutable::parse('2026-12-23'), place: $place->fresh()));
+        self::assertSame([], $lacks, 'None of these is read out of the books.');
+
+        return [$facts, $missing];
     }
 
     private function evaluated(): LegalObligation

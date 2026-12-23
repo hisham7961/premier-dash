@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
@@ -21,6 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsTwoEntities;
 use Tests\Support\MirroredBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -45,6 +47,7 @@ final class DealingsAsFiguresTest extends TestCase
             (new MirroredBooks($company, 990_000))->readEverything();
         }
 
+        NothingSoldBefore::of((int) $this->entity->id);
         $this->from = CarbonImmutable::parse('2026-01-01');
         $this->to = CarbonImmutable::parse('2026-12-22');
     }
@@ -230,7 +233,7 @@ final class DealingsAsFiguresTest extends TestCase
         ]];
         self::assertSame([], RuleInputs::problemsWith($inputs));
 
-        [$evidence, $gaps] = FactEvidence::gather($this->entity, $inputs, $this->to);
+        [$evidence, $gaps] = app(LegalEntityContext::class)->runOnly((int) $this->entity->id, fn (): array => FactEvidence::gather($this->entity, $inputs, $this->to));
         $verdict = RuleEvaluator::evaluate(['compare' => ['input' => 'amount', 'op' => $operator, 'value' => $value]], $inputs, $evidence);
 
         return ['answer' => $verdict->answer, 'gap' => $gaps['amount'] ?? null, 'missing' => $verdict->missing];
