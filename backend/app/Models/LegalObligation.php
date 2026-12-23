@@ -497,6 +497,18 @@ class LegalObligation extends Model
             : [];
     }
 
+    /** Those a word is part of the name of, in either language: the title of their rule, or what somebody called them. */
+    public function scopeCalledWith(Builder $query, string $words): Builder
+    {
+        $like = '%'.addcslashes($words, '%_\\').'%';
+
+        return $query->where(static fn (Builder $duty) => $duty
+            ->where('manual_title', 'ilike', $like)
+            ->orWhere('manual_title_ar', 'ilike', $like)
+            ->orWhereHas('rule', static fn (Builder $rule) => $rule
+                ->where(static fn (Builder $title) => $title->where('title', 'ilike', $like)->orWhere('title_ar', 'ilike', $like))));
+    }
+
     /** Obligations whose applicability was decided either way. Never `where('applicability', '!=', 'no')`. */
     public function scopeDecided(Builder $query): Builder
     {

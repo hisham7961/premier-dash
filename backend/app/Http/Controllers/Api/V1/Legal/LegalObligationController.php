@@ -125,6 +125,11 @@ class LegalObligationController extends Controller
             }
         }
 
+        // One duty chosen by its name, in a form that asks which duty a record belongs to.
+        if ($request->filled('q')) {
+            $query->calledWith((string) $request->string('q')->trim());
+        }
+
         if ($request->filled('due_before')) {
             $query->dueBy((string) $request->input('due_before'));
         }
