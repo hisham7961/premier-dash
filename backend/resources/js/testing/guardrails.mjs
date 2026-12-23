@@ -23,7 +23,7 @@ export const vocabulary = () => ({
             scope_kind: { global: pair('The whole group', 'المجموعة كلها'), legal_entity: pair('A legal entity', 'كيان قانوني'), company: pair('A company', 'شركة') },
             dimension: { scope: pair('Whose operation', 'لمن العملية'), severity: pair('How severe', 'شدتها'), operation: pair('Which operation', 'أي عملية') },
             dimension_state: { not_asked: pair('Any', 'أيًّا كان') },
-            because: { the_closest_of_several: pair('It is the closest of the policies that cover this.', 'هي الأقرب بين السياسات التي تشملها.') },
+            because: { no_policy_covers_this: pair('No policy covers this, so the platform advises and stops nothing.', 'لا سياسة تشملها، فتنبّه المنصة ولا توقف شيئًا.'), the_closest_of_several: pair('It is the closest of the policies that cover this.', 'هي الأقرب بين السياسات التي تشملها.') },
             closer_by: { scope: pair('is closer to this entity', 'أقرب إلى هذا الكيان') },
             release_kind: { override: pair('Override', 'إذن مؤقت'), correction: pair('Correction', 'تصحيح'), emergency: pair('Emergency release', 'إذن طارئ') },
             basis: {},
@@ -46,7 +46,7 @@ export const vocabulary = () => ({
     },
     meta: {
         sentences: {
-            everything_starts_watching: pair('An operation no policy covers is watched and never stopped.', 'العملية التي لا تشملها سياسة تبقى تحت المتابعة ولا تُوقَف أبدًا.'),
+            without_a_policy: pair('Where no policy is written the platform only advises.', 'حيث لا توجد سياسة مكتوبة تكتفي المنصة بالتنبيه.'),
             reaches_only_this_platform: pair('Guardrails act on this platform’s own operations.', 'تعمل الضوابط على عمليات هذه المنصة وحدها.'),
             overrides_end: pair('A release has a reason and an end.', 'لكل إذن سبب ونهاية.'),
             policy_waits: pair('Nothing has changed yet.', 'لم يتغيّر شيء بعد.'),

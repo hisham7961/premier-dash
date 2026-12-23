@@ -99,11 +99,22 @@ test('where no policy has been written, the page says that nothing is stopped', 
     });
 
     assert.match(text, /Operations waiting for a person\n0/);
-    assert.match(text, /An operation no policy covers is watched and never stopped\./);
-    assert.match(text, /No policy has been written\. Every operation is watched and never stopped\./);
+    assert.match(text, /Where no policy is written the platform only advises\./);
+    assert.match(text, /No policy has been written, so the platform only advises and never stops anything\./);
     assert.match(text, /Nothing has been recorded for this entity yet\./);
     assert.ok(!text.includes('Waiting for an answer'));
-    assert.ok(!text.includes('Why?'), 'there is nothing to explain where no policy spoke');
+    assert.ok(!text.includes('Why?'), 'there is nothing to explain where nothing was said');
+});
+
+test('a breach over which nobody wrote a policy is advised about, and the page says why', async () => {
+    const advised = meets({ effect: 'warned', posture: 'warn', policy: null, because: 'no_policy_covers_this', dimensions: [], overruled: [] });
+
+    await using('/legal/guardrails', { '/legal/entities/1/guardrails': standing({ waiting: 0, operations: [{ operation: 'export.produce', answers: [advised], decided: {} }] }) }, {}, async (page) => {
+        assert.match(page.text(), /Would go ahead with a warning\n1/);
+        await page.click('Why?');
+        assert.match(page.text(), /No policy covers this, so the platform advises and stops nothing\./);
+        assert.match(page.text(), /Put right what it names and close it with proof\./);
+    });
 });
 
 test('a policy that is not applied and a company with no legal entity are both said', async () => {

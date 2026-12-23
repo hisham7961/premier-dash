@@ -47,7 +47,7 @@ a figure that person's own dashboard would refuse to show them.
 | `target_reached` | A month's target is met | `targets.view` | yes |
 | `target_at_risk` | Behind an even run-rate, period more than half gone | `targets.view` | yes |
 | `budget_overspent` | A spending budget reaches the share its owner asked to be warned at | `targets.view` | yes |
-| `legal_guardrail` | A guardrail warned about an operation, held it for a person, refused it, or a hold went unanswered past the hours its policy gives | `legal.view` | yes |
+| `legal_guardrail` | A guardrail warned about an operation, held it for a person, refused it, or a hold went unanswered past the hours its policy gives. Where nobody wrote a policy: work going ahead over an established breach | `legal.view`, and `legal.manage_obligations` for the last | yes |
 | `legal_deadline_approaching` | A dated matter in the compliance calendar comes up, or has passed | `legal.view` | yes |
 | `legal_obligation_overdue` | An obligation passed its due date with no filing recorded | `legal.view` | yes |
 | `legal_renewal_due` | A licence, a registration or a document is about to lapse | `legal.view` | yes |
@@ -346,6 +346,7 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | `budget_overspent` | `budget_{status}:{budget}:{period start}` | once per budget period per status |
 | `legal_guardrail` | `guardrail:held:{decision}`, `guardrail:unanswered:{decision}` | once per hold, and once more if nobody answers |
 | | `guardrail:{warned or blocked}:{policy version}:{operation}:{company}:{date}` | once per policy, operation and company a day |
+| | `guardrail:advised:{entity}:risk-{id}`, `:obligation-{id}` | once for the breach confirmed last, however many operations go ahead over it |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 | `account_recovery` | `account_recovery:{recovery}:{what happened}` | once for each thing that happened, and once for each link that is used |

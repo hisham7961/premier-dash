@@ -81,7 +81,7 @@ export const SITUATIONS = {
     on_outage: 'outage',
 };
 
-/** What a form about a policy starts from: a version there is, or a policy that only watches. */
+/** What a form about a policy starts from: a version there is, or a policy that advises. */
 export function wordsOf(version = null) {
     const says = version ?? {};
 
@@ -93,7 +93,7 @@ export function wordsOf(version = null) {
         violation_type: '',
         severity: '',
         legal_rule_version_id: '',
-        posture: says.posture ?? 'observe',
+        posture: says.posture ?? 'warn',
         trigger: says.trigger ?? 'on_finding',
         title: says.title ?? '',
         title_ar: says.title_ar ?? '',

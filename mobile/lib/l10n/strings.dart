@@ -2586,7 +2586,7 @@ const Map<String, String> _en = {
   'legal.guardrail.lately': 'In the last 30 days: {counts}',
   'legal.guardrail.policies': 'Policies',
   'legal.guardrail.noPolicies':
-      'No policy has been written. Every operation is watched and never stopped.',
+      'No policy has been written, so the platform only advises and never stops anything.',
   'legal.guardrail.does': 'What it does',
   'legal.guardrail.state': 'State',
   'legal.guardrail.changeWaits': 'A change is waiting',
@@ -14569,7 +14569,7 @@ const Map<String, String> _ar = {
   'legal.guardrail.noPolicy': 'لا سياسة',
   'legal.guardrail.lately': 'في آخر 30 يوماً: {counts}',
   'legal.guardrail.policies': 'السياسات',
-  'legal.guardrail.noPolicies': 'لم تُكتب أي سياسة. كل العمليات تحت المتابعة ولا تُوقَف أبداً.',
+  'legal.guardrail.noPolicies': 'لم تُكتب أي سياسة، فتكتفي المنصة بالتنبيه ولا توقف شيئاً.',
   'legal.guardrail.does': 'ما تفعله',
   'legal.guardrail.state': 'الحالة',
   'legal.guardrail.changeWaits': 'تعديل ينتظر',
