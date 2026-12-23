@@ -6,18 +6,17 @@ milestone, one section per specification. Authoritative requirements live in
 [`docs/specifications/MASTER_V3.md`](specifications/MASTER_V3.md) and
 [`docs/specifications/MASTER_V4.md`](specifications/MASTER_V4.md).
 
-**V4 is tracked in its own file.** The Legal & Compliance Center has a milestone set of its own
-(M0–M10) and a live tracker at [`docs/v4/IMPLEMENTATION_TRACKER.md`](v4/IMPLEMENTATION_TRACKER.md),
-with [`docs/v4/RESUME_HERE.md`](v4/RESUME_HERE.md) as the file to read first. §10 below is the
-summary; the detail is there, not here.
+**V4 is §10**: its milestones M0 to M10, the command that closes each, and the table for the
+results. The state of each requirement is in
+[`docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`](v4/REQUIREMENT_COMPLETION_MATRIX.md), and
+[`docs/v4/RESUME_HERE.md`](v4/RESUME_HERE.md) is the file to read first. §1 to §9 are the
+releases before.
 
 **Rule for this file: a row says "done" only when a command was run in this repository and
 its output was read.** Anything asserted from reading code alone says `code-only`. Anything
 that needs the owner, a device or a paid provider says `blocked`.
 
-Last updated: 2026-12-20, during V4's M1, on branch `claude/intelligent-wright-6fygyy`. The
-figures in §1 below were measured on commit `456cee4` during V3 and have not been re-measured
-since; V4's own measurements are in `docs/v4/IMPLEMENTATION_TRACKER.md` §6.
+The figures in §1 were measured on commit `456cee4` during V3 and stand for that commit only.
 
 ---
 
@@ -320,56 +319,103 @@ From V3 §58 and V2.1 §29, the ones that constrain day-to-day choices here:
   how a screen **looks or feels** on a handset remains code-only.
 - Never fabricate a CI result; record the SHA the result belongs to.
 
-## 10. V4 — the Legal & Compliance Center
+## 10. V4, the Legal & Compliance Center
 
-V4 adds one unified Legal & Compliance Center as an **additive extension**: no parallel platform,
-no second tax workspace, no duplicate engines. Its specification is
-[`docs/specifications/MASTER_V4.md`](specifications/MASTER_V4.md), §§0–35. Its milestones are the
-owner's own, M0–M10, and they are tracked in
-[`docs/v4/IMPLEMENTATION_TRACKER.md`](v4/IMPLEMENTATION_TRACKER.md) — that file, not this one, is
-where V4's state is maintained.
+The specification is [`docs/specifications/MASTER_V4.md`](specifications/MASTER_V4.md), with the five decisions in
+[`docs/v4/OWNER_DECISIONS.md`](v4/OWNER_DECISIONS.md). This section says for each milestone where it stands and which
+command closes it. It holds no count and no state of a single requirement: those are in
+[`docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`](v4/REQUIREMENT_COMPLETION_MATRIX.md), and
+`python3 tools/v4/rows.py --open` with the numbers of sections lists what is open. What a session needs to begin is in
+[`docs/v4/RESUME_HERE.md`](v4/RESUME_HERE.md), how the older parts were built in
+[`docs/v4/IMPLEMENTATION_TRACKER.md`](v4/IMPLEMENTATION_TRACKER.md).
 
-| Milestone | State | Evidence |
+A milestone is **built** when everything of it that can be built is in the branch. It is **closed** when its gate in 10.2
+has passed on one commit and the result stands in 10.3.
+
+### 10.1 The milestones
+
+Commits are the first of a milestone and those that carry its larger parts. Work on a milestone went on after the next had
+begun, so `git log -- FOLDER` over the folder named gives all of it.
+
+| Milestone | After | Brought | Commits | State | Open, and what blocks it |
+|---|---|---|---|---|---|
+| M0, preflight and the gate of V3 | V3 | The specification, the inventory of what is reused, the two open points of V3 | `59c594a` | built | Nothing |
+| M1, foundation and legal identity | M0 | Legal entities beside the mirrored companies, their dated facts, places and authorities, sources with versions, one approval gate, the two scopes | `55a8567`, `71f557f`, `b70cfd5`, `6adb88a` | built | Nothing |
+| M2, legal knowledge and countries | M1 | Country packs, the language of rules, the engine with three answers, the one reader of official pages, research that drafts | `06a0056`, `76142cb`, `166aa5e` | built | No law of any country is shipped as approved: each text needs a qualified person. Looking for laws by itself needs the owner's model, budget and hosts. Reading a service of an authority needs its credentials |
+| M3, duties and the Control Tower | M2 | Duties worked out with their evidence, days they fall, tasks, calendar, notices, one entry in the menu | `e7f9018`, `a0a3812`, `9cc5f4a`, `bed123c`, `6a10d43` | built | A mail service and a WhatsApp account of the owner's |
+| M4, taxes, audit, closing, filings | M3 | Tax recorded beside tax worked out, every kind of tax, limits, checks of the books, closing, forms and drafts of returns | `1c44c3a`, `9b2843c`, `809848c`, `0b66b5d`, `cdef602a`, `406f0c47` | built | Official taxonomies and a validator of an authority. No connection hands anything in |
+| M5, governance, borders, industries, products | M4 | Acts of a company with the proof of their registration, activities, cross-border supplies, related companies, files of products | `036c58f`, `09ef62d`, `1bfabbd`, `098b8707`, `1dda61c8` | built | The rules of each market, as in M2 |
+| M6, risks, expansion, simulator, further modules | M5 | Risks and cases, estimates of penalties, studies of a market, scenarios, the registers of §24 | `d7b72438`, `4dc69dd5`, `273a99f5`, `0cd3c622`, `b7be151b` | built | A provider of sanctions lists, where one is wanted |
+| M7, documents, advisers, letters | M6 | The archive with versions and custody, reading of scans, contracts, letters of an authority, advisers, rooms of papers | `b72931e8`, `12ce9394`, `30bf93f4` | built | Nothing. No mailbox is read as shipped |
+| M8, legal officer and monitoring | M7 | One assistant that answers with its sources, the officer's own work, evaluation cases, monitoring by day | `acf33586`, `9f83073b`, `0276bc1d` | built | An evaluation with a real model needs the owner's authorization and a budget |
+| M9, both clients as one | M8 | Every page on web and phone, search, notices, guardrails, settings | `b78dcbb6`, `e34a5157`, `ba94cd34`, `76a64d18` | built | Trying it on real phones |
+| M10, release verification | M9, decisions | Guards of the release before, budgets of time, deployment and rollback, the gates below | `833869f1`, `43c4e506`, `c25faeea` | in progress | The full round of tests, pictures of every page, the owner's report. Deployment is the owner's to order |
+| The five decisions (§36 to §40) | M1 for all, M4 for taxes and closing | Consolidation of a group, recovery of an account, permissions of taxes, closing with several people, taxes that stay owed | `3d93bb5e`, `0b0db3c7`, `8a5ea193`, `61064490`, `30d21c77`, `1c41b6f3` | built | A second person with a permission of approval, given by the owner, before anything can be approved. It has been tried on invented books only |
+
+What was tested while a milestone was built is in `docs/v4/IMPLEMENTATION_TRACKER.md` §2 and §6. It was tested on the
+commit named there and is no result for the tree of today. By the owner's word of 22 December nothing built after that day
+counts as tested until the round of 10.3.
+
+### 10.2 The gate of each milestone
+
+Run from `backend`, with `DB_DATABASE` naming a database that may be emptied. A name without a file stops the gate.
+
+```bash
+gate() {
+  local name file; local files=()
+  for name in "$@"; do
+    file="$(find tests -name "${name}Test.php")"
+    [ -n "$file" ] || { echo "no test is called ${name}Test" >&2; return 1; }
+    files+=($file)
+  done
+  vendor/bin/phpunit "${files[@]}"
+}
+```
+
+| Milestone | The command | It proves |
 |---|---|---|
-| M0 — preflight and V3 completion gate | **done** | The handoff's reported baseline re-verified against this repository: `main` at `6818316`, repository public, web 503 passed, Flutter 1,338 passed. `docs/v4/ARCHITECTURE_AND_REUSE.md` — 234 reusable capabilities and 94 gaps, from nine parallel readers over the actual implementation. The two V3 items the owner's addendum listed as open were closed in `59c594a` |
-| M1 — shared foundation and legal identity | **identity and the shared approval primitive done and green; sources, jurisdiction administration and three named gaps remain** | `docs/v4/IMPLEMENTATION_TRACKER.md` §5–§7 — ten tables in five reversible migrations, ten models, `LegalEntityScope` and `ApprovalScope` (both fail closed), `LegalEntityContext`, `ResolveLegalEntityContext`, `ApprovalGate`, nine API routes, eleven permissions, 99 new tests. Two real isolation bugs found by those tests and fixed. Also `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`: 878 sub-capabilities across all 35 owner sections, 231 evidence claims re-checked adversarially and 24 corrected |
-| M2–M10 | not started | |
+| M0 | `php artisan migrate:fresh --force && gate ReuseInventory ReleaseBefore ReleaseBeforeAnswers` | The chain of migrations runs, what the inventory names is there, nothing of the release before is lost |
+| M1 | `gate LegalEntityApi LegalEntityIsolation LegalEntityAccess LegalEntityScopeOptOut LegalSchemaScope EveryTableIsIsolated ApprovalGate ApprovalContract SourceRegistry JurisdictionRegistry JurisdictionRetention ModuleBoundary DesignDocuments && ../scripts/isolation-gate.sh` | No reader crosses a company, an approval binds what was approved, no engine is there twice |
+| M2 | `gate CountryPackRegistry CountryPackSchema LegalRuleRegistry RuleExpression RuleSetQuestion RuleStanding SourceFetcher SourceChange ComparedTexts NoHardcodedCountryRule PlaceRuleResearch` | A draft never answers, a rule stands on a compared text, no law is in the code |
+| M3 | `gate ObligationEngine ObligationStatus DeadlineResolver ReEvaluation LegalCalendar LegalNotices TaskBoard ControlTower ControlTowerFigures ControlTowerIsDerived` | Nothing is called done without evidence, a second run changes nothing |
+| M4 | `gate TaxPosition RateDecision OtherTaxPosition ProfitTaxInBands RecordedTax LedgerChecks FinancialStatements ClosingWorkspace ClosingSignOff FilingRegister FilingDraft FilingSubmission FilingTaxonomy LegalFiguresComeFromTheRegistry ExternalActionBoundary` | Recorded and estimated tax stay apart, nothing is filed without approval, no format is called valid without a validator |
+| M5 | `gate GovernanceRegistry GovernanceActApi IndustryApi CrossBorderSupply IntercompanyLedgers ProductRequirements ProductMarketStatus ProductFileApi ProductTrade` | What a company decided and what an authority registered are two things, each market has its own state |
+| M6 | `gate RiskRegister LegalRiskApi PenaltyExposure LegalCaseApi ExpansionStudy ComparisonMatrix LegalSimulationOutcome LegalScenarioReplay ComplianceModules ComplianceModuleReuse` | A suspicion is not a finding, a scenario can be worked out again |
+| M7 | `gate DocumentCustody DocumentReading PrivilegedPaper CorrespondenceThread CorrespondenceReply AdviserEngagement AdviserDoorsBoundary DataRoom DataRoomCopies OneDocumentPipeline FilesLeaveByOneDoor` | A right that ended opens nothing, no letter leaves without approval |
+| M8 | `gate OneAssistant AiToolsAreReadOnly AiBenchmarkCoverage LegalBenchmarkRun LegalWorkspaceGrounding LegalWorkspacePrivacy WhatAModelMaySayOfTheLaw LegalDataLeavesOnlyWithApproval OfficerAutonomy` | An answer names what it rests on, a model approves nothing |
+| M9 | `gate RecordPages LegalSearch GuardrailGate GuardrailPolicy CapabilitySwitch && npm test && npm run build`, and in `mobile`: `flutter analyze && flutter test` | Every page has its states and its permission on both clients, one entry in the menu |
+| Decisions | `gate ConsolidationFigures ConsolidationDoors ConsolidationInside ConsolidationPairs ConsolidationNeverReachesOdoo BooksOfTwoAccountsAreKeptApart AccountRecovery RecoveryDoors TaxDoors TaxGrantsByCompany ClosingDuties TaxLiabilityStays` | The five decisions hold at the server |
+| M10 | The workflow `ci.yml`, started by hand on the last commit (`workflow_dispatch`): the server in eight parts, web, phone, the Android bundle, secrets, published advisories, image and compose | Everything together, on one commit. Each gate above is a part of it, because CI leaves no test out |
 
-**What V3's work bought V4.** None of the following was rebuilt: `CompanyContext` and
-`CompanyScope` (V4's legal scope is a sibling of them, built the same way and failing closed the
-same way), `Permissions` and its refinement machinery, `EnsureRecentAuthentication` and the
-Sanctum-token re-authentication stamp, `Money`/`MoneySum`/`CurrencyConverter`/`RateCalendar`, the
-architecture test harness, the OpenAPI contract generator, and the Flutter design system. V4's
-eleven permissions are rows in the existing catalogue; its re-authentication is the existing
-middleware; its contract tests are the existing `OpenApiResponseContractTest`.
+The order for M10 and what has to be known before are in `docs/v4/handoff/AT_THE_END.md`. The migrations are taken back to
+the release before and run again once. The timings are `tools/bench/all.sh`.
 
-**The decision that shapes V4's data model.** A legal entity is not a row in `companies`.
-`companies` mirrors Odoo — NOT NULL `odoo_connection_id`, NOT NULL `odoo_id`, unique across the
-pair — and a mirror cannot hold a company that does not exist in Odoo, which is exactly what the
-specification's *planned* entities and externally-booked entities are. So `legal_entities` stands
-beside `companies`, and `legal_entity_companies` is the audited, person-verified link between the
-two. The alternative — relaxing `companies.odoo_connection_id` to nullable — was rejected because
-`CompanyContext::connectionIds()` would pluck a null into a `whereIn`, the unique index would stop
-meaning anything, every sync path would have to distinguish mirrored rows from typed ones, and a
-planned entity would become indistinguishable from a real one. The reasoning is written out in the
-migration itself.
+### 10.3 The results
 
-**The one new shared primitive.** V4 adds `Domain\Approvals` because §2 asks for shared approval
-primitives and forbids "a legal-only competing workflow engine", and the repository had no general
-one — `PlanningAssumptionLog` is approval-shaped but belongs to cash-flow planning. An approval here
-is bound to a canonical SHA-256 of its payload, carries an expiry and a single-use claim, records
-its refusals as well as its decisions, and does **not** perform the act it authorises. The legal
-centre is its first caller, not its owner; `Domain\Intelligence` and the rest are free to use it.
+**Empty on purpose. The lead fills it in after the full round, and nobody else.** A line is written only when the command
+was run on that commit and its output was read. A gate that was not run says so. A red one stays here until it is green.
 
-One existing class moved: `LegalEntityContext` now lives in `Domain\Access` beside `CompanyContext`,
-because it answers the same kind of question and leaving it in `Domain\Legal` would have made the
-shared approvals module depend on one of its own callers.
+| Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
+|---|---|---|---|---|---|---|
+| M0 | | | | | | |
+| M1 | | | | | | |
+| M2 | | | | | | |
+| M3 | | | | | | |
+| M4 | | | | | | |
+| M5 | | | | | | |
+| M6 | | | | | | |
+| M7 | | | | | | |
+| M8 | | | | | | |
+| M9, server and web | | | | | | |
+| M9, phone | | | | | | |
+| Decisions | | | | | | |
+| M10, CI | | | | | | |
+| M10, migrations back and forth | | | | | | |
 
-**Rules V4 adds to §9's list.** Never fabricate a legal obligation, a regulation, a deadline or a
-financial figure. A country present in `jurisdictions` is not a country that is supported —
-`coverage_status` says which, and it starts at `unknown`. An AI proposal carries a confidence and
-is never authoritative; an observed fact carries a source. Anything official — legal, tax,
-financial, external — needs human approval. Do not consolidate accounting figures across
-independent Odoo connections; the architecture may be extensible, the calculation stays disabled
-until the owner approves a methodology. Do not merge to `main`, deploy, or begin V5 without the
-owner's explicit word.
+### 10.4 What V4 rests on
+
+- How it is joined to the rest: [`docs/v4/JOINING_SURFACE.md`](v4/JOINING_SURFACE.md). What it stores:
+  [`docs/v4/DATA_MODEL_AND_MIGRATION.md`](v4/DATA_MODEL_AND_MIGRATION.md). Who sees what:
+  [`docs/v4/ISOLATION_AND_PERMISSIONS.md`](v4/ISOLATION_AND_PERMISSIONS.md).
+- Where it meets an earlier decision that says something else: [`docs/v4/DISAGREEMENTS.md`](v4/DISAGREEMENTS.md).
+- What nobody does without the owner's word: merge into `main` before the full round, deploy, begin V5.

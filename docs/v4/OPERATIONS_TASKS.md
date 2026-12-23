@@ -66,15 +66,11 @@ restriction failing an absent claim rather than passing it; sign-in resolving on
 and second-factor gates applying exactly as they do on the password path; linking behind
 password reconfirmation and revocation deliberately not.
 
-**NOT built:** the native provider flow that obtains an ID token. It needs a platform plugin the
-Flutter app does not depend on, native signing configuration for both stores, and a device or
-simulator to verify on — none of which exist in this container. So both sign-in screens offer no
-provider button: a button that cannot produce a token is a worse answer than no button.
+Both clients show the linked accounts and take a link off.
 
-**What this means in practice:** the server is ready and the clients can list and revoke a link,
-but nobody can sign in with Google or Apple until the plugin is added and configured against real
-provider credentials. That is a deliberate stopping point, not an omission — and it is the
-honest state of the feature.
+**Not built:** the step that obtains a token from Google or Apple. It needs a plugin the phone app does not
+have, signing for both stores, credentials of the providers and a device to try it on. So neither sign-in
+page offers a button, and nobody can sign in with Google or Apple until that is there.
 
 ## OPS6 — a language added in the dashboard reaches both clients · **done** · `054337a`
 
@@ -84,41 +80,22 @@ anything the owner adds is served as a layer over them.
 
 ## OPS7 — the clients hear what the dashboard changes · **done** · `054337a`
 
-## OPS8 — performance · **not started**
+## OPS8 — performance · **done at the small size**
 
-Two parts, and they are not equally doable here:
-
-- **Measurable from this container:** query counts, N+1 detection, index coverage, payload sizes,
-  bundle size, and the cost of the heaviest endpoints under a seeded database.
-- **NOT measurable from this container:** anything compared against the original benchmark
-  figures. Those were taken on different hardware, and a number from this machine placed beside
-  them would be a comparison between two machines dressed up as a change over time. The owner's
-  rule applies directly: *"Do not fabricate deployment verification or performance results."*
-
-So OPS8 will deliver the first list with its method stated, and will report the second as
-requiring a run on the benchmark hardware rather than producing a figure.
+- `tools/bench/all.sh` measures the business pages, the legal center and business pages beside a full legal
+  evaluation. `tools/bench/publish.py` writes [PERFORMANCE_RESULTS.md](PERFORMANCE_RESULTS.md) from it, with the
+  machine, the commit and the budgets.
+- What each thing is limited to is in [LIMITS.md](../LIMITS.md).
+- **Not run:** the same at the size V3 was measured at, which takes a machine nobody else uses. V3's results stand
+  until then. A number of one machine is never set beside a number of another as a change over time.
 
 ---
 
-## Still owed to the owner, and not producible here
+## What only the owner can bring
 
-1. **Deployment verification of the updated image.** Needs the owner's authorization; this
-   container does not deploy.
-2. **The performance comparison against the original benchmark.** Needs that hardware.
-3. **The native provider sign-in flow.** Needs the plugin, store configuration and a device.
+1. The word to deploy. Nothing was deployed from here.
+2. The machine for the run at full size.
+3. The accounts of Google and Apple, and a phone, for signing in with them.
 
-## Decisions that were owed by the owner
-
-All three were taken on 22 December 2026 and stand in [OWNER_DECISIONS.md](OWNER_DECISIONS.md). These are
-the questions as they stood.
-
-1. The cross-Odoo consolidation methodology and its authorization policy. Until it is given, no
-   consolidation across independent connections happens — the figures stay separate, which is
-   the safe default and not an answer.
-2. Account recovery when a colleague loses both their phone and their recovery codes. No
-   insecure administrative bypass of MFA will be built for this; the shape of the answer is an
-   owner-authorized, audited re-enrolment, and it needs the owner's decision on who may perform
-   it.
-3. Who may read tax settings. The page asks for `admin.view` plus `admin.manage_settings`; the
-   read API asks for `finance.view` plus `finance.view_tax`. One of the two is wrong and the
-   owner's answer decides which.
+What the owner decided is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md). What waits for the owner is in section 3 of
+[DISAGREEMENTS.md](DISAGREEMENTS.md).
