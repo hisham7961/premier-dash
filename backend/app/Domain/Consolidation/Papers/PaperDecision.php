@@ -46,6 +46,10 @@ final readonly class PaperDecision implements DecisionRule
             return ['you_prepared_it'];
         }
 
+        if ($paper->group->archived_at !== null) {
+            return ['group_is_put_away'];
+        }
+
         $kind = $this->papers->of($paper);
         $stands = $paper->isWaiting()
             && (int) $paper->approval_id === (int) $request->id

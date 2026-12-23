@@ -92,6 +92,8 @@ final readonly class PaperView
         $isDraft = $stands === ConsolidationStructure::DRAFT;
         $isWaiting = $stands === ConsolidationStructure::WAITING;
         $prepares = $reader->hasPermission(Permissions::FINANCE_PREPARE_CONSOLIDATION);
+        // Nothing is added to a group that was put away. A request still waiting there can be taken back.
+        $isKept = $paper->group->archived_at === null;
         $wroteIt = in_array((int) $reader->id, [(int) $paper->prepared_by, (int) $paper->approval?->requested_by], true);
         $decides = $isWaiting && $this->gate->mayDecide($reader, $this->papers->of($paper)->operation());
         // A request is taken back by whoever made it, or by somebody who could decide it.
@@ -106,11 +108,11 @@ final readonly class PaperView
                 'note' => $paper->approval?->request_note,
             ],
             'may' => [
-                'change' => $isDraft && $prepares,
-                'put_up' => $isDraft && $prepares,
+                'change' => $isDraft && $prepares && $isKept,
+                'put_up' => $isDraft && $prepares && $isKept,
                 'take_back' => $takesBack,
                 'drop' => ($isDraft && $prepares) || $takesBack,
-                'decide' => $decides && ! $wroteIt,
+                'decide' => $decides && ! $wroteIt && $isKept,
             ],
             // Whoever prepared it is owed what was said when it was decided.
             'decision_note' => in_array($stands, [ConsolidationStructure::APPROVED, ConsolidationStructure::REFUSED], true) ? $paper->approval?->decision_note : null,
