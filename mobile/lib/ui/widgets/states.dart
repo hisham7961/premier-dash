@@ -549,6 +549,21 @@ class PanelSkeleton extends StatelessWidget {
   }
 }
 
+/// What stands in a button while the server works on what it asked for: it confirms the press, where
+/// a page that is waiting shows the shape of what will come.
+class PressedMark extends StatelessWidget {
+  const PressedMark({super.key, this.size = 18});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: const CircularProgressIndicator.adaptive(strokeWidth: 2),
+  );
+}
+
 class Skeleton extends StatelessWidget {
   const Skeleton({super.key, this.height = 14, this.width, this.radius = 6});
 

@@ -567,13 +567,7 @@ class _TalkState extends State<_Talk> with Acts {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
               onPressed: busy || _closed || typed.length < 2 ? null : _ask,
-              child: busy
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                    )
-                  : Text(strings('assistant.send')),
+              child: busy ? const PressedMark(size: 16) : Text(strings('assistant.send')),
             ),
           ],
         );
