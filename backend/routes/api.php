@@ -3785,6 +3785,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{taxonomy}', [FilingTaxonomyController::class, 'show'])->whereNumber('taxonomy')->name('show');
                     Route::get('{taxonomy}/concepts', [FilingTaxonomyController::class, 'concepts'])
                         ->whereNumber('taxonomy')->name('concepts');
+                    Route::get('{taxonomy}/breakdown', [FilingTaxonomyController::class, 'breakdown'])
+                        ->whereNumber('taxonomy')->name('breakdown');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [FilingTaxonomyController::class, 'store'])->name('store');

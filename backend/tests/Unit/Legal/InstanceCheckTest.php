@@ -9,9 +9,6 @@ use App\Domain\Legal\Filings\InstanceCheck;
 use App\Domain\Legal\Filings\NoTaxonomyValidator;
 use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Models\LegalTaxonomy;
-use App\Models\LegalTaxonomyFile;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\DecidesWithoutADatabase;
@@ -168,34 +165,10 @@ final class InstanceCheckTest extends TestCase
             .'<xbrli:unit id="plain"><xbrli:measure>xbrli:pure</xbrli:measure></xbrli:unit>';
     }
 
-    /** The taxonomy the other filing tests describe, with its files handed over instead of looked up. */
+    /** The taxonomy the other filing tests describe. */
     private static function taxonomy(): LegalTaxonomy
     {
-        $taxonomy = new class extends LegalTaxonomy
-        {
-            /** @var Collection<int, LegalTaxonomyFile> */
-            public Collection $published;
-
-            public function files(): HasMany
-            {
-                return new class($this->published) extends HasMany
-                {
-                    /** @param  Collection<int, LegalTaxonomyFile>  $published */
-                    public function __construct(private readonly Collection $published) {}
-
-                    public function get($columns = ['*'])
-                    {
-                        return $this->published;
-                    }
-                };
-            }
-        };
-        $taxonomy->published = new Collection([
-            (new LegalTaxonomyFile)->forceFill(['path' => 'return.xsd', 'contents' => self::schema()]),
-            (new LegalTaxonomyFile)->forceFill(['path' => 'return-cal.xml', 'contents' => self::sums()]),
-        ]);
-
-        return $taxonomy->forceFill(['entry_point' => self::ENTRY]);
+        return self::taxonomyHolding(['return.xsd' => self::schema(), 'return-cal.xml' => self::sums()]);
     }
 
     /** @param  array{rule: string, message: string, message_ar: string}|array{}  $finding */
