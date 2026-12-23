@@ -52,6 +52,7 @@ final class AdviserReviewsTest extends TestCase
         // The business is in the country whose rules these are.
         $this->entity->forceFill(['country_code' => 'ZZ'])->save();
         $this->adviser = $this->adviserFromOutside();
+        $this->vouchedFor($this->adviser);
         $this->engagement = $this->engage($this->adviser, $this->entity, [
             'areas' => Engagement::AREAS, 'opens_accounting' => true, 'may_take_copies' => true, 'granted_by' => $this->owner->id,
         ]);

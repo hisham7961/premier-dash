@@ -122,9 +122,10 @@ final class EveryTableIsIsolatedTest extends TestCase
         'user_legal_entity_access' => ['The grant itself, which the scope is worked out from.', 'tests/Feature/Legal/LegalEntityIsolationTest.php::a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one'],
         // A question about a company nobody has formed names no legal person, and a scope that fails closed on a missing one would hide it from its author.
         'expansion_studies' => ['Bounded by who wrote it, or by the entity it names, in the model\'s own readableBy.', 'tests/Feature/Legal/ExpansionApiTest.php::another_readers_prospect_study_is_a_404_and_not_a_403'],
-        // An adviser is one person for every business that asks them, so neither of these names a business.
+        // An adviser is one person for every business that asks them, so none of these names a business.
         'advisor_invitations' => ['Who asked somebody from outside in, and a digest of the link they were sent. Read with the adviser, through OutsideAdvisers.', 'tests/Feature/Legal/AdviserEngagementTest.php::an_adviser_is_known_to_whoever_engaged_them_and_to_nobody_else'],
         'advisor_standings' => ['The licence an adviser showed. Read with the adviser, by whoever asked them in and whoever reaches an entity they are engaged for.', 'tests/Feature/Legal/AdviserEngagementTest.php::an_adviser_is_known_to_whoever_engaged_them_and_to_nobody_else'],
+        'advisor_account_events' => ['Who had a way into an adviser\'s account, and which colleague says that it is theirs. Read with the adviser, through OutsideAdvisers.', 'tests/Feature/Legal/AdviserVouchingTest.php::an_account_nobody_can_speak_of_yet_is_named_with_the_reason'],
 
         // The framework's own, and never what a request is answered from: the API reads a token.
         'sessions' => ['Written for the one page a browser is served, which holds no company\'s data.', 'tests/Feature/Access/HardeningTest.php::the_privacy_policy_is_the_only_page_served_without_a_token'],

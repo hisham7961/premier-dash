@@ -127,7 +127,7 @@ class AuditLogger
         'legal.entity.access_revoked',
 
         // Somebody from outside the business let in, turned away at a door, taking a copy, or let go,
-        // and the qualification their signature rests on.
+        // the qualification their signature rests on, and whose word it is that the account is theirs.
         'advisor.invited',
         'advisor.invitation_renewed',
         'advisor.invitation_withdrawn',
@@ -139,6 +139,9 @@ class AuditLogger
         'advisor.report_downloaded',
         'advisor.standing_recorded',
         'advisor.standing_withdrawn',
+        'advisor.account_vouched_for',
+        'advisor.vouching_taken_back',
+        'advisor.vouching_ended',
         'advisor.note_privilege_changed',
 
         // Papers shown to somebody who has no account here at all.
