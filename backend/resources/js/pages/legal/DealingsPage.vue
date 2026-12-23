@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Which countries this entity sold to, was paid from and paid into, and what it did with the owner's
- * other legal entities.
+ * Which countries this entity sold to, was paid from and paid into, what it did with the owner's
+ * other legal entities, and beneath that what it sold and bought over the same days.
  *
  * It leads with sales abroad. A customer with no country in Odoo may be anywhere, so where there is
  * one the figure is a span; and a payment nobody entered in Odoo is not in Odoo, so what was paid is
@@ -23,6 +23,7 @@ import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
+import WhatIsTraded from '../../components/legal/crossBorder/WhatIsTraded.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useListQuery } from '../../composables/useListQuery.js';
@@ -42,6 +43,9 @@ const dealings = useEntityResource(
     (entity, signal) => api.dealings(entity, { from: period.value.from, to: period.value.to, company: query.company ?? undefined }, signal),
     () => period.value.key,
 );
+
+/* What it traded is asked for beside this, and not where this was refused: one refusal is said once. */
+const isAsked = computed(() => ['idle', 'loading', 'ready'].includes(dealings.state.value));
 
 const data = computed(() => dealings.data.value?.data ?? null);
 const meta = computed(() => dealings.data.value?.meta ?? null);
@@ -198,6 +202,8 @@ const notes = computed(() => {
         </NothingYet>
       </PageSection>
     </ResourceState>
+
+    <WhatIsTraded v-if="isAsked" :company="query.company" />
   </LegalPage>
 </template>
 

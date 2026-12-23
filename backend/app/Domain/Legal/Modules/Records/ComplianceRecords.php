@@ -484,7 +484,8 @@ final readonly class ComplianceRecords
             'jurisdiction_id' => static fn (int $id): bool => Jurisdiction::query()->whereKey($id)->exists(),
             'authority_id' => static fn (int $id): bool => LegalAuthority::query()->whereKey($id)->exists(),
             'owner_user_id' => static fn (int $id): bool => WorkHolder::mayBe($id, (int) ($entity->id ?? $existing?->legal_entity_id)),
-            'legal_document_id' => fn (int $id): bool => $entity !== null && $this->evidence->documentOf((int) $entity->id, $id) !== null,
+            'legal_document_id' => fn (int $id): bool => $entity !== null
+                && $this->evidence->documentOf((int) $entity->id, $id, $existing?->legal_document_id) !== null,
         ];
 
         foreach ($exists as $column => $check) {

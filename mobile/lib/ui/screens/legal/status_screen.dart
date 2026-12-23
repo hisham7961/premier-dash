@@ -30,6 +30,7 @@ import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
+import 'report_line.dart';
 import 'searched_list.dart';
 
 class StatusScreen extends StatefulWidget {
@@ -220,9 +221,10 @@ class _ReportState extends State<_Report> {
               _count(counts, 'total') == 0 ? strings('legal.duty.nothingYet') : null,
           under: (counts) => _Share(counts['score']),
         ),
-        if (companies.any((company) => _count(mapOf(company['counts']), 'total') > 0))
-          _duties_(strings)
-        else
+        if (companies.any((company) => _count(mapOf(company['counts']), 'total') > 0)) ...[
+          _duties_(strings),
+          ?_report(context),
+        ] else
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: StateBlock(
@@ -237,6 +239,15 @@ class _ReportState extends State<_Report> {
       ],
     );
   }
+
+  Widget? _report(BuildContext context) => reportLine(
+    context,
+    'legal_duties',
+    auth: _desk.auth,
+    filters: _desk.filters,
+    of: _desk.entity,
+    every: _desk.every,
+  );
 
   /// How the share was measured, what this page is not, and what is asked in what order.
   Widget _explained(Strings strings, Metric score) {
@@ -291,6 +302,7 @@ class _ReportState extends State<_Report> {
             ],
           ),
           _duties_(strings),
+          ?_report(context),
         ],
         if (mapOrNull(_data['earlier']) case final earlier?)
           _Earlier(earlier, onShow: () => _show({'due': 'nothing_recorded'})),

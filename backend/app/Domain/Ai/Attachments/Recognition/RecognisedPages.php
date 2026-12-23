@@ -50,7 +50,7 @@ final readonly class RecognisedPages
     /**
      * What is kept beside the words, without the words.
      *
-     * @return list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool}>
+     * @return list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool, arabic_digits: bool}>
      */
     public function kept(): array
     {
@@ -63,6 +63,7 @@ final readonly class RecognisedPages
                 'confidence' => $page->confidence,
                 'left_out' => $page->leftOut,
                 'finished' => $page->finished,
+                'arabic_digits' => $page->arabicDigits,
             ];
         }
 

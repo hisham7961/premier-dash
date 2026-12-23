@@ -51,7 +51,7 @@ final readonly class RelatedParties
             'the_other_entity_was_not_found' => $otherId !== null && ($other === null || $other->is($entity)),
         ]));
 
-        $problems = [...$problems, ...CrossBorderRecords::problemsWithDocument($entity, $values), ...CrossBorderRecords::problemsWithDates($values)];
+        $problems = [...$problems, ...CrossBorderRecords::problemsWithDocument($entity, $values, $replaces?->legal_document_id), ...CrossBorderRecords::problemsWithDates($values)];
 
         $row = new RelatedParty([
             'legal_entity_id' => (int) $entity->id,

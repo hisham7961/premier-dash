@@ -600,7 +600,7 @@ final class ConnectionRetentionTest extends TestCase
             ->assertJsonPath('meta.local_configuration_warning', null)
             ->assertJsonPath(
                 'meta.legal_identity_warning',
-                '1 legal company link(s) name this connection. Purging removes them with the '
+                'This connection is named by legal company links (1). Purging removes them with the '
                 .'companies they point at, and Odoo cannot restore what it never held; Named In '
                 .'The Warning would be left with no company at all. The legal entities themselves '
                 .'are kept; only their route to this account\'s books is lost.',

@@ -129,7 +129,12 @@ class ReadInItsPaper extends StatelessWidget {
 
     return RowsCard(
       title: _w(strings, 'title'),
-      note: waiting.isEmpty ? null : _w(strings, 'subtitle'),
+      note: waiting.isEmpty
+          ? null
+          : [
+              _w(strings, 'subtitle'),
+              if (read['from_a_picture'] == true) _w(strings, 'recognised'),
+            ].join(' '),
       empty: read['read'] != true
           ? _w(strings, 'notRead')
           : read['withheld'] == true

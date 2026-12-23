@@ -26,9 +26,10 @@ final class ActReferences
 
     /**
      * @param  array<string, mixed>  $attributes  the act as submitted, or as stored
+     * @param  ?LegalGovernanceAct  $existing  the draft it rewrites or records, whose papers are named already
      * @return list<string>
      */
-    public static function problemsWith(int $entityId, array $attributes): array
+    public static function problemsWith(int $entityId, array $attributes, ?LegalGovernanceAct $existing = null): array
     {
         $kind = (string) ($attributes['kind'] ?? '');
         $particulars = is_array($attributes['particulars'] ?? null) ? $attributes['particulars'] : [];
@@ -36,7 +37,7 @@ final class ActReferences
         $decidedOn = self::day($attributes['decided_on'] ?? null);
 
         return [
-            ...self::documentProblems($entityId, $particulars['document_ids'] ?? null),
+            ...self::documentProblems($entityId, $particulars['document_ids'] ?? null, (array) ($existing?->particulars['document_ids'] ?? [])),
             ...self::attendanceProblems($entityId, $particulars['attendance'] ?? null, $decidedOn),
             ...self::noticeProblems($particulars, $decidedOn),
             ...self::studyProblems($entityId, $particulars['study_id'] ?? null),
@@ -91,8 +92,11 @@ final class ActReferences
         return $address === null ? null : (string) ($address->value['address'] ?? '');
     }
 
-    /** @return list<string> */
-    private static function documentProblems(int $entityId, mixed $ids): array
+    /**
+     * @param  array<int, mixed>  $before
+     * @return list<string>
+     */
+    private static function documentProblems(int $entityId, mixed $ids, array $before): array
     {
         if (! is_array($ids) || $ids === []) {
             return [];
@@ -100,7 +104,8 @@ final class ActReferences
 
         $ids = array_values(array_unique(array_filter($ids, is_int(...))));
 
-        return LegalDocument::query()->where('legal_entity_id', $entityId)->whereKey($ids)->count() === count($ids)
+        return LegalDocument::query()->openToWhoeverAsks(array_filter($before, is_int(...)))
+            ->where('legal_entity_id', $entityId)->whereKey($ids)->count() === count($ids)
             ? []
             : ['unknown:document_ids'];
     }

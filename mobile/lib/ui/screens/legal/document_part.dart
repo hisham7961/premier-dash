@@ -27,6 +27,9 @@ abstract class PaperPart {
 
   bool get active => paper['state'] == 'active';
 
+  /// The draft of a contract whose words are on this paper. Null on every other one.
+  Json? get draft => mapOrNull(paper['drafted_as']);
+
   Json? get file => mapOrNull(paper['file']);
 
   /// Its time ended and the file was removed. The record of it stays.

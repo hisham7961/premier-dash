@@ -146,10 +146,35 @@ void main() {
       expect(subject.measureText(false), 'Gross profit (orders)');
       expect(subject.measureText(true), 'إجمالي الربح (حسب أوامر البيع)');
       expect(subject.scope, 'company');
-      expect(subject.subjectLabel, 'Cedarline Medical Supplies');
+      expect(subject.subjectText(false), 'Cedarline Medical Supplies');
       expect(subject.direction, 'earn');
       expect(subject.periodType, 'month');
     });
+
+    test(
+      'a budget for costs says how much of it is gone, and an unknown one is neither good nor bad',
+      () {
+        final known = BudgetPeriod.from({
+          'consumption_percent': {'state': 'ok', 'value': '37.50', 'unit': 'percent'},
+          'favourable': true,
+          'status': 'on_track',
+        });
+        final unknown = BudgetPeriod.from({
+          'consumption_percent': {
+            'state': 'unavailable',
+            'value': null,
+            'reason': 'accounts_not_classified',
+          },
+          'favourable': null,
+          'status': 'unknown',
+        });
+
+        expect(known.share?.raw, '37.50');
+        expect(known.favourable, isTrue);
+        expect(unknown.share, isNull);
+        expect(unknown.favourable, isNull);
+      },
+    );
   });
 
   group('the screen', () {

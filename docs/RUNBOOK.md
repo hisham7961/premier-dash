@@ -531,3 +531,146 @@ From that moment **the password alone opens the account**. The owner signs in at
 two-factor authentication in the settings before anything else, and puts the new recovery codes
 somewhere other than the phone. Then they give two people the right to recover accounts, so that this
 is not needed again.
+
+---
+
+## 10. When uploaded files are to be scanned
+
+As delivered, no uploaded file is looked at for malware, and every page that shows one says so. The
+scanner is ClamAV, in a container of its own that the Compose file has and does not start by itself.
+
+**What it needs.** Memory first of all: ClamAV's own documentation asks for 3 GB at least and calls 4 GB
+better, on top of what the platform uses. It keeps everything it knows in memory. The day's new
+definitions take the place of the old ones there instead of being loaded beside them, which would need
+nearly twice as much, so a file that arrives in that minute waits. Disk: keep 1 GB free. The image is
+76 MB to download, and the definitions were 113 MB in December 2026. And a way out to the internet, once a
+day, to ClamAV's own servers. Nothing of a file goes there, and no other container can hand it one except
+the platform's own.
+
+**Who decides.** A file it finds something in is decided about by whoever may "decide about files set
+aside". No role has that as delivered, so it is the owner until somebody else is given it under
+Administration.
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod --profile scan "$@"; }
+
+# 1. The scanner alone. At its first start it fetches what it has to know, which takes some minutes.
+#    Go on when this says "healthy". Until then it answers nobody, and with step 2 done every file would wait.
+compose up -d clamav
+compose ps clamav
+
+# 2. In .env.prod: CLAMAV_ADDRESS=clamav:3310
+$EDITOR .env.prod
+compose up -d --no-build
+
+# 3. The files from before. Nobody can open one of them until it has been looked at. That happens by itself
+#    every five minutes. By hand it goes faster: again and again until it says "0 still waiting".
+compose run --rm php php artisan premier:scan-files
+```
+
+From now on `--profile scan` belongs in every command that starts or updates the platform, as above. Without
+it the scanner is left out of what the command does.
+
+Then try it. Every scanner calls one harmless file malware on purpose, so that this can be tried:
+`eicar.com.txt` from https://www.eicar.org/download-anti-malware-testfile/. Attach it to a question to the
+assistant. It is set aside at once, whoever decides about files gets a notice, and Administration, Files set
+aside, has it, beside the scanner's version and how new its definitions are. Destroy it there.
+
+**What is different then.**
+
+- A file nobody has looked at opens for nobody, reads as "waiting", and answers no question. That holds for
+  every file from before as well. What was read out of older papers stays readable on their pages.
+- One it finds something in is never opened, read or downloaded again. A person keeps it shut or destroys it,
+  with a reason and their password. There is no third way: where the finding was a mistake, the paper is sent
+  again after the definitions have been brought up to date. A destroyed file can still be in backups from
+  before, encrypted, until newer ones take their place.
+- A file that is read once and not kept as a file, such as a list that is imported or the schema of a form,
+  is looked at before it is read and refused where the scanner does not answer.
+
+**When it does not answer**, nothing counts as clean. New files wait, and at the second round without an
+answer whoever decides about files is told. `compose ps clamav` and `compose logs --tail=50 clamav` say why,
+and the memory of the server is the first thing to look at. When it answers again it goes through what waited
+by itself.
+
+**Switching it off.** Empty `CLAMAV_ADDRESS` in `.env.prod`, then:
+
+```bash
+compose up -d --no-build
+compose rm --stop --force clamav
+```
+
+What waited opens again and says that it was not scanned. What was set aside stays set aside.
+
+On a host without containers: `clamav-daemon` and `clamav-freshclam` from the distribution, with
+`TCPSocket 3310` and `TCPAddr 127.0.0.1` in `clamd.conf`, and `CLAMAV_ADDRESS=127.0.0.1:3310`. It asks
+nobody who they are, and files travel to it as they are. So its port is never opened to a network, and the
+platform sends nothing to a scanner with a public address: every file waits then, and the log says why.
+
+**What was tried.** The platform against ClamAV 1.5.5, started by hand on one machine with a definition of its
+own making: clean, found, silent and answering again. Not tried: the container, the full definitions and the
+memory they take.
+
+---
+
+## 11. When scans are read and when they are not
+
+The words on a photograph or a scanned page are read on the server itself, in Arabic and in English, by two
+programs the image brings: Tesseract, and poppler, which draws the pages of a PDF. Nothing of a page leaves
+the server. It is on as delivered. On a host without containers the programs have to be installed first
+(DEPLOYMENT.md §3), and where they are missing every such file says that nobody has read it.
+
+**What it takes.** The programs are about 48 MB of the image. A page took between 1.5 and 8 seconds of one
+processor when it was tried, and up to 1 GB of memory while it is read; an ordinary page takes half of that.
+One file is read at a time, in the background, so that nobody waits in front of a screen: until then the file
+says that it is being read. `TEXT_RECOGNITION_MAX_PAGES`, `TEXT_RECOGNITION_PAGE_SECONDS` and
+`TEXT_RECOGNITION_SECONDS` say how far it goes: 50 pages of a file, a minute for a page and ten for a file.
+
+**What it reads well and what it does not.** Tried on 23 December 2026 with a few invented pages, so the
+numbers show what kind of thing to expect and not how often:
+
+| Page | Words read right | Figures |
+|---|---|---|
+| English, straight, 300 dots to the inch | 99 in 100 | 18 of 20 given and right, none given wrong |
+| Arabic with the digits 0 to 9, the same | 97 in 100 | 15 of 17 given and right, one given wrong |
+| Both languages side by side | 98 in 100 | 19 of 20 given and right, one given wrong |
+| Photographs with a telephone, of the same three | 82 to 92 in 100 | 11 to 14 of 17 to 20 given and right, up to four given wrong |
+| Arabic with the digits ٠ to ٩, six pages | 50 to 84 in 100 | None given, right or wrong. What the program knows of Arabic holds two of these ten signs |
+| Both kinds of digits on one page, two pages | 87 and 88 in 100 | The 10 written 0 to 9 given and right, none of the 10 written ٠ to ٩ given |
+
+- **A figure it is not sure of is never given.** `[?]` stands in its place, and the page of the file says how
+  many there are and where.
+- **A figure written ٠ to ٩ is never given either.** The program takes such a figure for others or for
+  letters, however sure it is. On the six pages `[?]` stood 64 times for 114 figures, so many were missing
+  without a mark. The page of the file says this too. Such a page needs a person.
+- **A figure that is given can still be wrong.** Most often a decimal point was lost: `120.500` became `120500`.
+  So whatever is taken from such a paper is a proposal, never surer than its page was, until somebody has
+  compared it with the paper.
+- **The text of a law is never read from a picture.** One wrong digit would be a rule nobody passed. The
+  source says so and asks for a text. Where only some pages of its file are pictures, the words of the
+  others are kept and the text names the pages that are missing from it.
+- **HEIC**, in which some telephones keep photographs, is kept and not read. Saved as JPEG or PDF it is.
+- Handwriting was not tried, nor a third language.
+
+**The scans from before.** What was filed while nothing read it stays unread until somebody asks:
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+
+# Whether the programs are there, and how many files wait. It changes nothing.
+compose run --rm php php artisan premier:read-scans --check
+
+# The fifty newest. Again when they are done. What people file in the meantime waits behind them.
+compose run --rm php php artisan premier:read-scans
+```
+
+It names what is left. With the malware scanner on, it leaves out what that has not cleared yet.
+
+**Switching it off.** `TEXT_RECOGNITION=false` in `.env.prod` and `compose up -d --no-build`. New scans are kept
+and say that nobody has read them. What was read stays, with how sure it was.
+
+**When a file stays at "being read".** The worker has a lane of its own for this, `reading`.
+`compose exec worker php artisan horizon:supervisors` lists it, and `compose logs --tail=50 worker` says what
+went wrong. A reading that a restart cut off is taken up again, or says that it was cut off, after about 35
+minutes. `premier:read-scans` takes up what was cut off.

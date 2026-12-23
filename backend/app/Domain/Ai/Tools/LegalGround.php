@@ -12,6 +12,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Models\Company;
+use App\Models\LegalContractText;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -40,6 +41,7 @@ final class LegalGround
         'legal_entity' => LegalEntity::class,
         'legal_obligation' => LegalObligation::class,
         'legal_document' => LegalDocument::class,
+        'legal_contract_text' => LegalContractText::class,
         'legal_filing' => LegalFiling::class,
         'legal_risk' => LegalRisk::class,
         'legal_rule_version' => LegalRuleVersion::class,

@@ -65,7 +65,8 @@ final class DocumentLinks
 
         $target = $model::query()->whereKey($targetId)->where('legal_entity_id', $document->legal_entity_id)->first();
 
-        if ($target === null) {
+        // A letter of a company they do not hold is no letter of theirs to link to.
+        if ($target === null || ($target instanceof LegalCorrespondence && ! DocumentDisclosure::visibleTo($by)->reachesLetter($target))) {
             return [null, ['unknown:record']];
         }
 
@@ -274,10 +275,14 @@ final class DocumentLinks
             ->where('legal_entity_id', $entityId)
             // A duty worked out from a rule is called what the rule is called.
             ->when($model === LegalObligation::class, static fn (Builder $duties): Builder => $duties->with('rule'))
+            ->when($model === LegalCorrespondence::class, static fn (Builder $letters): Builder => $letters->with('document.'.LegalDocument::FILED_UNDER))
             ->orderByDesc('id')
             ->limit(self::OFFERED)
             ->get()
+            // One of a company they do not hold cannot be linked to by them, so it is not offered.
+            ->filter(static fn (Model $row): bool => ! $row instanceof LegalCorrespondence || $disclosure->reachesLetter($row))
             ->map(static fn (Model $row): array => self::described($row, $disclosure))
+            ->values()
             ->all();
     }
 
@@ -298,7 +303,10 @@ final class DocumentLinks
                 $row->called()['ar'],
                 $row->due_on?->toDateString(),
             ],
-            $row instanceof LegalCorrespondence => ['correspondence', ! $disclosure->parties, $row->subject, $row->subject_ar, $row->authority_reference],
+            $row instanceof LegalCorrespondence => [
+                'correspondence', ! $disclosure->parties || ! $disclosure->reachesLetter($row),
+                $row->subject, $row->subject_ar, $row->authority_reference,
+            ],
             $row instanceof LegalCase => ['case', ! $disclosure->parties, $row->title, $row->title_ar, $row->reference],
             $row instanceof LegalRisk => ['risk', ! $disclosure->parties, $row->title, $row->title_ar, null],
             $row instanceof LegalGovernanceAct => [

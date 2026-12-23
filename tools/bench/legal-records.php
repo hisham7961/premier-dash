@@ -17,7 +17,9 @@ declare(strict_types=1);
  *   - `--package` times deeper still in the first company, for the registers a package of evidence is
  *     made of, because one company with a large one is what has to be timed, and not all of them.
  *
- * The law, the packs and the people are there once, as they are in a real installation.
+ * The law, the packs and the people are there once, as they are in a real installation. What is about a
+ * product or a partner goes to one that the company it comes to has in its mirror, each copy to another:
+ * the invented world sells other things than the benchmark trade does. What is about one invoice stays behind.
  *
  * EVERY RECORD IS INVENTED, the law included, and none of it can leave: the script writes only into a
  * database whose name says `bench` or `perf`, and there is no switch that lifts this.
@@ -103,7 +105,10 @@ if ($bench->selectOne('select exists (select 1 from legal_entities) as held')->h
 const LEGAL = '/^(legal_|country_pack|tax_treat|sanctions_|compliance_|cross_border_|expansion_|intercompany_|related_part|product_(claim|compl|form|imp|lab|mark|part|rec|saf|site|adv)|supply_|transfer_)/';
 
 /** What stands beside them: the places, the people and what they decided. */
-const BESIDE = ['jurisdictions', 'users', 'approvals', 'approval_events', 'ai_attachments', 'books_audit_sweeps', 'books_audit_units', 'books_audit_findings', 'company_mailboxes'];
+const BESIDE = ['jurisdictions', 'users', 'approvals', 'approval_events', 'ai_attachments', 'books_audit_methods', 'books_audit_sweeps', 'books_audit_units', 'books_audit_findings', 'company_mailboxes'];
+
+/** What the mirror has already, and in no fewer: any one of them does for a record that is about one. */
+const MIRRORED = ['products', 'partners'];
 
 /** Kept out: a file somebody made, and what a person was told, are not records of the centre. */
 const LEFT = ['report_exports', 'notifications', 'notification_deliveries', 'saved_analyses'];
@@ -118,6 +123,10 @@ const DEEP = [
     'legal_evidence_requests', 'legal_monitoring_findings', 'legal_monitoring_runs', 'legal_obligation_contributions', 'legal_obligation_escalations',
     'legal_obligation_evaluations', 'legal_obligation_evidence', 'legal_obligation_exceptions', 'legal_obligation_overrides', 'legal_obligations',
     'legal_risk_evidence', 'legal_risks',
+    'product_adverse_events', 'product_claim_verdicts', 'product_claims', 'product_compliance_profiles', 'product_compliance_records',
+    'product_formulation_ingredients', 'product_formulations', 'product_import_restrictions', 'product_labels', 'product_market_parties',
+    'product_recall_batches', 'product_recall_events', 'product_recall_markets', 'product_recall_texts', 'product_recalls', 'product_safety_documents',
+    'product_site_certificate_coverages',
 ];
 
 /** The registers a package of evidence holds. */
@@ -176,6 +185,18 @@ foreach ($are as $at => $company) {
     if (isset($were[$at % count($were)]) && intdiv($at, count($were)) < $groups) {
         $bench->insert('insert into world.company_of values (?, ?, ?, ?)', [intdiv($at, count($were)), $were[$at % count($were)]->id, $company->id, $company->odoo_connection_id]);
     }
+}
+
+// The first product of the world stands for the first of each company here, and so on.
+foreach (MIRRORED as $mirrored) {
+    $bench->statement("create table world.{$mirrored}_were (was bigint primary key, place integer not null)");
+    $bench->statement("create table world.{$mirrored}_are (company bigint, place integer, id bigint not null, primary key (company, place))");
+    $bench->insert("insert into world.{$mirrored}_were select id::bigint, place - 1 from json_to_recordset(?::json) as w(id bigint, place integer)", [
+        $world->selectOne("select coalesce(json_agg(json_build_object('id', id, 'place', place)), '[]') as said from (select id, row_number() over (order by id) as place from {$mirrored}) t")->said,
+    ]);
+    $bench->insert("insert into world.{$mirrored}_are
+        select m.id, row_number() over (partition by m.id order by o.id) - 1, o.id from public.{$mirrored} o
+        join world.company_of m on m.odoo_connection_id = o.odoo_connection_id and coalesce(o.company_id, m.id) = m.id");
 }
 
 $filled = [];
@@ -252,6 +273,15 @@ $numbered = static fn (string $parent, string $was): string => match (true) {
     default => 'null::bigint',
 };
 
+/** The product or partner this copy is about, of the company it comes to: another for each copy, and none where there is no Odoo. */
+$its = static function (string $table, string $column, string $mirrored) use ($columns, $deep, $depth, $numbered): string {
+    $whose = isset($columns[$table]['company_id']) ? 'w.company_id' : '(select min(l.company_id) from world.legal_entity_companies l where l.legal_entity_id = w.legal_entity_id)';
+    $copy = in_array($table, $deep, true) ? "k % {$depth}" : '0';
+
+    return "(select a.id from world.{$mirrored}_were b join world.{$mirrored}_are a on a.place = b.place + ({$copy}) * (select count(*) from world.{$mirrored}_were)
+        where b.was = w.{$column} and a.company = ".$numbered('companies', $whose).')';
+};
+
 /** The table a record is named by, whether by its class or by a word. */
 $named = static function (string $type) use ($filled): ?string {
     $table = str_contains($type, '\\') ? (class_exists($type) ? (new $type)->getTable() : null) : Str::plural($type);
@@ -269,7 +299,7 @@ foreach ($filled as $table) {
     foreach (! in_array($table, $owned, true) ? [] : $bench->select('select i.indexrelid, array(select a.attname::text from pg_attribute a where a.attrelid = i.indrelid and a.attnum = any(i.indkey::int[]) order by array_position(i.indkey::int[], a.attnum::int)) as cols, pg_get_expr(i.indexprs, i.indrelid) as worked_out
         from pg_index i where i.indrelid = ?::regclass and i.indisunique and not i.indisprimary', ['public.'.$table]) as $index) {
         $keys = array_filter([...explode(',', trim($index->cols, '{}')), ...array_filter(array_keys($columns[$table]), static fn (string $column): bool => preg_match('/\b'.$column.'\b/', (string) $index->worked_out) === 1)]);
-        $told = array_filter($keys, static fn (string $key): bool => $key === 'id' || in_array($points[$table][$key] ?? '', $deep, true)
+        $told = array_filter($keys, static fn (string $key): bool => $key === 'id' || in_array($points[$table][$key] ?? '', [...$deep, ...MIRRORED], true)
             || (! $grows && ($key === 'subject_id' || in_array($points[$table][$key] ?? '', $owned, true)))
             // Empty here, and nothing is the same as nothing.
             || (isset($points[$table][$key]) && ! in_array($points[$table][$key], [...$filled, 'companies', 'odoo_connections', 'users'], true)));
@@ -301,6 +331,7 @@ foreach ($filled as $table) {
 
                 return $cases === '' ? 'w.subject_id' : "(case w.subject_type{$cases} end)::{$about->type}";
             })(),
+            in_array($parent, MIRRORED, true) => $its($table, $column, $parent),
             $parent !== null && $parent !== 'users' => $numbered($parent, 'w.'.$column),
             // The digest of a link or a file has one length, and only another digest takes its place.
             $column === $apart && $about->type === 'character' && $about->room === 64 => "case when w.of_a_company and g + k > 0 then encode(sha256(convert_to(w.{$column} || '~' || {$shift($table)}, 'UTF8')), 'hex') else w.{$column} end",
@@ -313,7 +344,7 @@ foreach ($filled as $table) {
         }
 
         // What is about one document of the mirror is not about any document of this one.
-        if ($table !== 'users' && $parent !== null && ! in_array($parent, [...$filled, 'companies', 'odoo_connections', 'users'], true)) {
+        if ($table !== 'users' && $parent !== null && ! in_array($parent, [...$filled, ...MIRRORED, 'companies', 'odoo_connections', 'users'], true)) {
             $elsewhere[] = " and w.{$column} is null";
         }
     }

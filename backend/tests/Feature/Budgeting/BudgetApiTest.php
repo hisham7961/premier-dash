@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Budgeting;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\Profiles\ActivityRegistry;
@@ -278,11 +279,16 @@ final class BudgetApiTest extends TestCase
 
         $period = $this->getJson(self::INDEX)->assertOk()->json('data.0.periods.0');
 
-        // Nothing is classified in this test, so the whole 11,000 is `other` and none of it is
-        // product sales. A measured nought, not a missing figure: the question was asked and the
-        // answer is none.
-        self::assertSame('0.000', $period['actual']['value']);
-        self::assertSame('ok', $period['actual']['state']);
+        // Nothing is classified in this test, so the whole 11,000 is `other` and nobody has said how
+        // much of it is product sales. Not known, which is not the same as nothing sold.
+        self::assertNull($period['actual']['value']);
+        self::assertSame(['unavailable', Unavailable::ACCOUNTS_NOT_CLASSIFIED], [$period['actual']['state'], $period['actual']['reason']]);
+        self::assertSame(['unknown', null], [$period['status'], $period['favourable']]);
+
+        // Once an account is given to it, what the others earned is still not counted, and nothing is an answer.
+        $this->classifyRevenue($this->budgetAccount(6002, '4100', 'Sales by post', 'income'), RevenueCategory::PRODUCT_SALES);
+        $period = $this->getJson(self::INDEX)->assertOk()->json('data.0.periods.0');
+        self::assertSame(['ok', '0.000'], [$period['actual']['state'], $period['actual']['value']]);
     }
 
     #[Test]

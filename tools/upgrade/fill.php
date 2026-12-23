@@ -93,10 +93,13 @@ $plain = static function (string $table, string $name, array $c) use (&$number, 
         in_array($c['data_type'], ['json', 'jsonb', 'ARRAY'], true) => '{}',
         $c['data_type'] === 'uuid' => sprintf('%08x-0000-4000-8000-%012x', $number, $number),
         $c['data_type'] === 'inet' => '127.0.0.1',
+        // A rate is one of two currencies.
+        $name === 'of_currency' => 'USD',
         str_contains($name, 'currency') => 'KWD',
         in_array($name, ['country_code', 'jurisdiction_code', 'jurisdiction'], true) => 'KW',
         preg_match('/hash|sha256|digest|fingerprint/', $name) === 1 => hash('sha256', (string) $number),
         str_contains($name, 'email') => "invented{$number}@example.test",
+        $name === 'address' => "https://example.test/{$number}",
         default => "invented_{$number}",
     });
 };

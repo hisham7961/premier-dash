@@ -173,6 +173,16 @@ final class ScopeSelection
     }
 
     /**
+     * The Odoo accounts those companies are read from.
+     *
+     * @return list<int>
+     */
+    public function accountsBehind(User $user): array
+    {
+        return $this->allowed($user)->reorder()->distinct()->pluck('odoo_connection_id')->map(intval(...))->values()->all();
+    }
+
+    /**
      * @return list<int>
      */
     private function allowedIdsFor(User $user): array

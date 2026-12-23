@@ -15,6 +15,7 @@ import 'act_sheet.dart';
 import 'compliance_evidence.dart';
 import 'compliance_form.dart';
 import 'compliance_pieces.dart';
+import 'legal_links.dart';
 
 class WorkflowsPanel extends StatelessWidget {
   const WorkflowsPanel(this.desk, {super.key});
@@ -117,11 +118,18 @@ class _Workflow extends StatelessWidget {
                     '${isolated(said(strings, step, 'title'))}',
                     style: text.bodyMedium?.copyWith(color: colors.text),
                   ),
-                  ProseText(stepTerms(strings, step), style: text.bodySmall),
+                  ProseText(
+                    stepTerms(
+                      strings,
+                      step,
+                      who: isolated('${mapOf(step['owner'])['name'] ?? ''}'),
+                    ),
+                    style: text.bodySmall,
+                  ),
                 ],
               ),
             ),
-        for (final run in runs) _run(context, run),
+        for (final run in runs) _Run(desk, run, workflow: workflow, key: ValueKey(run['id'])),
         if (desk.mayWrite) ...[
           const SizedBox(height: 8),
           ActBar(
@@ -133,7 +141,8 @@ class _Workflow extends StatelessWidget {
                   context,
                   title: said(strings, workflow, 'title'),
                   action: word('start'),
-                  questions: startQuestions(strings),
+                  note: word('startNote'),
+                  questions: startQuestions(strings, workflow['module'] as String?),
                   save: (sent) => desk.repository.startRun(idOf(workflow['id']), sent),
                   done: (_) => word('started'),
                 ),
@@ -156,12 +165,28 @@ class _Workflow extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _run(BuildContext context, Json run) {
+/// One time through a workflow: what it is about or which workflow it is, how far it got, whose turn
+/// it is and by when. It opens with its steps.
+class _Run extends StatelessWidget {
+  const _Run(this.desk, this.run, {super.key, required this.workflow});
+
+  final ComplianceDesk desk;
+  final Json run;
+
+  /// The workflow it goes through: its row on the workflow's own page, or the run itself elsewhere.
+  final Json workflow;
+
+  @override
+  Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final text = Theme.of(context).textTheme;
     final now = mapOrNull(run['now']);
+    final about = mapOrNull(run['about']);
+    String word(String key, [Map<String, Object?>? args]) =>
+        strings('legal.compliance.workflow.$key', args);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -169,16 +194,15 @@ class _Workflow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          if (mapOrNull(run['about']) case final about?)
+          if (about != null)
+            _About(desk, about)
+          else if (run['title'] != null)
             ProseText(
-              _isFor(strings, formats, about),
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: PremierColors.of(context).text),
+              isolated(said(strings, run, 'title')),
+              style: text.bodyMedium?.copyWith(color: PremierColors.of(context).text),
             ),
           LinkLine(
-            strings('legal.compliance.workflow.startedOn', {
-              'date': formats.date('${run['started_on']}'),
-            }),
+            word('startedOn', {'date': formats.date('${run['started_on']}')}),
             () => desk.open(
               context,
               ComplianceRunScreen(
@@ -193,26 +217,22 @@ class _Workflow extends StatelessWidget {
             runSpacing: 5,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              StateChip(
-                wordFor(strings, words['run_states'], run['state']),
-                signalOf(run['state']),
-              ),
+              StateChip(said(strings, run, 'state_label'), signalOf(run['state'])),
               ProseText(
-                strings('legal.compliance.workflow.doneOf', {
+                word('doneOf', {
                   'done': formats.count(countOf(run['done'])),
                   'of': formats.count(countOf(run['of'])),
                 }),
-                style: small,
+                style: text.bodySmall,
               ),
             ],
           ),
           if (now != null) ...[
             ProseText(
-              strings('legal.compliance.workflow.nowAt', {
-                'step': isolated(said(strings, now, 'title')),
-              }),
-              style: small,
+              word('nowAt', {'step': isolated(said(strings, now, 'title'))}),
+              style: text.bodySmall,
             ),
+            ProseText(_responsible(strings, now['owner']), style: text.bodySmall),
             if (now['due_on'] case final String on)
               DateDue(on, what: strings('legal.compliance.date.due_on')),
           ],
@@ -221,6 +241,70 @@ class _Workflow extends StatelessWidget {
     );
   }
 }
+
+String _responsible(Strings strings, Object? name) => strings('legal.compliance.ownedBy', {
+  'name': name == null ? strings('legal.compliance.nobody') : isolated('$name'),
+});
+
+/// What one time through is for, which opens where its reader may open it.
+class _About extends StatelessWidget {
+  const _About(this.desk, this.about);
+
+  final ComplianceDesk desk;
+  final Json about;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = _isFor(Strings.of(context), formatsOf(context), about);
+    final open = legalLink(
+      context,
+      about['link'] as String?,
+      auth: desk.auth,
+      filters: desk.filters,
+    );
+
+    return open == null
+        ? ProseText(
+            words,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: PremierColors.of(context).text),
+          )
+        : LinkLine(words, open);
+  }
+}
+
+// ─── Steps about one thing ───
+
+/// The steps begun about an entry or a requirement, on its own page.
+class RunsAbout extends StatelessWidget {
+  const RunsAbout(this.desk, this.runs, {super.key});
+
+  final ComplianceDesk desk;
+  final List<Json> runs;
+
+  @override
+  Widget build(BuildContext context) => RowsCard(
+    title: Strings.of(context)('legal.compliance.workflow.about'),
+    rows: [for (final run in runs) _Run(desk, run, workflow: run, key: ValueKey(run['id']))],
+  );
+}
+
+/// Begins the steps of a workflow about what is on the page. [about] names it to the server.
+PageAct beginSteps(ComplianceDesk desk, Strings strings, Json about) => PageAct.asking(
+  strings('legal.compliance.workflow.begin'),
+  (context) => desk.ask(
+    context,
+    title: strings('legal.compliance.workflow.begin'),
+    action: strings('legal.compliance.workflow.start'),
+    questions: beginQuestions(strings),
+    save: (sent) {
+      final counted = {...sent};
+
+      return desk.repository.startRun(idOf(counted.remove('workflow')), {...counted, ...about});
+    },
+    done: (_) => strings('legal.compliance.workflow.started'),
+  ),
+);
 
 /// One time through a workflow, step by step.
 ///
@@ -252,7 +336,6 @@ class ComplianceRunScreen extends StatelessWidget {
           PageHead(
             title: title,
             lines: [
-              if (mapOrNull(run['about']) case final about?) _isFor(strings, formats, about),
               strings('legal.compliance.workflow.startedOn', {
                 'date': formats.date('${run['started_on']}'),
               }),
@@ -265,6 +348,7 @@ class ComplianceRunScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 10,
               children: [
+                if (mapOrNull(run['about']) case final about?) _About(desk, about),
                 StateChip(
                   wordFor(strings, words['run_states'], run['state']),
                   signalOf(run['state']),
@@ -321,6 +405,8 @@ class ComplianceRunScreen extends StatelessWidget {
         ),
       ],
       lines: [
+        if (state != 'done' && (step['owner'] != null || state == 'current'))
+          _responsible(strings, mapOf(step['owner'])['name']),
         if (step['detail'] case final String detail) isolated(detail),
         if (wanted != null && evidence.isEmpty) word('wants', {'what': isolated('$wanted')}),
       ],

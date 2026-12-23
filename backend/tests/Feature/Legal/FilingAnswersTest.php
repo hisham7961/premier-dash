@@ -116,10 +116,10 @@ final class FilingAnswersTest extends TestCase
     {
         [$filing, $sent] = $this->sent();
         // Without anything heard, whoever says that they have it from the authority names the paper.
-        $record = fn (): TestResponse => $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$sent->id.'/outcome', [
-            'outcome' => 'accepted', 'outcome_on' => '2026-12-10', 'source' => 'authority_evidence',
+        $record = fn (string $outcome): TestResponse => $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$sent->id.'/outcome', [
+            'outcome' => $outcome, 'outcome_on' => '2026-12-10', 'source' => 'authority_evidence', ...($outcome === 'rejected' ? ['outcome_reason' => 'Box one is empty'] : []),
         ]);
-        $record()->assertUnprocessable()->assertJsonPath('problems', ['evidence_not_named']);
+        $record('accepted')->assertUnprocessable()->assertJsonPath('problems', ['evidence_not_named']);
 
         StandInConnector::$decision = [...$answer, 'answer' => ['raw' => 'Saffron']];
         $this->ask($sent)->assertUnprocessable()->assertJsonPath('problems', $why);
@@ -137,8 +137,14 @@ final class FilingAnswersTest extends TestCase
         self::assertSame(['raw' => 'Saffron'], $sent->lastHeard()['answer']);
         self::assertSame([], $this->toldTo($this->owner), 'whoever asked was told where they asked');
 
-        // Whoever read it says what it means, and is named with it.
-        $record()->assertOk()->assertJsonPath('data.status', 'accepted')->assertJsonPath('data.submissions.0.outcome_recorded_by', $this->owner->name);
+        // Whoever read it says what it means, and is named with it. A decision it names is not turned round.
+        [$means, $opposite] = $answer['outcome'] === 'rejected' ? ['rejected', 'accepted'] : ['accepted', 'rejected'];
+
+        if ($answer['outcome'] === 'rejected' || $answer['outcome'] === 'accepted') {
+            $record($opposite)->assertUnprocessable()->assertJsonPath('problems', ['its_system_said_otherwise']);
+        }
+
+        $record($means)->assertOk()->assertJsonPath('data.status', $means)->assertJsonPath('data.submissions.0.outcome_recorded_by', $this->owner->name);
         self::assertNull($sent->refresh()->ask_again_at);
     }
 
@@ -159,6 +165,25 @@ final class FilingAnswersTest extends TestCase
         self::assertCount(2, $sent->refresh()->heard);
         self::assertCount(1, $this->toldTo($this->owner));
         self::assertSame([], $this->toldTo($reader));
+    }
+
+    /** Its system can write in letters of its own and call a filing by a number of any length. */
+    #[Test]
+    public function an_answer_this_database_cannot_take_whole_still_says_that_the_filing_left(): void
+    {
+        $number = str_repeat('A1-', 100).'Z';
+        StandInConnector::$acknowledgement = ['reference' => $number, 'acknowledgement' => ['said' => "\xC7\xE1 received\0"]];
+
+        [$filing, $sent] = $this->sent();
+
+        self::assertSame('submitted', $this->statusOf($filing), 'a filing nobody knows to have left is sent again');
+        self::assertSame([$number, ['said' => '?? received']], [$sent->submission_reference, $sent->acknowledgement]);
+
+        StandInConnector::$decision = ['outcome' => 'rejected', 'on' => '2026-12-10', 'reason' => "Box \xC7 is empty", 'answer' => ["\xC7" => "\xE1"]];
+        $this->ask($sent)->assertOk();
+
+        self::assertSame([['standin', $number]], StandInConnector::$asked);
+        self::assertSame(['Box ? is empty', ['?' => '?']], [$sent->refresh()->outcome_reason, $sent->lastHeard()['answer']]);
     }
 
     #[Test]

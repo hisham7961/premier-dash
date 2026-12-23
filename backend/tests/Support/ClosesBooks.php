@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalEntity;
 use App\Models\User;
+use App\Models\UserLegalEntityAccess;
 
 /**
  * A period taken from opened to signed through the wire, for tests about what comes after.
@@ -22,20 +25,21 @@ trait ClosesBooks
 {
     use SignsInAfresh;
 
-    /** @var array<string, User> who reviews and who approves, by their part and the company */
+    /** @var array<string, User> who reviews and who approves, by their part and the books */
     private array $closers = [];
 
-    private function openedPeriod(User $by, Company $company, string $scope, string $asOf): int
+    /** Of a company, or of an entity that is not on Odoo and is closed over its own books. */
+    private function openedPeriod(User $by, Company|LegalEntity $whose, string $scope, string $asOf): int
     {
         return (int) $this->callAs($by, 'POST', '/api/v1/legal/closing/periods', [
-            'company_id' => $company->id, 'scope' => $scope, 'as_of' => $asOf,
+            ...Book::of($whose)->named(), 'scope' => $scope, 'as_of' => $asOf,
         ])->assertCreated()->json('data.id');
     }
 
     /** Opened, with every step of its checklist done. */
-    private function readiedPeriod(User $by, Company $company, string $scope, string $asOf): int
+    private function readiedPeriod(User $by, Company|LegalEntity $whose, string $scope, string $asOf): int
     {
-        $id = $this->openedPeriod($by, $company, $scope, $asOf);
+        $id = $this->openedPeriod($by, $whose, $scope, $asOf);
 
         foreach (array_keys(ChecklistRegistry::forScope($scope)) as $key) {
             $this->callAs($by, 'PUT', '/api/v1/legal/closing/periods/'.$id.'/checklist/'.$key)->assertOk();
@@ -44,9 +48,9 @@ trait ClosesBooks
         return $id;
     }
 
-    private function signedPeriod(User $by, Company $company, string $scope, string $asOf): int
+    private function signedPeriod(User $by, Company|LegalEntity $whose, string $scope, string $asOf): int
     {
-        $id = $this->readiedPeriod($by, $company, $scope, $asOf);
+        $id = $this->readiedPeriod($by, $whose, $scope, $asOf);
         $this->signPeriod($by, $id);
 
         return $id;
@@ -83,12 +87,24 @@ trait ClosesBooks
         ])->assertOk();
     }
 
-    /** Somebody who holds this one part of a close, for the company of the period, and did none of the work. */
+    /** Somebody who holds this one part of a close, for the books of the period, and did none of the work. */
     private function closer(int $period, string $permission, bool $second = false): User
     {
-        $company = (int) ClosingPeriod::query()->withoutGlobalScopes()->findOrFail($period)->company_id;
+        $books = Book::on(ClosingPeriod::query()->withoutGlobalScopes()->findOrFail($period));
 
-        return $this->closers[$permission.($second ? ' second ' : ' ').$company] ??= $this->userWith([Permissions::LEGAL_VIEW, $permission], [$company]);
+        return $this->closers[$permission.($second ? ' second ' : ' ').$books->key()] ??= $this->closerOf($books, [Permissions::LEGAL_VIEW, $permission]);
+    }
+
+    /** @param  list<string>  $permissions */
+    private function closerOf(Book $books, array $permissions): User
+    {
+        $holder = $this->userWith($permissions, $books->companyIds());
+
+        foreach ($books->entityIds() as $entity) {
+            UserLegalEntityAccess::query()->create(['user_id' => $holder->id, 'legal_entity_id' => $entity, 'granted_by' => $holder->id]);
+        }
+
+        return $holder;
     }
 
     private function approvalWaitingOn(int $period): Approval

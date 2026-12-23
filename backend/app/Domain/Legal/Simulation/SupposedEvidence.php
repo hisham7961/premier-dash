@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\HeldSet;
@@ -144,7 +145,10 @@ final class SupposedEvidence
 
         return match ((string) ($spec['source'] ?? '')) {
             RuleInputs::FROM_SUPPLIED => [$this->supposition->named[$name] ?? null, true],
-            RuleInputs::FROM_DERIVED => [$this->supposition->figure((string) ($spec['derived_key'] ?? ''), (string) ($spec['period'] ?? '')), true],
+            // What a scenario supposes is sold in all does not say how much of it is of one kind.
+            RuleInputs::FROM_DERIVED => [
+                PartOfTrade::read($spec) === null ? $this->supposition->figure((string) ($spec['derived_key'] ?? ''), (string) ($spec['period'] ?? '')) : null, true,
+            ],
             RuleInputs::FROM_SALE => [$this->supposition->sale[(string) ($spec['sale_key'] ?? '')] ?? null, true],
             RuleInputs::FROM_FACT => $this->supposedFact($asking, (string) ($spec['fact_key'] ?? ''), (string) ($spec['type'] ?? ''), $isASet),
             // The form a scenario is about. What it is registered for and where it keeps a branch is
@@ -316,7 +320,7 @@ final class SupposedEvidence
     {
         unset(
             $spec['fact_key'], $spec['derived_key'], $spec['sale_key'], $spec['record_key'], $spec['entity_key'],
-            $spec['registration'], $spec['where'], $spec['country'], $spec['state'],
+            $spec['registration'], $spec['where'], $spec['country'], $spec['state'], $spec['of'], $spec['category'],
         );
 
         return [...$spec, 'source' => RuleInputs::FROM_SUPPLIED];

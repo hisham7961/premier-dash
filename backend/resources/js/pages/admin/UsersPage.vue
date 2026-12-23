@@ -48,7 +48,8 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatList } from '../../lib/format.js';
-import { ApiError } from '../../api/client.js';
+import { asWritten } from '../../lib/bilingual.js';
+import { linesOf } from '../../lib/refusals.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -171,16 +172,6 @@ function payload() {
     return body;
 }
 
-function absorb(cause) {
-    if (cause instanceof ApiError && cause.isValidation) {
-        errors.value = Object.fromEntries(
-            Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]),
-        );
-    } else {
-        errors.value = { _: cause.message };
-    }
-}
-
 async function submit() {
     busy.value = true;
     errors.value = {};
@@ -195,7 +186,7 @@ async function submit() {
         }
         await load();
     } catch (cause) {
-        absorb(cause);
+        errors.value = linesOf(cause);
     } finally {
         busy.value = false;
     }
@@ -222,7 +213,7 @@ async function submitPassword() {
         ui.toast(t('admin.users.passwordSet'), 'success');
         await load();
     } catch (cause) {
-        absorb(cause);
+        errors.value = linesOf(cause);
     } finally {
         busy.value = false;
     }
@@ -279,6 +270,11 @@ onMounted(load);
                 :state="state"
                 @retry="load"
             >
+                <template #cell-name="{ row }">
+                    {{ row.name }}
+                    <!-- Whoever gave somebody their password is no second person beside them until they have chosen another. -->
+                    <span v-if="row.password_given_by" class="t-body-sm muted block">{{ t('admin.users.passwordGivenBy', { name: asWritten(row.password_given_by) }) }}</span>
+                </template>
                 <template #cell-identifier="{ row }">
                     <bdi class="mono">{{ row.sign_in_identifier }}</bdi>
                     <!--
@@ -362,7 +358,7 @@ onMounted(load);
                     tone="info"
                     icon="✓"
                     :title="t('admin.users.created')"
-                    :body="t('admin.users.createdHint')"
+                    :body="`${t('admin.users.createdHint')} ${t('admin.users.notSecondYet')}`"
                 />
                 <UiButton variant="primary" @click="open = false">{{ t('app.close') }}</UiButton>
             </div>
@@ -440,6 +436,8 @@ onMounted(load);
                     {{ twoFactorRequired ? t('admin.users.twoFactorRequired') : t('admin.users.twoFactorOptional') }}
                 </p>
 
+                <p v-if="editing?.made_by" class="t-body-sm muted">{{ t('admin.users.madeBy', { name: asWritten(editing.made_by) }) }}</p>
+
                 <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
             </div>
 
@@ -459,7 +457,7 @@ onMounted(load);
                     tone="warning"
                     icon="!"
                     :title="t('admin.users.setPassword')"
-                    :body="t('admin.users.setPasswordHint')"
+                    :body="passwordFor?.id === auth.user?.id ? t('admin.users.setPasswordHint') : `${t('admin.users.setPasswordHint')} ${t('admin.users.notSecondYet')}`"
                 />
 
                 <UiField

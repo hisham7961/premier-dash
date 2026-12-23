@@ -49,13 +49,13 @@ final readonly class KnowledgeSearch
             return ['law' => [], 'rules' => [], 'documents' => [], 'not_searched' => []];
         }
 
-        [$documents, $masked] = $this->documents($entity, $words, $disclosure);
+        [$documents, $masked, $lost] = $this->documents($entity, $words, $disclosure);
 
         return [
             'law' => $this->law($words, (new EntityClock)->today($entity)->toDateString()),
             'rules' => $this->rules($words),
             'documents' => $documents,
-            'not_searched' => $this->notSearched($masked),
+            'not_searched' => $this->notSearched($masked, $lost),
         ];
     }
 
@@ -181,14 +181,16 @@ final readonly class KnowledgeSearch
      * This entity's own documents, by what they are called and the reference on them.
      *
      * One whose words the reader may not see is not matched at all: finding it by a name would have
-     * given the name away. It is counted instead.
+     * given the name away. It is counted instead, and apart from those of a company they do not reach.
      *
      * @param  list<string>  $words
-     * @return array{0: list<array<string, mixed>>, 1: int}
+     * @return array{0: list<array<string, mixed>>, 1: int, 2: int}
      */
     private function documents(LegalEntity $entity, array $words, DocumentDisclosure $disclosure): array
     {
-        $mine = LegalDocument::query()->where('legal_entity_id', $entity->id)->where('state', LegalDocument::ACTIVE);
+        $all = LegalDocument::query()->where('legal_entity_id', $entity->id)->where('state', LegalDocument::ACTIVE);
+        $mine = $disclosure->onlyReached(clone $all);
+        $lost = $all->count() - (clone $mine)->count();
         $masked = 0;
 
         if (! $disclosure->parties) {
@@ -211,11 +213,11 @@ final readonly class KnowledgeSearch
             'category' => $document->classification,
             'version' => (int) $document->version,
             'expires_on' => $document->expires_on?->toDateString(),
-        ])->all(), $masked];
+        ])->all(), $masked, $lost];
     }
 
     /** @return list<array{what: string, count: int, en: string, ar: string}> */
-    private function notSearched(int $masked): array
+    private function notSearched(int $masked, int $lost): array
     {
         $accepted = LegalSourceVersion::query()->where('status', LegalSourceVersion::ACCEPTED);
         $lines = [];
@@ -236,6 +238,12 @@ final readonly class KnowledgeSearch
             $lines[] = ['what' => 'documents_withheld', 'count' => $masked,
                 'en' => 'Some documents can name people you may not see, so they were not searched.',
                 'ar' => 'قد تذكر بعض المستندات أشخاصاً لا تملك صلاحية الاطلاع عليهم، فلم يشملها البحث.'];
+        }
+
+        if ($lost > 0) {
+            $lines[] = ['what' => 'documents_of_another_company', 'count' => $lost,
+                'en' => 'Some documents belong to a company you no longer reach, so they were not searched.',
+                'ar' => 'تنتمي بعض المستندات إلى شركة لم تعد تصل إليها، فلم يشملها البحث.'];
         }
 
         // A file is found by its title and its reference. What is written inside it is not looked at.

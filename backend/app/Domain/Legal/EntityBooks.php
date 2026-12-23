@@ -55,15 +55,31 @@ final class EntityBooks
 
     public const PAYMENTS = 'payments';
 
+    /** The lines of every entry, which is where an expense is that no supplier invoiced. */
+    public const LEDGER = 'ledger';
+
+    public const PURCHASE_ORDERS = 'purchase_orders';
+
+    public const SUBSCRIPTIONS = 'subscriptions';
+
     /** What is read from Odoo before each is whole. The first is the record itself, and its table. */
     private const READ_IN = [
         self::DOCUMENTS => ['invoices', 'invoice_items', 'invoice_taxes'],
         self::PAYMENTS => ['payments'],
+        self::LEDGER => ['ledger_lines'],
+        self::PURCHASE_ORDERS => ['purchase_orders', 'purchase_order_lines'],
+        self::SUBSCRIPTIONS => ['sales_orders', 'subscription_plans'],
     ];
+
+    /** The table of a record whose reading goes by another name. */
+    private const KEPT_IN = [self::LEDGER => 'accounting_entry_lines'];
 
     private const CALLED = [
         self::DOCUMENTS => ['en' => 'Sales and purchase documents', 'ar' => 'مستندات البيع والشراء'],
         self::PAYMENTS => ['en' => 'Payments', 'ar' => 'المدفوعات'],
+        self::LEDGER => ['en' => 'Accounting entries', 'ar' => 'القيود المحاسبية'],
+        self::PURCHASE_ORDERS => ['en' => 'Purchase orders', 'ar' => 'أوامر الشراء'],
+        self::SUBSCRIPTIONS => ['en' => 'Sales orders and subscriptions', 'ar' => 'أوامر البيع والاشتراكات'],
     ];
 
     /**
@@ -191,6 +207,23 @@ final class EntityBooks
             ->values();
 
         return $currencies->count() === 1 ? (string) $currencies->first() : null;
+    }
+
+    /**
+     * Why there is no one currency to say something in, where {@see self::currencyFor()} names none.
+     *
+     * @param  list<int>  $companies
+     * @return array{en: string, ar: string}
+     */
+    public static function whyNoCurrency(LegalEntity $entity, array $companies): array
+    {
+        $why = 'legal.no_one_currency.'.match (true) {
+            $companies !== [] => 'of_its_companies',
+            OwnBooks::areKept($entity) => 'of_its_own_entries',
+            default => 'no_books',
+        };
+
+        return ['en' => (string) __($why, [], 'en'), 'ar' => (string) __($why, [], 'ar')];
     }
 
     /**
@@ -371,7 +404,7 @@ final class EntityBooks
      * of that period adds up to less than happened, and nothing in the sum would say so.
      *
      * @param  list<int>  $companies
-     * @param  string  $what  what the figure is made of: {@see self::DOCUMENTS} or {@see self::PAYMENTS}
+     * @param  string  $what  what the figure is made of: {@see self::DOCUMENTS} or another of the five above
      */
     public static function whyNotReadBackTo(array $companies, string $from, string $what = self::DOCUMENTS): ?Metric
     {
@@ -454,7 +487,7 @@ final class EntityBooks
             ->whereIn('c.id', $companies)
             ->where(static fn ($unproven) => $unproven
                 ->whereNotExists(static fn ($held) => $held
-                    ->from($step.' as held')
+                    ->from((self::KEPT_IN[$what] ?? $step).' as held')
                     ->whereColumn('held.company_id', 'c.id'))
                 ->orWhereExists($onRecord))
             ->whereNotExists(static fn ($read) => $onRecord($read)->whereNotNull('s.last_success_at'))

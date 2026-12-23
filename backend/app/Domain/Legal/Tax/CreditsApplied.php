@@ -43,6 +43,11 @@ use Illuminate\Database\Eloquent\Collection;
  * The arithmetic is done on the figures as published, at the currency's own scale. Subtracting at
  * six places and rounding each result on its own prints three numbers that miss by a thousandth,
  * on the one block whose whole purpose is that a reader can check the subtraction.
+ *
+ * ## Tax paid in another country counts up to the limit of an approved rule
+ *
+ * Where the tax is one on a profit, {@see CreditsAbroad} says of each credit that names a country
+ * whether it counts, and of each country how much at most.
  */
 final class CreditsApplied
 {
@@ -107,11 +112,12 @@ final class CreditsApplied
      * @param  ?int  $place  the jurisdiction the liability is owed in, where it is not the entity's own
      * @param  list<int>|null  $elsewhere  jurisdictions whose credits are listed with a liability of
      *                                     their own; null where every other one's are
+     * @param  CreditsAbroad|null  $abroad  what a rule says of tax paid in other countries, for a tax on a profit
      * @return array{
      *     liability_before_credits: Metric, credits_applied: Metric, liability_after_credits: Metric,
      *     credit_unused: Metric, counted: ?list<array<string, mixed>>,
      *     review_required: ?list<array<string, mixed>>, excluded: ?list<array<string, mixed>>,
-     *     note: ?string, note_ar: ?string,
+     *     limits: ?list<array<string, mixed>>, note: ?string, note_ar: ?string,
      * }
      */
     public function against(
@@ -124,6 +130,7 @@ final class CreditsApplied
         TaxDisclosure $disclosure,
         ?int $place = null,
         ?array $elsewhere = [],
+        ?CreditsAbroad $abroad = null,
     ): array {
         $place ??= $entity->jurisdiction_id === null ? null : (int) $entity->jurisdiction_id;
         [$note, $noteAr] = in_array($tax, TaxType::VALUE_ADDED, true) ? self::SALES_TAX_NOTE : [null, null];
@@ -142,6 +149,7 @@ final class CreditsApplied
                 'counted' => null,
                 'review_required' => null,
                 'excluded' => null,
+                'limits' => null,
                 'note' => $note,
                 'note_ar' => $noteAr,
             ];
@@ -153,7 +161,8 @@ final class CreditsApplied
         $counted = [];
         $review = [];
         $excluded = [];
-        $claimed = [];
+        $standing = [];
+        $asked = [];
 
         foreach ($this->creditsOn($entity, $tax, $from, $to) as $credit) {
             $in = (int) $credit->jurisdiction_id;
@@ -162,18 +171,28 @@ final class CreditsApplied
                 continue;
             }
 
-            $reasons = self::reasonsAgainst($credit, $place, $from, $to, $currency);
-            $row = self::publish($credit, $reasons);
+            $asked[] = [$credit, self::reasonsAgainst($credit, $place, $from, $to, $currency)];
+        }
+
+        // Those nothing on the register itself keeps out. A limit for all other countries is of all of them.
+        $claims = array_column(array_filter($asked, static fn (array $one): bool => $one[1] === []), 0);
+
+        foreach ($asked as [$credit, $reasons]) {
+            // Only this place's rules are asked, so one claimed elsewhere is not held against them.
+            $reasons = [...$reasons, ...((int) $credit->jurisdiction_id === $place ? $abroad?->whyNot($credit, $claims) ?? [] : [])];
+            $row = self::publish($credit, $reasons, $reasons === [] ? $abroad?->remarkOn($credit) : null);
 
             if ($reasons === []) {
                 $counted[] = $row;
-                $claimed[] = $credit->money()->rounded();
-            } elseif (in_array(self::ELIGIBILITY_UNCERTAIN, $reasons, true)) {
+                $standing[] = $credit;
+            } elseif (in_array(self::ELIGIBILITY_UNCERTAIN, array_column($reasons, 'code'), true)) {
                 $review[] = $row;
             } else {
                 $excluded[] = $row;
             }
         }
+
+        [$claimed, $limits] = $abroad?->within($standing) ?? [array_map(static fn (LegalTaxCredit $credit): Money => $credit->money()->rounded(), $standing), []];
 
         return [
             // The estimate again, without the rates behind it: those are on the estimate itself, and
@@ -181,19 +200,39 @@ final class CreditsApplied
             'liability_before_credits' => $before === null
                 ? $liability
                 : Metric::estimated($before, (string) $liability->basis, basisAr: $liability->basisAr),
-            ...self::figures($liability, $before, $claimed, count($review), count($excluded), [$note, $noteAr]),
+            ...self::figures($liability, $before, $claimed, self::beyond($limits), [count($counted), count($review), count($excluded)], [$note, $noteAr]),
             'counted' => $counted,
             'review_required' => $review,
             'excluded' => $excluded,
+            'limits' => $limits,
             'note' => $note,
             'note_ar' => $noteAr,
         ];
     }
 
     /**
+     * What was claimed above the limits of approved rules, or null where that is nothing.
+     *
+     * @param  list<array<string, mixed>>  $limits
+     */
+    private static function beyond(array $limits): ?Money
+    {
+        $beyond = null;
+
+        foreach ($limits as $limit) {
+            $over = $limit['claimed']->money()->minus($limit['counted']->money());
+            $beyond = $over->isZero() ? $beyond : ($beyond?->plus($over) ?? $over);
+        }
+
+        return $beyond;
+    }
+
+    /**
      * What was taken, what is left, and what could not be used.
      *
-     * @param  list<Money>  $claimed
+     * @param  list<Money>  $claimed  what counts, once the limits were looked at
+     * @param  Money|null  $beyond  what was claimed above them
+     * @param  array{0: int, 1: int, 2: int}  $howMany  counted, waiting for their eligibility, set aside
      * @param  array{0: ?string, 1: ?string}  $note
      * @return array{credits_applied: Metric, liability_after_credits: Metric, credit_unused: Metric}
      */
@@ -201,10 +240,11 @@ final class CreditsApplied
         Metric $liability,
         ?Money $before,
         array $claimed,
-        int $toReview,
-        int $excluded,
+        ?Money $beyond,
+        array $howMany,
         array $note,
     ): array {
+        [$counted, $toReview, $excluded] = $howMany;
         $nothingOnTheRegister = $claimed === [] && $toReview === 0 && $excluded === 0;
         $noCredit = Metric::unavailable(Unavailable::NO_CREDIT_ON_REGISTER);
 
@@ -245,9 +285,9 @@ final class CreditsApplied
             return ['credits_applied' => $noCredit, 'liability_after_credits' => $after, 'credit_unused' => $noCredit];
         }
 
-        $taken = 'Approved credits counted: '.count($claimed).'. Waiting for their eligibility to be settled: '
+        $taken = 'Approved credits counted: '.$counted.'. Waiting for their eligibility to be settled: '
             .$toReview.'. Set aside for another reason: '.$excluded.'.';
-        $takenAr = 'الائتمانات المعتمدة المحتسبة: '.count($claimed).'. المنتظرة حسم أهليتها: '.$toReview
+        $takenAr = 'الائتمانات المعتمدة المحتسبة: '.$counted.'. المنتظرة حسم أهليتها: '.$toReview
             .'. المستبعدة لسبب آخر: '.$excluded.'.';
 
         if (! $total->isZero() && ! $before->isPositive()) {
@@ -256,6 +296,12 @@ final class CreditsApplied
         } elseif (! $unused->isZero()) {
             $taken .= ' They come to more than the estimate, so only as much as it holds was taken.';
             $takenAr .= ' ويتجاوز مجموعها التقدير، فلم يُؤخذ منها إلا بقدره.';
+        }
+
+        if ($beyond !== null) {
+            $taken .= ' Of the tax paid in other countries, only what an approved rule lets count was taken.';
+            $takenAr .= ' ومن الضريبة المدفوعة في دول أخرى لم يُؤخذ إلا ما تسمح قاعدة معتمدة باحتسابه.';
+            $unused = $unused->plus($beyond);
         }
 
         return [
@@ -269,8 +315,10 @@ final class CreditsApplied
                 )
                 : Metric::estimated(
                     $unused,
-                    'What was claimed and the estimate could not take. Whether it carries forward, is paid back or lapses is not stated by any approved rule here.',
-                    basisAr: 'ما جرت المطالبة به ولم يستوعبه التقدير. ولا توجد هنا قاعدة معتمدة تبيّن هل يُرحَّل أم يُردّ أم يسقط.',
+                    ($beyond === null ? 'What was claimed and the estimate could not take.' : 'What was claimed and could not be taken: it is above the limit of an approved rule, or more than the estimate holds.')
+                        .' Whether it carries forward, is paid back or lapses is not stated by any approved rule here.',
+                    basisAr: ($beyond === null ? 'ما جرت المطالبة به ولم يستوعبه التقدير.' : 'ما جرت المطالبة به ولم يمكن أخذه، لأنه فوق حدّ قاعدة معتمدة أو أكثر مما في التقدير.')
+                        .' ولا توجد هنا قاعدة معتمدة تبيّن هل يُرحَّل أم يُردّ أم يسقط.',
                 ),
         ];
     }
@@ -308,6 +356,7 @@ final class CreditsApplied
             ->where('tax_type', $tax)
             ->current()
             ->overlapping($from, $to)
+            ->with('taxedIn')
             ->orderBy('period_from')
             ->orderBy('id')
             ->get();
@@ -319,7 +368,7 @@ final class CreditsApplied
      * All of them and not the first. Settling the eligibility of a credit that is also in another
      * currency changes nothing here, and somebody about to go and settle it should know.
      *
-     * @return list<string>
+     * @return list<array{code: string, reason: string, reason_ar: string}>
      */
     private static function reasonsAgainst(
         LegalTaxCredit $credit,
@@ -336,7 +385,11 @@ final class CreditsApplied
             default => self::ELIGIBILITY_UNCERTAIN,
         };
 
-        return array_values(array_filter([
+        return array_map(static fn (string $reason): array => [
+            'code' => $reason,
+            'reason' => self::WHY[$reason][0],
+            'reason_ar' => self::WHY[$reason][1],
+        ], array_values(array_filter([
             $eligibility,
             (int) $credit->jurisdiction_id === $place ? null : self::ANOTHER_JURISDICTION,
             match (true) {
@@ -347,14 +400,15 @@ final class CreditsApplied
             $credit->period_from->toDateString() >= $from && $credit->period_to->toDateString() <= $to
                 ? null
                 : self::COVERS_A_DIFFERENT_PERIOD,
-        ]));
+        ])));
     }
 
     /**
-     * @param  list<string>  $reasons
+     * @param  list<array{code: string, reason: string, reason_ar: string}>  $reasons
+     * @param  array{en: string, ar: string}|null  $remark  what is said of one that counts
      * @return array<string, mixed>
      */
-    private static function publish(LegalTaxCredit $credit, array $reasons): array
+    private static function publish(LegalTaxCredit $credit, array $reasons, ?array $remark): array
     {
         return [
             'credit_id' => (int) $credit->id,
@@ -373,11 +427,12 @@ final class CreditsApplied
             // reference itself stays on the row: it is usually the number on an authority's letter.
             'evidence_kind' => $credit->evidence_kind,
             'evidence_is_referenced' => $credit->evidence_reference !== null,
-            'reasons' => array_map(static fn (string $reason): array => [
-                'code' => $reason,
-                'reason' => self::WHY[$reason][0],
-                'reason_ar' => self::WHY[$reason][1],
-            ], $reasons),
+            'taxed_in' => $credit->taxedIn === null ? null : [
+                'id' => (int) $credit->taxedIn->id, 'name' => (string) $credit->taxedIn->name, 'name_ar' => (string) ($credit->taxedIn->name_ar ?? $credit->taxedIn->name),
+            ],
+            'reasons' => $reasons,
+            'remark' => $remark['en'] ?? null,
+            'remark_ar' => $remark['ar'] ?? null,
         ];
     }
 }

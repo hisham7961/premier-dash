@@ -30,6 +30,12 @@ final class SalesWatcher implements Watcher
     public function look(Look $at): Sightings
     {
         $seen = new Sightings;
+        $why = $at->whyNoDocuments();
+
+        if ($why !== null) {
+            return $seen->couldNotLook($why);
+        }
+
         $last = CarbonImmutable::parse($at->today)->subDay();
         $first = $last->subDays(max(1, (int) config('premier.legal.monitoring.sales_window_days', 30)) - 1);
         $material = BigDecimal::of((string) config('premier.legal.monitoring.material_sales_change_percent', 25));

@@ -43,6 +43,12 @@ final class LimitsTableTest extends TestCase
     }
 
     #[Test]
+    public function what_is_set_for_a_container_reaches_it(): void
+    {
+        self::assertSame([], LimitsTable::read()->variablesThatGoNowhere(), 'a variable is named under x-app-settings in infrastructure/docker-compose.prod.yml as well');
+    }
+
+    #[Test]
     public function no_setting_that_is_a_number_is_missing(): void
     {
         self::assertSame([], LimitsTable::read()->settingsNotNamed(self::NO_LIMITS), 'a ceiling belongs in docs/LIMITS.md, anything else in the list above with what it is');

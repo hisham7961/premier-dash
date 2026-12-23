@@ -10,8 +10,10 @@ use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Workflows\ComplianceWorkflows;
 use App\Domain\Legal\Modules\Workflows\WorkflowVocabulary as Words;
+use App\Domain\Legal\RecordPage;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Http\Support\WorkflowRunView;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceWorkflow;
 use App\Models\ComplianceWorkflowRun;
@@ -34,7 +36,7 @@ class ComplianceWorkflowController extends Controller
     ];
 
     private const WORKFLOW_WITH = [
-        'owner:id,name', 'steps.owner:id,name', 'runs.legalEntity', 'runs.steps', 'runs.record', 'runs.requirement', 'runs.obligation.rule',
+        'owner:id,name', 'steps.owner:id,name', 'runs.legalEntity', 'runs.steps.owner:id,name', 'runs.record', 'runs.requirement', 'runs.obligation.rule',
     ];
 
     public function __construct(
@@ -90,7 +92,8 @@ class ComplianceWorkflowController extends Controller
         $this->sameEntity($entity, $workflow);
 
         $data = $request->validate([
-            'started_on' => ['sometimes', 'date_format:Y-m-d'],
+            // Left empty, the days are counted from today.
+            'started_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'compliance_record_id' => ['sometimes', 'nullable', 'integer'],
             'compliance_requirement_id' => ['sometimes', 'nullable', 'integer'],
             'legal_obligation_id' => ['sometimes', 'nullable', 'integer'],
@@ -201,24 +204,7 @@ class ComplianceWorkflowController extends Controller
     /** @return array<string, mixed> */
     private function runLine(ComplianceWorkflowRun $run, User $reader): array
     {
-        $now = $run->steps->first(static fn (ComplianceWorkflowRunStep $step): bool => in_array($step->state, [Words::CURRENT, Words::AWAITING_APPROVAL], true));
-
-        return [
-            'id' => (int) $run->id,
-            'state' => $run->state,
-            'started_on' => $run->started_on->toDateString(),
-            'period' => $run->slot,
-            'about' => $this->about($run, $reader),
-            'ended_at' => $run->ended_at?->toIso8601String(),
-            'done' => $run->steps->where('state', Words::DONE)->count(),
-            'of' => $run->steps->count(),
-            'now' => $now === null || ! $run->isRunning() ? null : [
-                'title' => $now->title,
-                'title_ar' => $now->title_ar ?? $now->title,
-                'due_on' => $now->due_on?->toDateString(),
-                'overdue' => $now->due_on !== null && $now->due_on->toDateString() < (new EntityClock)->today($run->legalEntity)->toDateString(),
-            ],
-        ];
+        return [...WorkflowRunView::line($run), 'about' => $this->about($run, $reader)];
     }
 
     /** @return array<string, mixed> */
@@ -278,6 +264,7 @@ class ComplianceWorkflowController extends Controller
             'module' => $withheld ? null : $module,
             'title' => $withheld ? LegalFactKey::MASK : $en,
             'title_ar' => $withheld ? LegalFactKey::MASK : ($ar ?? $en),
+            'link' => $withheld ? null : RecordPage::of(RecordPage::about($row), (int) $run->legal_entity_id),
             // The same duty falls due every quarter, so its period is part of its name.
             'period_start' => $subject === 'obligation' ? $row->period_start?->toDateString() : null,
             'period_end' => $subject === 'obligation' ? $row->period_end?->toDateString() : null,

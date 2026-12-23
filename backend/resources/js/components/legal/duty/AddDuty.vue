@@ -86,7 +86,7 @@ const start = () => ask(async () => {
                 key: 'period', type: 'choice', label: t('legal.duty.add.period'), required: true, wide: true, when: (values) => periodsOf(values.which).length > 0,
                 options: ({ which }) => periodsOf(which).map((period) => ({ value: period.key, label: named(periodName(period.key, words), isHere(period)), disabled: isHere(period) })),
             },
-            { key: 'title', type: 'both', label: t('legal.duty.add.name'), required: true, when: isOwn },
+            { key: 'title', type: 'both', label: t('legal.duty.add.name'), required: 'either', when: isOwn },
             {
                 key: 'jurisdiction_id', type: 'choice', label: t('legal.applies.place'), required: true, when: isOwn, start: places.length === 1 ? String(places[0].id) : '',
                 options: places.map((place) => ({ value: String(place.id), label: inLocale(place, 'name', locale.value) })),
