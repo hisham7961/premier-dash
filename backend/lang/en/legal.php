@@ -419,6 +419,7 @@ return [
         'legal.treaty_version.activate' => 'Put a verified treaty version in force',
         'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
         'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
+        'admin.account.recover' => 'Let somebody back into their account',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
     'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',

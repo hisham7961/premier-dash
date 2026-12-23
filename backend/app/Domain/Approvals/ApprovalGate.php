@@ -262,9 +262,11 @@ final class ApprovalGate
      * replacement is the caller's next call to {@see request()}; keeping the two separate means the
      * old row's reason is recorded even if the replacement is never raised.
      *
+     * `$by` is nobody where what it was about ended by itself, when its time ran out.
+     *
      * @return array{0: Approval|null, 1: list<string>}
      */
-    public function supersede(int $id, User $by, ?string $note = null): array
+    public function supersede(int $id, ?User $by, ?string $note = null): array
     {
         $row = $this->reachable($id);
 
@@ -499,7 +501,7 @@ final class ApprovalGate
         Approval $row,
         string $status,
         string $action,
-        User $by,
+        ?User $by,
         ?string $note,
         ?string $qualification,
     ): Approval {
@@ -510,7 +512,7 @@ final class ApprovalGate
 
             $row->forceFill([
                 'status' => $status,
-                'decided_by' => $by->id,
+                'decided_by' => $by?->id,
                 'decided_at' => now(),
                 'decision_note' => $note,
                 'decider_qualification' => $qualification,
@@ -519,7 +521,7 @@ final class ApprovalGate
 
             $this->note($row, $action, $from, $status, $row->payload_digest, $by, $note);
 
-            if (in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
+            if ($by !== null && in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
                 $this->rules->for($row->operation)?->decided($row, $by);
             }
 

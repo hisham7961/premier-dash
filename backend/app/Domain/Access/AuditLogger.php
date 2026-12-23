@@ -55,6 +55,20 @@ class AuditLogger
         // password is replaced, and it is indistinguishable, from the outside, from taking
         // over the account. It belongs in the security channel for that reason alone.
         'admin.user_password_set',
+        // Letting somebody back in who lost their second factor, step by step, and every attempt at it
+        // that was turned away. A way into an account besides signing in to it is watched the closest.
+        'admin.account_recovery_opened',
+        'admin.account_recovery_approved',
+        'admin.account_recovery_declined',
+        'admin.account_recovery_link_made',
+        'admin.account_recovery_withdrawn',
+        'admin.account_recovery_refused',
+        'admin.account_recovery_terms_changed',
+        'auth.account_recovery_begun',
+        'auth.account_recovery_finished',
+        'auth.account_recovery_contested',
+        'auth.account_recovery_expired',
+        'auth.account_recovery_refused',
         'admin.permissions_changed',
         'admin.company_access_changed',
         // A role is the authority of everybody who holds it.

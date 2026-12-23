@@ -207,6 +207,15 @@ final class GenerateOpenApi extends Command
                 .' POST /auth/reauthenticate and send the request again.';
         }
 
+        if (in_array('reauth.strong', $middleware, true)) {
+            $operation['x-requires-strong-authentication'] = true;
+            $operation['description'] = ($operation['description'] ?? '')
+                .' The password and a code from the authenticator must both have been confirmed within the'
+                .' last five minutes, for this request alone. Otherwise the answer is 403 `reauth_required`'
+                .' with `strong` true; confirm at POST /auth/reauthenticate with `strong` and send the'
+                .' request again. An account without a second factor gets 403 `two_factor_required`.';
+        }
+
         if ($this->isGuarded($middleware)) {
             $operation['x-guardrail'] = Str::before(Str::after((string) collect($middleware)
                 ->first(static fn (mixed $entry): bool => is_string($entry) && Str::startsWith($entry, 'guardrail:')), 'guardrail:'), ',');
@@ -608,6 +617,8 @@ final class GenerateOpenApi extends Command
         // Both, like `auth.devices.store`: 201 the first time a host is authorised, 200 when
         // the request revives a row somebody had revoked.
         'api.v1.admin.odoo.hosts.authorize' => ['200' => 'Envelope', '201' => 'Envelope'],
+        'api.v1.admin.recoveries.link' => ['201' => 'Envelope'],
+        'api.v1.admin.recoveries.store' => ['201' => 'Envelope'],
         'api.v1.admin.roles.store' => ['201' => 'Envelope'],
         'api.v1.admin.thresholds.store' => ['201' => 'Envelope'],
         'api.v1.admin.users.store' => ['201' => 'Envelope'],
@@ -789,6 +800,9 @@ final class GenerateOpenApi extends Command
         // Its companies carry records of the legal centre that say who signed what.
         'api.v1.admin.odoo.data.purge',
         'api.v1.admin.reconciliation.run',
+        // The account is being recovered, and until that is over nobody gives it another password.
+        'api.v1.admin.users.password.set',
+        'api.v1.admin.users.restore',
         'api.v1.analytics.reorder.decisions.store',
         'api.v1.auth.two-factor.begin',
         'api.v1.auth.two-factor.recovery-codes',
@@ -1267,6 +1281,11 @@ final class GenerateOpenApi extends Command
         'api.v1.auth.login.federated' => 'Sign in with a Google or Apple ID token. The token is verified against the provider\'s published keys and must have been issued for this installation. It signs in only an account that is already linked: no account is ever created, and an account holding a second factor still receives a challenge.',
         'api.v1.auth.invitation.look' => 'Whose invitation a link is, for the page where an invited adviser sets their first password: their name, the name they will sign in with and what a password has to hold. Answers without a session. A link that was used, ran out, was withdrawn or never existed gets one answer.',
         'api.v1.auth.invitation.accept' => 'Set the first password of an account an invited adviser was given. The link works once. It makes no account and signs nobody in: signing in is done where everybody does it. A link that does not work gets one answer, whatever the reason and whatever the password.',
+        'api.v1.auth.recovery.look' => 'Whose account a recovery link is for, whether it works yet, and whether they enter the password they have or choose a new one. The link is read from `token` in the body. Answers without a session. A link that ran out, was used, was taken back or never existed gets one answer.',
+        'api.v1.auth.recovery.begin' => 'Use a recovery link, with the password. It works once, and starts a session that reaches the setting up of a new second factor and nothing else. The answer holds the word of that session and what the authenticator scans.',
+        'api.v1.auth.recovery.enrolment' => 'What the authenticator scans, once more, for a page that was opened again half way. Takes the word of the session in `session`.',
+        'api.v1.auth.recovery.finish' => 'Prove the new authenticator with a code from it. It takes the place of the old one, the old recovery codes stop working, and the new ones are in this answer and nowhere else. Signs nobody in.',
+        'api.v1.auth.recovery.contest' => 'Stop the recovery of your own account. Takes what signing in takes: the name you sign in with in `email`, the password, and a code from the authenticator or a recovery code. Everything that does not match gets one answer, whether or not the account exists.',
         'api.v1.auth.federated.index' => 'The Google and Apple accounts linked to the signed-in account.',
         'api.v1.auth.federated.store' => 'Link a Google or Apple account to the signed-in account. Behind reauthentication.',
         'api.v1.auth.federated.destroy' => 'Remove a Google or Apple link from the signed-in account.',
@@ -1277,7 +1296,9 @@ final class GenerateOpenApi extends Command
         'api.v1.auth.sessions.revoke' => 'Revoke one session by id.',
         'api.v1.auth.password.update' => 'Change the password. Revokes every other session.',
         'api.v1.auth.reauthenticate' => 'Confirm the password, and the second factor where one is enrolled, '
-            .'to reopen the administrative window on this token. Issues nothing and revokes nothing.',
+            .'to reopen the administrative window on this token. Issues nothing and revokes nothing. With '
+            .'`strong`, a code from the authenticator is needed whatever the account is asked elsewhere, a '
+            .'recovery code is not taken for it, and one act that asks for it may follow within five minutes.',
         'api.v1.auth.two-factor.begin' => 'Start two-factor enrolment: returns a secret, an otpauth URI and a QR code.',
         'api.v1.auth.two-factor.confirm' => 'Confirm enrolment with a code, and receive eight single-use recovery codes.',
         'api.v1.auth.two-factor.recovery-codes' => 'Replace the recovery codes. The old ones stop working immediately.',
@@ -2231,6 +2252,15 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.users.destroy' => 'Deactivate an account. The record is kept so the audit trail still names who did what.',
         'api.v1.admin.users.restore' => 'Restore a deactivated account. It must set a new password.',
         'api.v1.admin.users.password.set' => 'Set somebody else\'s password. An account need not carry an e-mail address, because the owner creates accounts by hand and hands them over, so there is no reset link and no mailbox to send one to: this is the only answer to a forgotten password. Needs a recent re-authentication, closes every session the account had open, clears its lockout, and is written to the audit trail. The owner\'s own record may only be changed by the owner.',
+        'api.v1.admin.recoveries.index' => 'Recoveries of accounts whose holder lost the authenticator and the recovery codes, the open ones first, with the waiting times and what the forms offer.',
+        'api.v1.admin.recoveries.people' => 'Whom a recovery could be opened for, by name or by what they sign in with, with what stands against it and why a second person would have to agree.',
+        'api.v1.admin.recoveries.show' => 'One recovery: how the person was checked, why, how far it has come and every step of it. No link and no secret is in it.',
+        'api.v1.admin.recoveries.store' => 'Open a recovery. It takes how the person was checked, over what, what was checked and a reason. From then on nobody is signed in to the account and nobody can sign in to it. Where nobody else has to agree the link is in this answer and nowhere else.',
+        'api.v1.admin.recoveries.link' => 'Make a link, after somebody else agreed or in place of one that ran out. Only for whoever opened the recovery. The link is in this answer and nowhere else, and the one before it stops working.',
+        'api.v1.admin.recoveries.approve' => 'Agree as the second person to exactly what was shown, which `seen_digest` says. Never whoever opened it and never whose account it is.',
+        'api.v1.admin.recoveries.refuse' => 'Say no as the second person, which ends the recovery.',
+        'api.v1.admin.recoveries.withdraw' => 'End a recovery. The password and the second factor stay as they were.',
+        'api.v1.admin.recoveries.terms' => 'How many minutes pass before a link works. The owner sets it, and never below what is built in.',
         'api.v1.admin.roles.index' => 'Roles and the permission catalogue they are built from.',
         'api.v1.admin.roles.store' => 'Create a role.',
         'api.v1.admin.roles.update' => 'Change a role. Removing a permission revokes its members\' sessions.',

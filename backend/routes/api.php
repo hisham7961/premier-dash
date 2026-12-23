@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Api\V1\AbcController;
+use App\Http\Controllers\Api\V1\Admin\AccountRecoveryController;
 use App\Http\Controllers\Api\V1\Admin\AccountRoleController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Api\V1\Auth\InvitationController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\ReauthenticationController;
+use App\Http\Controllers\Api\V1\Auth\RecoveryController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
@@ -241,6 +243,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('invitation/look', [InvitationController::class, 'look'])->name('invitation.look');
             Route::post('invitation', [InvitationController::class, 'accept'])->name('invitation.accept');
         });
+
+        /*
+        | A colleague who lost their phone and their recovery codes, with the link an administrator gave
+        | them. It sets up a new second factor and signs nobody in. The link and what follows from it are
+        | read from the body, so that no address and no log holds either.
+        */
+        Route::middleware(['recovery.refusals', 'throttle:recovery-use'])->prefix('recovery')->name('recovery.')->group(function (): void {
+            Route::post('look', [RecoveryController::class, 'look'])->name('look');
+            Route::post('begin', [RecoveryController::class, 'begin'])->name('begin');
+            Route::post('enrolment', [RecoveryController::class, 'enrolment'])->name('enrolment');
+            Route::post('finish', [RecoveryController::class, 'finish'])->name('finish');
+        });
+
+        // "I did not ask for this." It takes what signing in takes, so it spends the same allowance.
+        Route::post('recovery/contest', [RecoveryController::class, 'contest'])
+            ->middleware(['recovery.refusals', 'throttle:login'])
+            ->name('recovery.contest');
     });
 
     /*
@@ -3947,6 +3966,33 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::put('{user}/password', [UserAdminController::class, 'setPassword'])
                                 ->whereNumber('user')->name('password.set');
                         });
+                    });
+
+                /*
+                | Letting a colleague back in who lost their phone and their recovery codes.
+                |
+                | A permission of its own, which no role holds as shipped, and every refusal is kept on
+                | the audit trail. `reauth.strong` is on the acts that open the way further: it takes
+                | the password and a code from the authenticator, for each of them, and no setting turns
+                | it off. What can be done with a link is under `auth/recovery`, without a session.
+                */
+                Route::middleware(['recovery.refusals', 'permission:admin.recover_accounts', 'two_factor'])
+                    ->prefix('recoveries')->name('recoveries.')->whereNumber('recovery')->group(function (): void {
+                        Route::get('/', [AccountRecoveryController::class, 'index'])->name('index');
+                        Route::get('people', [AccountRecoveryController::class, 'people'])->name('people');
+                        Route::get('{recovery}', [AccountRecoveryController::class, 'show'])->name('show');
+
+                        Route::post('/', [AccountRecoveryController::class, 'store'])
+                            ->middleware(['throttle:recovery-open', 'reauth.strong'])->name('store');
+                        Route::post('{recovery}/link', [AccountRecoveryController::class, 'link'])
+                            ->middleware('reauth.strong')->name('link');
+                        Route::post('{recovery}/approval', [AccountRecoveryController::class, 'approve'])
+                            ->middleware(['reauth.strong', 'reauth'])->name('approve');
+
+                        // These only ever close the way, so they ask for no more than any other act here.
+                        Route::post('{recovery}/refusal', [AccountRecoveryController::class, 'refuse'])->middleware('reauth')->name('refuse');
+                        Route::post('{recovery}/withdrawal', [AccountRecoveryController::class, 'withdraw'])->middleware('reauth')->name('withdraw');
+                        Route::put('terms', [AccountRecoveryController::class, 'terms'])->middleware('reauth')->name('terms');
                     });
 
                 Route::middleware(['permission:admin.manage_roles', 'two_factor'])

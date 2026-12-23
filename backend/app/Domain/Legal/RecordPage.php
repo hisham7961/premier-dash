@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal;
 
 use App\Domain\Legal\Modules\Due\DueItem;
+use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -97,6 +98,8 @@ final class RecordPage
         ProductRecall::class => '/legal/products/recalls/',
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
         WhatIfScenario::class => '/legal/simulator/',
+        // Not a legal record. A decision is asked about it as about the rest, and it is read where it is given.
+        AccountRecovery::class => '/admin/recoveries/',
     ];
 
     /** What is read on the page of something else: the column that names it, and what that is. */

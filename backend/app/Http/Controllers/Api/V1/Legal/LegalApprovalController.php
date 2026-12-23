@@ -144,7 +144,8 @@ class LegalApprovalController extends Controller
                 'statuses' => Approval::STATUSES,
                 'operations' => array_map(
                     static fn (string $key): array => ['key' => $key] + (ApprovalOperation::describe($key) ?? []),
-                    ApprovalOperation::keys(),
+                    // One that is answered on a page of its own never stands in this list.
+                    array_values(array_diff(ApprovalOperation::keys(), ApprovalOperation::ON_THEIR_OWN_PAGE)),
                 ),
                 'pending' => $rows->where('status', Approval::PENDING)->count(),
                 // There are more than one answer holds, so a client can say that this is not all of them.

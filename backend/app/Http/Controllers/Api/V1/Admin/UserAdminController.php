@@ -12,6 +12,7 @@ use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Http\Controllers\Controller;
+use App\Http\Support\RecoveryView;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\Permission;
@@ -357,6 +358,12 @@ final class UserAdminController extends Controller
             ], 403);
         }
 
+        // The recovery asks its holder for the password they have, which proves something only while
+        // nobody else decides what that is.
+        if ($user->recovering_since !== null) {
+            return RecoveryView::passwordWaits();
+        }
+
         // The same gauntlet `restore()` runs, and for the same reason: an administrator who
         // cannot grant themselves the profit figures must not be able to take over an account
         // that already holds them. Role first, then the keys — `wouldEscalate()`'s order.
@@ -616,6 +623,10 @@ final class UserAdminController extends Controller
                 'message' => 'Only the owner can restore the owner account.',
                 'message_ar' => 'لا يستعيد حساب المالك إلا المالك.',
             ], 403);
+        }
+
+        if ($user->recovering_since !== null) {
+            return RecoveryView::passwordWaits();
         }
 
         // Role first, then the overrides, which is the order `wouldEscalate()` asks them in:

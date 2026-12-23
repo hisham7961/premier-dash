@@ -122,6 +122,7 @@ final class EveryTableIsIsolatedTest extends TestCase
 
         // Read across companies by design, by people given a permission that says so.
         'audit_logs' => ['Read behind admin.view_audit_log, and an entry about a company or a legal entity only by somebody who reaches it.', 'tests/Feature/Access/AuditTrailTest.php::the_trail_is_read_under_the_same_grants_as_the_records_it_is_about'],
+        'account_recoveries' => ['Who was let back into their account, and how it was made sure that it was them. Behind a permission of its own that no role holds as shipped.', 'tests/Feature/Access/AccountRecoveryTest.php::a_recovery_is_read_only_by_whoever_may_recover_accounts'],
         'audit_seals' => ['Numbers and digests over the trail above, for the check that reads it. No screen shows one.', 'tests/Feature/Access/AuditTrailTest.php::the_seals_answer_for_each_other'],
         'platform_error_events' => ['Faults of the platform, behind their own permission, and scrubbed before they are stored.', 'tests/Feature/Platform/PlatformApiTest.php::reading_faults_and_triaging_them_are_two_permissions'],
         'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],

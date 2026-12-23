@@ -26,6 +26,8 @@ final class NotificationScheduleTest extends TestCase
     private const RAISED_BY_A_COMMAND = [
         NotificationTypes::ODOO_KEY_EXPIRING => 'odoo:key-reminders',
         NotificationTypes::ODOO_KEY_EXPIRED => 'odoo:key-reminders',
+        // Told as each step is taken. The one step nobody takes is a recovery running out.
+        NotificationTypes::ACCOUNT_RECOVERY => 'premier:expire-account-recoveries',
     ];
 
     #[Test]

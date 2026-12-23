@@ -366,6 +366,7 @@ return [
         'legal.treaty_version.activate' => 'وضع نسخة معاهدة متحقَّق منها موضع التنفيذ',
         'legal.permanent_establishment.conclude' => 'تسجيل خلاصة بشأن وجود منشأة دائمة',
         'legal.tax_standing.conclude' => 'تسجيل خلاصة بشأن الإقامة الضريبية أو الارتباط الاقتصادي أو الاستفادة من معاهدة',
+        'admin.account.recover' => 'إعادة شخص إلى حسابه',
     ],
     'closing_is_not_a_filing' => 'قائمة الإقفال المكتملة ليست إقراراً مستوفياً للنظام وليست قوائم مالية مُدقَّقة.',
     'closing_period_rejected' => 'تعذّر تغيير فترة الإقفال هذه. الأسباب مذكورة.',

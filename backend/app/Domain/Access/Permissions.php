@@ -263,6 +263,14 @@ final class Permissions
      */
     public const ADMIN_MANAGE_INTEGRATIONS = 'admin.manage_integrations';
 
+    /**
+     * Letting a colleague back in who lost their telephone and their codes.
+     *
+     * Apart from `admin.manage_users`, and in no role as shipped: whoever holds it can end somebody
+     * else's sessions and hand over the link their next second factor is set up with.
+     */
+    public const ADMIN_RECOVER_ACCOUNTS = 'admin.recover_accounts';
+
     /** Ask the AI questions. Separate from configuring it, which is an owner's decision. */
     public const AI_USE = 'ai.use';
 
@@ -618,6 +626,7 @@ final class Permissions
             self::ADMIN_VIEW_ERRORS => ['admin', 'View errors', 'عرض الأعطال', true, 'The platform\'s own faults, grouped, with the screen each one happened on.', 'أعطال المنصة نفسها، مجمَّعة، مع الشاشة التي وقع فيها كل عطل.'],
             self::ADMIN_TRIAGE_ERRORS => ['admin', 'Triage errors', 'فرز الأعطال', true, 'Acknowledge, resolve or set aside a fault.', 'الإقرار بعطل أو حلّه أو تنحيته.'],
             self::ADMIN_MANAGE_INTEGRATIONS => ['admin', 'Manage outside services', 'إدارة الخدمات الخارجية', true, 'Connect monitoring and sign-in providers, and decide what may be sent to them.', 'ربط خدمات المراقبة وتسجيل الدخول، وتحديد ما يجوز إرساله إليها.'],
+            self::ADMIN_RECOVER_ACCOUNTS => ['admin', 'Recover accounts', 'استعادة الحسابات', true, 'Let a colleague back in who lost their phone and their recovery codes, after checking who they are, and agree to a recovery somebody else opened.', 'إعادة زميل فقد هاتفه ورموز الاسترداد إلى حسابه بعد التحقق من هويته، والموافقة على استعادة فتحها غيره.'],
 
             self::AI_USE => ['ai', 'Ask the AI', 'سؤال الذكاء الاصطناعي', false, 'Ask business questions in the AI assistant.', 'طرح أسئلة عن العمل على المساعد الذكي.'],
             self::AI_USE_ATTACHMENTS => ['ai', 'Use AI attachments', 'استخدام مرفقات الذكاء الاصطناعي', false, 'Attach a file to a question and have the assistant read it, and open a file already attached. The route by which a document the platform never mirrored from Odoo is read by a model.', 'إرفاق ملف بالسؤال ليقرأه المساعد، وفتح ملف مرفَق من قبل. وهو السبيل الذي يقرأ به النموذج مستنداً لم يُنسَخ إلى هذه المنصة من أودو.'],

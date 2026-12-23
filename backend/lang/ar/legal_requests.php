@@ -138,6 +138,12 @@ return [
         'what_is_done' => 'ما يُنفَّذ',
         'act' => 'الإجراء المقترح',
         'amount_comes_from' => 'موضع المبلغ',
+        'account' => 'صاحب الحساب',
+        'opened_by' => 'فتحها',
+        'how_checked' => 'كيف جرى التحقق من هويته',
+        'checked_over' => 'وسيلة التحقق',
+        'their_password' => 'كلمة المرور',
+        'why_two' => 'سبب طلب شخص ثانٍ',
     ],
 
     'says' => [

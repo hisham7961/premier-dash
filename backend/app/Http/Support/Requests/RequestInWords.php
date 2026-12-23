@@ -74,6 +74,7 @@ final readonly class RequestInWords
         ApprovalOperation::ADVISER_ENGAGE => AboutWhoMayDoWhat::class,
         ApprovalOperation::ADVISER_RULE_SIGN_OFF => AboutWhoMayDoWhat::class,
         ApprovalOperation::ADVISER_REPORT_APPROVAL => AboutWhoMayDoWhat::class,
+        ApprovalOperation::ACCOUNT_RECOVER => AboutWhoMayDoWhat::class,
     ];
 
     /** These say themselves which entities they are for. */

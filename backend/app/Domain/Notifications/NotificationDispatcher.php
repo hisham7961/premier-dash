@@ -306,13 +306,16 @@ final class NotificationDispatcher
             return false;
         }
 
-        if ($this->isCapped($candidate, $user, $rule, $now)) {
+        // What has to be stopped tonight is no use tomorrow morning.
+        $urgent = NotificationTypes::isUrgent($candidate->type);
+
+        if (! $urgent && $this->isCapped($candidate, $user, $rule, $now)) {
             $this->outcomes['capped']++;
 
             return false;
         }
 
-        $quiet = $rule->isQuietAt($now->setTimezone($user->effectiveTimezone()));
+        $quiet = ! $urgent && $rule->isQuietAt($now->setTimezone($user->effectiveTimezone()));
 
         $data = $candidate->data;
 
@@ -392,7 +395,7 @@ final class NotificationDispatcher
             return true;
         }
 
-        foreach ($rule->outwardChannels() as $channel) {
+        foreach ($urgent ? $this->everyWayOut() : $rule->outwardChannels() as $channel) {
             if ($channel === Channels::PUSH) {
                 SendPushNotification::dispatch((int) $notification->id);
                 $this->outcomes['pushed']++;
@@ -404,6 +407,19 @@ final class NotificationDispatcher
         }
 
         return true;
+    }
+
+    /**
+     * The push, whose job says so itself where no service is connected, and whatever else is.
+     *
+     * @return list<string>
+     */
+    private function everyWayOut(): array
+    {
+        return array_values(array_filter(
+            array_diff(Channels::ALL, [Channels::IN_APP]),
+            fn (string $channel): bool => $channel === Channels::PUSH || $this->channels->get($channel)->isConfigured(),
+        ));
     }
 
     private function attempt(Notification $notification, string $channel, User $user): void

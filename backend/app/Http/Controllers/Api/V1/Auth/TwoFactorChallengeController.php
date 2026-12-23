@@ -44,7 +44,9 @@ class TwoFactorChallengeController extends Controller
         /** @var User|null $user */
         $user = User::query()->find($state['user_id']);
 
-        if ($user === null || ! $user->hasTwoFactorEnabled()) {
+        // One that was being recovered in the meantime is turned away before its code is looked at, so
+        // that no recovery code is spent on a door that stays shut.
+        if ($user === null || ! $user->hasTwoFactorEnabled() || $user->recovering_since !== null) {
             $this->challenge->consume($data['challenge_token']);
 
             throw ValidationException::withMessages([
@@ -91,7 +93,7 @@ class TwoFactorChallengeController extends Controller
 
         $response = $this->login->issueToken($user, $state['device_name'], $request);
 
-        if ($usedRecoveryCode) {
+        if ($usedRecoveryCode && $response->isSuccessful()) {
             $payload = $response->getData(true);
             $payload['recovery_code_used'] = true;
             $payload['recovery_codes_remaining'] = $this->twoFactor->remainingRecoveryCodes($user);
