@@ -8,7 +8,6 @@ import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/recovery_screen.dart';
 import 'package:premier_dashboard/ui/screens/users_screen.dart';
 
-import 'legal_papers.dart' show Reading;
 import 'legal_screen.dart';
 
 Json said(String code, String en, String ar) => {'code': code, 'en': en, 'ar': ar};
@@ -40,6 +39,45 @@ Json recovery([Json over = const {}]) => {
   'steps': <Json>[],
   ...over,
 };
+
+Json account(int id, String name, [Json over = const {}]) => {
+  'id': id,
+  'name': name,
+  'username': 'colleague-$id',
+  'email': null,
+  'sign_in_identifier': 'colleague-$id',
+  'is_owner': false,
+  'is_active': true,
+  'is_deactivated': false,
+  'must_change_password': false,
+  'two_factor_enabled': false,
+  'role': {'id': 2, 'key': 'manager', 'name': 'Manager', 'name_ar': 'مدير'},
+  'companies': <Json>[],
+  'permission_overrides': <Json>[],
+  ...over,
+};
+
+Future<LegalScreen> openPeople(
+  WidgetTester tester,
+  List<Json> people, {
+  Map<String, Object> answers = const {},
+}) => openLegalScreen(
+  tester,
+  LegalModule.overview,
+  permissions: const ['admin.view', 'admin.manage_users'],
+  page: (auth, filters) => UsersScreen(auth: auth),
+  answers: {
+    '/admin/users': {
+      'data': people,
+      'meta': {
+        'roles': <Json>[],
+        'companies': <Json>[],
+        'password_policy': {'min_length': 4},
+      },
+    },
+    ...answers,
+  },
+);
 
 void main() {
   Future<LegalScreen> openRecovery(WidgetTester tester, Json row) => openLegalScreen(
@@ -116,45 +154,13 @@ void main() {
   testWidgets(
     'the list says whose password somebody still signs in with, and the form what it means',
     (tester) async {
-      Json account(int id, String name, [Json over = const {}]) => {
-        'id': id,
-        'name': name,
-        'username': 'colleague-$id',
-        'email': null,
-        'sign_in_identifier': 'colleague-$id',
-        'is_owner': false,
-        'is_active': true,
-        'is_deactivated': false,
-        'must_change_password': false,
-        'two_factor_enabled': false,
-        'role': {'id': 2, 'key': 'manager', 'name': 'Manager', 'name_ar': 'مدير'},
-        'companies': <Json>[],
-        'permission_overrides': <Json>[],
-        ...over,
-      };
-
-      final page = await openLegalScreen(
-        tester,
-        LegalModule.overview,
-        permissions: const ['admin.view', 'admin.manage_users'],
-        page: (auth, filters) => UsersScreen(auth: auth),
-        answers: {
-          '/admin/users': {
-            'data': [
-              account(9, 'Example colleague', {
-                'made_by': 'Example owner',
-                'password_given_by': 'Example owner',
-              }),
-              account(10, 'Another colleague'),
-            ],
-            'meta': {
-              'roles': <Json>[],
-              'companies': <Json>[],
-              'password_policy': {'min_length': 4},
-            },
-          },
-        },
-      );
+      final page = await openPeople(tester, [
+        account(9, 'Example colleague', {
+          'made_by': 'Example owner',
+          'password_given_by': 'Example owner',
+        }),
+        account(10, 'Another colleague'),
+      ]);
       expect(
         page.lines.where((line) => line.contains('Signs in with a password from')),
         hasLength(1),
@@ -166,4 +172,31 @@ void main() {
       expect(page.says('they cannot be the second one beside you until they have chosen'), isTrue);
     },
   );
+
+  testWidgets('an account that is brought back comes with a password, which is shown once', (
+    tester,
+  ) async {
+    final page = await openPeople(
+      tester,
+      [
+        account(9, 'Example colleague', {'is_active': false, 'is_deactivated': true}),
+      ],
+      answers: {
+        'POST /admin/users/9/restore': {
+          'data': account(9, 'Example colleague'),
+          'meta': {'temporary_password': 'Kd4-uQ!z82mm-Ex'},
+        },
+      },
+    );
+
+    await tester.tap(find.byTooltip('Show menu').first);
+    await page.settle();
+    await page.tap('Restore');
+    expect(page.says('The account of Example colleague is open again'), isTrue);
+    expect(find.text('Kd4-uQ!z82mm-Ex'), findsOneWidget);
+    expect(page.says('It is shown once and cannot be retrieved again.'), isTrue);
+
+    await page.tap('Close');
+    expect(find.text('Kd4-uQ!z82mm-Ex'), findsNothing);
+  });
 }
