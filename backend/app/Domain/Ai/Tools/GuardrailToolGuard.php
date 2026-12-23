@@ -23,13 +23,13 @@ final class GuardrailToolGuard implements ToolGuard
 {
     public function __construct(private readonly GuardrailGate $gate) {}
 
-    public function around(string $tool, ToolContext $context, Closure $lookup): ToolResult
+    public function around(string $tool, ToolContext $context, array $legalEntityIds, Closure $lookup): ToolResult
     {
         [$outcome, $result] = $this->gate->run(new GuardrailAttempt(
             operation: GuardedOperation::TOOL_CALL,
             actor: $context->user,
             companyIds: $context->companyIds(),
-            legalEntityIds: [],
+            legalEntityIds: $legalEntityIds,
             subjectKey: 'tool:'.$tool,
             summary: ['tool' => $tool],
             madeBy: GuardrailAttempt::ASSISTANT,
