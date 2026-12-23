@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 
@@ -150,16 +151,18 @@ final readonly class LegalCostOutlook
         );
 
         if ($monthsWithoutARate !== []) {
+            $named = static fn (string $locale): string => implode(
+                $locale === 'ar' ? '، ' : ', ',
+                array_map(static fn (string $month): string => PeriodName::month($month, $locale), $monthsWithoutARate),
+            );
+
             $basis .= sprintf(
-                ' %d month(s) were left out of the fit because no exchange rate was available for '
-                .'them: %s.',
-                count($monthsWithoutARate),
-                implode(', ', $monthsWithoutARate),
+                ' Months left out of the fit because no exchange rate was available for them (%d): %s.',
+                count($monthsWithoutARate), $named('en'),
             );
             $basisAr .= sprintf(
-                ' واستُبعد %d شهر من المواءمة لعدم توفّر سعر صرف له: %s.',
-                count($monthsWithoutARate),
-                implode('، ', $monthsWithoutARate),
+                ' والأشهر المستبعدة من الحساب لعدم توفّر سعر صرف لها (%d): %s.',
+                count($monthsWithoutARate), $named('ar'),
             );
         }
 

@@ -444,10 +444,11 @@ final class FilingSubmissions
             && checkdate((int) $part[2], (int) $part[3], (int) $part[1]);
     }
 
-    /** Whether a paper is on this entity's own file. */
+    /** Whether a paper is on this entity's own file, and one that whoever names it could open. */
     private static function isOnFile(LegalFiling $filing, int $documentId): bool
     {
         return LegalDocument::query()
+            ->openToWhoeverAsks()
             ->whereKey($documentId)
             ->where('legal_entity_id', '=', $filing->legal_entity_id)
             ->exists();

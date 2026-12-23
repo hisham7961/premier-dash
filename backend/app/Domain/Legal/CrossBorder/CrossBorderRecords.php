@@ -349,13 +349,14 @@ final readonly class CrossBorderRecords
 
     /**
      * @param  array<string, mixed>  $values
+     * @param  ?int  $before  the paper the row it changes or follows names already
      * @return list<string>
      */
-    public static function problemsWithDocument(LegalEntity $entity, array $values): array
+    public static function problemsWithDocument(LegalEntity $entity, array $values, ?int $before = null): array
     {
         $document = $values['legal_document_id'] ?? null;
 
-        return $document === null || LegalDocument::query()
+        return $document === null || LegalDocument::query()->openToWhoeverAsks([$before])
             ->whereKey((int) $document)->where('legal_entity_id', $entity->id)->exists()
             ? [] : ['the_document_is_not_in_this_entity_s_file'];
     }

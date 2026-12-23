@@ -123,9 +123,10 @@ inflates without end, a macro, a page whose type is a lie.
 - `TextRecognitionTest::a_program_is_given_no_key_of_ours_and_no_more_time_and_memory_than_it_may_have`
 
 **What is left.** Files with text in them are parsed inside the application and not in a separate process.
-The programs that read photographs and scans are separate ones, and run as the user the workers run as: a
-file that took one of them over could read what that user can read, the settings file among it. As shipped
-no malware scanner is connected, and until one is, nothing looks for malware and every screen says so. A
+The programs that read photographs and scans are separate ones, and run as the user the workers run as.
+They ask nothing of a network, but nothing keeps them from one: a file that took one of them over could
+read what that user can read, the settings file among it, and reach what the workers reach. As shipped no
+malware scanner is connected, and until one is, nothing looks for malware and every screen says so. A
 scanner finds what it knows and nothing else.
 
 ### 5. SSRF

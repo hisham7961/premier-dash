@@ -11,6 +11,7 @@ use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductSafety;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Http\Controllers\Api\V1\Legal\Concerns\GivesWork;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\ProductCaseView;
@@ -31,6 +32,8 @@ use Illuminate\Http\Request;
  */
 final class LegalProductSafetyController extends Controller
 {
+    use GivesWork;
+
     private const CATALOGUE = 'legal_products';
 
     private const SORTABLE = ['reported_on' => 'reported_on', 'severity' => 'severity'];
@@ -151,16 +154,7 @@ final class LegalProductSafetyController extends Controller
     /** Give somebody something to do about it. It appears on the same task board as everything else. */
     public function storeTask(Request $request, ProductAdverseEvent $event, TaskTrail $trail): JsonResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'detail' => ['sometimes', 'nullable', 'string', 'max:4000'],
-            'responsible_user_id' => ['required', 'integer', 'exists:users,id'],
-            'target_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-        ]);
-
-        /** @var User $to */
-        $to = User::query()->findOrFail((int) $data['responsible_user_id']);
-
+        [$data, $to] = self::workFrom($request);
         [$task, $problems] = $this->safety->assign($event, $data, $to, $request->user());
 
         if ($task === null) {

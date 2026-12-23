@@ -11,8 +11,10 @@ import DocumentRows from '../../components/legal/documents/DocumentRows.vue';
 import EachCompany from '../../components/legal/EachCompany.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
+import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
@@ -24,6 +26,7 @@ import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UploadDialog from '../../components/legal/documents/UploadDialog.vue';
 import { legal as api } from '../../api/endpoints.js';
+import { useContractBeginning } from '../../composables/useContractBeginning.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { counted, nameOf, viewOf } from '../../lib/legalWords.js';
@@ -109,6 +112,10 @@ const notes = computed(() => {
     ].filter(Boolean);
 });
 
+const { dialog: drafting, draft } = useContractBeginning();
+/** Contracts that are being written stand on a page of their own, reached from here. */
+const DRAFTS = '/legal/documents/contracts';
+
 const adding = ref(false);
 function added(document) {
     adding.value = false;
@@ -119,7 +126,11 @@ function added(document) {
 <template>
   <LegalPage :title="t('legal.document.title')" :subtitle="t('legal.document.subtitle')" entity several :follows="['place', 'form']">
     <template #actions>
-      <UiButton v-if="mayAdd && !every" variant="primary" @click="adding = true">{{ t('legal.document.add') }}</UiButton>
+      <template v-if="mayAdd && !every">
+        <UiButton variant="primary" @click="adding = true">{{ t('legal.document.add') }}</UiButton>
+        <UiButton variant="secondary" :loading="drafting.opening.value !== null" @click="draft(entityId)">{{ t('legal.contractText.begin.draft') }}</UiButton>
+      </template>
+      <OpenableLink :to="DRAFTS" class="all drafts">{{ t('legal.contractText.title') }}</OpenableLink>
     </template>
 
     <EachCompany v-if="every" :meta="meta" :address="list.address" :figures="each" />
@@ -186,9 +197,11 @@ function added(document) {
     </div>
 
     <UploadDialog v-if="!every" :open="adding" :entity="entityId" @close="adding = false" @added="added" />
+    <LegalDialog :dialog="drafting" />
   </LegalPage>
 </template>
 
 <style scoped>
 .all { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.drafts { align-self: center; }
 </style>

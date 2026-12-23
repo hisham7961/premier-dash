@@ -62,7 +62,7 @@ final class MonitoringPass
                 ? $this->research->during($at)
                 : (PaidResearch::isOn() ? LegalMonitoringRun::RESEARCH_NOT_NEEDED : LegalMonitoringRun::RESEARCH_OFF);
 
-            DB::transaction(function () use ($run, $seen, $companies, $earlier, $research): void {
+            DB::transaction(function () use ($run, $at, $seen, $companies, $earlier, $research): void {
                 // An earlier attempt at this turn that was cut off may have written some of them.
                 $run->findings()->delete();
 
@@ -72,6 +72,7 @@ final class MonitoringPass
 
                 $run->forceFill([
                     'company_ids' => $companies['read'],
+                    'read_own_entries' => $at->readsOwnEntries(),
                     'left_out' => $companies['left_out'],
                     'not_looked' => $seen->notLooked(),
                 ]);

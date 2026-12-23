@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Audit\AuditSubject;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * would either time out or hold a connection open for minutes, and the owner's six years are not
  * the longest case — §11 asks for the audit to run "from the company's formation". So the work is
  * enumerated into periods when the run opens, and each pass settles a bounded number of them.
+ *
+ * What it is about is its `subject`, one of {@see AuditSubject}'s. The tax on sales goes forward a few
+ * periods at a time with whoever has the page open. A job carries the others to their end, and
+ * `stopped_at` says that it gave up.
  *
  * `state` is `open` until no period remains unreached, and then `complete`. `abandoned` is for a
  * run nobody will continue; it is a distinct state rather than a deletion because an abandoned
@@ -44,6 +49,9 @@ class LegalAuditRun extends Model
     /** @var list<string> */
     public const STATES = [self::OPEN, self::COMPLETE, self::ABANDONED];
 
+    /** After so many minutes without a period settled, a run that a job carries is taken to have lost it. */
+    private const SILENT_AFTER_MINUTES = 20;
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -59,6 +67,8 @@ class LegalAuditRun extends Model
             'from_formation' => 'boolean',
             'opened_at' => 'datetime',
             'finished_at' => 'datetime',
+            'stopped_at' => 'datetime',
+            'milliseconds_spent' => 'integer',
         ];
     }
 
@@ -93,6 +103,36 @@ class LegalAuditRun extends Model
     public function periodsNotAttempted(): int
     {
         return $this->periods()->where('state', LegalAuditPeriod::NOT_ATTEMPTED)->count();
+    }
+
+    /** Whether a job goes on with it until it is done, and nobody has to. */
+    public function isCarried(): bool
+    {
+        return AuditSubject::isCarried((string) $this->subject);
+    }
+
+    /**
+     * Whether the job that carried it has given up, or is gone without having said so.
+     *
+     * Every period it settles writes on this row, so the last of those is the last anybody heard of it.
+     */
+    public function waitsForSomebody(): bool
+    {
+        return $this->state === self::OPEN && $this->isCarried()
+            && ($this->stopped_at !== null || $this->updated_at?->lessThan(now()->subMinutes(self::SILENT_AFTER_MINUTES)) === true);
+    }
+
+    /**
+     * How long the rest will take at the pace so far, or null where nothing was settled yet to go by.
+     *
+     * Later years hold more than early ones, so it is told as about that long and never as a promise.
+     */
+    public function secondsLeft(): ?int
+    {
+        $settled = (int) $this->periods_examined + (int) $this->periods_not_checked;
+
+        return $this->state !== self::OPEN || $settled === 0 ? null
+            : (int) ceil($this->milliseconds_spent * max(0, (int) $this->periods_total - $settled) / $settled / 1000);
     }
 
     /** @return list<int> */

@@ -72,6 +72,18 @@ final class PostedTax
     }
 
     /**
+     * What suppliers charged at none of the rates given: see {@see PostedTaxLines}.
+     *
+     * @param  list<int>  $companies
+     * @param  list<string>  $rates
+     * @return Collection<int, \stdClass>
+     */
+    public static function chargedAtNoneOf(array $companies, string $from, string $to, array $rates): Collection
+    {
+        return self::lines()->chargedAtNoneOf($companies, $from, $to, $rates);
+    }
+
+    /**
      * What was read, for a working: how many tax lines, and which where they were asked for.
      *
      * @param  Collection<int, \stdClass>  $rows

@@ -42,7 +42,10 @@ use Illuminate\Support\Collection;
 final readonly class EntityActs
 {
     /** What a request to enter a proof says it will enter, for whoever decides or carries it out. */
-    private const SAID_BY_A_PROOF = ['outcome', 'external_party', 'filed_on', 'registered_on', 'authority_reference', 'instrument_kind', 'requirement'];
+    private const SAID_BY_A_PROOF = [
+        'outcome', 'external_party', 'filed_on', 'registered_on', 'authority_reference', 'instrument_kind', 'requirement', 'requirement_basis',
+        'supersedes_registration_id',
+    ];
 
     private function __construct(private bool $mayReadParties, private EntityRecords $records) {}
 
@@ -66,7 +69,7 @@ final readonly class EntityActs
     public function all(iterable $acts): array
     {
         $acts = LegalGovernanceAct::query()->getModel()->newCollection([...$acts])
-            ->load(['registrations.evidenceDocument']);
+            ->load(['registrations.evidenceDocument.'.LegalDocument::FILED_UNDER]);
         $approvals = self::askedFor($acts->toBase());
         $papers = $this->papersOf($acts->toBase());
         // Of a dividend, what is on record as paid and what is not, so that a list says where each one stands.
@@ -506,6 +509,7 @@ final readonly class EntityActs
         return $ids->isEmpty() ? collect() : LegalDocument::query()
             ->whereIn('legal_entity_id', $acts->pluck('legal_entity_id')->unique()->all())
             ->whereKey($ids->all())
+            ->with(LegalDocument::FILED_UNDER)
             ->get()->toBase()
             ->keyBy('id');
     }

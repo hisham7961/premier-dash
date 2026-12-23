@@ -30,7 +30,7 @@ export function useForm(form) {
     /** @returns {Promise<{answer: unknown}|null>} null when it was not done */
     async function submit() {
         errors.value = {};
-        const lacks = [['needed', stillNeeded(form.fields, values.value)], ['unchosen', notChosen(form.fields, values.value)]].filter(([, labels]) => labels.length > 0);
+        const lacks = [['needed', stillNeeded(form.fields, values.value, t('legal.frame.inEnglish'))], ['unchosen', notChosen(form.fields, values.value)]].filter(([, labels]) => labels.length > 0);
 
         if (lacks.length > 0) {
             refusals.value = lacks.map(([why, labels]) => t(`legal.form.${why}`, { fields: formatList(labels, locale.value) }));

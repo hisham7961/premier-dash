@@ -1690,6 +1690,10 @@ class ComplianceRepository {
     ...view,
   });
 
+  /// Whatever is on the registers of one area, for a form that chooses an entry.
+  Future<Map<String, dynamic>> entriesOf(String? area) =>
+      listOver(_api, entityId, 'compliance-records', {'module': ?area, 'per_page': 200});
+
   /// What an area is, its registers as they are declared, and how much each company has on them, for
   /// a page of every company.
   Future<Map<String, dynamic>> held(String area, [Map<String, String> view = const {}]) =>
@@ -2052,6 +2056,10 @@ class UserAdminRepository {
   /// making an administrator re-authenticate to look it up would push them towards guessing.
   Future<Map<String, dynamic>> effectivePermissions(int userId) =>
       _api.get('/admin/users/$userId/permissions');
+
+  /// Who holds each permission that only an owner gives, which is who may say yes where two people
+  /// are asked for.
+  Future<Map<String, dynamic>> whoDecides() => _api.get('/admin/users/who-decides');
 
   /// What one person was given for named companies only, and what this reader may still give them.
   Future<Map<String, dynamic>> companyPermissions(int userId) =>

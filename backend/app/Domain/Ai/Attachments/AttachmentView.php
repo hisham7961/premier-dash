@@ -388,6 +388,13 @@ final class AttachmentView
             };
         }
 
+        if (($pages = $seen->withArabicDigits()) !== []) {
+            $out[] = $arabic
+                ? 'الأرقام المكتوبة ٠ إلى ٩ لا تُقرأ هنا، وقد يسقط بعضها في '.PagesInWords::ar($pages).' بلا علامة. خذ كل رقم هناك من الملف نفسه.'
+                : 'Figures written ٠ to ٩ are not read here, and some on '.PagesInWords::en($pages).' may be missing without a mark. Take every '
+                    .'figure there from the file itself.';
+        }
+
         if (($pages = $seen->faint()) !== []) {
             $out[] = $arabic
                 ? 'كان ما في '.PagesInWords::ar($pages).' صعب القراءة، وقد تكون كلمات منه خطأ أو ناقصة. قارنه بالملف.'

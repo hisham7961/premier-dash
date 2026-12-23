@@ -4,9 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Tools\Definitions\LegalTaxDueTool;
+use App\Domain\Ai\Tools\ToolContext;
+use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Books\ChecksOfOwnBooks;
+use App\Domain\Legal\Monitoring\Watch\LedgerWatcher;
+use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
+use App\Domain\Legal\Monitoring\Watch\Watcher;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\TaxType;
+use App\Jobs\WatchLegalEntity;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -16,6 +26,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -28,6 +39,7 @@ use Tests\TestCase;
  */
 final class TaxAndStatementsOfOwnBooksTest extends TestCase
 {
+    use BuildsAnApprovedRule;
     use RecordsALegalEntity;
     use RefreshDatabase;
 
@@ -98,6 +110,10 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
         $this->assertSame(['Total income' => '1200.2500', 'Total expenses' => '200.0000', 'Net profit' => '1000.2500'], $this->totals('profit_and_loss', 'amount'));
         $this->assertSame(['1000.2500', '1000.2500'], array_values(array_intersect_key($this->totals('balance_sheet', 'amount'), ['Total assets' => 1, 'Total liabilities and equity' => 1])));
         $this->assertSame([['Total' => '1400.2500'], ['Total' => '1400.2500']], [$this->totals('trial_balance', 'debit'), $this->totals('trial_balance', 'credit')]);
+        // A profit of nought for a year in which there was no company would stand on a return as a fact.
+        $before = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books/statements/profit_and_loss', 'from=2025-10-01&to=2025-12-31'))->assertOk()->json('data');
+        $this->assertSame([[], Unavailable::MONTHS_WITHOUT_ENTRIES], [$before['rows'], $before['why_not']['reason']]);
+
         // An entry does not say which account is a bank, so nobody is shown where the cash went.
         $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books/statements/cash_flow', self::QUARTER))->assertNotFound();
 
@@ -144,6 +160,43 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
         $this->assertSame([$id], array_column($this->settled()['payments'], 'id'));
     }
 
+    /** The look of each week runs by itself, and saying nothing of what it could not look at would read as nothing found. */
+    #[Test]
+    public function the_weekly_look_checks_own_books_and_says_what_it_could_not_look_at(): void
+    {
+        $this->bookTheQuarter();
+        app()->call([new WatchLegalEntity((int) $this->entity->id, Recurrence::WEEKLY, CarbonImmutable::now()->toIso8601String(), []), 'handle']);
+
+        $look = $this->looksOverTheLedger($this->clerk)[0];
+        $codes = static fn (array $rows, string $of): array => array_column(array_column($rows, $of), 'code');
+        $this->assertSame([true, 0], [$look['read_own_entries'], $look['companies_read_count']]);
+        $this->assertSame([[LedgerWatcher::FOUND], [Watcher::NO_DOCUMENTS]], [$codes($look['findings'], 'what'), $codes($look['not_looked'], 'why')]);
+
+        $stranger = $this->userWithEverything();
+        $this->let($stranger, $this->entityOf(null, ['name' => 'Example Components']));
+        $this->assertSame([], $this->looksOverTheLedger($stranger));
+    }
+
+    /** What reaches a model: each tax once, and only the one the entries can answer for is worked out of them. */
+    #[Test]
+    public function the_assistant_is_told_each_tax_once_and_which_of_them_entries_do_not_say(): void
+    {
+        $this->bookTheQuarter();
+        $this->nothingWasBookedInNovember();
+        $place = $this->placeOnTheMap('KW', 'KW');
+        $this->approvedRule($place, RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME], key: 'corporate_income.standard', packCode: 'KW.profit', topic: 'corporate_tax');
+        $this->approvedRule($place, RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => TaxType::VAT], key: 'vat.standard', packCode: 'KW.vat');
+
+        $companies = $this->contextFor($this->clerk);
+        app(LegalEntityContext::class)->resolve($this->clerk);
+        $told = app(LegalTaxDueTool::class)->run(['from' => '2026-10-01', 'to' => '2026-12-31'], new ToolContext($this->clerk, $companies));
+
+        // Ten in a hundred of 1000.250. What tax was charged on a sale stands in no entry.
+        $this->assertSame([[Unavailable::NOT_SAID_BY_OWN_ENTRIES, null], [null, '100.025']], array_map(
+            static fn (array $row): array => [$row['metrics']['worked_out']['reason'] ?? null, $row['metrics']['worked_out']['value']], $told->data['rows'],
+        ));
+    }
+
     /** @param  array<string, mixed>  $said */
     private function pay(array $said = [], ?User $by = null): TestResponse
     {
@@ -153,6 +206,12 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
             'jurisdiction_id' => $place->id, 'authority_id' => $this->authorityIn($place)->id, 'tax' => 'vat',
             'period_from' => '2026-10-01', 'period_to' => '2026-12-31', 'currency' => 'KWD', 'amount' => '40', 'paid_on' => '2026-12-10', 'reference' => 'EX-1',
         ]);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function looksOverTheLedger(User $by): array
+    {
+        return $this->actingAs($by)->getJson('/api/v1/legal/monitoring/runs?subject='.MonitoringSubjects::TRANSACTIONS.'&entities=all')->assertOk()->json('data');
     }
 
     /** @return array<string, mixed> */

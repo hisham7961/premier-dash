@@ -490,7 +490,8 @@ final readonly class EntityRecords
      */
     private static function loaded(iterable $rows, array $with): EloquentCollection
     {
-        return EloquentCollection::make($rows)->values()->loadMissing($with);
+        // Whether a paper behind one of them is named depends on the companies its file arrived under.
+        return EloquentCollection::make($rows)->values()->loadMissing([...$with, 'evidenceDocument.'.LegalDocument::FILED_UNDER]);
     }
 
     /**

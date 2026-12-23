@@ -99,7 +99,7 @@ final readonly class ProductMarketMatrix
         $files = ProductComplianceProfile::query()
             ->whereIn('product_id', $products->pluck('id')->all())
             ->whereIn('jurisdiction_id', $markets->pluck('id')->all())
-            ->with(['records', 'legalEntity:id,name,jurisdiction_id'])
+            ->with(['records', 'classifications', 'legalEntity:id,name,jurisdiction_id'])
             ->orderBy('role')
             ->get()
             ->groupBy(static fn (ProductComplianceProfile $file): string => $file->product_id.':'.$file->jurisdiction_id);

@@ -216,7 +216,7 @@ final class ReorderView
             $notes[] = $arabic
                 ? "تعذّر تحديد حجم طلب لعدد {$refused} من المنتجات؛ وهي مدرجة بسببها في عمود الشرح "
                     .'لا محذوفة.'
-                : "{$refused} product(s) could not be sized; they are listed with the reason in the "
+                : "Products that could not be sized: {$refused}. They are listed with the reason in the "
                     .'explanation column rather than dropped.';
         }
 

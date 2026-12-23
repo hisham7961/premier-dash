@@ -128,6 +128,12 @@ return [
         'withdrawn' => 'No longer asked',
     ],
 
+    // Said of a question or a request that ended with an engagement and not by anybody's hand.
+    'withdrawn_because' => [
+        'engagement_ended' => 'Taken back because the engagement it was asked under ended.',
+        'not_opened' => 'Taken back because the engagement that stands now does not open this record.',
+    ],
+
     'request_kind' => [
         'task' => 'Something to be done',
         'missing_data' => 'Something that is missing',
@@ -156,6 +162,7 @@ return [
         'link_is_passed_on_by_you' => 'This platform sends no mail. Pass the link on yourself, to the person it is for. It is shown once and cannot be shown again.',
         'privileged_notes' => 'Notes marked privileged are shown only to people who may read privileged documents.',
         'the_record_moved' => 'The record has changed since this verdict was given, so the verdict is about an earlier version.',
+        'given_outside' => 'Given at a time when no engagement opened this record to the adviser.',
         'no_standing_to_sign' => 'No professional standing in this field is on record for this adviser, so they can read and query but not sign.',
         'whole_accounts' => 'Opening the accounts opens those of every company of this entity.',
     ],
@@ -214,6 +221,8 @@ return [
         'wanted_after_the_end' => 'The engagement ends before the day it is wanted by.',
         'already_asked_this' => 'The adviser has been asked about this already and has not answered yet.',
         'review_is_settled' => 'This was answered or taken back already.',
+        'asked_under_an_ended_engagement' => 'The engagement this was asked under has ended, so it can no longer be answered. The business has to ask you again.',
+        'record_no_longer_opened' => 'Your engagement no longer opens what this is about, so you cannot give a verdict on it. Ask whoever engaged you.',
         'verdict_unknown' => 'Choose one of the three verdicts.',
         'query_says_nothing' => 'Say what has to be answered first.',
         'record_gone' => 'The record this was about is no longer there.',

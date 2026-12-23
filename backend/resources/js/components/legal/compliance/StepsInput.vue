@@ -1,11 +1,16 @@
 <script setup>
-/* The steps of a workflow, in the order they are carried out. */
+/* The steps of a workflow, in the order they are carried out, each with who does it. */
 import UiButton from '../../UiButton.vue';
 import UiInput from '../../UiInput.vue';
+import UiSelect from '../../UiSelect.vue';
 import { useI18n } from '../../../i18n/index.js';
 import { blankStep } from '../../../lib/compliance.js';
 
-const props = defineProps({ modelValue: { type: Array, required: true } });
+const props = defineProps({
+    modelValue: { type: Array, required: true },
+    /** Who a step can be given to: `[{ value, label }]`. */
+    people: { type: Array, default: () => [] },
+});
 const emit = defineEmits(['update:modelValue']);
 
 const { t } = useI18n();
@@ -28,6 +33,7 @@ function lift(index) {
           <UiInput :model-value="step.title" :placeholder="t('legal.compliance.workflow.stepInEnglish')" :aria-label="t('legal.compliance.workflow.stepNamed', { n: index + 1, language: 'English' })" @update:model-value="change(index, 'title', $event)" />
           <UiInput :model-value="step.title_ar" :placeholder="t('legal.compliance.workflow.stepInArabic')" :aria-label="t('legal.compliance.workflow.stepNamed', { n: index + 1, language: 'العربية' })" @update:model-value="change(index, 'title_ar', $event)" />
         </div>
+        <UiSelect class="step__who" :model-value="step.owner_user_id ?? ''" :options="people" :placeholder="t('legal.compliance.workflow.stepOwnerAll')" :aria-label="t('legal.compliance.workflow.stepOwner')" @update:model-value="change(index, 'owner_user_id', $event)" />
         <UiInput class="step__evidence" :model-value="step.evidence_wanted" :placeholder="t('legal.compliance.workflow.evidenceWanted')" :aria-label="t('legal.compliance.workflow.evidenceWanted')" @update:model-value="change(index, 'evidence_wanted', $event)" />
         <div class="step__terms">
           <label class="step__days">
@@ -51,7 +57,7 @@ function lift(index) {
 .step { padding-inline-start: 4px; }
 .step::marker { font-weight: 600; color: var(--text-muted); }
 .step__names { display: grid; gap: 8px; }
-.step__evidence { margin-block-start: 8px; }
+.step__who, .step__evidence { margin-block-start: 8px; }
 .step__terms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-block-start: 8px; font-size: 13.5px; color: var(--text-muted); }
 .step__days { display: inline-flex; align-items: center; gap: 8px; }
 .step__days :deep(.input) { width: 4.5rem; }

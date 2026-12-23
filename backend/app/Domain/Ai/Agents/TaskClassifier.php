@@ -220,7 +220,12 @@ final class TaskClassifier
         'legal_contract' => [
             'review this contract', 'review the contract', 'contract review', 'check this contract',
             'review this agreement', 'clauses in this contract', 'contract clause',
+            'draft a contract', 'draft the contract', 'draft an agreement', 'draft a lease', 'write a contract',
+            'write the contract', 'prepare a contract', 'prepare the contract', 'contract draft', 'draft of the contract',
+            'draft of a contract',
             'مراجعة العقد', 'راجع هذا العقد', 'راجع العقد', 'بنود العقد', 'مراجعة هذه الاتفاقية',
+            'مسودة عقد', 'مسودة العقد', 'مسودة للعقد', 'صياغة عقد', 'صياغة العقد', 'اكتب عقد', 'اكتب العقد', 'جهز عقد',
+            'إعداد عقد', 'صياغة اتفاقية', 'مسودة اتفاقية',
         ],
         'legal_expansion' => [
             'open a company in', 'open an entity in', 'set up a company in', 'incorporate in',

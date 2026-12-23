@@ -19,6 +19,32 @@ return [
         'company_taken_away' => 'The company was taken away from this person.',
     ],
 
+    // The pages of the people and of the roles: what somebody wanted to do, then why they may not.
+    'people' => [
+        'give' => [
+            'permission_not_held' => 'You can only grant permissions you hold yourself.',
+            'only_an_owner_gives_this' => 'Only an owner gives the permission “:name”.',
+        ],
+        'role' => [
+            'role_beyond_your_own' => 'You can only give somebody a role that holds no more than you do.',
+            'only_an_owner_gives_this' => 'This role holds the permission “:name”, which only an owner gives. Ask the owner to assign it.',
+        ],
+        'password' => [
+            'role_beyond_your_own' => 'This account holds a role that holds more than you do. Ask the owner.',
+            'permission_not_held' => 'This account holds a permission you do not, so you cannot set its password. Ask the owner.',
+            'only_an_owner_gives_this' => 'This account holds the permission “:name”, which only an owner gives. Only an owner can set its password.',
+            'outside_account' => 'This is an outside adviser\'s account. Only an owner can set its password.',
+            'reaches_more_than_you' => 'This account reaches a company or a legal entity that you do not. Only an owner can set its password.',
+        ],
+        'restore' => [
+            'role_beyond_your_own' => 'This account holds a role that holds more than you do. Ask the owner.',
+            'permission_not_held' => 'This account holds a permission you do not, so you cannot bring it back. Ask the owner.',
+            'only_an_owner_gives_this' => 'This account holds the permission “:name”, which only an owner gives. Only an owner can bring it back.',
+            'outside_account' => 'This is an outside adviser\'s account. Only an owner can bring it back.',
+            'reaches_more_than_you' => 'This account reaches a company or a legal entity that you do not. Only an owner can bring it back.',
+        ],
+    ],
+
     'problems' => [
         'permission_not_given_by_company' => 'This permission always counts for every company its holder reaches. Give it with the role, or for the person.',
         'no_company_named' => 'Choose one company at least.',

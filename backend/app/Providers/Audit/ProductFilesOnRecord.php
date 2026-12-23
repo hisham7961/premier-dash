@@ -52,7 +52,7 @@ final readonly class ProductFilesOnRecord implements ProductPapers
         return ProductComplianceProfile::query()
             ->withoutCompanyScope()
             ->where('company_id', $companyId)
-            ->with(['records', 'jurisdiction', 'product' => static fn (BelongsTo $product): BelongsTo => $product->withoutCompanyScope()->withRemoved()->select(['id', 'odoo_id'])])
+            ->with(['records', 'classifications', 'jurisdiction', 'product' => static fn (BelongsTo $product): BelongsTo => $product->withoutCompanyScope()->withRemoved()->select(['id', 'odoo_id'])])
             ->orderBy('id')
             ->get()
             ->toBase();

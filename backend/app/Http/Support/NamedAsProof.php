@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Domain\Access\CompanyContext;
-use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
 use App\Http\Middleware\ProofIsOpenToWhoeverNamesIt;
+use App\Models\Concerns\CanBeNamedAsProof;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalDocument;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Whether somebody could open what they name as proof of something: a paper of the archive, or a letter.
+ * Whether somebody may name a paper of the archive or a letter as proof of something, asked of what they
+ * sent. Which one they may is said in {@see CanBeNamedAsProof}, for the registers as well.
  *
- * Nobody shows something with what they could not open themselves. Whoever asks refuses it in the words
- * for what is not there, so that trying one number after another tells nobody what there is.
+ * Whoever asks refuses it in the words for what is not there, so that trying one number after another tells
+ * nobody what there is.
  */
 final readonly class NamedAsProof
 {
@@ -26,22 +29,16 @@ final readonly class NamedAsProof
     /** More than any form takes. What is named beyond it is not looked for, and so is not there. */
     private const MOST = 1000;
 
-    public function __construct(
-        private LegalDocumentView $papers,
-        private CorrespondenceSearch $letters,
-        private CompanyContext $companies,
-    ) {}
-
     /** True where no paper is named, which is for the register to ask for. */
     public function opensPaper(mixed $id): bool
     {
-        return $id === null || $this->papers->opens((int) $id);
+        return $id === null || self::among(LegalDocument::query(), [(int) $id]) !== [];
     }
 
     /** True where no letter is named. */
     public function opensLetter(mixed $id): bool
     {
-        return $id === null || $this->openedLetters([(int) $id]) !== [];
+        return $id === null || self::among(LegalCorrespondence::query(), [(int) $id]) !== [];
     }
 
     /**
@@ -66,23 +63,25 @@ final readonly class NamedAsProof
             return $sent;
         }
 
-        $asked = array_map(static fn (array $numbers): array => array_slice(array_keys($numbers), 0, self::MOST), $named);
         $open = [
-            'document' => array_flip($asked['document'] === [] ? [] : $this->papers->opened($asked['document'])),
-            'correspondence' => array_flip($asked['correspondence'] === [] ? [] : $this->openedLetters($asked['correspondence'])),
+            'document' => self::among(LegalDocument::query(), array_keys($named['document'])),
+            'correspondence' => self::among(LegalCorrespondence::query(), array_keys($named['correspondence'])),
         ];
 
         return self::eachNumber($sent, $besides, static fn (string $kind, mixed $value): mixed => isset($open[$kind][(int) $value]) ? $value : self::NOBODY_HAS_IT);
     }
 
     /**
-     * @param  list<int>  $letters
-     * @return list<int>
+     * Of these numbers, the ones they may name.
+     *
+     * @param  Builder<LegalDocument>|Builder<LegalCorrespondence>  $register
+     * @param  list<int>  $numbers
+     * @return array<int, int>
      */
-    private function openedLetters(array $letters): array
+    private static function among(Builder $register, array $numbers): array
     {
-        return array_map(intval(...), $this->letters->reached(null, $this->companies->grantedIds())
-            ->whereKey($letters)->select('legal_correspondence.id')->pluck('id')->all());
+        return $numbers === [] ? [] : array_flip($register->openToWhoeverAsks()
+            ->whereKey(array_slice($numbers, 0, self::MOST))->pluck($register->qualifyColumn('id'))->map(intval(...))->all());
     }
 
     /**

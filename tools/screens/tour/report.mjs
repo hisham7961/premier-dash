@@ -39,11 +39,11 @@ export const KINDS = {
 };
 
 /** The kinds whose fault is in how something is drawn or written, whatever it says. */
-const SAYS_WHICH = ['contrast', 'keyboard', 'hand', 'cut', 'time', 'code', 'digits', 'style', 'plural'];
+const SAYS_WHICH = ['width', 'contrast', 'keyboard', 'hand', 'cut', 'time', 'code', 'digits', 'style', 'plural'];
 
 /** The same fault on two pages: figures, days and names differ, and it is one fault still. */
 export const alike = ({ kind, what, file, at }) => {
-    const said = SAYS_WHICH.includes(kind) ? what.replace(/"[^"]*"/g, '"…"').replace(/\d+px|\d+ by \d+ pixels/, '') : kind === 'answer' ? what.replace(/\/\d+(?=\/|\?|:| )/g, '/1').replace(/\?[^:]*/, '') : what;
+    const said = SAYS_WHICH.includes(kind) ? what.replace(/"[^"]*"/g, '"…"').replace(/[\d.]+px|\d+ by \d+ (?:pixels|points)|[\d.]+ points/, '') : kind === 'answer' ? what.replace(/\/\d+(?=\/|\?|:| )/g, '/1').replace(/\?[^:]*/, '') : what;
 
     return JSON.stringify([kind, said, file, ['answer', 'closed', 'language', 'dictionary', 'link'].includes(kind) ? null : at?.split(' > ').at(-1).replace(/\.[\w-]+--[\w-]+/g, '')]);
 };

@@ -16,12 +16,14 @@ final readonly class RecognisedPage
      * @param  int|null  $confidence  in a hundred, over all words of the page. Null where the engine does not say
      * @param  int  $leftOut  how many figures were left out
      * @param  bool  $finished  false where the page could not be got through, which is not an empty page
+     * @param  bool  $arabicDigits  whether figures stand on it in the digits ٠ to ٩, which are never given
      */
     public function __construct(
         public string $text,
         public ?int $confidence = null,
         public int $leftOut = 0,
         public bool $finished = true,
+        public bool $arabicDigits = false,
     ) {}
 
     public function saysSomething(): bool

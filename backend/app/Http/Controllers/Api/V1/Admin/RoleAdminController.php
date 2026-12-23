@@ -9,6 +9,7 @@ use App\Domain\Access\Escalation;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Roles;
 use App\Http\Controllers\Controller;
+use App\Http\Support\AuthorityRefusal;
 use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +27,7 @@ final class RoleAdminController extends Controller
 {
     public function __construct(private readonly AuditLogger $audit) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $roles = Role::query()
             ->with('permissions:id,key')
@@ -48,6 +49,8 @@ final class RoleAdminController extends Controller
             ])->all(),
             'meta' => [
                 'catalogue' => $this->catalogue(),
+                // What the reader may write into a role. The rest is shown, and says who gives it.
+                'grantable' => Escalation::mayGive($request->user()),
             ],
         ]);
     }
@@ -64,7 +67,7 @@ final class RoleAdminController extends Controller
         ]);
 
         if ($refused = Escalation::beyond($request->user(), $data['permissions'])) {
-            return $this->refuse($refused);
+            return AuthorityRefusal::toGive($refused);
         }
 
         $role = new Role;
@@ -121,7 +124,7 @@ final class RoleAdminController extends Controller
         $added = array_values(array_diff($data['permissions'] ?? [], $role->permissions()->pluck('key')->all()));
 
         if (($refused = Escalation::beyond($request->user(), $added)) !== null) {
-            return $this->refuse($refused);
+            return AuthorityRefusal::toGive($refused);
         }
 
         $before = [
@@ -186,19 +189,6 @@ final class RoleAdminController extends Controller
     }
 
     /**
-     * The one answer to "you are trying to grant something you have not got".
-     */
-    private function refuse(string $permission): JsonResponse
-    {
-        return response()->json([
-            'error' => 'permission_not_held',
-            'message' => 'You can only grant permissions you hold yourself.',
-            'message_ar' => 'لا تمنح إلا الصلاحيات التي تملكها.',
-            'permission' => $permission,
-        ], 422);
-    }
-
-    /**
      * @param  list<string>  $keys
      * @return list<int>
      */
@@ -223,6 +213,7 @@ final class RoleAdminController extends Controller
                 'description' => $description,
                 'description_ar' => $descriptionAr,
                 'sensitive' => $sensitive,
+                'by_an_owner_only' => in_array($key, Permissions::givenByAnOwnerOnly(), true),
             ];
         }
 

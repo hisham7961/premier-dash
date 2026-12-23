@@ -16,7 +16,10 @@ declare(strict_types=1);
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\RecordPage;
+use App\Models\Company;
+use App\Models\LegalEntity;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -47,9 +50,16 @@ app(LegalEntityContext::class)->resolveAll($reader);
 // A page is named from what its record belongs to, one row at a time.
 Model::preventLazyLoading(false);
 
-$at = static fn (Model $record): ?int => match (true) {
-    is_numeric($record->getAttributes()['legal_entity_id'] ?? null) => (int) $record->getAttributes()['legal_entity_id'],
-    default => null,
+// What is kept of a company's books opens on the entity whose books they are.
+$whose = [];
+foreach (Company::query()->get() as $book) {
+    $entity = EntityBooks::entityOf($book);
+    $whose[$book->id] = $entity instanceof LegalEntity ? (int) $entity->id : null;
+}
+$at = static function (Model $record) use ($whose): ?int {
+    $row = $record->getAttributes();
+
+    return is_numeric($row['legal_entity_id'] ?? null) ? (int) $row['legal_entity_id'] : ($whose[$row['company_id'] ?? 0] ?? null);
 };
 $found = [];
 

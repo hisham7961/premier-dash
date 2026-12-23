@@ -17,6 +17,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -264,6 +265,23 @@ final class CorrespondenceApiTest extends TestCase
             'subject' => 'A reply',
             'subject_ar' => 'رد',
         ])->assertForbidden();
+    }
+
+    /** What is left of a letter's two names is what it is called in both languages, as when it was recorded. */
+    #[Test]
+    public function a_subject_taken_out_in_one_language_leaves_the_other_in_its_place(): void
+    {
+        $letter = $this->thread();
+        $change = fn (array $said): TestResponse => $this->actingAs($this->clerk())->patchJson($this->url().'/'.$letter->id, $said);
+
+        $change(['subject' => null, 'subject_ar' => 'طلب مستندات'])->assertOk()
+            ->assertJsonPath('data.subject', 'طلب مستندات')->assertJsonPath('data.subject_ar', 'طلب مستندات');
+        $change(['subject' => 'Papers asked for'])->assertOk()
+            ->assertJsonPath('data.subject', 'Papers asked for')->assertJsonPath('data.subject_ar', 'طلب مستندات');
+        $change(['subject_ar' => null])->assertOk()->assertJsonPath('data.subject_ar', 'Papers asked for');
+
+        $change(['subject' => null, 'subject_ar' => null])->assertStatus(422)
+            ->assertJsonPath('problems', ['required:subject', 'required:subject_ar']);
     }
 
     private function url(): string

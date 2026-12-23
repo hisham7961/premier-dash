@@ -511,7 +511,7 @@ final class RequirementsTest extends TestCase
         $ask = fn (User $of) => $this->actingAs($this->manager())->postJson($page.'/review-task', ['assigned_to' => $of->id, 'target_on' => $by]);
 
         self::assertSame([], $this->actingAs($this->manager())->getJson($page)->assertOk()->json('data.work'));
-        $task = (int) $ask($this->reader())->assertCreated()->json('data.id');
+        $task = (int) $ask($this->reader())->assertCreated()->json('data.task_id');
 
         $asked = $this->getJson($page)->assertOk()->json('data.work.0');
         self::assertSame([$this->reader()->name, $this->manager()->name, $by, 'open', null], [$asked['holder'], $asked['asked_by'], $asked['target_on'], $asked['state']['code'], $asked['done_at']]);

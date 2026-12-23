@@ -46,6 +46,10 @@ final class AuditProblems
             'يقرأ هذا دفاتر كل شركات هذا الكيان القانوني، وليست كلها ضمن صلاحيتك.',
         ],
         'unknown_frequency' => ['Choose months, quarters or years.', 'اختر أشهراً أو أرباعاً أو سنوات.'],
+        'the_same_is_under_way' => [
+            'The same is being looked through already. Wait until it is done.',
+            'يجري الآن الفحص نفسه. انتظر حتى ينتهي.',
+        ],
         'window_ends_before_it_starts' => ['The last day comes before the first.', 'اليوم الأخير يسبق اليوم الأول.'],
         'too_many_periods' => [
             'That makes {of} periods, and one comparison holds '.HistoricalAudit::MAX_PERIODS.' at most. Start later, or choose longer periods.',

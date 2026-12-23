@@ -305,8 +305,8 @@ final class CapabilityRegister
             ),
 
             new Capability('documents', false,
-                addresses: ['document-vocabulary', 'documents'],
-                ofAnEntity: ['advisor-packs', 'documents'],
+                addresses: ['document-vocabulary', 'documents', 'contract-words'],
+                ofAnEntity: ['advisor-packs', 'documents', 'contract-texts'],
                 work: ['prune-legal-documents'],
                 betterWith: [Prerequisite::LANGUAGE_MODEL],
             ),
@@ -349,6 +349,7 @@ final class CapabilityRegister
             new Capability(self::ADVISORS, true,
                 addresses: ['advisors', 'engagements', 'portal'],
                 ofAnEntity: ['engagements'],
+                work: ['legal-adviser-questions'],
                 notices: ['legal_adviser_request'],
                 waitsFor: [Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::PROFESSIONAL_REGISTER, Prerequisite::OUTGOING_MAIL],

@@ -25,6 +25,7 @@ final readonly class TaxesOwedOnRecord implements TaxesOwed
             foreach ($this->balances->of($entity, $book, $from, $to, $reader) as $row) {
                 $out[] = [
                     'book' => $book->displayName(),
+                    'book_ar' => $book->displayName('ar'),
                     'book_id' => Book::of($book)->companyId,
                     'tax' => $row['tax'],
                     'label' => $row['label'],

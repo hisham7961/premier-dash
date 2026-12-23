@@ -326,7 +326,7 @@ final class EntityRestore
                     $stuck = (int) DB::scalar("select count(*) from \"restoring_{$link->child}\" r where {$gone}");
 
                     if ($stuck > 0) {
-                        $why = "{$stuck} row(s) of {$link->child} name something in {$link->parent} that is no longer here. Put that back first.";
+                        $why = "Some rows of {$link->child} ({$stuck}) name something in {$link->parent} that is no longer here. Put that back first.";
 
                         if (! in_array($why, $report->refused, true)) {
                             $report->refuse($why);

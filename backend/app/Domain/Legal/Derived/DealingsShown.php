@@ -35,6 +35,8 @@ final readonly class DealingsShown
 
     private const OWN = DealingFigure::FROM_OWN;
 
+    private const OF_A_RULE = 'monitoring.gap.';
+
     public function __construct(private DealingsInTheBooks $books, private TwoSides $sides, private RelatedParties $parties) {}
 
     /**
@@ -356,11 +358,12 @@ final readonly class DealingsShown
      * An amount with what is not certain about it, in words. Between two amounts it is a band, which
      * both clients draw as one. With one end alone it is that amount, said to be the least it can be.
      *
+     * @param  string  $sentences  where the reasons are written out: with a rule in mind that asks, or without one
      * @return array{amount: array<string, mixed>, at_least: bool, because: array{code: string, en: string, ar: string}|null}
      */
-    private static function known(KnownAmount $known): array
+    public static function known(KnownAmount $known, string $sentences = self::OF_A_RULE): array
     {
-        $because = $known->because === null ? null : self::why($known->because);
+        $because = $known->because === null ? null : self::why($known->because, $sentences);
         $amount = $known->upTo === null || $because === null
             ? $known->amount
             : Metric::range($known->amount->money() ?? $known->upTo, $known->upTo, $because['en'], [], $because['ar']);
@@ -368,7 +371,8 @@ final readonly class DealingsShown
         return ['amount' => $amount->jsonSerialize(), 'at_least' => ! $known->isExact && $known->upTo === null, 'because' => $because];
     }
 
-    private static function noHome(): KnownAmount
+    /** Of a figure about what is abroad, where nobody recorded which country is the entity's own. */
+    public static function noHome(): KnownAmount
     {
         $said = self::why('this_entity_records_no_country');
 
@@ -376,12 +380,12 @@ final readonly class DealingsShown
     }
 
     /** @return array{code: string, en: string, ar: string} the words a rule's missing figure is explained with */
-    private static function why(string $code): array
+    private static function why(string $code, string $sentences = self::OF_A_RULE): array
     {
         return [
             'code' => $code,
-            'en' => (string) __('monitoring.gap.'.$code, [], 'en'),
-            'ar' => (string) __('monitoring.gap.'.$code, [], 'ar'),
+            'en' => (string) __($sentences.$code, [], 'en'),
+            'ar' => (string) __($sentences.$code, [], 'ar'),
         ];
     }
 }
