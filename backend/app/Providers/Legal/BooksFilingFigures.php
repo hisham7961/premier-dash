@@ -403,7 +403,11 @@ final class BooksFilingFigures implements FilingFigures
         $amount = $line?->amount('amount');
 
         if ($amount !== null) {
-            return Metric::ok(Money::of($amount, (string) $statement->currency));
+            $money = Money::of($amount, (string) $statement->currency);
+
+            return $line->isEstimate
+                ? Metric::estimated($money, (string) $line->note, [], (string) $line->noteAr)
+                : Metric::ok($money);
         }
 
         // A line it does not have is not a line of nought. Whoever files it says which of the two it is.

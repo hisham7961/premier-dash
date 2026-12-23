@@ -960,6 +960,92 @@ void main() {
       await page.tap('Send it to the authority');
       expect(_sent(page).map((one) => one.first), ['POST $filingsPath/1/submit']);
     });
+
+    testWidgets('why an answer was not taken for a decision is said once, by the filing', (
+      tester,
+    ) async {
+      const en = 'Its answer could not be read.', ar = 'تعذّرت قراءة ردّها.';
+      const closed = 'Sending is turned off.';
+      var asked = false;
+      Map<String, dynamic> sent(bool answered) => wholeFiling(
+        1,
+        'submitted',
+        readiness: {'state': 'handed_in'},
+        over: {
+          'submissions': [
+            handedIn({
+              'channel': 'connector',
+              'asking': {
+                'may_ask': true,
+                'asked_at': answered ? '2026-12-20T06:00:00Z' : null,
+                'asked_by': answered ? 'Example accountant' : null,
+                'came_to': answered ? 'unread' : null,
+                'came_to_label': answered ? 'It answered, and somebody has to read it.' : null,
+                'came_to_label_ar': answered ? 'ردّت، ولا بد أن يقرأه أحدكم.' : null,
+                'ask_again_at': null,
+                'heard': answered
+                    ? {
+                        'at': '2026-12-20T06:00:00Z',
+                        'said': 'QUEUED-7',
+                        'dated': null,
+                        'reason': null,
+                        'not_recorded_because': [
+                          {'code': 'answer_not_understood', 'message': en, 'message_ar': ar},
+                        ],
+                      }
+                    : null,
+              },
+            }),
+          ],
+        },
+      );
+      (int, Object) refused(String code, String en, String ar) => (
+        422,
+        {
+          'error': 'unprocessable',
+          'problems': [code],
+          'details': [
+            {'code': code, 'en': en, 'ar': ar},
+          ],
+        },
+      );
+
+      for (final (locale, why) in [('en', en), ('ar', ar)]) {
+        asked = false;
+        final page = await _filing(
+          tester,
+          (Asked _) => sent(asked),
+          view: 'authority',
+          locale: locale,
+          more: {
+            'POST $filingsPath/submissions/5/check': (Asked _) {
+              asked = true;
+
+              return refused('answer_not_understood', en, ar);
+            },
+          },
+        );
+        await page.tap(locale == 'en' ? 'Ask what became of it' : 'سؤال الجهة عن مصيره');
+
+        expect(page.says('QUEUED-7'), isTrue, reason: 'what it answered is shown as it came');
+        expect(page.times(why), 1);
+      }
+
+      // What the filing does not say is said where the button is.
+      final page = await _filing(
+        tester,
+        sent(true),
+        view: 'authority',
+        more: {
+          'POST $filingsPath/submissions/5/check': (Asked _) =>
+              refused('sending_is_off', closed, 'الإرسال موقف.'),
+        },
+      );
+      await page.tap('Ask what became of it');
+
+      expect(page.times(closed), 1);
+      expect(page.times(en), 1);
+    });
   });
 
   group('who may see what', () {

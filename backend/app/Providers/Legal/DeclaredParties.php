@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\RelatedParties;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
+use App\Models\IntercompanyArrangement;
 use App\Models\LegalEntity;
 use App\Models\RelatedParty;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +27,7 @@ final readonly class DeclaredParties
 {
     private const SAYS = 'legal_cross_border.dealings.';
 
-    public function __construct(private CompanyContext $companies, private RelatedParties $register) {}
+    public function __construct(private CompanyContext $companies, private LegalEntityContext $entities, private RelatedParties $register) {}
 
     /** @return array{en: string, ar: string} */
     public static function say(string $what, array $with = []): array
@@ -45,15 +48,38 @@ final readonly class DeclaredParties
     }
 
     /**
-     * The entity a company's books belong to, or why there is nothing to say about its related parties.
+     * Every set of books in scope, one after another: the companies on Odoo, and after them each legal
+     * entity that is not there.
+     *
+     * @return list<Company|LegalEntity>
+     */
+    public function books(): array
+    {
+        return [...$this->companies->companies()->all(), ...$this->notOnOdoo()];
+    }
+
+    /** @return list<LegalEntity> */
+    private function notOnOdoo(): array
+    {
+        return LegalEntity::query()->registered()->withoutAnOdooCompany()->whereKey($this->entities->ids())
+            ->orderBy('name')->orderBy('id')->get()->all();
+    }
+
+    /**
+     * The entity these books belong to, or why there is nothing to say about its related parties.
      *
      * @param  bool  $inTheBooks  whether what is asked for is only in the books, and so not there until they are read
      * @return LegalEntity|array{en: string, ar: string}
      */
-    public function whose(Company $company, string $from, string $to, bool $inTheBooks = false): LegalEntity|array
+    public function whose(Company|LegalEntity $book, string $from, string $to, bool $inTheBooks = false): LegalEntity|array
     {
-        $entity = EntityBooks::entityOf($company);
-        $unread = $inTheBooks ? EntityBooks::whyNotReadBackTo([(int) $company->id], $from) : null;
+        // An entry of its own names nobody, whoever is on the register.
+        if ($inTheBooks && $book instanceof LegalEntity) {
+            return self::notSaidBy($book);
+        }
+
+        $entity = $book instanceof LegalEntity ? $book : EntityBooks::entityOf($book);
+        $unread = $inTheBooks ? EntityBooks::whyNotReadBackTo([(int) $book->id], $from) : null;
 
         return match (true) {
             $entity instanceof Metric => Unavailable::because($entity),
@@ -61,6 +87,12 @@ final readonly class DeclaredParties
             $unread?->reason === Unavailable::NEVER_SYNCED => Unavailable::because($unread),
             default => $entity,
         };
+    }
+
+    /** @return array{en: string, ar: string} why nothing was listed out of the books of an entity that is not on Odoo */
+    public static function notSaidBy(LegalEntity $entity): array
+    {
+        return Unavailable::because(EntityBooks::whyNotOnOdoo($entity, OwnBooks::DEALINGS));
     }
 
     /**
@@ -87,6 +119,14 @@ final readonly class DeclaredParties
         return $reader !== null && $this->register->mayName($party, $reader);
     }
 
+    /** Whether an agreement may be called by the name somebody gave it, which often names the other side. */
+    public function mayTitle(IntercompanyArrangement $agreement): bool
+    {
+        $reader = $this->companies->user();
+
+        return $reader !== null && $this->register->mayTitle($agreement, $reader);
+    }
+
     /** @return array{en: string, ar: string} what stands in a column of names, where two that are withheld are still two */
     public function name(RelatedParty $party): array
     {
@@ -102,7 +142,8 @@ final readonly class DeclaredParties
     }
 
     /**
-     * What a file about these entities is asked again when it is opened.
+     * What a file about these entities is asked again when it is opened. Each that is not on Odoo is named in
+     * it, if only to say why nothing of its is listed.
      *
      * @param  list<LegalEntity>  $entities
      * @param  list<string>  $needed  permissions some of its cells took besides those for names
@@ -111,6 +152,7 @@ final readonly class DeclaredParties
     public function about(array $entities, bool $arabic, array $needed = []): array
     {
         $reader = $this->companies->user();
+        $entities = collect([...$entities, ...$this->notOnOdoo()])->unique('id')->values()->all();
 
         return [
             'entity' => $entities === [] ? null : implode($arabic ? '، ' : ', ', array_map(
@@ -127,7 +169,7 @@ final readonly class DeclaredParties
     }
 
     /**
-     * The entities behind the companies in scope that can be answered for, each once.
+     * The entities in scope that can be answered for, each once.
      *
      * @return list<LegalEntity>
      */
@@ -135,8 +177,8 @@ final readonly class DeclaredParties
     {
         $entities = [];
 
-        foreach ($this->companies->companies() as $company) {
-            $entity = $this->whose($company, $from, $to);
+        foreach ($this->books() as $book) {
+            $entity = $this->whose($book, $from, $to);
 
             if ($entity instanceof LegalEntity) {
                 $entities[(int) $entity->id] = $entity;
@@ -151,16 +193,16 @@ final readonly class DeclaredParties
     {
         $why = [];
 
-        foreach ($this->companies->companies() as $company) {
-            $because = $this->whose($company, $from, $to, $inTheBooks);
+        foreach ($this->books() as $book) {
+            $because = $this->whose($book, $from, $to, $inTheBooks);
 
             if ($because instanceof LegalEntity) {
                 return null;
             }
 
-            $why[$because['en']][] = [$company->displayName(), $because];
+            $why[$because['en']][] = [$book->displayName(), $because];
         }
 
-        return NoCompanyAnswers::because($why);
+        return NoCompanyAnswers::because($why, $this->entities->ids());
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Access\AdviserAccountWatch;
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Ai\Chat\ConsultationsInMemory;
 use App\Domain\Ai\Executives\ExecutiveReview;
@@ -65,6 +66,7 @@ use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Products\ProductCaseNews;
+use App\Domain\Legal\Products\ProductRequests;
 use App\Domain\Legal\Products\ProductsInDemand;
 use App\Domain\Legal\Products\ProductTrade;
 use App\Domain\Legal\Profile\RegistrationChanges;
@@ -262,6 +264,10 @@ class LegalServiceProvider extends ServiceProvider
                 $rules->register($operation, AdoptionDecision::class);
             }
 
+            foreach (array_keys(ProductRequests::ABOUT) as $operation) {
+                $rules->register($operation, ProductRequests::class);
+            }
+
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
@@ -347,5 +353,9 @@ class LegalServiceProvider extends ServiceProvider
         LegalAuthority::deleting(static function (LegalAuthority $authority): void {
             JurisdictionRetention::assertAuthoritySafeToDelete($authority);
         });
+
+        // What an adviser signs rests on somebody's word that the account is theirs, and that ends when
+        // anybody else does something to the account, on whichever path.
+        AdviserAccountWatch::begin();
     }
 }

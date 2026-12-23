@@ -84,7 +84,7 @@ class _MetaNote extends StatelessWidget {
 Color paymentStateTone(BuildContext context, String state) => switch (state) {
   'paid' || 'posted' || 'reconciled' => PremierColors.of(context).positive,
   'in_process' => PremierColors.of(context).warning,
-  'cancel' => PremierColors.of(context).negative,
+  'cancel' || 'rejected' => PremierColors.of(context).negative,
   _ => PremierColors.of(context).info,
 };
 
@@ -172,7 +172,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                     payment.name,
                     textDirection: directionOf(payment.name),
                     style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -338,7 +338,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                     delivery.name,
                     textDirection: directionOf(delivery.name),
                     style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

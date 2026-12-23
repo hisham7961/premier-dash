@@ -150,10 +150,11 @@ class _DealingsState extends State<_Dealings> {
             scope: [
               if (formatsOf(context).range('${meta['from']}', '${meta['to']}') case final days?)
                 ProseText(days, style: small),
-              ProseText(
-                inLanguage(strings, leading['source'], leading['source_ar']) ?? '',
-                style: small,
-              ),
+              if (leading['why'] == null)
+                ProseText(
+                  inLanguage(strings, leading['source'], leading['source_ar']) ?? '',
+                  style: small,
+                ),
               if (leading['why'] == null && abroad['at_least'] == true)
                 if (labelOf(strings, abroad['because'], '') case final why when why.isNotEmpty)
                   ProseText(why, style: small),
@@ -450,8 +451,9 @@ class DealingRecordsScreen extends StatelessWidget {
             });
           },
           none: (_) => said('noRecords'),
+          whyNone: (meta) => withoutBooks(meta) == null ? null : ofItsBooks(strings, meta),
           notes: (meta) => [
-            if (meta['books_are_whole'] == false) strings('legal.crossBorder.supply.booksPartial'),
+            if (withoutBooks(meta) == null) ?ofItsBooks(strings, meta),
             if (meta['names_withheld'] == true && other == null)
               strings('legal.shared.namesWithheld'),
           ],

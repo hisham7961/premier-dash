@@ -17,7 +17,7 @@ class ConsolidationRunRate extends Model implements ReadByHolders
 
     protected function casts(): array
     {
-        return ['missing_on' => 'immutable_date'];
+        return ['missing_on' => 'immutable_date', 'given_on' => 'immutable_date'];
     }
 
     public static function partOf(): string

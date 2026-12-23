@@ -21,7 +21,8 @@ use WeakMap;
  * Marking a document privileged, lifting it, and the record of everybody who opened one.
  *
  * It covers every version of the document, since the version before says nearly the same thing, and
- * a version recorded later inherits it.
+ * a version recorded later inherits it. A redacted copy says all but a few words of it, so it is marked
+ * with its source. It is lifted by itself: that a paper may be known of does not say that about a copy.
  */
 final class DocumentPrivilege
 {
@@ -45,7 +46,7 @@ final class DocumentPrivilege
     }
 
     /**
-     * @return array{0: LegalDocument|null, 1: list<string>}
+     * @return array{0: LegalDocument|null, 1: list<string>, 2?: int} the last is how many redacted copies were marked with it
      */
     public function mark(LegalDocument $document, string $reason, ?int $caseId, User $by): array
     {
@@ -63,12 +64,24 @@ final class DocumentPrivilege
             $problems[] = 'already_privileged';
         }
 
-        return $problems !== [] ? [null, $problems] : [$this->write($document, [
-            'privileged_at' => CarbonImmutable::now(),
-            'privileged_by' => $by->id,
-            'privilege_reason' => trim($reason),
-            'privileged_for_case_id' => $caseId,
-        ], self::MARKED, $by), []];
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        return DB::transaction(function () use ($document, $reason, $caseId, $by): array {
+            $versions = $this->versionsOf($document);
+            // One that is privileged already keeps the reason it was given.
+            $marked = LegalDocument::query()->whereKey($this->versionsOf($document, withCopies: true))->whereNull('privileged_at')
+                ->pluck('id')->map(intval(...))->sort()->values()->all();
+            $copies = array_values(array_diff($marked, $versions));
+
+            return [$this->write($document, $marked, [
+                'privileged_at' => CarbonImmutable::now(),
+                'privileged_by' => $by->id,
+                'privilege_reason' => trim($reason),
+                'privileged_for_case_id' => $caseId,
+            ], self::MARKED, $by, $copies === [] ? [] : ['redacted_copies' => $copies]), [], count($copies)];
+        });
     }
 
     /**
@@ -86,9 +99,9 @@ final class DocumentPrivilege
             $problems[] = 'not_privileged';
         }
 
-        return $problems !== [] ? [null, $problems] : [$this->write($document, [
+        return $problems !== [] ? [null, $problems] : [DB::transaction(fn (): LegalDocument => $this->write($document, $this->versionsOf($document), [
             'privileged_at' => null, 'privileged_by' => null, 'privilege_reason' => null, 'privileged_for_case_id' => null,
-        ], self::LIFTED, $by, ['reason' => trim($reason), 'was_privileged_because' => $document->privilege_reason]), []];
+        ], self::LIFTED, $by, ['reason' => trim($reason), 'was_privileged_because' => $document->privilege_reason])), []];
     }
 
     /**
@@ -123,47 +136,50 @@ final class DocumentPrivilege
         $this->audit->log(self::READ, $document, [], ['legal_entity_id' => (int) $document->legal_entity_id], $reader);
     }
 
-    /** What a new version of a document inherits from the one it replaces, and a redacted copy from its source. */
+    /**
+     * What a new version of a document inherits from the one it replaces, and a redacted copy from its
+     * source. The row is held until the new one is kept, so that nobody marks it in between.
+     *
+     * @return array<string, mixed>
+     */
     public static function inherited(int $sourceId): array
     {
-        $before = LegalDocument::query()->withoutGlobalScope(PrivilegeScope::class)->whereKey($sourceId)->toBase()
+        $before = LegalDocument::query()->withoutGlobalScope(PrivilegeScope::class)->whereKey($sourceId)->sharedLock()->toBase()
             ->first(['privileged_at', 'privileged_by', 'privilege_reason', 'privileged_for_case_id']);
 
         return $before === null || $before->privileged_at === null ? [] : (array) $before;
     }
 
     /**
+     * @param  list<int>  $papers  every one the act is about, the document itself among them
      * @param  array<string, mixed>  $columns
      * @param  array<string, mixed>  $said  the words of the act. Why a paper is privileged stays on the paper for as
      *                                      long as it is, and goes onto the record of the act that lifts it.
      */
-    private function write(LegalDocument $document, array $columns, string $act, User $by, array $said = []): LegalDocument
+    private function write(LegalDocument $document, array $papers, array $columns, string $act, User $by, array $said = []): LegalDocument
     {
-        return DB::transaction(function () use ($document, $columns, $act, $said, $by): LegalDocument {
-            $versions = $this->versionsOf($document);
-            LegalDocument::query()->whereKey($versions)->update($columns);
+        LegalDocument::query()->whereKey($papers)->update($columns);
 
-            // Its lines on a letter are read by people who are no longer told that the paper exists.
-            if ($act === self::MARKED) {
-                DocumentReadings::takeLinesBack($versions);
-            }
+        // Its lines on a letter are read by people who are no longer told that the paper exists.
+        if ($act === self::MARKED) {
+            DocumentReadings::takeLinesBack($papers);
+        }
 
-            // So are the notices already given of the day it ends, which can name it.
-            Notification::query()->where('data->kind', 'document')->whereIn('data->record_id', array_map(strval(...), $versions))
-                ->update(['also_requires' => json_encode($act === self::MARKED ? [Permissions::LEGAL_VIEW_PRIVILEGED] : [], JSON_THROW_ON_ERROR)]);
+        // So are the notices already given of the day it ends, which can name it.
+        Notification::query()->where('data->kind', 'document')->whereIn('data->record_id', array_map(strval(...), $papers))
+            ->update(['also_requires' => json_encode($act === self::MARKED ? [Permissions::LEGAL_VIEW_PRIVILEGED] : [], JSON_THROW_ON_ERROR)]);
 
-            $this->audit->log($act, $document, [], [
-                'legal_entity_id' => (int) $document->legal_entity_id,
-                'versions' => $versions,
-                ...$said,
-            ], $by);
+        $this->audit->log($act, $document, [], [
+            'legal_entity_id' => (int) $document->legal_entity_id,
+            'versions' => $papers,
+            ...$said,
+        ], $by);
 
-            return $document->refresh();
-        });
+        return $document->refresh();
     }
 
-    /** @return list<int> the document and every version before and after it */
-    private function versionsOf(LegalDocument $document): array
+    /** @return list<int> the document and every version before and after it, and with the copies, what was made from any of them */
+    private function versionsOf(LegalDocument $document, bool $withCopies = false): array
     {
         $found = [(int) $document->id];
 
@@ -174,7 +190,8 @@ final class DocumentPrivilege
                 ->where(static fn ($query) => $query
                     ->whereKey($found)
                     ->orWhereIn('supersedes_id', $found)
-                    ->orWhereIn('superseded_by_id', $found))
+                    ->orWhereIn('superseded_by_id', $found)
+                    ->when($withCopies, static fn ($query) => $query->orWhereIn('redacted_from_id', $found)))
                 ->lockForUpdate()
                 ->pluck('id')->map(intval(...))->sort()->values()->all();
         } while (count($found) !== $before);

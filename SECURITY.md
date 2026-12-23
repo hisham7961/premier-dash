@@ -20,17 +20,16 @@ defended, how, and what the owner has to do that the code cannot do for them.
 ## 2. The read-only guarantee
 
 Three enforced layers in the request path, each independent: any one of them failing still
-leaves two. A fourth check — asking Odoo whether the integration user may write — is an operator
-verification run by `premier:odoo-verify-readonly`, not a layer: nothing in the request path
-calls it, so it cannot stop a write, only confirm that the server agrees with the three that
-can.
+leaves two. A fourth check — asking Odoo whether the integration user may write — is not a layer.
+It is asked after an account was tested and by `php artisan odoo:verify-readonly`, never before a
+request, so it cannot stop a write, only confirm that the server agrees with the three that can.
 
 | Layer | Where | What it stops |
 |---|---|---|
-| 1. Method allowlist | `app/Domain/Odoo/MethodAllowlist.php` | A call to anything but the 13 verified read methods. No pattern matching, no `starts_with('get_')`, no configuration override. |
+| 1. Method allowlist | `app/Domain/Odoo/MethodAllowlist.php` | A call to anything but the 15 verified read methods. No pattern matching, no `starts_with('get_')`, no configuration override. |
 | 2. Model allowlist | `app/Domain/Odoo/ModelRegistry.php` | A read of a model this platform has no business reading. |
 | 3. Request-body scan | `MethodAllowlist::assertBodyIsClean()` | A mutating method smuggled into a context or a nested call, at any depth. Only keys that *name* a method are inspected; `['state', '=', 'cancel']` stays an ordinary filter, because keys carry intent and values are data. |
-| 4. Odoo-side rights | The integration user's own access rights, in Odoo | Everything, if the first three were bypassed. **Verified with `check_access_rights`, not assumed.** |
+| 4. Odoo-side rights | The integration user's own access rights, in Odoo | Everything, if the first three were bypassed. **Verified by asking Odoo itself, not assumed.** |
 
 Layer 4 is the one the code cannot create for the owner. See §4.
 
@@ -113,43 +112,67 @@ The code cannot create this user. Until it exists, layer 4 does not.
 4. Generate an API key **on that user**, not on the owner's account.
 5. Install the key through the admin panel (Admin → Odoo connection). It is encrypted on the
    way in and never leaves the server.
-6. Run the connection test. It calls `check_access_rights` for every model and reports which
-   are readable and which are writable. **A model reported writable is a misconfiguration**:
+6. Run the connection test. It asks Odoo for every model whether this user may read it and whether it
+   may write it, and reports both. **A model reported writable is a misconfiguration**:
    fix the rights in Odoo before going further.
 
 ### Key rotation
 
-Odoo 19 API keys expire after at most three months. The platform warns at 30, 14, 7 and 1
-days. Rotation is manual and deliberately so: automating it would require granting the
-integration user the right to manage keys, which is a larger permission than reading data.
+From version 18 on an ordinary user's key in Odoo ends after at most 90 days, unless an administrator of
+Odoo allows more. The platform warns at 30, 14, 7 and 1 days. A key of an older Odoo has no end, so there
+nothing reminds anybody: change it on a day of your own. Rotation is manual and deliberately so:
+automating it would require granting the integration user the right to manage keys, which is a larger
+permission than reading data.
 
 ---
 
 ## 5. Authentication and authorisation
 
-- **Passwords** — bcrypt. A password set by an administrator sets `must_change_password`, and
-  every endpoint but the password change itself is refused until it is cleared.
-- **2FA** — TOTP via `pragmarx/google2fa`, with single-use recovery codes.
+- **Passwords** — bcrypt. Whoever gives somebody a password can have it changed at the first sign-in,
+  and then every endpoint but the change itself is refused until that is done. For as long as somebody
+  signs in with a password another person gave them, the list of accounts says from whom. Only an owner
+  sets the password of an adviser's account, or of one that reaches more than whoever would set it, and
+  only an owner brings such an account back once it was closed.
+- **2FA** — TOTP via `pragmarx/google2fa`, with single-use recovery codes. Everybody switches it on
+  with their password and a first code. Switching it off, or asking for new recovery codes, takes the
+  password and a code from the authenticator or a recovery code. All of it is on the web and on the
+  phone. A code is good once, at whichever door it is given. A wrong one counts as a wrong password
+  does, and an account that is locked is not told whether a code was right.
 - **Tokens** — Sanctum. Revocable individually or all at once. The mobile app and the web
   dashboard hold separate tokens.
-- **Rate limiting** — on sign-in and on the two-factor challenge, by both IP and account.
+- **Rate limiting** — on sign-in, on the two-factor challenge and on stopping a recovery, by both IP
+  and account.
 - **Sessions and devices** — listed per user, revocable by the owner.
 - **Recovery of an account** — for somebody who lost their phone and their recovery codes. The owner
   opens it, or somebody given `admin.recover_accounts`, which no role carries as shipped. Each time
   it takes their password and a code from their authenticator, how they made sure who is asking, and
   why. Every session, token and sign-in of the account ends at once, and nobody signs in to it until
-  the recovery is over. The link is said once, kept only as a digest, works after a waiting time,
-  for an hour and once, and leads to the password, a new authenticator and new recovery codes, and
-  to nothing else. It signs nobody in, and it ends with the right of whoever made it, because they
-  have read it. An account that administers, approves, consolidates or reaches more than whoever
-  opens the recovery takes a second person, and nobody recovers their own. The person is told at
-  every step and can stop it from the sign-in page. There is no password that opens every account,
+  the recovery is over. Until then nobody changes its name, what it signs in with, its password or its
+  role either. The link is said once, kept only as a digest, works after a waiting time, for an hour
+  and once, and leads to the password, a new authenticator and new recovery codes, and to nothing
+  else. Where the person is to choose a new password, the link takes six digits as well, which whoever
+  made it says to them by voice. It signs nobody in, and it ends with the right of whoever made it,
+  because they have read it. Nobody recovers their own account. A second person has to agree within 24
+  hours where the account is an owner's, administers, may give the answer of a second person anywhere,
+  consolidates, or reaches more than whoever opens the recovery. The same goes where the person
+  stopped a recovery in the last thirty days, and, unless an owner opens it, where somebody else gave
+  them their password or changed what they sign in with in the last fourteen. All of that is asked
+  again whenever a link is made or used. The person is told at every step and can stop it from the
+  sign-in page. They are signed out by then, so where neither a push nor a mail reached them, the page
+  of the recovery asks whoever reads it to call them. There is no password that opens every account,
   no exception from the second factor and no way to sign in as somebody else, and
   `NoWayRoundTheSecondFactorTest` reads the code for one. [docs/RUNBOOK.md](docs/RUNBOOK.md) §9 says
   what is left when it is the owner's own account.
 - **Permissions** — a role is a named set of permission keys; a permission is checked in the
   controller and again, where relevant, in the query. Sensitive fields (cost, margin) are
-  separate permissions, so a salesperson can see revenue without seeing what it cost.
+  separate permissions, so a salesperson can see revenue without seeing what it cost. Nobody gives a
+  permission they do not hold. Those that decide in the name of the business are given by an owner and
+  by nobody else, by name, with a role or with a new account: approving actions, rules, returns, tax
+  settings, closes and consolidations, reviewing a close or a calculation, and recovering accounts.
+  Administration, Permissions shows who holds each of them.
+- **Two people** — where an act takes a second person, an account that whoever asked made for them, or
+  whose password they were the last to set, gives no second yes. Of an owner only the password counts,
+  until its holder has chosen another.
 - **Company scope** — `CompanyContext` is the intersection of what was requested and what the
   account may see. `CompanyScope`, a global Eloquent scope, applies it to every model that
   carries a company. It **fails closed**: an account with no companies sees nothing, not

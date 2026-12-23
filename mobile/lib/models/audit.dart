@@ -1,10 +1,13 @@
-/// Reading what the audit answers: the words written for this reader, each reason once, and what
-/// became of each check.
+/// Reading what the audit answers: the words written for this reader, each reason once, what became
+/// of each check, and how the past stands beside the law of its own time.
 library;
+
+import 'dart:math' show max;
 
 import '../core/formats.dart';
 import '../l10n/strings.dart';
 import 'json.dart';
+import 'recovery.dart' show lengthOf;
 
 typedef AuditRow = Map<String, dynamic>;
 
@@ -147,6 +150,120 @@ String periodLabel(Strings strings, Formats formats, String key) {
 
 /// `2026-03` as "March 2026".
 String monthLabel(Formats formats, String key) => formats.bucket('$key-01', 'month');
+
+/// What the past can be compared for, in the order somebody is asked.
+const comparedSubjects = ['sales_tax', 'purchase_tax', 'withholding_tax', 'profit_tax', 'duties'];
+
+/// How long a period of one may be. Nothing to choose where there is one length only.
+List<String> lengthsFor(String subject) => switch (subject) {
+  'profit_tax' || 'duties' => const [],
+  _ => const ['month', 'quarter', 'year'],
+};
+
+/// The tax on sales goes forward while somebody looks at it. The server carries the others by itself.
+bool goesOnAlone(String subject) => subject != 'sales_tax';
+
+/// What the periods of one comparison are called.
+///
+/// The key of a company's own financial year names no days, and two companies begin theirs on
+/// different ones, so such a year is called by its first and last day.
+String Function(String key) periodNames(Strings strings, Formats formats, AuditRow run) {
+  final own = {
+    if (run['period_frequency'] == 'financial_year')
+      for (final year in rowsOf(run['periods']))
+        '${year['key']}': stretchLabel(formats, {'from': year['start'], 'to': year['end']}),
+  };
+
+  return (key) => own[key] ?? periodLabel(strings, formats, key);
+}
+
+/// The days a duty was about: a month, a quarter or a year by its name where they are a whole one.
+String daysLabel(Strings strings, Formats formats, String from, String to) {
+  final first = DateTime.parse('${from}T00:00:00Z');
+  final next = DateTime.parse('${to}T00:00:00Z').add(const Duration(days: 1));
+  final months = first.day == 1 && next.day == 1
+      ? (next.year - first.year) * 12 + next.month - first.month
+      : null;
+
+  return switch (months) {
+    1 => monthLabel(formats, from.substring(0, 7)),
+    3 when first.month % 3 == 1 => periodLabel(
+      strings,
+      formats,
+      '${first.year}-Q${(first.month + 2) ~/ 3}',
+    ),
+    _ => stretchLabel(formats, {'from': from, 'to': to}),
+  };
+}
+
+/// How a duty of a past year can stand, what wants a look first.
+const dutyStands = [
+  'nothing_on_record',
+  'not_met',
+  'after_its_day',
+  'not_settled',
+  'on_record',
+  'not_due_yet',
+  'excused',
+  'not_reached',
+];
+
+/// How many duties stand how, over every year of a comparison.
+Map<String, int> standingOf(AuditRow run) {
+  final total = <String, int>{};
+
+  for (final year in rowsOf(run['periods'])) {
+    for (final MapEntry(:key, :value) in mapOf(mapOf(year['compared'])['counts']).entries) {
+      total[key] = (total[key] ?? 0) + countOf(value);
+    }
+  }
+
+  return total;
+}
+
+/// Every tax of every period, each beside the key of its period.
+///
+/// A period that was not compared gives its reason where it is listed. What another of its lines
+/// lacks is told of the line.
+List<AuditRow> taxesOf(AuditRow run) => [
+  for (final period in rowsOf(run['periods']))
+    for (final line in rowsOf(mapOf(period['compared'])['taxes']))
+      if (period['state'] == 'examined' || mapOf(line['reason'])['en'] != period['reason'])
+        {...line, 'period': period['key']},
+];
+
+/// How a tax stood that no finding is about: what it agrees with, or why that could not be told.
+/// Null for one that a finding is about.
+String? restOf(Strings strings, AuditRow line) {
+  final reason = mapOf(line['reason']);
+  if (reason.isNotEmpty) return '${reason[strings.isArabic ? 'ar' : 'en'] ?? ''}';
+  if (line['stands'] != 'on_record') return null;
+
+  return line['beside'] == null
+      ? strings('legal.audit.law.nothingAsked')
+      : strings('legal.audit.law.beside.${line['beside']}');
+}
+
+/// How long the work has taken and, while it goes on, about how long it still needs.
+List<String> timeLines(Strings strings, AuditRow run) {
+  final time = mapOf(run['time']);
+  final spent = countOf(time['spent_seconds']);
+  final worked = spent < 60
+      ? strings('legal.audit.law.time.short')
+      : lengthOf(strings, (spent / 60).round());
+
+  return run['state'] == 'open'
+      ? [
+          strings('legal.audit.law.time.spent', {'time': worked}),
+          if (time['left_seconds'] case final num left)
+            strings('legal.audit.law.time.left', {
+              'time': lengthOf(strings, max(1, (left / 60).ceil())),
+            }),
+        ]
+      : [
+          strings('legal.audit.law.time.took', {'time': worked}),
+        ];
+}
 
 /// The months a finding is about, each unbroken run of three or more by its first and last.
 String monthsLabel(Strings strings, Formats formats, List<String> months) {

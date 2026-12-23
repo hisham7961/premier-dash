@@ -68,13 +68,16 @@ final class LegalDealingController extends Controller
             return Refusal::notFound(self::CATALOGUE);
         }
 
+        // What a line was is asked of a document, and the entries of a company that is not on Odoo name none.
+        $note = $companies === [] ? null : self::CATALOGUE.'.notes.what_a_line_was';
+
         return response()->json([
             'data' => $trade->over($entity, $companies, $from, $to, $request->user()),
             'meta' => [
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
                 'company_id' => isset($data['company']) ? $companies[0] : null,
-                'note' => __(self::CATALOGUE.'.notes.what_a_line_was', locale: 'en'),
-                'note_ar' => __(self::CATALOGUE.'.notes.what_a_line_was', locale: 'ar'),
+                'note' => __($note, locale: 'en'),
+                'note_ar' => __($note, locale: 'ar'),
             ],
         ]);
     }
@@ -119,7 +122,7 @@ final class LegalDealingController extends Controller
                 'current_page' => $found['page']->currentPage(), 'last_page' => $found['page']->lastPage(),
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
                 'entity' => $other === null ? null : ['id' => (int) $other->id, 'name' => $other->name, 'name_ar' => $other->name_ar],
-                'books_are_whole' => $this->books->areWhole($entity),
+                ...$this->books->besideAList($entity, $from->toDateString()),
                 'names_withheld' => ! $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
             ],
         ]);

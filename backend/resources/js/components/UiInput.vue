@@ -1,4 +1,6 @@
 <script setup>
+import { useFieldLabel } from '../composables/useFieldLabel.js';
+
 defineProps({
     modelValue: { type: [String, Number], default: '' },
     type: { type: String, default: 'text' },
@@ -11,6 +13,8 @@ defineProps({
     numeric: { type: Boolean, default: false },
 });
 defineEmits(['update:modelValue']);
+
+const label = useFieldLabel();
 </script>
 
 <template>
@@ -24,6 +28,7 @@ defineEmits(['update:modelValue']);
         :autocomplete="autocomplete"
         :disabled="disabled"
         :inputmode="inputmode"
+        :aria-labelledby="$attrs['aria-label'] ? null : label"
         :aria-invalid="invalid ? 'true' : 'false'"
         @input="$emit('update:modelValue', $event.target.value)"
     />

@@ -37,9 +37,39 @@ return [
     'protocol_pairing_impossible' => 'That Odoo version does not have that endpoint, so every call would answer 404. Choose a protocol the version has, or correct the version.',
     'protocol_needs_more' => 'That protocol needs more than a key. JSON-RPC and XML-RPC authenticate with the database name, a login and the key together, so all three have to be set before the account can speak either.',
 
+    // What each protocol did when the server was asked which ones it speaks.
+    'protocol_answer' => [
+        'answers' => 'It answers, and this account can be read over it.',
+        'not_there' => 'Odoo :series does not have it.',
+        'not_there_unnamed' => 'The version of this Odoo does not have it.',
+        'not_asked' => 'Not asked. To sign in it needs :what, which this account does not have on record.',
+        'same_address' => 'Not asked. The address did not answer, and it is the same one for every protocol.',
+        'and' => ' and ',
+        'needs' => [
+            'api_key' => 'an API key',
+            'database_name' => 'the name of the database',
+            'auth_login' => 'a login',
+        ],
+    ],
+
+    // When a key ends, by the version of the Odoo that issues it, and where a user makes one there.
+    'key' => [
+        'has_an_end' => 'Odoo :series gives the keys of ordinary users an end date, at most :days days ahead unless an administrator of Odoo allows more. It stands beside the key in Odoo.',
+        'has_no_end' => 'Keys of Odoo :series have no end date, so none is asked for.',
+        'depends_on_the_version' => 'From version 18.0 on, Odoo gives keys an end date, which stands beside the key in Odoo. Older versions give none.',
+        'made' => 'The user the key belongs to makes it in Odoo, in their own preferences: under :page, with :button.',
+        'made_reading_pressed' => 'The user the key belongs to makes it in Odoo, in their own preferences: under :page, with :reads. Such a key can only read, which is all this platform does.',
+        'made_reading_ticked' => 'The user the key belongs to makes it in Odoo, in their own preferences: under :page, with :button. Tick :reads there. Such a key can only read, which is all this platform does.',
+        'one_of_the_two' => 'Enter the day on which this key ends, as Odoo shows it, or say that Odoo shows none.',
+        'further_ahead_than_usual' => 'That is more than :days days ahead. A key of an ordinary user lasts no longer than that unless an administrator of Odoo allows more. If Odoo shows this day for the key, confirm it.',
+        'has_no_end_by_its_server' => 'This server says it is Odoo :series, and keys of that version have no end date. Leave the date out.',
+        'has_no_end_by_the_version_entered' => 'Version :series is entered for this account, and keys of that version have no end date. Leave the date out, or correct the version.',
+    ],
+
     // What the connection test says beside its answer.
     'test' => [
         'answered_by_the_demo' => 'No API key is installed for this account, so the demo data answered. Your Odoo server was not contacted.',
+        'moved' => 'This Odoo does not have :from, so the account is now read over :to.',
         'reading' => 'Odoo answered. Its companies and what this account\'s user may do are being read now, which takes a minute or two.',
         'unfinished' => 'What should have been read after the last test has not arrived. Check that the background work of this platform is running, then test the connection again.',
     ],
@@ -50,7 +80,20 @@ return [
         'person_unnamed' => 'This address was authorised for the installation by somebody whose account is gone.',
         'server' => 'The settings of the server itself allow this address (ODOO_ALLOWED_HOSTS). Nobody has authorised it here by name.',
         'nobody' => 'Nobody has authorised this address for the installation. Until somebody does, nothing is sent to it.',
+        'not_this_port' => 'This host is authorised for the installation, but nobody has allowed port :port on it. Until somebody does, nothing is sent to it.',
         'still_the_server' => 'Withdrawn here. The settings of the server still allow this address (ODOO_ALLOWED_HOSTS), so it goes on being read until it is taken out there as well.',
+        'but_not_its_ports' => 'What was allowed with it here is closed: :ports.',
+        'port_still_the_server' => 'Withdrawn here. The settings of the server open port :port for every host (ODOO_ALLOWED_PORTS), so it stays open until it is taken out there as well.',
+    ],
+
+    // Why a port is not put on the list, or not taken off it.
+    'port_refused' => [
+        'said_twice' => 'The address names port :other and the field beside it port :port. Leave out the one that is not meant.',
+        'no_such_port' => 'There is no port :port. A port is a number from 1 to 65535.',
+        'another_service' => 'Port :port belongs to another service, and no browser opens it. Odoo is a website, so it does not answer there. Look at the address with which this Odoo opens in a browser.',
+        'not_encrypted' => 'This address begins with http, so what answers on port :port is not encrypted. The platform reads an Odoo over https only. Whoever runs this Odoo knows its https address.',
+        'set_on_the_server' => 'The settings of the server open port :port for every host (ODOO_ALLOWED_PORTS). It cannot be closed from here.',
+        'not_allowed_here' => 'Port :port is not allowed on this host, so there is nothing to withdraw.',
     ],
 
     'setup' => [
@@ -73,7 +116,7 @@ return [
             'capabilities' => 'Detect what this server offers',
             'read_only_verified' => 'Confirm read-only access',
             'companies_discovered' => 'Read the list of companies',
-            'companies_selected' => 'Choose the companies to keep',
+            'companies_selected' => 'Choose which companies appear here',
             'activated' => 'Switch from demo data to the live server',
             'synchronised' => 'First synchronisation',
         ],
@@ -85,19 +128,22 @@ return [
             'somebody_authorised_this_host_here' => 'Somebody has authorised this address for the installation by name.',
             'the_server_itself_allows_this_host' => 'The settings of the server itself allow this address. Nobody has authorised it here by name.',
             'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it on the Odoo accounts page. No file on the server needs editing.',
+            'the_port_is_not_allowed_on_this_host' => 'This installation may reach that host, but not the port in this account\'s address. Allow the port with the host on the Odoo accounts page. No file on the server needs editing.',
             'nobody_has_approved_this_host_for_this_account' => 'The address is allowed on this installation, and nobody has approved it for this particular account. Both have to say yes before anything is read.',
             'no_api_key_is_installed' => 'No API key has been installed for this account.',
-            'the_installed_key_has_expired' => 'The installed key has expired. Odoo 19 issues keys for at most three months; install a new one.',
+            'the_installed_key_has_expired' => 'The installed key has ended. Its user makes a new one in Odoo, and it is installed here.',
+            'this_odoo_signs_in_with_a_login' => 'This version of Odoo is read with the login of the user the key belongs to, and none is on record. Give it under Protocol and version.',
             'a_database_name_is_set' => 'A database name is set and will be sent with each request.',
+            'this_odoo_signs_in_with_a_database_name' => 'This version of Odoo is read with the name of its database, and none is on record. Enter it in this account\'s settings.',
             'this_installation_needs_no_database_name' => 'No database name is needed. Most Odoo installations serve one database and do not ask for it.',
-            'no_successful_live_call_has_been_made' => 'No live call has succeeded yet, so the server’s version is unknown.',
+            'no_successful_live_call_has_been_made' => 'No test of this connection has succeeded yet.',
             'what_this_server_exposes_has_not_been_detected' => 'What this server offers, model by model, has not been read yet.',
             'read_only_access_has_not_been_confirmed_against_this_server' => 'Odoo has not said yet what this account\'s user may do. Test the connection: the answer is read right after it.',
             'the_odoo_user_may_change_records' => 'The Odoo user of this account may change records. This platform changes nothing in Odoo, but anybody who had the key could. Take the rights to write, create and delete away from that user in Odoo, then test the connection again.',
             'the_odoo_user_may_not_read_what_is_needed' => 'The Odoo user of this account may not read some of what a synchronisation needs. Give that user the right to read it in Odoo, then test the connection again.',
             'odoo_did_not_say_what_this_user_may_do' => 'For some kinds of record, Odoo did not say what this account\'s user may do. Test the connection again. If it stays so, somebody who manages this Odoo has to look at that user\'s rights.',
             'no_company_has_been_read_from_this_account' => 'No company has been read from this account yet.',
-            'no_company_from_this_account_has_been_selected' => 'The companies are known and none has been selected. Nothing is kept until one is.',
+            'no_company_from_this_account_has_been_selected' => 'The companies are known and none of them is shown here, so no page has anything of this account. Choose at least one.',
             'this_account_is_still_reading_the_demo_dataset' => 'This account is still reading the demo dataset. Nothing you see from it is your own data.',
             'this_account_is_not_switched_on' => 'This account is set up and switched off.',
             'nothing_has_come_across_from_this_account_yet' => 'Nothing has come across from this account yet.',
@@ -174,7 +220,7 @@ return [
         ],
         'unsafe_host' => [
             'title' => 'The server address is not authorised on this installation',
-            'fix' => 'Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.',
+            'fix' => 'Authorise that address in the Odoo accounts screen, with its port where it names one. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.',
         ],
         'host_not_approved' => [
             'title' => 'The address is not approved for this account',
@@ -214,7 +260,7 @@ return [
         ],
         'auth' => [
             'title' => 'Odoo did not accept the API key',
-            'fix' => 'Install a current API key for this account. Odoo 19 issues keys for at most three months, and a key that has been revoked, has expired or belongs to another database is refused in exactly this way. Over the two older protocols the login is checked together with the key, so check the login of this account as well.',
+            'fix' => 'Install a current API key for this account. A key that has been revoked, has expired or belongs to another database is refused in exactly this way. Since version 18 a key of an ordinary user of Odoo lasts at most 90 days, unless somebody there allowed more. Over the two older protocols the login is checked together with the key, so check the login of this account as well.',
         ],
         'database_unknown' => [
             'title' => 'Odoo does not know the database name sent with the request',
@@ -295,6 +341,10 @@ return [
         'endpoint_missing' => [
             'title' => 'Nothing at this address knew the request',
             'fix' => 'Check three settings of this account, in this order. The server address. The database name, because an Odoo that has no database of that name can answer in just this way. The version, because Odoo before 19 has no JSON-2 and is read over one of the two older protocols. An app that is not installed is no reason for this: it is left out and not reported as an error.',
+        ],
+        'protocol_not_there' => [
+            'title' => 'The version of this Odoo does not have the protocol it was asked in',
+            'fix' => 'Open Protocol and version on this account, give the login of the user the key belongs to, and let the platform ask the server. Odoo before 19 has no JSON-2. It is read over one of the two older protocols, which sign in with that login and the name of the database besides the key. Nothing was read.',
         ],
         'invalid_field' => [
             'title' => 'Odoo does not have a field this platform asked for',

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\LegalEntityAccessDesk;
 use App\Domain\Access\OutsideAdvisers;
+use App\Domain\Access\Vouching;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Advisers\AdviceNotes;
@@ -16,6 +17,7 @@ use App\Domain\Legal\Advisers\AdviserActivity;
 use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Advisers\EngagementTerms;
 use App\Domain\Legal\Advisers\Reviews;
+use App\Domain\Legal\Advisers\Standings;
 use App\Domain\Legal\Work\WorkAbout;
 use App\Domain\Reporting\ReportRunner;
 use App\Http\Controllers\Controller;
@@ -60,6 +62,8 @@ final class EngagementController extends Controller
         private readonly AdviceRequests $requests,
         private readonly AdviceNotes $notes,
         private readonly AskableRecords $askable,
+        private readonly Standings $standings,
+        private readonly Vouching $vouching,
     ) {}
 
     public function index(Request $request, LegalEntity $entity, ApprovalGate $gate): JsonResponse
@@ -167,9 +171,33 @@ final class EngagementController extends Controller
                 'choices' => EngagementView::choices(),
                 'verdicts' => Words::text(self::WORDS.'.note.a_verdict_changes_nothing'),
                 'privileged_notes' => Words::text(self::WORDS.'.note.privileged_notes'),
+                'cannot_sign' => $this->whyNotSign($row, $reader),
                 'today' => EngagementTerms::today(),
             ],
         ]);
+    }
+
+    /**
+     * Why this reader cannot ask the adviser for a signature yet, where the engagement opens anything that
+     * is signed.
+     *
+     * @return list<array{key: string, text: string, text_ar: string}>
+     */
+    private function whyNotSign(UserLegalEntityAccess $engagement, User $reader): array
+    {
+        $signed = array_intersect_key(AdviceSubject::AREA, AdviceSubject::SIGNED);
+        $adviser = $engagement->user;
+
+        if ($adviser === null || ! $engagement->stands() || array_intersect($signed, $engagement->areas ?? []) === []) {
+            return [];
+        }
+
+        $licence = $this->standings->reliedOn($adviser, (string) $engagement->discipline);
+
+        return [
+            ...$licence === null ? [['key' => 'no_standing_to_sign'] + Words::text(self::WORDS.'.note.no_standing_to_sign')] : [],
+            ...Refusal::notes(array_filter([$this->vouching->whyNotSign($adviser, (int) $reader->id)]), self::WORDS),
+        ];
     }
 
     public function end(Request $request, LegalEntity $entity, int $engagement): JsonResponse

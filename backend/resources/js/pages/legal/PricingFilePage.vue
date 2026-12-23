@@ -68,7 +68,8 @@ const notes = computed(() => [
 ].filter(Boolean));
 
 const facts = computed(() => [
-    { key: 'about', label: word('about'), value: paper.value.arrangement?.title ?? word('onDealings') },
+    // An agreement whose name this reader is not told is said by its kind, which is what the file is filed under.
+    { key: 'about', label: word('about'), value: paper.value.arrangement ? paper.value.arrangement.title ?? category.value : word('onDealings') },
     { key: 'period', label: word('period'), value: formatDateRange(paper.value.period_from, paper.value.period_to, locale.value) },
 ]);
 
@@ -132,7 +133,7 @@ const below = computed(() => [
         <template v-if="priced.length > 0">
           <DataTable :columns="columns" :rows="priced" row-key="key">
             <template #cell-name="{ row }">
-              <router-link v-if="row.what === 'document'" :to="`/legal/cross-border/documents/${row.id}`" class="name"><bdi>{{ row.name }}</bdi></router-link>
+              <router-link v-if="row.what === 'document'" :to="{ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } }" class="name"><bdi>{{ row.name }}</bdi></router-link>
               <bdi v-else>{{ row.name ?? t(`legal.crossBorder.flow.${row.flow}`) }}</bdi>
             </template>
             <template #cell-on="{ row }">{{ formatDate(row.on, locale) }}</template>

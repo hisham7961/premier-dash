@@ -61,6 +61,29 @@ const pricingMethods = [
   'other',
 ];
 
+/// Why a list out of an entity's books is not all there is, as the server says it, or null where it is.
+String? ofItsBooks(Strings strings, Json meta) {
+  if (meta['books_are_whole'] != false) return null;
+  final books = mapOf(meta['books']);
+
+  return inLanguage(strings, books['said'], books['said_ar']) ??
+      strings('legal.crossBorder.supply.booksPartial');
+}
+
+/// What stands for a count where an entity has no books to count in: the reason, as a figure that is
+/// not there. Null where it has some. Nothing found in books that do not exist is not nought.
+Metric? withoutBooks(Json meta) {
+  final books = mapOf(meta['books']);
+
+  return books['are_there'] == false
+      ? Metric.from({
+          'state': 'unavailable',
+          'detail': books['said'],
+          'detail_ar': books['said_ar'],
+        })
+      : null;
+}
+
 /// The parts of the books an entity's dealings are read from, in the order they are shown.
 const dealingParts = ['sales', 'received', 'paid', 'own_entities'];
 
@@ -313,6 +336,13 @@ String partyFactText(Strings strings, Json fact) => switch (fact) {
 String partyName(Strings strings, Object? party) => switch (mapOf(party)['name']) {
   final String name when name.isNotEmpty => named(name),
   _ => strings('legal.crossBorder.party.withheld'),
+};
+
+/// What an agreement is called. Whoever typed that often named the other side in it, so somebody who
+/// may not be told who that is reads the kind of agreement in its place.
+String agreementName(Strings strings, Json one) => switch (one['title']) {
+  final String name when name.isNotEmpty => name,
+  _ => strings('legal.crossBorder.agreement.kind.${one['kind']}'),
 };
 
 /// The terms this kind of agreement has, each with its name. What nobody filled in is left out.

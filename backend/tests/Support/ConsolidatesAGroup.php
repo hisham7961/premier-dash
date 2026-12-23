@@ -7,20 +7,32 @@ namespace Tests\Support;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Consolidation\GroupDesk;
+use App\Domain\Consolidation\Matching\MatchDesk;
+use App\Domain\Consolidation\Matching\MatchFinder;
 use App\Domain\Consolidation\Papers\ChartDesk;
 use App\Domain\Consolidation\Papers\PaperDesk;
+use App\Domain\Consolidation\Papers\ReversalDesk;
+use App\Domain\Consolidation\Reason;
 use App\Domain\Consolidation\RunDesk;
+use App\Domain\Support\Figures;
+use App\Http\Support\Consolidation\MatchView;
 use App\Jobs\RunConsolidation;
 use App\Models\Company;
 use App\Models\ConsolidationAdjustment;
 use App\Models\ConsolidationChart;
 use App\Models\ConsolidationGroup;
+use App\Models\ConsolidationMatch;
 use App\Models\ConsolidationMember;
 use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationRun;
 use App\Models\ConsolidationRunLine;
+use App\Models\ConsolidationRunPart;
 use App\Models\ConsolidationStructure;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityCompany;
+use App\Models\RelatedParty;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -216,6 +228,17 @@ trait ConsolidatesAGroup
         return $paper->fresh();
     }
 
+    /** The entry that takes another one back, approved like any other. */
+    protected function reversed(ConsolidationAdjustment $entry, string $on): ConsolidationAdjustment
+    {
+        $this->contextFor($this->preparer);
+        [$turned, $problems] = app(ReversalDesk::class)->draft($entry, $on, 'Entered twice.', 'A fixture paper.', $this->preparer);
+        self::assertSame([], $problems);
+
+        /** @var ConsolidationAdjustment */
+        return $this->putUpAndApproved($turned);
+    }
+
     /** A report as somebody who may read all of it finds it once it has been worked out. */
     protected function report(string $kind = ConsolidationRun::FORMAL, string $from = '2026-01-01', string $to = '2026-03-31', string $reach = ConsolidationRun::WHOLE_GROUP, array $ids = []): ConsolidationRun
     {
@@ -252,5 +275,114 @@ trait ConsolidatesAGroup
     protected function lacking(ConsolidationRun $run, Company $company): array
     {
         return array_column($run->companies->firstWhere('company_id', $company->id)->coverage['reasons'], 'code');
+    }
+
+    /** What was paid for each of the two others, taken out against the capital it had. */
+    protected function basisWithInvestments(array $policy = [], array $members = []): void
+    {
+        $this->approveTheBasis($policy, $members);
+        $this->takeOutTheInvestment($this->dollars, '240');
+        $this->takeOutTheInvestment($this->riyals, '80');
+    }
+
+    /** @return array{0: object, 1: object} the invoice of one and the bill of the other */
+    protected function oneInvoicesTheOther(): array
+    {
+        return [
+            $this->headBooks->invoice('INV/2026/0001', '2026-02-10', ['untaxed' => '62', 'partner' => $this->headBooks->partner('Beta Second Company')]),
+            $this->dollarBooks->bill('BILL/2026/0001', '2026-02-12', ['untaxed' => '200', 'partner' => $this->dollarBooks->partner('First Company'), 'ref' => 'INV/2026/0001']),
+        ];
+    }
+
+    protected function proposed(): ConsolidationMatch
+    {
+        $this->contextFor($this->preparer);
+        self::assertSame(1, app(MatchFinder::class)->find($this->group, '2026-01-01', '2026-03-31', $this->preparer)['proposed']);
+
+        return ConsolidationMatch::query()->sole();
+    }
+
+    /** By somebody who has the pair in front of them as it is now. */
+    protected function decided(ConsolidationMatch $match, string $state, ?string $note = null): void
+    {
+        $this->contextFor($this->preparer);
+        self::assertSame([], app(MatchDesk::class)->decide($match, $this->preparer, $state, $note, $this->shownOf($match))[1]);
+    }
+
+    /** The digest the page gives of a pair. */
+    protected function shownOf(ConsolidationMatch $match): ?string
+    {
+        return app(MatchView::class)->all(collect([$match]))[0]['digest'];
+    }
+
+    /** @return list<string> what each company brings to the line of one of Odoo's types, lowest company number first */
+    protected function partsOf(ConsolidationRun $run, string $type): array
+    {
+        return $this->lineOf($run, 'account:'.$this->groupAccount($type))->madeOf->where('side', ConsolidationRunPart::COMPANIES)->sortBy('company_id')->pluck('amount')->values()->all();
+    }
+
+    /** @return list<string> */
+    protected function plainParts(ConsolidationRun $run, string $key): array
+    {
+        return array_map($this->plain(...), $this->lineOf($run, $key)->madeOf->sortBy('company_id')->pluck('amount')->values()->all());
+    }
+
+    /** @param  array<string, string>  $expected */
+    protected function assertTotals(array $expected, ConsolidationRun $run): void
+    {
+        self::assertSame($expected, array_map(fn (string $what): string => $this->plain($this->stated($run, $what)), array_combine(array_keys($expected), array_keys($expected))));
+    }
+
+    /**
+     * @param  list<string>  $expected
+     * @param  list<string>  $amounts
+     */
+    protected function assertAmounts(array $expected, array $amounts): void
+    {
+        self::assertSame($expected, array_map($this->plain(...), array_values($amounts)));
+    }
+
+    protected function plain(?string $amount): string
+    {
+        return $amount === null ? 'none' : (string) BigDecimal::of($amount)->strippedOfTrailingZeros()->toBigDecimal();
+    }
+
+    /** @return list<string> what a report says of one company, as it reads in English */
+    protected function said(ConsolidationRun $run, Company $company): array
+    {
+        return array_map(Figures::plain(...), array_column(Reason::said($run->companies->firstWhere('company_id', $company->id)->coverage['reasons']), 'en'));
+    }
+
+    /** @return list<string> what a report says beside its figures, as it reads in English */
+    protected function noted(ConsolidationRun $run): array
+    {
+        return array_map(Figures::plain(...), array_column(Reason::said($run->coverage['notes']), 'en'));
+    }
+
+    /** The legal person behind a company, by a verified link. */
+    protected function entityOf(Company $company): LegalEntity
+    {
+        $linked = LegalEntityCompany::query()->withoutLegalEntityScope()->where('company_id', $company->id)->first();
+
+        if ($linked !== null) {
+            return LegalEntity::query()->withoutLegalEntityScope()->findOrFail($linked->legal_entity_id);
+        }
+
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Entity '.$company->id, 'country_code' => 'XA']);
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'company_id' => $company->id, 'odoo_connection_id' => $company->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->approver->id, 'verified_at' => now(),
+        ]);
+
+        return $entity;
+    }
+
+    /** The legal register of one company says that another company of the group is related to it, by a contact of its books or by none. */
+    protected function relatedOnTheRegister(Company $company, Company $other, ?int $contact = null): void
+    {
+        RelatedParty::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entityOf($company)->id, 'name' => 'Entity '.$other->id, 'partner_id' => $contact, 'counterparty_legal_entity_id' => $this->entityOf($other)->id,
+            'basis' => 'group_membership', 'provenance' => 'asserted', 'effective_from' => '2025-01-01', 'recorded_at' => now(),
+        ]);
     }
 }

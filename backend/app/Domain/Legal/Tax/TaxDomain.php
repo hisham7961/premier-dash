@@ -199,6 +199,12 @@ final class TaxDomain
         return self::KINDS[$kind] ?? null;
     }
 
+    /** @return list<string> the kinds of registration that are for a tax, the one it usually goes by first */
+    public static function kindsFor(string $tax): array
+    {
+        return array_keys(self::KINDS, $tax, true);
+    }
+
     public static function atLevel(?string $level): ?string
     {
         return self::LEVEL_OF[$level] ?? null;

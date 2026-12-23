@@ -6,6 +6,8 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Odoo\CapabilityLadder;
+use App\Domain\Odoo\KeyLife;
+use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\SyncFailure;
 use App\Models\OdooConnection;
@@ -57,10 +59,14 @@ class OdooTestConnection extends Command
         $this->line('API key:   '.($connection->api_key_last_four ? "…{$connection->api_key_last_four}" : 'none installed'));
         $this->newLine();
 
-        ['ladder' => $ladder, 'result' => $result, 'demo' => $demo] = $check->run($connection);
+        ['ladder' => $ladder, 'result' => $result, 'demo' => $demo, 'moved_from' => $movedFrom] = $check->run($connection);
 
         if ($demo) {
             $this->warn(__('odoo.test.answered_by_the_demo', [], 'en'));
+        }
+
+        if ($movedFrom !== null) {
+            $this->warn(__('odoo.test.moved', ['from' => OdooProtocol::NAMES[$movedFrom], 'to' => OdooProtocol::NAMES[$connection->protocol]], 'en'));
         }
 
         $this->table(['Asked', 'Answer', 'Said'], array_map(static fn (array $rung): array => [
@@ -90,8 +96,8 @@ class OdooTestConnection extends Command
             $this->line('Server version: '.$connection->server_series);
         }
 
-        if ($connection->api_key_expires_at !== null) {
-            $this->line("API key expires in {$connection->keyDaysRemaining()} day(s) — ".$connection->api_key_expires_at->toDateString());
+        if (($end = KeyLife::endsAt($connection)) !== null) {
+            $this->line('API key expires in '.KeyLife::daysLeft($connection).' day(s) — '.$end->toDateString());
         }
 
         if (AccountCheck::progress($connection) === AccountCheck::READING) {

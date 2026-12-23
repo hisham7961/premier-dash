@@ -1,7 +1,8 @@
 /// Supplies with a party in another country, and what is still to be said about each.
 ///
 /// It leads with how many have no direction yet. A foreign address on an invoice is not an export,
-/// and most of these have nothing else on record.
+/// and most of these have nothing else on record. A company that is not on Odoo has no documents to
+/// list: the lead says so, nothing stands at nought, and what it supplies is described by hand.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -87,6 +88,15 @@ class _Summary extends StatelessWidget {
     final counts = mapOf(meta['directions']);
     int count(String direction) => (counts[direction] as num?)?.toInt() ?? 0;
     final every = directions.fold(0, (sum, one) => sum + count(one));
+    final bookless = withoutBooks(meta);
+    final covered = formatsOf(context).range('${meta['from']}', '${meta['to']}');
+    // How many there are of how many, and what is known to be missing from that.
+    final scope = bookless == null
+        ? [
+            strings.plural('legal.crossBorder.supply.outOf', every, {'period': covered}),
+            ?ofItsBooks(strings, meta),
+          ]
+        : [?covered, strings('legal.crossBorder.supply.byHand')];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,30 +104,22 @@ class _Summary extends StatelessWidget {
       children: [
         LeadFigure(
           label: strings('legal.crossBorder.supply.lead'),
-          metric: counted(counts['undetermined']),
+          metric: bookless ?? counted(counts['undetermined']),
           kind: MetricKind.count,
-          scope: [
-            ProseText(
-              strings.plural('legal.crossBorder.supply.outOf', every, {
-                'period': formatsOf(context).range('${meta['from']}', '${meta['to']}'),
-              }),
-              style: small,
-            ),
-            if (meta['books_are_whole'] != true)
-              ProseText(strings('legal.crossBorder.supply.booksPartial'), style: small),
-          ],
+          scope: [for (final line in scope) ProseText(line, style: small)],
         ),
-        FigureStrip(
-          figures: [
-            for (final one in directions)
-              if (one != 'undetermined')
-                Figure(
-                  strings('legal.crossBorder.direction.$one'),
-                  counted(counts[one]),
-                  kind: MetricKind.count,
-                ),
-          ],
-        ),
+        if (bookless == null)
+          FigureStrip(
+            figures: [
+              for (final one in directions)
+                if (one != 'undetermined')
+                  Figure(
+                    strings('legal.crossBorder.direction.$one'),
+                    counted(counts[one]),
+                    kind: MetricKind.count,
+                  ),
+            ],
+          ),
         WaysOn([
           for (final (key, page) in <(String, Widget Function())>[
             ('kinds', () => SupplyKindsScreen(auth: auth, filters: filters)),
@@ -217,6 +219,7 @@ class _Documents extends StatelessWidget {
       said: (name, value, _) =>
           name == 'direction' ? strings('legal.crossBorder.direction.$value') : null,
       none: (_) => said('none'),
+      whyNone: (meta) => withoutBooks(meta) == null ? null : ofItsBooks(strings, meta),
       notes: (meta) => [
         if ((meta['same_country'] as num? ?? 0) > 0)
           strings.plural(

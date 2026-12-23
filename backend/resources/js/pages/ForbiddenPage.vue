@@ -45,6 +45,7 @@ const why = computed(() => {
 <template>
     <div class="forbidden">
         <StateBlock
+            page
             state="forbidden"
             :title="t(auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
             :body="why"

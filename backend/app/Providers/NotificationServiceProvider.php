@@ -48,6 +48,7 @@ use App\Domain\Notifications\Push\NullPushTransport;
 use App\Domain\Notifications\Push\PushTransport;
 use App\Domain\Notifications\RuleResolver;
 use App\Models\ProductComplianceProfile;
+use App\Models\ProductSiteCertificate;
 use App\Providers\Legal\ClosingDeadlineDetector;
 use App\Providers\Legal\GuardrailDetector;
 use App\Providers\Legal\WorkWatch;
@@ -62,6 +63,7 @@ class NotificationServiceProvider extends ServiceProvider
         NotificationTypes::LEGAL_RENEWAL_DUE,
         NotificationTypes::LEGAL_REGULATION_CHANGED,
         NotificationTypes::LEGAL_APPROVAL_PENDING,
+        NotificationTypes::DECISION_WAITING,
         NotificationTypes::LEGAL_MONITORING,
         NotificationTypes::LEGAL_SOURCE_UNREACHABLE,
         NotificationTypes::LEGAL_OFFICER,
@@ -109,7 +111,9 @@ class NotificationServiceProvider extends ServiceProvider
                     ),
                     self::LEGAL_TYPES,
                 ),
-                new ProductPaperExpiryDetector(static fn (int $file): string => RecordPage::PAGES[ProductComplianceProfile::class].$file),
+                new ProductPaperExpiryDetector(static fn (?int $file): string => $file === null
+                    ? RecordPage::LISTED_ON[ProductSiteCertificate::class]
+                    : RecordPage::PAGES[ProductComplianceProfile::class].$file),
                 new BooksAuditDetector($app->make(BooksAudit::class)),
                 new ComplianceDateDetector(static fn ($now): array => array_map(
                     static fn (DueNotice $notice): array => [

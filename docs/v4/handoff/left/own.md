@@ -1,0 +1,8 @@
+1. Join `wt/own` at `dcf00477`. The shared branch at `ab046e00` lacks two small commits of mine: `06fe83b4` (a report of the business says that there is no company it could be about) and `dcf00477` (three hints in Arabic, `lang/ar/legal_rules.php`). They joined without a conflict.
+2. Record `rows/own.json` again: R1.9, R5.7, R5.22, R31.11 and R32.3 have new sentences and tests, and `rows/own.gaps.json` has a sentence more for each gap. R5.1 is as it was.
+3. An upgrade needs `2027_03_20_090000`, `091000`, `092000` and `093000`. Going back deletes typed entries and the words that nothing was booked (`docs/UPGRADE.md`).
+4. I did not run `premier:openapi` or `premier:locale-manifest`. The two commits above add no address, no field and no word of a client. `docs/LEGAL_CAPABILITIES.md` and `docs/v4/COUNTRY_RULE_COVERAGE.md` are in step on my joined tree.
+5. Run the 15 test files named in `reports/own.md`. `tests/Support/ClosesBooks.php` changed for every test of a closing. What the five newest tests ask was asked of the server by hand and agreed. No phone test covers the new screens.
+6. `DutyTransactions.php` offers only payments and invoices from Odoo as evidence of a duty. An own entry could be offered as well, and the same holds for the evidence of an agreement. A paper can be given for both today.
+7. The reports over Odoo's own tax lines and ledger, the simulator's figures before and after, and a budget for legal costs read Odoo alone and say so.
+8. Nobody has looked at a picture of entries, statements, checks, returns, the tax ledger, a closing or related parties over own books, on either client.

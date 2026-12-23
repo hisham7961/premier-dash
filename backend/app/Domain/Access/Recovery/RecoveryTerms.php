@@ -31,7 +31,7 @@ final readonly class RecoveryTerms
     /** Setting up the new second factor, once the link was used. */
     public const SESSION_MINUTES = 20;
 
-    /** Wrong passwords on one link, or wrong codes in one session. */
+    /** Wrong passwords or told numbers on one link, or wrong codes in one session. */
     public const WRONG_AT_MOST = 5;
 
     public const LINKS_AT_MOST = 5;
@@ -39,8 +39,8 @@ final readonly class RecoveryTerms
     /** From the moment its link works until a recovery nobody finished is over. */
     public const STANDS_HOURS = 24;
 
-    /** How long the second person has to answer. */
-    public const SECOND_PERSON_HOURS = 72;
+    /** How long the second person has to answer. The account is shut meanwhile, so it is not long. */
+    public const SECOND_PERSON_HOURS = 24;
 
     public const OPENED_PER_PERSON = 3;
 
@@ -52,6 +52,9 @@ final readonly class RecoveryTerms
 
     /** After a recovery the person stopped, the next one needs somebody else to agree for this long. */
     public const CONTESTED_DAYS = 30;
+
+    /** The same, after somebody else gave the person a password or another name to sign in with. */
+    public const CHANGED_DAYS = 14;
 
     private function __construct(
         public int $wait,

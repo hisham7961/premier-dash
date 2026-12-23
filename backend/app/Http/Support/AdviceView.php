@@ -26,7 +26,7 @@ use App\Models\User;
 final class AdviceView
 {
     /** What a list of reviews reads. */
-    public const REVIEW_WITH = ['reviewer:id,name,deleted_at', 'askedBy:id,name,deleted_at', 'approval:id,status', 'engagement'];
+    public const REVIEW_WITH = ['reviewer:id,name,deleted_at', 'askedBy:id,name,deleted_at', 'approval:id,status', 'engagement', 'vouching.doneBy:id,name,deleted_at'];
 
     public const REQUEST_WITH = ['askedBy:id,name,deleted_at', 'askedOf:id,name,deleted_at', 'answeredBy:id,name,deleted_at', 'answerDocument.'.LegalDocument::FILED_UNDER];
 
@@ -65,6 +65,9 @@ final class AdviceView
             'remarks' => $review->remarks,
             'answered_at' => $review->answered_at?->toIso8601String(),
             'signed_as' => $review->signed_as,
+            // On whose word the account the signature came from is the adviser's own.
+            'vouched' => $review->vouching === null ? null : ['by' => $review->vouching->doneBy?->name, 'at' => $review->vouching->done_at->toIso8601String()],
+            'signed_before_vouching' => $review->signed_as !== null && $review->vouching_id === null ? Words::text('legal_advisers.note.signed_before_vouching') : null,
             'versions' => [
                 'asked' => $asked,
                 'answered' => $answered,

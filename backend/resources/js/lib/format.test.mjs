@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { sumDecimalStrings, formatNumber, quantityDecimals, progressWidth, formatDateRange, formatList, formatBucket } = await import('./format.js');
+const { sumDecimalStrings, formatNumber, quantityDecimals, progressWidth, formatChoice, formatDateRange, formatList, formatBucket } = await import('./format.js');
 
 test('money is added in minor units, not in binary floats', () => {
     assert.equal(sumDecimalStrings(['0.1', '0.2'], 3), '0.300');
@@ -70,6 +70,12 @@ test('a list of companies is joined the way the reader writes lists', () => {
     assert.equal(formatList([], 'en'), '');
     assert.equal(formatList(null, 'en'), '');
     assert.equal(formatList(['Alpha', null, '', 'Beta'], 'en'), 'Alpha, Beta');
+});
+
+test('one of several, where nobody knows which, is joined with or', () => {
+    assert.equal(formatChoice(['Alpha', 'Beta'], 'en'), 'Alpha or Beta');
+    assert.equal(formatChoice(['ألفا', 'بيتا'], 'ar'), 'ألفا أو بيتا');
+    assert.equal(formatChoice(['Alpha'], 'en'), 'Alpha');
 });
 
 test('a range of dates is one phrase, earlier date first, in either language', () => {

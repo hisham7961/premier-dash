@@ -13,7 +13,7 @@ export const PAGES = {
     filings: ['legal.filings', 'legal.filing', 'legal.filing.forms', 'legal.filing.form', 'legal.filing.layout', 'legal.filing.taxonomies', 'legal.filing.taxonomy'],
     tax: [
         'legal.taxPosition', 'legal.taxReconciliation', 'legal.taxWorkings', 'legal.taxWorking', 'legal.taxAlternatives',
-        'legal.otherTaxes', 'legal.withholding', 'legal.taxRegistrations', 'legal.taxStanding', 'legal.thresholds',
+        'legal.otherTaxes', 'legal.withholding', 'legal.taxRegistrations', 'legal.taxStanding', 'legal.taxMatters', 'legal.thresholds',
         'legal.taxLedger', 'legal.taxLedger.register', 'legal.filing.adjustments',
     ],
     documents: ['legal.documents', 'legal.document', 'legal.correspondence', 'legal.letter'],

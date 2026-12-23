@@ -69,11 +69,11 @@ class AgreementActs {
     );
   }
 
-  List<FormAsk> _terms(Object? kind, Json answers, _Known known) {
+  List<FormAsk> _terms(Object? kind, Json answers, _Known known, {bool isNamed = true}) {
     final priced = kind == 'management_fee' || kind == 'royalty';
 
     return [
-      FormAsk.words('title', _said('title'), required: true),
+      if (isNamed) FormAsk.words('title', _said('title'), required: true),
       pickAsk('related_party_id', _said('party'), choices: known.parties),
       FormAsk.choice(
         'our_side',
@@ -170,7 +170,7 @@ class AgreementActs {
       load: _known,
       builder: (context, known) => AskSheet(
         title: _said('change'),
-        body: named(one['title']),
+        body: named(agreementName(strings, one)),
         action: strings('app.save'),
         held: {
           for (final name in const [
@@ -197,7 +197,9 @@ class AgreementActs {
           'related_party_id': held(known.parties, mapOf(one['party'])['id']),
           'shareholding_fact_id': held(known.holdings, mapOf(terms['shareholding'])['fact_id']),
         },
-        asks: (answers) => _terms(one['kind'], answers, known),
+        // What this reader is not told stays as it is on record.
+        asks: (answers) =>
+            _terms(one['kind'], answers, known, isNamed: one['title_withheld'] != true),
         send: (body) => _read(api.changeAgreement(idOf(one['id']), body)),
       ),
     );

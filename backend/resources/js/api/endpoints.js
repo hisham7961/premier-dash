@@ -685,8 +685,8 @@ export const risks = {
 
 /*
  * Behind /legal/audit, and two engines that stay two. The first half is about the records of one
- * company the entity answers for; `comparisons` are the entity's past tax periods, each against the
- * rule in force on its own dates.
+ * company the entity answers for; `comparisons` are the entity's past periods, each against the rules
+ * in force on its own dates.
  */
 const booksAudit = (entity) => `/legal/entities/${entity}/books-audit`;
 const periodAudit = (entity) => `/legal/entities/${entity}/audit-runs`;
@@ -707,9 +707,10 @@ export const audit = {
     makeFile: (entity, payload) => api.post(`${booksAudit(entity)}/export`, payload),
 
     comparisons: (entity, signal) => api.get(periodAudit(entity), { signal }),
-    comparison: (entity, run, signal) => api.get(`${periodAudit(entity)}/${run}`, { signal }),
+    /** `period` opens one year of duties. */
+    comparison: (entity, run, params, signal) => api.get(`${periodAudit(entity)}/${run}`, { params, signal }),
     startComparison: (entity, payload) => api.post(periodAudit(entity), payload),
-    /** The next few periods. A comparison goes forward only while somebody is looking at it. */
+    /** The next few periods of one that goes forward with its page, or another start for one whose work was lost. */
     continueComparison: (entity, run) => api.post(`${periodAudit(entity)}/${run}/passes`, {}),
     askAboutPeriod: (entity, finding, payload) => api.post(`/legal/entities/${entity}/audit-findings/${finding}/remediation-requests`, payload),
 };
@@ -970,6 +971,7 @@ export const duties = {
     /** Which duties the rules put on every company in view, and on one of them with the reasons. */
     whatApplies: (params, signal) => api.get('/legal/discovery', { params, signal }),
     whatAppliesTo: (entity, params, signal) => api.get(`/legal/discovery/${entity}`, { params, signal }),
+    byActivity: (params, signal) => api.get('/legal/obligations/matrix', { params, signal }),
     /** What a person may add to a company by hand: the duties its rules describe, and the subjects of one of its own. */
     toAdd: (entity) => api.get(`/legal/entities/${entity}/obligations/choices`),
     add: (entity, body) => api.post(`/legal/entities/${entity}/obligations`, body),
@@ -1081,6 +1083,9 @@ export const legalAdvisers = {
     invite: (body) => api.post('/legal/advisors', body),
     inviteAgain: (adviser) => api.post(`/legal/advisors/${adviser}/invitation`, {}),
     withdrawInvitation: (adviser) => api.post(`/legal/advisors/${adviser}/invitation/withdrawal`, {}),
+    /** A second colleague's word that the account is the adviser's own. */
+    vouch: (adviser, body) => api.post(`/legal/advisors/${adviser}/vouching`, body),
+    takeVouchingBack: (adviser, body) => api.post(`/legal/advisors/${adviser}/vouching/withdrawal`, body),
     recordStanding: (adviser, body) => api.post(`/legal/advisors/${adviser}/credentials`, body),
     withdrawStanding: (adviser, standing, body) => api.post(`/legal/advisors/${adviser}/credentials/${standing}/withdrawal`, body),
 
@@ -1839,8 +1844,13 @@ export const consolidation = {
     match: (group, match, signal) => api.get(ofGroup(group, `/matches/${match}`), { signal }),
     /** Two documents put together by hand: `{ sold_id, bought_id }`. */
     pair: (group, body) => api.post(ofGroup(group, '/matches'), body),
+    /** Verifying sends back the digest of the two as they were shown, `seen_digest`, or `seen_digests` by number. */
     decideMatch: (group, match, body) => api.post(ofGroup(group, `/matches/${match}/decision`), body),
     decideMatches: (group, body) => api.post(ofGroup(group, '/matches/decisions'), body),
+    /** Contacts in the books that may be a company of the group, and what was said of each. */
+    contacts: (group, signal) => api.get(ofGroup(group, '/matches/contacts'), { signal }),
+    /** `{ contact_id, company_id, note }`, with null for a contact that is no company of the group. */
+    settleContact: (group, body) => api.post(ofGroup(group, '/matches/contacts'), body),
 
     reports: (group, params, signal) => api.get(ofGroup(group, '/reports'), { params, signal }),
     ask: (group, body) => api.post(ofGroup(group, '/reports'), body),

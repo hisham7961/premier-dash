@@ -80,7 +80,7 @@ class WhatIsTraded extends StatelessWidget {
         ExplainNotes([
           inLanguage(strings, meta['note'], meta['note_ar']),
           for (final row in lines)
-            if (row['is_open'] == true && row['is_part'] != true)
+            if (row['is_open'] == true && row['is_part'] != true && row['source'] != null)
               strings('legal.crossBorder.traded.about', {
                 'name': labelOf(strings, row['called'], ''),
                 'what': labelOf(strings, row['source'], ''),

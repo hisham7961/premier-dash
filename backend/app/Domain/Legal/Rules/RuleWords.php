@@ -11,6 +11,7 @@ use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Simulation\SuppositionName;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
+use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Worded;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -207,6 +208,8 @@ final class RuleWords
      */
     public static function input(string $name, array $spec): array
     {
+        // What a return asks beside its conditions stands in no list of inputs.
+        $spec = FirstPeriod::declared($name) ?? $spec;
         $written = trim((string) ($spec['label'] ?? ''));
 
         if ($written !== '') {
@@ -405,12 +408,14 @@ final class RuleWords
      * What a rule gives, part by part.
      *
      * @param  array<string, mixed>  $outcome
+     * @param  string|null  $key  the rule's own key, where the reader is to be told what of it cannot be read
      * @return list<array{field: string, label: array{en: string, ar: string}, value: array{en: string, ar: string}, rule_key?: string, note?: array{en: string, ar: string}}>
      */
-    public static function outcome(string $kind, array $outcome): array
+    public static function outcome(string $kind, array $outcome, ?string $key = null): array
     {
         $fields = RuleOutcome::fieldsFor($kind);
         $unread = ShareOf::unread($kind, $outcome) !== null;
+        $followsNone = $key !== null && ($outcome['first_period_after_registration'] ?? null) === true && TaxType::of($outcome, $key) === TaxType::UNKNOWN;
         $figures = array_intersect(self::COUNTED_IN_THE_UNIT, array_keys(array_filter($outcome, static fn (mixed $value): bool => $value !== null)));
         $said = [];
 
@@ -427,10 +432,27 @@ final class RuleWords
                 'value' => self::part($field, (string) $declared['type'], $value, $outcome),
                 ...($declared['type'] === 'rule_key' ? ['rule_key' => (string) $value] : []),
                 ...($declared['type'] === 'rate_share' && $unread ? ['note' => self::say('share.unread')] : []),
+                ...($field === 'first_period_after_registration' && $followsNone ? ['note' => self::say('first_period_follows_none')] : []),
             ];
         }
 
         return $said;
+    }
+
+    /**
+     * What a product must have, by the word its file knows it under. Anything else is said as it was written.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function namedNeed(string $what): array
+    {
+        foreach (preg_match('/^(?!other$)[a-z_]+$/', $what) === 1 ? ['element', 'paper'] : [] as $group) {
+            if (trans()->has("legal_products.{$group}.{$what}", 'en')) {
+                return ['en' => (string) __("legal_products.{$group}.{$what}", [], 'en'), 'ar' => (string) __("legal_products.{$group}.{$what}", [], 'ar')];
+            }
+        }
+
+        return self::same($what);
     }
 
     /** @return array{en: string, ar: string} */
@@ -455,6 +477,10 @@ final class RuleWords
 
         if (in_array($field, ['most_held_from_abroad', 'left_out_percent'], true)) {
             return self::figure($value, 'percent');
+        }
+
+        if ($field === 'names' && is_string($value)) {
+            return self::namedNeed($value);
         }
 
         // The same words in the other language, where the rule carries both.

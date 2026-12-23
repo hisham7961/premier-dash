@@ -53,8 +53,10 @@ class OdooConnection extends Model
             'server_major' => 'integer',
             // P2: which wire this account speaks, and when the protocols it answers were probed.
             'protocol_detected_at' => 'datetime',
+            'protocol_answers' => 'array',
             'api_key_created_at' => 'datetime',
             'api_key_expires_at' => 'datetime',
+            'api_key_without_end' => 'boolean',
             'api_key_reminder_sent_at' => 'datetime',
             'circuit_opened_at' => 'datetime',
             'last_health_check_at' => 'datetime',
@@ -119,19 +121,27 @@ class OdooConnection extends Model
      * Store a new key. Also records the last four characters so the owner can recognise
      * which key is installed without the key ever being readable again.
      */
-    public function setApiKey(#[\SensitiveParameter] string $plain, ?CarbonImmutable $expiresAt = null): void
+    public function setApiKey(#[\SensitiveParameter] string $plain, ?CarbonImmutable $expiresAt = null, bool $withoutEnd = false): void
     {
         $plain = trim($plain);
 
         $this->api_key_encrypted = Crypt::encryptString($plain);
         $this->api_key_last_four = Str::substr($plain, -4);
         $this->api_key_created_at = CarbonImmutable::now();
-        // Odoo 19 keys expire after at most three months under the documented policy.
-        $this->api_key_expires_at = $expiresAt
-            ?? CarbonImmutable::now()->addDays((int) config('odoo.key_max_lifetime_days', 90));
-        $this->api_key_reminder_sent_at = null;
+        $this->keyEnds($expiresAt, $withoutEnd);
         // A replaced key invalidates the previous verification.
         $this->verified_at = null;
+    }
+
+    /**
+     * When the key ends, as whoever has it says: on a day, or never. Neither is nothing recorded, and no day
+     * is put there that nobody has seen. What it means is `KeyLife`'s to say, by the release of this Odoo.
+     */
+    public function keyEnds(?CarbonImmutable $on, bool $never = false): void
+    {
+        $this->api_key_expires_at = $on;
+        $this->api_key_without_end = $on === null && $never;
+        $this->api_key_reminder_sent_at = null;
     }
 
     public function plainApiKey(): ?string
@@ -178,22 +188,5 @@ class OdooConnection extends Model
     public function isVerified(): bool
     {
         return $this->verified_at !== null;
-    }
-
-    public function keyDaysRemaining(): ?int
-    {
-        if ($this->api_key_expires_at === null) {
-            return null;
-        }
-
-        return (int) CarbonImmutable::now()->startOfDay()
-            ->diffInDays($this->api_key_expires_at->startOfDay(), false);
-    }
-
-    public function keyIsExpired(): bool
-    {
-        $remaining = $this->keyDaysRemaining();
-
-        return $remaining !== null && $remaining < 0;
     }
 }

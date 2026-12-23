@@ -30,12 +30,10 @@ use App\Models\InvoiceItem;
  * positive figure. That is why it went unnoticed, and why this check is phrased around what is
  * *counted* rather than around what is wrong.
  *
- * **A row this mirror cannot classify at all.** `display_type` became a required technical field
- * in Odoo 16.0; before that it was a presentation marker left false on every ordinary line, and the
- * discrimination lived on `exclude_from_invoice_tab`, which this mirror does not read. Odoo returns
- * `false` for it, which is stored as null. Every row written before the column existed is null too.
- * On either a row is unclassifiable, and the honest answer is an unknown rather than a clean bill:
- * a question that cannot be asked has not been answered.
+ * **A row this mirror cannot classify at all.** Every row written before the column existed is null,
+ * and so is one from Odoo 15.0 or earlier that was read before this mirror asked those releases in
+ * their own words. On either a row is unclassifiable, and the honest answer is an unknown rather than
+ * a clean bill: a question that was not asked has not been answered.
  *
  * Both are cleared by one reconciliation of the invoice lines, which is why they share a remediation.
  * Neither is cleared by an incremental synchronisation, nor by a historical import, which never marks
@@ -266,11 +264,10 @@ final class NonCommercialInvoiceLines extends MirrorCheck
             ]
             : [
                 'en' => 'No line in this company carries one, so either every row predates the '
-                    .'mirror holding the field or this Odoo is older than 16.0, which did not '
-                    .'answer it. The two cannot be told apart from here.',
+                    .'mirror holding the field or this Odoo does not say it. The two cannot be '
+                    .'told apart from here.',
                 'ar' => 'ولا سطر في هذه الشركة يحمل نوعاً، فإما أن كل الصفوف أقدم من حفظ النسخة '
-                    .'المرآة للحقل وإما أن أودو هذا أقدم من 16.0 ولم يكن يجيب عنه. ولا يمكن '
-                    .'التمييز بين الاثنين من هنا.',
+                    .'المرآة للحقل وإما أن أودو هذا لا يذكره. ولا يمكن التمييز بين الاثنين من هنا.',
             ];
 
         return $this->unknown(

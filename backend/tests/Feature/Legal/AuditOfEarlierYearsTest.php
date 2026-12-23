@@ -20,6 +20,7 @@ use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
+use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\KeepsBooks;
 use Tests\Support\LooksForAFigure;
+use Tests\Support\RecordsALegalEntity;
 use Tests\Support\RunsATaxLedger;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
@@ -53,6 +55,7 @@ final class AuditOfEarlierYearsTest extends TestCase
     use BuildsAnApprovedRule;
     use KeepsBooks;
     use LooksForAFigure;
+    use RecordsALegalEntity;
     use RefreshDatabase;
     use RunsATaxLedger;
     use SignsInAfresh;
@@ -140,6 +143,43 @@ final class AuditOfEarlierYearsTest extends TestCase
         self::assertStringNotContainsString('2025-01-10', (string) json_encode($seen));
     }
 
+    /** Beside a limit, and beside a registration that ended, stands the day the company registered. */
+    #[Test]
+    public function whoever_may_not_see_tax_registrations_is_not_told_whether_the_company_registered(): void
+    {
+        $this->formedOn('2024-01-01');
+        $this->lawOnDuties();
+        $this->recordOfDuties();
+        $this->pack('FIX.customs', 'customs_and_trade');
+        $this->rule(RuleOutcome::RENEWAL_CYCLE, ['renews' => 'registration', 'every_months' => 12, 'notice_days' => 60], 'registration.renewal', 'FIX.customs', 'customs_and_trade', isLast: true);
+        // The number of an importer ran out at the end of June, and the next was given eight days later.
+        $this->registered('customs', '2024-07-01', '2024-07-01', '2025-06-30');
+        $this->registered('customs', '2025-07-01', '2025-07-08');
+
+        $whole = $this->audited(AuditSubject::DUTIES, '2025');
+        $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->company->id]);
+        $seen = $this->opened((int) $whole['id'], '2025', $reader);
+        $about = static fn (array $run, string $day): array => array_values(array_filter($run['findings'], static fn (array $one): bool => str_contains((string) json_encode($one['evidence']), $day)));
+
+        self::assertSame([[], [], [['tax_registrations', Permissions::TAX_VIEW_REGISTRATIONS]]], [
+            $whole['withheld'], array_intersect(array_column($seen['opened']['rules'], 'kind'), [RuleOutcome::REGISTRATION_THRESHOLD]),
+            array_map(static fn (array $one): array => [$one['what'], $one['needs']], $seen['withheld']),
+        ]);
+        // The renewal of the licence is nobody's tax and stays.
+        self::assertSame([2, 1], array_map(static fn (array $run): int => count(array_keys(array_column($run['opened']['rules'], 'kind'), RuleOutcome::RENEWAL_CYCLE, true)), [$whole, $seen]));
+
+        foreach (['2025-03-01', '2025-07-08'] as $registeredOn) {
+            self::assertCount(1, $about($whole, $registeredOn));
+            self::assertStringNotContainsString($registeredOn, (string) json_encode($seen));
+            // Nor is there anything to ask about for whoever guesses at its number.
+            $this->callAs($reader, 'POST', $this->requestsAbout($about($whole, $registeredOn)[0]), ['note' => 'Look for the certificate'])->assertNotFound();
+        }
+
+        self::assertCount(count($whole['findings']) - 2, $seen['findings']);
+        self::assertSame($whole['periods'][1]['findings_count'] - 2, $seen['periods'][1]['findings_count']);
+        $this->callAs($reader, 'POST', $this->requestsAbout($seen['findings'][0]), ['note' => 'Look for the receipt'])->assertCreated();
+    }
+
     #[Test]
     public function tax_on_purchases_is_held_against_the_rate_of_its_own_day(): void
     {
@@ -193,6 +233,24 @@ final class AuditOfEarlierYearsTest extends TestCase
         [$found] = $this->found($run, FindingType::NOTHING_ON_RECORD_OF_A_TAX);
         self::assertSame('2016.000', self::figure($found, 'tax_estimated'));
         self::assertArrayNotHasKey('tax_recorded', $found['figures']);
+    }
+
+    #[Test]
+    public function what_was_recorded_before_a_company_came_to_odoo_is_not_said_to_be_missing(): void
+    {
+        LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->entity->id)->delete();
+
+        foreach ([$this->owner, $this->second] as $person) {
+            $this->let($person, $this->entity);
+        }
+
+        $this->aYearOfProfit();
+        $this->assessed(TaxType::WITHHOLDING, '90.000', isOnOdoo: false);
+        $this->assessed(TaxType::CORPORATE_INCOME, '2016.000', isOnOdoo: false);
+        $this->link($this->entity, $this->company);
+
+        self::assertSame([ComparedLine::ON_RECORD, 'returns'], self::line($this->audited(AuditSubject::WITHHOLDING_TAX, by: 'year')));
+        self::assertSame([ComparedLine::ON_RECORD, 'returns'], self::line($this->audited(AuditSubject::PROFIT_TAX)));
     }
 
     #[Test]
@@ -295,12 +353,17 @@ final class AuditOfEarlierYearsTest extends TestCase
         $this->sold('2025-01-10', '30000.000');
         $next = $this->fact(LegalFactKey::LICENCE, ['label' => 'Trade licence', 'issued_on' => '2025-02-15', 'expires_on' => '2026-02-14'], '2025-02-15');
         $this->fact(LegalFactKey::LICENCE, ['label' => 'Trade licence', 'issued_on' => '2024-02-01', 'expires_on' => '2025-01-31'], '2024-02-01', '2025-02-14', $next);
-        LegalEntityRegistration::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $this->jurisdiction->id, 'kind' => 'vat', 'tax_domain' => TaxType::VAT, 'number' => 'EXAMPLE-1',
-            'status' => 'active', 'provenance' => 'asserted', 'effective_from' => '2025-03-01', 'registered_on' => '2025-03-01',
-        ]);
+        $this->registered('vat', '2025-03-01', '2025-03-01');
         $this->handedIn('2025-Q1', '2025-01-01', '2025-03-31', '2025-05-15');
         $this->handedIn('2025-Q2', '2025-04-01', '2025-06-30', '2025-07-20');
+    }
+
+    private function registered(string $tax, string $from, string $on, ?string $to = null): void
+    {
+        LegalEntityRegistration::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $this->jurisdiction->id, 'kind' => $tax, 'tax_domain' => $tax, 'number' => 'EXAMPLE-1',
+            'status' => 'active', 'provenance' => 'asserted', 'effective_from' => $from, 'effective_to' => $to, 'registered_on' => $on,
+        ]);
     }
 
     /** A return with a receipt that a second person accepted. */
@@ -355,13 +418,14 @@ final class AuditOfEarlierYearsTest extends TestCase
     }
 
     /** Set by a letter of the authority, which one person wrote down and a second agreed to. */
-    private function assessed(string $tax, string $amount): void
+    private function assessed(string $tax, string $amount, bool $isOnOdoo = true): void
     {
         $letter = LegalDocument::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $this->entity->id, 'classification' => 'tax_certificate', 'title' => 'Fixture letter', 'title_ar' => 'خطاب تجريبي', 'state' => LegalDocument::ACTIVE,
         ]);
         $asked = $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-liability-events', [
-            'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => $tax, 'period_from' => '2025-01-01', 'period_to' => '2025-12-31',
+            ...($isOnOdoo ? ['company_id' => $this->company->id] : []),
+            'jurisdiction_id' => $this->jurisdiction->id, 'tax' => $tax, 'period_from' => '2025-01-01', 'period_to' => '2025-12-31',
             'kind' => 'assessed', 'amount' => $amount, 'currency' => 'KWD', 'happened_on' => '2026-05-08', 'reason' => 'Written in the letter of the invented authority.', 'document_id' => $letter->id,
         ])->assertCreated();
         $waiting = Approval::query()->withoutGlobalScopes()->findOrFail($asked->json('data.approval.id'));
@@ -373,6 +437,12 @@ final class AuditOfEarlierYearsTest extends TestCase
     private function address(): string
     {
         return '/api/v1/legal/entities/'.$this->entity->id.'/audit-runs';
+    }
+
+    /** @param  array<string, mixed>  $finding */
+    private function requestsAbout(array $finding): string
+    {
+        return '/api/v1/legal/entities/'.$this->entity->id.'/audit-findings/'.$finding['id'].'/remediation-requests';
     }
 
     /**

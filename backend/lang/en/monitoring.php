@@ -36,6 +36,7 @@ return [
         'the_rule_names_everybody' => 'The rule sets no condition. It applies to every entity in this place.',
         'its_conditions_are_met' => 'What is recorded about this entity meets the conditions of the rule.',
         'its_conditions_are_not_met' => 'What is recorded about this entity does not meet the conditions of the rule.',
+        'it_is_asked_for_only_from_the_first_period_after_registration' => 'This return is asked for from the first period after registration for its tax. By the registrations on record, this period is not one of those.',
         'something_it_reads_is_missing' => 'Something the rule needs to know is missing, so nobody can say yet.',
         'an_exemption_lets_it_go' => 'An approved exemption releases this entity from the duty.',
         'recorded_by_hand' => 'It was put on the register, and no rule was asked.',
@@ -269,7 +270,7 @@ return [
         'no_rule_in_force_names_the_forms_of_company' => 'No approved rule describes the forms of company where it was formed, so its form cannot be matched to one.',
         'no_rule_in_force_names_this_form' => 'No approved rule describes the form on its record.',
         'its_registration_is_suspended' => 'Its registration is suspended, and nobody has said what is still asked of it.',
-        'the_register_and_the_tax_settings_disagree' => 'Its record says that the registration ended or has not begun, and its tax settings say that it is registered.',
+        'its_tax_registrations_do_not_settle_it' => 'What is on record of its tax registrations does not settle this. Whoever may see them finds them on the page of the entity.',
         'it_is_recorded_only_for_a_wider_place' => 'It is recorded for a wider place than the one asked about, so nobody can say it of this one.',
         'this_entity_records_no_country' => 'No country is recorded for this entity, so nothing can be told to be abroad.',
         'nobody_has_recorded_who_owns_it' => 'Nobody has recorded who owns this entity.',
@@ -324,7 +325,7 @@ return [
         'the_day_it_was_passed_turns_on_an_exchange_rate' => 'An exchange rate is missing for some of the days before, so the day the limit was passed cannot be told.',
         'the_day_it_was_passed_turns_on_sales_without_a_tax' => 'No sale of the time before carries a tax, so how much of it counted towards the limit is not known.',
         'the_law_of_the_days_before_is_not_settled' => 'Two approved versions of this limit cover the days before, so the day it was passed cannot be told.',
-        'a_registration_ended_after_the_limit_was_passed' => 'The entity was registered for this tax after it passed the limit, and that registration has ended. From which day the time to register runs again is not recorded.',
+        'its_registrations_leave_the_first_day_open' => 'What is on record of its registrations for this tax leaves open from which day the time to register runs. Whoever may see them finds them on the page of the entity.',
     ],
 
     // Whose move it is.
@@ -355,6 +356,8 @@ return [
         'file_the_products_in_odoo' => 'Give these lines a product in Odoo, and each product its category.',
         'complete_the_suppliers_in_odoo' => 'Complete the address of these suppliers in Odoo.',
         'ask_who_owes_the_tax' => 'Check the taxes on these documents in Odoo, or ask a tax adviser whether the buyer owes any.',
+        'complete_the_case' => 'Open the case this duty follows from, and complete it.',
+        'look_at_its_tax_registrations' => 'Open its tax registrations and see what is missing or does not agree there. Where one is suspended, ask the authority that suspended it what is still asked of it.',
     ],
 
     // How far a source can still be relied on.

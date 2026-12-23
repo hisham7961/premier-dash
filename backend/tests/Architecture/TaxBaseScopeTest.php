@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Intelligence\TaxBase;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * A taxable base is the base of one side of the ledger, never of both at once.
+ * A taxable base is the base of one side of the ledger, never of both at once, and of a tax once.
  *
  * Output tax is charged on customer documents and input tax on supplier documents, and every
  * return keeps the two in separate boxes, because adding them answers nothing: 1,400 of sales
@@ -34,6 +36,11 @@ final class TaxBaseScopeTest extends TestCase
 {
     /** The metrics whose value only means something within one direction of the ledger. */
     private const DIRECTIONAL = ['taxable_base'];
+
+    /** Whoever adds up a base as it is posted, on every part of a tax, and why that is right there. */
+    private const AS_POSTED = [
+        'Domain/Reporting/Statements/PeriodFigures.php' => 'What a period was signed on is held against the books as they were read then. Nobody is shown it.',
+    ];
 
     /** How a report may fix its direction. */
     private function directionIsFixed(ReportDefinition $report): bool
@@ -90,6 +97,25 @@ final class TaxBaseScopeTest extends TestCase
         }
 
         self::assertSame([], $missing, implode('; ', $missing));
+    }
+
+    /** Odoo writes the whole base on every part of a tax, so adding it up is not a sum of the lines. */
+    #[Test]
+    public function a_base_is_added_up_by_the_one_class_that_counts_it_once(): void
+    {
+        $addedUp = [];
+
+        foreach (File::allFiles(app_path()) as $file) {
+            if (preg_match('/sum\((?:\w+\.)?base_amount_company/i', $file->getContents()) === 1) {
+                $addedUp[] = $file->getRelativePathname();
+            }
+        }
+
+        self::assertSame(array_keys(self::AS_POSTED), $addedUp, 'Ask TaxBase for what a tax was charged on.');
+
+        foreach (['taxable_base', 'taxable_base_collected', 'taxable_base_paid'] as $metric) {
+            self::assertStringContainsString(TaxBase::once(), (string) MetricRegistry::get($metric)?->expression, $metric);
+        }
     }
 
     #[Test]

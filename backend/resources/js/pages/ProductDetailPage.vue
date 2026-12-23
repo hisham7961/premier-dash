@@ -50,7 +50,7 @@ import { changeChannel, isAvailable, isEstimate } from '../lib/metric.js';
 const route = useRoute();
 const auth = useAuthStore();
 const filters = useFilterStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
 
@@ -203,6 +203,7 @@ function reading(id) {
         // are named instead of a single one being assumed.
         unit: units.length === 1 ? units[0] : null,
         mixedUnits: units.length > 1 ? units.join('، ') : null,
+        unitUnknown: metric.meta?.units_unknown === true,
         // Several units of one category: the figure IS a sum, converted with Odoo's own
         // ratios, and says so rather than looking like a figure that needed no conversion.
         convertedUnits: convertedFrom.length > 1
@@ -444,6 +445,7 @@ watch(() => route.params.id, () => load());
                                     })
                                 }}
                             </dd>
+                            <dd v-else-if="fact.reading?.unitUnknown" class="fact__note">{{ t('products.unitUnknown') }}</dd>
                         </div>
                     </dl>
 
@@ -503,7 +505,7 @@ watch(() => route.params.id, () => load());
                 v-if="available && performance.customers?.available"
                 :title="t('products.buyers')"
                 :subtitle="t('app.inCurrency', {
-                    label: t('products.ofCustomers', { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
+                    label: tn('products.ofCustomers', Number(performance.customers.total), { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
                     currency,
                 })"
             >

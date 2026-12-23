@@ -141,7 +141,8 @@ final class OdooSetupGuide
      *
      * Only one, and it earns it: most Odoo installations serve a single database and need no header
      * at all, so demanding a value here would send an owner looking for something that does not
-     * exist. It answers `done` either way and says which.
+     * exist. It answers `done` either way and says which. An Odoo that is read over one of the two older
+     * protocols does ask for it, and there it is open until it is given.
      *
      * @var list<string>
      */
@@ -262,8 +263,8 @@ final class OdooSetupGuide
      * something else maintains — so the check costs one query and contacts nothing. That matters:
      * a preflight that made a live call would itself fail for the reasons it exists to report.
      *
-     * The optional step is skipped, because `done` is what it answers either way. A step that is
-     * `blocked` rather than `waiting` is not reported: the first unfinished step is the one to do,
+     * The optional step is skipped: where it is open the account has not signed in either, and that step
+     * is reported. A step that is `blocked` rather than `waiting` is not reported: the first unfinished step is the one to do,
      * and naming the three behind it would offer an owner four things to do when there is one.
      *
      * @return array{key: string, reason: string, action: ?string}|null
@@ -358,10 +359,17 @@ final class OdooSetupGuide
     /** Live and switched off, which `is_active` changes and the choice of demo or server does not. */
     private const SWITCHED_OFF = 'this_account_is_not_switched_on';
 
+    /** A key is there, and whose it is has to be said as well. That is part of the choice of a protocol. */
+    private const NO_LOGIN = 'this_odoo_signs_in_with_a_login';
+
     /** One step is two acts, and its reason says which of them is left. */
     private static function actionFor(string $key, string $reason): ?string
     {
-        return $reason === self::SWITCHED_OFF ? 'api.v1.admin.odoo.update' : self::ACTIONS[$key] ?? null;
+        return match ($reason) {
+            self::SWITCHED_OFF => 'api.v1.admin.odoo.update',
+            self::NO_LOGIN => 'api.v1.admin.odoo.protocol',
+            default => self::ACTIONS[$key] ?? null,
+        };
     }
 
     /**
@@ -379,11 +387,17 @@ final class OdooSetupGuide
         // request. Counting only one of them stopped an account that worked, for an address its own
         // server allows. Which of them said yes is the reason, because only one of them has a name.
         $allowedBy = AuthorizedHosts::saidBy($host);
+        $portIsOpen = $allowedBy !== null && AuthorizedHosts::allowsPort($host, HostApprovals::portOf((string) $connection->base_url));
         $approved = HostApprovals::isApproved($connection);
 
         $hasKey = $connection->api_key_encrypted !== null && $connection->api_key_encrypted !== '';
-        $keyExpired = $connection->api_key_expires_at !== null
-            && $connection->api_key_expires_at->isPast();
+        $keyExpired = KeyLife::isOver($connection);
+
+        // The two older protocols sign in with these besides the key, and so does an Odoo that has no other.
+        $signsInWith = OdooProtocol::signsInWith($connection);
+        $loginMissing = in_array('auth_login', $signsInWith, true) && blank($connection->auth_login);
+        $named = filled($connection->database_name);
+        $nameMissing = in_array('database_name', $signsInWith, true) && ! $named;
 
         $version = is_array($connection->version_info) ? $connection->version_info : [];
         $capabilities = is_array($connection->server_capabilities) ? $connection->server_capabilities : [];
@@ -408,9 +422,10 @@ final class OdooSetupGuide
 
         return [
             self::HOST_AUTHORIZED => [
-                $allowedBy !== null,
+                $portIsOpen,
                 match (true) {
                     $host === '' => 'the_base_url_names_no_host',
+                    $allowedBy !== null && ! $portIsOpen => 'the_port_is_not_allowed_on_this_host',
                     $allowedBy === OdooAuthorizedHost::BY_A_PERSON => 'somebody_authorised_this_host_here',
                     $allowedBy === OdooAuthorizedHost::BY_THE_SERVER => 'the_server_itself_allows_this_host',
                     default => 'the_host_is_not_on_this_installations_list',
@@ -423,17 +438,23 @@ final class OdooSetupGuide
             ],
 
             self::CREDENTIAL => [
-                $hasKey && ! $keyExpired,
-                $keyExpired ? 'the_installed_key_has_expired' : 'no_api_key_is_installed',
+                $hasKey && ! $keyExpired && ! $loginMissing,
+                match (true) {
+                    $keyExpired => 'the_installed_key_has_expired',
+                    $hasKey && $loginMissing => self::NO_LOGIN,
+                    default => 'no_api_key_is_installed',
+                },
             ],
 
-            // Optional, and `done` either way — with the reason saying which, because "we have one"
-            // and "this installation needs none" are different facts about the same account.
+            // Optional over JSON-2, and `done` either way there — with the reason saying which, because
+            // "we have one" and "this installation needs none" are different facts about the same account.
             self::DATABASE_NAME => [
-                true,
-                ($connection->database_name !== null && $connection->database_name !== '')
-                    ? 'a_database_name_is_set'
-                    : 'this_installation_needs_no_database_name',
+                ! $nameMissing,
+                match (true) {
+                    $named => 'a_database_name_is_set',
+                    $nameMissing => 'this_odoo_signs_in_with_a_database_name',
+                    default => 'this_installation_needs_no_database_name',
+                },
             ],
 
             // `version_info` is the transcript of a test that Odoo answered, and is dropped when the

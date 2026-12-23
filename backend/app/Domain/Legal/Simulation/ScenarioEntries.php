@@ -318,8 +318,10 @@ final class ScenarioEntries
 
                 // A date needs a period that has begun, and a supposed company has none.
                 'deadline' => null,
-                'note' => 'A return is dated from a period that has begun, so none here has a date.',
-                'note_ar' => 'يُحسب موعد الإقرار من مدة بدأت، فلا موعد هنا لأي إقرار.',
+                'note' => 'A return is dated from a period that has begun, so none here has a date.'
+                    .(($outcome['first_period_after_registration'] ?? null) === true ? ' This one is asked for from the first period after registration.' : ''),
+                'note_ar' => 'يُحسب موعد الإقرار من مدة بدأت، فلا موعد هنا لأي إقرار.'
+                    .(($outcome['first_period_after_registration'] ?? null) === true ? ' ويُطلب هذا الإقرار من أول فترة بعد التسجيل.' : ''),
             ],
             RuleOutcome::RECORD_KEEPING => [
                 'years' => $outcome['years'] ?? null,

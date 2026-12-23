@@ -9,6 +9,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ActDialog from '../../components/legal/ActDialog.vue';
+import AskedOfYou from '../../components/recovery/AskedOfYou.vue';
 import FactList from '../../components/legal/FactList.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
@@ -23,7 +24,7 @@ import UiButton from '../../components/UiButton.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { recoveries as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
-import { formatDateTime } from '../../lib/format.js';
+import { formatDateTime, formatFacts } from '../../lib/format.js';
 import { toneOf, word } from '../../lib/recoveries.js';
 import { useAct } from '../../composables/useAct.js';
 import { useI18n } from '../../i18n/index.js';
@@ -50,9 +51,12 @@ const said = (one) => word(one, locale.value);
 /* ── Where it stands ────────────────────────────────────────────────────────────────────── */
 
 const next = computed(() => {
-    const { state, may, link, no_link_because: held, no_agreement_because: notTheirs, usable_from: from } = recovery.value;
+    const { state, may, link, no_link_because: held, no_longer_good_because: gone, no_agreement_because: notTheirs, usable_from: from } = recovery.value;
     const say = (key, more = {}) => t(`recovery.one.next.${key}`, { name: name.value, ...more });
     const until = at(link.expires_at);
+
+    // The link somebody has opens nothing any more, so nothing is said of when it works.
+    if (gone) return [said(gone)];
 
     switch (state.code) {
         case 'waiting': return [say('waiting'), may.agree ? say('answer') : null, notTheirs ? said(notTheirs) : null];
@@ -73,7 +77,8 @@ const facts = computed(() => {
         { key: 'password', label: t('recovery.one.password'), value: said(one.password_mode), sentence: true },
         { key: 'opened_by', label: t('recovery.openedBy'), value: one.opened_by },
         { key: 'opened_at', label: t('recovery.openedAt'), value: at(one.opened_at) },
-        { key: 'until', label: t('recovery.one.standsUntil'), value: one.is_open ? at(one.stands_until) : null },
+        { key: 'told', label: t('recovery.one.told'), value: formatFacts([said(one.person_told), at(one.person_told?.at)], locale.value), sentence: true },
+        { key: 'until', label: t(one.state.code === 'waiting' ? 'recovery.one.agreeBy' : 'recovery.one.standsUntil'), value: one.is_open ? at(one.stands_until) : null },
         { key: 'ended_at', label: t('recovery.ended'), value: at(one.ended_at) },
         { key: 'ended_by', label: t('recovery.one.endedBy'), value: one.ended_by },
         { key: 'because', label: t('recovery.one.because'), value: one.second_person_because.map(said).join(' ') || null, sentence: true },
@@ -94,7 +99,7 @@ const check = computed(() => {
 const steps = computed(() => recovery.value.steps.map((one, index) => ({
     key: index,
     name: said(one.step),
-    about: [[one.by, at(one.at)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '), ...one.because.map(said)],
+    about: [formatFacts([one.by, at(one.at)], locale.value), ...one.because.map(said)],
 })));
 
 /* ── What the reader does about it ──────────────────────────────────────────────────────── */
@@ -155,6 +160,7 @@ async function end() {
       <section class="now">
         <StatusChip :tone="toneOf(recovery.state)" :label="said(recovery.state)" />
         <p v-for="line in next.filter(Boolean)" :key="line">{{ isolateFigures(line) }}</p>
+        <AskedOfYou v-if="recovery.person_told?.ask" :title="t('recovery.one.tellThem')" :lines="[said(recovery.person_told.ask)]" />
 
         <div v-if="recovery.may.make_link || recovery.may.answer || recovery.may.withdraw" class="now__acts">
           <UiButton v-if="recovery.may.make_link" :variant="recovery.state.code === 'issued' ? 'secondary' : 'primary'" :loading="busy && doing === 'link'" @click="makeLink">

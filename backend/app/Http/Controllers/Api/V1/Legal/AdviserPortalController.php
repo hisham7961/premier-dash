@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\OutsideAdvisers;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Vouching;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
@@ -70,6 +71,7 @@ final class AdviserPortalController extends Controller
         private readonly AdviceRequests $requests,
         private readonly AdviceNotes $notes,
         private readonly Standings $standings,
+        private readonly Vouching $vouching,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -104,8 +106,9 @@ final class AdviserPortalController extends Controller
                     ->all(),
                 // The periods being closed now, for a question whose answer one of them waits for.
                 'closings' => AdviceAwaited::offeredTo($entity, $engagement)->map(AdviceAwaited::named(...))->values()->all(),
-                // What a signature given today would rest on.
+                // What a signature given today would rest on, and what it waits for all the same.
                 'signs_as' => $standing === null ? null : EngagementView::standing($standing, EngagementTerms::today()),
+                'cannot_sign' => $standing === null ? [] : Refusal::notes($this->whoseAccount($adviser, null), self::WORDS),
             ],
             'meta' => $this->aboutThePages($adviser),
         ]);
@@ -141,11 +144,17 @@ final class AdviserPortalController extends Controller
             'meta' => [
                 'verdicts' => Words::text(self::WORDS.'.note.a_verdict_changes_nothing'),
                 'signs_as' => $standing === null ? null : EngagementView::standing($standing, EngagementTerms::today()),
-                'cannot_sign' => $standing === null && AdviceSubject::isSigned((string) $review->subject_kind)
-                    ? Refusal::notes(['no_current_standing'], self::WORDS)
+                'cannot_sign' => AdviceSubject::isSigned((string) $review->subject_kind)
+                    ? Refusal::notes([...$standing === null ? ['no_current_standing'] : [], ...$this->whoseAccount($adviser, $review->asked_by)], self::WORDS)
                     : [],
             ],
         ]);
+    }
+
+    /** @return list<string> what a signature from this account waits for, where nobody but whoever asks for it vouches for it */
+    private function whoseAccount(User $adviser, ?int $askedBy): array
+    {
+        return $this->vouching->whyNotSign($adviser, $askedBy) === null ? [] : ['your_account_is_not_vouched_for'];
     }
 
     /** What the adviser says of it. Accepting something that is signed has an address of its own. */

@@ -18,6 +18,7 @@ import 'act_sheet.dart';
 import 'choosing.dart';
 import 'guardrail_pieces.dart';
 import 'guardrail_trial.dart';
+import 'law_pieces.dart' show unlessGone;
 import 'paper_pieces.dart';
 import 'searched_list.dart' show bothOf;
 
@@ -120,10 +121,12 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
         null => null,
       },
       body: SectionedPage(
-        child: AsyncSection<PolicyDraft>(
-          load: _read,
+        child: AsyncSection<PolicyDraft?>(
+          load: () => unlessGone(_read),
           rows: 8,
-          builder: (context, _) => _form(context, _draft!),
+          builder: (context, read) => read == null
+              ? StateBlock(state: LoadState.empty, title: _t('notHere'), body: _t('notHereBody'))
+              : _form(context, _draft!),
         ),
       ),
     ),

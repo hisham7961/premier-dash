@@ -33,7 +33,7 @@ final class RecoveryController extends Controller
         return $recovery === null ? $this->cannotBeUsed() : $this->unkept(['data' => RecoveryView::forTheHolder($recovery)]);
     }
 
-    /** The password, which uses the link up, and with it the start of a new second factor. */
+    /** The password, or a new one with the number they were told. It uses the link up and starts a new second factor. */
     public function begin(Request $request): JsonResponse
     {
         // Before the password is looked at: "too short" about a dead link says that it is not dead.
@@ -43,12 +43,16 @@ final class RecoveryController extends Controller
             return $this->cannotBeUsed();
         }
 
-        $password = $request->validate(['password' => $recovery->password_mode === AccountRecovery::SET
-            ? ['required', 'confirmed', ...PasswordPolicy::for($recovery->user)->rules()]
-            : ['required', 'string', 'max:'.PasswordPolicy::CEILING],
-        ])['password'];
+        $asked = $request->validate($recovery->password_mode === AccountRecovery::SET ? [
+            'spoken_number' => ['required', 'string', 'max:32'],
+            'password' => ['required', 'confirmed', ...PasswordPolicy::for($recovery->user)->rules()],
+        ] : [
+            'password' => ['required', 'string', 'max:'.PasswordPolicy::CEILING],
+        ]);
 
-        ['recovery' => $begun, 'session' => $session, 'problems' => $problems] = $this->recoveries->begin((string) $request->input('token'), $password);
+        ['recovery' => $begun, 'session' => $session, 'problems' => $problems] = $this->recoveries->begin(
+            (string) $request->input('token'), $asked['password'], $asked['spoken_number'] ?? null,
+        );
 
         return match (true) {
             $begun === null => $this->cannotBeUsed(),

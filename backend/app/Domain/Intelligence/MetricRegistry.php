@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\CommercialBasis;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\OrderLineBasis;
 use App\Domain\Analytics\Support\Unavailable;
@@ -374,6 +375,45 @@ final class MetricRegistry
     private static function unitState(): \Closure
     {
         return static fn (Metric $metric, array $companions): Metric => UnitBasis::decide($metric, $companions);
+    }
+
+    /**
+     * Units, and whether Odoo said how much was moved at all.
+     *
+     * A movement without a quantity adds nothing to a sum, so the sum alone would read as goods that
+     * never came back.
+     */
+    private static function movedState(): \Closure
+    {
+        return static function (Metric $metric, array $companions): Metric {
+            $moves = (int) ($companions['uom_rows'] ?? 0);
+            $unknown = (int) ($companions['moves_without_a_quantity'] ?? 0);
+
+            if ($unknown === 0) {
+                return UnitBasis::decide($metric, $companions);
+            }
+
+            if ($unknown >= $moves) {
+                return Metric::missing(
+                    Unavailable::DATA_NOT_AVAILABLE,
+                    'Odoo has not said how much was moved in any of the movements behind this figure.',
+                    'لم يقل أودو كم بلغت الكمية المنقولة في أي من الحركات التي خلف هذا الرقم.',
+                    ['moves_without_a_quantity' => $unknown],
+                );
+            }
+
+            return UnitBasis::decide($metric, $companions)->doubted(
+                'Odoo has not said how much was moved in '.$unknown.' of the '.$moves.' movements behind this figure, so it may be too low.',
+                'لم يقل أودو كم بلغت الكمية المنقولة في '.$unknown.' من الحركات الـ'.$moves.' التي خلف هذا الرقم، فقد يكون أقل من الحقيقة.',
+                ['moves_without_a_quantity' => $unknown],
+            );
+        };
+    }
+
+    /** Whether every expense behind the figure is of a known kind: see {@see ExpenseBasis}. */
+    private static function expenseState(): \Closure
+    {
+        return static fn (Metric $metric, array $companions): Metric => ExpenseBasis::decide($metric, $companions);
     }
 
     /**
@@ -1367,6 +1407,8 @@ final class MetricRegistry
                 permission: Permissions::FINANCE_VIEW_EXPENSES,
                 group: 'finance',
                 expression: 'SUM(f.debit - f.credit)',
+                companions: ExpenseBasis::columns(),
+                stateResolver: self::expenseState(),
                 higherIsBetter: false,
                 // Grouped by account, a row of this opens the postings behind it. That list did
                 // not exist when this metric was written — the ledger was served as figures and
@@ -1399,6 +1441,8 @@ final class MetricRegistry
                 permission: Permissions::FINANCE_VIEW_EXPENSES,
                 group: 'finance',
                 expression: "SUM(f.debit - f.credit) FILTER (WHERE f.account_type = 'expense_depreciation')",
+                companions: ExpenseBasis::columns(),
+                stateResolver: self::expenseState(),
                 higherIsBetter: false,
                 drilldown: 'ledger-lines',
             ),
@@ -1414,25 +1458,13 @@ final class MetricRegistry
                 permission: Permissions::FINANCE_VIEW_EXPENSES,
                 group: 'finance',
                 /*
-                 * `IS DISTINCT FROM` rather than `<>`, and it is worth being exact about why,
-                 * because it is NOT what makes this figure add up today.
-                 *
-                 * `accounting_entry_lines.account_type` is nullable — denormalised from the chart
-                 * by `AccountingEntryLineMapper` and backfilled by `PostSyncPasses`, so a line
-                 * posted to an account the mirror has not reached yet carries null until the next
-                 * pass. Under `<>` such a row would fall out of this filter and the two halves
-                 * would come to less than `operating_expenses`. They cannot, because the source
-                 * already drops those rows: `whereNotIn('f.account_type', COGS_TYPES)` is itself
-                 * three-valued, so a null-typed line never reaches any metric here. That is the §18
-                 * decision, deliberately matching the dashboard's own query, and
-                 * `DepreciationSplitTest` pins it.
-                 *
-                 * So this spelling is a guard against the day that filter is made null-safe, not
-                 * the reason the sum is right. It is kept because a line whose type Odoo has not
-                 * told us is genuinely not depreciation, and because the alternative is a metric
-                 * whose correctness depends on a three-valued accident two files away.
+                 * `IS DISTINCT FROM` rather than `<>`: an expense whose kind Odoo does not say is not
+                 * known to be depreciation and is counted here. Under `<>` it would be in
+                 * `operating_expenses` and in neither half of it.
                  */
                 expression: "SUM(f.debit - f.credit) FILTER (WHERE f.account_type IS DISTINCT FROM 'expense_depreciation')",
+                companions: ExpenseBasis::columns(),
+                stateResolver: self::expenseState(),
                 higherIsBetter: false,
                 drilldown: 'ledger-lines',
             ),
@@ -1842,14 +1874,14 @@ final class MetricRegistry
                 id: 'taxable_base',
                 label: 'Taxable base',
                 labelAr: 'الوعاء الخاضع للضريبة',
-                description: 'The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice. Only meaningful where the report has fixed which side of the ledger it is about, because a customer base and a supplier base do not add.',
-                descriptionAr: 'المبلغ الذي احتُسبت عليه كل ضريبة كما سجّله أودو في السطر الضريبي. وهو ليس إجمالي المستند: قد يحمل المستند ضرائب عدّة على أوعية مختلفة، وقد يُحتسب الوعاء الواحد مرتين. ولا معنى له إلا في تقرير حدَّد جانب الدفتر الذي يتناوله، فوعاء العملاء ووعاء الموردين لا يُجمعان.',
+                description: 'The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice. A tax posted in parts, as one that the buyer owes and recovers is, names its base on every part, and the base counts once. Only meaningful where the report has fixed which side of the ledger it is about, because a customer base and a supplier base do not add.',
+                descriptionAr: 'المبلغ الذي احتُسبت عليه كل ضريبة كما سجّله أودو في السطر الضريبي. وهو ليس إجمالي المستند: قد يحمل المستند ضرائب عدّة على أوعية مختلفة، وقد يُحتسب الوعاء الواحد مرتين. والضريبة التي تُرحَّل على أجزاء، كالتي يستحقها المشتري ويستردّها، تذكر وعاءها في كل جزء فيُحتسب مرة واحدة. ولا معنى له إلا في تقرير حدَّد جانب الدفتر الذي يتناوله، فوعاء العملاء ووعاء الموردين لا يُجمعان.',
                 source: FactSource::TAX_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW_TAX,
                 group: 'tax',
-                expression: 'SUM(f.base_amount_company * f.sign)',
+                expression: 'SUM(('.TaxBase::once().') * f.sign)',
                 taxBasis: 'net',
                 drilldown: 'invoices',
             ),
@@ -1864,7 +1896,7 @@ final class MetricRegistry
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW_TAX,
                 group: 'tax',
-                expression: "SUM(CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN f.base_amount_company * f.sign ELSE 0 END)",
+                expression: "SUM(CASE WHEN f.move_type IN ('out_invoice','out_refund','out_receipt') THEN (".TaxBase::once().') * f.sign ELSE 0 END)',
                 taxBasis: 'net',
                 drilldown: 'invoices',
             ),
@@ -1879,7 +1911,7 @@ final class MetricRegistry
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW_TAX,
                 group: 'tax',
-                expression: "SUM(CASE WHEN f.move_type IN ('in_invoice','in_refund','in_receipt') THEN f.base_amount_company * f.sign ELSE 0 END)",
+                expression: "SUM(CASE WHEN f.move_type IN ('in_invoice','in_refund','in_receipt') THEN (".TaxBase::once().') * f.sign ELSE 0 END)',
                 taxBasis: 'net',
                 drilldown: 'invoices',
             ),
@@ -2388,9 +2420,12 @@ final class MetricRegistry
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
                 expression: 'SUM(f.quantity)',
-                companions: self::unitCompanions('f.quantity'),
+                companions: [
+                    ...self::unitCompanions('f.quantity'),
+                    'moves_without_a_quantity' => 'COUNT(*) FILTER (WHERE f.quantity is null)',
+                ],
                 joins: self::unitJoins(),
-                stateResolver: self::unitState(),
+                stateResolver: self::movedState(),
                 higherIsBetter: false,
                 drilldown: 'returns',
                 unit: 'uom',

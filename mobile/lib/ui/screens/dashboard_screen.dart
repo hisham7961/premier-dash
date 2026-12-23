@@ -393,7 +393,7 @@ class _Hero extends StatelessWidget {
                   strings.plural('freshness.oldestOf', meta.freshness.accounts.length),
               ],
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: PremierColors.of(context).subtle),
+                  ?.copyWith(color: PremierColors.of(context).muted),
             ),
           ],
         ),

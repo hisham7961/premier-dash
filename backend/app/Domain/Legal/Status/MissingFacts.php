@@ -7,7 +7,9 @@ namespace App\Domain\Legal\Status;
 use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Obligations\FilingCycles;
+use App\Domain\Legal\Obligations\Happenings;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Legal\Rules\RuleWords;
@@ -82,6 +84,10 @@ final class MissingFacts
 
     public const ASK_WHO_OWES_THE_TAX = 'ask_who_owes_the_tax';
 
+    public const COMPLETE_THE_CASE = 'complete_the_case';
+
+    public const LOOK_AT_ITS_REGISTRATIONS = 'look_at_its_tax_registrations';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
@@ -90,7 +96,7 @@ final class MissingFacts
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
         self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
         self::SAY_WHAT_IT_SELLS, self::DESCRIBE_THE_DOCUMENTS, self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS,
-        self::ASK_WHO_OWES_THE_TAX,
+        self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE, self::LOOK_AT_ITS_REGISTRATIONS,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
@@ -103,7 +109,7 @@ final class MissingFacts
     private const ELSEWHERE = [
         self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
-        self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS, self::ASK_WHO_OWES_THE_TAX,
+        self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS, self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -145,8 +151,8 @@ final class MissingFacts
         // What the entity itself is.
         'no_legal_form_is_recorded' => self::RECORD,
         'it_is_recorded_only_for_a_wider_place' => self::COMPLETE,
-        'the_register_and_the_tax_settings_disagree' => self::COMPLETE,
         'its_registration_is_suspended' => self::ASK_THE_AUTHORITY,
+        'its_tax_registrations_do_not_settle_it' => self::LOOK_AT_ITS_REGISTRATIONS,
         'no_rule_in_force_names_the_forms_of_company' => self::APPROVE_RULE,
         'no_rule_in_force_names_this_form' => self::APPROVE_RULE,
         'two_rules_on_forms_claim_the_day' => self::CORRECT_RULE,
@@ -184,6 +190,14 @@ final class MissingFacts
         'this_odoo_account_keeps_no_subscriptions' => self::ASK_WHO_KEEPS_THEM,
     ];
 
+    /** Whether something that happened is what the rule means. The words are those told with what happened. */
+    private const DOUBTS = [
+        Happenings::BOOKS_DO_NOT_GO_BACK => self::ASK_WHO_KEEPS_THEM,
+        Happenings::A_SALE_WITH_NO_COUNTRY => self::COMPLETE_IN_ODOO,
+        Happenings::A_CASE_WITH_NO_MARKET => self::COMPLETE_THE_CASE,
+        Happenings::NOBODY_SAID_HOW_SERIOUS => self::COMPLETE_THE_CASE,
+    ];
+
     /** Why an obligation that applies has no date, and whose move that is. */
     public const NO_DATE = [
         'the_filing_rule_names_no_dating_rule' => self::CORRECT_RULE,
@@ -210,7 +224,7 @@ final class MissingFacts
         'the_day_it_was_passed_turns_on_an_exchange_rate' => self::ADD_RATE,
         'the_day_it_was_passed_turns_on_sales_without_a_tax' => self::CHECK_TAXES,
         'the_law_of_the_days_before_is_not_settled' => self::APPROVE_RULE,
-        'a_registration_ended_after_the_limit_was_passed' => self::ASK_WHO_KEEPS_THEM,
+        'its_registrations_leave_the_first_day_open' => self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** No rule describes the duty, and whoever added it named no day. */
@@ -219,14 +233,20 @@ final class MissingFacts
     /** A duty of this kind runs on and is not missing a date. */
     public const RUNS_ON = 'this_kind_of_obligation_does_not_fall_due_on_a_date';
 
-    /** Nor is one to register for a tax by somebody who is registered for it. */
+    /**
+     * Nor is one to register for a tax, where no last day is counted: the limit asks nothing of the entity,
+     * or it is registered. Which of the two is told where registrations are, and a duty is read by more people.
+     */
+    public const NO_LAST_DAY = 'no_last_day_to_register_is_counted';
+
+    /** What the audit of earlier years says of a limit in a year the entity was registered in. */
     public const REGISTERED = 'it_is_registered_for_this_tax_there';
 
     /** Why a duty has no date, where nobody has to do anything about that. */
-    public const NOTHING_IS_MISSING = [self::RUNS_ON, self::REGISTERED];
+    public const NOTHING_IS_MISSING = [self::RUNS_ON, self::NO_LAST_DAY, self::REGISTERED];
 
     private const ON_THE_ENTITY = [
-        self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
+        self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY, self::LOOK_AT_ITS_REGISTRATIONS,
     ];
 
     /**
@@ -262,7 +282,7 @@ final class MissingFacts
      * @param  array<string, mixed>  $declared  what the rule says it reads
      * @param  list<string>  $unread  what it read and nothing answered
      * @param  array<string, string>  $gaps  why each was not there, by input
-     * @param  list<string>  $refused  what was there and could not be used
+     * @param  list<string>  $refused  what was there and could not be used, and what else left the answer open
      * @return list<array<string, mixed>>
      */
     public static function forARule(int $entity, array $declared, array $unread, array $gaps, array $refused): array
@@ -271,13 +291,24 @@ final class MissingFacts
 
         foreach (array_unique([...$unread, ...array_keys($gaps)]) as $input) {
             $code = is_string($gaps[$input] ?? null) ? $gaps[$input] : 'nobody_recorded_it';
-            $found[] = self::entry(self::APPLICABILITY, (string) $input, $declared[$input] ?? null, 'gap', $code, self::GAPS, $entity);
+            $found[] = self::entry(self::APPLICABILITY, (string) $input, $declared[$input] ?? FirstPeriod::declared((string) $input), 'gap', $code, self::GAPS, $entity);
         }
 
         foreach ($refused as $one) {
-            $code = $one === RuleVerdict::COULD_NOT_BE_EVALUATED ? $one : 'what_was_read_does_not_fit_the_rule';
+            $said = explode(':', (string) $one, 2)[0];
+
+            // Told above, beside what it is about.
+            if (in_array($said, $gaps, true)) {
+                continue;
+            }
+
+            $isADoubt = isset(self::DOUBTS[$said]);
+            $code = $isADoubt || isset(self::GAPS[$said]) ? $said : 'what_was_read_does_not_fit_the_rule';
             $input = is_string($one) && str_contains($one, ':') ? substr($one, (int) strrpos($one, ':') + 1) : null;
-            $found[] = self::entry(self::APPLICABILITY, $input, $input === null ? null : ($declared[$input] ?? null), 'gap', $code, self::GAPS, $entity);
+            $found[] = self::entry(
+                self::APPLICABILITY, $input, $input === null ? null : ($declared[$input] ?? null),
+                $isADoubt ? 'doubt' : 'gap', $code, $isADoubt ? self::DOUBTS : self::GAPS, $entity,
+            );
         }
 
         return $found;
@@ -377,7 +408,7 @@ final class MissingFacts
                 // What a person is asked has no page of its own whose words could be used instead, and
                 // what is asked of the company is told apart by what it is registered for and where.
                 ?? (in_array($source, [...self::ASKED_OF_A_PERSON, RuleInputs::FROM_ENTITY], true) ? RuleWords::input((string) $input, $declared) : null),
-            'why' => ['code' => $code] + self::said($sentences.'.'.$code),
+            'why' => ['code' => $code] + ($sentences === 'doubt' ? RuleWords::say('doubt.'.$code) : self::said($sentences.'.'.$code)),
             'remediation' => self::cure($remedy, $entity),
         ];
     }

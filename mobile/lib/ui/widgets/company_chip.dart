@@ -428,7 +428,7 @@ class CompanyChip extends StatelessWidget {
               // heading, and the reason an Arabic name in an English list was reading with its
               // punctuation at the wrong end.
               isolated(name),
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: ink,

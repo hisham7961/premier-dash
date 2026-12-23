@@ -46,6 +46,8 @@ final class LegalDocumentReadingController extends Controller
 
         $problems = match (true) {
             $attachment === null => ['integrity:no_original'],
+            // Its words are the draft's own, to the letter. A reader would put its guess in their place.
+            $document->isADraft() => ['is_a_draft:document'],
             $attachment->isQuarantined() => ['quarantined:file'],
             $attachment->path === null => ['integrity:bytes_discarded'],
             $attachment->awaitsAScan() => ['waiting:scan'],

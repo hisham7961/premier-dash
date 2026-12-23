@@ -473,7 +473,6 @@ class _SelectionBar extends StatelessWidget {
             label: Text(strings('quality.filter')),
             style: TextButton.styleFrom(
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
-              visualDensity: VisualDensity.compact,
             ),
           ),
         ),
@@ -700,7 +699,7 @@ class _FindingCard extends StatelessWidget {
             final num count => formats.count(count),
             final Object value when iso.hasMatch('$value') => formats.date('$value'),
             final Object value when moment.hasMatch('$value') => formats.dateTime('$value'),
-            final Object value => '$value',
+            final Object value => strings.or('quality.evidenceValue.$value', '$value'),
           },
         ),
     ];

@@ -110,13 +110,18 @@ trait RecoversAccounts
         return Str::after((string) $answer->json('meta.link'), '#');
     }
 
-    /** A recovery whose link works now. @return array{0: AccountRecovery, 1: string} */
+    /**
+     * A recovery whose link works now.
+     *
+     * @return array{0: AccountRecovery, 1: string, 2: string|null} with the word in its link, and the number that goes
+     *                                                              with one where the person chooses a new password
+     */
     private function withALink(string $token, User $for, array $but = []): array
     {
         $answer = $this->opened($token, $for, $but);
         $recovery = AccountRecovery::query()->findOrFail($answer->json('data.id'));
         $this->travelTo(CarbonImmutable::parse($recovery->usable_from)->addMinute());
 
-        return [$recovery, self::wordIn($answer)];
+        return [$recovery, self::wordIn($answer), $answer->json('meta.spoken_number')];
     }
 }

@@ -52,6 +52,8 @@ class AuditLogger
          */
         'admin.user_updated',
         'admin.user_deactivated',
+        // Brought back, with a password somebody was told.
+        'admin.user_restored',
         // An administrator setting somebody else's password. There is no e-mail-based reset
         // here — an account need not have an address — so this is the only way a forgotten
         // password is replaced, and it is indistinguishable, from the outside, from taking
@@ -81,6 +83,7 @@ class AuditLogger
         'admin.role_permissions_narrowed',
         'admin.role_deleted',
         'odoo.key_installed',
+        'odoo.key_end_changed',
         'odoo.connection_tested',
         'odoo.provider_switched',
         'export.downloaded',
@@ -125,7 +128,7 @@ class AuditLogger
         'legal.entity.access_revoked',
 
         // Somebody from outside the business let in, turned away at a door, taking a copy, or let go,
-        // and the qualification their signature rests on.
+        // the qualification their signature rests on, and whose word it is that the account is theirs.
         'advisor.invited',
         'advisor.invitation_renewed',
         'advisor.invitation_withdrawn',
@@ -137,6 +140,9 @@ class AuditLogger
         'advisor.report_downloaded',
         'advisor.standing_recorded',
         'advisor.standing_withdrawn',
+        'advisor.account_vouched_for',
+        'advisor.vouching_taken_back',
+        'advisor.vouching_ended',
         'advisor.note_privilege_changed',
 
         // Papers shown to somebody who has no account here at all.
@@ -279,7 +285,8 @@ class AuditLogger
     }
 
     /**
-     * Record a model change as before/after, with unchanged attributes omitted.
+     * Record a model change as before/after, with unchanged attributes omitted. It is filed under the
+     * company the record belongs to, so what is read here is read by whoever may see that company.
      *
      * @param  array<string, mixed>  $before
      * @param  list<string>  $unsaid  the ones a person writes in: the entry says that they changed,
@@ -306,6 +313,7 @@ class AuditLogger
             array_diff_key($changes, $kept),
             $kept === [] ? [] : ['fields' => array_keys($changes)],
             $actor,
+            is_numeric($after['company_id'] ?? null) ? (int) $after['company_id'] : null,
         );
     }
 

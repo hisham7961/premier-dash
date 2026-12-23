@@ -78,7 +78,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('suppliers.title')),
+        title: ScreenTitle(strings('suppliers.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: PagedList<SupplierRow>(
@@ -94,6 +94,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: strings('suppliers.searchPlaceholder'),
+                  hintMaxLines: 2,
                   prefixIcon: const Icon(Icons.search_rounded),
                   isDense: true,
                 ),

@@ -261,7 +261,7 @@ return [
     'rule_gap_no_rule_in_force_names_the_forms_of_company' => 'No approved rule describes the forms of company where it was formed, so its form cannot be matched to one.',
     'rule_gap_no_rule_in_force_names_this_form' => 'No approved rule describes the form on its record.',
     'rule_gap_its_registration_is_suspended' => 'Its registration is suspended, and nobody has said what is still asked of it.',
-    'rule_gap_the_register_and_the_tax_settings_disagree' => 'Its record says that the registration ended or has not begun, and its tax settings say that it is registered.',
+    'rule_gap_its_tax_registrations_do_not_settle_it' => 'What is on record of its tax registrations does not settle this. Whoever may see them finds them on the page of the entity.',
     'rule_gap_it_is_recorded_only_for_a_wider_place' => 'It is recorded for a wider place than the one asked about, so nobody can say it of this one.',
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this legal entity.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'The rule asks for something this record has no place for.',
@@ -357,6 +357,7 @@ return [
         .'would plan a registration around must be read as the extrapolation it is.',
     'threshold_near_is_our_own_mark' => 'A limit is called near once :share% of it is used. That mark '
         .'is this platform\'s own and is written in no law.',
+    'threshold_registration_is_not_said' => 'Whether the company is registered already for one of these taxes, and since when, is not said here.',
     'threshold_forecast_is_an_estimate' => 'A projected crossing is an estimate, not a legal date '
         .'and not a filing deadline. It extends the shape of measured history and knows nothing of '
         .'a won tender, a lost customer or a change of activity. The month is given because a '

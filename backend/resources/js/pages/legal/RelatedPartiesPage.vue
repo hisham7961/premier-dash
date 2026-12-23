@@ -37,7 +37,8 @@ import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalRisk.js';
 import { formatDate } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { FLOWS, asFigure } from '../../lib/crossBorder.js';
+import { FLOWS, asFigure, ofItsBooks, withoutBooks } from '../../lib/crossBorder.js';
+import { unavailableText } from '../../lib/metric.js';
 import { periodText, provenanceOf, provenanceTone } from '../../lib/records.js';
 
 const { t, tn, locale } = useI18n();
@@ -59,6 +60,8 @@ const links = useCompanyResource((signal) => api.links(signal));
 const parties = computed(() => register.data.value?.data ?? []);
 const meta = computed(() => register.data.value?.meta ?? null);
 const rows = computed(() => (done.data.value?.data ?? []).map((row) => ({ ...row, key: `${row.what}-${row.id}` })));
+/* What was done with them is read from Odoo. Of a company that is not there it is not known, and is not nothing. */
+const bookless = computed(() => withoutBooks(meta.value));
 
 const dialog = useDialog(() => Promise.all([register.load(), done.load(), links.load()]));
 const { opening } = dialog;
@@ -95,7 +98,7 @@ const kinds = computed(() => [
 const proposal = (row) => ({ ...row, says: nameOf(row), note: t(`legal.crossBorder.party.basis.${row.basis}`) });
 
 const notes = computed(() => [
-    done.data.value?.meta.books_are_whole === false ? t('legal.crossBorder.supply.booksPartial') : null,
+    ofItsBooks(done.data.value?.meta, { t, locale: locale.value }),
     done.data.value?.meta.names_withheld ? t('legal.shared.namesWithheld') : null,
     done.data.value?.meta.amounts_withheld ? t('legal.shared.amountsWithheld') : null,
 ].filter(Boolean));
@@ -132,7 +135,7 @@ const notes = computed(() => [
                 <span v-else class="under">{{ isolateFigures(tn('legal.crossBorder.ledger.is', one.count)) }}</span>
               </li>
             </ul>
-            <span v-else class="under">{{ t('legal.crossBorder.party.nothingDone') }}</span>
+            <span v-else class="under">{{ t(bookless ? 'legal.crossBorder.supply.notSaid' : 'legal.crossBorder.party.nothingDone') }}</span>
           </template>
           <template #cell-standing="{ row }">
             <StatusChip :tone="provenanceTone(row)" :label="t(`legal.shared.${provenanceOf(row)}`)" />
@@ -157,8 +160,11 @@ const notes = computed(() => [
       </ResourceState>
     </PageSection>
 
-    <PageSection v-if="parties.length > 0" :title="t('legal.crossBorder.party.transactions')" :subtitle="inLocale(done.data.value?.meta, 'note', locale)">
-      <FilterBar class="filters">
+    <PageSection v-if="parties.length > 0" :title="t('legal.crossBorder.party.transactions')" :subtitle="bookless ? null : inLocale(done.data.value?.meta, 'note', locale)">
+      <NothingYet v-if="bookless" :text="unavailableText(bookless, t, locale)">
+        <router-link to="/legal/cross-border/agreements" class="go">{{ t('legal.crossBorder.agreement.record') }}</router-link>
+      </NothingYet>
+      <FilterBar v-if="!bookless" class="filters">
         <UiField v-if="named" :label="t('legal.crossBorder.party.name')" for-id="dealings-party">
           <UiSelect id="dealings-party" :model-value="query.party ?? ''" :options="whose" @update:model-value="setFilter('party', $event || null)" />
         </UiField>
@@ -166,11 +172,11 @@ const notes = computed(() => [
           <UiSelect id="dealings-flow" :model-value="query.flow ?? ''" :options="kinds" @update:model-value="setFilter('flow', $event || null)" />
         </UiField>
       </FilterBar>
-      <ResourceState :resource="done" :rows="4">
+      <ResourceState v-if="!bookless" :resource="done" :rows="4">
         <div class="framed">
           <DataTable :columns="doneColumns" :rows="rows" row-key="key" :empty-text="t('legal.crossBorder.party.noTransactions')">
             <template #cell-document="{ row }">
-              <router-link v-if="row.what === 'document'" :to="`/legal/cross-border/documents/${row.id}`" class="record"><bdi>{{ row.name }}</bdi></router-link>
+              <router-link v-if="row.what === 'document'" :to="{ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } }" class="record"><bdi>{{ row.name }}</bdi></router-link>
               <bdi v-else class="record">{{ row.name }}</bdi>
               <span v-if="row.reference" class="under"><bdi>{{ row.reference }}</bdi></span>
             </template>
@@ -199,6 +205,7 @@ const notes = computed(() => [
 .record { color: var(--text); font-weight: 600; text-decoration: none; }
 a.record:hover { color: var(--brand-ink); text-decoration: underline; }
 .under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
 .dealings { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .dealings li { display: grid; grid-template-columns: 5rem auto; justify-content: start; align-items: baseline; gap: 10px; }
 @media (min-width: 641px) {

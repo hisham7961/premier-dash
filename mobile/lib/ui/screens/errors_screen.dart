@@ -282,7 +282,7 @@ class _Chip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
           color: selected ? colors.brand.withValues(alpha: 0.14) : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
@@ -455,9 +455,10 @@ class _FaultCardState extends State<_FaultCard> {
           */
           FigureRow(
             start: Text(
-              strings('errors.timesAndPeople')
-                  .replaceFirst('{times}', formats.count(group.occurrences))
-                  .replaceFirst('{people}', formats.count(group.affectedUsers)),
+              strings('errors.timesAndPeople', {
+                'times': strings.plural('errors.times', group.occurrences),
+                'people': strings.plural('errors.people', group.affectedUsers),
+              }),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: group.isWidespread ? FontWeight.w700 : FontWeight.w500,

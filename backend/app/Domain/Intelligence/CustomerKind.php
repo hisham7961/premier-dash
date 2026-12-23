@@ -23,6 +23,15 @@ final class CustomerKind
     /** @var list<string> */
     public const ALL = [self::BUSINESS, self::INDIVIDUAL, self::NOT_KNOWN];
 
+    public static function of(bool $isCompany, ?string $taxNumber, ?string $country): string
+    {
+        return match (true) {
+            $isCompany => self::BUSINESS,
+            trim((string) $taxNumber) !== '' || trim((string) $country) === '' => self::NOT_KNOWN,
+            default => self::INDIVIDUAL,
+        };
+    }
+
     /** The same as SQL, read off a row of `partners` under an alias this code gave it. */
     public static function sql(string $partner): string
     {

@@ -7,6 +7,8 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\DataRooms\RoomGuests;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\Reading\HoweverWritten;
+use App\Domain\Reporting\ReportWriter;
 use App\Models\AiAttachment;
 use App\Models\AuditLog;
 use App\Models\LegalDataRoomDocument;
@@ -39,6 +41,18 @@ final class DataRoomCopiesTest extends TestCase
     private const RUNS_THE_ROOMS = [
         Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ADVISORS, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
     ];
+
+    /** A small photograph, red on the left and blue on the right, with where, when and by whom it was taken written into it. */
+    private const PHOTOGRAPH = '/9j/4AAQSkZJRgABAQAAAQABAAD/4QDCRXhpZgAATU0AKgAAAAgAAwESAAMAAAABAAEAAAE7AAIAAAAJAAAAMoglAAQAAAABAAAAPAAAAABULiBTbGF0ZQAAAAUAAQACAAAAAk4AAAAAAgAFAAAAAw'
+        .'AAAH4AAwACAAAAAkUAAAAABAAFAAAAAwAAAJYAHQACAAAACwAAAK4AAAAAAAAAAQAAAAEAAAACAAAAAQAAAAMAAAABAAAABAAAAAEAAAAFAAAAAQAAAAYAAAABMjAwMTowMjowMwAA//4AFkEgcmVt'
+        .'YXJrIG9mIFQuIFNsYXRl/9sAQwANCQoLCggNCwoLDg4NDxMgFRMSEhMnHB4XIC4pMTAuKS0sMzpKPjM2RjcsLUBXQUZMTlJTUjI+WmFaUGBKUVJP/9sAQwEODg4TERMmFRUmTzUtNU9PT09PT09PT0'
+        .'9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P/8AAEQgAEAAgAwEiAAIRAQMRAf/EABUAAQEAAAAAAAAAAAAAAAAAAAAF/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/EABYBAQEB'
+        .'AAAAAAAAAAAAAAAAAAYFB//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AIQCcYpYDQgZ/9k=';
+
+    /** The same as a drawing program keeps it. */
+    private const DRAWING = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAQAQMAAABNzu8aAAAAD3RFWHRBdXRob3IAVC4gU2xhdGWyWbHuAAAABlBMVEXIHh4eHshgjNd+AAAAumVYSWZNTQAqAAAACAADARIAAwAAAAEAAQAAATsAAg'
+        .'AAAAkAAAAyiCUABAAAAAEAAAA8AAAAAFQuIFNsYXRlAAAABQABAAIAAAACTgAAAAACAAUAAAADAAAAfgADAAIAAAACRQAAAAAEAAUAAAADAAAAlgAdAAIAAAALAAAArgAAAAAAAAABAAAAAQAAAAIA'
+        .'AAABAAAAAwAAAAEAAAAEAAAAAQAAAAUAAAABAAAABgAAAAEyMDAxOjAyOjAzAAATvgn2AAAAE0lEQVR4nGNkYPjPwMTAwEAlAgBSAwEfBzdkBwAAAABJRU5ErkJggg==';
 
     private User $manager;
 
@@ -110,6 +124,80 @@ final class DataRoomCopiesTest extends TestCase
         }
 
         self::assertStringContainsString('to somebody', $pages[0]);
+    }
+
+    // ── What a file holds beside what is seen ─────────────────────────────────────────
+
+    /** Where a picture was taken, when and by whom is not on the page, so nobody is sent it. */
+    #[Test]
+    #[DataProvider('pictures')]
+    public function a_picture_goes_out_with_what_is_seen_on_it_and_nothing_else(string $bytes, string $name, bool $isTurned): void
+    {
+        $this->requireHeadlessBrowser();
+        $this->requirePdfText();
+        self::assertStringContainsString('T. Slate', $bytes);
+        [, $kept, , $secret] = $this->roomBehindALink($this->filed($bytes, $name, ['title' => 'A picture']));
+        $copy = $this->served($this->guest($secret, 'GET', '/documents/'.$kept->id));
+
+        foreach (['T. Slate', 'Exif', '2001:02:03'] as $beside) {
+            self::assertStringNotContainsString($beside, self::unpacked($copy));
+        }
+
+        // It is still the picture, and stands the way it was taken.
+        [$red, $blue] = $this->halvesIn($copy);
+        self::assertSame([$isTurned, ! $isTurned], [$blue[1] > $red[1] + 2, $blue[0] > $red[0] + 2]);
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: bool}> */
+    public static function pictures(): array
+    {
+        $photograph = (string) base64_decode(self::PHOTOGRAPH, true);
+
+        return [
+            'a photograph' => [$photograph, 'photo.jpg', false],
+            // The telephone was held upright: it wrote that down, and left the picture lying.
+            'one taken upright' => [substr_replace($photograph, "\6", 49, 1), 'upright.jpg', true],
+            'a drawing' => [(string) base64_decode(self::DRAWING, true), 'drawing.png', false],
+        ];
+    }
+
+    /** Whoever puts a paper in a room is told at once why it cannot go out, and how it could. */
+    #[Test]
+    #[DataProvider('whatCannotGoOut')]
+    public function what_cannot_go_out_as_it_is_seen_is_not_put_in_a_room_and_not_given_from_one(string $bytes, string $name, string $why): void
+    {
+        $paper = $this->filed($bytes, $name, ['title' => 'A paper']);
+        $room = [
+            'name' => 'Papers for a loan', 'recipient' => 'Cobble Bank', 'purpose' => 'To consider a loan',
+            'from' => now('Asia/Kuwait')->toDateString(), 'until' => now('Asia/Kuwait')->addDays(20)->toDateString(),
+            'documents' => [['document_id' => (int) $paper->id, 'allows' => LegalDataRoomDocument::VIEW]],
+        ];
+        $this->callAs($this->manager, 'POST', $this->entity('/data-rooms'), $room)->assertUnprocessable()
+            ->assertJsonPath('problems', [$why])
+            ->assertJsonPath('details.0.en', __('legal_data_rooms.problems.'.$why, locale: 'en'))
+            ->assertJsonPath('details.0.ar', __('legal_data_rooms.problems.'.$why, locale: 'ar'));
+        self::assertNotSame('legal_data_rooms.problems.'.$why, __('legal_data_rooms.problems.'.$why, locale: 'ar'));
+
+        [, $kept, , $secret] = $this->roomBehindALink($paper);
+        $this->guest($secret, 'GET', '/documents/'.$kept->id)->assertForbidden()->assertJsonPath('error', 'not_available');
+        self::assertSame($why, AuditLog::query()->where('action', RoomGuests::REFUSED)->sole()->context['why']);
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: string}> */
+    public static function whatCannotGoOut(): array
+    {
+        $part = static fn (string $name, string $says): string => pack('N', strlen($says)).$name.$says.pack('N', crc32($name.$says));
+        // A few bytes that say they are a picture of 8,001 by 8,000 dots.
+        $large = "\x89PNG\r\n\x1A\n".$part('IHDR', pack('NN', 8001, 8000)."\1\0\0\0\0").$part('IDAT', (string) gzcompress("\0")).$part('IEND', '');
+        $layered = "%PDF-1.5\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R] /D << /OFF [5 0 R] >> >> >>\nendobj\n"
+            ."2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Properties << /Remarks 5 0 R >> >> >>\nendobj\n"
+            ."4 0 obj\n<< /Length 23 >>\nstream\n/OC /Remarks BDC EMC q Q\nendstream\nendobj\n5 0 obj\n<< /Type /OCG /Name (Remarks) >>\nendobj\ntrailer << /Root 1 0 R >>\n%%EOF\n";
+
+        return [
+            'a picture that takes more to draw than there is room for' => [$large, 'large.png', 'paper_too_large'],
+            'a PDF with a layer that is switched off' => [$layered, 'layered.pdf', 'paper_hides_a_layer'],
+            'a PDF whose drawing cannot be read' => [str_replace('/Length 23', '/Length 23 /Filter /Unheard', $layered), 'unread.pdf', 'paper_damaged'],
+        ];
     }
 
     // ── A copy that is met again ──────────────────────────────────────────────────────
@@ -227,6 +315,49 @@ final class DataRoomCopiesTest extends TestCase
         self::assertStringNotContainsStringIgnoringCase('Sample Distribution', $sent);
     }
 
+    /** A person names a passage as they know it, and the paper has it as the program that wrote it left it. */
+    #[Test]
+    public function a_passage_is_taken_out_however_the_paper_writes_it(): void
+    {
+        $this->requireHeadlessBrowser();
+        $this->requirePdfText();
+        $terms = $this->filed($this->pdf(["Paid from SD41 0000 0012 3456 or SD41-0000-0012-3456.\nThe price is 41,000.000, to R. Cobble of Exam-\nple Trading.\nThe term is 24 months."]), 'terms.pdf', ['title' => 'Terms']);
+        $copy = $this->copyOf($this->takenOut([
+            ['text' => 'SD41000000123456', 'kind' => 'identity'], ['text' => '41000.000', 'kind' => 'amount'],
+            ['text' => 'R.Cobble', 'kind' => 'person'], ['text' => 'Example Trading', 'kind' => 'commercial'],
+        ], of: $terms));
+
+        self::assertStringContainsString('Paid from █████ or █████. The price is █████, to █████ of █████. The term is 24 months.', implode(' ', $this->pagesOf((string) $copy->attachment->toHandOver()[0])));
+        self::assertSame(5, $copy->redaction['places']);
+
+        // What a browser prints holds Arabic in the order it is drawn, in the forms its letters have there.
+        $printed = ReportWriter::printed('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"></head><body style="font-family:\'Noto Sans Arabic\',\'DejaVu Sans\'">'
+            .'<p>الطرف الثاني: شركة أمثلة للتجارة</p><p>رقم الحساب ٤١٠٠ ٠٠٠٠ ١٢٣٤</p><p>المدة سنتان كاملتان.</p></body></html>');
+        $passages = ['شركة أمثلة', '4100 0000 1234'];
+        $copy = $this->copyOf($this->takenOut([['text' => $passages[0], 'kind' => 'commercial'], ['text' => $passages[1], 'kind' => 'identity']], of: $this->filed($printed, 'arabic.pdf', ['title' => 'Terms in Arabic'])));
+
+        $kept = HoweverWritten::of(implode("\n", $this->pagesOf((string) $copy->attachment->toHandOver()[0])));
+
+        self::assertSame(2, $copy->redaction['places']);
+        self::assertSame([false, true], [$kept->says($passages), $kept->says(['المدة سنتان كاملتان'])]);
+    }
+
+    /** The copy is judged by what can be read in the file, not by what was meant to be put in it. */
+    #[Test]
+    public function a_copy_in_which_a_passage_can_still_be_read_is_not_kept(): void
+    {
+        $this->requireHeadlessBrowser();
+        $browser = (string) tempnam(sys_get_temp_dir(), 'browser');
+        file_put_contents($browser, "#!/bin/sh\nfor page in \"\$@\"; do :; done\n[ -f \"\${page#file://}\" ] && sed -i 's/█████ FZE/S a m p l e Distri-bution FZE/' \"\${page#file://}\"\nexec ".escapeshellarg((string) ReportWriter::browser()).' "$@"');
+        chmod($browser, 0o700);
+        config(['premier.exports.chromium_binary' => $browser]);
+
+        $this->takenOut([['text' => 'Sample Distribution', 'kind' => 'commercial']])->assertUnprocessable()->assertJsonPath('problems', ['still_there']);
+        unlink($browser);
+        self::assertSame(1, LegalDocument::query()->withoutLegalEntityScope()->count());
+        self::assertSame(0, AuditLog::query()->where('action', 'dataroom.redacted_copy_made')->count());
+    }
+
     #[Test]
     public function who_took_something_out_and_why_is_on_record_and_never_what(): void
     {
@@ -273,6 +404,7 @@ final class DataRoomCopiesTest extends TestCase
 
         return [
             'its title says it' => [$party, ['title' => 'Agreement with SAMPLE Distribution'], 'passage_in_the_title'],
+            'its title says it another way' => [$party, ['title' => 'Agreement with Sample-Distri-bution'], 'passage_in_the_title'],
             'the reason says it' => [$party, ['reason' => 'Sample Distribution asked for it.'], 'passage_in_the_title'],
             // Misspelt, it would still be standing in the copy.
             'it is not in the paper' => [[['text' => 'Sampel Distribution', 'kind' => 'commercial']], [], 'passage_not_found'],
@@ -349,6 +481,11 @@ final class DataRoomCopiesTest extends TestCase
         return $this->callAs($this->manager, 'POST', $this->entity('/documents/'.($of ?? $this->agreement)->id.'/redacted-copies'), $with + ['passages' => $passages, 'reason' => 'The bank does not need it.']);
     }
 
+    private function copyOf(TestResponse $made): LegalDocument
+    {
+        return LegalDocument::query()->withoutLegalEntityScope()->findOrFail($made->assertCreated()->json('data.id'));
+    }
+
     /** Somebody with a link and no account. */
     private function guest(string $secret, string $method = 'GET', string $what = ''): TestResponse
     {
@@ -381,6 +518,27 @@ final class DataRoomCopiesTest extends TestCase
         unlink($path);
 
         return array_values(array_filter(array_map(static fn (string $page): string => trim((string) preg_replace('/\s+/u', ' ', $page)), explode("\f", $text))));
+    }
+
+    /** Where the red and the blue half of a picture lie on the first page, in dots from its left and its top. @return list<array{0: float, 1: float}> */
+    private function halvesIn(string $pdf): array
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'room');
+        file_put_contents($path, $pdf);
+        $seen = (string) shell_exec('pdftoppm -r 72 -f 1 -l 1 '.escapeshellarg($path).' 2>/dev/null');
+        unlink($path);
+        self::assertSame(1, preg_match('~\AP6\s(\d+)\s(\d+)\s\d+\s~', $seen, $head));
+        $found = [[], []];
+
+        foreach (str_split(substr($seen, strlen($head[0])), 3) as $i => $dot) {
+            [$red, , $blue] = array_map(ord(...), str_split($dot));
+
+            if (abs($red - $blue) > 100) {
+                $found[$red > $blue ? 0 : 1][] = [$i % (int) $head[1], intdiv($i, (int) $head[1])];
+            }
+        }
+
+        return array_map(static fn (array $dots): array => [array_sum(array_column($dots, 0)) / max(1, count($dots)), array_sum(array_column($dots, 1)) / max(1, count($dots))], $found);
     }
 
     /** The bytes of a file with whatever is packed in it opened as well. */

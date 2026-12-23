@@ -45,13 +45,13 @@ import 'records.dart' show Company;
 
 /// How urgent one account's API key is.
 ///
-/// Odoo caps an API key's life at three months, so every connected account stops synchronising
-/// every quarter unless somebody replaces its key. With one account that was a single date on a
-/// screen nobody had built yet. With several it is several dates, and each one belongs to a
+/// From 18.0 on Odoo ends the key of an ordinary user after three months, so most accounts stop
+/// synchronising every quarter unless somebody replaces their key. With one account that was a single
+/// date on a screen nobody had built yet. With several it is several dates, and each one belongs to a
 /// named account: the urgency is computed from that account's own block and never from a
 /// platform-wide "the key".
 enum KeyUrgency {
-  /// Installed, and with more than a fortnight to run.
+  /// Installed, and with more than a fortnight to run, or without an end at all.
   fine,
 
   /// Installed and inside a fortnight, or not installed at all — a half-finished account.
@@ -73,24 +73,34 @@ class OdooKeyState {
   const OdooKeyState({
     required this.installed,
     required this.expired,
+    this.endless = false,
     this.expiresAt,
     this.daysRemaining,
+    this.says,
   });
 
   final bool installed;
   final bool expired;
 
-  /// ISO-8601, as the server sent it. Null when no expiry was recorded.
+  /// The version of that Odoo gives its keys no end, or somebody has said that this one has none.
+  final bool endless;
+
+  /// ISO-8601, as the server sent it. Null when no expiry was recorded, and where there is none.
   final String? expiresAt;
 
-  /// Null means "not recorded", which is not the same as nought days.
+  /// Null means "not recorded" or [endless], neither of which is the same as nought days.
   final int? daysRemaining;
+
+  /// What the version of this Odoo does with the end of its keys, in both languages.
+  final Map<String, dynamic>? says;
 
   factory OdooKeyState.from(Map<String, dynamic> map) => OdooKeyState(
     installed: map['installed'] == true,
     expired: map['expired'] == true,
+    endless: map['ends'] == 'never',
     expiresAt: map['expires_at'] as String?,
     daysRemaining: (map['days_remaining'] as num?)?.toInt(),
+    says: mapOf(map['asks'])['says'] is Map ? mapOf(mapOf(map['asks'])['says']) : null,
   );
 }
 
@@ -194,9 +204,16 @@ class OdooAccount {
     this.initialSyncCompletedAt,
     this.readOnlyVerifiedAt,
     this.protocol,
+    this.protocolMode,
     this.detectedProtocol,
+    this.protocolAskedAt,
+    this.protocolAnswers = const [],
+    this.protocolProblems = const [],
     this.series,
+    this.serverSays,
+    this.editionSaid,
     this.configuredSeries,
+    this.authLogin,
   });
 
   final int id;
@@ -245,17 +262,36 @@ class OdooAccount {
   /// rather than an assumption.
   final String? protocol;
 
-  /// What answered when the server was last asked which protocols it speaks, or null if nobody
-  /// has asked. Kept apart from [protocol] because the state worth seeing is the two of them
-  /// disagreeing — a pinned protocol against a server that has since learned another.
-  final String? detectedProtocol;
+  /// `automatic` where the platform goes by what the server answers, `manual` where somebody chose.
+  final String? protocolMode;
 
-  /// The Odoo series the server reported about itself when it was last tested. Null until then.
+  /// What answered when the server was last asked which protocols it speaks. Null where nobody has
+  /// asked, and where none of them let this account in: [protocolAskedAt] tells the two apart. Kept
+  /// apart from [protocol] because the state worth seeing is the two of them disagreeing — a chosen
+  /// protocol against a server that has since learned another.
+  final String? detectedProtocol;
+  final String? protocolAskedAt;
+
+  /// What each protocol said then: `{protocol, state, says, fix}`, the sentences in both languages.
+  final List<Map<String, dynamic>> protocolAnswers;
+
+  /// What stands against the present choice, each as `key:about:about`.
+  final List<String> protocolProblems;
+
+  /// The Odoo series the server said it is. Null where it has not said.
   final String? series;
 
-  /// The Odoo series the owner pinned, against what the server reported about itself. Null is
-  /// "follow the server", which is what every account means until somebody pins one.
+  /// What that means here, in both languages: whether this platform has been tested against it.
+  final Map<String, dynamic>? serverSays;
+
+  /// `enterprise` where the server says so itself. Null is nothing said, and not the community edition.
+  final String? editionSaid;
+
+  /// The Odoo series somebody entered, beside what the server says about itself.
   final String? configuredSeries;
+
+  /// Whom the two older protocols sign in as. It is no secret, and it is not the key.
+  final String? authLogin;
 
   factory OdooAccount.from(Map<String, dynamic> map) => OdooAccount(
     id: idOf(map['id']),
@@ -276,9 +312,18 @@ class OdooAccount {
     readOnlyVerifiedAt: map['read_only_verified_at'] as String?,
     host: OdooHostApproval.from(mapOf(map['host'])),
     protocol: map['protocol'] as String?,
+    protocolMode: map['protocol_mode'] as String?,
     detectedProtocol: map['detected_protocol'] as String?,
+    protocolAskedAt: map['protocol_detected_at'] as String?,
+    protocolAnswers: [
+      for (final one in listOf(map['protocol_answers']).whereType<Map>()) mapOf(one),
+    ],
+    protocolProblems: [for (final one in listOf(map['protocol_problems'])) '$one'],
     series: mapOf(map['server'])['series'] as String?,
+    serverSays: mapOf(map['server'])['says'] is Map ? mapOf(mapOf(map['server'])['says']) : null,
+    editionSaid: mapOf(map['server'])['edition_said'] as String?,
     configuredSeries: map['configured_series'] as String?,
+    authLogin: map['auth_login'] as String?,
   );
 
   /// Every account `GET /admin/odoo` returned, in the server's order, which is by id.
@@ -308,6 +353,7 @@ class OdooAccount {
 class OdooHostApproval {
   const OdooHostApproval({
     required this.host,
+    this.port,
     required this.approved,
     required this.approvedByAPerson,
     required this.message,
@@ -320,6 +366,12 @@ class OdooHostApproval {
 
   /// The host the base URL names, or null where it names none this mirror could read.
   final String? host;
+
+  /// Where that Odoo answers, only where it is not the usual port.
+  final int? port;
+
+  /// Host and port as they stand in an address.
+  String? get address => port == null ? host : '$host:$port';
 
   final bool approved;
 
@@ -344,6 +396,7 @@ class OdooHostApproval {
 
     return OdooHostApproval(
       host: map['host'] as String?,
+      port: map['port'] as int?,
       approved: map['approved'] == true,
       approvedByAPerson: map['approved_by_a_person'] == true,
       message: '${map['message'] ?? ''}',
@@ -360,6 +413,7 @@ class OdooHostApproval {
 KeyUrgency keyUrgency(OdooKeyState key) {
   if (!key.installed) return KeyUrgency.soon;
   if (key.expired) return KeyUrgency.expired;
+  if (key.endless) return KeyUrgency.fine;
   if (key.daysRemaining == null) return KeyUrgency.unknown;
 
   return key.daysRemaining! <= 14 ? KeyUrgency.soon : KeyUrgency.fine;

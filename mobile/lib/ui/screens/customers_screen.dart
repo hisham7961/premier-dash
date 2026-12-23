@@ -97,7 +97,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('customers.title')),
+        title: ScreenTitle(strings('customers.title')),
         actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
       ),
       body: Column(
@@ -275,6 +275,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: strings('customers.searchPlaceholder'),
+                hintMaxLines: 2,
                 prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
               ),
@@ -771,7 +772,7 @@ class _Documents extends StatelessWidget {
                                           child: Text(
                                             leading(row),
                                             style: Theme.of(context).textTheme.bodyMedium,
-                                            maxLines: 1,
+                                            maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),

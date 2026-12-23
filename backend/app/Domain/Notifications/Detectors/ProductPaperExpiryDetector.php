@@ -43,7 +43,7 @@ final class ProductPaperExpiryDetector implements Detector
     /** How long after it lapsed the last alert may still be raised, for a platform that was down that day. */
     private const LAPSED_DAYS = 14;
 
-    /** @param  Closure(int): string  $page  where the papers of a product are read, by the number of their file */
+    /** @param  Closure(?int): string  $page  where a paper is read: by the number of its file, or with the makers where a certificate of their site is of no one file */
     public function __construct(private readonly Closure $page) {}
 
     public function type(): string
@@ -91,12 +91,14 @@ final class ProductPaperExpiryDetector implements Detector
                     'expires_on' => $paper['on'],
                     'days_remaining' => $days,
                 ],
-                deepLink: $paper['file'] === null ? '/legal/products' : ($this->page)($paper['file']),
+                deepLink: ($this->page)($paper['file']),
                 days: $days,
                 daysComparison: 'at_most',
                 ageExempt: true,
                 announceOnFirstRun: true,
                 legalEntityId: $paper['entity'],
+                // Another company of the same entity cannot open the paper, so nobody there is told of it.
+                companyDecides: true,
             );
         }
     }

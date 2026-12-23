@@ -22,6 +22,7 @@ import 'legal/choosing.dart';
 import 'legal/compliance_pieces.dart' show RowTile, StateChip;
 import 'legal/searched_list.dart' show PagedRows;
 import 'recovery_screen.dart';
+import 'second_factor_screen.dart';
 
 /// Both keys, in the order the routes nest them.
 bool mayRecoverAccounts(SessionUser? user) =>
@@ -90,6 +91,12 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
     if (mounted) await _read(idOf(mapOf(made['data'])['id']));
   }
 
+  /// Once it is set up they can open one, so the list is asked again.
+  Future<void> _setUpMine() async {
+    await openPage<void>(context, SecondFactorScreen(auth: widget.auth));
+    await _list.currentState?.refresh();
+  }
+
   Future<void> _read(int id) async {
     await openPage<void>(context, RecoveryScreen(auth: widget.auth, id: id));
     await _list.currentState?.refresh();
@@ -131,6 +138,7 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
             tone: Urgency.warning,
             title: strings('recovery.yours.title'),
             lines: [strings('recovery.yours.body')],
+            action: TextButton(onPressed: _setUpMine, child: Text(strings('recovery.yours.go'))),
           )
         else if (others < 2)
           NoteBox(

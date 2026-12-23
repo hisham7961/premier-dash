@@ -6,6 +6,7 @@ namespace Tests\Feature\Reporting;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Files\FileShapeMismatch;
 use App\Domain\Reporting\Files\JsonShape;
 use App\Domain\Reporting\Files\ReportShape;
@@ -13,12 +14,16 @@ use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
 use App\Models\Company;
 use App\Models\InvoiceTax;
+use App\Models\LegalFormLayout;
 use App\Models\ReportExport;
 use App\Models\User;
+use App\Providers\Legal\FilingDocuments;
 use Carbon\CarbonImmutable;
 use DOMDocument;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -209,6 +214,34 @@ final class DataFormatsTest extends TestCase
         $reader = $this->userWith([Permissions::REPORTS_VIEW, Permissions::INVENTORY_VIEW], [(int) $this->company->id]);
 
         $this->actingAs($reader)->getJson('/api/v1/reports/trial_balance/schema/json')->assertNotFound();
+    }
+
+    /**
+     * The row is what a file is downloaded by. A format added to the code and forgotten in the database
+     * stops the first file that is made in it, so the two lists are one.
+     */
+    #[Test]
+    public function the_database_keeps_a_file_under_the_formats_there_are_and_under_no_other(): void
+    {
+        // The last is what an authority's own layout of fixed width is written as.
+        foreach ([
+            'report_exports' => [...ReportDefinition::FORMATS, LegalFormLayout::TEXT],
+            'legal_filing_artifacts' => [...FilingDocuments::formats(), LegalFormLayout::TEXT],
+            'report_schedules' => ReportDefinition::TABLE_FORMATS,
+        ] as $table => $formats) {
+            $known = (string) DB::table('pg_constraint')->where('conname', $table.'_format_known')
+                ->selectRaw('pg_get_constraintdef(oid) as said')->value('said');
+            preg_match_all("/'([a-z]+)'/", $known, $words);
+
+            self::assertEqualsCanonicalizing($formats, $words[1], $table);
+        }
+
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessage('report_exports_format_known');
+        ReportExport::query()->create([
+            'user_id' => $this->owner->id, 'report_key' => 'trial_balance', 'format' => 'docx', 'filters' => [],
+            'status' => ReportExport::QUEUED, 'download_token' => str_repeat('a', 64),
+        ]);
     }
 
     // ── Fixtures ──────────────────────────────────────────────────────────────────────

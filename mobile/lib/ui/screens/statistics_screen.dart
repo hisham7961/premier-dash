@@ -108,17 +108,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('statistics.title')),
+        title: ScreenTitle(strings('statistics.title')),
         actions: [
-          IconButton(
-            tooltip: strings('explorer.title'),
-            icon: const Icon(Icons.insights_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ExplorerScreen(auth: widget.auth, filters: widget.filters),
-              ),
-            ),
-          ),
           AskAboutButton(
             auth: widget.auth,
             filters: widget.filters,
@@ -189,21 +180,36 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ],
               ),
               const SizedBox(height: 6),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () => _openTaxSheet(centre),
-                  icon: const Icon(Icons.percent_rounded, size: 16),
-                  label: Text(
-                    strings('taxPresentation.${widget.filters.tax}'),
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              // The way to the explorer stands here in words: with one more button in the bar no
+              // room was left there for the title.
+              Wrap(
+                children: [
+                  TextButton.icon(
+                    onPressed: () => _openTaxSheet(centre),
+                    icon: const Icon(Icons.percent_rounded, size: 16),
+                    label: Text(
+                      strings('taxPresentation.${widget.filters.tax}'),
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
                   ),
-                ),
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ExplorerScreen(auth: widget.auth, filters: widget.filters),
+                      ),
+                    ),
+                    icon: const Icon(Icons.insights_outlined, size: 16),
+                    label: Text(
+                      strings('explorer.title'),
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 4),
 
               SizedBox(
-                height: 38,
+                height: 48,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [

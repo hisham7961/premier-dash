@@ -159,6 +159,40 @@ final class AdviserEngagementTest extends TestCase
         self::assertSame(1, AdvisorInvitation::query()->whereNotNull('accepted_at')->count());
     }
 
+    /** An account that was switched off keeps what it signs in with, and is brought back and not made again. */
+    #[Test]
+    public function whoever_invites_an_adviser_of_before_is_told_how_the_account_comes_back(): void
+    {
+        $manager = $this->person(self::RUNS_THE_ADVISERS);
+        $owner = $this->userWith([], [], true);
+        $who = ['name' => 'Brook Auditor', 'role' => Roles::EXTERNAL_AUDITOR];
+        $invite = fn (array $names): TestResponse => $this->callAs($manager, 'POST', self::ADVISERS, $who + $names);
+        $adviser = $invite(['username' => 'brook.auditor', 'email' => 'brook@auditors.test'])->assertCreated()->json('data.id');
+
+        $invite(['username' => 'Brook.Auditor'])->assertUnprocessable()->assertJsonPath('problems', ['name_is_taken']);
+        $this->callAs($owner, 'DELETE', '/api/v1/admin/users/'.$adviser)->assertOk();
+        self::assertNotContains($adviser, $this->callAs($manager, 'GET', self::ADVISERS)->assertOk()->json('data.*.id'));
+
+        foreach ([['username' => 'Brook.Auditor'], ['email' => 'Brook@auditors.test'], ['username' => 'brook.new', 'email' => 'brook@auditors.test']] as $names) {
+            $refused = $invite($names)->assertUnprocessable()->assertJsonPath('problems', ['name_of_a_closed_account']);
+            self::assertStringContainsString('restore', $refused->json('details.0.en'));
+            self::assertStringContainsString('يستعيده', $refused->json('details.0.ar'));
+        }
+        self::assertSame(1, AdvisorInvitation::query()->count());
+
+        $this->callAs($owner, 'POST', "/api/v1/admin/users/{$adviser}/restore")->assertOk();
+        $this->callAs($manager, 'GET', self::ADVISERS)->assertOk()->assertJsonFragment(['signs_in_as' => 'brook.auditor']);
+
+        // Two people inviting the same person at once: the second is told, and leaves nothing behind.
+        User::creating(static function (User $new): void {
+            if ($new->username === 'reed.adviser') {
+                User::factory()->create(['username' => 'other.name', 'email' => $new->email]);
+            }
+        });
+        $invite(['username' => 'reed.adviser', 'email' => 'reed@advisers.test'])->assertUnprocessable()->assertJsonPath('problems', ['name_is_taken']);
+        self::assertNull(User::findBySignInIdentifier('reed.adviser'));
+    }
+
     /**
      * Whoever makes a link has read it, so by the time it is used it opens no more than they may
      * themselves.
@@ -221,7 +255,7 @@ final class AdviserEngagementTest extends TestCase
         $was = $adviser->fresh()->password;
         $this->callAs($administrator, 'PUT', '/api/v1/admin/users/'.$adviser->id.'/password', ['password' => 'longer-than-eleven'])
             ->assertForbidden()
-            ->assertJsonPath('error', 'permission_not_held');
+            ->assertJsonPath('error', 'outside_account');
         self::assertSame($was, $adviser->fresh()->password);
 
         self::assertContains(PrivilegedAccount::MORE_THAN_YOU, app(PrivilegedAccount::class)->because($adviser->fresh(), $administrator->fresh()));

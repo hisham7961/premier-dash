@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\CrossBorder;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
 use App\Models\Invoice;
@@ -149,6 +151,40 @@ final readonly class ReadableBooks
         $verified = EntityBooks::verifiedCompanies($entity);
 
         return $verified !== [] && array_diff($verified, $this->companies->grantedIds()) === [];
+    }
+
+    /**
+     * What stands beside a list of documents and payments out of these books, from `$from` on: whether the
+     * reader is shown all there is, whether there is anything it could show, and why not. An empty list is
+     * no answer without it.
+     *
+     * @return array{books_are_whole: bool, books: array{read_from: string, are_there: bool, said: ?string, said_ar: ?string}}
+     */
+    public function besideAList(LegalEntity $entity, string $from): array
+    {
+        $verified = EntityBooks::verifiedCompanies($entity);
+        $held = $this->of($entity);
+        $said = static fn (string $in): string => (string) __('legal_cross_border.notes.some_companies_are_closed', [], $in);
+
+        $why = match (true) {
+            $verified === [] => Unavailable::because(EntityBooks::whyNotOnOdoo($entity, OwnBooks::DEALINGS)),
+            ! $this->areWhole($entity) => ['en' => $said('en'), 'ar' => $said('ar')],
+            default => ($unread = EntityBooks::whyNotReadBackTo($held, $from)) === null ? null : Unavailable::because($unread),
+        };
+
+        return [
+            'books_are_whole' => $why === null,
+            'books' => [
+                'read_from' => match (true) {
+                    $verified !== [] => OwnBooks::ON_ODOO,
+                    OwnBooks::areKept($entity) => OwnBooks::OWN_ENTRIES,
+                    default => OwnBooks::NONE,
+                },
+                'are_there' => $held !== [],
+                'said' => $why['en'] ?? null,
+                'said_ar' => $why['ar'] ?? null,
+            ],
+        ];
     }
 
     /** @return list<int> the Odoo accounts those companies keep their books in */

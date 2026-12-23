@@ -37,7 +37,7 @@ import 'adviser_doors.dart';
 import 'fonts.dart';
 
 /// One request the page made.
-typedef Asked = ({String method, String path, Map<String, String> query, Object? body});
+typedef Asked = ({String method, String path, Map<String, String> query, Object? body, Uri url});
 
 /// `GET /legal/entities`: the entities the reader may choose between. The first has books.
 Map<String, dynamic> legalEntities([List<Map<String, dynamic>> entities = const [{}]]) => {
@@ -404,6 +404,7 @@ class _Server extends http.BaseClient {
         },
         _ => null,
       },
+      url: request.url,
     );
     asked.add(question);
 
@@ -436,6 +437,8 @@ class _Server extends http.BaseClient {
 }
 
 class _Store extends SecureStore {
+  String? _recovery;
+
   @override
   Future<String?> readToken() async => 'fixture-token';
 
@@ -450,4 +453,13 @@ class _Store extends SecureStore {
 
   @override
   Future<void> writeDeviceId(String id) async {}
+
+  @override
+  Future<String?> readRecovery() async => _recovery;
+
+  @override
+  Future<void> writeRecovery(String kept) async => _recovery = kept;
+
+  @override
+  Future<void> clearRecovery() async => _recovery = null;
 }

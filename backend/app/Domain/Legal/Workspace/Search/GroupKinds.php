@@ -13,6 +13,7 @@ use App\Models\RelatedParty;
 use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
 use App\Models\WhatIfScenario;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -29,8 +30,6 @@ final readonly class GroupKinds
     /** @return array<string, array<string, mixed>> */
     public function kinds(User $reader): array
     {
-        $parties = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
-
         return [
             'legal_related_party' => [
                 'part' => 'crossBorder',
@@ -53,15 +52,15 @@ final readonly class GroupKinds
                     ))->all();
                 },
             ],
+            // Whoever named an agreement often named the other side in it, so that costs what the name of a party costs.
             'legal_agreement' => [
                 'part' => 'crossBorder',
-                'permission' => Permissions::LEGAL_VIEW,
+                'permission' => Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
                 'route' => '/legal/cross-border/agreements',
                 'named' => ['title'],
                 'recency' => 'effective_from',
                 'order' => 'desc',
-                'query' => static fn (string $like): Builder => IntercompanyArrangement::query()
-                    ->where('title', 'ilike', $like),
+                'query' => fn (string $like): Builder => $this->agreementsCalled($like),
                 'present' => static function ($rows): array {
                     $whose = SearchHit::whose($rows);
 
@@ -78,26 +77,24 @@ final readonly class GroupKinds
             // Found by the agreement it is about or by the party, and only the version that counts now.
             'legal_pricing_file' => [
                 'part' => 'crossBorder',
-                'permission' => Permissions::LEGAL_VIEW,
+                'permission' => Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
                 'route' => '/legal/cross-border/transfer-pricing',
                 'named' => ['(select a.title from intercompany_arrangements a where a.id = transfer_pricing_workpapers.intercompany_arrangement_id)'],
                 'recency' => 'period_to',
                 'order' => 'desc',
                 'query' => fn (string $like): Builder => TransferPricingWorkpaper::query()
-                    ->with('arrangement:id,title')
+                    ->with(['arrangement:id,title', 'party'])
                     ->where(fn (Builder $q): Builder => $q
-                        ->whereIn('intercompany_arrangement_id', IntercompanyArrangement::query()
-                            ->where('title', 'ilike', $like)
-                            ->select('id'))
-                        ->when($parties, fn (Builder $q): Builder => $q->orWhereIn('related_party_id', $this->partiesCalled($like)->select('id'))))
+                        ->whereIn('intercompany_arrangement_id', $this->agreementsCalled($like)->select('id'))
+                        ->orWhereIn('related_party_id', $this->partiesCalled($like)->select('id')))
                     ->whereNotIn('id', TransferPricingWorkpaper::query()->whereNotNull('supersedes_id')->select('supersedes_id')),
-                'present' => static function ($rows) use ($parties): array {
+                'present' => static function ($rows): array {
                     $whose = SearchHit::whose($rows);
 
-                    return ($parties ? $rows->loadMissing('party') : $rows)->map(static fn (TransferPricingWorkpaper $row): array => SearchHit::of(
+                    return $rows->map(static fn (TransferPricingWorkpaper $row): array => SearchHit::of(
                         $row,
                         // One that is about no agreement was found by its party, so this reader may be told who that is.
-                        $row->arrangement?->title ?? ($parties ? $row->party?->name : null) ?? (string) __('legal_cross_border.workpaper.categories.'.$row->category),
+                        $row->arrangement?->title ?? $row->party?->name ?? (string) __('legal_cross_border.workpaper.categories.'.$row->category),
                         [
                             $row->arrangement === null ? null : (string) __('legal_cross_border.workpaper.categories.'.$row->category),
                             $whose[(int) $row->legal_entity_id] ?? null,
@@ -168,17 +165,38 @@ final readonly class GroupKinds
      */
     private function partiesCalled(string $like): Builder
     {
-        $called = static fn (): Builder => RelatedParty::query()
+        return $this->thatMayBeNamed(static fn (): Builder => RelatedParty::query()
             ->where('name', 'ilike', $like)
             ->whereNull('superseded_by_id')
             // A model's proposal is on the register when somebody accepts it.
-            ->where('provenance', '<>', LegalFactKey::AI_PROPOSED);
-        $own = $called()->whereNotNull('counterparty_legal_entity_id')->distinct()->pluck('counterparty_legal_entity_id')
+            ->where('provenance', '<>', LegalFactKey::AI_PROPOSED));
+    }
+
+    /** Agreements by what they are called, but for those with a company this reader may not be told of. */
+    private function agreementsCalled(string $like): Builder
+    {
+        $called = static fn (): Builder => IntercompanyArrangement::query()->where('title', 'ilike', $like);
+        $theirParties = static fn (): Builder => RelatedParty::query()->whereIn('id', $called()->whereNotNull('related_party_id')->select('related_party_id'));
+
+        return $called()->where(fn (Builder $q): Builder => $q
+            // A cost several share is with nobody in particular.
+            ->whereNull('related_party_id')
+            ->orWhereIn('related_party_id', $this->thatMayBeNamed($theirParties)->select('id')));
+    }
+
+    /**
+     * Those of them that are no company of the owner's own, or one that this reader holds.
+     *
+     * @param  Closure(): Builder  $parties
+     */
+    private function thatMayBeNamed(Closure $parties): Builder
+    {
+        $held = $parties()->whereNotNull('counterparty_legal_entity_id')->distinct()->pluck('counterparty_legal_entity_id')
             ->map(intval(...))
             ->filter(fn (int $entity): bool => $this->sides->held($entity) !== null);
 
-        return $called()->where(static fn (Builder $q): Builder => $q
+        return $parties()->where(static fn (Builder $q): Builder => $q
             ->whereNull('counterparty_legal_entity_id')
-            ->orWhereIn('counterparty_legal_entity_id', $own));
+            ->orWhereIn('counterparty_legal_entity_id', $held));
     }
 }

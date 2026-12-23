@@ -39,7 +39,6 @@ import UiButton from '../../components/UiButton.vue';
 import UiModal from '../../components/UiModal.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
-import UiSelect from '../../components/UiSelect.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
@@ -50,12 +49,16 @@ import AddConnectionDialog from '../../components/odoo/AddConnectionDialog.vue';
 import RemoveConnectionDialog from '../../components/odoo/RemoveConnectionDialog.vue';
 import AccountHealth from '../../components/odoo/AccountHealth.vue';
 import SetupGuide from '../../components/odoo/SetupGuide.vue';
-import { HEALTH_TONES, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
+import ProtocolCard from '../../components/odoo/ProtocolCard.vue';
+import KeyDialog from '../../components/odoo/KeyDialog.vue';
+import ReleaseDifferences from '../../components/odoo/ReleaseDifferences.vue';
+import { HEALTH_TONES, hostWithPort, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
+import { saidIn } from '../../lib/bilingual.js';
 import { ApiError } from '../../api/client.js';
 import { isolateFigures } from '../../components/figureText.js';
 
@@ -78,6 +81,17 @@ const selectedId = ref(null);
 
 const connection = computed(() => accounts.value.find((account) => account.id === selectedId.value) ?? null);
 const key = computed(() => connection.value?.api_key ?? null);
+
+/** On a day, never, or nobody has recorded it, which is not the same as never. */
+const keyEnds = computed(() => {
+    const { ends, expired, expires_at: on, days_remaining: days } = key.value ?? {};
+    if (ends === 'never') return t('admin.odoo.keyNeverEnds');
+    if (!on) return t('admin.odoo.keyEndNotRecorded');
+
+    const date = formatDate(on, locale.value);
+
+    return isolateFigures(expired ? t('admin.odoo.keyEndedOn', { date }) : tn('admin.odoo.keyExpires', days, { date, days }));
+});
 const health = computed(() => connection.value?.health ?? null);
 
 /*
@@ -133,70 +147,6 @@ function rungTitle(rung) {
     return t(`admin.odoo.capability.${rung?.capability}`, {}, rung?.capability ?? '');
 }
 
-/*
- * P2: which protocol and which Odoo version this account speaks.
- *
- * A draft rather than a direct binding to the account, for the reason the settings form is one:
- * every save reloads the list, and editing the loaded object would leave the screen editing a
- * stale copy. The empty string is "not set" for the two nullable fields, because a `<select>`
- * cannot hold null.
- */
-const protocolDraft = ref({
-    protocol: 'json2',
-    protocol_mode: 'automatic',
-    configured_series: '',
-    hosting_type: '',
-    edition: '',
-    auth_login: '',
-});
-
-const protocolBusy = ref(false);
-const protocolErrors = ref({});
-
-/** The lists the server offers, so the screen cannot drift from the adapters behind them. */
-const protocolChoices = computed(() => data.value?.meta?.choices ?? null);
-
-const protocolOptions = computed(() => (protocolChoices.value?.protocols ?? ['json2', 'jsonrpc', 'xmlrpc'])
-    .map((value) => ({ value, label: t(`admin.odoo.protocol.name.${value}`, {}, value) })));
-
-const seriesOptions = computed(() => [
-    // "Follows the server" rather than a blank: an empty row in a version list reads as a version.
-    { value: '', label: t('admin.odoo.protocol.followsTheServer') },
-    ...(protocolChoices.value?.series ?? []).map((value) => ({ value, label: value })),
-]);
-
-const hostingOptions = computed(() => [
-    { value: '', label: t('admin.odoo.protocol.notSaid') },
-    ...(protocolChoices.value?.hosting_types ?? []).map((value) => ({
-        value,
-        label: t(`admin.odoo.protocol.hostingName.${value}`, {}, value),
-    })),
-]);
-
-const editionOptions = computed(() => [
-    { value: '', label: t('admin.odoo.protocol.notSaid') },
-    ...(protocolChoices.value?.editions ?? []).map((value) => ({
-        value,
-        label: t(`admin.odoo.protocol.editionName.${value}`, {}, value),
-    })),
-]);
-
-/*
- * Whether the chosen protocol authenticates with a login. `execute_kw(db, uid, password, …)`
- * does; a Bearer key does not, and a field that appeared for JSON-2 would be asking the owner
- * for something nothing reads.
- */
-const protocolNeedsLogin = computed(
-    () => protocolDraft.value.protocol === 'jsonrpc' || protocolDraft.value.protocol === 'xmlrpc',
-);
-
-/**
- * What is wrong with the chosen pairing, as the server last said.
- *
- * Shown rather than inferred here: whether `/json/2/` exists in a series is a fact about Odoo,
- * and a second copy of it in the client would eventually disagree with the one the adapters read.
- */
-const protocolWarnings = ref([]);
 const companies = computed(() => connection.value?.companies ?? []);
 
 /* Worth saying only when there is more than one: with one account every figure on the page
@@ -222,8 +172,8 @@ const nameDraft = ref('');
 const nameBusy = ref(false);
 const nameError = ref('');
 
-const keyOpen = ref(false);
-const keyForm = ref({ api_key: '', expires_at: '', current_password: '' });
+/** `key` for a new key, `end` for the end date of the one that is installed, null while nothing is open. */
+const keyDialog = ref(null);
 const keyBusy = ref(false);
 const keyErrors = ref({});
 
@@ -235,14 +185,6 @@ const providerAck = ref(false);
 const addOpen = ref(false);
 const removeOpen = ref(false);
 const busy = ref(false);
-
-/* Odoo 19 caps an API key's life at three months; offering a later date would only produce
-   a rejection, so the picker stops there. */
-const maxExpiry = computed(() => {
-    const date = new Date();
-    date.setMonth(date.getMonth() + 3);
-    return date.toISOString().slice(0, 10);
-});
 
 /*
  * Settle on an account after every load.
@@ -309,93 +251,17 @@ watch(selectedId, (id) => {
     ladderFor.value = null;
     ladderCheckedAt.value = null;
 
-    // The protocol draft follows the account too, and its warnings go with it: a warning about
-    // one account's pairing shown under another's name is the same defect as the ladder's.
-    syncProtocolDraft();
-    protocolWarnings.value = [];
-    protocolErrors.value = {};
-
     if (id !== null) loadStoredLadder(id);
 });
 
 // Every action on this page ends by loading the accounts again, and any of them may finish a step.
 watch([selectedId, data], ([id]) => loadGuide(id));
 
-/** Fill the protocol draft from the selected account. */
-function syncProtocolDraft() {
-    const account = connection.value;
-
-    protocolDraft.value = {
-        protocol: account?.protocol ?? 'json2',
-        protocol_mode: account?.protocol_mode ?? 'automatic',
-        configured_series: account?.configured_series ?? '',
-        hosting_type: account?.server?.hosting_type ?? '',
-        edition: account?.server?.edition ?? '',
-        auth_login: account?.auth_login ?? '',
-    };
-}
-
-/**
- * Save the protocol choice, and optionally ask the server which protocols it answers.
- *
- * The server decides what is refused and what is merely warned about — whether `/json/2/` exists
- * in a series is a fact about Odoo, and a second copy of that rule here would eventually disagree
- * with the one the adapters read. So this sends the choice and renders the answer.
- *
- * @param {boolean} detect
- */
-async function saveProtocol(detect) {
-    if (selectedId.value === null) return;
-
-    protocolBusy.value = true;
-    protocolErrors.value = {};
-
-    try {
-        const body = await admin.setOdooProtocol(selectedId.value, {
-            ...protocolDraft.value,
-            // The empty string is the screen's "not set"; the server's is null.
-            configured_series: protocolDraft.value.configured_series || null,
-            hosting_type: protocolDraft.value.hosting_type || null,
-            edition: protocolDraft.value.edition || null,
-            auth_login: protocolDraft.value.auth_login || null,
-            detect,
-        });
-
-        protocolWarnings.value = body?.meta?.warnings ?? [];
-
-        await load();
-        syncProtocolDraft();
-
-        /*
-         * Said rather than left to be noticed. Switching protocol clears what was verified over
-         * the old one, so the account reads degraded until it is tested again — and an owner who
-         * is not told that will read the degraded badge as a new fault.
-         */
-        if (body?.meta?.detection?.switched) {
-            ui.toast(
-                t('admin.odoo.protocol.switchedTo', {
-                    protocol: t(`admin.odoo.protocol.name.${body.meta.detection.detected}`, {}, body.meta.detection.detected),
-                }),
-                'success',
-            );
-        } else if (body?.meta?.must_be_tested_again) {
-            ui.toast(t('admin.odoo.protocol.retestNeeded'), 'warning');
-        } else {
-            ui.toast(t('app.saved'), 'success');
-        }
-
-        // And the ladder, which the save may have cleared. Re-read rather than guessed at.
-        loadStoredLadder(selectedId.value);
-    } catch (cause) {
-        protocolErrors.value = errorsFrom(cause);
-
-        // The server's own list of what is wrong with the pairing, where it sent one.
-        if (Array.isArray(cause?.payload?.problems)) {
-            protocolWarnings.value = cause.payload.problems;
-        }
-    } finally {
-        protocolBusy.value = false;
-    }
+/** The choice of a protocol clears what was verified over the old one, and a release decides about names. */
+async function protocolSaved() {
+    await load();
+    loadStoredLadder(selectedId.value);
+    capabilities.load();
 }
 
 /**
@@ -470,12 +336,22 @@ async function loadGuide(id) {
 
 onBeforeUnmount(() => window.clearTimeout(follow));
 
+/** The field of this page in which something is still to be entered. */
+function reach(id) {
+    const field = document.getElementById(id);
+
+    field?.scrollIntoView({ block: 'center' });
+    field?.focus({ preventScroll: true });
+}
+
 /** What the button of the next step does. */
 function actOn(step) {
     switch (step) {
         case 'host_authorized': return authoriseHost();
         case 'host_approved': return approveHost();
-        case 'credential': keyOpen.value = true; return null;
+        case 'credential': openKey('key'); return null;
+        case 'protocol': return reach('odoo-protocol-login');
+        case 'database_name': return reach('odoo-database-name');
         case 'companies_selected': return router.push({ path: '/admin/companies' });
         case 'activated':
             if (connection.value?.provider !== 'mock') return setActive(true);
@@ -491,13 +367,14 @@ function actOn(step) {
 const hostsDrawn = ref(0);
 
 async function authoriseHost() {
-    const host = connection.value?.host?.host;
-    if (!host || busy.value || !window.confirm(t('admin.odoo.setup.authoriseConfirm', { host }))) return;
+    const { host, port } = connection.value?.host ?? {};
+    if (!host || busy.value || !window.confirm(t('admin.odoo.setup.authoriseConfirm', { host: hostWithPort(connection.value.host) }))) return;
 
     busy.value = true;
 
     try {
-        await admin.authorizeOdooHost({ host });
+        // The port of the account's address with it: without that its first request would be refused.
+        await admin.authorizeOdooHost({ host, port });
         hostsDrawn.value += 1;
         ui.toast(t('admin.odoo.hosts.authorized'), 'success');
         await load();
@@ -572,14 +449,17 @@ async function setActive(isActive) {
     }
 }
 
-async function installKey() {
+function openKey(mode) {
+    keyErrors.value = {};
+    keyDialog.value = mode;
+}
+
+async function installKey(payload) {
     keyBusy.value = true;
     keyErrors.value = {};
     try {
-        await admin.installKey(selectedId.value, keyForm.value);
-        // The plaintext never stays in memory longer than the request needs it.
-        keyForm.value = { api_key: '', expires_at: '', current_password: '' };
-        keyOpen.value = false;
+        await admin.installKey(selectedId.value, payload);
+        keyDialog.value = null;
         ui.toast(t('app.saved'), 'success');
         await load();
     } catch (cause) {
@@ -860,8 +740,8 @@ onMounted(async () => {
                         <UiField :label="t('admin.odoo.baseUrl')" :error="settingsErrors.base_url" required>
                             <UiInput v-model="settings.base_url" type="url" />
                         </UiField>
-                        <UiField :label="t('admin.odoo.database')" :error="settingsErrors.database_name">
-                            <UiInput v-model="settings.database_name" />
+                        <UiField :label="t('admin.odoo.database')" :error="settingsErrors.database_name" for-id="odoo-database-name">
+                            <UiInput id="odoo-database-name" v-model="settings.database_name" />
                         </UiField>
                         <UiField :label="t('admin.odoo.timeout')" :error="settingsErrors.timeout_seconds">
                             <UiInput v-model="settings.timeout_seconds" inputmode="numeric" numeric />
@@ -905,131 +785,9 @@ onMounted(async () => {
                     </div>
                 </UiCard>
 
-                <!--
-                    P2: which protocol and which Odoo version this account speaks.
-                    ==============================================================
+                <ProtocolCard :key="connection.id" :account="connection" :choices="data?.meta?.choices" @saved="protocolSaved" />
 
-                    The owner's report was that this screen offers no way to choose either, and
-                    the assumption that every Odoo speaks JSON-2 is not a small one: `/json/2/`
-                    arrived in Odoo 19, so against 18 and earlier it is a 404 on every call.
-
-                    Three facts are drawn apart on purpose — what this account speaks, what the
-                    server said about itself, and what the owner pinned — because the state worth
-                    seeing is the three of them disagreeing. One line saying "Odoo 19" would hide
-                    whether that was detected or assumed.
-                -->
-                <UiCard :title="t('admin.odoo.protocol.title')" :subtitle="t('admin.odoo.protocol.hint')">
-                    <AlertBanner
-                        v-if="protocolWarnings.length"
-                        tone="warning"
-                        icon="!"
-                        :title="t('admin.odoo.protocol.warning')"
-                    >
-                        <ul class="protocol__warnings">
-                            <li v-for="warning in protocolWarnings" :key="warning">
-                                {{ t(`admin.odoo.protocol.problem.${warning.split(':')[0]}`, {
-                                    protocol: t(`admin.odoo.protocol.name.${protocolDraft.protocol}`, {}, protocolDraft.protocol),
-                                    series: protocolDraft.configured_series || connection.server?.series || '—',
-                                }, warning) }}
-                            </li>
-                        </ul>
-                    </AlertBanner>
-
-                    <dl class="protocol__facts">
-                        <div>
-                            <dt>{{ t('admin.odoo.protocol.speaking') }}</dt>
-                            <dd>{{ t(`admin.odoo.protocol.name.${connection.protocol ?? 'json2'}`, {}, connection.protocol ?? 'json2') }}</dd>
-                        </div>
-                        <div>
-                            <dt>{{ t('admin.odoo.protocol.detectedProtocol') }}</dt>
-                            <dd>
-                                {{ connection.detected_protocol
-                                    ? t(`admin.odoo.protocol.name.${connection.detected_protocol}`, {}, connection.detected_protocol)
-                                    : t('admin.odoo.protocol.neverProbed') }}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt>{{ t('admin.odoo.protocol.detectedSeries') }}</dt>
-                            <dd>{{ connection.server?.series ?? t('admin.odoo.protocol.neverProbed') }}</dd>
-                        </div>
-                        <div>
-                            <dt>{{ t('admin.odoo.protocol.configuredSeries') }}</dt>
-                            <dd>{{ connection.configured_series ?? t('admin.odoo.protocol.followsTheServer') }}</dd>
-                        </div>
-                    </dl>
-
-                    <div class="form form--protocol">
-                        <UiField :label="t('admin.odoo.protocol.mode')">
-                            <UiSelect
-                                v-model="protocolDraft.protocol_mode"
-                                :options="[
-                                    { value: 'automatic', label: t('admin.odoo.protocol.automatic') },
-                                    { value: 'manual', label: t('admin.odoo.protocol.manual') },
-                                ]"
-                                :disabled="protocolBusy"
-                            />
-                        </UiField>
-                        <UiField
-                            :label="t('admin.odoo.protocol.protocol')"
-                            :error="protocolErrors.protocol"
-                        >
-                            <UiSelect
-                                v-model="protocolDraft.protocol"
-                                :options="protocolOptions"
-                                :disabled="protocolBusy || protocolDraft.protocol_mode === 'automatic'"
-                            />
-                        </UiField>
-                        <UiField
-                            :label="t('admin.odoo.protocol.series')"
-                            :error="protocolErrors.configured_series"
-                        >
-                            <UiSelect
-                                v-model="protocolDraft.configured_series"
-                                :options="seriesOptions"
-                                :disabled="protocolBusy"
-                            />
-                        </UiField>
-                        <UiField :label="t('admin.odoo.protocol.hosting')">
-                            <UiSelect
-                                v-model="protocolDraft.hosting_type"
-                                :options="hostingOptions"
-                                :disabled="protocolBusy"
-                            />
-                        </UiField>
-                        <UiField :label="t('admin.odoo.protocol.edition')">
-                            <UiSelect
-                                v-model="protocolDraft.edition"
-                                :options="editionOptions"
-                                :disabled="protocolBusy"
-                            />
-                        </UiField>
-                        <!--
-                            Shown only for the protocols that need it. `execute_kw` authenticates
-                            with the database name, a login and the key together, and a field that
-                            appeared for JSON-2 would be asking for something nothing reads.
-                        -->
-                        <UiField
-                            v-if="protocolNeedsLogin"
-                            :label="t('admin.odoo.protocol.login')"
-                            :hint="t('admin.odoo.protocol.loginHint')"
-                            :error="protocolErrors.auth_login"
-                        >
-                            <UiInput v-model="protocolDraft.auth_login" />
-                        </UiField>
-                        <div class="form__submit">
-                            <UiButton variant="primary" :loading="protocolBusy" @click="saveProtocol(false)">
-                                {{ t('app.save') }}
-                            </UiButton>
-                            <UiButton variant="ghost" :loading="protocolBusy" @click="saveProtocol(true)">
-                                {{ t('admin.odoo.protocol.detect') }}
-                            </UiButton>
-                        </div>
-                    </div>
-
-                    <p v-if="protocolErrors._" class="t-body-sm error">{{ protocolErrors._ }}</p>
-
-                    <p class="t-body-sm muted">{{ t('admin.odoo.protocol.retestHint') }}</p>
-                </UiCard>
+                <ReleaseDifferences v-if="capabilities.data.value?.meta?.release" :release="capabilities.data.value.meta.release" />
 
                 <!--
                     The account's companies, under the account. This is the "organised" half
@@ -1052,7 +810,7 @@ onMounted(async () => {
                     <AlertBanner
                         :tone="connection.host?.approved ? (connection.host.approved_by_a_person ? 'positive' : 'warning') : 'warning'"
                         :icon="connection.host?.approved ? 'i' : '!'"
-                        :title="connection.host?.host ?? t('admin.odoo.approval.noHost')"
+                        :title="hostWithPort(connection.host) ?? t('admin.odoo.approval.noHost')"
                         :body="locale === 'ar' ? connection.host?.message_ar : connection.host?.message"
                     >
                         <!-- The other yes: whether this installation may reach the address at all, and who said so. -->
@@ -1083,7 +841,7 @@ onMounted(async () => {
                     </div>
                 </UiCard>
 
-                <UiCard :title="t('admin.odoo.apiKey')" :subtitle="t('admin.odoo.keyMaxLifetime')">
+                <UiCard :title="t('admin.odoo.apiKey')" :subtitle="saidIn(key?.asks?.says, locale)">
                     <div class="key">
                         <div class="key__status">
                             <StatusChip
@@ -1092,17 +850,19 @@ onMounted(async () => {
                                 :label="t('admin.odoo.keyInstalled', { last4: key.last_four })"
                             />
                             <StatusChip v-else tone="warning" :label="t('admin.odoo.keyMissing')" />
-                            <p v-if="key?.installed && key.expires_at" class="t-body-sm muted figures">
-                                {{ isolateFigures(tn('admin.odoo.keyExpires', key.days_remaining, { date: formatDate(key.expires_at, locale), days: key.days_remaining })) }}
-                            </p>
+                            <p v-if="key?.installed" class="t-body-sm muted figures">{{ keyEnds }}</p>
                             <!-- Each account carries its own key with its own expiry, so the
                                  date above is about this account and nothing else. -->
                             <p v-if="several" class="t-body-sm muted">{{ t('admin.odoo.keyPerAccount') }}</p>
                         </div>
 
                         <div class="key__actions">
-                            <UiButton variant="primary" size="sm" @click="keyOpen = true">
+                            <UiButton variant="primary" size="sm" @click="openKey('key')">
                                 {{ key?.installed ? t('admin.odoo.replaceKey') : t('admin.odoo.installKey') }}
+                            </UiButton>
+                            <!-- Odoo shows a key once, so its end can be put right without it. -->
+                            <UiButton v-if="key?.installed && key.asks?.have_an_end !== false" size="sm" @click="openKey('end')">
+                                {{ t('admin.odoo.keyCorrectEnd') }}
                             </UiButton>
                             <UiButton v-if="key?.installed" size="sm" variant="danger" @click="clearOpen = true">
                                 {{ t('admin.odoo.clearKey') }}
@@ -1174,39 +934,7 @@ onMounted(async () => {
             </template>
         </template>
 
-        <UiModal :open="keyOpen" :title="t('admin.odoo.installKey')" @close="keyOpen = false">
-            <div class="form form--stack">
-                <!-- Which account the key is being installed on. This is the one act on the
-                     screen that hands a credential to a particular Odoo database, so the
-                     account is named inside the dialog and not only behind it. -->
-                <p class="t-body-sm muted">{{ t('admin.odoo.keyForAccount', { name: connection?.name ?? '' }) }}</p>
-                <UiField :label="t('admin.odoo.keyValue')" :error="keyErrors.api_key" required>
-                    <UiInput v-model="keyForm.api_key" type="password" autocomplete="off" />
-                </UiField>
-                <UiField
-                    :label="t('admin.odoo.keyExpiry')"
-                    :error="keyErrors.expires_at"
-                    :hint="t('admin.odoo.keyMaxLifetime')"
-                    required
-                >
-                    <UiInput v-model="keyForm.expires_at" type="date" :max="maxExpiry" />
-                </UiField>
-                <UiField
-                    :label="t('admin.odoo.currentPassword')"
-                    :error="keyErrors.current_password"
-                    :hint="t('admin.odoo.currentPasswordHint')"
-                    required
-                >
-                    <UiInput v-model="keyForm.current_password" type="password" autocomplete="current-password" />
-                </UiField>
-                <p v-if="keyErrors._" class="t-body-sm error">{{ keyErrors._ }}</p>
-            </div>
-
-            <template #footer>
-                <UiButton variant="ghost" @click="keyOpen = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="keyBusy" @click="installKey">{{ t('app.save') }}</UiButton>
-            </template>
-        </UiModal>
+        <KeyDialog :mode="keyDialog" :account="connection" :busy="keyBusy" :errors="keyErrors" @close="keyDialog = null" @save="installKey" />
 
         <UiModal :open="clearOpen" :title="t('admin.odoo.clearKey')" size="sm" @close="clearOpen = false">
             <p class="t-body-sm muted">{{ t('admin.odoo.keyForAccount', { name: connection?.name ?? '' }) }}</p>
@@ -1277,7 +1005,6 @@ onMounted(async () => {
 @media (min-width: 900px) {
     .form { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
 }
-.form--stack { display: flex; flex-direction: column; }
 .form__submit { display: flex; }
 .account {
     display: grid;
@@ -1302,49 +1029,6 @@ onMounted(async () => {
 }
 .key__status { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .key__actions { display: flex; gap: 8px; flex-wrap: wrap; }
-/*
- * P2's three facts, side by side.
- *
- * A definition list rather than a table: four label/value pairs are not rows of anything, and a
- * table would put a header above values that each mean something different. Side by side because
- * the point of drawing them apart is to make a disagreement visible at a glance — a pinned
- * version under a different detected one is the state worth seeing, and stacked lines hide it.
- */
-.protocol__facts {
-    display: grid;
-    gap: 12px 24px;
-    grid-template-columns: 1fr 1fr;
-    margin: 0 0 16px;
-}
-@media (min-width: 900px) {
-    .protocol__facts { grid-template-columns: repeat(4, 1fr); }
-}
-.protocol__facts dt {
-    margin: 0 0 2px;
-    font-size: 0.8125rem;
-    color: var(--text-muted);
-}
-.protocol__facts dd {
-    margin: 0;
-    font-weight: 600;
-    /* The values are protocol names and version numbers, and they change as the panel is used.
-       Tabular figures keep "19.0" from shifting width against "20.1" on a redraw. */
-    font-variant-numeric: tabular-nums;
-}
-/*
- * Five selects of equal weight. The page's default form grid leads with a 2fr column, which is
- * right for an address beside three numbers and wrong here: it gives two short words the widest
- * column and cuts "JSON-2 (Odoo 19 and later)" off in the next one.
- */
-@media (min-width: 900px) {
-    .form--protocol { grid-template-columns: repeat(5, 1fr); }
-    .form--protocol .form__submit { grid-column: 1 / -1; gap: 10px; }
-}
-.protocol__warnings {
-    margin: 0;
-    padding-inline-start: 18px;
-}
-
 .ladder {
     display: grid;
     gap: 10px;

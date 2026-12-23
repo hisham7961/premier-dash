@@ -614,6 +614,15 @@ test('a limit elsewhere says why it is listed, and what is left out or may be mi
     assert.doesNotMatch(home, /answers to this place|not held against/);
 });
 
+test('whoever may not see tax registrations is told that it is not said here', async () => {
+    const kept = { en: 'Whether the company is registered already is not said here. It needs a permission.', ar: 'لا يُذكر هنا. يحتاج إلى صلاحية.' };
+    const text = await thresholds(limits([limit({ registered: null })], { registrations_withheld: kept }));
+
+    assert.match(text, /Whether the company is registered already is not said here\. It needs a permission\./);
+    assert.doesNotMatch(text, /Registered since/);
+    assert.doesNotMatch(await thresholds(limits([limit()], { registrations_withheld: null })), /is not said here/);
+});
+
 test('no limit on record says which of the reasons it is', async () => {
     const text = await thresholds(limits([], { problem: 'No approved rule states a registration limit.', problem_ar: 'لا قاعدة معتمدة تضع حدّاً للتسجيل.' }), { data: { forecasts: [] }, meta: {} });
 

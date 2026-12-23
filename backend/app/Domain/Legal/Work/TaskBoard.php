@@ -498,14 +498,14 @@ final class TaskBoard
             ];
         }
 
+        // The page of each of these opens for whoever holds the company that keeps it, and so does the work.
         if ($subject instanceof ProductRecall) {
             // No jurisdiction: a recall reaches several markets, and naming one of them here would
             // hide the task from a reader who filters by another.
-            return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
+            return [Task::SCOPE_COMPANY, ['company_id' => (int) $subject->company_id, 'legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 
         if ($subject instanceof ProductAdverseEvent || $subject instanceof ProductComplianceProfile) {
-            // Its page opens for whoever holds that company, and so does the work on it.
             return [
                 Task::SCOPE_COMPANY,
                 [

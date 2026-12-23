@@ -59,8 +59,8 @@ final class OutcomeWords
             RuleOutcome::RECORD_KEEPING => self::kept($outcome),
             RuleOutcome::PRODUCT_REQUIREMENT => match (true) {
                 ! isset($outcome['names']) => null,
-                $figure !== null => self::both('says.limit', ['names' => (string) $outcome['names'], 'figure' => $figure]),
-                default => ['en' => (string) $outcome['names'], 'ar' => (string) $outcome['names']],
+                $figure !== null => self::both('says.limit', ['names' => RuleWords::namedNeed((string) $outcome['names']), 'figure' => $figure]),
+                default => RuleWords::namedNeed((string) $outcome['names']),
             },
             RuleOutcome::CROSS_BORDER_TREATMENT => ! isset($outcome['answer']) ? null : self::both(isset($outcome['names']) ? 'says.cross_names' : 'says.cross', [
                 'answer' => (string) $outcome['answer'], 'names' => (string) ($outcome['names'] ?? ''),

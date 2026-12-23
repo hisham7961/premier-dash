@@ -12,12 +12,14 @@ use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\KeyLife;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProtocolProbe;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ReadOnlyRights;
+use App\Domain\Odoo\ReleaseDifferences;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Odoo\Support\AuthorizedHosts;
@@ -26,20 +28,24 @@ use App\Domain\Support\Redactor;
 use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\AccountHealth;
 use App\Domain\Sync\ConnectionConcurrency;
+use App\Domain\Sync\ProtocolAnswers;
 use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncFailure;
 use App\Domain\Sync\SyncLane;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\OdooAuthorizedHost;
+use App\Models\OdooAuthorizedHostPort;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
 use App\Models\SyncJob;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -443,10 +449,24 @@ final class OdooConnectionController extends Controller
     public function installKey(Request $request, OdooConnection $connection): JsonResponse
     {
         $data = $request->validate([
-            'api_key' => ['required', 'string', 'min:16', 'max:255'],
-            'expires_at' => ['required', 'date', 'after:today'],
+            // Left out where one is installed and only its end is to be put right: Odoo shows a key once.
+            'api_key' => [Rule::requiredIf(blank($connection->api_key_encrypted)), 'nullable', 'string', 'min:16', 'max:255'],
+            'expires_at' => ['nullable', 'date', 'after:today'],
+            // Somebody says so, and it is not taken from a day that was left out by mistake.
+            'without_end' => ['sometimes', 'boolean'],
+            'expires_at_confirmed' => ['sometimes', 'boolean'],
+            // Whose key it is. The two older protocols sign in with it, and it is no secret.
+            'auth_login' => ['sometimes', 'nullable', 'string', 'max:255'],
             'current_password' => ['required', 'string'],
         ]);
+
+        $expiresAt = isset($data['expires_at']) ? CarbonImmutable::parse($data['expires_at']) : null;
+        $withoutEnd = (bool) ($data['without_end'] ?? false);
+        $objection = KeyLife::objection($connection, $expiresAt, $withoutEnd, (bool) ($data['expires_at_confirmed'] ?? false));
+
+        if ($objection !== null) {
+            return response()->json(['errors' => ['expires_at' => [$objection]]], 422);
+        }
 
         if (! Hash::check($data['current_password'], $request->user()->password)) {
             $this->audit->log('odoo.key_install_rejected', $connection, context: ['reason' => 'bad_password']);
@@ -456,28 +476,36 @@ final class OdooConnectionController extends Controller
             ], 422);
         }
 
-        $expiresAt = CarbonImmutable::parse($data['expires_at']);
+        $another = filled($data['api_key'] ?? null);
+        $end = static fn (): array => ['ends' => KeyLife::state($connection), 'expires_at' => KeyLife::endsAt($connection)?->toDateString()];
+        $before = $end();
 
-        // Odoo 19 caps an API key's life at three months. Accepting a longer date would mean
-        // telling the owner their key is fine on a day Odoo has already stopped accepting it.
-        if ($expiresAt->greaterThan(CarbonImmutable::now()->addMonths(3)->addDay())) {
-            return response()->json([
-                'errors' => ['expires_at' => [__('requests.key_lives_three_months')]],
-            ], 422);
+        if ($another) {
+            $connection->setApiKey($data['api_key'], $expiresAt, $withoutEnd);
+            $data['api_key'] = str_repeat("\0", strlen($data['api_key']));
+        } else {
+            $connection->keyEnds($expiresAt, $withoutEnd);
         }
 
-        $connection->setApiKey($data['api_key'], $expiresAt);
-        $connection->api_key_reminder_sent_at = null;
-        // It may belong to another user of Odoo, who may see and do other things.
-        AccountCheck::forget($connection);
-        $connection->save();
-
-        $data['api_key'] = str_repeat("\0", strlen($data['api_key']));
         unset($data['api_key'], $data['current_password']);
 
-        $this->audit->log('odoo.key_installed', $connection, context: [
+        if (filled($data['auth_login'] ?? null)) {
+            $connection->auth_login = $data['auth_login'];
+        }
+
+        $anotherLogin = $connection->isDirty('auth_login');
+
+        // It may belong to another user of Odoo, who may see and do other things.
+        if ($another || $anotherLogin) {
+            AccountCheck::forget($connection);
+        }
+
+        $connection->save();
+
+        $this->audit->log($another ? 'odoo.key_installed' : 'odoo.key_end_changed', $connection, context: [
             'last_four' => $connection->api_key_last_four,
-            'expires_at' => $expiresAt->toDateString(),
+            ...($another ? $end() : ['from' => $before, 'to' => $end()]),
+            'login_changed' => $anotherLogin,
             'source' => 'admin_panel',
         ]);
 
@@ -506,8 +534,7 @@ final class OdooConnectionController extends Controller
         $connection->api_key_encrypted = null;
         $connection->api_key_last_four = null;
         $connection->api_key_created_at = null;
-        $connection->api_key_expires_at = null;
-        $connection->api_key_reminder_sent_at = null;
+        $connection->keyEnds(null);
         AccountCheck::forget($connection);
 
         if ($connection->provider !== 'mock') {
@@ -546,7 +573,7 @@ final class OdooConnectionController extends Controller
                 ], 422);
             }
 
-            if ($connection->keyIsExpired()) {
+            if (KeyLife::isOver($connection)) {
                 return response()->json([
                     'error' => 'api_key_expired',
                     'message' => 'The stored API key has expired. Generate a new one in Odoo and install it first.',
@@ -643,6 +670,10 @@ final class OdooConnectionController extends Controller
      * against Odoo 17 may well work and this platform has not tested it — that is a warning, and
      * §10 forbids claiming it either way.
      *
+     * **Asking says what each of them answered.** The two older protocols sign in with a login, which
+     * an account set up for JSON-2 does not have, so the login can be given in the same request and one
+     * that cannot be asked says what it lacks.
+     *
      * Nothing is deleted. The key, the companies, the history and the mirror are untouched:
      * *"preserve all existing working connections, credentials, historical records"*.
      */
@@ -669,7 +700,19 @@ final class OdooConnectionController extends Controller
             ? ($data['configured_series'] ?: null)
             : $connection->configured_series;
 
-        if (OdooProtocol::isImpossible($protocol, $series ?? $connection->server_series)) {
+        /*
+         * Refused where a person chose the protocol and nothing that is known of the version allows it.
+         * What was typed and what the server said may differ, and either of them may be the old one, so
+         * one yes is enough to let a test decide. An automatic account is not refused: its protocol is
+         * this platform's own guess, and whoever says "this is a 17" is putting that guess right.
+         */
+        $chosen = isset($data['protocol']) || ($data['protocol_mode'] ?? $connection->protocol_mode) === OdooProtocol::MANUAL;
+        $allowing = array_filter(
+            array_filter([$series, $connection->server_series]) ?: [null],
+            static fn (?string $one): bool => ! OdooProtocol::isImpossible($protocol, $one),
+        );
+
+        if ($chosen && $allowing === []) {
             return response()->json([
                 'message' => __('odoo.protocol_pairing_impossible'),
                 'problems' => OdooProtocol::problemsWith($protocol, $series ?? $connection->server_series),
@@ -722,8 +765,13 @@ final class OdooConnectionController extends Controller
         }
 
         // The two older protocols sign in with the login as well, so another login is another user.
+        $anotherLogin = $connection->isDirty('auth_login');
         $mustBeTested = $connection->isDirty('protocol')
-            || ($connection->isDirty('auth_login') && in_array('auth_login', OdooProtocol::requires($connection->protocol), true));
+            || ($anotherLogin && in_array('auth_login', OdooProtocol::requires($connection->protocol), true));
+
+        if ($anotherLogin) {
+            $connection->protocol_answers = null;
+        }
 
         if ($mustBeTested) {
             /*
@@ -735,7 +783,7 @@ final class OdooConnectionController extends Controller
              * `verified_at` goes for the same reason, exactly as installing a new key clears it.
              * Nothing else is touched: the key, the companies, the mirror and the history stay.
              */
-            AccountCheck::forget($connection);
+            AccountCheck::forget($connection, onlyTheProtocol: ! $anotherLogin);
             $connection->health_state = 'degraded';
         }
 
@@ -749,7 +797,7 @@ final class OdooConnectionController extends Controller
 
             // Moved by what answered is moved all the same.
             if ($detection['switched']) {
-                AccountCheck::forget($connection);
+                AccountCheck::forget($connection, onlyTheProtocol: true);
                 $connection->health_state = 'degraded';
                 $connection->save();
                 $mustBeTested = true;
@@ -763,6 +811,11 @@ final class OdooConnectionController extends Controller
                 'protocol_mode' => $connection->protocol_mode,
                 'configured_series' => $connection->configured_series,
             ],
+            ...($detection === null ? [] : [
+                'detected' => $detection['detected'],
+                'server_series' => $connection->server_series,
+                'answers' => array_column($detection['answers'], 'state', 'protocol'),
+            ]),
         ], $request->user());
 
         return response()->json([
@@ -771,10 +824,10 @@ final class OdooConnectionController extends Controller
                 'detection' => $detection,
                 // Untested is not refused, and is said out loud. §10: "Do not claim support for an
                 // untested version."
-                'warnings' => OdooProtocol::problemsWith(
-                    $connection->protocol,
-                    $connection->configured_series ?? $connection->server_series,
-                ),
+                'warnings' => array_values(array_unique([
+                    ...OdooProtocol::problemsWith($connection->protocol, $connection->server_series ?? $connection->configured_series),
+                    ...OdooProtocol::problemsOf($connection),
+                ])),
                 'requires' => OdooProtocol::requires($connection->protocol),
                 'must_be_tested_again' => $mustBeTested,
             ],
@@ -800,6 +853,8 @@ final class OdooConnectionController extends Controller
             'protocol_detected_at' => $connection->protocol_detected_at?->toIso8601String(),
             'configured_series' => $connection->configured_series,
             'detected_series' => $connection->server_series,
+            'protocol_answers' => ProtocolAnswers::of($connection),
+            'protocol_problems' => OdooProtocol::problemsOf($connection),
             'hosting_type' => $connection->hosting_type,
             'edition' => $connection->edition,
             'auth_login' => $connection->auth_login,
@@ -820,7 +875,7 @@ final class OdooConnectionController extends Controller
         $request->validate(['confirm' => ['required', 'accepted']]);
 
         try {
-            ['ladder' => $ladder, 'result' => $result, 'demo' => $demo] = $check->run($connection);
+            ['ladder' => $ladder, 'result' => $result, 'demo' => $demo, 'moved_from' => $movedFrom] = $check->run($connection);
         } catch (Throwable $e) {
             $said = Redactor::string($e->getMessage());
             $connection->forceFill([
@@ -847,6 +902,7 @@ final class OdooConnectionController extends Controller
             'series' => $identity->series,
             'support' => $identity->support(),
             ...($demo ? ['answered_by' => 'demo'] : []),
+            ...($movedFrom === null ? [] : ['protocol_from' => $movedFrom, 'protocol_to' => $connection->protocol]),
         ]);
 
         return response()->json([
@@ -854,9 +910,13 @@ final class OdooConnectionController extends Controller
             'meta' => [
                 'result' => $result,
                 'read_only_verified' => $connection->isVerified(),
-                // Said in the reader's language: nobody was asked, or the rest is being read now.
+                // Said in the reader's language: nobody was asked, the account is read over another
+                // protocol than before, or the rest is being read now.
                 'warning' => $demo ? __('odoo.test.answered_by_the_demo') : null,
-                'note' => AccountCheck::progress($connection) === AccountCheck::READING ? __('odoo.test.reading') : null,
+                'note' => implode(' ', array_filter([
+                    $movedFrom === null ? null : __('odoo.test.moved', ['from' => OdooProtocol::NAMES[$movedFrom], 'to' => OdooProtocol::NAMES[$connection->protocol]]),
+                    AccountCheck::progress($connection) === AccountCheck::READING ? __('odoo.test.reading') : null,
+                ])) ?: null,
                 'server' => $identity->toArray(),
                 // What was actually shown to work, rung by rung, and which rung stopped it. Nothing of
                 // the kind where the demo dataset answered: it shows nothing about a server.
@@ -1030,7 +1090,7 @@ final class OdooConnectionController extends Controller
                     'circuit_state' => $health['circuit_state'],
                     'health' => $health,
                     'read_only_verified' => $connection->isVerified(),
-                    'api_key_days_remaining' => $connection->keyDaysRemaining(),
+                    'api_key_days_remaining' => KeyLife::daysLeft($connection),
                 ],
                 // The preflight, which is the first thing to read and usually the only thing.
                 'blocking' => $blocking === null ? null : [
@@ -1184,16 +1244,16 @@ final class OdooConnectionController extends Controller
                 'notes' => $capability->notes,
                 'probed_at' => $capability->probed_at?->toIso8601String(),
                 'needed' => self::isNeeded($capability),
+                // Not copied, and it should be. A field this release has no name for hinders nothing.
+                'incomplete' => self::isIncomplete($capability),
                 // What would be copied if it were there. What is only asked about is not missed.
                 'left_out' => ModelRegistry::isCopied($capability->model)
                     && ModelRegistry::doesWithout($capability->model, $capability->obstacle()),
             ])->all(),
             'meta' => [
                 'probed' => $capabilities->count(),
-                'incomplete' => $capabilities->filter(
-                    fn (OdooCapability $c): bool => self::isNeeded($c)
-                        && (! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== [])
-                )->count(),
+                'incomplete' => $capabilities->filter(self::isIncomplete(...))->count(),
+                'release' => ReleaseDifferences::for($connection),
             ],
         ]);
     }
@@ -1204,6 +1264,11 @@ final class OdooConnectionController extends Controller
         return ModelRegistry::isCopied($capability->model)
             && ! ModelRegistry::mayBeLeftOut($capability->model)
             && ! ModelRegistry::doesWithout($capability->model, $capability->obstacle());
+    }
+
+    private static function isIncomplete(OdooCapability $capability): bool
+    {
+        return self::isNeeded($capability) && $capability->obstacle() !== null;
     }
 
     /**
@@ -1329,7 +1394,7 @@ final class OdooConnectionController extends Controller
     public function authorizedHosts(): JsonResponse
     {
         $rows = OdooAuthorizedHost::query()
-            ->with(['authorizer:id,name', 'revoker:id,name'])
+            ->with(['authorizer:id,name', 'revoker:id,name', 'ports.authorizer:id,name', 'ports.revoker:id,name'])
             ->orderByRaw('revoked_at is not null')
             ->orderBy('host')
             ->get();
@@ -1341,6 +1406,7 @@ final class OdooConnectionController extends Controller
         return response()->json([
             'data' => $rows->map(static function (OdooAuthorizedHost $host) use ($onTheServer, $accounts): array {
                 $byTheServer = AuthorizedHosts::names($onTheServer, $host->host);
+                $its = $accounts->get($host->host, collect());
 
                 return [
                     'host' => $host->host,
@@ -1350,11 +1416,21 @@ final class OdooConnectionController extends Controller
                     'on_the_server' => $byTheServer,
                     'reachable' => $byTheServer || ($host->isLive() && $host->origin === OdooAuthorizedHost::BY_A_PERSON),
                     // Whoever closes a host should know what stands still then.
-                    'accounts' => $accounts->get($host->host)?->pluck('name')->all() ?? [],
+                    'accounts' => $its->pluck('name')->all(),
                     'authorized_by' => $host->authorizer?->name,
                     'authorized_at' => $host->authorized_at?->toIso8601String(),
                     'revoked_by' => $host->revoker?->name,
                     'revoked_at' => $host->revoked_at?->toIso8601String(),
+                    'ports' => $host->ports->map(static fn (OdooAuthorizedHostPort $port): array => [
+                        'port' => $port->port,
+                        'live' => $port->isLive() && $host->isLive(),
+                        'accounts' => $its->filter(static fn (OdooConnection $account): bool => HostApprovals::portOf((string) $account->base_url) === $port->port)
+                            ->pluck('name')->values()->all(),
+                        'authorized_by' => $port->authorizer?->name,
+                        'authorized_at' => $port->authorized_at?->toIso8601String(),
+                        'revoked_by' => $port->revoker?->name,
+                        'revoked_at' => $port->revoked_at?->toIso8601String(),
+                    ])->all(),
                 ];
             })->all(),
             'meta' => [
@@ -1363,7 +1439,8 @@ final class OdooConnectionController extends Controller
                 'from_environment' => $onTheServer,
                 'from_environment_note' => 'Set on the server in ODOO_ALLOWED_HOSTS. These cannot be changed from here and are not revoked by anything on this screen.',
                 'from_environment_note_ar' => 'مضبوطة على الخادم في ODOO_ALLOWED_HOSTS. ولا يمكن تغييرها من هنا ولا يُلغيها شيء في هذه الشاشة.',
-                'ports' => array_values((array) config('odoo.allowed_ports', [443])),
+                // Open for every host. Any other is allowed above, for one host.
+                'ports' => AuthorizedHosts::portsOnTheServer(),
                 'resolves_dns' => (bool) config('odoo.resolve_dns', true),
             ],
         ]);
@@ -1374,10 +1451,15 @@ final class OdooConnectionController extends Controller
      *
      * The check is the point. Writing the row and finding out later would hand the owner a record
      * that authorises nothing — so the host goes through `HostGuard` here, with itself added to
-     * the list, which runs every clause: https, the port, no embedded credentials, and the
-     * address check that refuses a private, loopback, link-local or reserved range. A host that
-     * resolves inside the network is refused **here**, with the reason, rather than being stored
-     * and failing at the first synchronisation.
+     * the list, which runs every clause: https, no embedded credentials, and the address check
+     * that refuses a private, loopback, link-local or reserved range. A host that resolves inside
+     * the network is refused **here**, with the reason, rather than being stored and failing at
+     * the first synchronisation.
+     *
+     * A port besides those the server opens for every host is allowed with it: typed on its own, or
+     * standing in the address somebody pasted. It is then open on this host and on no other, and the
+     * address check is the same for it. For a host that is authorised already only its port is added,
+     * and who authorised the host stays as it was.
      *
      * Three things this will not accept, each for a reason rather than for tidiness:
      *
@@ -1396,9 +1478,36 @@ final class OdooConnectionController extends Controller
     {
         $data = $request->validate([
             'host' => ['required', 'string', 'max:253'],
+            'port' => ['sometimes', 'nullable', 'integer'],
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
 
+        $overHttp = preg_match('~^http:~i', trim((string) $data['host'])) === 1;
+        $inTheAddress = AuthorizedHosts::portIn((string) $data['host']);
+        // The usual port of http, which says no more than the http before it.
+        $inTheAddress = $overHttp && $inTheAddress === 80 ? null : $inTheAddress;
+        $port = isset($data['port']) ? (int) $data['port'] : $inTheAddress;
+        $wrong = match (true) {
+            $port === null => null,
+            $inTheAddress !== null && $inTheAddress !== $port => 'said_twice',
+            $port < 1 || $port > 65535 => 'no_such_port',
+            in_array($port, AuthorizedHosts::portsOnTheServer(), true) => null,
+            AuthorizedHosts::belongsToAnotherService($port) => 'another_service',
+            // Odoo itself without a proxy before it, as a rule on 8069. It would be asked over https in vain.
+            $overHttp && $inTheAddress !== null => 'not_encrypted',
+            default => null,
+        };
+
+        if ($wrong !== null) {
+            return response()->json([
+                'error' => 'port_'.$wrong,
+                'message' => trans('odoo.port_refused.'.$wrong, ['port' => $port, 'other' => $inTheAddress], 'en'),
+                'message_ar' => trans('odoo.port_refused.'.$wrong, ['port' => $port, 'other' => $inTheAddress], 'ar'),
+            ], 422);
+        }
+
+        // Open for every host already, so there is nothing to allow with this one.
+        $port = in_array($port, AuthorizedHosts::portsOnTheServer(), true) ? null : $port;
         $host = AuthorizedHosts::normalize((string) $data['host']);
 
         if ($host === '' || str_contains($host, '*')) {
@@ -1431,9 +1540,9 @@ final class OdooConnectionController extends Controller
         try {
             (new HostGuard(
                 allowedHosts: [$host],
-                allowedPorts: (array) config('odoo.allowed_ports', [443]),
+                allowedPorts: [...AuthorizedHosts::portsOnTheServer(), ...($port === null ? [] : [$port])],
                 resolveDns: (bool) config('odoo.resolve_dns', true),
-            ))->assertSafe('https://'.$host.'/');
+            ))->assertSafe('https://'.$host.($port === null ? '' : ':'.$port).'/');
         } catch (UnsafeOdooHostException $e) {
             return self::hostRefused('host_not_reachable_safely', $e);
         }
@@ -1441,6 +1550,10 @@ final class OdooConnectionController extends Controller
         $existing = OdooAuthorizedHost::query()->where('host', $host)->first();
 
         $carriedOver = $existing?->origin === OdooAuthorizedHost::BY_THE_SERVER;
+
+        if ($port !== null && $existing?->isLive() && ! $carriedOver) {
+            return $this->allowPort($existing, $port, $data['note'] ?? null, $request->user());
+        }
 
         $row = $existing ?? new OdooAuthorizedHost(['host' => $host]);
         // Somebody answers for it by name from here on, whatever the server's own list says.
@@ -1452,16 +1565,44 @@ final class OdooConnectionController extends Controller
         // host keeps one history and one state. The same rule `HostApprovals::approve()` follows.
         $row->revoked_by = null;
         $row->revoked_at = null;
-        $row->save();
+
+        DB::transaction(static function () use ($row, $port, $request): void {
+            $row->save();
+
+            if ($port !== null) {
+                $row->allowPort($port, $request->user());
+            }
+        });
 
         $this->audit->log('admin.odoo_host_authorized', null, context: [
             'host' => $row->host,
+            ...($port === null ? [] : ['port' => $port]),
             'note' => $row->note,
             'reauthorized' => $existing !== null && ! $carriedOver,
             ...($carriedOver ? ['allowed_by_the_server_until_now' => true] : []),
         ]);
 
-        return response()->json(['data' => ['host' => $row->host, 'live' => true]], $existing === null ? 201 : 200);
+        return response()->json(
+            ['data' => ['host' => $row->host, 'port' => $port, 'live' => true, 'ports' => AuthorizedHosts::portsOf($row->host)]],
+            $existing === null ? 201 : 200,
+        );
+    }
+
+    /** A port more on a host that somebody has authorised already. */
+    private function allowPort(OdooAuthorizedHost $host, int $port, ?string $note, ?User $by): JsonResponse
+    {
+        DB::transaction(static function () use ($host, $port, $note, $by): void {
+            $host->allowPort($port, $by);
+
+            // Left out, it is not a wish to have the note of the host taken away.
+            if (filled($note)) {
+                $host->update(['note' => $note]);
+            }
+        });
+
+        $this->audit->log('admin.odoo_host_port_allowed', null, context: ['host' => $host->host, 'port' => $port, 'note' => $host->note]);
+
+        return response()->json(['data' => ['host' => $host->host, 'port' => $port, 'live' => true, 'ports' => AuthorizedHosts::portsOf($host->host)]]);
     }
 
     /**
@@ -1478,13 +1619,25 @@ final class OdooConnectionController extends Controller
      * A host the **environment** names cannot be revoked here, and the answer says so plainly
      * rather than reporting a success that changes nothing. The same where somebody authorised it here
      * as well: their yes is taken back, and the answer says that the server still allows it.
+     *
+     * With a port, only that port is closed. Without one the ports go with the host, so that authorising
+     * it again some day does not open them along with it.
      */
     public function revokeAuthorizedHost(Request $request): JsonResponse
     {
-        $data = $request->validate(['host' => ['required', 'string', 'max:253']]);
+        $data = $request->validate([
+            'host' => ['required', 'string', 'max:253'],
+            'port' => ['sometimes', 'nullable', 'integer'],
+        ]);
         $host = AuthorizedHosts::normalize((string) $data['host']);
+        $port = isset($data['port']) ? (int) $data['port'] : AuthorizedHosts::portIn((string) $data['host']);
 
         $row = OdooAuthorizedHost::query()->where('host', $host)->first();
+
+        if ($port !== null) {
+            return $this->closePort($row, $port, $request->user());
+        }
+
         $onTheServer = AuthorizedHosts::names(AuthorizedHosts::onTheServer(), $host);
 
         if ($row === null || ! $row->isLive() || $row->origin === OdooAuthorizedHost::BY_THE_SERVER) {
@@ -1499,21 +1652,62 @@ final class OdooConnectionController extends Controller
             ], 422);
         }
 
-        $row->revoked_by = $request->user()?->id;
-        $row->revoked_at = now();
-        $row->save();
+        $ports = AuthorizedHosts::portsOf($row->host);
+
+        DB::transaction(static function () use ($row, $request): void {
+            $row->closePorts($request->user());
+            $row->revoked_by = $request->user()?->id;
+            $row->revoked_at = now();
+            $row->save();
+        });
 
         $this->audit->log('admin.odoo_host_authorization_revoked', null, context: [
             'host' => $row->host,
+            ...($ports === [] ? [] : ['ports' => $ports]),
             ...($onTheServer ? ['still_allowed_by_the_server' => true] : []),
         ]);
 
+        $still = static fn (string $locale): ?string => $onTheServer
+            ? trans('odoo.installation_allows.still_the_server', [], $locale)
+                .($ports === [] ? '' : ' '.trans('odoo.installation_allows.but_not_its_ports', ['ports' => implode($locale === 'ar' ? '، ' : ', ', $ports)], $locale))
+            : null;
+
         return response()->json([
             'data' => ['host' => $row->host, 'live' => false, 'reachable' => $onTheServer],
-            'meta' => [
-                'note' => $onTheServer ? trans('odoo.installation_allows.still_the_server', [], 'en') : null,
-                'note_ar' => $onTheServer ? trans('odoo.installation_allows.still_the_server', [], 'ar') : null,
-            ],
+            'meta' => ['note' => $still('en'), 'note_ar' => $still('ar')],
+        ]);
+    }
+
+    /** One port of a host that stays authorised. The next request to it is refused, as with a host. */
+    private function closePort(?OdooAuthorizedHost $host, int $port, ?User $by): JsonResponse
+    {
+        $openForAll = in_array($port, AuthorizedHosts::portsOnTheServer(), true);
+        $say = static fn (string $sentence): array => [
+            'en' => trans($sentence, ['port' => $port], 'en'),
+            'ar' => trans($sentence, ['port' => $port], 'ar'),
+        ];
+
+        if ($host === null || ! $host->isLive() || ! $host->closePorts($by, $port)) {
+            $why = $say('odoo.port_refused.'.($openForAll ? 'set_on_the_server' : 'not_allowed_here'));
+
+            return response()->json([
+                'error' => $openForAll ? 'port_is_set_on_the_server' : 'port_not_allowed_here',
+                'message' => $why['en'],
+                'message_ar' => $why['ar'],
+            ], 422);
+        }
+
+        $this->audit->log('admin.odoo_host_port_revoked', null, context: [
+            'host' => $host->host,
+            'port' => $port,
+            ...($openForAll ? ['still_allowed_by_the_server' => true] : []),
+        ]);
+
+        $note = $openForAll ? $say('odoo.installation_allows.port_still_the_server') : null;
+
+        return response()->json([
+            'data' => ['host' => $host->host, 'port' => $port, 'live' => false, 'reachable' => $openForAll],
+            'meta' => ['note' => $note['en'] ?? null, 'note_ar' => $note['ar'] ?? null],
         ]);
     }
 
@@ -1611,6 +1805,10 @@ final class OdooConnectionController extends Controller
             'protocol_mode' => $connection->protocol_mode,
             'detected_protocol' => $connection->detected_protocol,
             'protocol_detected_at' => $connection->protocol_detected_at?->toIso8601String(),
+            // What each of them answered then, and what stands against the present choice.
+            'protocol_answers' => ProtocolAnswers::of($connection),
+            'protocol_problems' => OdooProtocol::problemsOf($connection),
+            'signs_in_with' => OdooProtocol::signsInWith($connection),
             'configured_series' => $connection->configured_series,
             'auth_login' => $connection->auth_login,
             'is_demo' => $connection->isMock(),
@@ -1619,9 +1817,12 @@ final class OdooConnectionController extends Controller
                 'installed' => $connection->hasApiKey(),
                 'last_four' => $connection->api_key_last_four,
                 'created_at' => $connection->api_key_created_at?->toIso8601String(),
-                'expires_at' => $connection->api_key_expires_at?->toIso8601String(),
-                'days_remaining' => $connection->keyDaysRemaining(),
-                'expired' => $connection->keyIsExpired(),
+                // On a day, never, or nobody has recorded it. Three answers, and an empty day is none of them.
+                'ends' => KeyLife::state($connection),
+                'expires_at' => KeyLife::endsAt($connection)?->toIso8601String(),
+                'days_remaining' => KeyLife::daysLeft($connection),
+                'expired' => KeyLife::isOver($connection),
+                'asks' => KeyLife::asks($connection),
             ],
             'source_identity' => $connection->source_identity,
             /*
@@ -1630,7 +1831,7 @@ final class OdooConnectionController extends Controller
              * this server may reach at all and still runs first: this only narrows.
              */
             'host' => HostApprovals::describe($connection)
-                + ['installation' => AuthorizedHosts::describe(HostApprovals::hostOf((string) $connection->base_url))],
+                + ['installation' => AuthorizedHosts::describe(HostApprovals::hostOf((string) $connection->base_url), HostApprovals::portOf((string) $connection->base_url))],
             'server' => ServerIdentity::of($connection)->toArray(),
             'read_only_verified_at' => $connection->verified_at?->toIso8601String(),
             'health' => AccountHealth::of($connection),

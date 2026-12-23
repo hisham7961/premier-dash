@@ -6,7 +6,9 @@ namespace App\Http\Support;
 
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Recovery\IdentityCheck;
+use App\Domain\Access\Recovery\MadeLink;
 use App\Domain\Access\Recovery\Recoveries;
+use App\Domain\Access\Recovery\RecoveryNews;
 use App\Domain\Access\Recovery\RecoveryTerms;
 use App\Domain\Access\Recovery\SecondPerson;
 use App\Domain\Access\TwoPeople;
@@ -27,12 +29,18 @@ final readonly class RecoveryView
     /** Where the link leads. What follows the `#` stays in the browser and reaches no server and no log. */
     public const PAGE = '/recover#';
 
-    public function __construct(private Recoveries $recoveries, private SecondPerson $second) {}
+    public function __construct(private Recoveries $recoveries, private SecondPerson $second, private RecoveryNews $news) {}
 
     /** The answer to anybody at the door of an account that is being recovered. */
     public static function accountIsShut(int $status): JsonResponse
     {
         return self::whileItLasts('in_recovery', $status);
+    }
+
+    /** The answer to whoever would change such an account: what is recovered is the account as it stood. */
+    public static function accountWaits(): JsonResponse
+    {
+        return self::whileItLasts('account_waits', 409);
     }
 
     /** The answer to an administrator who would give such an account another password. */
@@ -65,6 +73,7 @@ final readonly class RecoveryView
         $waits = $recovery->stateNow() === AccountRecovery::WAITING;
         $isTheirs = $waits && ! in_array((int) $reader->id, [(int) $recovery->opened_by, (int) $recovery->user_id], true);
         $samePerson = $isTheirs ? TwoPeople::whyNot($reader, [(int) $recovery->opened_by]) : null;
+        $gone = $this->recoveries->noLongerGood($recovery);
 
         return $this->row($recovery) + [
             'identity' => [
@@ -90,6 +99,9 @@ final readonly class RecoveryView
             'no_agreement_because' => $samePerson === null ? null : Refusal::sentences([$samePerson], self::WORDS)[0],
             // Only where it says something to do about it. That it is over is said by the state.
             'no_link_because' => $against === null || $against === 'already_over' ? null : Refusal::sentences([$against], self::WORDS)[0],
+            // The link somebody may have already opens nothing any more, for whoever reads this.
+            'no_longer_good_because' => $gone === null ? null : Refusal::sentences([$gone], self::WORDS)[0],
+            'person_told' => $this->told($recovery),
             'digest' => $waits ? $this->digest($recovery) : null,
             'steps' => $this->steps($recovery),
         ];
@@ -134,6 +146,24 @@ final readonly class RecoveryView
         ];
     }
 
+    /**
+     * What whoever made a link is told this once: the link, and the number where one goes with it. How
+     * that is told follows how they made sure who the person is, because it reaches nobody else that way.
+     *
+     * @return array<string, string>
+     */
+    public static function toldOnce(AccountRecovery $recovery, MadeLink $made): array
+    {
+        $note = static fn (string $name, string $said): array => [
+            $name => (string) __(self::WORDS.'.'.$said, locale: 'en'),
+            $name.'_ar' => (string) __(self::WORDS.'.'.$said, locale: 'ar'),
+        ];
+
+        return ['link' => url(self::PAGE.$made->word)]
+            + $note('note', 'link_said_once')
+            + ($made->spokenNumber === null ? [] : ['spoken_number' => $made->spokenNumber] + $note('spoken_note', 'number_said_once.'.$recovery->identity_channel));
+    }
+
     /** @return array<string, mixed> what the person with the link is greeted with */
     public static function forTheHolder(AccountRecovery $recovery): array
     {
@@ -149,10 +179,26 @@ final readonly class RecoveryView
         ];
     }
 
+    /**
+     * The answer to whoever tries to stop one too often. It names the ways that are left, because the
+     * recovery goes on while they wait.
+     *
+     * @param  array<string, int|string>  $headers  how long to wait, from the limit that was met
+     */
+    public static function stopTriedTooOften(array $headers): JsonResponse
+    {
+        return self::said('too_many_tries', 'stop_tried_too_often', 429)->withHeaders($headers);
+    }
+
     private static function whileItLasts(string $said, int $status): JsonResponse
     {
+        return self::said('account_in_recovery', $said, $status);
+    }
+
+    private static function said(string $error, string $said, int $status): JsonResponse
+    {
         return response()->json([
-            'error' => 'account_in_recovery',
+            'error' => $error,
             'message' => __(self::WORDS.'.'.$said, locale: 'en'),
             'message_ar' => __(self::WORDS.'.'.$said, locale: 'ar'),
         ], $status);
@@ -166,6 +212,22 @@ final readonly class RecoveryView
             'name' => (string) $person->name,
             'signs_in_as' => $person->signInIdentifier(),
             'is_owner' => (bool) $person->is_owner,
+        ];
+    }
+
+    /**
+     * Whether the person was told by a way that still reaches them. Where they were not, and it is open,
+     * whoever reads this is asked to call them.
+     *
+     * @return array{code: string, en: string, ar: string, at: string|null, ask: array{code: string, en: string, ar: string}|null}|null
+     */
+    private function told(AccountRecovery $recovery): ?array
+    {
+        $told = $this->news->reached($recovery);
+
+        return $told === null ? null : ['code' => $told->state] + self::word('person_told', implode('_', [$told->state, ...$told->by])) + [
+            'at' => $told->at?->toIso8601String(),
+            'ask' => $told->isLeftToSomebody() && $recovery->isOpen() && $recovery->stands_until->isFuture() ? self::word('person_told', 'call_them') : null,
         ];
     }
 

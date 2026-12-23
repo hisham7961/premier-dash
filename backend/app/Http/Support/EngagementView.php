@@ -8,6 +8,8 @@ use App\Domain\Access\AdviserInvitations;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Roles;
+use App\Domain\Access\Vouching;
+use App\Models\AdvisorAccountEvent;
 use App\Models\AdvisorInvitation;
 use App\Models\AdvisorStanding;
 use App\Models\LegalAdviceRequest;
@@ -168,6 +170,29 @@ final class EngagementView
             'invited_at' => $invitation->created_at?->toIso8601String(),
             'expires_at' => $invitation->expires_at?->toIso8601String(),
             'accepted_at' => $invitation->accepted_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Who says that the account is the adviser's own, what ended the last word where none stands, and
+     * where else it opens from.
+     *
+     * @return array<string, mixed>
+     */
+    public static function vouching(User $adviser): array
+    {
+        $vouching = app(Vouching::class);
+        $given = $vouching->standing($adviser);
+        $ended = $given->isEmpty() ? $vouching->endedBy($adviser) : null;
+
+        return [
+            'given' => $given->map(static fn (AdvisorAccountEvent $said): array => [
+                'id' => (int) $said->id, 'by' => $said->doneBy?->name, 'at' => $said->done_at->toIso8601String(), 'how' => $said->said,
+            ])->all(),
+            'ended' => $ended === null ? null : Words::text('legal_advisers.vouching_ended.'.$ended->kind) + [
+                'by' => $ended->doneBy?->name, 'at' => $ended->done_at->toIso8601String(), 'why' => $ended->said,
+            ],
+            'linked' => array_map(static fn (string $provider): array => Words::text('legal_advisers.opens_through.'.$provider), $vouching->linkedAt($adviser)),
         ];
     }
 

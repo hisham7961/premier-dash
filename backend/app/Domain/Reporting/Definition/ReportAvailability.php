@@ -40,6 +40,13 @@ final class ReportAvailability
     /** Long enough that a page of eighteen report cards asks once; short enough to notice a sync. */
     private const TTL = 300;
 
+    private const ABOUT_NOBODY = [
+        'available' => false,
+        'missing' => ['company'],
+        'reason' => 'This report is about companies from Odoo, and there is none here that you can open.',
+        'reason_ar' => 'هذا التقرير عن شركات من أودو، ولا توجد هنا شركة منها متاحة لك.',
+    ];
+
     /** @var array<string, bool> */
     private array $memo = [];
 
@@ -58,11 +65,27 @@ final class ReportAvailability
      */
     public function checkFor(ReportDefinition $report, string $from, string $to): array
     {
-        $check = $this->check($report->requires);
+        $check = $this->of($report);
 
         return $check['available'] && $this->legal->answers($report->id)
             ? ($this->legal->unmet($report->id, $from, $to) ?? $check)
             : $check;
+    }
+
+    /**
+     * Whether there is anything to make it from, whatever days are asked about.
+     *
+     * A report of the business is about companies from Odoo. Somebody who can open none of them is told
+     * so. What no company has was not looked for, and a list of what is wrong with their books would come
+     * back empty and read as books with nothing wrong.
+     *
+     * @return array{available: bool, missing: list<string>, reason: ?string, reason_ar: ?string}
+     */
+    public function of(ReportDefinition $report): array
+    {
+        $isAboutNobody = $this->companies->isEmpty() && ! $this->companies->isUnscoped() && ! $this->legal->answers($report->id);
+
+        return $isAboutNobody ? self::ABOUT_NOBODY : $this->check($report->requires);
     }
 
     /**
@@ -165,8 +188,7 @@ final class ReportAvailability
              */
             'expenses' => AccountingEntryLine::query()
                 ->where('move_state', 'posted')
-                ->where('internal_group', 'expense')
-                ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES)
+                ->operatingExpense()
                 ->exists(),
 
             // Not "does Odoo support subscriptions", which is a question about the installation

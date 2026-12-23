@@ -10,6 +10,8 @@ use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Obligations\FilingCycles;
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\HeldSet;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -18,6 +20,7 @@ use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Legal\Rules\SetCompleteness;
 use App\Models\ComplianceRecord;
 use App\Models\CountryPack;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalRule;
@@ -113,6 +116,7 @@ final readonly class ModuleRules
     public function answersFor(LegalEntity $entity, CarbonImmutable $asOf): array
     {
         $activities = $this->activities($entity, $asOf);
+        $cycles = new FilingCycles($entity);
         $answers = [];
 
         foreach ($this->reach($entity, $asOf) as $jurisdictionId => $only) {
@@ -131,19 +135,24 @@ final readonly class ModuleRules
                 }
 
                 $held = self::codesOf($here);
+                $begins = FirstPeriod::of($rule, $version);
+                $place = $begins === null ? null : Jurisdiction::query()->find($jurisdictionId);
 
                 foreach ($subjects ?? [[null, []]] as [$recordId, $supplied]) {
                     [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, $supplied, place: $version);
 
                     foreach ($this->askedAbout($declared, $evidence, $gaps, $held) as [$activity, $asked, $missing]) {
+                        $verdict = $this->verdictOf($version, $asked);
+                        $begun = $place === null ? null : $begins?->besideOn($verdict, $entity, $place, $asOf, $cycles);
+
                         $answers[] = new RuleAnswer(
                             module: $module,
                             jurisdictionId: $jurisdictionId,
                             topic: $topic,
                             rule: $rule,
                             version: $version,
-                            verdict: $this->verdictOf($version, $asked),
-                            gaps: $missing,
+                            verdict: $begun['verdict'] ?? $verdict,
+                            gaps: $missing + ($begun['gaps'] ?? []),
                             activity: $activity,
                             recordId: $recordId,
                         );

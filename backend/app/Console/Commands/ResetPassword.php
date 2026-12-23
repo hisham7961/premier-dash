@@ -6,6 +6,8 @@ namespace App\Console\Commands;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\PasswordPolicy;
+use App\Domain\Access\Vouching;
+use App\Models\AdvisorAccountEvent;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
@@ -27,7 +29,7 @@ final class ResetPassword extends Command
 
     protected $description = 'Set a password for an account, with a hidden prompt, and revoke its other sessions';
 
-    public function handle(AuditLogger $audit): int
+    public function handle(AuditLogger $audit, Vouching $vouching): int
     {
         // Either identifier. An account created from the admin screen may have a username and
         // no address at all, and this command is the shell-side answer to a forgotten password,
@@ -101,6 +103,11 @@ final class ResetPassword extends Command
             'sessions_revoked' => $revoked,
             'source' => 'console',
         ], actor: $user);
+
+        // Whoever typed it here knows it, and is not the adviser whose account it is.
+        if ($user->isFromOutside()) {
+            $vouching->changed($user, AdvisorAccountEvent::PASSWORD, null);
+        }
 
         $this->newLine();
         $this->info('Password set.');

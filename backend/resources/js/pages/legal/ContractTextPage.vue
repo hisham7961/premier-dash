@@ -188,7 +188,7 @@ const makePaper = () => at('paper', () => act('paper'));
                   <UiButton v-if="text.model.can_be_asked" size="sm" variant="ghost" :aria-label="`${word('model.ask')}: ${nth}`" @click="askModel(clause)">{{ word('model.ask') }}</UiButton>
                 </template>
               </ClauseWords>
-              <p v-if="text.may_write && older === null && !text.model.can_be_asked" class="foot">{{ saidIn(text.model.why_not, locale) }}</p>
+              <p v-if="text.may_write && older === null && !text.model.can_be_asked" class="foot">{{ word('model.notNow', { why: saidIn(text.model.why_not, locale) }) }}</p>
             </template>
           </template>
         </PageSection>

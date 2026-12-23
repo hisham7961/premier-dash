@@ -23,7 +23,8 @@ process that may speak to Odoo at all is the backend.
 provider and against replies in the shape of Odoo 19's own definitions. The owner's own installation has
 read the real instance since this was written, and the fields it was refused are held by
 `Odoo19SyncCompatibilityTest`. SECURITY.md §4 has what the owner does first. Which versions, protocols
-and hosting were tried is in [LEGAL_CAPABILITIES.md](LEGAL_CAPABILITIES.md) §4.
+and hosting were tried is in [LEGAL_CAPABILITIES.md](LEGAL_CAPABILITIES.md) §4, and what Odoo 14.0 to 20.1 each
+call by another name in [v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md).
 
 ---
 
@@ -54,10 +55,12 @@ Content-Type: application/json
 subdomain it is usually redundant, and sending it costs nothing.
 
 An account can also be an Odoo before 19, which has no JSON-2. It is read over JSON-RPC or XML-RPC, with
-the same models, the same methods and the same refusal of everything that writes. Both ask for a
-database name and a login beside the key. Which version, hosting and edition goes with which protocol, and
-which of it was ever tried, is in
-[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.2.
+the same models and the same refusal of everything that writes. Both ask for a database name and a login
+beside the key. An account that is left to find its protocol takes the newest one its server answers, when it
+is tested, and the page says what each of the three answered. Which version, hosting and edition goes with
+which protocol, and which of it was ever tried, is in
+[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.2 and in
+[v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md) §1.
 
 ---
 
@@ -68,7 +71,7 @@ In this document, only what matters to someone extending the integration:
 
 - **Adding a model** means adding it to `ModelRegistry`, writing a mapper, and adding a
   migration. It is a reviewable change.
-- **Adding a method** means adding it to `MethodAllowlist::READ_ONLY`. There are 13 of them
+- **Adding a method** means adding it to `MethodAllowlist::READ_ONLY`. There are 15 of them
   and each was checked against the Odoo 19 ORM surface. Do not add one without checking that
   it cannot write in *any* Odoo module, including Enterprise ones.
 - **Never add a proxy.** No endpoint takes a model and a method from a client.
@@ -98,7 +101,7 @@ Registering a model is what makes it reachable at all: the transport refuses any
 
 | Tier | Models | Why it is registered |
 |---|---|---|
-| probe | `ir.module.module` | the server's version, which Odoo tells nobody directly — `ServerIdentity` reads `latest_version` off the `base` module, and reports the version as unknown when the integration user may not (Odoo restricts the model to the system group) |
+| probe | `ir.module.module` | the server's version, where nothing else says it. Odoo tells it to whoever asks, without a sign-in, and is asked there first. Only a server that lets nothing but its interface answer is asked for `latest_version` of the `base` module, which Odoo shows to its system group alone. Where neither says it, the version is unknown |
 | discovery | `sale.subscription`, `sale.subscription.template`, `contract.contract`, `contract.line` | the subscription shapes this platform recognises and deliberately does not read — see [v3/SUBSCRIPTION_SOURCE.md](v3/SUBSCRIPTION_SOURCE.md) |
 
 ### A model that ships with an Odoo app
@@ -118,13 +121,24 @@ Odoo say so, and both are read as optional: an Odoo without one of them synchron
 
 | Field | On | What it is for |
 |---|---|---|
-| `display_type` | `account.move.line`, where Odoo 16 is the first that fills it with the kind of the line | Odoo books the cost of a sale as two further lines of the same invoice, with the same product and quantity. Only lines whose kind is a product, or is not said, are asked for |
+| `display_type` | `account.move.line`, where Odoo 16 is the first that fills it with the kind of the line. Up to 15.0 `exclude_from_invoice_tab` marks a cost line, and is asked for there | Odoo books the cost of a sale as two further lines of the same invoice, with the same product and quantity. Only lines whose kind is a product, or is not said, are asked for |
 | `is_downpayment` | `account.move.line` and `sale.order.line`. It comes with the sales application | A down payment is billed with a quantity of one and is no goods |
 
 What Odoo has not said is kept as not said and never taken for a no. A quantity that counts such lines is
 an estimate that names how many there are, and is withheld where most of them are of that kind.
 [KPI_DEFINITIONS.md](KPI_DEFINITIONS.md) has the rule, and [UPGRADE.md](UPGRADE.md) §5 how lines that were
 copied before these fields were asked for are read again.
+
+### Which part of a tax a line is
+
+Two more optional fields of `account.move.line` say how to read the amount a tax was charged on.
+
+| Field | What it is for |
+|---|---|
+| `tax_repartition_line_id` | A tax that is shared out between accounts, or that the buyer owes and recovers, is posted in several parts, and each names the whole amount it was charged on. It is counted from one part |
+| `tax_tag_invert` | Odoo 15 to 18 have it, and write that amount the way the document reads. From Odoo 19 on it is signed as the line is. Odoo 14 is told by `exclude_from_invoice_tab` |
+
+[v2/TAX.md](v2/TAX.md) §2 has the rule.
 
 ### Three datasets an account may do without
 
@@ -177,8 +191,8 @@ Each entry in `ModelRegistry` declares:
 
 Odoo instances differ: modules installed, fields added by a customisation, fields removed by
 an edition difference. On connection, the platform calls `fields_get` per model and records
-what actually exists in `odoo_capabilities`, along with `check_access_rights` for read *and*
-write. The admin screen shows the result per model. A model reported **writable** is a
+what actually exists in `odoo_capabilities`, along with whether this user may read it *and*
+write it. The admin screen shows the result per model. A model reported **writable** is a
 misconfiguration of the integration user, not a feature. `ir.attachment` is the one exception: Odoo
 lets every internal user keep files of their own, and no profile takes that away.
 
@@ -265,10 +279,12 @@ They are separate from the read so a mapping change does not require re-reading 
 
 Every sync step now starts by asking Odoo for the model's field map (`fields_get`, plus a
 `search_count` on an impossible id to prove the model is readable) and requests only fields
-that map contains. The registry may list a field under two names — the one Odoo 17/18 used and
-the one 19.0 uses — and discovery decides which one is sent. If discovery fails, the step fails;
-it never falls back to the registry's full list. A required field missing from the map fails the
-model by name. Changing the server, database, key or provider forgets the map.
+that map contains. The registry may list a field under several names — the one an older Odoo used and
+the present one — and discovery decides which one is sent. Every such name, from 14.0 to 20.1, is in
+[v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md) §3, with what a release does not have
+at all. If discovery fails, the step fails; it never falls back to the registry's full list. A required
+field missing from the map fails the model by name. Changing the server, database, key or provider
+forgets the map.
 
 Fields Odoo 19.0 removed, verified against the odoo/odoo 19.0 source, and what is read instead:
 
@@ -386,21 +402,26 @@ Switching between providers is one setting on the admin screen, and the response
    a Standard plan no amount of code will work — every call is refused — and the symptom is
    a 403 that looks exactly like a missing access right. This is the cheapest thing on the
    list to check and the most expensive to debug blind.
-1. Create the read-only integration user in Odoo. **Not the owner's administrator account.**
+1. Create the read-only integration user in Odoo. **Not the owner's administrator account.** Every
+   company that user sees is copied, unless it is archived there, so let it see no other.
 2. Generate an API key on that user, in that very database.
 3. In Admin → Odoo connection, authorise the server address, approve it for this account, and install
    the key. It is encrypted with the app key on the way in. The box on that page names each step and
-   carries its button.
+   carries its button. An Odoo that answers on another port than 443 is authorised together with that
+   port, typed beside the host or standing in the pasted address. No setting of the server is touched
+   for it, and the port is then open on that host only. An address inside a private network stays
+   refused on every port.
 4. Run the connection test. When Odoo answers, the platform goes on by itself: which models there are,
    which companies, and what this user may do with each model. `php artisan odoo:verify-readonly`
    asks and prints the same. Fix anything reported writable, in Odoo. The question goes to Odoo
-   itself — `has_access`, falling back to `check_access` and then to the pre-18
-   `check_access_rights` — rather than to this application's own allowlists. The right to
+   itself — `has_access`, and `check_access_rights` where a server before 18.0 does not know
+   that one — rather than to this application's own allowlists. The right to
    write on `ir.attachment` is printed and does not count against the account, because no Odoo user is
    without it. A dataset the account may do without and cannot read is printed as not needed, and
    so is one that comes with an Odoo module this database does not have. A user who may not read
    what the platform needs does not pass, although they cannot change anything either.
-5. Go live, on the same page, and choose the companies. Do both before the first synchronisation.
+5. Go live, on the same page, before the first synchronisation. A company that is copied and that nobody
+   is to see here is taken out in Admin → Companies. That hides it everywhere and deletes nothing.
 6. Run a full import and watch Admin → Sync. No step begins before 1 to 5 are done, and the page says
    which one is open. `php artisan odoo:status --all` says it for every account.
 7. Compare a handful of figures against Odoo's own reports before anyone relies on them.
@@ -414,10 +435,24 @@ than taken on trust.
 
 ## 10. API key expiry
 
-Odoo 19 keys last at most three months. The platform warns at 30, 14, 7 and 1 days, in the
-app and through a notification. Rotation is manual: automating it would require giving the
-integration user the right to manage API keys, which is a larger permission than reading
-data, and a larger permission is a worse trade than a reminder.
+How long a key lives is decided by the Odoo that issues it, as its published source has it:
+
+| Odoo | End of a key | Where its user makes it |
+|---|---|---|
+| 14.0 to 17.0 | None | Preferences, Account Security, "New API Key" |
+| 18.0 | A day, at most 90 days ahead unless an administrator of Odoo allows the group more. An administrator may give a later one or none | The same |
+| 19.0 | As in 18.0 | Preferences, Security, "Add API Key" |
+| 20.0 | As in 18.0 | Preferences, Security, "Create Read-only API Key", which can only read |
+| 20.1 | As in 18.0 | Preferences, Security, "Create API Key", with "Readonly" ticked |
+
+So the day is asked for from 18.0 on and is typed as Odoo shows it. That a key has none is said by
+whoever installs it and never concluded from an empty field; a key made before an upgrade to 18.0
+goes on having none. Where neither was said, the page shows that no end is recorded and no reminder
+can be sent. The end can be put right later without the key, which Odoo shows only once.
+
+The platform warns at 30, 14, 7 and 1 days, in the app and through a notification. Rotation is
+manual: automating it would require giving the integration user the right to manage API keys, which
+is a larger permission than reading data, and a larger permission is a worse trade than a reminder.
 
 ### Completeness: what "succeeded" does and does not mean
 

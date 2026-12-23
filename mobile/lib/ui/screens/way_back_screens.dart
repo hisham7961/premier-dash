@@ -5,17 +5,16 @@
 /// codes, said once. There is no other order and no step that can be left out, and nothing here signs
 /// anybody in: that is done on the sign-in screen like everybody's, with the new authenticator.
 ///
+/// Where they choose a new password, the six digits that whoever checked them told them come before it.
+///
 /// ## On a phone
 ///
 /// A link that is tapped opens in the browser, where the same can be done. Each installation has an
-/// address of its own, so the app can claim none, and whoever goes on here pastes the link. The new
-/// authenticator is added by its key and not by a picture, because the app that takes it is mostly on
-/// this same phone, which cannot point its camera at itself.
+/// address of its own, so the app can claim none, and whoever goes on here pastes the link.
 library;
 
 import 'dart:async';
 
-import 'package:flutter/services.dart' show AutofillHints, Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
@@ -26,9 +25,9 @@ import '../../models/papers.dart';
 import '../../models/recovery.dart';
 import '../../models/user_admin.dart' show PasswordPolicy;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'access_pieces.dart';
 import 'legal/act_sheet.dart';
 
 /// Back to the front door, without what it said before.
@@ -43,7 +42,8 @@ List<String> _whyNot(BuildContext context, ApiException cause) {
 
   return switch (cause.status) {
     0 => [strings('auth.offline')],
-    429 => [strings('auth.locked')],
+    // This server says what else can be done. One that stands in between says nothing.
+    429 when cause.payload['message_ar'] == null => [strings('auth.locked')],
     >= 500 => [strings('auth.unavailable')],
     _ => refusalsOf(strings, cause),
   };
@@ -62,6 +62,7 @@ class WayBackScreen extends StatefulWidget {
 
 class _WayBackScreenState extends State<WayBackScreen> with Acts {
   final _link = TextEditingController();
+  final _number = TextEditingController();
   final _password = TextEditingController();
   final _again = TextEditingController();
   final _code = TextEditingController();
@@ -101,7 +102,7 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
     _goOn();
   }
 
-  late final _fields = [_link, _password, _again, _code];
+  late final _fields = [_link, _number, _password, _again, _code];
 
   @override
   void dispose() {
@@ -194,10 +195,12 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
         _word!,
         _password.text,
         again: _choosesPassword ? _again.text : null,
+        number: _choosesPassword ? _number.text : null,
       );
       _enrolment = given;
       _session = '${given['session']}';
       _word = null;
+      _number.clear();
       _password.clear();
       _again.clear();
       await widget.auth.keepRecovery(_session!, until: '${given['expires_at']}');
@@ -205,7 +208,7 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
   }
 
   Future<void> _finish() => _step(() async {
-    _done = await _api.finish(_session!, _code.text.replaceAll(RegExp(r'\s'), ''));
+    _done = await _api.finish(_session!, digitsOf(_code.text));
     _enrolment = null;
     _session = null;
     await widget.auth.forgetRecovery();
@@ -302,7 +305,9 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final policy = PasswordPolicy.from(mapOf(behind['password_policy']));
-    final filled = _password.text.isNotEmpty && (!_choosesPassword || _again.text.isNotEmpty);
+    final filled =
+        _password.text.isNotEmpty &&
+        (!_choosesPassword || (_again.text.isNotEmpty && _number.text.trim().isNotEmpty));
 
     return [
       ProseText(
@@ -311,7 +316,20 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
       ),
       _SignsInAs(behind['signs_in_as']),
       NoteBox(lines: [strings('recover.where')]),
-      _Secret(
+      if (_choosesPassword)
+        TextField(
+          controller: _number,
+          keyboardType: TextInputType.number,
+          autocorrect: false,
+          textDirection: TextDirection.ltr,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: strings('recover.number'),
+            helperText: strings('recover.numberHint'),
+            helperMaxLines: 3,
+          ),
+        ),
+      SecretField(
         controller: _password,
         label: strings(_choosesPassword ? 'recover.newPassword' : 'recover.password'),
         fills: _choosesPassword ? AutofillHints.newPassword : AutofillHints.password,
@@ -320,15 +338,15 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
                 for (final rule in policy.describe()) strings(rule, {'n': '${policy.minLength}'}),
               ])
             : null,
-        onChanged: () => setState(() {}),
+        onChanged: (_) => setState(() {}),
       ),
       if (_choosesPassword)
-        _Secret(
+        SecretField(
           controller: _again,
           label: strings('recover.again'),
           fills: AutofillHints.newPassword,
           error: _different ? strings('recover.different') : null,
-          onChanged: () => setState(() => _different = false),
+          onChanged: (_) => setState(() => _different = false),
         ),
       RefusalNote(refusals),
       _Go(strings('recover.next'), busy: busy, onPressed: filled ? _begin : null),
@@ -343,31 +361,16 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
   List<Widget> _authenticator(BuildContext context, Json enrolment) {
     final strings = Strings.of(context);
     final text = Theme.of(context).textTheme;
-    final key = '${enrolment['secret'] ?? ''}';
 
     return [
       Semantics(liveRegion: true, child: ProseText(strings('recover.add'), style: text.bodyLarge)),
-      _Boxed(
-        title: strings('recover.key'),
-        note: strings('recover.keyHint'),
-        copied: key,
-        copy: strings('recover.copyKey'),
-        // In fours, which is how somebody reads it over to another screen.
-        child: _Letters([for (final four in RegExp('.{1,4}').allMatches(key)) four[0]!].join(' ')),
-      ),
-      TextField(
+      AuthenticatorKey(enrolment),
+      CodeField(
         controller: _code,
-        keyboardType: TextInputType.number,
-        autofillHints: const [AutofillHints.oneTimeCode],
-        autocorrect: false,
-        textDirection: TextDirection.ltr,
+        label: strings('recover.code'),
+        hint: strings('recover.codeHint'),
         onChanged: (_) => setState(() {}),
-        onSubmitted: (_) => _code.text.trim().isEmpty ? null : _finish(),
-        decoration: InputDecoration(
-          labelText: strings('recover.code'),
-          helperText: strings('recover.codeHint'),
-          helperMaxLines: 2,
-        ),
+        onDone: () => _code.text.trim().isEmpty ? null : _finish(),
       ),
       RefusalNote(refusals),
       _Go(
@@ -388,7 +391,6 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
     final strings = Strings.of(context);
     final meta = mapOf(done['meta']);
     final given = mapOf(done['data']);
-    final codes = [for (final one in listOf(given['recovery_codes'])) '$one'];
 
     return [
       Semantics(
@@ -398,18 +400,10 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
           style: Theme.of(context).textTheme.bodyLarge,
         ),
       ),
-      _Boxed(
-        title: strings('recover.keep'),
+      RecoveryCodes(
+        [for (final one in listOf(given['recovery_codes'])) '$one'],
         note: strings('recover.keepLead'),
-        copied: codes.join('\n'),
-        copy: strings('recover.copyCodes'),
         onCopied: () => setState(() => _copied = true),
-        child: Wrap(
-          spacing: 24,
-          runSpacing: 6,
-          textDirection: TextDirection.ltr,
-          children: [for (final one in codes) _Letters(one)],
-        ),
       ),
       _SignsInAs(given['signs_in_as']),
       if (_warned && !_copied)
@@ -476,7 +470,7 @@ class _StopRecoveryScreenState extends State<StopRecoveryScreen> with Acts {
       _answer = await RecoveryRepository(widget.auth.api).stop(
         name: _name.text.trim(),
         password: _password.text,
-        code: _byRecoveryCode ? null : code.replaceAll(RegExp(r'\s'), ''),
+        code: _byRecoveryCode ? null : digitsOf(code),
         recoveryCode: _byRecoveryCode ? code : null,
       );
       _password.clear();
@@ -525,21 +519,17 @@ class _StopRecoveryScreenState extends State<StopRecoveryScreen> with Acts {
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(labelText: t('name')),
         ),
-        _Secret(
-          controller: _password,
-          label: t('password'),
-          fills: AutofillHints.password,
-          onChanged: () => setState(() {}),
-        ),
-        TextField(
-          controller: _code,
-          keyboardType: _byRecoveryCode ? TextInputType.text : TextInputType.number,
-          autofillHints: _byRecoveryCode ? null : const [AutofillHints.oneTimeCode],
-          autocorrect: false,
-          textDirection: TextDirection.ltr,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(labelText: t(_byRecoveryCode ? 'recoveryCode' : 'code')),
-        ),
+        SecretField(controller: _password, label: t('password'), onChanged: (_) => setState(() {})),
+        if (_byRecoveryCode)
+          TextField(
+            controller: _code,
+            autocorrect: false,
+            textDirection: TextDirection.ltr,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(labelText: t('recoveryCode')),
+          )
+        else
+          CodeField(controller: _code, label: t('code'), onChanged: (_) => setState(() {})),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton(
@@ -698,55 +688,6 @@ class _Go extends StatelessWidget {
   );
 }
 
-/// A password, covered until its reader wants to see it.
-class _Secret extends StatefulWidget {
-  const _Secret({
-    required this.controller,
-    required this.label,
-    required this.fills,
-    required this.onChanged,
-    this.hint,
-    this.error,
-  });
-
-  final TextEditingController controller;
-  final String label;
-
-  /// What the phone's own password keeper takes it for.
-  final String fills;
-  final VoidCallback onChanged;
-  final String? hint;
-  final String? error;
-
-  @override
-  State<_Secret> createState() => _SecretState();
-}
-
-class _SecretState extends State<_Secret> {
-  bool _covered = true;
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: widget.controller,
-    obscureText: _covered,
-    autofillHints: [widget.fills],
-    autocorrect: false,
-    enableSuggestions: false,
-    onChanged: (_) => widget.onChanged(),
-    decoration: InputDecoration(
-      labelText: widget.label,
-      helperText: widget.hint,
-      helperMaxLines: 4,
-      errorText: widget.error,
-      errorMaxLines: 3,
-      suffixIcon: IconButton(
-        onPressed: () => setState(() => _covered = !_covered),
-        icon: Icon(_covered ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-      ),
-    ),
-  );
-}
-
 /// The name the account is signed in with, so that whoever has several knows which this is.
 class _SignsInAs extends StatelessWidget {
   const _SignsInAs(this.name);
@@ -765,88 +706,4 @@ class _SignsInAs extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Something to be carried over to another app or place: what it is, itself, and a button that
-/// copies it.
-class _Boxed extends StatefulWidget {
-  const _Boxed({
-    required this.title,
-    required this.note,
-    required this.child,
-    required this.copied,
-    required this.copy,
-    this.onCopied,
-  });
-
-  final String title;
-  final String note;
-  final Widget child;
-  final String copied;
-  final String copy;
-  final VoidCallback? onCopied;
-
-  @override
-  State<_Boxed> createState() => _BoxedState();
-}
-
-class _BoxedState extends State<_Boxed> {
-  bool _copied = false;
-
-  Future<void> _copy() async {
-    await Clipboard.setData(ClipboardData(text: widget.copied));
-    if (!mounted) return;
-    setState(() => _copied = true);
-    widget.onCopied?.call();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: colors.muted.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.muted.withValues(alpha: 0.32)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          Text(widget.title, style: text.titleMedium),
-          ProseText(widget.note, style: text.bodySmall),
-          widget.child,
-          OutlinedButton.icon(
-            onPressed: _copy,
-            icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 18),
-            label: Semantics(
-              liveRegion: _copied,
-              child: Text(_copied ? strings('app.copied') : widget.copy),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A key or a code: left to right in either language, with a zero nobody takes for a letter.
-class _Letters extends StatelessWidget {
-  const _Letters(this.letters);
-
-  final String letters;
-
-  @override
-  Widget build(BuildContext context) => SelectableText(
-    letters,
-    textDirection: TextDirection.ltr,
-    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-      height: 1.5,
-      fontFeatures: const [FontFeature.tabularFigures(), FontFeature.slashedZero()],
-    ),
-  );
 }

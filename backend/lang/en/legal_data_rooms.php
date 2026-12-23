@@ -89,6 +89,8 @@ return [
         'paper_is_not_the_one_kept' => 'The file on record is not the one put in the room',
         'paper_locked' => 'The file opens with a password',
         'paper_damaged' => 'The file is damaged',
+        'paper_too_large' => 'A picture or a page of the file is too large to be drawn with the stamp',
+        'paper_hides_a_layer' => 'Part of the file is switched off and could be switched on by whoever has it',
         'no_printer' => 'This server could not put the stamp on it',
     ],
 
@@ -105,8 +107,8 @@ return [
             'advice' => 'Legal advice',
             'other' => 'Something else',
         ],
-        'means' => 'A redacted copy is a new document made from the words of the original without the passages you name. The words are not covered over; they are not in the file. A passage is removed everywhere it stands, inside a longer word too. Read the copy before you share it: only what you named is gone.',
-        'look_twice' => 'The same name may be spelled in more than one way here, and only the spelling you choose is removed. Read the copy to its end before you share it, and compare its figures with the original.',
+        'means' => 'A redacted copy is a new document made from the words of the original without the passages you name. The words are not covered over; they are not in the file. A passage is removed everywhere it stands: inside a longer word, parted at the end of a line, and with other spaces or signs between its letters and digits too. Read the copy before you share it: only what you named is gone.',
+        'look_twice' => 'The same name may be spelled in more than one way here, and only the letters you choose are removed. Read the copy to its end before you share it, and compare its figures with the original.',
     ],
 
     'problems' => [
@@ -139,7 +141,9 @@ return [
         'paper_takes_no_stamp' => 'Only a PDF, a picture or a plain text can carry the stamp. Save this file as a PDF, record that and share it.',
         'paper_is_not_the_one_kept' => 'The file on record is not the one that arrived, so it is not shared.',
         'paper_locked' => 'This PDF opens with a password or forbids changes, so the stamp cannot be put on it. Record a copy without that.',
-        'paper_damaged' => 'This PDF is damaged, so the stamp cannot be put on it. Save it again and record that.',
+        'paper_damaged' => 'This file is damaged, so the stamp cannot be put on it. Save it again and record that.',
+        'paper_too_large' => 'A picture or a page of this file is too large for the stamp to be put on it. Record a smaller copy and share that.',
+        'paper_hides_a_layer' => 'This PDF has a layer that is switched off, and whoever is sent it could switch it on. Print it to a new PDF as it should be seen, record that and share it.',
 
         'not_released_yet' => 'Nobody has agreed to this room yet, so a link to it would open nothing.',
         'holder_missing' => 'Say who the link is for.',
@@ -158,7 +162,7 @@ return [
         'passage_not_found' => 'One of the passages does not stand in the text as it was read. Copy it from there.',
         'passage_in_the_title' => 'The title of the copy, or the reason, still says one of the passages to be removed.',
         'nothing_left' => 'Nothing would be left of the text.',
-        'still_there' => 'A passage could still be read in the finished copy, so it was not kept.',
+        'still_there' => 'A passage could still be read in the finished copy, so it was not kept. Look for the place where the text has it another way, and name that too.',
         'cannot_be_checked' => 'The malware scan has not cleared the finished copy, so it could not be checked and was not kept. Try again in a few minutes.',
         'why_missing' => 'Say why the passages are removed.',
         'words_withheld' => 'The document can name people you may not see, so its words are not shown to you.',

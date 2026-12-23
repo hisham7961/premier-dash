@@ -7,6 +7,7 @@
  */
 export default {
     frame: {
+        name: { en: 'Premier Dashboard', ar: 'لوحة بريمير' },
         languages: { en: 'Language', ar: 'اللغة' },
         waiting: { en: 'One moment', ar: 'لحظة من فضلك' },
         retry: { en: 'Try again', ar: 'إعادة المحاولة' },
@@ -70,6 +71,11 @@ export default {
         look: { en: 'Look again now', ar: 'التحقق الآن' },
         notMe: { en: 'I did not ask for this', ar: 'لم أطلب ذلك' },
         password: { en: 'Your password', ar: 'كلمة مرورك' },
+        number: { en: 'The six digits you were told', ar: 'الأرقام الستة التي قيلت لك' },
+        numberHint: {
+            en: 'Whoever gave you the link tells you these face to face or on a call. They do not come with the link.',
+            ar: 'يقولها لك من أعطاك الرابط وجهاً لوجه أو في مكالمة، ولا تأتي مع الرابط.',
+        },
         next: { en: 'Continue', ar: 'متابعة' },
         add: {
             en: 'Add this account to the authenticator app on your new phone, and enter the code it shows.',
@@ -80,6 +86,7 @@ export default {
         key: { en: 'Or enter this key in the app', ar: 'أو أدخل هذا المفتاح في التطبيق' },
         keyHint: { en: 'For when the app is on the phone you are reading this on.', ar: 'حين يكون التطبيق على الهاتف الذي تقرأ عليه هذه الصفحة.' },
         copyKey: { en: 'Copy the key', ar: 'نسخ المفتاح' },
+        openApp: { en: 'Open the app on this device', ar: 'فتح التطبيق على هذا الجهاز' },
         copied: { en: 'Copied', ar: 'تم النسخ' },
         code: { en: 'The code the app shows', ar: 'الرمز الظاهر في التطبيق' },
         codeHint: { en: 'Six digits, and new ones every half a minute.', ar: 'ستة أرقام تتجدد كل نصف دقيقة.' },

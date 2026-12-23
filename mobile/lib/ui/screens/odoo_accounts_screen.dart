@@ -301,11 +301,13 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
           const SizedBox(height: 14),
           // The two diagnostic panels together, and this one first: what the account was shown
           // to be able to do is the question the sync card's failures are answers about.
-          // P2: which protocol and which Odoo version this account speaks. Read-only here —
-          // choosing one decides how this server talks to somebody else's accounting system,
-          // and that decision costs the password again, which this screen does not ask for.
-          _ProtocolCard(account: selected),
+          ProtocolCard(selected),
           const SizedBox(height: 14),
+          if (_detailsFor == selected.id)
+            if (mapOf(mapOf(_models)['meta'])['release'] case final Map release) ...[
+              ReleaseDifferences(mapOf(release)),
+              const SizedBox(height: 14),
+            ],
           _CapabilityCard(diagnosis: _diagnosis),
           const SizedBox(height: 14),
           _SyncCard(account: selected, diagnosis: _diagnosis, auth: widget.auth),
@@ -387,7 +389,7 @@ class _KeyAttentionNotice extends StatelessWidget {
   }
 }
 
-/// How long one key has, in words: expired, a count of days, or "not recorded".
+/// How long one key has, in words: expired, a count of days, no end at all, or "not recorded".
 ///
 /// Shared by the notice and the key card so the two cannot disagree. Never a bare number of
 /// days: `days_remaining` is null for a key whose expiry was never recorded, and nought days is
@@ -395,6 +397,7 @@ class _KeyAttentionNotice extends StatelessWidget {
 String _keyWhen(Strings strings, OdooKeyState key) {
   if (!key.installed) return strings('odoo.keyMissing');
   if (key.expired) return strings('odoo.keyExpired');
+  if (key.endless) return strings('odoo.keyNeverEnds');
 
   final days = key.daysRemaining;
   if (days == null) return strings('odoo.keyNoExpiry');
@@ -591,7 +594,7 @@ class _HostCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Fact(label: strings('odoo.host.host'), value: host.host ?? '—'),
+          _Fact(label: strings('odoo.host.host'), value: host.address ?? '—', ltr: true),
           const SizedBox(height: 8),
           // The server's own sentence, in the reader's own language. A wording of this app's own
           // would be a second sentence free to drift from the rule it describes.
@@ -647,17 +650,25 @@ class _KeyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Each account's own expiry, from its own block. Odoo caps a key at three months and
-          // every connected account therefore stops reading every quarter unless somebody
-          // replaces its key — with several accounts that is several dates, each belonging to a
-          // named account, which is why nothing here is computed across accounts.
+          // Each account's own expiry, from its own block. With several accounts that is several
+          // dates, each belonging to a named account, which is why nothing here is computed across
+          // accounts.
           if (key.installed)
             _Fact(
               label: strings('odoo.keyExpiry'),
-              value: key.expiresAt == null
-                  ? strings('odoo.keyNoExpiry')
-                  : formats.date(key.expiresAt),
+              value: switch (key.expiresAt) {
+                final on? => formats.date(on),
+                null => strings(key.endless ? 'odoo.keyNeverEnds' : 'odoo.keyNoExpiry'),
+              },
             ),
+          // Whether this version gives its keys an end at all is what makes the line above readable.
+          if (saidBoth(strings, key.says) case final words when words.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ProseText(
+              words,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          ],
           const SizedBox(height: 8),
           // Not decoration. The key is encrypted on the server, hidden from serialisation and
           // decrypted only inside `OdooClient`; nothing in this app has ever been able to read
@@ -707,95 +718,6 @@ class _HealthCard extends StatelessWidget {
 ///
 /// Read from the diagnostics payload, so it is what the last test recorded and not a fresh call:
 /// a screen that reaches Odoo to draw itself cannot be opened while Odoo is the broken thing.
-/// Which protocol and which Odoo version this account speaks — P2.
-///
-/// The owner's report was that there is no way to see or choose either. The handset shows; the
-/// choosing is on the web, because it costs the password again and this screen is for reading.
-///
-/// Three facts, drawn apart. What the account speaks, what the server answered when it was last
-/// asked, and what the owner pinned — because the state worth seeing is the three disagreeing. A
-/// single line saying "Odoo 19" would hide whether that was detected or assumed.
-class _ProtocolCard extends StatelessWidget {
-  const _ProtocolCard({required this.account});
-
-  final OdooAccount account;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-
-    final rows = <(String, String)>[
-      (
-        strings('odoo.protocol.speaking'),
-        strings.or(
-          'odoo.protocol.name.${account.protocol ?? 'json2'}',
-          account.protocol ?? 'json2',
-        ),
-      ),
-      (
-        strings('odoo.protocol.detectedProtocol'),
-        account.detectedProtocol == null
-            ? strings('odoo.protocol.neverProbed')
-            : strings.or(
-                'odoo.protocol.name.${account.detectedProtocol}',
-                account.detectedProtocol!,
-              ),
-      ),
-      (
-        strings('odoo.protocol.detectedSeries'),
-        account.series ?? strings('odoo.protocol.neverProbed'),
-      ),
-      (
-        strings('odoo.protocol.configuredSeries'),
-        account.configuredSeries ?? strings('odoo.protocol.followsTheServer'),
-      ),
-    ];
-
-    return SectionCard(
-      title: strings('odoo.protocol.title'),
-      subtitle: strings('odoo.protocol.hint'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (label, value) in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-                  const SizedBox(height: 2),
-                  // Isolated: a protocol name is Latin and a version is a number, and both sit
-                  // inside an Arabic card. Without this the hyphen in `JSON-2` and the dot in
-                  // `19.0` jump to the wrong end of the line.
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        value,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          Text(
-            strings('odoo.protocol.changeOnTheWeb'),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _CapabilityCard extends StatelessWidget {
   const _CapabilityCard({required this.diagnosis});
 
@@ -1147,10 +1069,12 @@ class _ModelsCard extends StatelessWidget {
     final rows = listOf(body['data']).whereType<Map>();
     final trouble = [
       for (final row in rows)
-        if (row['needed'] != false &&
-            (row['available'] != true ||
-                row['readable'] != true ||
-                (row['missing_fields'] as List?)?.isNotEmpty == true))
+        // A field this release has no name for hinders nothing, and the server knows which do.
+        if (row['incomplete'] as bool? ??
+            row['needed'] != false &&
+                (row['available'] != true ||
+                    row['readable'] != true ||
+                    (row['missing_fields'] as List?)?.isNotEmpty == true))
           '${row['model']}',
     ];
 

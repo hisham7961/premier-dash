@@ -14,9 +14,10 @@ declare(strict_types=1);
  * form request, the query, the serialisation and the JSON encoding are all inside the figure.
  * Calling a controller method directly would leave most of that out.
  *
- * Between runs the scoped container bindings are forgotten and the auth guards are reset, which
- * is what a worker does between requests. Without it the second request would reuse the first
- * one's resolved company context and read faster than it ever would in production.
+ * Between runs the scoped container bindings are forgotten, the auth guards are reset and the route
+ * lets go of its controller, because behind a web server every request begins without any of them.
+ * Otherwise the second request would reuse the first one's resolved company context and whatever its
+ * services remembered, and read faster than it ever would in production.
  *
  * Rate limiters are replaced with unlimited ones **inside this script only**. The limiters have
  * their own tests; a benchmark that sent 25 analytics requests in four seconds would otherwise be
@@ -49,7 +50,8 @@ declare(strict_types=1);
  * A case that makes a file sends what a person would, is timed to the answer, and is taken back: the
  * records it wrote are rolled back and the file goes with the folder this script made for it.
  *
- * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept.
+ * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept. With `=`
+ * before it, it is the whole name of one case.
  * `--reverse` runs the kept cases back to front.
  *
  * EVERY CASE STATES ITS SCOPE
@@ -93,6 +95,7 @@ restore_exception_handler();
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -158,7 +161,7 @@ if (! in_array($options['part'], ['all', 'business', 'legal'], true)) {
 config(['database.connections.pgsql.database' => $options['database']]);
 DB::purge('pgsql');
 
-require __DIR__.'/quiet.php';
+$patience = require __DIR__.'/quiet.php';
 
 // A case that makes a file writes it here and nowhere else, and nothing of it is left behind.
 $files = sys_get_temp_dir().'/premier-bench-'.bin2hex(random_bytes(4));
@@ -326,11 +329,14 @@ $connectionIds = array_map(
 // cases ask for both at once, which is the combined scope V3 §7 requires to be explicit.
 $firstCompany = $companyIds[0] ?? 1;
 $otherConnection = null;
+/** @var list<int> $oneAccount  Every company of the first connection. */
+$oneAccount = [];
 
 foreach (DB::select('select id, odoo_connection_id from companies where is_active order by id') as $row) {
-    if ((int) $row->odoo_connection_id !== $connectionIds[0]) {
-        $otherConnection = (int) $row->id;
-        break;
+    if ((int) $row->odoo_connection_id === $connectionIds[0]) {
+        $oneAccount[] = (int) $row->id;
+    } else {
+        $otherConnection ??= (int) $row->id;
     }
 }
 
@@ -355,7 +361,9 @@ $cases = [
     'query: revenue by customer' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=order_count&dimensions[]=customer&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]],
     'query: revenue by product' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=qty_invoiced&dimensions[]=product&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]],
     'query: margin by brand' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=gross_profit&metrics[]=margin_percent&dimensions[]=brand&sort=revenue&direction=desc&limit=40', 1000, ['rows' => 20]],
-    'query: product × month' => ['GET', '/api/v1/analytics/query?'.$range('quarter').'&metrics[]=revenue&dimensions[]=product&grain=month&sort=revenue&direction=desc&limit=100', 1000, ['rows' => 100]],
+    // Of one account: over two of the published size it has more products in months than one answer holds,
+    // so it is refused in a sentence, and what a refusal costs is not what the question costs.
+    'query: product × month' => ['GET', '/api/v1/analytics/query?'.$range('quarter').'&metrics[]=revenue&dimensions[]=product&grain=month&sort=revenue&direction=desc&limit=100&companies='.implode(',', $oneAccount), 1000, ['rows' => 100]],
     'query: YoY by month' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&grain=month&compare=same_period_last_year', 1000, ['rows' => 12]],
     'query: all history by month' => ['GET', '/api/v1/analytics/query?'.$range('all').'&metrics[]=revenue&metrics[]=order_count&grain=month&limit=100&totals=1', 1000, ['rows' => 50]],
 
@@ -578,7 +586,7 @@ if ($options['part'] !== 'business') {
  * scope this table is published at, and it is the one scope `ScopeSelection::remember()` never
  * stores, so a case asking for it neither inherits a selection nor leaves one.
  *
- * The four cases that deliberately measure a narrower scope say so in their own URL and are left
+ * The cases that deliberately measure a narrower scope say so in their own URL and are left
  * exactly as they are; `$scopeAsked` records what each case asked for so the results JSON can
  * carry it.
  *
@@ -613,7 +621,7 @@ if ($options['filter'] !== '') {
         $cases,
         static function (string $label) use ($wanted): bool {
             foreach ($wanted as $needle) {
-                if (stripos($label, $needle) !== false) {
+                if ($needle[0] === '=' ? $label === substr($needle, 1) : stripos($label, $needle) !== false) {
                     return true;
                 }
             }
@@ -717,7 +725,8 @@ $answering = (int) DB::selectOne('select pg_backend_pid() as pid')->pid;
 $answering = @file_get_contents("/proc/{$answering}/comm") === "postgres\n" ? $answering : null;
 
 /**
- * How long this process and the one that answers it in the database have worked so far, in milliseconds.
+ * How long this process, the programs it started and the one that answers it in the database have worked so
+ * far, in milliseconds.
  *
  * A request that waits behind somebody else's work takes longer and works no longer. On a machine others
  * use, this is what two releases can be compared by. Null where the database runs somewhere else. A query
@@ -730,14 +739,18 @@ $worked = static function () use ($answering): ?float {
         return null;
     }
 
-    $here = getrusage();
+    $worked = (int) $there / 1e6;
 
-    return ($here['ru_utime.tv_sec'] + $here['ru_stime.tv_sec']) * 1000
-        + ($here['ru_utime.tv_usec'] + $here['ru_stime.tv_usec']) / 1000
-        + (int) $there / 1e6;
+    // This process, and the programs it started that have ended: the browser that makes a PDF is one.
+    foreach ([0, 1] as $whose) {
+        $here = getrusage($whose);
+        $worked += ($here['ru_utime.tv_sec'] + $here['ru_stime.tv_sec']) * 1000 + ($here['ru_utime.tv_usec'] + $here['ru_stime.tv_usec']) / 1000;
+    }
+
+    return $worked;
 };
 
-$send = static function (string $method, string $url, ?array $body = null) use ($app, $kernel, $token, $worked): array {
+$send = static function (string $method, string $url, ?array $body = null) use ($app, $kernel, $token, $worked, $patience): array {
     // What a worker does between requests. Without it the next request inherits this one's
     // resolved company context and reads faster than it ever would behind a web server.
     $app->forgetScopedInstances();
@@ -759,6 +772,10 @@ $send = static function (string $method, string $url, ?array $body = null) use (
     $response = $kernel->handle($request);
     $elapsed = (hrtime(true) - $started) / 1e6;
     $after = $worked();
+    // A route keeps its controller, and a controller keeps the companies it was made for: the next
+    // case at the same address would be answered for the companies of this one.
+    $request->route()?->flushController();
+    $broke = $response->exception ?? null;
 
     if ($body !== null) {
         DB::rollBack(0);
@@ -768,6 +785,10 @@ $send = static function (string $method, string $url, ?array $body = null) use (
         'ms' => $elapsed,
         'work' => $before === null || $after === null ? null : $after - $before,
         'status' => $response->getStatusCode(),
+        // 57014 is a statement that was ended for running longer than quiet.php allows.
+        'wrong' => $broke instanceof QueryException && (string) $broke->getCode() === '57014'
+            ? "no answer: a statement was ended after {$patience} s"
+            : 'HTTP '.$response->getStatusCode(),
         'body' => (string) $response->getContent(),
     ];
 };
@@ -822,8 +843,8 @@ foreach ($cases as $label => $case) {
      * where the route takes an identity.
      */
     if (! in_array($warm['status'], [200, 201], true)) {
-        printf("%-46s %s\n", $label, 'FAILED HTTP '.$warm['status'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
-        $failed[$label] = 'HTTP '.$warm['status'];
+        printf("%-46s %s\n", $label, 'FAILED '.$warm['wrong'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
+        $failed[$label] = $warm['wrong'];
 
         continue;
     }
@@ -864,8 +885,8 @@ foreach ($cases as $label => $case) {
         DB::disableQueryLog();
 
         if ($result['status'] !== $warm['status']) {
-            printf("%-46s %s\n", $label, 'FAILED HTTP '.$result['status'].' on run '.($i + 1));
-            $failed[$label] = 'HTTP '.$result['status'].' on run '.($i + 1);
+            printf("%-46s %s\n", $label, 'FAILED '.$result['wrong'].', on run '.($i + 1));
+            $failed[$label] = $result['wrong'].', on run '.($i + 1);
 
             continue 2;
         }
@@ -876,16 +897,16 @@ foreach ($cases as $label => $case) {
     }
 
     sort($times);
-    sort($work);
     $p = static fn (float $q): float => $times[max(0, (int) ceil($q * count($times)) - 1)];
     $p95 = $p(0.95);
-    $middle = in_array(null, $work, true) ? null : round($work[intdiv(count($work) - 1, 2)], 1);
+    // The least, because what else runs on the machine makes a processor slower and never faster.
+    $least = in_array(null, $work, true) ? null : round(min($work), 1);
 
     $results[$label] = [
         'p50' => round($p(0.5), 1),
         'p95' => round($p95, 1),
         'max' => round($times[count($times) - 1], 1),
-        'work' => $middle,
+        'work' => $least,
         'target' => $target,
         'queries' => (int) round(array_sum($queries) / count($queries)),
         'rows' => $rows,
@@ -912,7 +933,7 @@ foreach ($cases as $label => $case) {
         $results[$label]['p50'],
         $p95,
         $results[$label]['max'],
-        $middle === null ? '-' : number_format($middle, 1, '.', ''),
+        $least === null ? '-' : number_format($least, 1, '.', ''),
         $target,
         $results[$label]['queries'],
         $rows,

@@ -30,15 +30,15 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | Countries & places (الدول والأماكن) | the official text, an approved rule | a qualified person’s judgement, a language model, a model that searches the web |
 | Rules (القواعد) | the official text, a qualified person’s judgement | a language model |
 | Official sources (المصادر الرسمية) | the official text, a qualified person’s judgement | permission to read a source over the network, a language model, a model that searches the web |
-| **Tax position** (الموقف الضريبي) | an Odoo account that has been read once in full, an approved rule | a qualified person’s judgement |
-| **Other taxes** (ضرائب أخرى) | an Odoo account that has been read once in full, an approved rule | a qualified person’s judgement |
-| **Tax ledger** (دفتر الضرائب) | nothing | an Odoo account that has been read once in full, an approved rule, the document the authority issued |
+| **Tax position** (الموقف الضريبي) | books that can be read, an approved rule | an Odoo account that has been read once in full, a qualified person’s judgement |
+| **Other taxes** (ضرائب أخرى) | books that can be read, an approved rule | an Odoo account that has been read once in full, a qualified person’s judgement |
+| **Tax ledger** (دفتر الضرائب) | nothing | books that can be read, an approved rule, the document the authority issued |
 | **Tax registrations** (التسجيلات الضريبية) | an approved rule | a qualified person’s judgement |
-| **Registration limits** (حدود التسجيل) | an Odoo account that has been read once in full, an approved rule | nothing |
-| **Government filings** (الإقرارات الحكومية) | the authority’s own form, a qualified person’s judgement | an Odoo account that has been read once in full, a connection to the authority’s system, a maintained checker for tagged reports |
+| **Registration limits** (حدود التسجيل) | books that can be read, an approved rule | an Odoo account that has been read once in full |
+| **Government filings** (الإقرارات الحكومية) | the authority’s own form, a qualified person’s judgement | books that can be read, a connection to the authority’s system, a maintained checker for tagged reports |
 | Tax settings (إعدادات الضرائب) | an Odoo account that has been read once in full | nothing |
-| **Financial audit** (التدقيق المالي) | an Odoo account that has been read once in full | a qualified person’s judgement |
-| **Financial closing** (الإقفال المالي) | an Odoo account that has been read once in full, a qualified person’s judgement | nothing |
+| **Financial audit** (التدقيق المالي) | books that can be read | an Odoo account that has been read once in full, a qualified person’s judgement |
+| **Financial closing** (الإقفال المالي) | books that can be read, a qualified person’s judgement | an Odoo account that has been read once in full |
 | **Industries** (الأنشطة) | an approved rule | nothing |
 | **Products & markets** (المنتجات والأسواق) | the document the authority issued, a qualified person’s judgement | an Odoo account that has been read once in full, an approved rule |
 | **Digital & technology** (الرقمنة والتقنية) | an approved rule | a qualified person’s judgement, an electronic invoicing network |
@@ -53,11 +53,11 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | **Calendar** (التقويم) | an approved rule | nothing |
 | My work (أعمالي) | nothing | nothing |
 | Approvals (الموافقات) | nothing | nothing |
-| **Monitoring** (المتابعة) | nothing | an Odoo account that has been read once in full, an approved rule, permission to read a source over the network, a language model |
-| **Legal officer** (المسؤول القانوني) | nothing | an approved rule, an Odoo account that has been read once in full |
+| **Monitoring** (المتابعة) | nothing | books that can be read, an approved rule, permission to read a source over the network, a language model |
+| **Legal officer** (المسؤول القانوني) | nothing | an approved rule, books that can be read |
 | **Advisers** (المستشارون) | a qualified person’s judgement | a professional body’s register, a service that sends mail |
 | **Data rooms** (غرف البيانات) | nothing | a service that sends mail |
-| **Legal assistant** (المساعد القانوني) | nothing | a language model, an approved rule, an Odoo account that has been read once in full |
+| **Legal assistant** (المساعد القانوني) | nothing | a language model, an approved rule, books that can be read |
 | Center settings (إعدادات المركز) | nothing | nothing |
 | Guardrails (الضوابط) | an approved rule | nothing |
 
@@ -82,7 +82,8 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | Permission to read a source over the network (إذن بقراءة المصدر عبر الشبكة) | A connection | Somebody who manages the center’s settings, for one source at a time. | A change in the text is noticed only when somebody records it. |
 | The insurer’s records (سجلات شركة التأمين) | A connection | The insurer. | Policies are the ones somebody recorded, and nobody confirmed them. |
 | A payroll system (نظام رواتب) | A connection | Whoever runs payroll. Employees and pay are not read from Odoo. | Work and pay are what somebody recorded by hand. |
-| An Odoo account that has been read once in full (حساب أودو قُرئ كاملًا مرة واحدة) | A connection | Whoever administers Odoo, with a key that only reads. | There is no figure from the books, which is not the same as nought. |
+| Books that can be read (دفاتر يمكن قراءتها) | A connection | Whoever administers Odoo, with a key that only reads. Where a company is not on Odoo, whoever keeps its books, who types its entries or brings them in from a file. | There is no figure from the books, which is not the same as nought. |
+| An Odoo account that has been read once in full (حساب أودو قُرئ كاملًا مرة واحدة) | A connection | Whoever administers Odoo, with a key that only reads. | There is no figure out of Odoo, which is not the same as nought. The entries of a company that is not on Odoo count without it. They say less: not the tax on a line, not who the customer is, and not what the bank shows. |
 | A mail service (خدمة بريد) | A connection | Whoever runs the company’s mail. None is supplied. | Letters are the ones somebody adds. No mailbox is read. |
 | A service that sends mail (خدمة ترسل البريد) | A connection | Whoever runs the company’s mail. None is supplied. | An invitation and the link to a room are passed on by whoever makes them. The platform sends neither. |
 
@@ -113,23 +114,26 @@ repository holds none.
 mirrored row, with replies in the shape that series gives them. No test here ever contacts a server.
 One real server has been read, by the owner’s own installation: Odoo 19.0, Enterprise, on Odoo Online, over JSON-2.
 
-| Protocol | In Odoo since | Tried end to end | Offered and not tried |
+| Protocol | In Odoo since | Tried end to end | Offered, and not tried end to end |
 |---|---|---|---|
-| JSON-2 | 19.0 | 19.0 | 20.0, 20.1 |
+| JSON-2 | 18.4 | 19.0 | 20.0, 20.1 |
 | JSON-RPC | 8.0 | none: its requests and replies were tried with invented answers | 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 20.1 |
 | XML-RPC | 8.0 | none: its requests and replies were tried with invented answers | 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 20.1 |
+
+How the rest was tried, what each release calls its models and fields, and what it does not have, is in
+[v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md) §1 and §3.
 
 | | |
 |---|---|
 | Edition | Enterprise (read), Community (not tried) |
 | Where it runs | Odoo Online (read), Odoo.sh (not tried), a server of one’s own (not tried), somewhere else (not tried) |
-| An address of the owner’s own | Allowed once somebody has approved the host. Not tried with a server |
+| An address of the owner’s own | Allowed once somebody has authorised the host, with its port where that is not 443, and approved it for the account. Not tried with a server |
 | What is read | 36 kinds of record, by name: 1 probe, 8 core, 6 master, 11 transaction, 6 inventory, 4 discovery. No other can be asked for |
 | What is written | Nothing. Only methods that read are on the list of those that may be called |
 
-Edition and hosting are what the owner says they are: Odoo does not tell a key that only reads. A
-series or a protocol that was not tried is let through after a warning, and the account’s page goes on
-saying that it was not tried.
+Where it runs is what the owner says, and so is the edition. An Enterprise server says so itself, and the
+account’s page shows that beside it. A series or a protocol that was not tried end to end is let through
+after a warning, and the page goes on saying that nothing here claims it works.
 
 ## 5. How each thing comes in, and what of it depends on Odoo
 
@@ -138,7 +142,7 @@ saying that it was not tried.
 | Official texts | A person brings it; it is read at its published address, where somebody permitted that; it is read with an authority’s key, which none has given yet | No, over any protocol |
 | A company’s facts, places and registrations | Typed, or from a table in a file | No. What Odoo holds about a company is offered beside them and never taken as a legal fact |
 | Papers | Added as files | No |
-| Figures from the books | An Odoo account, over any of the three protocols alike; or a file of entries | Income and expenses of a company come from either. Every other figure needs the account |
+| Figures from the books | An Odoo account, over any of the three protocols alike; or the entries of a company that is not on Odoo, typed or from a file | Income, expenses, profit, a limit of turnover, the statements, the checks of the books and a close come from either. The tax on a line, customers, products, payments and bank lines need the account |
 
 Nothing here depends on which protocol an account speaks: what is mirrored from it is the same. These
-parts say nothing about a company whose books are in no Odoo account that has been read: Tax position, Other taxes, Registration limits, Tax settings, Financial audit, Financial closing, Cross-border.
+parts say nothing about a company whose books are in no Odoo account that has been read: Tax settings, Cross-border.

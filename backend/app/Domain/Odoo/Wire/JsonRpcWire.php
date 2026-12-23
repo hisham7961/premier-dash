@@ -268,8 +268,13 @@ final class JsonRpcWire implements OdooWire
             'fields_get' => [[$take('allfields') ?? [], $take('attributes') ?? []], $kwargs],
             // `read_group(domain, fields, groupby)` — three positional.
             'read_group' => [[$take('domain') ?? [], $take('fields') ?? [], $take('groupby') ?? []], $kwargs],
+            // `formatted_read_group(domain, groupby, aggregates)`.
+            'formatted_read_group' => [[$take('domain') ?? [], $take('groupby') ?? [], $take('aggregates') ?? []], $kwargs],
             // `check_access_rights(operation)`.
             'check_access_rights' => [[$take('operation') ?? 'read'], $kwargs],
+            // `has_access(operation)` is asked of records, and `execute_kw` takes their ids first. None is
+            // the question about the whole model.
+            'has_access' => [[[], $take('operation') ?? 'read'], $kwargs],
             /*
              * Anything else keeps its map as keywords and sends no positional arguments. Not a
              * guess: a method this table does not name is one nobody has established the argument
