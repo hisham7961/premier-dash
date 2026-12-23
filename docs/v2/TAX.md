@@ -184,8 +184,10 @@ Each carries both languages and the detail behind it. They are readable at
 somewhere the owner will actually see it. `TaxSettingsTest` holds the rule directly: the
 figure is reported at its full value whether the declaration agrees with it or not.
 
-Reading tax settings needs `finance.view`; changing one needs `admin.manage_settings`.
-Neither writes to Odoo.
+Reading tax settings needs `finance.view`, `finance.view_tax` and `tax.view_registrations`; the
+comparison with what was recorded needs `tax.view_exposure` as well. Changing them needs
+`tax.manage_settings`, and the registration itself `tax.manage_registrations`. A change of either
+waits until somebody else who holds `tax.approve_settings` agrees to it. Neither writes to Odoo.
 
 ---
 
@@ -418,8 +420,8 @@ screen, in both languages and on both clients, the grouping reads *محصَّل�
   validation §11 requires.
 - **The company tax settings screen is web-only** by design — §41's administration exception:
   it is a declaration about a company, edited at a desk. The reports it feeds are on both
-  clients. The screen is `backend/resources/js/pages/admin/TaxPage.vue` at `/admin/tax`, under
-  `admin.manage_settings`, and it calls all four `tax.*` routes. Until TAX-02 it did not exist:
+  clients. The screen is `backend/resources/js/pages/legal/TaxPage.vue` at `/legal/tax`, where
+  `/admin/tax` still leads, under the permissions named in §3. Until TAX-02 it did not exist:
   the routes had been written and no client called any of them, so the only writer of
   `tax_category_assignments` was the controller and nothing could reach it — which left *Tax by
   return line* able to answer `unknown` and nothing else. Rendered in both languages, both

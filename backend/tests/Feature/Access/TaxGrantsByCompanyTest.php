@@ -48,9 +48,9 @@ final class TaxGrantsByCompanyTest extends TestCase
     use RefreshDatabase;
     use SignsInAfresh;
 
-    private const HERS = 'FIRST-VAT-100';
+    private const GIVEN = 'FIRST-VAT-100';
 
-    private const NOT_HERS = 'SECOND-VAT-200';
+    private const NOT_GIVEN = 'SECOND-VAT-200';
 
     private Company $first;
 
@@ -79,7 +79,7 @@ final class TaxGrantsByCompanyTest extends TestCase
         $this->firstEntity = $this->legalEntity($this->first);
         $this->secondEntity = $this->legalEntity($this->second);
 
-        foreach ([[$this->firstEntity, self::HERS], [$this->secondEntity, self::NOT_HERS]] as [$entity, $number]) {
+        foreach ([[$this->firstEntity, self::GIVEN], [$this->secondEntity, self::NOT_GIVEN]] as [$entity, $number]) {
             DB::table('legal_entity_registrations')->insert([
                 'legal_entity_id' => $entity->id, 'kind' => 'vat', 'number' => $number, 'status' => 'active', 'provenance' => 'asserted',
                 'effective_to' => '2027-06-30', 'created_at' => now(), 'updated_at' => now(),
@@ -102,8 +102,8 @@ final class TaxGrantsByCompanyTest extends TestCase
         self::assertSame([$this->first->id], array_column($settings->json('data'), 'company_id'));
         self::assertSame([$this->second->id], array_column($settings->json('meta.withheld'), 'company_id'));
 
-        self::assertStringContainsString(self::HERS, (string) $this->ask('GET', $this->entity($this->firstEntity, 'registrations'))->assertOk()->getContent());
-        self::assertStringNotContainsString(self::NOT_HERS, (string) $this->ask('GET', $this->entity($this->secondEntity, 'registrations'))->assertOk()->getContent());
+        self::assertStringContainsString(self::GIVEN, (string) $this->ask('GET', $this->entity($this->firstEntity, 'registrations'))->assertOk()->getContent());
+        self::assertStringNotContainsString(self::NOT_GIVEN, (string) $this->ask('GET', $this->entity($this->secondEntity, 'registrations'))->assertOk()->getContent());
         $this->ask('GET', $this->entity($this->firstEntity, 'tax-provisions'))->assertOk();
         $this->ask('GET', $this->entity($this->secondEntity, 'tax-provisions'))->assertForbidden();
 
@@ -117,12 +117,12 @@ final class TaxGrantsByCompanyTest extends TestCase
         }
 
         $register = (string) $this->ask('GET', 'reports/legal_licences?companies=all')->assertOk()->getContent();
-        self::assertStringContainsString(self::HERS, $register);
-        self::assertStringNotContainsString(self::NOT_HERS, $register);
+        self::assertStringContainsString(self::GIVEN, $register);
+        self::assertStringNotContainsString(self::NOT_GIVEN, $register);
 
         $found = $this->lookedUp('legal_standing');
-        self::assertStringContainsString(self::HERS, $found);
-        self::assertStringNotContainsString(self::NOT_HERS, $found);
+        self::assertStringContainsString(self::GIVEN, $found);
+        self::assertStringNotContainsString(self::NOT_GIVEN, $found);
     }
 
     #[Test]
@@ -179,8 +179,8 @@ final class TaxGrantsByCompanyTest extends TestCase
 
         self::assertSame(0, ReportExport::query()->count());
         self::assertSame(201, $make((string) $this->first->id));
-        $hers = ReportExport::query()->sole();
-        self::assertSame(200, $open($hers));
+        $given = ReportExport::query()->sole();
+        self::assertSame(200, $open($given));
 
         // Given for the second too, and taken back. What was made in between goes with it.
         $this->give([P::TAX_VIEW_EXPOSURE, P::TAX_EXPORT], $this->second);
@@ -193,7 +193,7 @@ final class TaxGrantsByCompanyTest extends TestCase
         }
 
         self::assertSame(403, $open($both));
-        self::assertSame(200, $open($hers));
+        self::assertSame(200, $open($given));
     }
 
     /** The number of a tax registration is left out of a register where it was not given for that company. */
@@ -205,8 +205,8 @@ final class TaxGrantsByCompanyTest extends TestCase
         $this->ask('POST', 'exports?companies=all', ['report' => 'legal_licences', 'format' => 'csv', 'companies' => 'all'])->assertSuccessful();
         $written = (string) Storage::disk((string) config('premier.exports.disk'))->get((string) ReportExport::query()->sole()->file_path);
 
-        self::assertStringContainsString(self::HERS, $written);
-        self::assertStringNotContainsString(self::NOT_HERS, $written);
+        self::assertStringContainsString(self::GIVEN, $written);
+        self::assertStringNotContainsString(self::NOT_GIVEN, $written);
     }
 
     #[Test]
