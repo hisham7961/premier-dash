@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Models\Concerns\CanBeNamedAsProof;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * One exchange with an authority — V4 §23.
@@ -36,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 class LegalCorrespondence extends Model
 {
+    use CanBeNamedAsProof;
     use LegalEntityScoped;
 
     /** The day a letter is to be answered by, in the place the letter names. */
@@ -271,8 +274,8 @@ class LegalCorrespondence extends Model
 
     /**
      * Whether whoever may open these companies still has this letter: the company it came to, and every one
-     * its paper arrived under ({@see LegalDocument::stillReachedBy()}). `CorrespondenceSearch::reached()`
-     * asks the same of the database.
+     * its paper arrived under ({@see LegalDocument::stillReachedBy()}). For whoever was given the entity as a
+     * whole its own companies keep nothing back.
      *
      * @param  list<int>  $companies
      */
@@ -282,6 +285,30 @@ class LegalCorrespondence extends Model
                 || in_array((int) $this->company_id, $companies, true)
                 || in_array((int) $this->company_id, app(LegalEntityContext::class)->givenWhole()[(int) $this->legal_entity_id] ?? [], true))
             && $this->loadMissing('document')->document?->stillReachedBy($companies) !== false;
+    }
+
+    /**
+     * The same, asked of the database.
+     *
+     * @param  list<int>  $companies
+     */
+    public function scopeStillReachedWith(Builder $query, array $companies): Builder
+    {
+        $given = array_keys(app(LegalEntityContext::class)->givenWhole());
+
+        return $query
+            ->where(static fn (Builder $either): Builder => $either
+                ->whereNull('legal_correspondence.company_id')
+                ->orWhereIn('legal_correspondence.company_id', $companies)
+                ->orWhereExists(static fn (QueryBuilder $own): QueryBuilder => $own
+                    ->from('legal_entity_companies as own')
+                    ->whereColumn('own.legal_entity_id', 'legal_correspondence.legal_entity_id')
+                    ->whereColumn('own.company_id', 'legal_correspondence.company_id')
+                    ->where('own.link_state', 'verified')
+                    ->whereIn('own.legal_entity_id', $given)))
+            ->whereDoesntHave('document', static fn (Builder $paper): Builder => $paper
+                ->whereNotNull('ai_attachment_id')
+                ->whereDoesntHave('attachment', static fn (Builder $file): Builder => $file->stillReadableWith($companies)));
     }
 
     /** Something was sent in answer. A reply that is only written or approved has not answered anybody. */

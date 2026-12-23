@@ -364,7 +364,7 @@ final class RecordsImport
             return [null, []];
         }
 
-        $paper = LegalDocument::query()->where('legal_entity_id', $entity->id)->whereKey((int) $number)->first();
+        $paper = LegalDocument::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->whereKey((int) $number)->first();
 
         return $paper instanceof LegalDocument ? [$paper, []] : [null, ['unknown:paper']];
     }

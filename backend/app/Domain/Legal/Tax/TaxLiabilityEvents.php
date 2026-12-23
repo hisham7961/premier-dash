@@ -77,7 +77,7 @@ final readonly class TaxLiabilityEvents
     public function record(LegalEntity $entity, array $input, User $by, ?LegalRiskFine $for = null): array
     {
         $problems = [
-            ...$this->about($entity, $input),
+            ...$this->about($entity, $input, $for),
             ...($for === null && $input['kind'] === LegalTaxLiabilityEvent::PENALTY && $this->fines->isOwedOnARisk((int) $entity->id, $input) ? ['a_risk_has_this_fine'] : []),
         ];
 
@@ -288,9 +288,10 @@ final readonly class TaxLiabilityEvents
 
     /**
      * @param  array<string, mixed>  $input
+     * @param  LegalRiskFine|null  $for  whoever puts a fine here has named none of its papers. The fine had.
      * @return list<string>
      */
-    private function about(LegalEntity $entity, array $input): array
+    private function about(LegalEntity $entity, array $input, ?LegalRiskFine $for): array
     {
         $kind = (string) $input['kind'];
         $authority = $input['authority_id'] ?? null;
@@ -309,8 +310,8 @@ final readonly class TaxLiabilityEvents
             ...($amount->strippedOfTrailingZeros()->getScale() > CurrencyPrecision::for(strtoupper((string) $input['currency'])) ? ['more_decimals_than_the_currency_has'] : []),
             ...($this->clock->isYetToCome($entity, $happened) ? ['in_the_future'] : []),
             ...($kind !== LegalTaxLiabilityEvent::PENALTY && $paper === null && $letters === null ? ['no_paper'] : []),
-            ...($paper === null || LegalDocument::query()->whereKey($paper)->where('legal_entity_id', $entity->id)->exists() ? [] : ['unknown_paper']),
-            ...($letters === null || LegalCorrespondence::query()->whereKey($letters)->where('legal_entity_id', $entity->id)->exists() ? [] : ['unknown_letters']),
+            ...($paper === null || LegalDocument::query()->openToWhoeverAsks([$for?->document_id])->whereKey($paper)->where('legal_entity_id', $entity->id)->exists() ? [] : ['unknown_paper']),
+            ...($letters === null || LegalCorrespondence::query()->openToWhoeverAsks([$for?->correspondence_id])->whereKey($letters)->where('legal_entity_id', $entity->id)->exists() ? [] : ['unknown_letters']),
         ];
     }
 

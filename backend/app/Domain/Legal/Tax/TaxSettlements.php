@@ -238,7 +238,7 @@ final readonly class TaxSettlements
                 ...($mayHoldAmount && $amount !== null && $this->wouldPassTheClaim($claim, $state, $amount) ? ['more_than_was_claimed'] : []),
                 ...(in_array($state, [LegalTaxRefundStep::REFUSED, LegalTaxRefundStep::DROPPED], true) && self::textOrNull($input['note'] ?? null) === null ? ['no_reason'] : []),
                 ...$this->aboutThePaper($entity, $input['document_id'] ?? null),
-                ...$this->aboutTheLetters($entity, $letters),
+                ...$this->aboutTheLetters($entity, $letters, $claim->correspondence_id),
                 ...($letters !== null && $claim->correspondence_id !== null && (int) $letters !== (int) $claim->correspondence_id ? ['has_its_letters'] : []),
             ];
 
@@ -346,14 +346,17 @@ final readonly class TaxSettlements
     /** @return list<string> */
     private function aboutThePaper(LegalEntity $entity, ?int $documentId): array
     {
-        return $documentId === null || LegalDocument::query()->whereKey($documentId)->where('legal_entity_id', $entity->id)->exists()
+        return $documentId === null || LegalDocument::query()->openToWhoeverAsks()->whereKey($documentId)->where('legal_entity_id', $entity->id)->exists()
             ? [] : ['unknown_paper'];
     }
 
-    /** @return list<string> */
-    private function aboutTheLetters(LegalEntity $entity, ?int $correspondenceId): array
+    /**
+     * @param  ?int  $before  the letters the claim has already
+     * @return list<string>
+     */
+    private function aboutTheLetters(LegalEntity $entity, ?int $correspondenceId, ?int $before = null): array
     {
-        return $correspondenceId === null || LegalCorrespondence::query()->whereKey($correspondenceId)->where('legal_entity_id', $entity->id)->exists()
+        return $correspondenceId === null || LegalCorrespondence::query()->openToWhoeverAsks([$before])->whereKey($correspondenceId)->where('legal_entity_id', $entity->id)->exists()
             ? [] : ['unknown_letters'];
     }
 

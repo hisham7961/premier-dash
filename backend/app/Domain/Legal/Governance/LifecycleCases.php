@@ -356,7 +356,8 @@ final class LifecycleCases
 
         return match (true) {
             $id === null => $required ? ['needs_a_paper:evidence_document_id'] : [],
-            ! LegalDocument::query()->where('legal_entity_id', $stage->legal_entity_id)->whereKey($id)->exists() => ['unknown:evidence_document_id'],
+            ! LegalDocument::query()->openToWhoeverAsks([$stage->evidence_document_id])
+                ->where('legal_entity_id', $stage->legal_entity_id)->whereKey($id)->exists() => ['unknown:evidence_document_id'],
             default => [],
         };
     }

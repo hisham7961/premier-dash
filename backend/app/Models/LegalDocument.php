@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentPrivilege;
+use App\Models\Concerns\CanBeNamedAsProof;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Scopes\PrivilegeScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,6 +45,7 @@ use RuntimeException;
  */
 class LegalDocument extends Model
 {
+    use CanBeNamedAsProof;
     use LegalEntityScoped;
 
     /** Current. The version a filing made today would cite. */
