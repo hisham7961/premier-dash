@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Legal\ReadOnce;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
+use Tests\TestCase;
+
+/**
+ * What a page is told of the law and of whose books an entity has is read once, and only for that page.
+ *
+ * Kept a moment longer it would be a rule nobody has, or the books of a company that was taken away.
+ */
+final class ReadOnceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $read = 0;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $asked = fn (): array => array_map(fn (): int => ReadOnce::of('the rate', fn (): int => ++$this->read), [1, 2, 3]);
+
+        Route::middleware('api')->get('api/v1/asked-thrice', $asked);
+        Route::middleware('api')->post('api/v1/asked-thrice', $asked);
+    }
+
+    #[Test]
+    public function a_request_that_reads_is_told_one_answer_and_the_next_request_asks_again(): void
+    {
+        $this->getJson('/api/v1/asked-thrice')->assertOk()->assertExactJson([1, 1, 1]);
+        $this->getJson('/api/v1/asked-thrice')->assertOk()->assertExactJson([2, 2, 2]);
+    }
+
+    #[Test]
+    public function a_request_that_changes_something_asks_every_time(): void
+    {
+        $this->postJson('/api/v1/asked-thrice')->assertOk()->assertExactJson([1, 2, 3]);
+    }
+
+    #[Test]
+    public function nothing_is_kept_where_nobody_began_or_where_the_work_broke_off(): void
+    {
+        $ask = fn (): int => ReadOnce::of('the rate', fn (): int => ++$this->read);
+
+        self::assertSame([1, 2], [$ask(), $ask()]);
+
+        try {
+            ReadOnce::during(function () use ($ask): never {
+                self::assertSame([3, 3], [$ask(), $ask()]);
+
+                throw new RuntimeException('It broke off.');
+            });
+        } catch (RuntimeException) {
+        }
+
+        self::assertSame(4, $ask());
+    }
+
+    #[Test]
+    public function one_begun_within_another_ends_with_the_outer_one(): void
+    {
+        $ask = fn (): int => ReadOnce::of('the rate', fn (): int => ++$this->read);
+
+        self::assertSame([1, 1, 1], ReadOnce::during(static fn (): array => [$ask(), ReadOnce::during($ask), $ask()]));
+    }
+}
