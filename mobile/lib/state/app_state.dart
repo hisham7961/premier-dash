@@ -514,7 +514,9 @@ class AuthController extends ChangeNotifier {
       _twoFactorChallenge = null;
       await refreshSession();
     } on ApiException catch (error) {
-      lastError = _signInErrorFor(error);
+      // Wrong, used a moment ago, or an attempt that is over: the server says which, and each is
+      // answered by doing something else.
+      lastError = error.errors.values.firstOrNull?.firstOrNull ?? _signInErrorFor(error);
     } finally {
       busy = false;
       notifyListeners();
@@ -845,7 +847,7 @@ String authErrorText(String Function(String) strings, String? lastError) {
   if (key != null) return strings(key);
 
   // Not a sentinel: a validation message the server wrote for this field, which is already a
-  // sentence in the reader's language. `changePassword` is the one path that sets these.
+  // sentence in the reader's language. Changing a password sets these, and so does a code.
   return lastError;
 }
 
