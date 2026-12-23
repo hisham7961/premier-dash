@@ -229,6 +229,8 @@ export const routes = [
      */
     { path: '/admin/recoveries', name: 'admin.recoveries', component: () => import('./pages/admin/RecoveriesPage.vue'), meta: { permission: admin('admin.recover_accounts') } },
     { path: '/admin/recoveries/:recovery(\\d+)', name: 'admin.recovery', component: () => import('./pages/admin/RecoveryPage.vue'), meta: { permission: admin('admin.recover_accounts') } },
+    // Whoever decides about a file a malware scan found something in may reach none of the businesses.
+    { path: '/admin/files', name: 'admin.files', component: () => import('./pages/admin/FilesSetAsidePage.vue'), meta: { permission: admin('admin.decide_files') } },
     { path: '/admin/roles', name: 'admin.roles', component: () => import('./pages/admin/RolesPage.vue'), meta: { permission: admin('admin.manage_roles') } },
     { path: '/admin/companies', name: 'admin.companies', component: () => import('./pages/admin/CompaniesPage.vue'), meta: { permission: admin('admin.manage_companies') } },
     { path: '/admin/odoo', name: 'admin.odoo', component: () => import('./pages/admin/OdooPage.vue'), meta: { permission: admin('admin.manage_odoo') } },
@@ -357,12 +359,18 @@ export const routes = [
                 component: () => import('./pages/legal/CalendarPage.vue'),
                 meta: { permission: 'legal.view' },
             },
-            /* What waits for the reader. The notifications page keeps what they were told. */
+            /* What waits for the reader, and who has everything else. The notifications page keeps what they were told. */
             {
                 path: '/legal/inbox',
                 name: 'legal.inbox',
                 component: () => import('./pages/legal/InboxPage.vue'),
                 meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/inbox/everybody',
+                name: 'legal.inbox.everybody',
+                component: () => import('./pages/legal/EverybodysWorkPage.vue'),
+                meta: { permission: 'legal.view', label: 'legal.trail.everybodysWork' },
             },
             /* What is looked at without anybody asking, and how the center is run. */
             {
@@ -519,6 +527,8 @@ export const routes = [
             },
             // Either of two permissions opens it, which the server decides and a list of keys cannot say.
             { path: '/legal/entities/:entity(\\d+)/from-file/:holds(facts|evidence|duties)?', name: 'legal.entity-file', component: () => import('./pages/legal/EntityFilePage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.entity', label: 'legal.trail.fromFile' } },
+            // The company as it stood on a day. The day is in the address, so that a link carries it.
+            { path: '/legal/entities/:entity(\\d+)/on/:day(\\d{4}-\\d{2}-\\d{2})?', name: 'legal.entity-day', component: () => import('./pages/legal/EntityDayPage.vue'), meta: { permission: 'legal.view', within: 'legal.entity', label: 'legal.trail.onADay' } },
             { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view', within: 'legal.entity', label: 'legal.trail.access' } },
             { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view', within: 'legal.risks', label: 'legal.trail.risk' } },

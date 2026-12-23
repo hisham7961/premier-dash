@@ -85,6 +85,9 @@ return [
         'it_was_reported_before_it_happened' => 'تاريخ البلاغ قبل تاريخ وقوع الحدث.',
         'a_report_does_not_move_from_there_to_there' => 'لا يمكن نقل البلاغ إلى هذه المرحلة من حيث هو.',
         'an_assessment_needs_its_conclusion' => 'اكتب الخلاصة أولاً، أو سبب إغلاق البلاغ دون تقييم.',
+        'the_report_is_closed' => 'هذا البلاغ مغلق. سجّل بلاغاً جديداً إن استجدّ شيء.',
+        'nothing_was_changed' => 'لا يختلف ما أدخلته عن المسجَّل. صحّح الخطأ أولاً.',
+        'these_words_say_something_about_the_person' => 'يكرر هذا النص شيئاً يحفظه البلاغ عن شخص. احذف الاسم وبيانات التواصل وما قيل عن صحته.',
         'say_whether_it_is_a_recall_or_a_field_action' => 'حدد هل يُسترد المنتج أم يُصحح في مكانه.',
         'a_recall_needs_a_title_and_a_reason' => 'أدخل عنواناً للحالة وسبباً لها.',
         'the_report_is_about_another_product' => 'هذا البلاغ يخص منتجاً آخر.',
@@ -148,6 +151,57 @@ return [
         'no_batch_has_been_read_from_this_account' => 'لم تُقرأ أي دفعة من هذا الحساب بعد.',
         'this_product_has_no_batches' => 'يتتبع هذا الحساب الدفعات، ولا توجد دفعات لهذا المنتج.',
         'the_moves_of_a_batch_are_not_mirrored' => 'لا يُنسخ هنا مسار الدفعة السابق. المعروض هو مكانها الآن.',
+    ],
+
+    // ما يُبلَّغ به المسؤولون فورًا
+    'notice' => [
+        'report' => [
+            'title' => 'بلاغ عن ضرر خطير',
+            'body' => ':whose: البلاغ :reference بتاريخ :on. الخطورة: :how. قد لا يترك القانون سوى وقت قصير لإخطار جهة رسمية. افتح البلاغ وكلّف من يتولاه وانظر هل يترتب عليه التزام.',
+        ],
+        'recall' => [
+            'title' => 'فُتحت حالة استرداد',
+            'body' => ':whose: الحالة :reference، فُتحت بتاريخ :on. المطلوب: :kind. قد يشترط القانون إخطار جهة رسمية. افتح الحالة وكلّف من يتولاها وانظر هل يترتب عليها التزام.',
+        ],
+    ],
+
+    // ما يترتب على الحالة حين لا يوجد التزام يُعرض
+    'follows' => [
+        'it_is_still_being_worked_out' => 'لا يزال ما يترتب على هذه الحالة قيد الاحتساب. عُد بعد بضع دقائق.',
+        'a_case_found_not_needed_begins_nothing' => 'تبيّن أن هذه الحالة غير لازمة، فلا يبدأ بها أي التزام.',
+        'the_rules_that_speak_of_it_do_not_reach_it' => 'القواعد المعتمدة التي تتناول حالات كهذه لا تنطبق على هذه الحالة. الأسباب في قائمة الالتزامات.',
+        'no_approved_rule_names_an_authority_or_a_day' => 'لا توجد قاعدة معتمدة تحدد جهة أو مهلة لهذه الحالة. لا يعني ذلك أن الإخطار غير مطلوب. اطلب التحقق منه في الدول المعنية.',
+    ],
+
+    // ما يمكن تصحيحه في بلاغ الضرر
+    'report_field' => [
+        'severity' => 'الخطورة',
+        'jurisdiction_id' => 'الدولة',
+        'reported_on' => 'تاريخ البلاغ',
+        'occurred_on' => 'تاريخ الحدوث',
+        'source' => 'المُبلِّغ',
+        'batch' => 'الدفعة',
+    ],
+
+    'source' => [
+        'consumer' => 'مستهلك',
+        'healthcare_professional' => 'ممارس صحي',
+        'distributor' => 'موزّع',
+        'authority' => 'جهة رسمية',
+        'other' => 'جهة أخرى',
+    ],
+
+    'severity' => [
+        'not_serious' => 'غير خطير',
+        'serious' => 'خطير',
+        'life_threatening' => 'مهدِّد للحياة',
+        'fatal' => 'مميت',
+        'not_known' => 'غير معروف',
+    ],
+
+    'recall_kind' => [
+        'recall' => 'استرداد',
+        'field_corrective_action' => 'تصحيح في الموقع',
     ],
 
     // أي نقص يأتي أولًا

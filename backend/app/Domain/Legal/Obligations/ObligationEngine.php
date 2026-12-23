@@ -283,7 +283,7 @@ final class ObligationEngine
 
                         $summary['considered']++;
 
-                        $ended = $this->considerExemption($entity, $pack, $rule, $version, $asOf, $summary);
+                        $ended = $this->considerExemption($entity, $pack, $rule, $version, $asOf, $asked, $summary);
 
                         if ($ended === null) {
                             $found[] = (int) $rule->id;
@@ -342,11 +342,163 @@ final class ObligationEngine
     ): void {
         $jurisdictionId = (int) $jurisdiction->id;
         $key = $this->keyOf($entity, $jurisdictionId, $pack, $rule, $summary);
+        $asked = $key === null
+            ? null
+            : $this->ask($entity, $jurisdiction, $pack, $rule, $version, $key, $asOf, $onlyDealsThere, $cycles, $summary);
 
-        if ($key === null) {
+        if ($asked === null) {
             return;
         }
 
+        $what = $this->writeDown($asked, $entity, $asOf, $summary);
+
+        // A period nobody had asked for yet is where one can have taken the place of another.
+        if ($what === 'recorded' && $rule->kind === RuleOutcome::FILING_REQUIREMENT && $asOf->toDateString() === $this->clock->today($entity)->toDateString()) {
+            $this->registry->closeOtherPeriods($entity, $jurisdictionId, $asked->key, $cycles, $asOf);
+        }
+    }
+
+    /**
+     * What the returns of one place asked of this entity for each period that ended on one day.
+     *
+     * By the law, the facts and the dealings of that day, and written nowhere. Only returns: a limit
+     * and a duty to keep records have no period that ends.
+     *
+     * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $governing  the returns and the reliefs in force there on that day
+     * @param  list<string>|null  $through  what led there where the entity only deals there, as for {@see self::reaches()}
+     * @param  array<string, mixed>  $summary
+     * @return list<AskedDuty>
+     */
+    public function askedForWhatEndedOn(CarbonImmutable $day, LegalEntity $entity, Jurisdiction $jurisdiction, array $governing, ?array $through, FilingCycles $cycles, array &$summary): array
+    {
+        $all = [];
+
+        foreach (self::byPack($governing) as [$pack, $duties, $exemptions]) {
+            $asked = [];
+
+            foreach ($duties as [$rule, $version]) {
+                $key = self::keyFor($pack, $rule);
+                $one = $rule->kind === RuleOutcome::FILING_REQUIREMENT && mb_strlen($key) <= self::KEY_LIMIT && $this->reaches($version, $through)
+                    ? $this->ask($entity, $jurisdiction, $pack, $rule, $version, $key, $day, $through !== null, $cycles, $summary, onlyWhatEnds: true)
+                    : null;
+
+                if ($one !== null) {
+                    $asked[] = $one;
+                }
+            }
+
+            $reliefs = [];
+
+            foreach ($asked === [] ? [] : $exemptions as [$rule, $version]) {
+                $about = $pack->topic.':'.trim((string) $rule->obligation_identity);
+
+                if (array_any($asked, static fn (AskedDuty $one): bool => $one->key === $about)) {
+                    [$relief] = $this->exemption($entity, $pack, $rule, $version, $day, $summary);
+                    $reliefs[$about] = [...($reliefs[$about] ?? []), ...($relief === null ? [] : [$relief])];
+                }
+            }
+
+            foreach ($asked as $one) {
+                $all[] = $one->relievedBy($reliefs[$one->key] ?? []);
+            }
+        }
+
+        return $all;
+    }
+
+    /**
+     * Write down what a rule asked for, or refresh what is there.
+     *
+     * @param  CarbonImmutable  $on  the day it is judged for, which for a period long over is today
+     * @param  array<string, mixed>  $summary
+     * @param  array<string, mixed>  $onCreate  what else is set where it is new
+     * @return string what became of it, in the words of {@see ObligationRegistry::deriveOrRefresh()}
+     */
+    public function writeDown(AskedDuty $asked, LegalEntity $entity, CarbonImmutable $on, array &$summary, ?string $cause = null, array $onCreate = []): string
+    {
+        $verdict = $asked->verdict;
+        $answered = [
+            'trace' => $verdict->trace,
+            'missing' => $verdict->missing,
+            'refused' => $verdict->refused,
+            'unused' => $verdict->unused,
+            'gaps' => $asked->gaps,
+        ];
+
+        [$obligation, $problems, $what] = $this->registry->deriveOrRefresh(
+            $asked->identity((int) $entity->id),
+            [
+                'legal_rule_id' => $asked->rule->id,
+                ...$asked->when,
+                'applicability' => $verdict->answer,
+                'applicability_reason' => [
+                    ...$answered,
+                    // Why there is no deadline, where there is none. An empty date with no reason
+                    // reads as something nobody got round to; §9 asks for the absence to be as
+                    // explainable as the date would have been.
+                    'deadline' => $asked->deadline->absent,
+                    ...$asked->behind,
+                ],
+                'determined_rule_version_id' => $asked->version->id,
+                'compliance_status' => $this->statusFor($verdict->answer),
+                ...$asked->deadline->columns(),
+            ],
+            [
+                'topic' => $asked->pack->topic,
+                'lifecycle_state' => LegalObligation::DRAFT,
+                ...$onCreate,
+            ],
+            // §15's R15.10: this rule's own line on the merged row — its version, what it answered
+            // on its own, and the activity of the entity's it read to get there.
+            [
+                'legal_rule_id' => $asked->rule->id,
+                'legal_rule_version_id' => $asked->version->id,
+                'activity_code' => $this->activityRead($asked->version, $asked->evidence),
+                'applicability' => $verdict->answer,
+                'applicability_reason' => [...$answered, ...$asked->behind],
+                ...$asked->read,
+            ],
+            $on->toDateString(),
+            $cause ?? $this->cause,
+        );
+
+        if ($problems !== []) {
+            $summary['declined'][] = [
+                'rule' => $asked->rule->key,
+                'jurisdiction_id' => (int) $asked->place->id,
+                'reason' => $problems[0],
+            ];
+        }
+
+        $summary[$what] = ($summary[$what] ?? 0) + 1;
+
+        if ($obligation instanceof LegalObligation) {
+            $summary['obligations'][] = $obligation;
+        }
+
+        return $what;
+    }
+
+    /**
+     * Put one rule to one entity for the period that holds a day, or null where it asks nothing.
+     *
+     * @param  bool  $onlyWhatEnds  null as well where that day is not the last of the period
+     * @param  array<string, mixed>  $summary
+     */
+    private function ask(
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        CountryPack $pack,
+        LegalRule $rule,
+        LegalRuleVersion $version,
+        string $key,
+        CarbonImmutable $asOf,
+        bool $onlyDealsThere,
+        FilingCycles $cycles,
+        array &$summary,
+        bool $onlyWhatEnds = false,
+    ): ?AskedDuty {
+        $jurisdictionId = (int) $jurisdiction->id;
         /** @var array<string, mixed> $outcome */
         $outcome = is_array($version->outcome) ? $version->outcome : [];
         $frequency = self::frequencyOf($rule->kind, $outcome);
@@ -358,7 +510,7 @@ final class ObligationEngine
                 'reason' => 'the_rule_states_no_period',
             ];
 
-            return;
+            return null;
         }
 
         [$period, $whyNone] = $cycles->periodOf($rule, $outcome, $jurisdictionId, $asOf);
@@ -374,7 +526,11 @@ final class ObligationEngine
                 'reason' => $whyNone ?? FilingCycles::NO_PERIOD,
             ];
 
-            return;
+            return null;
+        }
+
+        if ($onlyWhatEnds && $period->end?->toDateString() !== $asOf->toDateString()) {
+            return null;
         }
 
         // A duty that turns on a shipment or a presence is asked of each one recorded in its period.
@@ -384,7 +540,7 @@ final class ObligationEngine
 
         if ($ofRecords === null && $onlyDealsThere && RecordedDealings::decide($version)) {
             // The country was reached by a shipment of another period. It asks nothing about this one.
-            return;
+            return null;
         }
 
         $declared = is_array($version->inputs) ? $version->inputs : [];
@@ -409,31 +565,22 @@ final class ObligationEngine
             ...($period->cycle === null ? [] : [LegalObligation::PERIOD_GIVEN => $period->cycle->toArray()]),
         ];
 
-        $what = $this->write(
-            $entity, $jurisdictionId, $pack, $rule, $version, $key, [$period->key, ''], [
+        return new AskedDuty(
+            $jurisdiction, $pack, $rule, $version, $key, [$period->key, ''], [
                 'recurrence' => ObligationPeriod::recurrenceIsKnown($recurrence) ? $recurrence : 'conditional',
                 'period_start' => $period->start?->toDateString(),
                 'period_end' => $period->end?->toDateString(),
-            ], $verdict, $gaps, $deadline, $behind, [
+            ], $asOf, $verdict, $gaps, $deadline, $behind, [
                 // Which rows were read, by id, and what they said, sealed. The first is served; the
                 // second only ever answers the same question again.
                 'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf, $jurisdiction),
                 'inputs' => $ofRecords['read'] ?? $evidence,
-            ], $evidence, $asOf, $summary,
+            ], $evidence,
         );
-
-        // A period nobody had asked for yet is where one can have taken the place of another.
-        if ($what === 'recorded' && $rule->kind === RuleOutcome::FILING_REQUIREMENT && $asOf->toDateString() === $this->clock->today($entity)->toDateString()) {
-            $this->registry->closeOtherPeriods($entity, $jurisdictionId, $key, $cycles, $asOf);
-        }
     }
 
     /**
      * A rule about something that happens, put to each time it did.
-     *
-     * The version that was the law on the day decides, and not today's: the time allowed runs from
-     * then, under what the law said then. One that is still to come is read under today's law, and
-     * only once its notice has begun. What was closed long ago is counted and left to a look back.
      *
      * When the record a duty began with is taken back, the duty is closed with that as the reason.
      *
@@ -451,22 +598,97 @@ final class ObligationEngine
         array $happened,
         array &$summary,
     ): void {
-        $jurisdictionId = (int) $jurisdiction->id;
-        $key = $this->keyOf($entity, $jurisdictionId, $pack, $rule, $summary);
+        $key = $this->keyOf($entity, (int) $jurisdiction->id, $pack, $rule, $summary);
 
         if ($key === null) {
             return;
         }
 
+        $since = $asOf->subMonths(Happenings::LOOKED_AT_FOR_MONTHS);
+        $happened = $rule->kind === RuleOutcome::RENEWAL_CYCLE ? $this->happenings->endings($entity, (array) $today->outcome, $asOf, $since) : $happened;
+
+        foreach ($this->askOfEach($happened, $since, $entity, $jurisdiction, $pack, $rule, $today, $key, $asOf, $onlyDealsThere, $summary) as $asked) {
+            $this->writeDown($asked, $entity, $asOf, $summary);
+        }
+
+        if ($asOf->toDateString() === $this->clock->today($entity)->toDateString()) {
+            $this->registry->closeWhatDidNotHappen($entity, (int) $jurisdiction->id, $key, array_map(static fn (Happening $one): string => $one->identity()[1], $happened));
+        }
+    }
+
+    /**
+     * What the rules of one place about something that happens asked of this entity for what happened
+     * between two days that are over.
+     *
+     * Each by the law of the day it happened, and written nowhere.
+     *
+     * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $governing  the rules that spoke there at any time between them, each once
+     * @param  list<string>|null  $through  what led there where the entity only deals there, as for {@see self::reaches()}
+     * @param  list<Happening>  $happened  what happened between them
+     * @param  array<string, mixed>  $summary
+     * @return list<AskedDuty>
+     */
+    public function askedForWhatHappenedBetween(CarbonImmutable $from, CarbonImmutable $to, LegalEntity $entity, Jurisdiction $jurisdiction, array $governing, ?array $through, array $happened, array &$summary): array
+    {
+        $asked = [];
+        $after = $to->addDay();
+        $within = static fn (Happening $one): bool => ! $one->on->lessThan($from) && ! $one->on->greaterThan($to);
+
+        foreach (self::byPack($governing) as [$pack, $duties]) {
+            foreach ($duties as [$rule, $version]) {
+                $key = self::keyFor($pack, $rule);
+
+                if (! in_array($rule->kind, self::EVENT_KINDS, true) || mb_strlen($key) > self::KEY_LIMIT || ! $this->reaches($version, $through)) {
+                    continue;
+                }
+
+                $those = $rule->kind === RuleOutcome::RENEWAL_CYCLE
+                    ? array_values(array_filter($this->happenings->endings($entity, (array) $version->outcome, $after, $from), $within))
+                    : $happened;
+                $asked = [...$asked, ...$this->askOfEach($those, null, $entity, $jurisdiction, $pack, $rule, $version, $key, $after, $through !== null, $summary)];
+            }
+        }
+
+        return $asked;
+    }
+
+    /**
+     * Put one rule to each of these happenings.
+     *
+     * The version that was the law on the day decides, and not today's: the time allowed runs from
+     * then, under what the law said then. One that is still to come is read under today's law, and
+     * only once its notice has begun. What had to be done before `$since` is counted and left out,
+     * where that is given.
+     *
+     * @param  list<Happening>  $happened
+     * @param  array<string, mixed>  $summary
+     * @return list<AskedDuty>
+     */
+    private function askOfEach(
+        array $happened,
+        ?CarbonImmutable $since,
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        CountryPack $pack,
+        LegalRule $rule,
+        LegalRuleVersion $today,
+        string $key,
+        CarbonImmutable $asOf,
+        bool $onlyDealsThere,
+        array &$summary,
+    ): array {
+        $jurisdictionId = (int) $jurisdiction->id;
         $isCycle = $rule->kind === RuleOutcome::RENEWAL_CYCLE;
-        $happened = $isCycle ? $this->happenings->endings($entity, (array) $today->outcome, $asOf) : $happened;
+        $asked = [];
+
+        $day = $asOf->toDateString();
 
         foreach ($happened as $one) {
             if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere, ($today->outcome['abroad_too'] ?? false) === true)) {
                 continue;
             }
 
-            $isComing = $one->isAnnounced() && ! $one->on->lessThan($asOf);
+            $isComing = $one->isAnnounced() && $one->on->toDateString() >= $day;
             $on = $isComing ? $asOf : $one->on;
             $settled = $isComing ? ['governing' => [[$rule, $today]], 'ambiguous' => []] : (new RulesInForce)->ofRule($rule, $on->toDateString());
             $version = $settled['governing'][0][1] ?? null;
@@ -479,7 +701,7 @@ final class ObligationEngine
             }
 
             if (! $version instanceof LegalRuleVersion || ! ($isCycle || self::isAbout($outcome, $one))
-                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->greaterThan($asOf))) {
+                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->toDateString() > $day)) {
                 continue;
             }
 
@@ -487,7 +709,7 @@ final class ObligationEngine
                 ? $this->deadlines->ofRenewal($jurisdiction, $rule, $version, $one->on)
                 : $this->deadlines->ofEvent($entity, $jurisdiction, $rule, $outcome, $one, $on);
 
-            if (($deadline->on ?? $one->on)->toDateString() < $asOf->subMonths(Happenings::LOOKED_AT_FOR_MONTHS)->toDateString()) {
+            if ($since !== null && ($deadline->on ?? $one->on)->toDateString() < $since->toDateString()) {
                 $summary['too_long_ago']++;
 
                 continue;
@@ -498,18 +720,16 @@ final class ObligationEngine
             $verdict = $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
             $verdict = $one->doubt === null ? $verdict : $verdict->leftOpenBecause($one->doubt);
 
-            $this->write(
-                $entity, $jurisdictionId, $pack, $rule, $version, $key, $one->identity(), ['recurrence' => 'event_driven'],
+            $asked[] = new AskedDuty(
+                $jurisdiction, $pack, $rule, $version, $key, $one->identity(), ['recurrence' => 'event_driven'], $one->on,
                 $verdict, FactEvidence::outstanding($verdict, $gaps, $evidence), $deadline,
                 ['event' => $one->toArray(), ...($one->record === null ? [] : ['records' => [[...$one->record, 'answer' => $verdict->answer]]])],
                 ['facts_read' => FactEvidence::rowsRead($entity, $declared, $on, $jurisdiction), 'inputs' => $evidence],
-                $evidence, $asOf, $summary,
+                $evidence,
             );
         }
 
-        if ($asOf->toDateString() === $this->clock->today($entity)->toDateString()) {
-            $this->registry->closeWhatDidNotHappen($entity, $jurisdictionId, $key, array_map(static fn (Happening $one): string => $one->identity()[1], $happened));
-        }
+        return $asked;
     }
 
     /**
@@ -521,106 +741,6 @@ final class ObligationEngine
     {
         return ($outcome['on_event'] ?? null) === $one->event
             && (! isset($outcome['tax']) || $one->tax === $outcome['tax'] || ! str_starts_with($one->event, DutyEvent::REGISTRATION));
-    }
-
-    /**
-     * Write down one answer, or refresh the one that is there.
-     *
-     * @param  array{0: string, 1: string}  $which  the period and what set it off
-     * @param  array<string, mixed>  $when  how it recurs and the days it covers
-     * @param  array<string, string>  $gaps
-     * @param  array<string, mixed>  $behind  the rows of the books or the record it turns on
-     * @param  array<string, mixed>  $read
-     * @param  array<string, mixed>  $evidence
-     * @param  array<string, mixed>  $summary
-     * @return string what became of it, in the words of {@see ObligationRegistry::deriveOrRefresh()}
-     */
-    private function write(
-        LegalEntity $entity,
-        int $jurisdictionId,
-        CountryPack $pack,
-        LegalRule $rule,
-        LegalRuleVersion $version,
-        string $key,
-        array $which,
-        array $when,
-        RuleVerdict $verdict,
-        array $gaps,
-        Deadline $deadline,
-        array $behind,
-        array $read,
-        array $evidence,
-        CarbonImmutable $asOf,
-        array &$summary,
-    ): string {
-        [$obligation, $problems, $what] = $this->registry->deriveOrRefresh(
-            [
-                'legal_entity_id' => $entity->id,
-                'jurisdiction_id' => $jurisdictionId,
-                'obligation_key' => $key,
-                'period_key' => $which[0],
-                'trigger_key' => $which[1],
-            ],
-            [
-                'legal_rule_id' => $rule->id,
-                ...$when,
-                'applicability' => $verdict->answer,
-                'applicability_reason' => [
-                    'trace' => $verdict->trace,
-                    'missing' => $verdict->missing,
-                    'refused' => $verdict->refused,
-                    'unused' => $verdict->unused,
-                    'gaps' => $gaps,
-                    // Why there is no deadline, where there is none. An empty date with no reason
-                    // reads as something nobody got round to; §9 asks for the absence to be as
-                    // explainable as the date would have been.
-                    'deadline' => $deadline->absent,
-                    ...$behind,
-                ],
-                'determined_rule_version_id' => $version->id,
-                'compliance_status' => $this->statusFor($verdict->answer),
-                ...$deadline->columns(),
-            ],
-            [
-                'topic' => $pack->topic,
-                'lifecycle_state' => LegalObligation::DRAFT,
-            ],
-            // §15's R15.10: this rule's own line on the merged row — its version, what it answered
-            // on its own, and the activity of the entity's it read to get there.
-            [
-                'legal_rule_id' => $rule->id,
-                'legal_rule_version_id' => $version->id,
-                'activity_code' => $this->activityRead($version, $evidence),
-                'applicability' => $verdict->answer,
-                'applicability_reason' => [
-                    'trace' => $verdict->trace,
-                    'missing' => $verdict->missing,
-                    'refused' => $verdict->refused,
-                    'unused' => $verdict->unused,
-                    'gaps' => $gaps,
-                    ...$behind,
-                ],
-                ...$read,
-            ],
-            $asOf->toDateString(),
-            $this->cause,
-        );
-
-        if ($problems !== []) {
-            $summary['declined'][] = [
-                'rule' => $rule->key,
-                'jurisdiction_id' => $jurisdictionId,
-                'reason' => $problems[0],
-            ];
-        }
-
-        $summary[$what] = ($summary[$what] ?? 0) + 1;
-
-        if ($obligation instanceof LegalObligation) {
-            $summary['obligations'][] = $obligation;
-        }
-
-        return $what;
     }
 
     /**
@@ -794,6 +914,7 @@ final class ObligationEngine
      *    return to file. `is_full` is recorded as the rule states it and only a full one moves the
      *    applicability.
      *
+     * @param  list<LegalObligation>  $asked  the duties its pack was just put to this entity for
      * @param  array<string, mixed>  $summary
      * @return string|null why it does not exempt this entity, or null where it does
      */
@@ -803,8 +924,72 @@ final class ObligationEngine
         LegalRule $rule,
         LegalRuleVersion $version,
         CarbonImmutable $asOf,
+        array $asked,
         array &$summary,
     ): ?string {
+        [$relief, $whyNot, $gaps] = $this->exemption($entity, $pack, $rule, $version, $asOf, $summary);
+
+        if ($relief === null) {
+            return $whyNot;
+        }
+
+        $key = $pack->topic.':'.trim((string) $rule->obligation_identity);
+        // The duties of the period it was asked about. One of an earlier period goes by the same name,
+        // and whether it was excused is a matter of what held then.
+        $excused = array_filter($asked, static fn (LegalObligation $row): bool => $row->obligation_key === $key);
+        $results = $excused === [] ? [['declined', ['no_obligation_answers_to:'.$key]]] : [];
+
+        foreach ($excused as $row) {
+            [, $problems, $what] = $this->registry->exempt(
+                $row->only(['legal_entity_id', 'jurisdiction_id', 'obligation_key', 'period_key', 'trigger_key']),
+                $relief,
+                $asOf->toDateString(),
+                $this->cause,
+            );
+            $results[] = [$what, $problems];
+        }
+
+        foreach ($results as [$what, $problems]) {
+            if ($problems !== []) {
+                $summary['declined'][] = [
+                    'rule' => $rule->key,
+                    'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                    'reason' => $problems[0],
+                ];
+            } elseif ($what !== 'unchanged') {
+                $summary['exempted']++;
+            }
+        }
+
+        // An exemption whose inputs were not all answered still applied, because the expression
+        // reached `yes` without them. Reported so a curator can see what it decided on.
+        if ($gaps !== [] && array_any($results, static fn (array $one): bool => $one[1] === [])) {
+            $summary['incomplete'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => 'the_exemption_applied_with_gaps',
+                'gaps' => array_keys($gaps),
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * What a relief excuses this entity from on a day, in the columns an exemption is kept in, or null
+     * with why it does not. Nothing is written.
+     *
+     * @param  array<string, mixed>  $summary
+     * @return array{0: array<string, mixed>|null, 1: string|null, 2: array<string, string>} with what it was decided without
+     */
+    private function exemption(
+        LegalEntity $entity,
+        CountryPack $pack,
+        LegalRule $rule,
+        LegalRuleVersion $version,
+        CarbonImmutable $asOf,
+        array &$summary,
+    ): array {
         $identity = is_string($rule->obligation_identity) ? trim($rule->obligation_identity) : '';
 
         if ($identity === '') {
@@ -814,7 +999,7 @@ final class ObligationEngine
                 'reason' => 'the_exemption_names_no_obligation',
             ];
 
-            return LegalObligationException::NO_LONGER_APPLIES;
+            return [null, LegalObligationException::NO_LONGER_APPLIES, []];
         }
 
         /** @var array<string, mixed> $outcome */
@@ -831,7 +1016,7 @@ final class ObligationEngine
                 'reason' => 'the_exemption_states_no_scope',
             ];
 
-            return LegalObligationException::CANNOT_BE_CONFIRMED;
+            return [null, LegalObligationException::CANNOT_BE_CONFIRMED, []];
         }
 
         [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf, place: $version);
@@ -861,66 +1046,28 @@ final class ObligationEngine
                 'exception' => $corrupted::class,
             ]);
 
-            return LegalObligationException::CANNOT_BE_CONFIRMED;
+            return [null, LegalObligationException::CANNOT_BE_CONFIRMED, []];
         }
 
         if (! $verdict->isYes()) {
             // Nothing to record, and nothing wrong. Most entities are not exempt from most things,
             // and an exemption that answered `no` has said so rather than failed.
-            return $verdict->isNo()
+            return [null, $verdict->isNo()
                 ? LegalObligationException::NO_LONGER_APPLIES
-                : LegalObligationException::CANNOT_BE_CONFIRMED;
+                : LegalObligationException::CANNOT_BE_CONFIRMED, []];
         }
 
-        [, $problems, $what] = $this->registry->exempt(
-            [
-                'legal_entity_id' => $entity->id,
-                'jurisdiction_id' => (int) $pack->jurisdiction_id,
-                'obligation_key' => $pack->topic.':'.$identity,
-            ],
-            [
-                'legal_rule_id' => $rule->id,
-                'legal_rule_version_id' => $version->id,
-                'scope' => $scope,
-                // Stated by the rule. Absent means partial: `RuleOutcome` has `full` as optional,
-                // and a rule that did not say it removes the duty has not said it.
-                'is_full' => ($outcome['full'] ?? null) === true,
-                'effective_from' => $version->effective_from?->toDateString(),
-                'effective_to' => $version->effective_to?->toDateString(),
-                'activity_code' => $this->activityRead($version, $evidence),
-            ],
-            $asOf->toDateString(),
-            $this->cause,
-        );
-
-        if ($problems !== []) {
-            $summary['declined'][] = [
-                'rule' => $rule->key,
-                'jurisdiction_id' => (int) $pack->jurisdiction_id,
-                'reason' => $problems[0],
-            ];
-
-            return null;
-        }
-
-        if ($what !== 'unchanged') {
-            $summary['exempted']++;
-        }
-
-        // An exemption whose inputs were not all answered still applied, because the expression
-        // reached `yes` without them. Reported so a curator can see what it decided on.
-        $gaps = FactEvidence::outstanding($verdict, $gaps, $evidence);
-
-        if ($gaps !== []) {
-            $summary['incomplete'][] = [
-                'rule' => $rule->key,
-                'jurisdiction_id' => (int) $pack->jurisdiction_id,
-                'reason' => 'the_exemption_applied_with_gaps',
-                'gaps' => array_keys($gaps),
-            ];
-        }
-
-        return null;
+        return [[
+            'legal_rule_id' => $rule->id,
+            'legal_rule_version_id' => $version->id,
+            'scope' => $scope,
+            // Stated by the rule. Absent means partial: `RuleOutcome` has `full` as optional,
+            // and a rule that did not say it removes the duty has not said it.
+            'is_full' => ($outcome['full'] ?? null) === true,
+            'effective_from' => $version->effective_from?->toDateString(),
+            'effective_to' => $version->effective_to?->toDateString(),
+            'activity_code' => $this->activityRead($version, $evidence),
+        ], null, FactEvidence::outstanding($verdict, $gaps, $evidence)];
     }
 
     /**

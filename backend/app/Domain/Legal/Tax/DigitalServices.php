@@ -240,7 +240,7 @@ final readonly class DigitalServices
                 array_map(static fn (\stdClass $row): array => [
                     'amount' => (string) $row->base, 'code' => (string) $row->code, 'date' => (string) $row->date, 'company_id' => (int) $row->company_id,
                 ], $rows),
-                ['kind' => 'sale_lines', 'count' => (int) array_sum(array_column($rows, 'lines'))],
+                TaxWorking::linesOfSale((int) array_sum(array_column($rows, 'lines')), (int) array_sum(array_column($rows, 'kind_not_said'))),
                 $in, $rate,
             ),
         };

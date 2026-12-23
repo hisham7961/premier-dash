@@ -16,6 +16,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import 'errors_screen.dart';
+import 'files_set_aside_screen.dart';
 import 'odoo_accounts_screen.dart';
 import 'recoveries_screen.dart';
 import 'users_screen.dart';
@@ -213,7 +214,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // another cluster and the exact entry is in F4's handoffs.
             if (_canAdministerOdoo(user) ||
                 canAdministerUsers(user) ||
-                mayRecoverAccounts(user)) ...[
+                mayRecoverAccounts(user) ||
+                mayDecideFiles(user)) ...[
               SectionCard(
                 title: strings('settings.administration'),
                 child: Column(
@@ -242,6 +244,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => RecoveriesScreen(auth: widget.auth),
+                          ),
+                        ),
+                      ),
+                    if (mayDecideFiles(user))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings('filesAside.title')),
+                        subtitle: Text(strings('filesAside.settingsBody')),
+                        trailing: const Icon(Icons.gpp_maybe_outlined, size: 18),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FilesSetAsideScreen(auth: widget.auth),
                           ),
                         ),
                       ),

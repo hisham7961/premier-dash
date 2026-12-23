@@ -10,9 +10,12 @@ use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\FirstReading;
 use App\Models\Company;
+use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * How old the figures are.
@@ -41,8 +44,9 @@ final class SyncStatusTool implements AiTool
     {
         return 'Report when business data was last synchronised from the accounting system, and whether any '
             .'part of it is behind. Call this before answering anything about today or the last few days, and '
-            .'say in your answer how old the figures are whenever they are stale. A period that has not been '
-            .'synchronised yet is not a period with no activity.';
+            .'say in your answer how old the figures are whenever they are stale. The time it gives is of the '
+            .'accounting system that is furthest behind, and where the companies are kept in several it lists '
+            .'each with its own. A period that has not been synchronised yet is not a period with no activity.';
     }
 
     public function schema(): array
@@ -87,11 +91,12 @@ final class SyncStatusTool implements AiTool
             })
             ->get();
 
-        if ($checkpoints->isEmpty()) {
+        if ($checkpoints->whereNotNull('last_success_at')->isEmpty()) {
             return new ToolResult(
                 data: [
                     'synced' => false,
                     'last_success_at' => null,
+                    'streams_never_synced' => $checkpoints->count(),
                     'state' => 'never_synced',
                 ],
                 classification: Classification::INTERNAL,
@@ -105,30 +110,133 @@ final class SyncStatusTool implements AiTool
             );
         }
 
-        $latest = $checkpoints->max('last_success_at');
-        $at = $latest === null ? null : CarbonImmutable::parse($latest)->timezone(BusinessTime::zone());
-        $hours = $at === null ? null : (int) $at->diffInHours(CarbonImmutable::now(BusinessTime::zone()));
-        $behind = $checkpoints->filter(fn (SyncCheckpoint $row): bool => $row->last_success_at === null)->count();
-
-        $stale = $at === null || ($hours !== null && $hours >= self::STALE_AFTER_HOURS);
+        $accounts = $this->accountByAccount($context->companyIds(), $checkpoints);
+        $oldest = $accounts->whereNotNull('hours_ago')->sortByDesc('hours_ago')->first();
+        $worst = collect(['never_synced', 'stale'])->first(
+            static fn (string $state): bool => $accounts->contains('state', $state),
+            'current',
+        );
+        $arriving = $accounts->sum('datasets_still_arriving');
 
         return new ToolResult(
             data: [
-                'synced' => $at !== null,
-                'last_success_at' => $at?->format('Y-m-d H:i'),
+                'synced' => $worst !== 'never_synced',
+                // Of the account that is furthest behind. The newest reading of any of them says
+                // nothing about the others.
+                'last_success_at' => $oldest['last_success_at'],
                 'timezone' => BusinessTime::zone(),
-                'hours_ago' => $hours,
-                'streams_never_synced' => $behind,
-                'state' => $at === null ? 'never_synced' : ($stale ? 'stale' : 'current'),
+                'hours_ago' => $oldest['hours_ago'],
+                'streams_never_synced' => $accounts->sum('streams_never_synced'),
+                'state' => $worst,
+                ...($arriving > 0 ? ['datasets_still_arriving' => $arriving] : []),
+                ...($accounts->count() > 1 ? ['accounts' => $accounts->all()] : []),
             ],
             classification: Classification::INTERNAL,
-            note: $stale
-                ? [
-                    'en' => 'These figures are '.($hours === null ? 'of unknown age' : $hours.' hours old').'.',
-                    'ar' => 'هذه الأرقام '.($hours === null ? 'مجهولة التاريخ' : 'عمرها '.$hours.' ساعة').'.',
-                ]
-                : null,
-            direction: $stale ? 'Say so in the answer.' : null,
+            entities: $accounts->count() > 1 ? $this->named($context->companyIds()) : [],
+            note: $this->said($accounts),
+            direction: $worst === 'current' && $arriving === 0 ? null : 'Say so in the answer.'
+                .($accounts->count() > 1 ? ' Say whose figures they are, and do not report zeros for companies nothing was read for.' : ''),
         );
+    }
+
+    /**
+     * Each accounting system behind these companies on its own, as old as the oldest of its streams.
+     *
+     * @param  list<int>  $companies
+     * @param  Collection<int, SyncCheckpoint>  $checkpoints
+     * @return Collection<int, array{companies: list<string>, being_read: bool, last_success_at: ?string, hours_ago: ?int, streams_never_synced: int, datasets: int, datasets_still_arriving: int, state: string}>
+     */
+    private function accountByAccount(array $companies, Collection $checkpoints): Collection
+    {
+        $behind = Company::query()->whereIn('id', $companies)->orderBy('id')->get(['id', 'name', 'odoo_connection_id'])
+            ->groupBy('odoo_connection_id');
+        $accounts = OdooConnection::query()->whereIn('id', $behind->keys())->get()->keyBy('id');
+
+        return $behind
+            ->map(static function (Collection $books, int $account) use ($checkpoints, $accounts): array {
+                $reading = FirstReading::of($accounts[$account]);
+                $streams = $checkpoints->where('odoo_connection_id', $account);
+                $oldest = $streams->whereNotNull('last_success_at')->min('last_success_at');
+                $at = $oldest === null ? null : CarbonImmutable::parse($oldest)->timezone(BusinessTime::zone());
+                $hours = $at === null ? null : (int) $at->diffInHours(CarbonImmutable::now(BusinessTime::zone()));
+
+                return [
+                    'companies' => $books->pluck('name')->map(strval(...))->all(),
+                    // One that somebody switched off stands still on purpose.
+                    'being_read' => $accounts[$account]->is_active,
+                    'last_success_at' => $at?->format('Y-m-d H:i'),
+                    'hours_ago' => $hours,
+                    'streams_never_synced' => $streams->whereNull('last_success_at')->count(),
+                    'datasets' => $reading['datasets'],
+                    'datasets_still_arriving' => $reading['state'] === FirstReading::UNDER_WAY ? count($reading['missing']) : 0,
+                    'state' => match (true) {
+                        $hours === null => 'never_synced',
+                        $hours >= self::STALE_AFTER_HOURS => 'stale',
+                        default => 'current',
+                    },
+                ];
+            })
+            ->values();
+    }
+
+    /**
+     * What there is to say of each accounting system that is behind or still arriving, or nothing where
+     * none is.
+     *
+     * @param  Collection<int, array{companies: list<string>, being_read: bool, last_success_at: ?string, hours_ago: ?int, streams_never_synced: int, datasets: int, datasets_still_arriving: int, state: string}>  $accounts
+     * @return array{en: string, ar: string}|null
+     */
+    private function said(Collection $accounts): ?array
+    {
+        $alone = $accounts->count() === 1;
+        $words = ['en' => [], 'ar' => []];
+
+        foreach ($accounts->where('state', '<>', 'current') as $one) {
+            [$age, $ageAr] = $this->age((int) $one['hours_ago']);
+            [$whose, $whoseAr] = [implode(', ', $one['companies']), implode('، ', $one['companies'])];
+
+            [$words['en'][], $words['ar'][]] = match (true) {
+                $one['state'] === 'never_synced' => [
+                    "Nothing has been synchronised from the accounting system of {$whose} yet, so there are no figures of theirs to read.",
+                    "لم يُزامَن شيء بعد من النظام المحاسبي الخاص بـ {$whoseAr}، فلا أرقام تُقرأ لها.",
+                ],
+                $one['being_read'] => $alone
+                    ? ["These figures are {$age} old.", "هذه الأرقام عمرها {$ageAr}."]
+                    : ["The figures of {$whose} are {$age} old.", "أرقام {$whoseAr} عمرها {$ageAr}."],
+                default => $alone
+                    ? ["These figures are {$age} old, because the account they come from is switched off.", "هذه الأرقام عمرها {$ageAr}، لأن الحساب الذي تأتي منه موقوف."]
+                    : ["The figures of {$whose} are {$age} old, because the account they come from is switched off.", "أرقام {$whoseAr} عمرها {$ageAr}، لأن الحساب الذي تأتي منه موقوف."],
+            };
+        }
+
+        foreach ($accounts->where('datasets_still_arriving', '>', 0) as $one) {
+            $here = $one['datasets'] - $one['datasets_still_arriving'];
+
+            $words['en'][] = ($alone ? 'The books' : 'The books of '.implode(', ', $one['companies']))
+                ." are still arriving from the accounting system: {$here} of {$one['datasets']} datasets are here. What has not arrived is unknown, not zero.";
+            $words['ar'][] = ($alone ? 'ما زالت الدفاتر' : 'ما زالت دفاتر '.implode('، ', $one['companies']))
+                ." تصل من النظام المحاسبي: وصل {$here} من أصل {$one['datasets']} من مجموعات البيانات. وما لم يصل مجهول وليس صفراً.";
+        }
+
+        return $words['en'] === [] ? null : ['en' => implode(' ', $words['en']), 'ar' => implode(' ', $words['ar'])];
+    }
+
+    /** @return array{string, string} hours up to two days, and days from there */
+    private function age(int $hours): array
+    {
+        return $hours < 48
+            ? [$hours.' hours', $hours.' ساعة']
+            : [intdiv($hours, 24).' days', intdiv($hours, 24).' يوماً'];
+    }
+
+    /**
+     * @param  list<int>  $companies
+     * @return list<array{kind: string, id: int, name: string}>
+     */
+    private function named(array $companies): array
+    {
+        return Company::query()->whereIn('id', $companies)->orderBy('id')->get(['id', 'name'])
+            ->map(static fn (Company $one): array => ['kind' => 'company', 'id' => $one->id, 'name' => (string) $one->name])
+            ->all();
     }
 }

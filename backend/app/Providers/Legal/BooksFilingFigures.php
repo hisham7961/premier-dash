@@ -7,6 +7,7 @@ namespace App\Providers\Legal;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Closing\FilingDraft;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingFigures;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
@@ -21,12 +22,17 @@ use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Money\Money;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Statements\BalanceSheet;
+use App\Domain\Reporting\Statements\CashMovement;
 use App\Domain\Reporting\Statements\FinancialStatements;
+use App\Domain\Reporting\Statements\ProfitAndLoss;
 use App\Domain\Reporting\Statements\Statement;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalTaxonomyMapping;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 
 /**
  * The figures a filing may name, read from the workings and the statements that already give them.
@@ -46,44 +52,41 @@ final class BooksFilingFigures implements FilingFigures
         self::POSITION => ['Tax as recorded in the books', 'الضريبة كما سُجّلت في الدفاتر'],
         FinancialStatements::BALANCE_SHEET => ['Balance sheet', 'الميزانية العمومية'],
         FinancialStatements::PROFIT_AND_LOSS => ['Profit and loss', 'قائمة الأرباح والخسائر'],
+        FinancialStatements::CASH_FLOW => ['Cash flow statement', 'قائمة التدفقات النقدية'],
+    ];
+
+    /** After the name of a statement's line: the same line for the same days a year earlier. */
+    private const YEAR_BEFORE = '@year_before';
+
+    /** Names that were given to lines before each went by the statement's own key. */
+    private const ALSO_CALLED = [
+        FinancialStatements::BALANCE_SHEET => ['total:assets' => 'total_assets', 'total:liabilities' => 'total_liabilities', 'total:equity' => 'total_equity'],
     ];
 
     /**
-     * By kind and name: what it is called, and where it stands in the working or the statement.
+     * What each tax states, by the name it goes by in the working.
      *
-     * @var array<string, array<string, array{0: string, 1: string, 2: string}>>
+     * @var array<string, array<string, array{0: string, 1: string}>>
      */
     private const FIGURES = [
         VatReturn::KIND => [
-            'sales' => ['Sales the output tax is worked out on', 'المبيعات التي احتُسبت عليها ضريبة المخرجات', ''],
-            VatReturn::OUTPUT_TAX => ['Output tax', 'ضريبة المخرجات', ''],
-            VatReturn::INPUT_TAX => ['Input tax that may be recovered', 'ضريبة المدخلات القابلة للاسترداد', ''],
-            VatReturn::ADJUSTMENTS => ['Adjustments counted', 'التعديلات المحتسبة', ''],
-            VatReturn::NET => ['Net payable or reclaimable', 'الصافي المستحق أو المسترد', ''],
+            'sales' => ['Sales the output tax is worked out on', 'المبيعات التي احتُسبت عليها ضريبة المخرجات'],
+            VatReturn::OUTPUT_TAX => ['Output tax', 'ضريبة المخرجات'],
+            VatReturn::INPUT_TAX => ['Input tax that may be recovered', 'ضريبة المدخلات القابلة للاسترداد'],
+            VatReturn::ADJUSTMENTS => ['Adjustments counted', 'التعديلات المحتسبة'],
+            VatReturn::NET => ['Net payable or reclaimable', 'الصافي المستحق أو المسترد'],
         ],
         SalesTaxByPlace::KIND => [
-            SalesTaxByPlace::TOTAL => ['Sales tax due', 'ضريبة المبيعات المستحقة', ''],
+            SalesTaxByPlace::TOTAL => ['Sales tax due', 'ضريبة المبيعات المستحقة'],
         ],
         CorporateTaxComputation::KIND => [
-            CorporateTaxComputation::ACCOUNTING_PROFIT => ['Accounting profit', 'الربح المحاسبي', ''],
-            CorporateTaxComputation::TAXABLE_PROFIT => ['Taxable profit', 'الربح الخاضع للضريبة', ''],
-            CorporateTaxComputation::CHARGE => ['Tax on profit', 'الضريبة على الأرباح', ''],
-            CorporateTaxComputation::DUE => ['Tax on profit after credits', 'الضريبة على الأرباح بعد الائتمانات', ''],
+            CorporateTaxComputation::ACCOUNTING_PROFIT => ['Accounting profit', 'الربح المحاسبي'],
+            CorporateTaxComputation::TAXABLE_PROFIT => ['Taxable profit', 'الربح الخاضع للضريبة'],
+            CorporateTaxComputation::CHARGE => ['Tax on profit', 'الضريبة على الأرباح'],
+            CorporateTaxComputation::DUE => ['Tax on profit after credits', 'الضريبة على الأرباح بعد الائتمانات'],
         ],
         WithholdingReturn::KIND => [
-            WithholdingReturn::TOTAL => ['Withholding due', 'ضريبة الاستقطاع المستحقة', ''],
-        ],
-        FinancialStatements::BALANCE_SHEET => [
-            'total_assets' => ['Total assets', 'إجمالي الأصول', 'total:assets'],
-            'total_liabilities' => ['Total liabilities', 'إجمالي الالتزامات', 'total:liabilities'],
-            'total_equity' => ['Total equity', 'إجمالي حقوق الملكية', 'total:equity'],
-        ],
-        FinancialStatements::PROFIT_AND_LOSS => [
-            'revenue' => ['Total income', 'إجمالي الإيرادات', 'revenue'],
-            'cost_of_sales' => ['Total cost of sales', 'إجمالي تكلفة المبيعات', 'cost_of_sales'],
-            'gross_profit' => ['Gross profit', 'مجمل الربح', 'gross_profit'],
-            'operating_expenses' => ['Total operating expenses', 'إجمالي المصروفات التشغيلية', 'operating_expenses'],
-            'net_profit' => ['Net profit', 'صافي الربح', 'net_profit'],
+            WithholdingReturn::TOTAL => ['Withholding due', 'ضريبة الاستقطاع المستحقة'],
         ],
     ];
 
@@ -91,6 +94,7 @@ final class BooksFilingFigures implements FilingFigures
         private readonly RuleWorkings $workings,
         private readonly FinancialStatements $statements,
         private readonly PositionAbroad $position,
+        private readonly OwnStatements $own,
     ) {}
 
     public function catalogue(): array
@@ -98,6 +102,12 @@ final class BooksFilingFigures implements FilingFigures
         $catalogue = [];
 
         foreach (self::GROUPS as $kind => [$group, $groupAr]) {
+            if (in_array($kind, FinancialStatements::ALL, true)) {
+                $catalogue += self::statable($kind, $group, $groupAr);
+
+                continue;
+            }
+
             $figures = $kind === self::POSITION
                 ? array_map(static fn (array $line): array => [$line['label'], $line['label_ar']], FilingDraft::lines())
                 : self::FIGURES[$kind];
@@ -110,28 +120,80 @@ final class BooksFilingFigures implements FilingFigures
         return $catalogue;
     }
 
-    public function of(array $names, Company $book, string $from, string $to, ?Jurisdiction $place = null): array
+    /**
+     * The lines of one statement for the period, and after them the same lines for the year before.
+     *
+     * @return array<string, array{label: string, label_ar: string, group: string, group_ar: string, period_type: string}>
+     */
+    private static function statable(string $kind, string $group, string $groupAr): array
+    {
+        $catalogue = [];
+
+        foreach (['' => ['', ''], self::YEAR_BEFORE => [', the year before', '، السنة السابقة']] as $when => [$added, $addedAr]) {
+            foreach (self::linesOf($kind) as $name => [$key, $label, $labelAr]) {
+                $catalogue[$kind.'.'.$name.$when] = [
+                    'label' => $label.$added, 'label_ar' => $labelAr.$addedAr,
+                    'group' => $group.$added, 'group_ar' => $groupAr.$addedAr,
+                    'period_type' => self::isOfADay($kind, $key) ? LegalTaxonomyMapping::INSTANT : LegalTaxonomyMapping::DURATION,
+                ];
+            }
+        }
+
+        return $catalogue;
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: string}> name => [the statement's key, label, label in Arabic] */
+    private static function linesOf(string $kind): array
+    {
+        $lines = [];
+
+        foreach (match ($kind) {
+            FinancialStatements::BALANCE_SHEET => BalanceSheet::lines(),
+            FinancialStatements::PROFIT_AND_LOSS => ProfitAndLoss::lines(),
+            FinancialStatements::CASH_FLOW => CashMovement::lines(),
+            default => [],
+        } as $key => [$label, $labelAr]) {
+            // Away from its statement, "fixed assets" alone would be read as what is held and not as what was paid.
+            $moved = $kind === FinancialStatements::CASH_FLOW && ! self::isOfADay($kind, $key);
+            $lines[self::ALSO_CALLED[$kind][$key] ?? $key] = [
+                $key, $moved ? 'Cash movement: '.$label : $label, $moved ? 'حركة النقد: '.$labelAr : $labelAr,
+            ];
+        }
+
+        return $lines;
+    }
+
+    /** What is held at the end of a day, and not what happened over several. */
+    private static function isOfADay(string $kind, string $key): bool
+    {
+        return $kind === FinancialStatements::BALANCE_SHEET || ($kind === FinancialStatements::CASH_FLOW && in_array($key, ['opening', 'closing'], true));
+    }
+
+    public function of(array $names, Company|LegalEntity $book, string $from, string $to, ?Jurisdiction $place = null): array
     {
         $figures = [];
         $rules = [];
+        $days = [];
 
         foreach (self::byKind($names) as $kind => $asked) {
-            [$found, $behind] = match (true) {
+            [$found, $behind, $on] = match (true) {
                 $kind === self::POSITION => $this->positions($asked, $book, $from, $to, $place),
                 in_array($kind, RuleWorkings::KINDS, true) => $this->worked($kind, $asked, $book, $from, $to, $place),
                 default => $this->stated($kind, $asked, $book, $from, $to),
-            };
+            } + [2 => []];
 
             $figures = [...$figures, ...$found];
             $rules = [...$rules, ...$behind];
+            $days = [...$days, ...$on];
         }
 
         sort($rules);
 
         return [
             'figures' => $figures,
-            'currency' => self::currencyOf($figures) ?? strtoupper((string) $book->currency_code),
+            'currency' => self::currencyOf($figures) ?? ($book instanceof LegalEntity ? OwnBooks::currencyOf($book) : strtoupper((string) $book->currency_code)),
             'rule_version_ids' => array_values(array_unique($rules)),
+            'days' => $days,
         ];
     }
 
@@ -174,7 +236,7 @@ final class BooksFilingFigures implements FilingFigures
      * @param  list<string>  $asked
      * @return array{0: array<string, Metric>, 1: list<int>}
      */
-    private function worked(string $kind, array $asked, Company $book, string $from, string $to, ?Jurisdiction $place): array
+    private function worked(string $kind, array $asked, Company|LegalEntity $book, string $from, string $to, ?Jurisdiction $place): array
     {
         $abroad = $place === null ? null : self::registeredIn($place, $kind, $book, $from, $to);
 
@@ -203,9 +265,9 @@ final class BooksFilingFigures implements FilingFigures
      * null where the entity's own working answers: at home, and for a tax on profit, whose places
      * {@see ProfitTaxPlaces} settles.
      */
-    private static function registeredIn(Jurisdiction $place, string $kind, Company $book, string $from, string $to): RegisteredPlace|Metric|null
+    private static function registeredIn(Jurisdiction $place, string $kind, Company|LegalEntity $book, string $from, string $to): RegisteredPlace|Metric|null
     {
-        $entity = $kind === CorporateTaxComputation::KIND ? null : EntityBooks::entityOf($book);
+        $entity = $kind === CorporateTaxComputation::KIND ? null : self::entityOf($book);
         $home = $entity instanceof LegalEntity ? RegisteredPlaces::homeOf($entity) : '';
 
         return $home === '' || strtoupper((string) $place->country_code) === $home
@@ -218,9 +280,9 @@ final class BooksFilingFigures implements FilingFigures
      *
      * A state's form states that state's tax and never what its neighbours charge beside it.
      */
-    private function inPlace(string $kind, string $name, TaxComputation $working, Jurisdiction $place, Company $book, string $to): Metric
+    private function inPlace(string $kind, string $name, TaxComputation $working, Jurisdiction $place, Company|LegalEntity $book, string $to): Metric
     {
-        $entity = EntityBooks::entityOf($book);
+        $entity = self::entityOf($book);
         $home = $entity instanceof LegalEntity ? $entity->jurisdiction : null;
 
         // The working says itself why it is not there.
@@ -241,6 +303,12 @@ final class BooksFilingFigures implements FilingFigures
         return $name === 'sales' ? $working->base(VatReturn::OUTPUT_TAX) : $working->figure($name);
     }
 
+    /** Whose books they are, or why that is not known of a company. */
+    private static function entityOf(Company|LegalEntity $book): LegalEntity|Metric
+    {
+        return $book instanceof LegalEntity ? $book : EntityBooks::entityOf($book);
+    }
+
     private static function notWorkedOutThere(Jurisdiction $place): Metric
     {
         return Metric::unavailable(
@@ -255,9 +323,9 @@ final class BooksFilingFigures implements FilingFigures
      * @param  list<string>  $asked
      * @return array{0: array<string, Metric>, 1: list<int>}
      */
-    private function positions(array $asked, Company $book, string $from, string $to, ?Jurisdiction $place): array
+    private function positions(array $asked, Company|LegalEntity $book, string $from, string $to, ?Jurisdiction $place): array
     {
-        $entity = EntityBooks::entityOf($book);
+        $entity = self::entityOf($book);
         $lines = FilingDraft::lines();
         $figures = [];
 
@@ -269,7 +337,7 @@ final class BooksFilingFigures implements FilingFigures
             return [$figures, []];
         }
 
-        $position = $this->position->statedTo($place, $entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book);
+        $position = $this->position->statedTo($place, $entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book instanceof Company ? $book : null);
 
         foreach ($asked as $name) {
             $figures[self::POSITION.'.'.$name] = $position['figures'][$lines[$name]['figure']];
@@ -280,31 +348,69 @@ final class BooksFilingFigures implements FilingFigures
 
     /**
      * @param  list<string>  $asked
-     * @return array{0: array<string, Metric>, 1: list<int>}
+     * @return array{0: array<string, Metric>, 1: list<int>, 2: array<string, array{from: string, to: string}>}
      */
-    private function stated(string $kind, array $asked, Company $book, string $from, string $to): array
+    private function stated(string $kind, array $asked, Company|LegalEntity $book, string $from, string $to): array
     {
-        $statement = $this->statements->of($kind, $book, $from, $to);
+        $lines = self::linesOf($kind);
+        /** @var array<string, Statement> $drawn by the span each is for */
+        $drawn = [];
         $figures = [];
+        $days = [];
 
         foreach ($asked as $name) {
-            $figures[$kind.'.'.$name] = self::fromStatement($statement, self::FIGURES[$kind][$name][2]);
+            $before = str_ends_with($name, self::YEAR_BEFORE);
+            [$first, $last] = $before ? self::aYearEarlier($from, $to) : [$from, $to];
+            [$key] = $lines[$before ? substr($name, 0, -strlen(self::YEAR_BEFORE)) : $name];
+
+            $figures[$kind.'.'.$name] = $book instanceof LegalEntity
+                ? OwnStatements::figure($drawn[$first.$last] ??= $this->own->of($kind, $book, $first, $last), $key)
+                : self::fromStatement($drawn[$first.$last] ??= $this->statements->of($kind, $book, $first, $last), $key);
+
+            // What was there when the first day began is what was there when the day before it ended.
+            $opening = $kind === FinancialStatements::CASH_FLOW && $key === 'opening';
+            $last = $opening ? CarbonImmutable::parse($first)->subDay()->toDateString() : $last;
+
+            if ($before || $opening) {
+                $days[$kind.'.'.$name] = ['from' => self::isOfADay($kind, $key) ? $last : $first, 'to' => $last];
+            }
         }
 
-        return [$figures, []];
+        return [$figures, [], $days];
     }
 
-    private static function fromStatement(Statement $statement, string $line): Metric
+    /**
+     * The same days a year earlier. The end of a month stays the end of a month, so the February of
+     * a leap year stands beside the whole of the February before it.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function aYearEarlier(string $from, string $to): array
     {
-        $amount = $statement->amount($line);
+        $end = CarbonImmutable::parse($to);
+        $then = $end->subYearNoOverflow();
+
+        return [
+            CarbonImmutable::parse($from)->subYearNoOverflow()->toDateString(),
+            ($end->isLastOfMonth() ? $then->endOfMonth() : $then)->toDateString(),
+        ];
+    }
+
+    private static function fromStatement(Statement $statement, string $key): Metric
+    {
+        $line = $statement->kind === FinancialStatements::PROFIT_AND_LOSS && str_starts_with($key, 'type:')
+            ? ProfitAndLoss::kind($statement, substr($key, strlen('type:')))
+            : $statement->line($key);
+        $amount = $line?->amount('amount');
 
         if ($amount !== null) {
             return Metric::ok(Money::of($amount, (string) $statement->currency));
         }
 
+        // A line it does not have is not a line of nought. Whoever files it says which of the two it is.
         $because = $statement->withheldBecause ?? [
-            'en' => $statement->line($line)->note ?? 'The statement gives no figure for this line.',
-            'ar' => $statement->line($line)->noteAr ?? 'لا يعطي البيان رقماً لهذا السطر.',
+            'en' => $line->note ?? 'The statement for these days has no such line.',
+            'ar' => $line->noteAr ?? 'لا يوجد هذا السطر في قائمة هذه الأيام.',
         ];
 
         return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, $because['en'], [], $because['ar']);
@@ -320,7 +426,11 @@ final class BooksFilingFigures implements FilingFigures
 
         foreach ($names as $name) {
             [$kind, $figure] = explode('.', $name, 2) + [1 => ''];
-            $known = $kind === self::POSITION ? array_key_exists($figure, FilingDraft::lines()) : isset(self::FIGURES[$kind][$figure]);
+            $known = match (true) {
+                $kind === self::POSITION => array_key_exists($figure, FilingDraft::lines()),
+                isset(self::FIGURES[$kind]) => isset(self::FIGURES[$kind][$figure]),
+                default => isset(self::linesOf($kind)[str_ends_with($figure, self::YEAR_BEFORE) ? substr($figure, 0, -strlen(self::YEAR_BEFORE)) : $figure]),
+            };
 
             if ($known) {
                 $kinds[$kind][] = $figure;

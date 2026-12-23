@@ -15,6 +15,9 @@ use Illuminate\Http\Request;
 /**
  * One search box, across every record the reader may open.
  *
+ * `pages` are the pages called by the words that only the server has a name for. They come before the
+ * records, together with the pages the client finds in its own menu.
+ *
  * The groups a reader has no permission for are not searched, and the response says which and
  * why — so the dashboard can tell them "you cannot search customers" instead of showing a
  * silent gap that reads as "there are no customers called that".
@@ -40,7 +43,7 @@ final class SearchController extends Controller
         );
     }
 
-    /** @param  Closure(User, string, int): array{groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}  $look */
+    /** @param  Closure(User, string, int): array{pages: list<array{to: string, title: string, within: string}>, groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}  $look */
     private function answer(Request $request, Closure $look): JsonResponse
     {
         $data = $request->validate([
@@ -53,7 +56,7 @@ final class SearchController extends Controller
         $result = $look($request->user(), $data['q'], (int) ($data['per_group'] ?? GlobalSearch::DEFAULT_PER_GROUP));
 
         return response()->json([
-            'data' => ['groups' => $result['groups']],
+            'data' => ['pages' => $result['pages'], 'groups' => $result['groups']],
             'meta' => [
                 'query' => $data['q'],
                 'company_scope' => $this->companies->ids(),

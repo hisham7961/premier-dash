@@ -33,6 +33,7 @@ class PagedList<T> extends StatefulWidget {
     required this.fetch,
     required this.itemBuilder,
     required this.emptyText,
+    this.above,
     this.header,
     this.metaHeader,
   });
@@ -40,6 +41,10 @@ class PagedList<T> extends StatefulWidget {
   final Future<api.Page<T>> Function(int page) fetch;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final String emptyText;
+
+  /// Above the rows, and above the words for there being none: what a reader has to know before an
+  /// empty list means anything.
+  final Widget? above;
   final Widget? header;
 
   /// Built from the API's own `meta` once a page has arrived.
@@ -208,6 +213,7 @@ class PagedListState<T> extends State<PagedList<T>> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            if (_state == LoadState.empty) ?widget.above,
             const SizedBox(height: 60),
             StateBlock(
               state: _state == LoadState.empty ? LoadState.empty : _state,
@@ -233,6 +239,8 @@ class PagedListState<T> extends State<PagedList<T>> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (widget.above case final above?)
+                    Padding(padding: const EdgeInsets.only(bottom: 14), child: above),
                   if (widget.header != null) widget.header!,
                   ?widget.metaHeader?.call(context, _meta),
                   if (_error != null && _error!.isOffline)

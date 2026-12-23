@@ -15,6 +15,7 @@ use App\Models\LegalOutwardAttempt;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalWorkFailure;
+use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\Factory as Queues;
@@ -87,7 +88,7 @@ final class WorkWatch
             new WatchedSubject(self::RULES, NotificationTypes::LEGAL_REGULATION_CHANGED, 1, false, self::changesNobodyRead(...)),
             new WatchedSubject(self::APPROVALS, NotificationTypes::LEGAL_APPROVAL_PENDING, 1, true, static fn (): int => Approval::query()->pending()->count()),
             new WatchedSubject(self::DEADLINES, NotificationTypes::LEGAL_DEADLINE_APPROACHING, 1, true, self::dueSoon(...)),
-            new WatchedSubject(self::SYNC, NotificationTypes::SYNC_FAILING, 1, false, static fn (): int => SyncCheckpoint::query()->where('consecutive_failures', '>=', self::MISSED_IN_A_ROW)->count()),
+            new WatchedSubject(self::SYNC, NotificationTypes::SYNC_FAILING, 1, false, self::datasetsThatStopped(...)),
             new WatchedSubject(self::EXTRACTION, NotificationTypes::LEGAL_WORK_HEALTH, 1, false, static fn (): int => self::gaveUp(true)),
             new WatchedSubject(self::MODEL_USAGE, NotificationTypes::LEGAL_WORK_HEALTH, $this->budgetLimit(), false, $this->budgetShare(...)),
             new WatchedSubject(self::CONNECTORS, NotificationTypes::LEGAL_OFFICER, 1, true, self::unanswered(...)),
@@ -180,6 +181,15 @@ final class WorkWatch
     private static function lateWithNothingOnFile(): int
     {
         return self::owed()->pastDueAt(CarbonImmutable::now())->whereDoesntHave('evidence')->count();
+    }
+
+    /** Of the accounts that are being read. One that somebody switched off stands still on purpose. */
+    private static function datasetsThatStopped(): int
+    {
+        return SyncCheckpoint::query()
+            ->where('consecutive_failures', '>=', self::MISSED_IN_A_ROW)
+            ->whereIn('odoo_connection_id', OdooConnection::query()->where('is_active', true)->select('id'))
+            ->count();
     }
 
     private static function dueSoon(): int

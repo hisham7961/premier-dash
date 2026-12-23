@@ -34,6 +34,14 @@ class LegalChoices {
   Future<List<Json>> papers(int entity, String words) =>
       _rows('/legal/entities/$entity/documents', {'q': words});
 
+  /// The letters on record with one entity that go by these words.
+  Future<List<Json>> letters(int entity, String words) =>
+      _rows('/legal/entities/$entity/correspondence', {'q': words, 'per_page': 20});
+
+  /// The duties of one entity that go by these words.
+  Future<List<Json>> duties(int entity, String words) =>
+      _rows('/legal/obligations', {'legal_entity_id': entity, 'q': words, 'per_page': 20});
+
   /// Texts of the law somebody has read and accepted.
   Future<List<Json>> acceptedTexts(String words) =>
       _rows('/legal/choices/accepted-texts', {if (words.isNotEmpty) 'search': words});

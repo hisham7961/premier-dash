@@ -16,6 +16,16 @@ use App\Domain\Approvals\ApprovalWords;
 final class ProblemSentences
 {
     /**
+     * Whether there is a sentence for this code, or for the part before its colon.
+     *
+     * @param  array<string, array{0: string, 1: string}>  $sentences
+     */
+    public static function has(array $sentences, string $code): bool
+    {
+        return isset($sentences[$code]) || isset($sentences[explode(':', $code, 2)[0]]);
+    }
+
+    /**
      * @param  array<string, array{0: string, 1: string}>  $sentences  code => [English, Arabic]
      * @param  array{0: string, 1: string}  $otherwise  what is said about a code nobody has written for
      * @param  array<string, array{0: string, 1: string}>  $words  what a part after the colon is called

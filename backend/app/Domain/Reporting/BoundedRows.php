@@ -87,7 +87,12 @@ final class BoundedRows
             }
         };
 
-        foreach ($rows as $row) {
+        // Taken from where it stands, and not from its beginning: its first row has been read already, for
+        // what the head of the file has to say. A stream with nothing in it has ended by then, and could
+        // not be begun again.
+        for (; $rows->valid(); $rows->next()) {
+            $row = $rows->current();
+
             if ($row instanceof BundledTable) {
                 yield $row->counting(static fn () => $count(true));
 

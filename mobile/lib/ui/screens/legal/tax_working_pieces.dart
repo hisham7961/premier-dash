@@ -30,14 +30,18 @@ Metric resultOf(Json working) => Metric.from(
   rowsOf(working['lines']).where((line) => line['level'] == 'total').lastOrNull?['amount'],
 );
 
-/// "Value added tax, 1 Jul 2026 to 30 Sep 2026".
+/// "Value added tax, 1 Jul 2026 to 30 Sep 2026", with the place abroad where it is about one.
 String keptName(BuildContext context, Json kept) {
   final strings = Strings.of(context);
-
-  return strings('legal.taxWork.working.keptTitle', {
+  final place = nameOf(strings, kept['place']);
+  final said = {
     'what': strings('legal.taxWork.kind.${kept['kind']}'),
     'period': isolated(formatsOf(context).range('${kept['from']}', '${kept['to']}') ?? ''),
-  });
+  };
+
+  return place == null
+      ? strings('legal.taxWork.working.keptTitle', said)
+      : strings('legal.taxWork.working.keptTitleIn', {...said, 'place': isolated(place)});
 }
 
 String keptBy(BuildContext context, Json kept) => Strings.of(context)(
@@ -173,10 +177,13 @@ class WorkingBody extends StatelessWidget {
   /// How a line was reached, or why it has no figure, and then what it was read from. A heading has
   /// neither.
   String? _note(Strings strings, Json line, String how, String detail) {
-    final read = counted(mapOf(mapOf(line['working'])['records'])['count']).count ?? 0;
+    final records = mapOf(mapOf(line['working'])['records']);
+    final read = counted(records['count']).count ?? 0;
+    final unknown = counted(records['kind_not_said']).count ?? 0;
     final said = [
       ?(line[how] ?? mapOf(line['amount'])[detail]) as String?,
       if (read > 0) strings.plural('legal.taxWork.working.records', read),
+      if (unknown > 0) strings.plural('legal.tax.linesOfNoKind', unknown),
     ];
 
     return said.isEmpty ? null : said.join(' ');

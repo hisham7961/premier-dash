@@ -374,21 +374,17 @@ final class ChurnRising implements Detector
                     'en' => 'A contract Odoo has renewed into a successor is netted off against '
                         .'that successor where Odoo records the link between them, so only the '
                         .'difference between the two contracts is reported as change and nothing '
-                        .'is counted as churn. `counts.renewed` is how many were netted off that '
-                        .'way. Where the link is not recorded — a database whose Odoo does not '
+                        .'is counted as churn. Where the link is not recorded — a database whose Odoo does not '
                         .'carry the field, or a successor outside the companies being measured — '
-                        .'the whole amount still leaves the book as churn; `counts.renewed_unlinked` '
-                        .'is how many. Where that residue reaches a tenth of the contracts that '
-                        .'closed, the four retention rates are withheld altogether and this card '
-                        .'is not raised at all.',
+                        .'the whole amount still leaves the book as churn. Where such contracts reach '
+                        .'a tenth of those that closed, the four retention rates are withheld '
+                        .'altogether and this card is not raised at all.',
                     'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق يُخصم مقابل خلفه حيث يسجّل أودو '
                         .'الرابط بينهما، فلا يُعرض إلا الفرق بين العقدين تغيّراً ولا يُحتسب شيء '
-                        .'انتهاءً. و`counts.renewed` هو عدد ما خُصم على هذا النحو. وحيث لا يكون '
+                        .'انتهاءً. وحيث لا يكون '
                         .'الرابط مسجّلاً — قاعدة لا يحمل أودو فيها الحقل، أو خلف خارج الشركات '
-                        .'المقيسة — يغادر المبلغ كاملاً الدفتر انتهاءً، و'
-                        .'`counts.renewed_unlinked` هو عددها. وحيث يبلغ هذا الباقي عُشر العقود '
-                        .'التي أُقفلت تُحجَب معدّلات الاحتفاظ الأربعة كلها ولا تُعرض هذه البطاقة '
-                        .'أصلاً.',
+                        .'المقيسة — يغادر المبلغ كاملاً الدفتر انتهاءً. وحيث تبلغ هذه العقود عُشر '
+                        .'ما أُقفل تُحجَب معدّلات الاحتفاظ الأربعة كلها ولا تُعرض هذه البطاقة أصلاً.',
                 ],
                 [
                     'en' => 'A rate measured over the comparison window alone. Two periods are a '

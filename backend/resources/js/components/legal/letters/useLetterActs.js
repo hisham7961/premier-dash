@@ -28,7 +28,7 @@ export function useLetterActs(props, emit) {
         run: doing,
         act: (name, payload) => doing(() => api.actOnLetter(...here(), name, payload)),
         /** What this reader may do to a letter: work on its file, or give somebody work about it. */
-        mayFile: computed(() => auth.can('legal.manage_documents')),
+        mayFile: computed(() => auth.can('legal.manage_documents') && props.letter.may_be_written !== false),
         mayOblige: computed(() => auth.can('legal.manage_obligations')),
     };
 }

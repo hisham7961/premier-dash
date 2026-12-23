@@ -8,7 +8,6 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\Profiles\ActivityRegistry;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Monitoring\ChangeImpact;
 use App\Domain\Legal\Monitoring\ChangeRecommendations;
@@ -18,8 +17,8 @@ use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Monitoring\RunView;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\SourceRegistry;
-use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Models\Jurisdiction;
@@ -144,7 +143,7 @@ final class SourceChangeController extends Controller
      *
      * The money is asked for one entity at a time, because it walks that entity's sales.
      */
-    public function impact(Request $request, LegalSourceChange $change, ImpactFigure $figure, EntityClock $clock): JsonResponse
+    public function impact(Request $request, LegalSourceChange $change, ImpactFigure $figure): JsonResponse
     {
         $asked = $request->validate([
             'entity' => ['sometimes', 'nullable', 'integer'],
@@ -170,14 +169,7 @@ final class SourceChangeController extends Controller
         if (isset($asked['entity'])) {
             // Through the model's own scope: an entity out of this reader's reach is not there.
             $entity = LegalEntity::query()->findOrFail((int) $asked['entity']);
-            $today = $clock->today($entity);
-            $priced = $figure->for(
-                $change,
-                $entity,
-                $asked['from'] ?? $today->startOfMonth()->subMonths(12)->toDateString(),
-                $asked['to'] ?? $today->startOfMonth()->subDay()->toDateString(),
-                TaxDisclosure::visibleTo($request->user()),
-            );
+            $priced = $figure->for($change, $entity, $asked['from'] ?? null, $asked['to'] ?? null, $request->user());
         }
 
         return response()->json([
@@ -345,6 +337,8 @@ final class SourceChangeController extends Controller
         $mayDecide = $user instanceof User && $user->hasPermission(Permissions::LEGAL_APPROVE_RULES);
 
         return ChangeView::whole($change) + [
+            // Who was given the reading of it, and what giving it to somebody else takes.
+            'work' => $user instanceof User ? WorkAbout::of($change, $user) : [],
             // The passes over this reader's entities that followed, and which records each one moved.
             'looked_at_again' => LegalMonitoringRun::query()
                 ->where('legal_source_change_id', $change->id)

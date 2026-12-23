@@ -1,13 +1,14 @@
 <script setup>
 /*
- * Letters between one legal entity and the authorities: the next one that has to be answered, how
- * many wait for something, and the list to find one in.
+ * Letters between one legal entity, or every one the reader may open, and the authorities: the next
+ * one that has to be answered, how many wait for something, and the list to find one in.
  *
  * Days are counted to a day somebody confirmed. Where there is none, the page leads with how many
  * letters wait and says why no day is given.
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import EachCompany from '../../components/legal/EachCompany.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -27,6 +28,7 @@ import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { legal as api } from '../../api/endpoints.js';
+import { companyOf } from '../../lib/everyCompany.js';
 import { counted, daysTo, nameOf, subjectOf, viewOf } from '../../lib/legalWords.js';
 import { formatDate } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -60,9 +62,10 @@ const BEHIND = ['authority_id', 'severity', 'state', 'direction', 'due_from', 'd
 const list = useLegalList(
     (entity, params, signal) => api.letters(entity, params, signal),
     ['q', 'classification', ...BEHIND, 'unanswered', 'deadline', 'due_within_days', 'deadline_open', 'in_preparation'],
-    ['place'],
+    ['place', 'form'],
+    { several: true },
 );
-const { resource, meta, filters, rows } = list;
+const { resource, meta, filters, rows, every } = list;
 
 const viewName = (key) => t(`legal.letter.view.${key}`, { n: soon.value });
 const figures = computed(() => {
@@ -80,12 +83,24 @@ const figures = computed(() => {
     ];
 });
 
+/** The same, company by company, where the list is of them all. */
+const each = computed(() => [
+    ['unanswered', 'unanswered'], ['overdue', 'overdue', 'danger'], ['due_soon', 'due_soon', 'warning'],
+    ['open_day', 'deadline_not_settled', 'warning'], ['replies', 'replies_in_preparation'],
+].map(([view, key, tone]) => ({ key, label: viewName(view), tone, opens: VIEWS.value[view] })));
+
+const counts = computed(() => (every.value ? meta.value?.companies.map((company) => company.counts) : [meta.value?.summary])?.filter(Boolean) ?? []);
+/** There is a letter on record, whatever the filters leave of them, and one that still waits. */
+const hasAny = computed(() => counts.value.some(({ total }) => total > 0));
+const waits = computed(() => counts.value.some(({ unanswered }) => unanswered > 0));
+
 const next = computed(() => meta.value?.next_to_answer ?? null);
 const lead = computed(() => {
     const days = daysTo(next.value?.deadline.days_remaining);
 
     if (days !== null) return { label: t(days < 0 ? 'legal.letter.lead.late' : 'legal.letter.lead.left'), metric: counted(Math.abs(days)) };
-    if (meta.value.summary.unanswered > 0) return { label: t('legal.letter.lead.waiting'), metric: counted(meta.value.summary.unanswered), note: t('legal.letter.lead.noDay') };
+    if (waits.value && every.value) return { label: t('legal.letter.lead.waiting'), statement: t('legal.letter.lead.noDay') };
+    if (waits.value) return { label: t('legal.letter.lead.waiting'), metric: counted(meta.value.summary.unanswered), note: t('legal.letter.lead.noDay') };
 
     return { label: t('legal.letter.lead.waiting'), statement: t('legal.letter.lead.nothing') };
 });
@@ -121,12 +136,12 @@ function added(letter) {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.letter.title')" :subtitle="t('legal.letter.subtitle')" entity :follows="['place']">
+  <LegalPage :title="t('legal.letter.title')" :subtitle="t('legal.letter.subtitle')" entity several :follows="['place', 'form']">
     <template #actions>
-      <UiButton v-if="mayRecord" variant="primary" @click="adding = true">{{ t('legal.letter.record') }}</UiButton>
+      <UiButton v-if="mayRecord && !every" variant="primary" @click="adding = true">{{ t('legal.letter.record') }}</UiButton>
     </template>
 
-    <template v-if="meta && meta.summary.total > 0">
+    <template v-if="hasAny">
       <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count">
         <template #answer>
           <p v-if="lead.note" class="line">{{ lead.note }}</p>
@@ -136,15 +151,17 @@ function added(letter) {
             <bdi v-if="subjectOf(next, locale)">{{ subjectOf(next, locale) }}</bdi>
             <template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
           </router-link>
+          <p v-if="every" class="line"><bdi>{{ companyOf(next, locale) }}</bdi></p>
           <p v-if="next.authority" class="line"><bdi>{{ nameOf(next.authority, locale) }}</bdi></p>
           <p class="line">{{ isolateFigures(t('legal.letter.deadline.by', { date: formatDate(next.deadline.on, locale) })) }}</p>
           <StatusChip v-if="next.severity" class="line" :tone="SEVERITY_TONES[next.severity]" :label="words.label('letters', 'severity_labels', next.severity)" />
         </template>
       </LeadFigure>
-      <FigureStrip :figures="figures" />
+      <FigureStrip v-if="!every" :figures="figures" />
     </template>
+    <EachCompany v-if="every" :meta="meta" :address="list.address" :figures="each" />
 
-    <FilterBar v-if="meta && (meta.summary.total > 0 || narrowed)" :hidden="list.narrowed(BEHIND)">
+    <FilterBar v-if="meta && (hasAny || narrowed)" :hidden="list.narrowed(BEHIND)">
       <SearchField
         id="letters-q"
         :label="t('legal.document.search')"
@@ -184,7 +201,7 @@ function added(letter) {
     </FilterBar>
 
     <StateBlock
-      v-if="resource.isReady.value && meta?.summary.total === 0 && !narrowed && rows.length === 0"
+      v-if="resource.isReady.value && meta && !hasAny && !narrowed && rows.length === 0"
       state="empty"
       :title="t('legal.letter.emptyTitle')"
       :body="t('legal.letter.emptyBody')"
@@ -195,7 +212,7 @@ function added(letter) {
       </template>
       <ResourceState :resource="resource" :rows="6">
         <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.letter.noMatchTitle')" :body="t('legal.letter.noMatchBody')" />
-        <LetterRows v-else :rows="rows" />
+        <LetterRows v-else :rows="rows" :several="every" />
       </ResourceState>
     </PageSection>
 
@@ -205,7 +222,7 @@ function added(letter) {
     </div>
 
     <MailboxPanel v-if="!auth.isFromOutside" />
-    <LetterDialog :open="adding" :entity="entityId" @close="adding = false" @added="added" />
+    <LetterDialog v-if="!every" :open="adding" :entity="entityId" @close="adding = false" @added="added" />
   </LegalPage>
 </template>
 

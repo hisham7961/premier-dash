@@ -272,6 +272,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'read without the scope and one job each is queued. Only how many there are goes back '
                 .'to that person.',
         ],
+        'Domain/Legal/Documents/CorrespondenceThread.php::daysOffChanged' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The holidays of a place move the last day of letters written to every entity it sent '
+                .'one to, and whoever records them may not reach all of those. It reads entity ids and hands '
+                .'each one to the method below, which counts held to that entity. Nothing of it is answered.',
+        ],
         'Domain/Legal/Monitoring/ReEvaluation.php::entitiesConcernedBy' => [
             'kinds' => ['enumerates'],
             'why' => 'The entities a changed text concerns were worked out when it was noticed. Whoever '
@@ -631,12 +637,13 @@ final class LegalEntityScopeOptOutTest extends TestCase
     }
 
     /**
-     * Reading over everything a person may open, whichever companies they chose, is for a number about
-     * the person. A figure read that way would be out of the books of several companies, added up
-     * without anybody having asked for them together.
+     * Reading over everything a person may open, whichever companies they chose, is for what is about
+     * the person: how much waits for them, and which kinds of company they can narrow a list to. A
+     * figure read that way would be out of the books of several companies, added up without anybody
+     * having asked for them together.
      */
     #[Test]
-    public function only_the_count_of_a_readers_own_work_is_read_over_all_they_may_open(): void
+    public function only_what_is_about_the_reader_is_read_over_all_they_may_open(): void
     {
         $callers = [];
 
@@ -646,7 +653,16 @@ final class LegalEntityScopeOptOutTest extends TestCase
             }
         }
 
-        self::assertSame(['Domain/Legal/Work/Inbox.php'], $callers);
+        sort($callers);
+        self::assertSame(['Domain/Legal/Work/Inbox.php', 'Http/Controllers/Api/V1/Legal/LegalChoiceController.php'], $callers);
+        self::assertStringContainsString(
+            "'forms' => \$entities->runOverGranted(\$request->user(), self::formsHeld(...)),",
+            (string) file_get_contents(app_path('Http/Controllers/Api/V1/Legal/LegalChoiceController.php')),
+        );
+        self::assertStringContainsString(
+            "return LegalEntity::query()->whereNotNull('entity_form')->orderBy('id')->pluck('entity_form')",
+            (string) file_get_contents(app_path('Http/Controllers/Api/V1/Legal/LegalChoiceController.php')),
+        );
         self::assertStringContainsString(
             'return $reader->hasPermission(Permissions::LEGAL_VIEW)
             ? $this->context->runOverGranted($reader, fn (): int => count($this->all($reader)))

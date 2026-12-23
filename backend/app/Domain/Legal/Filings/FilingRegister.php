@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Filings;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -45,10 +47,13 @@ final class FilingRegister
         private readonly CompanyContext $companies,
         private readonly ApprovalGate $approvals,
         private readonly FilingReadiness $readiness,
+        private readonly FilingContents $contents,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
     /**
+     * With no company it is a return of the entity's one company, or of its own books where it has none on Odoo.
+     *
      * @param  array{legal_obligation_id: int, authority_id: int, company_id?: ?int, form_definition_id?: ?int, form_code?: ?string, period_from?: ?string, period_to?: ?string}  $input
      * @return array{0: ?LegalFiling, 1: list<string>}
      */
@@ -93,13 +98,12 @@ final class FilingRegister
                 : ($authority === null || $to === null ? [] : FilingWords::whyNotUsable($form, (int) $authority->id, $to)))];
         }
 
-        if ($problems !== []) {
+        if ($book === null || $problems !== []) {
             return [null, array_values($problems)];
         }
 
-        $exists = LegalFiling::query()
+        $exists = $book->narrow(LegalFiling::query())
             ->where('legal_obligation_id', '=', $obligation->id)
-            ->where('company_id', '=', $book)
             ->whereDate('period_from', $from)
             ->whereDate('period_to', $to)
             ->exists();
@@ -110,7 +114,7 @@ final class FilingRegister
 
         $filing = LegalFiling::query()->create([
             'legal_entity_id' => $entity->id,
-            'company_id' => $book,
+            'company_id' => $book->companyId,
             'jurisdiction_id' => $obligation->jurisdiction_id,
             'authority_id' => $authority->id,
             'legal_obligation_id' => $obligation->id,
@@ -129,7 +133,7 @@ final class FilingRegister
             'legal_obligation_id' => (int) $obligation->id,
             'authority_id' => (int) $authority->id,
             'period' => $from.' '.$to,
-        ], actor: $by, companyId: $book);
+        ], actor: $by, companyId: $book->companyId);
 
         return [$filing, []];
     }
@@ -163,7 +167,7 @@ final class FilingRegister
                 'from' => $was === null ? null : (int) $was,
                 'to' => $form === null ? null : (int) $form->id,
                 ...$this->backToDraft($filing, $by, 'form_changed'),
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
         });
 
         return [];
@@ -171,6 +175,8 @@ final class FilingRegister
 
     /**
      * What a person types into the fields that nothing here can work out. An empty one is cleared.
+     *
+     * On a return of own books the figures their entries do not say are among them.
      *
      * @param  array<string, mixed>  $answers
      * @return list<string>
@@ -193,16 +199,22 @@ final class FilingRegister
 
         $problems = [];
         $kept = $filing->answers;
+        $figures = FilingContents::isOfOwnBooks($filing) ? array_column(array_filter(
+            $this->contents->of($filing)->lines, static fn (FilingLine $line): bool => $line->source === FormField::FIGURE,
+        ), null, 'key') : [];
 
         foreach ($answers as $key => $value) {
             $field = $fields[$key] ?? null;
+            $figure = $figures[$key] ?? null;
             $said = is_scalar($value) ? trim((string) $value) : '';
 
-            if ($field === null) {
+            if ($field === null && $figure === null) {
                 $problems[] = 'answer_unknown:'.$key;
             } elseif ($said === '') {
                 unset($kept[$key]);
-            } elseif (($read = self::readable($field->type, $said)) === null) {
+            } elseif ($field === null && $figure !== null && ($why = self::whyNotTyped($figure, $filing)) !== null) {
+                $problems[] = $why;
+            } elseif (($read = $field === null ? self::amount($said, (string) ($figure?->currency ?? FilingContents::currencyOf($filing))) : self::readable($field->type, $said)) === null) {
                 $problems[] = 'answer_not_readable:'.$key;
             } else {
                 $kept[$key] = $read;
@@ -226,7 +238,7 @@ final class FilingRegister
                 // Which ones. What was typed can be anybody's private business and is on the filing.
                 'fields' => array_keys($answers),
                 ...$this->backToDraft($filing, $by, 'answers_changed'),
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
         });
 
         return [];
@@ -266,7 +278,8 @@ final class FilingRegister
                 operation: $stage,
                 by: $by,
                 payload: self::payloadFor($filing, $document),
-                companyId: (int) $filing->company_id,
+                companyId: $filing->book()->companyId,
+                legalEntityId: $filing->book()->entityId,
                 subjectType: LegalFiling::class,
                 subjectId: (int) $filing->id,
                 subjectVersion: $document->content_sha256,
@@ -286,7 +299,7 @@ final class FilingRegister
                 'approval_id' => (int) $approval->id,
                 'document_id' => (int) $document->id,
                 'status' => $filing->status,
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
 
             return [$approval, []];
         });
@@ -307,7 +320,7 @@ final class FilingRegister
             $moved = $this->backToDraft($filing, $by, $because);
 
             if ($moved !== []) {
-                $this->audit->log(self::RETURNED, $filing, [...$moved, 'because' => $because], actor: $by, companyId: (int) $filing->company_id);
+                $this->audit->log(self::RETURNED, $filing, [...$moved, 'because' => $because], actor: $by, companyId: $filing->book()->companyId);
             }
         });
     }
@@ -378,7 +391,7 @@ final class FilingRegister
         $this->audit->log(self::AMENDED, $next, [
             'supersedes_id' => (int) $filing->id,
             'version' => (int) $next->version,
-        ], actor: $by, companyId: (int) $filing->company_id);
+        ], actor: $by, companyId: $filing->book()->companyId);
 
         return [$next, []];
     }
@@ -396,7 +409,8 @@ final class FilingRegister
             'version' => (int) $filing->version,
             'authority_id' => (int) $filing->authority_id,
             'legal_entity_id' => (int) $filing->legal_entity_id,
-            'company_id' => (int) $filing->company_id,
+            // None where the books are the entity's own.
+            'company_id' => $filing->book()->companyId,
             'period_from' => $filing->period_from->toDateString(),
             'period_to' => $filing->period_to->toDateString(),
             'form' => $filing->form === null ? $filing->form_code : $filing->form->code.' '.$filing->form->version,
@@ -407,7 +421,7 @@ final class FilingRegister
         ];
     }
 
-    /** @return array{0: ?int, 1: list<string>} */
+    /** @return array{0: ?Book, 1: list<string>} */
     private function bookOf(LegalEntity $entity, ?int $named): array
     {
         if ($entity->isPlanned()) {
@@ -415,15 +429,20 @@ final class FilingRegister
         }
 
         $books = EntityBooks::verifiedCompanies($entity);
-        $book = $named ?? $books[0] ?? 0;
+
+        // Not on Odoo: the return is of the books it keeps itself.
+        if ($books === []) {
+            return $named === null ? [Book::ofEntity($entity), []] : [null, ['unknown:company']];
+        }
+
+        $book = $named ?? $books[0];
 
         return match (true) {
-            $books === [] => [null, ['entity_has_no_books']],
             $named === null && count($books) > 1 => [null, ['name_the_books']],
             ! in_array($book, $books, true), ! $this->companies->isGranted($book) => [null, ['unknown:company']],
             // It would be opened out of sight of whoever opened it.
             ! in_array($book, $this->companies->ids(), true) => [null, ['company_not_chosen']],
-            default => [$book, []],
+            default => [Book::ofCompany($book), []],
         };
     }
 
@@ -446,6 +465,24 @@ final class FilingRegister
         $filing->forceFill(['status' => LegalFiling::DRAFT])->save();
 
         return ['status' => ['from' => $was, 'to' => LegalFiling::DRAFT]];
+    }
+
+    /** Why a figure of own books is not typed: their entries say it, or nobody said what the books are kept in. */
+    private static function whyNotTyped(FilingLine $figure, LegalFiling $filing): ?string
+    {
+        return match (true) {
+            ! $figure->mayBeTyped => 'not_typed_here:'.$figure->key,
+            $figure->currency === null && FilingContents::currencyOf($filing) === null => 'currency_not_said',
+            default => null,
+        };
+    }
+
+    /** An amount as it is kept, or null where it is none or has more decimals than its currency. */
+    private static function amount(string $value, string $currency): ?string
+    {
+        $read = self::readable(FormField::MONEY, $value);
+
+        return $read !== null && BigDecimal::of($read)->strippedOfTrailingZeros()->getScale() <= CurrencyPrecision::for($currency) ? $read : null;
     }
 
     /** The answer as it is kept, or null where it is not of the field's kind. */

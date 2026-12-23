@@ -14,6 +14,7 @@ use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Support\PeriodName;
 use App\Models\Company;
+use App\Models\LegalAdviceRequest;
 use App\Models\LegalCase;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
@@ -169,8 +170,6 @@ final class GivenNotices
         $given = $query->live()
             ->whereNotNull('assigned_to')
             ->where('assigned_at', '>=', self::lately())
-            // Whoever answers an adviser is told of the request itself.
-            ->where('kind', '!=', Task::ADVISER_REQUEST)
             ->where(static fn (Builder $by): Builder => $by->whereNull('assigned_by')->orWhereColumn('assigned_by', '!=', 'assigned_to')
                 // Opened by itself, on a day its holder may not have been waiting for.
                 ->orWhere('origin', '!=', Task::BY_A_PERSON))
@@ -181,6 +180,11 @@ final class GivenNotices
         $told = [];
 
         foreach ($given as $task) {
+            // Whoever an adviser asked is told of the request itself. Whoever was given it since is told here.
+            if ($task->subject instanceof LegalAdviceRequest && (int) $task->subject->asked_by === (int) $task->assigned_by) {
+                continue;
+            }
+
             $page = $task->kind === Task::ADVISER_REVIEW && $entity !== null ? RecordPage::portal((int) $entity->id) : RecordPage::about($task->subject);
 
             // Nothing leads to a page of a part that is turned off, and the work comes back with it.

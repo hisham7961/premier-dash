@@ -57,10 +57,13 @@ use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
+use App\Domain\Legal\Products\ProductCaseNews;
 use App\Domain\Legal\Products\ProductsInDemand;
 use App\Domain\Legal\Profile\RegistrationChanges;
+use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
+use App\Domain\Legal\Tax\ProfitTaxOfBooks;
 use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
@@ -73,6 +76,7 @@ use App\Domain\Legal\Workspace\Memory\DecisionsInMemory;
 use App\Domain\Legal\Workspace\Memory\FilingsInMemory;
 use App\Domain\Legal\Workspace\Memory\LettersInMemory;
 use App\Domain\Legal\Workspace\Memory\PapersInMemory;
+use App\Domain\Legal\Workspace\Search\AreasByName;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Quality\LegalReadiness;
@@ -81,6 +85,7 @@ use App\Domain\Reporting\Definition\RuleReports;
 use App\Jobs\Contracts\LegalWork;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\User;
 use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
@@ -92,11 +97,14 @@ use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
 use App\Providers\Legal\DemandOfProducts;
 use App\Providers\Legal\DocumentsOfSuppliers;
+use App\Providers\Legal\FindingsInSearch;
 use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\LinesOfTrade;
+use App\Providers\Legal\ProductCaseNotices;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
+use App\Providers\Legal\RuleWorkings;
 use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
@@ -143,7 +151,12 @@ class LegalServiceProvider extends ServiceProvider
 
         // One search box. The legal records join it here, because neither module may name the other.
         $this->app->bind(GlobalSearch::class, static fn ($app): GlobalSearch => new GlobalSearch([
-            'legal' => $app->make(LegalSearch::class)->definitions(...),
+            'legal' => static fn (User $reader): array => [
+                ...$app->make(LegalSearch::class)->definitions($reader),
+                ...$app->make(FindingsInSearch::class)->definitions($reader),
+            ],
+        ], [
+            'legal' => static fn (User $reader, string $words): array => $app->make(AreasByName::class)->called($reader, $words),
         ]));
 
         // The one set of file readers and the one screen for text that addresses an assistant, both of
@@ -174,6 +187,8 @@ class LegalServiceProvider extends ServiceProvider
         // What takes something off a tax liability may not take off more than is owed, and what is owed
         // is worked out where the returns, the payments and the books are read together.
         $this->app->bind(OutstandingTax::class, TaxBalances::class);
+        // What a tax on profit comes to rests on the profit, which the finance module states.
+        $this->app->bind(ProfitTaxOfBooks::class, RuleWorkings::class);
 
         // The data quality page asks what the legal records lack, and may not read them itself.
         $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
@@ -230,6 +245,7 @@ class LegalServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
             $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
+            $rules->register(ApprovalOperation::RISK_FINE_LOWER, RiskFineDecision::class);
             $rules->register(ApprovalOperation::TAX_SETTINGS_CHANGE, CompanyTaxChanges::class);
             $rules->register(ApprovalOperation::TAX_REGISTRATION_CHANGE, RegistrationChanges::class);
             $rules->register(ApprovalOperation::TAX_REGISTER_SWITCH, RegisterSwitches::class);
@@ -255,6 +271,9 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(TradeLines::class, LinesOfTrade::class);
         $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
         $this->app->bind(ProductsInDemand::class, DemandOfProducts::class);
+
+        // Serious harm and a recall are told at once, and what follows from them is worked out again.
+        $this->app->bind(ProductCaseNews::class, ProductCaseNotices::class);
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);

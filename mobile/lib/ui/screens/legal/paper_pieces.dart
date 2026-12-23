@@ -30,6 +30,10 @@ import 'act_sheet.dart';
 class Desk {
   const Desk({required this.auth, required this.filters, required this.entity});
 
+  /// The one of a list read over every company the reader may open. It asks for the list and for
+  /// nothing of any one company: a record is opened at the desk of its own (`openUnder`).
+  const Desk.ofEvery({required this.auth, required this.filters}) : entity = const {};
+
   /// The one of an entity known only by its number, which is how a request for a decision names it.
   static Future<Desk> ofEntity(AuthController auth, FiltersController filters, int id) async {
     final entities = rowsOf((await LegalRepository(auth.api).entities())['data']);
@@ -44,11 +48,16 @@ class Desk {
   final AuthController auth;
   final FiltersController filters;
 
-  /// The row of `GET /legal/entities` they belong to.
+  /// The row of `GET /legal/entities` they belong to. Nothing where they are of every company.
   final Json entity;
 
+  bool get every => entity.isEmpty;
+
   int get entityId => idOf(entity['id']);
-  PapersRepository get papers => PapersRepository(auth.api, entityId);
+
+  /// Whose list is asked for: null is every company.
+  int? get listed => every ? null : entityId;
+  PapersRepository get papers => PapersRepository(auth.api, listed);
 
   String entityName(Strings strings) => legalEntityName(strings, entity);
 
@@ -554,6 +563,21 @@ class PanelRow extends StatelessWidget {
             child: InkWell(onTap: onTap, child: body),
           );
   }
+}
+
+/// Whose a line is, under what it is about: `desk.whose(strings, row)`. A list of one company has none,
+/// because the company stands over all of it.
+class WhoseLine extends StatelessWidget {
+  const WhoseLine(this.company, {super.key});
+
+  final String company;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    company,
+    style: Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: PremierColors.of(context).text, fontWeight: FontWeight.w600),
+  );
 }
 
 /// What a reader looks for once in a while, each part behind a line that says what it comes to, so

@@ -683,6 +683,22 @@ final class CustomerProductsTest extends TestCase
         self::assertSame('10', $row['quantity']['value']);
     }
 
+    /** A sale of which nobody said whether it is a down payment is counted, and is not called measured. */
+    #[Test]
+    public function a_line_without_an_answer_about_down_payments_makes_the_quantity_an_estimate(): void
+    {
+        $gauze = $this->product(2_702, 'Gauze roll', 'SKU-GAUZE-3');
+        $this->line($this->invoice('INV-10', 1000, '2026-06-30', commercialParent: 1000), $gauze, '10', '5.000', '50.000', isDownPayment: null);
+
+        $row = $this->rowFor(
+            $this->actingAs($this->reader())->getJson($this->url())->assertOk()->json('data'),
+            $gauze,
+        );
+
+        self::assertSame(['estimated', '10'], [$row['quantity']['state'], $row['quantity']['value']]);
+        self::assertSame('ok', $row['value']['state'], 'the money is not in doubt');
+    }
+
     #[Test]
     public function a_customer_with_no_invoice_lines_is_empty_without_a_refusal(): void
     {
@@ -936,7 +952,8 @@ final class CustomerProductsTest extends TestCase
         ?int $companyId = null,
         ?int $uomId = null,
         string $currency = 'KWD',
-        ?bool $isDownPayment = null,
+        // Odoo's own answer about an ordinary line. Null is no answer, and makes the quantity an estimate.
+        ?bool $isDownPayment = false,
         /**
          * What kind of line Odoo called it. `product` by default, which is what a mirror holds
          * after one full synchronisation and what every test here is about.

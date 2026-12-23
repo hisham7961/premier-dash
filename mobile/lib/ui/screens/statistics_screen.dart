@@ -309,6 +309,7 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
           }
 
           final result = snapshot.data!;
+          final line = result.isSeries && !result.hasSeveralLines;
           final hidden = result.totalGroups - widget.previewRows;
 
           return Column(
@@ -317,9 +318,9 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
               AnalysisBlock(
                 result: result,
                 view: widget.panel.visualisation,
-                maxRows: result.isSeries ? null : widget.previewRows,
+                maxRows: line ? null : widget.previewRows,
               ),
-              if (!result.isSeries && hidden > 0) ...[
+              if (!line && hidden > 0) ...[
                 const SizedBox(height: 4),
                 Align(
                   alignment: AlignmentDirectional.centerStart,

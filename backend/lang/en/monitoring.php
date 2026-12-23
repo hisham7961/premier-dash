@@ -51,6 +51,7 @@ return [
         'none_known' => '{1} No duty is known to apply. One could not be decided either way.|[2,*] No duty is known to apply. :count could not be decided either way.',
         'undecided' => '{1} One duty could not be decided either way, so it is not counted.|[2,*] :count duties could not be decided either way, so they are not counted.',
         'nobody_stands_behind' => '{1} One duty rests on a rule nobody stands behind, so it cannot count as met.|[2,*] :count duties rest on rules nobody stands behind, so they cannot count as met.',
+        'nothing_recorded' => '{1} Nothing is recorded about one duty of an earlier period, so it is not counted.|[2,*] Nothing is recorded about :count duties of earlier periods, so they are not counted.',
     ],
 
     /*
@@ -62,10 +63,16 @@ return [
             'ahead' => 'A duty falls due :when',
             'passed' => 'A duty passed its due date with no filing on record',
         ]],
-        'risk' => ['act_by' => [
-            'ahead' => 'A compliance deadline falls :when',
-            'passed' => 'A compliance deadline has passed',
-        ]],
+        'risk' => [
+            'act_by' => [
+                'ahead' => 'A compliance deadline falls :when',
+                'passed' => 'A compliance deadline has passed',
+            ],
+            'pay_by' => [
+                'ahead' => 'The last day to pay a fine falls :when',
+                'passed' => 'The last day to pay a fine has passed',
+            ],
+        ],
         'case' => [
             'act_by' => [
                 'ahead' => 'The last day to act in a case falls :when',
@@ -157,6 +164,7 @@ return [
         'threshold_forecast_to_be_crossed' => 'The duty does not apply today. A forecast says the threshold behind it is about to be crossed.',
         'nothing_shows_it_was_met_yet' => 'The duty applies and nothing accepted shows yet that it was met.',
         'nothing_shows_it_was_met_and_no_date_is_known' => 'The duty applies, nothing accepted shows that it was met, and no due date is known.',
+        'nothing_is_recorded_about_it' => 'Its period was over when it was found by looking back. Nothing is recorded about it, so nobody can say here whether it was done.',
         'an_approved_override' => 'A person replaced the worked-out status, with a reason and an approval.',
         'nobody_has_worked_it_out_yet' => 'Its status has not been worked out from its rule and its evidence yet.',
     ],
@@ -225,7 +233,11 @@ return [
         'the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
         'the_reader_may_not_see_this_part_of_the_books' => 'You do not have access to this part of the books.',
         'the_rule_does_not_say_which_country' => 'The rule compares a figure of one country and does not say which.',
+        'the_rule_does_not_say_which_state' => 'The rule compares a figure of one state and does not say which.',
+        'the_state_is_not_on_the_register_of_places' => 'The state this rule names is not among the places on record, so no customer can be found in it.',
         'some_customers_have_no_country_on_record' => 'Some of the customers have no country in Odoo, so part of these sales may have been there.',
+        'some_customers_have_no_state_on_record' => 'Some of the customers in that country have no state in Odoo, so part of these sales may have been there.',
+        'odoo_does_not_say_of_some_customers_whether_they_are_businesses' => 'Of some of the customers Odoo does not say enough to tell a business from an individual, so part of these sales may belong here.',
         'only_payments_recorded_in_odoo_are_counted' => 'Only payments recorded in Odoo are counted, so there may be more. The bank account itself was not examined.',
         'odoo_does_not_say_which_payments_are_transfers' => 'Odoo does not say which of these payments are transfers between the company\'s own accounts, so none of them is counted.',
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
@@ -268,7 +280,7 @@ return [
         'wait_for_odoo' => 'Nothing to do here. The older documents are still being read from Odoo.',
         'check_the_taxes' => 'Check the taxes on these documents in Odoo, or ask a tax adviser what counts towards the limit.',
         'read_them_apart' => 'Read each company\'s own figure, and ask a tax adviser what they come to together.',
-        'complete_it_in_odoo' => 'Add the missing country to these customers in Odoo.',
+        'complete_it_in_odoo' => 'Complete the address of these customers in Odoo, and whether each of them is a company.',
         'check_the_bank' => 'Check it against the bank\'s own statement.',
         'name_the_party' => 'Name the entity among the related parties, and choose its contact in Odoo.',
         'bring_in_its_entries' => 'Bring in the entries of those months, or record that nothing was booked in them.',
@@ -509,6 +521,7 @@ return [
         'renewals' => 'Renewals',
         'annual_audit' => 'Annual audit',
         'standing_task' => 'Recurring work',
+        'look_back' => 'Duties of earlier periods',
     ],
 
     // What came of one pass over one entity.
@@ -553,6 +566,7 @@ return [
         'a_period_that_ended_is_not_reconciled' => 'Ended periods with bank and cash not reconciled',
         'a_duty_is_open_after_its_period_ended' => 'Duties still open after their period ended',
         'a_duty_cannot_be_judged' => 'Duties whose status is unknown after their period ended',
+        'nothing_is_recorded_about_earlier_duties' => 'Duties of earlier periods that nothing is recorded about',
         'the_close_was_not_opened' => 'Last period never opened for closing',
         'the_close_is_held_back' => 'Periods held back from closing',
         'risks_are_still_open' => 'Risks still open',
@@ -634,6 +648,7 @@ return [
     'calendar_moment' => [
         'falls_due' => 'Due',
         'act_by' => 'Act by',
+        'pay_by' => 'Pay by',
         'hearing' => 'Hearing',
         'decision' => 'Decision',
         'answer_by' => 'Answer by',
@@ -669,6 +684,7 @@ return [
         'its_text_names_no_official_place' => 'Worked out from a rule whose text was compared, without saying with which official text.',
         'nobody_checked_its_text' => 'Worked out from a rule whose text nobody has checked.',
         'nobody_knows_if_it_applies' => 'Nobody knows yet whether this duty applies.',
+        'nothing_is_recorded_about_it' => 'This day was over before anybody looked. Nothing is recorded about the duty.',
         'it_may_move_off_a_day_off' => 'Its rule moves it off a day off, and nobody has recorded the days off there, so it may still move.',
         'nobody_recorded_a_date' => 'Nobody has recorded a date.',
         'no_last_day_is_on_record' => 'No last day is on record, so it could run out without anybody hearing.',
@@ -749,6 +765,8 @@ return [
         'registration_renewal' => 'Renew a registration',
         'risk_corrective_action' => 'Put a risk right',
         'recall_action' => 'Act on a product recall',
+        'report_action' => 'Act on a report of harm',
+        'product_file_action' => 'Act on the papers of a product',
         'correspondence_action' => 'Act on a letter from an authority',
         'audit_remediation' => 'Put right what an audit found',
         'audit_review' => 'Look at what an audit found',
@@ -806,6 +824,12 @@ return [
         'it_ends_before_it_starts' => 'Its end date is before its own date.',
         'document_not_found' => 'That document is not on this entity\'s file.',
         'the_document_has_no_file_any_more' => 'That document no longer has its file, so it can prove nothing.',
+        'integrity:bytes_discarded' => 'That document no longer has its file, so it can prove nothing.',
+        'integrity:no_original' => 'That document has no file, so it can prove nothing.',
+        'integrity' => 'The stored file does not match what was filed, so it can prove nothing. Tell whoever runs the platform.',
+        'quarantined' => 'The virus check set this file aside, so it can prove nothing.',
+        'transaction_not_found' => 'That payment or invoice is not in the books of this entity, or you may not open it.',
+        'only_a_transaction_names_an_entry' => 'A payment or an invoice is named by evidence of the kind "Transaction". Choose that kind.',
         'the_version_it_replaces_was_not_found' => 'The evidence it corrects is not on this duty.',
         'a_later_version_already_replaces_it' => 'A later version already corrects that evidence. Correct the later one.',
         'already_compliant' => 'This duty is already recorded as met.',

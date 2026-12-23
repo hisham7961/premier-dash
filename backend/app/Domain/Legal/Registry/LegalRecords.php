@@ -125,7 +125,7 @@ final class LegalRecords
             new LegalRecordKind('letter', LegalCorrespondence::class, 'Legal/Documents', 'Letter', 'مراسلة', ['legal.correspondence.']),
             new LegalRecordKind('data_room', LegalDataRoom::class, 'Legal/DataRooms', 'Data room', 'غرفة بيانات', ['dataroom.'], Permissions::LEGAL_MANAGE_ADVISORS),
             new LegalRecordKind('filing', LegalFiling::class, 'Legal/Filings', 'Filing', 'إقرار', ['legal.filing_']),
-            new LegalRecordKind('filing_form', LegalFormDefinition::class, 'Legal/Filings', 'Form', 'نموذج', ['legal.filing_reference', 'legal.taxonomy_']),
+            new LegalRecordKind('filing_form', LegalFormDefinition::class, 'Legal/Filings', 'Form', 'نموذج', ['legal.filing_reference', 'legal.taxonomy_', 'legal.filing_layout_']),
             new LegalRecordKind('filing_address', LegalFilingEndpoint::class, 'Legal/Filings', 'Address to file at', 'عنوان التقديم', ['legal.filing_address']),
 
             // What the books say, and what is worked out from them.

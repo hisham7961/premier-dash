@@ -197,7 +197,7 @@ final class JurisdictionRetention
      */
     public const KNOWLEDGE_TABLES = [
         'country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays', 'tax_treaty_parties',
-        'legal_form_definitions', 'legal_taxonomies',
+        'legal_form_definitions', 'legal_form_layouts', 'legal_taxonomies',
         // What a model was asked about its law, over which texts, and what came of it.
         'legal_rule_research_runs',
         // And where it was looked for on the web.
@@ -253,10 +253,11 @@ final class JurisdictionRetention
         'legal_tax_refund_claims' => ['tax_refund_claims', 'tax refund claims'],
         'legal_tax_liability_events' => ['tax_liability_events', 'assessments and other changes to a tax'],
 
-        // A filing names who it was handed to, and a form and a taxonomy who published them. The
+        // A filing names who it was handed to, and a form, a layout and a taxonomy who published them. The
         // address of its system goes with an authority, and is counted so that the refusal says so.
         'legal_filings' => ['filings', 'filings'],
         'legal_form_definitions' => ['forms', 'filing forms'],
+        'legal_form_layouts' => ['layouts', 'layouts of a form’s file'],
         'legal_taxonomies' => ['taxonomies', 'taxonomies'],
         'legal_filing_endpoints' => ['connections', 'connections'],
 

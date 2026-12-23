@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Models\Concerns\CompanyScoped;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,11 @@ class ProductAdverseEvent extends Model
         ];
     }
 
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'product_id');
@@ -61,5 +67,22 @@ class ProductAdverseEvent extends Model
     public function recalls(): HasMany
     {
         return $this->hasMany(ProductRecall::class, 'product_adverse_event_id');
+    }
+
+    /** What was put right about it since, oldest first. */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(ProductAdverseEventChange::class, 'product_adverse_event_id')->orderBy('id');
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->state === ProductSafetyVocabulary::EVENT_CLOSED;
+    }
+
+    /** Whether somebody said that it was serious. Not known is not a no, and is asked about on its own. */
+    public function isSerious(): bool
+    {
+        return in_array($this->severity, ProductSafetyVocabulary::SERIOUS, true);
     }
 }

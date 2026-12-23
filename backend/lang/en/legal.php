@@ -233,7 +233,11 @@ return [
     'rule_gap_no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
     'rule_gap_the_reader_may_not_see_this_part_of_the_books' => 'You do not have access to this part of the books.',
     'rule_gap_the_rule_does_not_say_which_country' => 'The rule does not say which country it means.',
+    'rule_gap_the_rule_does_not_say_which_state' => 'The rule does not say which state it means.',
+    'rule_gap_the_state_is_not_on_the_register_of_places' => 'The state the rule names is not among the places on record.',
     'rule_gap_some_customers_have_no_country_on_record' => 'Some of the customers have no country in Odoo, so part of these sales may have been there.',
+    'rule_gap_some_customers_have_no_state_on_record' => 'Some of the customers in that country have no state in Odoo, so part of these sales may have been there.',
+    'rule_gap_odoo_does_not_say_of_some_customers_whether_they_are_businesses' => 'Of some of the customers Odoo does not say enough to tell a business from an individual, so part of these sales may belong here.',
     'rule_gap_only_payments_recorded_in_odoo_are_counted' => 'Only payments recorded in Odoo are counted. The bank account itself was not examined.',
     'rule_gap_odoo_does_not_say_which_payments_are_transfers' => 'Odoo does not say which of these payments are transfers between the company\'s own accounts.',
     'rule_gap_the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
@@ -351,6 +355,8 @@ return [
         .'is no date to project. What the books record, and when it was reached, is on the '
         .'threshold screen.',
     'threshold_known_in_part' => 'What the entries come to is less than the limit, and some of these months have none, so whether it was passed is not known.',
+    'threshold_known_apart_from_some_sales' => 'What is certain is less than the limit. With the sales nobody can place it may be more, so whether it was passed is not known.',
+    'threshold_is_in_another_unit' => 'One of the two is a number of sales and the other an amount, so they are not compared.',
     'threshold_not_comparable_so_no_forecast' => 'This limit could not be compared against the '
         .'books, so nothing can be projected from them either. The reason the comparison was '
         .'refused is given on the threshold screen and applies here unchanged.',
@@ -391,6 +397,7 @@ return [
         'legal.country_pack.publish' => 'Publish a country pack version',
         'legal.obligation.close' => 'Close an obligation',
         'legal.risk.close' => 'Close a risk',
+        'legal.risk_fine.lower' => 'Lower a fine that counts as imposed',
         'legal.obligation_evidence.accept' => 'Accept evidence that an obligation was met or was not',
         'legal.obligation_status.override' => 'Replace a worked-out compliance status with a judgement',
         'legal.filing.submit_external' => 'Submit a filing to an authority',
@@ -439,6 +446,7 @@ return [
         'legal.filing.approve' => 'Approve a filing',
         'legal.filing_form.adopt' => 'Take a description of an authority’s form into use',
         'legal.taxonomy.adopt' => 'Take a reporting taxonomy into use',
+        'legal.filing_layout.adopt' => 'Take an authority’s own layout for a file into use',
         'legal.planning_scenario.approve' => 'Approve a planning scenario as a basis for planning',
         'legal.product_claim.decide' => 'Decide what a market makes of a marketing claim',
         'legal.product_recall_text.approve' => 'Approve words drafted about a recall for a person to use',
@@ -617,6 +625,10 @@ return [
             'change_in_sales' => 'Change in sales',
             'change_in_profit' => 'Change in profit',
             'change_in_tax' => 'Change in the tax on it',
+            'profit_in_a_year' => 'Profit in its first year, before tax',
+            'left_in_a_year' => 'Left after tax in its first year',
+            'tax_together' => 'Change in tax, companies together',
+            'left_together' => 'Change in what is left, companies together',
             'employing' => 'What employing them would cost in a year',
             'salaries' => 'Salaries',
             'employer_contributions' => 'Paid on top by the employer',
@@ -688,6 +700,9 @@ return [
         'listed' => 'Each company\'s own amount is listed.',
         'apart' => 'Read each company\'s books by themselves, and have an accountant say what they come to together.',
     ],
+
+    // Stands in the preview of an authority's own layout, where a file says what it is.
+    'layout_preview' => 'Every value is invented, to show what the file looks like. It is nobody’s filing.',
 
     'advisor_pack_period' => 'One pack covers at most three years.',
     'executive_review_period' => 'One review looks back over at most two years.',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\KeptOverOneBook;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class LegalFiling extends Model
 {
     use CompanyScoped;
+    use KeptOverOneBook;
     use LegalEntityScoped;
 
     public const DRAFT = 'draft';
@@ -119,6 +121,12 @@ class LegalFiling extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /** Whose books it is filled in from: a company's on Odoo, or the entity's own where it has none there. */
+    public function whose(): Company|LegalEntity
+    {
+        return $this->company ?? $this->legalEntity;
     }
 
     /** @return BelongsTo<Jurisdiction, $this> */

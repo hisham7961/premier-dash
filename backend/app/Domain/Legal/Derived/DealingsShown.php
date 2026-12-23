@@ -21,8 +21,9 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /**
- * Whom an entity dealt with over a period, as a page shows it: one line for each country and one for
- * each of the owner's other entities, with the documents behind every line.
+ * Whom an entity dealt with over a period, as a page shows it: one line for each country, with what of
+ * its sales went to businesses and what to individuals, one for each state, and one for each of the
+ * owner's other entities, with the documents behind every line.
  *
  * The figures are the ones a rule is told, worked out by {@see Dealings} from the same answers. Each
  * part of the books costs its own permission, and a part that is withheld says so where it would
@@ -57,7 +58,10 @@ final readonly class DealingsShown
             self::OWN => $reader->hasPermission(Dealings::permissionFor(self::OWN)),
         ];
 
-        $sales = $may[self::SALES] && $whyNoDocuments === null ? $this->books->sales($companies, $from, $to, (string) $currency, $reader) : null;
+        $sold = fn (string $by): array|Metric|null => $may[self::SALES] && $whyNoDocuments === null
+            ? $this->books->sales($companies, $from, $to, (string) $currency, $reader, $by) : null;
+        $sales = $sold(DealingsInTheBooks::BY_CUSTOMER);
+        $byState = is_array($sales) ? $sold(DealingsInTheBooks::BY_STATE) : [];
         $payments = ($may['received'] || $may['paid']) && $whyNoPayments === null ? $this->books->payments($companies, $from, $to, (string) $currency) : null;
         $own = $may[self::OWN] && $whyNoDocuments === null ? $this->withOwn($entity, $companies, $from, $to, (string) $currency) : null;
 
@@ -67,6 +71,8 @@ final readonly class DealingsShown
             'unsorted' => $payments['unsorted'],
         ];
 
+        $countries = self::byCountry(is_array($sales) ? $sales : [], $payments['rows'] ?? [], $home, (string) $currency);
+
         return [
             'currency' => $currency,
             'home' => $home === '' ? null : ['code' => $home, ...RuleWords::country($home)],
@@ -74,13 +80,22 @@ final readonly class DealingsShown
                 self::SALES => self::part($may[self::SALES], $whyNoDocuments ?? ($sales instanceof Metric ? $sales : null), 'sales')
                     + ($sales === null || $sales instanceof Metric ? [] : [
                         'total' => self::known(KnownAmount::exactly(Dealings::added([...array_column($sales, 'invoiced'), ...array_column($sales, 'credited')], (string) $currency))),
-                        'abroad' => self::known($home === '' ? self::noHome() : Dealings::outOfSales($sales, Dealings::isAbroadOf($entity), (string) $currency)),
+                        'abroad' => self::known($home === '' ? self::noHome() : Dealings::outOfSales(
+                            $sales, Dealings::isMeant(DealingFigure::catalogue()[DealingFigure::SALES_ABROAD], $entity), (string) $currency,
+                        )),
+                        'invoices' => array_sum(array_column($sales, 'invoices')),
+                        // With the customers of whom Odoo says too little by themselves, on neither side.
+                        'customers' => self::byCustomer($sales, (string) $currency),
                     ]),
                 'received' => $this->movement($entity, 'received', $may['received'], $whyNoPayments, $payments, $home, (string) $currency),
                 'paid' => $this->movement($entity, 'paid', $may['paid'], $whyNoPayments, $payments, $home, (string) $currency),
                 self::OWN => self::part($may[self::OWN], $whyNoDocuments, 'own_entities'),
             ],
-            'countries' => self::byCountry(is_array($sales) ? $sales : [], $payments['rows'] ?? [], $home, (string) $currency),
+            'countries' => $countries,
+            'states' => [
+                'why' => $byState instanceof Metric ? $byState->jsonSerialize() : null,
+                'rows' => is_array($byState) ? self::byState($byState, array_column(array_column($countries, 'country'), 'code'), (string) $currency) : [],
+            ],
             'own_entities' => $own ?? [],
         ];
     }
@@ -123,6 +138,9 @@ final readonly class DealingsShown
                     default => $mayName ? $row->party : null,
                 },
                 'country' => $row->country === null ? null : ['code' => (string) $row->country, ...RuleWords::country((string) $row->country)],
+                // Of a sale: the state on the address, and whether Odoo says it was to a business.
+                'state' => $row->state ?? null,
+                'customer' => $row->customer ?? null,
                 'amount' => Metric::ok($row->reverses ? $amount->negated() : $amount)->jsonSerialize(),
             ];
         })->all()];
@@ -212,9 +230,11 @@ final readonly class DealingsShown
         $parts = [];
 
         foreach ($sales as $row) {
-            $parts[(string) $row['country']]['sales'] = [
-                'amounts' => [$row['invoiced'], $row['credited']], 'documents' => $row['invoices'] + $row['credit_notes'],
-            ];
+            $part = &$parts[(string) $row['country']]['sales'];
+            $part['rows'][] = $row;
+            $part['amounts'] = [...$part['amounts'] ?? [], $row['invoiced'], $row['credited']];
+            $part['documents'] = ($part['documents'] ?? 0) + $row['invoices'] + $row['credit_notes'];
+            unset($part);
         }
 
         foreach ($payments as $row) {
@@ -236,6 +256,10 @@ final readonly class DealingsShown
                 ],
                 ...array_map(static fn (string $part): ?array => isset($of[$part]) ? [
                     'amount' => $amounts[$part]->jsonSerialize(), 'documents' => $of[$part]['documents'],
+                    ...($part === 'sales' ? [
+                        'invoices' => array_sum(array_column($of[$part]['rows'], 'invoices')),
+                        'customers' => self::byCustomer($of[$part]['rows'], $currency),
+                    ] : []),
                 ] : null, ['sales' => 'sales', 'received' => 'received', 'paid' => 'paid']),
             ];
         }
@@ -245,6 +269,70 @@ final readonly class DealingsShown
             ?: ($a['country']['code'] ?? '') <=> ($b['country']['code'] ?? ''));
 
         return array_map(static fn (array $line): array => array_diff_key($line, ['order' => true]), $lines);
+    }
+
+    /**
+     * What some rows of sales come to, on how many documents, and how many sales they are.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return array{amount: array<string, mixed>, documents: int, invoices: int}
+     */
+    private static function sold(array $rows, string $currency): array
+    {
+        $invoices = array_sum(array_column($rows, 'invoices'));
+
+        return [
+            'amount' => Dealings::added([...array_column($rows, 'invoiced'), ...array_column($rows, 'credited')], $currency)->jsonSerialize(),
+            'documents' => $invoices + array_sum(array_column($rows, 'credit_notes')),
+            'invoices' => $invoices,
+        ];
+    }
+
+    /**
+     * The same for each kind of customer, or null for a kind nothing was sold to.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, array{amount: array<string, mixed>, documents: int, invoices: int}|null>
+     */
+    private static function byCustomer(array $rows, string $currency): array
+    {
+        $of = [];
+
+        foreach (DealingFigure::CUSTOMERS as $who) {
+            $theirs = array_values(array_filter($rows, static fn (array $row): bool => $row['customer'] === $who));
+            $of[$who] = $theirs === [] ? null : self::sold($theirs, $currency);
+        }
+
+        return $of;
+    }
+
+    /**
+     * One line for each state sold into, in the words Odoo has for it, and one for the customers of the
+     * same country who have none. A country where nobody has one is left to the list by country.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  list<string>  $countries  in the order they are listed in
+     * @return list<array<string, mixed>>
+     */
+    private static function byState(array $rows, array $countries, string $currency): array
+    {
+        $lines = [];
+
+        foreach ($countries as $code) {
+            $there = array_values(array_filter($rows, static fn (array $row): bool => $row['country'] === $code));
+
+            if (array_filter(array_column($there, 'state')) === []) {
+                continue;
+            }
+
+            usort($there, static fn (array $a, array $b): int => [$a['state'] === null, -$a['invoices'], $a['state']] <=> [$b['state'] === null, -$b['invoices'], $b['state']]);
+
+            foreach ($there as $row) {
+                $lines[] = ['country' => ['code' => $code, ...RuleWords::country($code)], 'state' => $row['state'], ...self::sold([$row], $currency)];
+            }
+        }
+
+        return $lines;
     }
 
     /**

@@ -8,17 +8,19 @@ use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingSubmission;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Whether what is described here of an authority's form or taxonomy was ever proven right.
+ * Whether what is described here of an authority's form, taxonomy or layout was ever proven right.
  *
  * Approving a version says that somebody read it and takes it into use. It does not say that the
  * authority takes what is made with it. Only an acceptance says that, in the authority's own words
  * and on record, and for a taxonomy only where a maintained validator had found the document valid.
- * What was invented for trying the software is nobody's, and no acceptance proves it.
+ * What was invented for trying the software is nobody's, and no acceptance proves it. A real form in an
+ * invented layout is not proven by one either: the authority was never handed that file.
  */
 final class PublishedProof
 {
@@ -30,14 +32,16 @@ final class PublishedProof
         }
 
         $document = $submission->artifact;
-        $version = match ($document?->kind) {
-            LegalFilingArtifact::FORM => $submission->filing?->form,
-            LegalFilingArtifact::INSTANCE => $document->validation['outcome'] === FilingChecks::VALID ? $document->taxonomy : null,
-            default => null,
+        $versions = match ($document?->kind) {
+            LegalFilingArtifact::FORM => $document->layout?->isInvented() === true ? [] : [$submission->filing?->form, $document->layout],
+            LegalFilingArtifact::INSTANCE => $document->validation['outcome'] === FilingChecks::VALID ? [$document->taxonomy] : [],
+            default => [],
         };
 
-        if ($version !== null && ! $version->isInvented() && $version->proven_on === null) {
-            $version->forceFill(['proven_on' => $submission->outcome_on])->save();
+        foreach (array_filter($versions) as $version) {
+            if (! $version->isInvented() && $version->proven_on === null) {
+                $version->forceFill(['proven_on' => $submission->outcome_on])->save();
+            }
         }
     }
 
@@ -46,18 +50,20 @@ final class PublishedProof
      *
      * @return Collection<int, LegalFiling>
      */
-    public static function behind(LegalFormDefinition|LegalTaxonomy $version): Collection
+    public static function behind(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $version): Collection
     {
         if ($version->proven_on === null) {
             return new Collection;
         }
 
-        $documents = LegalFilingArtifact::query()->select('id')->when(
-            $version instanceof LegalTaxonomy,
-            static fn (Builder $query) => $query->where('taxonomy_id', '=', $version->id)->where('validation->outcome', '=', FilingChecks::VALID),
-            static fn (Builder $query) => $query->where('kind', '=', LegalFilingArtifact::FORM)
+        $made = LegalFilingArtifact::query()->select('id');
+        $documents = match ($version::class) {
+            LegalTaxonomy::class => $made->where('taxonomy_id', '=', $version->id)->where('validation->outcome', '=', FilingChecks::VALID),
+            LegalFormLayout::class => $made->where('layout_id', '=', $version->id),
+            default => $made->where('kind', '=', LegalFilingArtifact::FORM)
+                ->where(static fn (Builder $query) => $query->whereNull('layout_id')->orWhereIn('layout_id', LegalFormLayout::query()->real()->select('id')))
                 ->whereIn('legal_filing_id', LegalFiling::query()->select('id')->where('form_definition_id', '=', $version->id)),
-        );
+        };
 
         return LegalFiling::query()
             ->with(['legalEntity', 'authority'])

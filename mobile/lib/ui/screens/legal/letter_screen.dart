@@ -57,7 +57,7 @@ class LetterScreen extends StatelessWidget {
       }, primary: true),
       LetterStep.prepare => RecordAct(w('reply.prepare'), () => open.act('reply'), primary: true),
       LetterStep.write => RecordAct(
-        w('write.title'),
+        w(letter['replies_to_id'] == null ? 'write.titleOwn' : 'write.title'),
         () => writeAnswer(context, open),
         primary: true,
       ),
@@ -117,6 +117,7 @@ class LetterScreen extends StatelessWidget {
       ] else ...[
         LetterDeadline(open),
         LetterDemand(open),
+        if (LetterAmounts.waitsOn(letter)) LetterAmounts(open),
         LetterChecklist(open),
       ],
       LetterTasks(open),
@@ -135,13 +136,14 @@ class LetterScreen extends StatelessWidget {
 
     final file = fileKey(paper);
     final gone = file == 'removed';
+    final why = gone || file == 'waiting' ? file : 'unread';
 
     return [
       if (file != 'extracted')
         NoteBox(
           tone: fileTone(file),
           title: strings('legal.document.file.$file'),
-          lines: [strings('legal.letter.${gone ? 'removed' : 'unread'}')],
+          lines: [strings('legal.letter.$why')],
         ),
       if (!gone && listOf(paper['content_flags']).isNotEmpty)
         NoteBox(

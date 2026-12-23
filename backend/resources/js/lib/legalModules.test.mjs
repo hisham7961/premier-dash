@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { LEGAL_GROUPS, LEGAL_MODULES, legalModuleAt, legalNavigation } from './legalModules.js';
+import { LEGAL_GROUPS, LEGAL_MODULES, PAGES_WITHIN, legalModuleAt, legalNavigation, wayIntoTheCenter } from './legalModules.js';
 import en from '../i18n/en.js';
 import ar from '../i18n/ar.js';
 
@@ -36,7 +36,12 @@ test('every page the center lists is a route of the center, and every route of i
 
     assert.deepEqual(LEGAL_MODULES.map((m) => m.to).filter((to) => !routed.includes(to)), []);
     assert.deepEqual(tabbed.filter((to) => !routed.includes(to)), []);
-    assert.deepEqual([...new Set(routed)].filter((path) => !tabbed.includes(path) && !LEGAL_MODULES.some((m) => m.to === path)), []);
+    // What stands behind one line of a page is reached from that page. Its route says which one, and something leads there.
+    const root = new URL('../', import.meta.url);
+    const sources = readdirSync(root, { recursive: true }).filter((file) => /\.(vue|js)$/.test(file) && file !== 'router.js').map((file) => readFileSync(new URL(file, root), 'utf8'));
+    const behindALine = (path) => new RegExp(`path: '${path}'[^\\n]*\\bwithin: '`).test(router) && sources.some((source) => source.includes(`'${path}'`));
+
+    assert.deepEqual([...new Set(routed)].filter((path) => !tabbed.includes(path) && !LEGAL_MODULES.some((m) => m.to === path) && !behindALine(path)), []);
 });
 
 test('an address belongs to its own page, and a record to the list it came from', () => {
@@ -82,6 +87,30 @@ test('a reader is offered what they may open and nothing else', () => {
     // A group is entered by the first page inside it that opens.
     const finance = legalNavigation((key) => settings.includes(key), '/legal/tax');
     assert.deepEqual(finance.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
+});
+
+test('the one entry of the main menu is there for whoever may open any page of the center, and leads to one of theirs', () => {
+    const holding = (...permissions) => (key) => permissions.includes(key);
+    const settings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
+
+    assert.equal(wayIntoTheCenter(everything), '/legal');
+    assert.equal(wayIntoTheCenter(holding('legal.view')), '/legal');
+    // The tax settings were a page of the administration before the center, and are read without the rest of it.
+    assert.equal(wayIntoTheCenter(holding(...settings)), '/legal/tax');
+    assert.equal(wayIntoTheCenter(holding('admin.view', 'admin.manage_settings', ...settings)), '/legal/tax');
+    assert.equal(wayIntoTheCenter(holding('admin.view', 'admin.manage_settings', 'finance.view')), null, 'it would lead to a page that refuses');
+    assert.equal(wayIntoTheCenter(holding()), null);
+});
+
+test('a page behind another that is found by its name has a route, and that name in both languages', () => {
+    const said = (words, key) => key.split('.').reduce((at, part) => at?.[part], words);
+
+    for (const [address, names] of Object.entries(PAGES_WITHIN)) {
+        const own = legalModuleAt(address);
+        assert.ok(own && own.to !== address, `${address} stands behind the page of a module`);
+        assert.ok(router.includes(`path: '${address}'`) || new RegExp(`path: '${own.to}/:\\w+\\([^']*\\b${address.slice(own.to.length + 1)}\\b`).test(router), `${address} is a route`);
+        for (const words of [en, ar]) for (const key of names) assert.equal(typeof said(words, key), 'string', key);
+    }
 });
 
 test('a part that is turned off is not offered, and neither is a group with nothing left in it', () => {

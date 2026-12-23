@@ -32,6 +32,93 @@ return [
         'purchases' => 'This company is not on Odoo, and an entry of its own books says that something was an expense and not that it was bought.',
         'taxable' => 'This company is not on Odoo, and an entry of its own books does not say whether an amount was taxable.',
         'journals' => 'This company is not on Odoo, so there is no journal or bank line there to read this from.',
+        'costs' => 'This company is not on Odoo, and an entry of its own books does not say whether an expense was a cost of what was sold.',
+        'kinds' => 'This company is not on Odoo, and an entry of its own books says that an account is income, an expense, an asset, a liability or equity, and nothing finer than that.',
+    ],
+
+    // What the entries draw, and where they cannot.
+    'statements' => [
+        'income' => 'Income',
+        'total_income' => 'Total income',
+        'expenses' => 'Expenses',
+        'total_expenses' => 'Total expenses',
+        'net_profit' => 'Net profit',
+        'assets' => 'Assets',
+        'total_assets' => 'Total assets',
+        'liabilities' => 'Liabilities',
+        'total_liabilities' => 'Total liabilities',
+        'equity' => 'Equity',
+        'total_equity' => 'Total equity',
+        'result_before' => 'Profit or loss of the periods before, not distributed',
+        'result_of_period' => 'Profit or loss of this period',
+        'claims' => 'Total liabilities and equity',
+        'total' => 'Total',
+        'difference' => 'Books out of balance by',
+        'difference_note' => 'Something that was brought in has two sides that do not come to the same. The checks of the books name it.',
+        'since' => 'Built from entries since :day',
+        'since_note' => 'What the company owned and owed before that day is in it only where somebody booked it.',
+        'carried_unknown' => 'What each account carried in is left out',
+        'compared_with' => 'Compared with :period',
+        'not_compared' => 'The entries of its own books do not cover those days.',
+        'nothing_by' => 'Nothing was booked in this company\'s own books up to :day.',
+        'one_currency' => 'These books are kept in more than one currency, and one column cannot hold both.',
+        'entries_only' => 'From the entries of this company\'s own books. No tax return, invoice or bank statement was read for it.',
+    ],
+
+    // On a return of these books.
+    'returns' => [
+        'typed' => 'Typed by hand. :why',
+        'typed_lines' => 'Typed by hand, because the entries of these books do not say it: :lines.',
+        'net' => 'The tax charged less the tax paid, as they were typed by hand.',
+    ],
+
+    // The checks of the books of a company that is not on Odoo.
+    'checks' => [
+        'booked_as' => 'Booked as',
+        'times' => 'Times it was brought in',
+        'rests_on' => 'It rests on',
+        'not_asked' => [
+            'nothing_in_it' => 'Nothing was booked in these days, so there is nothing to look at.',
+            'no_such_record' => 'An entry of its own books has no invoice, no tax line, no payment and no bank line, so what is asked of those for a company on Odoo is not asked here.',
+        ],
+        'own_entries_balance' => [
+            'title' => 'What was brought in balances',
+            'method' => 'Every file and every typed entry with something dated in these days is added up on both sides, one currency at a time. One whose debits and credits differ is named with the difference.',
+            'found' => 'The two sides of this do not come to the same.',
+            'remediation' => 'Look at the file. If it is part of a longer ledger, bring in the rest of it. If a line is missing, take the file back, put it right and bring it in again.',
+        ],
+        'own_entries_paper' => [
+            'title' => 'Typed entries rest on a paper',
+            'method' => 'Every entry somebody typed in these days is asked for the paper it was booked from. One that rests on words alone is named with those words. A reversed entry is left out.',
+            'found' => 'This entry rests on words and on no paper.',
+            'remediation' => 'If there is a paper, keep it with the company\'s documents and say in the explanation which one it is. If there is none, say why.',
+        ],
+        'own_entries_kinds' => [
+            'title' => 'Each account is of one kind',
+            'method' => 'Accounts are told apart by their code, or by their name where they have none. One that was booked under two kinds up to the last of these days is named with both.',
+            'found' => 'This account was booked under more than one kind.',
+            'remediation' => 'Decide which kind is right. Take back the file that has the other one, put it right and bring it in again, or reverse the typed entry and book it under the right kind.',
+        ],
+        'own_entries_repeated' => [
+            'title' => 'Nothing is booked twice',
+            'method' => 'Debits to one account with the same day, amount and currency that came in more than once are named. An entry that was reversed is left out.',
+            'found' => 'The same amount was booked to this account on the same day more than once.',
+            'remediation' => 'Compare the papers. If it is one thing booked twice, reverse the typed entry or take the file back. If they are two, say so in the explanation.',
+        ],
+        'own_entries_days' => [
+            'title' => 'Entries are dated when the company was there',
+            'method' => 'An entry dated before the day the company was formed, or on a day that has not come yet, is named.',
+            'found' => 'This entry is dated before the company was formed, or on a day that has not come yet.',
+            'remediation' => 'Check the day against the paper. If it is wrong, reverse the entry or take the file back and bring it in again. If the company was formed on another day, correct that on its page.',
+        ],
+        'own_entries_documents' => ['title' => 'Invoices, taxes, payments and bank lines'],
+    ],
+
+    // Closing a period of them.
+    'closing' => [
+        'never' => 'No entry of this company\'s own books was ever brought in, so there are no books to close.',
+        'on_odoo' => 'This company\'s books are read from Odoo. Close the period of its Odoo company instead.',
+        'planned' => 'This company has not been formed yet, so it has no period to close.',
     ],
 
     // What is known of one month of them.
@@ -105,5 +192,7 @@ return [
         'ends_before_it_starts' => 'The last month comes before the first.',
         'that_month_is_not_over' => 'This month is not over, so something can still be booked in it.',
         'something_was_booked_then' => 'Something is booked in one of these months.',
+        'that_period_is_closed' => 'That day is in a period somebody approved as closed. Ask for the period to be opened again, or use a later day.',
+        'some_of_it_is_in_a_closed_period' => 'Some of this is dated in a period somebody approved as closed. Ask for that period to be opened again first.',
     ],
 ];

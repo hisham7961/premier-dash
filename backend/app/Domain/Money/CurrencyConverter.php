@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Money;
 
+use App\Domain\Support\ReadOnce;
 use App\Models\Company;
 use App\Models\CurrencyRate;
 use App\Models\OdooConnection;
@@ -94,9 +95,10 @@ final class CurrencyConverter
         private readonly int $toleranceDays = 31,
     ) {}
 
+    /** One for a whole page, so that a pair's rates are read once and not again by everything that adds. */
     public static function make(): self
     {
-        return new self((int) config('premier.fx_rate_tolerance_days', 31));
+        return ReadOnce::of('exchange rates', static fn (): self => new self((int) config('premier.fx_rate_tolerance_days', 31)));
     }
 
     /**

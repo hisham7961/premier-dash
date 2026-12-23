@@ -25,10 +25,15 @@ final class BooksLedgerReview implements LedgerReview
     public function __construct(
         private readonly BooksAudit $audit,
         private readonly PeriodFigures $figures,
+        private readonly OwnBooksClose $own,
     ) {}
 
     public function for(ClosingPeriod $period): array
     {
+        if ($period->book()->isOwn()) {
+            return $this->own->review($period);
+        }
+
         $company = (int) $period->company_id;
         $range = DateRange::of(
             (string) $period->period_start?->toDateString(),
@@ -38,10 +43,10 @@ final class BooksLedgerReview implements LedgerReview
         $report = $this->audit->runForTheBooks(new AuditScope([$company], $range, booksAlone: true));
         $coverage = LedgerCoverage::of($company);
         $gaps = self::gaps($coverage, $range);
-        $unread = array_filter($report['not_checked'], static fn (array $row): bool => ! $row['nothing_to_check']);
+        $unread = array_filter($report['not_checked'], static fn (array $row): bool => $row['required'] && ! $row['nothing_to_check']);
 
         return [
-            // Clean is a statement about every check, so one that could not run takes it away.
+            // Clean is a statement about every check a close needs, so one that could not run takes it away.
             'clean' => $report['clean'] && $unread === [] && $gaps === [],
             'checks_run' => $report['checks_run'],
             'findings' => array_map(self::finding(...), $report['findings']),
@@ -57,7 +62,7 @@ final class BooksLedgerReview implements LedgerReview
 
     public function figures(ClosingPeriod $period): array
     {
-        return $this->figures->of(
+        return $period->book()->isOwn() ? $this->own->figures($period) : $this->figures->of(
             (int) $period->company_id,
             (string) $period->period_start?->toDateString(),
             (string) $period->period_end?->toDateString(),
@@ -68,7 +73,7 @@ final class BooksLedgerReview implements LedgerReview
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
-    private static function finding(array $row): array
+    public static function finding(array $row): array
     {
         return [
             'key' => $row['check'],
@@ -82,7 +87,7 @@ final class BooksLedgerReview implements LedgerReview
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
-    private static function unchecked(array $row): array
+    public static function unchecked(array $row): array
     {
         return [
             'key' => $row['check'],
@@ -91,6 +96,7 @@ final class BooksLedgerReview implements LedgerReview
             'reason' => $row['reason'],
             'reason_ar' => $row['reason_ar'],
             'nothing_to_check' => $row['nothing_to_check'],
+            'required' => $row['required'] ?? true,
         ];
     }
 

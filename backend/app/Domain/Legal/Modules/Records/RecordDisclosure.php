@@ -39,6 +39,8 @@ final readonly class RecordDisclosure
         public bool $people,
         public bool $money,
         private EvidenceDisclosure $evidence,
+        /** An amount read in an entry's paper beside the one the entry holds: what both of them cost. */
+        public bool $moneyInPapers = false,
     ) {}
 
     public static function visibleTo(User $user): self
@@ -47,6 +49,7 @@ final readonly class RecordDisclosure
             people: $user->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
             money: $user->hasPermission(Permissions::FINANCE_VIEW),
             evidence: EvidenceDisclosure::visibleTo($user),
+            moneyInPapers: $user->firstMissing([Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE]) === null,
         );
     }
 

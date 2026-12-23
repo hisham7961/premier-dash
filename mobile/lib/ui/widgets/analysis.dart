@@ -21,8 +21,27 @@ import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'figure_text.dart';
+import 'figures.dart' show RowNotes;
 import 'motion.dart';
 import 'primitives.dart';
+
+/// What a row is called: its period, its group, or both where the answer has both.
+String rowName(Formats formats, AnalysisRow row) {
+  final parts = [
+    if (row.bucket case final bucket?)
+      switch (formats.date(bucket.replaceAll(' ', 'T'))) {
+        '—' => bucket,
+        final date => date,
+      },
+    ...row.groupNames(formats.arabic),
+  ];
+
+  return switch (parts) {
+    [] => '—',
+    [final only] => only,
+    _ => formats.facts(parts),
+  };
+}
 
 /// One figure, written the way its own declaration says it should be.
 ///
@@ -170,7 +189,10 @@ class AnalysisRanking extends StatelessWidget {
                     Expanded(
                       child: Builder(
                         builder: (context) {
-                          final label = _label(context, row);
+                          final label = rowName(
+                            Formats(Localizations.localeOf(context).languageCode),
+                            row,
+                          );
                           return Text(
                             label,
                             style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
@@ -207,17 +229,6 @@ class AnalysisRanking extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  /// A time bucket reads as a date; everything else reads as the name the engine gave it.
-  static String _label(BuildContext context, AnalysisRow row) {
-    final language = Localizations.localeOf(context).languageCode;
-    final bucket = row.bucket;
-    if (bucket == null) return row.labelFor(language == 'ar') ?? '—';
-
-    final formats = Formats(language);
-    final asDate = formats.date(bucket.replaceAll(' ', 'T'));
-    return asDate == '—' ? bucket : asDate;
   }
 
   double? _largest(String? lead) {
@@ -284,7 +295,9 @@ class _Secondary extends StatelessWidget {
 ///
 /// Nothing is smoothed and nothing is interpolated: a bucket the engine could not work out
 /// is a gap in the line, because drawing it at zero would assert a figure the server
-/// explicitly declined to assert.
+/// explicitly declined to assert. One that is an estimate is a hollow mark and carries the word
+/// where its figure is read: drawn like the months beside it, the difference between the two looks
+/// like something the business did.
 class AnalysisSeries extends StatelessWidget {
   const AnalysisSeries({super.key, required this.result, this.metric, this.filled = true});
 
@@ -333,9 +346,10 @@ class AnalysisSeries extends StatelessWidget {
     final floor = lowest < 0 ? lowest * 1.15 : 0.0;
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final info = result.definition(id);
-    final currency = result.conditions.currency;
+    bool estimated(int index) => ordered[index].metrics[id]?.isEstimate ?? false;
+    final supposed = [for (var i = 0; i < ordered.length; i++) i].where(estimated).length;
 
-    return Semantics(
+    final chart = Semantics(
       label:
           '${info?.name(strings.isArabic) ?? id} — '
           '${strings.plural('statistics.nPoints', drawable.length)}',
@@ -397,8 +411,8 @@ class AnalysisSeries extends StatelessWidget {
                   getTooltipItems: (touched) => [
                     for (final spot in touched)
                       LineTooltipItem(
-                        '${figureRun(const MoneyFormat().format(Decimal.tryParse('${spot.y}') ?? Decimal.zero, decimals: info?.isMoney ?? false ? (result.conditions.currency == null ? 2 : 3) : 2), currency: (info?.isMoney ?? false) ? currency : null)}'
-                        '\n${_tooltipLabel(formats, ordered[spot.spotIndex])}',
+                        '${_said(strings, ordered[spot.spotIndex].metrics[id] ?? Metric.missing, info)}'
+                        '\n${rowName(formats, ordered[spot.spotIndex])}',
                         TextStyle(
                           color: colors.chartTooltipText,
                           fontSize: 12,
@@ -414,7 +428,18 @@ class AnalysisSeries extends StatelessWidget {
                   isCurved: false,
                   barWidth: 2.4,
                   color: PremierColors.of(context).brand,
-                  dotData: FlDotData(show: ordered.length <= 14),
+                  dotData: FlDotData(
+                    show: ordered.length <= 14 || supposed > 0,
+                    checkToShowDot: (spot, _) => ordered.length <= 14 || estimated(spot.x.round()),
+                    getDotPainter: (spot, percent, bar, index) => estimated(spot.x.round())
+                        ? FlDotCirclePainter(
+                            radius: 3.5,
+                            color: Theme.of(context).colorScheme.surface,
+                            strokeWidth: 2,
+                            strokeColor: PremierColors.of(context).brand,
+                          )
+                        : FlDotCirclePainter(radius: 3, color: PremierColors.of(context).brand),
+                  ),
                   belowBarData: BarAreaData(
                     show: filled,
                     gradient: LinearGradient(
@@ -433,6 +458,35 @@ class AnalysisSeries extends StatelessWidget {
         ),
       ),
     );
+
+    if (supposed == 0) return chart;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        chart,
+        const SizedBox(height: 6),
+        Text(
+          strings('chart.hollow'),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11, color: colors.muted),
+        ),
+      ],
+    );
+  }
+
+  /// One point in words, from the figure it was drawn from and never from its height.
+  static String _said(Strings strings, Metric metric, MetricInfo? info) {
+    final percent = info?.isPercent ?? metric.isPercent;
+    final figure = figureRun(
+      const MoneyFormat().format(
+        metric.decimal ?? Decimal.zero,
+        decimals: metric.displayDecimals ?? (percent ? 2 : null),
+      ),
+      currency: metric.currency,
+      percent: percent,
+    );
+
+    return metric.isEstimate ? '$figure (${strings('metric.estimate')})' : figure;
   }
 
   /// A bucket key is a date for every grain but the hour; print it as one when it parses.
@@ -440,13 +494,6 @@ class AnalysisSeries extends StatelessWidget {
     final raw = row.bucket ?? row.labelFor(formats.arabic);
     if (raw == null) return '';
     final asDate = formats.dateShort(raw.replaceAll(' ', 'T'));
-    return asDate == '—' ? raw : asDate;
-  }
-
-  static String _tooltipLabel(Formats formats, AnalysisRow row) {
-    final raw = row.bucket ?? row.labelFor(formats.arabic);
-    if (raw == null) return '';
-    final asDate = formats.date(raw.replaceAll(' ', 'T'));
     return asDate == '—' ? raw : asDate;
   }
 }
@@ -551,12 +598,16 @@ class AnalysisTotals extends StatelessWidget {
 
 /// What the answer holds under: the window, the currency, the tax presentation, how many
 /// groups were shown of how many there are, which figures were recomputed, and why any
-/// estimate is an estimate.
+/// estimate is an estimate, with the figure and the rows it is about.
 class AnalysisConditionsNote extends StatelessWidget {
-  const AnalysisConditionsNote({super.key, required this.result, this.shown});
+  const AnalysisConditionsNote({super.key, required this.result, this.shown, this.plotted});
 
   final AnalysisResult result;
   final int? shown;
+
+  /// The one figure a chart draws, or null where every figure of the answer is on show. A row says
+  /// why its figure is not there and a chart only leaves a gap, so for a chart the note says it.
+  final String? plotted;
 
   @override
   Widget build(BuildContext context) {
@@ -577,15 +628,6 @@ class AnalysisConditionsNote extends StatelessWidget {
     ];
 
     final rows = shown ?? result.rows.length;
-    // The server writes this sentence and leaves its percentage bare, so in Arabic
-    // "(79%)" is drawn "(%79)". Same pair of isolates, applied only where the line is
-    // actually laid out right to left.
-    final rawEstimate = _estimateNote(arabic, strings);
-    final estimate = rawEstimate == null
-        ? null
-        : (Directionality.of(context) == TextDirection.rtl
-              ? isolateFiguresInProse(rawEstimate)
-              : rawEstimate);
     final recounted = result.recounted
         .map((id) => result.definition(id)?.name(arabic) ?? id)
         .toList();
@@ -600,18 +642,20 @@ class AnalysisConditionsNote extends StatelessWidget {
             style: style?.copyWith(color: colors.muted),
           ),
         ],
-        if (estimate != null) ...[
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('≈ ', style: TextStyle(fontSize: 11, color: PremierColors.of(context).warning)),
-              Expanded(
-                child: Text(estimate, style: style?.copyWith(color: colors.muted)),
+        RowNotes(
+          figures: [
+            for (final id in plotted == null ? result.metrics : [plotted!])
+              (
+                label: result.definition(id)?.name(arabic) ?? id,
+                total: result.totals[id],
+                of: (AnalysisRow row) => row.metrics[id],
               ),
-            ],
-          ),
-        ],
+          ],
+          rows: result.rows.take(rows).toList(),
+          nameOf: (row) => rowName(formats, row),
+          missing: plotted != null,
+          style: style?.copyWith(color: colors.muted),
+        ),
         if (result.totalGroups > rows) ...[
           const SizedBox(height: 8),
           Text(
@@ -630,29 +674,6 @@ class AnalysisConditionsNote extends StatelessWidget {
     final separator = arabic ? '، ' : ', ';
     final last = arabic ? ' و' : ' and ';
     return '${names.take(names.length - 1).join(separator)}$last${names.last}';
-  }
-
-  /// One note, not one per row. The totals carry the same basis as the rows they came from,
-  /// so the sentence is taken from there when it is there.
-  ///
-  /// Through `basisText` rather than `basisIn`, so a basis the server sends as a short code
-  /// is resolved to its sentence here as well. This read it raw and would have printed
-  /// `current_standard_cost` under a table.
-  String? _estimateNote(bool arabic, Strings strings) {
-    String? noteFor(Metric metric) =>
-        metric.isEstimate ? metric.basisText(arabic, strings.or, strings('metric.estimate')) : null;
-
-    for (final metric in result.totals.values) {
-      final basis = noteFor(metric);
-      if (basis != null && basis.isNotEmpty) return basis;
-    }
-    for (final row in result.rows) {
-      for (final metric in row.metrics.values) {
-        final basis = noteFor(metric);
-        if (basis != null && basis.isNotEmpty) return basis;
-      }
-    }
-    return null;
   }
 }
 
@@ -709,11 +730,12 @@ class AnalysisBlock extends StatelessWidget {
     final shown = maxRows == null
         ? result.rows.length
         : (maxRows! < result.rows.length ? maxRows! : result.rows.length);
+    final line = (shape == 'line' || shape == 'area') && !result.hasSeveralLines;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (shape == 'line' || shape == 'area')
+        if (line)
           AnalysisSeries(result: result, filled: shape == 'area')
         else
           AnalysisRanking(
@@ -725,7 +747,12 @@ class AnalysisBlock extends StatelessWidget {
           const SizedBox(height: 12),
           AnalysisTotals(result: result),
         ],
-        AnalysisConditionsNote(result: result, shown: shown),
+        // A line draws every row there is, and one figure of them.
+        AnalysisConditionsNote(
+          result: result,
+          shown: line ? null : shown,
+          plotted: line ? result.metrics.firstOrNull : null,
+        ),
       ],
     );
   }

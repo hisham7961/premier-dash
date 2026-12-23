@@ -64,6 +64,18 @@ final readonly class CalendarSpan
         return $this->companyIds === null ? $query : $query->whereIn($query->qualifyColumn('company_id'), $this->companyIds);
     }
 
+    /**
+     * The same of records kept over one set of books, where those may be the entity's own.
+     *
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     */
+    public function ofItsBooks(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $either): Builder => $either
+            ->where(fn (Builder $theirs): Builder => $this->ofItsCompanies($theirs->whereNotNull($query->qualifyColumn('company_id'))))
+            ->orWhere(fn (Builder $own): Builder => $this->ofTheEntity($own->whereNull($query->qualifyColumn('company_id')))));
+    }
+
     /** @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query */
     public function on(Builder $query, string $column): Builder
     {

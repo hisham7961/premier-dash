@@ -13,6 +13,9 @@ final class DutyWatcher implements Watcher
 
     public const NO_ANSWER = 'a_duty_cannot_be_judged';
 
+    /** One matter for the company, however many duties of earlier periods it is about. */
+    public const NOTHING_RECORDED = 'nothing_is_recorded_about_earlier_duties';
+
     public function subject(): string
     {
         return MonitoringSubjects::OBLIGATIONS;
@@ -30,8 +33,12 @@ final class DutyWatcher implements Watcher
 
         $of = static fn (array $statuses): array => Sighting::records(
             'legal_obligation',
-            $open->clone()->whereIn('compliance_status', $statuses)->pluck('id'),
+            $open->clone()->exceptUntold()->whereIn('compliance_status', $statuses)->pluck('id'),
         );
+        $untold = LegalObligation::query()
+            ->where('legal_entity_id', $at->entityId())
+            ->where('lifecycle_state', '!=', LegalObligation::CLOSED)
+            ->untold()->orderBy('period_end')->orderBy('id')->pluck('id');
 
         return (new Sightings)
             ->saw(new Sighting(
@@ -43,6 +50,11 @@ final class DutyWatcher implements Watcher
                 self::NO_ANSWER,
                 $of([LegalObligation::UNKNOWN]),
                 link: '/legal/status',
+            ))
+            ->saw(new Sighting(
+                self::NOTHING_RECORDED,
+                Sighting::records('legal_obligation', $untold),
+                link: '/legal/status?due=nothing_recorded',
             ));
     }
 }

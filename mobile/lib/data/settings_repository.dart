@@ -47,3 +47,18 @@ class CenterSettingsRepository {
   Future<Json> staysOwed(String part, Json whom) =>
       _api.get('/legal/modules/$part/stays', query: whom);
 }
+
+/// What each account of a company's books is for, where no type of Odoo's says it.
+class AccountRolesRepository {
+  const AccountRolesRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The accounts of one company that could have a role, or of the first of those chosen at the top.
+  Future<Json> roles(int? company) =>
+      _api.get('/admin/account-roles', query: {'company_id': ?company});
+
+  /// Null takes back the role an account has.
+  Future<Json> give(int account, String? role) =>
+      _api.patch('/admin/account-roles/$account', body: {'role': role});
+}

@@ -32,8 +32,10 @@ const document = ref('');
 const rule = ref('');
 const quote = ref('');
 
-const offered = computed(() => props.sources.data.value?.data ?? { letter: false, documents: [], rules: [] });
-const kinds = computed(() => ['document', 'letter', 'rule'].filter((one) => one !== 'letter' || offered.value.letter)
+const offered = computed(() => props.sources.data.value?.data ?? { letter: false, case: false, documents: [], rules: [] });
+/** One of a kind here, so naming the kind names the source. */
+const ONE_OF_A_KIND = ['letter', 'case'];
+const kinds = computed(() => ['document', 'letter', 'case', 'rule'].filter((one) => !ONE_OF_A_KIND.includes(one) || offered.value[one])
     .map((one) => ({ value: one, label: t(`legal.letter.reply.source.${one}`) })));
 const papers = computed(() => offered.value.documents.map((row) => ({ value: row.id, label: titleOf(row, locale.value) ?? t('legal.document.nameWithheld') })));
 const rules = computed(() => offered.value.rules.map((row) => ({ value: row.rule_version_id, label: `${inLanguage(locale.value, row.title, row.title_ar)}, ${row.version}` })));
@@ -61,10 +63,10 @@ watch(document, (chosen) => {
     if (chosen) paper.load();
 });
 
-const ready = computed(() => ({ document: document.value !== '', letter: true, rule: rule.value !== '' })[kind.value]);
+const ready = computed(() => ({ document: document.value !== '', rule: rule.value !== '' })[kind.value] ?? true);
 
 function use() {
-    if (kind.value === 'letter') return emit('chosen', { kind: 'letter' });
+    if (ONE_OF_A_KIND.includes(kind.value)) return emit('chosen', { kind: kind.value });
 
     const from = kind.value === 'rule'
         ? offered.value.rules.find((row) => row.rule_version_id === Number(rule.value))

@@ -66,7 +66,7 @@ final class FilingReadiness
         $content ??= $this->contents->of($filing);
         $document = FilingApproval::documentOf($filing);
         $moved = $document !== null && $document->figures_digest !== $content->digest();
-        $closes = $this->closes->covering((int) $filing->company_id, $filing->period_from->toDateString(), $filing->period_to->toDateString(), $reader);
+        $closes = $this->closes->covering($filing->book(), $filing->period_from->toDateString(), $filing->period_to->toDateString(), $reader);
 
         $checks = [
             self::check(self::FIELDS, array_map(static fn (FilingLine $line): array => [

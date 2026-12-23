@@ -8,6 +8,7 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { sureness, VERSION_TONES } from '../../../lib/legalLaw.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNamedRow } from '../../../composables/useNamedRow.js';
 
 const props = defineProps({
     rules: { type: Array, required: true },
@@ -18,8 +19,12 @@ const props = defineProps({
 });
 
 const { t, tn, locale } = useI18n();
+/** The rule a search or a link was about. */
+const { named } = useNamedRow('rule', () => props.rules.map((rule) => `rule:${rule.rule_id}`));
 const rows = computed(() => props.rules.map((rule) => ({
     key: rule.version_id,
+    id: `rule:${rule.rule_id}`,
+    marked: named.value === `rule:${rule.rule_id}`,
     name: inLocale(rule, 'title', locale.value),
     to: { name: 'legal.rule', params: { version: rule.version_id } },
     about: [

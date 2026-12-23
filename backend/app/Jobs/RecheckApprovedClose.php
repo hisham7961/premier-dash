@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Jobs\Contracts\LegalWork;
 use App\Models\ClosingPeriod;
@@ -32,7 +33,8 @@ class RecheckApprovedClose implements LegalWork, ShouldBeUnique, ShouldQueue
 
     public int $timeout = 300;
 
-    public function __construct(public readonly int $closingPeriodId, public readonly int $companyId)
+    /** @param  ?int  $companyId  null where the books are the own books of the entity named beside it */
+    public function __construct(public readonly int $closingPeriodId, public readonly ?int $companyId, public readonly ?int $entityId = null)
     {
         $this->onQueue('legal');
     }
@@ -47,17 +49,23 @@ class RecheckApprovedClose implements LegalWork, ShouldBeUnique, ShouldQueue
         return 900;
     }
 
-    public function handle(CompanyContext $companies, ClosingWorkspace $workspace): void
+    public function handle(CompanyContext $companies, LegalEntityContext $entities, ClosingWorkspace $workspace): void
     {
-        // The queue runs as nobody. The company is the one the period was signed for, and it is the
-        // only one this looks at.
-        $companies->runOver([$this->companyId], function () use ($workspace): void {
+        $look = function () use ($workspace): void {
             $period = ClosingPeriod::query()->find($this->closingPeriodId);
 
             if ($period instanceof ClosingPeriod) {
                 $workspace->lapse($period);
             }
-        });
+        };
+
+        // The queue runs as nobody. The books are the ones the period was signed for, and they are the
+        // only ones this looks at.
+        if ($this->companyId === null) {
+            $entities->runOnly((int) $this->entityId, $look);
+        } else {
+            $companies->runOver([$this->companyId], $look);
+        }
     }
 
     /** The period still says so itself the moment somebody opens it. Only the list may be behind. */

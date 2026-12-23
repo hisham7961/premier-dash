@@ -206,10 +206,10 @@ final class DocumentExpiry
         if ($position === self::UNKNOWN) {
             return $query->where(static fn (Builder $either): Builder => $either
                 ->whereNull($dated)
-                ->orWhereNotIn($kind, DocumentCategory::EXPIRABLE));
+                ->orWhereNotIn($kind, DocumentCategory::MAY_END));
         }
 
-        $query->whereNotNull($dated)->whereIn($kind, DocumentCategory::EXPIRABLE);
+        $query->whereNotNull($dated)->whereIn($kind, DocumentCategory::MAY_END);
 
         $days = $this->days();
         $whose = $query->getModel()->qualifyColumn('legal_entity_id');

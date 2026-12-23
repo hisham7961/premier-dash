@@ -18,6 +18,9 @@
  * is never serialised by the server and must never be asked for here.
  */
 
+/** How an account is doing, as a chip tone. An account nobody has asked yet is not a healthy one. */
+export const HEALTH_TONES = { healthy: 'positive', degraded: 'warning', failing: 'danger', unknown: 'neutral' };
+
 /**
  * Which account the screen should be administering.
  *

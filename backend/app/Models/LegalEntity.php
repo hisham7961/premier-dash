@@ -113,6 +113,12 @@ class LegalEntity extends Model
         return $query->where('kind', self::KIND_REGISTERED);
     }
 
+    /** Those whose books are their own: nobody has confirmed a company on Odoo as theirs. */
+    public function scopeWithoutAnOdooCompany(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('companyLinks', static fn (Builder $link) => $link->where('link_state', LegalEntityCompany::VERIFIED));
+    }
+
     public function scopePlanned(Builder $query): Builder
     {
         return $query->where('kind', self::KIND_PLANNED);

@@ -36,10 +36,17 @@ class LegalObligationEvaluation extends Model
 
     public const DAYS_OFF_CHANGE = 'days_off_change';
 
+    /** Periods that were over before anybody looked were asked for by the law of then. */
+    public const LOOK_BACK = 'look_back';
+
+    /** Somebody took up a duty that nothing was recorded about. */
+    public const TAKEN_UP = 'taken_up';
+
     /** @var list<string> */
     public const CAUSES = [
         self::FIRST, self::SCHEDULED, self::EVIDENCE, self::REVIEW,
         self::OVERRIDE, self::RULE_CHANGE, self::FACT_CHANGE, self::DAYS_OFF_CHANGE,
+        self::LOOK_BACK, self::TAKEN_UP,
     ];
 
     public const UPDATED_AT = null;

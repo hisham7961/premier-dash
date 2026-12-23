@@ -39,16 +39,17 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `u1` figures for rules out of the books, research that writes drafts, books in two accounts | R9.8, R9.11, R9.12, R6.19, R2.8, R31.15 | **joined** |
 | `n2` discovery of duties, country coverage | R9.20, .22, .24, .27, R7.12, R6.15, R6.17 | **joined** |
 | `t1` evaluation cases and four guards | R27.24, R30.15, R33.25, R31.23, R7.16 to R7.18, R6.6, R2.7 | **joined** |
-| `v1` the assistant's legal workspace on the phone, four places on both clients | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | being built |
+| `v1` the assistant's legal workspace on the phone, four places on both clients | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | **joined** |
 | `k2` two older decisions on the one gate, products that read the engines | R2.17, R31.8, R31.18, R33.16 | **joined** |
 | `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | being built |
 | `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | being built |
 | `acts` what people do with a company, on the phone | R35.21 | **joined** |
-| `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | being built |
+| `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | **joined** |
 | `pages` corrections on screens that stand | `briefs/wave5.md` | not begun |
-| `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | not begun |
+| `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
+| `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | being built |
 | `mend` defects named in reports that nobody owns | none of its own | being built |
-| `w1` the documents | R34.4 to .6, .8, .10, .13, R33.28 | last, after the gaps |
+| `w1` the documents (its points 4 and 5 are with `w0`) | R34.4 to .6, .8 | last, after the gaps |
 
 ### The gaps found by reading
 
@@ -67,16 +68,16 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `when` the day a duty falls | 6 | being built |
 | `law` sources, research, what may put a rule in force | 6 | being built |
 | `lawphone` writing the law on the phone | 3 | not begun |
-| `run` settings, guardrails and tax settings on both clients | 7 | being built |
+| `run` settings, guardrails and tax settings on both clients | 7 | **joined**, all closed |
 | `product` products, harm and recalls | 6 | being built |
-| `company` the life of a company | 7 | not begun |
+| `company` the life of a company | 7 | being built |
 | `risk` risks and cases | 5 | being built |
 | `sim` simulator and expansion | 5 | being built |
 | `papers` contracts, letters, registers | 9 | being built |
 | `work` notices, tasks, closing | 7 | being built |
 | `file` what goes to an authority | 4 | being built |
 | `engines` recognition, scanning, sealing | 3 | being built |
-| `center` search and navigation | 8 | not begun |
+| `center` search and navigation | 8 | being built |
 | `wide` all companies at once | 5 | being built |
 
 ## Seen on the pages and not corrected yet
@@ -115,6 +116,8 @@ and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree
 - Migrations are numbered by date and run in that order: one that names another's table must come after it (`fresh.sh` finds a mistake in five seconds).
 
 ## The end of V4
+
+The one review of the new code goes part by part, as soon as nobody changes a part any more: recovery, consolidation and advisers are being read since 23 December, 04:50 UTC; then tax permissions with closing and liabilities, then the gap pieces. What it confirms is corrected before the suites.
 
 1. Build the pieces above. 2. Run everything once, without `TEST_SCHEMA_KEPT` in `backend/.env`: the server in eight parts (`php tests/shard.php 1/8 | xargs vendor/bin/phpunit`, or the workflow `ci.yml` by `workflow_dispatch`), `npm test`, `flutter test`, `scripts/isolation-gate.sh`.
 First the lists of tests that were written and never run: the end of each file in `handoff/reports/` and `handoff/left/`. 3. Correct what fails. 4. One round of pictures of every page: Arabic and English, light and dark, desktop and phone. 5. Promote the rows, finish the documents.

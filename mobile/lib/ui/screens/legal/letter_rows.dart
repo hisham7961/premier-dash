@@ -30,10 +30,13 @@ class SeverityChip extends StatelessWidget {
 }
 
 class LetterRow extends StatelessWidget {
-  const LetterRow(this.row, {super.key, required this.words, required this.onTap});
+  const LetterRow(this.row, {super.key, required this.words, required this.onTap, this.company});
 
   final Json row;
   final LetterWords words;
+
+  /// Whose it is, in a list of several companies.
+  final String? company;
 
   /// Null for one this reader may not open.
   final VoidCallback? onTap;
@@ -51,6 +54,7 @@ class LetterRow extends StatelessWidget {
             inLanguage(strings, row['reason'], row['reason_ar']) ?? '',
             style: theme.textTheme.bodyMedium,
           ),
+          if (company case final whose?) WhoseLine(whose),
         ],
       );
     }
@@ -72,6 +76,7 @@ class LetterRow extends StatelessWidget {
             color: subject == null ? PremierColors.of(context).muted : null,
           ),
         ),
+        if (company case final whose?) WhoseLine(whose),
         ProseText(
           together(strings, [
             words.kind(strings, row['classification']),
