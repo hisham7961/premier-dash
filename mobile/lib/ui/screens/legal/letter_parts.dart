@@ -181,7 +181,7 @@ class LetterDeadline extends LetterPart {
       scope: [
         for (final passage in passages)
           if (passage['quote'] case final String quote)
-            QuoteText(quote, place: placeOf(strings, passage)),
+            QuoteText(quote, place: aboutQuote(strings, quote, passage)),
         if (on == null || told)
           for (final line in [
             if (passages.length > 1) w(context, 'deadline.several'),
@@ -255,7 +255,7 @@ class LetterDemand extends LetterPart {
                 ProseText(w(context, 'demand.none'), style: Theme.of(context).textTheme.bodyMedium)
               else
                 for (final (line, place) in _lines(strings))
-                  QuoteText(line, place: placeOf(strings, place)),
+                  QuoteText(line, place: aboutQuote(strings, line, place)),
             ],
           ),
       ],

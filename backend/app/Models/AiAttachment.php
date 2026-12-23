@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
 use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
@@ -192,6 +193,12 @@ class AiAttachment extends Model
     public function messages(): BelongsToMany
     {
         return $this->belongsToMany(AiMessage::class, 'ai_message_attachments');
+    }
+
+    /** Whether words of it were recognised from a picture, so that a figure among them can be a wrong one. */
+    public function readFromAPicture(): bool
+    {
+        return $this->state === self::EXTRACTED && OnRecord::of($this)->gaveWords();
     }
 
     /** @return list<int> */

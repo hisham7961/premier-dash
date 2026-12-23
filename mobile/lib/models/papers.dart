@@ -181,6 +181,17 @@ String? placeOf(Strings strings, Json at) {
       : place;
 }
 
+/// What stands under words copied from a paper: where they are in it, and what the mark in them means
+/// where a figure could not be read from a picture.
+String? aboutQuote(Strings strings, String quote, Json at) {
+  final said = [
+    ?placeOf(strings, at),
+    if (quote.contains('[?]')) strings('legal.document.leftOut'),
+  ].join('. ');
+
+  return said.isEmpty ? null : said;
+}
+
 /// A form as the fields a file goes up with. What was left blank is not sent, so the server reads it
 /// from the paper and marks it as a proposal.
 Map<String, String> fieldsOf(Json values) => {

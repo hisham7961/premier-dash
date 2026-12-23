@@ -1898,6 +1898,8 @@ const Map<String, String> _en = {
   'legal.document.file.none': 'No file',
   'legal.document.file.removed': 'File removed',
   'legal.document.file.instructions': 'Has text written to an assistant',
+  'legal.document.file.recognised': 'Read from a picture',
+  'legal.document.file.inPart': 'Part of it was not read',
   'legal.document.file.held': 'Legal hold',
   'legal.document.matched': 'Found in {places}',
   'legal.document.matchedIn.title': 'the title',
@@ -2015,6 +2017,7 @@ const Map<String, String> _en = {
   'legal.document.place.line': 'Page {page}, line {line}',
   'legal.document.place.onlyLine': 'Line {line}',
   'legal.document.place.section': 'Clause {section}: {place}',
+  'legal.document.leftOut': '[?] stands for a figure that could not be read with certainty.',
   'legal.document.quoteWithheld':
       'The words are withheld from you, because they can name people you may not see.',
   'legal.document.decided': '{who}, {when}',
@@ -2116,7 +2119,6 @@ const Map<String, String> _en = {
   'legal.document.about.reader': '{name}, version {version}',
   'legal.document.about.readAt': 'Read on',
   'legal.document.about.pages': 'Pages',
-  'legal.document.about.cut': 'Only the first part was read, because the file is very long.',
   'legal.document.about.again': 'Read it again',
   'legal.document.about.same': 'The same file is also here as:',
   'legal.document.about.none': 'There is no file with this record.',
@@ -2517,6 +2519,9 @@ const Map<String, String> _en = {
   'legal.letter.removed':
       'Its document was removed when its time ended. What is recorded about the letter stays.',
   'legal.letter.commands': 'Some of its words are written as orders to an assistant. They are shown as part of the letter and nothing here follows them.',
+  'legal.letter.recognised':
+      'Some of its words may be wrong or missing, and a wrong figure looks like a right one. '
+      'Compare what it asks for, and by when, with the letter itself.',
   'legal.letter.openOne': 'Open the letter',
   'legal.problem.unknown': 'This could not be done. Try again, and check what is on screen first.',
   'legal.problem.unknown:legal_entity': 'You do not reach this legal entity.',
@@ -6373,6 +6378,11 @@ const Map<String, String> _en = {
   'recover.again': 'The same password again',
 
   // The files a malware scan found something in, for whoever runs the platform.
+  'recognition.certainty': 'Certainty {percent}.',
+  'recognition.range': 'Certainty from {low} to {high}, page by page',
+  'recognition.page': 'Page {n}: {said}',
+  'recognition.noWords': 'no words',
+  'recognition.notThrough': 'not read',
   'filesAside.title': 'Files set aside',
   'filesAside.subtitle': 'Uploaded files a malware scan found something in. Nobody can open, read or download one of them. You decide whether it is kept shut or destroyed.',
   'filesAside.scanner': 'The scanner',
@@ -8267,9 +8277,6 @@ const Map<String, String> _en = {
   'assistant.fileRemoved': 'The file was deleted.',
   'assistant.filesFull': 'This conversation already holds the most files it can.',
   'assistant.tooManyCarried': 'A question can be about {n} files at most.',
-  'assistant.noTextRecognition':
-      'Premier reads text, not pictures: a photograph or a scan of a document cannot be '
-      'read, and nothing is guessed from one.',
   'assistant.delete': 'Delete this conversation',
   'assistant.deleted': 'Conversation deleted.',
   'assistant.deleteAsk': 'Delete this conversation and every turn in it? This cannot be undone.',
@@ -14459,6 +14466,8 @@ const Map<String, String> _ar = {
   'legal.document.file.none': 'دون ملف',
   'legal.document.file.removed': 'أُزيل الملف',
   'legal.document.file.instructions': 'فيه نص موجَّه إلى المساعد',
+  'legal.document.file.recognised': 'قُرئ من صورة',
+  'legal.document.file.inPart': 'لم يُقرأ جزء منه',
   'legal.document.file.held': 'حجز قانوني',
   'legal.document.matched': 'وُجدت في {places}',
   'legal.document.matchedIn.title': 'العنوان',
@@ -14588,6 +14597,7 @@ const Map<String, String> _ar = {
   'legal.document.place.line': 'صفحة {page}، سطر {line}',
   'legal.document.place.onlyLine': 'سطر {line}',
   'legal.document.place.section': 'البند {section}: {place}',
+  'legal.document.leftOut': 'تدل العلامة [?] على رقم لم يُقرأ على وجه اليقين.',
   'legal.document.quoteWithheld':
       'النصوص المقتبسة محجوبة عنك لأنها قد تذكر أشخاصاً لا يحق لك الاطلاع على أسمائهم.',
   'legal.document.decided': '{who}، {when}',
@@ -14691,7 +14701,6 @@ const Map<String, String> _ar = {
   'legal.document.about.reader': '{name}، الإصدار {version}',
   'legal.document.about.readAt': 'تاريخ القراءة',
   'legal.document.about.pages': 'الصفحات',
-  'legal.document.about.cut': 'قُرئ الجزء الأول فقط لأن الملف طويل جداً.',
   'legal.document.about.again': 'قراءته مرة أخرى',
   'legal.document.about.same': 'الملف نفسه موجود هنا أيضاً باسم:',
   'legal.document.about.none': 'لا يوجد ملف مع هذا السجل.',
@@ -15108,6 +15117,8 @@ const Map<String, String> _ar = {
       'الرسالة محفوظة لكن تعذّرت قراءة نصها. اقرأها بنفسك، وحدّد ما تطلبه وموعد الرد.',
   'legal.letter.removed': 'أُزيل مستندها بانتهاء مدة حفظه، وبقي ما دُوِّن عن الرسالة.',
   'legal.letter.waiting': 'الرسالة محفوظة، ولم يُقرأ ملفها بعد. إن كان الأمر لا ينتظر فدوِّن بنفسك ما تطلبه وموعده.',
+  'legal.letter.recognised':
+      'قد يكون في كلماتها خطأ أو نقص، والرقم الخطأ يبدو كالصحيح. قارن ما تطلبه وموعده بالرسالة نفسها.',
   'legal.letter.commands':
       'كُتب بعض نصها على هيئة أوامر لمساعد آلي. تُعرض كجزء من الرسالة ولا يُنفَّذ أي منها.',
   'legal.letter.openOne': 'فتح الرسالة',
@@ -19012,6 +19023,11 @@ const Map<String, String> _ar = {
   'settings.usersBody': 'من يستطيع الدخول، وماذا يفعل، وأي الشركات يقرأ.',
 
   // The files a malware scan found something in, for whoever runs the platform.
+  'recognition.certainty': 'درجة اليقين {percent}.',
+  'recognition.range': 'درجة اليقين من {low} إلى {high}، صفحة صفحة',
+  'recognition.page': 'الصفحة {n}: {said}',
+  'recognition.noWords': 'لا كلمات فيها',
+  'recognition.notThrough': 'لم تُقرأ',
   'filesAside.title': 'الملفات المعزولة',
   'filesAside.subtitle': 'ملفات مرفوعة عثر فيها فحص البرمجيات الخبيثة على شيء. لا يستطيع أحد فتح أي منها أو قراءته أو تنزيله. أنت من يقرّر إن كان يبقى معزولاً أو يُتلف.',
   'filesAside.scanner': 'الفاحص',
@@ -21076,8 +21092,6 @@ const Map<String, String> _ar = {
   'assistant.fileRemoved': 'حُذف الملف.',
   'assistant.filesFull': 'بلغت هذه المحادثة أقصى عدد من الملفات.',
   'assistant.tooManyCarried': 'يمكن أن يدور السؤال الواحد حول {n} ملفات كحدّ أقصى.',
-  'assistant.noTextRecognition':
-      'بريمير يقرأ النصّ لا الصور: لا يمكن قراءة صورة مستند أو مسحه الضوئي، ولا يُخمَّن شيء منه.',
   'assistant.delete': 'احذف هذه المحادثة',
   'assistant.deleted': 'حُذفت المحادثة.',
   'assistant.deleteAsk': 'حذف هذه المحادثة وكل أدوارها؟ لا يمكن التراجع عن ذلك.',

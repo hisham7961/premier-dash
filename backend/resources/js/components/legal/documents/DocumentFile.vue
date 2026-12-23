@@ -5,11 +5,12 @@
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
+import PageCertainty from '../../PageCertainty.vue';
 import PageSection from '../../PageSection.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
-import { isolate } from '../../figureText.js';
+import { isolate, isolateFigures } from '../../figureText.js';
 import { sizeOf } from '../../../lib/documentUpload.js';
 import { isShut, titleOf } from '../../../lib/legalWords.js';
 import { useDocumentActs } from './useDocumentActs.js';
@@ -51,11 +52,13 @@ const facts = computed(() => {
   <PageSection :title="t('legal.document.about.title')">
     <p v-if="!document.file" class="line">{{ t('legal.document.about.none') }}</p>
     <template v-else>
-      <p v-if="document.file.readable" class="line">{{ document.file.sentence }}</p>
+      <!-- Words that came out of a picture are announced at the top of the page. -->
+      <p v-if="document.file.readable && !document.file.recognition" class="line">{{ document.file.sentence }}</p>
       <p v-if="document.file.readable && document.values.length === 0" class="line">{{ t('legal.document.values.none') }}</p>
+      <p v-for="remark in document.file.remarks" :key="remark" class="line">{{ isolateFigures(remark) }}</p>
       <p v-if="scanned" class="line">{{ scanned }}</p>
-      <p v-if="reading?.truncated" class="line">{{ t('legal.document.about.cut') }}</p>
       <FactList :facts="facts" />
+      <PageCertainty v-if="document.file.recognition" :recognition="document.file.recognition" />
       <div v-if="document.same_file_as.length > 0" class="same">
         <p class="line">{{ t('legal.document.about.same') }}</p>
         <router-link

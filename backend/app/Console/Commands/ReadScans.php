@@ -38,7 +38,7 @@ final class ReadScans extends Command
             return self::FAILURE;
         }
 
-        $this->line(ucfirst($engine->engine()).' '.$engine->version().' reads Arabic and English here.');
+        $this->line($engine->engine().' '.$engine->version().' reads Arabic and English here.');
         $most = $this->option('check') ? 0 : max(0, (int) $this->option('most'));
         $unread = self::unread();
         $inPart = self::readInPart();

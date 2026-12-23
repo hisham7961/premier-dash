@@ -80,7 +80,7 @@ function open(dialog, row) {
 </script>
 
 <template>
-  <PageSection v-if="values.length > 0" :title="t('legal.document.values.title')" :subtitle="subtitle">
+  <PageSection v-if="values.length > 0" :title="t('legal.document.values.title')" :subtitle="isolateFigures(subtitle)">
     <ReadList>
       <ReadRow v-for="row in values" :key="row.id" :name="t(`legal.document.valueKind.${row.kind}`)" :passage="row">
         <template #marks>

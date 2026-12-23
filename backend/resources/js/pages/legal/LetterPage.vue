@@ -34,6 +34,7 @@ import { legal as api } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useFollowing, WHILE_A_FILE_WAITS } from '../../composables/useBooks.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -46,6 +47,7 @@ words.ensure('letters');
 const id = useRecordId('letter');
 const record = useEntityResource((entity, signal) => api.letter(entity, id.value, signal), () => id.value);
 const letter = computed(() => record.data.value?.data ?? null);
+useFollowing(record, () => fileKey(letter.value?.paper?.document) === 'waiting', WHILE_A_FILE_WAITS);
 
 const pageOf = (one) => ({ name: 'legal.letter', params: { letter: one.id }, query: { entity: letter.value.legal_entity_id } });
 /** The letter as an act left it, the other letter the act opened, or this one read again. */
@@ -120,6 +122,7 @@ const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter
     <RecordState :resource="record" :title="t('legal.letter.notFoundTitle')" :body="t('legal.letter.notFoundBody')">
       <RefusalNote :reasons="refusals" />
       <AlertBanner v-if="unread" v-bind="FILE_NOTE[unread] ?? {}" :title="t(`legal.document.file.${unread}`)" :body="t(`legal.letter.${unreadWhy}`)" />
+      <AlertBanner v-else-if="paper?.read_from_a_picture" :title="t('legal.document.file.recognised')" :body="t('legal.letter.recognised')" />
       <AlertBanner v-if="commands" :title="t('legal.document.file.instructions')" :body="t('legal.letter.commands')" />
 
       <LetterDeadline v-if="incoming" :letter="letter" @changed="changed" />

@@ -57,7 +57,7 @@ final class TesseractRecognition implements ReadsPageByPage
 
     public function engine(): string
     {
-        return 'tesseract';
+        return 'Tesseract';
     }
 
     public function version(): ?string
