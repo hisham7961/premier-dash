@@ -195,6 +195,7 @@ use App\Models\ProductAdverseEvent;
 use App\Models\ProductAdverseEventChange;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
+use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductFormulation;
@@ -324,6 +325,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
         yield 'product compliance file' => [ProductComplianceProfile::class, 'legal_entity_id'];
         yield 'product compliance record' => [ProductComplianceRecord::class, 'legal_entity_id'];
+        yield 'product classification' => [ProductClassification::class, 'legal_entity_id'];
         yield 'product party' => [ProductParty::class, 'legal_entity_id'];
         yield 'product site' => [ProductSite::class, 'legal_entity_id'];
         yield 'product market party' => [ProductMarketParty::class, 'legal_entity_id'];
@@ -996,6 +998,7 @@ final class LegalEntityIsolationTest extends TestCase
         'act' => LegalGovernanceAct::class, 'case' => LegalLifecycleCase::class, 'stage' => LegalLifecycleStage::class,
         'opening' => LegalBankOpening::class, 'succession' => LegalEntitySuccession::class,
         'part' => LegalTaxonomyFile::class, 'schema' => LegalFormLayoutFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
+        'adviceRequest' => LegalAdviceRequest::class,
     ];
 
     /**
@@ -2899,6 +2902,10 @@ final class LegalEntityIsolationTest extends TestCase
             'product_site_certificate_id' => $certificate->id, 'recorded_at' => now(),
         ]);
 
+        $write(ProductClassification::class, $ofTheFile + [
+            'scheme' => 'fixture scheme', 'code' => 'F-1', 'legal_source_version_id' => $this->textForIsolation()->id,
+        ]);
+
         $formulation = $write(ProductFormulation::class, $ofTheProduct + ['version' => 1]);
         $write(ProductFormulationIngredient::class, $entity + [
             'product_formulation_id' => $formulation->id, 'position' => 1, 'name' => 'Fixture ingredient',
@@ -3235,6 +3242,20 @@ final class LegalEntityIsolationTest extends TestCase
      * contribution only needs a row to point at, and `draft` is the honest status for one nobody
      * reviewed.
      */
+    /** A text of nobody's, for whatever names the one it was read in. */
+    private function textForIsolation(): LegalSourceVersion
+    {
+        $source = LegalSource::query()->firstOrCreate(
+            ['url' => 'https://tax.example.gov/isolation'],
+            ['country_code' => 'AE', 'kind' => 'tax_authority', 'name' => 'Isolation', 'original_language' => 'ar', 'trust_tier' => 'official'],
+        );
+
+        return LegalSourceVersion::query()->firstOrCreate(['legal_source_id' => $source->id, 'version_label' => 'iso'], [
+            'status' => LegalSourceVersion::PENDING_REVIEW, 'original_language' => 'ar', 'recorded_at' => now(),
+            'content_digest' => hash('sha256', 'iso'), 'normalised_digest' => hash('sha256', 'iso'), 'original_text' => 'iso',
+        ]);
+    }
+
     private function ruleVersionForIsolation(): LegalRuleVersion
     {
         /** @var CountryPack $pack */

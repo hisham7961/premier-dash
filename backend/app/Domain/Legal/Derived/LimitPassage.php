@@ -24,6 +24,7 @@ final readonly class LimitPassage
      * @param  bool  $isAtLeast  whether it may have been more than that
      * @param  list<array{from: string, to: string, from_is_exact: bool, to_is_exact: bool}>  $earlier  the latest first
      * @param  string  $lookedFrom  the first day anybody looked at
+     * @param  string|null  $open  why nobody knows how some day since then stood, or null where every one is settled
      */
     public function __construct(
         public ?CarbonImmutable $on,
@@ -33,6 +34,7 @@ final readonly class LimitPassage
         public bool $isAtLeast,
         public array $earlier,
         public string $lookedFrom,
+        public ?string $open = null,
     ) {}
 
     /** Whether it is the day itself, and not only the first one the entity was certainly over the limit. */

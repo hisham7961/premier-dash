@@ -7,9 +7,9 @@ namespace App\Domain\Access\Recovery;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Escalation;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\WrittenAuthority;
 use App\Models\AccountRecovery;
 use App\Models\User;
-use App\Models\UserCompanyPermission;
 use Carbon\CarbonImmutable;
 
 /**
@@ -41,7 +41,7 @@ final class PrivilegedAccount
     /** @return list<string> nothing where the administrator may act alone */
     public function because(User $subject, User $by): array
     {
-        $keys = $this->keysOf($subject);
+        $keys = WrittenAuthority::keysOf($subject);
         $holds = static fn (callable $kind): bool => array_filter($keys, $kind) !== [];
 
         return array_keys(array_filter([
@@ -69,33 +69,9 @@ final class PrivilegedAccount
             ];
 
         return $subject->is_owner
-            || Escalation::beyond($by, $this->keysOf($subject)) !== null
+            || Escalation::lackedOf($by, $subject) !== null
             || array_filter($companies, static fn (int $company): bool => ! $by->canAccessCompany($company)) !== []
             || array_diff($entities, LegalEntityContext::grantedTo($by)) !== [];
-    }
-
-    /**
-     * What is written on the account, not what it opens today: a right that waits for another one to be
-     * given is still a right of whoever holds the account. So is one for a single company, and so is
-     * what any one engagement of an adviser opens.
-     *
-     * @return list<string>
-     */
-    private function keysOf(User $subject): array
-    {
-        return $subject->isFromOutside()
-            ? $this->engagements->everythingOf($subject)['keys']
-            : array_values(array_unique([...$subject->permissionKeys(), ...$this->givenByCompany($subject)]));
-    }
-
-    /** @return list<string> what was given for named companies and has not ended, begun or not */
-    private function givenByCompany(User $subject): array
-    {
-        return UserCompanyPermission::query()->with('permission')->where('user_id', $subject->id)->get()
-            ->filter(static fn (UserCompanyPermission $grant): bool => $grant->isOpen())
-            ->map(static fn (UserCompanyPermission $grant): string => (string) $grant->permission->key)
-            ->values()
-            ->all();
     }
 
     private function wasContestedLately(User $subject): bool

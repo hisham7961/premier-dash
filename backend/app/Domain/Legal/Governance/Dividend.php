@@ -10,6 +10,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\Money;
 use App\Models\LegalDividendPayment;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalGovernanceAct;
@@ -159,7 +160,7 @@ final readonly class Dividend
             ->pluck('supersedes_act_id', 'id')->all();
 
         return LegalDividendPayment::query()
-            ->with(['holding', 'evidenceDocument', 'recordedBy'])
+            ->with(['holding', 'evidenceDocument.'.LegalDocument::FILED_UNDER, 'recordedBy'])
             ->where('legal_entity_id', $act->legal_entity_id)
             ->whereIn('legal_governance_act_id', self::chain((int) $act->id, $before))
             ->orderBy('paid_on')->orderBy('id')

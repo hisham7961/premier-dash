@@ -416,9 +416,9 @@ class Task extends Model
     /**
      * With what it is about, and what that needs to say its own name.
      *
-     * What a closing asks for is read past the companies being looked at. Work stays on the list of
-     * whoever has it when they turn to another company, and there it still says what it is and where.
-     * Whoever may see the work may open that company: the one is worked out from the other.
+     * What a closing asks for and a product's file are read past the companies being looked at. Work stays
+     * on the list of whoever has it when they turn to another company, and there it still says what it is
+     * and where. Whoever may see the work may open that company: the one is worked out from the other.
      *
      * @param  Builder<Task>  $query
      */
@@ -436,9 +436,14 @@ class Task extends Model
                 'engagement',
                 'closing' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()->with(['company', 'legalEntity']),
             ],
+            ProductComplianceProfile::class => [
+                'product' => static fn (BelongsTo $product): BelongsTo => $product->withoutCompanyScope()->select(['id', 'name']),
+                'jurisdiction:id,name,name_ar',
+            ],
         ])->constrain([
             ClosingBlocker::class => static fn (Builder $asked): Builder => $asked->withoutCompanyScope()
                 ->with(['period' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()->with(['company', 'legalEntity'])]),
+            ProductComplianceProfile::class => static fn (Builder $file): Builder => $file->withoutCompanyScope(),
         ])]);
     }
 

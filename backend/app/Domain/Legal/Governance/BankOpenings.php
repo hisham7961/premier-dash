@@ -208,15 +208,16 @@ final class BankOpenings
             }];
         }
 
-        return [...$problems, ...(array_key_exists('checklist', $given) ? $this->listProblems($entity, $given['checklist']) : [])];
+        return [...$problems, ...(array_key_exists('checklist', $given) ? $this->listProblems($entity, $given['checklist'], (array) $existing?->checklist) : [])];
     }
 
     /**
      * What the bank asked to see. Each line is what the bank called it, and our paper where we have it.
      *
+     * @param  array<int, mixed>  $before  the list as it stands. It is sent back whole, whichever line was changed.
      * @return list<string>
      */
-    private function listProblems(LegalEntity $entity, mixed $list): array
+    private function listProblems(LegalEntity $entity, mixed $list, array $before): array
     {
         if (! is_array($list) || ! array_is_list($list)) {
             return ['not_a_list:checklist'];
@@ -245,7 +246,8 @@ final class BankOpenings
 
         $papers = array_unique($papers);
 
-        return $papers === [] || LegalDocument::query()->where('legal_entity_id', $entity->id)->whereIn('id', $papers)->count() === count($papers)
+        return $papers === [] || LegalDocument::query()->openToWhoeverAsks(array_column($before, 'document_id'))
+            ->where('legal_entity_id', $entity->id)->whereIn('id', $papers)->count() === count($papers)
             ? []
             : ['unknown:checklist'];
     }

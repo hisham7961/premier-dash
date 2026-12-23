@@ -62,6 +62,7 @@ class LegalSourceText extends Model
             'truncated' => 'boolean',
             'bytes' => 'integer',
             'pages' => 'integer',
+            'picture_pages' => 'array',
         ];
     }
 

@@ -24,6 +24,7 @@ import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
 import 'data_quality_screen.dart';
+import 'legal/control_tower_screen.dart';
 import 'legal/legal_modules.dart';
 import 'legal/portal_screen.dart';
 import 'definitions_screen.dart';
@@ -317,19 +318,18 @@ class _ShellScreenState extends State<ShellScreen> {
       ),
       // One entry for the whole Legal & Compliance Center, directly under the overview, as on the web.
       // Its other pages are reached from inside it, by the navigation `LegalNav` draws at the top of
-      // each. What opens it was asked in [_center], so the row names no permission of its own.
-      if (_center case final center?)
-        (
-          'nav.groupCompliance',
-          [
-            (
-              Icons.balance_rounded,
-              'nav.legal',
-              null,
-              () => center.screen(widget.auth, widget.filters),
-            ),
-          ],
-        ),
+      // each. [_leadsTo] says where the entry leads for this reader.
+      (
+        'nav.groupCompliance',
+        [
+          (
+            Icons.balance_rounded,
+            'nav.legal',
+            'legal.view',
+            () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
+          ),
+        ],
+      ),
       (
         // The screens that answer "what should I do" rather than "what happened". Kept apart
         // from the overview, as the web keeps them, because an owner reaches for them at a
@@ -554,15 +554,24 @@ class _ShellScreenState extends State<ShellScreen> {
     // left with nothing in it takes its heading with it — the web navigation does the same.
     return [
       for (final (heading, entries) in groups)
-        if (entries.any((entry) => _allowed(entry.$3)))
-          (
-            heading,
-            [
-              for (final entry in entries)
-                if (_allowed(entry.$3)) entry,
-            ],
-          ),
+        if ([for (final entry in entries) ?_leadsTo(entry)] case final own when own.isNotEmpty)
+          (heading, own),
     ];
+  }
+
+  /// An entry as it is for this reader, or null where it is not theirs.
+  ///
+  /// The legal center is one entry for whoever may open any page of it. It leads to the first of those
+  /// that is theirs, which for whoever may read the center is its overview, as the row says.
+  _Entry? _leadsTo(_Entry entry) {
+    final (icon, key, permission, _) = entry;
+    if (key != 'nav.legal') return _allowed(permission) ? entry : null;
+
+    return switch (_center) {
+      null => null,
+      LegalModule.overview => entry,
+      final center => (icon, key, null, () => center.screen(widget.auth, widget.filters)),
+    };
   }
 
   /// All there is beside an adviser's own page. Whatever else this app has would refuse them.

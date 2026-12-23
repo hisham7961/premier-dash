@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Intake;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
@@ -68,7 +67,6 @@ final class RecordsImport
         private readonly EvidenceRegister $evidence,
         private readonly DutiesByHand $byHand,
         private readonly EntityClock $clock,
-        private readonly CompanyContext $companies,
     ) {}
 
     /**
@@ -370,10 +368,9 @@ final class RecordsImport
             return [null, []];
         }
 
-        $paper = LegalDocument::query()->with('attachment')->where('legal_entity_id', $entity->id)->whereKey((int) $number)->first();
-        $opens = $paper instanceof LegalDocument && ($paper->attachment === null || $paper->attachment->stillReadableBy($this->companies->grantedIds()));
+        $paper = LegalDocument::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->whereKey((int) $number)->first();
 
-        return $opens ? [$paper, []] : [null, ['unknown:paper']];
+        return $paper instanceof LegalDocument ? [$paper, []] : [null, ['unknown:paper']];
     }
 
     /**

@@ -75,17 +75,7 @@ final readonly class SourceTexts
             return [null, ['not_this_sources_file']];
         }
 
-        $reading = $file->hasText()
-            ? SourceReading::read((string) $file->text, $file->flags ?? [], (bool) $file->truncated, $file->pages)
-            : SourceReading::unread(match ($file->state) {
-                AiAttachment::NO_TEXT_LAYER => LegalSourceText::NO_TEXT_LAYER,
-                AiAttachment::UNREADABLE_TEXT => LegalSourceText::UNREADABLE,
-                AiAttachment::EMPTY => LegalSourceText::EMPTY,
-                AiAttachment::UNSUPPORTED => LegalSourceText::UNSUPPORTED,
-                default => LegalSourceText::FAILED,
-            }, $file->pages);
-
-        return [$this->keep($source, $reading, [
+        return [$this->keep($source, $this->reader->ofFile($file), [
             'came_from' => LegalSourceText::UPLOADED,
             'ai_attachment_id' => $file->id,
             'obtained_at' => CarbonImmutable::now(),
@@ -142,6 +132,7 @@ final readonly class SourceTexts
             'flags' => $reading->flags,
             'truncated' => $reading->truncated,
             'pages' => $reading->pages,
+            'picture_pages' => $reading->pictures === [] ? null : $reading->pictures,
         ]);
     }
 }

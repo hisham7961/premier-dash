@@ -1,5 +1,5 @@
-/// What one person may actually do, permission by permission, and what was given to them for named
-/// companies only.
+/// What one person may actually do, permission by permission, what was given to them for named
+/// companies only, and who may decide today where two people are asked for.
 ///
 /// The same page as the web's, one decision at a time. The server says how each permission stands
 /// and where that comes from; nothing about it is worked out here. A decision is sent with every
@@ -120,6 +120,7 @@ class _Permissions extends StatelessWidget {
                 ],
               ),
         ]),
+        _WhoDecides(auth: auth),
       ],
     );
   }
@@ -167,6 +168,8 @@ class _Permissions extends StatelessWidget {
           strings.plural('permissions.inertWhy', needed.length, {
             'names': together(strings, needed),
           }),
+        // They may hold it themselves, and still not pass it on.
+        if (_isGivenHere && one['by_an_owner_only'] == true && !_mayGive(one)) said('byAnOwner'),
         if (_isGivenHere)
           inTurn([
             if (one['sensitive'] == true) said('sensitive'),
@@ -178,6 +181,8 @@ class _Permissions extends StatelessWidget {
       onTap: _isGivenHere ? () => _decide(context, one) : null,
     );
   }
+
+  bool _mayGive(Json one) => listOf(meta['grantable']).contains(one['key']);
 
   static String _stateOf(Json one) => switch (one['override']) {
     'granted' => 'grant',
@@ -203,9 +208,8 @@ class _Permissions extends StatelessWidget {
         asks: (_) => [
           FormAsk.choice('state', said('decision'), [
             ('inherit', said('state.inherit'), _role(strings, one)),
-            // Nobody gives what they do not hold, and the server would refuse it.
-            if (now == 'grant' || listOf(meta['grantable']).contains(one['key']))
-              ('grant', said('state.grant'), null),
+            // The server says what this reader may hand out, and would refuse anything else.
+            if (now == 'grant' || _mayGive(one)) ('grant', said('state.grant'), null),
             ('deny', said('state.deny'), null),
           ], required: true),
         ],
@@ -332,4 +336,48 @@ class _ForCompanies extends StatelessWidget {
       ),
     );
   }
+}
+
+// ─── Who may say yes where two people are asked for ───
+
+/// Only an owner gives these, and somebody may have one with their role, by name, for some companies
+/// or through an engagement. It is only read here.
+class _WhoDecides extends StatelessWidget {
+  const _WhoDecides({required this.auth});
+
+  final AuthController auth;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    load: () => UserAdminRepository(auth.api).whoDecides(),
+    builder: (context, answer) {
+      final strings = Strings.of(context);
+      String said(String key, [Json? args]) => strings('permissions.decides.$key', args);
+      String all(Object? people) =>
+          together(strings, [for (final one in rowsOf(people)) named(one['name'])]);
+
+      return Panel(
+        title: said('title'),
+        note: '${said('note')} ${said('owners', {'names': all(mapOf(answer['meta'])['owners'])})}',
+        rows: [
+          for (final permission in rowsOf(answer['data']))
+            RecordRow(
+              title:
+                  inLanguage(strings, permission['label'], permission['label_ar']) ??
+                  '${permission['key']}',
+              lines: switch (rowsOf(permission['people'])) {
+                [] => [said('nobody')],
+                final people => [
+                  for (final one in people)
+                    said('from.${one['source']}', {
+                      'name': named(one['name']),
+                      'companies': all(one['companies']),
+                    }),
+                ],
+              },
+            ),
+        ],
+      );
+    },
+  );
 }

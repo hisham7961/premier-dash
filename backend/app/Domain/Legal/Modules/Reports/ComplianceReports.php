@@ -25,6 +25,7 @@ use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Collection;
 
 /**
@@ -464,6 +465,9 @@ final readonly class ComplianceReports
                 default => ['en' => (string) $document->title, 'ar' => (string) $document->title_ar],
             };
         };
+        // That something rests on a paper is said to everybody. What is said of the paper goes with the paper.
+        $where = static fn (Closure $said): Closure => static fn (ComplianceEvidence $row): mixed => $row->document !== null
+            && $words !== null && $words->reaches($row->document) ? $said($row) : null;
 
         return [
             new ReportColumn('document', 'text', 'Document', 'المستند', $title),
@@ -481,11 +485,11 @@ final readonly class ComplianceReports
             $module,
             new ReportColumn('replaced', 'text', 'Replaced since', 'حلّ محله غيره', static fn (ComplianceEvidence $row): bool => $row->document !== null && $row->document->state !== LegalDocument::ACTIVE),
             new ReportColumn('file_held', 'text', 'File held', 'الملف محفوظ', static fn (ComplianceEvidence $row): bool => $row->document !== null && ! $row->document->bytesAreGone()),
-            new ReportColumn('retain_until', 'date', 'Kept until', 'يُحفظ حتى', static fn (ComplianceEvidence $row): ?string => $row->document?->retain_until?->toDateString()),
-            new ReportColumn('on_hold', 'text', 'On legal hold', 'تحت حفظ قانوني', static fn (ComplianceEvidence $row): bool => (bool) $row->document?->legal_hold),
+            new ReportColumn('retain_until', 'date', 'Kept until', 'يُحفظ حتى', $where(static fn (ComplianceEvidence $row): ?string => $row->document?->retain_until?->toDateString())),
+            new ReportColumn('on_hold', 'text', 'On legal hold', 'تحت حفظ قانوني', $where(static fn (ComplianceEvidence $row): bool => (bool) $row->document?->legal_hold)),
             new ReportColumn('linked_on', 'date', 'Relied on since', 'جرى الاستناد إليه في', static fn (ComplianceEvidence $row): ?string => $row->linked_at?->setTimezone(BusinessTime::zone())->toDateString()),
             new ReportColumn('linked_by', 'text', 'By', 'بواسطة', static fn (ComplianceEvidence $row): ?string => $row->linker?->name),
-            new ReportColumn('sha256', 'text', 'Fingerprint of the file', 'بصمة الملف', static fn (ComplianceEvidence $row): ?string => $row->document_sha256),
+            new ReportColumn('sha256', 'text', 'Fingerprint of the file', 'بصمة الملف', $where(static fn (ComplianceEvidence $row): ?string => $row->document_sha256)),
         ];
     }
 

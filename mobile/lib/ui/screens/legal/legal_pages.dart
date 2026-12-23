@@ -33,7 +33,10 @@ const legalPagesWithin = <String, List<String>>{
   '/legal/products/reports': ['legal.products.tabs.reports'],
   '/legal/products/parties': ['legal.products.tabs.parties'],
   '/legal/cross-border/classifications': ['legal.crossBorder.tabs.kinds'],
-  '/legal/cross-border/by-country': ['legal.crossBorder.tabs.dealings'],
+  '/legal/cross-border/by-country': [
+    'legal.crossBorder.tabs.dealings',
+    'legal.crossBorder.traded.title',
+  ],
   '/legal/cross-border/presence': ['legal.crossBorder.tabs.presence'],
   '/legal/cross-border/related-parties': ['legal.crossBorder.tabs.parties'],
   '/legal/cross-border/agreements': ['legal.crossBorder.tabs.agreements'],

@@ -80,26 +80,15 @@ final class LegalDocumentView
     {
         // A document with no stored original carries no company of its own, so the legal entity
         // grant is the whole gate. That is also the case for an entity with no company at all.
-        return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds());
+        return $document->ai_attachment_id === null || $document->stillReachedBy($this->companies->grantedIds());
     }
 
     /** Whether they could open the paper of this number, which is what naming it as proof of something costs. */
     public function opens(int $paper): bool
     {
-        return $this->opened([$paper]) !== [];
-    }
+        $document = LegalDocument::query()->with('attachment')->find($paper);
 
-    /**
-     * Of these numbers, the ones whose papers they could open.
-     *
-     * @param  list<int>  $papers
-     * @return list<int>
-     */
-    public function opened(array $papers): array
-    {
-        return LegalDocument::query()->with('attachment:id,legal_entity_id,company_ids')
-            ->whereKey($papers)->get(['id', 'legal_entity_id', 'ai_attachment_id'])
-            ->filter($this->reaches(...))->map(static fn (LegalDocument $paper): int => (int) $paper->id)->values()->all();
+        return $document !== null && $this->reaches($document);
     }
 
     /**
@@ -114,11 +103,13 @@ final class LegalDocumentView
     /** @return array<string, mixed> */
     public function row(LegalDocument $document, User $reader, ?int $windowDays = null): array
     {
-        if (! $this->reaches($document)) {
+        $disclosure = DocumentDisclosure::visibleTo($reader);
+
+        if (! $disclosure->reaches($document)) {
             return $this->withheld($document);
         }
 
-        $shown = DocumentDisclosure::visibleTo($reader)->payload($document);
+        $shown = $disclosure->payload($document);
 
         return [
             ...$shown,

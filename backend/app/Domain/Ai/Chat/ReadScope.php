@@ -173,13 +173,16 @@ final readonly class ReadScope
     }
 
     /**
-     * Whether each of these papers can be opened by whoever is asking. What hides one is on the query itself.
+     * Whether each of these papers can be opened by whoever is asking. One marked privileged is hidden by the
+     * query itself. One that arrived under a company they have lost since is as closed here as in the archive,
+     * whichever company was on show when they asked.
      *
      * @param  list<int>  $papers
      */
     public static function opens(array $papers): bool
     {
-        return $papers === [] || LegalDocument::query()->whereKey($papers)->count() === count($papers);
+        return $papers === []
+            || LegalDocument::query()->stillReachedWith(app(CompanyContext::class)->grantedIds())->whereKey($papers)->count() === count($papers);
     }
 
     /**

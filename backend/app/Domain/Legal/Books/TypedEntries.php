@@ -324,7 +324,7 @@ final class TypedEntries
         $paper = is_numeric($input['evidence_document_id'] ?? null) ? (int) $input['evidence_document_id'] : null;
 
         return [['source_note' => $note, 'evidence_document_id' => $paper], match (true) {
-            $paper !== null && ! LegalDocument::query()->where('legal_entity_id', $entity->id)->whereKey($paper)->exists() => ['unknown:evidence_document_id'],
+            $paper !== null && ! LegalDocument::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->whereKey($paper)->exists() => ['unknown:evidence_document_id'],
             $needed && $paper === null && $note === null => ['say_what_it_rests_on:source_note'],
             default => [],
         }];

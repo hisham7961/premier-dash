@@ -12,6 +12,7 @@ use App\Http\Support\EntityRecords;
 use App\Http\Support\Words;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
+use App\Models\LegalDocument;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -30,7 +31,7 @@ final class EntityEntriesController extends EntityRecordController
     /** How many lines of the files a month shows. The count says how many there are. */
     private const LINES_SHOWN = 200;
 
-    private const WITH = ['entries', 'acceptedBy', 'closedBy', 'evidenceDocument', 'reverses', 'reversal'];
+    private const WITH = ['entries', 'acceptedBy', 'closedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER, 'reverses', 'reversal'];
 
     public function __construct(AuditLogger $audit, private readonly TypedEntries $entries)
     {
@@ -201,7 +202,7 @@ final class EntityEntriesController extends EntityRecordController
     {
         $records = $this->records($request);
 
-        return LegalAccountingImport::query()->with(['acceptedBy', 'evidenceDocument'])->counts()
+        return LegalAccountingImport::query()->with(['acceptedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER])->counts()
             ->where('legal_entity_id', $entity)->where('kind', LegalAccountingImport::NOTHING_BOOKED)
             ->orderByDesc('covers_from')->limit(100)->get()
             ->map(static fn (LegalAccountingImport $word): array => self::said($word, $records))->all();

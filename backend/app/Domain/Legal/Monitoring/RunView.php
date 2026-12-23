@@ -110,6 +110,7 @@ final readonly class RunView
             'findings_withheld' => $run->findings->count() - $shown->count(),
             'companies_read' => array_values(array_filter(array_map($this->company(...), $run->company_ids))),
             'companies_read_count' => count($run->company_ids),
+            'read_own_entries' => $run->read_own_entries,
             'left_out' => array_map($gap('left_out'), $run->left_out),
             'not_looked' => array_map($gap('not_looked'), $run->not_looked),
         ];

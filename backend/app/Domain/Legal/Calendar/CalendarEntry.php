@@ -31,6 +31,7 @@ final readonly class CalendarEntry
      * @param  bool  $namesATax  its title says which tax the entity is registered for
      * @param  bool  $untold  its day was over before anybody looked, and nothing says whether it was met
      * @param  bool  $tellsOfHarm  whom its title can name is somebody a product hurt, and that has a permission of its own
+     * @param  list<int>  $filedUnder  the companies the paper or the letter came under, all of which somebody has to hold to be told its title
      */
     public function __construct(
         public string $kind,
@@ -56,6 +57,7 @@ final readonly class CalendarEntry
         public bool $namesATax = false,
         public bool $untold = false,
         public bool $tellsOfHarm = false,
+        public array $filedUnder = [],
     ) {
         $this->link = RecordPage::of($link, $legalEntityId);
     }

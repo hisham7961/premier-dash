@@ -60,6 +60,7 @@ final class GenerateCoverageDoc extends Command
         RuleOutcome::EXEMPTION => ['A lower rate, or a duty that is not owed, with the reason', ['taxPosition', 'discovery', 'simulator']],
         RuleOutcome::DEDUCTIBLE_COST => ['Costs in the books that somebody should look at before the year’s tax is settled', ['audit']],
         RuleOutcome::LOSS_RELIEF => ['How long a loss is carried, and how much of a later profit it takes up', ['taxPosition']],
+        RuleOutcome::PROFIT_DIVISION => ['How much of a profit each place taxes, where a business is in more than one, from what somebody recorded for the place', ['taxPosition', 'filings']],
         RuleOutcome::PENALTY => ['What being late or missing a duty could cost, never as a sum that is owed', ['risks', 'taxLedger', 'simulator']],
         RuleOutcome::CROSS_BORDER_TREATMENT => ['How a sale, a presence or a transfer across a border is treated, for a person to conclude', ['crossBorder']],
         RuleOutcome::PRODUCT_REQUIREMENT => ['What a market asks of a product: a paper, a line on its label, a limit on an ingredient', ['products']],

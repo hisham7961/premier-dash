@@ -10,12 +10,13 @@ import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { safetyTone } from '../../../lib/legalProducts.js';
+import { endingSoon, safetyTone } from '../../../lib/legalProducts.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     file: { type: Object, required: true },
     acts: { type: Object, required: true },
+    opening: { type: String, default: null },
 });
 const { t, locale } = useI18n();
 const date = (value) => formatDate(value, locale.value);
@@ -36,6 +37,7 @@ const rows = computed(() => [...props.file.safety]
         state: t(`legal.products.file.safetyState.${row.state}`),
         tone: row.state === 'absent' && row.required_by ? 'danger' : safetyTone(row.state),
         says: review(row),
+        due: endingSoon(props.file, 'safety_document').get(row.document_id),
     })));
 </script>
 
@@ -44,6 +46,10 @@ const rows = computed(() => [...props.file.safety]
     <template v-if="acts.mayWrite" #actions>
       <UiButton size="sm" @click="acts.addSafety()">{{ t('legal.products.file.addSafety') }}</UiButton>
     </template>
-    <FindingRows :rows="rows" />
+    <FindingRows :rows="rows">
+      <template v-if="acts.mayAssign" #act="{ row }">
+        <UiButton v-if="row.due" size="sm" variant="ghost" :loading="opening === `renew-safety_document-${row.due.id}`" @click="acts.renew(row.due)">{{ t('legal.products.file.assignReview') }}</UiButton>
+      </template>
+    </FindingRows>
   </PageSection>
 </template>

@@ -165,7 +165,7 @@ final readonly class SoldAgainstFiles
         $files = ProductComplianceProfile::query()
             ->whereIn('product_id', array_unique(array_column($rows, 'product')))
             ->whereIn('company_id', array_unique(array_column($rows, 'company')))
-            ->with(['records', 'legalEntity', 'jurisdiction'])
+            ->with(['records', 'classifications', 'legalEntity', 'jurisdiction'])
             ->orderBy('id')
             ->get();
 

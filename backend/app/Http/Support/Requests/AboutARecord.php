@@ -214,6 +214,7 @@ final class AboutARecord implements SaysWhatIsAsked
     private function registration(array $asked, Said $said): void
     {
         $paper = $asked['evidence_document_id'] ?? null;
+        $before = LegalGovernanceActRegistration::query()->find($asked['supersedes_registration_id'] ?? null);
 
         $said->record('decision', 'governance_act', $asked['legal_governance_act_id'] ?? null)
             ->code('outcome', 'registration', $asked['outcome'] ?? null)
@@ -224,6 +225,12 @@ final class AboutARecord implements SaysWhatIsAsked
             ->day('registered_on', $asked['registered_on'] ?? null)
             ->typed('reference', $asked['authority_reference'] ?? null)
             ->code('instrument', 'instrument', $asked['instrument_kind'] ?? null)
+            // One that was only filed or refused has no number, and is told by what became of it.
+            ->typed('replaces', $before?->authority_reference)
+            ->code('replaces', 'registration', $before?->authority_reference === null ? $before?->outcome : null)
+            ->code('registering_it', 'requirement', $asked['requirement'] ?? null)
+            ->record('rests_on', 'rule_version', $asked['requirement_rule_version_id'] ?? null)
+            ->typed('why', $asked['requirement_basis'] ?? null)
             ->items('papers', $paper === null ? [] : $said->papers([['id' => $paper, 'version' => null]]));
     }
 

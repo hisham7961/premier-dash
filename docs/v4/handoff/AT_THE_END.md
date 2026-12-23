@@ -13,7 +13,7 @@ Nothing below was run while V4 was built, by the owner's word of 22 December: bu
    - law: `ComparedTextsTest`, `PlaceSwitchedOffTest`, `SourcesLookedForTest`, `SourceReadOnRequestTest`
    - p1: the 23 files of its report (`CommercialQuantityTest::a_line_an_older_odoo_said_nothing_about_is_counted` wants an estimate now)
    - tax permissions, closing, liabilities: `Access/{CompanyAuthority,TaxDoors,TaxGrantsByCompany,TaxPermissionMapping}Test`, `Legal/{TaxSetUpWaits,FilingPreparers,ClosingDuties,TaxLiabilityStays,EarlierRegistrations,ClosingSignOff,ClosingPackage}Test`
-   - doors: `LegalEntityIsolationTest`, `ModuleIsolationTest`, `ApprovalContractTest`, and every class of `docs/v4/SECURITY_TEST_MATRIX.md` through `scripts/isolation-gate.sh`
+   - doors: `LegalEntityIsolationTest`, `ModuleIsolationTest`, `ApprovalContractTest`, every class `docs/V4_ISOLATION_MATRIX.md` names through `scripts/isolation-gate.sh`, and every class of `docs/v4/SECURITY_TEST_MATRIX.md`
    - the lead's own: `EntityRestoreTest`, `BankOpeningTest`, `FinancialReconciliationTest`, `GivenWorkNoticesTest`, `EscalationTest`, `WordsOfCodesTest`
 2. The whole of the server in eight parts, `npm test`, `flutter test`, `scripts/isolation-gate.sh` with `DB_DATABASE` set to a database that may be emptied, then the same through `ci.yml` by `workflow_dispatch`.
 3. The chain of migrations down to V3 and up again, once (R2.20, R18.23).

@@ -93,7 +93,7 @@ final class MarketStatusResolver
         if ($profile->research_state === ProductComplianceVocabulary::NO_REGISTRATION_REQUIRED) {
             // The one status with no document anywhere behind it, so the researcher's own words are
             // the whole of the evidence and travel with it.
-            return $this->withContext($profile, new MarketStatus(
+            return $this->withContext($profile, $asOf, new MarketStatus(
                 ProductComplianceVocabulary::STATUS_NO_REGISTRATION_REQUIRED,
                 'this_market_requires_no_registration_for_this_role',
                 $caveats,
@@ -101,14 +101,14 @@ final class MarketStatusResolver
         }
 
         if ($registrations->isEmpty()) {
-            return $this->withContext($profile, new MarketStatus(
+            return $this->withContext($profile, $asOf, new MarketStatus(
                 ProductComplianceVocabulary::STATUS_NO_RECORD_HELD,
                 'researched_and_no_registration_is_recorded',
                 $caveats,
             ));
         }
 
-        return $this->withContext($profile, $this->fromRegistrations($profile, $registrations, $asOf, $caveats));
+        return $this->withContext($profile, $asOf, $this->fromRegistrations($profile, $registrations, $asOf, $caveats));
     }
 
     /**
@@ -269,8 +269,10 @@ final class MarketStatusResolver
      * An uncited classification is somebody's recollection, and the Odoo product category it would
      * otherwise be mistaken for is a commercial grouping that says nothing about which rules apply.
      */
-    private function withContext(ProductComplianceProfile $profile, MarketStatus $status): MarketStatus
+    private function withContext(ProductComplianceProfile $profile, CarbonImmutable $asOf, MarketStatus $status): MarketStatus
     {
+        $class = ProductClasses::on($profile, $asOf)->first();
+
         return new MarketStatus(
             $status->status,
             $status->reason,
@@ -280,9 +282,9 @@ final class MarketStatusResolver
             $status->expiresOn,
             $status->holderName,
             [
-                'scheme' => $profile->classification_scheme,
-                'code' => $profile->classification_code,
-                'cites_a_source' => $profile->classification_source_version_id !== null,
+                'scheme' => $class?->scheme,
+                'code' => $class?->code,
+                'cites_a_source' => $class !== null,
             ],
             [
                 'note' => $profile->notes,
@@ -330,7 +332,7 @@ final class MarketStatusResolver
             $caveats[] = 'the_document_behind_an_approval_is_not_held';
         }
 
-        if ($profile->classification_scheme === null) {
+        if (ProductClasses::on($profile, $asOf)->isEmpty()) {
             $caveats[] = 'the_regulatory_classification_is_not_researched';
         }
 

@@ -352,6 +352,8 @@ export const admin = {
     // §28's effective-permission preview: what the application will actually answer for this
     // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
     userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
+    /** Who holds each permission that only an owner gives, which is who may say yes where two people are asked for. */
+    whoDecides: (signal) => api.get('/admin/users/who-decides', { signal }),
     /** What one person may do for named companies only, and what this reader may give them. */
     companyPermissions: (id, signal) => api.get(`/admin/users/${id}/company-permissions`, { signal }),
     giveForCompanies: (id, body) => api.post(`/admin/users/${id}/company-permissions`, body),
@@ -844,7 +846,7 @@ export const productFiles = {
 
     file: (file, signal) => api.get(`/legal/product-files/${file}`, { signal }),
     update: (file, payload) => api.patch(`/legal/product-files/${file}`, payload),
-    // documents, parties, site-certificates, labels, safety-documents, import-restrictions
+    // classifications, documents, parties, site-certificates, labels, safety-documents, import-restrictions
     add: (file, what, payload) => api.post(`/legal/product-files/${file}/${what}`, payload),
     change: (file, what, id, payload) => api.patch(`/legal/product-files/${file}/${what}/${id}`, payload),
     suggestVerdict: (file, claim, payload) => api.post(`/legal/product-files/${file}/claims/${claim}/verdicts`, payload),
@@ -912,6 +914,7 @@ export const crossBorder = {
     // Whom it sold to, was paid by and paid, country by country, and the records behind a line of it.
     dealings: (entity, params, signal) => api.get(under(entity, 'dealings'), { params, signal }),
     dealingRecords: (entity, params, signal) => api.get(under(entity, 'dealings/records'), { params, signal }),
+    traded: (entity, params, signal) => api.get(under(entity, 'dealings/traded'), { params, signal }),
 
     parties: (entity, params, signal) => api.get(under(entity, 'related-parties'), { params, signal }),
     counterparties: (entity, params, signal) => api.get(under(entity, 'related-parties/counterparties'), { params, signal }),
