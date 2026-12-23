@@ -232,6 +232,7 @@ amounts they see there, the server decides for each.
 |---|---|---|---|
 | `/legal/calendar` | `CalendarPage.vue` | `calendar_screen.dart` | `legal.view` |
 | `/legal/inbox` | `InboxPage.vue` | `inbox_screen.dart` | `legal.view` |
+| `/legal/inbox/everybody` | `EverybodysWorkPage.vue` | `everybodys_work_screen.dart` | `legal.view` |
 | `/legal/approvals` | `ApprovalsPage.vue` | `approvals_screen.dart` | `legal.view` |
 | `/legal/approvals/outside` | `OutsidePage.vue` | `outside_screen.dart` | `legal.view` |
 | `/legal/monitoring` | `MonitoringPage.vue` | `monitoring_screen.dart` | `legal.view` |

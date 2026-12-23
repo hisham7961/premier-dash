@@ -4,8 +4,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/tax_repository.dart' show TaxRegister;
 import '../../../l10n/strings.dart';
+import '../../../models/filing_period.dart';
 import '../../../models/json.dart' show idOf;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -59,6 +61,7 @@ import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
 import 'product_markets_screen.dart';
 import 'redacted_copy_screen.dart';
+import 'related_party_screen.dart';
 import 'risk_screen.dart';
 import 'risks_screen.dart';
 import 'rule_version_screen.dart';
@@ -127,7 +130,17 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     return InboxScreen(auth: auth, filters: filters, task: task);
   }
   if (address.path == '${LegalModule.inbox.address}/everybody') {
-    return EverybodysWorkScreen(auth: auth, filters: filters);
+    return EverybodysWorkScreen(
+      auth: auth,
+      filters: filters,
+      only: {
+        for (final name in const ['person', 'work', 'due', 'state'])
+          name: ?address.queryParameters[name],
+      },
+    );
+  }
+  if (asked('treaty') case final treaty? when address.path == '/legal/cross-border/treaties') {
+    return TreatyScreen(auth: auth, filters: filters, id: treaty);
   }
   if (asked('request') case final request? when address.path == LegalModule.approvals.address) {
     return ApprovalsScreen(auth: auth, filters: filters, request: request);
@@ -299,7 +312,12 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   return switch (match[1]) {
     '/legal/status' => DutyScreen(desk: desk, id: id),
     '/legal/jurisdictions' => JurisdictionScreen(auth: auth, filters: filters, id: id),
-    '/legal/rules/packs' => PackScreen(desk: desk, id: id, version: asked('version')),
+    '/legal/rules/packs' => PackScreen(
+      desk: desk,
+      id: id,
+      version: asked('version'),
+      rule: asked('rule'),
+    ),
     '/legal/rules/versions' => RuleVersionScreen(desk: desk, id: id),
     '/legal/sources' => SourceScreen(desk: desk, id: id),
     '/legal/sources/changes' => ChangeScreen(desk: desk, id: id),
@@ -339,6 +357,14 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     '/legal/cross-border/documents' || '/legal/cross-border/classes' => withItsNumber(
       (entity) =>
           CrossingScreen(auth: auth, entity: entity, about: address.pathSegments[2], id: id),
+    ),
+    '/legal/cross-border/related-parties' => withItsNumber(
+      (entity) => RelatedPartyScreen(
+        auth: auth,
+        entity: entity,
+        period: filters.legal.periodIn(FilingPeriod.around(Formats.toBusiness(DateTime.now()))),
+        id: id,
+      ),
     ),
     '/legal/cross-border/agreements' => withItsNumber(
       (entity) => AgreementScreen(auth: auth, filters: filters, entity: entity, id: id),

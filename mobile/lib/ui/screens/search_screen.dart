@@ -154,11 +154,13 @@ class _SearchScreenState extends State<SearchScreen> {
     final filters = widget.filters;
 
     // A legal record opens its register on the entity it belongs to, and the entity itself while
-    // this phone has no page for that register.
-    if (hit.link != null) {
+    // this phone has no page for that register. A group of companies is read by the same links.
+    final link =
+        hit.link ?? (type == 'consolidation_group' ? '/finance/consolidation/${hit.id}' : null);
+    if (link != null) {
       legalLink(
         context,
-        hit.link,
+        link,
         auth: auth,
         filters: filters,
         otherwise: LegalModule.entities,
