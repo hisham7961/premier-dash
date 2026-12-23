@@ -138,10 +138,14 @@ final class ScenarioSensitivity
             ));
         }
 
-        return array_map(static fn (int $percent): array => [
+        $steps = array_map(static fn (int $percent): array => [
             ['change_percent' => (string) $percent, 'change' => null],
             $percent === 0 ? $value : self::scaled($kind, $value, $percent),
         ], self::STEPS);
+        $asItIs = self::scaled($kind, $value, 0);
+
+        // A tenth more of nothing is nothing, and would stand there as another supposition.
+        return array_values(array_filter($steps, static fn (array $step): bool => $step[0]['change_percent'] === '0' || $step[1] !== $asItIs));
     }
 
     private static function scaled(string $kind, mixed $value, int $percent): mixed

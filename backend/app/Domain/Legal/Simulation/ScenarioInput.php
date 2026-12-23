@@ -104,7 +104,7 @@ final class ScenarioInput
             'product_kind' => $label('What is sold', 'ما الذي يُباع'),
             'supply_country' => $label('Country it is supplied from', 'الدولة المورَّد منها'),
             'customers_are_businesses' => $label('The customers are companies', 'العملاء شركات'),
-            'sales_by_jurisdiction' => $label('Sales in each destination', 'المبيعات في كل وجهة', 'For the whole period the limit is measured over.', 'عن كامل المدة التي يُقاس عليها الحدّ.'),
+            'sales_by_jurisdiction' => $label('Sales in each destination', 'المبيعات في كل وجهة', 'For the whole period the limit is measured over, and taken as a year where a profit is worked out from it.', 'عن كامل المدة التي يُقاس عليها الحدّ، ويُؤخذ على أنه لسنة حيث يُحتسب منه ربح.'),
             'from_legal_entity_id' => $label('Moves from', 'ينتقل من'),
             'to_legal_entity_id' => $label('Moves to', 'ينتقل إلى'),
             'moved_share_percent' => $label('Share of sales that moves', 'حصة المبيعات المنقولة'),

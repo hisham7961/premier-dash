@@ -1,16 +1,17 @@
 /*
  * The figures of a scenario's answer as tables, one kind of scenario at a time.
  *
- * Every table is `{ key, title, columns, rows, total?, notes? }`. A column is `{ key, label, kind }`,
- * and `kind` says what its cells hold: `money`, `count` or `percent` a metric, `answer` a word with
- * its tone, and nothing for words. `none` is what an empty cell of figures says, if anything.
+ * Every table is `{ key, title, columns, rows, total?, notes?, said? }`. A column is
+ * `{ key, label, kind }`, and `kind` says what its cells hold: `money`, `count` or `percent` a
+ * metric, `answer` a word with its tone, and nothing for words. `none` is what an empty cell of
+ * figures says, if anything, and `said` are reasons the page gives elsewhere.
  */
 import { figure } from '../components/figureText.js';
-import { formatBucket, formatDateRange, formatList, formatNumber } from './format.js';
+import { formatBucket, formatDate, formatDateRange, formatList, formatNumber } from './format.js';
 import { inLanguage, nameIn } from './legalRisk.js';
 import { chargeText, oftenText } from './measuredOver.js';
-import { isAvailable, unavailableText } from './metric.js';
-import { decimalsOf, formatPercent } from './money.js';
+import { isAvailable, isRange, rangeOf, unavailableText } from './metric.js';
+import { decimalSign, decimalsOf, formatPercent } from './money.js';
 
 const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
 const TONES = { yes: 'positive', no: 'neutral', unknown: 'warning' };
@@ -20,11 +21,9 @@ const supposed = (value, currency) => (value === null || value === undefined ? n
 
 const unique = (list) => [...new Set(list.filter(Boolean))];
 
-/** @param {object} answer `data` of an outcome or of a run */
+/** @param {object} answer `data` of an outcome or of a run. What it does to profit is `whatItDoes()`. */
 export function scenarioTables(answer, reader) {
     return [
-        ...sales(answer, reader),
-        ...moved(answer, reader),
         ...employment(answer, reader),
         ...destinations(answer, reader),
         ...border(answer, reader),
@@ -110,12 +109,161 @@ const linesOf = ({ baseline, scenario, impact }, { t }) => LINES
     .filter((line) => baseline?.[line])
     .map((line) => ({ key: line, what: t(`whatIf.line.${line}`), before: baseline[line], after: scenario[line], change: impact[line].change, kind: line === 'gross_margin_percent' ? 'percent' : null }));
 
+/* ── What it does to sales, to profit and to what is left ──────────────────────────────── */
+
+/** An amount as a sentence prints it: one figure, or the two ends it lies between. */
+function amountText(metric, { t, money }) {
+    const range = rangeOf(metric);
+
+    return range
+        ? t('metric.rangeSpan', { low: money({ ...range, value: range.low }), high: money({ ...range, value: range.high }) })
+        : money(metric);
+}
+
+const isKnown = (metric) => isAvailable(metric) || isRange(metric);
+const lineOf = (part, key) => part.lines.find((line) => line.key === key);
+const figuresOf = ({ lines }) => lines.flatMap(({ before, after, change }) => [before, after, change]).filter(Boolean);
+
+/** What the scenario does is known in part at least. What a company earns today is no part of that. */
+const saysSomething = ({ lines, made_of: of }) => of.some(({ amount }) => isKnown(amount)) || lines.some(({ after, change }) => isKnown(after) || isKnown(change));
+
+/** The rules a tax was worked out by, but for those that found nothing to charge. */
+const rulesUsed = ({ rules }) => rules.filter(({ base }) => base === null || decimalSign(base) !== 0);
+
+/** "9.25% of 5,000.000 KWD: Tax on profit" for each rule that takes something, or would. */
+function takenBy(part, reader) {
+    const { t } = reader;
+    const decimals = figuresOf(part).find((metric) => metric.decimals !== undefined)?.decimals;
+
+    return rulesUsed(part).map((rule) => {
+        const said = { rate: share(rule.rate_percent, reader), rule: nameIn(titled(rule, reader)) };
+
+        return rule.base === null
+            ? t('legal.scenario.effect.taxed', said)
+            : t('legal.scenario.effect.taxedOn', { ...said, amount: reader.money({ value: rule.base, currency: rule.base_currency, decimals: decimals ?? decimalsOf(rule.base) }) });
+    });
+}
+
+/** What was taken for a rate, with who stated it, or with its day where it is one Odoo keeps. */
+const rateUsed = ({ from, to, rate, source, published_on: day }, { t, locale }) => t(`legal.scenario.effect.rate.${source}`, {
+    one: figure('1', from), other: figure(formatNumber(rate, { locale, decimals: decimalsOf(rate, 0) }), to), date: formatDate(day, locale),
+});
+
+/** What the years after the first come to, where something is paid only once. */
+function laterYears({ later, whose }, reader) {
+    if (!isKnown(later?.profit)) return null;
+    if (whose !== 'planned' && [later.profit, later.left].every((metric) => isAvailable(metric) && decimalSign(metric.value) === 0)) return reader.t('legal.scenario.effect.later.same');
+    const said = { profit: amountText(later.profit, reader), left: isKnown(later.left) ? amountText(later.left, reader) : null };
+    const kind = whose === 'planned' ? 'year' : 'change';
+
+    return reader.t(`legal.scenario.effect.later.${said.left === null ? `${kind}Profit` : kind}`, said);
+}
+
+/** Why its figures are missing, each reason once. */
+const reasonsOf = (part, { t, locale }) => unique([...figuresOf(part), part.why].map((metric) => metric?.state === 'unavailable' && unavailableText(metric, t, locale)));
+
+/** What is said beneath the figures of one company, or of the companies together. */
+function saidOf(part, unknown, reader) {
+    const { t, locale } = reader;
+    const why = part.why && unavailableText(part.why, t, locale);
+
+    return [
+        reasonsOf(part, reader).some((reason) => unknown.includes(reason)) && t('legal.scenario.effect.waits'),
+        !figuresOf(part).some((metric) => metric.state === 'unavailable' && unavailableText(metric, t, locale) === why) && why,
+        ...part.notes.map((note) => inLanguage(locale, note.en, note.ar)),
+        laterYears(part, reader),
+        ...part.rates.map((rate) => rateUsed(rate, reader)),
+    ].filter(Boolean);
+}
+
+const calledAs = ({ whose, name, name_ar: nameAr }, { t, locale }) => t(`legal.scenario.effect.of.${whose}`, { company: nameIn(inLanguage(locale, name, nameAr)) });
+
+/** A line of the profit, or a cost on the way to it. */
+const lineAs = (line, { locale }, under = []) => ({ key: line.key, what: inLanguage(locale, line.label, line.label_ar), under: under.filter(Boolean), before: line.before, after: line.after, change: line.change });
+
+/**
+ * One company as the scenario leaves it, or the companies together: what is sold, what that costs,
+ * the profit, the tax on it, and what is left.
+ *
+ * What is paid to the owners is no cost, so it stands after the tax and not before the profit.
+ */
+function profitOf(part, answer, unknown, reader) {
+    const { t, locale, placeOf } = reader;
+    const has = (key) => part.lines.some((line) => line[key]);
+    const [before, after, change] = ['before', 'after', 'change'].map(has);
+    const into = change ? 'change' : 'after';
+    const statedAs = ({ paid, stated_by: by }) => (by ? t(`legal.scenario.effect.paid.${paid}`, { stated: t(`legal.scenario.effect.statedBy.${by}`) }) : null);
+
+    const sold = part.made_of.find(({ adds }) => adds);
+    const costs = part.made_of.filter(({ adds }) => !adds).map((one) => ({
+        key: `of-${one.key}`, what: inLanguage(locale, one.label, one.label_ar), under: [statedAs(one)].filter(Boolean), [into]: one.amount,
+    }));
+    const isPaidOut = answer.scenario_type === 'dividends';
+    const compared = new Set((answer.effect.parts ?? []).filter(({ whose }) => whose !== 'group').map(({ jurisdiction_id: place }) => place)).size > 1;
+    const place = compared ? placeOf(part.jurisdiction_id) : null;
+
+    return {
+        key: `effect-${part.whose}-${part.jurisdiction_id ?? ''}`,
+        title: place ? t('legal.scenario.effect.in', { what: calledAs(part, reader), place: nameIn(place) }) : calledAs(part, reader),
+        columns: [
+            { key: 'what', label: t('whatIf.column.line'), primary: true },
+            ...(before ? [{ key: 'before', label: t('legal.scenario.now'), kind: 'money' }] : []),
+            ...(after ? [{ key: 'after', label: t(before ? 'legal.scenario.then' : 'legal.scenario.table.inAYear'), kind: 'money' }] : []),
+            ...(change ? [{ key: 'change', label: t('whatIf.column.change'), kind: 'money', signed: true }] : []),
+        ],
+        rows: [
+            lineAs(lineOf(part, 'sales'), reader, [sold && statedAs(sold)]),
+            ...(isPaidOut ? [] : costs),
+            lineAs(lineOf(part, 'profit'), reader),
+            lineAs(lineOf(part, 'tax'), reader, takenBy(part, reader)),
+            ...(isPaidOut ? costs : []),
+        ],
+        total: lineAs(lineOf(part, 'left'), reader),
+        notes: saidOf(part, unknown, reader),
+        said: unknown,
+    };
+}
+
+/**
+ * What a scenario does to sales, to profit and to what is left after tax: a table for the company,
+ * or for each place compared, and one for the companies together.
+ *
+ * More sales and a move of sales start from the books and have their six figures in a table each. The
+ * tax and what is left join those, so nothing is drawn twice. A table with nothing known in it is not
+ * drawn at all: what is missing is what there is to say.
+ *
+ * @returns {{tables: Array, unknown: Array<{key: string, about: string[]}>, notes: string[]}} `unknown` is what nobody has stated, a row for each
+ */
+export function whatItDoes(answer, reader) {
+    const { t, locale } = reader;
+    const { parts = [], unknown: missing = [], notes = [], period = null } = answer.effect ?? {};
+    const reasons = missing.map(({ en, ar }) => inLanguage(locale, en, ar));
+    const fromTheBooks = { sales_growth: (part) => part === parts[0], relocation: ({ whose }) => whose !== 'group' }[answer.scenario_type] ?? (() => false);
+    const others = parts.filter((part) => !fromTheBooks(part));
+    const tables = [...sales(answer, reasons, reader), ...moved(answer, reasons, reader), ...others.filter(saysSomething).map((part) => profitOf(part, answer, reasons, reader))];
+
+    return {
+        tables,
+        unknown: missing.map(({ key }, at) => ({ key, about: [reasons[at]] })),
+        notes: [
+            ...others.filter((part) => !saysSomething(part)).flatMap((part) => reasonsOf(part, reader)
+                .filter((why) => !reasons.includes(why))
+                .map((why) => t('legal.scenario.effect.withheld', { what: calledAs(part, reader), why }))),
+            ...notes.map((note) => inLanguage(locale, note.en, note.ar)),
+            period && tables.some(({ columns }) => columns.some(({ key }) => key === 'before')) && t('legal.scenario.effect.booksOf', { period: formatDateRange(period.from, period.to, locale) }),
+        ].filter(Boolean),
+    };
+}
+
 /** Higher sales or another price: the period's own figures, then what the tax leaves of them. */
-function sales({ financial, tax }, reader) {
+function sales({ scenario_type: kind, financial, tax, effect }, unknown, reader) {
     if (!financial?.baseline) return [];
 
     const { t, locale } = reader;
     const taxed = tax.net_profit_after_tax;
+    const part = kind === 'sales_growth' ? effect?.parts?.[0] : null;
+    // Which company it is about is asked for beneath, and that is why there is no tax.
+    const waits = unknown.length > 0 && tax.change?.state === 'unavailable';
 
     return [{
         key: 'sales',
@@ -123,29 +271,42 @@ function sales({ financial, tax }, reader) {
         columns: beforeAndAfter(reader),
         rows: [
             ...linesOf(financial, reader),
-            ...(tax.baseline ? [{ key: 'tax', what: t('legal.scenario.table.tax'), before: tax.baseline, after: tax.scenario, change: tax.change }] : []),
+            ...(tax.baseline ? [{ key: 'tax', what: t('legal.scenario.table.tax'), under: part ? takenBy(part, reader) : [], before: tax.baseline, after: tax.scenario, change: tax.change }] : []),
         ],
         total: taxed ? { key: 'left', what: t('legal.scenario.table.left'), before: taxed.baseline, after: taxed.scenario, change: taxed.change } : null,
         notes: [
-            inLanguage(locale, tax.note, tax.note_ar),
+            waits && t('legal.scenario.effect.waits'),
+            // Said of every tax on the page together, where the answer says it.
+            !effect && inLanguage(locale, tax.note, tax.note_ar),
             isAvailable(financial.break_even?.revenue) && t('legal.scenario.table.breakEven', { amount: reader.money(financial.break_even.revenue) }),
         ],
+        said: waits ? [unavailableText(tax.change, t, locale)] : [],
     }];
 }
 
-/** Both companies of a move, each in its own currency and never added together. */
-function moved({ scenario_type: kind, financial, legs }, reader) {
+/** Both companies of a move, each in its own currency and taxed by the rules of its own place. */
+function moved({ scenario_type: kind, financial, legs, effect }, unknown, reader) {
     if (kind !== 'relocation' || !financial) return [];
 
     return ['from', 'to'].filter((side) => financial[side]).map((side) => {
         const leg = legs.find((one) => one.side === side);
+        const part = effect?.parts?.find(({ whose, lines }) => whose === side && lines.length > 0);
+        const place = part && reader.placeOf(part.taxed_in);
 
         return {
             key: `moved-${side}`,
             title: inLanguage(reader.locale, leg?.name, leg?.name_ar),
             columns: beforeAndAfter(reader),
-            rows: linesOf(financial[side], reader),
-            notes: side === 'from' ? [inLanguage(reader.locale, financial.note, financial.note_ar)] : [],
+            rows: [
+                ...linesOf(financial[side], reader),
+                ...(part ? [lineAs(lineOf(part, 'tax'), reader, [place && reader.t('legal.scenario.effect.rulesOf', { place: nameIn(place) }), ...takenBy(part, reader)])] : []),
+            ],
+            total: part ? lineAs(lineOf(part, 'left'), reader) : null,
+            notes: [
+                side === 'from' && inLanguage(reader.locale, financial.note, financial.note_ar),
+                ...(part ? saidOf(part, unknown, reader) : []),
+            ],
+            said: unknown,
         };
     });
 }
@@ -329,12 +490,20 @@ function rateInWords(one, reader) {
     return share(one.rate_percent, reader) ?? relieved;
 }
 
-/** The rates a business of the supposed shape would fall under, where nothing says how much they come to. */
-function rates({ tax }, reader) {
-    const { t, placeOf } = reader;
-    const rows = (tax?.rates ?? []).map((one) => ({
-        key: `${one.jurisdiction_id}-${one.rule_version_id}`, jurisdiction_id: one.jurisdiction_id, place: placeOf(one.jurisdiction_id),
-        what: titled(one, reader), rate: rateInWords(one, reader), on: one.relief ? '' : reader.charged(one.charged_on),
+/**
+ * The rates a business of the supposed shape would fall under, with what each comes to where the
+ * scenario states what it is charged on. One a tax on the profit was worked out by stands there, with
+ * the part of the profit it is charged on.
+ */
+function rates({ tax, effect }, reader) {
+    const { t, locale, placeOf } = reader;
+    const idOf = ({ jurisdiction_id: place, rule_version_id: rule }) => `${place}-${rule}`;
+    const used = (effect?.parts ?? []).flatMap(rulesUsed).filter(({ base }) => base !== null).map(idOf);
+    const found = (tax?.rates ?? []).filter((one) => !used.includes(idOf(one)));
+    const amounts = found.map(({ comes_to: amount }) => amount).filter(isKnown);
+    const rows = found.map((one) => ({
+        key: idOf(one), jurisdiction_id: one.jurisdiction_id, place: placeOf(one.jurisdiction_id),
+        what: titled(one, reader), rate: rateInWords(one, reader), on: one.relief ? '' : reader.charged(one.charged_on), comes: isKnown(one.comes_to) ? one.comes_to : null,
         applies: { tone: TONES[one.applies], label: t(`legal.scenario.applies.${one.applies}`) },
     }));
 
@@ -346,10 +515,14 @@ function rates({ tax }, reader) {
             ...placeColumn(rows, reader),
             { key: 'rate', label: t('legal.scenario.table.rate') },
             ...(rows.some(({ on }) => on) ? [{ key: 'on', label: t('legal.scenario.table.chargedOn'), none: t('legal.scenario.table.notStated') }] : []),
-            ...((tax?.rates ?? []).some(({ applies }) => applies !== 'yes') ? [{ key: 'applies', label: t('legal.scenario.stands'), kind: 'answer' }] : []),
+            ...(amounts.length > 0 ? [{ key: 'comes', label: t('legal.scenario.table.comesTo'), kind: 'money' }] : []),
+            ...(found.some(({ applies }) => applies !== 'yes') ? [{ key: 'applies', label: t('legal.scenario.stands'), kind: 'answer' }] : []),
         ],
         rows,
-        notes: rows.length > 0 ? [t('legal.scenario.table.ratesNote')] : [],
+        // Where everything is stated, why there is still no amount is said of the tax on the profit.
+        notes: amounts.length > 0
+            ? unique(amounts.map(({ meta }) => inLanguage(locale, meta?.reading, meta?.reading_ar)))
+            : [(!effect || effect.unknown.length > 0) && t('legal.scenario.table.ratesNote')],
     }];
 }
 
@@ -398,19 +571,35 @@ export function differences(answer, reader) {
 
 /* ── If the figures were different ─────────────────────────────────────────────────────── */
 
-/** What the amount a scenario comes to is, where it is not a tax. */
-const CHARGED = { hiring: 'hiring', dividends: 'dividends', import: 'import' };
+/** What the amount a scenario comes to is, where it is not all the tax there would be. */
+const CHARGED = {
+    hiring: 'hiring', dividends: 'dividends', import: 'import', new_market: 'customers', cross_border_saas: 'customers',
+    new_branch: 'change', new_activity: 'change', structure_change: 'change', relocation: 'together',
+};
+
+/** What the profit of each of these is: all of it, or what changes in it. */
+const PROFIT_OF = { new_entity: 'planned', relocation: 'together' };
 
 const varies = (points, read) => new Set(points.map((point) => JSON.stringify(read(point)))).size > 1;
-const amountOf = (metric) => (isAvailable(metric) ? metric.value : null);
-const isWithheld = ({ points }) => points.some(({ liability }) => liability.reason === 'not_permitted');
+const amountOf = (metric) => (isRange(metric) ? [metric.low, metric.high] : isAvailable(metric) ? metric.value : null);
+const isWithheld = ({ points }) => points.some(({ liability, profit, left }) => [liability, profit, left].some((metric) => metric?.reason === 'not_permitted'));
+
+/** What an amount does to the profit where no column shows it: nothing, or something this page cannot say. */
+function silenceOf(one, columns) {
+    if (columns.some(([key]) => key === 'profit' || key === 'left')) return null;
+    if (isWithheld(one)) return 'withheld';
+    if (one.points.every(({ profit, left }) => [profit, left].some((metric) => metric?.state === 'unavailable'))) return 'unsaid';
+    if (one.points.every(({ profit }) => profit === null)) return 'several';
+
+    return columns.length === 0 ? 'steady' : null;
+}
 
 /**
  * What moves with one figure, a row for each step either side of it.
  *
  * A column that is the same on every row says nothing a sentence does not, so it is left out. Where
- * none is left the page says that nothing changes, unless the amounts are withheld from this reader:
- * they may well change, and that is what the page says.
+ * none is left the page says that nothing changes, unless the amounts are withheld from this reader
+ * or not known: they may well change, and that is what the page says.
  */
 export function ifDifferent({ scenario_type: kind, financial, sensitivity }, reader) {
     const { t, locale } = reader;
@@ -443,37 +632,43 @@ export function ifDifferent({ scenario_type: kind, financial, sensitivity }, rea
     const figures = sensitivity.filter(({ points }) => points.length > 0).map((one) => {
         const columns = [
             ['liability', 'money', (point) => amountOf(point.liability)],
+            ['profit', 'money', (point) => amountOf(point.profit)],
+            ['left', 'money', (point) => amountOf(point.left)],
             ['limits_crossed', 'count', (point) => point.limits_crossed],
             ['would_apply', 'count', (point) => point.would_apply],
         ].filter(([, , read]) => varies(one.points, read));
+        const called = { liability: charge, profit: t(`legal.scenario.different.profit.${PROFIT_OF[kind] ?? 'change'}`), left: t(`legal.scenario.different.left.${PROFIT_OF[kind] ?? 'change'}`) };
 
         return {
             key: one.input,
             title: inLanguage(locale, one.label, one.label_ar),
             columns: [
                 { key: 'what', label: t('legal.scenario.different.ifIt'), primary: true },
-                ...columns.map(([key, of]) => ({ key, label: key === 'liability' ? charge : t(`legal.scenario.different.${key}`), kind: of })),
+                ...columns.map(([key, of]) => ({ key, label: called[key] ?? t(`legal.scenario.different.${key}`), kind: of })),
             ],
             rows: columns.length === 0 ? [] : one.points.map((point) => ({
                 key: point.change_percent ?? point.change,
                 what: stepOf(point),
                 supposed: point.is_the_assumption,
                 liability: point.liability,
+                profit: point.profit,
+                left: point.left,
                 limits_crossed: { state: 'ok', value: point.limits_crossed },
                 would_apply: { state: 'ok', value: point.would_apply },
             })),
-            steady: columns.length > 0 || isWithheld(one) ? null : t(...(one.points[0].change_percent === null
+            silence: silenceOf(one, columns),
+            steady: t(...(one.points[0].change_percent === null
                 ? ['legal.scenario.different.steadyBetween', { what: inLanguage(locale, one.label, one.label_ar), low: formatNumber(one.points[0].value, { locale }), high: formatNumber(one.points.at(-1).value, { locale }) }]
                 : ['legal.scenario.different.steady', { what: inLanguage(locale, one.label, one.label_ar), by: share(String(one.points[0].change_percent).replace('-', ''), reader) }])),
         };
     });
-
-    const hidden = sensitivity.filter(isWithheld).map((one) => inLanguage(locale, one.label, one.label_ar));
+    const silent = (why) => figures.filter(({ silence }) => silence === why);
 
     return {
         tables: [...levers, ...figures.filter(({ columns }) => columns.length > 1)],
-        steady: figures.map(({ steady }) => steady).filter(Boolean),
-        withheld: hidden.length > 0 ? t('legal.scenario.different.withheld', { what: formatList(hidden, locale) }) : null,
+        steady: silent('steady').map(({ steady }) => steady),
+        silent: ['withheld', 'unsaid', 'several'].filter((why) => silent(why).length > 0)
+            .map((why) => t(`legal.scenario.different.${why}`, { what: formatList(silent(why).map(({ title }) => title), locale) })),
         fixed: sayOnce(sensitivity.filter(({ points }) => points.length === 0).map((one) => ({
             what: inLanguage(locale, one.label, one.label_ar), why: inLanguage(locale, one.reason, one.reason_ar),
         })), locale),
