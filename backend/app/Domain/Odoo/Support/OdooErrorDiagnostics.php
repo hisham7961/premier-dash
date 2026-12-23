@@ -127,6 +127,18 @@ final class OdooErrorDiagnostics
     }
 
     /**
+     * Whether a refused sign-in is about the name of the database.
+     *
+     * The older protocols name the database in the sign-in, and Odoo passes on what PostgreSQL said
+     * about a name it does not have. The whole reply is looked at because the sentence is the last line
+     * of a traceback, which is never kept.
+     */
+    public static function saysNoSuchDatabase(string $reply): bool
+    {
+        return preg_match('/\bdatabase\s+(?:\\\\?"|&quot;)[^"&\\\\]{0,120}(?:\\\\?"|&quot;)\s+does not exist/i', $reply) === 1;
+    }
+
+    /**
      * Keep the shape of Odoo's message and drop any value that might be business data.
      *
      * Field and model names are identifiers and are what make the message useful, so a quoted

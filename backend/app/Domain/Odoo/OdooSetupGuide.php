@@ -6,7 +6,9 @@ namespace App\Domain\Odoo;
 
 use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Models\Company;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
+use App\Models\SyncCheckpoint;
 
 /**
  * Where an Odoo account is in its setup, read off the state that already exists.
@@ -197,7 +199,7 @@ final class OdooSetupGuide
                 'state' => $state,
                 'optional' => $optional,
                 'reason' => $reason,
-                'action' => self::ACTIONS[$key] ?? null,
+                'action' => self::actionFor($key, $reason),
             ];
         }
 
@@ -280,7 +282,7 @@ final class OdooSetupGuide
                 return [
                     'key' => $key,
                     'reason' => $reason,
-                    'action' => self::ACTIONS[$key] ?? null,
+                    'action' => self::actionFor($key, $reason),
                 ];
             }
         }
@@ -304,13 +306,22 @@ final class OdooSetupGuide
         self::DATABASE_NAME => 'api.v1.admin.odoo.update',
         self::CONNECTION_TESTED => 'api.v1.admin.odoo.test',
         self::CAPABILITIES_VERIFIED => 'api.v1.admin.odoo.test',
-        self::CAPABILITIES => 'api.v1.admin.odoo.capabilities',
+        self::CAPABILITIES => 'api.v1.admin.odoo.test',
         self::READ_ONLY_VERIFIED => 'api.v1.admin.odoo.test',
         self::COMPANIES_DISCOVERED => 'api.v1.admin.odoo.test',
-        self::COMPANIES_SELECTED => 'api.v1.admin.odoo.update',
+        self::COMPANIES_SELECTED => 'api.v1.admin.companies.update',
         self::ACTIVATED => 'api.v1.admin.odoo.provider',
         self::SYNCHRONISED => null,
     ];
+
+    /** Live and switched off, which `is_active` changes and the choice of demo or server does not. */
+    private const SWITCHED_OFF = 'this_account_is_not_switched_on';
+
+    /** One step is two acts, and its reason says which of them is left. */
+    private static function actionFor(string $key, string $reason): ?string
+    {
+        return $reason === self::SWITCHED_OFF ? 'api.v1.admin.odoo.update' : self::ACTIONS[$key] ?? null;
+    }
 
     /**
      * Each step, answered from what is on record.
@@ -323,6 +334,8 @@ final class OdooSetupGuide
      */
     private static function facts(OdooConnection $connection, string $host): array
     {
+        // The list the owner keeps on the page, and not `ODOO_ALLOWED_HOSTS` beside it: somebody with a
+        // name has to have said yes to this address, and a line in a server's file has no name.
         $authorized = $host !== '' && in_array($host, AuthorizedHosts::all(), true);
         $approved = HostApprovals::isApproved($connection);
 
@@ -340,6 +353,13 @@ final class OdooSetupGuide
 
         $discovered = (int) ($companies->all_of_them ?? 0);
         $kept = (int) ($companies->kept ?? 0);
+
+        // The test reads the list of companies by itself, so that one alone is no synchronisation.
+        $read = SyncCheckpoint::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereNotNull('last_success_at')
+            ->pluck('step_key');
+        $onlyTheCompanies = $read->isNotEmpty() && $read->every(static fn (?string $step): bool => $step === 'companies');
 
         return [
             self::HOST_AUTHORIZED => [
@@ -366,12 +386,11 @@ final class OdooSetupGuide
                     : 'this_installation_needs_no_database_name',
             ],
 
-            // One live call answers three of these. It is the test endpoint that writes
-            // `verified_at` and `version_info`, so a connection that has never been tested has
-            // neither — and `verified_at` is the honest marker rather than `health_state`, which a
-            // scheduled check can set without anybody having set the account up.
+            // `version_info` is the transcript of a test that Odoo answered, and is dropped when the
+            // address or the database changes. `verified_at` is no part of this: it says that the
+            // user may change nothing, and waiting for it here held a tested account at this step.
             self::CONNECTION_TESTED => [
-                $connection->verified_at !== null && $version !== [],
+                $version !== [] && ($connection->capabilities_checked_at !== null || $connection->verified_at !== null),
                 'no_successful_live_call_has_been_made',
             ],
 
@@ -389,17 +408,25 @@ final class OdooSetupGuide
                 CapabilityLadder::storedFailedAt($connection) ?? 'the_connection_has_not_been_probed',
             ],
 
+            // Either record will do: what the user may do with each model, or a field map of one.
             self::CAPABILITIES => [
-                $capabilities !== [],
+                $capabilities !== [] || OdooCapability::query()
+                    ->where('odoo_connection_id', $connection->id)
+                    ->whereNotNull('probed_at')
+                    ->exists(),
                 'what_this_server_exposes_has_not_been_detected',
             ],
 
-            // Not a flag somebody set: the read-only guarantee is this module's own invariant, and
-            // what is confirmed per account is that the models it needs are readable. A server that
-            // answered a read is a server this platform can use read-only; it never asks for more.
+            // Odoo's own answer about this user, kept by `ReadOnlyRights`. This platform changes nothing
+            // whatever the user may do; a key that could is a danger in anybody else's hands.
             self::READ_ONLY_VERIFIED => [
                 $connection->verified_at !== null && ($capabilities['read_only_confirmed'] ?? false) === true,
-                'read_only_access_has_not_been_confirmed_against_this_server',
+                match ($capabilities['outcome'] ?? null) {
+                    ReadOnlyRights::MAY_CHANGE => 'the_odoo_user_may_change_records',
+                    ReadOnlyRights::MAY_NOT_READ => 'the_odoo_user_may_not_read_what_is_needed',
+                    ReadOnlyRights::UNANSWERED => 'odoo_did_not_say_what_this_user_may_do',
+                    default => 'read_only_access_has_not_been_confirmed_against_this_server',
+                },
             ],
 
             self::COMPANIES_DISCOVERED => [
@@ -417,14 +444,12 @@ final class OdooSetupGuide
             // wrong answer.
             self::ACTIVATED => [
                 $connection->provider === 'json2' && (bool) $connection->is_active,
-                $connection->provider === 'mock'
-                    ? 'this_account_is_still_reading_the_demo_dataset'
-                    : 'this_account_is_not_switched_on',
+                $connection->provider === 'mock' ? 'this_account_is_still_reading_the_demo_dataset' : self::SWITCHED_OFF,
             ],
 
             self::SYNCHRONISED => [
                 $connection->last_health_check_at !== null && $discovered > 0 && $kept > 0
-                    && $connection->health_state === 'healthy',
+                    && $connection->health_state === 'healthy' && ! $onlyTheCompanies,
                 'nothing_has_come_across_from_this_account_yet',
             ],
         ];

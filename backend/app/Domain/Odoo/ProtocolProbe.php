@@ -66,6 +66,9 @@ final class ProtocolProbe
              */
             $candidate = clone $connection;
             $candidate->protocol = $protocol;
+            // The server and never the demo dataset, which answers whatever protocol it is asked in.
+            // Without a key nothing is sent, and the answer is that there is none.
+            $candidate->provider = 'json2';
 
             try {
                 /*

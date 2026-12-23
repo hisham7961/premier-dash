@@ -17,11 +17,13 @@ use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProtocolProbe;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\ReadOnlyRights;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
+use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\ConnectionConcurrency;
 use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncFailure;
@@ -114,8 +116,23 @@ final class OdooConnectionController extends Controller
                 'note' => $connections->where('is_active', true)->count() > 1
                     ? 'Each active account is synchronised independently.'
                     : null,
+                // What the account's form offers. It came with the first save, so on opening the form
+                // no version could be chosen, only confirmed.
+                'choices' => self::choices(),
             ],
         ]);
+    }
+
+    /** @return array<string, mixed> what an account can be set to, and what each protocol needs besides */
+    private static function choices(): array
+    {
+        return [
+            'protocols' => OdooProtocol::ALL,
+            'requires' => array_combine(OdooProtocol::ALL, array_map(OdooProtocol::requires(...), OdooProtocol::ALL)),
+            'series' => OdooProtocol::SERIES,
+            'hosting_types' => ServerIdentity::HOSTING_TYPES,
+            'editions' => ServerIdentity::EDITIONS,
+        ];
     }
 
     /**
@@ -406,20 +423,11 @@ final class OdooConnectionController extends Controller
 
         // Pointing at a different server or database invalidates everything we concluded about
         // the old one, including that it was read-only.
-        $retarget = $connection->isDirty(['base_url', 'database_name']);
-
-        if ($retarget) {
-            $connection->verified_at = null;
-            $connection->health_state = 'unknown';
-            $connection->version_info = null;
+        if ($connection->isDirty(['base_url', 'database_name'])) {
+            AccountCheck::forget($connection, anotherServer: true);
         }
 
         $connection->save();
-
-        if ($retarget) {
-            // The field map described the old database. The next sync asks again.
-            CapabilityDiscovery::invalidate($connection);
-        }
 
         $this->audit->logChange('admin.odoo_connection_updated', $connection, $before);
 
@@ -463,13 +471,9 @@ final class OdooConnectionController extends Controller
 
         $connection->setApiKey($data['api_key'], $expiresAt);
         $connection->api_key_reminder_sent_at = null;
-        $connection->verified_at = null;
-        $connection->health_state = 'unknown';
+        // It may belong to another user of Odoo, who may see and do other things.
+        AccountCheck::forget($connection);
         $connection->save();
-
-        // A new key may belong to a different integration user, whose view of the fields is
-        // its own (Odoo hides fields behind groups the user is not in).
-        CapabilityDiscovery::invalidate($connection);
 
         $data['api_key'] = str_repeat("\0", strlen($data['api_key']));
         unset($data['api_key'], $data['current_password']);
@@ -484,10 +488,9 @@ final class OdooConnectionController extends Controller
             'data' => $this->present($connection->fresh()),
             'meta' => [
                 'next_steps' => [
-                    'Confirm the Odoo user this key belongs to has read access only.',
-                    'Run the read-only verification so Odoo itself confirms it.',
-                    'Test the connection.',
-                    'Switch the provider to live once all three pass.',
+                    'Give the Odoo user this key belongs to the right to read, and no other.',
+                    'Test the connection. What that user may do is read from Odoo right after it.',
+                    'Go live once both are in order, and then switch the account on.',
                 ],
             ],
         ]);
@@ -508,16 +511,13 @@ final class OdooConnectionController extends Controller
         $connection->api_key_created_at = null;
         $connection->api_key_expires_at = null;
         $connection->api_key_reminder_sent_at = null;
-        $connection->verified_at = null;
-        $connection->health_state = 'unknown';
+        AccountCheck::forget($connection);
 
         if ($connection->provider !== 'mock') {
             $connection->provider = 'mock';
         }
 
         $connection->save();
-
-        CapabilityDiscovery::invalidate($connection);
 
         $this->audit->log('odoo.key_cleared', $connection, context: ['source' => 'admin_panel']);
 
@@ -624,16 +624,6 @@ final class OdooConnectionController extends Controller
     }
 
     /**
-     * Attempt a live connection — only here, only when asked, and only to the account named
-     * in the URL.
-     *
-     * The provider used to be injected by the container, which built it from
-     * `OdooConnection::active()` rather than from the route's connection. With two accounts
-     * installed, testing the second one reached the first one's server and then wrote the
-     * verdict — healthy or failing, its version banner, its error — onto the second one's row.
-     * The owner would read a green tick against a connection that had never been contacted.
-     */
-    /**
      * Which protocol and which Odoo version this account speaks — V4's P2.
      *
      * The owner's report: *"the current Odoo account management interface has no option to select
@@ -734,7 +724,11 @@ final class OdooConnectionController extends Controller
             }
         }
 
-        if ($connection->protocol !== $was['protocol']) {
+        // The two older protocols sign in with the login as well, so another login is another user.
+        $mustBeTested = $connection->isDirty('protocol')
+            || ($connection->isDirty('auth_login') && in_array('auth_login', OdooProtocol::requires($connection->protocol), true));
+
+        if ($mustBeTested) {
             /*
              * What was verified was verified over the old protocol. Keeping the ladder would mean
              * an account that had never spoken a word of XML-RPC presenting eight green rungs —
@@ -744,9 +738,7 @@ final class OdooConnectionController extends Controller
              * `verified_at` goes for the same reason, exactly as installing a new key clears it.
              * Nothing else is touched: the key, the companies, the mirror and the history stay.
              */
-            $connection->capability_ladder = null;
-            $connection->capabilities_checked_at = null;
-            $connection->verified_at = null;
+            AccountCheck::forget($connection);
             $connection->health_state = 'degraded';
         }
 
@@ -757,6 +749,14 @@ final class OdooConnectionController extends Controller
         if (($data['detect'] ?? false) === true) {
             $detection = $probe->refresh($connection->fresh() ?? $connection);
             $connection = $connection->fresh() ?? $connection;
+
+            // Moved by what answered is moved all the same.
+            if ($detection['switched']) {
+                AccountCheck::forget($connection);
+                $connection->health_state = 'degraded';
+                $connection->save();
+                $mustBeTested = true;
+            }
         }
 
         $this->audit->log('odoo.protocol.changed', $connection, array_keys($data), [
@@ -779,7 +779,7 @@ final class OdooConnectionController extends Controller
                     $connection->configured_series ?? $connection->server_series,
                 ),
                 'requires' => OdooProtocol::requires($connection->protocol),
-                'must_be_tested_again' => $connection->protocol !== $was['protocol'],
+                'must_be_tested_again' => $mustBeTested,
             ],
         ]);
     }
@@ -807,62 +807,37 @@ final class OdooConnectionController extends Controller
             'edition' => $connection->edition,
             'auth_login' => $connection->auth_login,
             'database_name' => $connection->database_name,
-            'protocols' => OdooProtocol::ALL,
-            'series' => OdooProtocol::SERIES,
-            'hosting_types' => ServerIdentity::HOSTING_TYPES,
-            'editions' => ServerIdentity::EDITIONS,
+            ...self::choices(),
         ];
     }
 
-    public function test(Request $request, OdooConnection $connection, ProviderFactory $providers): JsonResponse
+    /**
+     * Attempt a live connection: only here, only when asked, and only to the account named in the URL.
+     *
+     * What is asked and what is kept of the answer is `AccountCheck`'s, which the command line uses as
+     * well. An account that has a key is asked at its own server even while the platform still shows it
+     * on demo data, because the question of a new account is whether its server lets it in.
+     */
+    public function test(Request $request, OdooConnection $connection, AccountCheck $check): JsonResponse
     {
         $request->validate(['confirm' => ['required', 'accepted']]);
 
-        $provider = $providers->for($connection);
-
         try {
-            $result = $provider->testConnection();
+            ['ladder' => $ladder, 'result' => $result, 'demo' => $demo] = $check->run($connection);
         } catch (Throwable $e) {
-            return $this->failedTest($connection, Redactor::string($e->getMessage()), $e::class);
+            $said = Redactor::string($e->getMessage());
+            $connection->forceFill([
+                'health_state' => 'failing',
+                'last_health_check_at' => CarbonImmutable::now(),
+                'last_error' => mb_substr($said, 0, 1000),
+            ])->save();
+
+            return $this->failedTest($connection, $said, 'internal_error');
         }
 
-        // The live provider reports an authentication or transport failure as a result with
-        // `ok => false` rather than throwing. That is a failed test, not a healthy connection.
-        if (($result['ok'] ?? true) === false) {
-            return $this->failedTest(
-                $connection,
-                Redactor::string((string) ($result['message'] ?? 'The connection test failed.')),
-                (string) ($result['error_code'] ?? 'unknown'),
-            );
+        if ($result === null) {
+            return $this->failedTest($connection, (string) $ladder->said(), $ladder->category(), $ladder);
         }
-
-        /*
-         * Healthy means the required capabilities were verified, not that one probe returned.
-         *
-         * `testConnection()` answers `ok` when nothing threw, and that was enough to write
-         * `healthy` and a `verified_at`. The owner's second account sat under a green tick, in
-         * JSON-2, "verified", with all thirty-three field discoveries failing — because a
-         * reachable endpoint had been published as a working integration. {@see CapabilityLadder}
-         * asks the eight questions separately and this writes what it answered.
-         */
-        $ladder = CapabilityLadder::probe($provider)
-            ->withSynchronisation($this->hasSynchronised($connection));
-
-        $connection->forceFill([
-            'health_state' => $ladder->verified() ? 'healthy' : 'degraded',
-            'last_health_check_at' => CarbonImmutable::now(),
-            'version_info' => $result,
-            // Kept, because a health tick whose evidence is gone is the tick this replaced.
-            'capability_ladder' => $ladder->toArray(),
-            'capabilities_checked_at' => CarbonImmutable::now(),
-            'last_error' => null,
-            'consecutive_failures' => 0,
-        ])->save();
-
-        // What the server said it is, recorded as a field rather than left inside the
-        // version_info transcript. Nothing is written when the probe could not read it:
-        // a version this platform did not read is not a version it may assume (V3 §10).
-        ServerIdentity::record($connection, is_array($result['version'] ?? null) ? $result['version'] : []);
 
         $identity = ServerIdentity::of($connection->refresh());
 
@@ -873,6 +848,7 @@ final class OdooConnectionController extends Controller
             'failed_at' => $ladder->failedAt(),
             'series' => $identity->series,
             'support' => $identity->support(),
+            ...($demo ? ['answered_by' => 'demo'] : []),
         ]);
 
         return response()->json([
@@ -880,14 +856,16 @@ final class OdooConnectionController extends Controller
             'meta' => [
                 'result' => $result,
                 'read_only_verified' => $connection->isVerified(),
-                'warning' => $connection->isVerified()
-                    ? null
-                    : 'Connected, but Odoo has not yet confirmed that this user cannot write. Run the read-only verification.',
+                // Said in the reader's language: nobody was asked, or the rest is being read now.
+                'warning' => $demo ? __('odoo.test.answered_by_the_demo') : null,
+                'note' => AccountCheck::progress($connection) === AccountCheck::READING ? __('odoo.test.reading') : null,
                 'server' => $identity->toArray(),
-                // What was actually shown to work, rung by rung, and which rung stopped it.
-                'capabilities' => $ladder->toArray(),
-                'capabilities_verified' => $ladder->verified(),
-                'capabilities_failed_at' => $ladder->failedAt(),
+                // What was actually shown to work, rung by rung, and which rung stopped it. Nothing of
+                // the kind where the demo dataset answered: it shows nothing about a server.
+                'capabilities' => $demo ? null : $ladder->toArray(),
+                'capabilities_verified' => $demo ? null : $ladder->verified(),
+                'capabilities_failed_at' => $demo ? null : $ladder->failedAt(),
+                'failure' => $ladder->category() === null ? null : SyncFailure::describe($ladder->category()),
             ],
         ]);
     }
@@ -920,25 +898,32 @@ final class OdooConnectionController extends Controller
     }
 
     /**
-     * Record a failed connection test and answer with the redacted reason.
+     * Nobody was signed in: what was answered, what that means and which setting it is about.
+     *
+     * The sentence is Odoo's or this platform's own and comes in English. What it means is written in
+     * both languages, so an Arabic reader is given that.
      */
-    private function failedTest(OdooConnection $connection, string $message, string $errorClass): JsonResponse
+    private function failedTest(OdooConnection $connection, string $message, ?string $category, ?CapabilityLadder $ladder = null): JsonResponse
     {
-        $connection->forceFill([
-            'health_state' => 'failing',
-            'last_health_check_at' => CarbonImmutable::now(),
-            'last_error' => mb_substr(Redactor::string($message), 0, 1000),
-        ])->save();
+        $failure = SyncFailure::describe($category);
 
         $this->audit->log('odoo.connection_tested', $connection, context: [
             'outcome' => 'failed',
-            'error_class' => $errorClass,
+            'failed_at' => $ladder?->failedAt(),
+            'error_class' => $category ?? 'unknown',
         ]);
 
         return response()->json([
             'error' => 'connection_failed',
-            'message' => Redactor::string($message),
+            'message' => $message,
+            'message_ar' => $failure['title']['ar'],
             'data' => $this->present($connection->fresh()),
+            'meta' => [
+                'failure' => $failure,
+                'capabilities' => $ladder?->toArray(),
+                'capabilities_verified' => false,
+                'capabilities_failed_at' => $ladder?->failedAt(),
+            ],
         ], 502);
     }
 
@@ -990,6 +975,11 @@ final class OdooConnectionController extends Controller
     public function diagnostics(OdooConnection $connection): JsonResponse
     {
         $blocking = OdooSetupGuide::blockingSynchronisation($connection);
+
+        // A test that was signed in, or the older mark of an account that has not been tested since.
+        $answeredAt = in_array(CapabilityLadder::storedFailedAt($connection), [CapabilityLadder::REACHABLE, CapabilityLadder::AUTHENTICATION], true)
+            ? $connection->verified_at
+            : $connection->capabilities_checked_at ?? $connection->verified_at;
 
         $latest = SyncJob::query()
             ->where('odoo_connection_id', $connection->id)
@@ -1098,8 +1088,9 @@ final class OdooConnectionController extends Controller
                  * instead of drawing an empty ladder as a passing one.
                  */
                 'capabilities' => $connection->capability_ladder,
+                'capabilities_verified' => $connection->capability_ladder === null ? null : CapabilityLadder::storedIsVerified($connection),
                 'capabilities_checked_at' => $connection->capabilities_checked_at?->toIso8601String(),
-                'last_successful_connection_at' => $connection->verified_at?->toIso8601String(),
+                'last_successful_connection_at' => $answeredAt?->toIso8601String(),
                 'last_successful_sync_at' => SyncCheckpoint::query()
                     ->where('odoo_connection_id', $connection->id)
                     ->max('last_success_at'),
@@ -1109,7 +1100,7 @@ final class OdooConnectionController extends Controller
                 // Said once rather than inferred from an empty list: "nothing has ever worked" and
                 // "it worked until Tuesday" are the two answers an owner is choosing between, and a
                 // null date is not an answer to either.
-                'has_ever_connected' => $connection->verified_at !== null,
+                'has_ever_connected' => $answeredAt !== null,
                 'has_ever_synchronised' => SyncCheckpoint::query()
                     ->where('odoo_connection_id', $connection->id)
                     ->whereNotNull('last_success_at')
@@ -1142,8 +1133,37 @@ final class OdooConnectionController extends Controller
                     OdooSetupGuide::WAITING => __('odoo.setup.state.waiting'),
                     OdooSetupGuide::BLOCKED => __('odoo.setup.state.blocked'),
                 ],
+                'check' => self::presentCheck($connection),
             ],
         ]);
+    }
+
+    /**
+     * What a test left to be read after it, and what Odoo then said about this account's user.
+     *
+     * The names are Odoo's own names of its models: whoever corrects the user's rights looks for them.
+     *
+     * @return array<string, mixed>
+     */
+    private static function presentCheck(OdooConnection $connection): array
+    {
+        $said = (array) ($connection->server_capabilities ?? []);
+        $state = AccountCheck::progress($connection);
+
+        return [
+            'state' => $state,
+            'says' => match ($state) {
+                AccountCheck::READING => __('odoo.test.reading'),
+                AccountCheck::UNFINISHED => __('odoo.test.unfinished'),
+                default => null,
+            },
+            'checked_at' => $said['checked_at'] ?? null,
+            'models_asked' => $said['models_asked'] ?? null,
+            'models_readable' => $said['models_readable'] ?? null,
+            ReadOnlyRights::MAY_CHANGE => $said[ReadOnlyRights::MAY_CHANGE] ?? [],
+            ReadOnlyRights::MAY_NOT_READ => $said[ReadOnlyRights::MAY_NOT_READ] ?? [],
+            ReadOnlyRights::UNANSWERED => $said[ReadOnlyRights::UNANSWERED] ?? [],
+        ];
     }
 
     public function capabilities(OdooConnection $connection): JsonResponse
@@ -1547,22 +1567,6 @@ final class OdooConnectionController extends Controller
     /**
      * @return array<string, mixed>
      */
-    /**
-     * Whether anything has actually come across from this account.
-     *
-     * A `sync_jobs` row that wrote records, which is a different question from a run that
-     * finished: the owner's second account produced thirty-three finished steps and nought
-     * records. `null` would mean nobody has looked, and here somebody always has — so this is
-     * true or false and never null.
-     */
-    private function hasSynchronised(OdooConnection $connection): bool
-    {
-        return SyncJob::query()
-            ->where('odoo_connection_id', $connection->id)
-            ->where('records_written', '>', 0)
-            ->exists();
-    }
-
     private function present(OdooConnection $connection): array
     {
         return [
