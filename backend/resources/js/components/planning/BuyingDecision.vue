@@ -110,12 +110,11 @@ function tell(act) {
 }
 
 /** The answer to a request that waits: the same address, with the fingerprint of what was read. */
-const answer = (how, note) => api.decide({
+const answer = (how, said) => api.decide({
     company: props.row.company_id,
     product: props.row.product_id,
     status: { approved: 'approved', refused: 'rejected', withdrawn: 'cleared' }[how],
-    note,
-    seen_digest: how === 'withdrawn' ? undefined : waiting.value.payload_digest,
+    ...said,
 });
 </script>
 
@@ -127,7 +126,7 @@ const answer = (how, note) => api.decide({
       <p v-if="decided.note" class="buying__note"><bdi>{{ decided.note }}</bdi></p>
     </div>
 
-    <WaitingRequest v-if="waiting" :waiting="waiting" :send="answer" :dialog="dialog" @answered="emit('changed')">
+    <WaitingRequest v-if="waiting" :waiting="waiting" :send="answer" :dialog="dialog" @changed="emit('changed')">
       <p class="buying__what">{{ isolateFigures(asks) }}</p>
       <p v-if="hasMoved">{{ isolateFigures(t('reorder.nowAsks', { what: quantity(suggested) })) }}</p>
       <p v-if="asked?.reference">{{ isolateFigures(t('reorder.reference', { what: asWritten(asked.reference) })) }}</p>
