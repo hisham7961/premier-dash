@@ -36,7 +36,6 @@ return [
     'change_is_a_percentage' => 'A change is a percentage with at most four decimal places.',
     'change_too_large' => 'A single assumption may not move a figure by more than :limit per cent.',
     'account_typed_back' => 'Type the name of the connection exactly, ":name", to confirm which account this applies to.',
-    'key_lives_three_months' => 'Odoo API keys expire within three months. Enter the date Odoo showed when the key was generated.',
     'notices_to_mark' => 'Choose the notifications to mark as read, or mark all of them.',
     'selection_is_a_list' => 'Choose one company or more from the list.',
     'plan_company' => 'Name the company this plan is for.',

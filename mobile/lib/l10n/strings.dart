@@ -8794,6 +8794,7 @@ const Map<String, String> _en = {
   'odoo.keyMissing': 'No key installed',
   'odoo.keyExpired': 'Key expired',
   'odoo.keyNoExpiry': 'Expiry not recorded',
+  'odoo.keyNeverEnds': 'Without an end date',
   'odoo.keyExpiry': 'Expires',
   'odoo.keyDays': '{n} days left',
   'odoo.keyDaysOne': '1 day left',
@@ -8807,8 +8808,7 @@ const Map<String, String> _en = {
   'odoo.keyPrivate': 'The key itself is never shown here and is never kept on this phone.',
   'odoo.keyAttention': 'Keys needing attention',
   'odoo.keyAttentionBody':
-      'Odoo gives a key three months at most. An account whose key expires stops reading, '
-      'and its figures stop moving with it.',
+      'An account whose key expires stops reading, and its figures stop moving with it.',
 
   'odoo.health': 'Health',
   // The evidence behind that one word. A green tick over an account whose every field
@@ -23286,6 +23286,7 @@ const Map<String, String> _ar = {
   'odoo.keyMissing': 'لا مفتاح مثبّت',
   'odoo.keyExpired': 'انتهت صلاحية المفتاح',
   'odoo.keyNoExpiry': 'تاريخ الانتهاء غير مسجَّل',
+  'odoo.keyNeverEnds': 'بلا تاريخ انتهاء',
   'odoo.keyExpiry': 'ينتهي في',
   'odoo.keyDays': 'بقي {n} يوماً',
   'odoo.keyDaysZero': 'ينتهي اليوم',
@@ -23301,8 +23302,7 @@ const Map<String, String> _ar = {
   'odoo.keyPrivate': 'المفتاح نفسه لا يُعرض هنا ولا يُحفظ على هذا الهاتف.',
   'odoo.keyAttention': 'مفاتيح تحتاج انتباهاً',
   'odoo.keyAttentionBody':
-      'أودو يمنح المفتاح ثلاثة أشهر على الأكثر. والحساب الذي ينتهي مفتاحه يتوقف عن القراءة، '
-      'وتتوقف أرقامه معه.',
+      'الحساب الذي ينتهي مفتاحه يتوقف عن القراءة، وتتوقف أرقامه معه.',
 
   'odoo.health': 'الحالة',
   'odoo.protocol.title': 'البروتوكول والإصدار',
