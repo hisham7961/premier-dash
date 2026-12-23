@@ -231,6 +231,8 @@ class LegalObligationController extends Controller
                 'due_day' => DayOff::of($row),
                 // When it comes back, under the versions approved so far. Not kept anywhere.
                 'next_dates' => $row->legalEntity === null ? [] : $this->ahead->of($row, $row->legalEntity),
+                // Then it stays as it is, and no other comes after it.
+                'is_place_switched_off' => in_array((int) $row->jurisdiction_id, Jurisdiction::idsSwitchedOff(), true),
                 'closure_reason' => $row->closure_reason,
                 'recorded_by' => $row->recorder?->name,
                 'missing' => MissingFacts::of($row),

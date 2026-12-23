@@ -18,6 +18,7 @@ return [
         'begins_with_an_event' => 'This duty begins with something that happens. Put that on the company\'s record, and the duty follows from it.',
         'no_such_period' => 'This rule has no period of this name.',
         'not_in_force_then' => 'No approved version of this rule was the law in that period.',
+        'the_place_is_switched_off' => 'This place is switched off, so no duty is made from its rules. Switch it on first, or add the duty by its own name.',
         'not_settled' => 'Two approved versions of this rule claim the same dates, so which of them is the law is not settled.',
         'no_period_could_be_placed' => 'Nobody has recorded when the company\'s financial year opens, so this period cannot be placed.',
         'follows_from_the_rule' => 'The date of this duty follows from its rule. Leave this empty.',

@@ -55,9 +55,10 @@ final readonly class DutiesByHand
      * What the rules of the places a company is in describe, for whoever adds a duty to choose from.
      *
      * A duty that begins with an event is left out and counted: it follows from the record of that
-     * event, and one typed beside it would be a second.
+     * event, and one typed beside it would be a second. A place that is switched off offers nothing of
+     * its rules and is named with that. A duty can still be written down there by its own name.
      *
-     * @return list<array{place: Jurisdiction, duties: list<array{rule: LegalRule, topic: string, periods: list<array{key: string, from: ?string, to: ?string, on_record: ?int}>}>, from_events: int, unsettled: list<array{rule_id: int, title: string, title_ar: string}>}>
+     * @return list<array{place: Jurisdiction, is_switched_off: bool, duties: list<array{rule: LegalRule, topic: string, periods: list<array{key: string, from: ?string, to: ?string, on_record: ?int}>}>, from_events: int, unsettled: list<array{rule_id: int, title: string, title_ar: string}>}>
      */
     public function offered(LegalEntity $entity, CarbonImmutable $today): array
     {
@@ -66,9 +67,13 @@ final readonly class DutiesByHand
             ->get(['id', 'jurisdiction_id', 'obligation_key', 'period_key'])
             ->keyBy(static fn (LegalObligation $row): string => self::placed((int) $row->jurisdiction_id, (string) $row->obligation_key, (string) $row->period_key));
         $offered = [];
+        $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
 
         foreach (EntityJurisdictions::on($entity, $today->toDateString()) as $place) {
-            $settled = $this->rules->governingOn((int) $place->id, $today->toDateString(), [...ObligationEngine::OBLIGATION_KINDS, ...ObligationEngine::EVENT_KINDS]);
+            $isOff = isset($switchedOff[(int) $place->id]);
+            $settled = $isOff
+                ? ['governing' => [], 'ambiguous' => []]
+                : $this->rules->governingOn((int) $place->id, $today->toDateString(), [...ObligationEngine::OBLIGATION_KINDS, ...ObligationEngine::EVENT_KINDS]);
             [$duties, $fromEvents] = [[], 0];
 
             foreach ($settled['governing'] as [$rule, $version]) {
@@ -92,7 +97,7 @@ final readonly class DutiesByHand
             }
 
             $offered[] = [
-                'place' => $place, 'duties' => array_values($duties), 'from_events' => $fromEvents,
+                'place' => $place, 'is_switched_off' => $isOff, 'duties' => array_values($duties), 'from_events' => $fromEvents,
                 'unsettled' => array_map(static fn (array $clash): array => array_intersect_key($clash, ['rule_id' => 1, 'title' => 1, 'title_ar' => 1]), $settled['ambiguous']),
             ];
         }
@@ -160,6 +165,12 @@ final readonly class DutiesByHand
             return [[], [], [in_array($rule->kind, ObligationEngine::EVENT_KINDS, true) ? 'begins_with_an_event:legal_rule_id' : 'unknown:legal_rule_id']];
         }
 
+        $place = $rule->pack->jurisdiction()->firstOrFail();
+
+        if ($place->switchedOffWith() !== null) {
+            return [[], [], [NotWorkedOut::SWITCHED_OFF.':legal_rule_id']];
+        }
+
         $today = $this->clock->today($entity);
         $day = in_array($name, ['', ObligationPeriod::ONCE], true) ? $today : ObligationPeriod::dayIn($name, $entity);
 
@@ -179,7 +190,6 @@ final readonly class DutiesByHand
             return [[], [], $wrong !== [] ? $wrong : ['no_period_could_be_placed:period']];
         }
 
-        $place = $rule->pack->jurisdiction()->firstOrFail();
         $says = (array) $version->outcome;
         $recurrence = ObligationPeriod::recurrenceFor((string) ObligationEngine::frequencyOf($rule->kind, $says));
         $deadline = $rule->kind === RuleOutcome::FILING_REQUIREMENT

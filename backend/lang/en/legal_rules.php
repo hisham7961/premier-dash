@@ -479,6 +479,7 @@ return [
         'no_obligation_answers_to' => 'The relief “:rule” is from a duty this entity does not have.',
         'the_stored_rule_could_not_be_evaluated' => '“:rule” cannot be run as it is stored, so what it asks for stands as unknown.',
         'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
+        'the_place_is_switched_off' => 'A place the entity answers to is switched off, so its rules were not put to it and bring no new duty.',
         'other' => 'Something kept “:rule” from being worked out.',
     ],
     'renewable' => [
@@ -725,6 +726,8 @@ return [
         'not_a_url' => 'Give a full web address that starts with https.',
         'not_a_language_code' => 'Give the language by its two letters, such as ar.',
         'too_long' => 'One of the answers is too long.',
+        'missing:switched_off_because' => 'Say why the place is switched off. Every company there stops being given new duties from its rules.',
+        'too_long:switched_off_because' => 'The reason can have up to 500 letters.',
         'jurisdiction_is_in_use' => 'Records rest on this place, so it cannot be removed.',
         'authority_is_in_use' => 'Records rest on this authority, so it cannot be removed.',
         'always_is_only_true' => 'A rule with no condition holds for everybody. It cannot be written to hold for nobody.',
