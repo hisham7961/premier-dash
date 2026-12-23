@@ -214,6 +214,7 @@ FormAsk pickAsk(
   String? hint,
   String Function(String written)? other,
   Future<List<Choice>> Function()? ask,
+  Set<String> stays = const {},
 }) => FormAsk.own(
   name,
   label,
@@ -225,6 +226,7 @@ FormAsk pickAsk(
     error: error,
     other: other,
     ask: ask,
+    stays: stays,
     onChanged: (values) => onChanged(values.isEmpty ? null : values),
   ),
   required: required,
@@ -246,6 +248,7 @@ class PickField extends StatelessWidget {
     this.error,
     this.other,
     this.ask,
+    this.stays = const {},
   });
 
   final String label;
@@ -262,12 +265,15 @@ class PickField extends StatelessWidget {
   /// somebody opens it.
   final Future<List<Choice>> Function()? ask;
 
+  /// Those among them that cannot be left out.
+  final Set<String> stays;
+
   @override
   Widget build(BuildContext context) {
     final names = {for (final (value, name, _) in choices) value: name};
     final open = choices.isNotEmpty || other != null || ask != null;
     Widget sheet(List<Choice> offered) =>
-        PickSheet(title: label, choices: offered, chosen: chosen, other: other);
+        PickSheet(title: label, choices: offered, chosen: chosen, other: other, stays: stays);
 
     return PressField(
       label: label,
@@ -285,7 +291,7 @@ class PickField extends StatelessWidget {
               if (values != null) onChanged(values);
             }
           : null,
-      onClear: () => onChanged(const []),
+      onClear: stays.isEmpty ? () => onChanged(const []) : null,
     );
   }
 }
@@ -302,6 +308,7 @@ class PickSheet extends StatefulWidget {
     this.action,
     this.least = 0,
     this.most,
+    this.stays = const {},
   });
 
   final String title;
@@ -318,6 +325,9 @@ class PickSheet extends StatefulWidget {
   /// How few and how many can be chosen.
   final int least;
   final int? most;
+
+  /// Those among the chosen that cannot be left out.
+  final Set<String> stays;
 
   @override
   State<PickSheet> createState() => _PickSheetState();
@@ -422,7 +432,11 @@ class _PickSheetState extends State<PickSheet> {
                       subtitle: detail == null ? null : Text(detail),
                       dense: true,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                      onChanged: full && !_chosen.contains(value) ? null : (_) => _press(value),
+                      onChanged: switch (_chosen.contains(value)) {
+                        true when widget.stays.contains(value) => null,
+                        false when full => null,
+                        _ => (_) => _press(value),
+                      },
                     ),
                   if (shown.isEmpty && !(fresh && widget.other != null))
                     Padding(
