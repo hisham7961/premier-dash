@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -316,11 +317,9 @@ final class ThresholdForecastApiTest extends TestCase
          * The current month is part-traded. A part-month at the end of a series is a dip the
          * business never had, and a trend fitted through it drags every projected month down.
          */
-        self::assertSame(
-            now()->startOfMonth()->subDay()->toDateString(),
-            $body['data']['history_to'],
-        );
-        self::assertSame(now()->toDateString(), $body['data']['as_of']);
+        $today = app(EntityClock::class)->today($entity);
+        self::assertSame($today->startOfMonth()->subDay()->toDateString(), $body['data']['history_to']);
+        self::assertSame($today->toDateString(), $body['data']['as_of']);
     }
 
     // ------------------------------------------------------------------ fixture

@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -176,7 +177,8 @@ final class ThresholdApiTest extends TestCase
             ->getJson($this->url($entity).'?from=2020-01-01&to=2020-12-31')
             ->assertOk()->json();
 
-        self::assertSame(now()->toDateString(), $body['data']['as_of']);
+        // Now, where the company is: late in the evening of the server that is the next day.
+        self::assertSame(app(EntityClock::class)->today($entity)->toDateString(), $body['data']['as_of']);
         self::assertSame('100.000', $body['data']['thresholds'][0]['figure']['value']);
     }
 
