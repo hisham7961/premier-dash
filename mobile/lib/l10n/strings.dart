@@ -4316,6 +4316,7 @@ const Map<String, String> _en = {
   'legal.audit.law.stands.not_settled': 'Not settled',
   'legal.audit.law.stands.excused': 'Excused by a relief',
   'legal.audit.law.stands.not_reached': 'Limit not reached',
+  'legal.audit.law.stands.no_tax_came_out': 'No tax came out, nothing on record',
   'legal.audit.law.rest': 'How the rest stood',
   'legal.audit.law.restNote':
       'Amounts that agree say nothing about whether the return itself was right.',
@@ -18916,6 +18917,7 @@ const Map<String, String> _ar = {
   'legal.audit.law.stands.not_settled': 'لم يُحسَم',
   'legal.audit.law.stands.excused': 'معفى بنص نافذ حينها',
   'legal.audit.law.stands.not_reached': 'لم يُبلَغ الحد',
+  'legal.audit.law.stands.no_tax_came_out': 'لم تنتج ضريبة، ولا شيء مسجَّل',
   'legal.audit.law.rest': 'كيف كان الباقي',
   'legal.audit.law.restNote': 'اتفاق المبلغين لا يعني أن الإقرار نفسه كان صحيحاً.',
   'legal.audit.law.beside.returns': 'يتفق مع الإقرارات المسجَّلة للأيام نفسها.',

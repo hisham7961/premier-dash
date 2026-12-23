@@ -237,10 +237,12 @@ List<AuditRow> taxesOf(AuditRow run) => [
 String? restOf(Strings strings, AuditRow line) {
   final reason = mapOf(line['reason']);
   if (reason.isNotEmpty) return '${reason[strings.isArabic ? 'ar' : 'en'] ?? ''}';
-  if (line['stands'] != 'on_record') return null;
+  if (line['stands'] == 'no_tax_came_out') {
+    return strings('legal.audit.law.nothingAsked');
+  }
 
-  return line['beside'] == null
-      ? strings('legal.audit.law.nothingAsked')
+  return line['stands'] != 'on_record' || line['beside'] == null
+      ? null
       : strings('legal.audit.law.beside.${line['beside']}');
 }
 

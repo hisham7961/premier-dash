@@ -15,6 +15,7 @@ use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Jobs\CarryLegalAudit;
 use App\Models\Approval;
@@ -287,6 +288,36 @@ final class AuditOfEarlierYearsTest extends TestCase
         [$found] = $this->found($run, FindingType::NOTHING_ON_RECORD_OF_A_TAX);
         self::assertSame('2016.000', self::figure($found, 'tax_estimated'));
         self::assertArrayNotHasKey('tax_recorded', $found['figures']);
+    }
+
+    /** Nobody handed anything in for it, so it is not on record because the rules gave no tax. */
+    #[Test]
+    public function a_year_whose_tax_came_to_nothing_is_not_said_to_be_on_record(): void
+    {
+        $this->aYearUnderARelief('2025-01-01');
+        $run = $this->audited(AuditSubject::PROFIT_TAX);
+
+        self::assertSame([[ComparedLine::NO_TAX_CAME_OUT, null], []], [self::line($run), $run['findings']]);
+    }
+
+    #[Test]
+    public function a_relief_that_began_two_weeks_before_a_year_ended_does_not_settle_the_year(): void
+    {
+        $this->aYearUnderARelief('2025-12-15');
+
+        self::assertSame(ComparedLine::NOT_SETTLED, self::line($this->audited(AuditSubject::PROFIT_TAX))[0]);
+    }
+
+    private function aYearUnderARelief(string $since): void
+    {
+        $this->formedOn('2025-01-01');
+        $this->pack('FIX.profit', 'corporate_tax');
+        $this->rule(RuleOutcome::EXEMPTION, [
+            'scope' => 'Small businesses', 'full' => true, 'treatment' => TaxRelief::EXEMPT, 'tax' => TaxType::CORPORATE_INCOME,
+        ], 'profit.small', 'FIX.profit', 'corporate_tax', from: $since);
+        $this->rule(RuleOutcome::RATE, ['rate' => '9', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME], 'profit.standard', 'FIX.profit', 'corporate_tax', isLast: true);
+        $this->sold('2025-03-05', '30000.000');
+        $this->journalEntry($this->company, '2025-04-30', [['5000', '3000', '0'], ['1200', '0', '3000']]);
     }
 
     #[Test]

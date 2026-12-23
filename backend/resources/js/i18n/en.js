@@ -663,6 +663,7 @@ export default {
                     not_settled: 'Not settled',
                     excused: 'Excused by a relief',
                     not_reached: 'Limit not reached',
+                    no_tax_came_out: 'No tax came out, nothing on record',
                 },
                 rest: 'How the rest stood',
                 restNote: 'Amounts that agree say nothing about whether the return itself was right.',

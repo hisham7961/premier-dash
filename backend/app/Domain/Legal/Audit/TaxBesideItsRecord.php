@@ -11,7 +11,8 @@ use App\Domain\Money\Money;
  * What a tax comes to by the rules of then, set beside what is on record of it for the same days.
  *
  * Done in one place for every tax there is a return for, so that two of them do not come to say the same
- * thing in two ways. The two amounts agree, or differ, or nothing is on record, or they cannot be set
+ * thing in two ways. The two amounts agree, or differ, or nothing is on record, which is said also where
+ * no tax came out, or they cannot be set
  * beside each other and the reason is given. Neither is ever said to be the right one.
  */
 final readonly class TaxBesideItsRecord
@@ -66,7 +67,7 @@ final readonly class TaxBesideItsRecord
         if ($amount === null) {
             return match (true) {
                 $record->stands !== RecordOfATax::NOTHING => new self(ComparedLine::NOT_SETTLED, reason: self::whyNotBeside($record)),
-                $asked->isZero() => new self(ComparedLine::ON_RECORD),
+                $asked->isZero() => new self(ComparedLine::NO_TAX_CAME_OUT),
                 default => new self(ComparedLine::NOTHING_ON_RECORD, finding: new AuditFinding(
                     type: FindingType::NOTHING_ON_RECORD_OF_A_TAX,
                     scope: $scope,

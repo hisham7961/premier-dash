@@ -144,8 +144,8 @@ const lineOf = (finding) => taxes.value.find(({ period: key, company, jurisdicti
 
 function restOf(line) {
     if (line.reason) return line.reason;
-    if (line.stands !== 'on_record') return null;
-    if (line.beside === null) return { en: t('legal.audit.law.nothingAsked') };
+    if (line.stands === 'no_tax_came_out') return { en: t('legal.audit.law.nothingAsked') };
+    if (line.stands !== 'on_record' || line.beside === null) return null;
 
     return { en: t(`legal.audit.law.beside.${line.beside}`) };
 }
