@@ -34,6 +34,12 @@ final class RuleGrammar
     /** Shown with the figure it counts, and asked for beside it. */
     private const EVERY = ['frequency', 'recurs'];
 
+    /** The list of what a percentage may be a share of, by the kind of rule that states one. */
+    private const SHARE_OF = [RuleOutcome::RATE => 'rate_share', RuleOutcome::PENALTY => 'penalty_share'];
+
+    /** The fields of a rule that say so. */
+    private const SHARES = ['rate_share', 'penalty_share', 'taxable_base'];
+
     /** @return array<string, mixed> */
     public static function offered(): array
     {
@@ -78,6 +84,8 @@ final class RuleGrammar
     {
         $fields = [];
         $all = RuleOutcome::fieldsFor($kind);
+        // The last of the fields that say what a percentage is a share of, which are asked for as one.
+        $share = array_key_last(array_filter($all, static fn (array $declared): bool => in_array($declared['type'], self::SHARES, true)));
 
         foreach ($all as $field => $declared) {
             // The same words in Arabic are asked for beside the English ones, not as a second question.
@@ -86,6 +94,15 @@ final class RuleGrammar
             }
 
             $type = (string) $declared['type'];
+
+            if (in_array($type, self::SHARES, true)) {
+                if ($field === $share) {
+                    $fields[] = self::share($kind, $all);
+                }
+
+                continue;
+            }
+
             // A few are hinted at by what they hold, because the same word is asked for in another kind of rule.
             $about = in_array($type, ['form_code', 'limit_conversion'], true) ? $type : $field;
             $hint = trans()->has('legal_rules.field_hint.'.$about, 'en') ? RuleWords::say('field_hint.'.$about) : null;
@@ -107,6 +124,26 @@ final class RuleGrammar
         }
 
         return ['code' => $kind, ...RuleWords::say('kind.'.$kind), 'fields' => $fields];
+    }
+
+    /**
+     * What a percentage is a share of: one question, whichever field of the rule its answer is kept in.
+     *
+     * @param  array<string, array{type: string, required: bool}>  $all  the fields of this kind
+     * @return array<string, mixed>
+     */
+    private static function share(string $kind, array $all): array
+    {
+        return [
+            'field' => ShareOf::FIELD,
+            'type' => ShareOf::FIELD,
+            'required' => false,
+            'label' => RuleWords::say('field.'.ShareOf::FIELD),
+            'hint' => RuleWords::say('field_hint.'.self::SHARE_OF[$kind]),
+            'in_both_languages' => false,
+            'list' => self::SHARE_OF[$kind],
+            'writes' => array_keys(array_filter($all, static fn (array $declared): bool => in_array($declared['type'], self::SHARES, true))),
+        ];
     }
 
     /** @return array<string, list<array<string, mixed>>> each with its `code` and its words, by the type of a field */
@@ -135,12 +172,7 @@ final class RuleGrammar
             'relief_treatment' => RuleWords::offered('relief', TaxRelief::TREATMENTS),
             'duty_event' => RuleWords::offered('event', DutyEvent::ALL),
             'renewable' => RuleWords::offered('renewable', DutyEvent::RENEWABLE),
-            'taxable_base' => array_map(static fn (string $base): array => [
-                'code' => $base,
-                'en' => ucfirst(RateTerms::nameOf($base)[0]),
-                'ar' => RateTerms::nameOf($base)[1],
-                'taxes' => RateTerms::BASES[$base],
-            ], array_keys(RateTerms::BASES)),
+            ...array_combine(array_values(self::SHARE_OF), array_map(ShareOf::offered(...), array_keys(self::SHARE_OF))),
             'tax_type' => self::keyed(RuleCitation::taxes()),
             // What a limit can be measured on: what the books add up to, and what was sold where.
             'derived_key' => array_map(

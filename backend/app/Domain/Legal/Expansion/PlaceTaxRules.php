@@ -10,7 +10,7 @@ use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Simulation\ChargeBasis;
+use App\Domain\Legal\Rules\ShareOf;
 use App\Domain\Legal\Simulation\SuppositionName;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\CountryPack;
@@ -241,7 +241,7 @@ final class PlaceTaxRules
                     'rate' => self::text($outcome['rate'] ?? null),
                     'unit' => $outcome['unit'] ?? null,
                     'applies_per' => $outcome['applies_per'] ?? null,
-                    'charged_on' => ChargeBasis::described($outcome['basis'] ?? null),
+                    'charged_on' => self::chargedOn($outcome),
                 ],
                 RuleOutcome::EXEMPTION => [
                     'scope' => $outcome['scope'] ?? null,
@@ -316,6 +316,19 @@ final class PlaceTaxRules
         }
 
         return $found;
+    }
+
+    /**
+     * What a rate is charged on, in words. Null where its rule does not say.
+     *
+     * @param  array<string, mixed>  $outcome
+     * @return array{basis: string, label: string, label_ar: string}|null
+     */
+    private static function chargedOn(array $outcome): ?array
+    {
+        $said = ShareOf::said($outcome);
+
+        return $said === null ? null : ['basis' => (string) ($outcome['basis'] ?? $outcome['taxable_base']), 'label' => $said['en'], 'label_ar' => $said['ar']];
     }
 
     /** A decimal as the rule wrote it. */

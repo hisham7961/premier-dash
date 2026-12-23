@@ -17,6 +17,7 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Legal\Rules\RuleVerdict;
+use App\Domain\Legal\Rules\ShareOf;
 use App\Models\Approval;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
@@ -331,6 +332,12 @@ final class LegalRuleRegistry
         // written before this was asked for is read by the tax its key names.
         if (is_array($outcome) && ($outcome['first_period_after_registration'] ?? null) === true && ($outcome['tax'] ?? null) === null) {
             $newer[] = 'a_first_period_needs_its_tax:first_period_after_registration';
+        }
+
+        // A percentage of something nobody here can read would be taken as the rate of the tax itself.
+        // One that sets out to be a band of the profit and is not has been told so above.
+        if (is_array($outcome) && ShareOf::unread((string) $rule->kind, $outcome) !== null && ! in_array('a_band_of_the_profit_cannot_be_read:basis', $problems, true)) {
+            $newer[] = 'a_share_is_chosen_from_the_list:basis';
         }
 
         // A pack that holds a rule from before this was asked for is still continued in a next version,

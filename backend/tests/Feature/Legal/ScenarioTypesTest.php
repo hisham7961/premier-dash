@@ -830,7 +830,8 @@ final class ScenarioTypesTest extends TestCase
     {
         $rules = $this->pack($this->here, 'payroll_and_social', [
             'payroll.employer_social' => [RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => 'payroll', 'basis' => 'employer_salary']],
-            'payroll.levy' => [RuleOutcome::RATE, ['rate' => '1', 'unit' => 'percent', 'tax' => 'payroll', 'basis' => 'the wage bill as a court would read it']],
+            // Who bears it is left open by a rule that says only that wages are taxed.
+            'payroll.levy' => [RuleOutcome::RATE, ['rate' => '1', 'unit' => 'percent', 'tax' => 'payroll', 'taxable_base' => 'wages']],
         ]);
 
         [$cost] = $this->answered($this->planner($this->companyIds), LegalScenarioType::HIRING, [

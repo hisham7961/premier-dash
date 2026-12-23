@@ -293,6 +293,11 @@ The second column is the name under which the phone's own list gives the same re
 | opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |
 | reading a room | `room` | Reading the documents of a room with a link and no account | Whoever reads it has no account here and never will have, and the app begins with signing in | Making a room, releasing it, its links, its log and its end |
 
+Outside the center it is the same with the invoice lines of an account: reading them again, and marking as
+gone those Odoo no longer returns, are administration of sources and stay on the web. The phone shows where
+they stand. The list for the rest of the application is in
+[FEATURE_PARITY_MATRIX.md](../v3/FEATURE_PARITY_MATRIX.md) §4.
+
 ## What was there before the center
 
 Nothing was lost and nobody lost access. The lists were taken from the last commit before the center

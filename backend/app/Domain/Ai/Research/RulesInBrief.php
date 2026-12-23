@@ -9,6 +9,7 @@ use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleGrammar;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\ShareOf;
 
 /**
  * What a rule may be made of, short enough to be sent with every part of a text.
@@ -22,6 +23,9 @@ final class RulesInBrief
     {
         $offered = RuleGrammar::offered();
         $codes = static fn (array $list): string => implode(' | ', array_column($list, 'code'));
+        // An answer of these two is a field to write and not one word.
+        $shares = array_intersect_key($offered['lists'], ['rate_share' => true, 'penalty_share' => true]);
+        $lists = array_diff_key($offered['lists'], $shares);
 
         return implode("\n", [
             'KINDS, and the fields of "outcome" for each. A field with * has to be there. Leave out every other field the passage does not state.',
@@ -34,7 +38,11 @@ final class RulesInBrief
             'A limit has a "conversion_basis" only where the passage says at which exchange rate an amount in another currency is compared with it, and a "conversion_day" only where it names the day.',
             'A limit on the number of sales has the unit "count" and measures one of the numbers of sales. What was sold to a state or a country is measured in the one whose law it is.',
             'A return with "first_period_after_registration" true names its "tax".',
-            ...array_map(static fn (string $name, array $list): string => $name.': '.$codes($list), array_keys($offered['lists']), $offered['lists']),
+            ...array_map(static fn (string $name, array $list): string => $name.': '.$codes($list), array_keys($lists), $lists),
+            'rate_share, what a rate is taken on. Write the field as it stands here for what the passage names, and leave it out where the passage does not say: '.self::shares($shares['rate_share']),
+            'FROM and TO are the ends of the part of the profit as plain figures, and TO is left empty for everything above FROM, such as "taxable_profit:FROM-:XXX".',
+            'A percentage of anything else is no rate, and would be read as the rate of the tax itself. Leave that rule out.',
+            'penalty_share, the same for a penalty: '.self::shares($shares['penalty_share']),
             'answers of a cross_border_treatment: '.self::perCode($offered['answers']),
             'requirements of a product_requirement: '.self::perCode($offered['demands']),
             '',
@@ -60,10 +68,25 @@ final class RulesInBrief
     /** @param  array<string, mixed>  $kind */
     private static function kind(array $kind): string
     {
-        $fields = array_map(static fn (array $field): string => $field['field'].($field['required'] ? '*' : '').' '.$field['type']
-            .($field['in_both_languages'] ? ' (and '.$field['field'].'_ar in Arabic)' : ''), $kind['fields']);
+        $fields = array_map(static fn (array $field): string => isset($field['writes'])
+            ? implode(' or ', $field['writes']).' '.$field['list']
+            : $field['field'].($field['required'] ? '*' : '').' '.$field['type'].($field['in_both_languages'] ? ' (and '.$field['field'].'_ar in Arabic)' : ''), $kind['fields']);
 
         return '- '.$kind['code'].' ('.$kind['en'].'): '.($fields === [] ? 'none, "outcome" is {}' : implode('; ', $fields));
+    }
+
+    /**
+     * Each thing a percentage can be a share of, as the field to write, with the taxes it goes with.
+     *
+     * @param  list<array<string, mixed>>  $list
+     */
+    private static function shares(array $list): string
+    {
+        $places = ['{from}' => 'FROM', '{to}' => 'TO', '{currency}' => 'XXX', '{words}' => 'the words of the text, at most 120 letters'];
+
+        return implode(' | ', array_map(static fn (array $one): string => strtr((string) json_encode($one['sets'], JSON_UNESCAPED_UNICODE), $places).' '.$one['en']
+            .($one['taxes'] === null ? '' : ' ('.implode(', ', $one['taxes']).')')
+            .($one['in'] === ShareOf::MONEY ? ' (for an amount of money, not for a percentage)' : ''), $list));
     }
 
     /** @param  list<array<string, mixed>>  $records */

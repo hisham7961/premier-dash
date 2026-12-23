@@ -262,7 +262,9 @@ final class RuleOutcome
      * `price_treatment`, `taxable_base` and `conversion_basis` (one of `RateTerms`'),
      * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them),
      * `form_code` (what a register calls a form of company), `duty_event` (one of `DutyEvent`'s),
-     * `renewable` (one of `DutyEvent::RENEWABLE`).
+     * `renewable` (one of `DutyEvent::RENEWABLE`), `rate_share` and `penalty_share` (what a percentage
+     * is taken of, in the words of `ShareOf`; others are well formed, and `LegalRuleRegistry` refuses
+     * them where a percentage is newly written).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -344,7 +346,7 @@ final class RuleOutcome
         self::RATE => [
             'rate' => ['decimal', true],
             'unit' => ['unit', true],
-            'basis' => ['text', false],
+            'basis' => ['rate_share', false],
             'applies_per' => ['period', false],
             // Which tax this rate is for, as `TaxType` names them. Optional, because rules
             // already in force were written before this field existed and must not become
@@ -397,7 +399,7 @@ final class RuleOutcome
             'unit' => ['unit', false],
             'per' => ['period', false],
             'cap' => ['decimal', false],
-            'basis' => ['text', false],
+            'basis' => ['penalty_share', false],
             // What a part of a period costs, for a charge counted in months or longer: all of one,
             // nothing, or by the day over the number of days stated beside it. Without this the
             // law's answer is not on record, and an estimate is the range between the first two.
@@ -580,7 +582,7 @@ final class RuleOutcome
             'decimal' => RuleInputs::problemsWithValue(RuleInputs::DECIMAL, $value, $field),
             'integer' => is_int($value) && $value >= 0 ? [] : $wrong,
             'cost_kind' => is_string($value) && in_array($value, self::COSTS, true) ? [] : $wrong,
-            'text' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
+            'text', 'rate_share', 'penalty_share' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
             'unit' => is_string($value) && RuleInputs::problemsWithUnit($value) === [] ? [] : $wrong,
             'period' => self::isPeriod($value) ? [] : $wrong,
             'anchor' => is_string($value) && in_array($value, self::ANCHORS, true) ? [] : $wrong,
