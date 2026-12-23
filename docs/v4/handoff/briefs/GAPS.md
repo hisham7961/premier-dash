@@ -37,6 +37,6 @@ On 23 December 2026 eight readers held the owner's text against the code, senten
 | `wide` | all companies at once, filters, the list of companies | `2027_04_05_` |
 | `p1` | quantities from invoices, everywhere they are shown | `2027_04_06_` |
 | `accounts` | several Odoo accounts side by side | `2027_04_07_` |
-| `versions` | Odoo releases and protocols | `2027_04_08_` |
+| `versions` | Odoo releases and protocols | `2027_04_12_` |
 
 The others are at work beside you. Where your gap touches a file of another area, make the smallest change there and name it in your report.

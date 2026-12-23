@@ -22,6 +22,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MissingPieces from '../../components/legal/duty/MissingPieces.vue';
 import PageSection from '../../components/PageSection.vue';
+import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RestsOn from '../../components/legal/duty/RestsOn.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -202,6 +203,7 @@ function open(id) {
           <TablePager v-if="every && meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
           <p v-if="total > rows.length" class="more">{{ isolateFigures(t('legal.duty.firstOnly', { shown: rows.length, total })) }}</p>
         </ResourceState>
+        <ReportLink report="legal_duties" :of="every ? 'every' : 'company'" />
       </PageSection>
 
       <EarlierPeriods

@@ -357,7 +357,11 @@ final class RecordsImport
         return in_array(TableFile::plain($named), $names, true) ? [] : ['not_this_company:company'];
     }
 
-    /** @return array{0: ?LegalDocument, 1: list<string>} */
+    /**
+     * The paper a row names, where whoever brings the file could open it. One they could not is not there.
+     *
+     * @return array{0: ?LegalDocument, 1: list<string>}
+     */
     private function paper(LegalEntity $entity, string $number): array
     {
         if ($number === '' || preg_match('/^\d{1,15}$/D', $number) !== 1) {

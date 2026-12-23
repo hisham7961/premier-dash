@@ -757,7 +757,7 @@ final class FactSource
             self::PURCHASE_ORDERS => ['purchase_orders'],
             self::DELIVERIES, self::RECEIPTS => ['shipments'],
             self::RETURNED_GOODS => ['stock_moves'],
-            // The same step `FinanceMetrics::LEDGER_STEP` names.
+            // The same step `WhatWasRead::LEDGER` names.
             self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => ['ledger_lines'],
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };

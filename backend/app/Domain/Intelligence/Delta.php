@@ -187,7 +187,7 @@ final class Delta implements JsonSerializable
                 $comparison,
                 $absolute,
                 $unavailablePercent,
-                Metric::unavailable(Unavailable::MEASURED_IN_POINTS),
+                self::notInPoints(),
                 $direction,
                 $higherIsBetter,
             );
@@ -200,9 +200,22 @@ final class Delta implements JsonSerializable
             $comparison,
             $absolute,
             self::asSureAs(Metric::ok($percent), $current, $comparison),
-            Metric::unavailable(Unavailable::MEASURED_IN_POINTS),
+            self::notInPoints(),
             $direction,
             $higherIsBetter,
+        );
+    }
+
+    /**
+     * The channel of points for a figure that is no percentage. Its reason's own sentence says that the
+     * figure is one, so this says what holds here.
+     */
+    private static function notInPoints(): Metric
+    {
+        return Metric::missing(
+            Unavailable::MEASURED_IN_POINTS,
+            'This figure is not a percentage, so its change is not measured in percentage points.',
+            'هذا الرقم ليس نسبة مئوية، فلا يُقاس تغيّره بالنقاط المئوية.',
         );
     }
 

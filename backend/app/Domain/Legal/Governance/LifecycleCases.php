@@ -400,12 +400,15 @@ final class LifecycleCases
         $id = self::id($input, 'legal_entity_registration_id');
         $registration = $id === null ? null
             : LegalEntityRegistration::query()->where('legal_entity_id', $stage->legal_entity_id)->whereKey($id)->first();
+        // One the finished step names has proved it. That it ended since does not undo the step, and
+        // must not keep a wrong day or a wrong paper from being put right.
+        $hasProvedIt = $stage->outcome === LegalLifecycleStage::DONE && (int) $stage->legal_entity_registration_id === $id;
 
         return [...$this->paperProblems($stage, $input, required: false), ...match (true) {
             $id === null => ['needs_a_registration:legal_entity_registration_id'],
             $registration === null => ['unknown:legal_entity_registration_id'],
             ! LegalRegistrationKind::isTax((string) $registration->kind) => ['that_is_not_a_tax_registration:legal_entity_registration_id'],
-            $registration->status !== 'active' => ['that_registration_is_not_in_force:legal_entity_registration_id'],
+            $registration->status !== 'active' && ! $hasProvedIt => ['that_registration_is_not_in_force:legal_entity_registration_id'],
             default => [],
         }];
     }

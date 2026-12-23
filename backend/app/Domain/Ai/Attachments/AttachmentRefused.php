@@ -177,6 +177,10 @@ final class AttachmentRefused extends \RuntimeException
                 'en' => 'The words in a picture cannot be read: there is no text recognition here for this type of file. Upload a PDF whose text can be selected, a spreadsheet, or a CSV.',
                 'ar' => 'لا يمكن قراءة كلمات من صورة، إذ لا توجد هنا خدمة للتعرّف على النصوص في هذا النوع من الملفات. ارفع ملف PDF يمكن تحديد نصّه، أو جدول بيانات، أو ملف CSV.',
             ],
+            'law_in_a_picture' => [
+                'en' => 'No law is read from a picture, because one digit read wrong would change what it says. Upload a file with text in it, such as a PDF whose text can be selected.',
+                'ar' => 'لا يُقرأ نص قانون من صورة، فخطأ في رقم واحد يغيّر ما يقوله. ارفع ملفاً فيه نص، مثل ملف PDF يمكن تحديد نصّه.',
+            ],
             'picture_kind_not_read' => [
                 'en' => "The words on a .{$extension} photograph cannot be read here. Save it as a JPEG, a PNG or a PDF and upload that.",
                 'ar' => "لا يمكن هنا قراءة الكلمات في صورة بصيغة ‎.{$extension}. احفظها بصيغة JPEG أو PNG أو PDF وارفعها.",
