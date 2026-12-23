@@ -100,6 +100,22 @@ final class StoredFilesAreSealedTest extends TestCase
         }
     }
 
+    /** A page that is printed and a paper that is read lie open for a moment, and only where a killed process leaves nothing for long. */
+    #[Test]
+    public function what_lies_unsealed_for_a_moment_lies_in_the_folder_that_is_cleared(): void
+    {
+        $elsewhere = [];
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (preg_match('/\b(?:tempnam|tmpfile)\(/', (string) file_get_contents((string) $file)) === 1) {
+                $elsewhere[] = basename((string) $file);
+            }
+        }
+
+        // It writes a published schema there, which says nothing of anybody.
+        self::assertSame(['ReportShape.php'], $elsewhere);
+    }
+
     #[Test]
     public function a_sealed_file_that_is_not_the_one_that_was_made_is_refused(): void
     {
