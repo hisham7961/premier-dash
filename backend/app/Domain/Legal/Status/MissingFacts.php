@@ -160,6 +160,17 @@ final class MissingFacts
         'the_entity_has_no_recorded_formation_date' => self::RECORD,
         self::NOBODY_GAVE_ONE => self::ADD_AGAIN,
         FilingCycles::NO_FIRST_DAY => self::RECORD,
+        // Of a limit to register at: the last day is counted from the day it was passed.
+        'the_limit_names_no_dating_rule' => self::CORRECT_RULE,
+        'the_limit_does_not_say_what_it_is_measured_on' => self::CORRECT_RULE,
+        'the_books_do_not_show_the_limit_as_passed' => self::ASK_WHO_KEEPS_THEM,
+        'the_day_it_was_passed_is_in_books_not_read_yet' => self::WAIT_FOR_ODOO,
+        'the_day_it_was_passed_turns_on_months_without_entries' => self::BRING_ENTRIES,
+        'the_day_it_was_passed_turns_on_customers_without_an_address' => self::COMPLETE_IN_ODOO,
+        'the_day_it_was_passed_turns_on_an_exchange_rate' => self::ADD_RATE,
+        'the_day_it_was_passed_turns_on_sales_without_a_tax' => self::CHECK_TAXES,
+        'the_law_of_the_days_before_is_not_settled' => self::APPROVE_RULE,
+        'a_registration_ended_after_the_limit_was_passed' => self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** No rule describes the duty, and whoever added it named no day. */
@@ -167,6 +178,12 @@ final class MissingFacts
 
     /** A duty of this kind runs on and is not missing a date. */
     public const RUNS_ON = 'this_kind_of_obligation_does_not_fall_due_on_a_date';
+
+    /** Nor is one to register for a tax by somebody who is registered for it. */
+    public const REGISTERED = 'it_is_registered_for_this_tax_there';
+
+    /** Why a duty has no date, where nobody has to do anything about that. */
+    public const NOTHING_IS_MISSING = [self::RUNS_ON, self::REGISTERED];
 
     private const ON_THE_ENTITY = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
@@ -191,7 +208,7 @@ final class MissingFacts
 
         $undated = is_string($reason['deadline'] ?? null) ? $reason['deadline'] : null;
 
-        if ($obligation->appliesTo() && $obligation->due_on === null && $undated !== null && $undated !== self::RUNS_ON) {
+        if ($obligation->appliesTo() && $obligation->due_on === null && $undated !== null && ! in_array($undated, self::NOTHING_IS_MISSING, true)) {
             [$code, $input] = [...explode(':', $undated, 2), null];
             $found[] = self::entry(self::DATE, $input, null, 'no_date', $code, self::NO_DATE, $entity);
         }

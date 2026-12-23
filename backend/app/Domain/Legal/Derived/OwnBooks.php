@@ -152,6 +152,24 @@ final class OwnBooks
     }
 
     /**
+     * The same day by day, and the months nobody said anything about.
+     *
+     * @return array{currency: ?string, income: array<string, Metric>, without: list<string>}
+     */
+    public static function incomeByDay(LegalEntity $entity, string $from, string $to): array
+    {
+        $currency = self::currencyOf($entity);
+
+        return [
+            'currency' => $currency,
+            'income' => self::dayByDay($entity, $from, $to)
+                ->groupBy(static fn (object $row): string => substr((string) $row->entry_date, 0, 10))
+                ->map(static fn (Collection $rows): Metric => self::added($rows, 'income', $currency))->all(),
+            'without' => self::monthsOf($entity, $from, $to)[1],
+        ];
+    }
+
+    /**
      * One year of them as a person reads it: every month there was a company, the latest first, with
      * what came in, what went out, and whether anybody said anything of it at all.
      *

@@ -357,6 +357,12 @@ return [
     'threshold_known_in_part' => 'What the entries come to is less than the limit, and some of these months have none, so whether it was passed is not known.',
     'threshold_known_apart_from_some_sales' => 'What is certain is less than the limit. With the sales nobody can place it may be more, so whether it was passed is not known.',
     'threshold_is_in_another_unit' => 'One of the two is a number of sales and the other an amount, so they are not compared.',
+    'limit_passed_the_limit_began_that_day' => 'The limit began to apply on that day, and the figure was over it already.',
+    'limit_passed_two_versions_of_the_limit_claim_the_days_before' => 'Two approved versions of the limit claim the days before, and which of them was the law is not settled.',
+    'limit_passed_the_limit_does_not_say_what_it_is_measured_on' => 'The version of the limit that was the law on the days before does not say what it is measured on.',
+    'limit_passed_nobody_looked_further_back' => 'The figure was over the limit on the first day looked at, and nobody looked further back.',
+    'limit_passed_the_limit_is_in_another_unit' => 'On the days before, the limit was in another unit from the figure, and the two are not converted.',
+    'limit_passed_the_window_cannot_be_placed_on_those_days' => 'The period the limit is measured over cannot be placed on the days before.',
     'threshold_not_comparable_so_no_forecast' => 'This limit could not be compared against the '
         .'books, so nothing can be projected from them either. The reason the comparison was '
         .'refused is given on the threshold screen and applies here unchanged.',

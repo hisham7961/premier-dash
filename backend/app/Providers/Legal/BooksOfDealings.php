@@ -50,6 +50,9 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
     /** The engine's grouping for each way of setting the rows apart. */
     private const CUTS = [self::BY_CUSTOMER => 'customer_kind', self::BY_STATE => 'customer_state'];
 
+    /** Its grain for each way of setting them apart by time, and how much of a moment names one. */
+    private const GRAINS = [self::EVERY_MONTH => [Grain::MONTH, 7], self::EVERY_DAY => [Grain::DAY, 10]];
+
     /** Who the customer is, in this module's words. */
     private const CUSTOMERS = [
         CustomerKind::BUSINESS => DealingFigure::A_BUSINESS,
@@ -62,7 +65,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
 
     public function __construct(private QueryEngine $engine, private RecordSets $books) {}
 
-    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, bool $byMonth = false): array|Metric
+    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, ?string $every = null): array|Metric
     {
         if ($reader !== null && MetricRegistry::readableBy($reader, [self::SOLD]) === []) {
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
@@ -70,7 +73,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
 
         $result = $this->books->ask(
             $companies, $from, $to,
-            fn (MetricContext $over): QueryResult => $this->engine->run(AnalyticsQuery::forTheBooks(self::panel($by, $byMonth), $over)->overWholeSet(), $over),
+            fn (MetricContext $over): QueryResult => $this->engine->run(AnalyticsQuery::forTheBooks(self::panel($by, $every), $over)->overWholeSet(), $over),
             $currency,
         );
 
@@ -94,7 +97,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
                 'country' => $code === '' ? null : $code,
                 ...($by === self::BY_STATE ? ['state' => $state === '' ? null : $state] : []),
                 ...($by === self::BY_CUSTOMER ? ['customer' => self::CUSTOMERS[$row->keys['customer_kind'] ?? CustomerKind::NOT_KNOWN]] : []),
-                ...($byMonth ? ['month' => substr((string) $row->bucket, 0, 7)] : []),
+                ...($every === null ? [] : ['on' => substr((string) $row->bucket, 0, self::GRAINS[$every][1])]),
             ];
             $line = &$lines[implode('|', $about)];
             $line ??= [
@@ -223,14 +226,14 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
     }
 
     /** By country and by kind of document, because a credit note may have been for a sale of another period. */
-    private static function panel(?string $by, bool $byMonth): StatisticsPanel
+    private static function panel(?string $by, ?string $every): StatisticsPanel
     {
         return new StatisticsPanel(
             id: 'legal_sales_by_country', section: 'legal', label: 'Sales by country', labelAr: 'المبيعات حسب الدولة',
             description: 'What customers in each country were invoiced.', descriptionAr: 'ما فُوتر على العملاء في كل دولة.',
             metrics: [self::SOLD, self::HOW_MANY],
             dimensions: ['country', ...($by === null ? [] : [self::CUTS[$by]]), 'document_type'],
-            grain: $byMonth ? Grain::MONTH : null, limit: AnalyticsQuery::MAX_LIMIT,
+            grain: $every === null ? null : self::GRAINS[$every][0], limit: AnalyticsQuery::MAX_LIMIT,
         );
     }
 

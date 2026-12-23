@@ -64,7 +64,7 @@ final class DutyDates implements DatedRecords
         foreach ($duties as $duty) {
             $reason = is_array($duty->applicability_reason) ? ($duty->applicability_reason['deadline'] ?? null) : null;
 
-            if ($reason === MissingFacts::RUNS_ON) {
+            if (in_array($reason, MissingFacts::NOTHING_IS_MISSING, true)) {
                 continue;
             }
 
