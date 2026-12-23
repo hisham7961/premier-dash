@@ -657,6 +657,8 @@ const Map<String, String> _en = {
   'legal.duty.work.closeBody':
       'Closing says that the work has stopped. It does not say that the duty was met.',
   'legal.duty.work.give': 'Give it to somebody',
+  'legal.duty.work.unheld': 'Nobody has it yet',
+  'legal.duty.work.by': 'to be done by {date}',
   'legal.duty.work.move': 'Say how far along it is',
   'legal.duty.work.moveBody':
       'This records what a person did. It files nothing and changes no status.',
@@ -697,6 +699,14 @@ const Map<String, String> _en = {
   'legal.inbox.howStatus':
       'Finishing work changes no compliance status. That changes when evidence is accepted.',
   'legal.inbox.isDone': 'Finished',
+  // Work that goes to somebody else, from wherever it is listed.
+  'legal.handOver.act': 'Give to somebody else',
+  'legal.handOver.title': 'Who does this work?',
+  'legal.handOver.body': 'It goes on their list of work.',
+  'legal.handOver.to': 'Who does it',
+  'legal.handOver.nobody': 'There is nobody else to give it to. Whoever does this work needs an account that opens the legal pages and what the work is about.',
+  'legal.handOver.give': 'Give it to them',
+  'legal.handOver.done': 'It is with {name} now.',
   'legal.inbox.kind': 'What is asked of you',
   'legal.inbox.lawSays': 'The law gives until {date}',
   'legal.inbox.none': 'Nothing waits for you',
@@ -753,6 +763,7 @@ const Map<String, String> _en = {
   'legal.inbox.since': 'Since {date}',
   'legal.inbox.state': 'State',
   'legal.inbox.step.done': 'Finish',
+  'legal.inbox.step.handOn': 'Give to somebody else',
   'legal.inbox.step.resume': 'Take up again',
   'legal.inbox.step.start': 'Start',
   'legal.inbox.step.stop': 'Stop',
@@ -2370,7 +2381,11 @@ const Map<String, String> _en = {
   'legal.problem.the_person_does_not_reach_this_entity':
       'That person does not reach this legal entity.',
   'legal.problem.the_person_does_not_reach_this_company':
-      'That person does not reach the company of this letter.',
+      'That person does not reach the company this is about.',
+  'legal.problem.the_person_may_not_decide_a_change':
+      'That person may not decide a change in an official text, so it cannot be left with them.',
+  'legal.problem.this_stays_with_the_adviser':
+      'This was asked of one adviser. To ask another, ask them from their own engagement.',
   'legal.problem.already_superseded': 'A newer version of this document is already here.',
   'legal.problem.not_expirable':
       'This kind of document has no end date. Choose another kind, or leave the date out.',
@@ -8248,6 +8263,16 @@ const Map<String, String> _en = {
 
   // Words several pages of the center share.
   'legal.shared.notRecorded': 'Not recorded',
+  // Why a piece of work shows no legal deadline, by the server's word for it.
+  'legal.shared.noDeadline.this_task_names_no_subject':
+      'This work is tied to no record, so there is no legal deadline to show.',
+  'legal.shared.noDeadline.this_kind_of_subject_does_not_fall_due':
+      'What this work is about has no legal deadline of its own.',
+  'legal.shared.noDeadline.the_subject_states_no_date': 'No legal deadline is recorded for what this work is about. That does not mean there is none.',
+  'legal.shared.noDeadline.the_date_was_read_and_nobody_confirmed_it':
+      'A deadline was read from the letter, and nobody has confirmed it yet.',
+  'legal.shared.noDeadline.the_subject_is_out_of_this_callers_reach':
+      'What this work is about is not open to you, so its legal deadline is not shown.',
   'legal.shared.from': 'From',
   'legal.shared.until': 'Until',
   'legal.shared.openEnded': 'No end date',
@@ -11293,6 +11318,8 @@ const Map<String, String> _ar = {
   'legal.duty.work.close': 'إغلاق الالتزام',
   'legal.duty.work.closeBody': 'الإغلاق يعني أن العمل توقف، ولا يعني أن الالتزام استُوفي.',
   'legal.duty.work.give': 'إسناده إلى شخص',
+  'legal.duty.work.unheld': 'لم يُسند إلى أحد بعد',
+  'legal.duty.work.by': 'على أن يُنجز في موعد أقصاه {date}',
   'legal.duty.work.move': 'تحديد ما وصل إليه العمل',
   'legal.duty.work.moveBody': 'يسجّل هذا ما فعله شخص، ولا يقدّم شيئًا إلى أي جهة ولا يغيّر الحالة.',
   'legal.duty.work.stage': 'هو الآن',
@@ -11344,6 +11371,14 @@ const Map<String, String> _ar = {
   'legal.inbox.howLate': 'يُعد اليوم قد مضى متى انتهى حيث يقع الكيان.',
   'legal.inbox.howStatus': 'إنهاء العمل لا يغيّر أي حالة امتثال. تتغيّر الحالة عند قبول الدليل.',
   'legal.inbox.isDone': 'أُنجز',
+  // Work that goes to somebody else, from wherever it is listed.
+  'legal.handOver.act': 'إسناده إلى شخص آخر',
+  'legal.handOver.title': 'من يتولى هذا العمل؟',
+  'legal.handOver.body': 'يظهر في قائمة أعمال من تختاره.',
+  'legal.handOver.to': 'من يتولاه',
+  'legal.handOver.nobody': 'لا يوجد شخص آخر يمكن إسناده إليه. من يتولى هذا العمل يحتاج إلى حساب يفتح الصفحات القانونية وما يتعلق به العمل.',
+  'legal.handOver.give': 'إسناد العمل',
+  'legal.handOver.done': 'أصبح العمل لدى {name}.',
   'legal.inbox.kind': 'المطلوب منك',
   'legal.inbox.lawSays': 'يمهل القانون حتى {date}',
   'legal.inbox.none': 'لا شيء ينتظرك',
@@ -11395,6 +11430,7 @@ const Map<String, String> _ar = {
   'legal.inbox.since': 'منذ {date}',
   'legal.inbox.state': 'الحالة',
   'legal.inbox.step.done': 'أنهِ',
+  'legal.inbox.step.handOn': 'أسنده إلى غيرك',
   'legal.inbox.step.resume': 'استأنف',
   'legal.inbox.step.start': 'ابدأ',
   'legal.inbox.step.stop': 'أوقف',
@@ -13132,7 +13168,11 @@ const Map<String, String> _ar = {
   'legal.problem.the_person_may_not_read_legal_work': 'لا يحق لذلك الشخص فتح الصفحات القانونية.',
   'legal.problem.the_person_does_not_reach_this_entity':
       'لا يصل ذلك الشخص إلى هذا الكيان القانوني.',
-  'legal.problem.the_person_does_not_reach_this_company': 'لا يصل ذلك الشخص إلى شركة هذه الرسالة.',
+  'legal.problem.the_person_does_not_reach_this_company': 'لا يصل ذلك الشخص إلى الشركة المعنية.',
+  'legal.problem.the_person_may_not_decide_a_change':
+      'لا يملك هذا الشخص صلاحية البتّ في تغيير نص رسمي، فلا يُسند إليه.',
+  'legal.problem.this_stays_with_the_adviser':
+      'هذا مطلوب من مستشار بعينه. ولسؤال غيره، اطلب منه ذلك من تكليفه هو.',
   'legal.problem.already_superseded': 'توجد نسخة أحدث من هذا المستند من قبل.',
   'legal.problem.not_expirable':
       'هذا النوع من المستندات لا يحمل تاريخ انتهاء. اختر نوعاً آخر، أو اترك التاريخ فارغاً.',
@@ -19212,6 +19252,17 @@ const Map<String, String> _ar = {
 
   // Words several pages of the center share.
   'legal.shared.notRecorded': 'غير مدوَّن',
+  // Why a piece of work shows no legal deadline, by the server's word for it.
+  'legal.shared.noDeadline.this_task_names_no_subject':
+      'لا يرتبط هذا العمل بأي سجل، فلا موعد قانونيًا يُعرض له.',
+  'legal.shared.noDeadline.this_kind_of_subject_does_not_fall_due':
+      'ما يتعلق به هذا العمل ليس له موعد قانوني خاص به.',
+  'legal.shared.noDeadline.the_subject_states_no_date':
+      'لم يُسجَّل موعد قانوني لما يتعلق به هذا العمل، ولا يعني ذلك أنه لا يوجد.',
+  'legal.shared.noDeadline.the_date_was_read_and_nobody_confirmed_it':
+      'قُرئ موعد في الرسالة ولم يؤكده أحد بعد.',
+  'legal.shared.noDeadline.the_subject_is_out_of_this_callers_reach':
+      'ما يتعلق به هذا العمل غير متاح لك، فلا يظهر موعده القانوني.',
   'legal.shared.from': 'من',
   'legal.shared.until': 'حتى',
   'legal.shared.openEnded': 'بلا تاريخ انتهاء',

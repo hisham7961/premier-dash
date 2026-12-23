@@ -26,9 +26,6 @@ class RisksRepository {
   Future<Json> risk(int id) => _data(_api.get('$_risks/$id'));
   Future<List<Json>> history(int id) => _rows(_api.get('$_risks/$id/history'));
 
-  /// Who can be given something to do about a risk here.
-  Future<List<Json>> people() => _rows(_api.get('$_risks/people'));
-
   // ─── What it comes to, over the risks found between two days ───
 
   Future<Json> exposure(String from, String to, [Map<String, String> view = const {}]) =>

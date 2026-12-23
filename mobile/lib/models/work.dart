@@ -47,8 +47,25 @@ List<String> stepsFor(Json item) {
   return [
     for (final step in steps)
       if (step != 'done' || item['closes_here'] == true) step,
+    if (item['may_hand_on'] == true) 'handOn',
   ];
 }
+
+/// Where the law may still name a day that is not here.
+const _leavesItOpen = {
+  'the_subject_states_no_date',
+  'the_date_was_read_and_nobody_confirmed_it',
+  'the_subject_is_out_of_this_callers_reach',
+};
+
+/// Why a piece of work shows no legal deadline, as a sentence. Null where there is one, and where
+/// work given for a day is about something that has none of its own.
+String? noDeadlineOf(Strings strings, Json work) => switch (work['deadline_absence']) {
+  final String why when work['target_on'] == null || _leavesItOpen.contains(why) => strings(
+    'legal.shared.noDeadline.$why',
+  ),
+  _ => null,
+};
 
 // ─── Work that comes round ───
 

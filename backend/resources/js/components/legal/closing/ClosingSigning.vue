@@ -7,7 +7,7 @@ import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { closing as api } from '../../../api/endpoints.js';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, calledApart } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -42,7 +42,7 @@ async function nameOne() {
         fields: [{
             key: 'reviewer_id', type: 'choice', label: t('legal.closing.signing.reviewer'), wide: true,
             placeholder: t('legal.closing.signing.nobodyChoice'),
-            options: data.map((person) => ({ value: person.id, label: person.name === person.sign_in ? person.name : `${person.name} (${person.sign_in})` })),
+            options: data.map((person) => ({ value: person.id, label: calledApart(person) })),
         }],
         held: { reviewer_id: approval.value.reviewer?.id },
         send: ({ reviewer_id: id }) => api.nameReviewer(props.one.id, id ? Number(id) : null),

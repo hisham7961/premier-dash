@@ -80,10 +80,6 @@ class CompanyRepository {
     (await _api.get('$_company/documents', query: {if (words.isNotEmpty) 'q': words}))['data'],
   );
 
-  /// Those of the platform's users who may be named in its record.
-  Future<List<Json>> people() async =>
-      rowsOf((await _api.get('$_company/lifecycle/people'))['data']);
-
   // ─── What is written ───
 
   Future<Json> changeParticulars(Json said) => _api.patch(_company, body: said);

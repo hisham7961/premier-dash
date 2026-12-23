@@ -10,6 +10,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../models/work.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -52,7 +53,7 @@ class RiskScreen extends StatelessWidget {
       title: strings('legal.risk.title'),
       load: _load,
       // Who can be given work about it, for whoever may give any.
-      words: () async => desk.mayOblige ? await _risks.people() : const [],
+      words: () async => desk.mayOblige ? await desk.holders('risk_corrective_action') : const [],
       notFound: (title: strings('legal.risk.notHere'), body: strings('legal.risk.notHereBody')),
       open: (other) => RiskScreen(desk: desk, id: other),
       next: (context, risk, _) => _next(strings, risk),
@@ -331,10 +332,15 @@ class RiskScreen extends StatelessWidget {
   Widget _work(BuildContext context, Strings strings, Json risk, List<Json> people) {
     final tasks = rowsOf(risk['corrective_actions']);
     final open = desk.mayOblige && risk['is_closed'] != true;
+    // They are all about this risk, so why the law gives no day is said once.
+    final noDeadline = [
+      for (final task in tasks)
+        if (task['is_live'] == true) ?noDeadlineOf(strings, task),
+    ].firstOrNull;
 
     return Panel(
       title: strings('legal.risk.work.title'),
-      note: tasks.isEmpty ? strings('legal.risk.work.none') : null,
+      note: tasks.isEmpty ? strings('legal.risk.work.none') : noDeadline,
       rows: [
         for (final task in tasks)
           _Task(

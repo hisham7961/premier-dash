@@ -268,7 +268,7 @@ Map<String, Object> aroundRisk(int id, [Map<String, Object> over = const {}]) =>
     ],
   },
   '$risksPath/$id/penalty-estimates': {'data': <Json>[], 'meta': <String, Object?>{}},
-  '$risksPath/people': {
+  '/legal/tasks/people': {
     'data': [
       {'id': 5, 'name': 'Second reader'},
     ],

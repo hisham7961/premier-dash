@@ -116,4 +116,15 @@ final class WorkHolder
             default => Permissions::LEGAL_MANAGE_OBLIGATIONS,
         };
     }
+
+    /**
+     * Whether this reader may give work of this kind to somebody else. The act costs one permission
+     * and the list of who could have it may cost another. What one adviser was asked stays theirs.
+     */
+    public static function mayHandOn(User $reader, string $kind): bool
+    {
+        return $kind !== Task::ADVISER_REVIEW
+            && $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS)
+            && $reader->hasPermission(self::givenWith($kind));
+    }
 }
