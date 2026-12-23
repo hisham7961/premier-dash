@@ -13,6 +13,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'approval_sheet.dart' show WaitingChanges;
+import 'company_books.dart';
 import 'company_footprint.dart';
 import 'company_forms.dart';
 import 'company_links.dart';
@@ -104,6 +105,10 @@ class CompanyPartScreen extends StatelessWidget {
           'ownership' => [HoldingsPanel(mapOf(section['register'])), ...records.panels()],
           'people' => [...records.panels(), SignersPanel(desk)],
           'activities' => [...records.panels(), BooksFootprint(desk)],
+          'money' when BooksPanel.isFor(desk.auth) => [
+            ...records.panels(),
+            BooksPanel(desk, onWritten: records.onWritten),
+          ],
           _ => records.panels(),
         },
       ];
