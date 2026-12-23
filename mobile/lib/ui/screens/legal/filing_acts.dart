@@ -5,6 +5,7 @@ import 'dart:math' show max;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart' show ApiException;
 import '../../../core/formats.dart';
 import '../../../data/file_source.dart' show ChosenFile;
 import '../../../data/filings_repository.dart';
@@ -548,12 +549,28 @@ class FilingActs {
     send: (_, paper) => _api.addReceipt(idOf(submission['id']), paper!),
   );
 
-  /// What the authority answered, to the last filing it has not answered or to [submission].
+  /// Asking the authority's own system what became of one that was sent from here. That it was asked
+  /// is written on the filing whatever came of it, so the filing is read again either way.
+  RecordAct askAbout(Json submission) => RecordAct(_said('authorityPart.asking.ask'), () async {
+    final page = RecordPage.of(context);
+
+    try {
+      return await _api.askAbout(idOf(submission['id']));
+    } on ApiException {
+      if (page.mounted) await page.again();
+      rethrow;
+    }
+  });
+
+  /// What the authority answered, to the last filing it has not answered or to [submission]. Where
+  /// its system answered and this platform could take that for no decision, whoever read it says what
+  /// it means.
   RecordAct recordAnswer({Json? submission, bool primary = false}) {
     final about =
         submission ??
         rowsOf(one['submissions']).where((row) => row['outcome'] == null).firstOrNull ??
         const {};
+    final read = answerToRead(about) != null;
     String said(String key) => _said('authorityPart.outcome.$key');
     bool onPaper(Json answers) => answers['source'] == 'authority_evidence';
 
@@ -561,7 +578,7 @@ class FilingActs {
       said('record'),
       _said('paper.answer'),
       body: said('body'),
-      held: {'outcome_on': today, 'source': 'authority_evidence'},
+      held: {'outcome_on': today, 'source': read ? 'its_system' : 'authority_evidence'},
       asks: (answers) => [
         FormAsk.choice('outcome', said('label'), [
           for (final value in const ['accepted', 'rejected']) (value, said(value), null),
@@ -570,7 +587,7 @@ class FilingActs {
         if (answers['outcome'] == 'rejected')
           FormAsk.words('outcome_reason', said('reason'), required: true, lines: 3),
         FormAsk.choice('source', said('source'), [
-          for (final value in const ['authority_evidence', 'manual_entry'])
+          for (final value in [if (read) 'its_system', 'authority_evidence', 'manual_entry'])
             (value, said('from.$value'), null),
         ], required: true),
       ],
@@ -578,7 +595,7 @@ class FilingActs {
       send: (answers, paper) => _api.recordOutcome(idOf(about['id']), {
         'outcome': answers['outcome'],
         'outcome_on': answers['outcome_on'],
-        'source': answers['source'],
+        'source': answers['source'] == 'its_system' ? 'authority_evidence' : answers['source'],
         if (answers['outcome'] == 'rejected') 'outcome_reason': _filled(answers['outcome_reason']),
         'document_id': ?paper,
       }),

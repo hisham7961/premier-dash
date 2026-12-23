@@ -82,6 +82,11 @@ class FilingsRepository {
   Future<bool> recordOutcome(int submission, Json body) =>
       _done(_api.put('$_filings/submissions/$submission/outcome', body: body));
 
+  /// Asks the authority's own system what became of one that was sent to it from here. Whatever it
+  /// answers is written on the filing, also where this is refused because it was no decision.
+  Future<bool> askAbout(int submission) =>
+      _done(_api.post('$_filings/submissions/$submission/check', body: const {}));
+
   /// Whether the platform could hand it over itself, and everything that is missing for that.
   Future<Json> sending(int id) => _data(_api.get('$_filings/$id/submission'));
 

@@ -36,6 +36,10 @@ Json? signedBy(Json one, String operation) =>
 /// Whether the authority has it.
 bool isFiled(Json one) => mapOf(one['readiness'])['state'] == 'handed_in';
 
+/// What the authority's system answered about one that was handed to it, where this platform could
+/// not take it for a decision and nobody has recorded what it says.
+Json? answerToRead(Json? submission) => mapOrNull(mapOf(submission?['asking'])['heard']);
+
 /// Where one filing stands, as one word for its page.
 ///
 /// The register's status is not enough: a filing in review may be waiting for a signature, may have
