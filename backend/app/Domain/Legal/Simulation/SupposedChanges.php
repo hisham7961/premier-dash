@@ -33,6 +33,12 @@ final class SupposedChanges
         'other_costs' => ['Other costs that would come with it are not stated and are not in this profit.', 'التكاليف الأخرى التي تأتي معه غير مذكورة، وليست في هذا الربح.'],
     ];
 
+    /** What is said where one half of a profit was typed for a company that has books of its own. */
+    private const ONE_HALF = [
+        'supposed_turnover' => ['What it would sell in a year is not stated, so no profit is worked out from the costs typed here.', 'ما سيبيعه في سنة غير مذكور، فلا يُحتسب ربح من التكاليف المكتوبة هنا.'],
+        'running_costs' => ['What running it costs in a year is not stated, so no profit is worked out from the turnover typed here.', 'تكلفة تشغيله في سنة غير مذكورة، فلا يُحتسب ربح من الإيراد المكتوب هنا.'],
+    ];
+
     /** What is said of a cost that is neither typed, researched nor stated by a rule. */
     private const NOT_KNOWN = [
         ExpansionDimension::FORMATION_COST => ['What forming it costs is neither stated nor researched.', 'تكلفة التأسيس غير مذكورة ولم يبحثها أحد.'],
@@ -168,6 +174,9 @@ final class SupposedChanges
             $change->profitEitherWay = SupposedAmount::of($turnover, $change->currency)->minus(SupposedAmount::of($costs, $change->currency));
         } elseif ($change->entity === null) {
             $change->profitEitherWay = $this->typed($run, $change, $turnover === null ? 'supposed_turnover' : 'running_costs');
+        } elseif ($turnover !== null || $costs !== null) {
+            $missing = $turnover === null ? 'supposed_turnover' : 'running_costs';
+            $change->lacks($missing, self::ONE_HALF[$missing]);
         }
 
         $this->listed($outcome, $change);
