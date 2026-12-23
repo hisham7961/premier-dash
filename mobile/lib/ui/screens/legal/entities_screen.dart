@@ -22,6 +22,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../ask_sheet.dart';
 import 'act_sheet.dart';
+import 'company_day_screen.dart';
 import 'company_life_screen.dart';
 import 'company_part_screen.dart';
 import 'company_pieces.dart';
@@ -302,6 +303,13 @@ class _Overview extends StatelessWidget {
             CompanyLifeScreen(desk: desk, onWritten: () => _again(context)),
           ),
         ),
+        // One that nobody has formed yet stood on no day before this one.
+        if (!desk.isPlanned && !desk.auth.fromOutside)
+          row(
+            strings('legal.onADay.link'),
+            strings('legal.onADay.choose'),
+            () => openPage<void>(context, CompanyDayScreen(desk: desk)),
+          ),
       ],
     );
   }

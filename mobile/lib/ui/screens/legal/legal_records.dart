@@ -18,6 +18,7 @@ import 'case_screen.dart';
 import 'change_screen.dart';
 import 'closing_people_screen.dart';
 import 'closing_period_screen.dart';
+import 'company_day_screen.dart';
 import 'company_life_screen.dart';
 import 'company_pieces.dart';
 import 'compliance_links.dart';
@@ -78,6 +79,7 @@ import 'workspace_screen.dart';
 final _numbered = RegExp(r'^(/legal/.+)/(\d+)$');
 final _access = RegExp(r'^/legal/entities/(\d+)/access$');
 final _life = RegExp(r'^/legal/entities/(\d+)/lifecycle$');
+final _onADay = RegExp(r'^/legal/entities/(\d+)/on(?:/(\d{4}-\d{2}-\d{2}))?$');
 final _fromFile = RegExp(r'^/legal/entities/(\d+)/from-file(?:/(\w+))?$');
 final _entering = RegExp(r'^/legal/onboarding/(\d+)(?:/(\w+))?$');
 final _engagement = RegExp(r'^/legal/advisors/(\d+)/engagements/(\d+)$');
@@ -215,6 +217,15 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
       int.parse(whose),
       LegalModule.entities,
       (row) => CompanyLifeScreen(desk: company(row)),
+    );
+  }
+
+  // The day is in the address, so that a link carries it.
+  if (_onADay.firstMatch(address.path) case final match?) {
+    return inItsRow(
+      int.parse(match[1]!),
+      LegalModule.entities,
+      (row) => CompanyDayScreen(desk: company(row), day: match[2]),
     );
   }
 
