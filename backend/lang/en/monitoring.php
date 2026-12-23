@@ -505,6 +505,7 @@ return [
     'finding' => [
         'a_rule_came_into_force' => 'Rules that came into force',
         'a_text_it_is_under_has_changed' => 'Changed official texts waiting for a decision',
+        'a_rule_rests_on_a_text_nobody_compared' => 'Rules in force with a text nobody has compared with the original',
         'sales_rose_sharply' => 'Confirmed orders rose sharply',
         'sales_fell_sharply' => 'Confirmed orders fell sharply',
         'a_limit_was_passed' => 'Limits passed',
