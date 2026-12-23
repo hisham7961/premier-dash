@@ -159,7 +159,7 @@ final class AdviserDoors
     private const DAYS = [
         'obligations' => ['duty', 'evidence'],
         'documents' => ['document', 'letter'],
-        'corporate' => ['registration', 'act'],
+        'corporate' => ['registration', 'act', 'agreement', 'dividend'],
         'cases' => ['case', 'risk'],
         'rules' => ['rule', 'change'],
     ];

@@ -56,6 +56,10 @@ final class DatedNotices
         'evidence:runs_out' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
         'act:ends' => [NotificationTypes::LEGAL_RENEWAL_DUE, null],
         'change:takes_effect' => [NotificationTypes::LEGAL_REGULATION_CHANGED, null],
+        'agreement:ends' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
+        // What was paid under it is on no record, so nobody is told that it was not.
+        'agreement:payable' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, null],
+        'dividend:pay_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
     ];
 
     /**
@@ -64,7 +68,7 @@ final class DatedNotices
      *
      * @var list<string> by kind and moment
      */
-    private const FOLLOWED = ['duty:falls_due', 'risk:act_by', 'case:act_by', 'letter:answer_by', 'task:aimed_for', 'registration:runs_out'];
+    private const FOLLOWED = ['duty:falls_due', 'risk:act_by', 'case:act_by', 'letter:answer_by', 'task:aimed_for', 'registration:runs_out', 'dividend:pay_by'];
 
     /** How far back a passed day is still told of, to somebody who was never told. */
     private const LATE_FOR = 365;

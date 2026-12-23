@@ -13,6 +13,7 @@ use App\Models\LegalDividendPayment;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalGovernanceAct;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -105,10 +106,11 @@ final readonly class Dividend
     }
 
     /**
-     * What is on record as paid of each of several dividends, for a list of them.
+     * What is on record as paid of each of several dividends, for a list of them, and since when each
+     * was on record itself.
      *
      * @param  Collection<int, LegalGovernanceAct>  $acts
-     * @return array<int, array{paid: Metric, left: Metric}> by the number of the decision
+     * @return array<int, array{paid: Metric, left: Metric, since: ?CarbonInterface}> by the number of the decision
      */
     public static function paidOf(Collection $acts): array
     {
@@ -120,18 +122,24 @@ final readonly class Dividend
         }
 
         // One decision may have replaced another after some of it was paid, and that part is still paid.
-        $before = LegalGovernanceAct::query()
+        $all = LegalGovernanceAct::query()
             ->whereIn('legal_entity_id', $dividends->pluck('legal_entity_id')->unique()->all())
             ->where('kind', GovernanceActKind::DIVIDEND_DECLARATION)
-            ->pluck('supersedes_act_id', 'id')->all();
+            ->get(['id', 'supersedes_act_id', 'recorded_at'])->keyBy('id');
+        $before = $all->pluck('supersedes_act_id', 'id')->all();
         $payments = LegalDividendPayment::query()->standing()->whereIn('legal_governance_act_id', array_keys($before))->get()->groupBy('legal_governance_act_id');
 
         foreach ($dividends as $act) {
             $total = DividendSplit::totalOf($act);
 
             if ($total !== null) {
-                $made = collect(self::chain((int) $act->id, $before))->flatMap(static fn (int $id) => $payments->get($id, []))->where('currency', $total->currency);
-                $told[(int) $act->id] = ['paid' => self::paid($total->currency, $made), 'left' => self::left($total, $made)];
+                $chain = self::chain((int) $act->id, $before);
+                $made = collect($chain)->flatMap(static fn (int $id) => $payments->get($id, []))->where('currency', $total->currency);
+                $told[(int) $act->id] = [
+                    'paid' => self::paid($total->currency, $made),
+                    'left' => self::left($total, $made),
+                    'since' => $all->only($chain)->min('recorded_at'),
+                ];
             }
         }
 

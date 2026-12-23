@@ -6,10 +6,12 @@ namespace App\Domain\Legal\Calendar;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Calendar\Dates\ActDates;
+use App\Domain\Legal\Calendar\Dates\AgreementDates;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Calendar\Dates\CaseDates;
 use App\Domain\Legal\Calendar\Dates\ChangeDates;
 use App\Domain\Legal\Calendar\Dates\ClosingDates;
+use App\Domain\Legal\Calendar\Dates\DividendDates;
 use App\Domain\Legal\Calendar\Dates\DocumentDates;
 use App\Domain\Legal\Calendar\Dates\DutyDates;
 use App\Domain\Legal\Calendar\Dates\EvidenceDates;
@@ -41,6 +43,7 @@ final class LegalCalendar
             new RuleDates($entities), new ChangeDates($entities),
             new ClosingDates, new ModuleDates(ModuleDates::CONTROL), new ModuleDates(ModuleDates::WORKFLOW),
             new TaskDates, new ApprovalDates,
+            new AgreementDates, new DividendDates,
         ];
     }
 

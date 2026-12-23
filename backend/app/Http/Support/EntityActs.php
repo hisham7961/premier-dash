@@ -21,6 +21,7 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGovernanceOutcome;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -73,7 +74,7 @@ final readonly class EntityActs
 
         return $acts->toBase()->map(fn (LegalGovernanceAct $act): array => [
             ...$this->present($act, $approvals->get($act->id), $papers),
-            'dividend_paid' => $paid[(int) $act->id] ?? null,
+            'dividend_paid' => isset($paid[(int) $act->id]) ? Arr::only($paid[(int) $act->id], ['paid', 'left']) : null,
         ])->all();
     }
 

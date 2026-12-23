@@ -102,6 +102,17 @@ return [
         ]],
         'act' => ['ends' => ['ahead' => 'A company decision or authority ends :when']],
         'change' => ['takes_effect' => ['ahead' => 'An announced change in the law takes effect :when']],
+        'agreement' => [
+            'ends' => [
+                'ahead' => 'An agreement with a related party ends :when',
+                'passed' => 'An agreement with a related party has ended',
+            ],
+            'payable' => ['ahead' => 'A dividend agreed with a related party is payable :when'],
+        ],
+        'dividend' => ['pay_by' => [
+            'ahead' => 'A dividend is to be paid to the owners :when',
+            'passed' => 'The day to pay a dividend has passed, and not all of it is on record as paid',
+        ]],
     ],
 
     'notice_about' => [
@@ -643,6 +654,8 @@ return [
         'closing' => 'Accounting period',
         'task' => 'Task',
         'approval' => 'Approval',
+        'agreement' => 'Agreement with a related party',
+        'dividend' => 'Dividend',
     ],
 
     'calendar_moment' => [
@@ -663,6 +676,7 @@ return [
         'period_ends' => 'Period ends',
         'aimed_for' => 'Target',
         'lapses' => 'Approval lapses',
+        'payable' => 'Payable',
     ],
 
     'date_standing' => [
@@ -699,6 +713,7 @@ return [
         'an_approval_is_good_for_a_time' => 'It was approved and has not been used. After this day it has to be asked for again.',
         'the_evidence_says_so' => 'After this day the evidence proves nothing.',
         'no_approved_rule_follows_it_yet' => 'Somebody read this day in the new text. No approved rule follows it yet.',
+        'nothing_says_whether_it_was_paid' => 'This day was over when the dividend was put on record. Nothing says whether it was paid.',
     ],
 
     // What kind of day a date is where it falls.
