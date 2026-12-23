@@ -119,7 +119,7 @@ final readonly class RiskFineView
     {
         $rows = LegalRiskFine::query()->where('legal_case_id', $case->id)->with(self::RELATIONS)->orderByDesc('id')->get();
         $shown = $this->shown($rows, $disclosure, $reader);
-        $risks = $this->names->of('risk', $rows->pluck('legal_risk_id')->map(intval(...))->all(), $reader);
+        $risks = $this->names->of('risk', $rows->pluck('legal_risk_id')->map(static fn (int|string $id): int => (int) $id)->all(), $reader);
 
         return $rows->map(static fn (LegalRiskFine $row): array => [
             ...$shown[$row->id], 'risk' => ['id' => (int) $row->legal_risk_id, ...($risks[(int) $row->legal_risk_id] ?? ['title' => null, 'title_ar' => null, 'to' => null])],
@@ -193,7 +193,7 @@ final readonly class RiskFineView
      */
     private function shown(Collection $rows, RiskDisclosure $disclosure, User $reader): array
     {
-        $ids = static fn (string $column): array => $rows->pluck($column)->filter()->map(intval(...))->values()->all();
+        $ids = static fn (string $column): array => $rows->pluck($column)->filter()->map(static fn (int|string $id): int => (int) $id)->values()->all();
         $papers = $this->names->of('document', $ids('document_id'), $reader);
         $letters = $this->names->of('letter', $ids('correspondence_id'), $reader);
         $cases = $this->names->of('case', $ids('legal_case_id'), $reader);

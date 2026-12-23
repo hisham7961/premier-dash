@@ -38,7 +38,7 @@ final class RuleProvenance
      */
     public static function of(iterable $versionIds): array
     {
-        $ids = collect($versionIds)->filter()->map(intval(...))->unique()->values()->all();
+        $ids = collect($versionIds)->filter()->map(static fn (int|string $id): int => (int) $id)->unique()->values()->all();
 
         if ($ids === []) {
             return [];

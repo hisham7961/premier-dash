@@ -114,7 +114,7 @@ final readonly class RunDesk
 
         return [
             'report' => ConsolidationRun::query()->withoutGlobalScope(ConsolidationScope::class)->findOrFail($runId),
-            'companies' => $companies->map(intval(...))->values()->all(),
+            'companies' => $companies->map(static fn (int|string $id): int => (int) $id)->values()->all(),
         ];
     }
 

@@ -104,6 +104,7 @@ Deciding asks for the password again; a plan waits in the list of approvals once
 The benchmark page (it starts paid runs), reading invoice lines again and allowing a removal, setting up filing (forms, layouts, taxonomies, connections with their keys).
 
 ## From outside, before some of it can be used
+**PHP 8.4, later:** one package that reads workbooks has its correction only in a release for PHP 8.4. Until then the platform checks every workbook itself before it is opened (`SECURITY.md` §6). The move to PHP 8.4 is a step of its own and not part of this release.
 A professional register to check licences, a mail service for invitations and notices, a qualified person on what is privileged in each country, a qualified reviewer for references of real law, a run of a real model, an authority's own test service, the scanner for files switched on (it is part of the installation, off as shipped).
 
 ## Behaves differently after the upgrade
