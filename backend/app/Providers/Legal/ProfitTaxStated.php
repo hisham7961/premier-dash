@@ -44,7 +44,7 @@ final readonly class ProfitTaxStated implements TaxOnProfit
         $verified = EntityBooks::verifiedCompanies($entity);
 
         if (count($verified) > 1) {
-            return self::saying($row, Metric::unavailable(
+            return self::saying($row, EntityBooks::whyKeptApart($verified, EntityBooks::CHOOSE_ONE) ?? Metric::unavailable(
                 Unavailable::RULES_DO_NOT_SETTLE_IT,
                 'This entity keeps several sets of books, and the tax on profit is worked out from the profit of each. Open the report for one of them.',
                 [],

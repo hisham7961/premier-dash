@@ -428,7 +428,7 @@ void main() {
           'missing_data': [
             {
               'what': 'tax_lines',
-              'company': {'id': 1, 'name': 'First Trading'},
+              'company': 'First Trading',
               'detail': 'No tax line of its documents has been read yet.',
               'detail_ar': 'لم تُقرأ بعد أي سطور ضريبية من مستنداتها.',
             },
