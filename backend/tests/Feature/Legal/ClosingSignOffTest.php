@@ -221,8 +221,9 @@ final class ClosingSignOffTest extends TestCase
         $blind = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]);
         $elsewhere = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], [(int) $this->other->id]);
 
-        foreach ([$blind, $elsewhere] as $person) {
-            $this->callAs($this->closer, 'PUT', self::URL.$id.'/reviewer', ['reviewer_id' => $person->id])
+        // Nor somebody who is not there at all, and the answer does not tell which of them it was.
+        foreach ([$blind->id, $elsewhere->id, (int) User::query()->max('id') + 1] as $person) {
+            $this->callAs($this->closer, 'PUT', self::URL.$id.'/reviewer', ['reviewer_id' => $person])
                 ->assertStatus(422)->assertJsonPath('problems', ['reviewer_cannot_read_the_figures']);
         }
 
