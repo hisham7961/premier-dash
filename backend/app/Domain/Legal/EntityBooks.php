@@ -69,14 +69,14 @@ final class EntityBooks
      */
     public static function verifiedCompanies(LegalEntity $entity): array
     {
-        return DB::table('legal_entity_companies')
+        return ReadOnce::of('companies of '.$entity->id, static fn (): array => DB::table('legal_entity_companies')
             ->where('legal_entity_id', $entity->id)
             ->where('link_state', 'verified')
             ->distinct()
             ->pluck('company_id')
             ->map(intval(...))
             ->values()
-            ->all();
+            ->all());
     }
 
     /** One of those companies, for what their currency was worth on a day; null where there is none. */
@@ -142,6 +142,10 @@ final class EntityBooks
      */
     public static function ratesOf(array $companies, string $currency): ?int
     {
+        if ($companies === []) {
+            return null;
+        }
+
         $id = DB::table('companies')
             ->whereIn('id', $companies)
             ->orderByRaw('case when upper(currency_code) = ? then 0 else 1 end', [strtoupper($currency)])

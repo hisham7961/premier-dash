@@ -332,6 +332,12 @@ export const recoveries = {
     terms: (body) => api.put('/admin/recoveries/terms', body),
 };
 
+/* The files a malware scan found something in: kept shut or destroyed, and never handed over. */
+export const filesAside = {
+    list: (params, signal) => api.get('/admin/files', { params, signal }),
+    decide: (id, body) => api.post(`/admin/files/${id}/decision`, body),
+};
+
 export const admin = {
     users: (params) => api.get('/admin/users', { params }),
     createUser: (payload) => api.post('/admin/users', payload),
@@ -1135,6 +1141,8 @@ export const legalSources = {
     review: (source, body) => api.post(`/legal/sources/${source}/review`, body),
     nameReader: (source, person) => api.put(`/legal/sources/${source}/reader`, { user_id: person }),
     allowReading: (source, allowed) => api.put(`/legal/sources/${source}/fetch-permission`, { fetch_allowed: allowed }),
+    /** Read now and not at its hour. */
+    readNow: (source) => api.post(`/legal/sources/${source}/readings`),
     /** A file, or the words themselves. */
     bring: (source, { file, text }) => {
         if (!file) return api.post(`/legal/sources/${source}/texts`, { text });
