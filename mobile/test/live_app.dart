@@ -68,8 +68,8 @@ class LiveClient extends http.BaseClient {
   /// `error` and `forbidden` answer as the server does when it fails and when it refuses.
   String? hold;
 
-  /// How many answers were held back since [hold] was set.
-  int held = 0;
+  /// What was asked for since [hold] was set.
+  final held = <String>{};
 
   static const _instead = {
     'error': (
@@ -95,7 +95,7 @@ class LiveClient extends http.BaseClient {
     }
 
     if (hold case final state?) {
-      held++;
+      held.add(request.url.path);
       if (state == 'loading') return Completer<http.StreamedResponse>().future;
       if (_instead[state] case (final status, final body)) {
         return http.StreamedResponse(

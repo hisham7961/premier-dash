@@ -61,7 +61,7 @@ final readonly class UncomparedTexts
             ->selectRaw('pack.jurisdiction_id as place, count(*) as rules')
             ->toBase()
             ->pluck('rules', 'place')
-            ->map(intval(...))
+            ->map(static fn (int|string $id): int => (int) $id)
             ->all();
     }
 
@@ -139,7 +139,7 @@ final readonly class UncomparedTexts
             ->where('subject_type', (new LegalSourceVersion)->getMorphClass())
             ->pluck('subject_id');
 
-        return $behind->merge($begun)->map(intval(...))->unique()->sort()->values()->all();
+        return $behind->merge($begun)->map(static fn (int|string $id): int => (int) $id)->unique()->sort()->values()->all();
     }
 
     /** Somebody has the work of comparing it, or the work is over. Safe to ask for again. */

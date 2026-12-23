@@ -85,7 +85,8 @@ final class VersionQuestion
         )), 0, 6) : null;
 
         $version = [
-            'server_version' => self::word($said['server_version'] ?? $said['version'] ?? null),
+            // Odoo's own page writes both. "version" alone is a word any program has.
+            'server_version' => self::word($said['server_version'] ?? ($parts !== null ? $said['version'] ?? null : null)),
             'server_version_info' => $parts,
             // The first two parts are the release, and that is how Odoo writes it down itself.
             'server_serie' => self::word($said['server_serie'] ?? null)

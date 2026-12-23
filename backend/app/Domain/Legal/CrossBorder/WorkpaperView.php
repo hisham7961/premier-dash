@@ -112,7 +112,7 @@ final readonly class WorkpaperView
 
         return [
             'rows' => array_values(array_filter($row->tested_transactions, static fn (array $one): bool => $one['what'] !== 'document' || $companies->has($one['id']))),
-            'companies' => $companies->map(intval(...))->unique()->sort()->values()->all(),
+            'companies' => $companies->map(static fn (int|string $id): int => (int) $id)->unique()->sort()->values()->all(),
         ];
     }
 

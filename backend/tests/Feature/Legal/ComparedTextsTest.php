@@ -241,7 +241,7 @@ final class ComparedTextsTest extends TestCase
         // The work is opened once, however often the schedule looks.
         $this->artisan('premier:follow-uncompared-texts')->assertSuccessful();
         $this->artisan('premier:follow-uncompared-texts')->assertSuccessful();
-        self::assertSame([(int) $text->id], $work()->pluck('subject_id')->map(intval(...))->all());
+        self::assertSame([(int) $text->id], $work()->pluck('subject_id')->map(static fn (string $id): int => (int) $id)->all());
         self::assertSame(Task::OPEN, $work()[0]->state);
 
         $this->compare($text, ['outcome' => 'same'])->assertCreated();

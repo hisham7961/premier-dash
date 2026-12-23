@@ -149,14 +149,18 @@ final class ExportProvenanceTest extends TestCase
         // right-to-left run, so the extracted text of a perfectly correct Arabic footer is
         // "صفحة  1من 7". The rendered page says "صفحة 1 من 7"; this is the extractor's
         // spacing, not the document's.
-        foreach (['en' => '/Page\s*1\s*of\s*7/u', 'ar' => '/صفحة\s*1\s*من\s*7/u'] as $locale => $expected) {
+        foreach (['en' => '/Page\s*1\s*of\s*(\d+)/u', 'ar' => '/صفحة\s*1\s*من\s*(\d+)/u'] as $locale => $expected) {
             [$built, $meta] = $this->invoiceRegister($locale);
             $path = $this->dir.'/register-'.$locale.'.pdf';
 
             app(ReportWriter::class)->write('pdf', $path, $built['title'], $built['headers'], $built['rows'], $meta);
 
             self::assertStringStartsWith('%PDF', (string) file_get_contents($path));
-            self::assertMatchesRegularExpression($expected, $this->textOf($path), "{$locale}: no page number");
+            self::assertSame(1, preg_match($expected, $this->textOf($path), $says), "{$locale}: no page number");
+
+            // How long the file is follows from what stands on it. That it says so rightly is the point.
+            self::assertSame(preg_match_all('#/Type\s*/Page\b#', (string) file_get_contents($path)), (int) $says[1], "{$locale}: it is not that long");
+            self::assertGreaterThan(1, (int) $says[1]);
         }
     }
 

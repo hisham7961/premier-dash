@@ -235,7 +235,8 @@ final class CountryBuilderTest extends TestCase
 
         // No share of anything is given, so nobody can read one into it.
         self::assertStringNotContainsString('%', (string) json_encode($page));
-        self::assertSame([], preg_grep('/percent|share|score/', array_keys(Arr::dot($page))));
+        // The one word of it there is names rules that state a share of something and whose text nobody has read.
+        self::assertSame([], preg_grep('/percent|share|score/', array_filter(array_keys(Arr::dot($page)), static fn (string $key): bool => ! str_ends_with($key, '.unread_shares'))));
 
         $why = $this->lawOn($place, '2026-06-15')->whyNot();
         self::assertSame([Metric::UNAVAILABLE, Unavailable::NO_LEGAL_COVERAGE, null], [$why?->state, $why?->reason, $why?->value]);

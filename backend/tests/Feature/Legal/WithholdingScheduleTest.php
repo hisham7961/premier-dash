@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Tax\OtherTaxPosition;
@@ -96,7 +97,7 @@ final class WithholdingScheduleTest extends TestCase
             $answer['figures']['base']['value'], $answer['figures']['to_withhold']['value'], $answer['figures']['to_withhold']['state'],
         ]);
         self::assertSame(2, collect($answer['states'])->firstWhere('key', 'withheld')['documents']);
-        self::assertSame('1,000.000 KWD at 15% by "'.$one['rule']['title'].'", version '.$rule.'.', $one['working']['in_words']);
+        self::assertSame('1,000.000 KWD at 15% by '.RuleName::of($one['rule'], $rule)[0].'.', $one['working']['in_words']);
         self::assertStringContainsString('15%', $one['working']['in_words_ar']);
     }
 
@@ -115,7 +116,7 @@ final class WithholdingScheduleTest extends TestCase
         self::assertSame(['not_covered', null, null], [$not['state'], $not['tax'], $not['rate']]);
         self::assertStringContainsString('do not cover this payment', $not['why']['en']);
         self::assertStringContainsString('لا تشمل هذه الدفعة', $not['why']['ar']);
-        self::assertStringContainsString((string) LegalRuleVersion::query()->with('rule')->findOrFail($rule)->rule->key, $not['why']['en']);
+        self::assertStringContainsString(RuleName::of(LegalRuleVersion::query()->with('rule')->findOrFail($rule)->rule)[0], $not['why']['en']);
 
         // What no rule reaches is in neither figure.
         self::assertSame(['1000.000', '150.000'], [$answer['figures']['base']['value'], $answer['figures']['to_withhold']['value']]);
@@ -359,7 +360,7 @@ final class WithholdingScheduleTest extends TestCase
 
         self::assertSame(['applied', '5', '15', '50.000'], [$after['treaty']['state'], $after['rate'], $after['domestic_rate'], $after['tax']['value']]);
         self::assertStringContainsString('Synthetic treaty, Article 0', $after['working']['in_words']);
-        self::assertStringContainsString('in place of 15% by "'.$after['rule']['title'].'"', $after['working']['in_words']);
+        self::assertStringContainsString('in place of 15% by '.RuleName::of($after['rule'])[0], $after['working']['in_words']);
         self::assertStringContainsString('بدلاً من 15%', $after['working']['in_words_ar']);
         self::assertSame('50.000', $this->schedule()['figures']['to_withhold']['value']);
     }

@@ -110,7 +110,8 @@ trait BuildsAnApprovedRule
         if (! $packVersion instanceof CountryPackVersion) {
             [$packVersion, $problems] = $packs->recordVersion($pack, [
                 'version_label' => '2026.01',
-                'effective_from' => '2026-01-01',
+                // A rule is law from the day the version of its pack is, and not from an earlier one it names.
+                'effective_from' => min('2026-01-01', $effectiveFrom),
             ], $this->ruleCurator());
 
             $this->assertNoProblems($problems, 'recordVersion');
@@ -287,5 +288,16 @@ trait BuildsAnApprovedRule
     private function assertNoProblems(array $problems, string $step): void
     {
         self::assertSame([], $problems, "the fixture's {$step} step was refused");
+    }
+
+    /**
+     * A rule as a sentence names it: by its title and never by its key, between the marks that keep it in one
+     * piece inside a line of the other direction.
+     */
+    private function ruleNamed(string $key, string $locale = 'en'): string
+    {
+        $rule = LegalRule::query()->where('key', $key)->latest('id')->firstOrFail();
+
+        return $locale === 'ar' ? "«\u{2068}{$rule->title_ar}\u{2069}»" : "“\u{2068}{$rule->title}\u{2069}”";
     }
 }

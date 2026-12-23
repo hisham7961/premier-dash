@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal\Modules;
 
 use App\Domain\Access\Engagement;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Models\AiAttachment;
 use App\Models\LegalDocument;
 use App\Models\ReportExport;
@@ -190,8 +191,8 @@ final class EvidencePackageTest extends TestCase
         $files = $this->package();
         [$relied, $opened] = [self::rowsOf($files, '04-evidence.csv')[0], self::rowsOf($files, '07-openings.csv')[0]];
 
-        self::assertSame(['•••', '1', ''], [$relied['Document'], $relied['Version'], $relied['Fingerprint of the file']]);
-        self::assertSame(['•••', '1', ''], [$opened['Document'], $opened['Version'], $opened['Fingerprint of the file handed over']]);
+        self::assertSame([DocumentDisclosure::MASK, '1', ''], [$relied['Document'], $relied['Version'], $relied['Fingerprint of the file']]);
+        self::assertSame([DocumentDisclosure::MASK, '1', ''], [$opened['Document'], $opened['Version'], $opened['Fingerprint of the file handed over']]);
 
         foreach (['Fixture policy', hash('sha256', self::FINGERPRINT)] as $told) {
             self::assertStringNotContainsString($told, implode('', $files));

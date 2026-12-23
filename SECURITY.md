@@ -258,6 +258,13 @@ letters and digits alone, and one in which a passage is still found is not kept.
   looked at opens for nobody, its words and copies of it included, and the assistant is given none of it. One it finds something in is never opened again, and somebody with
   `admin.decide_files` decides whether it is kept shut or destroyed. A scanner that does not answer never
   counts as clean. docs/RUNBOOK.md §10 says what it takes and how to switch it on.
+- **What a workbook claims to hold.** An `.xlsx` or an `.ods` says of itself how wide its rows are and how
+  often a cell is repeated, and a small file can claim more than any sheet has. `App\Domain\Support\WorkbookClaims`
+  asks for these numbers before the library that reads workbooks makes room for them, and refuses what no
+  workbook can hold. The library keeps to such limits itself from OpenSpout 5.16.1 on (GHSA-84qc-g7hh-cwgg),
+  which needs PHP 8.4. Until the installation moves there, `backend/composer.json` names that one advisory as
+  known, with this as the reason, and `composer audit` stops at every other. With the move to PHP 8.4 the
+  exception goes and the library is raised.
 - **Photographs and scans** are read on the server by two programs, started without a shell, in an empty
   folder of their own that is removed afterwards, with no key and no setting of the platform and with a
   limit on time and memory. What they read is told apart from text that was in the file, and no value is

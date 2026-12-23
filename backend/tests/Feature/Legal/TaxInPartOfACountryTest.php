@@ -12,6 +12,7 @@ use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Tax\TaxCategory;
 use App\Models\Jurisdiction;
+use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -96,7 +97,10 @@ final class TaxInPartOfACountryTest extends TestCase
         $shape = $this->position()['classification']['shapes'][0];
 
         self::assertSame(RateDecision::NOT_SETTLED, $shape['state']);
-        self::assertStringContainsString('vat.special', (string) $shape['reason']);
+
+        // Each by its own name beside its own percentage, though they stand under one key.
+        [$ofTheCountry, $ofThePart] = LegalRule::query()->where('key', 'vat.special')->orderBy('id')->pluck('title')->all();
+        self::assertStringContainsString("“\u{2068}{$ofTheCountry}\u{2069}” (9%), “\u{2068}{$ofThePart}\u{2069}” (5%)", (string) $shape['reason']);
     }
 
     #[Test]

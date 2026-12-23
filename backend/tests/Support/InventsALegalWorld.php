@@ -148,6 +148,7 @@ trait InventsALegalWorld
             'areas' => $areas, 'starts_at' => now()->subDay(), 'expires_at' => now()->addMonth(),
         ]);
 
-        return $adviser;
+        // As a session reads them: an account just made lacks the columns the database fills in itself.
+        return $adviser->refresh();
     }
 }

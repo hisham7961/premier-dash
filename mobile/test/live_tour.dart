@@ -328,6 +328,8 @@ class _Tour {
             address: null,
             open: () async {
               await _menu(close: false);
+              // The tabs beneath the menu draw themselves for a taller window, and may ask again.
+              _client.held.clear();
               final isThere = await _press(find.byType(ListTile).at(at));
               await _dress(height: _high);
 
@@ -392,7 +394,7 @@ class _Tour {
     for (final state in _states) {
       await _home();
       _client
-        ..held = 0
+        ..held.clear()
         ..hold = state;
       try {
         if (isTab) await _anew();
@@ -824,7 +826,7 @@ class _Tour {
         'reader': _reader,
         'language': _language,
         'state': state,
-        'held': _client.held,
+        'held': [..._client.held],
         'refused': _client.refused,
         'wrote': _client.wrote,
         'texts': texts,

@@ -325,7 +325,7 @@ final class ExpansionAndSuccessionTest extends TestCase
         $this->assertSame(array_keys($told['events'][3]), array_keys($masked['events'][3]));
         $this->actingAs($this->readerOf($this->other))->getJson($this->entityUrl($this->entity, 'timeline'))->assertNotFound();
         $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'timeline', '&limit=2'))
-            ->assertJsonPath('meta', ['total' => 8, 'shown' => 2])->assertJsonCount(2, 'data.events');
+            ->assertJsonPath('meta', ['total' => 8, 'shown' => 2, 'taxes_withheld_because' => null])->assertJsonCount(2, 'data.events');
     }
 
     /** @param  array<string, mixed>  $body */

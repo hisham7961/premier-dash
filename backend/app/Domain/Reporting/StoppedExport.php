@@ -49,7 +49,7 @@ final class StoppedExport
             'ar' => 'استغرق إعداد الحزمة وقتاً أطول من المسموح. ويمكن لمن يدير المنصة رفع الحد.',
         ],
         '/^The package has more than (\d+) rows/' => [
-            'en' => 'The package has more than %s rows, which is the most one may hold. Whoever runs the platform can raise the limit.',
+            'en' => 'The package would hold more than %s rows, and none may. Whoever runs the platform can raise the limit.',
             'ar' => 'في الحزمة أكثر من %s صف، وهو أقصى ما تحمله. ويمكن لمن يدير المنصة رفع الحد.',
         ],
         '/^The file did not match the shape/' => [

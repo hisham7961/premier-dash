@@ -209,8 +209,10 @@ final class LegalSearchTest extends TestCase
     #[Test]
     public function a_part_of_the_centre_that_is_turned_off_is_not_searched(): void
     {
-        $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES], [$this->first->id, $this->second->id]);
-        $cases = fn (): ?array => collect($this->look($reader, 'dispute')['data']['groups'])->firstWhere('type', 'legal_case');
+        $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::REPORTS_VIEW_COMBINED], [$this->first->id, $this->second->id]);
+        // Both entities are looked through together only by whoever may read several together, and asks for it.
+        $look = fn (): array => $this->actingAs($reader)->getJson('/api/v1/search?q=dispute&companies=all&entities=all')->assertOk()->json();
+        $cases = fn (): ?array => collect($look()['data']['groups'])->firstWhere('type', 'legal_case');
         self::assertSame(2, $cases()['total'], 'the premise');
 
         $switches = app(CapabilitySwitches::class);
@@ -222,7 +224,7 @@ final class LegalSearchTest extends TestCase
         self::assertSame([], $switches->decide('cases', false, $reader));
         self::assertSame([], $switches->decide('cases', false, $reader, (int) $this->mine->id));
         self::assertNull($cases());
-        $answer = $this->look($reader, 'dispute');
+        $answer = $look();
         self::assertNotContains('legal_case', [...$answer['meta']['searched'], ...array_column($answer['meta']['skipped'], 'type')]);
     }
 

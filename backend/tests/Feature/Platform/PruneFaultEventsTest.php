@@ -46,15 +46,18 @@ final class PruneFaultEventsTest extends TestCase
     {
         [$first, $second] = [User::factory()->create(), User::factory()->create()];
 
-        $this->happens(2, $first);
-        $this->happens(6, $second);
+        // From one line of code: a fault is known again by the line that asked.
+        $happens = fn (int $times, User $to) => $this->happens($times, $to);
+
+        $happens(2, $first);
+        $happens(6, $second);
         $this->artisan('premier:prune-fault-events')->assertSuccessful();
 
         self::assertSame(4, PlatformErrorEvent::query()->count(), 'three newest and the last one of the first person');
 
-        $this->happens(1, $second);
+        $happens(1, $second);
 
-        self::assertSame(2, (int) PlatformErrorGroup::query()->firstOrFail()->affected_users);
+        self::assertSame(2, (int) PlatformErrorGroup::query()->sole()->affected_users);
     }
 
     #[Test]

@@ -39,7 +39,8 @@ final class AuditRefusalsTest extends TestCase
     {
         [$otherwise] = AuditProblems::explain(['no_such_code']);
         preg_match_all(
-            "/(?:return \[[^,\[\]]+, |refused\()\['([a-z_]+)(:?)/",
+            // A pair that says the same in two languages is a sentence and not the code of one.
+            "/(?:return \[[^,\[\]]+, |refused\()\['(?![a-z_]+' =>)([a-z_]+)(:?)/",
             (string) file_get_contents((string) (new ReflectionClass($writer))->getFileName()),
             $refusals,
             PREG_SET_ORDER,
