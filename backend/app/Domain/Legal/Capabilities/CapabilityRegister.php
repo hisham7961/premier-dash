@@ -195,7 +195,7 @@ final class CapabilityRegister
 
             new Capability('taxPosition', true,
                 addresses: ['tax-workings'],
-                ofAnEntity: ['tax-alternatives', 'tax-position', 'tax-reconciliation', 'tax-working', 'tax-workings'],
+                ofAnEntity: ['tax-alternatives', 'tax-position', 'tax-reconciliation', 'tax-working', 'tax-workings', 'taxes-abroad'],
                 waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
                 betterWith: [Prerequisite::QUALIFIED_REVIEW],
             ),

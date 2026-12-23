@@ -18993,6 +18993,53 @@
                 }
             }
         },
+        "/api/v1/legal/arrangements": {
+            "get": {
+                "operationId": "legalAcrossArrangements",
+                "summary": "What several companies have arranged with their related parties, the latest first. An arrangement between two of them is a line of each. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/authorities": {
             "get": {
                 "operationId": "legalAuthoritiesIndex",
@@ -19091,6 +19138,53 @@
             "get": {
                 "operationId": "legalCaseVocabulary",
                 "summary": "The vocabulary §21's case file renders through: the six case types, which of them contest a decision somebody else made, the forums a matter may be before, which side the business is on, and the stages each type may move through. The stages are per type and that is the part a client cannot guess — an objection has no pleadings and a court proceeding has no authority review — so a form built from one shared list would offer stages the server refuses. A catalogue rather than anybody's data, so it costs legal.view alone. A case closes decided, settled, withdrawn or lapsed; what a decision said is a document and an amount, never a score.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/cases": {
+            "get": {
+                "operationId": "legalAcrossCases",
+                "summary": "The case files of several companies as one list, open matters first and the soonest deadline first within them, with the filters and the withholding of the case file of one. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
                 "tags": [
                     "Analytics"
                 ],
@@ -22017,6 +22111,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/compliance-records": {
+            "get": {
+                "operationId": "legalAcrossComplianceRecords",
+                "summary": "What is on the compliance registers of several companies, with the filters of the registers of one: `kind`, `module`, `status`, `jurisdiction_id`, `activity_code`, `search`. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. `names_no_place` and `names_no_activity` count the entries a country or an activity left out because nobody wrote one on them.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/compliance-reports/exports": {
             "post": {
                 "operationId": "legalComplianceReportsExport",
@@ -22132,6 +22273,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/compliance-requirements": {
+            "get": {
+                "operationId": "legalAcrossComplianceRequirements",
+                "summary": "What is asked of several companies by laws, contracts, platforms and their own policies, the law first. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/control-tower": {
             "get": {
                 "operationId": "legalControlTowerShow",
@@ -22229,7 +22417,7 @@
         "/api/v1/legal/correspondence": {
             "get": {
                 "operationId": "legalCorrespondenceSearch",
-                "summary": "The letters of every legal entity the reader reaches, with the same order, search, filters and withholding as the inbox of one entity. Each row names its entity.",
+                "summary": "The letters of every legal entity the reader reaches, with the same order, search, filters and withholding as the inbox of one entity. Each row names its entity. `entities` says which: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22647,6 +22835,54 @@
                 "x-rate-limit": "api, analytics"
             }
         },
+        "/api/v1/legal/data-rooms": {
+            "get": {
+                "operationId": "legalAcrossDataRooms",
+                "summary": "The rooms of papers several companies have opened to somebody outside, those that are over last. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_advisors"
+                ],
+                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/discovery": {
             "get": {
                 "operationId": "legalDiscoveryIndex",
@@ -22802,7 +23038,7 @@
         "/api/v1/legal/documents": {
             "get": {
                 "operationId": "legalDocumentsSearch",
-                "summary": "The documents of every legal entity the reader reaches, with the same search, filters and withholding as the list of one entity. Each row names its entity.",
+                "summary": "The documents of every legal entity the reader reaches, with the same search, filters and withholding as the list of one entity. Each row names its entity. `entities` says which: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22843,6 +23079,54 @@
                     "legal.view"
                 ],
                 "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/engagements": {
+            "get": {
+                "operationId": "legalAcrossEngagements",
+                "summary": "Who from outside the business is engaged for several companies, the latest engagement first. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. `waiting` has the engagements somebody still has to agree to.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_advisors"
+                ],
+                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -45183,7 +45467,7 @@
         "/api/v1/legal/entities/{entity}/tax-working": {
             "get": {
                 "operationId": "legalEntitiesTaxWorking",
-                "summary": "How one tax was worked out for one set of books over one period (kind vat_return, sales_tax or corporate_tax, company_id, from, to). `lines` carries each line with its base, rate, amount, the rule version, a sentence in both languages and, where a rate or a relief was applied, `working`: the amounts read, each exchange rate with its day, the reliefs by name, the rate and the rounding. `in_your_currency` repeats the figures in the currency the reader works in, for reading only. Costs what the report of the same name costs.",
+                "summary": "How one tax was worked out for one set of books over one period (kind vat_return, sales_tax or corporate_tax, company_id, from, to). `lines` carries each line with its base, rate, amount, the rule version, a sentence in both languages and, where a rate or a relief was applied, `working`: the amounts read, each exchange rate with its day, the reliefs by name, the rate and the rounding. `in_your_currency` repeats the figures in the currency the reader works in, for reading only. `place` asks for the same tax in another country where the entity is registered for it, worked out by that place's rules, in its currency and from the documents that fall there; a place without such a registration is not found. Costs what the report of the same name costs.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45297,7 +45581,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesTaxWorkingsStore",
-                "summary": "Keep a tax working as it comes out now (kind, company_id, from, to). Asking twice with nothing moved answers with the one already kept. It is never edited: a later working is another one. tax.prepare_calculations, and what the report of the same name costs.",
+                "summary": "Keep a tax working as it comes out now (kind, company_id, from, to, and `place` for a registration abroad). Asking twice with nothing moved answers with the one already kept. It is never edited: a later working is another one. tax.prepare_calculations, and what the report of the same name costs.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45354,6 +45638,64 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/taxes-abroad": {
+            "get": {
+                "operationId": "legalEntitiesTaxesAbroad",
+                "summary": "What the entity's tax comes to in each other place where it is registered for one (from, to), one row for each place, tax and set of books: the rules of that place, its currency, and the documents that fall under it. A document falls there because an approved rule on the place of supply says so, or because the record does; one that neither places is counted in `documents.open_sales` or `documents.open_purchases` with `why_open` and is in no figure. Rows are never added to each other nor to the entity's own country, whose position is read as before. An empty list says that no such registration is on record and not that none is needed. Costs `finance.view_tax` for what the books recorded and for the counts, `legal.view_financial_exposure` for what is worked out, and `tax.view_exposure` for either.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/thresholds": {
@@ -59626,6 +59968,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/risks": {
+            "get": {
+                "operationId": "legalAcrossRisks",
+                "summary": "The risk registers of several companies as one list, the most serious first, with the filters of the register of one. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. What is critical and confirmed in any of them is in `always_shown`, whatever the filters. What the risks could cost is read one company at a time.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/rule-grammar": {
             "get": {
                 "operationId": "legalRuleGrammar",
@@ -62463,6 +62852,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/status/duties": {
+            "get": {
+                "operationId": "legalStatusDuties",
+                "summary": "The duties of several companies as one list, breaches first, with the filters of the report of one: `status`, `topic`, `due`, `jurisdiction_id`, `activity_code`. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. Each duty is judged by the day its own company is on.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/status/{legalEntity}": {
             "get": {
                 "operationId": "legalStatusShow",
@@ -64465,6 +64901,103 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/tax-registrations": {
+            "get": {
+                "operationId": "legalAcrossTaxRegistrations",
+                "summary": "Where several companies are registered for which tax, under which number and since when. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.view_registrations"
+                ],
+                "description": "Requires: legal.view, tax.view_registrations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/tax-settlements": {
+            "get": {
+                "operationId": "legalAcrossTaxSettlements",
+                "summary": "What several companies owe on each tax for one period, each set of books on its own line in its own currency. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. Two authorities are never owed one sum and two currencies are never added. `books_closed` counts the books of a company this reader does not hold.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/tax-workings/{working}": {
