@@ -48,13 +48,14 @@ final readonly class DueDatesAhead
     private function returns(LegalObligation $duty, LegalEntity $entity, LegalRule $rule, int $howMany): array
     {
         $ends = CarbonImmutable::parse($duty->period_end->toDateString());
+        $cycles = new FilingCycles($entity);
         $ahead = [];
 
         for ($i = 0; $i < $howMany; $i++) {
             $day = $ends->addDay()->startOfDay();
             $version = $this->versionOn($rule, $day);
             $says = is_array($version?->outcome) ? $version->outcome : [];
-            $period = is_string($says['frequency'] ?? null) ? ObligationPeriod::containing($says['frequency'], $day, $entity) : null;
+            [$period] = $cycles->periodOf($rule, $says, (int) $duty->jurisdiction_id, $day);
 
             if ($period?->end === null) {
                 break;

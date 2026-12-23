@@ -260,6 +260,18 @@ class _Duty extends DutyPart {
                 final open? => LinkText(from, onTap: open),
                 null => quiet(from),
               },
+            // Whose periods these are, where an authority gave this company its own.
+            if (mapOrNull(duty['period_given']) case final given?) ...[
+              quiet(saidOf(strings, given) ?? ''),
+              if (legalLink(
+                    context,
+                    given['link'] as String?,
+                    auth: desk.auth,
+                    filters: desk.filters,
+                  )
+                  case final open?)
+                LinkText(w('openEntity'), onTap: open),
+            ],
           ],
         ),
         for (final line in lines)

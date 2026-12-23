@@ -239,6 +239,7 @@ return [
         'no_registration_in_this_jurisdiction_states_a_date' => 'تحسب القاعدة من تاريخ التسجيل، ولا يوجد هنا تسجيل يذكر تاريخًا واحدًا محدَّدًا.',
         'the_entity_has_no_recorded_formation_date' => 'تحسب القاعدة من تاريخ التأسيس، ولا تاريخ تأسيس مسجَّل لهذا الكيان.',
         'nobody_gave_its_date' => 'لم يذكر له أحد موعدًا عند إضافته.',
+        'nobody_recorded_when_its_periods_begin' => 'حدّدت الجهة لهذا التسجيل فترات خاصة به، ولم يسجّل أحد يومًا تبدأ فيه إحداها.',
     ],
 
     'remedy' => [

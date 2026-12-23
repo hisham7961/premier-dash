@@ -248,6 +248,7 @@ return [
         'no_registration_in_this_jurisdiction_states_a_date' => 'The rule counts from the registration date, and no registration here states exactly one.',
         'the_entity_has_no_recorded_formation_date' => 'The rule counts from the formation date, and none is recorded for this entity.',
         'nobody_gave_its_date' => 'Nobody gave it a date when it was added.',
+        'nobody_recorded_when_its_periods_begin' => 'The authority gave this registration periods of its own, and nobody has recorded a day one of them begins.',
     ],
 
     // Whose move it is.

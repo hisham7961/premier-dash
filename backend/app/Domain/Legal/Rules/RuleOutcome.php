@@ -135,11 +135,14 @@ final class RuleOutcome
      * the one that does: `rolling_6_months`, `rolling_24_months`. One spelling for each length, so
      * two packs that mean the same window still say the same word. {@see self::isPeriod()} knows both.
      *
+     * A `quarter` is one of the calendar's and a `fiscal_quarter` one of the company's own financial
+     * year. A law that means the one and is written down as the other dates every return wrongly.
+     *
      * @var list<string>
      */
     public const PERIODS = [
         'day', 'month', 'quarter', 'half_year', 'year',
-        'rolling_12_months', 'calendar_year', 'fiscal_year', 'since_inception', 'per_transaction',
+        'rolling_12_months', 'calendar_year', 'fiscal_year', 'fiscal_quarter', 'fiscal_half_year', 'since_inception', 'per_transaction',
     ];
 
     /** The longest a window may look back, in months. A longer one is a mistyped number. */

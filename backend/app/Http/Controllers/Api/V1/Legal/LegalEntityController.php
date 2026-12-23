@@ -16,6 +16,7 @@ use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Obligations\FilingCycle;
 use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\IdentityConflicts;
 use App\Domain\Legal\Profile\IdentityRegister;
@@ -422,6 +423,9 @@ class LegalEntityController extends Controller
                 'registration_statuses' => array_map(static fn (string $status): array => [
                     'key' => $status, ...Words::name('legal_entities.registration_statuses.'.$status),
                 ], LegalEntityRegistration::STATUSES),
+                'filing_frequencies' => array_map(static fn (string $every): array => [
+                    'key' => $every, ...Words::name('legal_entities.filing_frequencies.'.$every),
+                ], array_keys(FilingCycle::MONTHS)),
                 // Which decisions a form may offer as what a change came of. A fact's are with its kind.
                 'decided_by' => [
                     'establishment' => PlaceRegister::DECISIONS,

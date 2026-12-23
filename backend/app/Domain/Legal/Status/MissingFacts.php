@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Legal\Derived\FigureName;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
@@ -154,6 +155,7 @@ final class MissingFacts
         'no_registration_in_this_jurisdiction_states_a_date' => self::RECORD,
         'the_entity_has_no_recorded_formation_date' => self::RECORD,
         self::NOBODY_GAVE_ONE => self::ADD_AGAIN,
+        FilingCycles::NO_FIRST_DAY => self::RECORD,
     ];
 
     /** No rule describes the duty, and whoever added it named no day. */
