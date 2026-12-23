@@ -45,12 +45,12 @@ final class PastOperations
 
         foreach ($operations ?? GuardedOperation::keys() as $operation) {
             $found = [...$found, ...match ($operation) {
-                GuardedOperation::EXPORT => $this->exports($from, $companyIds),
+                GuardedOperation::EXPORT => $this->exports($from, $companyIds, $legalEntityIds),
                 GuardedOperation::APPROVAL => $this->approvals($from, $companyIds, $legalEntityIds),
                 GuardedOperation::DRAFT => $this->drafts($from, $legalEntityIds),
                 GuardedOperation::TOOL_CALL => $this->lookups($from, $companyIds, $legalEntityIds),
-                GuardedOperation::CLOSING => $this->closing($from, $companyIds, ClosingWorkspace::STATE_MOVED),
-                GuardedOperation::REOPENING => $this->closing($from, $companyIds, ClosingWorkspace::REOPENED),
+                GuardedOperation::CLOSING => $this->closing($from, $companyIds, $legalEntityIds, ClosingWorkspace::STATE_MOVED),
+                GuardedOperation::REOPENING => $this->closing($from, $companyIds, $legalEntityIds, ClosingWorkspace::REOPENED),
                 default => [],
             }];
         }
@@ -61,10 +61,13 @@ final class PastOperations
     }
 
     /**
+     * A file about a legal entity alone names no company, and is about somebody all the same.
+     *
      * @param  list<int>  $companyIds
+     * @param  list<int>  $legalEntityIds
      * @return list<PastOperation>
      */
-    private function exports(CarbonImmutable $from, array $companyIds): array
+    private function exports(CarbonImmutable $from, array $companyIds, array $legalEntityIds): array
     {
         $found = [];
 
@@ -77,17 +80,18 @@ final class PastOperations
 
         foreach ($rows as $row) {
             $covered = array_map(intval(...), (array) ($row->filters['companies'] ?? []));
-            $mine = array_values(array_intersect($covered, $companyIds));
+            $companies = array_values(array_intersect($covered, $companyIds));
+            $entities = array_values(array_intersect($row->legalEntityIds(), $legalEntityIds));
 
-            if ($mine === [] || $row->created_at === null) {
+            if (($companies === [] && $entities === []) || $row->created_at === null) {
                 continue;
             }
 
             $found[] = new PastOperation(
                 operation: GuardedOperation::EXPORT,
                 at: CarbonImmutable::instance($row->created_at),
-                companyIds: $mine,
-                legalEntityIds: [],
+                companyIds: $companies,
+                legalEntityIds: $entities,
                 subjectKey: 'report:'.$row->report_key,
                 summary: ['report' => (string) $row->report_key, 'format' => (string) $row->format],
             );
@@ -213,18 +217,24 @@ final class PastOperations
     }
 
     /**
+     * The step of a company's books is filed under the company alone. That of the own books of a legal
+     * entity names the entity, whichever company it may have come under since.
+     *
      * @param  list<int>  $companyIds
+     * @param  list<int>  $legalEntityIds
      * @return list<PastOperation>
      */
-    private function closing(CarbonImmutable $from, array $companyIds, string $action): array
+    private function closing(CarbonImmutable $from, array $companyIds, array $legalEntityIds, string $action): array
     {
         $rows = AuditLog::query()
             ->where('action', $action)
-            ->whereIn('company_id', $companyIds)
+            ->where(static fn ($whose) => $whose
+                ->where(static fn ($company) => $company->whereNull('legal_entity_id')->whereIn('company_id', $companyIds))
+                ->orWhereIn('legal_entity_id', $legalEntityIds))
             ->where('created_at', '>=', $from)
             ->latest('created_at')
             ->limit(self::READ)
-            ->get(['id', 'subject_id', 'company_id', 'changes', 'created_at']);
+            ->get(['id', 'subject_id', 'company_id', 'legal_entity_id', 'changes', 'created_at']);
 
         $labels = ClosingPeriod::query()->whereKey($rows->pluck('subject_id')->unique()->all())->pluck('label', 'id');
         $found = [];
@@ -240,8 +250,8 @@ final class PastOperations
             $found[] = new PastOperation(
                 operation: $action === ClosingWorkspace::REOPENED ? GuardedOperation::REOPENING : GuardedOperation::CLOSING,
                 at: CarbonImmutable::instance($row->created_at),
-                companyIds: [(int) $row->company_id],
-                legalEntityIds: [],
+                companyIds: $row->legal_entity_id === null ? [(int) $row->company_id] : [],
+                legalEntityIds: $row->legal_entity_id === null ? [] : [(int) $row->legal_entity_id],
                 subjectKey: 'closing_period:'.$row->subject_id.':'.$to,
                 summary: ['closing_period' => (string) ($labels[(int) $row->subject_id] ?? $row->subject_id), 'state' => $to],
             );
