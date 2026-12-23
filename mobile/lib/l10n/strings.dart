@@ -774,8 +774,7 @@ const Map<String, String> _en = {
   'legal.everybody.withSomebodyGone': 'With {name}, whose account is closed',
   'legal.everybody.none': 'There is no work to do',
   'legal.everybody.noneBody': 'Work given to anybody about the companies you may open is listed here, and so is work nobody has yet.',
-  'legal.everybody.latestOnly':
-      'The latest {n} are listed. Older work is on the page of what it was about.',
+  'legal.everybody.latestOnly': 'Only the latest {n} were looked through. Narrow the list by company, person or kind to find older work.',
   'legal.handOver.act': 'Give to somebody else',
   'legal.handOver.title': 'Who does this work?',
   'legal.handOver.body': 'It goes on their list of work.',
@@ -14087,7 +14086,8 @@ const Map<String, String> _ar = {
   'legal.everybody.none': 'لا توجد أعمال مطلوبة',
   'legal.everybody.noneBody':
       'يُعرض هنا ما أُسند إلى أي شخص من أعمال الشركات التي يمكنك فتحها، وما لم يتولَّه أحد بعد.',
-  'legal.everybody.latestOnly': 'المعروض أحدث {n}. وما هو أقدم تجده على صفحة ما يتعلق به.',
+  'legal.everybody.latestOnly':
+      'اقتصر البحث على أحدث {n}. ضيّق القائمة بالشركة أو الشخص أو نوع العمل لتجد ما هو أقدم.',
   'legal.handOver.act': 'إسناده إلى شخص آخر',
   'legal.handOver.title': 'من يتولى هذا العمل؟',
   'legal.handOver.body': 'يظهر في قائمة أعمال من تختاره.',

@@ -7704,7 +7704,7 @@ export default {
             withSomebodyGone: 'With {name}, whose account is closed',
             none: 'There is no work to do',
             noneBody: 'Work given to anybody about the companies you may open is listed here, and so is work nobody has yet.',
-            latestOnly: 'The latest {n} are listed. Older work is on the page of what it was about.',
+            latestOnly: 'Only the latest {n} were looked through. Narrow the list by company, person or kind to find older work.',
         },
         inbox: {
             title: 'My work',
