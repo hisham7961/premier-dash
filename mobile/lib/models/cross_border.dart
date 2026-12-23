@@ -61,6 +61,29 @@ const pricingMethods = [
   'other',
 ];
 
+/// Why a list out of an entity's books is not all there is, as the server says it, or null where it is.
+String? ofItsBooks(Strings strings, Json meta) {
+  if (meta['books_are_whole'] != false) return null;
+  final books = mapOf(meta['books']);
+
+  return inLanguage(strings, books['said'], books['said_ar']) ??
+      strings('legal.crossBorder.supply.booksPartial');
+}
+
+/// What stands for a count where an entity has no books to count in: the reason, as a figure that is
+/// not there. Null where it has some. Nothing found in books that do not exist is not nought.
+Metric? withoutBooks(Json meta) {
+  final books = mapOf(meta['books']);
+
+  return books['are_there'] == false
+      ? Metric.from({
+          'state': 'unavailable',
+          'detail': books['said'],
+          'detail_ar': books['said_ar'],
+        })
+      : null;
+}
+
 /// The parts of the books an entity's dealings are read from, in the order they are shown.
 const dealingParts = ['sales', 'received', 'paid', 'own_entities'];
 

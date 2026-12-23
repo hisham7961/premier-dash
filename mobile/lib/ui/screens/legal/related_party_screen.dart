@@ -2,7 +2,8 @@
 ///
 /// Nothing is netted or eliminated. Each side is totalled for each set of books and each currency,
 /// the difference is shown beside them, and where the other side is closed to this reader the page
-/// says so once and shows nothing of it.
+/// says so once and shows nothing of it. Where a side cannot be read nothing was compared: that is
+/// said in place of a count, and what stands alone on the other side is not said to agree.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -97,10 +98,33 @@ class RelatedPartyScreen extends StatelessWidget {
     ];
     final right = [
       for (final row in entries)
-        if (listOf(row['why']).isEmpty) row,
+        if (listOf(row['why']).isEmpty && (!open || (row['ours'] != null && row['theirs'] != null)))
+          row,
     ];
-    int sum(String key) => every.fold(0, (sum, flow) => sum + (flow[key] as num).toInt());
-    final agreeing = sum('total') - sum('to_look_at');
+    // Stands alone because the other side cannot be read, and so neither agrees nor disagrees.
+    final alone = [
+      for (final row in entries)
+        if (listOf(row['why']).isEmpty && !right.contains(row)) row,
+    ];
+    int sum(String key) => every.fold(0, (sum, flow) => sum + ((flow[key] as num?)?.toInt() ?? 0));
+    // A server that does not count them yet sends how many there are and how many do not agree.
+    final agreeing = every.any((flow) => flow['agree'] != null)
+        ? sum('agree')
+        : sum('total') - sum('to_look_at');
+    final gaps = rowsOf(compared['not_known']);
+    final unread = open && sum('to_look_at') + agreeing == 0
+        ? gaps.where((gap) => gap['is_silent'] == true).firstOrNull
+        : null;
+    final bookless = withoutBooks(meta);
+    final lead = switch ((open, unread)) {
+      (true, final gap?) => Metric.from({
+        'state': 'unavailable',
+        'detail': gap['text'],
+        'detail_ar': gap['text_ar'],
+      }),
+      (true, null) => counted(sum('to_look_at')),
+      _ => bookless ?? counted(sum('total')),
+    };
     String said(String key) => strings('legal.crossBorder.ledger.$key');
 
     Widget pairOf(Json row) =>
@@ -114,23 +138,23 @@ class RelatedPartyScreen extends StatelessWidget {
       ),
       LeadFigure(
         label: said(open ? 'lead' : 'leadClosed'),
-        metric: counted(sum(open ? 'to_look_at' : 'total')),
+        metric: lead,
         kind: MetricKind.count,
         scope: [
           for (final line in [
             if (open && agreeing > 0) strings.plural('legal.crossBorder.ledger.agree', agreeing),
             if (open && other['purpose'] != null)
               strings('legal.crossBorder.ledger.linkedFor', {'purpose': named(other['purpose'])}),
-            for (final gap in rowsOf(compared['not_known']))
-              inLanguage(strings, gap['text'], gap['text_ar']) ?? '',
+            for (final gap in gaps)
+              if (gap != unread) inLanguage(strings, gap['text'], gap['text_ar']) ?? '',
             inLanguage(strings, meta['note'], meta['note_ar']) ?? '',
           ])
             if (line.isNotEmpty) ProseText(line, style: small),
         ],
       ),
-      if (flows.isEmpty)
-        Card(child: NothingYet(said(open ? 'nobody' : 'nobodyHere')))
-      else
+      if (flows.isEmpty && lead.isAvailable)
+        Card(child: NothingYet(said(open ? 'nobody' : 'nobodyHere'))),
+      if (flows.isNotEmpty)
         Panel(
           title: said(open ? 'sideBySide' : 'oneSide'),
           rows: [
@@ -150,7 +174,7 @@ class RelatedPartyScreen extends StatelessWidget {
                   'n': formats.count(rowsOf(flow['rows']).length),
                   'total': formats.count(flow['total'] as num),
                 }),
-            if (meta['books_are_whole'] != true) strings('legal.crossBorder.supply.booksPartial'),
+            if (bookless == null) ?ofItsBooks(strings, meta),
             if (meta['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
           ]) {
             [] => null,
@@ -171,25 +195,24 @@ class RelatedPartyScreen extends StatelessWidget {
             foot: more.firstOrNull,
           ),
         ),
-      if (right.isNotEmpty)
+      if (right.isNotEmpty || alone.isNotEmpty)
         FoldedParts([
-          (
-            title: strings.plural(
-              open ? 'legal.crossBorder.ledger.matched' : 'legal.crossBorder.ledger.is',
-              right.length,
-            ),
-            said: null,
-            children: [
-              FirstFew(
-                count: right.length,
-                most: 12,
-                builder: (context, shown, more) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final row in right.take(shown)) pairOf(row), ...more],
-                ),
+          for (final (words, rows) in [(open ? 'matched' : 'is', right), ('notCompared', alone)])
+            if (rows.isNotEmpty)
+              (
+                title: strings.plural('legal.crossBorder.ledger.$words', rows.length),
+                said: null,
+                children: [
+                  FirstFew(
+                    count: rows.length,
+                    most: 12,
+                    builder: (context, shown, more) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [for (final row in rows.take(shown)) pairOf(row), ...more],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
         ]),
       if (party != null) ...[_facts(context, party, acts), _declaration(context, party, acts)],
     ];
@@ -423,7 +446,12 @@ class _Pair extends StatelessWidget {
           start: Text(strings('legal.crossBorder.ledger.$side'), style: theme.textTheme.bodySmall),
           end: entry == null
               ? Text(
-                  strings('legal.crossBorder.ledger.notThere'),
+                  // Without a reason against it the other side was never looked in.
+                  strings(
+                    listOf(row['why']).isEmpty
+                        ? 'legal.crossBorder.supply.notSaid'
+                        : 'legal.crossBorder.ledger.notThere',
+                  ),
                   style: theme.textTheme.bodyMedium,
                 )
               : amount,

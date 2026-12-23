@@ -5220,8 +5220,7 @@ const Map<String, String> _en = {
       'A sale comes from an income account. A payment comes from the bank.',
   'legal.books.entry.creditName': 'Credit: name of the account it comes from',
   'legal.books.entry.another': 'Another account',
-  'legal.books.entry.listed':
-      'These are the first {n} of {all} accounts. For one that is not here, choose Another account and type its name.',
+  'legal.books.entry.listed': 'These are the first {n} of {all} accounts. For one that is not here, choose Another account and type its name.',
   'legal.books.entry.kind': 'Kind of account',
   'legal.books.entry.code': 'Account number, if it has one',
   'legal.books.entry.what': 'What it was for',
@@ -11740,6 +11739,8 @@ const Map<String, String> _en = {
       '{n} more is between two parties in one country and is not listed.',
   'legal.crossBorder.supply.booksPartial':
       'Books were not read for the whole period, so documents may be missing.',
+  'legal.crossBorder.supply.byHand':
+      'What it supplies or receives abroad can be described by hand, as a kind.',
   'legal.crossBorder.supply.list': 'Documents with a party abroad',
   'legal.crossBorder.supply.listNote': 'A customer’s address abroad does not make a sale an export. What was sent, and to where, does.',
   'legal.crossBorder.supply.search': 'Number, reference or name',
@@ -11995,6 +11996,8 @@ const Map<String, String> _en = {
   'legal.crossBorder.ledger.flow.paid': 'Paid to them',
   'legal.crossBorder.ledger.matched': '{n} entries agree on both sides',
   'legal.crossBorder.ledger.matchedOne': '{n} entry agrees on both sides',
+  'legal.crossBorder.ledger.notCompared': '{n} entries could not be compared',
+  'legal.crossBorder.ledger.notComparedOne': '{n} entry could not be compared',
   'legal.crossBorder.ledger.shown': '{kind}: the latest {n} of {total} are shown.',
   'legal.crossBorder.ledger.notThere': 'Not found',
   'legal.crossBorder.ledger.nobody':
@@ -26040,6 +26043,7 @@ const Map<String, String> _ar = {
   'legal.crossBorder.supply.sameCountryTwo': 'ومستندان طرفا كل منهما في بلد واحد ولا يُعرضان.',
   'legal.crossBorder.supply.sameCountryFew': 'و{n} مستندات طرفا كل منها في بلد واحد ولا تُعرض.',
   'legal.crossBorder.supply.booksPartial': 'لم تُقرأ الدفاتر عن كامل الفترة، وقد تنقص مستندات.',
+  'legal.crossBorder.supply.byHand': 'يمكن وصف ما يورّده إلى الخارج أو يتلقاه منه يدوياً، كنوع.',
   'legal.crossBorder.supply.list': 'مستندات مع طرف في الخارج',
   'legal.crossBorder.supply.listNote':
       'عنوان العميل في الخارج لا يجعل البيع تصديراً، بل ما أُرسل وإلى أين.',
@@ -26346,6 +26350,11 @@ const Map<String, String> _ar = {
   'legal.crossBorder.ledger.matchedOne': 'قيد واحد متطابق عند الطرفين',
   'legal.crossBorder.ledger.matchedTwo': 'قيدان متطابقان عند الطرفين',
   'legal.crossBorder.ledger.matchedFew': '{n} قيود متطابقة عند الطرفين',
+  'legal.crossBorder.ledger.notCompared': '{n} قيداً تعذّرت مقارنته',
+  'legal.crossBorder.ledger.notComparedZero': 'لا قيود تعذّرت مقارنتها',
+  'legal.crossBorder.ledger.notComparedOne': 'قيد واحد تعذّرت مقارنته',
+  'legal.crossBorder.ledger.notComparedTwo': 'قيدان تعذّرت مقارنتهما',
+  'legal.crossBorder.ledger.notComparedFew': '{n} قيود تعذّرت مقارنتها',
   'legal.crossBorder.ledger.shown': '{kind}: يُعرض أحدث {n} من {total}.',
   'legal.crossBorder.ledger.notThere': 'غير موجود',
   'legal.crossBorder.ledger.nobody': 'لم يسجّل أي من الطرفين شيئاً مع الآخر في هذه الفترة.',
