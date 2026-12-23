@@ -107,17 +107,18 @@ export function legalModuleAt(path) {
  * @param {(permission: string) => boolean} can
  * @param {string} path
  * @param {string[]} off the parts that are turned off for everything this reader can open
+ * @param {string[]} resting the registers that are off for all of it and are still read
  * @param {(module: object) => boolean} offered what else decides, for somebody from outside
- * @returns {Array<{key: string, to: string, current: boolean, pages: Array<{to: string, key: string, current: boolean}>}>}
+ * @returns {Array<{key: string, to: string, current: boolean, pages: Array<{to: string, key: string, current: boolean, rests: boolean}>}>}
  */
-export function legalNavigation(can, path, off = [], offered = () => true) {
+export function legalNavigation(can, path, off = [], resting = [], offered = () => true) {
     const here = legalModuleAt(path);
 
     return LEGAL_GROUPS
         .map((key) => {
             const pages = LEGAL_MODULES
                 .filter((module) => module.group === key && !off.includes(module.key) && module.permission.every((held) => can(held)) && offered(module))
-                .map((module) => ({ to: module.to, key: module.key, current: module === here }));
+                .map((module) => ({ to: module.to, key: module.key, current: module === here, rests: resting.includes(module.key) }));
 
             return { key, to: pages[0]?.to ?? null, current: pages.some((page) => page.current), pages };
         })

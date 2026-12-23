@@ -2,6 +2,8 @@
 /// what Odoo holds.
 ///
 /// A registration is recorded on the company's own file. Here it is read as the tax pages read it.
+/// The ones in force and the ones that are not stand apart, and what was recorded under either is
+/// kept.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -114,6 +116,14 @@ class _Registrations extends StatelessWidget {
     final formats = formatsOf(context);
     final (data, meta) = (mapOf(answer['data']), mapOf(answer['meta']));
     final rows = rowsOf(data['registrations']);
+    bool isInactive(Json row) => mapOf(row['kind'])['key'] == 'inactive_registration';
+    final listed = rows.where((row) => !isInactive(row)).toList();
+    final inactive = rows.where(isInactive).toList();
+    // What the tax settings of each company said before what they say now.
+    final before = [
+      for (final company in rowsOf(data['companies']))
+        for (final one in rowsOf(company['before'])) (company: company['company'], one: one),
+    ];
     final inForce = rows.where((row) => row['stands'] == 'in_force').toList();
     // Null where this reader may not see what Odoo recorded, which is not finding no difference.
     final compared = data['findings'] is List;
@@ -152,12 +162,28 @@ class _Registrations extends StatelessWidget {
         Panel(
           title: said('list'),
           rows: [
-            if (rows.isEmpty)
-              NothingYet(desk.subject.viewed ? strings('legal.view.nothing') : said('listNone')),
-            for (final row in rows) _Registration(row),
+            if (listed.isEmpty)
+              NothingYet(
+                desk.subject.viewed
+                    ? strings('legal.view.nothing')
+                    : said(inactive.isEmpty ? 'listNone' : 'none'),
+              ),
+            for (final row in listed) _Registration(row),
           ],
           foot: desk.auth.fromOutside ? null : CompanyFileLink(desk, 'registrations'),
         ),
+        if (inactive.isNotEmpty)
+          Panel(
+            title: said('inactive'),
+            note: said('inactiveNote'),
+            rows: [for (final row in inactive) _Registration(row)],
+          ),
+        if (before.isNotEmpty)
+          Panel(
+            title: said('before.title'),
+            note: said('before.note'),
+            rows: [for (final (:company, :one) in before) _Before(company: company, one: one)],
+          ),
         Panel(
           title: said('findings.title'),
           note: compared
@@ -190,6 +216,42 @@ class _Registrations extends StatelessWidget {
               ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// What the tax settings of one company said before. It may be a number that was put right and not a
+/// registration that ended: nobody recorded which, and the note over these says both.
+class _Before extends StatelessWidget {
+  const _Before({required this.company, required this.one});
+
+  final Object? company;
+  final Json one;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    String said(String key, [Json? args]) => strings('legal.taxRegister.$key', args);
+    String day(Object? on) => isolated(formats.date('$on'));
+    final (from, until) = (one['from'], one['until']);
+
+    return RecordRow(
+      title: '$company',
+      lines: [
+        one['number'] == null
+            ? said('noNumber')
+            : said('number', {'number': named(one['number'])}),
+        if (from != null && until != null)
+          said('between', {'from': day(from), 'until': day(until)})
+        else if (from != null)
+          said('since', {'on': day(from)}),
+        if (one['replaced_at'] case final at?)
+          said(one['stated_by'] == null ? 'before.replaced' : 'before.by', {
+            'name': named(one['stated_by']),
+            'on': day(at),
+          }),
       ],
     );
   }

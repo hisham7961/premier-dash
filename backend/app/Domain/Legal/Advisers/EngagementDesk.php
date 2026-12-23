@@ -8,7 +8,6 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\LegalEntityAccessDesk;
-use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\EntityBooks;
@@ -247,16 +246,22 @@ final class EngagementDesk
 
         $until = $terms->until === null ? null : $terms->ends();
         $problems = $this->access->problemsWithTheGiver($by, $entity, UserLegalEntityAccess::ADVISOR, $until);
+        $held = $by->grantedPermissionKeys();
 
         foreach ($terms->opens as $category) {
-            $keys = Engagement::CATEGORIES[$category]['keys'] ?? [];
-
-            if (array_diff($keys, $by->grantedPermissionKeys()) !== []) {
+            if (array_diff(Engagement::CATEGORIES[$category]['keys'] ?? [], $held) !== []) {
                 $problems[] = 'more_than_you_hold:'.$category;
             }
         }
 
-        if ($terms->copies && ! $by->hasPermission(Permissions::REPORTS_EXPORT)) {
+        // The pages themselves come with the centre. What some of them show does not.
+        if (array_diff(Engagement::keysFor($terms->areas, [], false), $held) !== []) {
+            $problems[] = 'more_than_you_hold:areas';
+        }
+
+        $withoutCopies = Engagement::keysFor($terms->areas, $terms->opens, false);
+
+        if (array_diff(Engagement::keysFor($terms->areas, $terms->opens, $terms->copies), $withoutCopies, $held) !== []) {
             $problems[] = 'more_than_you_hold:copies';
         }
 

@@ -51,6 +51,7 @@ use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
@@ -120,6 +121,7 @@ final class RecordPage
         CrossBorderDetermination::class => '/legal/cross-border/presence',
         IntercompanyRelationship::class => '/legal/cross-border/related-parties',
         LegalTaxCredit::class => '/legal/tax-ledger/credits',
+        LegalTaxLiabilityEvent::class => '/legal/tax-ledger',
         LegalTaxPeriodResult::class => '/legal/tax-ledger/results',
         LegalTaxProvision::class => '/legal/tax-ledger/provisions',
         TaxTreatyVersion::class => '/legal/cross-border/treaties',

@@ -25,7 +25,8 @@ use Illuminate\Validation\Rule;
  * is still to be handed to the authority.
  *
  * Three grants open three things. What was bought costs the tax grant, the tax on it the grant for
- * worked-out liabilities, and who was paid the grant for names. Whatever is not opened says so.
+ * worked-out liabilities, both of them the grant for amounts of tax, and who was paid the grant for
+ * names. Whatever is not opened says so.
  */
 final class LegalWithholdingController extends Controller
 {
@@ -38,11 +39,7 @@ final class LegalWithholdingController extends Controller
     {
         /** @var User $reader */
         $reader = $request->user();
-        $may = TaxDisclosure::visibleTo($reader);
-
-        if (! $may->allowsAnything()) {
-            return response()->json(['message' => __('legal.tax_position_needs_a_figure_permission')], 403);
-        }
+        $may = TaxDisclosure::demandedOf($reader);
 
         $asked = $request->validate([
             'company_id' => ['required', 'integer'],
@@ -68,13 +65,13 @@ final class LegalWithholdingController extends Controller
                 'company' => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code],
                 'period' => ['from' => $asked['from'], 'to' => $asked['to']],
                 'figures' => [
-                    'base' => $may->recorded ? $schedule->base() : TaxDisclosure::withheld(Permissions::FINANCE_VIEW_TAX),
-                    'to_withhold' => $may->modelled ? self::withoutItsParts($schedule->estimated(), $may) : TaxDisclosure::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE),
-                    'withheld_on_documents' => $may->recorded ? $schedule->withheldOnDocuments() : TaxDisclosure::withheld(Permissions::FINANCE_VIEW_TAX),
+                    'base' => $may->recorded ? $schedule->base() : $may->withheldFromTheRecord(),
+                    'to_withhold' => $may->modelled ? self::withoutItsParts($schedule->estimated(), $may) : $may->withheldFromTheEstimate(),
+                    'withheld_on_documents' => $may->recorded ? $schedule->withheldOnDocuments() : $may->withheldFromTheRecord(),
                     'left_out' => match (true) {
                         $excluded === null => null,
                         $may->recorded => $excluded['amount'],
-                        default => TaxDisclosure::withheld(Permissions::FINANCE_VIEW_TAX),
+                        default => $may->withheldFromTheRecord(),
                     },
                 ],
                 'states' => array_map(static fn (string $state, int $documents): array => [
@@ -94,7 +91,7 @@ final class LegalWithholdingController extends Controller
                 'current_page' => $page, 'last_page' => max(1, (int) ceil(count($lines) / self::PER_PAGE)),
                 'names_withheld' => ! $mayReadNames,
                 'documents_withheld' => ! $may->recorded,
-                'may_ask' => $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS),
+                'may_ask' => $reader->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS),
                 'note' => __('legal.withholding.note', locale: 'en'),
                 'note_ar' => __('legal.withholding.note', locale: 'ar'),
             ],
@@ -134,7 +131,7 @@ final class LegalWithholdingController extends Controller
             ],
             'treaty' => $treaty === null ? null : [...$treaty, ...self::named('treaty', $treaty['state'])],
             'tax' => match (true) {
-                ! $may->modelled => TaxDisclosure::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE),
+                ! $may->modelled => $may->withheldFromTheEstimate(),
                 $line['working'] instanceof Metric => $line['working'],
                 $line['working'] === null => null,
                 default => Metric::estimated($line['working']->tax, ...self::worked($line['working']->inWords())),

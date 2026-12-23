@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\SavedReport;
 use App\Http\Controllers\Controller;
@@ -113,6 +114,11 @@ class ReportScheduleController extends Controller
 
         if (! $report->permits($request->user())) {
             throw new NotFoundHttpException("Unknown report '{$definition->report}'.");
+        }
+
+        // What arrives is a file, and a file takes more than reading the report here.
+        if (($lacks = $report->whatAFileLacks($request->user())) !== null) {
+            throw MissingPermission::of($lacks, $request->user());
         }
     }
 

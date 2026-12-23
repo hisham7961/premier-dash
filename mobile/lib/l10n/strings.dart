@@ -3334,6 +3334,8 @@ const Map<String, String> _en = {
   'legal.taxLedger.standing.alsoLateOne': 'The day of 1 has passed.',
   'legal.taxLedger.standing.alsoUnknown': 'What {n} others come to is not known.',
   'legal.taxLedger.standing.alsoUnknownOne': 'What 1 other comes to is not known.',
+  'legal.taxLedger.standing.endedWhy':
+      'What was due for this period is recorded as paid, or as ended by a document.',
   'legal.taxLedger.balances.title': 'Tax by tax',
   'legal.taxLedger.balances.dueOn': 'Due on',
   'legal.taxLedger.balances.due': 'Due',
@@ -3352,6 +3354,26 @@ const Map<String, String> _en = {
   'legal.taxLedger.balances.unknown': 'What is not known',
   'legal.taxLedger.balances.unknownNote': 'These may be owed. A payment can still be recorded.',
   'legal.taxLedger.balances.openFiling': 'Open the return',
+  'legal.taxLedger.balances.assessed': 'What the authority assessed on {on} says.',
+  'legal.taxLedger.balances.turnedDown':
+      'The return for it was refused, and no other has been handed in.',
+  'legal.taxLedger.balances.charged': 'Penalties and interest on it: {amount}.',
+  'legal.taxLedger.balances.removed': 'Reversed, cancelled or settled another way: {amount}.',
+  'legal.taxLedger.balances.waiting': '{n} changes to it wait for approval and do not count yet.',
+  'legal.taxLedger.balances.waitingOne':
+      '1 change to it waits for approval and does not count yet.',
+  'legal.taxLedger.balances.beyondBooks': 'More than the entry in the books carries, by {amount}.',
+  'legal.taxLedger.balances.counted.beyond_its_parts':
+      'The cash forecast counts the shorter periods inside this one, and from this one only what is owed beyond them.',
+  'legal.taxLedger.balances.counted.in_its_parts':
+      'The cash forecast counts the shorter periods inside this one, so this one is not counted again.',
+  'legal.taxLedger.balances.counted.in_a_longer_period':
+      'The cash forecast counts it in the longer period it lies in, and not again here.',
+  'legal.taxLedger.balances.overlaps':
+      'Its days cross those of another period on record, so the cash forecast counts both.',
+  'legal.taxLedger.balances.knownLater': 'Some of this was written down after that day.',
+  'legal.taxLedger.balances.forDays': 'For {days}.',
+  'legal.taxLedger.balances.kinds': 'What recorded, estimated and settled mean',
   'legal.taxLedger.pay.title': 'Payments',
   'legal.taxLedger.pay.note': 'What somebody recorded as paid. Nothing is paid from here.',
   'legal.taxLedger.pay.none': 'No payment is recorded for this period.',
@@ -3407,6 +3429,48 @@ const Map<String, String> _en = {
   'legal.taxLedger.late.reachedCap': 'It has reached the most the rule allows.',
   'legal.taxLedger.late.cannotSay':
       'Whether this rule holds here is not known: {what} is not recorded.',
+  'legal.taxLedger.asOf.title': 'As it stood on {on}',
+  'legal.taxLedger.asOf.late': 'Some of what is shown was written down after that day.',
+  'legal.taxLedger.asOf.notYet': 'The day chosen has not come yet, so this is how it stands today.',
+  'legal.taxLedger.event.title': 'What changed it without a payment',
+  'legal.taxLedger.event.note':
+      'A liability goes only when it is paid, or when what ended it is recorded here with its document.',
+  'legal.taxLedger.event.none':
+      'No assessment, penalty, reversal or cancellation is recorded for this period.',
+  'legal.taxLedger.event.record': 'Record a change',
+  'legal.taxLedger.event.recordOf': 'Record a change to {tax}',
+  'legal.taxLedger.event.body':
+      'Write down what an authority decided or what a document shows. All but a penalty counts only once somebody else has approved it.',
+  'legal.taxLedger.event.what': 'What happened',
+  'legal.taxLedger.event.amount': 'Amount',
+  'legal.taxLedger.event.amountHint':
+      'For an assessment, the whole tax it sets. For the others, what is added or taken off.',
+  'legal.taxLedger.event.on': 'On which day',
+  'legal.taxLedger.event.dueOn': 'To be paid by',
+  'legal.taxLedger.event.dueOnHint': 'Leave it empty where the paper names no day.',
+  'legal.taxLedger.event.referenceHint': 'The number the authority gave it.',
+  'legal.taxLedger.event.why': 'What it rests on',
+  'legal.taxLedger.event.whyHint':
+      'What the document says, in a sentence somebody else would understand.',
+  'legal.taxLedger.event.recorded':
+      'It is on record. What needs approval counts once it is approved.',
+  'legal.taxLedger.event.line': '{on}, reference {reference}.',
+  'legal.taxLedger.event.payBy': 'To be paid by {on}.',
+  'legal.taxLedger.event.approved': 'Approved by {name}, {on}.',
+  'legal.taxLedger.event.refused': 'Refused by {name}, {on}.',
+  'legal.taxLedger.event.noPaper': 'No document on file.',
+  'legal.taxLedger.event.paperWithheld': 'A document is on file that you may not open.',
+  'legal.taxLedger.event.letter': 'The letter behind it: {subject}.',
+  'legal.taxLedger.event.letterWithheld': 'A letter behind it is on file that you may not open.',
+  'legal.taxLedger.event.takeBack': 'Take it back',
+  'legal.taxLedger.event.takeBackBody': 'It no longer counts. The record is kept with your reason.',
+  'legal.taxLedger.event.takeBackAsks':
+      'Taking it back lowers what is owed, so it goes on counting until somebody else has approved that.',
+  'legal.taxLedger.event.takenBack': 'Your reason is on record.',
+  'legal.taxLedger.event.takeBackWaits':
+      'Taking it back was asked for by {name} and waits for approval.',
+  'legal.taxLedger.event.takeBackRefused': 'Taking it back was refused by {name}, {on}.',
+  'legal.taxLedger.event.withdrawn': 'Taken back by {name}, {on}: {reason}',
   'legal.taxEntry.status.replaced': 'Replaced',
   'legal.taxEntry.status.rejected': 'Refused',
   'legal.taxEntry.status.withdrawn': 'Taken back',
@@ -3589,6 +3653,14 @@ const Map<String, String> _en = {
       'Not recorded. It decides which forms the rules ask for, and nothing here works it out.',
   'legal.taxRegister.matters.usUnchecked': 'Recorded and not checked.',
   'legal.taxRegister.matters.usSince': 'Since {on}.',
+  'legal.taxRegister.inactive': 'Inactive registrations',
+  'legal.taxRegister.inactiveNote':
+      'None of these is in force on this day. What was recorded under them stays on record, and so does what is owed on it.',
+  'legal.taxRegister.before.title': 'Said before in the tax settings',
+  'legal.taxRegister.before.note':
+      'What was stated for a company earlier. A line may be a number that was put right, and not a registration that ended.',
+  'legal.taxRegister.before.by': 'Stated by {name}, replaced on {on}.',
+  'legal.taxRegister.before.replaced': 'Replaced on {on}.',
   'legal.taxWork.tabs.compare': 'Against the books',
   'legal.taxWork.tabs.working': 'How it was worked out',
   'legal.taxWork.tabs.alternatives': 'Lawful alternatives',
@@ -10085,7 +10157,7 @@ const Map<String, String> _en = {
 
   'cashFlow.tax.title': 'Tax still to pay',
   'cashFlow.tax.subtitle': 'What each tax authority is owed, on the day it falls due',
-  'cashFlow.tax.filed': 'Counted from returns handed in',
+  'cashFlow.tax.filed': 'Counted from returns and assessments on record',
   'cashFlow.tax.workedOut': 'Counted from what the approved rules work out',
   'cashFlow.tax.due': 'Falls due',
   'cashFlow.tax.amount': 'Amount',
@@ -10098,6 +10170,10 @@ const Map<String, String> _en = {
   'cashFlow.tax.standing.owed_back':
       'Owed back to the business, and nothing says when it will arrive.',
   'cashFlow.tax.standing.no_source': 'What it is charged on is not recorded here.',
+  'cashFlow.tax.standing.counted_in_its_parts': 'Counted in the shorter periods inside it.',
+  'cashFlow.tax.standing.counted_in_a_longer_period': 'Counted in the longer period it lies in.',
+  'cashFlow.tax.standing.estimate_stopped':
+      'No longer estimated: the register is off and its registration is on record as ended.',
   'cashFlow.legal.title': 'Legal costs still to pay',
   'cashFlow.legal.subtitle': 'What the legal register says is agreed, on the day it falls due',
   'cashFlow.legal.total': 'Counted with the assumptions',
@@ -10429,6 +10505,19 @@ const Map<String, String> _en = {
   'legal.filing.needs.openFieldsOne': '1 field is still open. It is marked below.',
   'legal.filing.adjustments.unsettled': '{n} still unsettled',
   'legal.filing.adjustments.unsettledOne': '1 still unsettled',
+  'legal.atRest.off': 'Off',
+  'legal.atRest.title': 'This register is turned off for this entity: {register}',
+  'legal.atRest.since': 'Since {on}.',
+  'legal.atRest.sinceBy': 'Since {on}, by {name}.',
+  'legal.atRest.history': 'Every time it was turned off or on',
+  'legal.atRest.line': '{act}: {whom}',
+  'legal.atRest.when': '{on}',
+  'legal.atRest.whenBy': '{on}, by {name}',
+  'legal.atRest.still.nothing': 'Nothing new is entered here while it is off.',
+  'legal.atRest.still.liability':
+      'What changes or ends a liability can still be recorded: a payment, an assessment, a penalty, a reversal or a cancellation.',
+  'legal.atRest.still.filed':
+      'What became of a return that was approved before can still be recorded.',
 };
 
 const Map<String, String> _ar = {
@@ -13751,6 +13840,8 @@ const Map<String, String> _ar = {
   'legal.taxLedger.standing.alsoUnknownOne': 'وواحدة غيرها لا يُعرف كم تبلغ.',
   'legal.taxLedger.standing.alsoUnknownTwo': 'واثنتان غيرها لا يُعرف كم تبلغان.',
   'legal.taxLedger.standing.alsoUnknownFew': 'و{n} غيرها لا يُعرف كم تبلغ.',
+  'legal.taxLedger.standing.endedWhy':
+      'ما كان مستحقاً عن هذه الفترة مسجَّل كمسدَّد، أو أنهاه مستند.',
   'legal.taxLedger.balances.title': 'ضريبةً ضريبة',
   'legal.taxLedger.balances.dueOn': 'الموعد',
   'legal.taxLedger.balances.due': 'المستحق',
@@ -13769,6 +13860,26 @@ const Map<String, String> _ar = {
   'legal.taxLedger.balances.unknown': 'ما لا يُعرف',
   'legal.taxLedger.balances.unknownNote': 'قد تكون مستحقة، ويمكن تسجيل سدادها مع ذلك.',
   'legal.taxLedger.balances.openFiling': 'فتح الإقرار',
+  'legal.taxLedger.balances.assessed': 'بحسب الربط الصادر عن الجهة في {on}.',
+  'legal.taxLedger.balances.turnedDown': 'رُفض الإقرار عنها، ولم يُقدَّم غيره.',
+  'legal.taxLedger.balances.charged': 'غرامات وفوائد عليها: {amount}.',
+  'legal.taxLedger.balances.removed': 'عُكس منها أو أُلغي أو سُوّي بطريقة أخرى: {amount}.',
+  'legal.taxLedger.balances.waiting': '{n} تغيير عليها تنتظر الموافقة ولا تُحتسب بعد.',
+  'legal.taxLedger.balances.waitingOne': 'تغيير واحد عليها ينتظر الموافقة ولا يُحتسب بعد.',
+  'legal.taxLedger.balances.waitingTwo': 'تغييران عليها ينتظران الموافقة ولا يُحتسبان بعد.',
+  'legal.taxLedger.balances.waitingFew': '{n} تغييرات عليها تنتظر الموافقة ولا تُحتسب بعد.',
+  'legal.taxLedger.balances.beyondBooks': 'تزيد على ما يحمله القيد في الدفاتر بمقدار {amount}.',
+  'legal.taxLedger.balances.counted.beyond_its_parts':
+      'تحتسب التوقعات النقدية الفترات الأقصر داخل هذه الفترة، ومنها هي ما يزيد عليها فقط.',
+  'legal.taxLedger.balances.counted.in_its_parts':
+      'تحتسب التوقعات النقدية الفترات الأقصر داخل هذه الفترة، فلا تُحتسب هي مرة أخرى.',
+  'legal.taxLedger.balances.counted.in_a_longer_period':
+      'تحتسبها التوقعات النقدية ضمن الفترة الأطول التي تقع فيها، ولا تكررها هنا.',
+  'legal.taxLedger.balances.overlaps':
+      'تتقاطع أيامها مع أيام فترة أخرى مسجَّلة، فتحتسب التوقعات النقدية الفترتين معاً.',
+  'legal.taxLedger.balances.knownLater': 'بعض ما يظهر هنا دُوِّن بعد ذلك اليوم.',
+  'legal.taxLedger.balances.forDays': 'عن {days}.',
+  'legal.taxLedger.balances.kinds': 'ما معنى مسجَّل ومقدَّر ومسوّى',
   'legal.taxLedger.pay.title': 'المدفوعات',
   'legal.taxLedger.pay.note': 'ما سجّله الموظفون كمسدَّد. ولا يُسدَّد شيء من هنا.',
   'legal.taxLedger.pay.none': 'لا سداد مسجَّل لهذه الفترة.',
@@ -13822,6 +13933,43 @@ const Map<String, String> _ar = {
   'legal.taxLedger.late.since': '{what}: {days}، من {since} إلى {until}.',
   'legal.taxLedger.late.reachedCap': 'بلغت الحد الأقصى الذي تسمح به القاعدة.',
   'legal.taxLedger.late.cannotSay': 'لا يُعرف إن كانت هذه القاعدة تنطبق هنا: {what} غير مسجَّل.',
+  'legal.taxLedger.asOf.title': 'كما كان في {on}',
+  'legal.taxLedger.asOf.late': 'بعض ما يظهر دُوِّن بعد ذلك اليوم.',
+  'legal.taxLedger.asOf.notYet': 'لم يحلّ اليوم المختار بعد، فهذا هو الوضع اليوم.',
+  'legal.taxLedger.event.title': 'ما غيّر المستحق دون سداد',
+  'legal.taxLedger.event.note': 'لا يزول الالتزام إلا بسداده، أو بتسجيل ما أنهاه هنا مع مستنده.',
+  'legal.taxLedger.event.none': 'لا يوجد ربط أو غرامة أو عكس أو إلغاء مسجَّل عن هذه الفترة.',
+  'legal.taxLedger.event.record': 'تسجيل تغيير',
+  'legal.taxLedger.event.recordOf': 'تسجيل تغيير على {tax}',
+  'legal.taxLedger.event.body':
+      'دوّن ما قررته الجهة أو ما يثبته مستند. وباستثناء الغرامة، لا يُحتسب شيء إلا بعد أن يوافق عليه شخص آخر.',
+  'legal.taxLedger.event.what': 'ما حدث',
+  'legal.taxLedger.event.amount': 'المبلغ',
+  'legal.taxLedger.event.amountHint':
+      'في الربط: كامل الضريبة التي حددها. وفي غيره: ما يُضاف أو يُسقط.',
+  'legal.taxLedger.event.on': 'في أي يوم',
+  'legal.taxLedger.event.dueOn': 'آخر يوم للسداد',
+  'legal.taxLedger.event.dueOnHint': 'اتركه فارغاً إن لم يذكر المستند يوماً.',
+  'legal.taxLedger.event.referenceHint': 'الرقم الذي أعطته له الجهة.',
+  'legal.taxLedger.event.why': 'ما يستند إليه',
+  'legal.taxLedger.event.whyHint': 'ما يقوله المستند، في جملة يفهمها غيرك.',
+  'legal.taxLedger.event.recorded': 'سُجِّل. وما يحتاج إلى موافقة يُحتسب بعد الموافقة عليه.',
+  'legal.taxLedger.event.line': '{on}، بالمرجع {reference}.',
+  'legal.taxLedger.event.payBy': 'آخر يوم للسداد {on}.',
+  'legal.taxLedger.event.approved': 'وافق عليه {name}، {on}.',
+  'legal.taxLedger.event.refused': 'رفضه {name}، {on}.',
+  'legal.taxLedger.event.noPaper': 'لا مستند محفوظاً.',
+  'legal.taxLedger.event.paperWithheld': 'يوجد مستند محفوظ لا تشمله صلاحياتك.',
+  'legal.taxLedger.event.letter': 'المراسلة التي يستند إليها: {subject}.',
+  'legal.taxLedger.event.letterWithheld': 'توجد مراسلة يستند إليها لا تشملها صلاحياتك.',
+  'legal.taxLedger.event.takeBack': 'سحبه',
+  'legal.taxLedger.event.takeBackBody': 'لا يُحتسب بعد ذلك. ويبقى السجل محفوظاً مع سببك.',
+  'legal.taxLedger.event.takeBackAsks':
+      'يؤدي سحبه إلى خفض المستحق، فيبقى محتسَباً إلى أن يوافق شخص آخر على السحب.',
+  'legal.taxLedger.event.takenBack': 'سُجِّل سببك.',
+  'legal.taxLedger.event.takeBackWaits': 'طلب {name} سحبه، وينتظر الموافقة.',
+  'legal.taxLedger.event.takeBackRefused': 'رفض {name} سحبه، {on}.',
+  'legal.taxLedger.event.withdrawn': 'سحبه {name}، {on}: {reason}',
   'legal.taxEntry.status.replaced': 'استُبدل',
   'legal.taxEntry.status.rejected': 'مرفوض',
   'legal.taxEntry.status.withdrawn': 'مسحوب',
@@ -14010,6 +14158,14 @@ const Map<String, String> _ar = {
   'legal.taxRegister.matters.usNone': 'غير مدوَّن. وهو ما يحدد النماذج المطلوبة، ولا يُستنتج هنا.',
   'legal.taxRegister.matters.usUnchecked': 'مسجَّل ولم يُراجَع.',
   'legal.taxRegister.matters.usSince': 'منذ {on}.',
+  'legal.taxRegister.inactive': 'تسجيلات غير سارية',
+  'legal.taxRegister.inactiveNote':
+      'لا يسري أي منها في هذا اليوم. ويبقى كل ما سُجِّل في ظلها محفوظاً، ومعه ما هو مستحق عليها.',
+  'legal.taxRegister.before.title': 'ما ذكرته الإعدادات الضريبية من قبل',
+  'legal.taxRegister.before.note':
+      'ما سبق تدوينه لشركة. وقد يكون السطر رقماً جرى تصحيحه، لا تسجيلاً انتهى.',
+  'legal.taxRegister.before.by': 'دوّنه {name}، وحلّ غيره محله في {on}.',
+  'legal.taxRegister.before.replaced': 'حلّ غيره محله في {on}.',
   'legal.taxWork.tabs.compare': 'مقارنة بالدفاتر',
   'legal.taxWork.tabs.working': 'كيف احتُسب',
   'legal.taxWork.tabs.alternatives': 'البدائل النظامية',
@@ -20724,7 +20880,7 @@ const Map<String, String> _ar = {
 
   'cashFlow.tax.title': 'ضريبة لم تُسدَّد بعد',
   'cashFlow.tax.subtitle': 'المستحق لكل جهة ضريبية في يوم استحقاقه',
-  'cashFlow.tax.filed': 'محتسب من إقرارات مقدَّمة',
+  'cashFlow.tax.filed': 'محتسب من إقرارات وربوط مسجَّلة',
   'cashFlow.tax.workedOut': 'محتسب مما تفضي إليه القواعد المعتمدة',
   'cashFlow.tax.due': 'تستحق في',
   'cashFlow.tax.amount': 'المبلغ',
@@ -20735,6 +20891,10 @@ const Map<String, String> _ar = {
   'cashFlow.tax.standing.period_not_begun': 'لم تبدأ فترتها بعد.',
   'cashFlow.tax.standing.owed_back': 'مستحقة للمنشأة، ولا شيء يحدّد متى تصل.',
   'cashFlow.tax.standing.no_source': 'ما تُحتسب عليه غير مسجَّل هنا.',
+  'cashFlow.tax.standing.counted_in_its_parts': 'محتسبة في الفترات الأقصر داخلها.',
+  'cashFlow.tax.standing.counted_in_a_longer_period': 'محتسبة في الفترة الأطول التي تقع فيها.',
+  'cashFlow.tax.standing.estimate_stopped':
+      'لم تعد تُقدَّر: السجل موقوف وتسجيلها مسجَّل أنه انتهى.',
   'cashFlow.legal.title': 'تكاليف قانونية لم تُسدَّد بعد',
   'cashFlow.legal.subtitle': 'ما يقول السجل القانوني إنه متفق عليه، في يوم استحقاقه',
   'cashFlow.legal.total': 'محتسب مع الافتراضات',
@@ -21066,4 +21226,16 @@ const Map<String, String> _ar = {
   'legal.filing.adjustments.unsettledOne': 'تعديل واحد غير محسوم',
   'legal.filing.adjustments.unsettledTwo': 'تعديلان غير محسومين',
   'legal.filing.adjustments.unsettledFew': '{n} تعديلات غير محسومة',
+  'legal.atRest.off': 'موقوف',
+  'legal.atRest.title': 'هذا السجل موقوف لهذا الكيان: {register}',
+  'legal.atRest.since': 'منذ {on}.',
+  'legal.atRest.sinceBy': 'منذ {on}، بقرار من {name}.',
+  'legal.atRest.history': 'كل مرات إيقافه وتفعيله',
+  'legal.atRest.line': '{act}: {whom}',
+  'legal.atRest.when': '{on}',
+  'legal.atRest.whenBy': '{on}، بقرار من {name}',
+  'legal.atRest.still.nothing': 'لا يُدخَل هنا جديد ما دام موقوفاً.',
+  'legal.atRest.still.liability':
+      'ويمكن مع ذلك تسجيل ما يغيّر الالتزام أو ينهيه: السداد والربط والغرامة والعكس والإلغاء.',
+  'legal.atRest.still.filed': 'ويمكن مع ذلك تسجيل ما آل إليه إقرار اعتُمد من قبل.',
 };

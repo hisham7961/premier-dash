@@ -50,6 +50,7 @@ final readonly class RequestInWords
         ApprovalOperation::TAX_CREDIT_APPROVE => AboutFigures::class,
         ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => AboutFigures::class,
         ApprovalOperation::TAX_LEDGER_RELEASE => AboutFigures::class,
+        ApprovalOperation::TAX_LIABILITY_RESOLVE => AboutFigures::class,
         ApprovalOperation::CLOSING_REVIEW => AboutFigures::class,
         ApprovalOperation::CLOSING_APPROVE => AboutFigures::class,
         ApprovalOperation::TRANSFER_PRICING_APPROVE => AboutFigures::class,

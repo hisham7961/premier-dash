@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use App\Domain\Access\DimensionPermissions;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\DimensionRegistry;
@@ -149,7 +151,8 @@ final class CustomReport
     /**
      * Why this reader cannot be answered. Empty means they can.
      *
-     * What a role does not open is one sentence that names nothing.
+     * What a role does not open is one sentence that names nothing. Whoever may read all of it here
+     * and only not take it away in a file is told which permission that takes.
      *
      * @return list<Problem>
      */
@@ -160,9 +163,16 @@ final class CustomReport
         }
 
         if ($this->withheldFrom($reader) !== []) {
-            return [self::problem('not_all_yours_to_read',
-                'This report uses figures your access does not include.',
-                'يستخدم هذا التقرير أرقاماً لا تشملها صلاحيتك.')];
+            $lacks = $this->whatAFileLacks($reader);
+            [$needs, $needsAr] = $lacks === null ? [null, null] : MissingPermission::said($lacks, $reader);
+
+            return [$lacks === null
+                ? self::problem('not_all_yours_to_read',
+                    'This report uses figures your access does not include.',
+                    'يستخدم هذا التقرير أرقاماً لا تشملها صلاحيتك.')
+                : self::problem('not_yours_to_take_away',
+                    'You may read this report here and not take it away in a file. '.$needs,
+                    'يمكنك قراءة هذا التقرير هنا دون إخراجه في ملف. '.$needsAr)];
         }
 
         try {
@@ -172,6 +182,14 @@ final class CustomReport
         }
 
         return [];
+    }
+
+    /** The permission somebody who may read its figures lacks for a file of them. Null where they may not read them. */
+    public function whatAFileLacks(User $reader): ?string
+    {
+        $needed = MetricRegistry::permissionsBehind($this->figures);
+
+        return $reader->firstMissing($needed) === null ? $reader->firstMissing(Permissions::filesNeed($needed)) : null;
     }
 
     /** @throws InvalidAnalyticsQuery */

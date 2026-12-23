@@ -77,8 +77,8 @@ final class LegalTaxRegistrationController extends Controller
                 'as_of' => $on->toDateString(),
                 'reads_every_book' => $this->registrations->readsEveryBook($entity),
                 'may_read_recorded' => $mayReadTax,
-                'may_ask' => $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS),
-                'may_conclude' => $reader->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS),
+                'may_ask' => $reader->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS),
+                'may_conclude' => $reader->hasPermission(Permissions::TAX_REVIEW_CALCULATIONS),
                 'rules_contested' => $forms['ambiguous'],
                 'us_classifications' => array_map(static fn (string $one): array => [
                     'key' => $one, 'label' => UsClassification::label($one), 'label_ar' => UsClassification::labelAr($one),
@@ -141,7 +141,7 @@ final class LegalTaxRegistrationController extends Controller
         $open = OpenApprovals::of(CrossBorderDetermination::class, $rows->modelKeys());
 
         // Whoever records a conclusion records the words that were approved, so they are given those.
-        if ($reader->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS)) {
+        if ($reader->hasPermission(Permissions::TAX_REVIEW_CALCULATIONS)) {
             $open = EstablishmentConclusions::withTheirWords($open);
         }
 

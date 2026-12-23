@@ -21,9 +21,11 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'filing_pieces.dart' show BookChoice, bookInUse, withoutBooks;
+import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'register_at_rest.dart';
 
 /// Whose tax a page reads and what its reader may do about it.
 class TaxDesk {
@@ -46,8 +48,15 @@ class TaxDesk {
   /// One set of books and one period, as a request names them.
   Json get about => {'company_id': book!.id, ...period.span};
 
+  /// The ledger is turned off here: it is read as before, and takes nothing new but what ends a
+  /// liability.
+  late final bool rests = restsFor(subject.entity, LegalModule.taxLedger);
+
   bool get mayRecord => auth.may('legal.manage_obligations');
   bool get mayDecide => auth.may('legal.approve_actions');
+
+  /// What an authority assessed, charged or cancelled.
+  bool get mayChange => auth.may('tax.prepare_calculations');
 
   /// Figures worked out from rules, and the registers of them.
   bool get mayReadModelled => auth.may('legal.view_financial_exposure');

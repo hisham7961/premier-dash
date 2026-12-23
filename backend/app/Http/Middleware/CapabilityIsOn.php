@@ -31,6 +31,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Where it is about several, those the part is off for are left out of it, as if they had not been
  * chosen.
  *
+ * A register of what is owed, filed or registered is the exception. Turned off, it begins nothing new,
+ * and everything on it is read as before.
+ *
  * A record of a company the reader cannot open goes on to the controller, which says that it does
  * not exist. Saying that something is off for that company would say that the company is there.
  */
@@ -57,6 +60,11 @@ final readonly class CapabilityIsOn
     {
         $address = explode('legal/', (string) $request->route()?->uri(), 2)[1] ?? '';
         $owners = self::narrowed(CapabilityRegister::owners($address), $request);
+
+        // What is on record is read whatever this platform is set to, and what ends it can be written.
+        if (array_filter($owners, static fn (Capability $one): bool => $one->answersWhileOff($request->method(), $address)) !== []) {
+            return $next($request);
+        }
 
         // Mostly nothing was ever turned off, and then there is nothing to look up.
         if ($owners === [] || array_filter($owners, fn (Capability $one): bool => ! $this->states->isDecidedAnywhere($one->key)) !== []) {
@@ -170,15 +178,12 @@ final readonly class CapabilityIsOn
     private static function refused(Capability $part, ?LegalEntity $for = null): JsonResponse
     {
         $called = $part->called();
+        $sentence = 'legal_modules.'.($part->keepsRecords ? 'takes_nothing_new' : 'not_turned_on').($for === null ? '' : '_for');
 
         return response()->json([
             'error' => self::NOT_TURNED_ON,
-            'message' => (string) __($for === null ? 'legal_modules.not_turned_on' : 'legal_modules.not_turned_on_for', [
-                'part' => $called['en'], 'name' => (string) $for?->name,
-            ], 'en'),
-            'message_ar' => (string) __($for === null ? 'legal_modules.not_turned_on' : 'legal_modules.not_turned_on_for', [
-                'part' => $called['ar'], 'name' => (string) ($for?->name_ar ?? $for?->name),
-            ], 'ar'),
+            'message' => (string) __($sentence, ['part' => $called['en'], 'name' => (string) $for?->name], 'en'),
+            'message_ar' => (string) __($sentence, ['part' => $called['ar'], 'name' => (string) ($for?->name_ar ?? $for?->name)], 'ar'),
             'module' => $part->key,
         ], 403);
     }

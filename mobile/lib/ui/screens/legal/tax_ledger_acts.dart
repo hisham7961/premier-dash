@@ -1,6 +1,6 @@
-/// What a person writes down about a tax: that it was paid, that some of it was asked back and what
-/// came of that, and which entry carries it in the books. None of it moves money or reaches an
-/// authority.
+/// What a person writes down about a tax: that it was paid, that an authority assessed, charged or
+/// cancelled some of it, that some of it was asked back and what came of that, and which entry
+/// carries it in the books. None of it moves money or reaches an authority.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +16,7 @@ import 'paper_pieces.dart';
 import 'tax_pieces.dart';
 
 class SettlementActs {
-  SettlementActs(BuildContext context, this.desk, {required this.taxes})
+  SettlementActs(BuildContext context, this.desk, {required this.taxes, this.kinds = const []})
     : strings = Strings.of(context),
       asking = Asking(context, desk.auth);
 
@@ -24,6 +24,10 @@ class SettlementActs {
 
   /// `{key, label, label_ar}` of every tax a payment can be recorded against.
   final List<Json> taxes;
+
+  /// `{key, label, label_ar, takes_off, needs_a_paper, needs_approval}` of all that can change one
+  /// without being a payment.
+  final List<Json> kinds;
   final Strings strings;
   final Asking asking;
 
@@ -65,8 +69,14 @@ class SettlementActs {
           ]),
         );
 
-  FormAsk _amount(String label) =>
-      amountAsk(strings, 'amount', label, required: true, currency: desk.book!.currency ?? '');
+  FormAsk _amount(String label, {String? hint}) => amountAsk(
+    strings,
+    'amount',
+    label,
+    hint: hint,
+    required: true,
+    currency: desk.book!.currency ?? '',
+  );
 
   FormAsk _why() => FormAsk.words(
     'reason',
@@ -113,6 +123,71 @@ class SettlementActs {
         ),
       ),
     ),
+  );
+
+  /// What changed it without a payment. All but a penalty needs its document and waits for somebody
+  /// else.
+  RecordAct change([Json? row]) => RecordAct.asking(
+    _said('event.record'),
+    () => _which(row, (which) {
+      Json kindOf(Json answers) =>
+          kinds.where((one) => one['key'] == answers['kind']).firstOrNull ?? const {};
+
+      return AskSheet(
+        title: row == null
+            ? _said('event.record')
+            : strings('legal.taxLedger.event.recordOf', {
+                'tax': inLanguage(strings, row['label'], row['label_ar']),
+              }),
+        body: _said('event.body'),
+        action: _said('event.record'),
+        held: {'happened_on': today},
+        asks: (answers) => [
+          ...which,
+          FormAsk.choice('kind', _said('event.what'), [
+            for (final one in kinds)
+              ('${one['key']}', inLanguage(strings, one['label'], one['label_ar']) ?? '', null),
+          ], required: true),
+          _amount(_said('event.amount'), hint: _said('event.amountHint')),
+          FormAsk.day('happened_on', _said('event.on'), required: true),
+          if (kindOf(answers)['takes_off'] == false)
+            FormAsk.day('due_on', _said('event.dueOn'), hint: _said('event.dueOnHint')),
+          FormAsk.words('reference', _said('pay.reference'), hint: _said('event.referenceHint')),
+          asking.paper(
+            desk.entity,
+            name: 'document_id',
+            required: kindOf(answers)['needs_a_paper'] != false,
+          ),
+          FormAsk.words(
+            'reason',
+            _said('event.why'),
+            hint: _said('event.whyHint'),
+            lines: 3,
+            required: true,
+          ),
+        ],
+        send: (body) => _done(
+          desk.api.recordChange({..._about(row), ...body, ...amountOf(body, 'amount', 'currency')}),
+          'event.recorded',
+        ),
+      );
+    }),
+    quiet: row != null,
+  );
+
+  RecordAct takeBackChange(Json event) => RecordAct.asking(
+    _said('event.takeBack'),
+    () => AskSheet(
+      title: _said('event.takeBack'),
+      body: _said(
+        event['take_back_needs_approval'] == true ? 'event.takeBackAsks' : 'event.takeBackBody',
+      ),
+      action: _said('event.takeBack'),
+      danger: true,
+      asks: (_) => [_why()],
+      send: (body) => _done(desk.api.takeBackChange(idOf(event['id']), body), 'event.takenBack'),
+    ),
+    quiet: true,
   );
 
   RecordAct takeBack(Json payment) => RecordAct.asking(

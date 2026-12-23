@@ -111,13 +111,13 @@ final class BudgetMeasure
     {
         return array_values(array_filter(
             self::all(),
-            static fn (string $id): bool => $user->hasPermission(MetricRegistry::get($id)->permission),
+            static fn (string $id): bool => $user->mayReadFiguresOf(MetricRegistry::get($id)->permission),
         ));
     }
 
     public static function isReadableBy(User $user, string $measure): bool
     {
-        return self::has($measure) && $user->hasPermission(self::permission($measure));
+        return self::has($measure) && $user->mayReadFiguresOf(self::permission($measure));
     }
 
     /**

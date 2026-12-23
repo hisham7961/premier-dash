@@ -1073,6 +1073,8 @@ export const legalParts = {
     all: (signal) => api.get('/legal/modules', { signal }),
     /** `on` is true, false, or null to take the decision back. For one place or one entity when it is named. */
     decide: (part, body) => api.put(`/legal/modules/${part}`, body),
+    /** What stays owed, filed and registered if a register is turned off: for everybody, one place or one entity. */
+    stays: (part, params, signal) => api.get(`/legal/modules/${part}/stays`, { params, signal }),
 };
 
 /** Where the law is published, what was read there, and the texts recorded from it. */
@@ -1592,6 +1594,11 @@ export const taxLedger = {
     addStep: (claim, body) => api.post(`/legal/tax-refund-claims/${claim}/steps`, body),
     nameEntry: (entity, body) => api.post(under(entity, 'tax-book-entries'), body),
     forgetEntry: (entry, reason) => api.delete(`/legal/tax-book-entries/${entry}`, { body: { reason } }),
+    /** What changed a liability without being a payment: assessed, a penalty, reversed, cancelled or settled another way. */
+    recordEvent: (entity, body) => api.post(under(entity, 'tax-liability-events'), body),
+    takeBackEvent: (event, reason) => api.delete(`/legal/tax-liability-events/${event}`, { body: { reason } }),
+    /** Whether the registers that keep tax records are turned on for an entity, since when not and why. */
+    registers: (entity, signal) => api.get(under(entity, 'tax-registers'), { signal }),
 
     register: (entity, register, signal) => api.get(under(entity, `tax-${register}`), { signal }),
     propose: (entity, register, body) => api.post(under(entity, `tax-${register}`), body),

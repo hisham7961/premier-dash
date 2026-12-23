@@ -50,6 +50,9 @@ use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
+use App\Domain\Legal\Tax\OutstandingTax;
+use App\Domain\Legal\Tax\TaxDecision;
+use App\Domain\Legal\Tax\TaxLiabilityDecision;
 use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\Acts\ProposalDecision;
 use App\Domain\Legal\Workspace\LegalSearch;
@@ -77,6 +80,7 @@ use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
+use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\WhatIsThere;
@@ -148,6 +152,10 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
         $this->app->bind(LegalPaymentSource::class, LegalCostsInCash::class);
 
+        // What takes something off a tax liability may not take off more than is owed, and what is owed
+        // is worked out where the returns, the payments and the books are read together.
+        $this->app->bind(OutstandingTax::class, TaxBalances::class);
+
         // The data quality page asks what the legal records lack, and may not read them itself.
         $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
 
@@ -191,6 +199,10 @@ class LegalServiceProvider extends ServiceProvider
                 $rules->register($stage, FilingDecision::class);
             }
 
+            foreach (TaxDecision::OPERATIONS as $operation) {
+                $rules->register($operation, TaxDecision::class);
+            }
+
             foreach (PublishedLibrary::OPERATIONS as $operation) {
                 $rules->register($operation, AdoptionDecision::class);
             }
@@ -198,6 +210,7 @@ class LegalServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
+            $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
 
             foreach (AdviceSubject::SIGNED as $operation) {
                 $rules->register($operation, SignOffDecision::class);

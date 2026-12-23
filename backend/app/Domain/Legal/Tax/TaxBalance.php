@@ -9,13 +9,14 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPayment;
 use App\Models\LegalTaxRefundClaim;
 use App\Models\LegalTaxRefundStep;
 
 /**
- * What is still owed on one tax for one period: what is due, less what was paid to the authority, and
- * with what the authority gave back added on again.
+ * What is still owed on one tax for one period: what is due, with penalties added, less what was paid to
+ * the authority and what a decision took off, and with what the authority gave back added on again.
  *
  * Worked out from the register each time and kept nowhere. The tax suppliers charged plays no part
  * here: it is already inside what is due. A result below nought is what the authority owes.
@@ -26,16 +27,21 @@ final readonly class TaxBalance
      * @param  iterable<LegalTaxPayment>  $payments  the ones that stand
      * @param  iterable<LegalTaxRefundClaim>  $claims
      * @param  string  $books  the currency to add up in where what is due names none
-     * @return array{due: Metric, paid: Metric, given_back: Metric, awaited: Metric, outstanding: Metric}
+     * @param  iterable<LegalTaxLiabilityEvent>  $events  penalties and what was taken off, the ones that stand
+     * @param  ?Money  $paidInTheBooks  what the entry the tax was tied to shows as paid
+     * @return array{due: Metric, charged: Metric, paid: Metric, given_back: Metric, removed: Metric, awaited: Metric, outstanding: Metric}
      */
-    public static function of(Metric $due, iterable $payments, iterable $claims, string $books): array
+    public static function of(Metric $due, iterable $payments, iterable $claims, string $books, iterable $events = [], ?Money $paidInTheBooks = null): array
     {
         $payments = [...$payments];
         $claims = [...$claims];
-        $currency = $due->money()->currency ?? self::theOneCurrencyOf($payments, $claims) ?? $books;
+        $events = [...$events];
+        $currency = $due->money()->currency ?? self::theOneCurrencyOf([...$payments, ...$claims, ...$events]) ?? $books;
         $paid = self::sum($currency);
         $back = self::sum($currency);
         $awaited = self::sum($currency);
+        $charged = self::sum($currency);
+        $removed = self::sum($currency);
         $received = 0;
         $open = 0;
 
@@ -58,24 +64,55 @@ final readonly class TaxBalance
             }
         }
 
-        $paidFigure = $payments === []
-            ? Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, 'No payment of this tax for this period is recorded here.', [], 'لا يوجد هنا سداد مسجَّل لهذه الضريبة عن هذه الفترة.')
-            : Metric::summed($paid);
+        foreach ($events as $event) {
+            ($event->addsToWhatIsOwed() ? $charged : $removed)->addMoney($event->money(), $event->happened_on, (int) $event->company_id);
+        }
+
+        [$added, $taken] = [
+            count(array_filter($events, static fn (LegalTaxLiabilityEvent $event): bool => $event->addsToWhatIsOwed())),
+            count(array_filter($events, static fn (LegalTaxLiabilityEvent $event): bool => ! $event->addsToWhatIsOwed())),
+        ];
+        $paidFigure = self::paid($paid, $payments !== [], $paidInTheBooks);
 
         return [
             'due' => $due,
+            'charged' => $added === 0
+                ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, 'No penalty or interest on this tax is recorded for this period.', 'لا توجد غرامة أو فائدة مسجَّلة على هذه الضريبة عن هذه الفترة.')
+                : Metric::summed($charged),
             'paid' => $paidFigure,
             'given_back' => $received === 0
                 ? Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, 'No refund of this tax for this period is recorded as received.', [], 'لا يوجد استرداد مسجَّل كمستلَم لهذه الضريبة عن هذه الفترة.')
                 : Metric::summed($back),
+            'removed' => $taken === 0
+                ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, 'Nothing was reversed, cancelled or settled another way.', 'لم يُعكس شيء منها ولم يُلغَ ولم يُسوَّ بطريقة أخرى.')
+                : Metric::summed($removed),
             'awaited' => $open === 0
                 ? Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, 'Nothing is recorded as asked back and still awaited.', [], 'لا يوجد مبلغ مسجَّل كمطلوب استرداده ولم يصل بعد.')
                 : Metric::summed($awaited),
-            'outstanding' => self::outstanding($due, $paid, $back, $payments !== []),
+            'outstanding' => self::outstanding($due, $paidFigure, $paid, $back, $charged, $removed),
         ];
     }
 
-    private static function outstanding(Metric $due, MoneySum $paid, MoneySum $back, bool $anyPaid): Metric
+    /**
+     * What was paid, as the register says and as the books say.
+     *
+     * One payment can be in both, so they are not added. The larger is taken: whoever recorded less
+     * than the books show has not finished recording.
+     */
+    private static function paid(MoneySum $recorded, bool $anything, ?Money $books): Metric
+    {
+        $here = $anything && $recorded->isComplete() ? $recorded->total() : null;
+
+        if ($books !== null && $books->isPositive() && ($anything === false || ($here !== null && $here->currency === $books->currency && $books->compareTo($here) > 0))) {
+            return Metric::ok($books, ['from' => 'books']);
+        }
+
+        return $anything
+            ? Metric::summed($recorded)
+            : Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, 'No payment of this tax for this period is recorded here.', [], 'لا يوجد هنا سداد مسجَّل لهذه الضريبة عن هذه الفترة.');
+    }
+
+    private static function outstanding(Metric $due, Metric $paidFigure, MoneySum $paid, MoneySum $back, MoneySum $charged, MoneySum $removed): Metric
     {
         $owed = $due->money();
 
@@ -87,17 +124,31 @@ final readonly class TaxBalance
             );
         }
 
-        foreach ([$paid, $back] as $sum) {
+        foreach ([$paid, $back, $charged, $removed] as $sum) {
             if (! $sum->isComplete()) {
                 return Metric::summed($sum);
             }
         }
 
-        $left = $owed->minus($paid->total())->plus($back->total());
+        $gone = $paidFigure->money();
+        $anyPaid = $gone !== null;
+
+        if ($gone !== null && $gone->currency !== $owed->currency) {
+            // The books keep it in another currency than the return states it in.
+            return Metric::missing(
+                Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
+                'The books show it paid in another currency than what is due, so what is left is not known.',
+                'تُظهره الدفاتر مسدَّداً بعملة غير عملة المستحق، فلا يُعرف ما بقي منه.',
+            );
+        }
+
+        $left = $owed->plus($charged->total())->minus($gone ?? Money::zero($owed->currency))->minus($removed->total())->plus($back->total());
 
         // A return that was handed in states what is due. Everything else is somebody's estimate, and
         // so is a balance that takes silence for "nothing was paid".
         return match (true) {
+            // Taken off in full, there is nothing left for a payment to have been of.
+            $due->state === Metric::OK && $left->isZero() => Metric::ok($left),
             ! $anyPaid => Metric::estimated(
                 $left, 'No payment is recorded here, so all that is due is shown as still owed.', [],
                 'لا يوجد هنا سداد مسجَّل، فيظهر كامل المستحق على أنه لم يُسدَّد.',
@@ -129,14 +180,11 @@ final readonly class TaxBalance
         return $left->isPositive() ? $left : null;
     }
 
-    /**
-     * @param  list<LegalTaxPayment>  $payments
-     * @param  list<LegalTaxRefundClaim>  $claims
-     */
-    private static function theOneCurrencyOf(array $payments, array $claims): ?string
+    /** @param  list<LegalTaxPayment|LegalTaxRefundClaim|LegalTaxLiabilityEvent>  $rows */
+    private static function theOneCurrencyOf(array $rows): ?string
     {
         $used = array_values(array_unique(array_map(
-            static fn (LegalTaxPayment|LegalTaxRefundClaim $row): string => (string) $row->currency_code, [...$payments, ...$claims],
+            static fn (LegalTaxPayment|LegalTaxRefundClaim|LegalTaxLiabilityEvent $row): string => (string) $row->currency_code, $rows,
         )));
 
         return count($used) === 1 ? $used[0] : null;

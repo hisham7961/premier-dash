@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Access\CombinedScopeNotPermitted;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Platform\ErrorCapture;
 use App\Domain\Support\RefusedInBoth;
@@ -269,7 +270,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof CombinedScopeNotPermitted => [403, 'combined_scope_forbidden', Refusal::inBoth($e->getMessage(), 403)],
                 $e instanceof ModelNotFoundException,
                 $e instanceof NotFoundHttpException => [404, 'not_found', Refusal::words('not_found')],
-                $e instanceof RefusedInBoth => [$e->getStatusCode(), 'http_error', [$e->getMessage(), $e->arabic]],
+                $e instanceof RefusedInBoth,
+                $e instanceof MissingPermission => [$e->getStatusCode(), 'http_error', [$e->getMessage(), $e->arabic]],
                 $e instanceof HttpExceptionInterface => [
                     $e->getStatusCode(),
                     'http_error',

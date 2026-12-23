@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\User;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Which halves of a tax position a reader may see.
  *
  * A tax position holds two kinds of figure and they are gated by two different grants, because
- * they are two different disclosures.
+ * they are two different disclosures. An amount of tax is one whichever half it is in, so both of
+ * them take `tax.view_exposure` besides, which can be held for one company and not for another.
  *
- * | Half | What it is | Grant |
+ * | Half | What it is | Grant, beside `tax.view_exposure` |
  * |---|---|---|
  * | recorded | tax Odoo posted, and the sales it was posted against | `finance.view_tax` |
  * | modelled | what an approved rule says it should have been | `legal.view_financial_exposure` |
@@ -45,11 +48,20 @@ use App\Models\User;
  */
 final readonly class TaxDisclosure
 {
+    /** Everything the recorded half takes. */
+    public const RECORDED = [Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE];
+
+    /** Everything an estimate of tax takes. */
+    public const MODELLED = [Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE];
+
     public function __construct(
         /** Tax Odoo posted, the base it was posted against, and the sales behind the base. */
         public bool $recorded,
         /** What an approved rule version says the tax should have been, and the gap to the record. */
         public bool $modelled,
+        /** What stands in place of the half this reader may not see, where it is known what they lack. */
+        private ?Metric $insteadOfTheRecord = null,
+        private ?Metric $insteadOfTheEstimate = null,
     ) {}
 
     public static function visibleTo(User $user): self
@@ -57,10 +69,60 @@ final readonly class TaxDisclosure
         // `hasPermission`, which is how this platform asks. `can()` goes through Laravel's gate and
         // this codebase registers no ability by that name, so it would answer false for everybody
         // and withhold the position from the readers entitled to it.
+        $recorded = $user->firstMissing(self::RECORDED);
+        $modelled = $user->firstMissing(self::MODELLED);
+
         return new self(
-            recorded: $user->hasPermission(Permissions::FINANCE_VIEW_TAX),
-            modelled: $user->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE),
+            $recorded === null,
+            $modelled === null,
+            $recorded === null ? null : self::withheld($recorded, $user),
+            $modelled === null ? null : self::withheld($modelled, $user),
         );
+    }
+
+    /**
+     * The same for a page that is nothing but these figures, which is refused to whoever may see none
+     * of them. The one permission both halves take is named where it is what is missing.
+     */
+    public static function demandedOf(User $reader): self
+    {
+        $may = self::visibleTo($reader);
+
+        if (! $may->allowsAnything()) {
+            throw $reader->hasPermission(Permissions::TAX_VIEW_EXPOSURE)
+                ? new AccessDeniedHttpException((string) __('legal.tax_position_needs_a_figure_permission'))
+                : MissingPermission::of(Permissions::TAX_VIEW_EXPOSURE, $reader);
+        }
+
+        return $may;
+    }
+
+    /**
+     * Whether this reader may have one half, for whoever shows a single figure and no position.
+     *
+     * @param  list<string>  $half  one of the two lists above
+     */
+    public static function opens(User $user, array $half): bool
+    {
+        return $user->firstMissing($half) === null;
+    }
+
+    /** The same reader where whatever a rule works out is kept from them in any case. */
+    public function withoutTheEstimate(): self
+    {
+        return new self($this->recorded, false, $this->insteadOfTheRecord, $this->insteadOfTheEstimate);
+    }
+
+    /** A figure of the recorded half this reader may not see, naming the permission they lack. */
+    public function withheldFromTheRecord(): Metric
+    {
+        return $this->insteadOfTheRecord ?? self::withheld(self::RECORDED[0]);
+    }
+
+    /** The same for what a rule works out. */
+    public function withheldFromTheEstimate(): Metric
+    {
+        return $this->insteadOfTheEstimate ?? self::withheld(self::MODELLED[0]);
     }
 
     /**
@@ -70,16 +132,11 @@ final readonly class TaxDisclosure
      * figure that is nought, so every figure is returned and the ones that are withheld say which
      * grant would open them, by the name the grant has where it is given.
      */
-    public static function withheld(string $permission): Metric
+    public static function withheld(string $permission, ?User $reader = null): Metric
     {
-        [, $name, $nameAr] = Permissions::catalogue()[$permission];
+        [$english, $arabic] = MissingPermission::said($permission, $reader);
 
-        return Metric::unavailable(
-            Unavailable::NOT_PERMITTED,
-            'It needs the permission “'.$name.'”.',
-            ['permission' => $permission],
-            'يحتاج إلى صلاحية «'.$nameAr.'».',
-        );
+        return Metric::unavailable(Unavailable::NOT_PERMITTED, $english, ['permission' => $permission], $arabic);
     }
 
     /** Whether anything at all is readable, which decides whether the route answers 403 or a body. */

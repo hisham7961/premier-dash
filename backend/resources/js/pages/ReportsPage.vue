@@ -691,6 +691,7 @@ watch(() => filters.analyticsQuery, () => {
 
                 <section v-for="category in categories" :key="category.id" class="rail__group">
                     <h2 class="t-overline rail__heading">{{ inLocale(category, 'label') }}</h2>
+                    <p v-if="inLocale(category, 'note')" class="rail__note">{{ inLocale(category, 'note') }}</p>
                     <ul class="rail__list">
                         <li v-for="entry in category.reports" :key="entry.id">
                             <button
@@ -1036,6 +1037,7 @@ watch(() => filters.analyticsQuery, () => {
     padding: 8px 10px 4px;
     margin: 0;
 }
+.rail__note { margin: 0; padding: 0 10px 6px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
 .rail__list { list-style: none; margin: 0; padding: 0; }
 .rail__item {
     display: flex;

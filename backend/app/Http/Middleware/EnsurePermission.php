@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -29,10 +31,18 @@ class EnsurePermission
             abort(401, 'Authentication required.');
         }
 
-        foreach (explode('|', $permissions) as $permission) {
-            if ($user->hasPermission(trim($permission))) {
+        $anyOf = array_map(trim(...), explode('|', $permissions));
+
+        foreach ($anyOf as $permission) {
+            if ($user->hasPermission($permission)) {
                 return $next($request);
             }
+        }
+
+        // Who may do what with tax is divided so finely, and by company, that "you may not" would leave
+        // a reader without knowing what to ask for.
+        foreach (array_filter($anyOf, Permissions::isAboutTax(...)) as $permission) {
+            throw MissingPermission::of($permission, $user);
         }
 
         abort(403, 'You do not have permission to view this.');

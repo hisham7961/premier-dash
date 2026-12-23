@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Money\Money;
 use App\Models\CrossBorderDetermination;
 use App\Models\IntercompanyArrangement;
@@ -74,7 +75,7 @@ final readonly class ArrangementView
     /**
      * What was put to the rules about a payment under it, and what came back.
      *
-     * The figures are worked out, so they cost what every modelled figure costs. Who would have to
+     * The figures are tax worked out, so they cost what every estimate of tax costs. Who would have to
      * settle an open one, and why it is open, cost nothing: that is how it gets settled.
      *
      * @return array<string, mixed>|null
@@ -87,7 +88,8 @@ final readonly class ArrangementView
 
         $result = $row->result;
         $currency = (string) $row->case_put['currency'];
-        $mayRead = $reader->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
+        $may = TaxDisclosure::visibleTo($reader);
+        $mayRead = $may->modelled;
         $figure = static fn (string $key): ?array => $mayRead && isset($result[$key])
             ? Money::of((string) $result[$key], $currency)->jsonSerialize() : null;
         $treaty = $row->treaty_version_id === null ? null : TaxTreatyVersion::query()->with('treaty')->find($row->treaty_version_id);
@@ -97,6 +99,7 @@ final readonly class ArrangementView
             'payment_kind' => $row->case_put['kind'],
             'currency' => $currency,
             'figures_withheld' => ! $mayRead,
+            'withheld_because' => $mayRead ? null : ['en' => $may->withheldFromTheEstimate()->detail, 'ar' => $may->withheldFromTheEstimate()->detailAr],
             'gross' => $mayRead ? Money::of((string) $row->case_put['gross'], $currency)->jsonSerialize() : null,
             'withholding' => $figure('withholding'),
             'relief' => $figure('relief'),

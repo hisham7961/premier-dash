@@ -676,6 +676,7 @@ class SessionUser {
     this.roleName,
     this.roleNameAr,
     this.partsOff = const [],
+    this.partsResting = const [],
     this.legalWaiting,
     this.reportingCurrency,
     this.fromOutside = false,
@@ -735,6 +736,10 @@ class SessionUser {
   /// The parts of the Legal & Compliance Center that are turned off for every company this reader
   /// can open, by the names `LegalModule` has for them.
   final List<String> partsOff;
+
+  /// The tax registers among them, which are read while they are off: what is recorded in one is
+  /// owed all the same.
+  final List<String> partsResting;
 
   /// How much waits for this reader in the Legal & Compliance Center, in every company they may
   /// open. Null where the center is not theirs or the server could not say.
@@ -837,6 +842,7 @@ class SessionUser {
       roleName: mapOf(user['role'])['name'] as String?,
       roleNameAr: mapOf(user['role'])['name_ar'] as String?,
       partsOff: [for (final part in listOf(user['legal_parts_off'])) '$part'],
+      partsResting: [for (final part in listOf(user['legal_parts_resting'])) '$part'],
       legalWaiting: (user['legal_waiting'] as num?)?.toInt(),
       reportingCurrency: mapOf(user['preferences'])['reporting_currency'] as String?,
       fromOutside: user['from_outside'] == true,
