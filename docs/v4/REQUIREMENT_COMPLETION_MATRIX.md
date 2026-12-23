@@ -890,11 +890,11 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Acceptance.* Legal reports are declared in the existing report definition registry with their permission and formats; a legal export creates a report_exports row, carries the standard provenance block, downloads through the existing token path with re-authorisation, and expires under the existing retention; the existing export tests pass with legal definitions registered.
 
-*Evidence.* Legal reports are entries of the one catalogue (app/Domain/Reporting/Definition/ReportCatalogue.php): the returns and related parties, and now five registers (duties, licences, filings, cases, rules) from Providers/Legal/RegisterRows.php. Each has its permission and formats and leaves through report_exports with its token, its provenance and its retention.
+*Evidence.* Legal reports are entries of the one catalogue (app/Domain/Reporting/Definition/ReportCatalogue.php): the returns and related parties, and now five registers (duties, licences, filings, cases, rules) from Providers/Legal/RegisterRows.php. Each has its permission and formats and leaves through report_exports with its token, its provenance and its retention. Each of the five registers is held to it in every format it offers, by backend/tests/Feature/Legal/TheRegistersAsReportsTest.php.
 
-*Tests.* `the_file_says_whose_it_is_and_which_rules_made_it`, `in_every_format_the_file_opens_as_the_figures_on_the_screen`, `a_reader_needs_the_grant_for_modelled_tax_as_well_as_recorded`
+*Tests.* `the_file_says_whose_it_is_and_which_rules_made_it`, `in_every_format_the_file_opens_as_the_figures_on_the_screen`, `a_reader_needs_the_grant_for_modelled_tax_as_well_as_recorded`, `a_duty_is_listed_with_its_day_its_proof_and_the_version_of_its_rule`, `a_licence_that_has_run_out_is_never_called_in_date`, `a_filing_says_whose_books_it_is_from_and_that_nobody_handed_it_in`, `a_case_is_listed_without_what_it_is_called_and_who_the_other_side_is`, `a_rule_is_one_row_with_how_many_open_duties_stand_on_it`, `a_company_with_nothing_on_record_is_named_and_so_is_a_place_without_rules`, `a_reader_of_one_company_is_told_nothing_of_the_other`, `it_leaves_by_the_one_way_out_and_is_removed_by_the_one_command`, `without_the_permission_it_is_neither_offered_nor_answered`
 
-*Remaining.* The five registers were exported once each as CSV through the running code; their own test is being written.
+*Remaining.* Its tests wait for the round over the last tree.
 
 *Notes.* Pipeline exists and is the designated target; no legal report definition is registered. Structured filing exports (XBRL and the like) are additional format work under owner §13.
 
@@ -1455,9 +1455,9 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 *Evidence.* app/Domain/Legal/Tower/RecordCompleteness.php counts the fields an entity's record must hold, over what the record itself lacks (Status/MissingFacts), and names each missing one with the page where it is filled in. A company nobody described is at nought with the whole list.
 
-*Tests.* `what_a_company_s_own_record_lacks_is_counted_and_named`
+*Tests.* `what_a_company_s_own_record_lacks_is_counted_and_named`, `a_new_company_nobody_has_described_is_nought_per_cent_recorded_with_every_detail_named`
 
-*Remaining.* Its test on the tower itself is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4.
+*Remaining.* Its tests wait for the round over the last tree.
 
 *Notes.* The honesty rule it must obey already exists in the tree ('a check MUST return a HEALTHY finding when it looked and found nothing and an UNKNOWN finding when it could not look — never an empty list'); Finding and QualityScope are the shapes to imitate.
 
@@ -1551,9 +1551,9 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 *Evidence.* app/Domain/Legal/Risk/PenaltyExposure.php gives a possible penalty as the band its rule states, with the duty, the rule version and the basis; app/Domain/Legal/Tower/PenaltiesInScope.php brings it to the tower under `potential_penalty_exposure`, apart from `penalties_imposed`.
 
-*Tests.* `a_rule_that_states_a_band_is_published_as_a_band`, `an_imposed_penalty_is_never_summed_with_a_potential_one`, `a_risk_with_no_figure_is_reported_by_the_reason_it_has_none`
+*Tests.* `a_rule_that_states_a_band_is_published_as_a_band`, `an_imposed_penalty_is_never_summed_with_a_potential_one`, `a_risk_with_no_figure_is_reported_by_the_reason_it_has_none`, `every_amount_says_what_kind_it_is_and_no_two_kinds_are_one_figure`, `amounts_of_a_group_are_converted_at_each_company_s_own_rate_or_not_given_at_all`
 
-*Remaining.* The figure on the tower itself is built and waits for the full run.
+*Remaining.* Its tests wait for the round over the last tree.
 
 *Notes.* Depends on R4.21 (a range representation on the shared Metric envelope, which does not exist). Spec §35: a potential penalty is not an imposed penalty.
 
@@ -1647,9 +1647,9 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 *Evidence.* app/Domain/Legal/Tower/AmountState.php holds the four words (recorded, imposed, estimated, possible penalty). Every amount says which it is in `amount_is`, no figure adds two of them, and both clients print the word beside the amount.
 
-*Tests.* `an_imposed_penalty_is_never_summed_with_a_potential_one`
+*Tests.* `an_imposed_penalty_is_never_summed_with_a_potential_one`, `every_amount_says_what_kind_it_is_and_no_two_kinds_are_one_figure`
 
-*Remaining.* Its test is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4.
+*Remaining.* Its tests wait for the round over the last tree.
 
 *Notes.* The envelope half exists and must be reused: Metric::ok() / ::estimated($value, $basis) / ::unavailable($reason) at backend/app/Domain/Analytics/Support/Metric.php:49,61,67 plus MetricTile.vue and StatusChip (which always prints the word, so colour is never the only channel). The range state does not exist — see R4.21. The tower itself does not exist, hence planned.
 
@@ -11745,9 +11745,9 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Evidence.* Eleven legal reports are ReportDefinition entries of app/Domain/Reporting/Definition/ReportCatalogue.php with rows from Providers/Legal/LegalReportRows.php, Providers/Legal/RuleReportRows.php and Providers/Legal/RegisterRows.php. One writer, one table of exports, one command that removes what has expired.
 
-*Tests.* `the_file_says_whose_it_is_and_which_rules_made_it`, `the_file_carries_the_method_the_evidence_and_the_reviewers_note_as_columns`, `what_one_class_does_for_everybody_is_not_done_again_in_the_centre`
+*Tests.* `the_file_says_whose_it_is_and_which_rules_made_it`, `the_file_carries_the_method_the_evidence_and_the_reviewers_note_as_columns`, `what_one_class_does_for_everybody_is_not_done_again_in_the_centre`, `it_leaves_by_the_one_way_out_and_is_removed_by_the_one_command`, `without_the_permission_it_is_neither_offered_nor_answered`, `a_reader_of_one_company_is_told_nothing_of_the_other`
 
-*Remaining.* The test of the five registers is being written.
+*Remaining.* Its tests wait for the round over the last tree.
 
 *Notes.* Reuse targets: app/Domain/Reporting/Definition/ReportCatalogue.php, ReportDefinition.php, app/Domain/Reporting/ReportRunner.php (::run()/::runView()), ReportWriter.php and app/Jobs/RunReportExport.php. The inventory's duplication warnings for this area are explicit: no second export row or lifecycle (a `compliance_exports` table would drift from the pruner's status vocabulary and retain files for ever), and no second file writer — add a `match` arm to ReportWriter::write() rather than pulling in another PDF or spreadsheet library beside OpenSpout.
 
@@ -11773,9 +11773,9 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Evidence.* app/Domain/Intelligence/CashFlow/CashFlowEngine.php counts the taxes due under approved rules and the legal costs somebody agreed to, in its own opening, in, out and closing and its own strata: assumed while a tax is only worked out or a cost is not tied to a bill, confirmed once a return is handed in. The legal module holds no forecast of its own.
 
-*Tests.* `a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone`, `once_its_return_is_handed_in_the_same_tax_is_owed_on_the_record_and_counted_once`, `the_forecast_engine_is_never_asked`
+*Tests.* `a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone`, `once_its_return_is_handed_in_the_same_tax_is_owed_on_the_record_and_counted_once`, `the_forecast_engine_is_never_asked`, `a_cost_somebody_agreed_to_is_assumed_on_its_day_and_leaves_the_recorded_balance_alone`, `a_cost_that_was_spent_or_falls_due_later_is_in_no_column`, `one_that_fell_due_before_the_statement_begins_is_named_and_in_no_balance`, `one_of_a_company_whose_books_are_not_all_here_is_named_and_not_counted`, `a_reader_without_the_permission_on_amounts_is_told_that_a_cost_is_withheld_and_not_which`, `the_report_says_what_the_page_says`
 
-*Remaining.* The test of legal costs in the statement is being written.
+*Remaining.* Its tests wait for the round over the last tree.
 
 *Notes.* Reuse targets: backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php, CashFlowStatement.php, app/Models/CashFlowAssumption.php and PlanningAssumptionLog (the existing 'somebody typed it and somebody approved it' primitive, which R31.8 proposes to generalise — sequence these two so the refactor happens once). A modelled liability entering a cash forecast must carry its estimated label the whole way (see R31.16).
 
@@ -13349,11 +13349,11 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Acceptance.* At least one dashboard/report surface renders a legal summary widget or alert whose action navigates into `/legal/...`; an architecture test asserts no legal workflow page exists outside resources/js/pages/legal/ and no legal write call is issued from a non-legal page.
 
-*Evidence.* The legal panel of a dashboard says how the companies stand and opens the centre (resources/js/components/legal/LegalBrief.vue); the cash statement names legal costs and taxes and opens their pages. Neither does any work of the centre.
+*Evidence.* The legal panel of a dashboard says how the companies stand and opens the centre (resources/js/components/legal/LegalBrief.vue); the cash statement names legal costs and taxes and opens their pages. Neither does any work of the centre. What changes a legal record is sent from the pages of the centre alone, on the web (resources/js/oneLegalCentre.test.mjs) and on the phone (mobile/test/one_legal_centre_test.dart). One thing is begun outside it: what an answer of the assistant offers, once the reader presses.
 
-*Tests.* `a_saved_dashboard_keeps_the_legal_panel_and_draws_it_from_the_registry`, `the main navigation has one way in, and no second place for tax or audit work`
+*Tests.* `a_saved_dashboard_keeps_the_legal_panel_and_draws_it_from_the_registry`, `the main navigation has one way in, and no second place for tax or audit work`, `no page outside the centre sends what changes a legal record`, `an address of the centre is written in one file, and no other sends to one of its own making`, `every page of the centre stands under its address, and nothing under that address stands elsewhere`, `no page outside the center sends what changes a legal record`
 
-*Remaining.* The test that no page outside the centre sends a legal act is being written.
+*Remaining.* Its tests wait for the round over the last tree.
 
 *Notes.* The API half is written; the Vue/Flutter half (no duplicate legal page or workflow outside the centre, and the deep-linking widgets themselves) does not exist. The widget surface to reuse is components/DashboardWidget.vue and the Dashboard Builder; on the handset the only server-driven deep link is the notifications `deep_link` resolver in notifications_screen.dart:82.
 

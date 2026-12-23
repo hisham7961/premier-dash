@@ -1,11 +1,11 @@
 # Continuous integration.
 #
-# Seven jobs, run in parallel. None of them publishes anything: there is no server to deploy
-# to and no store account to upload to, so a build artefact here would be a file nobody
-# collects. When there is somewhere to send a release, that belongs in its own workflow with
-# its own approval.
+# Eight jobs, run in parallel, one of them in eight parts. None of them publishes anything:
+# there is no server to deploy to and no store account to upload to, so a build artefact here
+# would be a file nobody collects. When there is somewhere to send a release, that belongs in
+# its own workflow with its own approval.
 #
-# Three of the jobs cover a surface — backend, dashboard, mobile. Four cover the things that
+# Four of the jobs cover a surface — backend, its tests, dashboard, mobile. Four cover the things that
 # only fail once, on the day they matter: a secret in the history, an advisory published after
 # the last commit, an Android release build, and the production image and compose file. Every
 # one of those four was missing when the deployment audit looked, which is why a key in three
@@ -26,11 +26,20 @@ on:
   # question about a commit, and the commit has not changed.
   schedule:
     - cron: '12 4 * * 1'
+  # By hand on a branch: everything, which is what a release rests on, or one job by itself, to see
+  # whether a correction of it holds before everything is asked again.
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Everything, or one job by itself'
+        type: choice
+        default: everything
+        options: [everything, backend, backend-tests, frontend, mobile, android, secrets, dependencies, deployment]
 
 concurrency:
-  # A second push to the same branch makes the first run's answer irrelevant.
-  group: ci-${{ github.head_ref || github.ref }}
+  # A second push to the same branch makes the first run's answer irrelevant. One job asked for by
+  # itself ends no run of everything.
+  group: ci-${{ github.head_ref || github.ref }}-${{ inputs.only }}
   cancel-in-progress: true
 
 permissions:
@@ -40,7 +49,7 @@ jobs:
   backend:
     name: Backend — PHP 8.3
     runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains(fromJSON('["", "everything", "backend"]'), inputs.only || '')
 
     services:
       postgres:
@@ -156,7 +165,7 @@ jobs:
     # puts every test file in exactly one of them, so all of them green is the whole suite green.
     name: Backend tests — part ${{ matrix.part }} of 8
     runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains(fromJSON('["", "everything", "backend-tests"]'), inputs.only || '')
     strategy:
       # One part that fails says nothing about the others.
       fail-fast: false
@@ -226,11 +235,15 @@ jobs:
       # as a pass in the same green summary as one that ran — so the tool has to be here.
       # Rendering needs a headless browser, which the image does have; `ReportWriter::browser()`
       # finds it and asks it for its version before trusting it.
-      - name: Install the PDF toolchain the report assertions read with
+      #
+      # The image reads words off a scanned page with tesseract, in Arabic and in English, so the
+      # test that asks it is run against the same engine here and not left out.
+      - name: Install the tools the assertions about papers read with
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara
           pdftotext -v
+          test "$(tesseract --list-langs | grep -cxE 'ara|eng')" = 2
 
       - name: Run this part of the suite
         env:
@@ -245,7 +258,7 @@ jobs:
   frontend:
     name: Dashboard — Vue 3
     runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains(fromJSON('["", "everything", "frontend"]'), inputs.only || '')
     defaults:
       run:
         working-directory: backend
@@ -271,7 +284,7 @@ jobs:
   mobile:
     name: Mobile — Flutter
     runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains(fromJSON('["", "everything", "mobile"]'), inputs.only || '')
     defaults:
       run:
         working-directory: mobile
@@ -338,7 +351,7 @@ jobs:
   android:
     name: Mobile — Android release bundle
     runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains(fromJSON('["", "everything", "android"]'), inputs.only || '')
     defaults:
       run:
         working-directory: mobile
@@ -429,7 +442,7 @@ jobs:
   secrets:
     name: Secrets — gitleaks
     runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains(fromJSON('["", "everything", "secrets"]'), inputs.only || '')
 
     steps:
       - uses: actions/checkout@v4
@@ -509,6 +522,7 @@ jobs:
   dependencies:
     name: Dependencies — published advisories
     runs-on: ubuntu-latest
+    if: contains(fromJSON('["", "everything", "dependencies"]'), inputs.only || '')
 
     steps:
       - uses: actions/checkout@v4
@@ -631,7 +645,7 @@ jobs:
   deployment:
     name: Deployment — image and compose
     runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains(fromJSON('["", "everything", "deployment"]'), inputs.only || '')
 
     # Compose interpolates this into both images' `GIT_SHA` build arg, and the label step
     # below asserts the image came back carrying it. In production the operator exports it
