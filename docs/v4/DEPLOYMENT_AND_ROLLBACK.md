@@ -272,6 +272,11 @@ php artisan odoo:status --all                       # Synchronises: yes, for eac
 php artisan odoo:verify-readonly --connection=<id>  # each kind of record with its four rights, asked now
 ```
 
+**Some records are read again from the beginning by themselves** with the first readings after the
+upgrade, because more of each is kept now: tax lines, where a document has more than one line of a tax or
+the Odoo is older than 19. [UPGRADE.md](../UPGRADE.md) §5 names them and says what their figures are
+meanwhile. The invoice lines of section 6 are not among them: those wait for a person.
+
 As long as something is still to be asked, `odoo:status` and the account's page add a note: *"This account
 was read before the last upgrade and goes on being read."* It goes when Odoo has said that the user of the
 account may change nothing.
@@ -299,37 +304,51 @@ outside an approved consolidation. The pages of sales and finance show one compa
 may view companies together chooses several. That is a simple combined view and no consolidation: what
 the companies sold to each other is still in it.
 
-In Odoo first: a user of its own for this platform, who may only read, with the companies you want among
-the companies it may see. Then an API key made **by that user, in that very database**. On Odoo Online the
+In Odoo first: a user of its own for this platform, who may only read, and who may see those companies
+only that are to be copied. **Every company this user sees is copied**, unless it is archived in Odoo. Then
+an API key made **by that user, in that very database**. On Odoo Online the
 subscription has to be one that allows the external API ([ODOO_INTEGRATION.md](../ODOO_INTEGRATION.md) §9,
-step 0).
+step 0). For an Odoo before 19, note the login of that user and the name of the database as well.
 
 | On the page | What it does, and what to look for |
 |---|---|
-| Authorised hosts: type the name of the server, Authorise | One full name, such as `example.odoo.com`. Not a pattern, not a number, not a name that exists only inside your network. It must be reached over HTTPS on port 443 |
+| Authorised hosts: type the name of the server, Authorise | One full name, such as `example.odoo.com`, or the whole address of that Odoo. Not a pattern, not a number, not a name that exists only inside your network. It is reached over HTTPS. A port other than 443 is given beside the name, and is then open on this host and on no other |
 | Add an Odoo account: its name here, its address, a database name where one is needed | The account is made switched off and on demo data, so nothing is asked yet |
 | Approve this host | The installation may reach the address, and now this account may too |
-| Protocol and version: choose what fits, below | Odoo 19 and later need nothing here |
-| Install a key | With its expiry date, at most three months away, and your own password. Of the key only the last four characters are ever shown again |
-| Test the connection | See 5.3 where it is refused |
+| Install a key | The key, the day it ends where Odoo shows one, the login where the Odoo is older than 19, and your own password. From Odoo 18 on that day is at most 90 days ahead for an ordinary user, unless an administrator of Odoo allowed more. Odoo 17 and older show none, and none is asked for. Of the key only the last four characters are ever shown again |
+| Test the connection | It asks the server which Odoo it is, and an account left on Automatic goes over to a protocol that Odoo has. See 5.3 where it is refused |
+| Protocol and version: look, and choose nothing | What the account speaks, which version the server says it is, and what each protocol answered. "What is different in this release of Odoo", below it, names what that Odoo does not say. Each such figure is shown as not known |
 | Go live | Before the first synchronisation. Records of the demo data that were read before stay in the copy until they are deleted |
-| Companies | Every company of the account is there and chosen. Take away those you do not want before the first reading |
+| Choose which companies appear here: opens Administration, Companies | Every company of the account is there, and shown. One that is taken out with the switch leaves every page, report, file and notice, for everybody. Nothing of it is deleted, and its records go on being copied. The last company cannot be taken out |
 | Switch this account on | The clock begins to read it |
 | Open synchronisation: the full import | As the owner. Somebody else is told that there is no such account until a company of it has been given to them |
 
-Which protocol, by version and by where Odoo runs:
+Which protocol, by version:
 
-| Odoo | Protocol | What the account needs | Tested against a real Odoo |
+| Odoo | Protocol | What the account needs | How far it was tried |
 |---|---|---|---|
-| 19 and later, Odoo Online, Odoo.sh or your own server | JSON-2 | the key | 19.0, by its documentation and invented answers. No |
-| 14 to 18, the same three | JSON-RPC, or XML-RPC | database name, login and key | No |
-| Community or Enterprise | the same | the same. What Community does not have is left out and not reported as an error | No |
+| 19.0 | JSON-2 | the key | From the first request to the last copied line, with invented answers. The owner's own installation reads one: Enterprise, on Odoo Online |
+| 20.0 and 20.1 | JSON-2 | the key | In parts, with invented answers |
+| 14.0 to 18.0 | JSON-RPC, or XML-RPC | the key, the login of its user and the name of the database | In parts, with invented answers |
 
-"No" is meant as it stands: there is no Odoo in the place where this was built. Going live with
-anything but 19.0 over JSON-2 therefore asks a second time. A version before 19 together with JSON-2 is
-refused, because that address does not exist there. "Ask the server" finds out both, and pins nothing
-you did not choose. On Odoo Online the database name is usually the first part of the address. On your
-own server it is what the page `/web/database/selector` lists, where that page is allowed.
+Where Odoo runs, on Odoo Online, on Odoo.sh or on a server of your own, and whether it is Community or
+Enterprise, changes neither the protocol nor the steps. What Community does not have is left out and not
+reported as an error. **None of these but the one named was ever read for real:** there is no Odoo in the
+place where this was built. Going live with anything but 19.0 over JSON-2 therefore asks a second time.
+What each release calls by another name is in
+[v3/ODOO_COMPATIBILITY_MATRIX.md](../v3/ODOO_COMPATIBILITY_MATRIX.md).
+
+- **The version** is asked of the server by the test, which every Odoo answers before anybody signs in. A
+  version you enter yourself counts only until then, and where the two differ the page says so. Where
+  something in front of the server holds the question back, the version stays not known. That stops nothing
+  once the account can sign in.
+- **The protocol** is best left on Automatic. One you chose by hand is never changed by the platform, and
+  one that the version does not have is refused.
+- **The end of a key** is decided by Odoo. Keys of 17.0 and older have none. From 18.0 on it is a day, at most
+  90 days ahead unless an administrator of Odoo allows more. The platform reminds of it 30, 14, 7 and 1
+  days before.
+- **The name of the database** is usually the first part of the address on Odoo Online. On your own server it
+  is what the page `/web/database/selector` lists, where that page is allowed.
 
 **What to try with the second account before you trust it:**
 
@@ -355,16 +374,19 @@ approved. Where the redirection points tells them apart.
 | Odoo sent a redirect instead of an answer | 303 to somewhere else on the same server | Look at the address, then the key |
 | A redirect with nowhere to go | 303 that names no destination. A working Odoo does not do that | The address is not that of an Odoo |
 | Odoo does not know the database name sent with the request | JSON-RPC and XML-RPC say so when the name is wrong | Correct the name. The key is not the reason |
-| Nothing at this address knew the request | JSON-2 with 404. Three reasons look the same | Look at the address, then the database name, then the version: before 19 there is no JSON-2 |
+| The version of this Odoo does not have the protocol it was asked in | An Odoo before 19 was asked over JSON-2. The server itself said which version it is | On Automatic: give the login, and the name of the database, and test again. The account then goes over by itself. If it does not, Protocol and version shows for each protocol why: the name of the database is wrong, or the login and the key do not belong together. Chosen by hand: choose another |
+| Nothing at this address knew the request | A 404, and no word from the server about an older version. Three reasons look the same | Look at the address, then the database name, then the version: before 19 there is no JSON-2 |
 | Odoo did not accept the API key | 401, or a refused sign-in over the older two, which check database name, login and key together | JSON-2: a new key. JSON-RPC and XML-RPC: the login first, then the key |
 | Something in front of Odoo answered instead of Odoo | A web page came back with 200, or 502 or 503 | Wait and try again. It is no reason to change the key |
 | The server address could not be resolved, The server refused the connection, The server's certificate could not be verified | As they say | The address, the server, the certificate. The key was not sent |
-| The server address is not authorised on this installation, The address is not approved for this account | One of the two yeses is missing, and the words say which | The box on the page has the button |
+| The server address is not authorised on this installation, The address is not approved for this account | One of the two yeses is missing, or the port in the address is not open on that host. The words say which | The box on the page has the button, and takes the port along |
 | The server address leads into a private network | The name belongs to a machine inside a network, not on the internet | Give the address at which Odoo is reached from outside. Authorising this one changes nothing |
 | This account has no API key, although the page shows its last four characters | The key cannot be opened with the `APP_KEY` this server has. That is so after a restore with another one | Put the right `APP_KEY` back, or install the key again |
 
 With a command: `php artisan odoo:test-connection --connection=<id>` says the same words and names the
-same step. Every refusal in this table was produced here with invented answers, over all three protocols.
+same step. Every refusal in this table was produced here with invented answers, over each protocol it can
+come from. So was an Odoo 17 that says its version: without a login it is refused as above, with one the
+account goes over to JSON-RPC and is connected.
 
 ---
 
@@ -423,8 +445,8 @@ php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile
 ```
 
 What it reads, and nothing else: from `account.move.line`, the lines that name a product, on customer and
-supplier invoices and credit notes, whose kind is a product or is not said, for the companies that are
-chosen. One page after another, in the order in which they were last changed. It writes nothing to Odoo.
+supplier invoices and credit notes, whose kind is a product or is not said, for every company of the
+account that is not archived in Odoo, whether it is shown here or not. One page after another, in the order in which they were last changed. It writes nothing to Odoo.
 Here it writes the kind on every line that came back.
 
 *How long:* the number of lines divided by the page size of the account, 200 unless it was changed, plus
@@ -446,8 +468,8 @@ It says how many lines on how many documents, their quantity, and on how many of
 amount would change. The two halves of a cost booking change none, so the sentence to look for is *"On
 every one of these documents their amounts cancel out"*. **Where it names documents whose amount would
 change, stop:** those lines are not cost lines. Open one of these invoices in Odoo and see whether the
-line is there. The usual reasons are a company the user of the account no longer sees, and invoices that
-were deleted in Odoo.
+line is there. The usual reasons are a company that is archived in Odoo, or that the user of the account no
+longer sees, and invoices that were deleted in Odoo.
 
 **4. Allow exactly that number.** The command is printed in step 3 with the number in it.
 
@@ -485,9 +507,9 @@ Then compare with Odoo, on three levels:
 3. **The amounts of the same month**, before and after. They must be the same. Write the invoiced revenue
    of two or three months down before step 2.
 
-An Odoo of version 15 or earlier keeps the kind of a line in another place. There the kind stays unknown,
-the first command says so, and the quantities stay unavailable. The amounts are right all the same. An Odoo
-without the sales application says of no line whether it is a down payment. There the quantities stay
+An Odoo of version 15 or earlier keeps the kind of a line in another place. Where the first command says
+that this Odoo does not say what kind of line one is, nothing is to be read again, and the quantities stay
+unavailable. The amounts are right all the same. An Odoo without the sales application says of no line whether it is a down payment. There the quantities stay
 estimates, and the first command says that nothing more is to be done.
 
 ### 6.5 Taking it back

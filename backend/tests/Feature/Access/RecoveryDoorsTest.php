@@ -9,8 +9,14 @@ use App\Domain\Access\FederatedSignIn;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Recovery\PrivilegedAccount;
 use App\Domain\Access\Recovery\RecoveryTerms;
+use App\Domain\Notifications\Channels\Channels;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Notifications\Push\PushMessage;
+use App\Domain\Notifications\Push\PushResult;
+use App\Domain\Notifications\Push\PushTransport;
 use App\Domain\Platform\Restore\CutOffWork;
+use App\Jobs\SendNoticeByChannel;
+use App\Jobs\SendPushNotification;
 use App\Models\AccountRecovery;
 use App\Models\AuditLog;
 use App\Models\DeviceToken;
@@ -21,11 +27,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\Support\RecoversAccounts;
 use Tests\TestCase;
 
@@ -53,9 +62,9 @@ final class RecoveryDoorsTest extends TestCase
         return $this->by(null, 'POST', '/auth/login', ['email' => $user->email, 'password' => $password, 'device_name' => 'a telephone']);
     }
 
-    private function begin(string $word, string $password = self::PASSWORD): TestResponse
+    private function begin(string $word, string $password = self::PASSWORD, ?string $number = null): TestResponse
     {
-        return $this->by(null, 'POST', '/auth/recovery/begin', ['token' => $word, 'password' => $password, 'password_confirmation' => $password]);
+        return $this->by(null, 'POST', '/auth/recovery/begin', ['token' => $word, 'password' => $password, 'password_confirmation' => $password, 'spoken_number' => $number]);
     }
 
     private function finish(string $session, string $code): TestResponse
@@ -149,11 +158,11 @@ final class RecoveryDoorsTest extends TestCase
         ] as $since => $lost) {
             [$administrator, $token] = $this->administrator();
             [$subject] = $this->somebody();
-            [$recovery, $word] = $this->withALink($token, $subject, ['password_mode' => AccountRecovery::SET]);
+            [$recovery, $word, $number] = $this->withALink($token, $subject, ['password_mode' => AccountRecovery::SET]);
             $before = [$subject->refresh()->password, $subject->two_factor_secret];
             $lost($administrator);
 
-            self::assertSame($never, $this->begin($word, 'Another-Horse-Battery-9!')->assertNotFound()->getContent(), $since);
+            self::assertSame($never, $this->begin($word, 'Another-Horse-Battery-9!', $number)->assertNotFound()->getContent(), $since);
             self::assertSame(AccountRecovery::ISSUED, $recovery->refresh()->state, $since);
             self::assertSame($before, [$subject->refresh()->password, $subject->two_factor_secret], $since);
             $this->by($this->token, 'GET', "/admin/recoveries/{$recovery->id}")->assertJsonPath('data.no_longer_good_because.code', 'opener_left');
@@ -232,8 +241,13 @@ final class RecoveryDoorsTest extends TestCase
         }
 
         [$subject] = $this->somebody();
-        [, $word] = $this->withALink($this->token, $subject);
-        $answer = $this->begin($word)->assertOk();
+        $chosen = 'Quite-Another-Horse-7!';
+        [, $word, $number] = $this->withALink($this->token, $subject, ['password_mode' => AccountRecovery::SET]);
+        $kept = static fn (): string => (string) json_encode(array_map(static fn (string $table) => DB::table($table)->get(), ['audit_logs', 'account_recoveries', 'notifications', 'users']));
+        $whileItStands = $kept();
+        $this->begin($word, $chosen, '000 000');
+
+        $answer = $this->begin($word, $chosen, $number)->assertOk();
         self::assertStringContainsString('no-store', (string) $answer->headers->get('Cache-Control'));
         self::assertSame('no-referrer', $answer->headers->get('Referrer-Policy'));
 
@@ -241,10 +255,8 @@ final class RecoveryDoorsTest extends TestCase
         $secret = (string) $answer->json('data.secret');
         $codes = $this->finish($session, $this->codeOf($secret))->assertOk()->json('data.recovery_codes');
 
-        $everything = (string) json_encode([DB::table('audit_logs')->get(), DB::table('account_recoveries')->get(), DB::table('notifications')->get(), DB::table('users')->get()]);
-
-        foreach ([$word, $session, $secret, ...$codes] as $said) {
-            self::assertStringNotContainsString($said, $everything);
+        foreach ([$word, $number, str_replace(' ', '', (string) $number), $chosen, $session, $secret, ...$codes] as $said) {
+            self::assertStringNotContainsString((string) $said, $whileItStands.$kept());
         }
     }
 
@@ -303,15 +315,125 @@ final class RecoveryDoorsTest extends TestCase
     public function a_new_password_meets_the_policy_and_counts_only_once_it_is_finished(): void
     {
         [$subject] = $this->somebody();
-        [, $word] = $this->withALink($this->token, $subject, ['password_mode' => AccountRecovery::SET]);
+        [, $word, $number] = $this->withALink($this->token, $subject, ['password_mode' => AccountRecovery::SET]);
 
-        $this->begin($word, 'a')->assertUnprocessable()->assertJsonValidationErrors('password');
-        $begun = $this->begin($word, 'Quite-Another-Horse-7!')->assertOk();
+        $this->begin($word, 'a', $number)->assertUnprocessable()->assertJsonValidationErrors('password');
+        $begun = $this->begin($word, 'Quite-Another-Horse-7!', $number)->assertOk();
         self::assertTrue(Hash::check(self::PASSWORD, $subject->refresh()->password));
 
         $this->finish((string) $begun->json('data.session'), $this->codeOf((string) $begun->json('data.secret')))->assertOk();
         self::assertTrue(Hash::check('Quite-Another-Horse-7!', $subject->refresh()->password));
         self::assertFalse(Hash::check(self::PASSWORD, $subject->password));
+    }
+
+    /**
+     * Nobody can show with a new password that the link reached the right person. So whoever checked them
+     * is told a number with it, once, and says it to them the way they checked who they are.
+     */
+    #[Test]
+    public function a_new_password_takes_the_number_that_was_told_beside_the_link(): void
+    {
+        [$subject] = $this->somebody();
+        $chosen = 'Quite-Another-Horse-7!';
+
+        foreach (['in_person', 'video_call', 'known_number'] as $channel) {
+            $answer = $this->opened($this->token, $subject, ['password_mode' => AccountRecovery::SET, 'identity_channel' => $channel])
+                ->assertJsonPath('meta.spoken_note', __('account_recovery.number_said_once.'.$channel, locale: 'en'))
+                ->assertJsonPath('meta.spoken_note_ar', __('account_recovery.number_said_once.'.$channel, locale: 'ar'));
+            $id = $answer->json('data.id');
+            self::assertMatchesRegularExpression('/^\d{3} \d{3}$/', (string) $answer->json('meta.spoken_number'));
+
+            // It is in no other answer, and nobody finds it in what is kept.
+            $again = $this->by($this->token, 'GET', "/admin/recoveries/{$id}")->assertOk()->assertJsonMissingPath('meta');
+            self::assertStringNotContainsString((string) $answer->json('meta.spoken_number'), (string) $again->getContent());
+            $this->by($this->confirmed($this->token), 'POST', "/admin/recoveries/{$id}/withdrawal")->assertOk();
+            self::assertNull(AccountRecovery::query()->findOrFail($id)->spoken_hash);
+        }
+
+        $this->travel(RecoveryTerms::PER_PERSON_DAYS)->days();
+        [$recovery, $word, $number] = $this->withALink($this->token, $subject, ['password_mode' => AccountRecovery::SET]);
+        $digits = str_replace(' ', '', (string) $number);
+        self::assertNotSame($digits, $recovery->refresh()->spoken_hash);
+        self::assertArrayNotHasKey('spoken_hash', $recovery->toArray());
+
+        // The link without it says only that it is asked for, and that is no wrong answer.
+        $this->begin($word, $chosen)->assertUnprocessable()->assertJsonValidationErrors(['spoken_number' => 'six digits you were told']);
+        self::assertSame(0, $recovery->refresh()->wrong_attempts);
+
+        $wrong = str_pad((string) (((int) $digits + 1) % 1_000_000), 6, '0', STR_PAD_LEFT);
+        $this->begin($word, $chosen, $wrong)->assertUnprocessable()
+            ->assertJsonPath('problems', ['spoken_number_wrong'])
+            ->assertJsonPath('details.0.ar', __('account_recovery.problems.spoken_number_wrong', locale: 'ar'));
+        self::assertSame(1, $recovery->refresh()->wrong_attempts);
+
+        // However somebody writes it, it is that number.
+        $asWritten = strtr(substr($digits, 0, 2).'-'.substr($digits, 2), array_combine(range(0, 9), ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']));
+        $begun = $this->begin($word, $chosen, $asWritten)->assertOk();
+        self::assertNull($recovery->refresh()->spoken_hash);
+
+        $this->finish((string) $begun->json('data.session'), $this->codeOf((string) $begun->json('data.secret')))->assertOk();
+        self::assertTrue(Hash::check($chosen, $subject->refresh()->password));
+    }
+
+    /** There are only so many numbers, so five wrong ones use the link up, and the next one has another. */
+    #[Test]
+    public function wrong_numbers_use_the_link_up_and_the_next_link_has_a_new_one(): void
+    {
+        [$subject] = $this->somebody();
+        [$recovery, $word, $number] = $this->withALink($this->token, $subject, ['password_mode' => AccountRecovery::SET]);
+        $digits = (int) str_replace(' ', '', (string) $number);
+
+        foreach (range(1, RecoveryTerms::WRONG_AT_MOST) as $time) {
+            $this->begin($word, 'Quite-Another-Horse-7!', str_pad((string) (($digits + $time) % 1_000_000), 6, '0', STR_PAD_LEFT))
+                ->assertStatus($time < RecoveryTerms::WRONG_AT_MOST ? 422 : 404);
+        }
+
+        $this->begin($word, 'Quite-Another-Horse-7!', $number)->assertNotFound();
+        self::assertSame(AccountRecovery::READY, $recovery->refresh()->state);
+        self::assertNull($recovery->spoken_hash);
+
+        $another = $this->by($this->confirmed($this->token), 'POST', "/admin/recoveries/{$recovery->id}/link")->assertCreated();
+        self::assertNotSame($number, $another->json('meta.spoken_number'));
+        $this->begin(self::wordIn($another), 'Quite-Another-Horse-7!', $another->json('meta.spoken_number'))->assertOk();
+    }
+
+    /** A link from before there were numbers has none. Its recovery stands, and another link is made for it. */
+    #[Test]
+    public function a_link_from_before_there_were_numbers_is_made_anew(): void
+    {
+        [$chooses] = $this->somebody();
+        [$confirms] = $this->somebody();
+        $given = $this->opened($this->token, $chooses, ['password_mode' => AccountRecovery::SET]);
+        $other = $this->opened($this->token, $confirms);
+
+        $migration = require database_path('migrations/2027_04_13_100000_a_number_is_told_beside_a_link_that_takes_a_new_password.php');
+        $migration->down();
+        $migration->up();
+
+        $recovery = AccountRecovery::query()->findOrFail($given->json('data.id'));
+        self::assertSame([AccountRecovery::READY, null, 1], [$recovery->state, $recovery->link_hash, $recovery->links_made]);
+        self::assertNotNull($chooses->refresh()->recovering_since);
+        $this->travelTo(CarbonImmutable::parse($recovery->usable_from)->addMinute());
+
+        $this->begin(self::wordIn($given), 'Quite-Another-Horse-7!', '000 000')->assertNotFound();
+        $another = $this->by($this->confirmed($this->token), 'POST', "/admin/recoveries/{$recovery->id}/link")->assertCreated();
+        $this->begin(self::wordIn($another), 'Quite-Another-Horse-7!', $another->json('meta.spoken_number'))->assertOk();
+
+        // One that takes the password somebody has goes on as it was.
+        $this->begin(self::wordIn($other))->assertOk();
+    }
+
+    /** The password somebody has shows it already, so a link that asks for that has no number. */
+    #[Test]
+    public function a_link_that_takes_the_password_they_have_has_no_number(): void
+    {
+        [$subject] = $this->somebody();
+        $answer = $this->opened($this->token, $subject)->assertJsonMissingPath('meta.spoken_number')->assertJsonMissingPath('meta.spoken_note');
+        $recovery = AccountRecovery::query()->findOrFail($answer->json('data.id'));
+        self::assertNull($recovery->spoken_hash);
+
+        $this->travelTo(CarbonImmutable::parse($recovery->usable_from)->addMinute());
+        $this->begin(self::wordIn($answer), number: '000 000')->assertOk();
     }
 
     /** Two people could otherwise take the owner's account between them. */
@@ -472,6 +594,110 @@ final class RecoveryDoorsTest extends TestCase
         self::assertSame(['opened', 'begun', 'finished'], $told($subject));
         self::assertSame(['opened', 'begun', 'finished'], $told($owner));
         self::assertSame([], $told($bystander));
+    }
+
+    /**
+     * As shipped there is no service for a push and none for mail, and what is on the platform the person
+     * cannot open. Whoever reads the recovery is told so, and not left to think that they know.
+     */
+    #[Test]
+    public function where_nothing_here_reaches_the_person_somebody_is_asked_to_call_them(): void
+    {
+        [$subject] = $this->somebody();
+        [, $another] = $this->administrator();
+        $opened = $this->opened($this->token, $subject);
+        $one = '/admin/recoveries/'.$opened->json('data.id');
+
+        self::assertSame(['no_way', null], [$opened->json('data.person_told.code'), $opened->json('data.person_told.at')]);
+        self::assertStringContainsString('Call them on the number already on record.', $opened->json('data.person_told.ask.en'));
+        self::assertNotEmpty($opened->json('data.person_told.ask.ar'));
+        self::assertSame($opened->json('data.person_told'), $this->by($another, 'GET', $one)->assertOk()->json('data.person_told'));
+
+        // Once it is over there is nothing left to call them for, and what was is still said.
+        $over = $this->by($this->confirmed($this->token), 'POST', $one.'/withdrawal')->assertOk();
+        self::assertSame(['no_way', null], [$over->json('data.person_told.code'), $over->json('data.person_told.ask')]);
+
+        // Notices are deleted with age, and then nobody knows.
+        Notification::query()->delete();
+        self::assertNull($this->by($this->token, 'GET', $one)->assertOk()->json('data.person_told'));
+    }
+
+    #[Test]
+    public function whether_the_person_was_told_is_what_the_service_said(): void
+    {
+        $this->connectMail();
+        Queue::fake([SendNoticeByChannel::class, SendPushNotification::class]);
+        Mail::shouldReceive('raw')->once()->andThrow(new RuntimeException('no answer'));
+
+        [$subject] = $this->somebody();
+        $one = '/admin/recoveries/'.$this->opened($this->token, $subject)->json('data.id');
+        $told = fn (): array => $this->by($this->token, 'GET', $one)->assertOk()->json('data.person_told');
+        $send = static fn () => app()->call([new SendNoticeByChannel(
+            (int) Notification::query()->where('user_id', $subject->id)->where('type', NotificationTypes::ACCOUNT_RECOVERY)->value('id'),
+            Channels::EMAIL,
+        ), 'handle']);
+
+        self::assertSame(['on_its_way', null], [$told()['code'], $told()['ask']]);
+
+        // Nothing carries it out where the queue stands still.
+        $this->travel(11)->minutes();
+        self::assertSame(['not_taken', 'call_them'], [$told()['code'], $told()['ask']['code']]);
+        $this->travel(-11)->minutes();
+
+        $send();
+        self::assertSame(['not_taken', 'call_them'], [$told()['code'], $told()['ask']['code']]);
+
+        Mail::shouldReceive('raw')->once()->andReturn(null);
+        $send();
+        self::assertSame(['sent', 'Sent by e-mail', null], [$told()['code'], $told()['en'], $told()['ask']]);
+        self::assertTrue(CarbonImmutable::parse($told()['at'])->equalTo(now()->startOfSecond()));
+    }
+
+    /** The devices that the opening signed out are the ones this person is known to have. */
+    #[Test]
+    public function a_telephone_that_was_signed_out_still_hears_of_it(): void
+    {
+        $this->connectMail();
+        $this->app->instance(PushTransport::class, new class implements PushTransport
+        {
+            public function send(DeviceToken $device, PushMessage $message): PushResult
+            {
+                return PushResult::sent('m');
+            }
+
+            public function isConfigured(): bool
+            {
+                return true;
+            }
+
+            public function name(): string
+            {
+                return 'test';
+            }
+        });
+
+        // Somebody who signs in with a name has no address, and a phone where they used the app.
+        [$subject] = $this->somebody();
+        $subject->forceFill(['email' => null, 'username' => 'a.colleague'])->save();
+        self::assertSame('no_way', $this->opened($this->token, $subject)->json('data.person_told.code'));
+
+        [$another] = $this->somebody();
+        $another->forceFill(['email' => null, 'username' => 'another.colleague'])->save();
+        DeviceToken::query()->create(['user_id' => $another->id, 'platform' => 'android', 'token' => 'a device', 'token_hash' => hash('sha256', 'a device')]);
+        $opened = $this->opened($this->token, $another);
+        self::assertSame(['sent', 'Sent to their phone', 'أُرسل إلى هاتفه', null], [
+            $opened->json('data.person_told.code'), $opened->json('data.person_told.en'), $opened->json('data.person_told.ar'), $opened->json('data.person_told.ask'),
+        ]);
+    }
+
+    private function connectMail(): void
+    {
+        config([
+            'premier.notifications.email_enabled' => true,
+            'mail.default' => 'a service',
+            'mail.mailers.a service' => ['transport' => 'smtp'],
+            'mail.from.address' => 'alerts@example.com',
+        ]);
     }
 
     /** An attempt that went nowhere is an entry of its own, and says of whom where that is known. */

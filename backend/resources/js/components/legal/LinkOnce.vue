@@ -56,6 +56,8 @@ function leave() {
       <p v-if="body" class="once__body">{{ isolateFigures(body) }}</p>
       <textarea ref="field" class="once__link" dir="ltr" rows="3" readonly :value="link" :aria-label="title" @focus="$event.target.select()" @copy="copied = true" />
       <p v-if="note" class="once__note">{{ note }}</p>
+      <!-- What is told once beside it. -->
+      <slot />
       <p v-if="warned && !copied" class="once__warning" role="alert">{{ t('legal.link.uncopied') }}</p>
     </div>
     <template #footer>

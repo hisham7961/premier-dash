@@ -104,7 +104,7 @@ void main() {
     test('travel in the body of a request and in no address', () async {
       final person = RecoveryRepository(auth.api);
       await person.look('the-link');
-      await person.begin('the-link', 'a password');
+      await person.begin('the-link', 'a password', again: 'a password', number: '482 715');
       await person.enrolment('the-session');
       await person.finish('the-session', '123456');
       await person.stop(name: 'pat', password: 'a password', recoveryCode: 'ABCDE-12345');
@@ -115,6 +115,12 @@ void main() {
         expect(one.url.query, isEmpty);
         expect(one.url.pathSegments.toSet().intersection({'the-link', 'the-session'}), isEmpty);
       }
+      expect(jsonDecode(sent[1].body), {
+        'token': 'the-link',
+        'password': 'a password',
+        'password_confirmation': 'a password',
+        'spoken_number': '482 715',
+      });
     });
 
     test('are read out of a link of this server and of no other', () {

@@ -149,7 +149,7 @@ export function usePaperDrafting(changed = () => {}) {
                     { key: 'account_code', type: 'choice', label: word('account'), required: true, wide: true, options: accounts },
                     { key: 'debit', type: 'number', label: word('debit') },
                     { key: 'credit', type: 'number', label: word('credit') },
-                    { key: 'company_id', type: 'choice', label: word('forCompany'), options: companyOptions(group.value.companies, t) },
+                    { key: 'company_id', type: 'choice', label: word('forCompany'), hint: word('forCompanyHint'), options: companyOptions(group.value.companies, t) },
                     { key: 'description', type: 'text', label: word('description') },
                 ] },
                 ...why(),

@@ -59,6 +59,7 @@ final readonly class Workpapers
             'choose_who_it_is_with' => $party === null,
             'that_agreement_is_not_on_this_entity_s_record' => ($values['intercompany_arrangement_id'] ?? null) !== null && $arrangement === null,
             'say_what_was_priced' => ! in_array($category, CrossBorderVocabulary::WORKPAPER_CATEGORIES, true),
+            'it_is_not_on_odoo_so_choose_an_agreement' => ($values['intercompany_arrangement_id'] ?? null) === null && EntityBooks::verifiedCompanies($entity) === [],
             ...array_fill_keys($this->problemsWithPapers($entity, $values), true),
         ]));
 

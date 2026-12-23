@@ -107,6 +107,7 @@ class _Register extends StatelessWidget {
             for (final party in parties)
               _Party(
                 party,
+                isRead: withoutBooks(meta) == null,
                 onTap: () => openAndReturn(
                   context,
                   RelatedPartyScreen(
@@ -161,9 +162,12 @@ class _Register extends StatelessWidget {
 }
 
 class _Party extends StatelessWidget {
-  const _Party(this.party, {required this.onTap});
+  const _Party(this.party, {required this.isRead, required this.onTap});
 
   final Json party;
+
+  /// Whether there are books that could name it. Where there are none, what was done is not known.
+  final bool isRead;
   final VoidCallback onTap;
 
   @override
@@ -185,7 +189,10 @@ class _Party extends StatelessWidget {
           named(party['basis_note']),
         ]),
         periodOf(context, party),
-        if (done.isEmpty) strings('legal.crossBorder.party.nothingDone'),
+        if (done.isEmpty)
+          isRead
+              ? strings('legal.crossBorder.party.nothingDone')
+              : '${strings('legal.crossBorder.party.done')}: ${strings('legal.crossBorder.supply.notSaid')}',
       ],
       onTap: onTap,
       children: [
@@ -313,8 +320,9 @@ class _Dealings extends StatelessWidget {
         _ => null,
       },
       none: (_) => strings('legal.crossBorder.party.noTransactions'),
+      whyNone: (meta) => withoutBooks(meta) == null ? null : ofItsBooks(strings, meta),
       notes: (meta) => [
-        if (meta['books_are_whole'] == false) strings('legal.crossBorder.supply.booksPartial'),
+        if (withoutBooks(meta) == null) ?ofItsBooks(strings, meta),
         if (meta['names_withheld'] == true) strings('legal.shared.namesWithheld'),
         if (meta['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
       ],

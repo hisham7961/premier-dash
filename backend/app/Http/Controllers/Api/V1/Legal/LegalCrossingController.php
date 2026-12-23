@@ -75,8 +75,7 @@ final class LegalCrossingController extends Controller
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
                 ...$this->crossings->counts($entity, $companies, $from, $to),
                 'companies' => count($companies),
-                // Some of the entity's books may belong to companies this reader does not hold.
-                'books_are_whole' => $this->books->areWhole($entity),
+                ...$this->books->besideAList($entity, $from->toDateString()),
                 'names_withheld' => ! $names,
                 'amounts_withheld' => ! $request->user()->hasPermission(Permissions::FINANCE_VIEW),
                 'note' => __(self::CATALOGUE.'.notes.same_country', locale: 'en'),

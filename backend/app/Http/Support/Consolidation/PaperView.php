@@ -8,7 +8,6 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Consolidation\CompanyAccounts;
-use App\Domain\Consolidation\Governing;
 use App\Domain\Consolidation\Papers\PaperDesk;
 use App\Domain\Consolidation\Papers\Papers;
 use App\Domain\Consolidation\Papers\StructurePaper;
@@ -38,7 +37,7 @@ final readonly class PaperView
     /** What the four of them need besides what each is made of. */
     public const WITH = ['preparer:id,name,deleted_at', 'decider:id,name,deleted_at', 'approval.requester:id,name,deleted_at', 'group'];
 
-    public function __construct(private Papers $papers, private ApprovalGate $gate, private Governing $governing, private CompanyAccounts $accounts) {}
+    public function __construct(private Papers $papers, private ApprovalGate $gate, private CompanyAccounts $accounts) {}
 
     /** @return list<string> what has to be read with one of them before it can be shown whole */
     public static function everythingOf(Model $paper): array
@@ -81,7 +80,7 @@ final readonly class PaperView
             $paper instanceof ConsolidationStructure => self::structure($paper),
             $paper instanceof ConsolidationPolicy => self::policy($paper),
             $paper instanceof ConsolidationChart => $this->chart($paper),
-            $paper instanceof ConsolidationAdjustment => $this->entryWithNames($paper),
+            $paper instanceof ConsolidationAdjustment => self::entry($paper),
         } + $this->standing($paper, $reader);
     }
 
@@ -188,18 +187,7 @@ final readonly class PaperView
         ];
     }
 
-    /** With what each account is called in the accounts that govern on its day. @return array<string, mixed> */
-    private function entryWithNames(ConsolidationAdjustment $paper): array
-    {
-        $said = self::entry($paper);
-        $named = $this->governing->chart((int) $paper->consolidation_group_id, $paper->effective_on->toDateString())?->accounts->keyBy('code');
-
-        return ['lines' => array_map(static fn (array $line): array => $line + [
-            'account_name' => $named?->get($line['account_code'])?->name, 'account_name_ar' => $named?->get($line['account_code'])?->name_ar,
-        ], $said['lines'])] + $said;
-    }
-
-    /** @return array<string, mixed> */
+    /** With what each account was called when it was written, which is what was signed. @return array<string, mixed> */
     private static function entry(ConsolidationAdjustment $paper): array
     {
         $companies = CompaniesNamed::of($paper->lines->pluck('company_id'));
@@ -218,6 +206,8 @@ final readonly class PaperView
             ],
             'lines' => $paper->lines->map(static fn (ConsolidationAdjustmentLine $one): array => [
                 'account_code' => $one->account_code,
+                'account_name' => $one->account_name,
+                'account_name_ar' => $one->account_name_ar,
                 'class' => GroupWords::one('class', $one->account_class),
                 'company' => $companies[(int) $one->company_id] ?? null,
                 'debit' => $amount((string) $one->debit),

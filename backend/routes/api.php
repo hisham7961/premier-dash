@@ -1464,6 +1464,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [AdvisorController::class, 'store'])->name('store');
                             Route::post('{advisor}/invitation', [AdvisorController::class, 'renew'])->name('invitation.renew');
                             Route::post('{advisor}/invitation/withdrawal', [AdvisorController::class, 'withdraw'])->name('invitation.withdraw');
+                            // A second colleague's word that the account is the adviser's own, which a signature rests on.
+                            Route::post('{advisor}/vouching', [AdvisorController::class, 'vouch'])->name('vouching.store');
+                            Route::post('{advisor}/vouching/withdrawal', [AdvisorController::class, 'takeVouchingBack'])->name('vouching.withdraw');
                             Route::post('{advisor}/credentials', [AdvisorController::class, 'recordStanding'])->name('credentials.store');
                             Route::post('{advisor}/credentials/{credential}/withdrawal', [AdvisorController::class, 'withdrawStanding'])->name('credentials.withdraw');
                         });

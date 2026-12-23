@@ -61,7 +61,7 @@ final class EntryController extends DraftsPapers
     {
         $asked = $entry->reverses === null ? self::asked($request) : [
             ...$request->validate(['effective_on' => ['required', ...self::DAY]] + self::WHY),
-            'kind' => $entry->reverses->kind, 'lines' => EntryPaper::turned($entry->reverses),
+            'kind' => $entry->reverses->kind, 'lines' => EntryPaper::turned($entry->reverses), 'reverses' => $entry->reverses,
         ];
 
         return $this->answered($request, $this->desk->change($entry, $asked, self::reader($request)));

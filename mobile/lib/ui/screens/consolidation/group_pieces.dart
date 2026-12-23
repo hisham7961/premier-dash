@@ -461,7 +461,7 @@ class Reasons extends StatelessWidget {
     return switch (settledOn(reason)) {
       final part? when desk.opens(part) => (
         strings('consolidation.tabs.${part.name}'),
-        groupPart(desk, part),
+        groupPart(desk, part, list: listedUnder(reason)),
       ),
       _ => null,
     };

@@ -80,7 +80,8 @@ a deliberate, owner-authorised action:
 
 1. In Odoo, create a **dedicated integration user** with read-only access rights
    (see [SECURITY.md](SECURITY.md) — do **not** use the owner's administrator account).
-2. Generate an API key for that user. Odoo 19 keys last at most three months.
+2. Generate an API key for that user. From Odoo 18 on it ends after at most three months, unless an
+   administrator of Odoo allows more; keys of older versions have no end.
 3. In **Administration → Odoo connection**, paste the key and run **Test connection**.
 4. Read the per-model capability table the test produces. It reports, for every model,
    whether the integration user can read it **and whether it can write it**. A model

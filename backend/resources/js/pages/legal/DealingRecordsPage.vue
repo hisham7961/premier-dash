@@ -17,8 +17,10 @@ import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../compos
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { saidIn } from '../../lib/bilingual.js';
+import { ofItsBooks, withoutBooks } from '../../lib/crossBorder.js';
 import { titleOf } from '../../lib/dealings.js';
 import { formatDate, formatList } from '../../lib/format.js';
+import { unavailableText } from '../../lib/metric.js';
 
 const { t, tn, locale } = useI18n();
 
@@ -50,8 +52,9 @@ const columns = computed(() => [
 /** The state and the country of the other party, without whichever the page is titled by. */
 const whereOf = (row) => formatList([query.state ? null : row.state, row.country && !query.country ? saidIn(row.country, locale.value) : null], locale.value);
 
+const bookless = computed(() => withoutBooks(meta.value));
 const notes = computed(() => [
-    meta.value?.books_are_whole === false ? t('legal.crossBorder.supply.booksPartial') : null,
+    bookless.value ? null : ofItsBooks(meta.value, { t, locale: locale.value }),
     meta.value?.names_withheld && query.of !== 'own_entities' ? t('legal.shared.namesWithheld') : null,
 ].filter(Boolean));
 </script>
@@ -60,7 +63,7 @@ const notes = computed(() => [
   <LegalPage :title="title" :subtitle="t(`legal.crossBorder.dealing.from.${query.of}`)" entity period>
     <ResourceState :resource="records" :rows="6">
       <div class="framed">
-        <DataTable :columns="columns" :rows="rows" row-key="key" :empty-text="t('legal.crossBorder.dealing.noRecords')">
+        <DataTable :columns="columns" :rows="rows" row-key="key" :empty-text="bookless ? unavailableText(bookless, t, locale) : t('legal.crossBorder.dealing.noRecords')">
           <template #cell-name="{ row }">
             <router-link v-if="row.what === 'document'" :to="{ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } }" class="record"><bdi>{{ row.name }}</bdi></router-link>
             <bdi v-else class="record">{{ row.name }}</bdi>

@@ -13,8 +13,8 @@ use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
  * input from the application's point of view. This guard enforces, before any connection:
  *
  *   - HTTPS only (no http, no file://, no gopher://)
- *   - default port only (443) unless explicitly whitelisted in config
  *   - host must match the configured allowlist (exact host or *.suffix)
+ *   - the ports the server allows for every host (443 as shipped), or one somebody allowed with this host
  *   - the resolved IP must not be private, loopback, link-local, or reserved
  *
  * The DNS check is re-run at request time, not only at save time, so a host that later
@@ -102,7 +102,9 @@ final class HostGuard
 
     /**
      * @param  list<string>|\Closure(): list<string>  $allowedHosts  exact hosts or '*.suffix' patterns, or how to read them now
+     * @param  list<int>  $allowedPorts  open for every host
      * @param  (\Closure(string): list<string>)|null  $resolver  how a host name is looked up
+     * @param  (\Closure(string): list<int>)|null  $portsOf  the ports open for one host alone, read now
      *
      * The resolver exists for the reason `HostResolver` gives for the Legal fetcher's: *a test
      * cannot resolve a host it invented*. Every name in this suite is a `.test` name with no A
@@ -118,6 +120,7 @@ final class HostGuard
         private readonly array $allowedPorts = [443],
         private readonly bool $resolveDns = true,
         private readonly ?\Closure $resolver = null,
+        private readonly ?\Closure $portsOf = null,
     ) {}
 
     /**
@@ -131,9 +134,11 @@ final class HostGuard
      *
      * **Unioned, never replaced.** A deployment that lists its hosts in the environment keeps
      * working unchanged, and nothing already reachable becomes unreachable. The union widens the
-     * *name* check only: every other clause of `assertSafe` — https, the port, no embedded
-     * credentials, and above all the address check that refuses a private, loopback, link-local or
-     * reserved range — applies to an authorised host exactly as it does to a configured one.
+     * *name* check only: every other clause of `assertSafe` — https, no embedded credentials, and
+     * above all the address check that refuses a private, loopback, link-local or reserved range —
+     * applies to an authorised host exactly as it does to a configured one.
+     *
+     * Ports are united the same way, and one that was allowed with a host is open for that host only.
      *
      * Both lists are read before every request and not when the guard is made: a worker holds one
      * guard for a whole dataset, and what is withdrawn or authorised meanwhile has to reach its
@@ -143,8 +148,9 @@ final class HostGuard
     {
         return new self(
             allowedHosts: static fn (): array => [...AuthorizedHosts::onTheServer(), ...AuthorizedHosts::all()],
-            allowedPorts: (array) config('odoo.allowed_ports', [443]),
+            allowedPorts: AuthorizedHosts::portsOnTheServer(),
             resolveDns: (bool) config('odoo.resolve_dns', true),
+            portsOf: AuthorizedHosts::portsOf(...),
         );
     }
 
@@ -189,22 +195,30 @@ final class HostGuard
         // the host `[::1]` — which matches no allowlist entry and is not a valid IP to
         // `filter_var` either, so it used to fall through to DNS and resolve nothing.
         $host = trim(strtolower($parts['host']), '[]');
-        $port = $parts['port'] ?? 443;
-
-        if (! in_array($port, $this->allowedPorts, true)) {
-            throw new UnsafeOdooHostException("Odoo port {$port} is not allowed.", messageAr: "المنفذ {$port} غير مسموح به لعنوان Odoo.");
-        }
+        $port = $parts['port'] ?? AuthorizedHosts::USUAL_PORT;
+        $portIsOpenForAll = in_array($port, $this->allowedPorts, true);
 
         if (! $this->hostIsAllowed($host)) {
             // Named in both languages, and pointing at a screen rather than at a file on the
             // server: the person who reads this is the owner adding an Odoo account, and the old
             // wording sent them to an environment variable on a machine they cannot log into.
+            // The port with it, so that they are not sent there a second time for it.
             throw new UnsafeOdooHostException(
                 "Odoo host '{$host}' is not authorised for this installation. "
-                .'Authorise it under Authorised hosts on the Odoo accounts page of Administration, '
-                .'then try again.',
+                .'Authorise it '.($portIsOpenForAll ? '' : "together with its port {$port} ")
+                .'under Authorised hosts on the Odoo accounts page of Administration, then try again.',
                 messageAr: "مضيف أودو '{$host}' غير مُصرَّح به لهذا التثبيت. "
-                    .'صرِّح به من «المضيفات المُصرَّح بها» في صفحة حسابات أودو ضمن الإدارة، ثم أعد المحاولة.',
+                    .'صرِّح به '.($portIsOpenForAll ? '' : "مع منفذه {$port} ")
+                    .'من «المضيفات المُصرَّح بها» في صفحة حسابات أودو ضمن الإدارة، ثم أعد المحاولة.',
+            );
+        }
+
+        if (! $portIsOpenForAll && ! in_array($port, $this->portsOf === null ? [] : ($this->portsOf)($host), true)) {
+            throw new UnsafeOdooHostException(
+                "Odoo host '{$host}' is authorised, but port {$port} is not allowed on it. "
+                .'Allow the port with the host under Authorised hosts on the Odoo accounts page of Administration, then try again.',
+                messageAr: "مضيف أودو '{$host}' مُصرَّح به، لكن المنفذ {$port} غير مسموح به فيه. "
+                    .'اسمح بالمنفذ مع المضيف من «المضيفات المُصرَّح بها» في صفحة حسابات أودو ضمن الإدارة، ثم أعد المحاولة.',
             );
         }
 

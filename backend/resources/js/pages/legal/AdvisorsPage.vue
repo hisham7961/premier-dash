@@ -140,7 +140,10 @@ const invite = () => ({
             </template>
             <template #cell-account="{ row }">
               <StatusChip v-if="account(row)" :tone="account(row).tone" :label="account(row).label" />
-              <span v-else class="quiet">{{ t('legal.adviser.inUse') }}</span>
+              <span v-else class="quiet">
+                {{ t('legal.adviser.inUse') }}
+                <span v-if="!row.vouched" class="under">{{ t('legal.adviser.vouch.missing') }}</span>
+              </span>
             </template>
           </DataTable>
         </PageSection>

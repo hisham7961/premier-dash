@@ -24,6 +24,12 @@ return [
     'no_recovery_code_here' => 'A recovery code is not enough for this. Enter a code from your authenticator app.',
     'link_cannot_be_used' => 'This link cannot be used. It has run out, was used already or was taken back. Ask whoever gave it to you for another.',
     'link_said_once' => 'The link is shown this once. Give it to the person you checked, yourself. It does not sign anybody in: they set up a new authenticator with it, and then sign in as usual.',
+    // By how the person was checked, since that is how these are told to them.
+    'number_said_once' => [
+        'in_person' => 'Tell them these six digits face to face. The page asks for them before they choose a new password. Do not send them with the link. Like the link, they are shown this once.',
+        'video_call' => 'Tell them these six digits on a video call that you start. The page asks for them before they choose a new password. Do not send them with the link. Like the link, they are shown this once.',
+        'known_number' => 'Call the number already on record and tell them these six digits. The page asks for them before they choose a new password. Do not send them with the link. Like the link, they are shown this once.',
+    ],
     'finished' => 'Your account is open again. Sign in with your password and a code from your new authenticator.',
     'stopped' => 'The recovery was stopped. Your password and your authenticator are as they were.',
     'nothing_to_stop' => 'Nobody is recovering your account.',
@@ -45,7 +51,7 @@ return [
 
     'password_mode' => [
         'confirm' => 'They know their password and enter it',
-        'set' => 'They choose a new password',
+        'set' => 'They choose a new password, with six digits told to them by voice',
     ],
 
     'because' => [
@@ -69,6 +75,17 @@ return [
         'contested' => 'Stopped by the account holder',
         'refused' => 'Not agreed to',
         'expired' => 'Ran out',
+    ],
+
+    // Whether the person was told by a way that still reaches them, since the platform is shut to them now.
+    'person_told' => [
+        'sent_push' => 'Sent to their phone',
+        'sent_email' => 'Sent by e-mail',
+        'sent_push_email' => 'Sent to their phone and by e-mail',
+        'on_its_way' => 'On its way',
+        'not_taken' => 'It could not be sent.',
+        'no_way' => 'None. No service that is connected here reaches them.',
+        'call_them' => 'No notice has reached them outside the platform, and they cannot open it now. Call them on the number already on record. Say that their account is being recovered, and that they can stop it from the sign-in page.',
     ],
 
     'step' => [
@@ -109,6 +126,7 @@ return [
         'links_used_up' => 'Five links were made for this recovery, and that is the most there can be. Withdraw it and open another.',
         'too_early' => 'The link does not work yet.',
         'password_wrong' => 'That password is not correct.',
+        'spoken_number_wrong' => 'These six digits do not go with this link. Check them with whoever gave it to you. After five wrong answers the link stops working.',
         'code_wrong' => 'That code is not correct. Check that the authenticator shows this account, and try the next code.',
         'not_permitted' => 'Your role does not include this.',
         'not_pending' => 'This has already been answered.',

@@ -747,6 +747,13 @@
    "string": "Tax Line Id",
    "type": "many2one"
   },
+  "tax_repartition_line_id": {
+   "relation": "account.tax.repartition.line",
+   "required": false,
+   "store": true,
+   "string": "Tax Repartition Line Id",
+   "type": "many2one"
+  },
   "write_date": {
    "required": false,
    "store": true,

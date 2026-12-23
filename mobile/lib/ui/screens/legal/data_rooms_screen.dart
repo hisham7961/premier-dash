@@ -36,7 +36,11 @@ class DataRoomsScreen extends StatefulWidget {
 }
 
 class _DataRoomsScreenState extends State<DataRoomsScreen> {
-  final _rooms = GlobalKey<AsyncSectionState<Json>>();
+  final _lists = <String, GlobalKey<AsyncSectionState<Json>>>{};
+
+  /// The list on the screen. It belongs to what it was asked of: one key for all of them would carry the
+  /// rooms of the company read before under the name of the next.
+  GlobalKey<AsyncSectionState<Json>>? _rooms;
   Desk? _desk;
 
   Future<void> _open(BuildContext context, Desk desk, Json room) async {
@@ -46,11 +50,11 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
       (desk) => DataRoomScreen(desk: desk, id: idOf(room['id'])),
       title: Strings.of(context)('legal.modules.dataRoom'),
     );
-    await _rooms.currentState?.refresh();
+    await _rooms?.currentState?.refresh();
   }
 
   Future<void> _make(BuildContext context) async {
-    final (desk, read) = (_desk, _rooms.currentState?.value);
+    final (desk, read) = (_desk, _rooms?.currentState?.value);
     if (desk == null || read == null) return;
 
     final made = await showSheet<Json>(context, roomSheet(context, desk, mapOf(read['meta'])));
@@ -76,6 +80,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
       ),
       regions: (context, subject) {
         final desk = _desk = deskOf(subject, widget.auth, widget.filters);
+        _rooms = _lists.putIfAbsent('${desk.listed}/${subject.view}', GlobalKey.new);
         Future<Json> page(int page) =>
             roomsOf(desk).list(page: page, document: widget.document, view: subject.view);
 

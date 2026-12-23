@@ -1083,6 +1083,9 @@ export const legalAdvisers = {
     invite: (body) => api.post('/legal/advisors', body),
     inviteAgain: (adviser) => api.post(`/legal/advisors/${adviser}/invitation`, {}),
     withdrawInvitation: (adviser) => api.post(`/legal/advisors/${adviser}/invitation/withdrawal`, {}),
+    /** A second colleague's word that the account is the adviser's own. */
+    vouch: (adviser, body) => api.post(`/legal/advisors/${adviser}/vouching`, body),
+    takeVouchingBack: (adviser, body) => api.post(`/legal/advisors/${adviser}/vouching/withdrawal`, body),
     recordStanding: (adviser, body) => api.post(`/legal/advisors/${adviser}/credentials`, body),
     withdrawStanding: (adviser, standing, body) => api.post(`/legal/advisors/${adviser}/credentials/${standing}/withdrawal`, body),
 
@@ -1841,8 +1844,13 @@ export const consolidation = {
     match: (group, match, signal) => api.get(ofGroup(group, `/matches/${match}`), { signal }),
     /** Two documents put together by hand: `{ sold_id, bought_id }`. */
     pair: (group, body) => api.post(ofGroup(group, '/matches'), body),
+    /** Verifying sends back the digest of the two as they were shown, `seen_digest`, or `seen_digests` by number. */
     decideMatch: (group, match, body) => api.post(ofGroup(group, `/matches/${match}/decision`), body),
     decideMatches: (group, body) => api.post(ofGroup(group, '/matches/decisions'), body),
+    /** Contacts in the books that may be a company of the group, and what was said of each. */
+    contacts: (group, signal) => api.get(ofGroup(group, '/matches/contacts'), { signal }),
+    /** `{ contact_id, company_id, note }`, with null for a contact that is no company of the group. */
+    settleContact: (group, body) => api.post(ofGroup(group, '/matches/contacts'), body),
 
     reports: (group, params, signal) => api.get(ofGroup(group, '/reports'), { params, signal }),
     ask: (group, body) => api.post(ofGroup(group, '/reports'), body),

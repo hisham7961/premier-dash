@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\Recovery\IdentityCheck;
+use App\Domain\Access\Recovery\MadeLink;
 use App\Domain\Access\Recovery\Recoveries;
 use App\Domain\Access\Recovery\RecoveryTerms;
 use App\Domain\Access\Recovery\RecoveryTrail;
@@ -105,7 +106,7 @@ final class AccountRecoveryController extends Controller
             'password_mode' => ['required', Rule::in([AccountRecovery::CONFIRM, AccountRecovery::SET])],
         ]);
 
-        [$recovery, $word, $problems] = $this->recoveries->open(
+        [$recovery, $made, $problems] = $this->recoveries->open(
             $request->user(),
             $subject,
             new IdentityCheck($asked['identity_method'], $asked['identity_channel'], $asked['identity_checked'], $asked['reason']),
@@ -114,7 +115,7 @@ final class AccountRecoveryController extends Controller
 
         return $recovery === null
             ? Refusal::because($problems, RecoveryView::WORDS)
-            : $this->answer($recovery->refresh(), $request, $word, 201);
+            : $this->answer($recovery->refresh(), $request, $made, 201);
     }
 
     /** The second person agrees to exactly what they were shown. */
@@ -131,11 +132,11 @@ final class AccountRecoveryController extends Controller
     /** A link, said once. The one before it stops working. */
     public function link(Request $request, AccountRecovery $recovery): JsonResponse
     {
-        [$word, $problems] = $this->recoveries->makeLink($recovery, $request->user());
+        [$made, $problems] = $this->recoveries->makeLink($recovery, $request->user());
 
-        return $word === null
+        return $made === null
             ? Refusal::because($problems, RecoveryView::WORDS)
-            : $this->answer($recovery->refresh(), $request, $word, 201);
+            : $this->answer($recovery->refresh(), $request, $made, 201);
     }
 
     public function withdraw(Request $request, AccountRecovery $recovery): JsonResponse
@@ -179,16 +180,12 @@ final class AccountRecoveryController extends Controller
             );
     }
 
-    /** @param  string|null  $word  what is in the link that was just made */
-    private function answer(AccountRecovery $recovery, Request $request, ?string $word = null, int $status = 200): JsonResponse
+    /** @param  MadeLink|null  $made  the link, in the answer to whoever just made it */
+    private function answer(AccountRecovery $recovery, Request $request, ?MadeLink $made = null, int $status = 200): JsonResponse
     {
         return $this->unkept(response()->json([
             'data' => $this->view->full($recovery->load(['user', 'openedBy', 'endedBy']), $request->user()),
-            ...($word === null ? [] : ['meta' => [
-                'link' => url(RecoveryView::PAGE.$word),
-                'note' => __(RecoveryView::WORDS.'.link_said_once', locale: 'en'),
-                'note_ar' => __(RecoveryView::WORDS.'.link_said_once', locale: 'ar'),
-            ]]),
+            ...($made === null ? [] : ['meta' => RecoveryView::toldOnce($recovery, $made)]),
         ], $status));
     }
 

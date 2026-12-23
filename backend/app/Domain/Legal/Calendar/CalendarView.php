@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Calendar;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\CrossBorder\TwoSides;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
@@ -60,6 +61,7 @@ final class CalendarView
         private readonly LegalEntityContext $entities,
         private readonly CompanyContext $companies,
         private readonly TwoSides $sides,
+        private readonly PagesOfParts $pages,
         private readonly WorkingDays $days = new WorkingDays,
         private readonly EntityClock $clock = new EntityClock,
     ) {}
@@ -197,7 +199,8 @@ final class CalendarView
             // What its own rule makes of a day off: moved it, may still move it, or says nothing.
             'day_off' => DayOff::worded($entry->dayOff),
             'moved_from' => $entry->movedFrom,
-            'link' => $isClosed ? null : $entry->link,
+            // A day stands whether or not its part of the centre is on, and a part that is off has no page.
+            'link' => $isClosed || ! $this->pages->isOpen($entry->link, $entry->legalEntityId, $entry->companyId) ? null : $entry->link,
             'holder' => $entry->holderId === null || ! isset($people[$entry->holderId])
                 ? null
                 : ['id' => $entry->holderId, 'name' => $people[$entry->holderId]],

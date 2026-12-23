@@ -20,12 +20,22 @@ use Illuminate\Support\Collection;
  */
 final class GroupEntries
 {
-    /** @param  iterable<ConsolidationAdjustment>  $entries  approved, and in force by the last day */
+    /**
+     * What takes an entry back stands where that one does, line by line, whatever the accounts have
+     * become in between.
+     *
+     * @param  iterable<ConsolidationAdjustment>  $entries  approved, and in force by the last day, each before what takes it back
+     */
     public function into(Sheet $sheet, iterable $entries, Placing $placing, string $from): void
     {
+        $lines = [];
+
         foreach ($entries as $entry) {
-            foreach ($entry->lines as $line) {
-                [$place, $amount] = self::stated($line, $placing, $entry->effective_on->toDateString() >= $from);
+            $lines[(int) $entry->id] = $entry->lines->values();
+            $as = $lines[(int) $entry->reverses_id] ?? null;
+
+            foreach ($lines[(int) $entry->id] as $at => $line) {
+                [$place, $amount] = self::stated($line, $as?->get($at) ?? $line, $placing, $entry->effective_on->toDateString() >= $from);
 
                 $sheet->add($place, new Part(
                     ConsolidationRunPart::ADJUSTMENTS, Part::ENTRY, $line->company_id === null ? null : (int) $line->company_id,
@@ -33,6 +43,78 @@ final class GroupEntries
                 ));
             }
         }
+    }
+
+    /**
+     * The entries that count in a report in one currency.
+     *
+     * One in another currency and what takes it back come to nothing together, in whatever currency they
+     * are, and are left out. Only where they touch a result and the first day of the report lies between
+     * them is one of this period and the other of an earlier one, and then both have to be stated. What
+     * takes an entry back does nothing before that entry does.
+     *
+     * @param  Collection<int, ConsolidationAdjustment>  $entries  approved, and dated by the last day
+     * @return Collection<int, ConsolidationAdjustment>
+     */
+    public static function counting(Collection $entries, string $from, string $currency): Collection
+    {
+        $byId = $entries->keyBy('id');
+        $back = $entries->whereNotNull('reverses_id')->keyBy('reverses_id');
+
+        return $entries->filter(static function (ConsolidationAdjustment $one) use ($byId, $back, $from, $currency): bool {
+            [$entry, $turns] = $one->reverses_id === null ? [$one, $back->get($one->id)] : [$byId->get($one->reverses_id), $one];
+
+            if ($entry === null || $turns === null) {
+                return $entry !== null;
+            }
+
+            $isStated = $entry->currency_code === $currency && $turns->currency_code === $currency;
+            $isApart = ($entry->effective_on->toDateString() < $from) !== ($turns->effective_on->toDateString() < $from);
+
+            return $isStated || ($isApart && $entry->lines->contains(static fn (ConsolidationAdjustmentLine $line): bool => in_array($line->account_class, ConsolidationAccount::FLOWS, true)));
+        })->values();
+    }
+
+    /**
+     * Entries a report cannot state because they are in another currency than it is, and what to do about each.
+     *
+     * @param  Collection<int, ConsolidationAdjustment>  $entries  those that count
+     * @return list<array{code: string, with: array<string, scalar|null>}>
+     */
+    public static function inAnotherCurrency(Collection $entries, string $currency): array
+    {
+        $back = $entries->whereNotNull('reverses_id')->keyBy('reverses_id');
+
+        return $entries->whereNull('reverses_id')
+            ->filter(static fn (ConsolidationAdjustment $one): bool => $one->currency_code !== $currency || ($back->get($one->id)?->currency_code ?? $currency) !== $currency)
+            ->map(static fn (ConsolidationAdjustment $one): array => $back->has($one->id)
+                ? Reason::of('entry_and_its_reversal_apart', ['number' => (int) $one->number, 'reversal' => (int) $back[$one->id]->number, 'currency' => (string) $one->currency_code])
+                : Reason::of('entry_in_another_currency', ['number' => (int) $one->number, 'currency' => (string) $one->currency_code, 'into' => $currency]))
+            ->values()->all();
+    }
+
+    /**
+     * Entries on an account that is missing from the accounts this report goes by, or is another one there.
+     *
+     * @param  iterable<ConsolidationAdjustment>  $entries  in force, and not taken back
+     * @return array<int, list<array{code: string, with: array<string, scalar|null>}>> by the company the line is about, or by the head of the group
+     */
+    public static function onNoAccount(iterable $entries, Placing $placing, int $head): array
+    {
+        $found = [];
+
+        foreach ($entries as $entry) {
+            foreach ($entry->lines as $line) {
+                if (! $placing->ofLine($line)->isPlaced) {
+                    $found[$line->company_id === null ? $head : (int) $line->company_id][] = Reason::of('entry_on_no_account', [
+                        'number' => (int) $entry->number, 'account' => (string) $line->account_code,
+                        'amount' => (string) BigDecimal::of((string) $line->debit)->plus((string) $line->credit)->strippedOfTrailingZeros(), 'currency' => (string) $entry->currency_code,
+                    ]);
+                }
+            }
+        }
+
+        return array_map(static fn (array $reasons): array => Reason::together($reasons), $found);
     }
 
     /**
@@ -198,16 +280,19 @@ final class GroupEntries
         return $entry->lines->every(static fn (ConsolidationAdjustmentLine $line): bool => $isBalance($line) ? (int) $line->company_id === $company : $line->company_id === null);
     }
 
-    /** @return array{0: Place, 1: BigDecimal} */
-    private static function stated(ConsolidationAdjustmentLine $line, Placing $placing, bool $isOfThePeriod): array
+    /**
+     * @param  ConsolidationAdjustmentLine  $as  the line that says which account it is on
+     * @return array{0: Place, 1: BigDecimal}
+     */
+    private static function stated(ConsolidationAdjustmentLine $line, ConsolidationAdjustmentLine $as, Placing $placing, bool $isOfThePeriod): array
     {
         $net = BigDecimal::of((string) $line->debit)->minus((string) $line->credit);
 
-        if (! $isOfThePeriod && in_array($line->account_class, ConsolidationAccount::FLOWS, true)) {
+        if (! $isOfThePeriod && in_array($as->account_class, ConsolidationAccount::FLOWS, true)) {
             return [Placing::own('earlier_results', ConsolidationAccount::EQUITY), $net->negated()];
         }
 
-        $place = $placing->ofCode((string) $line->account_code, (string) $line->account_class);
+        $place = $placing->ofLine($as);
 
         return [$place, $net->multipliedBy($place->sign())];
     }

@@ -235,10 +235,19 @@ export function formatFacts(facts, locale = 'en') {
  * @returns {string}
  */
 export function formatList(items, locale = 'en') {
+    return joined(items, locale, { style: 'short', type: 'unit' });
+}
+
+/** The same where it is one of them and nobody knows which: "A, B or C". */
+export function formatChoice(items, locale = 'en') {
+    return joined(items, locale, { style: 'long', type: 'disjunction' });
+}
+
+function joined(items, locale, how) {
     const clean = (items ?? []).filter((item) => item !== null && item !== undefined && item !== '').map(String);
 
     try {
-        return new Intl.ListFormat(locale, { style: 'short', type: 'unit' }).format(clean);
+        return new Intl.ListFormat(locale, how).format(clean);
     } catch {
         return clean.join(', ');
     }
