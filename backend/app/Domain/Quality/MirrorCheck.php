@@ -36,6 +36,14 @@ abstract class MirrorCheck implements QualityCheck
         return null;
     }
 
+    /** $finding with the page its account is read again from, where nothing but another reading settles it. */
+    protected function settledByReading(Finding $finding): Finding
+    {
+        return $finding->connectionId === null
+            ? $finding
+            : $finding->opens('/admin/sync?connection='.$finding->connectionId);
+    }
+
     /**
      * @param  array{en: string, ar: string}  $title
      * @param  array{en: string, ar: string}  $detail
@@ -129,14 +137,6 @@ abstract class MirrorCheck implements QualityCheck
             null,
             $lastVerifiedAt,
         );
-    }
-
-    /** $finding with the page its account is read again from, where nothing but another reading settles it. */
-    protected function settledByReading(Finding $finding): Finding
-    {
-        return $finding->connectionId === null
-            ? $finding
-            : $finding->opens('/admin/sync?connection='.$finding->connectionId);
     }
 
     /**
