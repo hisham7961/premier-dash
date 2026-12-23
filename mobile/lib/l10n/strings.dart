@@ -6739,6 +6739,20 @@ const Map<String, String> _en = {
   'freshness.neverSyncedBody':
       '{n} data sets have never been synchronised. Figures that rest on them are blank '
       'rather than zero, because nothing has been measured.',
+  'freshness.neverSyncedOfBodyOne':
+      'One data set of this account has never been synchronised. What rests on it is missing from the figures here, which is not the same as zero.',
+  'freshness.neverSyncedOfBody':
+      '{n} data sets of this account have never been synchronised. What rests on them is missing from the figures here, which is not the same as zero.',
+  'freshness.neverSyncedOfBodyAll':
+      'Nothing has been read from this account yet. What it holds is missing from the figures here, which is not the same as zero.',
+  'freshness.ofAccount': '{what}: {account}',
+  'freshness.oldestOf': 'the oldest of {n} accounts',
+  'freshness.demoOfBody':
+      'What comes from this account is generated for demonstration and is not your business data.',
+  'freshness.staleOfBody': 'This account was last refreshed {age}. What comes from it is from then, not from now.',
+  'freshness.switchedOffTitle': 'Account switched off',
+  'freshness.switchedOffBody':
+      'It was last read {age}, and its figures are from then. Nothing is read from it until somebody switches it on again.',
   'freshness.neverSyncedBodyAll':
       'Nothing has been read from Odoo yet, so the figures here are blank rather than zero.',
 
@@ -19667,6 +19681,19 @@ const Map<String, String> _ar = {
       'مجموعتا بيانات لم تُزامَنا قط. الأرقام المبنية عليهما فارغة وليست صفراً، لأنه لم يُقَس شيء.',
   'freshness.neverSyncedBodyFew': '{n} مجموعات بيانات لم تُزامَن قط. الأرقام المبنية عليها فارغة وليست صفراً، لأنه لم يُقَس شيء.',
   'freshness.neverSyncedBody': '{n} مجموعة بيانات لم تُزامَن قط. الأرقام المبنية عليها فارغة وليست صفراً، لأنه لم يُقَس شيء.',
+  'freshness.neverSyncedOfBodyOne': 'مجموعة بيانات واحدة من هذا الحساب لم تُزامَن قط. وما يُبنى عليها غائب عن الأرقام هنا، وليس ذلك صفراً.',
+  'freshness.neverSyncedOfBodyTwo': 'مجموعتا بيانات من هذا الحساب لم تُزامَنا قط. وما يُبنى عليهما غائب عن الأرقام هنا، وليس ذلك صفراً.',
+  'freshness.neverSyncedOfBodyFew': '{n} مجموعات بيانات من هذا الحساب لم تُزامَن قط. وما يُبنى عليها غائب عن الأرقام هنا، وليس ذلك صفراً.',
+  'freshness.neverSyncedOfBody': '{n} مجموعة بيانات من هذا الحساب لم تُزامَن قط. وما يُبنى عليها غائب عن الأرقام هنا، وليس ذلك صفراً.',
+  'freshness.neverSyncedOfBodyAll': 'لم يُقرأ شيء من هذا الحساب بعد. وما فيه غائب عن الأرقام هنا، وليس ذلك صفراً.',
+  'freshness.ofAccount': '{what}: {account}',
+  'freshness.oldestOfTwo': 'الأقدم بين حسابين',
+  'freshness.oldestOfFew': 'الأقدم بين {n} حسابات',
+  'freshness.oldestOf': 'الأقدم بين {n} حساباً',
+  'freshness.demoOfBody': 'ما يأتي من هذا الحساب مولّد للعرض، وليس بيانات شركتك.',
+  'freshness.staleOfBody': 'آخر تحديث لهذا الحساب كان {age}. وما يأتي منه من تلك اللحظة وليس من الآن.',
+  'freshness.switchedOffTitle': 'حساب مُوقف',
+  'freshness.switchedOffBody': 'آخر قراءة له كانت {age}، وأرقامه من تلك اللحظة. ولا يُقرأ منه شيء إلى أن يشغّله أحدهم من جديد.',
   'freshness.neverSyncedBodyAll': 'لم يُقرأ شيء من أودو بعد، لذلك الأرقام هنا فارغة وليست صفراً.',
 
   'metric.unavailable': 'غير متاح',

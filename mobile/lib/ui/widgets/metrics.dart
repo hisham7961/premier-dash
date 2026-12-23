@@ -393,70 +393,73 @@ class FreshnessBanners extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final banners = <Widget>[];
-
-    if (freshness.demo) {
-      banners.add(
-        Notice(
-          tone: PremierColors.of(context).warning,
-          icon: Icons.science_outlined,
-          title: strings('freshness.demoTitle'),
-          body: strings('freshness.demoBody'),
-        ),
-      );
-    }
-    if (freshness.isNeverSynced) {
-      // The count is stated only when the server named the datasets. `never_synced` with no
-      // names at all means nothing has been read whatsoever, which is a different sentence
-      // from "two of them" and must never be written as "0 data sets".
-      final count = freshness.neverSyncedCount;
-      banners.add(
-        Notice(
-          tone: PremierColors.of(context).negative,
-          icon: Icons.visibility_off_outlined,
-          title: strings('freshness.neverSyncedTitle'),
-          body: count == null
-              ? strings('freshness.neverSyncedBodyAll')
-              : strings.plural('freshness.neverSyncedBody', count),
-        ),
-      );
-    }
-    if (freshness.isFailing) {
-      banners.add(
-        Notice(
-          tone: PremierColors.of(context).negative,
-          icon: Icons.sync_problem_rounded,
-          title: strings('freshness.failingTitle'),
-          body: strings('freshness.failingBody'),
-        ),
-      );
-    }
-    // "Older than expected" is a statement about data that exists, and the server names the
-    // datasets it means. A named one earns this banner whatever the headline above it says:
-    // Freshness::overall() files every step under exactly one of failing / never-read / late,
-    // so two lists with names in them describe two different datasets and both facts are owed
-    // to the reader. Only when nothing was named — `state` alone — is there no second dataset
-    // to speak for, and then the banner stands down for the two that say more about the same
-    // silence.
-    if (freshness.staleModels.isNotEmpty ||
-        (freshness.state == 'stale' && !freshness.isFailing && !freshness.isNeverSynced)) {
-      banners.add(
-        Notice(
-          tone: PremierColors.of(context).info,
-          icon: Icons.schedule_rounded,
-          title: strings('freshness.staleTitle'),
-          body: strings('freshness.staleBody', {'age': ageLabel(strings, freshness.ageSeconds)}),
-        ),
-      );
-    }
-
-    if (banners.isEmpty) return const SizedBox.shrink();
+    final warnings = freshness.warnings;
+    if (warnings.isEmpty) return const SizedBox.shrink();
 
     return Column(
       children: [
-        for (final banner in banners)
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: banner),
+        for (final warning in warnings)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: _said(context, strings, warning)),
       ],
+    );
+  }
+
+  static Widget _said(BuildContext context, Strings strings, FreshnessWarning warning) {
+    final colors = PremierColors.of(context);
+    final of = warning.of;
+    final several = warning.account != null;
+    final age = {'age': ageLabel(strings, of.ageSeconds)};
+
+    final (tone, icon, title, body) = switch (warning.trouble) {
+      FreshnessTrouble.demo => (
+        colors.warning,
+        Icons.science_outlined,
+        strings('freshness.demoTitle'),
+        strings(several ? 'freshness.demoOfBody' : 'freshness.demoBody'),
+      ),
+      // The count is stated only when the server named the datasets. `never_synced` with no
+      // names at all means nothing has been read whatsoever, which is a different sentence
+      // from "two of them" and must never be written as "0 data sets". Beside another account
+      // the figures are not blank: they are without what this one holds.
+      FreshnessTrouble.neverSynced => (
+        colors.negative,
+        Icons.visibility_off_outlined,
+        strings('freshness.neverSyncedTitle'),
+        switch (of.neverSyncedCount) {
+          null => strings(several ? 'freshness.neverSyncedOfBodyAll' : 'freshness.neverSyncedBodyAll'),
+          final count => strings.plural(
+            several ? 'freshness.neverSyncedOfBody' : 'freshness.neverSyncedBody',
+            count,
+          ),
+        },
+      ),
+      FreshnessTrouble.failing => (
+        colors.negative,
+        Icons.sync_problem_rounded,
+        strings('freshness.failingTitle'),
+        strings('freshness.failingBody'),
+      ),
+      FreshnessTrouble.switchedOff => (
+        colors.info,
+        Icons.pause_circle_outline_rounded,
+        strings('freshness.switchedOffTitle'),
+        strings('freshness.switchedOffBody', age),
+      ),
+      FreshnessTrouble.stale => (
+        colors.info,
+        Icons.schedule_rounded,
+        strings('freshness.staleTitle'),
+        strings(several ? 'freshness.staleOfBody' : 'freshness.staleBody', age),
+      ),
+    };
+
+    return Notice(
+      tone: tone,
+      icon: icon,
+      title: several
+          ? strings('freshness.ofAccount', {'what': title, 'account': isolated(warning.account!)})
+          : title,
+      body: body,
     );
   }
 
