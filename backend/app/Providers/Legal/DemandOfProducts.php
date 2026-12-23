@@ -20,22 +20,17 @@ use App\Domain\Intelligence\Reorder\ReorderEngine;
 use App\Domain\Legal\Products\ProductOutlook;
 use App\Domain\Legal\Products\ProductSales;
 use App\Domain\Legal\Products\ProductsInDemand;
-use Brick\Math\RoundingMode;
+use App\Models\Company;
 
 /**
  * The engines' own answers about a product, for the legal centre: its place in the ranking by sales,
- * the demand projected for it and the order suggested. Each is the figure its own page shows, asked for
- * the same reader, so somebody who may not open that page is told so here as well.
+ * the demand projected for it and the order suggested. Each is written as the engine writes it, and is
+ * asked for whoever is reading, so somebody who may not open its own page is told so here as well.
  */
 final readonly class DemandOfProducts implements ProductsInDemand
 {
     /** The value of confirmed orders, which demand is projected from as well. */
     private const SALES = 'revenue';
-
-    /** Each figure is as fine as the page it comes from shows it. */
-    private const SHARE_DECIMALS = 4;
-
-    private const DEMAND_DECIMALS = 3;
 
     /** How many products are read off the list of what runs low. */
     private const RUNNING_LOW = 1000;
@@ -56,7 +51,7 @@ final readonly class DemandOfProducts implements ProductsInDemand
             return new ProductSales($year->startDate(), $year->endDate(), withheld: $withheld);
         }
 
-        $context = $this->about($companies, $year);
+        $context = $this->about($companies, $year, self::currencyOf($companies));
 
         try {
             $query = AnalyticsQuery::fromArray([
@@ -77,10 +72,9 @@ final readonly class DemandOfProducts implements ProductsInDemand
         // A line of an order can name no product, and then it is a sale of none of them.
         $places = collect($ranking->entries)
             ->filter(static fn (AbcEntry $entry): bool => ($entry->keys['product'] ?? null) !== null)
-            ->mapWithKeys(static fn (AbcEntry $entry): array => [(int) $entry->keys['product'] => [
-                'rank' => $entry->rank,
-                'share' => $entry->share === null ? null : (string) $entry->share->toScale(self::SHARE_DECIMALS, RoundingMode::HalfUp),
-            ]]);
+            ->mapWithKeys(static fn (AbcEntry $entry): array => [
+                (int) $entry->keys['product'] => ['rank' => $entry->rank, 'share' => $entry->jsonSerialize()['share']],
+            ]);
 
         $readFrom = HistoricalCoverage::importedFrom($query->sources(), $context)?->toDateString();
 
@@ -113,13 +107,14 @@ final readonly class DemandOfProducts implements ProductsInDemand
 
         foreach ($this->purchases->recommend($products, $this->about($companies)) as $company => $suggested) {
             foreach ($suggested as $product => $advice) {
+                $said = $advice->jsonSerialize();
                 $line = new ProductOutlook(
                     company: (int) $company,
-                    perDay: $advice->demand->available ? (string) $advice->demand->perDay()->toScale(self::DEMAND_DECIMALS, RoundingMode::HalfUp) : null,
-                    unit: $advice->position->unit,
-                    order: $advice->actionable() ? (string) $advice->suggestedQuantity : null,
-                    orderBy: $advice->recommendedOrderDate,
-                    runsOut: $advice->depletionDate,
+                    perDay: $said['demand_per_day'],
+                    unit: $said['unit'],
+                    order: $said['actionable'] ? $said['suggested_quantity'] : null,
+                    orderBy: $said['recommended_order_date'],
+                    runsOut: $said['depletion_date'],
                 );
 
                 if ($line->saysSomething()) {
@@ -132,10 +127,23 @@ final readonly class DemandOfProducts implements ProductsInDemand
     }
 
     /** @param  list<int>  $companies */
-    private function about(array $companies, ?DateRange $when = null): MetricContext
+    private function about(array $companies, ?DateRange $when = null, ?string $currency = null): MetricContext
     {
         // Narrowed by an empty list, a question is about every company in view. Nobody asked that.
-        return MetricContext::from($this->scope, $when ?? DateRange::preset('last_365_days'))->withCompanies($companies === [] ? [0] : $companies);
+        return MetricContext::from($this->scope, $when ?? DateRange::preset('last_365_days'), $currency)->withCompanies($companies === [] ? [0] : $companies);
+    }
+
+    /**
+     * The one currency these books are kept in, or null for the reader's own. A place among the sales and
+     * a share of them are the same in any currency, so a missing rate need not take them away.
+     *
+     * @param  list<int>  $companies
+     */
+    private static function currencyOf(array $companies): ?string
+    {
+        $kept = Company::query()->whereIn('id', $companies)->distinct()->pluck('currency_code')->filter();
+
+        return $kept->count() === 1 ? (string) $kept->first() : null;
     }
 
     /** @return array{en: string, ar: string} */
