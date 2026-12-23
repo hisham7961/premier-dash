@@ -6,6 +6,7 @@
  * the duties accepted evidence shows were met, out of all those that apply.
  */
 import { computed, ref, shallowRef, watch } from 'vue';
+import AddDuty from '../../components/legal/duty/AddDuty.vue';
 import ConfirmedFindings from '../../components/legal/duty/ConfirmedFindings.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
@@ -124,6 +125,7 @@ function open(id) {
 
 <template>
   <LegalPage :title="t('legal.duty.title')" :subtitle="t('legal.duty.subtitle')" entity :follows="['place', 'activity']">
+    <template v-if="entityId" #actions><AddDuty :entity="entityId" /></template>
     <ResourceState v-if="report === null" :resource="list.resource" :rows="6" />
     <template v-else>
       <div ref="top" class="head">

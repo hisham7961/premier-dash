@@ -896,6 +896,9 @@ export const duties = {
     /** Which duties the rules put on every company in view, and on one of them with the reasons. */
     whatApplies: (params, signal) => api.get('/legal/discovery', { params, signal }),
     whatAppliesTo: (entity, params, signal) => api.get(`/legal/discovery/${entity}`, { params, signal }),
+    /** What a person may add to a company by hand: the duties its rules describe, and the subjects of one of its own. */
+    toAdd: (entity) => api.get(`/legal/entities/${entity}/obligations/choices`),
+    add: (entity, body) => api.post(`/legal/entities/${entity}/obligations`, body),
     one: (duty, signal) => api.get(`/legal/obligations/${duty}`, { signal }),
     history: (duty, params, signal) => api.get(`/legal/obligations/${duty}/evaluations`, { params, signal }),
     /** One old answer, worked out again from what was kept with it. */
@@ -1152,6 +1155,9 @@ export const closing = {
  * can be saved to another.
  */
 const recordOf = (entity, rest = '') => `/legal/entities/${entity}${rest}`;
+/** What a file of a company is about, and the address it is sent to. */
+const FILES_AT = { facts: 'facts', evidence: 'evidence', duties: 'obligations' };
+const fileOf = (entity, holds, rest = '') => recordOf(entity, `/${FILES_AT[holds]}/from-file${rest}`);
 
 export const entityRecord = {
     factKinds: (signal) => api.get('/legal/fact-keys', { signal }),
@@ -1215,10 +1221,10 @@ export const entityRecord = {
     acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
 
-    /** `holds` is `facts` or `evidence`: what a file is about, and the address it is sent to. */
-    fileNeeds: (entity, holds, signal) => api.get(recordOf(entity, `/${holds}/from-file`), { signal }),
-    lookAtFile: (entity, holds, payload) => upload(recordOf(entity, `/${holds}/from-file/look`), payload),
-    takeFile: (entity, holds, payload) => upload(recordOf(entity, `/${holds}/from-file`), payload),
+    /** `holds` is `facts`, `evidence` or `duties`. */
+    fileNeeds: (entity, holds, signal) => api.get(fileOf(entity, holds), { signal }),
+    lookAtFile: (entity, holds, payload) => upload(fileOf(entity, holds, '/look'), payload),
+    takeFile: (entity, holds, payload) => upload(fileOf(entity, holds), payload),
 
     onboardings: (signal) => api.get('/legal/onboarding', { signal }),
     /** Who a company of this name might already be, among all the reader may open. */

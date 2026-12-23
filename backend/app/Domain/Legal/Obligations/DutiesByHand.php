@@ -225,6 +225,8 @@ final readonly class DutiesByHand
     private function ofItsOwn(LegalEntity $entity, array $said, bool $isListed, ?LegalDocument $list): array
     {
         [$title, $arabic, $due] = [(string) ($said['title'] ?? ''), (string) ($said['title_ar'] ?? ''), (string) ($said['due_on'] ?? '')];
+        // A name given in Arabic alone is its name in both, until somebody writes the other.
+        [$title, $arabic] = $title === '' ? [$arabic, ''] : [$title, $arabic];
         $place = is_numeric($said['jurisdiction_id'] ?? null) ? Jurisdiction::query()->find((int) $said['jurisdiction_id']) : null;
         $paper = is_numeric($said['legal_document_id'] ?? null)
             ? LegalDocument::query()->where('legal_entity_id', $entity->id)->where('state', LegalDocument::ACTIVE)->find((int) $said['legal_document_id'])

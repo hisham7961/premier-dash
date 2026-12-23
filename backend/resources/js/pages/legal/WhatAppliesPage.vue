@@ -7,6 +7,7 @@
  * narrow the list, so that what nobody can decide stays in sight.
  */
 import { computed, shallowRef, watch } from 'vue';
+import AddDuty from '../../components/legal/duty/AddDuty.vue';
 import AnsweredDuties from '../../components/legal/duty/AnsweredDuties.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
@@ -79,6 +80,7 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
 
 <template>
   <LegalPage :title="t('legal.applies.oneTitle')" :subtitle="t('legal.applies.oneSubtitle')" entity :follows="['place', 'activity']">
+    <template v-if="entityId" #actions><AddDuty :entity="entityId" /></template>
     <ResourceState v-if="about === null" :resource="list.resource" :rows="6" />
     <template v-else>
       <StateBlock v-if="nothing" v-bind="nothing" :retryable="false" />
