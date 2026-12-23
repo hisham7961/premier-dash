@@ -5633,6 +5633,8 @@ const Map<String, String> _en = {
   'legal.compliance.paperRead.title': 'Read in its document',
   'legal.compliance.paperRead.subtitle':
       'Each is beside the words it was read from. It is not in this entry until you take it over.',
+  'legal.compliance.paperRead.recognised':
+      'The document, or some of its pages, was read from a picture, so a word or a figure can be wrong. Compare each with the document itself.',
   'legal.compliance.paperRead.notRead':
       'No words could be read in its document, so nothing is proposed from it.',
   'legal.compliance.paperRead.nothing':
@@ -19160,6 +19162,8 @@ const Map<String, String> _ar = {
   'legal.compliance.paperRead.title': 'ما قُرئ في مستنده',
   'legal.compliance.paperRead.subtitle':
       'كل أمر بجانب العبارة التي قُرئ منها، ولا يدخل القيد قبل أن تعتمده فيه.',
+  'legal.compliance.paperRead.recognised':
+      'قُرئ المستند أو بعض صفحاته من صورة، فقد يكون في كلمة أو رقم خطأ. قارن كل أمر بالمستند نفسه.',
   'legal.compliance.paperRead.notRead': 'تعذّرت قراءة أي نص في مستنده، فلا يُقترح منه شيء.',
   'legal.compliance.paperRead.nothing': 'لم يُعثر في مستنده على ما له مكان في هذا القيد.',
   'legal.compliance.paperRead.allDone': 'بُتّ في كل ما قُرئ في مستنده.',

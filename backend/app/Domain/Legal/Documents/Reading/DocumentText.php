@@ -16,6 +16,12 @@ final readonly class DocumentText
     public const EXTRACTED = 'extracted';
 
     /**
+     * What stands where a figure was seen in a picture and could not be read. A label that speaks of it
+     * speaks of nothing known, and never of the next figure on the line.
+     */
+    public const LEFT_OUT = '[?]';
+
+    /**
      * @param  list<string>  $flags  what the pipeline's scan of the words found
      * @param  array<string, mixed>|null  $recognition  which pages are pictures and how sure each was read. Null where none is
      */

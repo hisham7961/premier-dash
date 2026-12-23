@@ -815,6 +815,7 @@ export default {
             paperRead: {
                 title: 'Read in its document',
                 subtitle: 'Each is beside the words it was read from. It is not in this entry until you take it over.',
+                recognised: 'The document, or some of its pages, was read from a picture, so a word or a figure can be wrong. Compare each with the document itself.',
                 notRead: 'No words could be read in its document, so nothing is proposed from it.',
                 nothing: 'Nothing this entry has a place for was found in its document.',
                 allDone: 'Everything read in its document has been dealt with.',
