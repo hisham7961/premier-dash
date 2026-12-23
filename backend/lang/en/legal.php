@@ -373,6 +373,7 @@ return [
     'limit_passed_nobody_looked_further_back' => 'The figure was over the limit on the first day looked at, and nobody looked further back.',
     'limit_passed_the_limit_is_in_another_unit' => 'On the days before, the limit was in another unit from the figure, and the two are not converted.',
     'limit_passed_the_window_cannot_be_placed_on_those_days' => 'The period the limit is measured over cannot be placed on the days before.',
+    'threshold_is_in_another_currency' => 'This limit is in :limit and the books are in :figure, and the rule does not say at which day\'s exchange rate the two are compared. A limit passed at a rate nobody named would be an answer this platform made up, so they are not compared. Once the rule names the rate, they are.',
     'threshold_not_comparable_so_no_forecast' => 'This limit could not be compared against the '
         .'books, so nothing can be projected from them either. The reason the comparison was '
         .'refused is given on the threshold screen and applies here unchanged.',

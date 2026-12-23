@@ -38,6 +38,13 @@ return [
     // Where a rate cannot be found, what was looked for.
     'whose' => 'The approved rule takes the exchange rates the authority publishes, so a rate from the books is not used in their place. Record them on the page of the place.',
 
+    // A forecast has no rate of a day that has not come.
+    'months_to_come_at' => 'For the months to come, the rate of :day is taken.',
+
+    // What a scenario supposes has no days of its own.
+    'supposed_at' => 'A limit whose rule names an exchange rate is compared in its own currency. What is supposed has no day of its own yet, so the rate of :day is taken.',
+    'supposed_comes_to' => 'In the currency of the limit, what is supposed comes to :amount.',
+
     'converted' => [
         'on_the_day' => 'Each amount is brought into the currency of the limit at the exchange rate of its own day.',
         'period_end' => 'The total is brought into the currency of the limit at the exchange rate of the last day of the period.',

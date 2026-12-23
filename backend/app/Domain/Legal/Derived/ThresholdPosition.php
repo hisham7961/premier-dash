@@ -11,7 +11,6 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\LawOfAPlace;
-use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -61,11 +60,11 @@ use Carbon\CarbonImmutable;
  * - **Where.** What was sold to one country or one state is measured in the one whose law the limit
  *   is, and how often something was sold is held against a number and never against an amount.
  * - **Which window.** The outcome's `measured_over`, which every threshold must state.
- * - **Which unit.** A limit in dirhams against turnover in dinars is **not converted**. The
- *   conversion needs a rate, and a statutory limit crossed on the strength of an unstated rate is
- *   a registration obligation this platform invented. Refused with both units named, which is the
- *   discipline {@see RuleEvaluator} applies to the same comparison when
- *   the rule itself makes it.
+ * - **Which unit.** A limit in dirhams is held against turnover in dinars only where the rule says at
+ *   which day's exchange rate and whose, which is what {@see LimitCurrency} reads out of it. Where it
+ *   does not, the two are **not converted**: a statutory limit crossed on the strength of an unstated
+ *   rate is a registration obligation this platform invented. Refused with both currencies named, and
+ *   with what the rule would have to say.
  *
  * ## Part of a figure may be uncertain
  *
@@ -201,6 +200,8 @@ final class ThresholdPosition
                 $row['headroom'] = null;
                 $row['share_used'] = null;
                 $row['window_from'] = null;
+                // Which currency the books are kept in is not a figure, and what they came to at a rate is.
+                $row['converted'] = $row['converted'] === null ? null : [...$row['converted'], 'rates' => null];
                 $row['reason'] = 'The limit is shown; what this business has done against it needs permission to view finance.';
                 $row['reason_ar'] = 'الحدّ معروض؛ أما ما حقّقته هذه المنشأة مقابله فيتطلب صلاحية عرض المالية.';
             }
@@ -288,6 +289,8 @@ final class ThresholdPosition
             'passed' => null,
             // The registration on record for this tax here, where there is one today.
             'registered' => null,
+            // How the books are brought into the currency of the limit, where they are kept in another.
+            'converted' => null,
             'reason' => null,
             'reason_ar' => null,
         ];
@@ -311,12 +314,14 @@ final class ThresholdPosition
             );
         }
 
-        $computed = $figures->for($entity, $measures, $window, $asOf, ...$there);
+        $in = LimitCurrency::of($version, $asOf);
+        $computed = $figures->for($entity, $measures, $window, $asOf, ...$there, in: $in);
 
         /** @var Metric $metric */
         $metric = $computed['metric'];
         $row['window_from'] = $computed['from'];
         $row['figure'] = $metric;
+        $row['converted'] = $in === null || $computed['books_currency'] === $in->code ? null : $in->shown($computed['books_currency']);
 
         if (! $metric->isAvailable()) {
             // Those that say what to do about it in their own words.
@@ -324,6 +329,8 @@ final class ThresholdPosition
                 $metric->detail !== null && in_array($metric->reason, [
                     Unavailable::NOT_PERMITTED, Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS,
                     Unavailable::NOT_SAID_BY_OWN_ENTRIES, Unavailable::MONTHS_WITHOUT_ENTRIES,
+                    // Which rate is missing is what somebody has to know to bring it.
+                    ...($in === null ? [] : [Unavailable::MISSING_EXCHANGE_RATE]),
                 ], true) => [(string) $metric->detail, (string) $metric->detailAr],
                 DealingFigure::exists($measures) => self::said('rule_gap_'.$computed['gap']),
                 default => [
@@ -346,8 +353,9 @@ final class ThresholdPosition
             // chosen for a date and a source neither the rule nor the figure names.
             return $this->undecided(
                 $row,
-                'This threshold is stated in '.(string) $limitUnit.' and the figure is in '.$figureUnit.'. They are not converted: a limit crossed on an unstated exchange rate is a conclusion this platform would have invented.',
-                'هذا الحدّ مذكور بوحدة '.(string) $limitUnit.' والرقم بوحدة '.$figureUnit.'. ولا يُحوَّل بينهما: الحدّ الذي يُتجاوَز بسعر صرف غير مذكور نتيجةٌ يخترعها النظام.',
+                ...self::said('threshold_is_in_another_currency', [
+                    'limit' => (string) $currency, 'figure' => str_starts_with($figureUnit, 'currency:') ? substr($figureUnit, 9) : $figureUnit,
+                ]),
             );
         }
 
@@ -449,10 +457,13 @@ final class ThresholdPosition
         return $here === null ? null : ['since' => ($here->effective_from ?? $here->registered_on)?->toDateString()];
     }
 
-    /** @return array{0: string, 1: string} one sentence in both languages */
-    private static function said(string $key): array
+    /**
+     * @param  array<string, string>  $with
+     * @return array{0: string, 1: string} one sentence in both languages
+     */
+    private static function said(string $key, array $with = []): array
     {
-        return [(string) __('legal.'.$key, [], 'en'), (string) __('legal.'.$key, [], 'ar')];
+        return [(string) __('legal.'.$key, $with, 'en'), (string) __('legal.'.$key, $with, 'ar')];
     }
 
     /**

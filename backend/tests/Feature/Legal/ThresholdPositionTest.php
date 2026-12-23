@@ -349,11 +349,16 @@ final class ThresholdPositionTest extends TestCase
 
         // The conversion needs a rate, chosen for a date and a source neither the rule nor the
         // figure names. A limit crossed on an unstated rate is a conclusion this platform would
-        // have invented — so both units are named and nothing is compared.
+        // have invented — so both currencies are named and nothing is compared.
         self::assertNull($row['crossed']);
-        self::assertStringContainsString('currency:AED', (string) $row['reason']);
-        self::assertStringContainsString('currency:KWD', (string) $row['reason']);
-        self::assertNotSame('', trim((string) $row['reason_ar']));
+        self::assertNull($row['converted']);
+        self::assertStringContainsString('This limit is in AED and the books are in KWD', (string) $row['reason']);
+        self::assertStringContainsString('AED', (string) $row['reason_ar']);
+        self::assertStringContainsString('KWD', (string) $row['reason_ar']);
+
+        // And what would have to be written for them to be, in words and not in the platform's own codes.
+        self::assertStringContainsString('at which day\'s exchange rate', (string) $row['reason']);
+        self::assertStringNotContainsString('currency:', $row['reason'].$row['reason_ar']);
     }
 
     #[Test]
