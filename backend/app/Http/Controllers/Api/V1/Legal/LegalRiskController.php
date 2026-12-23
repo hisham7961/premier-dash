@@ -28,6 +28,7 @@ use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CorrectionInWords;
 use App\Http\Support\ListAcross;
+use App\Http\Support\NamedAsProof;
 use App\Http\Support\RecordNames;
 use App\Http\Support\RecordTrail;
 use App\Http\Support\RiskFineView;
@@ -121,6 +122,7 @@ final class LegalRiskController extends Controller
         private readonly RiskPapers $papers,
         private readonly RiskFineView $fines,
         private readonly RecordNames $names,
+        private readonly NamedAsProof $proof,
 
         /*
          * §21's forecaster, and the one dependency this controller holds that neither module could.
@@ -868,9 +870,11 @@ final class LegalRiskController extends Controller
             'affects.*' => ['string', 'distinct', 'in:'.implode(',', AffectedFigure::ALL)],
         ]);
 
-        [$evidence, $problems] = isset($data['legal_document_id'])
-            ? $this->papers->attach($risk, (int) $data['legal_document_id'], $data, $this->user($request))
-            : $this->register->attachEvidence($risk, $data, $this->user($request));
+        [$evidence, $problems] = match (true) {
+            ! $this->proof->opensPaper($data['legal_document_id'] ?? null) => [null, ['unknown:legal_document_id']],
+            isset($data['legal_document_id']) => $this->papers->attach($risk, (int) $data['legal_document_id'], $data, $this->user($request)),
+            default => $this->register->attachEvidence($risk, $data, $this->user($request)),
+        };
 
         if ($evidence === null) {
             return $this->refused($problems);

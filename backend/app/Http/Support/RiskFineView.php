@@ -74,15 +74,18 @@ final readonly class RiskFineView
             'may' => [
                 'record' => $writes && self::takesADecision($risk, $rows, $reader),
                 'pay' => $writes && $isHere && $left?->money()?->isPositive() === true,
-                'put_on_its_tax' => $writes && self::onTaxes($reader) && $isHere && $waiting === null && $payments->isEmpty(),
+                'loosen' => $writes && $payments->isNotEmpty(),
+                'put_on_its_tax' => $writes && self::onTaxes($reader) && $isHere && $waiting === null && $payments->isEmpty()
+                    && $this->books->companies($risk->legalEntity()->firstOrFail())->isNotEmpty(),
             ],
         ];
     }
 
     /**
-     * The risks of a case on which the fine its decision set can be recorded, once there is a decision.
+     * The risks of a case on which the fine its decision set can be recorded, once there is a decision,
+     * each with what a later decision has to know of the one that stands.
      *
-     * @return list<array{id: int, title: ?string, title_ar: ?string, to: ?string, has_a_fine: bool}>
+     * @return list<array{id: int, title: ?string, title_ar: ?string, to: ?string, standing: array{currency: string, on_a_tax: bool}|null}>
      */
     public function placesFor(LegalCase $case, RiskDisclosure $disclosure, User $reader): array
     {
@@ -96,11 +99,15 @@ final readonly class RiskFineView
             ->filter(static fn (LegalRisk $risk): bool => self::takesADecision($risk, $risk->fines, $reader));
         $names = $this->names->of('risk', $open->modelKeys(), $reader);
 
-        return $open->map(static fn (LegalRisk $risk): array => [
-            'id' => (int) $risk->id,
-            ...($names[(int) $risk->id] ?? ['title' => null, 'title_ar' => null, 'to' => null]),
-            'has_a_fine' => $risk->fines->contains('state', LegalRiskFine::STANDS),
-        ])->values()->all();
+        return $open->map(static function (LegalRisk $risk) use ($names): array {
+            $standing = $risk->fines->firstWhere('state', LegalRiskFine::STANDS);
+
+            return [
+                'id' => (int) $risk->id,
+                ...($names[(int) $risk->id] ?? ['title' => null, 'title_ar' => null, 'to' => null]),
+                'standing' => $standing === null ? null : ['currency' => (string) $standing->currency, 'on_a_tax' => $standing->on_tax_register],
+            ];
+        })->values()->all();
     }
 
     /**

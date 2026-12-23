@@ -3,9 +3,10 @@
 ///
 /// Every area of both workspaces is this page. What it draws follows what the server says the area
 /// has, so one declared on the server needs nothing here.
+///
+/// The country and the activity the center is narrowed to narrow its registers, what is asked and
+/// what falls due. Whether the area applies is worked out for the company as a whole.
 library;
-
-import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -14,14 +15,16 @@ import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
-import 'act_sheet.dart';
 import 'compliance_lists.dart';
 import 'compliance_panels.dart';
 import 'compliance_pieces.dart';
+import 'compliance_register.dart';
+import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 
@@ -57,19 +60,29 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
 
   Future<Json> _load(ComplianceDesk desk) async {
     final answer = await desk.repository.area(widget.area);
-    if (!mounted) return answer;
-
     final area = mapOf(answer['data']);
-    final name = said(Strings.of(context), area);
-    final dated = hasPanel(area, 'invoice_readiness');
-    if (name != _name || dated != _dated) {
-      setState(() {
-        _name = name;
-        _dated = dated;
-      });
-    }
+    _head(area, dated: hasPanel(area, 'invoice_readiness'));
 
     return answer;
+  }
+
+  /// The same of every company: what the area is, and how much each has on its registers.
+  Future<Json> _held(ComplianceDesk desk, Map<String, String> view) async {
+    final answer = await desk.repository.held(widget.area, view);
+    _head(mapOf(mapOf(answer['meta'])['module']), dated: false);
+
+    return answer;
+  }
+
+  void _head(Json area, {required bool dated}) {
+    if (!mounted) return;
+
+    final name = said(Strings.of(context), area);
+    if (name == _name && dated == _dated) return;
+    setState(() {
+      _name = name;
+      _dated = dated;
+    });
   }
 
   @override
@@ -79,8 +92,26 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
     auth: widget.auth,
     filters: widget.filters,
     entity: true,
+    several: true,
     period: _dated,
+    follows: const {ViewPart.place, ViewPart.activity, ViewPart.form},
     regions: (context, subject) {
+      if (subject.every) {
+        final desk = ComplianceDesk.ofEvery(
+          auth: widget.auth,
+          filters: widget.filters,
+          workspace: widget.workspace,
+        );
+
+        return [
+          AsyncSection<Json>(
+            load: () => _held(desk, subject.view),
+            rows: 5,
+            builder: (context, answer) => RegistersOfEvery(desk, answer, view: subject.view),
+          ),
+        ];
+      }
+
       final desk = ComplianceDesk(
         auth: widget.auth,
         filters: widget.filters,
@@ -92,8 +123,12 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
         AsyncSection<Json>(
           load: () => _load(desk),
           rows: 5,
-          builder: (context, answer) =>
-              _Area(desk: desk, answer: answer, period: _dated ? subject.period : null),
+          builder: (context, answer) => _Area(
+            desk: desk,
+            answer: answer,
+            period: _dated ? subject.period : null,
+            view: subject.view,
+          ),
         ),
       ];
     },
@@ -101,11 +136,14 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
 }
 
 class _Area extends StatelessWidget {
-  const _Area({required this.desk, required this.answer, required this.period});
+  const _Area({required this.desk, required this.answer, required this.period, required this.view});
 
   final ComplianceDesk desk;
   final Json answer;
   final FilingPeriod? period;
+
+  /// The country and the activity the page is narrowed to.
+  final Map<String, String> view;
 
   @override
   Widget build(BuildContext context) {
@@ -144,13 +182,24 @@ class _Area extends StatelessWidget {
               ),
             ),
             if (!tool) Padding(padding: apart, child: _AppliesHere(desk, area)),
+            if (!tool && view.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
+                child: ProseText(
+                  strings('legal.compliance.wholeCompany'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             // An area without dates leaves no gap where they would have been.
             AsyncSection<Json>(
-              load: () => desk.repository.due(area: key),
+              load: () => desk.repository.due(area: key, view: view),
               rows: 1,
               builder: (context, due) => switch (rowsOf(due['data'])) {
-                [] => const SizedBox.shrink(),
-                final items => Padding(padding: apart, child: DueCard(desk, items, named: false)),
+                [] => LeftOut(mapOf(due['meta']), above: 10),
+                final items => Padding(
+                  padding: apart,
+                  child: DueCard(desk, items, named: false, meta: mapOf(due['meta'])),
+                ),
               },
             ),
             // Nor does one whose law reads as it did.
@@ -166,7 +215,16 @@ class _Area extends StatelessWidget {
               meta: mapOf(answer['meta']),
               period: period,
             ),
-        for (final kind in used) RegisterCard(desk, kind, area: area, key: ValueKey(kind['key'])),
+        for (final kind in used)
+          RegisterCard(
+            desk,
+            kind,
+            key: ValueKey(kind['key']),
+            area: area,
+            held: countOf(kind['live']) + countOf(kind['ended']),
+            registers: registers,
+            view: view,
+          ),
         if (unused.isNotEmpty)
           RowsCard(
             title: strings(
@@ -190,7 +248,7 @@ class _Area extends StatelessWidget {
             ],
           ),
         if (!tool) ...[
-          _Asked(desk, area),
+          _Asked(desk, area, view: view),
           ExplainNotes([
             said(strings, answer['meta'], 'absence_note'),
           ], title: strings('legal.compliance.howToRead')),
@@ -286,29 +344,32 @@ class _AppliesHere extends StatelessWidget {
 
 /// What is asked in this area, with a way to write more of it down.
 class _Asked extends StatelessWidget {
-  const _Asked(this.desk, this.area);
+  const _Asked(this.desk, this.area, {required this.view});
 
   final ComplianceDesk desk;
   final Json area;
+  final Map<String, String> view;
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
-    load: () => desk.repository.requirements(area: '${area['key']}', withEnded: true),
+    load: () => desk.repository.requirements(area: '${area['key']}', withEnded: true, view: view),
     builder: (context, answer) {
       final strings = Strings.of(context);
-      final words = mapOf(mapOf(answer['meta'])['words']);
+      final meta = mapOf(answer['meta']);
+      final words = mapOf(meta['words']);
       final rows = rowsOf(answer['data']);
       final nothing = whyNothingAsked([area], planned: desk.planned);
       // An approved rule nobody has worked through is what such a page waits for, so that is the
       // button on it and not one of the things behind another.
-      final waiting = rows.isEmpty && nothing == 'notDrawnUp';
+      final waiting = view.isEmpty && rows.isEmpty && nothing == 'notDrawnUp';
 
       return RequirementsCard(
         desk,
         rows,
         words: words,
-        nothing: nothing,
-        totals: rowsOf(mapOf(area['requirements'])['by_source']),
+        empty: nothingAsked(strings, nothing, view),
+        totals: rowsOf(meta['by_source']),
+        notes: namesNone(context, meta),
         open: true,
         head: [
           if (desk.mayWrite)
@@ -352,161 +413,4 @@ class _Asked extends StatelessWidget {
                 'retired': retired,
               });
       });
-}
-
-// ─── Registers ───
-
-/// Writes down a new entry of [kind]. [registers] are its neighbours, among which is the one it
-/// belongs under, where somebody still has to say to which entry of that.
-Future<void> addEntry(
-  BuildContext context,
-  ComplianceDesk desk,
-  Json kind, {
-  List<Json> registers = const [],
-  int? parent,
-}) {
-  final strings = Strings.of(context);
-  final under = registers.where((one) => one['key'] == kind['parent']).firstOrNull;
-
-  return desk.ask(
-    context,
-    title: said(strings, kind),
-    note: said(strings, kind, 'about'),
-    questions: entryQuestions(strings, kind, under: under),
-    save: (sent) => desk.repository.addRecord({
-      'kind': kind['key'],
-      'parent_record_id': ?parent,
-      ...entryPayload(sent),
-    }),
-  );
-}
-
-/// One register: its entries, the ones that need somebody first, and a way to add another.
-///
-/// What is wrong with an entry stands under its name in the sentence the server found, because a
-/// colour on a word says that something is wrong and never what.
-class RegisterCard extends StatefulWidget {
-  const RegisterCard(this.desk, this.kind, {super.key, required this.area});
-
-  final ComplianceDesk desk;
-  final Json kind;
-  final Json area;
-
-  @override
-  State<RegisterCard> createState() => _RegisterCardState();
-}
-
-class _RegisterCardState extends State<RegisterCard> {
-  final _section = GlobalKey<AsyncSectionState<Json>>();
-  String _search = '';
-  bool _ended = false;
-  int _most = 25;
-  Timer? _typing;
-
-  @override
-  void dispose() {
-    _typing?.cancel();
-    super.dispose();
-  }
-
-  /// Asks for other entries. The ones on screen stay until those arrive, and so does the field
-  /// somebody is typing in.
-  void _ask(VoidCallback change) {
-    setState(change);
-    _section.currentState?.refresh();
-  }
-
-  void _find(String written) {
-    _typing?.cancel();
-    _typing = Timer(const Duration(milliseconds: 300), () {
-      if (mounted) _ask(() => _search = written.trim());
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final desk = widget.desk;
-    final kind = widget.kind;
-    // Only a register too long to read at a glance offers a search.
-    final long = countOf(kind['live']) + countOf(kind['expired']) > 10;
-
-    return AsyncSection<Json>(
-      key: _section,
-      load: () => desk.repository.records(
-        '${kind['key']}',
-        search: _search,
-        withEnded: _ended,
-        most: _most,
-      ),
-      builder: (context, answer) {
-        final formats = formatsOf(context);
-        final meta = mapOf(answer['meta']);
-        final rows = rowsOf(answer['data']);
-        final ended = countOf(meta['ended']);
-        final total = countOf(meta['total']);
-
-        return RowsCard(
-          title: said(strings, kind, 'plural'),
-          action: desk.mayWrite
-              ? (
-                  strings('legal.compliance.addTo'),
-                  () => addEntry(context, desk, kind, registers: rowsOf(widget.area['registers'])),
-                )
-              : null,
-          head: [if (long) WordsField(label: strings('legal.compliance.search'), onChanged: _find)],
-          empty: strings(
-            _search.isEmpty ? 'legal.compliance.noEntries' : 'legal.compliance.noMatch',
-          ),
-          rows: [for (final record in rows) _row(context, strings, record)],
-          foot: [
-            ...restOf(
-              context,
-              shown: rows.length,
-              total: total,
-              onMore: () => _ask(() => _most += 50),
-            ),
-            if (ended > 0)
-              FootButton(
-                _ended
-                    ? strings('legal.compliance.hideEnded')
-                    : strings('legal.compliance.showEnded', {'n': formats.count(ended)}),
-                () => _ask(() => _ended = !_ended),
-              ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _row(BuildContext context, Strings strings, Json record) {
-    final kind = widget.kind;
-    final owner = mapOf(record['owner'])['name'];
-
-    return RowTile(
-      title: entryName(strings, kind, record),
-      quiet: record['standing'] == 'ended',
-      chips: [
-        StateChip(said(strings, record, 'standing_label'), signalOf(record['standing'])),
-        // What a register calls its own states, where that says more than that it is in use.
-        if (!const ['active', 'retired', 'superseded'].contains(record['status']))
-          Text(said(strings, record, 'status_label'), style: Theme.of(context).textTheme.bodySmall),
-      ],
-      lines: [
-        ...wrongWith(strings, kind, record),
-        referenceOf(strings, kind, record),
-        if (record['names_people'] != true) entrySummary(strings, kind, record),
-      ],
-      children: [
-        if (EntryDates.any(record)) EntryDates(record, kind),
-        Text(
-          strings('legal.compliance.ownedBy', {
-            'name': owner == null ? strings('legal.compliance.nobody') : isolated('$owner'),
-          }),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-      onTap: () => openEntry(context, widget.desk, record['id'], area: said(strings, widget.area)),
-    );
-  }
 }

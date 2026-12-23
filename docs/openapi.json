@@ -2029,7 +2029,7 @@
         "/api/v1/admin/odoo/hosts": {
             "get": {
                 "operationId": "adminOdooHosts",
-                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and separately the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API.",
+                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API. Each says where its permission comes from, whether it can be reached now, and which accounts use it.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3181,7 +3181,7 @@
         "/api/v1/admin/reconciliation": {
             "get": {
                 "operationId": "adminReconciliationShow",
-                "summary": "The latest financial reconciliation: the run, how far it got, and one row per measure, company, currency and period with what each side reported and the difference between them. Neither figure is adjusted to meet the other.",
+                "summary": "The latest financial reconciliation of one account: the account, the run, how far it got, why it ended early if it did, and one row per measure, company, currency and period with what each side reported and the difference between them. Neither figure is adjusted to meet the other. `accounts` are the accounts this reader may ask for, each with the companies they may see of it; the rows are of the companies in view.",
                 "tags": [
                     "Administration"
                 ],
@@ -3277,7 +3277,7 @@
                     "admin.view",
                     "admin.view_sync_health"
                 ],
-                "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports"
             }
@@ -3285,7 +3285,7 @@
         "/api/v1/admin/reconciliation/run": {
             "post": {
                 "operationId": "adminReconciliationRun",
-                "summary": "Queue V3 §31's financial reconciliation: eight measures — sales totals, invoiced revenue, payments, receivables, payables, tax, inventory quantity and inventory value — compared between Odoo and the mirror per company, currency and month. Read-only: Odoo is aggregated with read_group and never written. Bounded and resumable, so an interrupted run continues rather than restarting.",
+                "summary": "Queue V3 §31's financial reconciliation: eight measures — sales totals, invoiced revenue, payments, receivables, payables, tax, inventory quantity and inventory value — compared between Odoo and the mirror per company, currency and month. Read-only: Odoo is aggregated with read_group and never written. Bounded and resumable, so an interrupted run continues rather than restarting. Of one account: the one in `connection_id`, or else the one the company in view is kept in. 422 `setup_incomplete` where that account cannot be read, with the reason, and 409 while a comparison or a synchronisation of it is going on.",
                 "tags": [
                     "Administration"
                 ],
@@ -4476,7 +4476,7 @@
         "/api/v1/admin/sync/invoice-lines": {
             "get": {
                 "operationId": "adminSyncInvoiceLines",
-                "summary": "Whether the invoice lines of one account are known well enough to count units: how many are of a known kind, what the last reconciliation of them did, and the one thing that comes next. Asks Odoo nothing.",
+                "summary": "Whether the invoice lines of one account are known well enough to count units: how many are of a known kind, of how many Odoo has not said whether they are a down payment, what the last reconciliation of them did, and the one thing that comes next. Asks Odoo nothing.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -4524,7 +4524,7 @@
         "/api/v1/admin/sync/run": {
             "post": {
                 "operationId": "adminSyncRun",
-                "summary": "Queue a sync run: incremental, or a confirmed full historical import, backfill or reconciliation. 409 while another run holds the connection. A reconciliation that would mark a large part of a table as gone marks nothing until `allow_large_removal` is sent, and `at_most` holds that to the number the refused run named.",
+                "summary": "Queue a sync run of one account: incremental, or a confirmed full historical import, backfill or reconciliation. 422 `setup_incomplete` where a step of the setup is open or the account is switched off: the message names the account and says why, and `blocking` carries the step, the reason in both languages and the route that advances it. 409 while another run holds the connection. A reconciliation that would mark a large part of a table as gone marks nothing until `allow_large_removal` is sent, and `at_most` holds that to the number the refused run named.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -4577,7 +4577,7 @@
         "/api/v1/admin/sync/status": {
             "get": {
                 "operationId": "adminSyncStatus",
-                "summary": "Per-step freshness, recent runs and unresolved errors.",
+                "summary": "The synchronisation of one account: how each dataset stands, recent runs and unresolved errors. `connection.health` is what the last reading met with, and until when the account is left alone after failures. `blocking` is the step of its setup that keeps a synchronisation from starting, or null. `first_reading` says how much has arrived, what does not come and why, and which alerts wait for it. `accounts` are the ones this reader may ask for; where none is named, the first that is being read answers.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -7398,7 +7398,7 @@
                     "dashboard.view",
                     "finance.plan_cash"
                 ],
-                "description": "Requires: dashboard.view, finance.plan_cash. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: dashboard.view, finance.plan_cash. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api, analytics",
@@ -7783,7 +7783,7 @@
                     "dashboard.view",
                     "reports.export"
                 ],
-                "description": "Requires: dashboard.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: dashboard.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -8000,7 +8000,7 @@
                     "dashboard.view",
                     "inventory.decide_reorder"
                 ],
-                "description": "Requires: dashboard.view, inventory.decide_reorder. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: dashboard.view, inventory.decide_reorder. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api, analytics",
@@ -8107,7 +8107,7 @@
                     "inventory.view",
                     "reports.export"
                 ],
-                "description": "Requires: dashboard.view, inventory.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: dashboard.view, inventory.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -8750,7 +8750,7 @@
                     "finance.view_simulations",
                     "reports.export"
                 ],
-                "description": "Requires: dashboard.view, finance.view, finance.view_simulations, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -10234,7 +10234,7 @@
                     "targets.view",
                     "reports.export"
                 ],
-                "description": "Requires: targets.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: targets.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -12123,7 +12123,7 @@
                 "x-required-permissions": [
                     "reports.export"
                 ],
-                "description": "Requires: reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -13319,7 +13319,7 @@
                     "finance.view_consolidation",
                     "finance.approve_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: finance.view_consolidation, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -14225,7 +14225,7 @@
                     "finance.view_bank_balances",
                     "finance.approve_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -15613,7 +15613,7 @@
                     "finance.view_consolidation",
                     "finance.approve_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: finance.view_consolidation, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -16195,7 +16195,7 @@
                     "finance.view_bank_balances",
                     "reports.export"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -16901,7 +16901,7 @@
                     "finance.view_consolidation",
                     "finance.approve_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: finance.view_consolidation, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -18103,7 +18103,7 @@
         "/api/v1/invoices/{invoice}": {
             "get": {
                 "operationId": "invoicesShow",
-                "summary": "One invoice with its lines.",
+                "summary": "One invoice with its lines. Each line says in counts_as what quantities take it for: goods, a down payment, which they leave out, or a line of which Odoo has not said its kind or whether it is a down payment. A line of unknown kind may be the cost of a sale, which carries the same product and quantity; items_remarks says how many there are, in both languages.",
                 "tags": [
                     "Records"
                 ],
@@ -18906,7 +18906,7 @@
                 "x-required-permissions": [
                     "legal.view"
                 ],
-                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -19681,7 +19681,7 @@
         "/api/v1/legal/changes/{change}/impact": {
             "get": {
                 "operationId": "legalChangesImpact",
-                "summary": "Which of the reader's entities a change concerns, with the reason for each and the activities a rule names. Entities outside the reader's grant are neither listed nor counted. With `entity`, also what a recorded new rate would have come to on that entity's own sales, as an estimate in its own currency, or the reason there is no figure.",
+                "summary": "Which of the reader's entities a change concerns, with the reason for each and the activities a rule names. Entities outside the reader's grant are neither listed nor counted. With `entity`, also what the proposed rules would have come to on what that entity has on record: `total`, each tax that moves with its amount before and after in `taxes`, each rule in `rules`, and in `without_an_amount` every change that no amount is worked out for, such as a limit or a penalty, with the reason. The period is `from` to `to`, or the last year. `law_of` is the day whose law stands for every other rule.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20634,7 +20634,7 @@
         "/api/v1/legal/closing/periods/{period}": {
             "get": {
                 "operationId": "legalClosingPeriodsShow",
-                "summary": "One period's whole workspace: its span, its lifecycle state, and the readiness — what is holding the close, the declared checklist with what is outstanding, the register of data the accountant does not have, the reconciliation outcome, and the approval chain with whether each entry still binds the state the period is in now and whether it was taken back. steps says for preparing, reviewing and approving who did it, who could, and why this reader may not; next names the act the close is waiting for and who can do it; may lists what this reader can do. exceptions lists what the close was allowed to go without, who accepted it and until when, and versions every earlier approval of the period. A close is never reported ready while a blocking item is outstanding, and a reconciliation check that did not run is held as its own named reason rather than as an empty findings list: not checked is not clean. There is no readiness score and no percentage — a close is not seventy per cent closed — and the counts the verdict rests on travel beside it instead. No state is named compliant, audited or filed, and the payload carries, in both languages, the sentence saying a readiness view is neither an audited financial statement nor a legally compliant filing.",
+                "summary": "One period's whole workspace: its span, its lifecycle state, and the readiness — what is holding the close, the declared checklist with what is outstanding, the register of data the accountant does not have, the reconciliation outcome, and the approval chain with whether each entry still binds the state the period is in now and whether it was taken back. steps says for preparing, reviewing and approving who did it, who could, and why this reader may not; next names the act the close is waiting for and who can do it; may lists what this reader can do. exceptions lists what the close was allowed to go without, who accepted it and until when, and versions every earlier approval of the period. A close is never reported ready while a blocking item is outstanding, and a reconciliation check that did not run is held as its own named reason rather than as an empty findings list: not checked is not clean. A check that needs what the business may not keep, such as bank statements, carries required false and holds nothing when it could not be made; what it finds holds the close like any other finding. held_by on a step of the checklist names an open finding about the same thing. There is no readiness score and no percentage — a close is not seventy per cent closed — and the counts the verdict rests on travel beside it instead. No state is named compliant, audited or filed, and the payload carries, in both languages, the sentence saying a readiness view is neither an audited financial statement nor a legally compliant filing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20741,7 +20741,7 @@
                     "legal.view",
                     "legal.prepare_closing"
                 ],
-                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "closing.advance",
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -20872,7 +20872,7 @@
                     "legal.view",
                     "legal.approve_closing"
                 ],
-                "description": "Requires: legal.view, legal.approve_closing. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.approve_closing. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -20891,7 +20891,7 @@
         "/api/v1/legal/closing/periods/{period}/bank-and-cash": {
             "get": {
                 "operationId": "legalClosingBankAndCash",
-                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. The ledger's own record, compared here with no statement: the financial audit does that, where statements are entered in Odoo. Without finance.view_bank_balances the answer carries the reason and no figures.",
+                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. statements holds, for each account at the end of each month, what the bank's own statement says beside what the books say, with the difference and how much of it arose in that month, read by the rules of the financial audit's check. An account without a statement is listed with the reason, and where no statement can be read at all there is one reason and no rows. Without finance.view_bank_balances the answer carries the reason and no figures.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20949,7 +20949,7 @@
         "/api/v1/legal/closing/periods/{period}/checklist/{item}": {
             "put": {
                 "operationId": "legalClosingChecklistComplete",
-                "summary": "Record that a declared checklist item was done, optionally with a reference to the evidence and a note. Only an item the period's scope declares, and only by a reader holding that item's own permission — the bank item costs finance.view_bank_balances, the tax item finance.view_tax and tax.view_exposure — so a close is not a cheaper address for a disclosure gated elsewhere. The platform records completions only: there is no not-done state to write, because an absent completion already is the unknown one, and the answer is the recomputed readiness.",
+                "summary": "Record that a declared checklist item was done, optionally with a reference to the evidence and a note. Only an item the period's scope declares, and only by a reader holding that item's own permission — the bank item costs finance.view_bank_balances, the tax item finance.view_tax and tax.view_exposure — so a close is not a cheaper address for a disclosure gated elsewhere. The platform records completions only: there is no not-done state to write, because an absent completion already is the unknown one, and the answer is the recomputed readiness. While a check of the books has an open finding about the same thing the step answers 422 with held_by_a_check: explain the finding, or have it accepted, first.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21256,7 +21256,7 @@
         "/api/v1/legal/closing/periods/{period}/findings/{check}/explanation": {
             "put": {
                 "operationId": "legalClosingFindingsExplain",
-                "summary": "Say why something a ledger check found is right as it stands. The finding stays in the list with its evidence and is never reported clean; it stops holding the close while it is the finding that was explained. finding_digest names the version the person was reading, and a finding that has changed since answers 409. A check that could not run cannot be explained. Costs legal.prepare_closing and finance.view.",
+                "summary": "Say why something a ledger check found is right as it stands. The finding stays in the list with its evidence and is never reported clean; it stops holding the close while it is the finding that was explained. finding_digest names the version the person was reading, and a finding that has changed since answers 409. A check that could not run cannot be explained. Costs legal.prepare_closing and finance.view, and finance.view_bank_balances as well for a finding about bank accounts.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21327,7 +21327,7 @@
             },
             "delete": {
                 "operationId": "legalClosingFindingsWithdraw",
-                "summary": "Take back the explanation of a finding, which holds the close again. Costs legal.prepare_closing and finance.view.",
+                "summary": "Take back the explanation of a finding, which holds the close again. Costs what giving one costs.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21610,7 +21610,7 @@
                 "x-required-permissions": [
                     "legal.view"
                 ],
-                "description": "Requires: legal.view. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -21680,7 +21680,7 @@
                     "legal.prepare_closing",
                     "legal.approve_closing"
                 ],
-                "description": "Requires: legal.view, legal.prepare_closing, legal.approve_closing. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.prepare_closing, legal.approve_closing. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "closing.reopen",
                 "x-rate-limit": "api",
@@ -21811,7 +21811,7 @@
                 "x-required-permissions": [
                     "legal.view"
                 ],
-                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -22227,7 +22227,7 @@
         "/api/v1/legal/compliance-records": {
             "get": {
                 "operationId": "legalAcrossComplianceRecords",
-                "summary": "What is on the compliance registers of several companies, with the filters of the registers of one: `kind`, `module`, `status`, `jurisdiction_id`, `activity_code`, `search`. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. `names_no_place` and `names_no_activity` count the entries a country or an activity left out because nobody wrote one on them.",
+                "summary": "What is on the compliance registers of several companies, with the filters of the registers of one: `kind`, `module`, `status`, `jurisdiction_id`, `activity_code`, `search`. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. For each, `names_no_place` and `names_no_activity` count the entries a country or an activity left out because nobody wrote one on them, and `on_file` how many each register holds. Where `module` is named, `meta.module` and `meta.registers` describe it and what its registers ask for.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22313,7 +22313,7 @@
                     "legal.view",
                     "reports.export"
                 ],
-                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -22874,7 +22874,7 @@
                     "reports.view",
                     "reports.export"
                 ],
-                "description": "Requires: legal.view, reports.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -22951,7 +22951,7 @@
         "/api/v1/legal/data-rooms": {
             "get": {
                 "operationId": "legalAcrossDataRooms",
-                "summary": "The rooms of papers several companies have opened to somebody outside, those that are over last. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
+                "summary": "The rooms of papers several companies have opened to somebody outside, those that are over last. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. `document` keeps the rooms one paper stands in, and what is counted then is of those.",
                 "tags": [
                     "Analytics"
                 ],
@@ -24019,7 +24019,7 @@
                     "legal.view",
                     "reports.export"
                 ],
-                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -25511,7 +25511,7 @@
                     "legal.view",
                     "reports.export"
                 ],
-                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -27405,7 +27405,7 @@
         "/api/v1/legal/entities/{entity}/changes": {
             "get": {
                 "operationId": "legalEntitiesChangesIndex",
-                "summary": "Everything that changed in one entity's records, by the day it took effect, newest first. Each line says what was changed and by whom, when it was entered, on what evidence and by which decision. A change that bears on what the company owes carries `worked_out_again`: when its duties were worked out because of it, and what came of that. A fact is named and its value is not repeated here. `subject` narrows the list.",
+                "summary": "Everything that changed in one entity's records, by the day it took effect, newest first. Each line says what was changed and by whom, when it was entered, on what evidence and by which decision. A change that bears on what the company owes carries `worked_out_again`: when its duties were worked out because of it, and what came of that. `about` and `said` are the same for a person, in both languages: what the change is about, and for each particular that moved what it says now and what it said before (`was`, null where nothing was on record). A share or a capital that was replaced is compared with the row it replaced. What the reader may not have is left out and `masked` says so. `subject` narrows the list, and `meta.subjects` counts what there is of each.",
                 "tags": [
                     "Analytics"
                 ],
@@ -29181,7 +29181,7 @@
                     "legal.view",
                     "reports.export"
                 ],
-                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -29250,7 +29250,7 @@
                     "legal.view",
                     "reports.export"
                 ],
-                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -31256,7 +31256,7 @@
         "/api/v1/legal/entities/{entity}/correspondence/{correspondence}/extraction-review": {
             "post": {
                 "operationId": "legalEntitiesCorrespondenceExtractionReview",
-                "summary": "A person settles what a letter asks for, or by when: by confirming what was read, by writing what the letter actually says, or by saying it states no deadline. Until then neither drives a task, a reminder or a grade. saw_value is what was on the screen, so that nobody confirms a value that has since changed.",
+                "summary": "A person settles what a letter asks for, or by when: by confirming what was read, by writing what the letter actually says, or by saying it states no deadline. Until then neither drives a task, a reminder or a grade. saw_value is what was on the screen, so that nobody confirms a value that has since changed. With the field stated_amount, saw_value is the value_sha256 of an amount read in the letter: it is recorded as what the letter wants and confirmed on its paper, or turned down there with none. Seeing an amount costs legal.view_financial_exposure, and for a tax assessment tax.view_exposure as well; what is withheld cannot be settled.",
                 "tags": [
                     "Analytics"
                 ],
@@ -31803,7 +31803,7 @@
                     "legal.view",
                     "legal.manage_documents"
                 ],
-                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "draft.finalise",
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -33501,7 +33501,7 @@
                     "legal.view",
                     "legal.manage_advisors"
                 ],
-                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -35013,7 +35013,7 @@
         "/api/v1/legal/entities/{entity}/documents/{document}/values/{fact}/confirmation": {
             "post": {
                 "operationId": "legalEntitiesDocumentsValuesConfirm",
-                "summary": "A person stands behind a value read from the document, as read or as corrected. value_sha256 names the value that was on the screen, so a value that has changed since is refused. The confirmed value is a new record beside the proposal, and only it may be relied on.",
+                "summary": "A person stands behind a value read from the document, as read or as corrected. value_sha256 names the value that was on the screen, so a value that has changed since is refused. A corrected amount of money gives amount, as digits and a point, and currency. The confirmed value is a new record beside the proposal, and only it may be relied on. An amount that is withheld from the reader cannot be confirmed or rejected by them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -35344,7 +35344,7 @@
                     "legal.view",
                     "legal.manage_advisors"
                 ],
-                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.manage_advisors. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -44895,7 +44895,7 @@
         "/api/v1/legal/entities/{entity}/tax-alternatives": {
             "get": {
                 "operationId": "legalEntitiesTaxAlternatives",
-                "summary": "What approved reliefs and treaties offer in place of the ordinary tax of one set of books (company_id, from, to), for a qualified person to review. Each alternative carries the rule version or the treaty it rests on, its conditions with what the record says of each by name and never by value, its standing (record_meets_it, not_established, record_does_not_meet_it), what it covers and what the figure takes as given. `takes_off` is given only where the record meets it, and the tax worked out already counts it. `would_take_off` is what the tax would fall by if every condition were shown, and nothing counts it. Every figure is an estimate and none is a decision. legal.view_financial_exposure and tax.view_exposure, and what each tax costs its report to read.",
+                "summary": "What approved reliefs and treaties offer in place of the ordinary tax of one set of books (company_id, from, to), for a qualified person to review. Each alternative carries the rule version or the treaty it rests on, its conditions with what the record says of each by name and never by value, its standing (record_meets_it, not_established, record_does_not_meet_it), what it covers (for sales with kind_not_said, how many of the lines counted may be the cost of a sale) and what the figure takes as given. `takes_off` is given only where the record meets it, and the tax worked out already counts it. `would_take_off` is what the tax would fall by if every condition were shown, and nothing counts it. Every figure is an estimate and none is a decision. legal.view_financial_exposure and tax.view_exposure, and what each tax costs its report to read.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45501,7 +45501,7 @@
         "/api/v1/legal/entities/{entity}/tax-position": {
             "get": {
                 "operationId": "legalEntitiesTaxPosition",
-                "summary": "§§10 and 12's tax position for one legal entity over one filing period. Recorded tax is what Odoo posted on documents in the period, from invoice_taxes, over the entity's verified company links only; the count of links excluded as merely proposed travels in the basis. The estimate is each shape of sale at the rate an approved rule version states for it, decided by evaluating that rule's own applicability expression against what the mirror records about the goods — never by choosing between several rates. Sales no rule covers, sales several disagreeing rules cover and sales a rule could not be answered about are each left out of the estimate with rate_not_settled and published as base it does not cover, and the estimate says how much of the period it covers. The difference between estimate and record is returned estimated and never ok, and is withheld entirely while any shape of sale is unsettled, because an estimate over part of a period set against tax recorded on all of it is arithmetic about coverage. There are two bases and they are not the same figure: taxable_base is what Odoo's tax rows were computed on and exists only where a tax applied, sales_base is read from the sale lines and covers the sale either way. credits is what the register does to that estimate, as separate figures: liability_before_credits, credits_applied, liability_after_credits and credit_unused. Only an approved credit counts, and only where its eligibility is settled, its jurisdiction and currency are the estimate's and its whole period is inside the one asked about. One that is not is listed with every reason it was left out: in review_required where nobody has settled whether the business is entitled to it, and in excluded otherwise, so that a credit covering only part of the period is named and neither dropped nor divided. With nothing on the register credits_applied is no_credit_on_register and not a nought. tax_estimated itself is never reduced. The figure left after credits is not the amount payable, because the estimate is tax on sales and does not hold the tax paid on purchases; note says so. The whole block, its lists included, needs legal.view_financial_exposure and tax.view_exposure, and without it the lists are null and not empty. Recorded figures and the classification need finance.view_tax, the modelled ones legal.view_financial_exposure and both of them tax.view_exposure, and a reader holding one of the two gets the other's figures named as not_permitted rather than absent. from and to are required and are not defaulted: a figure under a period nobody chose is the first thing anyone copies onto a return.",
+                "summary": "§§10 and 12's tax position for one legal entity over one filing period. Recorded tax is what Odoo posted on documents in the period, from invoice_taxes, over the entity's verified company links only; the count of links excluded as merely proposed travels in the basis. The estimate is each shape of sale at the rate an approved rule version states for it, decided by evaluating that rule's own applicability expression against what the mirror records about the goods — never by choosing between several rates. Sales no rule covers, sales several disagreeing rules cover and sales a rule could not be answered about are each left out of the estimate with rate_not_settled and published as base it does not cover, and the estimate says how much of the period it covers. The difference between estimate and record is returned estimated and never ok, and is withheld entirely while any shape of sale is unsettled, because an estimate over part of a period set against tax recorded on all of it is arithmetic about coverage. There are two bases and they are not the same figure: taxable_base is what Odoo's tax rows were computed on and exists only where a tax applied, sales_base is read from the sale lines and covers the sale either way. Each shape of sale has its number of lines and, as kind_not_said, of how many of them Odoo has not said what kind of line they are: such a line may be the cost of a sale, which leaves every amount right and the number of lines too high, and missing_data says it under line_kinds. credits is what the register does to that estimate, as separate figures: liability_before_credits, credits_applied, liability_after_credits and credit_unused. Only an approved credit counts, and only where its eligibility is settled, its jurisdiction and currency are the estimate's and its whole period is inside the one asked about. One that is not is listed with every reason it was left out: in review_required where nobody has settled whether the business is entitled to it, and in excluded otherwise, so that a credit covering only part of the period is named and neither dropped nor divided. With nothing on the register credits_applied is no_credit_on_register and not a nought. tax_estimated itself is never reduced. The figure left after credits is not the amount payable, because the estimate is tax on sales and does not hold the tax paid on purchases; note says so. The whole block, its lists included, needs legal.view_financial_exposure and tax.view_exposure, and without it the lists are null and not empty. Recorded figures and the classification need finance.view_tax, the modelled ones legal.view_financial_exposure and both of them tax.view_exposure, and a reader holding one of the two gets the other's figures named as not_permitted rather than absent. from and to are required and are not defaulted: a figure under a period nobody chose is the first thing anyone copies onto a return.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46590,7 +46590,7 @@
         "/api/v1/legal/entities/{entity}/timeline": {
             "get": {
                 "operationId": "legalEntitiesTimeline",
-                "summary": "What happened to the company, newest first: formed and dissolved, each decision and separately the day an authority registered or refused it, places, registrations, the work of forming or closing, requests to banks, and companies it followed or was followed by. Each entry names the record it was read from. What never said when it happened is in `undated` and is given no day. Names of people and banks are withheld without legal.view_sensitive_parties.",
+                "summary": "What happened to the company, newest first: formed and dissolved, each decision and separately the day an authority registered or refused it, places, registrations, the work of forming or closing, requests to banks, and companies it followed or was followed by. Each entry names the record it was read from. What never said when it happened is in `undated` and is given no day. An entry about the company's own particulars names them in `fields` and carries the change itself in `change`: what each says now and said before, who wrote it down, why and on which paper. Names of people and banks are withheld without legal.view_sensitive_parties.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47101,7 +47101,7 @@
                     "reports.export",
                     "finance.view"
                 ],
-                "description": "Requires: legal.view, reports.export, finance.view. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.export, finance.view. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -48109,7 +48109,7 @@
         "/api/v1/legal/filing-forms/{form}": {
             "get": {
                 "operationId": "legalFilingFormsShow",
-                "summary": "One version of a form with every field: its key and label, the section it is in, and what fills it. A field nobody has said how to fill is listed as that. proven_by lists the accepted filings that prove it, of those the reader may open. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
+                "summary": "One version of a form with every field: its key and label, the section it is in, and what fills it. A field nobody has said how to fill is listed as that. proven_by lists the accepted filings that prove it, of those the reader may open. still_needs says what a draft lacks before anybody can be asked to approve it. layouts lists the versions of the authority’s own layouts for its file. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -48336,6 +48336,561 @@
                 "parameters": [
                     {
                         "name": "form",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_rules"
+                ],
+                "description": "Requires: legal.view, legal.approve_rules. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/filing-layouts": {
+            "get": {
+                "operationId": "legalFilingLayoutsIndex",
+                "summary": "Which versions of which layouts are described here: how an authority wants the file laid out that it takes a form in, as XML, as text of fixed width or as a sheet. Each belongs to one version of a form, and form_id or authority_id narrows the list. Nothing ships with a layout in it. proven_on is the day its authority first accepted a filing laid out this way, and is null until then. legal.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalFilingLayoutsStore",
+                "summary": "Describe one version of the layout an authority asks for: the version of the form it is for, whether it is xml, fixed or sheet, where it was published and the dates it is for. settings hold what is true of the whole file and places what stands in it. It starts as a draft and no file is made in it until it is approved. Whatever is described wrongly is refused by the place it is about. One for an invented form is invented as well, and test_only can say so of one for a real form. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}": {
+            "get": {
+                "operationId": "legalFilingLayoutsShow",
+                "summary": "One version of a layout with every place in it: where it stands, what goes into it, how that is written and what happens where there is nothing. fields are those of its form, without_a_place names the ones no place takes, and files are the schemas on record for it. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "patch": {
+                "operationId": "legalFilingLayoutsUpdate",
+                "summary": "Change a draft of a layout. settings and places are each replaced whole. An approved version does not change: describe the next one. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "legalFilingLayoutsDestroy",
+                "summary": "Remove a draft of a layout with its schemas. An approved version is retired and never removed. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Done. No body."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/approval": {
+            "post": {
+                "operationId": "legalFilingLayoutsApprovalRequest",
+                "summary": "Ask for the whole of a layout to be approved, bound to a digest of its places, its settings, its schemas and the fields of its form. The form has to be approved before. It is decided on the approvals page by somebody holding legal.approve_rules who neither wrote in it nor asked. Asking costs legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/files": {
+            "post": {
+                "operationId": "legalFilingLayoutsFilesStore",
+                "summary": "Add a schema as the authority published it, or one of the files it is made of, to a draft of an XML layout. It is read and never run, and nothing it points at is fetched. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/files/{schema}": {
+            "delete": {
+                "operationId": "legalFilingLayoutsFilesDestroy",
+                "summary": "Take a schema out of a draft. legal.manage_jurisdictions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/preview": {
+            "get": {
+                "operationId": "legalFilingLayoutsPreview",
+                "summary": "What a file laid out this way looks like, written the way a real one is and out of figures that are plainly invented. Nothing of it is kept and nothing of a company is in it. text holds the file, or rows where it is a workbook. schema says whether it was held against a schema on record: held, none or unusable, and findings are where it departs from it. A layout that is described wrongly is refused with each reason. legal.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/filing-layouts/{layout}/retirement": {
+            "post": {
+                "operationId": "legalFilingLayoutsRetire",
+                "summary": "Stop a version of a layout from being used for new files. The files made in it keep it. legal.approve_rules.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "layout",
                         "in": "path",
                         "required": true,
                         "schema": {
@@ -49089,7 +49644,7 @@
                     "legal.view",
                     "tax.approve_returns"
                 ],
-                "description": "Requires: legal.view, tax.approve_returns. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, tax.approve_returns. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -49108,7 +49663,7 @@
         "/api/v1/legal/filings/{filing}/documents": {
             "post": {
                 "operationId": "legalFilingsDocumentsStore",
-                "summary": "Make the document from the figures as they are now: csv, xlsx, pdf, xml, json, or xbrl and ixbrl on a taxonomy approved here. It is a draft and says so on every page and sheet, whatever happens to the filing. A figure the form requires that is not available stops it and is named; any other field without a figure is shown as missing and never as nought. On a taxonomy an amount without a concept stops it as well, and a line without a figure, or words without a concept, are left out of the document and named in its notes and in validation.left_out with the reason. The document is checked at once and the outcome stored with the name of what checked it. 503 where the server cannot make a PDF. tax.prepare_returns and tax.export, and the figures it holds.",
+                "summary": "Make the document from the figures as they are now: csv, xlsx, pdf, xml, json, or xbrl and ixbrl on a taxonomy approved here. It is a draft and says so on every page and sheet, whatever happens to the filing. A figure the form requires that is not available stops it and is named; any other field without a figure is shown as missing and never as nought. On a taxonomy an amount without a concept stops it as well, and a line without a figure, or words without a concept, are left out of the document and named in its notes and in validation.left_out with the reason. With layout_id it is written in a layout the authority asks for, as it was approved here for the form this filing is on: the layout says the format, an amount that does not fit its place or would have to be rounded stops it, and every field the layout has no place for is named in validation.left_out. The document is checked at once and the outcome stored with the name of what checked it. 503 where the server cannot make a PDF. tax.prepare_returns and tax.export, and the figures it holds.",
                 "tags": [
                     "Analytics"
                 ],
@@ -49159,7 +49714,7 @@
                     "legal.view",
                     "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -49352,7 +49907,7 @@
                     "legal.view",
                     "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -52192,6 +52747,269 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/source-searches": {
+            "get": {
+                "operationId": "legalJurisdictionsSourceSearchesIndex",
+                "summary": "The times the web was searched for where the law of a place is published, newest first: the subject and the language, who asked, how many pages were kept and how many of them wait for a person, what was returned and not kept with the reason, and why it stopped. `meta` says whether you may ask, and in `missing` what is not there yet: paid research, a model that searches the web, what a search costs, a spending limit.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalJurisdictionsSourceSearchesStore",
+                "summary": "Have the web searched for where the law of this place on one subject is published, and for the public bodies that answer for it. The place, the subject and the language go out and nothing else, through a model whose provider searches. It answers 202 and the work goes on by itself, against your own budget. Only addresses the search itself returned are kept, never one the model wrote. No page is opened: each is a proposal for a person. Costs `legal.manage_jurisdictions` and `ai.use`.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions",
+                    "ai.use"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions, ai.use. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/source-searches/{search}": {
+            "get": {
+                "operationId": "legalJurisdictionsSourceSearchesShow",
+                "summary": "One of those searches whole: each page with the address the search returned, what the model says it is, whether that page or that body is on record already, whether somebody put it aside before, and what was made of it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/source-searches/{search}/finds/{find}": {
+            "put": {
+                "operationId": "legalJurisdictionsSourceSearchesFindsDecide",
+                "summary": "Put one find aside with a note, or put it back among those waiting. To make a source or an authority of one, send its number as `found` where sources and authorities are entered; what comes of it is as unreviewed as any other new entry, and its site may not be read until somebody allows it. Refused where somebody has entered it already. `legal.manage_jurisdictions`.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "find",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/jurisdictions/{jurisdiction}/weekend": {
             "put": {
                 "operationId": "legalJurisdictionsWeekend",
@@ -52752,7 +53570,7 @@
         "/api/v1/legal/obligations": {
             "get": {
                 "operationId": "legalObligationsIndex",
-                "summary": "What the rules on record say these entities owe: one row per duty, per period, per jurisdiction, keyed so a nightly re-derivation updates it rather than duplicating it. Three independent axes travel with every row — applicability (what the law says: yes, no or unknown), compliance status (what is true of the work) and lifecycle state (how far the work has got) — and none is derived from another, because unknown applicability has no corresponding status but \"we do not know\". Filterable by entity, jurisdiction, topic, any of the three axes, recurrence, a due-date window, overdue, and undecided. An empty list is not a clean bill: a jurisdiction with no compliance pack contributes nothing here, and §4 forbids reading that silence as compliance. country narrows it to every place in one country, legal_form to entities of one form and activity to the duties a rule about that activity brought; a duty recorded by hand names no activity.",
+                "summary": "What the rules on record say these entities owe: one row per duty, per period, per jurisdiction, keyed so a nightly re-derivation updates it rather than duplicating it. Three independent axes travel with every row — applicability (what the law says: yes, no or unknown), compliance status (what is true of the work) and lifecycle state (how far the work has got) — and none is derived from another, because unknown applicability has no corresponding status but \"we do not know\". Filterable by entity, jurisdiction, topic, any of the three axes, recurrence, a due-date window, overdue, and undecided. An empty list is not a clean bill: a jurisdiction with no compliance pack contributes nothing here, and §4 forbids reading that silence as compliance. country narrows it to every place in one country, legal_form to entities of one form and activity to the duties a rule about that activity brought; a duty recorded by hand names no activity. q finds those with these words in their name, in either language.",
                 "tags": [
                     "Analytics"
                 ],
@@ -52846,7 +53664,7 @@
         "/api/v1/legal/obligations/{obligation}": {
             "get": {
                 "operationId": "legalObligationsShow",
-                "summary": "One obligation with everything behind it: the rule and the exact rule version that decided it applies, the separate version that dated it, the period, the deadline with its timezone and the sentence explaining how it was derived, every piece of evidence recorded against it with whether that evidence came from outside this platform, and the full applicability trace — which branches the rule took, which inputs it could not read, and which recorded facts did not answer it. Where there is no deadline there is a named reason instead of a blank. `assignees` is the work open on it, what nobody has yet included, each with `may_hand_on`: whether the reader may give it to somebody else. A title that may name people is null for a reader who may not see them. The trace explains the rule's reasoning and is not a conclusion about the company: an input listed as missing means nobody recorded it, not that it is zero.",
+                "summary": "One obligation with everything behind it: the rule and the exact rule version that decided it applies, the separate version that dated it, the period, the deadline with its timezone and the sentence explaining how it was derived, every piece of evidence recorded against it with whether that evidence came from outside this platform, and the full applicability trace — which branches the rule took, which inputs it could not read, and which recorded facts did not answer it. Where there is no deadline there is a named reason instead of a blank. Each piece of evidence carries the `document` and the `transaction` it names, so that a page can open them, or says `withheld` where the reader may not. `assignees` is the work open on it, what nobody has yet included, each with `may_hand_on`: whether the reader may give it to somebody else. A title that may name people is null for a reader who may not see them. The trace explains the rule's reasoning and is not a conclusion about the company: an input listed as missing means nobody recorded it, not that it is zero.",
                 "tags": [
                     "Analytics"
                 ],
@@ -53283,7 +54101,7 @@
         "/api/v1/legal/obligations/{obligation}/evidence": {
             "post": {
                 "operationId": "legalObligationsEvidenceStore",
-                "summary": "Record evidence against an obligation — a filing receipt, a document, a transaction, an attestation, an external reference or the source version a duty rests on — and, where `mark_compliant` is set, move the obligation to compliant on the strength of it. This is the only route to a compliant status, because §9 requires compliance to rest on evidence and a separate status endpoint would let the two drift. Marking is refused, with the reason, unless the duty actually applies, rests on an approved rule version, and now has evidence. The evidence is kept even where the status move is refused: it is a record of something that happened.",
+                "summary": "Record evidence against an obligation — a filing receipt, a document, a transaction, an attestation, an external reference or the source version a duty rests on — and, where `mark_compliant` is set, move the obligation to compliant on the strength of it. This is the only route to a compliant status, because §9 requires compliance to rest on evidence and a separate status endpoint would let the two drift. Marking is refused, with the reason, unless the duty actually applies, rests on an approved rule version, and now has evidence. The evidence is kept even where the status move is refused: it is a record of something that happened. `legal_document_id` names a paper on the same entity's file: its bytes are checked against the hash they arrived with, and the paper is linked to the duty. `transaction` names a payment or an invoice (`what`, `id`) in the books of the entity's own verified companies, and only with the kind `transaction`. Either has to be one the caller may open, and either lets `reference` be left out.",
                 "tags": [
                     "Analytics"
                 ],
@@ -53404,7 +54222,7 @@
                     "legal.view",
                     "legal.manage_obligations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -53823,7 +54641,7 @@
                     "legal.view",
                     "legal.approve_actions"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -54101,6 +54919,65 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/obligations/{obligation}/transactions": {
+            "get": {
+                "operationId": "legalObligationsTransactions",
+                "summary": "The payments, bills and invoices that can be named as evidence of one duty, latest first, found by number, reference or party with `q`. Only the books of companies the duty's entity is verified to run and that the caller holds, only what moved money or was posted, and only the kinds the caller may see: `left_out` names the permission where some are withheld. None is proposed as proof: whether it shows the duty was met is for a person to say.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "obligation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/officer/autonomy": {
@@ -56610,7 +57487,7 @@
         "/api/v1/legal/packs/{pack}/versions/{version}/impact": {
             "get": {
                 "operationId": "legalPacksVersionsImpact",
-                "summary": "What publishing a version would change for the legal entities named in `entities`: the duties that begin, end, change their day or stop being answerable, and the difference in tax over the last twelve full months where a rate moves. Several at once need `reports.view_combined`. Worked out when asked and kept nowhere.",
+                "summary": "What publishing a version would change for the legal entities named in `entities`: the duties that begin, end, change their day or stop being answerable, and in `figure` the difference in each tax over the last year where a rate or a relief moves, with every changed limit, penalty or other term that no amount is worked out for. Several at once need `reports.view_combined`. Worked out when asked and kept nowhere.",
                 "tags": [
                     "Analytics"
                 ],
@@ -57972,7 +58849,7 @@
                 "x-required-permissions": [
                     "legal.view"
                 ],
-                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -58049,7 +58926,7 @@
                 "x-required-permissions": [
                     "legal.view"
                 ],
-                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -58232,7 +59109,7 @@
         "/api/v1/legal/product-adverse-events/{event}": {
             "get": {
                 "operationId": "legalProductAdverseEventsShow",
-                "summary": "One report. Who reported it, who was hurt and what is written about them need `legal.view_adverse_events`; without it those fields are masked whether or not anything was written in them. Each time somebody opens them the audit trail says who did. `duties` are the ones an approved rule began because of it, each with the authority and the day the rule gives, or null where it gives none. Where there is no duty, `duties_note` says what that means: it is still being worked out, the rules do not reach it, or no approved rule speaks of it, which is not a finding that nothing has to be done.",
+                "summary": "One report. Who reported it, who was hurt and what is written about them need `legal.view_adverse_events`; without it those fields are masked whether or not anything was written in them. Each time somebody opens them the audit trail says who did. `duties` are the ones an approved rule began because of it, each with the authority and the day the rule gives, or null where it gives none. Where there is no duty, `duties_note` says what that means: it is still being worked out, the rules do not reach it, or no approved rule speaks of it, which is not a finding that nothing has to be done. `letters` are those written to an authority about it, each with where it stands.",
                 "tags": [
                     "Analytics"
                 ],
@@ -58398,6 +59275,69 @@
                     "legal.view_adverse_events"
                 ],
                 "description": "Requires: legal.view, legal.manage_obligations, legal.view_adverse_events. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/product-adverse-events/{event}/letters": {
+            "post": {
+                "operationId": "legalProductAdverseEventsLettersStore",
+                "summary": "Open a letter to the authority about a report, or come back to the one for that place that was not sent yet. `duty_id` names the duty it is written for, whose rule says where and to whom; without one the letter names no authority. Its first version says which product, where, when and how serious, and leaves open what happened and what was decided. It is written, approved and recorded as handed in like every other letter, and nothing here sends it. Words that repeat something the report keeps about a person are refused at every saving and again when approval is asked for.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents",
+                    "legal.view_adverse_events"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents, legal.view_adverse_events. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -59805,6 +60745,68 @@
                     "legal.manage_obligations"
                 ],
                 "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/product-recalls/{recall}/letters": {
+            "post": {
+                "operationId": "legalProductRecallsLettersStore",
+                "summary": "Open a letter to the authority about a recall, or come back to the one for that place that was not sent yet. It works as the letter about a report of harm does. Where the case began with a report, its words are held against what the report keeps about a person.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "recall",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -63909,7 +64911,7 @@
         "/api/v1/legal/status/{legalEntity}": {
             "get": {
                 "operationId": "legalStatusShow",
-                "summary": "One entity in full: every open duty with its status, why, since when, the rule version and whether anybody stands behind it, the evidence it rests on with its age and its days left, and what is missing. Breaches come first. Filter by status, by topic, or by `due` for those past their day (`overdue`) or near it (`soon`); the counts and the score always cover everything. At risk and non-compliant are told apart by one sentence served in both languages: a date that passed with nothing recorded is a risk, and only accepted evidence of a failure is a breach.",
+                "summary": "One entity in full: every open duty with its status, why, since when, the rule version and whether anybody stands behind it, the evidence it rests on with its age and its days left, and what is missing. Breaches come first. Filter by status, by topic, or by `due` for those past their day (`overdue`), near it (`soon`) or found by looking back with nothing recorded about them (`nothing_recorded`), which are listed only when asked for; the counts always cover everything. `earlier` says how far back somebody looked, what was placed, and what nobody could tell of then. At risk and non-compliant are told apart by one sentence served in both languages: a date that passed with nothing recorded is a risk, and only accepted evidence of a failure is a breach.",
                 "tags": [
                     "Analytics"
                 ],
@@ -66068,7 +67070,7 @@
         "/api/v1/legal/tax-workings/{working}/workpaper": {
             "post": {
                 "operationId": "legalTaxWorkingsWorkpaper",
-                "summary": "Write a kept tax working as a package: the figures, the steps and exchange rates behind each, the rules with their sources, the numbers of the records in the books, an index with a digest for every file and a copy for reading. It is made from what was kept and not from the books of today, it is marked as a working paper, and making it files nothing and sends nothing. The file is fetched like any other export and is refused to somebody who has since lost the report of the same tax. It costs tax.export.",
+                "summary": "Write a kept tax working as a package: the figures, the steps and exchange rates behind each, the rules with their sources, the numbers of the records in the books with what Odoo says of each line of sale by now, an index with a digest for every file and a copy for reading. Its figures are the ones that were kept and not what the books of today would give, it is marked as a working paper, and making it files nothing and sends nothing. The file is fetched like any other export and is refused to somebody who has since lost the report of the same tax. It costs tax.export.",
                 "tags": [
                     "Analytics"
                 ],
@@ -66120,7 +67122,7 @@
                     "reports.export",
                     "tax.export"
                 ],
-                "description": "Requires: legal.view, reports.export, tax.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.export, tax.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -67426,7 +68428,7 @@
         "/api/v1/notifications": {
             "get": {
                 "operationId": "notificationsIndex",
-                "summary": "This account's notifications, re-authorised against the companies the reader holds now rather than the ones they held when each was delivered. A notification carries a figure and often a counterparty, so one for a company since withdrawn is absent from the list and from the unread count; one carrying no company is about the installation rather than a business and stays. Delivered notifications are deleted once past their retention window by premier:prune-notifications — unread ones are kept four times as long, because an owner back from leave should still find what happened while they were away.",
+                "summary": "This account's notifications, re-authorised against the companies the reader holds now rather than the ones they held when each was delivered. A notification carries a figure and often a counterparty, so one for a company since withdrawn is absent from the list and from the unread count; one carrying no company is about the installation rather than a business and stays. Delivered notifications are deleted once past their retention window by premier:prune-notifications — unread ones are kept four times as long, because an owner back from leave should still find what happened while they were away. `meta.waiting` names what this reader is not told yet: for each Odoo account that is still being read for the first time, or that gives nothing for an alert to be worked out from, the companies, the alerts, and why, in both languages.",
                 "tags": [
                     "Notifications"
                 ],
@@ -67843,7 +68845,7 @@
         "/api/v1/orders/{order}": {
             "get": {
                 "operationId": "ordersShow",
-                "summary": "One order. Line items need sales.view_order_detail.",
+                "summary": "One order. Line items need sales.view_order_detail. Each line says in counts_as whether quantities count it as goods, leave it out as a down payment, or count it although Odoo has not said whether it is one; items_remarks says how many lines that is true of, in both languages.",
                 "tags": [
                     "Records"
                 ],
@@ -69183,7 +70185,7 @@
         "/api/v1/reports/{report}": {
             "get": {
                 "operationId": "reportsRun",
-                "summary": "Run one report. An analytical report is a declared question for the same engine the dashboard and the Statistics Centre use, so the same figure cannot differ between them; a record report reads rows out of the mirror through a declared column set. Sorting and totalling happen across the whole filtered set rather than across the page. Columns needing a permission the reader lacks are dropped from the rows and from the header, since a blank column still discloses that the figure exists. A report whose source data was never imported answers with its columns, no rows and the reason — not an error and not a zero. An unknown report, and one this reader may not run, both answer 404, so the catalogue cannot be mapped by probing it.",
+                "summary": "Run one report. An analytical report is a declared question for the same engine the dashboard and the Statistics Centre use, so the same figure cannot differ between them; a record report reads rows out of the mirror through a declared column set. Sorting and totalling happen across the whole filtered set rather than across the page. Columns needing a permission the reader lacks are dropped from the rows and from the header, since a blank column still discloses that the figure exists. A report whose source data was never imported answers with its columns, no rows and the reason — not an error and not a zero. meta.remarks of a record report says, in both languages, what is not known about its rows in this period, such as how many of them may be the cost of a sale and not a sale. An unknown report, and one this reader may not run, both answer 404, so the catalogue cannot be mapped by probing it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -69239,7 +70241,7 @@
             },
             "post": {
                 "operationId": "reportsRun",
-                "summary": "Run one report. An analytical report is a declared question for the same engine the dashboard and the Statistics Centre use, so the same figure cannot differ between them; a record report reads rows out of the mirror through a declared column set. Sorting and totalling happen across the whole filtered set rather than across the page. Columns needing a permission the reader lacks are dropped from the rows and from the header, since a blank column still discloses that the figure exists. A report whose source data was never imported answers with its columns, no rows and the reason — not an error and not a zero. An unknown report, and one this reader may not run, both answer 404, so the catalogue cannot be mapped by probing it.",
+                "summary": "Run one report. An analytical report is a declared question for the same engine the dashboard and the Statistics Centre use, so the same figure cannot differ between them; a record report reads rows out of the mirror through a declared column set. Sorting and totalling happen across the whole filtered set rather than across the page. Columns needing a permission the reader lacks are dropped from the rows and from the header, since a blank column still discloses that the figure exists. A report whose source data was never imported answers with its columns, no rows and the reason — not an error and not a zero. meta.remarks of a record report says, in both languages, what is not known about its rows in this period, such as how many of them may be the cost of a sale and not a sale. An unknown report, and one this reader may not run, both answer 404, so the catalogue cannot be mapped by probing it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -70529,7 +71531,7 @@
                     "tax.view_registrations",
                     "tax.approve_settings"
                 ],
-                "description": "Requires: tax.view_registrations, tax.approve_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: tax.view_registrations, tax.approve_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",

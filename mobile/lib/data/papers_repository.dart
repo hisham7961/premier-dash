@@ -7,13 +7,17 @@ library;
 import '../core/api_client.dart';
 import '../models/json.dart';
 import '../models/papers.dart';
+import 'every_company.dart';
 import 'file_source.dart';
 
 class PapersRepository {
   const PapersRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
+
+  /// Null for every company the reader may open. Only the two lists are read over all of them: a paper
+  /// or a letter is at the address of its own.
+  final int? entityId;
 
   String get _documents => '/legal/entities/$entityId/documents';
   String get _letters => '/legal/entities/$entityId/correspondence';
@@ -36,7 +40,7 @@ class PapersRepository {
   // ─── Papers ───
 
   Future<Json> documents(Map<String, String> filters, {int page = 1, int perPage = 25}) =>
-      _api.get(_documents, query: {...filters, 'page': page, 'per_page': perPage});
+      listOver(_api, entityId, 'documents', {...filters, 'page': page, 'per_page': perPage});
 
   Future<Json> document(int id) => _record(_api.get('$_documents/$id'));
 
@@ -85,7 +89,7 @@ class PapersRepository {
   // ─── Letters ───
 
   Future<Json> letters(Map<String, String> filters, {int page = 1, int perPage = 25}) =>
-      _api.get(_letters, query: {...filters, 'page': page, 'per_page': perPage});
+      listOver(_api, entityId, 'correspondence', {...filters, 'page': page, 'per_page': perPage});
 
   Future<Json> letter(int id) => _record(_api.get('$_letters/$id'));
 

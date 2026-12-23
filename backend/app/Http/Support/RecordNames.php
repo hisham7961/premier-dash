@@ -12,16 +12,20 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Registry\LegalRecords;
+use App\Domain\Legal\Rules\RuleCitation;
 use App\Models\BooksAuditFinding;
 use App\Models\ComplianceRecord;
+use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalObligation;
 use App\Models\LegalOfficerProposal;
+use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceSearch;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +49,8 @@ final class RecordNames
         'source_change' => ['source:id,name,name_ar'],
         'document' => ['attachment:id,company_ids,legal_entity_id'],
         'finding' => ['how:id,title,title_ar'],
+        'rule_drafts' => ['jurisdiction:id,name,name_ar'],
+        'source_search' => ['jurisdiction:id,name,name_ar'],
     ];
 
     /** The names of these say who a matter is with, and their own pages ask the same for them. */
@@ -120,6 +126,8 @@ final class RecordNames
             $row instanceof LegalOfficerProposal => array_values(OfficerProposals::say($row)['title']),
             $row instanceof BooksAuditFinding => [$row->how?->title, $row->how?->title_ar],
             $row instanceof LegalSourceChange => [$row->source?->name, $row->source?->name_ar],
+            // Known by the subject it was asked on and the place whose law it is.
+            $row instanceof LegalRuleResearchRun, $row instanceof LegalSourceSearch => self::withPlace(RuleCitation::topics()[$row->topic] ?? ['en' => (string) $row->topic, 'ar' => (string) $row->topic], $row->jurisdiction),
             // Some decisions are about people, and their titles say who.
             $row instanceof LegalGovernanceAct => $row->isSensitive() && ! $parties ? [null, null] : [$row->title, $row->title_ar],
             $row instanceof LegalDocument => DocumentDisclosure::visibleTo($reader)->showsWordsOf($row)
@@ -142,6 +150,15 @@ final class RecordNames
             $period === null ? $called['en'] : $called['en'].', '.$period,
             $period === null ? $called['ar'] : $called['ar'].'، '.$period,
         ];
+    }
+
+    /**
+     * @param  array{en: string, ar: string}  $called
+     * @return array{0: string, 1: string}
+     */
+    private static function withPlace(array $called, ?Jurisdiction $place): array
+    {
+        return $place === null ? [$called['en'], $called['ar']] : [$called['en'].', '.$place->displayName('en'), $called['ar'].'، '.$place->displayName('ar')];
     }
 
     /** @param  list<string>  $columns */

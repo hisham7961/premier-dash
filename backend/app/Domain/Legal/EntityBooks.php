@@ -12,6 +12,7 @@ use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\PeriodName;
+use App\Domain\Support\ReadOnce;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\LegalEntity;

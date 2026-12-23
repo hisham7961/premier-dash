@@ -377,7 +377,7 @@ final class FinancialStatementsTest extends TestCase
     // ── Bank and cash, journal by journal ─────────────────────────────────────────────
 
     #[Test]
-    public function each_bank_journal_states_the_ledgers_balance_and_that_no_statement_was_compared(): void
+    public function each_bank_journal_states_the_ledgers_balance_and_the_banks_statement_stands_apart_from_it(): void
     {
         // The receipt settled 600 of the invoice in December, so on the last day of November it
         // had been matched to nothing.
@@ -398,9 +398,9 @@ final class FinancialStatementsTest extends TestCase
         self::assertSame('10885.000', $bank['recorded_balance']->decimal());
         // 600 received and 115 paid, neither matched to its document by then.
         self::assertSame('-485.000', $bank['not_matched_yet']->decimal());
-        self::assertFalse($bank['statement_balance_compared']->isAvailable());
-        self::assertNull($bank['statement_balance_compared']->jsonSerialize()['value']);
-        self::assertStringContainsString('كشوف', $bank['statement_balance_compared']->jsonSerialize()['detail_ar']);
+        // Nobody read a statement from Odoo here, which is said once and in words, and never as a nought.
+        self::assertSame(['unavailable', []], [$view['statements']['state'], $view['statements']['rows']]);
+        self::assertStringContainsString('كشوف', $view['statements']['reason_ar']);
 
         $december = app(LiquidityJournals::class)->of($this->company, '2026-12-01', '2026-12-31');
         self::assertSame('115.000', collect($december['journals'])->firstWhere('type', 'bank')['not_matched_yet']->decimal());

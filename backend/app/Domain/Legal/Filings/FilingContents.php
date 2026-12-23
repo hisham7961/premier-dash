@@ -14,6 +14,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 
 /**
@@ -63,16 +64,23 @@ final class FilingContents
         ))));
     }
 
-    /** Whether a document of it would name a number a tax authority gave the entity, in a field or as whose instance it is. */
-    public static function namesATaxNumber(LegalFiling $filing, ?LegalTaxonomy $taxonomy = null): bool
+    /**
+     * Whether a document of it would name a number a tax authority gave the entity: in a field, as whose
+     * instance it is, or in a place of the authority's own layout.
+     */
+    public static function namesATaxNumber(LegalFiling $filing, LegalTaxonomy|LegalFormLayout|null $writtenIn = null): bool
     {
         $facts = array_map(
             static fn (FormField $field): ?string => $field->source === FormField::FACT ? $field->from : null,
             array_map(FormField::read(...), $filing->form?->fields ?? []),
         );
-        $identifiers = $taxonomy?->mappings()->pluck('entity_identifier')->map(static fn ($one): string => TaxonomyLibrary::factNamed((string) $one))->all() ?? [];
+        $beside = match (true) {
+            $writtenIn instanceof LegalTaxonomy => $writtenIn->mappings()->pluck('entity_identifier')->map(static fn ($one): string => TaxonomyLibrary::factNamed((string) $one))->all(),
+            $writtenIn instanceof LegalFormLayout => array_column(array_filter($writtenIn->places, static fn (array $place): bool => $place['source'] === LayoutPlace::FACT), 'from'),
+            default => [],
+        };
 
-        return array_filter([...$facts, ...$identifiers], FilingFacts::isATaxNumber(...)) !== [];
+        return array_filter([...$facts, ...$beside], FilingFacts::isATaxNumber(...)) !== [];
     }
 
     private function form(LegalFiling $filing, LegalFormDefinition $form): FilingContent

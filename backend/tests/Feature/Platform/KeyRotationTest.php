@@ -30,9 +30,11 @@ use App\Models\OdooConnection;
 use App\Models\PlatformIntegration;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
+use App\Models\ProductAdverseEventChange;
 use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
@@ -160,6 +162,24 @@ final class KeyRotationTest extends TestCase
         $this->forgetTheKey();
         self::assertNotSame(EvaluationReplay::SAME, $this->replay($kept));
         self::assertSame($kept->computed_status, $kept->fresh()?->computed_status);
+    }
+
+    /** Why a report was corrected can speak of a person, so it does not stay under a key somebody has seen. */
+    #[Test]
+    public function what_is_kept_as_it_was_written_takes_the_same_words_under_another_key_and_no_others(): void
+    {
+        $this->oneOfEach();
+        $this->replaceTheKey();
+        $this->artisan('premier:reencrypt')->assertSuccessful();
+        self::assertSame('An invented reason', ProductAdverseEventChange::query()->withoutGlobalScopes()->sole()->reason);
+
+        $asking = array_filter(iterator_to_array(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)), false),
+            static fn (\SplFileInfo $file): bool => str_contains((string) file_get_contents((string) $file), 'sealing_again'));
+        self::assertSame(['EncryptedAtRest.php'], array_values(array_map(static fn (\SplFileInfo $file): string => $file->getFilename(), $asking)), 'only the work that seals again may say that it does');
+
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessage('a correction is kept as it was written');
+        DB::table('product_adverse_event_changes')->update(['reason' => Crypt::encryptString('Other words')]);
     }
 
     #[Test]
@@ -301,11 +321,16 @@ final class KeyRotationTest extends TestCase
         $product = Product::query()->withoutCompanyScope()->create([
             'odoo_connection_id' => $connection->id, 'odoo_id' => 9001, 'name' => 'Fixture cream', 'active' => true,
         ]);
-        (new ProductAdverseEvent)->forceFill([
+        $report = (new ProductAdverseEvent)->forceFill([
             'legal_entity_id' => $entity->id, 'company_id' => $company->id, 'product_id' => $product->id, 'reference' => 'FIX-1',
             'reported_on' => '2026-12-19', 'source' => 'consumer', 'severity' => 'serious',
             ...array_fill_keys(ProductAdverseEvent::PERSONAL, 'An invented detail'),
-        ])->save();
+        ]);
+        $report->save();
+        ProductAdverseEventChange::query()->create([
+            'legal_entity_id' => $entity->id, 'product_adverse_event_id' => $report->id, 'reason' => 'An invented reason',
+            'changes' => ['severity' => ['from' => 'not_serious', 'to' => 'serious']], 'recorded_at' => now(),
+        ]);
 
         Storage::disk('local')->put('legal-documents/'.$entity->id.'/paper.pdf', AiAttachment::seal(self::PAPER));
         (new AiAttachment)->forceFill([
@@ -341,6 +366,8 @@ final class KeyRotationTest extends TestCase
         foreach (ProductAdverseEvent::PERSONAL as $column) {
             self::assertSame('An invented detail', ProductAdverseEvent::query()->withoutGlobalScopes()->sole()->{$column});
         }
+
+        self::assertSame('An invented reason', ProductAdverseEventChange::query()->withoutGlobalScopes()->sole()->reason);
 
         self::assertSame([self::PAPER, null], AiAttachment::query()->withoutGlobalScopes()->sole()->originalBytes());
         self::assertSame(self::RETURN, ReportExport::query()->sole()->file()?->contents());

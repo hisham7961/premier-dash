@@ -1,9 +1,9 @@
 # From `main` to this release, and back
 
 The way of an installation that runs `main` at `d61d8c7` to this release, step by step, and the ways
-back. After it come the two things the upgrade itself does not do: the Odoo accounts have to be
-tested once more, and the invoice lines that were imported before quantities were corrected have to be
-read again.
+back. After it come the Odoo accounts, the one that is there and a second one, and the one thing the
+upgrade itself does not do: the invoice lines that were imported before quantities were corrected have to
+be read again.
 
 Every command here was run on 23 December 2026 against scratch databases with invented records, from a
 checkout of `d61d8c7` to this release and back, except those that section 8 names. **Not one of them
@@ -16,7 +16,7 @@ Odoo, and nothing here is started by the platform by itself.
 | prepare, days before | 1 |
 | do it with Docker, or on a host | 2, or 3 |
 | see that it worked | 4 |
-| bring the Odoo account back to work, add a second one, or find out why one is refused | 5 |
+| see that the Odoo account goes on, add a second one, or find out why one is refused | 5 |
 | have quantities that can be trusted | 6 |
 | go back | 7 |
 | know what was tried | 8 |
@@ -56,6 +56,19 @@ The audit trail is marked with it from the first entry of the new release on. Le
 made from `APP_KEY`, and setting it later means that the earlier ones have to be read with the older
 key ([RUNBOOK.md](../RUNBOOK.md) §8). Keep a copy of `APP_KEY` and `AUDIT_SEAL_KEY` away from this
 server and away from the backups. All the others may stay empty, and each then leaves off what it is for.
+Leave `CLAMAV_ADDRESS` empty unless a scanner answers there: with an address nobody answers at, no paper
+and no file sent to the assistant opens for anybody.
+
+On a host, three things outside the repository besides:
+
+- `/tmp` lies in memory and not on the disk, because a file that is encrypted on the disk lies there in
+  the clear while it is made, printed or read: `tmpfs /tmp tmpfs size=1g,mode=1777 0 0` in `/etc/fstab`,
+  then `mount /tmp`. PHP and the workers use it from their next start, which is in section 3. The
+  containers have it from the Compose file.
+- nginx takes longer headers from PHP. Put the two lines `fastcgi_buffer_size 16k;` and
+  `fastcgi_buffers 8 16k;` from `infrastructure/nginx/premier.conf` into your own file, then
+  `nginx -t && systemctl reload nginx`.
+- The unit file of the workers names no lane, and stays as it is.
 
 With Docker, `LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY` and `LITELLM_DB_PASSWORD` must not be empty either,
 also where the model gateway is never started. Compose reads the whole file before it does anything, and
@@ -196,7 +209,8 @@ With Docker put `compose exec php` in front of each. On a host, stand in `backen
 | `php artisan premier:evaluate-obligations` | How many legal entities were queued. The upgrade has done it once already, and the night does it at 03:20 |
 | `php artisan queue:monitor redis:sync,redis:notifications,redis:exports,redis:legal,redis:default` | `legal` goes down to 0 within a minute of the line above. Where it stays, no worker serves that lane |
 | `php artisan premier:check-audit-trail` | `Nothing in the audit log was changed or removed.` The entries from before the upgrade are counted as such |
-| `php artisan odoo:status --all` | One line for each account, `Synchronises: yes`, or `NO` with the step it stands at. After this upgrade it says NO for every live account: see 5.1 |
+| `php artisan premier:seal-files --check` | How many stored files are from before every stored file was encrypted. They stay readable. `php artisan premier:seal-files` encrypts them, once there is a backup, while people work. Do it when you are sure that you stay: the old release does not open what it has encrypted (7) |
+| `php artisan odoo:status --all` | For each account `Synchronises: yes`, also for one that was being read before, or `NO` with the step it stands at: see 5.1 |
 | `php artisan odoo:invoice-lines --all` | Whether quantities can be trusted: see 6 |
 
 `GET /up` answers 200. Then sign in, open one page of sales and one of finance, and compare the two
@@ -211,33 +225,35 @@ well, take the second checkout away: `git worktree remove --force ../premier-nex
 
 ### 5.1 The account that is already here
 
-After the upgrade no live account synchronises until it has been tested once. Before this release a
-test could end well while the user of the account could read nothing, or could change records in Odoo.
-Now both are asked for, for each kind of record, and a synchronisation does not begin before the answer
-is there. What has been copied so far stays, and is shown with its age.
-
-In Administration, Odoo connection, choose the account. The box "What is left to do" names the next step
-and carries its button. For an account that worked before it is usually these three:
-
-1. **Authorise the server address**, where the address stands only in `ODOO_ALLOWED_HOSTS` on the server.
-2. **Approve that address for this account.**
-3. **Test the connection.** It sends reads and nothing else. When it says that Odoo answered, a second
-   reading begins by itself: what kinds of record there are, which companies, and for each of the
-   36 kinds whether this user may read, write, create and delete. That takes a minute or two and needs
-   the workers.
-
-The step after it is "Confirm read-only access". Where the user of the account may change something, the
-step stays open and names it, for example `res.partner: write, create, unlink`. Take those rights away in
-Odoo and test again. The platform refuses to send a change in any case. The right is asked about because
-anybody else who had the key could use it.
-
-On the server:
+It goes on being read, and nobody has to press anything. What this release wants to know of an account
+besides, above all what its user may do in Odoo with every kind of record, the platform asks by itself
+with the next reading, and every quarter of an hour again until Odoo has answered. That needs the clock
+and the workers. An address that stands only in `ODOO_ALLOWED_HOSTS` on the server goes on counting, and
+the page says that it comes from there.
 
 ```bash
-php artisan odoo:status --connection=<id>           # where it stands, and the step it waits for
-php artisan odoo:test-connection --connection=<id>  # the same test, and what was learned
-php artisan odoo:verify-readonly --connection=<id>  # each kind of record with its four rights
+php artisan odoo:status --all                       # Synchronises: yes, for each
+php artisan odoo:verify-readonly --connection=<id>  # each kind of record with its four rights, asked now
 ```
+
+As long as something is still to be asked, `odoo:status` and the account's page add a note: *"This account
+was read before the last upgrade and goes on being read."* It goes when Odoo has said that the user of the
+account may change nothing.
+
+**Where that user may change something**, the account is read all the same, and the step "Confirm
+read-only access" stays open and names it, for example `res.partner: write, create, unlink`. Take those
+rights away in Odoo and test again. The platform refuses to send a change in any case. The right is asked
+about because anybody else who had the key could use it.
+
+**Where Odoo refuses the account**, because its key has expired for example, it stops, and from then on it
+is held to what is asked of a new one. In Administration, Odoo connection, choose the account: the box
+"What is left to do" names the next step and carries its button, and 5.3 says what each refusal means.
+
+To ask at once, press "Test the connection" there, or on the server
+`php artisan odoo:test-connection --connection=<id>`. It sends reads and nothing else. When it says that
+Odoo answered, a second reading begins by itself: what kinds of record there are, which companies, and for
+each of the 36 kinds whether this user may read, write, create and delete. That takes a minute or two and
+needs the workers.
 
 ### 5.2 A second account
 
@@ -345,8 +361,8 @@ could say which. The lines are read again, and Odoo says what each of them is.
 
 ### 6.3 The steps
 
-First the upgrade, then 5.1, because an account that has not been tested is not read. Take a backup
-(1.3): the way back in 6.5 does not need it, and it costs a minute.
+First the upgrade, then 5.1: `php artisan odoo:status --connection=<id>` has to say `Synchronises: yes`.
+Take a backup (1.3): the way back in 6.5 does not need it, and it costs a minute.
 
 **1. See where each account stands.** It asks Odoo nothing.
 
@@ -356,7 +372,8 @@ php artisan odoo:invoice-lines --all
 
 It counts for each company how many lines are held, how many are of a known kind and how many are not,
 says how many requests the next reading takes, and prints the next command with everything filled in. It
-answers 0 when there is nothing left to do and 1 otherwise.
+answers 0 when there is nothing left to do and 1 otherwise. `premier:upgrade` names each account for which
+this is still to be done.
 
 **2. Read the lines again.**
 
@@ -366,8 +383,8 @@ php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile
 
 What it reads, and nothing else: from `account.move.line`, the lines that name a product, on customer and
 supplier invoices and credit notes, whose kind is a product or is not said, for the companies that are
-chosen. One page after another, in the order in which they were last changed. It writes nothing to Odoo. Here it writes the kind on
-every line that came back.
+chosen. One page after another, in the order in which they were last changed. It writes nothing to Odoo.
+Here it writes the kind on every line that came back.
 
 *How long:* the number of lines divided by the page size of the account, 200 unless it was changed, plus
 one, is the number of requests. 100,000 lines are 501 requests. The command in step 1 counts them for you
@@ -441,18 +458,35 @@ php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<
 The first lists each pass with its moment and number, the second says what would come back, and the third
 does it. Only the copy here changes.
 
+### 6.6 The lines of orders, which put themselves right
+
+Odoo keeps a down payment on the order as a line of its own, and no earlier release asked which lines
+those are. Until Odoo has been asked, a quantity ordered, delivered or invoiced that is taken from orders
+is shown as an estimate where a line for a service, or for a product not known here, is among them. Goods
+are never in doubt, and no amount is.
+
+Nobody has to do anything. The comparison of the night, at 03:17, reads every line of an order again and
+keeps the answer. To have it at once:
+
+```bash
+php artisan odoo:sync --connection=<id> --step=sales_order_lines --mode=reconcile
+```
+
+Administration, Data quality, "Down payments counted on orders" says when no line is without an answer
+any more. An Odoo that does not have the field leaves these quantities estimates for good.
+
 ---
 
 ## 7. Going back
 
 Everything on the way back is done **with the new release's code and scripts**. The old code comes last.
-With the old code in place, `migrate:rollback` says "Migration not found" 134 times, answers 0 and has
-taken nothing back. That was tried.
+With the old code in place, `migrate:rollback` says "Migration not found" for each of them, answers 0 and
+has taken nothing back. That was tried.
 
 | | A. The old release on the new schema | B. The schema as well | C. The backup |
 |---|---|---|---|
 | When | Something in the new release does not work, and what was recorded in it is to be kept | The new release is given up, and nothing worth keeping was recorded in it | The database itself is in doubt, or the exact state of before is wanted |
-| What is lost | Nothing. The old release does not show what is new | Every record in the 193 new tables: papers, obligations, filings, closes, risks, approvals of them. Files stay on the disk without a name. The rest is in [UPGRADE.md](../UPGRADE.md) §6 | Everything anybody recorded since the backup, in the old parts too, and everything read from Odoo since, which is read again |
+| What is lost | Nothing. The old release does not show what is new, and does not open the files below | Every record in the tables that are new: papers, obligations, filings, closes, risks, approvals of them. Files stay on the disk without a name. The rest is in [UPGRADE.md](../UPGRADE.md) §6 | Everything anybody recorded since the backup, in the old parts too, and everything read from Odoo since, which is read again |
 | How long, here | a minute | 2 seconds and the old images | 4 seconds and the old images |
 | Coming forward again | `premier:upgrade` finds nothing to do | runs all migrations again. Tried | runs all migrations again. Tried |
 
@@ -463,16 +497,23 @@ compose stop nginx worker scheduler          # Docker
 php artisan down --render="errors::503" && systemctl stop premier-horizon      # on a host
 ```
 
+**The files, for A and B.** The old release encrypts no file and does not know an encrypted one. Every
+report made and every file sent to the assistant since the upgrade lies on the disk encrypted, and the
+older ones as well where `premier:seal-files` was run. The old release hands such a file out as it lies,
+without a word, and no program opens it. That was tried. Make the report again. One that was encrypted by
+`premier:seal-files` is in the backup from before as it was: delete the encrypted one from the disk first,
+because `restore.sh` leaves a file that is there as it is. When this release comes back they all open.
+
 ### A. The old release on the new schema
 
 Go to "The old code" below. Nothing the old release reads was renamed or removed, no new column has to
 be filled, and all 101 plain addresses of the old release answered on the new schema as they did on their
 own. Its synchronisation, its workers and its schedule ran on it.
 
-Two limits. In its legal pages the database refuses what this release asks more for: a risk is not closed
-without an approval, and a rule without a worked example does not come into force. The old release then
-answers with an error. And what it writes into the audit trail carries no mark, so the check names those
-entries when the new release comes back.
+Three limits. The files above are the first. In its legal pages the database refuses what this release
+asks more for: a risk is not closed without an approval, and a rule without a worked example does not come
+into force. The old release then answers with an error. And what it writes into the audit trail carries no
+mark, so the check names those entries when the new release comes back.
 
 ### B. The schema as well
 

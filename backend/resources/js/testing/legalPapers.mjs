@@ -243,6 +243,7 @@ export const letter = (over = {}) => {
                 reading: reading(),
                 demands: [readClause({ id: 9, clause: 'demand', quote: 'Please provide the audited statements.', cited_page: 2, cited_line: 1 })],
                 deadlines: [readValue({ id: 26, key: 'document_period', kind: 'response', value: { days: 21, day_type: 'unstated', runs_from: 'receipt' }, quote: 'Please reply within 21 days of receipt.', cited_page: 2, cited_line: 3 })],
+                amounts: [],
             },
             ...over,
         },

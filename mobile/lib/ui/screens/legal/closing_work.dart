@@ -52,7 +52,7 @@ class ClosingWork extends StatelessWidget {
           ),
         if (since.isNotEmpty)
           Panel(title: said('since'), rows: [for (final hold in since) reason(hold)]),
-        _Steps(desk: desk, one: one),
+        _Steps(desk: desk, one: one, onFigures: onFigures),
         _Missing(desk: desk, one: one),
         if (ClosingExceptions.isThere(one)) ClosingExceptions(desk: desk, one: one),
       ],
@@ -61,10 +61,11 @@ class ClosingWork extends StatelessWidget {
 }
 
 class _Steps extends StatelessWidget {
-  const _Steps({required this.desk, required this.one});
+  const _Steps({required this.desk, required this.one, required this.onFigures});
 
   final Desk desk;
   final Json one;
+  final VoidCallback onFigures;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +82,8 @@ class _Steps extends StatelessWidget {
         'all': isolated(count(steps.length)),
       }),
       rows: [
-        for (final step in steps) _Step(step, acts: ClosingActs(context, desk, one)),
+        for (final step in steps)
+          _Step(step, acts: ClosingActs(context, desk, one), onFigures: onFigures),
         if (retired.isNotEmpty)
           FoldedPart(
             title: strings('legal.closing.work.retired'),
@@ -99,12 +101,13 @@ class _Steps extends StatelessWidget {
 }
 
 /// One step: whether it is done, by whom, and what shows it. Pressing it marks it as done, or takes
-/// that back.
+/// that back. One the checks still speak against leads to them instead.
 class _Step extends StatelessWidget {
-  const _Step(this.step, {required this.acts});
+  const _Step(this.step, {required this.acts, required this.onFigures});
 
   final Json step;
   final ClosingActs acts;
+  final VoidCallback onFigures;
 
   @override
   Widget build(BuildContext context) {
@@ -114,9 +117,12 @@ class _Step extends StatelessWidget {
     final small = theme.textTheme.bodySmall;
     final done = step['complete'] == true;
     final may = listOf(mapOf(acts.one['may'])['steps']).contains(step['key']);
+    final held = mapOrNull(step['held_by']);
 
     return PanelRow(
-      onTap: may ? () => askOver(context, done ? acts.undo(step) : acts.complete(step)) : null,
+      onTap: may && (done || held == null)
+          ? () => askOver(context, done ? acts.undo(step) : acts.complete(step))
+          : null,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,6 +165,15 @@ class _Step extends StatelessWidget {
                     QuoteText('$note'),
                   if (!done && step['blocking'] != true)
                     ProseText(strings('legal.closing.work.optional'), style: small),
+                  if (held != null)
+                    SaidText((
+                      text: strings('legal.closing.work.heldBy', {
+                        'what': inLanguage(strings, held['detail'], held['detail_ar']) ?? '',
+                      }),
+                      tone: Urgency.danger,
+                    )),
+                  if (may && !done && held != null)
+                    LinkText(strings('legal.closing.work.seeChecks'), onTap: onFigures),
                 ],
               ),
             ),

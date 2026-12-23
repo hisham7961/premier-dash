@@ -656,6 +656,7 @@ export const risks = {
     grid: (entity, params, signal) => api.get(`/legal/entities/${entity}/risk-heatmap`, { params, signal }),
     forecast: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-forecast`, { params, signal }),
     record: (entity, payload) => api.post(risksOf(entity), payload),
+    correct: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/corrections`, payload),
     rules: (entity, risk, params, signal) => api.get(`${risksOf(entity)}/${risk}/rules`, { params, signal }),
     // The conditions of the rule are read again each time, so nothing sent is a second look.
     nameRule: (entity, risk, payload) => api.put(`${risksOf(entity)}/${risk}/rule`, payload),
@@ -667,6 +668,12 @@ export const risks = {
     penaltyRules: (entity, risk, params, signal) => api.get(`${risksOf(entity)}/${risk}/penalty-rules`, { params, signal }),
     estimates: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}/penalty-estimates`, { signal }),
     estimate: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/penalty-estimates`, payload),
+    // What an authority decided: what the form chooses from, the decision, and what is paid of it.
+    fineChoices: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}/fine`, { signal }),
+    recordFine: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/fine`, payload),
+    putFineOnItsTax: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/fine/tax-register`, payload),
+    payFine: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/fine/payments`, payload),
+    loosenPayment: (entity, risk, cost) => api.delete(`${risksOf(entity)}/${risk}/fine/payments/${cost}`),
     // Asking and closing are two acts with a second person's decision between them.
     askToClose: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/closure-approval`, payload),
     close: (entity, risk, approval) => api.post(`${risksOf(entity)}/${risk}/closure`, { approval_id: approval }),
@@ -809,6 +816,8 @@ export const legalChoices = {
     place: (place, signal) => api.get(`/legal/jurisdictions/${place}`, { signal }),
     acceptedTexts: (search) => api.get('/legal/choices/accepted-texts', { params: { search } }),
     documents: (entity, params) => api.get(`/legal/entities/${entity}/documents`, { params }),
+    letters: (entity, params) => api.get(`/legal/entities/${entity}/correspondence`, { params }),
+    duties: (entity, params) => api.get('/legal/obligations', { params: { legal_entity_id: entity, ...params } }),
 };
 
 /*
@@ -847,11 +856,14 @@ export const productFiles = {
     report: (report, signal) => api.get(`/legal/product-adverse-events/${report}`, { signal }),
     recordReport: (payload) => api.post('/legal/product-adverse-events', payload),
     moveReport: (report, payload) => api.patch(`/legal/product-adverse-events/${report}`, payload),
+    // corrections, tasks, letters
+    addToReport: (report, what, payload) => api.post(`/legal/product-adverse-events/${report}/${what}`, payload),
 
     recalls: (params, signal) => api.get('/legal/product-recalls', { params, signal }),
     recall: (recall, signal) => api.get(`/legal/product-recalls/${recall}`, { signal }),
     openRecall: (payload) => api.post('/legal/product-recalls', payload),
     changeRecall: (recall, payload) => api.patch(`/legal/product-recalls/${recall}`, payload),
+    // tasks, texts, letters
     addToRecall: (recall, what, payload) => api.post(`/legal/product-recalls/${recall}/${what}`, payload),
     recallText: (recall, text, step, payload) => api.post(`/legal/product-recalls/${recall}/texts/${text}/${step}`, payload),
 };
@@ -958,6 +970,8 @@ export const duties = {
     /** One old answer, worked out again from what was kept with it. */
     again: (duty, evaluation) => api.get(`/legal/obligations/${duty}/evaluations/${evaluation}/replay`),
     addEvidence: (duty, body) => api.post(`/legal/obligations/${duty}/evidence`, body),
+    /** What was paid and billed in the books of its companies, to name one as evidence. */
+    transactions: (duty, words) => api.get(`/legal/obligations/${duty}/transactions`, { params: { q: words } }),
     /** `act` is accept, reject, withdraw, hold or release. */
     decideEvidence: (duty, evidence, act, body = {}) => api.post(`/legal/obligations/${duty}/evidence/${evidence}/${act}`, body),
     judge: (duty, body) => api.post(`/legal/obligations/${duty}/overrides`, body),
@@ -1201,6 +1215,12 @@ export const legalPlaces = {
     drafting: (place, signal) => api.get(`/legal/jurisdictions/${place}/rule-research`, { signal }),
     draftsOf: (place, run, signal) => api.get(`/legal/jurisdictions/${place}/rule-research/${run}`, { signal }),
     askForDrafts: (place, body) => api.post(`/legal/jurisdictions/${place}/rule-research`, body),
+    /** The times the web was searched for where its law is published, and in `meta` what is missing to search it. */
+    searches: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/source-searches`, { params, signal }),
+    search: (place, search, signal) => api.get(`/legal/jurisdictions/${place}/source-searches/${search}`, { signal }),
+    askForSources: (place, body) => api.post(`/legal/jurisdictions/${place}/source-searches`, body),
+    /** Put what it brought up aside, or back. It is entered by adding a source or an authority with its number in `found`. */
+    decideOnFind: (place, search, find, body) => api.put(`/legal/jurisdictions/${place}/source-searches/${search}/finds/${find}`, body),
 };
 
 /** One subject of one place's law, version by version. */
@@ -1319,12 +1339,14 @@ export const entityRecord = {
     place: (id, signal) => api.get(`/legal/jurisdictions/${id}`, { signal }),
     papers: (entity, params, signal) => api.get(recordOf(entity, '/documents'), { params, signal }),
 
-    twin: (entity, signal) => api.get(recordOf(entity, '/twin'), { signal }),
+    twin: (entity, signal, params = {}) => api.get(recordOf(entity, '/twin'), { params, signal }),
+    /** What was written in its record, the latest first: what each particular says now and said before. */
+    changes: (entity, params, signal) => api.get(recordOf(entity, '/changes'), { params, signal }),
     timeline: (entity, params, signal) => api.get(recordOf(entity, '/timeline'), { params, signal }),
     calendar: (entity, params, signal) => api.get(recordOf(entity, '/calendar'), { params, signal }),
     footprint: (entity, signal) => api.get(recordOf(entity, '/footprint'), { signal }),
     ownership: (entity, params, signal) => api.get(recordOf(entity, '/ownership'), { params, signal }),
-    capital: (entity, signal) => api.get(recordOf(entity, '/capital'), { signal }),
+    capital: (entity, signal, params = {}) => api.get(recordOf(entity, '/capital'), { params, signal }),
     authorities: (entity, params, signal) => api.get(recordOf(entity, '/authorities'), { params, signal }),
     successions: (entity, signal) => api.get(recordOf(entity, '/successions'), { signal }),
     lifecycle: (entity, signal) => api.get(recordOf(entity, '/lifecycle'), { signal }),
@@ -1539,6 +1561,8 @@ export const cases = {
     history: (entity, id, signal) => api.get(`${casesOf(entity)}/${id}/history`, { signal }),
     open: (entity, payload) => api.post(casesOf(entity), payload),
     revise: (entity, id, payload) => api.patch(`${casesOf(entity)}/${id}`, payload),
+    // A new date or a corrected particular of a case that is under way, with why.
+    correct: (entity, id, payload) => api.post(`${casesOf(entity)}/${id}/corrections`, payload),
     move: (entity, id, payload) => api.post(`${casesOf(entity)}/${id}/stage`, payload),
     linkRisk: (entity, id, payload) => api.post(`${casesOf(entity)}/${id}/risks`, payload),
     contest: (entity, id, contested) => api.post(`${casesOf(entity)}/${id}/contest`, { contests_case_id: contested }),
@@ -1620,6 +1644,20 @@ export const filingForms = {
     discard: (form) => api.delete(`/legal/filing-forms/${form}`),
     askApproval: (form) => api.post(`/legal/filing-forms/${form}/approval`, {}),
     retire: (form) => api.post(`/legal/filing-forms/${form}/retirement`, {}),
+};
+
+/** How an authority wants the file of a form laid out. The versions there are come with the form. */
+export const filingLayouts = {
+    one: (layout, signal) => api.get(`/legal/filing-layouts/${layout}`, { signal }),
+    /** Such a file, made of invented figures. */
+    preview: (layout, signal) => api.get(`/legal/filing-layouts/${layout}/preview`, { signal }),
+    describe: (body) => api.post('/legal/filing-layouts', body),
+    change: (layout, body) => api.patch(`/legal/filing-layouts/${layout}`, body),
+    discard: (layout) => api.delete(`/legal/filing-layouts/${layout}`),
+    addPart: (layout, contents, path) => upload(`/legal/filing-layouts/${layout}/files`, { contents, path }),
+    removePart: (layout, part) => api.delete(`/legal/filing-layouts/${layout}/files/${part}`),
+    askApproval: (layout) => api.post(`/legal/filing-layouts/${layout}/approval`, {}),
+    retire: (layout) => api.post(`/legal/filing-layouts/${layout}/retirement`, {}),
 };
 
 export const taxonomies = {

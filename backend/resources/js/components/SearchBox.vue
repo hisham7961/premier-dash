@@ -1,7 +1,8 @@
 <script setup>
 /*
  * One search box: in the top bar over every record the reader may open, and in the legal center over
- * the records of the center.
+ * the records of the center. A page is found in it by its name in either language, before any record:
+ * at once where this client names the page, and with the answer where only the server does.
  *
  * Three things it deliberately does not do. It does not show amounts, because every figure in
  * this product sits behind a field permission and a result list that printed a total would be
@@ -12,6 +13,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { search as searchApi } from '../api/endpoints.js';
+import { pagesCalled } from '../lib/pagesByName.js';
 import { hitAddress } from '../lib/searchHits.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
@@ -19,6 +21,8 @@ import { useI18n } from '../i18n/index.js';
 const props = defineProps({
     /** Whom to ask: every record, or those of one part of the application. */
     ask: { type: Function, default: searchApi.all },
+    /** The pages it finds by name, from `useNamedPages()`: those this reader may open and no others. */
+    pages: { type: Array, default: () => [] },
     /** Its own, because two can stand on one page. */
     name: { type: String, default: 'global-search' },
     label: { type: String, default: null },
@@ -48,7 +52,9 @@ const term = ref('');
 const open = ref(false);
 const loading = ref(false);
 const failed = ref(false);
-const groups = ref([]);
+const records = ref([]);
+/** Pages that only the server has a name for. */
+const areas = ref([]);
 const skipped = ref([]);
 const active = ref(-1);
 const box = ref(null);
@@ -56,6 +62,16 @@ const field = ref(null);
 
 let timer = null;
 let inflight = null;
+
+/** More than this of one name is a word that everything is called by, and another word tells them apart. */
+const PAGES_SHOWN = 6;
+
+const called = computed(() => [...pagesCalled(props.pages, term.value), ...areas.value]
+    .map(({ to, title, within }) => ({ id: to, to, title, subtitle: within })));
+const groups = computed(() => [
+    ...(called.value.length > 0 ? [{ type: 'page', total: called.value.length, results: called.value.slice(0, PAGES_SHOWN) }] : []),
+    ...records.value,
+]);
 
 /** Every result, in display order, so the arrow keys can walk across group boundaries. */
 const flat = computed(() =>
@@ -67,49 +83,47 @@ const nothingFound = computed(
 );
 
 function reset() {
-    groups.value = [];
+    records.value = [];
+    areas.value = [];
     skipped.value = [];
     active.value = -1;
     failed.value = false;
 }
 
 async function run(query) {
-    inflight?.abort();
     inflight = new AbortController();
-    loading.value = true;
-    failed.value = false;
+    const { signal } = inflight;
     // The menu has asked already on most pages, and then nothing is asked again.
     terminology.load();
 
     try {
-        const response = await props.ask({ q: query, per_group: 5 }, inflight.signal);
-        groups.value = response.data.groups;
-        skipped.value = response.meta.skipped ?? [];
-        active.value = -1;
-    } catch (error) {
-        if (error.name === 'AbortError') return;
+        const { data, meta } = await props.ask({ q: query, per_group: 5 }, signal);
+        if (signal.aborted) return;
+        records.value = data.groups;
+        areas.value = data.pages ?? [];
+        skipped.value = meta.skipped ?? [];
+    } catch {
+        if (signal.aborted) return;
         // A failed search says it failed. Showing an empty list would claim there is nothing
         // called that, which is not what happened.
         failed.value = true;
-        groups.value = [];
-    } finally {
-        loading.value = false;
     }
+
+    loading.value = false;
 }
 
 watch(term, (value) => {
     clearTimeout(timer);
+    inflight?.abort();
+    // What the last words found is not what these find, and a row that is no longer on show must
+    // not be opened by the arrow keys.
+    reset();
     const query = value.trim();
-
-    if (query.length < 2) {
-        inflight?.abort();
-        loading.value = false;
-        reset();
-        return;
-    }
+    loading.value = query.length >= 2;
+    if (!loading.value) return;
 
     open.value = true;
-    // Typing is faster than answering. Without this every keystroke is six ILIKE scans.
+    // Typing is faster than answering. Without this every keystroke is a scan of every kind of record.
     timer = setTimeout(() => run(query), 220);
 });
 
@@ -117,7 +131,7 @@ function go(result) {
     open.value = false;
     term.value = '';
     reset();
-    router.push(hitAddress(result));
+    router.push(result.to ?? hitAddress(result));
 }
 
 function move(delta) {
@@ -196,40 +210,36 @@ defineExpose({ focusField });
             class="search__panel"
             role="listbox"
         >
+            <section v-for="(group, groupIndex) in groups" :key="group.type" class="search__group">
+                <h3 class="search__heading">
+                    {{ groupLabel(group.type) }}
+                    <span class="search__count">{{ group.total }}</span>
+                </h3>
+                <button
+                    v-for="(result, resultIndex) in group.results"
+                    :key="group.type + result.id"
+                    type="button"
+                    role="option"
+                    class="search__hit"
+                    :class="{ 'search__hit--active': active === indexOf(groupIndex, resultIndex) }"
+                    :aria-selected="active === indexOf(groupIndex, resultIndex)"
+                    @mouseenter="active = indexOf(groupIndex, resultIndex)"
+                    @click="go({ ...result, route: group.route })"
+                >
+                    <span class="search__title">{{ result.title }}</span>
+                    <span v-if="result.subtitle" class="search__sub">{{ result.subtitle }}</span>
+                    <span v-if="result.date" class="datetime search__date">{{ result.date }}</span>
+                </button>
+                <p v-if="group.total > group.results.length" class="search__more">
+                    {{ tn('search.more', group.total - group.results.length) }}
+                </p>
+            </section>
+
             <p v-if="loading" class="search__note">{{ t('search.searching') }}</p>
-
             <p v-else-if="failed" class="search__note search__note--bad">{{ t('search.failed') }}</p>
-
             <p v-else-if="nothingFound" class="search__note">
                 {{ t('search.nothing', { term: term.trim() }) }}
             </p>
-
-            <template v-else>
-                <section v-for="(group, groupIndex) in groups" :key="group.type" class="search__group">
-                    <h3 class="search__heading">
-                        {{ groupLabel(group.type) }}
-                        <span class="search__count">{{ group.total }}</span>
-                    </h3>
-                    <button
-                        v-for="(result, resultIndex) in group.results"
-                        :key="group.type + result.id"
-                        type="button"
-                        role="option"
-                        class="search__hit"
-                        :class="{ 'search__hit--active': active === indexOf(groupIndex, resultIndex) }"
-                        :aria-selected="active === indexOf(groupIndex, resultIndex)"
-                        @mouseenter="active = indexOf(groupIndex, resultIndex)"
-                        @click="go({ ...result, route: group.route })"
-                    >
-                        <span class="search__title">{{ result.title }}</span>
-                        <span v-if="result.subtitle" class="search__sub">{{ result.subtitle }}</span>
-                        <span v-if="result.date" class="datetime search__date">{{ result.date }}</span>
-                    </button>
-                    <p v-if="group.total > group.results.length" class="search__more">
-                        {{ tn('search.more', group.total - group.results.length) }}
-                    </p>
-                </section>
-            </template>
 
             <p v-if="skipped.length > 0" class="search__skipped">
                 {{ t('search.skipped', { groups: skipped.map((s) => groupLabel(s.type)).join(locale === 'ar' ? '، ' : ', ') }) }}

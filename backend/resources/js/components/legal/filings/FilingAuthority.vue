@@ -16,7 +16,7 @@ import { filings as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatName, nextOf, standingOf, STATUS_TONES } from '../../../lib/filings.js';
+import { documentName, nextOf, standingOf, STATUS_TONES } from '../../../lib/filings.js';
 import { formatDate } from '../../../lib/format.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -60,7 +60,7 @@ const handedIn = computed(() => props.one.submissions.map((row) => {
         name: t('legal.filing.authorityPart.handedIn', { date: day(row.submitted_on) }),
         about: [
             t(row.channel === 'connector' ? 'legal.filing.authorityPart.sentBy' : 'legal.filing.authorityPart.by', { name: asWritten(row.submitted_by) }),
-            made && t('legal.filing.authorityPart.what', { format: formatName(made.format), language: t(`legal.filing.documents.in.${made.language}`) }),
+            made && t('legal.filing.authorityPart.what', { document: documentName(made, { t, locale: locale.value }) }),
             row.nothing_to_show && t('legal.filing.authorityPart.hadNeither'),
             row.reference ? t('legal.filing.authorityPart.under', { reference: asWritten(row.reference) }) : !row.nothing_to_show && t('legal.filing.authorityPart.noReference'),
             row.receipt ? t('legal.filing.authorityPart.receipt', { paper: asWritten(said(row.receipt, 'title') ?? t('legal.filing.paper.withheld')) }) : !row.nothing_to_show && t('legal.filing.authorityPart.noReceipt'),

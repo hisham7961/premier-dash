@@ -61,11 +61,7 @@ final class DataRoomController extends Controller
     /** Every room of this entity, or those one paper stands in. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
-        $asked = $request->validate(['document' => ['sometimes', 'integer', 'min:1']]);
-
-        $rooms = self::roomsOf($entity)
-            ->when(isset($asked['document']), static fn ($query) => $query->whereHas('documents', static fn ($kept) => $kept
-                ->kept()->whereHas('document')->where('legal_document_id', $asked['document'])))
+        $rooms = self::roomsOf($entity, self::withPaper($request))
             ->paginate(min(100, max(1, $request->integer('per_page', 50))));
 
         /** @var User $reader */
@@ -82,13 +78,15 @@ final class DataRoomController extends Controller
         ]);
     }
 
-    /** Every room of the companies that were asked about. Those that are over come last. */
+    /** Every room of the companies that were asked about, or those one paper stands in. Those that are over come last. */
     public function across(Request $request, ListAcross $lists): JsonResponse
     {
+        $paper = self::withPaper($request);
+
         return $lists->answer(
             $request,
-            function (LegalEntity $entity): array {
-                $rooms = $this->lines(self::roomsOf($entity)->get()->all());
+            function (LegalEntity $entity) use ($paper): array {
+                $rooms = $this->lines(self::roomsOf($entity, $paper)->get()->all());
                 $in = static fn (string ...$states): int => count(array_filter($rooms, static fn (array $room): bool => in_array($room['state'], $states, true)));
 
                 return ['data' => $rooms, 'meta' => [
@@ -103,11 +101,21 @@ final class DataRoomController extends Controller
         );
     }
 
+    /** The paper the rooms are narrowed to, where one is named. */
+    private static function withPaper(Request $request): ?int
+    {
+        $paper = $request->validate(['document' => ['sometimes', 'integer', 'min:1']])['document'] ?? null;
+
+        return $paper === null ? null : (int) $paper;
+    }
+
     /** @return Builder<LegalDataRoom> those that are over after every one that something can still be done about */
-    private static function roomsOf(LegalEntity $entity): Builder
+    private static function roomsOf(LegalEntity $entity, ?int $paper): Builder
     {
         return LegalDataRoom::query()
             ->where('legal_entity_id', $entity->id)
+            ->when($paper !== null, static fn ($query) => $query->whereHas('documents', static fn ($kept) => $kept
+                ->kept()->whereHas('document')->where('legal_document_id', $paper)))
             ->with(RoomView::SHOWN_WITH)
             ->withCount([
                 // As many as this reader would find in it.

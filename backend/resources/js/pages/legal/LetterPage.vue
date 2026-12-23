@@ -12,6 +12,7 @@ import AlertBanner from '../../components/AlertBanner.vue';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LetterAmounts from '../../components/legal/letters/LetterAmounts.vue';
 import LetterApproval from '../../components/legal/letters/LetterApproval.vue';
 import LetterChecklist from '../../components/legal/letters/LetterChecklist.vue';
 import LetterDeadline from '../../components/legal/letters/LetterDeadline.vue';
@@ -88,6 +89,7 @@ const LABELS = {
     open: 'legal.letter.reply.open',
     prepare: 'legal.letter.reply.prepare',
     write: 'legal.letter.write.title',
+    writeOwn: 'legal.letter.write.titleOwn',
     ask: 'legal.letter.approval.ask',
     decide: 'legal.letter.approval.decide',
     send: 'legal.letter.send.record',
@@ -104,14 +106,14 @@ const steps = {
 };
 const revising = ref(false);
 /** An approved letter that still stands may be taken back to change its words. */
-const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter.value.state === 'approved' && step.value !== 'revise');
+const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !== false && !letter.value.masked && letter.value.state === 'approved' && step.value !== 'revise');
 </script>
 
 <template>
   <LegalPage :title="title" :subtitle="subtitle" whose>
     <template #actions>
       <template v-if="letter && !writing">
-        <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step]) }}</UiButton>
+        <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</UiButton>
         <UiButton v-if="events.length > 0" variant="secondary" @click="moving = 'event'">{{ t(events.length === 1 ? `legal.letter.move.to.${events[0]}` : 'legal.letter.move.title') }}</UiButton>
         <UiButton v-if="mayRevise" variant="ghost" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
       </template>
@@ -130,6 +132,7 @@ const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter
         <div class="column">
           <template v-if="incoming">
             <LetterDemand :letter="letter" @changed="changed" />
+            <LetterAmounts :letter="letter" @changed="changed" />
             <LetterChecklist :letter="letter" @changed="changed" />
           </template>
           <template v-else>

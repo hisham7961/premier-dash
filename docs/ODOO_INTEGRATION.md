@@ -423,3 +423,8 @@ data, and a larger permission is a worse trade than a reminder.
   unexpected ones. Read-only on both sides. States: `complete`, `incomplete`,
   `incremental_only`, `diverged`, `in_progress`, `failed`, `access_restricted`, `unavailable`,
   `unverifiable` — a count that could not be obtained is never reported as zero.
+- **Comparison of sums** (the page "Source reconciliation" on the web and the phone,
+  `odoo:compare-figures`, `POST /admin/reconciliation/run`) asks Odoo to add up sales, invoices,
+  payments, tax and stock and puts each sum beside the one kept here. It is of one account at a
+  time, named with `--connection` or chosen on the page, and an account whose setup is not done
+  is refused with the reason. `--status` tells how the last one stands. Read-only on both sides.

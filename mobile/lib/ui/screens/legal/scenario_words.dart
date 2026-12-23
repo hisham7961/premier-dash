@@ -134,6 +134,7 @@ String supposedInWords(
   return switch (one['kind']) {
     'decimal' => supposedAmountIn(strings, value, currency),
     'percent' => percentOf(value),
+    'rate' => supposedAmountIn(strings, value, null),
     'integer' => isolated(formats.count(num.tryParse('$value'))),
     'boolean' => _yesOrNo(strings, value),
     'date' => dayOf(strings, value),

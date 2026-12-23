@@ -250,7 +250,6 @@ void main() {
       answers: recordOf(
         sections: [sectionOf('money', 'Bank accounts and books', 'unknown')],
         more: {
-          ..._months,
           _books: _list([_file()]),
           _one: _inFull(_file()),
         },
@@ -261,6 +260,11 @@ void main() {
 
     expect(page.says('Debit and credit both come to'), isTrue);
     expect(page.lines, isNot(contains('Take in')));
+    expect(
+      page.asked.where((one) => one.path.endsWith('/books/months')),
+      isEmpty,
+      reason: 'no engagement opens the months of them',
+    );
   });
 
   // ─── Taking one in, and taking it back ───

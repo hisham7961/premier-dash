@@ -172,8 +172,9 @@ final readonly class ReadinessForAudit
         }
 
         foreach ($ledger['not_checked'] as $check) {
-            // A check with nothing in the period to look at has not failed to look.
-            if (($check['nothing_to_check'] ?? false) !== true) {
+            // A check with nothing in the period to look at has not failed to look, and one that needs
+            // what this business does not keep is no part of whether its ledger agrees with itself.
+            if (($check['nothing_to_check'] ?? false) !== true && ($check['required'] ?? true) === true) {
                 $mark(self::LEDGER, null, self::item(self::LEDGER, $entity, [(string) $check['label'], (string) $check['label_ar']], $page, $named));
             }
         }
@@ -206,7 +207,8 @@ final readonly class ReadinessForAudit
 
             $mark(
                 self::PROOF,
-                $duty->applicability === 'yes' ? $duty->compliance_status === LegalObligation::COMPLIANT : null,
+                // Of a period that was over before anybody looked, nobody can say either way.
+                $duty->applicability === 'yes' && ! $duty->isUntold() ? $duty->compliance_status === LegalObligation::COMPLIANT : null,
                 self::item(
                     self::PROOF, $entity,
                     [$title['en'], $title['ar']],
@@ -241,7 +243,7 @@ final readonly class ReadinessForAudit
         return $scope->narrow(LegalObligation::query())
             ->whereIn('legal_entity_id', $scope->ids())
             ->whereNotIn('applicability', ['no', 'exempt'])
-            ->pastDueAt($scope->now)
+            ->pastDueAt($scope->now, withUntold: true)
             ->whereDate('due_on', '>=', $scope->now->subMonths(self::PROOF_MONTHS)->toDateString());
     }
 

@@ -33,6 +33,9 @@ final readonly class LinesOfTrade implements TradeLines
     /** Under the names they are registered by, for a working that is to say what it started from. */
     public const FIGURES = [self::BASE, self::WITH_TAX];
 
+    /** How many lines there are, and of how many of them Odoo has not said here what kind of line they are. */
+    private const COUNTED = 'count(*) as lines, count(*) filter (where f.display_type is null) as kind_not_said';
+
     /** What answers each thing a rule may ask of a sale. */
     private const READ_FROM = [
         SaleAttribute::PRODUCT_CATEGORY => 'category.complete_name',
@@ -85,7 +88,7 @@ final readonly class LinesOfTrade implements TradeLines
         }
 
         return self::added($sales
-            ->selectRaw(RecordSets::sum(self::WITH_TAX).' as with_tax, count(*) as lines')
+            ->selectRaw(RecordSets::sum(self::WITH_TAX).' as with_tax, '.self::COUNTED)
             ->selectRaw('count(*) filter (where f.price_total = 0 and f.price_subtotal <> 0) as without_a_total')
             ->when($naming, static fn (Builder $lines): Builder => $lines->selectRaw('json_agg(f.id order by f.id) as ids')));
     }
@@ -143,7 +146,7 @@ final readonly class LinesOfTrade implements TradeLines
             ->orderBy('f.invoice_date')->orderBy('h.id')
             ->selectRaw("h.id as document, f.company_id, f.invoice_date as date, f.currency_code as code, {$kind} as kind,
                 upper(coalesce(said.customer_country, customer.country_code, '')) as country, answer.status, answer.jurisdiction_id, answer.id as answer_id")
-            ->selectRaw(RecordSets::sum(self::BASE).' as base, count(*) as lines')
+            ->selectRaw(RecordSets::sum(self::BASE).' as base, '.self::COUNTED)
             ->get();
     }
 

@@ -62,6 +62,18 @@ final readonly class FilingLine
         return $this->state === self::FILLED;
     }
 
+    public function isAnAmount(): bool
+    {
+        return FormField::isAnAmount($this->type, $this->source);
+    }
+
+    /** Whether what stands in it is a day, which can be written in more than one way. */
+    public function isADay(): bool
+    {
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $this->value) === 1
+            && ($this->type === FormField::DATE || ($this->source === FormField::FACT && FilingFacts::typeOf((string) $this->from) === FormField::DATE));
+    }
+
     /** Whether the filing waits for it. An optional field left empty is an answer. */
     public function holds(): bool
     {

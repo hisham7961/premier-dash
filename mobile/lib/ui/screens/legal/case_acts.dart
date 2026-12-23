@@ -39,7 +39,7 @@ const _neverFiled = ['violation', 'dispute'];
 
 const _lines = 3;
 
-CasesRepository casesOf(Desk desk) => CasesRepository(desk.auth.api, desk.entityId);
+CasesRepository casesOf(Desk desk) => CasesRepository(desk.auth.api, desk.listed);
 
 /// The next step against a decision: an objection to what an authority found, an appeal from
 /// anything later.

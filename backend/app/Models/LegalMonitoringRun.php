@@ -27,6 +27,9 @@ class LegalMonitoringRun extends Model
     /** One turn of a piece of work somebody set to come round again. */
     public const STANDING_TASK = 'standing_task';
 
+    /** Duties of periods that were over before anybody looked, asked for once by the law of then. */
+    public const LOOK_BACK = 'look_back';
+
     public const BY_SCHEDULE = 'schedule';
 
     public const BY_RULE = 'rule_change';
@@ -80,6 +83,7 @@ class LegalMonitoringRun extends Model
             'left_out' => 'array',
             'not_looked' => 'array',
             'found' => 'integer',
+            'looked_from' => 'date',
             'started_at' => 'immutable_datetime',
             'finished_at' => 'immutable_datetime',
         ];

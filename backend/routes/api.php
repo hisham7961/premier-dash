@@ -101,6 +101,7 @@ use App\Http\Controllers\Api\V1\Legal\FilingController;
 use App\Http\Controllers\Api\V1\Legal\FilingDecisionController;
 use App\Http\Controllers\Api\V1\Legal\FilingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\FilingFormController;
+use App\Http\Controllers\Api\V1\Legal\FilingLayoutController;
 use App\Http\Controllers\Api\V1\Legal\FilingSubmissionController;
 use App\Http\Controllers\Api\V1\Legal\FilingTaxonomyController;
 use App\Http\Controllers\Api\V1\Legal\FormsOfCompanyController;
@@ -140,6 +141,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalPenaltyEstimateController;
 use App\Http\Controllers\Api\V1\Legal\LegalPresenceController;
+use App\Http\Controllers\Api\V1\Legal\LegalProductCaseLetterController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductFileController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductPartyController;
@@ -196,6 +198,7 @@ use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
 use App\Http\Controllers\Api\V1\Legal\SourceReadingController;
+use App\Http\Controllers\Api\V1\Legal\SourceSearchController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
 use App\Http\Controllers\Api\V1\Legal\TextComparisonController;
@@ -2304,6 +2307,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('jurisdiction')->name('rule-research.index');
                     Route::get('{jurisdiction}/rule-research/{run}', [RuleResearchController::class, 'show'])
                         ->whereNumber('jurisdiction')->whereNumber('run')->name('rule-research.show');
+                    // Where its law is published: what the web was searched for, and what turned up.
+                    Route::get('{jurisdiction}/source-searches', [SourceSearchController::class, 'index'])
+                        ->whereNumber('jurisdiction')->name('source-searches.index');
+                    Route::get('{jurisdiction}/source-searches/{search}', [SourceSearchController::class, 'show'])
+                        ->whereNumber('jurisdiction')->whereNumber('search')->name('source-searches.show');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [JurisdictionController::class, 'store'])->name('store');
@@ -2318,6 +2326,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // It is a use of the assistant as well, and is paid for by whoever asks.
                         Route::post('{jurisdiction}/rule-research', [RuleResearchController::class, 'store'])
                             ->whereNumber('jurisdiction')->middleware('permission:ai.use')->name('rule-research.store');
+
+                        // The same for looking on the web for where the law of the place is published. What turns
+                        // up is proposed, and is put aside here or entered as a source or an authority below.
+                        Route::post('{jurisdiction}/source-searches', [SourceSearchController::class, 'store'])
+                            ->whereNumber('jurisdiction')->middleware('permission:ai.use')->name('source-searches.store');
+                        Route::put('{jurisdiction}/source-searches/{search}/finds/{find}', [SourceSearchController::class, 'decide'])
+                            ->whereNumber('jurisdiction')->whereNumber('search')->whereNumber('find')->name('source-searches.finds.decide');
 
                         // What somebody found out about a place on one of the advisor's subjects.
                         Route::put('{jurisdiction}/research/{subject}', [ExpansionResearchController::class, 'record'])
@@ -2747,6 +2762,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                         Route::post('{obligation}/evidence', [LegalObligationController::class, 'recordEvidence'])
                             ->whereNumber('obligation')->name('evidence.store');
+                        // What was paid and billed in the books of the duty's own companies, to name one as evidence.
+                        Route::get('{obligation}/transactions', [LegalObligationController::class, 'transactions'])
+                            ->whereNumber('obligation')->name('transactions');
                         Route::post('{obligation}/close', [LegalObligationController::class, 'close'])
                             ->whereNumber('obligation')->name('close');
 
@@ -3858,6 +3876,28 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('form')->name('retire');
                 });
 
+                Route::prefix('filing-layouts')->name('filing-layouts.')->group(function (): void {
+                    Route::get('/', [FilingLayoutController::class, 'index'])->name('index');
+                    Route::get('{layout}', [FilingLayoutController::class, 'show'])->whereNumber('layout')->name('show');
+                    Route::get('{layout}/preview', [FilingLayoutController::class, 'preview'])->whereNumber('layout')->name('preview');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [FilingLayoutController::class, 'store'])->name('store');
+                        Route::patch('{layout}', [FilingLayoutController::class, 'update'])->whereNumber('layout')->name('update');
+                        Route::delete('{layout}', [FilingLayoutController::class, 'destroy'])->whereNumber('layout')->name('destroy');
+                        Route::post('{layout}/approval', [FilingLayoutController::class, 'requestApproval'])
+                            ->whereNumber('layout')->name('approval.request');
+                        Route::post('{layout}/files', [FilingLayoutController::class, 'upload'])
+                            ->whereNumber('layout')->name('files.store');
+                        Route::delete('{layout}/files/{schema}', [FilingLayoutController::class, 'removeUpload'])
+                            ->whereNumber('layout')->whereNumber('schema')->name('files.destroy');
+                    });
+
+                    Route::post('{layout}/retirement', [FilingLayoutController::class, 'retire'])
+                        ->middleware(['permission:legal.approve_rules', 'reauth'])
+                        ->whereNumber('layout')->name('retire');
+                });
+
                 Route::prefix('taxonomies')->name('taxonomies.')->group(function (): void {
                     Route::get('/', [FilingTaxonomyController::class, 'index'])->name('index');
                     Route::get('{taxonomy}', [FilingTaxonomyController::class, 'show'])->whereNumber('taxonomy')->name('show');
@@ -3991,6 +4031,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('claims/{claim}/verdicts', [LegalProductFileController::class, 'storeVerdict'])->name('verdicts.store');
                         });
                     });
+
+                // A letter to the authority about either, which costs what every letter costs.
+                Route::middleware('permission:legal.manage_documents')->whereNumber(['event', 'recall'])->group(function (): void {
+                    Route::post('product-adverse-events/{event}/letters', [LegalProductCaseLetterController::class, 'aboutAReport'])
+                        ->middleware('permission:legal.view_adverse_events')->name('product-adverse-events.letters.store');
+                    Route::post('product-recalls/{recall}/letters', [LegalProductCaseLetterController::class, 'aboutARecall'])
+                        ->name('product-recalls.letters.store');
+                });
 
                 Route::middleware('permission:legal.manage_obligations')
                     ->whereNumber(['event', 'recall', 'text'])

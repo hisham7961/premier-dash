@@ -38,8 +38,11 @@ class IndustryCoverageScreen extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: ListenableBuilder(
           listenable: filters.legal,
-          builder: (context, _) =>
-              ViewPicker(auth: auth, filters: filters, follows: ViewPart.values.toSet()),
+          builder: (context, _) => ViewPicker(
+            auth: auth,
+            filters: filters,
+            follows: const {ViewPart.place, ViewPart.activity, ViewPart.day},
+          ),
         ),
       ),
       ListenableBuilder(

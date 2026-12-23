@@ -42,14 +42,14 @@ name further down.
 |---|---|---|---|---|---|---|
 | 1 | Vision and scope | Control tower | `/legal` | yes | yes | |
 | 2 | Approved architectural decisions | | No page of its own: one entry, one choice of companies and one set of shared parts, each held by a test | no page | no page | |
-| 3 | The legal officer and how far it may go | Legal officer, Approvals, Center settings | `/legal/officer`, `/legal/officer/runs/:run`, `/legal/approvals`, `/legal/approvals/outside`, `/legal/settings` | yes | yes | how the center is run |
+| 3 | The legal officer and how far it may go | Legal officer, Approvals, Center settings | `/legal/officer`, `/legal/officer/runs/:run`, `/legal/approvals`, `/legal/approvals/outside`, `/legal/settings` | yes | yes | |
 | 4 | Control tower | Control tower | `/legal` | yes | yes | |
 | 5 | Adding a company, and its digital twin | Add a company, Entities | `/legal/onboarding`, `/legal/onboarding/:entity/:step?`, `/legal/entities`, `/legal/entities/:entity/:part?`, `/legal/entities/:entity/from-file/:holds?` | yes | yes | |
 | 6 | Country builder | Countries & places, Rules | `/legal/jurisdictions`, `/legal/jurisdictions/:place`, `/legal/rules`, `/legal/rules/packs/:pack`, `/legal/rules/packs/:pack/write` | yes | yes | writing the law |
 | 7 | Legal intelligence engine | Rules, Official sources | `/legal/rules/versions/:version`, `/legal/sources`, `/legal/sources/:source` | yes | yes | writing the law |
-| 8 | Watching the law for changes | Official sources, Monitoring | `/legal/sources`, `/legal/sources/changes/:change`, `/legal/monitoring` | yes | yes | how the center is run |
+| 8 | Watching the law for changes | Official sources, Monitoring | `/legal/sources`, `/legal/sources/changes/:change`, `/legal/monitoring` | yes | yes | |
 | 9 | Finding what a company owes | What applies, Compliance status | `/legal/discovery`, `/legal/discovery/duties`, `/legal/status`, `/legal/status/:duty` | yes | yes | |
-| 10 | Tax compliance | Tax position, Other taxes, Tax ledger, Tax registrations, Registration limits, Tax settings | `/legal/tax-position`, `/legal/tax-position/reconciliation`, `/legal/tax-position/workings`, `/legal/tax-position/workings/:working`, `/legal/tax-position/alternatives`, `/legal/other-taxes`, `/legal/other-taxes/withholding`, `/legal/tax-ledger`, `/legal/tax-ledger/:register`, `/legal/tax-registrations`, `/legal/tax-registrations/standing`, `/legal/tax-registrations/matters`, `/legal/thresholds`, `/legal/tax` | yes | yes | tax settings |
+| 10 | Tax compliance | Tax position, Other taxes, Tax ledger, Tax registrations, Registration limits, Tax settings | `/legal/tax-position`, `/legal/tax-position/reconciliation`, `/legal/tax-position/workings`, `/legal/tax-position/workings/:working`, `/legal/tax-position/alternatives`, `/legal/other-taxes`, `/legal/other-taxes/withholding`, `/legal/tax-ledger`, `/legal/tax-ledger/:register`, `/legal/tax-registrations`, `/legal/tax-registrations/standing`, `/legal/tax-registrations/matters`, `/legal/thresholds`, `/legal/tax` | yes | yes | |
 | 11 | Continuous audit | Financial audit | `/legal/audit`, `/legal/audit/checks/:check`, `/legal/audit/findings/:finding`, `/legal/audit/years/:year`, `/legal/audit/periods/:run` | yes | yes | |
 | 12 | Tax readiness and closing | Financial closing | `/legal/closing`, `/legal/closing/people`, `/legal/closing/:period` | yes | yes | |
 | 13 | Filing and regulatory reports | Government filings | `/legal/filings`, `/legal/filings/:filing`, `/legal/filings/reports`, `/legal/filings/reports/:report`, `/legal/filings/adjustments`, `/legal/filings/forms`, `/legal/filings/forms/:form`, `/legal/filings/taxonomies`, `/legal/filings/taxonomies/:taxonomy`, `/legal/filings/connections` | yes | yes | setting up filing |
@@ -64,11 +64,11 @@ name further down.
 | 22 | Documents | Documents | `/legal/documents`, `/legal/documents/:document` | yes | yes | |
 | 23 | Letters to and from authorities | Correspondence | `/legal/correspondence`, `/legal/correspondence/:letter` | yes | yes | |
 | 24 | Further areas of compliance | Controls & registers | `/legal/controls`, `/legal/controls/:module`, `/legal/controls/:module/records/:record`, `/legal/controls/:module/requirements/:requirement` | yes | yes | uploading a sanctions list |
-| 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/monitoring` | yes | yes | writing the law |
+| 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/inbox/everybody`, `/legal/monitoring` | yes | yes | writing the law |
 | 26 | Status and evidence | Compliance status | `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 27 | AI legal workspace and memory | Legal assistant | `/legal/workspace`, `/legal/workspace/history` | yes | yes | |
 | 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | opening an invitation, reading a room |
-| 29 | Guardrails | Guardrails | `/legal/guardrails`, `/legal/guardrails/decisions/:decision`, `/legal/guardrails/policies/:policy`, `/legal/guardrails/policies/:policy/write` | yes | yes | writing a policy |
+| 29 | Guardrails | Guardrails | `/legal/guardrails`, `/legal/guardrails/decisions/:decision`, `/legal/guardrails/policies/:policy`, `/legal/guardrails/policies/:policy/write` | yes | yes | |
 | 30 | The assistants working together | Legal assistant | `/legal/workspace/reviews`, `/legal/workspace/reviews/:review` | yes | yes | |
 | 31 | Integration with the application | | No page of its own: alerts, tasks, search, dashboards, reports and records lead into the center | yes | yes | |
 | 32 | Security and separation of companies | Entities | `/legal/entities/:entity/access` | yes | yes | |
@@ -145,7 +145,7 @@ amounts they see there, the server decides for each.
 | `/legal/filings/taxonomies` | `FilingTaxonomiesPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/taxonomies/:taxonomy` | `FilingTaxonomyPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/connections` | `FilingConnectionsPage.vue` | web only: setting up filing | `legal.view` |
-| `/legal/tax` | `TaxPage.vue` | web only: tax settings | `finance.view`, `finance.view_tax`, `tax.view_registrations` |
+| `/legal/tax` | `TaxPage.vue` | `tax_settings_screen.dart` | `finance.view`, `finance.view_tax`, `tax.view_registrations` |
 
 ### Audit & closing
 
@@ -232,6 +232,7 @@ amounts they see there, the server decides for each.
 |---|---|---|---|
 | `/legal/calendar` | `CalendarPage.vue` | `calendar_screen.dart` | `legal.view` |
 | `/legal/inbox` | `InboxPage.vue` | `inbox_screen.dart` | `legal.view` |
+| `/legal/inbox/everybody` | `EverybodysWorkPage.vue` | `everybodys_work_screen.dart` | `legal.view` |
 | `/legal/approvals` | `ApprovalsPage.vue` | `approvals_screen.dart` | `legal.view` |
 | `/legal/approvals/outside` | `OutsidePage.vue` | `outside_screen.dart` | `legal.view` |
 | `/legal/monitoring` | `MonitoringPage.vue` | `monitoring_screen.dart` | `legal.view` |
@@ -271,26 +272,23 @@ amounts they see there, the server decides for each.
 
 | Address | On the web | On the phone | Asks for |
 |---|---|---|---|
-| `/legal/settings` | `SettingsPage.vue` | web only: how the center is run | `legal.view`, `legal.manage_settings` |
+| `/legal/settings` | `SettingsPage.vue` | `center_settings_screen.dart` | `legal.view`, `legal.manage_settings` |
 | `/legal/guardrails` | `GuardrailsPage.vue` | `guardrails_screen.dart` | `legal.view` |
 | `/legal/guardrails/decisions/:decision` | `GuardrailDecisionPage.vue` | `guardrail_decision_screen.dart` | `legal.view` |
 | `/legal/guardrails/policies/:policy` | `GuardrailPolicyPage.vue` | `guardrail_policy_screen.dart` | `legal.view` |
-| `/legal/guardrails/policies/:policy/write` | `GuardrailPolicyForm.vue` | web only: writing a policy | `legal.view`, `legal.manage_settings` |
+| `/legal/guardrails/policies/:policy/write` | `GuardrailPolicyForm.vue` | `guardrail_policy_form.dart` | `legal.view`, `legal.manage_settings` |
 
 ## Only on the web
 
 The owner leaves room for the administration of sources and of credentials (§35). All but the last two are
-that, or the running of the center itself. The last two are for people who have a link and no account here.
+that. The last two are for people who have a link and no account here.
 The second column is the name under which the phone's own list gives the same reason (`legalWebOnly` in
 `legal_modules.dart`).
 
 | Name | In `legalWebOnly` | What stays there | Why | What the phone has |
 |---|---|---|---|---|
-| tax settings | `tax` | Which Odoo taxes count, and how each is read | It changes everybody's tax figures and sits with the rest of the administration of figures | Every tax page, worked out with these settings |
-| how the center is run | `settings` | How many people a decision needs, how often each subject is looked at, whether paid research is on, which parts are on | It is set for everybody, and seldom | The approvals, the monitoring, and a menu without the parts that are off |
 | writing the law | | Adding a country, a place or an authority, a place's weekend and holidays, writing a rule, having it approved and published, taking a subject in from a file, settling whether two rules are one | A rule's conditions, the text it rests on and the cases it has to pass are weighed side by side, and a slip would be every company's. A year's holidays are copied from a notice, day by day | Every place, rule and text with its history, trying a rule on made-up facts, and what a new version changes for a company |
 | setting up filing | | An authority's forms and taxonomies, and the connections to it with their keys | They are sources and credentials | Every filing with its package, its answer and its reports |
-| writing a policy | | Writing a guardrail policy, putting it in force, ending it, going back to an earlier version | It stops or lets through what everybody does | Every policy and decision, trying a version on past days, exceptions and their end |
 | uploading a sanctions list | | The list itself | It is a source, and a file from its publisher | Comparing names with the lists, and settling what was found |
 | opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |
 | reading a room | `room` | Reading the documents of a room with a link and no account | Whoever reads it has no account here and never will have, and the app begins with signing in | Making a room, releasing it, its links, its log and its end |

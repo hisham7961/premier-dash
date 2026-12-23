@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal;
+namespace App\Domain\Support;
 
 use Closure;
 
 /**
- * For as long as somebody only looks, what the law of a place says and whose books an entity has is read
- * once.
+ * For as long as somebody only looks, some of what is on record is read once.
  *
- * A page over several companies asks both again for each of them, each tax and each period. Asked of the
- * database each time, that was a third of what such a page took.
+ * A page over several companies asks for the law of a place, for whose books an entity has and for the
+ * exchange rates of a pair again with each company, each tax and each period. Asked of the database each
+ * time, that was a third of what such a page took.
  *
  * It has to be begun, and it ends with the work it was begun for, so nothing is kept from one request or
- * one job to the next. Never around work that writes a rule, a pack, a place or whose books they are: what
- * was read at its beginning is what it is told to its end.
+ * one job to the next. Never around work that writes any of it: what was read at its beginning is what it
+ * is told to its end.
  */
 final class ReadOnce
 {

@@ -17,6 +17,7 @@ import LegalNavSheet from './LegalNavSheet.vue';
 import SearchBox from '../SearchBox.vue';
 import UiIcon from '../UiIcon.vue';
 import { legalChoices as choicesApi } from '../../api/endpoints.js';
+import { useNamedPages } from '../../composables/useNamedPages.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 import { legalNavigation } from '../../lib/legalModules.js';
@@ -26,6 +27,7 @@ const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
+const { ofTheCenter } = useNamedPages();
 
 const open = ref(false);
 const siblings = ref(null);
@@ -72,8 +74,8 @@ watch([siblings, () => route.path], ([bar]) => {
   <div v-if="pageCount > 1" class="lnav">
     <div class="lnav__rail">
       <SearchBox
-        v-if="maySearch" class="lnav__find" name="legal-search" :ask="choicesApi.search"
-        :label="t('legal.search.label')" :placeholder="t('legal.search.label')"
+        v-if="maySearch" class="lnav__find" name="legal-search" :ask="choicesApi.search" :pages="ofTheCenter"
+        :label="t('legal.search.label')" :placeholder="t('legal.search.hint')"
       />
       <nav class="lnav__list" :aria-label="t('legal.title')"><ul class="lnav__groups">
         <li v-for="group in groups" :key="group.key">

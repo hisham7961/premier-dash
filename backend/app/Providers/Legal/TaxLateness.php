@@ -64,7 +64,7 @@ final readonly class TaxLateness
         $late = $unplaced = $contested = [];
 
         foreach ($this->balances->of($entity, $book, $from, $to, $reader) as $row) {
-            if ($row['due_on'] === null || $row['due_on'] >= $asOf) {
+            if ($row['due_on'] === null || $row['due_on'] >= $asOf || ($row['duty']['untold'] ?? false)) {
                 continue;
             }
 

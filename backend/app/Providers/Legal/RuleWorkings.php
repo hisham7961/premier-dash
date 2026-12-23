@@ -8,22 +8,27 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\DocumentsThere;
 use App\Domain\Legal\Tax\PlacedDocuments;
+use App\Domain\Legal\Tax\ProfitTaxOfBooks;
 use App\Domain\Legal\Tax\RegisteredPlace;
 use App\Domain\Legal\Tax\RegisteredPlaces;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\SupposedRelief;
 use App\Domain\Legal\Tax\TaxComputation;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Models\User;
 use InvalidArgumentException;
 
 /**
@@ -35,7 +40,7 @@ use InvalidArgumentException;
  * The entity's own country is one working. Every other place where it is registered for the tax is
  * another, by that place's rules and in its currency, and no two of them are added up.
  */
-final readonly class RuleWorkings
+final readonly class RuleWorkings implements ProfitTaxOfBooks
 {
     /** @var list<string> */
     public const KINDS = [VatReturn::KIND, SalesTaxByPlace::KIND, CorporateTaxComputation::KIND, WithholdingReturn::KIND];
@@ -84,6 +89,18 @@ final readonly class RuleWorkings
             WithholdingReturn::KIND => $this->withholding->of($book, $entity, $from, $to),
             default => throw new InvalidArgumentException("Nothing works out '{$kind}'."),
         };
+    }
+
+    public function onProfit(Company $book, string $from, string $to): TaxComputation
+    {
+        return $this->of(CorporateTaxComputation::KIND, $book, $from, $to);
+    }
+
+    public function withheldFrom(User $reader): ?Metric
+    {
+        $missing = ReportCatalogue::get(CorporateTaxComputation::KIND)->whatIsMissing($reader);
+
+        return $missing === null ? null : TaxDisclosure::withheld($missing, $reader);
     }
 
     /**

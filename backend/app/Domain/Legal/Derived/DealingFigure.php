@@ -179,6 +179,11 @@ final class DealingFigure
         return array_keys(array_filter(self::catalogue(), static fn (array $figure): bool => $figure['reads'] === self::FROM_SALES));
     }
 
+    public static function isALimit(string $key): bool
+    {
+        return in_array($key, self::limits(), true);
+    }
+
     /** Whether it turns on which country is the entity's own. */
     public static function isAbroad(string $key): bool
     {

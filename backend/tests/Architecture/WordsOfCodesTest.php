@@ -19,6 +19,7 @@ use App\Domain\Legal\CrossBorder\IntercompanyMatching;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\CrossBorder\Treaties;
 use App\Domain\Legal\Derived\DealingFigure;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
@@ -30,6 +31,8 @@ use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionProfile;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FormField;
+use App\Domain\Legal\Filings\LayoutPlace;
+use App\Domain\Legal\Filings\LayoutSettings;
 use App\Domain\Legal\Governance\ActReferences;
 use App\Domain\Legal\Governance\BankOpenings;
 use App\Domain\Legal\Governance\GovernanceActKind;
@@ -45,6 +48,7 @@ use App\Domain\Legal\Modules\Records\PaperReading;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
+use App\Domain\Legal\Obligations\DutyTransactions;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
 use App\Domain\Legal\Products\ProductRequirements;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
@@ -59,6 +63,10 @@ use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleReach;
+use App\Domain\Legal\Simulation\ScenarioCosts;
+use App\Domain\Legal\Simulation\ScenarioEffect;
+use App\Domain\Legal\Simulation\StatedRate;
+use App\Domain\Legal\Simulation\SupposedChange;
 use App\Domain\Legal\Tax\DomainCoverage;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\SaleAttribute;
@@ -68,6 +76,7 @@ use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Reporting\AuditFindingsView;
+use App\Domain\Support\CharacterSet;
 use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
@@ -83,6 +92,7 @@ use App\Models\LegalDocumentLink;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalFilingSubmission;
+use App\Models\LegalFormLayout;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGuardrailRelease;
@@ -145,6 +155,7 @@ final class WordsOfCodesTest extends TestCase
         'legal.crossBorder.supply',
         'legal.crossBorder.supply.titled',
         'legal.decision.near',
+        'legal.duty.period.fiscalHalf*',
         'legal.duty.period.half*',
         'legal.filing.signing',
         'legal.filing.standing',
@@ -152,7 +163,10 @@ final class WordsOfCodesTest extends TestCase
         'legal.letter.checklist',
         'legal.lifecycle.lacks',
         'legal.products.file',
+        'legal.scenario.different',
         'legal.scenario.different.charge',
+        'legal.scenario.different.left',
+        'legal.scenario.different.profit',
         'legal.scenario.group',
         'legal.shared',
         'legal.source',
@@ -190,6 +204,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.bank.answers' => self::kept(BankOpenings::class, 'NEXT', 'requested'),
             'legal.books.close' => [LegalAccountingImport::READ, LegalAccountingImport::ACCEPTED],
             'legal.books.closeBody' => [LegalAccountingImport::READ, LegalAccountingImport::ACCEPTED],
+            'legal.books.months.why' => [OwnBooks::RUNNING, OwnBooks::UNKNOWN],
             'legal.entities.fact' => LegalFactKey::all(),
             'legal.entity.fact' => LegalFactKey::all(),
             'legal.entities.group' => LegalEntity::KINDS,
@@ -211,6 +226,7 @@ final class WordsOfCodesTest extends TestCase
 
             // Duties and what becomes of them
             'legal.duty.applicability' => ApplicabilityMatrix::ANSWERS,
+            'legal.duty.evidence.entryKind' => DutyTransactions::WHAT,
             'legal.duty.evidenceKind' => LegalObligationEvidence::KINDS,
             'legal.duty.evidenceShows' => LegalObligationEvidence::SHOWS,
             'legal.duty.history.cause' => LegalObligationEvaluation::CAUSES,
@@ -219,7 +235,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.duty.provenance' => LegalObligationEvidence::PROVENANCES,
             'legal.duty.stages' => LegalObligation::LIFECYCLE_STATES,
             'legal.inbox.count' => Inbox::DUE,
-            'legal.monitoring.passes' => [LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::STANDING_TASK],
+            'legal.monitoring.passes' => [LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::LOOK_BACK, LegalMonitoringRun::STANDING_TASK],
             'legal.status' => LegalObligation::STATUSES,
             'legal.topic' => CountryPack::TOPICS,
             'legal.change.passage' => self::written('Domain/Legal/Monitoring/TextComparison.php', '/\'(changed|added|removed)\' => \$count/'),
@@ -272,6 +288,13 @@ final class WordsOfCodesTest extends TestCase
             'legal.filing.documents.in' => ['ar', 'en'],
             'legal.filing.forms.sources' => FormField::SOURCES,
             'legal.filing.forms.types' => FormField::TYPES,
+            'legal.filing.layouts.characterSets' => CharacterSet::ALL,
+            'legal.filing.layouts.kinds' => LegalFormLayout::KINDS,
+            'legal.filing.layouts.lineEnds' => array_keys(LayoutSettings::LINE_ENDS),
+            'legal.filing.layouts.named' => LegalFormLayout::KINDS,
+            'legal.filing.layouts.separators' => array_keys(LayoutSettings::SEPARATORS),
+            'legal.filing.layouts.sheetFiles' => LayoutSettings::SHEETS,
+            'legal.filing.layouts.sources' => LayoutPlace::SOURCES,
             'legal.filing.needs' => [...FilingReadiness::BEFORE_REVIEW, FilingReadiness::CLOSES],
             'legal.filing.signing.by' => Approval::DECIDED,
             'legal.filing.signing.status' => Approval::STATUSES,
@@ -304,6 +327,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.crossBorder.answer.said' => RuleEvaluator::ANSWERS,
             'legal.crossBorder.answer.status' => CrossBorderVocabulary::STATUSES,
             'legal.crossBorder.data' => CrossBorderVocabulary::DATA_CATEGORIES,
+            'legal.crossBorder.dealing.customer' => DealingFigure::CUSTOMERS,
             'legal.crossBorder.dealing.from' => [DealingFigure::FROM_SALES, DealingFigure::FROM_PAYMENTS, DealingFigure::FROM_OWN],
             'legal.crossBorder.dealing.lead' => [DealingFigure::FROM_SALES, ...self::written('Domain/Legal/Derived/DealingsShown.php', '/^ +\'(\w+)\' => \$this->movement/m')],
             'legal.crossBorder.dealing.leadAbroad' => [DealingFigure::FROM_SALES, ...self::written('Domain/Legal/Derived/DealingsShown.php', '/^ +\'(\w+)\' => \$this->movement/m')],
@@ -356,14 +380,16 @@ final class WordsOfCodesTest extends TestCase
             'legal.document.provenance' => LegalFactKey::PROVENANCES,
             'legal.document.runsFrom' => ['receipt', 'issue'],
             'legal.document.state' => LegalDocument::STATES,
-            'legal.document.valueKind' => [...self::kept(ValueReader::class, 'IDENTIFIERS'), ...self::kept(ValueReader::class, 'DATES'), ...self::kept(ValueReader::class, 'ROLES')],
+            'legal.document.valueKind' => [...self::kept(ValueReader::class, 'IDENTIFIERS'), ...self::kept(ValueReader::class, 'DATES'), ...self::kept(ValueReader::class, 'ROLES'), ...self::kept(ValueReader::class, 'AMOUNTS')],
             'legal.document.values.state' => LegalDocumentFinding::REVIEW_STATES,
             'legal.document.view' => array_diff(DocumentExpiry::POSITIONS, [DocumentExpiry::UNKNOWN]),
+            'legal.letter.case' => self::written('Http/Support/LegalCorrespondenceView.php', '/ProductRecall \? \'(\w+)\' : \'(\w+)\'/'),
             'legal.letter.checklist.state' => LegalCorrespondenceRequirement::STATES,
+            'legal.letter.deadline.missing' => self::written(['Domain/Legal/Calendar/WorkingDays.php', 'Domain/Legal/Documents/Correspondence/ResponseDeadline.php'], '/\'what\' => (?:.+ \? )?\'(\w+)\'(?: : \'(\w+)\')?,/'),
             'legal.letter.direction' => CorrespondenceVocabulary::DIRECTIONS,
             'legal.letter.move.to' => array_diff(CorrespondenceVocabulary::STATES, [CorrespondenceVocabulary::INTERNAL_DRAFT]),
             'legal.letter.position' => ResponseDeadline::POSITIONS,
-            'legal.letter.reply.gapFor' => self::written('Domain/Legal/Documents/Correspondence/ReplyComposer.php', '/self::gap\(\'(\w+)\'/'),
+            'legal.letter.reply.gapFor' => self::written(['Domain/Legal/Documents/Correspondence/ReplyComposer.php', 'Domain/Legal/Documents/Correspondence/ReplyDrafts.php', 'Domain/Legal/Products/ProductCaseLetters.php'], '/(?:self|ReplyComposer)::gap\(\'(\w+)\'/'),
             'legal.letter.reply.source' => StatementSupport::SOURCES,
             'legal.letter.reply.why' => StatementSupport::REASONS,
             'legal.letter.tasks.state' => Task::STATES,
@@ -436,6 +462,10 @@ final class WordsOfCodesTest extends TestCase
             'legal.expansion.standing' => LegalFactKey::PROVENANCES,
             'legal.expansion.zone' => array_keys(Conditions::ZONES),
             'legal.scenario.applies' => RuleEvaluator::ANSWERS,
+            'legal.scenario.effect.of' => [SupposedChange::COMPANY, SupposedChange::PLANNED, SupposedChange::UNNAMED, ScenarioEffect::GROUP],
+            'legal.scenario.effect.paid' => [ScenarioCosts::ONE_OFF, ScenarioCosts::YEARLY],
+            'legal.scenario.effect.rate' => [StatedRate::TYPED, StatedRate::ON_FILE],
+            'legal.scenario.effect.statedBy' => [ScenarioCosts::BY_AUTHOR, ScenarioCosts::BY_RESEARCH, ScenarioCosts::BY_RULE],
             'legal.scenario.owed' => RuleEvaluator::ANSWERS,
             'legal.scenario.plan' => self::written('Domain/Legal/Simulation/LegalScenarioLibrary.php', '/\'state\' => \'(\w+)\'/'),
             'legal.scenario.standing' => self::written('Domain/Legal/Simulation/LegalScenarioLibrary.php', '/\'state\' => \'(\w+)\'/'),
@@ -446,7 +476,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.otherTax.chargedOn' => array_diff(TaxDomain::CHARGED, TaxType::ON_SALES),
             'legal.otherTax.tax' => TaxDomain::CHARGED,
             'legal.tax.attribute' => SaleAttribute::all(),
-            'legal.tax.missing' => [TaxMissingData::BOOKS, TaxMissingData::TAX_LINES, TaxMissingData::EXCHANGE_RATE, TaxMissingData::APPROVED_RULE, TaxMissingData::SALES, TaxMissingData::TAXES, TaxMissingData::REGISTRATION],
+            'legal.tax.missing' => [TaxMissingData::BOOKS, TaxMissingData::TAX_LINES, TaxMissingData::EXCHANGE_RATE, TaxMissingData::APPROVED_RULE, TaxMissingData::SALES, TaxMissingData::LINE_KINDS, TaxMissingData::TAXES, TaxMissingData::REGISTRATION],
             'legal.tax.state' => [RateDecision::DECIDED, RateDecision::RELIEVED, RateDecision::NO_RULE_APPLIES, RateDecision::SEVERAL_RATES_APPLY, RateDecision::NOT_SETTLED],
             'legal.tax.treatment' => TaxRelief::TREATMENTS,
             'legal.taxEntry.credits.mayLine' => LegalTaxCredit::ELIGIBILITIES,

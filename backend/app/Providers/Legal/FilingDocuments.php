@@ -10,6 +10,7 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Filings\FilingChecks;
 use App\Domain\Legal\Filings\FilingContent;
 use App\Domain\Legal\Filings\FilingContents;
+use App\Domain\Legal\Filings\FilingFacts;
 use App\Domain\Legal\Filings\FilingFigures;
 use App\Domain\Legal\Filings\FilingLine;
 use App\Domain\Legal\Filings\FilingRegister;
@@ -20,6 +21,7 @@ use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
+use App\Domain\Reporting\Files\LaidOut;
 use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\Files\XbrlFact;
 use App\Domain\Reporting\Files\XbrlFacts;
@@ -30,6 +32,7 @@ use App\Domain\Support\CalculationArtifacts;
 use App\Models\CalculationArtifact;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -45,6 +48,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Composed here because it hands the legal module's lines to the reporting module's writer, and
  * neither may import the other.
+ *
+ * What a document is written in is the authority's, and is a taxonomy, or a layout of its own, or neither
+ * where the document is a table to be read.
  */
 final class FilingDocuments
 {
@@ -64,10 +70,35 @@ final class FilingDocuments
         private readonly AuditLogger $audit,
     ) {}
 
-    /** @return list<string> */
+    /** The formats a person chooses among. An authority's own layout is in one format and says which. @return list<string> */
     public static function formats(): array
     {
         return [...ReportDefinition::DATA_FORMATS, ...ReportDefinition::TAXONOMY_FORMATS];
+    }
+
+    /**
+     * What somebody asks a document to be written in, and in which format: the one they name, or the one
+     * the authority's layout is in.
+     *
+     * @return array{0: LegalTaxonomy|LegalFormLayout|null, 1: string, 2: list<string>}
+     */
+    public static function asked(?string $format, ?int $taxonomyId, ?int $layoutId): array
+    {
+        if ($taxonomyId !== null && $layoutId !== null) {
+            return [null, (string) $format, ['layout_and_taxonomy']];
+        }
+
+        $writtenIn = match (true) {
+            $taxonomyId !== null => LegalTaxonomy::query()->find($taxonomyId),
+            $layoutId !== null => LegalFormLayout::query()->find($layoutId),
+            default => null,
+        };
+
+        if ($writtenIn === null && ($taxonomyId ?? $layoutId) !== null) {
+            return [null, (string) $format, [$taxonomyId === null ? 'unknown:layout' : 'unknown:taxonomy']];
+        }
+
+        return [$writtenIn, $format ?? ($writtenIn instanceof LegalFormLayout ? $writtenIn->format() : ''), []];
     }
 
     /** Whether this reader may be shown what a filing says. */
@@ -83,9 +114,9 @@ final class FilingDocuments
     }
 
     /** And the first they lack for a file of it, which takes more than being shown it. */
-    public function whatAFileLacks(LegalFiling $filing, User $reader, ?LegalTaxonomy $taxonomy = null): ?string
+    public function whatAFileLacks(LegalFiling $filing, User $reader, LegalTaxonomy|LegalFormLayout|null $writtenIn = null): ?string
     {
-        return ReportPackages::whatIsMissing(ReportPackages::FILING, $reader, $this->carriedBy($filing, FilingContents::figuresNamed($filing), $taxonomy));
+        return ReportPackages::whatIsMissing(ReportPackages::FILING, $reader, $this->carriedBy($filing, FilingContents::figuresNamed($filing), $writtenIn));
     }
 
     /**
@@ -95,9 +126,9 @@ final class FilingDocuments
      * @param  list<string>  $figures
      * @return list<string>
      */
-    private function carriedBy(LegalFiling $filing, array $figures, ?LegalTaxonomy $taxonomy): array
+    private function carriedBy(LegalFiling $filing, array $figures, LegalTaxonomy|LegalFormLayout|null $writtenIn): array
     {
-        return [...$this->figures->reportsBehind($figures), ...(FilingContents::namesATaxNumber($filing, $taxonomy) ? [ReportPackages::TAX_NUMBERS] : [])];
+        return [...$this->figures->reportsBehind($figures), ...(FilingContents::namesATaxNumber($filing, $writtenIn) ? [ReportPackages::TAX_NUMBERS] : [])];
     }
 
     /**
@@ -105,18 +136,20 @@ final class FilingDocuments
      *
      * @return list<string>
      */
-    public function problemsMaking(LegalFiling $filing, string $format, ?LegalTaxonomy $taxonomy, User $by): array
+    public function problemsMaking(LegalFiling $filing, string $format, LegalTaxonomy|LegalFormLayout|null $writtenIn, User $by): array
     {
-        $behind = $this->carriedBy($filing, FilingContents::figuresNamed($filing), $taxonomy);
+        $behind = $this->carriedBy($filing, FilingContents::figuresNamed($filing), $writtenIn);
+        $laidOut = $writtenIn instanceof LegalFormLayout;
 
         return array_values(array_filter([
             $filing->isFiled() ? 'already_filed' : null,
-            in_array($format, self::formats(), true) ? null : 'format_unknown',
+            in_array($format, $laidOut ? [$writtenIn->format()] : self::formats(), true) ? null : 'format_unknown',
             ReportPackages::permits(ReportPackages::FILING, $by, $behind) ? null : 'not_permitted',
+            $laidOut && (int) $writtenIn->form_definition_id !== (int) $filing->form_definition_id ? 'layout_of_another_form' : null,
             ...match (true) {
-                ! in_array($format, ReportDefinition::TAXONOMY_FORMATS, true) => [],
-                $taxonomy === null => ['taxonomy_not_named'],
-                default => FilingWords::whyNotUsable($taxonomy, (int) $filing->authority_id, $filing->period_to->toDateString()),
+                ! $laidOut && ! in_array($format, ReportDefinition::TAXONOMY_FORMATS, true) => [],
+                $writtenIn === null => ['taxonomy_not_named'],
+                default => FilingWords::whyNotUsable($writtenIn, (int) $filing->authority_id, $filing->period_to->toDateString()),
             },
         ]));
     }
@@ -124,12 +157,12 @@ final class FilingDocuments
     /**
      * @return array{0: ?LegalFilingArtifact, 1: list<array{code: string, message: string, message_ar: string}>}
      */
-    public function make(LegalFiling $filing, string $format, ?LegalTaxonomy $taxonomy, string $locale, User $by): array
+    public function make(LegalFiling $filing, string $format, LegalTaxonomy|LegalFormLayout|null $writtenIn, string $locale, User $by): array
     {
-        $problems = $this->problemsMaking($filing, $format, $taxonomy, $by);
+        $problems = $this->problemsMaking($filing, $format, $writtenIn, $by);
 
         if ($problems !== []) {
-            $lacks = $this->whatAFileLacks($filing, $by, $taxonomy);
+            $lacks = $this->whatAFileLacks($filing, $by, $writtenIn);
 
             return [null, array_map(static function (array $one) use ($lacks, $by): array {
                 [$en, $ar] = $one['code'] === 'not_permitted' && $lacks !== null ? MissingPermission::said($lacks, $by) : [$one['message'], $one['message_ar']];
@@ -138,24 +171,30 @@ final class FilingDocuments
             }, FilingWords::say($problems))];
         }
 
-        $tagged = in_array($format, ReportDefinition::TAXONOMY_FORMATS, true);
+        // A table is written in neither, whatever was named with it.
+        $writtenIn = $writtenIn instanceof LegalFormLayout || in_array($format, ReportDefinition::TAXONOMY_FORMATS, true) ? $writtenIn : null;
         $content = $this->contents->of($filing);
         $refused = FilingSheet::refusals($content);
-        $facts = [];
+        $told = [];
         $leftOut = [];
 
-        if ($refused === [] && $tagged) {
-            [$facts, $refused, $leftOut] = InstanceFacts::of($filing, $content, $taxonomy);
-            $refused = $refused === [] && $facts === [] ? FilingWords::say(['nothing_to_report']) : $refused;
+        if ($refused === [] && $writtenIn instanceof LegalTaxonomy) {
+            [$told, $refused, $leftOut] = InstanceFacts::of($filing, $content, $writtenIn);
+            $refused = $refused === [] && $told === [] ? FilingWords::say(['nothing_to_report']) : $refused;
+        }
+
+        if ($refused === [] && $writtenIn instanceof LegalFormLayout) {
+            [$told, $stopping, $leftOut] = LaidOutFilings::of($writtenIn, $content, static fn (string $fact): ?string => FilingFacts::value($fact, $filing));
+            $refused = FilingWords::say($stopping);
         }
 
         if ($refused !== []) {
             return [null, $refused];
         }
 
-        $export = $this->write($filing, $content, $format, $tagged ? $taxonomy : null, $facts, $leftOut, $locale, $by);
+        $export = $this->write($filing, $content, $format, $writtenIn, $told, $leftOut, $locale, $by);
 
-        return [$this->keep($filing, $content, $export, $tagged ? $taxonomy : null, $leftOut, $locale, $by), []];
+        return [$this->keep($filing, $content, $export, $writtenIn, $leftOut, $locale, $by), []];
     }
 
     public function recordDownload(LegalFilingArtifact $document, User $by): void
@@ -169,20 +208,21 @@ final class FilingDocuments
     }
 
     /**
-     * @param  list<array<string, mixed>>  $facts
-     * @param  list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>  $leftOut  the lines a document in a taxonomy does not report
+     * @param  list<array<string, mixed>>|LaidOut  $told  the facts a taxonomy is told, or the file as the authority lays it out
+     * @param  list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>  $leftOut  the lines such a document does not report
      */
     private function write(
         LegalFiling $filing,
         FilingContent $content,
         string $format,
-        ?LegalTaxonomy $taxonomy,
-        array $facts,
+        LegalTaxonomy|LegalFormLayout|null $writtenIn,
+        array|LaidOut $told,
         array $leftOut,
         string $locale,
         User $by,
     ): ReportExport {
         $arabic = $locale === 'ar';
+        $taxonomy = $writtenIn instanceof LegalTaxonomy ? $writtenIn : null;
         $filters = [
             'from' => $filing->period_from->toDateString(),
             'to' => $filing->period_to->toDateString(),
@@ -192,7 +232,9 @@ final class FilingDocuments
             ...($filing->book()->isOwn() ? ['legal_entity_ids' => $filing->book()->entityIds()] : []),
             'legal_filing_id' => (int) $filing->id,
             // Whoever loses one of these reports loses the file as well.
-            'carries' => $this->carriedBy($filing, $content->figures(), $taxonomy),
+            'carries' => $this->carriedBy($filing, $content->figures(), $writtenIn),
+            // Its layout says which characters it is in, and whoever sends the file on says nothing about them.
+            ...($writtenIn instanceof LegalFormLayout ? ['layout_id' => (int) $writtenIn->id] : []),
         ];
 
         return $this->runner->runPackage(
@@ -206,16 +248,20 @@ final class FilingDocuments
                 'rules' => PackVersions::named(PackVersions::behind($content->ruleVersionIds)),
                 'taxonomy' => $taxonomy === null ? null : $taxonomy->named()[$arabic ? 'ar' : 'en'],
             ]),
-            static function () use ($filing, $content, $format, $taxonomy, $facts, $leftOut, $arabic, $locale): array {
+            static function () use ($filing, $content, $format, $writtenIn, $taxonomy, $told, $leftOut, $arabic, $locale): array {
                 $sheet = FilingSheet::of($filing, $content, $locale, $taxonomy);
                 $built = [
                     'title' => $sheet['title'],
                     'class' => ArtifactClass::DRAFT,
                     'headers' => $sheet['headers'],
                     'types' => $sheet['types'],
-                    'notes' => [...$sheet['notes'], ...InstanceFacts::said($leftOut, $arabic)],
+                    'notes' => [...$sheet['notes'], ...($writtenIn instanceof LegalFormLayout ? [self::laidOutAs($writtenIn, $arabic)] : []), ...InstanceFacts::said($leftOut, $arabic)],
                     'rows' => self::each($sheet['rows']),
                 ];
+
+                if ($told instanceof LaidOut) {
+                    return [...$built, 'layout' => $told];
+                }
 
                 if (in_array($format, ['xml', 'json'], true)) {
                     $records = FilingSheet::records($content, $arabic);
@@ -248,10 +294,17 @@ final class FilingDocuments
                         decimals: $fact['decimals'],
                         sign: $fact['sign'],
                         members: $fact['members'],
-                    ), $facts),
+                    ), $told),
                 )];
             },
         );
+    }
+
+    private static function laidOutAs(LegalFormLayout $layout, bool $arabic): string
+    {
+        return $arabic
+            ? 'تنسيق الملف: '.$layout->named()['ar'].'، كما وُصف هنا من '.$layout->published_at
+            : 'Layout of the file: '.$layout->named()['en'].', as described here from '.$layout->published_at;
     }
 
     /**
@@ -259,12 +312,14 @@ final class FilingDocuments
      *
      * @param  list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>  $leftOut
      */
-    private function keep(LegalFiling $filing, FilingContent $content, ReportExport $export, ?LegalTaxonomy $taxonomy, array $leftOut, string $locale, User $by): LegalFilingArtifact
+    private function keep(LegalFiling $filing, FilingContent $content, ReportExport $export, LegalTaxonomy|LegalFormLayout|null $writtenIn, array $leftOut, string $locale, User $by): LegalFilingArtifact
     {
         $this->runner->hold($export, ReportExport::HELD_FOR_FILING);
         $bytes = (string) $export->file()?->contents();
+        $taxonomy = $writtenIn instanceof LegalTaxonomy ? $writtenIn : null;
+        $layout = $writtenIn instanceof LegalFormLayout ? $writtenIn : null;
 
-        return DB::transaction(function () use ($filing, $content, $export, $taxonomy, $leftOut, $locale, $by, $bytes): LegalFilingArtifact {
+        return DB::transaction(function () use ($filing, $content, $export, $taxonomy, $layout, $leftOut, $locale, $by, $bytes): LegalFilingArtifact {
             $document = LegalFilingArtifact::query()->create([
                 'legal_filing_id' => $filing->id,
                 'legal_entity_id' => $filing->legal_entity_id,
@@ -275,20 +330,24 @@ final class FilingDocuments
                 'format' => $export->format,
                 'language' => $locale === 'ar' ? 'ar' : 'en',
                 'taxonomy_id' => $taxonomy?->id,
+                'layout_id' => $layout?->id,
                 'figures_digest' => $content->digest(),
                 'content_sha256' => $export->content_sha256,
                 'validation' => [
-                    ...($taxonomy === null
-                        ? FilingChecks::ofFields($content)
-                        : FilingChecks::ofInstance($bytes, (string) $export->format, $taxonomy, $this->validator)),
+                    ...match (true) {
+                        $taxonomy !== null => FilingChecks::ofInstance($bytes, (string) $export->format, $taxonomy, $this->validator),
+                        $layout !== null => FilingChecks::ofLayout($content, $bytes, $layout),
+                        default => FilingChecks::ofFields($content),
+                    },
                     // Whether it was held against something of the authority's own, or something made up to try the software.
-                    'invented' => $taxonomy?->isInvented() === true || $filing->form?->isInvented() === true,
+                    'invented' => $taxonomy?->isInvented() === true || $layout?->isInvented() === true || $filing->form?->isInvented() === true,
                     'left_out' => $leftOut,
                 ],
                 'made_from' => [
                     'kind' => $content->kind,
                     'form' => $filing->form === null ? null : ['id' => (int) $filing->form->id, 'code' => $filing->form->code, 'version' => $filing->form->version],
                     'taxonomy' => $taxonomy === null ? null : ['id' => (int) $taxonomy->id, 'code' => $taxonomy->code, 'version' => $taxonomy->version],
+                    'layout' => $layout === null ? null : ['id' => (int) $layout->id, 'code' => $layout->code, 'version' => $layout->version],
                     'rule_version_ids' => $content->ruleVersionIds,
                     'figures' => $content->figures(),
                     'carries' => $export->filters['carries'] ?? [],
@@ -305,7 +364,7 @@ final class FilingDocuments
             $filing->forceFill(['prepared_by' => $filing->preparers($by)])->save();
             $this->register->sendBack($filing, $by, 'document_made');
 
-            return $document->load(['export', 'taxonomy']);
+            return $document->load(['export', 'taxonomy', 'layout']);
         });
     }
 

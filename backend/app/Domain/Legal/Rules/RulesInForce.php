@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
-use App\Domain\Legal\ReadOnce;
+use App\Domain\Support\ReadOnce;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
@@ -95,8 +95,10 @@ final class RulesInForce
     public function governingOn(int|array $jurisdiction, string $date, array $kinds, ?Closure $about = null, ?CarbonInterface $knownAt = null): array
     {
         $history = $this->historyOf($jurisdiction, $kinds, $knownAt);
+        $supposed = $knownAt === null ? SupposedLaw::of($kinds) : null;
+        $settled = $this->settledOn($history, $supposed->day ?? $date);
 
-        return self::only($this->settledOn($history, $date), self::byId($history), $about);
+        return self::only($supposed?->over($settled, (array) $jurisdiction, $kinds) ?? $settled, self::byId($history), $about);
     }
 
     /**
@@ -200,6 +202,7 @@ final class RulesInForce
      *
      * A period the law did not move in comes back as one stretch. A version that restates its
      * predecessor word for word does not cut it, and the stretch names the version that opened it.
+     * So does every period while a law is supposed: {@see SupposedLaw} takes that of one day for all of it.
      *
      * @param  int|list<int>  $jurisdiction  as for {@see self::governingOn()}
      * @param  list<string>  $kinds
@@ -215,6 +218,10 @@ final class RulesInForce
      */
     public function stretchesOf(int|array $jurisdiction, string $from, string $to, array $kinds, ?Closure $about = null): array
     {
+        if (SupposedLaw::of($kinds) !== null) {
+            return [['from' => $from, 'to' => $to, ...$this->governingOn($jurisdiction, $from, $kinds, $about)]];
+        }
+
         $history = $this->historyOf($jurisdiction, $kinds);
         $byId = self::byId($history);
         $starts = [$from];

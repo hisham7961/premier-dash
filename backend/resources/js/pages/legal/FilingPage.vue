@@ -24,7 +24,7 @@ import { filings as api } from '../../api/endpoints.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { formatName } from '../../lib/filings.js';
+import { documentName } from '../../lib/filings.js';
 import { today } from '../../lib/legalRisk.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -62,7 +62,7 @@ const FORMS = {
             fields: [
                 ...(approved.length > 1 ? [{
                     key: 'document_id', type: 'choice', label: t('legal.filing.authorityPart.which'), required: true, wide: true, start: String(approved[0].id),
-                    options: approved.map((row) => ({ value: String(row.id), label: t('legal.filing.documents.called', { format: formatName(row.format), language: t(`legal.filing.documents.in.${row.language}`) }) })),
+                    options: approved.map((row) => ({ value: String(row.id), label: documentName(row, { t, locale: locale.value }) })),
                 }] : []),
                 { key: 'submitted_at', type: 'date', label: t('legal.filing.authorityPart.when'), required: true, start: today() },
                 { key: 'submission_reference', type: 'text', label: t('legal.filing.reference'), hint: t('legal.filing.authorityPart.referenceHint') },

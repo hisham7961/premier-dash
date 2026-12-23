@@ -18,12 +18,11 @@ import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
-import PenaltyAmount from '../../components/legal/risk/PenaltyAmount.vue';
 import PenaltyForecast from '../../components/legal/risk/PenaltyForecast.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RiskForm from '../../components/legal/risk/RiskForm.vue';
 import RiskGrid from '../../components/legal/risk/RiskGrid.vue';
-import RiskMarks from '../../components/legal/risk/RiskMarks.vue';
+import RiskTable from '../../components/legal/risk/RiskTable.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -33,8 +32,7 @@ import { risks as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
-import { companyOf, EVERY, underItsCompany, withCompany } from '../../lib/everyCompany.js';
-import { formatDate } from '../../lib/format.js';
+import { EVERY } from '../../lib/everyCompany.js';
 import { choices, counted, foundFrom, inLanguage, LIKELIHOODS, nameIn, SEVERITIES, STANDINGS, titleOf, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -57,7 +55,6 @@ const register = useLegalList(
 );
 
 const { filters, view, viewed, every } = register;
-const page = (row) => ({ name: 'legal.risk', params: { risk: row.id }, query: underItsCompany(row, every.value) });
 const found = computed(() => filters.value.found || 'any');
 
 function window(key) {
@@ -131,14 +128,6 @@ const withheld = computed(() => (meta.value === null ? null : [
     meta.value.may_read_parties === false && t('legal.risk.partiesWithheld'),
 ].filter(Boolean).join(' ') || null));
 
-const columns = computed(() => withCompany([
-    { key: 'title', label: t('legal.risk.risk'), primary: true, prose: true },
-    { key: 'marks', label: t('legal.risk.marks') },
-    { key: 'penalty', label: t('legal.risk.penalty') },
-    { key: 'deadline', label: t('legal.risk.deadline'), nowrap: true },
-    { key: 'handling', label: t('legal.risk.handling') },
-], every.value, t('legal.frame.company')));
-
 const menus = computed(() => [
     { key: 'show', label: t('legal.risk.show.label'), options: [{ value: '', label: t('legal.risk.show.open') }, ...choices(['closed', 'all'], t, 'legal.risk.show')] },
     { key: 'severity', label: t('legal.risk.severityLabel'), options: [{ value: '', label: t('legal.risk.anySeverity') }, ...choices(SEVERITIES, t, 'legal.risk.severity')] },
@@ -151,13 +140,6 @@ const NARROWS = ['show', 'severity', 'likelihood', 'determination', 'passed'];
 const BEHIND = ['likelihood', 'passed'];
 const narrowed = computed(() => register.narrowed(NARROWS) > 0);
 const foundMenu = computed(() => choices(['any', 'months12', 'year', 'quarter'], t, 'legal.risk.foundWhen'));
-
-function placeAndDay(risk) {
-    const date = formatDate(risk.detected_on, locale.value);
-    const place = inLanguage(locale.value, risk.jurisdiction, risk.jurisdiction_ar);
-
-    return place ? t('legal.risk.foundIn', { place, date }) : t('legal.risk.foundOn', { date });
-}
 
 const list = ref(null);
 
@@ -249,30 +231,7 @@ function recorded() {
       </FilterBar>
       <ResourceState :resource="register.resource">
         <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed || found !== 'any' ? 'legal.risk.noneMatch' : 'legal.risk.noneRecorded')" :retryable="false" />
-        <div v-else class="framed">
-          <DataTable :columns="columns" :rows="rows" :row-to="page">
-            <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
-            <template #cell-title="{ row }">
-              <router-link :to="page(row)" class="row__title" @click.stop>{{ nameIn(titleOf(row, locale) ?? t('legal.risk.titleWithheld')) }}</router-link>
-              <span class="row__under">{{ isolateFigures(placeAndDay(row)) }}</span>
-            </template>
-            <template #cell-marks="{ row }"><RiskMarks :risk="row" /></template>
-            <template #cell-penalty="{ row }"><PenaltyAmount :risk="row" /></template>
-            <template #cell-deadline="{ row }">
-              <span v-if="row.statutory_deadline" class="row__cell">
-                <bdi>{{ formatDate(row.statutory_deadline, locale) }}</bdi>
-                <span v-if="row.is_overdue" class="row__late">{{ t('legal.risk.passed') }}</span>
-              </span>
-              <span v-else class="row__quiet">{{ t('legal.risk.noDeadline') }}</span>
-            </template>
-            <template #cell-handling="{ row }">
-              <span class="row__cell">
-                {{ t(`legal.risk.remediation.${row.remediation_state}`) }}
-                <span class="row__under">{{ row.responsible ?? t('legal.risk.unassigned') }}</span>
-              </span>
-            </template>
-          </DataTable>
-        </div>
+        <RiskTable v-else :rows="rows" :every="every" />
         <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
       </ResourceState>
     </PageSection>
@@ -281,7 +240,7 @@ function recorded() {
 
     <ExplainNotes :notes="[inLanguage(locale, meta?.note, meta?.note_ar), inLanguage(locale, money.caveat, money.caveat_ar), t('legal.risk.independentJudgements')]" />
 
-    <RiskForm v-if="mayRecord && !every" :open="recording" @close="recording = false" @recorded="recorded" />
+    <RiskForm v-if="mayRecord && !every" :open="recording" @close="recording = false" @done="recorded" />
   </LegalPage>
 </template>
 
@@ -315,16 +274,4 @@ function recorded() {
 .readings a { flex: 1 1 18rem; min-width: 0; color: var(--text); text-decoration-color: var(--border-control); text-underline-offset: 4px; }
 .readings__figure { font-weight: 600; }
 .readings__quiet { color: var(--text-muted); }
-.row__cell { display: inline-block; }
-.row__title { font-weight: 600; color: var(--text); text-decoration: none; }
-.row__title:hover { color: var(--brand-ink); text-decoration: underline; }
-.row__under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.row__late { display: block; font-size: 12.5px; font-weight: 600; color: var(--danger-text); }
-.row__quiet { color: var(--text-muted); }
-@media (max-width: 640px) {
-    .row__cell { text-align: end; }
-}
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-}
 </style>
