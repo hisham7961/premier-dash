@@ -120,6 +120,12 @@ String byAndAt(BuildContext context, Object? by, Object? at) => together(Strings
   if (at != null) isolated(formatsOf(context).dateTime('$at')),
 ]);
 
+/// Whether they have come in, so that there is an account to say something of.
+bool hasOpened(Json adviser) => switch (mapOrNull(adviser['invitation'])) {
+  null => true,
+  final invitation => invitation['state'] == 'accepted',
+};
+
 // ─── An engagement ───
 
 /// What an engagement opens, beside what it leaves closed. Both are said: a list of what is open

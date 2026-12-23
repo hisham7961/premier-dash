@@ -162,6 +162,34 @@ Widget removeLicenceSheet(Strings strings, AuthController auth, Json adviser, Js
           AdvisersRepository(auth.api).removeLicence(idOf(adviser['id']), idOf(licence['id']), why),
     );
 
+/// A colleague's word that the account is the adviser's own, which a signature rests on as well. What
+/// else opens the account is asked about with it.
+Widget vouchSheet(Strings strings, AuthController auth, Json adviser) {
+  String t(String key) => strings('legal.adviser.vouch.$key');
+
+  return FormSheet(
+    title: t('act'),
+    body: [
+      t('body'),
+      for (final one in rowsOf(mapOf(adviser['vouching'])['linked'])) ?saidIn(strings, one),
+    ].join(' '),
+    action: t('act'),
+    asks: (_) => [FormAsk.words('how', t('how'), hint: t('howHint'), lines: 3, required: true)],
+    send: (answers) async {
+      await AdvisersRepository(auth.api).vouch(idOf(adviser['id']), '${answers['how']}'.trim());
+
+      return true;
+    },
+  );
+}
+
+Widget takeVouchingBackSheet(Strings strings, AuthController auth, Json adviser) => whySheet(
+  strings,
+  title: strings('legal.adviser.vouch.takeBack'),
+  body: strings('legal.adviser.vouch.takeBackBody', {'name': named(adviser['name'])}),
+  send: (why) => AdvisersRepository(auth.api).takeVouchingBack(idOf(adviser['id']), why),
+);
+
 /// Ends something for a reason, which is kept with it.
 Widget whySheet(
   Strings strings, {

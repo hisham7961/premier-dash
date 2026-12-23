@@ -81,6 +81,8 @@ Json review([Json over = const {}]) => {
   'remarks': null,
   'answered_at': null,
   'signed_as': null,
+  'vouched': null,
+  'signed_before_vouching': null,
   'versions': {
     'asked': firstVersion,
     'answered': null,
@@ -155,7 +157,12 @@ Json request([Json over = const {}]) => {
 };
 
 /// Where an adviser starts: `GET /legal/portal/entities/1`.
-Json start({Json? terms, List<Json> reviews = const [], List<Json> requests = const []}) => {
+Json start({
+  Json? terms,
+  List<Json> reviews = const [],
+  List<Json> requests = const [],
+  Json more = const {},
+}) => {
   'data': {
     ...(terms ?? engagement()),
     'reviews': reviews,
@@ -164,6 +171,8 @@ Json start({Json? terms, List<Json> reviews = const [], List<Json> requests = co
       {'id': 9, 'name': 'Reem Example'},
     ],
     'signs_as': null,
+    'cannot_sign': const <Json>[],
+    ...more,
   },
   'meta': {
     'verdicts': worded(whatAVerdictIs, 'الرأي لا يحسم شيئاً ولا يقدّم شيئاً ولا يغيّر سجلاً هنا.'),
@@ -197,7 +206,28 @@ Json adviser([Json over = const {}]) => {
   'invitation': null,
   'engagements': const <Json>[],
   'may_sign_in': const <Json>[],
+  'vouched': true,
   ...over,
+};
+
+/// `GET /legal/advisors/41`: what [adviser] says and whose word the account rests on. [cannotVouch]
+/// is why the reader cannot confirm it.
+Json oneAdviser({
+  List<Json> given = const [],
+  Json? ended,
+  List<Json> linked = const [],
+  List<Json> cannotVouch = const [],
+}) => {
+  'data': adviser({
+    'standings': const <Json>[],
+    'vouching': {'given': given, 'ended': ended, 'linked': linked},
+  }),
+  'meta': {
+    'choices': choices,
+    'standing_note': worded('Nobody asked a register.', 'لم يُسأل أي سجل.'),
+    'vouching_note': worded('A signature rests on it.', 'يقوم التوقيع عليه.'),
+    'cannot_vouch': cannotVouch,
+  },
 };
 
 /// `GET /legal/entities/1/engagements`.
