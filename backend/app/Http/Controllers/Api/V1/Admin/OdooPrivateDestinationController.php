@@ -38,6 +38,8 @@ final class OdooPrivateDestinationController extends Controller
 
     public function store(Request $request, OdooConnection $connection): JsonResponse
     {
+        // The last day of it, and the whole of that day where the company is.
+        $zone = (string) config('premier.business_timezone');
         $asked = $request->validate([
             // Typed back, so that asking is about a named place and not about whatever the account says by then.
             'host' => ['required', 'string', 'max:253'],
@@ -45,7 +47,7 @@ final class OdooPrivateDestinationController extends Controller
             'addresses.*' => ['required', 'string', 'max:64', 'ip'],
             'certificate' => ['sometimes', 'nullable', 'string', 'max:40000'],
             'reason' => ['required', 'string', 'min:5', 'max:500'],
-            'expires_at' => ['sometimes', 'nullable', 'date', 'after:now'],
+            'expires_at' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.CarbonImmutable::now($zone)->toDateString()],
         ]);
 
         if (strtolower(trim($asked['host'])) !== HostApprovals::hostOf((string) $connection->base_url)) {
@@ -56,7 +58,7 @@ final class OdooPrivateDestinationController extends Controller
             'addresses' => array_values($asked['addresses']),
             'certificate' => blank($asked['certificate'] ?? null) ? null : $asked['certificate'],
             'reason' => trim($asked['reason']),
-            'expires_at' => isset($asked['expires_at']) ? CarbonImmutable::parse($asked['expires_at'])->toIso8601String() : null,
+            'expires_at' => isset($asked['expires_at']) ? CarbonImmutable::parse($asked['expires_at'], $zone)->endOfDay()->utc()->toIso8601String() : null,
         ], $this->person($request));
 
         return $destination === null ? Refusal::because($problems, self::WORDS) : $this->answer($request, $connection, 201);

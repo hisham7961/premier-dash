@@ -141,6 +141,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         // Where a company\'s books come from and how the reading of them went, for administrators.
         'companies' => ['The list a grant is made from. Every reader of it asks CompanyContext.', 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_no_companies_sees_nothing_at_all'],
         'odoo_capabilities' => ['What one Odoo account can do, on the administrators\' own screen.', 'tests/Feature/Odoo/ConnectionRetentionTest.php::purging_one_account_leaves_the_other_untouched'],
+        'odoo_private_destinations' => ['An address inside the network, opened for one account, on the administrators\' own screen.', 'tests/Feature/Odoo/PrivateDestinationTest.php::the_way_of_one_account_is_no_other_accounts'],
         'odoo_host_approvals' => ['Who allowed an address, on the administrators\' own screen.', 'tests/Feature/Odoo/ConnectionRetentionTest.php::purging_one_account_leaves_the_other_untouched'],
         'sync_checkpoints' => ['How recent a company\'s figures are, asked for the companies in scope.', 'tests/Feature/Access/ScopeBoundaryTest.php::freshness_is_not_read_from_the_other_accounts_sync'],
         'sync_completeness_checks' => ['Whether an import was whole, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::a_failure_in_one_account_does_not_touch_the_others_checkpoint'],

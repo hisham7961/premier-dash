@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Odoo\PrivateNetwork;
 
-use App\Domain\Access\AuditLogger;
-use App\Domain\Access\Permissions;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
@@ -35,10 +33,15 @@ use Illuminate\Support\Facades\DB;
  */
 final class PrivateDestinations
 {
+    /**
+     * @param  \Closure(string, OdooConnection, array<string, mixed>, User|null): void  $tell  writes the audit trail
+     * @param  \Closure(User): bool  $mayApprove  whether a person may give the second yes
+     */
     public function __construct(
         private readonly HostNames $names,
         private readonly NeverReached $never,
-        private readonly AuditLogger $audit,
+        private readonly \Closure $tell,
+        private readonly \Closure $mayApprove,
     ) {}
 
     /** The latest request of an account, whatever became of it. */
@@ -264,7 +267,7 @@ final class PrivateDestinations
     /** Why this person cannot give the second yes, or null. */
     public function whyNotBy(OdooPrivateDestination $destination, User $by): ?string
     {
-        return $destination->requested_by === $by->id && self::somebodyElseMay($by) ? 'asked_for_it_yourself' : null;
+        return $destination->requested_by === $by->id && $this->somebodyElseMay($by) ? 'asked_for_it_yourself' : null;
     }
 
     /** @return list<string> every address a host leads to, each in its one spelling */
@@ -378,19 +381,19 @@ final class PrivateDestinations
     }
 
     /** Whether there is a second person who could say yes. Where there is none, one person is told that they decide alone. */
-    private static function somebodyElseMay(User $besides): bool
+    private function somebodyElseMay(User $besides): bool
     {
         return User::query()->where('is_active', true)->whereNull('recovering_since')->whereNotNull('two_factor_confirmed_at')
             ->whereKeyNot($besides->id)->with(['role.permissions', 'permissionOverrides'])->get()
-            ->contains(static fn (User $one): bool => $one->hasPermission(Permissions::ADMIN_VIEW) && $one->hasPermission(Permissions::ADMIN_APPROVE_PRIVATE_ODOO));
+            ->contains(fn (User $one): bool => ($this->mayApprove)($one));
     }
 
     /** @param array<string, mixed> $more */
     private function tell(string $action, OdooConnection $connection, OdooPrivateDestination $destination, ?User $by, array $more = []): void
     {
-        $this->audit->log($action, $connection, context: [
+        ($this->tell)($action, $connection, [
             'host' => $destination->host, 'port' => $destination->port, 'addresses' => $destination->addresses, 'request' => $destination->id, ...$more,
-        ], actor: $by);
+        ], $by);
     }
 
     private static function refused(string $why, OdooPrivateDestination $destination): UnsafeOdooHostException

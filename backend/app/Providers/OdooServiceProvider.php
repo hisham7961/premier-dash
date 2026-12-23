@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;
@@ -29,6 +31,7 @@ use App\Domain\Support\HostNames;
 use App\Domain\Support\ReservedHosts;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
+use App\Models\User;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\ServiceProvider;
@@ -86,6 +89,15 @@ class OdooServiceProvider extends ServiceProvider
             $app->make(HostNames::class),
             static fn (): array => self::hostsOfOwnServices(),
             NeverReached::interfacesOfThisMachine(...),
+        ));
+
+        $this->app->bind(PrivateDestinations::class, static fn ($app): PrivateDestinations => new PrivateDestinations(
+            $app->make(HostNames::class),
+            $app->make(NeverReached::class),
+            static function (string $action, OdooConnection $connection, array $context, ?User $by) use ($app): void {
+                $app->make(AuditLogger::class)->log($action, $connection, context: $context, actor: $by);
+            },
+            static fn (User $one): bool => $one->hasPermission(Permissions::ADMIN_VIEW) && $one->hasPermission(Permissions::ADMIN_APPROVE_PRIVATE_ODOO),
         ));
 
         $this->app->singleton(ReservedHosts::class, static function ($app): ReservedHosts {

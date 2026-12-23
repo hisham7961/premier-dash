@@ -26,6 +26,9 @@ read the real instance since this was written, and the fields it was refused are
 and hosting were tried is in [LEGAL_CAPABILITIES.md](LEGAL_CAPABILITIES.md) §4, and what Odoo 14.0 to 20.1 each
 call by another name in [v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md).
 
+An Odoo that has no public address is refused as shipped. How one is opened, and the gateway that goes with it,
+is in [PRIVATE_ODOO.md](PRIVATE_ODOO.md).
+
 ---
 
 ## 2. Why JSON-2 and not XML-RPC
