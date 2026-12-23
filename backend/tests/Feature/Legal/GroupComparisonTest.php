@@ -194,7 +194,7 @@ final class GroupComparisonTest extends TestCase
     private function group(array $more = []): User
     {
         return $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::REPORTS_VIEW_COMBINED, ...$more],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::REPORTS_VIEW_COMBINED, ...$more],
             $this->companyIds(),
         );
     }

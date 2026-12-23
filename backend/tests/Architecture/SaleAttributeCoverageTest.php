@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Legal\Rules\RuleInputs;
-use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\SaleEvidence;
+use App\Providers\Legal\LinesOfTrade;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -30,10 +30,10 @@ final class SaleAttributeCoverageTest extends TestCase
     public function every_attribute_is_read_by_the_query_that_classifies_a_sale(): void
     {
         // Read off the source, which is what `DataQualityCoverageTest` does for the same reason:
-        // the column map is private to the one method that uses it, and exposing it to be checked
+        // the column map is private to the one class that uses it, and exposing it to be checked
         // would widen the class's surface to satisfy a test.
         $source = (string) file_get_contents(
-            (string) (new ReflectionClass(RateDecision::class))->getFileName()
+            (string) (new ReflectionClass(LinesOfTrade::class))->getFileName()
         );
 
         foreach (SaleAttribute::catalogue() as $key => $declared) {
@@ -42,7 +42,7 @@ final class SaleAttributeCoverageTest extends TestCase
             self::assertStringContainsString(
                 'SaleAttribute::'.$constant.' =>',
                 $source,
-                "RateDecision does not read {$key}. Add it to the column map in salesBy(), or the "
+                "LinesOfTrade does not read {$key}. Add it to the column map in READ_FROM, or the "
                 .'rule that declares it will read `unknown` for ever.'
             );
         }

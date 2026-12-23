@@ -20,6 +20,14 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const day = (value) => formatDate(value, locale.value);
 
+/** Who asked is said to the business, and not to the one who did. */
+const asked = ({ asked_by: who, asked_of: of, asked_at: at }) => {
+    const said = { who: asWritten(who), of: asWritten(of), date: day(at) };
+    if (props.own) return t(of ? 'legal.portal.requests.askedOf' : 'legal.portal.requests.askedOn', said);
+
+    return t(of ? 'legal.adviser.askedOf' : 'legal.adviser.askedBy', said);
+};
+
 const paperPage = ({ id }) => (props.own
     ? { name: 'legal.portal.papers', query: { entity: props.entity } }
     : { name: 'legal.document', params: { document: id }, query: { entity: props.entity } });
@@ -31,7 +39,7 @@ const rows = computed(() => props.requests.map((request) => ({
     about: [
         inLocale(request.kind_label, 'name', locale.value),
         request.about && t('legal.adviser.about', { what: asWritten(recordName(request.about, { t, locale: locale.value })), line: recordLine(request.about, { t, locale: locale.value }) }),
-        t(request.asked_of ? 'legal.adviser.askedOf' : 'legal.adviser.askedBy', { who: asWritten(request.asked_by), of: asWritten(request.asked_of), date: day(request.asked_at) }),
+        asked(request),
         request.state === 'open' && request.needed_on && {
             text: t('legal.adviser.neededOn', { date: day(request.needed_on) }),
             tone: request.needed_on < today() ? 'danger' : null,

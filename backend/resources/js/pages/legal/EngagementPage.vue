@@ -12,6 +12,7 @@ import DaysAway from '../../components/legal/DaysAway.vue';
 import DocumentRows from '../../components/legal/documents/DocumentRows.vue';
 import EngagementScope from '../../components/legal/advisors/EngagementScope.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NotesPart from '../../components/legal/advisors/NotesPart.vue';
@@ -38,7 +39,7 @@ import { useI18n } from '../../i18n/index.js';
 /** What can be put to an adviser, and the part of the center each is in. */
 const ASKED_ABOUT = { obligation: 'obligations', filing: 'filings', rule_version: 'rules', report: 'reports' };
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const route = useRoute();
 const auth = useAuthStore();
 const offered = useChoices();
@@ -60,23 +61,35 @@ const stands = computed(() => held.value.state === 'standing');
 const mayEnd = computed(() => ['standing', 'not_begun'].includes(held.value?.state));
 
 const why = computed(() => {
-    const { state, from, until, ended_at: at, ended_by: by, ended_because: because } = held.value;
+    const { state, from, until, ended_at: at, ended_by: by } = held.value;
     if (state === 'standing') return t('legal.adviser.lead.standing', { date: day(until) });
     if (state === 'not_begun') return t('legal.adviser.lead.notBegun', { date: day(from) });
     if (state === 'ended') return t('legal.adviser.ranOut', { date: day(until) });
 
-    return [t('legal.adviser.endedBy', { who: asWritten(by), at: formatDateTime(at, locale.value) }), because && asWritten(because)].filter(Boolean).join(' ');
+    return t('legal.adviser.endedBy', { who: asWritten(by), at: formatDateTime(at, locale.value) });
 });
 const facts = computed(() => [
+    { key: 'why', label: t('legal.adviser.why'), value: held.value.ended_because },
     { key: 'field', label: t('legal.adviser.engage.field'), value: name(held.value.discipline_label) },
     { key: 'purpose', label: t('legal.adviser.engage.purpose'), value: held.value.purpose },
     { key: 'from', label: t('legal.adviser.engage.from'), value: day(held.value.from) },
-    { key: 'until', label: t('legal.adviser.engage.until'), value: day(held.value.until) },
+    // The last day is in the sentence beside this, unless it ended before that.
+    { key: 'until', label: t('legal.adviser.engage.until'), value: ['standing', 'ended'].includes(held.value.state) ? null : day(held.value.until) },
     { key: 'by', label: t('legal.adviser.engagedBy'), value: held.value.given_by },
 ]);
 
-/** What waits for the business comes before what waits for the adviser, and before what is settled. */
-const requests = computed(() => [...held.value.requests].sort((a, b) => (b.state === 'open') - (a.state === 'open')));
+/** What waits for the business comes first. What neither side has anything left to do about is folded away. */
+const requests = computed(() => ({
+    live: ['open', 'answered'].flatMap((state) => held.value.requests.filter((one) => one.state === state)),
+    over: held.value.requests.filter(({ state }) => !['open', 'answered'].includes(state)),
+}));
+/** The answers are what this page is read for, so what waits and the last of them stay in sight. */
+const LATEST = 5;
+const reviews = computed(() => {
+    const kept = ['open', 'answered'].flatMap((state) => held.value.reviews.filter((one) => one.state === state));
+
+    return { live: kept.slice(0, LATEST), over: [...kept.slice(LATEST), ...held.value.reviews.filter((one) => !kept.includes(one))] };
+});
 
 /* ── The forms ─────────────────────────────────────────────────────────────────────────── */
 
@@ -178,28 +191,34 @@ const looking = ref(false);
         <FactList :facts="facts" />
       </StandingLead>
 
-      <PageSection v-if="requests.length > 0" :title="t('legal.adviser.requests')" :subtitle="t('legal.adviser.requestsBody')">
-        <RequestRows :requests="requests" :entity="entity">
+      <PageSection v-if="held.requests.length > 0" :title="t('legal.adviser.requests')" :subtitle="t('legal.adviser.requestsBody')">
+        <RequestRows v-if="requests.live.length > 0" :requests="requests.live" :entity="entity">
           <template #acts="{ request }">
             <UiButton v-if="request.state === 'open' && stands" size="sm" variant="secondary" @click="dialog.ask(() => answer(request))">{{ t('legal.adviser.answer.act') }}</UiButton>
           </template>
         </RequestRows>
+        <FoldedPart v-if="requests.over.length > 0" :label="tn('legal.adviser.closedRequests', requests.over.length)">
+          <RequestRows :requests="requests.over" :entity="entity" />
+        </FoldedPart>
       </PageSection>
 
-      <PageSection :title="t('legal.adviser.reviews')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
+      <PageSection v-if="mayEnd || held.reviews.length > 0" :title="t('legal.adviser.reviews')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
         <NothingYet v-if="held.reviews.length === 0" :text="t('legal.adviser.ask.none')" />
-        <ReviewRows v-else :reviews="held.reviews" :entity="entity">
+        <ReviewRows v-if="reviews.live.length > 0" :reviews="reviews.live" :entity="entity">
           <template #acts="{ review }">
             <UiButton v-if="review.state === 'open'" size="sm" variant="ghost" @click="dialog.ask(() => takeBack(review))">{{ t('legal.adviser.ask.takeBack') }}</UiButton>
           </template>
         </ReviewRows>
+        <FoldedPart v-if="reviews.over.length > 0" :label="tn('legal.adviser.moreReviews', reviews.over.length)">
+          <ReviewRows :reviews="reviews.over" :entity="entity" />
+        </FoldedPart>
       </PageSection>
 
-      <PageSection :title="t('legal.adviser.scope')">
-        <EngagementScope :terms="held" :choices="meta.choices" />
+      <PageSection :title="t(mayEnd ? 'legal.adviser.scope' : 'legal.adviser.scopeWas')">
+        <EngagementScope :terms="held" :choices="meta.choices" :over="!mayEnd" />
       </PageSection>
 
-      <PageSection :title="t('legal.adviser.notes')" :subtitle="t('legal.adviser.notesBody')">
+      <PageSection v-if="mayEnd || held.notes.length > 0" :title="t('legal.adviser.notes')" :subtitle="t('legal.adviser.notesBody')">
         <NotesPart
           :notes="held.notes"
           :may-mark="auth.can('legal.view_privileged')"
@@ -213,7 +232,7 @@ const looking = ref(false);
         <DocumentRows :rows="held.documents" />
       </PageSection>
 
-      <PageSection v-if="mayPack" :title="t('legal.adviser.pack.title')">
+      <PageSection v-if="mayPack && mayEnd" :title="t('legal.adviser.pack.title')">
         <NothingYet :text="t('legal.adviser.pack.body')">
           <UiButton size="sm" variant="secondary" @click="dialog.ask(pack)">{{ t('legal.adviser.pack.act') }}</UiButton>
         </NothingYet>

@@ -4,6 +4,7 @@
  */
 import { formatDate, formatDateRange } from './format.js';
 import { inLocale } from './bilingual.js';
+import { inOneLine, periodName } from './legalDuty.js';
 
 export const ENGAGEMENT_TONES = { standing: 'positive', not_begun: 'info', ended: 'neutral', revoked: 'neutral' };
 export const INVITATION_TONES = { open: 'info', accepted: 'neutral', expired: 'warning', withdrawn: 'neutral' };
@@ -14,10 +15,13 @@ export const LICENCE_TONES = { current: 'neutral', not_begun: 'info', ended: 'wa
 
 const VERDICT_TONES = { reviewed: 'neutral', queried: 'warning', accepted: 'positive' };
 
-/** Where a question to an adviser stands: what they said of it, or that it waits. */
-export const reviewStanding = (review, locale) => ({
-    state: inLocale(review.verdict_label ?? review.state_label, 'name', locale),
-    tone: review.verdict ? VERDICT_TONES[review.verdict] : { open: 'info' }[review.state] ?? 'neutral',
+/**
+ * Where a question to an adviser stands: what they said of it, or that it waits. `yours` is how the
+ * adviser is told that it waits for them, where the business reads that it waits for the adviser.
+ */
+export const reviewStanding = (review, locale, yours = null) => ({
+    state: review.state === 'open' && yours !== null ? yours : inLocale(review.verdict_label ?? review.state_label, 'name', locale),
+    tone: review.verdict ? VERDICT_TONES[review.verdict] : { open: yours === null ? 'info' : 'warning' }[review.state] ?? 'neutral',
 });
 
 /** Pages the records an adviser can be asked about are read on. A report is a file and has none. */
@@ -27,14 +31,14 @@ export const recordPath = ({ kind, id, gone }, entity) => (gone || !PAGES[kind] 
 
 /** What a record is, besides its name: the kind of thing, the period it is for and the version. */
 export function recordLine(subject, { t, locale }) {
-    const period = subject.period || formatDateRange(subject.from, subject.until, locale);
+    const period = subject.period ? periodName(subject.period, { t, locale }) : formatDateRange(subject.from, subject.until, locale);
 
-    return [
+    return inOneLine([
         inLocale(subject.kind_label, 'name', locale),
         subject.version && t('legal.adviser.version', { version: subject.version }),
         subject.kind !== 'rule_version' && (subject.from || subject.period) && period,
         subject.due_on && t('legal.adviser.due', { date: formatDate(subject.due_on, locale) }),
-    ].filter(Boolean).join(locale === 'ar' ? '، ' : ', ');
+    ], locale);
 }
 
 /** The name of what a question is about. A record that is gone keeps no name of its own. */

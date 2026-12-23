@@ -84,6 +84,7 @@ final class TaxPositionApiTest extends TestCase
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]))->getJson($this->url($entity))->assertOk()->json();
 
         self::assertSame((int) $entity->id, $body['data']['entity']['id']);
@@ -130,6 +131,7 @@ final class TaxPositionApiTest extends TestCase
         $body = $this->actingAs($this->reader([
             Permissions::LEGAL_VIEW,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]))->getJson($this->url($entity))->assertOk()->json();
 
         // Posted tax is what `finance.view_tax` already gates in the report catalogue, and this
@@ -164,6 +166,7 @@ final class TaxPositionApiTest extends TestCase
             Permissions::LEGAL_VIEW,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]))->getJson($this->url($entity))->assertOk()->json();
 
         self::assertSame('50.000', $body['data']['figures']['tax_collected']['value']);
@@ -193,7 +196,7 @@ final class TaxPositionApiTest extends TestCase
     {
         $entity = $this->linkedEntity();
 
-        $this->actingAs($this->reader([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX]))
+        $this->actingAs($this->reader([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]))
             ->getJson($this->url($entity))
             ->assertForbidden();
     }
@@ -221,6 +224,7 @@ final class TaxPositionApiTest extends TestCase
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
         ], [(int) $this->company->id]))
             ->getJson($this->url($entity))
             ->assertNotFound();
@@ -230,7 +234,7 @@ final class TaxPositionApiTest extends TestCase
     public function the_period_is_required_and_is_not_defaulted(): void
     {
         $entity = $this->linkedEntity();
-        $reader = $this->reader([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX]);
+        $reader = $this->reader([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]);
 
         $this->actingAs($reader)
             ->getJson('/api/v1/legal/entities/'.$entity->id.'/tax-position')
@@ -253,7 +257,7 @@ final class TaxPositionApiTest extends TestCase
     {
         $entity = $this->linkedEntity();
 
-        $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX]))
+        $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]))
             ->getJson($this->url($entity, ['from' => '2020-01-01', 'to' => '2026-01-01']))
             ->assertStatus(422)
             ->assertJsonValidationErrors(['to']);
@@ -269,7 +273,7 @@ final class TaxPositionApiTest extends TestCase
         // consider a finance reader at all.
         $entity = $this->linkedEntity();
 
-        $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX]))
+        $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]))
             ->getJson($this->url($entity))
             ->assertForbidden();
     }

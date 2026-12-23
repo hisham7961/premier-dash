@@ -11,10 +11,13 @@ use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Capabilities\CapabilitySwitches;
 use App\Domain\Legal\Capabilities\Prerequisite;
+use App\Domain\Legal\Capabilities\RegisterSwitches;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
+use App\Http\Support\WaitingChanges;
 use App\Http\Support\Words;
+use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Legal\WhatStaysOwed;
@@ -33,6 +36,8 @@ final class LegalModuleController extends Controller
         private readonly CapabilityStates $states,
         private readonly CapabilitySwitches $switches,
         private readonly TellsWhatIsThere $there,
+        private readonly RegisterSwitches $registers,
+        private readonly WaitingChanges $waiting,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -88,7 +93,8 @@ final class LegalModuleController extends Controller
     /**
      * Turn one on or off: for the installation, a place or a company. Null takes a decision back.
      *
-     * A register whose records stay asks for the reason, which whoever opens it afterwards reads.
+     * A register whose records stay asks for the reason, which whoever opens it afterwards reads, and
+     * is turned off or on once somebody else who may approve tax settings agrees.
      */
     public function update(Request $request, string $module): JsonResponse
     {
@@ -102,7 +108,7 @@ final class LegalModuleController extends Controller
 
         /** @var User $by */
         $by = $request->user();
-        $problems = $this->switches->decide(
+        $decision = [
             $module,
             $asked['on'] === null ? null : $request->boolean('on'),
             $by,
@@ -110,12 +116,14 @@ final class LegalModuleController extends Controller
             self::number($asked, 'jurisdiction_id'),
             $asked['reason'] ?? null,
             $request->boolean('stops_estimates'),
-        );
+        ];
+        [$waits, $problems] = RegisterSwitches::waits($module) ? $this->registers->ask(...$decision) : [null, $this->switches->decide(...$decision)];
 
         return match (true) {
-            $problems === [] => response()->json(['data' => $this->parts($by)]),
             $problems === ['unknown:legal_entity'] => Refusal::notFound(self::CATALOGUE),
-            default => Refusal::because($problems, self::CATALOGUE),
+            $problems !== [] => Refusal::because($problems, self::CATALOGUE),
+            $waits !== null => response()->json(['data' => $this->parts($by), 'meta' => ['waits' => Words::text('company_tax.waits')]], 202),
+            default => response()->json(['data' => $this->parts($by)]),
         };
     }
 
@@ -126,14 +134,17 @@ final class LegalModuleController extends Controller
     }
 
     /**
-     * What was decided, and by whom, is for whoever may decide it. What a part needs is for everybody
-     * who reads its page.
+     * What was decided, and by whom, is for whoever may decide it, and what waits for whoever may agree to
+     * it as well. What a part needs is for everybody who reads its page.
      *
      * @return list<array<string, mixed>>
      */
     private function parts(User $reader): array
     {
         $decided = $reader->hasPermission(Permissions::LEGAL_MANAGE_SETTINGS) ? $this->switches->decisions() : null;
+        $waiting = $decided === null && ! $reader->hasPermission(Permissions::TAX_APPROVE_SETTINGS)
+            ? null
+            : RegisterSwitches::waiting()->groupBy(static fn (Approval $one): string => (string) ($one->payload['module'] ?? ''));
 
         return array_values(array_map(fn (Capability $one): array => [
             'key' => $one->key,
@@ -144,6 +155,8 @@ final class LegalModuleController extends Controller
             'keeps_its_records' => $one->keepsRecords,
             'on' => $this->states->isOnEverywhere($one->key),
             'decided' => $decided === null ? null : ($decided[$one->key] ?? ['everywhere' => null, 'everywhere_because' => null, 'places' => [], 'entities' => []]),
+            // Asked for and not so yet: turned off or on once somebody else agrees.
+            'waiting' => $waiting === null ? null : $this->waiting->of($waiting->get($one->key) ?? [], $reader),
             'works_by_itself' => $one->worksByItself(),
             'needs' => array_map(fn (string $need): array => $this->need($need, in_array($need, $one->waitsFor, true)), [...$one->waitsFor, ...$one->betterWith]),
         ], CapabilityRegister::all()));

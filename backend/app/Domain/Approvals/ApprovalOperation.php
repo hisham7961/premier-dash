@@ -23,7 +23,7 @@ use App\Models\AppSetting;
  * - **`second_person`** — whether the requester may also be the decider. Default false, because V4
  *   §4 asks for "an authorized human approval", singular, and a single-owner business must not be
  *   locked out of its own records. True where the act changes what the platform itself will do to
- *   a person — enforcement, and cross-connection consolidation — because there a mistake is not
+ *   a person, or what the figures of a whole group rest on, because there a mistake is not
  *   recoverable by filing again; and true for every figure of tax, every return and every change to
  *   how tax is worked out, because the owner decided that whoever prepares one is never the one who
  *   approves it. The owner is held to that like everybody else.
@@ -114,13 +114,25 @@ final class ApprovalOperation
     public const AI_PROPOSAL_ACCEPT = 'legal.ai_proposal.accept';
 
     /**
-     * Enable consolidated figures across independent Odoo connections.
+     * What the figures of a group rest on: who belongs to it and how, the policy they are worked out
+     * by, the group's own accounts with where each company's accounts go, and every entry the group
+     * makes of its own.
      *
-     * The owner's handoff is explicit that this stays disabled until a methodology and an
-     * authorization policy are approved. It is declared here so the approval that would enable it
-     * has a name and a shape; nothing reads it yet, and nothing consolidates.
+     * Four, because each is a different claim and is approved on its own. None is the approval of a
+     * report: a report is worked out from what was approved and says which versions those were.
      */
-    public const CONSOLIDATION_ENABLE = 'legal.consolidation.enable';
+    public const CONSOLIDATION_STRUCTURE_APPROVE = 'finance.consolidation_structure.approve';
+
+    public const CONSOLIDATION_POLICY_APPROVE = 'finance.consolidation_policy.approve';
+
+    public const CONSOLIDATION_CHART_APPROVE = 'finance.consolidation_chart.approve';
+
+    public const CONSOLIDATION_ADJUSTMENT_APPROVE = 'finance.consolidation_adjustment.approve';
+
+    public const FOR_A_GROUP = [
+        self::CONSOLIDATION_STRUCTURE_APPROVE, self::CONSOLIDATION_POLICY_APPROVE,
+        self::CONSOLIDATION_CHART_APPROVE, self::CONSOLIDATION_ADJUSTMENT_APPROVE,
+    ];
 
     /**
      * §18's two: recording that a body decided something, and recording that an authority
@@ -230,15 +242,19 @@ final class ApprovalOperation
     /**
      * §12's two closing stages, which are two operations because they are two claims.
      *
-     * The first says *an accountant has reviewed this close*; the second says *this close is
-     * approved*. §12 asks for them as separate stages with separate authorities, and a single
-     * operation covering both would let whoever may record a review also sign the close off.
+     * The first says *somebody has reviewed this close*; the second says *this close is approved*.
+     * §12 asks for them as separate stages with separate authorities, and a single operation covering
+     * both would let whoever may record a review also sign the close off.
+     *
+     * They are also two people, and neither is one who prepared the period. The owner is not an
+     * exception: one person who did all three would have checked nothing.
      *
      * Both bind to a digest of the period's state, which is what makes §12's hardest sentence
      * testable: reopening the period, or a figure moving inside it, changes the digest, and the
      * approval stops standing without anybody deleting it. Neither is `single_use` — a close is a
      * state inside this platform, applied the moment it is approved, not an act that leaves — and
-     * neither expires on its own, for the reason the `ttl_minutes` note above gives.
+     * neither expires on its own, for the reason the `ttl_minutes` note above gives. Whoever gave one
+     * can take it back.
      *
      * `qualified_reviewer` is true on both. §12's review is a chartered accountant's and §33 keeps
      * qualified human review an external prerequisite: the stated standing is recorded as a claim,
@@ -247,6 +263,27 @@ final class ApprovalOperation
     public const CLOSING_REVIEW = 'legal.closing_period.review';
 
     public const CLOSING_APPROVE = 'legal.closing_period.approve';
+
+    /**
+     * The second signature, where one is not enough: on the close of a year, on opening a period
+     * again and on accepting that something in it is missing.
+     *
+     * Raised by the first signature and never by hand, and given by somebody else than the first.
+     * Two rows and not one with two names, so that each person's yes has its own moment, its own
+     * stated standing and its own way back.
+     */
+    public const CLOSING_COUNTERSIGN = 'legal.closing_period.countersign';
+
+    /** An approved period is opened again. Nothing happens to it before the second signature. */
+    public const CLOSING_REOPEN = 'legal.closing_period.reopen';
+
+    /**
+     * Something that holds a close is accepted as it is, for a reason and until a day.
+     *
+     * It lifts that one thing and no other, and the review that comes after is of a period in which
+     * it is known to be missing.
+     */
+    public const CLOSING_EXCEPTION = 'legal.closing_exception.accept';
 
     /** Accept a verdict on a marketing claim in one market, whoever or whatever put it forward. */
     public const PRODUCT_CLAIM_DECIDE = 'legal.product_claim.decide';
@@ -303,6 +340,21 @@ final class ApprovalOperation
      * There is no other way for a recorded liability to leave the statements.
      */
     public const TAX_LIABILITY_RESOLVE = 'legal.tax_liability.resolve';
+
+    /**
+     * How a company's tax is set up: whether it is registered, under which number and since when, the
+     * lines its return has, the line each tax goes on, and whether its tax reports are offered.
+     *
+     * Three operations for three records. What is asked for holds from the moment somebody else says
+     * yes and not before, and whoever says yes sees what it was beside what it would become.
+     */
+    public const TAX_SETTINGS_CHANGE = 'legal.tax_settings.change';
+
+    /** A legal entity's registration with a tax authority: a new one, or another number, state or day. */
+    public const TAX_REGISTRATION_CHANGE = 'legal.tax_registration.change';
+
+    /** Turn a register of tax off, or on again. */
+    public const TAX_REGISTER_SWITCH = 'legal.tax_register.switch';
 
     /**
      * A filing's two stages, which are two for the reason a close has two: having read a document
@@ -362,6 +414,18 @@ final class ApprovalOperation
     public const ON_THEIR_OWN_PAGE = [self::ACCOUNT_RECOVER];
 
     /**
+     * Two decisions about running the business, taken here since before anything of the law was: money
+     * somebody expects and no document holds yet, and what to buy next and how much of it.
+     *
+     * One person is enough for either, as it always was, unless the business asks for two. Nothing is
+     * paid by the first and nothing is ordered by the second: the one puts a figure in the statement of
+     * cash, the other is the go-ahead for an order somebody places in their own purchasing system.
+     */
+    public const PLANNED_CASH_APPROVE = 'finance.planned_cash.approve';
+
+    public const REORDER_APPROVE = 'inventory.reorder.approve';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -391,6 +455,11 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],
+            // How tax is worked out for everybody rests on these, and none of them can be told from a
+            // figure afterwards. So a second person always, the owner included.
+            self::TAX_SETTINGS_CHANGE => self::changeOfTaxSettings(),
+            self::TAX_REGISTRATION_CHANGE => self::changeOfTaxSettings(),
+            self::TAX_REGISTER_SWITCH => self::changeOfTaxSettings(),
             // Every figure of tax takes two people: preparing one and reviewing it are two permissions,
             // and nobody reviews what they prepared, whatever they hold.
             self::TAX_PROVISION_APPROVE => [
@@ -597,13 +666,16 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => false,
             ],
-            self::CONSOLIDATION_ENABLE => [
-                'permission' => Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            // Applied the moment it is approved, so there is nothing to spend and nothing to run out.
+            // Always a second person, the owner included: whoever chose the rate or wrote the entry is
+            // not the one who says it is right.
+            ...array_fill_keys(self::FOR_A_GROUP, [
+                'permission' => Permissions::FINANCE_APPROVE_CONSOLIDATION,
                 'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
-                'qualified_reviewer' => true,
-            ],
+                'qualified_reviewer' => false,
+            ]),
 
             /*
              * Recording a decision costs the permission that already lets somebody write this
@@ -654,26 +726,49 @@ final class ApprovalOperation
             ],
 
             /*
-             * Recording that an accountant reviewed a close costs the key that already lets
-             * somebody progress and close an obligation on the strength of evidence. A review is
-             * the same kind of act — a named person saying they looked at what is on the record —
-             * and a separate grant for it would be a side door around that one.
-             *
-             * `second_person` is false: a single-owner business must be able to review its own
-             * close, and §12 asks for the review and the approval to be separate *stages*, not for
-             * two people. The stages are enforced by the gate refusing an approval without a
-             * standing review, which is a stronger guarantee than a second login.
+             * Whoever asked does not decide. For a review that is somebody who prepared the period,
+             * for the approval it is whoever sent the period on. Who prepared it and who reviewed it
+             * are kept out as well, by the close itself: `ClosingDecision` names them.
              */
             self::CLOSING_REVIEW => [
-                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'permission' => Permissions::LEGAL_REVIEW_CLOSING,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            // A key of its own, attached to no role: nobody but an owner signs a close until an owner says who.
+            self::CLOSING_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_CLOSING,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            self::CLOSING_COUNTERSIGN => [
+                'permission' => Permissions::LEGAL_APPROVE_CLOSING,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            /*
+             * Two signatures each, the second by `CLOSING_COUNTERSIGN`. `second_person` is false here
+             * because the two are counted there: an approver who asks for the period to be opened
+             * again may be the first of them, and is never both.
+             */
+            self::CLOSING_REOPEN => [
+                'permission' => Permissions::LEGAL_APPROVE_CLOSING,
                 'second_person' => false,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
             ],
 
-            // A key of its own, attached to no role: nobody signs a close until the owner says who.
-            self::CLOSING_APPROVE => [
+            self::CLOSING_EXCEPTION => [
                 'permission' => Permissions::LEGAL_APPROVE_CLOSING,
                 'second_person' => false,
                 'single_use' => false,
@@ -823,6 +918,37 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 4,
                 'qualified_reviewer' => false,
             ],
+
+            // Used at once, for the entry in the plans it was asked for.
+            self::PLANNED_CASH_APPROVE => [
+                'permission' => Permissions::FINANCE_PLAN_CASH,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => false,
+            ],
+            // One go-ahead is for one order. It has no last day, because it is for one quantity: once
+            // the shelf asks for another, what was agreed to is not what would be ordered.
+            self::REORDER_APPROVE => [
+                'permission' => Permissions::INVENTORY_DECIDE_REORDER,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => false,
+            ],
+        ];
+    }
+
+    /** @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool} */
+    private static function changeOfTaxSettings(): array
+    {
+        return [
+            'permission' => Permissions::TAX_APPROVE_SETTINGS,
+            'second_person' => true,
+            'single_use' => true,
+            // It is made with the decision, so nothing is left to run out but a change that was not.
+            'ttl_minutes' => 60 * 24 * 7,
+            'qualified_reviewer' => false,
         ];
     }
 

@@ -14,8 +14,8 @@ const props = defineProps({
     versions: { type: Array, required: true },
     /** The one drawn beneath the list. */
     shown: { type: Number, default: null },
-    /** `(version) => address` of the page with that version open. */
-    addressOf: { type: Function, required: true },
+    /** `(version) => address` of the page with that version open. Without it the list is only read. */
+    addressOf: { type: Function, default: null },
 });
 
 const { t, locale } = useI18n();
@@ -23,16 +23,17 @@ const columns = computed(() => [
     { key: 'version_label', label: t('legal.law.version'), primary: true },
     { key: 'days', label: t('legal.source.applies') },
     { key: 'status', label: t('legal.place.standing') },
-    { key: 'next', label: t('legal.law.waitsFor'), prose: true },
+    props.addressOf && { key: 'next', label: t('legal.law.waitsFor'), prose: true },
     { key: 'rules', label: t('legal.place.rules'), numeric: true },
-]);
+].filter(Boolean));
 const standing = (row) => (row.withdrawn_at ? t('legal.law.withdrawn') : said(row.worded, locale.value));
 </script>
 
 <template>
   <DataTable :columns="columns" :rows="versions" :row-to="addressOf">
     <template #cell-version_label="{ row }">
-      <router-link :to="addressOf(row)" class="name" :aria-current="row.id === shown ? 'true' : undefined" @click.stop><bdi>{{ row.version_label }}</bdi></router-link>
+      <router-link v-if="addressOf" :to="addressOf(row)" class="name" :aria-current="row.id === shown ? 'true' : undefined" @click.stop><bdi>{{ row.version_label }}</bdi></router-link>
+      <bdi v-else>{{ row.version_label }}</bdi>
     </template>
     <template #cell-days="{ row }">{{ isolateFigures(daysCovered(row.effective_from, row.effective_to, { t, locale })) }}</template>
     <template #cell-status="{ row }"><StatusChip :tone="row.withdrawn_at ? 'danger' : VERSION_TONES[row.status] ?? 'neutral'" :label="standing(row)" /></template>

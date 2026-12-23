@@ -104,6 +104,8 @@ final class HistoricalAuditApiTest extends TestCase
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
+            Permissions::TAX_PREPARE_CALCULATIONS,
         ]);
 
         $created = $this->actingAs($reader)

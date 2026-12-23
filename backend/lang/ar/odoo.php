@@ -50,6 +50,7 @@ return [
             'taxes tied to an entry in the books' => 'ضرائب مربوطة بقيد في الدفاتر',
             'tax refund claims' => 'مطالبات استرداد ضريبة',
             'repeating tasks' => 'مهام متكررة',
+            'consolidation groups' => 'مجموعات تُجمع قوائمها',
         ],
     ],
 

@@ -123,13 +123,14 @@ final class Reviews
                 ->lockForUpdate()
                 ->findOrFail($review->id);
             $remarks = filled($remarks) ? trim((string) $remarks) : null;
+            $seen = strtolower($seen);
             $subject = AdviceSubject::find((string) $held->subject_kind, (int) $held->subject_id, (int) $held->legal_entity_id);
 
             $problems = $this->problemsAnswering($held, $subject, $verdict, $remarks, $seen);
             $standing = null;
 
             if ($problems === [] && $held->approval_id !== null) {
-                [$standing, $problems] = $this->decide($adviser, $held, $verdict, $seen);
+                [$standing, $problems] = $this->decide($adviser, $held, $subject, $verdict, $seen);
             }
 
             if ($problems !== []) {
@@ -211,10 +212,10 @@ final class Reviews
      *
      * @return array{0: AdvisorStanding|null, 1: list<string>}
      */
-    private function decide(User $adviser, LegalAdviceReview $review, string $verdict, string $seen): array
+    private function decide(User $adviser, LegalAdviceReview $review, ?AdviceSubject $subject, string $verdict, string $seen): array
     {
         $signs = $verdict === LegalAdviceReview::ACCEPTED;
-        $standing = $signs ? $this->standings->reliedOn($adviser, (string) $review->engagement?->discipline) : null;
+        $standing = $signs ? $this->standings->reliedOn($adviser, (string) $review->engagement?->discipline, $subject) : null;
 
         if ($signs && $standing === null) {
             return [null, ['no_current_standing']];
@@ -287,7 +288,7 @@ final class Reviews
             'query_says_nothing' => $verdict === LegalAdviceReview::QUERIED && $remarks === null,
             'record_gone' => $subject === null,
             // They read one version and this is another: they read it again, and say what they find.
-            'record_moved' => $subject !== null && ! hash_equals($subject->digest, strtolower($seen)),
+            'record_moved' => $subject !== null && ! hash_equals($subject->digest, $seen),
         ]));
     }
 

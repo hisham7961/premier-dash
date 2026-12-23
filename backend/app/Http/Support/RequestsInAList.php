@@ -8,9 +8,11 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Domain\Money\CurrencyPrecision;
+use App\Http\Support\Requests\AboutPlans;
 use App\Models\Approval;
 use App\Models\Company;
 use App\Models\ComplianceNotice;
+use App\Models\ConsolidationGroup;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
 use App\Models\LegalGovernanceActRegistration;
@@ -84,6 +86,9 @@ final readonly class RequestsInAList
         ApprovalOperation::TAX_CREDIT_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
         ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => [['amount', 'money', 'result', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
         ApprovalOperation::TAX_LIABILITY_RESOLVE => [['amount', 'money', 'amount', 'currency'], ['period', 'days', 'period_from', 'period_to']],
+        ApprovalOperation::TAX_REGISTRATION_CHANGE => [['from', 'day', 'effective_on']],
+        ApprovalOperation::TAX_REGISTER_SWITCH => [['what', 'code', 'module', 'legal_modules.name']],
+        ApprovalOperation::TAX_SETTINGS_CHANGE => [['what', 'typed', 'tax']],
         ApprovalOperation::CLOSING_REVIEW => self::A_CLOSE,
         ApprovalOperation::CLOSING_APPROVE => self::A_CLOSE,
         ApprovalOperation::FILING_REVIEW => self::A_RETURN,
@@ -97,6 +102,14 @@ final readonly class RequestsInAList
         ApprovalOperation::GOVERNANCE_ACT_RECORD => [['on', 'day', 'decided_on']],
         ApprovalOperation::ADVISER_ENGAGE => [['who', 'typed', 'adviser'], ['until', 'day', 'until']],
         ApprovalOperation::GUARDRAIL_RELEASE => [['what', 'code', 'operation', 'guardrails.operation']],
+
+        ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => self::A_FORM,
+        ApprovalOperation::CONSOLIDATION_POLICY_APPROVE => self::A_FORM,
+        ApprovalOperation::CONSOLIDATION_CHART_APPROVE => self::A_FORM,
+        ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => [['from', 'day', 'effective_on']],
+
+        ApprovalOperation::PLANNED_CASH_APPROVE => [['what', 'typed', 'label'], ['amount', 'money', 'amount', 'currency'], ['on', 'day', 'expected_on']],
+        ApprovalOperation::REORDER_APPROVE => [['what', 'typed', 'product'], ['quantity', 'measured', 'quantity', 'unit']],
     ];
 
     /** Longer than this and a line of a list is not a line any more. The request itself has the whole of it. */
@@ -138,6 +151,7 @@ final readonly class RequestsInAList
         }
 
         $companies = $this->companiesNamed($requests);
+        $groups = self::groupsNamed($requests);
         $said = [];
 
         foreach ($requests as $one) {
@@ -151,13 +165,29 @@ final readonly class RequestsInAList
                 'whose' => match (true) {
                     $whose !== null && $whose['title'] !== null => ['en' => $whose['title'], 'ar' => (string) ($whose['title_ar'] ?? $whose['title'])],
                     $company !== null => ['en' => $company, 'ar' => $company],
-                    default => null,
+                    default => $groups[(int) $one->consolidation_group_id] ?? null,
                 },
                 'turns_on' => $mayRead($one) ? self::factsOf($one) : [],
             ];
         }
 
         return $said;
+    }
+
+    /**
+     * @param  iterable<Approval>  $requests
+     * @return array<int, array{en: string, ar: string}> the groups of companies this reader may open
+     */
+    private static function groupsNamed(iterable $requests): array
+    {
+        $ids = [];
+
+        foreach ($requests as $one) {
+            $ids[] = $one->consolidation_group_id;
+        }
+
+        return array_filter($ids) === [] ? [] : ConsolidationGroup::query()->findMany(array_unique(array_filter($ids)))
+            ->mapWithKeys(static fn (ConsolidationGroup $group): array => [(int) $group->id => ['en' => $group->name('en'), 'ar' => $group->name('ar')]])->all();
     }
 
     /** @return array{0: string, 1: int}|null the kind and the number of what somebody would call it by */
@@ -208,6 +238,7 @@ final readonly class RequestsInAList
                 'day' => is_string($value) && $value !== '' ? ['on' => substr($value, 0, 10)] : null,
                 'days' => is_string($value) && is_string($with) ? ['from' => substr($value, 0, 10), 'to' => substr($with, 0, 10)] : null,
                 'code' => is_string($value) ? ['text' => self::called((string) $fact[3], $value)] : null,
+                'measured' => ($measured = AboutPlans::measured($value, $with)) === null ? null : ['text' => self::typed($measured)],
                 default => is_scalar($value) && trim((string) $value) !== '' ? ['text' => self::typed((string) $value)] : null,
             };
 

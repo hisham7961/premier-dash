@@ -164,6 +164,22 @@ final class Permissions
      */
     public const FINANCE_VIEW_TAX = 'finance.view_tax';
 
+    /**
+     * The consolidation of a group's books: reading it, preparing it and approving what it rests on.
+     *
+     * Three grants, because they are three people. None of them opens a company. A figure of the group
+     * goes to whoever holds every company in it and may already read one company's own balance sheet,
+     * and this adds the right to see them added together, which nothing else in the product does.
+     *
+     * On no role but the owner's. {@see self::REPORTS_VIEW_COMBINED} is about management figures of
+     * companies kept in one Odoo account and says nothing about these.
+     */
+    public const FINANCE_VIEW_CONSOLIDATION = 'finance.view_consolidation';
+
+    public const FINANCE_PREPARE_CONSOLIDATION = 'finance.prepare_consolidation';
+
+    public const FINANCE_APPROVE_CONSOLIDATION = 'finance.approve_consolidation';
+
     // Inventory
     public const INVENTORY_VIEW = 'inventory.view';
 
@@ -460,15 +476,24 @@ final class Permissions
     public const LEGAL_APPROVE_ACTIONS = 'legal.approve_actions';
 
     /**
-     * The final word on a financial close: sign off a month, quarter or year an accountant has
-     * already reviewed, and reopen one that was signed.
+     * The three steps of a financial close, a permission each: the work on a period, the review of
+     * what somebody else prepared, and the final word on it, which also opens a signed period again
+     * and accepts that something is missing.
      *
-     * A key of its own, attached to no role, so nobody can sign a close until the owner decides who.
+     * Holding all three still makes one person: whoever prepared a period neither reviews nor
+     * approves it, the owner included. That is asked of the person and the period, in
+     * `Legal\Closing\ClosingDuties`, and no permission lifts it.
+     *
+     * The last is attached to no role, so nobody but an owner signs a close until an owner says who.
      * It is not `legal.approve_actions`: that one lets something leave this platform, and a person
      * who may close the books is not, for that reason, a person who may file them.
      *
-     * Sensitive.
+     * The two that decide are sensitive.
      */
+    public const LEGAL_PREPARE_CLOSING = 'legal.prepare_closing';
+
+    public const LEGAL_REVIEW_CLOSING = 'legal.review_closing';
+
     public const LEGAL_APPROVE_CLOSING = 'legal.approve_closing';
 
     /**
@@ -587,6 +612,9 @@ final class Permissions
             self::DASHBOARD_VIEW_FORECASTS => self::DASHBOARD_VIEW,
             self::FINANCE_VIEW_SIMULATIONS => self::FINANCE_VIEW,
             self::FINANCE_VIEW_TAX => self::FINANCE_VIEW,
+            self::FINANCE_VIEW_CONSOLIDATION => self::FINANCE_VIEW,
+            self::FINANCE_PREPARE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
+            self::FINANCE_APPROVE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
             // V4 §4 and §5: the two classes of content inside the Legal Center that the owner
             // may not want every reader of it to see. Each is a refinement INSIDE the centre,
             // not a separate authority — "may see the beneficial owners" has no meaning for a
@@ -620,7 +648,9 @@ final class Permissions
             self::TAX_VIEW_EXPOSURE => [self::FINANCE_VIEW_TAX, self::LEGAL_VIEW_FINANCIAL_EXPOSURE],
             self::TAX_MANAGE_SETTINGS, self::TAX_MANAGE_REGISTRATIONS, self::TAX_APPROVE_SETTINGS => [self::TAX_VIEW_REGISTRATIONS],
             self::TAX_PREPARE_CALCULATIONS, self::TAX_REVIEW_CALCULATIONS,
-            self::TAX_PREPARE_RETURNS, self::TAX_APPROVE_RETURNS => [self::LEGAL_VIEW],
+            self::TAX_PREPARE_RETURNS, self::TAX_APPROVE_RETURNS,
+            // Every page of a close is one of the legal centre's.
+            self::LEGAL_PREPARE_CLOSING, self::LEGAL_REVIEW_CLOSING, self::LEGAL_APPROVE_CLOSING => [self::LEGAL_VIEW],
             self::TAX_EXPORT => [self::REPORTS_EXPORT],
             default => array_values(array_intersect_key(self::refinements(), [$key => true])),
         };
@@ -703,6 +733,8 @@ final class Permissions
     public static function givenByCompany(): array
     {
         return [
+            self::LEGAL_PREPARE_CLOSING,
+            self::LEGAL_REVIEW_CLOSING,
             self::LEGAL_APPROVE_CLOSING,
             self::TAX_VIEW_REGISTRATIONS,
             self::TAX_VIEW_EXPOSURE,
@@ -726,6 +758,7 @@ final class Permissions
     public static function givenByAnOwnerOnly(): array
     {
         return [
+            self::LEGAL_REVIEW_CLOSING,
             self::LEGAL_APPROVE_CLOSING,
             self::TAX_REVIEW_CALCULATIONS,
             self::TAX_APPROVE_RETURNS,
@@ -754,6 +787,9 @@ final class Permissions
             self::FINANCE_PLAN_CASH => ['finance', 'Plan cash flow assumptions', 'إدارة افتراضات التدفق النقدي', false, 'Enter, approve, reject or withdraw a planning assumption in the cash flow forecast. Local only: nothing is written to Odoo and no accounting record is created.', 'إدخال افتراض تخطيطي في توقّع التدفق النقدي أو اعتماده أو رفضه أو سحبه. محلي فقط: لا يُكتب شيء إلى أودو ولا يُنشأ قيد محاسبي.'],
             self::FINANCE_VIEW_SIMULATIONS => ['finance', 'View simulations', 'عرض المحاكاة', false, 'Ask what happens if a price, a volume or a cost moves, and save the suppositions. Every figure inside still needs its own permission, and nothing is written.', 'سؤال عمّا يحدث لو تغيّر سعر أو حجم أو تكلفة، وحفظ تلك الافتراضات. ويظل كل رقم بداخلها محتاجاً إلى صلاحيته الخاصة، ولا يُكتب شيء.'],
             self::FINANCE_VIEW_TAX => ['finance', 'View tax', 'عرض الضريبة', false, 'The tax pages and tax reports of finance. The registrations on them need "View tax registrations and settings", and the amounts need "View amounts of tax".', 'صفحات الضريبة وتقاريرها في المالية. وتحتاج التسجيلات فيها إلى «عرض التسجيلات والإعدادات الضريبية»، والمبالغ إلى «عرض المبالغ الضريبية».'],
+            self::FINANCE_VIEW_CONSOLIDATION => ['finance', 'View group consolidation', 'عرض توحيد المجموعة', true, 'The books of several companies of a group added together, with what was eliminated and adjusted. It opens no company: the reader must hold every company in it, and hold what one company\'s own balance sheet takes.', 'دفاتر عدة شركات في المجموعة مجموعةً معاً، مع ما استُبعد وما سُوّي. لا تفتح أي شركة: يجب أن تكون كل شركة فيها ضمن صلاحيات القارئ، ومعها ما تتطلبه ميزانية الشركة الواحدة.'],
+            self::FINANCE_PREPARE_CONSOLIDATION => ['finance', 'Prepare group consolidation', 'إعداد توحيد المجموعة', true, 'Draft who belongs to the group, the policy, the group accounts and the adjustments, and verify or refuse dealings between its companies. Nothing drafted governs a figure until somebody else approves it, and nothing is written to Odoo.', 'صياغة عضوية المجموعة وسياستها وحساباتها وتسوياتها، وتوثيق التعاملات بين شركاتها أو رفضها. لا تحكم أي مسودة رقماً حتى يعتمدها شخص آخر، ولا يُكتب شيء في أودو.'],
+            self::FINANCE_APPROVE_CONSOLIDATION => ['finance', 'Approve group consolidation', 'اعتماد توحيد المجموعة', true, 'Approve or refuse what somebody else prepared for the group: its members, its policy, its accounts and its adjustments. Nobody approves their own, the owner included.', 'اعتماد ما أعدّه شخص آخر للمجموعة أو رفضه: أعضاؤها وسياستها وحساباتها وتسوياتها. ولا يعتمد أحد ما أعدّه بنفسه، والمالك كذلك.'],
 
             self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.', 'الكميات المتوفرة وحركات المخزون وتنبيهات النقص.'],
             self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.', 'قيمة المخزون محسوبةً على التكلفة.'],
@@ -804,7 +840,9 @@ final class Permissions
             self::LEGAL_APPROVE_RULES => ['legal', 'Activate reviewed rules', 'تفعيل القواعد المراجَعة', true, 'Put a reviewed rule version into force, supersede it or roll it back. Every statutory calculation downstream is computed from what this decides.', 'وضع نسخة قاعدة مراجَعة موضع التنفيذ أو إحلالها أو التراجع عنها. وكل حساب نظامي لاحق يُحتسب مما يقرره هذا.'],
             self::LEGAL_MANAGE_OBLIGATIONS => ['legal', 'Manage obligations', 'إدارة الالتزامات', false, 'Create, assign, progress and close an obligation and its tasks, and record the evidence that closes one.', 'إنشاء الالتزام ومهامه وإسنادها ومتابعتها وإغلاقها، وتسجيل الدليل الذي يُغلقه.'],
             self::LEGAL_APPROVE_ACTIONS => ['legal', 'Approve external legal actions', 'اعتماد الإجراءات القانونية الخارجية', true, 'Approve an act with an effect outside this platform: a filing, a submission, a correspondence. Nothing leaves without it.', 'اعتماد إجراء له أثر خارج هذه المنصة: إقرار أو تقديم أو مراسلة. ولا يخرج شيء بدونها.'],
-            self::LEGAL_APPROVE_CLOSING => ['legal', 'Approve a financial close', 'اعتماد الإقفال المالي', true, 'Sign off a month, quarter or year that has been reviewed, and reopen one. Nobody holds it until the owner grants it.', 'اعتماد إقفال شهر أو ربع أو سنة بعد مراجعته، وإعادة فتحه. ولا يملكها أحد حتى يمنحها المالك.'],
+            self::LEGAL_PREPARE_CLOSING => ['legal', 'Prepare a financial close', 'إعداد الإقفال المالي', false, 'Open a month, quarter or year, work through its steps, ask for what is missing, and ask for its review and approval. Whoever prepared a period neither reviews nor approves it.', 'فتح شهر أو ربع أو سنة وإنجاز خطوات إقفاله وطلب ما ينقصه، ثم طلب مراجعته واعتماده. ومن أعدّ فترة لا يراجعها ولا يعتمدها.'],
+            self::LEGAL_REVIEW_CLOSING => ['legal', 'Review a financial close', 'مراجعة الإقفال المالي', true, 'Record the review of a period somebody else prepared, or send it back.', 'تسجيل مراجعة فترة أعدّها شخص آخر، أو إعادتها إليه.'],
+            self::LEGAL_APPROVE_CLOSING => ['legal', 'Approve a financial close', 'اعتماد الإقفال المالي', true, 'Approve a period that was reviewed, accept that something in it is missing, or let an approved one be opened again. A year, an exception and a reopening take two people. Only the owner holds it until the owner gives it.', 'اعتماد فترة رُوجعت، أو قبول نقص فيها، أو الإذن بإعادة فتح فترة معتمدة. وتحتاج السنة والاستثناء وإعادة الفتح إلى شخصين. ولا يملكها إلا المالك حتى يمنحها.'],
             self::LEGAL_MANAGE_DOCUMENTS => ['legal', 'Manage legal documents', 'إدارة المستندات القانونية', false, 'Upload, classify, version and retire legal documents, contracts, licences and obligation evidence.', 'رفع المستندات القانونية والعقود والرخص وأدلة الالتزامات وتصنيفها وإصدارها وإخراجها من الخدمة.'],
             self::LEGAL_MANAGE_ADVISORS => ['legal', 'Manage advisors and the data room', 'إدارة المستشارين وغرفة البيانات', true, 'Invite an accountant or a lawyer, grant them a scoped and expiring view, and revoke it. The one key that discloses records outside this business.', 'دعوة محاسب أو محامٍ ومنحه اطّلاعاً محدوداً ومنتهي الصلاحية وسحبه. وهي الصلاحية الوحيدة التي تُفصح بسجلات خارج هذا العمل.'],
             self::LEGAL_MANAGE_SETTINGS => ['legal', 'Manage legal settings', 'إدارة الإعدادات القانونية', false, 'The guardrail mode, the AI legal officer\'s autonomy level, retention and legal holds, and which sources the centre may read.', 'نمط الضوابط، ومستوى استقلالية المدير القانوني الذكي، والاحتفاظ والحجز القانوني، والمصادر التي يجوز للمركز قراءتها.'],

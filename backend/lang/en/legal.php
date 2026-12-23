@@ -397,7 +397,10 @@ return [
         'legal.policy.change' => 'Change a guardrail policy that refuses nothing',
         'legal.guardrail.release' => 'Release a held operation, once',
         'legal.ai_proposal.accept' => 'Accept a proposal the assistant drafted',
-        'legal.consolidation.enable' => 'Enable consolidation across Odoo accounts',
+        'finance.consolidation_structure.approve' => 'Approve who belongs to a group and how',
+        'finance.consolidation_policy.approve' => 'Approve the policy of a group\'s consolidation',
+        'finance.consolidation_chart.approve' => 'Approve the accounts of a group and what goes to each',
+        'finance.consolidation_adjustment.approve' => 'Approve an entry of a group\'s consolidation',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',
@@ -410,6 +413,9 @@ return [
         'legal.tax_period_result.approve' => 'Accept the taxable result of a period',
         'legal.tax_ledger.release' => 'Take an approved tax figure off its register',
         'legal.tax_liability.resolve' => 'Change what is owed on a tax without a payment',
+        'legal.tax_settings.change' => 'Change how a company’s tax is set up',
+        'legal.tax_registration.change' => 'Change a registration with a tax authority',
+        'legal.tax_register.switch' => 'Turn a tax register off or on',
         // §12's two closing stages. Two entries because they are two claims: one says an
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
@@ -430,6 +436,8 @@ return [
         'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
         'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
         'admin.account.recover' => 'Let somebody back into their account',
+        'finance.planned_cash.approve' => 'Approve a planned receipt or payment',
+        'inventory.reorder.approve' => 'Approve what to buy and how much',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
     'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',

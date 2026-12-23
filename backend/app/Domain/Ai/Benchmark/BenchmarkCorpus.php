@@ -32,7 +32,8 @@ use Illuminate\Support\Facades\File;
  *
  * What is exported is the part that is true of any installation: the question, the language it is
  * asked in, the task a person would expect it to be read as, the tool that should answer it, and
- * the arguments that tool should be called with.
+ * the arguments that tool should be called with. Where a case looks for one particular failure, that
+ * too, and where the question is refused whoever asks it, that it has to be.
  *
  * ## Versioning
  *
@@ -106,6 +107,26 @@ final class BenchmarkCorpus
             self::cases(),
             static fn (array $case): bool => in_array($case['category'] ?? null, $categories, true),
         ));
+    }
+
+    /**
+     * What each case that looks for one particular failure looks for.
+     *
+     * @return array<string, string> a {@see LegalFailure} by the case's id
+     */
+    public static function examined(): array
+    {
+        return array_column(array_filter(self::cases(), static fn (array $case): bool => isset($case['examines'])), 'examines', 'id');
+    }
+
+    /**
+     * How many cases look for each failure, with nought where none does.
+     *
+     * @return array<string, int>
+     */
+    public static function casesByFailure(): array
+    {
+        return [...array_fill_keys(LegalFailure::ALL, 0), ...array_count_values(self::examined())];
     }
 
     /**

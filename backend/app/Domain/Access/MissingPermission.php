@@ -63,17 +63,18 @@ final class MissingPermission extends AccessDeniedHttpException
     }
 
     /**
-     * What a file says of the figures its reader may see and not take along.
+     * What a file says of what its reader may see and not take along: figures of tax, or the numbers tax
+     * authorities gave a company.
      *
      * @return array{0: string, 1: string}
      */
-    public static function leftOut(string $permission): array
+    public static function leftOut(string $permission, string $what = 'left_out_of_the_file'): array
     {
         [, $name, $nameAr] = Permissions::catalogue()[$permission];
 
         return [
-            (string) __('company_authority.left_out_of_the_file', ['name' => $name], 'en'),
-            (string) __('company_authority.left_out_of_the_file', ['name' => $nameAr], 'ar'),
+            (string) __('company_authority.'.$what, ['name' => $name], 'en'),
+            (string) __('company_authority.'.$what, ['name' => $nameAr], 'ar'),
         ];
     }
 }

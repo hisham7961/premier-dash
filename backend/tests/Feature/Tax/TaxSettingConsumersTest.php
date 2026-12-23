@@ -15,6 +15,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\TestCase;
 
 /**
@@ -28,6 +29,7 @@ use Tests\TestCase;
  */
 final class TaxSettingConsumersTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RefreshDatabase;
 
     /* ------------------------------------------------------------- reports_visible */
@@ -146,17 +148,17 @@ final class TaxSettingConsumersTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $this->tax((int) $company->id, 'VAT 5%', '5.0000', TaxClassification::RATED);
 
         // Odoo's record leaves standard, reduced, recoverable, non-recoverable, reverse charge
         // and withholding open on a rated tax. The owner files two of them.
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'reports_visible' => true,
             'enabled_categories' => [TaxCategory::STANDARD, TaxCategory::REDUCED],
-        ])->assertOk();
+        ]);
 
         $candidates = $this->actingAs($user)->getJson('/api/v1/tax/settings')
             ->assertOk()
@@ -179,15 +181,15 @@ final class TaxSettingConsumersTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $taxId = $this->tax((int) $company->id, 'VAT 5%', '5.0000', TaxClassification::RATED);
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'reports_visible' => true,
             'enabled_categories' => [TaxCategory::STANDARD],
-        ])->assertOk();
+        ]);
 
         $refused = $this->actingAs($user)
             ->putJson("/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::WITHHOLDING])
@@ -198,9 +200,7 @@ final class TaxSettingConsumersTest extends TestCase
         self::assertStringContainsString('enabled for this company', (string) $refused->json('message'));
         self::assertStringNotContainsString('Odoo recorded', (string) $refused->json('message'));
 
-        $this->actingAs($user)
-            ->putJson("/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::STANDARD])
-            ->assertOk();
+        $this->changedAndAgreed($user, "/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::STANDARD]);
     }
 
     #[Test]
@@ -208,22 +208,20 @@ final class TaxSettingConsumersTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $taxId = $this->tax((int) $company->id, 'VAT 5%', '5.0000', TaxClassification::RATED);
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'reports_visible' => true,
             'enabled_categories' => [],
-        ])->assertOk();
+        ]);
 
         // A company the owner has configured but whose return lines they have not narrowed keeps
         // every category Odoo leaves open. Reading an empty list as "files nothing" would take
         // the menu away from every company in the installation at once.
-        $this->actingAs($user)
-            ->putJson("/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::WITHHOLDING])
-            ->assertOk();
+        $this->changedAndAgreed($user, "/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::WITHHOLDING]);
 
         self::assertSame(
             TaxCategory::candidatesFor(TaxClassification::RATED),
@@ -239,7 +237,7 @@ final class TaxSettingConsumersTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $this->tax((int) $company->id, 'VAT 5%', '5.0000', TaxClassification::RATED);
 
@@ -263,13 +261,13 @@ final class TaxSettingConsumersTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'reports_visible' => true,
             'enabled_categories' => [TaxCategory::STANDARD],
-        ])->assertOk();
+        ]);
 
         self::assertSame(
             TaxCategory::ALL,
@@ -284,7 +282,7 @@ final class TaxSettingConsumersTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         /*
          * Sent and ignored rather than refused. An old client, a saved form or the handset still
@@ -292,14 +290,14 @@ final class TaxSettingConsumersTest extends TestCase
          * server simply does not read them. The columns stay in the database — the owner may
          * have filled them in — and nothing writes them any more.
          */
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'reports_visible' => true,
             'presentation' => 'including',
             'prices_include_tax' => true,
             'show_tax_columns' => false,
             'reporting_currency' => 'AED',
-        ])->assertOk();
+        ]);
 
         $stored = DB::table('company_tax_settings')->where('company_id', $company->id)->first();
 

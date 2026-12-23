@@ -8,7 +8,7 @@
 
 import { defineStore } from 'pinia';
 import { auth as authApi } from '../api/endpoints.js';
-import { setToken, getToken, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
+import { setToken, getToken, setRequestEntity, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
 import { setLocale } from '../i18n/index.js';
 import { remainingMs } from '../lib/session.js';
 import { engagementFor } from '../lib/outsider.js';
@@ -92,6 +92,7 @@ export const useAuthStore = defineStore('auth', {
         /** Called once at boot: resume an existing token, or fall back to the login screen. */
         async bootstrap() {
             setUnauthenticatedHandler(() => this.forceSignOut('expired'));
+            setRequestEntity(() => (this.engagement?.state === 'standing' ? this.engagement.entity.id : null));
             this.endsAt = tokenExpiresAt();
 
             if (!getToken()) {
@@ -185,6 +186,12 @@ export const useAuthStore = defineStore('auth', {
          * this, and it may name a company this reader does not hold or nothing at all.
          */
         confineSelection() {
+            // An adviser reads the books their engagement opens, all of them, and has no company to choose.
+            if (this.isFromOutside) {
+                useFilterStore().setCompanies([]);
+                return;
+            }
+
             useFilterStore().confineToGranted(
                 this.companies,
                 this.user?.selected_company_ids ?? [],

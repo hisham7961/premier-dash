@@ -305,11 +305,15 @@ class _ComparisonState extends State<_Comparison> with Acts {
       context,
       CorrectionSheet(ask: (payload) => widget.books.calls.askAboutPeriod(finding, payload)),
     );
-    if (!asked || !context.mounted) return;
+    if (asked && context.mounted) await _done(context, 'asked');
+  }
 
-    sayDone(context, Strings.of(context)('legal.audit.finding.asked'));
-    Navigator.of(context).pop();
-    if (mounted) await askAgain(this.context);
+  /// It is said, the [page] of the finding is left, and this one is read again: what the page showed
+  /// is no longer so.
+  Future<void> _done(BuildContext page, String words) async {
+    sayDone(page, Strings.of(page)('legal.audit.finding.$words'));
+    Navigator.of(page).pop();
+    if (mounted) await askAgain(context);
   }
 
   @override
@@ -368,7 +372,9 @@ class _ComparisonState extends State<_Comparison> with Acts {
                   onTap: () => openPage<void>(
                     context,
                     _PeriodFindingScreen(
+                      books: widget.books,
                       finding: finding,
+                      onFinished: (page) => _done(page, 'finished'),
                       onAsk: mapOf(widget.meta['may'])['act'] == true
                           ? (page) => _ask(page, countOf(finding['id']))
                           : null,
@@ -450,9 +456,18 @@ class _Difference extends StatelessWidget {
 
 /// What was found about one past period, with the rules it was read under.
 class _PeriodFindingScreen extends StatelessWidget {
-  const _PeriodFindingScreen({required this.finding, required this.onAsk});
+  const _PeriodFindingScreen({
+    required this.books,
+    required this.finding,
+    required this.onAsk,
+    required this.onFinished,
+  });
 
+  final AuditBooks books;
   final AuditRow finding;
+
+  /// The work of one of its requests was said to be done.
+  final void Function(BuildContext page) onFinished;
 
   /// Null where this reader may not ask for anything.
   final void Function(BuildContext page)? onAsk;
@@ -577,7 +592,8 @@ class _PeriodFindingScreen extends StatelessWidget {
               ],
             ),
           ),
-          if (requests.isNotEmpty) RequestList(requests),
+          if (requests.isNotEmpty)
+            RequestList(requests, books: books, onFinished: () => onFinished(context)),
         ],
       ),
     );

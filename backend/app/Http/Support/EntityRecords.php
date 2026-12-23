@@ -15,6 +15,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Profile\CapitalRegister;
 use App\Domain\Legal\Profile\OwnershipRegister;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\FiscalPosition;
 use App\Models\Jurisdiction;
 use App\Models\LegalBankOpening;
@@ -46,6 +47,7 @@ final readonly class EntityRecords
     private function __construct(
         private bool $mayReadParties,
         private DocumentDisclosure $papers,
+        private RegistrationDisclosure $taxes,
         private array $held,
     ) {}
 
@@ -54,6 +56,7 @@ final readonly class EntityRecords
         return new self(
             $reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true,
             DocumentDisclosure::visibleTo($reader ?? new User),
+            RegistrationDisclosure::visibleTo($reader),
             app(CompanyContext::class)->grantedIds(),
         );
     }
@@ -178,12 +181,30 @@ final readonly class EntityRecords
      * `filing_cycle` says so in a word, so that no client is left to turn an absent number into a
      * yearly return.
      *
+     * One with a tax authority is on the list for everybody. Which tax, its number, its state and its
+     * days are for whoever may see tax registrations, and in their place it says what that takes.
+     *
      * @return array<string, mixed>
      */
     public function registration(LegalEntityRegistration $registration): array
     {
+        $shown = $this->asRecorded($registration);
+
+        return $this->taxes->opens((int) $registration->legal_entity_id, (string) $registration->kind) ? $shown : [
+            ...array_map(static fn (): null => null, $shown),
+            'id' => $shown['id'], 'is_tax' => true, 'kind_is_known' => true,
+            'kind_name' => array_combine(['name', 'name_ar'], RegistrationDisclosure::called()),
+            'masked' => true, 'withheld_because' => $this->taxes->why((int) $registration->legal_entity_id),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function asRecorded(LegalEntityRegistration $registration): array
+    {
         return [
             'id' => (int) $registration->id,
+            'masked' => false,
+            'withheld_because' => null,
             'kind' => $registration->kind,
             'kind_is_known' => $known = LegalRegistrationKind::isKnown((string) $registration->kind),
             // One written before the list existed is called what whoever wrote it called it.
@@ -219,15 +240,26 @@ final readonly class EntityRecords
     {
         $masked = LegalEntityChange::protects((string) $change->subject, $change->subject_key) && ! $this->mayReadParties;
         $note = $change->source_note ?? $typedBeside;
+        [$before, $after] = [$this->withinReach($change->before), $this->withinReach($change->after)];
+        $entity = (int) $change->legal_entity_id;
+        $isATaxRegistration = $change->subject === LegalEntityChange::REGISTRATION && ! $this->taxes->opens($entity, $change->subject_key);
+
+        if ($isATaxRegistration) {
+            [$masked, $before, $after] = [true, null, null];
+        } elseif ($change->subject === LegalEntityChange::IDENTITY && ! $this->taxes->opensAt($entity)) {
+            // The company's own tax number stands among its other particulars, and its name goes with it.
+            [$before, $after] = array_map(static fn (?array $said): ?array => $said === null ? null : array_diff_key($said, ['tax_identification_number' => true]), [$before, $after]);
+        }
 
         return [
             'id' => (int) $change->id,
             'subject' => $change->subject,
             'subject_id' => $change->subject_id === null ? null : (int) $change->subject_id,
-            'subject_key' => $change->subject_key,
+            'subject_key' => $isATaxRegistration ? null : $change->subject_key,
+            'withheld_because' => $isATaxRegistration ? $this->taxes->why($entity) : null,
             'action' => $change->action,
-            'before' => $this->withinReach($change->before),
-            'after' => $this->withinReach($change->after),
+            'before' => $before,
+            'after' => $after,
             'effective_on' => $change->effective_on?->toDateString(),
             'provenance' => $change->provenance,
             'source_note' => $masked ? null : $note,
@@ -241,6 +273,12 @@ final readonly class EntityRecords
                 'result' => $change->evaluation,
             ] : null,
         ];
+    }
+
+    /** What its reader may be told of registrations with tax authorities, for whatever shows one another way. */
+    public function taxes(): RegistrationDisclosure
+    {
+        return $this->taxes;
     }
 
     /**

@@ -68,8 +68,8 @@ final class EvidenceCoverage extends CompanyCheck
     public function remediation(): array
     {
         return self::said(
-            'Attach the paper to the document in Odoo, beginning with the bills of suppliers. Where a file was there and is gone, find out who took it away and why.',
-            'أرفق الورقة بالمستند في أودو، وابدأ بفواتير الموردين. وحيث كان هناك ملف ولم يعد موجوداً فاعرف من أزاله ولماذا.',
+            'Attach the paper to the document in Odoo, beginning with the bills of suppliers. A paper kept on this platform counts as well: ask for the finding to be put right, and finish that task with it. Where a file was there and is gone, find out who took it away and why.',
+            'أرفق الورقة بالمستند في أودو، وابدأ بفواتير الموردين. وتُحتسَب كذلك ورقة محفوظة في هذه المنصة: اطلب تصحيح النتيجة، ثم أنجز المهمة بها. وحيث كان هناك ملف ولم يعد موجوداً فاعرف من أزاله ولماذا.',
         );
     }
 

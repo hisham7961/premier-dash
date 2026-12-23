@@ -14,6 +14,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -26,10 +27,10 @@ use Tests\TestCase;
 /**
  * One definition of a figure: what a legal page says the books hold is what the registered metric says.
  *
- * The legal module may not ask the analytics engine, so it reads the same lines through a reader of
- * its own. The two are held together here, over the same books, on every kind of line that could
- * part them: a credit note, a draft, a line Odoo no longer has, a document without tax, another
- * month and another company. The figures are small enough to add up by hand.
+ * The legal module may not ask the analytics engine, so it says what it needs and a reader bound from
+ * outside answers it with that engine's own figures. The two are held together here, over the same books,
+ * on every kind of line that could part them: a credit note, a draft, a line Odoo no longer has, a document
+ * without tax, another month and another company. The figures are small enough to add up by hand.
  */
 final class LegalFiguresAgreeWithTheMetricsTest extends TestCase
 {
@@ -107,6 +108,29 @@ final class LegalFiguresAgreeWithTheMetricsTest extends TestCase
             self::assertSame($expected, self::shown($legal['metric']), $figure);
             self::assertSame($expected, self::shown($this->measured([$metric], $legal['from'], $legal['to'])[$metric]), $metric);
         }
+    }
+
+    /**
+     * A document and its lines are looked for apart when Odoo is read, so for a while the lines outlive it.
+     * They are no sale any more, and the two readings have to leave them out on the same day.
+     */
+    #[Test]
+    public function a_document_odoo_removed_counts_in_neither_while_its_lines_are_still_here(): void
+    {
+        $gone = (new MirroredBooks(Company::query()->findOrFail($this->companyId), 8000))->invoice('INV/5', '2026-11-15', ['untaxed' => '600.000', 'tax' => '30.000']);
+        $asOf = CarbonImmutable::parse(self::TO);
+        $read = fn (): array => [
+            self::shown((new DerivedFigures)->for($this->entity, DerivedFigure::TURNOVER, 'rolling_12_months', $asOf)['metric']),
+            self::shown($this->measured(['invoiced_revenue'], '2025-12-01', self::TO)['invoiced_revenue']),
+            self::shown(app(TaxPosition::class)->recorded($this->entity, self::FROM, self::TO, new TaxDisclosure(recorded: true, modelled: false))['collected']),
+            self::shown($this->measured(['tax_collected'], self::FROM, self::TO)['tax_collected']),
+        ];
+
+        self::assertSame(['2100.000', '2100.000', '75.000', '75.000'], $read());
+
+        $this->app['db']->table('invoices')->where('id', $gone->id)->update(['removed_at' => now()]);
+
+        self::assertSame(['1500.000', '1500.000', '45.000', '45.000'], $read());
     }
 
     /** @param  list<string>  $metrics @return array<string, Metric> */

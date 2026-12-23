@@ -13,15 +13,10 @@ use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
-use App\Models\Invoice;
-use App\Models\InvoiceItem;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
-use Closure;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -138,8 +133,7 @@ final class RateDecision
      *                                                 where two of them claim these dates and
      *                                                 neither replaced the other, by rule key
      * @param  array<string, list<Might>>  $contestedReliefs  what such versions of a relief would leave
-     * @param  (Closure(Builder): mixed)|null  $only  which of those sales, where the tax is charged by
-     *                                                place: `pa` is the customer on the document
+     * @param  SoldTo|null  $only  the customers whose sales are meant, where the tax is charged by place
      * @param  LegalEntity|null  $entity  whose recorded facts answer a rule that asks about the seller
      * @param  bool  $naming  whether each working names the lines it read, for one that is to be kept
      * @param  SupposedRelief|null  $supposing  a relief to be taken another way, to see what it is worth
@@ -160,7 +154,7 @@ final class RateDecision
         array $rules,
         TaxCurrency|string|null $in,
         array $contested = [],
-        ?Closure $only = null,
+        ?SoldTo $only = null,
         array $contestedReliefs = [],
         ?LegalEntity $entity = null,
         bool $naming = false,
@@ -315,12 +309,7 @@ final class RateDecision
     }
 
     /**
-     * The period's commercial sale lines, grouped by the attributes the rules read.
-     *
-     * Every join is left, and narrowed to the line's own Odoo account: these are Odoo's ids, Odoo
-     * numbers each database from one, and a company scope does not narrow to one account. A line
-     * whose product or partner is not in the mirror still carries its base and reads as a gap —
-     * dropping it would quietly shrink the denominator.
+     * The period's sales, set apart by what the rules read of each.
      *
      * Each row is one currency on one day in one set of books, because that is what an exchange rate
      * is of. `with_tax` is what the customer was charged with the tax Odoo put on it, for a law that
@@ -330,82 +319,11 @@ final class RateDecision
      * @param  list<int>  $companies
      * @return list<Sale>
      */
-    private function salesBy(array $attributes, array $companies, string $from, string $to, ?Closure $only, bool $naming): array
+    private function salesBy(array $attributes, array $companies, string $from, string $to, ?SoldTo $only, bool $naming): array
     {
-        $columns = [
-            SaleAttribute::PRODUCT_CATEGORY => 'pc.complete_name',
-            SaleAttribute::PRODUCT_KIND => 'pr.product_type',
-            SaleAttribute::PRODUCT_REFERENCE => 'pr.default_code',
-            SaleAttribute::CUSTOMER_COUNTRY => 'pa.country_code',
-            SaleAttribute::SUPPLY_COUNTRY => 'co.country_code',
-            SaleAttribute::CUSTOMER_IS_A_BUSINESS => 'pa.is_company',
-            SaleAttribute::CUSTOMER_HAS_A_TAX_NUMBER => "case when coalesce(pa.vat, '') = '' then false else true end",
-            SaleAttribute::FISCAL_POSITION => 'fp.name',
-        ];
-
-        $query = DB::table('invoice_items as li')
-            ->leftJoin('invoices as inv', function ($join): void {
-                $join->on('inv.odoo_id', '=', 'li.move_odoo_id')
-                    ->on('inv.odoo_connection_id', '=', 'li.odoo_connection_id');
-            })
-            ->leftJoin('partners as pa', function ($join): void {
-                $join->on('pa.odoo_id', '=', 'inv.partner_odoo_id')
-                    ->on('pa.odoo_connection_id', '=', 'inv.odoo_connection_id');
-            })
-            ->leftJoin('fiscal_positions as fp', function ($join): void {
-                $join->on('fp.odoo_id', '=', 'inv.fiscal_position_odoo_id')
-                    ->on('fp.odoo_connection_id', '=', 'inv.odoo_connection_id');
-            })
-            ->leftJoin('products as pr', function ($join): void {
-                $join->on('pr.odoo_id', '=', 'li.product_odoo_id')
-                    ->on('pr.odoo_connection_id', '=', 'li.odoo_connection_id');
-            })
-            ->leftJoin('product_categories as pc', function ($join): void {
-                $join->on('pc.odoo_id', '=', 'pr.category_odoo_id')
-                    ->on('pc.odoo_connection_id', '=', 'pr.odoo_connection_id');
-            })
-            ->leftJoin('companies as co', 'co.id', '=', 'li.company_id')
-            ->whereIn('li.company_id', $companies)
-            ->whereNull('li.removed_at')
-            ->whereIn('li.move_type', Invoice::CUSTOMER_TYPES)
-            ->where('li.move_state', 'posted')
-            ->whereNotNull('li.invoice_date')
-            ->whereBetween('li.invoice_date', [$from, $to]);
-
-        // §13's P1. A cost-of-sale posting carries the product and the quantity of the sale it
-        // costs, so without this the same goods are classified twice and taxed twice.
-        InvoiceItem::commercialLineCondition($query, 'li.display_type');
-
-        if ($only !== null) {
-            $only($query);
-        }
-
-        $select = ['li.currency_code as code', 'li.invoice_date as date', 'li.company_id as company'];
-        $groupBy = ['li.currency_code', 'li.invoice_date', 'li.company_id'];
-
-        foreach ($attributes as $index => $key) {
-            $select[] = DB::raw($columns[$key].' as a'.$index);
-            $groupBy[] = DB::raw($columns[$key]);
-        }
-
-        // A company's documents are converted at that company's own rates.
-        $select[] = 'li.company_id as company';
-        $groupBy[] = 'li.company_id';
-
-        $rows = $query
-            ->select($select)
-            ->selectRaw('sum(li.price_subtotal * li.sign) as amount, sum(li.price_total * li.sign) as with_tax, '
-                .'count(*) filter (where li.price_total = 0 and li.price_subtotal <> 0) as without_a_total, count(*) as lines')
-            ->when($naming, static fn (Builder $q): Builder => $q->selectRaw('json_agg(li.id order by li.id) as ids'))
-            ->groupBy($groupBy)
-            ->orderBy('li.invoice_date')
-            ->orderBy('li.currency_code')
-            ->orderBy('li.company_id')
-            ->get();
-
         $groups = [];
 
-        foreach ($rows as $row) {
+        foreach (app(TradeLines::class)->by($attributes, $companies, $from, $to, $only, $naming) as $row) {
             $values = [];
 
             foreach ($attributes as $index => $key) {
@@ -423,11 +341,11 @@ final class RateDecision
 
             $groups[$signature]['lines'] += (int) $row->lines;
             $groups[$signature]['rows'][] = [
-                'amount' => (string) $row->amount,
+                'amount' => (string) $row->base,
                 'with_tax' => (int) $row->without_a_total === 0 ? (string) $row->with_tax : null,
                 'code' => (string) $row->code,
                 'date' => (string) $row->date,
-                'company_id' => (int) $row->company,
+                'company_id' => (int) $row->company_id,
             ];
             $groups[$signature]['ids'] = $naming
                 ? [...$groups[$signature]['ids'], ...json_decode((string) $row->ids, true)]

@@ -53,9 +53,10 @@ interface LegalReports
     /**
      * What a file made from it has to name, whose figures they are and which rules they came from,
      * and what is asked again of whoever opens that file later: that they still hold these legal
-     * entities, and the permissions some of its cells needed beyond the report's own.
+     * entities, the permissions some of its cells needed beyond the report's own, and that they may see
+     * the tax numbers of the entities whose numbers are in it.
      *
-     * @return array{entity: ?string, rules: ?string, legal_entity_ids: list<int>, relies_on: list<string>}
+     * @return array{entity: ?string, rules: ?string, legal_entity_ids: list<int>, relies_on: list<string>, tax_numbers_of?: list<int>}
      */
     public function about(string $report, string $from, string $to, bool $arabic): array;
 }

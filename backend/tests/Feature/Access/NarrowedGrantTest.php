@@ -219,13 +219,16 @@ final class NarrowedGrantTest extends TestCase
         }
 
         // And the parent brings every one of them back, so the refusal above is the missing
-        // parent and not some other property of the fixture. The returns worked out from rules ask
-        // for more than the tax key: the modelled figures' own, and the profit's.
+        // parent and not some other property of the fixture. A figure of tax asks for the exposure
+        // key besides, the review of the settings for the registrations' own, and the returns worked
+        // out from rules for the modelled figures' and the profit's.
         $whole = $this->userWith(
             [
                 Permissions::REPORTS_VIEW,
                 Permissions::FINANCE_VIEW,
                 Permissions::FINANCE_VIEW_TAX,
+                Permissions::TAX_VIEW_EXPOSURE,
+                Permissions::TAX_VIEW_REGISTRATIONS,
                 Permissions::FINANCE_VIEW_PROFIT,
                 Permissions::FINANCE_VIEW_EXPENSES,
                 Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
@@ -293,12 +296,17 @@ final class NarrowedGrantTest extends TestCase
         // A return worked out from rules is an estimated liability, so it takes the key every other
         // estimated liability takes, beside the one for recorded tax.
         $returns = array_diff(RuleReports::ALL, [RuleReports::CORPORATE_TAX]);
-        $recorded = [Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW];
+        $recorded = [Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::LEGAL_VIEW];
 
         foreach ($returns as $id) {
             self::assertFalse($catalogue[$id]->permits($this->userWith($recorded)), "'{$id}' opens without the modelled figures' key.");
             self::assertTrue($catalogue[$id]->permits($this->userWith([...$recorded, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE])), $id);
         }
+
+        // The review of the tax settings repeats what is declared about the registrations.
+        $settings = [Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE];
+        self::assertFalse($catalogue['tax_settings_review']->permits($this->userWith($settings)));
+        self::assertTrue($catalogue['tax_settings_review']->permits($this->userWith([...$settings, Permissions::TAX_VIEW_REGISTRATIONS])));
 
         // The cash-flow statement is not an extrapolation and keeps one key, which is the state
         // this test pins rather than an omission it tolerates.
@@ -314,7 +322,7 @@ final class NarrowedGrantTest extends TestCase
         ));
         sort($withSecond);
         self::assertEqualsCanonicalizing(
-            ['demand_forecast', 'scenario_comparison', LegalReports::RELATED_PARTY, LegalReports::TRANSFER_PRICING, ...RuleReports::ALL],
+            ['demand_forecast', 'scenario_comparison', 'tax_settings_review', LegalReports::RELATED_PARTY, LegalReports::TRANSFER_PRICING, ...RuleReports::ALL],
             $withSecond,
         );
     }

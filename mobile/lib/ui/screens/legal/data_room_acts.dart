@@ -55,7 +55,7 @@ Widget roomSheet(BuildContext page, Desk desk, Json meta, {Json? room}) {
       FormAsk.day(
         'until',
         t('until'),
-        hint: t('untilHint', {'date': latest, 'zone': isolated('${meta['zone'] ?? ''}')}),
+        hint: t('untilHint', {'date': latest, 'zone': clockOf(strings, meta)}),
         required: true,
         from: dayIn(answers['from'] ?? meta['today']),
         to: dayIn(meta['latest_end']),
@@ -130,6 +130,10 @@ Widget takeOutSheet(Strings strings, Desk desk, Json room, Json paper) => FormSh
   send: (_) => roomsOf(desk).removePaper(idOf(room['id']), idOf(paper['id'])),
 );
 
+/// What letting papers out is called: the room itself the first time, and what was put in it since
+/// after that.
+String releaseOf(Json room) => room['released_at'] == null ? 'release.title' : 'release.again';
+
 /// Agrees to what is in the room going out, or asks somebody else to. Without a new last day it is
 /// about the papers nobody has agreed to; with one it is about the room staying open for longer.
 Widget releaseSheet(BuildContext page, Desk desk, Json room, {bool longer = false}) {
@@ -141,7 +145,7 @@ Widget releaseSheet(BuildContext page, Desk desk, Json room, {bool longer = fals
   String t(String key, [Json? args]) => strings('legal.room.$key', args);
 
   return FormSheet(
-    title: t(longer ? 'extend.title' : 'release.title'),
+    title: t(longer ? 'extend.title' : releaseOf(room)),
     body: longer
         ? t('extend.body')
         : strings.plural('legal.room.release.body', notReleased(room).length, {
@@ -159,7 +163,7 @@ Widget releaseSheet(BuildContext page, Desk desk, Json room, {bool longer = fals
         FormAsk.day(
           'until',
           t('until'),
-          hint: t('untilHint', {'date': latest, 'zone': isolated('${meta['zone'] ?? ''}')}),
+          hint: t('untilHint', {'date': latest, 'zone': clockOf(strings, meta)}),
           required: true,
           from: dayIn(room['until']),
           to: dayIn(meta['latest_end']),

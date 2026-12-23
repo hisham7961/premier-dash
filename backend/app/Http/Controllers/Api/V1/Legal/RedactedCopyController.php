@@ -44,7 +44,13 @@ final class RedactedCopyController extends Controller
         [$words, $problems] = $this->copies->show($document, $reader);
 
         return response()->json([
-            'data' => ['id' => (int) $document->id, 'version' => (int) $document->version, 'words' => $words],
+            'data' => [
+                'id' => (int) $document->id,
+                'title' => $document->title,
+                'title_ar' => $document->title_ar,
+                'version' => (int) $document->version,
+                'words' => $words,
+            ],
             'meta' => RedactedCopies::choices() + ['in_the_way' => Refusal::notes($problems, RoomView::WORDS)],
         ])->withHeaders(['Cache-Control' => 'no-store, private']);
     }

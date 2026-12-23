@@ -17,7 +17,9 @@ use Tests\TestCase;
  *
  * Both lists are those of 6818316, the last commit before the center. They are written down because
  * what is lost from today's table is lost from whatever is read out of it. A gate that changes for a
- * reason of its own is changed here too, with that reason in the commit.
+ * reason of its own is changed here too, with that reason in the commit. The four addresses of tax are
+ * such a case: the owner decided on separate permissions for tax, and whoever could open them then was
+ * given the new ones by the migration, which `TaxPermissionMappingTest` holds.
  */
 final class BeforeTheCenterTest extends TestCase
 {
@@ -70,8 +72,9 @@ final class BeforeTheCenterTest extends TestCase
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
 
-        // Nothing of the center, which came later and may not stand between a reader and this.
-        Sanctum::actingAs($this->userWith(['reports.view', 'finance.view', 'finance.view_tax'], [$company->id]));
+        // Nothing of the center, which came later and may not stand between a reader and this. The last
+        // two are what the migration gave to everybody who held the tax key.
+        Sanctum::actingAs($this->userWith(['reports.view', 'finance.view', 'finance.view_tax', 'tax.view_registrations', 'tax.view_exposure'], [$company->id]));
         $shelf = collect($this->getJson('/api/v1/reports')->assertOk()->json('data'))->firstWhere('id', 'tax');
         self::assertContains($id, array_column($shelf['reports'], 'id'));
         $this->getJson("/api/v1/reports/{$id}?range=custom&start=2026-06-01&end=2026-06-30")->assertOk();

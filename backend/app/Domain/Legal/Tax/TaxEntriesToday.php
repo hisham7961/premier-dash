@@ -9,6 +9,7 @@ use App\Models\AccountingEntryLine;
 use App\Models\LegalTaxBookEntry;
 use App\Models\Scopes\CompanyScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * What became of the entries that taxes were tied to.
@@ -45,20 +46,20 @@ final readonly class TaxEntriesToday
         AccountingEntryLine::joinReconciledUpTo($lines, $asOf, AccountingEntryLine::RECONCILED_ALIAS, [$companyId]);
 
         $found = [];
+        $payable = $lines->toBase()
+            ->selectRaw("accounting_entry_lines.odoo_connection_id as connection, accounting_entry_lines.move_odoo_id as entry, accounting_entry_lines.company_currency_code as currency,
+                accounting_entry_lines.date as dated, -accounting_entry_lines.balance as whole, -{$residual} as open")
+            ->get()
+            ->groupBy(static fn (\stdClass $line): string => $line->connection.':'.$line->entry);
 
-        foreach ($lines
-            ->groupBy('odoo_connection_id', 'move_odoo_id', 'company_currency_code')
-            ->toBase()
-            ->selectRaw("odoo_connection_id as connection, move_odoo_id as entry, company_currency_code as currency, min(date) as dated,
-                -sum(accounting_entry_lines.balance) as whole, -sum({$residual}) as open")
-            ->get() as $line) {
-            $whole = Money::of((string) $line->whole, (string) $line->currency);
+        foreach ($payable as $entry => $owed) {
+            $whole = self::added($owed, 'whole');
 
-            $found[(int) $line->connection.':'.(int) $line->entry] = match (true) {
+            $found[$entry] = match (true) {
                 // A payable that is a debit is a claim of ours and stands for no tax that is owed.
                 ! $whole->isPositive() => TaxEntryToday::gone(),
-                substr((string) $line->dated, 0, 10) > $day => TaxEntryToday::later(),
-                default => TaxEntryToday::found($whole, Money::of((string) $line->open, (string) $line->currency)),
+                substr((string) $owed[0]->dated, 0, 10) > $day => TaxEntryToday::later(),
+                default => TaxEntryToday::found($whole, self::added($owed, 'open')),
             };
         }
 
@@ -69,5 +70,14 @@ final readonly class TaxEntriesToday
         }
 
         return $today;
+    }
+
+    /** @param  Collection<int, \stdClass>  $lines  the payable lines of one entry, in the currency of its books */
+    private static function added(Collection $lines, string $what): Money
+    {
+        return $lines->reduce(
+            static fn (Money $sum, \stdClass $line): Money => $sum->plus(Money::of((string) $line->{$what}, (string) $line->currency)),
+            Money::zero((string) $lines[0]->currency),
+        );
     }
 }

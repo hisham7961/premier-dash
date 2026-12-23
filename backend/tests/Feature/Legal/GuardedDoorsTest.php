@@ -18,6 +18,9 @@ use App\Models\Approval;
 use App\Models\CalculationArtifact;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\ConsolidationGroup;
+use App\Models\ConsolidationRun;
+use App\Models\ConsolidationRunCompany;
 use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -74,6 +77,7 @@ final class GuardedDoorsTest extends TestCase
             'a kept tax working' => [GuardedExport::TAX_WORKPAPER, ['report' => 'tax_workpaper', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'the evidence behind the registers' => [GuardedExport::EVIDENCE_PACKAGE, ['report' => 'evidence_package', 'format' => 'zip']],
             'the pack for an advisor' => [GuardedExport::ADVISOR_PACK, ['report' => 'advisor_pack', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
+            'the report of a group' => [GuardedExport::CONSOLIDATION, ['report' => 'consolidation', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         ];
     }
 
@@ -288,12 +292,14 @@ final class GuardedDoorsTest extends TestCase
             Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW,
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_TAX,
+            Permissions::FINANCE_VIEW_CONSOLIDATION,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_EXPORT, Permissions::TAX_PREPARE_RETURNS,
         ], [$this->company->id]);
     }
 
     private function worker(): User
     {
-        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [$this->company->id]);
+        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::TAX_PREPARE_RETURNS], [$this->company->id]);
     }
 
     /** @return array{0: string, 1?: array<string, mixed>} */
@@ -311,6 +317,7 @@ final class GuardedDoorsTest extends TestCase
             GuardedExport::TAX_WORKPAPER => ['/api/v1/legal/tax-workings/'.$this->taxWorking()->id.'/workpaper'],
             GuardedExport::EVIDENCE_PACKAGE => [$entity.'/compliance-reports/evidence-package'],
             GuardedExport::ADVISOR_PACK => [$entity.'/advisor-packs', ['purpose' => 'audit', 'from' => '2026-11-01', 'to' => '2026-11-30']],
+            GuardedExport::CONSOLIDATION => [$this->reportOfAGroup($clerk), ['format' => 'csv']],
         };
     }
 
@@ -406,6 +413,28 @@ final class GuardedDoorsTest extends TestCase
         ]);
 
         return $report;
+    }
+
+    /** Of both companies, which somebody has to hold to see it, while the policy names the first alone. */
+    private function reportOfAGroup(User $clerk): string
+    {
+        $clerk->companies()->syncWithoutDetaching([$this->otherCompany->id]);
+        $clerk->load('companies');
+        $this->actAs($this->owner);
+        $group = ConsolidationGroup::query()->create(['name' => 'Fixture group', 'company_id' => $this->company->id, 'created_by' => $this->owner->id]);
+        $both = [$this->company->id, $this->otherCompany->id];
+        $group->companies()->createMany(array_map(static fn (int $company): array => ['company_id' => $company], $both));
+        $run = ConsolidationRun::query()->create([
+            'consolidation_group_id' => $group->id, 'kind' => ConsolidationRun::COMBINED, 'reach' => ConsolidationRun::WHOLE_GROUP,
+            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'state' => ConsolidationRun::COMPLETED, 'currency_code' => 'KWD',
+            'asked_digest' => str_repeat('a', 64), 'digest' => str_repeat('b', 64), 'totals' => [], 'is_complete' => true, 'is_reconciled' => true,
+        ]);
+
+        foreach ($both as $company) {
+            ConsolidationRunCompany::query()->create(['consolidation_run_id' => $run->id, 'company_id' => $company, 'method' => 'full', 'share' => '100']);
+        }
+
+        return '/api/v1/finance/consolidation/groups/'.$group->id.'/reports/'.$run->id.'/export';
     }
 
     /** November's sales tax as it was worked out and kept. */

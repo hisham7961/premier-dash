@@ -226,22 +226,23 @@ final class AdvisorController extends Controller
             ->orderBy('id')
             ->get()
             ->keyBy('user_id');
-        $engagements = OutsideAdvisers::engagementsReachedBy($reader)
+        $reached = OutsideAdvisers::engagementsReachedBy($reader)
             ->whereIn('user_id', $ids)
-            ->with(['legalEntity', 'user.role', 'grantedBy:id,name,deleted_at', 'revokedBy:id,name,deleted_at'])
+            ->with(['user.role', 'grantedBy:id,name,deleted_at', 'revokedBy:id,name,deleted_at'])
             ->orderByDesc('id')
-            ->get()
-            ->groupBy('user_id');
+            ->get();
+        $shown = EngagementView::each($reached);
+        $engagements = $reached->groupBy('user_id');
         $today = EngagementTerms::today();
         $signs = AdvisorStanding::query()->whereIn('user_id', $ids)->currentOn($today)->get(['user_id', 'discipline'])->groupBy('user_id');
 
-        return $advisers->map(static function (User $adviser) use ($invitations, $engagements, $signs): array {
+        return $advisers->map(static function (User $adviser) use ($invitations, $engagements, $shown, $signs): array {
             $invitation = $invitations->get($adviser->id);
 
             return EngagementView::person($adviser) + [
                 'invitation' => $invitation === null ? null : EngagementView::invitation($invitation),
                 'engagements' => ($engagements->get($adviser->id) ?? collect())
-                    ->map(static fn (UserLegalEntityAccess $one): array => EngagementView::whole($one))
+                    ->map(static fn (UserLegalEntityAccess $one): array => $shown[(int) $one->id])
                     ->values()
                     ->all(),
                 // In which fields a signature of theirs would rest on something today.

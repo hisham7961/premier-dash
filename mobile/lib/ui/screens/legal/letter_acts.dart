@@ -26,9 +26,10 @@ List<FormAsk> proofAsks(
   Json answers, {
   List<String> ways = _ways,
 }) => [
-  FormAsk.choice('proof', strings('legal.letter.proof.title'), [
-    for (final way in ways) (way, strings('legal.letter.proof.way.$way'), null),
-  ], required: true),
+  if (ways.length > 1)
+    FormAsk.choice('proof', strings('legal.letter.proof.title'), [
+      for (final way in ways) (way, strings('legal.letter.proof.way.$way'), null),
+    ], required: true),
   ...switch (answers['proof']) {
     'document' => [paperAsk(strings, desk, words, name: 'proof_document')],
     'reference' => [
@@ -445,26 +446,3 @@ FormSheet giveTaskSheet(Strings strings, Desk desk, Json letter, List<Json> peop
     if (answers['assign_to'] != null) 'assign_to': int.parse('${answers['assign_to']}'),
   }),
 );
-
-/// Work on a letter is finished by saying what was done, or by the paper that shows it.
-FormSheet finishTaskSheet(Strings strings, Desk desk, LetterWords words, Json letter, Json task) =>
-    FormSheet(
-      title: strings('legal.letter.tasks.finish'),
-      body: strings('legal.letter.tasks.finishBody'),
-      action: strings('legal.letter.tasks.finish'),
-      asks: (answers) => [
-        FormAsk.words('note', strings('legal.letter.tasks.finishNote'), lines: 2),
-        FormAsk.yes('shown', strings('legal.letter.tasks.finishPaper')),
-        if (answers['shown'] == true) paperAsk(strings, desk, words.papers),
-      ],
-      wrong: (name, answers) =>
-          name == 'note' && _written(answers, 'note').isEmpty && answers['shown'] != true
-          ? strings('legal.frame.needed')
-          : null,
-      send: (answers) => desk.papers.settleTask(idOf(letter['id']), idOf(task['id']), {
-        'state': 'done',
-        if (_written(answers, 'note').isNotEmpty) 'completion_note': _written(answers, 'note'),
-        if (answers['shown'] == true)
-          'completion_document_id': idOf(mapOf(answers['document'])['id']),
-      }),
-    );

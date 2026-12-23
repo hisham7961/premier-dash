@@ -179,9 +179,9 @@ return static function (LegalDemoWorld $world): void {
 
     $decided = static function (string $page, int $id) use ($world, $get, $post): void {
         $post($world->owner, "/legal/{$page}/{$id}/approval");
-        $request = $get($world->owner, '/legal/approvals?status=pending')[0];
-        $post($world->owner, "/legal/approvals/{$request['id']}/approval", [
-            'seen_digest' => $request['payload_digest'], 'qualification' => 'Owner',
+        $request = $get($world->second(), '/legal/approvals?status=pending')[0];
+        $post($world->second(), "/legal/approvals/{$request['id']}/approval", [
+            'seen_digest' => $request['payload_digest'], 'qualification' => 'Example tax adviser',
         ]);
     };
 

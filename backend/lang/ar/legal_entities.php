@@ -43,6 +43,8 @@ return [
         'already_replaced' => 'حلّ محل هذا ما هو أحدث منه.',
         'already_withdrawn' => 'سبق سحب هذا.',
         'already_verified' => 'سبق التحقق من هذا.',
+        'a_change_is_already_waiting' => 'يوجد تغيير لهذا الأمر ينتظر الاعتماد. لا بد من البتّ فيه أو سحبه أولاً.',
+        'changed_since_it_was_asked' => 'تغيّر ما كان هذا سيحلّ محلّه منذ طُلب. ارفضه واطلبه من جديد.',
         'a_proposal_is_recorded_by_a_person' => 'هذا اقتراح من نموذج آلي. اقرأ المستند ثم دوّن ما فيه.',
         'dated_on_or_before_what_it_replaces' => 'ما يليه هذا بدأ في ذلك اليوم أو بعده. اختر يوما لاحقا، أو بيّن أن القيد السابق كان خطأ.',
 
@@ -298,6 +300,10 @@ return [
         'retail_outlet' => 'متجر',
         'representative_office' => 'مكتب تمثيل',
     ],
+
+    // Where which tax it is for is kept from the reader.
+    'a_tax_registration' => 'تسجيل ضريبي',
+    'a_tax_registration_says_so' => 'يحسم ذلك تسجيل لدى جهة ضريبية مدوَّن في سجل الشركة.',
 
     'registration_kinds' => [
         'vat' => 'ضريبة القيمة المضافة',

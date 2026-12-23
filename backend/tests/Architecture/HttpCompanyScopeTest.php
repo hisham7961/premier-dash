@@ -201,6 +201,9 @@ final class HttpCompanyScopeTest extends TestCase
             // it costs, and is told and shown only to whoever holds that.
             'Jobs/WatchLegalEntity.php',
             'Providers/Legal/BooksForMonitoring.php',
+            // Asks the analytics engine for the legal centre, over the companies an entity's own reader
+            // has settled on. What somebody may see of a figure is asked where it is shown to them.
+            'Providers/Legal/RecordSets.php',
             // The same for one filing, over the one company and the one entity it is of.
             'Jobs/RecheckFiling.php',
             // Writes notices. Each names what it costs to be told, which the dispatcher asks of every
@@ -209,6 +212,9 @@ final class HttpCompanyScopeTest extends TestCase
             // Counts what a close still has open, for an alert. It names nothing that is missing, and
             // it is told to whoever holds the alert's permission and may open that company.
             'Providers/Legal/ClosingDeadlineDetector.php',
+            // Works out one report of a group over the companies that report is of. It is kept, and shown
+            // only to whoever holds every one of them and every permission its figures cost.
+            'Jobs/RunConsolidation.php',
             // Counts for the log what waits, one entity after another, and adds the counts. No line of it
             // says whose anything is.
             'Console/Commands/WatchLegalWork.php',

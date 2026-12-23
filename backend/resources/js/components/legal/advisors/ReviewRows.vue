@@ -40,15 +40,16 @@ const rows = computed(() => props.reviews.map((review) => ({
         },
     ],
     quote: review.question,
-    ...reviewStanding(review, locale.value),
+    ...reviewStanding(review, locale.value, props.own ? t('legal.portal.reviews.yours') : null),
 })));
+const answered = ({ adviser, answered_at: at }) => t(props.own ? 'legal.portal.reviews.answered' : 'legal.adviser.answeredBy', { who: asWritten(adviser.name), date: day(at) });
 </script>
 
 <template>
   <RowList :rows="rows">
     <template #within="{ row: { of: review } }">
       <div v-if="review.verdict" class="reply">
-        <p class="reply__who">{{ isolateFigures(t('legal.adviser.answeredBy', { who: asWritten(review.adviser.name), date: day(review.answered_at) })) }}</p>
+        <p class="reply__who">{{ isolateFigures(answered(review)) }}</p>
         <p v-if="review.remarks" class="reply__text"><bdi>{{ review.remarks }}</bdi></p>
         <p v-if="review.signed_as" class="reply__who">{{ t('legal.adviser.signedAs', { as: asWritten(review.signed_as) }) }}</p>
         <p v-if="review.versions.moved_since_answered" class="reply__moved">{{ t('legal.adviser.movedSinceAnswered') }}</p>

@@ -70,7 +70,7 @@ class _Room {
     }
     if (_waiting == null && notReleased(room).isNotEmpty) {
       return RecordAct.asking(
-        strings('legal.room.release.title'),
+        strings('legal.room.${releaseOf(room)}'),
         () => releaseSheet(context, desk, room),
         primary: true,
       );
@@ -168,9 +168,12 @@ class _Room {
           children: [
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: stateOf(strings, room, roomSignals),
+              child: roomState(strings, room, waits: waiting != null),
             ),
             ProseText(why),
+            // What was released stays open while more is asked for.
+            if (waiting != null && _released)
+              ProseText(t('lead.waitingAgain', whoAndAt(waiting['asked_by'], waiting['asked_at']))),
             if (room['ended_reason'] case final reason?) QuoteText('$reason'),
           ],
         ),
@@ -180,7 +183,7 @@ class _Room {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Fact(t('from'), day(room['from'])),
-              Fact(t('until'), day(room['until']), note: isolated('${room['zone'] ?? ''}')),
+              Fact(t('until'), day(room['until']), note: clockOf(strings, room)),
               Fact(t('madeBy'), byAndAt(context, room['made_by'], room['made_at'])),
             ],
           ),
@@ -357,7 +360,7 @@ class _Room {
         ),
         ProseText(
           link['first_opened_at'] == null
-              ? t('neverOpened')
+              ? t(link['state'] == 'standing' ? 'notOpened' : 'neverOpened')
               : t('opened', {
                   'first': at(link['first_opened_at']),
                   'last': at(link['last_opened_at']),

@@ -9,6 +9,7 @@ use App\Domain\Access\Recovery\Recoveries;
 use App\Domain\Access\Recovery\RecoveryTerms;
 use App\Domain\Access\Recovery\RecoveryTrail;
 use App\Http\Controllers\Controller;
+use App\Http\Support\BothDigests;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RecoveryView;
 use App\Http\Support\Refusal;
@@ -171,7 +172,7 @@ final class AccountRecoveryController extends Controller
 
         return $problems === []
             ? $this->answer($recovery->refresh(), $request)
-            : Refusal::because($problems, RecoveryView::WORDS, in_array('not_permitted', $problems, true) ? 403 : 422);
+            : BothDigests::beside(Refusal::because($problems, RecoveryView::WORDS, in_array('not_permitted', $problems, true) ? 403 : 422), $seen, $this->view->digest($recovery));
     }
 
     /** @param  string|null  $word  what is in the link that was just made */

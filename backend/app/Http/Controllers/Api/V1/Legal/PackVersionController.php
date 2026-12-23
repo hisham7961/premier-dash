@@ -183,7 +183,7 @@ final class PackVersionController extends Controller
 
         $this->audit->log('legal.country_pack_version.exported', $row, [], [
             'version_label' => $row->version_label,
-            'content_hash' => $file['content_hash'],
+            'content_digest' => $file['content_hash'],
         ], $request->user());
 
         return response()->json(['data' => $file]);

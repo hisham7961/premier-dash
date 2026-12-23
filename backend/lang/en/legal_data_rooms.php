@@ -54,7 +54,7 @@ return [
         'opens_nothing' => 'This link does not open anything now. It may not have begun, have ended or have been taken back. Ask whoever gave it to you.',
         'not_in_this_room' => 'That document is not one of those shared with you here.',
         'not_to_be_taken_away' => 'This document can be read here. It was not shared to be saved as a file.',
-        'allowance_used' => 'All :count copies agreed for this document have been taken. Ask whoever shared it if you need another.',
+        'allowance_used' => 'Every copy agreed for this document has been taken (:count). Ask whoever shared it if you need another.',
         'not_available' => 'This document cannot be opened now. Ask whoever shared it with you.',
     ],
 

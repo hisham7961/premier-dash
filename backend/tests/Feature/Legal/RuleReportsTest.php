@@ -472,7 +472,7 @@ final class RuleReportsTest extends TestCase
         $id = $this->adjust('added_back', 'Fines', null, '10');
         $stranger = $this->userWith([
             Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX,
-            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_PREPARE_CALCULATIONS, Permissions::LEGAL_MANAGE_OBLIGATIONS,
         ], [(int) $this->other->id]);
         $url = '/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments';
 
@@ -512,8 +512,8 @@ final class RuleReportsTest extends TestCase
     public function a_reader_needs_the_grant_for_modelled_tax_as_well_as_recorded(): void
     {
         $this->vat('5');
-        $recordedOnly = $this->userWith([Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX], [(int) $this->company->id]);
-        $both = $this->userWith([Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->company->id]);
+        $recordedOnly = $this->userWith([Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]);
+        $both = $this->userWith([Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]);
 
         $this->actingAs($recordedOnly)->getJson($this->url(RuleReports::VAT_RETURN))->assertNotFound();
         $this->actingAs($both)->getJson($this->url(RuleReports::VAT_RETURN))->assertOk();
@@ -594,7 +594,7 @@ final class RuleReportsTest extends TestCase
         $this->figuresFor(RuleReports::CORPORATE_TAX);
         $tax = [
             Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW,
-            Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_EXPORT, Permissions::LEGAL_MANAGE_OBLIGATIONS,
             Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
         ];
         $reader = $this->userWith([...$tax, Permissions::FINANCE_VIEW_PROFIT], [(int) $this->company->id]);

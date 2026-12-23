@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Modules\Adapters\ExternalSource;
 use App\Domain\Legal\Modules\Adapters\ExternalSourceRegistry;
 use App\Domain\Legal\Modules\ComplianceModule;
@@ -20,6 +21,7 @@ use App\Domain\Legal\Modules\Requirements\PrivacyRegime;
 use App\Domain\Legal\Modules\Requirements\RequiredVersusHeld;
 use App\Domain\Legal\Modules\Requirements\RequirementSummary;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Models\ComplianceRequirement;
@@ -103,7 +105,7 @@ class ComplianceModuleController extends Controller
 
         foreach ($shown as $key => $module) {
             $modules[] = [
-                ...$this->entry($module, $applicability[$key] ?? null, $sources, $user),
+                ...$this->entry($module, self::asTold($applicability[$key] ?? null, $entity, $user), $sources, $user),
                 'standing' => $standing[$key] ?? null,
             ];
         }
@@ -151,7 +153,7 @@ class ComplianceModuleController extends Controller
 
         return response()->json([
             'data' => [
-                ...$this->entry($declared, $applicability, ExternalSourceRegistry::all(), $reader),
+                ...$this->entry($declared, self::asTold($applicability, $entity, $reader), ExternalSourceRegistry::all(), $reader),
                 'legal_entity_id' => (int) $entity->id,
                 'applicability_lines' => $this->applicability->lines($entity, $declared),
                 'coverage' => $this->coverage->of($entity, $declared),
@@ -185,7 +187,7 @@ class ComplianceModuleController extends Controller
 
         return array_filter([
             'regime' => $shows(ComplianceModuleRegistry::PANEL_REGIME) ? PrivacyRegime::of($entity) : null,
-            'registrations' => $shows(ComplianceModuleRegistry::PANEL_REGISTRATIONS) ? $this->file->registrations($entity, $module) : null,
+            'registrations' => $shows(ComplianceModuleRegistry::PANEL_REGISTRATIONS) ? $this->file->registrations($entity, $module, $reader) : null,
             'parties' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->parties($entity, $reader) : null,
             'party_documents' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->partyDocuments($entity, $reader) : null,
             'cases' => $shows(ComplianceModuleRegistry::PANEL_CASES) ? $this->file->cases($entity) : null,
@@ -242,6 +244,29 @@ class ComplianceModuleController extends Controller
             ...$kind->toArray(),
             ...($entries[$kind->key][2] ?? ModuleStanding::NONE),
         ], $module->kinds()));
+    }
+
+    /**
+     * Whether a module applies, for this reader. Where a registration with a tax authority settles it,
+     * which one that is takes the permission to see it, and the answer itself does not.
+     *
+     * @param  array<string, mixed>|null  $applicability
+     * @return array<string, mixed>|null
+     */
+    private static function asTold(?array $applicability, ?LegalEntity $entity, ?User $reader): ?array
+    {
+        $kinds = array_filter(
+            preg_replace('/^(de)?registration:/', '', array_filter((array) ($applicability['evidence'] ?? []), static fn (mixed $one): bool => preg_match('/^(de)?registration:/', (string) $one) === 1)),
+            LegalRegistrationKind::isTax(...),
+        );
+        $why = $kinds === [] || $entity === null ? null : RegistrationDisclosure::visibleTo($reader)->why((int) $entity->id);
+
+        return $why === null ? $applicability : [
+            ...$applicability,
+            'basis' => __('legal_entities.a_tax_registration_says_so', [], 'en').' '.$why['en'],
+            'basis_ar' => __('legal_entities.a_tax_registration_says_so', [], 'ar').' '.$why['ar'],
+            'evidence' => [],
+        ];
     }
 
     /**

@@ -824,6 +824,7 @@ final class ClosingWorkspaceTest extends TestCase
             Permissions::LEGAL_MANAGE_OBLIGATIONS,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
             Permissions::FINANCE_VIEW_EXPENSES,
             Permissions::FINANCE_VIEW_PAYABLES,
             Permissions::FINANCE_VIEW_RECEIVABLES,

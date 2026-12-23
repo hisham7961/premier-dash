@@ -20,6 +20,9 @@ import { useAuthStore } from '../stores/auth.js';
 
 export const capabilities = ref(null);
 
+/** Nothing can be asked about anything. */
+const NOTHING = { ask_about: { kinds: [], intents: {}, labels: {}, nouns: {} } };
+
 let inflight = null;
 let fetchedFor = null;
 
@@ -37,7 +40,11 @@ let fetchedFor = null;
  * screen until the next refresh.
  */
 export async function loadCapabilities() {
-    const reader = `${useAuthStore().user?.id ?? null}:${locale.value}`;
+    const auth = useAuthStore();
+    // The assistant is for people who work here.
+    if (auth.isFromOutside) return NOTHING;
+
+    const reader = `${auth.user?.id ?? null}:${locale.value}`;
 
     if (capabilities.value && fetchedFor === reader) return capabilities.value;
     if (fetchedFor !== reader) forgetCapabilities();
@@ -59,11 +66,9 @@ export async function loadCapabilities() {
              * to read a record, and an error banner about an assistant they had not asked for
              * would be noise over the figures they did.
              */
-            const empty = { ask_about: { kinds: [], intents: {}, labels: {}, nouns: {} } };
+            if (fetchedFor === reader) capabilities.value = NOTHING;
 
-            if (fetchedFor === reader) capabilities.value = empty;
-
-            return empty;
+            return NOTHING;
         })
         .finally(() => {
             inflight = null;

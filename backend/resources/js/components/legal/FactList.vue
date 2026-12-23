@@ -10,6 +10,10 @@ defineProps({
      */
     facts: { type: Array, required: true },
 });
+
+const written = ({ value, mono }) => (mono ? String(value) : isolateFigures(String(value)));
+/** An address too long for its line goes on after the @, and not in the middle of a name. */
+const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
 </script>
 
 <template>
@@ -19,7 +23,7 @@ defineProps({
         <dt>{{ fact.label }}</dt>
         <dd>
           <template v-if="fact.sentence">{{ isolateFigures(String(fact.value)) }}</template>
-          <bdi v-else :class="{ mono: fact.mono }">{{ fact.mono ? fact.value : isolateFigures(String(fact.value)) }}</bdi>
+          <bdi v-else :class="{ mono: fact.mono }"><template v-for="(part, index) in parts(fact)" :key="index"><wbr v-if="index > 0" />{{ part }}</template></bdi>
           <div v-if="fact.note" class="facts__note">{{ fact.note }}</div>
         </dd>
       </div>

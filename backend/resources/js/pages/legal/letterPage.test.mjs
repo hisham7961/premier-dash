@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
+import { fromOutside } from '../../testing/legal.mjs';
 import {
     answerDraft, aroundLetters, askedApproval, due, letter, ourLetter, paper, paperRow, papers,
 } from '../../testing/legalPapers.mjs';
@@ -232,6 +233,20 @@ test('a paper whose time ended is said to stay for as long as its letter is open
 
     const ahead = await theirs(kept(null));
     assert.ok(!ahead.includes('Its time ended') && !ahead.includes(why));
+});
+
+test('a paper kept with a letter is asked for through the letter, and by somebody from outside on their own pages', async () => {
+    const kept = letter({ evidence: [{ ...paperRow({ id: 12 }), held_as: ['letter'] }] });
+    const here = `${THEIRS}/evidence/12/download`;
+    const portal = '/legal/portal/entities/1/documents/12/download';
+    const outside = { '/auth/me': fromOutside(['documents'], 'legal.view_sensitive_parties', 'reports.export') };
+
+    for (const [address, more] of [[here, {}], [portal, outside]]) {
+        await theirs(kept, {}, async (page) => {
+            await page.click('Download');
+            assert.deepEqual(page.asked.map(({ path }) => path).filter((path) => path.endsWith('/download')), [address]);
+        }, { [address]: () => new Response('a file'), ...more });
+    }
 });
 
 test('a reader who may not see who is named gets the day and the places, and nothing to press', async () => {

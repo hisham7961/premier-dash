@@ -18,6 +18,14 @@ class WorkRepository {
   Future<void> say(int task, String state, {String? reason}) =>
       _api.post('/legal/inbox/tasks/$task/progress', body: {'state': state, 'reason': ?reason});
 
+  /// That it is done, with what was done and the paper that shows it where they were given.
+  Future<void> finish(int task, Json told) =>
+      _api.post('/legal/inbox/tasks/$task/progress', body: {'state': 'done', ...told});
+
+  /// The same said of anybody's work, by whoever runs the board.
+  Future<void> finishOnTheBoard(int task, Json told) =>
+      _api.patch('/legal/tasks/$task', body: {'state': 'done', ...told});
+
   Future<Json> recurring([String? entity]) => _api.get(_recurring, query: {'entity': ?entity});
 
   /// Those who may open an entity's records, and so can be given its work.

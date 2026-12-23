@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * audited financial statement. What `approved` means is that a person holding the approval
  * authority decided, against a payload whose digest is on the approval row. Whether the figures are
  * right is a judgement no software makes.
+ *
+ * @property list<int> $prepared_by
  */
 class ClosingPeriod extends Model
 {
@@ -45,9 +47,13 @@ class ClosingPeriod extends Model
 
     protected $guarded = ['id'];
 
+    // Read before the row has come back from the database as well.
+    protected $attributes = ['prepared_by' => '[]'];
+
     protected function casts(): array
     {
         return [
+            'prepared_by' => 'array',
             'period_start' => 'date',
             'period_end' => 'date',
             'fiscal_year_start_month' => 'integer',
@@ -102,6 +108,22 @@ class ClosingPeriod extends Model
         return $this->hasMany(ClosingDocument::class, 'closing_period_id');
     }
 
+    /**
+     * Every time this period was approved, by everybody it takes.
+     *
+     * @return HasMany<ClosingVersion, $this>
+     */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(ClosingVersion::class, 'closing_period_id');
+    }
+
+    /** @return HasMany<ClosingException, $this> */
+    public function exceptions(): HasMany
+    {
+        return $this->hasMany(ClosingException::class, 'closing_period_id');
+    }
+
     public function checklistItems(): HasMany
     {
         return $this->hasMany(ClosingChecklistItem::class, 'closing_period_id');
@@ -110,6 +132,18 @@ class ClosingPeriod extends Model
     public function blockers(): HasMany
     {
         return $this->hasMany(ClosingBlocker::class, 'closing_period_id');
+    }
+
+    /**
+     * Everybody who did some of the work on this period, in any of its versions.
+     *
+     * The work of one version is carried into the next, so whoever did it has prepared that one too.
+     *
+     * @return list<int> user ids
+     */
+    public function preparers(): array
+    {
+        return array_values(array_unique(array_map(intval(...), $this->prepared_by)));
     }
 
     /** Periods that have not been signed off, which is what a work list wants. */

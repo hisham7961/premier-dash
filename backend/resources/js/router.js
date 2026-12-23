@@ -28,7 +28,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { holdWayBack } from './lib/legalTrail.js';
 import { useAuthStore } from './stores/auth.js';
 import { useFilterStore } from './stores/filters.js';
-import { wayIn } from './lib/outsider.js';
+import { engagementFor, entityNamed, wayIn } from './lib/outsider.js';
 
 /** The section permission the API requires before any `/admin/*` route's own. */
 const ADMIN_SECTION = 'admin.view';
@@ -113,6 +113,34 @@ export const routes = [
         meta: { permission: 'sales.view' },
     },
     { path: '/finance', name: 'finance', component: () => import('./pages/FinancePage.vue'), meta: { permission: 'finance.view' } },
+    /*
+     * Groups of companies whose books are added together. It is a workspace of its own beside the
+     * finance pages, with a permission of its own: no page of those adds the companies of two Odoo
+     * accounts together, and none of these opens them.
+     *
+     * Every address is written out, because the server links to them (`RecordPage`).
+     */
+    {
+        path: '/finance/consolidation',
+        component: () => import('./pages/consolidation/GroupCenter.vue'),
+        children: [
+            { path: '/finance/consolidation', name: 'consolidation', component: () => import('./pages/consolidation/GroupsPage.vue'), meta: { permission: 'finance.view_consolidation' } },
+            { path: '/finance/consolidation/:group(\\d+)', name: 'consolidation.group', component: () => import('./pages/consolidation/GroupOverviewPage.vue'), meta: { permission: 'finance.view_consolidation', label: 'consolidation.trail.group' } },
+            { path: '/finance/consolidation/:group(\\d+)/reports', name: 'consolidation.reports', component: () => import('./pages/consolidation/GroupReportsPage.vue'), meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.reports' } },
+            { path: '/finance/consolidation/:group(\\d+)/reports/:report(\\d+)', name: 'consolidation.report', component: () => import('./pages/consolidation/GroupReportPage.vue'), meta: { permission: 'finance.view_consolidation', within: 'consolidation.reports', label: 'consolidation.trail.report' } },
+            { path: '/finance/consolidation/:group(\\d+)/reports/:report(\\d+)/lines/:line(\\d+)', name: 'consolidation.line', component: () => import('./pages/consolidation/GroupLinePage.vue'), meta: { permission: 'finance.view_consolidation', within: 'consolidation.report', label: 'consolidation.trail.line' } },
+            { path: '/finance/consolidation/:group(\\d+)/reports/:report(\\d+)/parts/:part(\\d+)', name: 'consolidation.part', component: () => import('./pages/consolidation/GroupPartPage.vue'), meta: { permission: 'finance.view_consolidation', within: 'consolidation.report', label: 'consolidation.trail.part' } },
+            { path: '/finance/consolidation/:group(\\d+)/matches', name: 'consolidation.matches', component: () => import('./pages/consolidation/GroupMatchesPage.vue'), meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.matches' } },
+            { path: '/finance/consolidation/:group(\\d+)/entries', name: 'consolidation.entries', component: () => import('./pages/consolidation/GroupEntriesPage.vue'), meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.entries' } },
+            { path: '/finance/consolidation/:group(\\d+)/entries/:paper(\\d+)', name: 'consolidation.entry', component: () => import('./pages/consolidation/PaperPage.vue'), props: { kind: 'entries' }, meta: { permission: 'finance.view_consolidation', within: 'consolidation.entries', label: 'consolidation.trail.entry' } },
+            { path: '/finance/consolidation/:group(\\d+)/structures', name: 'consolidation.structures', component: () => import('./pages/consolidation/VersionsPage.vue'), props: { kind: 'structures' }, meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.structures' } },
+            { path: '/finance/consolidation/:group(\\d+)/structures/:paper(\\d+)', name: 'consolidation.structure', component: () => import('./pages/consolidation/PaperPage.vue'), props: { kind: 'structures' }, meta: { permission: 'finance.view_consolidation', within: 'consolidation.structures', label: 'consolidation.trail.structure' } },
+            { path: '/finance/consolidation/:group(\\d+)/policies', name: 'consolidation.policies', component: () => import('./pages/consolidation/VersionsPage.vue'), props: { kind: 'policies' }, meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.policies' } },
+            { path: '/finance/consolidation/:group(\\d+)/policies/:paper(\\d+)', name: 'consolidation.policy', component: () => import('./pages/consolidation/PaperPage.vue'), props: { kind: 'policies' }, meta: { permission: 'finance.view_consolidation', within: 'consolidation.policies', label: 'consolidation.trail.policy' } },
+            { path: '/finance/consolidation/:group(\\d+)/charts', name: 'consolidation.charts', component: () => import('./pages/consolidation/VersionsPage.vue'), props: { kind: 'charts' }, meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.charts' } },
+            { path: '/finance/consolidation/:group(\\d+)/charts/:paper(\\d+)', name: 'consolidation.chart', component: () => import('./pages/consolidation/PaperPage.vue'), props: { kind: 'charts' }, meta: { permission: 'finance.view_consolidation', within: 'consolidation.charts', label: 'consolidation.trail.chart' } },
+        ],
+    },
     {
         path: '/cash-flow',
         name: 'cash-flow',
@@ -714,6 +742,7 @@ export const routes = [
             { path: '/legal/portal/requests', name: 'legal.portal.requests', component: () => import('./pages/legal/PortalRequestsPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.requests' } },
             { path: '/legal/portal/notes', name: 'legal.portal.notes', component: () => import('./pages/legal/PortalNotesPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.notes' } },
             { path: '/legal/portal/papers', name: 'legal.portal.papers', component: () => import('./pages/legal/PortalPapersPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.papers' } },
+            { path: '/legal/portal/reports', name: 'legal.portal.reports', component: () => import('./pages/legal/PortalReportsPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.reports' } },
             { path: '/legal/portal/log', name: 'legal.portal.log', component: () => import('./pages/legal/PortalLogPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.log' } },
             /*
              * The closing of the books, period by period. `legal.view` opens both: what holds a period is
@@ -818,7 +847,13 @@ export async function permissionGuard(to) {
 
     // Somebody from outside opens what their engagement opens, whatever its permissions would match here.
     if (auth.isFromOutside) {
-        return wayIn(to, auth.user.engagements ?? [], useFilterStore().entity) ?? { name: 'forbidden', query: { next: to.fullPath } };
+        const engagements = auth.user.engagements ?? [];
+        const filters = useFilterStore();
+        const named = entityNamed(to);
+        // Before the page asks for anything, because its requests name the entity its address names.
+        if (named !== null && engagementFor(engagements, named)) filters.setEntity(named);
+
+        return wayIn(to, engagements, filters.entity) ?? { name: 'forbidden', query: { next: to.fullPath } };
     }
 
     // An adviser's own pages, followed by somebody who works here: they read the same from the other side.

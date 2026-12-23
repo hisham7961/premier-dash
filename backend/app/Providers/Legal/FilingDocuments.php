@@ -84,9 +84,21 @@ final class FilingDocuments
     }
 
     /** And the first they lack for a file of it, which takes more than being shown it. */
-    public function whatAFileLacks(LegalFiling $filing, User $reader): ?string
+    public function whatAFileLacks(LegalFiling $filing, User $reader, ?LegalTaxonomy $taxonomy = null): ?string
     {
-        return ReportPackages::whatIsMissing(ReportPackages::FILING, $reader, $this->figures->reportsBehind(FilingContents::figuresNamed($filing)));
+        return ReportPackages::whatIsMissing(ReportPackages::FILING, $reader, $this->carriedBy($filing, FilingContents::figuresNamed($filing), $taxonomy));
+    }
+
+    /**
+     * What a document of it carries: the reports of its figures, and the numbers tax authorities gave the
+     * entity where it names one.
+     *
+     * @param  list<string>  $figures
+     * @return list<string>
+     */
+    private function carriedBy(LegalFiling $filing, array $figures, ?LegalTaxonomy $taxonomy): array
+    {
+        return [...$this->figures->reportsBehind($figures), ...(FilingContents::namesATaxNumber($filing, $taxonomy) ? [ReportPackages::TAX_NUMBERS] : [])];
     }
 
     /**
@@ -96,7 +108,7 @@ final class FilingDocuments
      */
     public function problemsMaking(LegalFiling $filing, string $format, ?LegalTaxonomy $taxonomy, User $by): array
     {
-        $behind = $this->figures->reportsBehind(FilingContents::figuresNamed($filing));
+        $behind = $this->carriedBy($filing, FilingContents::figuresNamed($filing), $taxonomy);
 
         return array_values(array_filter([
             $filing->isFiled() ? 'already_filed' : null,
@@ -118,7 +130,7 @@ final class FilingDocuments
         $problems = $this->problemsMaking($filing, $format, $taxonomy, $by);
 
         if ($problems !== []) {
-            $lacks = $this->whatAFileLacks($filing, $by);
+            $lacks = $this->whatAFileLacks($filing, $by, $taxonomy);
 
             return [null, array_map(static function (array $one) use ($lacks, $by): array {
                 [$en, $ar] = $one['code'] === 'not_permitted' && $lacks !== null ? MissingPermission::said($lacks, $by) : [$one['message'], $one['message_ar']];
@@ -174,7 +186,7 @@ final class FilingDocuments
             'legal_entity_id' => (int) $filing->legal_entity_id,
             'legal_filing_id' => (int) $filing->id,
             // Whoever loses one of these reports loses the file as well.
-            'carries' => $this->figures->reportsBehind($content->figures()),
+            'carries' => $this->carriedBy($filing, $content->figures(), $taxonomy),
         ];
 
         return $this->runner->runPackage(

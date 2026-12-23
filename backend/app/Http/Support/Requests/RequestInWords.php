@@ -67,7 +67,15 @@ final readonly class RequestInWords
         ApprovalOperation::CONTRACT_SIGN => AboutTheOutside::class,
         ApprovalOperation::PROCEDURE_PERFORM => AboutTheOutside::class,
         ApprovalOperation::AI_PROPOSAL_ACCEPT => AboutTheOutside::class,
-        ApprovalOperation::CONSOLIDATION_ENABLE => AboutTheOutside::class,
+
+        ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => AboutAGroup::class,
+        ApprovalOperation::CONSOLIDATION_POLICY_APPROVE => AboutAGroup::class,
+        ApprovalOperation::CONSOLIDATION_CHART_APPROVE => AboutAGroup::class,
+        ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => AboutAGroup::class,
+
+        ApprovalOperation::TAX_SETTINGS_CHANGE => AboutTaxSetUp::class,
+        ApprovalOperation::TAX_REGISTRATION_CHANGE => AboutTaxSetUp::class,
+        ApprovalOperation::TAX_REGISTER_SWITCH => AboutTaxSetUp::class,
 
         ApprovalOperation::POLICY_CHANGE => AboutWhoMayDoWhat::class,
         ApprovalOperation::ENFORCEMENT_ACTIVATE => AboutWhoMayDoWhat::class,
@@ -76,6 +84,9 @@ final readonly class RequestInWords
         ApprovalOperation::ADVISER_RULE_SIGN_OFF => AboutWhoMayDoWhat::class,
         ApprovalOperation::ADVISER_REPORT_APPROVAL => AboutWhoMayDoWhat::class,
         ApprovalOperation::ACCOUNT_RECOVER => AboutWhoMayDoWhat::class,
+
+        ApprovalOperation::PLANNED_CASH_APPROVE => AboutPlans::class,
+        ApprovalOperation::REORDER_APPROVE => AboutPlans::class,
     ];
 
     /** These say themselves which entities they are for. */

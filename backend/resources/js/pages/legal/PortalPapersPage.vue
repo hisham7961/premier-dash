@@ -27,14 +27,15 @@ const papers = mine.asks((entity, signal) => api.papers(entity, signal));
 const meta = computed(() => papers.data.value?.meta ?? null);
 const { fetching, download } = useDownload();
 
-const kindOf = (label) => label && (locale.value === 'ar' ? label.ar : label.en);
+/** What it is, once somebody has said so. */
+const kindOf = ({ classification, classification_label: label }) => (classification === 'unclassified' ? null : label?.[locale.value]);
 const rows = computed(() => papers.data.value.data.map((paper) => ({
     key: paper.id,
     of: paper,
     name: titleOf(paper, locale.value) ?? t('legal.document.nameWithheld'),
     about: [
         t(paper.brought_by_you ? 'legal.portal.papers.brought' : 'legal.portal.papers.given', { date: formatDate(paper.at, locale.value) }),
-        kindOf(paper.classification_label),
+        kindOf(paper),
         !paper.has_file && t('legal.portal.papers.noFile'),
         paper.has_file && !paper.may_download && t('legal.portal.papers.noCopies'),
     ],
