@@ -219,7 +219,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.duty.provenance' => LegalObligationEvidence::PROVENANCES,
             'legal.duty.stages' => LegalObligation::LIFECYCLE_STATES,
             'legal.inbox.count' => Inbox::DUE,
-            'legal.monitoring.passes' => [LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::STANDING_TASK],
+            'legal.monitoring.passes' => [LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::LOOK_BACK, LegalMonitoringRun::STANDING_TASK],
             'legal.status' => LegalObligation::STATUSES,
             'legal.topic' => CountryPack::TOPICS,
             'legal.change.passage' => self::written('Domain/Legal/Monitoring/TextComparison.php', '/\'(changed|added|removed)\' => \$count/'),
@@ -241,6 +241,7 @@ final class WordsOfCodesTest extends TestCase
 
             // Advisers from outside and the reviews of the executives
             'legal.adviser.invite' => array_diff(self::written('Models/AdvisorInvitation.php', '/(?:null|isPast\(\)|default) => \'(\w+)\',/'), ['accepted']),
+            'legal.portal.papers.shut' => [AiAttachment::WAITING, AiAttachment::QUARANTINED],
             'legal.portal.review.sign' => array_keys(AdviceSubject::SIGNED),
             'legal.workspace.review.tone' => [StepTold::OPEN, StepTold::UNKNOWN],
 
@@ -348,21 +349,21 @@ final class WordsOfCodesTest extends TestCase
 
             // Documents and letters
             'legal.document.clauses' => LegalDocumentFinding::REVIEW_STATES,
-            'legal.document.file' => [AiAttachment::EXTRACTED, AiAttachment::EMPTY, AiAttachment::NO_TEXT_LAYER, AiAttachment::UNREADABLE_TEXT, AiAttachment::UNSUPPORTED, AiAttachment::TOO_LARGE, AiAttachment::FAILED, AiAttachment::QUARANTINED, LegalDocument::WITHHELD_STATE],
+            'legal.document.file' => [AiAttachment::EXTRACTED, AiAttachment::EMPTY, AiAttachment::NO_TEXT_LAYER, AiAttachment::UNREADABLE_TEXT, AiAttachment::UNSUPPORTED, AiAttachment::TOO_LARGE, AiAttachment::FAILED, AiAttachment::WAITING, AiAttachment::QUARANTINED, LegalDocument::WITHHELD_STATE],
             'legal.document.history' => self::written(['Domain/Legal/Documents/DocumentRegister.php', 'Domain/Legal/Documents/DocumentPrivilege.php', 'Domain/Legal/Documents/DocumentReadings.php', 'Domain/Legal/Documents/DocumentLinks.php', 'Http/Support/LegalDocumentDelivery.php', 'Http/Support/LegalDocumentView.php', 'Jobs/ReadLegalDocument.php'], '/\'legal\.document\.(\w+)\'/'),
             'legal.document.linkKind' => array_keys(LegalDocumentLink::KINDS),
             'legal.document.period' => ['calendar', 'working'],
             'legal.document.provenance' => LegalFactKey::PROVENANCES,
             'legal.document.runsFrom' => ['receipt', 'issue'],
             'legal.document.state' => LegalDocument::STATES,
-            'legal.document.valueKind' => [...self::kept(ValueReader::class, 'IDENTIFIERS'), ...self::kept(ValueReader::class, 'DATES'), ...self::kept(ValueReader::class, 'ROLES')],
+            'legal.document.valueKind' => [...self::kept(ValueReader::class, 'IDENTIFIERS'), ...self::kept(ValueReader::class, 'DATES'), ...self::kept(ValueReader::class, 'ROLES'), ...self::kept(ValueReader::class, 'AMOUNTS')],
             'legal.document.values.state' => LegalDocumentFinding::REVIEW_STATES,
             'legal.document.view' => array_diff(DocumentExpiry::POSITIONS, [DocumentExpiry::UNKNOWN]),
             'legal.letter.checklist.state' => LegalCorrespondenceRequirement::STATES,
             'legal.letter.direction' => CorrespondenceVocabulary::DIRECTIONS,
             'legal.letter.move.to' => array_diff(CorrespondenceVocabulary::STATES, [CorrespondenceVocabulary::INTERNAL_DRAFT]),
             'legal.letter.position' => ResponseDeadline::POSITIONS,
-            'legal.letter.reply.gapFor' => self::written('Domain/Legal/Documents/Correspondence/ReplyComposer.php', '/self::gap\(\'(\w+)\'/'),
+            'legal.letter.reply.gapFor' => self::written(['Domain/Legal/Documents/Correspondence/ReplyComposer.php', 'Domain/Legal/Documents/Correspondence/ReplyDrafts.php', 'Domain/Legal/Products/ProductCaseLetters.php'], '/(?:self|ReplyComposer)::gap\(\'(\w+)\'/'),
             'legal.letter.reply.source' => StatementSupport::SOURCES,
             'legal.letter.reply.why' => StatementSupport::REASONS,
             'legal.letter.tasks.state' => Task::STATES,

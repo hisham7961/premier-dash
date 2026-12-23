@@ -49,7 +49,7 @@ class ClosingDocumentController extends Controller
             $file = $this->attachments->storeForClosingPeriod(
                 (int) $period->id,
                 $user,
-                (int) $period->company_id,
+                $period->book()->companyId,
                 $request->file('file'),
             );
         } catch (AttachmentRefused $refused) {

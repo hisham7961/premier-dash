@@ -581,6 +581,8 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
         }),
         if (row['has_file'] != true)
           strings('legal.portal.papers.noFile')
+        else if (row['held'] case final String shut)
+          strings('legal.portal.papers.shut.$shut')
         else if (row['may_download'] != true)
           strings('legal.portal.papers.noCopies'),
       ],

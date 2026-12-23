@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\KeptOverOneBook;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ClosingException extends Model
 {
     use CompanyScoped;
+    use KeptOverOneBook;
 
     /** Asked for, and not accepted by two approvers yet. */
     public const ASKED = 'asked';

@@ -97,6 +97,44 @@ class LegalCorrespondence extends Model
         return $this->hasMany(self::class, 'replies_to_id');
     }
 
+    /** The report of harm it is about, where it is about one. */
+    public function adverseEvent(): BelongsTo
+    {
+        return $this->belongsTo(ProductAdverseEvent::class, 'product_adverse_event_id');
+    }
+
+    /** The recall it is about, where it is about one. */
+    public function recall(): BelongsTo
+    {
+        return $this->belongsTo(ProductRecall::class, 'product_recall_id');
+    }
+
+    public function isAboutACase(): bool
+    {
+        return $this->product_adverse_event_id !== null || $this->product_recall_id !== null;
+    }
+
+    /** @param  Builder<self>  $query */
+    public function scopeAbout(Builder $query, ProductAdverseEvent|ProductRecall $case): Builder
+    {
+        return $query->where('legal_entity_id', $case->legal_entity_id)
+            ->where($case instanceof ProductRecall ? 'product_recall_id' : 'product_adverse_event_id', $case->getKey());
+    }
+
+    /**
+     * The report of harm behind it: the one it is about, or the one its recall began with. What that
+     * report keeps about a person is never said in the letter, whoever is asking.
+     */
+    public function reportBehind(): ?ProductAdverseEvent
+    {
+        $id = $this->product_adverse_event_id ?? ($this->product_recall_id === null ? null : ProductRecall::query()
+            ->withoutCompanyScope()->where('legal_entity_id', $this->legal_entity_id)
+            ->whereKey($this->product_recall_id)->value('product_adverse_event_id'));
+
+        return $id === null ? null : ProductAdverseEvent::query()
+            ->withoutCompanyScope()->where('legal_entity_id', $this->legal_entity_id)->find($id);
+    }
+
     /** Every move it has made, oldest first: R23.14's history. */
     public function events(): HasMany
     {

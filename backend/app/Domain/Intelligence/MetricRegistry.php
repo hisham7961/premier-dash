@@ -307,6 +307,7 @@ final class MetricRegistry
                     Unavailable::NO_COST_BASIS,
                     $without === 0 ? null : "None of the {$without} lines in scope carries a recorded cost.",
                     ['lines_without_cost' => $without],
+                    $without === 0 ? null : 'لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها '.$without.'.',
                 );
             }
 
@@ -461,6 +462,7 @@ final class MetricRegistry
                     Unavailable::VALUATION_NOT_AVAILABLE,
                     "None of the {$unvalued} stock record".($unvalued === 1 ? '' : 's').' in scope carries a value.',
                     ['valued_rows' => 0, 'unvalued_rows' => $unvalued],
+                    'لا قيمة مسجّلة على أي من سجلات المخزون الداخلة في النطاق، وعددها '.$unvalued.'.',
                 );
             }
 
@@ -556,6 +558,7 @@ final class MetricRegistry
                     'None of the '.$unmeasured.' running subscription'.($unmeasured === 1 ? '' : 's')
                         .' in scope carries a monthly amount in Odoo.',
                     ['measured_subscriptions' => 0, 'unmeasured_subscriptions' => $unmeasured],
+                    'لا يسجّل أودو مبلغاً شهرياً لأي من الاشتراكات الجارية الداخلة في النطاق، وعددها '.$unmeasured.'.',
                 );
             }
 
@@ -619,8 +622,8 @@ final class MetricRegistry
                 id: 'revenue',
                 label: 'Revenue (orders)',
                 labelAr: 'الإيراد (حسب أوامر البيع)',
-                description: 'The value of confirmed order lines, net of tax, converted to the reporting currency at each order\'s own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added — see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.',
-                descriptionAr: 'قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب. وهو مقياس تشغيلي لا إيراد محاسبي: الكمية هي المطلوبة، وقد يُشحَن طلب مؤكّد هذا الشهر ويُفوتر في الشهر التالي. ومؤشر invoiced_total هو الرقم المفوتر، ولا يجوز جمع الاثنين أبداً — انظر docs/KPI_DEFINITIONS.md و docs/v2/PROFIT.md.',
+                description: 'The value of confirmed order lines, net of tax, converted to the reporting currency at each order\'s own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. “Invoiced total” is the invoiced figure, and the two must never be added.',
+                descriptionAr: 'قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب. وهو مقياس تشغيلي لا إيراد محاسبي: الكمية هي المطلوبة، وقد يُشحَن طلب مؤكّد هذا الشهر ويُفوتر في الشهر التالي. والرقم المفوتر هو «إجمالي الفواتير»، ولا يجوز جمع الاثنين أبداً.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
@@ -845,8 +848,8 @@ final class MetricRegistry
                 id: 'gross_profit',
                 label: 'Gross profit (orders)',
                 labelAr: 'إجمالي الربح (حسب أوامر البيع)',
-                description: 'Net revenue less the cost carried on the sales line itself — Odoo\'s `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.',
-                descriptionAr: 'صافي الإيراد ناقص التكلفة المحمولة على بند البيع نفسه — حقل purchase_price الذي يكتبه أودو عند إنشاء البند. ويُقاس على الكمية المطلوبة في أمر بيع مؤكّد، لا على الكمية المُسلّمة أو المُفوترة، فأمر يُؤكَّد في شهر ويُشحَن في التالي يُحسَب هنا في شهر تأكيده. تُستبعَد البنود التي بلا تكلفة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة. أما كون تلك التكلفة ما تزال هي المسجَّلة وقت البيع فذلك شأن نسخة أودو لا شأن هذه المنصة: أودو يتيح تعديل الحقل ويعيد حسابه عند تغيُّر البند، ولا شيء هنا يميّز بنداً لم يُمَس من بندٍ مُسَّ. انظر docs/v2/PROFIT.md.',
+                description: 'Net revenue less the cost carried on the sales line itself, which Odoo writes when the line is created. Measured on the quantity ordered on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. The gross profit by the books is another figure, read from the posted entries.',
+                descriptionAr: 'صافي الإيراد ناقص التكلفة المحمولة على بند البيع نفسه، ويكتبها أودو عند إنشاء البند. ويُقاس على الكمية المطلوبة في أمر بيع مؤكّد، لا على الكمية المُسلّمة أو المُفوترة، فأمر يُؤكَّد في شهر ويُشحَن في التالي يُحسَب هنا في شهر تأكيده. تُستبعَد البنود التي بلا تكلفة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة. أما كون تلك التكلفة ما تزال هي المسجَّلة وقت البيع فذلك شأن نسخة أودو لا شأن هذه المنصة: أودو يتيح تعديل الحقل ويعيد حسابه عند تغيُّر البند، ولا شيء هنا يميّز بنداً لم يُمَس من بندٍ مُسَّ. وإجمالي الربح حسب الدفاتر رقم آخر، يُقرأ من القيود المرحّلة.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
@@ -862,8 +865,8 @@ final class MetricRegistry
                 id: 'cost_of_sales',
                 label: 'Cost of sales (orders)',
                 labelAr: 'تكلفة المبيعات (حسب أوامر البيع)',
-                description: 'The cost carried on the sold lines, over the lines that carry one. The same caveat as gross profit applies to how historical that cost is — see docs/v2/PROFIT.md.',
-                descriptionAr: 'التكلفة المحمولة على البنود المباعة، على البنود التي تحمل تكلفة. وينطبق على مدى تاريخية هذه التكلفة التحفُّظ نفسه المذكور في إجمالي الربح — انظر docs/v2/PROFIT.md.',
+                description: 'The cost carried on the sold lines, over the lines that carry one. The same caveat as gross profit applies to how historical that cost is.',
+                descriptionAr: 'التكلفة المحمولة على البنود المباعة، على البنود التي تحمل تكلفة. وينطبق على مدى تاريخية هذه التكلفة التحفُّظ نفسه المذكور في إجمالي الربح.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
@@ -2211,8 +2214,8 @@ final class MetricRegistry
                 id: 'delivery_on_time_rate',
                 label: 'On-time delivery rate',
                 labelAr: 'نسبة التسليم في الموعد',
-                description: 'Of the deliveries completed, the share that met the day they were promised for. A delivery still outstanding is not in this figure at all — `delivery_completion_rate` is where that shows.',
-                descriptionAr: 'من بين عمليات التسليم المنفَّذة، نسبة ما التزم باليوم الموعود. أما التسليم الذي لم يتم بعد فلا يدخل في هذا الرقم إطلاقاً — ومكانه مؤشر نسبة التنفيذ.',
+                description: 'Of the deliveries completed, the share that met the day they were promised for. A delivery still outstanding is not in this figure at all: “Completed share of deliveries promised” is where that shows.',
+                descriptionAr: 'من بين عمليات التسليم المنفَّذة، نسبة ما التزم باليوم الموعود. أما التسليم الذي لم يتم بعد فلا يدخل في هذا الرقم إطلاقاً، ومكانه «نسبة المنفَّذ من عمليات التسليم الموعودة».',
                 source: FactSource::DELIVERIES,
                 valueType: ValueType::PERCENT,
                 aggregation: Aggregation::RATIO,

@@ -173,6 +173,9 @@ final class ProblemWords
         'control_is_retired' => ['This control is no longer used.', 'لم يعد هذا الضابط مستخدماً.'],
         'already_decided' => ['A decision has already been recorded.', 'سُجّل قرار من قبل.'],
         'an_assessment_keeps_its_evidence' => ['An assessment relied on this document, so it stays. Record a new assessment instead.', 'استند تقييم إلى هذا المستند، فيبقى مرفقاً. سجّل تقييماً جديداً بدلاً من ذلك.'],
+        'a_fine_is_paid_as_a_penalty' => ['This paid a fine that is on record, so it stays a penalty.', 'سُدِّدت به غرامة مسجَّلة، فيبقى غرامة.'],
+        'not_the_currency_of_the_fine' => ['Give what was paid in the currency of the fine.', 'اذكر ما سُدِّد بعملة الغرامة.'],
+        'more_than_is_left_of_the_fine' => ['This is more than is left of the fine it pays.', 'هذا أكثر من المتبقي من الغرامة التي يسددها.'],
         'nobody_on_file' => ['This legal entity\'s file names no shareholder, beneficial owner, director or bank yet.', 'لا يذكر ملف هذا الكيان أي مساهم أو مستفيد فعلي أو مدير أو بنك بعد.'],
     ];
 

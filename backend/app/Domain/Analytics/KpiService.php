@@ -12,12 +12,10 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\ProductMetrics;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Kpi\TargetMetrics;
-use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Money\CurrencyPrecision;
-use App\Domain\Odoo\Contracts\OdooProvider;
-use App\Models\OdooConnection;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
@@ -43,8 +41,7 @@ class KpiService
         private readonly ProductMetrics $products,
         private readonly TargetMetrics $targets,
         private readonly GrowthCalculator $growth,
-        private readonly OdooConnection $connection,
-        private readonly OdooProvider $provider,
+        private readonly ProvenanceLine $provenance,
     ) {}
 
     /**
@@ -295,7 +292,8 @@ class KpiService
             // Cash transfers between the companies in scope, matched and removed from
             // collections, receivables, payables and the ageing. See `IntercompanyTransfers`.
             'intercompany_transfers_eliminated' => count($context->companyIds) > 1,
-            'freshness' => Freshness::overall($this->connection, $this->provider),
+            // Of the accounts these companies belong to. The first active one may hold none of them.
+            'freshness' => $this->provenance->freshness($context->companyIds),
             'generated_at' => now()->toIso8601String(),
         ];
     }

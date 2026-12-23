@@ -128,10 +128,11 @@ final class LegalObligationsTool implements AiTool
                 'ar' => 'يُقاس المتأخر والقادم ابتداءً من '.$reading['as_of'].' على مدى '.$horizon.' يوماً. ولا يُدرج التزام قُبل أو أُغلق.',
             ]],
             missing: LegalGround::joined(
-                $reading['reason'] === null ? null : [
+                $reading['undecided'] === [] ? null : [
                     'en' => 'Some duties could not be evaluated, so this is not the whole of what is owed.',
                     'ar' => 'تعذّر تقييم بعض الالتزامات، فليست هذه كل ما هو مستحق.',
                 ],
+                self::untold((int) ($reading['counts']['nothing_recorded'] ?? 0)),
                 count($listed) === count($shown) ? null : [
                     'en' => (count($listed) - count($shown)).' more duties are counted and not listed.',
                     'ar' => 'توجد التزامات أخرى محسوبة وغير مدرجة، وعددها '.(count($listed) - count($shown)).'.',
@@ -169,8 +170,19 @@ final class LegalObligationsTool implements AiTool
             direction: 'Report the count of obligations that could not be evaluated alongside the '
                 .'other two counts. Do not describe the position as clear, in order, or compliant '
                 .'while that count is above zero, and do not state a deadline or a rule the '
-                .'payload does not carry.',
+                .'payload does not carry. Where the totals name `nothing_recorded`, say how many '
+                .'duties of earlier periods that is and that nothing on record says whether they '
+                .'were done. Call them neither late nor done.',
         );
+    }
+
+    /** @return array{en: string, ar: string}|null how many duties of earlier periods nothing is recorded about */
+    private static function untold(int $count): ?array
+    {
+        return $count === 0 ? null : [
+            'en' => trans_choice('legal_answers.nothing_recorded', $count, ['count' => $count], 'en'),
+            'ar' => trans_choice('legal_answers.nothing_recorded', $count, ['count' => $count], 'ar'),
+        ];
     }
 
     /**

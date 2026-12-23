@@ -6,6 +6,7 @@ namespace App\Domain\Business;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CounterpartyKey;
+use App\Models\ConsolidationGroup;
 use App\Models\Invoice;
 use App\Models\Partner;
 use App\Models\Product;
@@ -43,12 +44,15 @@ final class GlobalSearch
 
     public const DEFAULT_PER_GROUP = 5;
 
+    /** Which hit comes first, worked out by the database and never part of an answer. */
+    private const RANK = 'search_rank';
+
     /**
      * Records other modules let this box find, a family at a time. Each family says what it holds in
      * the shape `definitions()` uses, and is told who is asking, because what may be searched can
      * depend on more than one permission.
      *
-     * @param  array<string, callable(User): array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}>>  $families
+     * @param  array<string, callable(User): array<string, array{permission: string, opens?: string, route: string, named?: list<string>, recency: string, order: string, query: callable(string): ?Builder, present: callable(mixed): list<array<string, mixed>>}>>  $families
      */
     public function __construct(private readonly array $families = []) {}
 
@@ -72,13 +76,13 @@ final class GlobalSearch
     }
 
     /**
-     * @param  array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}|null>  $asked
+     * @param  array<string, array{permission: string, opens?: string, route: string, named?: list<string>, recency: string, order: string, query: callable(string): ?Builder, present: callable(mixed): list<array<string, mixed>>}|null>  $asked
      * @return array{groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}
      */
     private function answer(array $asked, string $term, int $perGroup): array
     {
         $perGroup = min(max($perGroup, 1), self::MAX_PER_GROUP);
-        $like = '%'.$this->escapeLike($term).'%';
+        $words = $this->escapeLike($term);
 
         $groups = [];
         $searched = [];
@@ -92,31 +96,70 @@ final class GlobalSearch
             }
 
             $searched[] = $type;
-            $query = ($definition['query'])($like);
+            $query = ($definition['query'])('%'.$words.'%');
+
+            // The words cannot be about this kind, and it said so without being asked further.
+            if ($query === null) {
+                continue;
+            }
+
+            // One more than is shown: most kinds answer with a few or none, and then nothing is counted.
+            $found = self::ranked(clone $query, $definition['named'] ?? [], $words)
+                ->orderByRaw($definition['recency'].' '.$definition['order'].' nulls last')
+                // Names tie; dates tie more. Without a unique tiebreaker the same
+                // five rows are not the same five rows twice running.
+                ->orderBy('id')
+                ->limit($perGroup + 1)
+                ->get();
+
+            // A group with nothing in it is dropped, so the UI shows the groups that answered
+            // rather than a column of empty headings.
+            if ($found->isEmpty()) {
+                continue;
+            }
 
             $groups[] = [
                 'type' => $type,
                 'route' => $definition['route'],
-                'total' => (clone $query)->count(),
-                'results' => ($definition['present'])(
-                    (clone $query)
-                        ->orderBy($definition['recency'], $definition['order'])
-                        // Names tie; dates tie more. Without a unique tiebreaker the same
-                        // five rows are not the same five rows twice running.
-                        ->orderBy('id')
-                        ->limit($perGroup)
-                        ->get()
-                ),
+                'total' => $found->count() > $perGroup ? $query->count() : $found->count(),
+                'results' => ($definition['present'])($found->take($perGroup)),
+                self::RANK => (int) $found->first()->getAttribute(self::RANK),
             ];
         }
 
+        // The kind with the best answer first. Kinds that answer equally well keep their order.
+        usort($groups, static fn (array $one, array $other): int => $one[self::RANK] <=> $other[self::RANK]);
+
         return [
-            // A group with nothing in it is dropped, so the UI shows the groups that answered
-            // rather than a column of empty headings.
-            'groups' => array_values(array_filter($groups, static fn (array $g): bool => $g['total'] > 0)),
+            'groups' => array_map(static fn (array $group): array => array_diff_key($group, [self::RANK => null]), $groups),
             'searched' => $searched,
             'skipped' => $skipped,
         ];
+    }
+
+    /**
+     * The hits by their names first: called exactly this, beginning with it, holding it, and last
+     * what was found by a number or by something else on the record.
+     *
+     * @param  list<string>  $named  what the record is called by, as SQL over its own row. Empty where it is found by its name alone.
+     */
+    private static function ranked(Builder $query, array $named, string $words): Builder
+    {
+        $query->select($query->qualifyColumn('*'));
+
+        if ($named === []) {
+            return $query->selectRaw('2 as '.self::RANK)->orderBy(self::RANK);
+        }
+
+        $any = '('.implode(' or ', array_map(static fn (string $name): string => $name.' ilike ?', $named)).')';
+        $like = static fn (string $pattern): array => array_fill(0, count($named), $pattern);
+
+        return $query
+            ->selectRaw(
+                "case when {$any} then 0 when {$any} then 1 when {$any} then 2 else 3 end as ".self::RANK,
+                [...$like($words), ...$like($words.'%'), ...$like('%'.$words.'%')],
+            )
+            ->orderBy(self::RANK);
     }
 
     /**
@@ -125,7 +168,7 @@ final class GlobalSearch
      * A family of which nothing may be searched is one line and not one for each of its kinds: a
      * storekeeper told they may not search seven sorts of legal record has been told nothing twice.
      *
-     * @return array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}|null>
+     * @return array<string, array{permission: string, opens?: string, route: string, named?: list<string>, recency: string, order: string, query: callable(string): ?Builder, present: callable(mixed): list<array<string, mixed>>}|null>
      */
     private function askedOf(User $user): array
     {
@@ -140,14 +183,17 @@ final class GlobalSearch
     }
 
     /**
-     * @param  array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}>  $definitions
-     * @return array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}|null>
+     * A kind whose words are kept from the reader is named as one that was not searched: its page is
+     * in their menu. One whose page they may not open either is not spoken of.
+     *
+     * @param  array<string, array{permission: string, opens?: string, route: string, named?: list<string>, recency: string, order: string, query: callable(string): ?Builder, present: callable(mixed): list<array<string, mixed>>}>  $definitions
+     * @return array<string, array{permission: string, opens?: string, route: string, named?: list<string>, recency: string, order: string, query: callable(string): ?Builder, present: callable(mixed): list<array<string, mixed>>}|null>
      */
     private static function permitted(User $user, array $definitions): array
     {
         return array_map(
             static fn (array $definition): ?array => $user->hasPermission($definition['permission']) ? $definition : null,
-            $definitions,
+            array_filter($definitions, static fn (array $definition): bool => ! isset($definition['opens']) || $user->hasPermission($definition['opens'])),
         );
     }
 
@@ -166,7 +212,10 @@ final class GlobalSearch
      * assumed. Sorting people and products newest-first sorts them by when Odoo last touched
      * them, which is meaningless to the reader.
      *
-     * @return array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}>
+     * `named` is what a record is called by. A hit by its name comes before one by a number, a
+     * telephone or the other side of the paper.
+     *
+     * @return array<string, array{permission: string, opens?: string, route: string, named?: list<string>, recency: string, order: string, query: callable(string): ?Builder, present: callable(mixed): list<array<string, mixed>>}>
      */
     private function definitions(): array
     {
@@ -174,6 +223,7 @@ final class GlobalSearch
             'order' => [
                 'permission' => Permissions::SALES_VIEW,
                 'route' => '/orders',
+                'named' => ['name'],
                 'recency' => 'date_order',
                 'order' => 'desc',
                 'query' => fn (string $like): Builder => SalesOrder::query()
@@ -193,6 +243,7 @@ final class GlobalSearch
             'invoice' => [
                 'permission' => Permissions::FINANCE_VIEW,
                 'route' => '/invoices',
+                'named' => ['name'],
                 'recency' => 'invoice_date',
                 'order' => 'desc',
                 'query' => fn (string $like): Builder => Invoice::query()
@@ -212,6 +263,7 @@ final class GlobalSearch
             'customer' => [
                 'permission' => Permissions::SALES_VIEW_CUSTOMERS,
                 'route' => '/customers',
+                'named' => ['display_name'],
                 'recency' => 'display_name',
                 'order' => 'asc',
                 'query' => fn (string $like): Builder => Partner::query()
@@ -243,6 +295,7 @@ final class GlobalSearch
             'supplier' => [
                 'permission' => Permissions::PURCHASES_VIEW,
                 'route' => '/suppliers',
+                'named' => ['display_name'],
                 'recency' => 'display_name',
                 'order' => 'asc',
                 'query' => fn (string $like): Builder => Partner::query()
@@ -265,6 +318,7 @@ final class GlobalSearch
             'purchase_order' => [
                 'permission' => Permissions::PURCHASES_VIEW,
                 'route' => '/purchase-orders',
+                'named' => ['name'],
                 'recency' => 'date_order',
                 'order' => 'desc',
                 'query' => fn (string $like): Builder => PurchaseOrder::query()
@@ -284,6 +338,7 @@ final class GlobalSearch
             'product' => [
                 'permission' => Permissions::PRODUCTS_VIEW,
                 'route' => '/products',
+                'named' => ['name'],
                 'recency' => 'name',
                 'order' => 'asc',
                 'query' => fn (string $like): Builder => Product::query()
@@ -299,6 +354,29 @@ final class GlobalSearch
                     'date' => null,
                     'status' => $p->is_storable ? 'storable' : 'service',
                     'company_id' => $p->company_id,
+                ])->all(),
+            ],
+            // That a group exists is told to whoever may read one, and its model says who holds it.
+            'consolidation_group' => [
+                'permission' => Permissions::FINANCE_VIEW_CONSOLIDATION,
+                'opens' => Permissions::FINANCE_VIEW_CONSOLIDATION,
+                'route' => '/finance/consolidation',
+                'named' => ['name', 'name_ar'],
+                'recency' => 'name',
+                'order' => 'asc',
+                'query' => fn (string $like): Builder => ConsolidationGroup::query()
+                    ->whereNull('archived_at')
+                    ->where(fn (Builder $q) => $q
+                        ->where('name', 'ilike', $like)
+                        ->orWhere('name_ar', 'ilike', $like)),
+                'present' => fn ($rows): array => $rows->map(fn (ConsolidationGroup $g): array => [
+                    'id' => $g->id,
+                    'title' => $g->name(app()->getLocale()),
+                    'subtitle' => null,
+                    'date' => null,
+                    'status' => null,
+                    // Which company heads it is for whoever holds that company.
+                    'company_id' => null,
                 ])->all(),
             ],
         ];

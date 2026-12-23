@@ -9,6 +9,7 @@ use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Platform\ErrorCapture;
 use App\Domain\Support\RefusedInBoth;
 use App\Http\Middleware\ApiContract;
+use App\Http\Middleware\AskOnceWhileReading;
 use App\Http\Middleware\AuthorityStandsUnderTheAddress;
 use App\Http\Middleware\EnforceGuardrail;
 use App\Http\Middleware\EnsureAccountActive;
@@ -75,6 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
          * error responses too, which it does because it wraps whatever came back.
          */
         $middleware->appendToGroup('api', StampPlatformState::class);
+        $middleware->appendToGroup('api', AskOnceWhileReading::class);
 
         // Behind authentication, for the opposite reason: it has to know who the caller is
         // before it can ask whether that account is still allowed in. Group middleware

@@ -1,5 +1,5 @@
-/// The letters of one legal entity: which of them has to be answered next, how many are waiting, and
-/// the list to find one in.
+/// The letters of one legal entity, or of every one the reader may open: which of them has to be
+/// answered next, how many are waiting, and the list to find one in.
 ///
 /// Each figure opens exactly the letters it counted. Nothing arrives here by itself: a letter is
 /// recorded by a person, and the page says so where it speaks of mailboxes.
@@ -17,6 +17,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'letter_acts.dart';
@@ -26,6 +27,15 @@ import 'letter_words.dart';
 import 'paper_pieces.dart';
 import 'paper_words.dart';
 import 'searched_list.dart';
+
+/// What each figure counts: its name, the server's for it, and how much it wants attention.
+const _counts = <(String, String, Urgency?)>[
+  ('unanswered', 'unanswered', null),
+  ('overdue', 'overdue', Urgency.danger),
+  ('due_soon', 'due_soon', Urgency.warning),
+  ('open_day', 'deadline_not_settled', Urgency.warning),
+  ('replies', 'replies_in_preparation', null),
+];
 
 class CorrespondenceScreen extends StatefulWidget {
   const CorrespondenceScreen({super.key, required this.auth, required this.filters});
@@ -50,7 +60,8 @@ class _CorrespondenceScreenState extends State<CorrespondenceScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
-      follows: const {ViewPart.place},
+      several: true,
+      follows: const {ViewPart.place, ViewPart.form},
       floatingAction: widget.auth.user?.can('legal.manage_documents') ?? false
           ? FloatingActionButton.extended(
               onPressed: () => _inbox.currentState?.record(),
@@ -59,7 +70,7 @@ class _CorrespondenceScreenState extends State<CorrespondenceScreen> {
             )
           : null,
       regions: (context, subject) {
-        final desk = Desk(auth: widget.auth, filters: widget.filters, entity: subject.entity);
+        final desk = deskOf(subject, widget.auth, widget.filters);
 
         return [
           AsyncSection<(Json, LetterWords)>(
@@ -106,8 +117,13 @@ class _Inbox extends StatefulWidget {
 }
 
 class _InboxState extends State<_Inbox> {
-  Future<void> _open(int id) async {
-    await openPage<void>(context, LetterScreen(desk: widget.desk, id: id));
+  Future<void> _open(Json letter) async {
+    await widget.desk.openUnder(
+      context,
+      letter,
+      (desk) => LetterScreen(desk: desk, id: idOf(letter['id'])),
+      title: Strings.of(context)('legal.letter.title'),
+    );
     if (mounted) await SectionedPage.refresh(context);
   }
 
@@ -116,7 +132,7 @@ class _InboxState extends State<_Inbox> {
       context,
       recordLetterSheet(Strings.of(context), widget.desk, widget.words),
     );
-    if (letter != null && mounted) await _open(idOf(letter['id']));
+    if (letter != null && mounted) await _open(letter);
   }
 
   @override
@@ -126,8 +142,9 @@ class _InboxState extends State<_Inbox> {
     final words = widget.words;
     final meta = mapOf(widget.first['meta']);
     final summary = mapOf(meta['summary']);
+    final every = widget.desk.every;
 
-    if (summary['total'] == 0) {
+    if (every ? !anyHas(meta) : summary['total'] == 0) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: widget.view.isEmpty
@@ -147,7 +164,18 @@ class _InboxState extends State<_Inbox> {
       named: 'legal.letter',
       first: widget.first,
       ask: (filters, page) => widget.desk.papers.letters({...widget.view, ...filters}, page: page),
-      lead: [_lead(summary, mapOrNull(meta['next_to_answer']))],
+      lead: [
+        _lead(meta, mapOrNull(meta['next_to_answer'])),
+        if (every)
+          EachCompany(
+            meta,
+            desk: widget.desk,
+            figures: [
+              for (final (name, count, tone) in _counts)
+                (label: view(name), count: (counts) => counts[count], tone: tone),
+            ],
+          ),
+      ],
       // What each figure asks for. The server counts the same letters.
       views: {
         'unanswered': const {'unanswered': '1'},
@@ -158,11 +186,9 @@ class _InboxState extends State<_Inbox> {
       },
       viewName: view,
       figures: [
-        (view: 'unanswered', count: summary['unanswered'], tone: null),
-        (view: 'overdue', count: summary['overdue'], tone: Urgency.danger),
-        (view: 'due_soon', count: summary['due_soon'], tone: Urgency.warning),
-        (view: 'open_day', count: summary['deadline_not_settled'], tone: Urgency.warning),
-        (view: 'replies', count: summary['replies_in_preparation'], tone: null),
+        if (!every)
+          for (final (name, count, tone) in _counts)
+            (view: name, count: summary[count], tone: tone),
       ],
       filters: [
         FormAsk.choice('classification', strings('legal.letter.kind'), words.kinds(strings)),
@@ -200,7 +226,8 @@ class _InboxState extends State<_Inbox> {
       row: (row) => LetterRow(
         row,
         words: words,
-        onTap: row['withheld'] == true ? null : () => _open(idOf(row['id'])),
+        company: widget.desk.whose(strings, row),
+        onTap: row['withheld'] == true ? null : () => _open(row),
       ),
       notes: (meta, rows) => [
         if (meta['parties_visible'] == false && rows.any((row) => row['masked'] == true))
@@ -211,15 +238,24 @@ class _InboxState extends State<_Inbox> {
   }
 
   /// The letter to answer next, by the day somebody confirmed for it. Where no letter has one, how
-  /// many are waiting, and that nobody has settled their days.
-  Widget _lead(Json summary, Json? next) {
+  /// many are waiting, and that nobody has settled their days. Over several companies that is said
+  /// without a number, because each has its own beneath.
+  Widget _lead(Json meta, Json? next) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
+    final every = widget.desk.every;
     final days = daysTo(mapOf(next?['deadline'])['days_remaining']);
-    final waiting = (summary['unanswered'] as num?)?.toInt() ?? 0;
     String w(String key, [Map<String, Object?>? args]) => strings('legal.letter.$key', args);
 
+    if ((next == null || days == null) && every) {
+      return LeadFigure(
+        label: w('lead.waiting'),
+        statement: w(anyHas(meta, 'unanswered') ? 'lead.noDay' : 'lead.nothing'),
+      );
+    }
     if (next == null || days == null) {
+      final waiting = (mapOf(meta['summary'])['unanswered'] as num?)?.toInt() ?? 0;
+
       return LeadFigure(
         label: w('lead.waiting'),
         metric: counted(waiting),
@@ -239,8 +275,9 @@ class _InboxState extends State<_Inbox> {
           children: [
             LinkText(
               named(subjectOf(strings, next) ?? w('subjectWithheld')),
-              onTap: () => _open(idOf(next['id'])),
+              onTap: () => _open(next),
             ),
+            if (every) WhoseLine(companyOf(strings, next)),
             if (nameOf(strings, next['authority']) case final authority?)
               Text(named(authority), style: theme.textTheme.bodyMedium),
             Wrap(

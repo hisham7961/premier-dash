@@ -1,12 +1,12 @@
 <script setup>
 /*
  * The figures of one period as its books hold them: what the checks made of them, the bank and cash
- * accounts, and the tax with the paper behind it.
+ * accounts with the bank's own statement beside them, and the tax with the paper behind it.
  */
 import { computed } from 'vue';
 import ClosingChecks from './ClosingChecks.vue';
+import ClosingStatements from './ClosingStatements.vue';
 import DataTable from '../../DataTable.vue';
-import FactList from '../FactList.vue';
 import FigureStrip from '../../FigureStrip.vue';
 import FigureValue from '../../FigureValue.vue';
 import ListNotes from '../ListNotes.vue';
@@ -46,6 +46,7 @@ const accounts = computed(() => (money.data.value?.data.journals ?? []).map((row
     balance: row.recorded_balance, unmatched: row.not_matched_yet,
 })));
 const accountColumns = computed(() => heading('bank', ['account', 'opening', 'moneyIn', 'moneyOut', 'balance', 'unmatched']));
+
 /* ── Tax ───────────────────────────────────────────────────────────────────────────────── */
 
 const recorded = computed(() => ['charged', 'collected', 'recoverable', 'paid', 'outstanding'].map((key) => ({
@@ -98,6 +99,8 @@ function chooseForTheRegister() {
       </template>
     </ResourceState>
   </PageSection>
+
+  <ClosingStatements v-if="money.data.value?.data.statements" :statements="money.data.value.data.statements" />
 
   <PageSection :title="t('legal.closing.tax.title')">
     <template v-if="tax.data.value" #actions>

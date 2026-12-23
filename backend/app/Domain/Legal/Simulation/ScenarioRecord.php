@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\KnownAmount;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\RulePlace;
@@ -75,13 +76,32 @@ final class ScenarioRecord
         return $this->read[$key] = $now();
     }
 
-    /** A figure from an entity's books over a window. */
-    public function figure(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf): Metric
+    /** A figure from an entity's books over a window, and of one country or state where it is of one. */
+    public function figure(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null, ?string $state = null): Metric
     {
         return self::toMetric($this->remember(
-            implode('|', ['figure', $entity->id, $figure, $window, $asOf->toDateString()]),
-            fn (): array => self::fromMetric($this->figures->for($entity, $figure, $window, $asOf)['metric']),
+            implode('|', ['figure', $entity->id, $figure, $window, $asOf->toDateString(), ...array_filter([$country, $state])]),
+            fn (): array => self::fromMetric(self::whole($this->figures->for($entity, $figure, $window, $asOf, $country, $state))),
         ));
+    }
+
+    /**
+     * A figure with both its ends, where some of the sales behind it cannot be placed. One end alone
+     * would be held against a limit as if it were all of it.
+     *
+     * @param  array<string, mixed>  $computed  as {@see DerivedFigures::for()} answers
+     */
+    private static function whole(array $computed): Metric
+    {
+        $known = $computed['known'] ?? null;
+
+        if (! $known instanceof KnownAmount || $known->upTo === null) {
+            return $computed['metric'];
+        }
+
+        $why = static fn (string $locale): string => (string) __('legal.rule_gap_'.$known->because, [], $locale);
+
+        return Metric::range($known->amount->value, $known->upTo, $why('en'), [], $why('ar'));
     }
 
     /**
@@ -89,13 +109,13 @@ final class ScenarioRecord
      *
      * @return array{buckets: array<string, string>, currency: string|null}
      */
-    public function series(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to): array
+    public function series(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to, ?string $country = null, ?string $state = null): array
     {
         /** @var array{buckets: array<string, string>, currency: string|null} */
         return $this->remember(
-            implode('|', ['series', $entity->id, $figure, $from->toDateString(), $to->toDateString()]),
-            function () use ($entity, $figure, $from, $to): array {
-                $series = $this->figures->seriesFor($entity, $figure, $from, $to, $this->figures->importedFromFor($entity));
+            implode('|', ['series', $entity->id, $figure, $from->toDateString(), $to->toDateString(), ...array_filter([$country, $state])]),
+            function () use ($entity, $figure, $from, $to, $country, $state): array {
+                $series = $this->figures->seriesFor($entity, $figure, $from, $to, $this->figures->importedFromFor($entity), $country, $state);
 
                 return ['buckets' => $series['buckets'], 'currency' => $series['currency']];
             },

@@ -125,6 +125,11 @@ class LegalObligationController extends Controller
             }
         }
 
+        // One duty chosen by its name, in a form that asks which duty a record belongs to.
+        if ($request->filled('q')) {
+            $query->calledWith((string) $request->string('q')->trim());
+        }
+
         if ($request->filled('due_before')) {
             $query->dueBy((string) $request->input('due_before'));
         }
@@ -147,6 +152,7 @@ class LegalObligationController extends Controller
         }
 
         $rows = $query
+            ->untoldLast()
             ->orderByRaw('due_on is null, due_on asc')
             ->orderBy('id')
             ->paginate(min(200, max(1, (int) $request->integer('per_page', 50))));
@@ -627,7 +633,7 @@ class LegalObligationController extends Controller
      */
     private function isOverdue(LegalObligation $obligation): bool
     {
-        if ($obligation->due_on === null || $obligation->wasFiled()) {
+        if ($obligation->due_on === null || $obligation->wasFiled() || $obligation->isUntold()) {
             return false;
         }
 

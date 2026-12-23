@@ -1654,7 +1654,7 @@ final class ReportCatalogue
                 requires: ['subscriptions'],
                 sort: 'recurring_revenue',
                 visualisation: 'bar',
-                methodology: 'A snapshot as at the last synchronisation, not a period figure: a subscription mirror holds what is running now and carries no history of its own, so the period filter is deliberately not offered. Recurring revenue is each contract\'s monthly amount as Odoo itself computes it, read from the record and not derived here, and the annual figure is twelve of it — neither is an amount anybody was invoiced. For a weekly or a daily billing cycle no exact monthly equivalent exists, so Odoo\'s own figure for those rests on a calendar convention; the `billing_cycle` dimension says which cycle each row is on.',
+                methodology: 'A snapshot as at the last synchronisation, not a period figure: a subscription mirror holds what is running now and carries no history of its own, so the period filter is deliberately not offered. Recurring revenue is each contract\'s monthly amount as Odoo itself computes it, read from the record and not derived here, and the annual figure is twelve of it — neither is an amount anybody was invoiced. For a weekly or a daily billing cycle no exact monthly equivalent exists, so Odoo\'s own figure for those rests on a calendar convention; grouping by billing cycle says which cycle each row is on.',
                 methodologyAr: 'لقطة عند آخر مزامنة لا رقم فترة: فنسخة الاشتراكات تحمل ما هو جارٍ الآن ولا تحمل تاريخاً خاصاً بها، لذلك لا يُعرض مرشّح الفترة عمداً. والإيراد المتكرر هو المبلغ الشهري لكل عقد كما يحسبه أودو نفسه، مقروءاً من السجل لا مشتقاً هنا، والرقم السنوي اثنا عشر مثله — وليس أيٌّ منهما مبلغاً فُوتر به أحد. وللدورة الأسبوعية أو اليومية لا يوجد مقابل شهري دقيق، فرقم أودو لها يقوم على اصطلاح تقويمي؛ ويبيّن تجميع «دورة الفوترة» دورةَ كل صف.',
             ),
             new ReportDefinition(
@@ -2023,7 +2023,7 @@ final class ReportCatalogue
                     ReportColumn::money('tax_in_outflow', 'Of which tax on a filed return', 'منه ضريبة على إقرار مُقدَّم', currencyFrom: 'currency'),
                     ReportColumn::money('closing', 'Closing', 'رصيد الإقفال', currencyFrom: 'currency'),
                     ReportColumn::money('tax_worked_out', 'Tax worked out, not filed', 'ضريبة محتسبة لم يُقدَّم إقرارها', currencyFrom: 'currency'),
-                    ReportColumn::money('legal_costs_agreed', 'Legal costs agreed, on no bill', 'تكاليف قانونية متفق عليها بلا فاتورة', currencyFrom: 'currency'),
+                    ReportColumn::money('legal_costs_agreed', 'Legal costs and fines to pay, on no bill', 'تكاليف قانونية وغرامات تُسدَّد بلا فاتورة', currencyFrom: 'currency'),
                     ReportColumn::money('closing_with_assumptions', 'Closing with assumptions', 'الإقفال مع الافتراضات', currencyFrom: 'currency'),
                 ],
                 requires: ['receivables'],

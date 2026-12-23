@@ -84,7 +84,8 @@ class ChoiceCell extends StatelessWidget {
   }
 }
 
-/// The country, the activity and the day the center remembers from page to page, in words.
+/// The country, the activity, the day and the legal form the center remembers from page to page, in
+/// words.
 ///
 /// It names only what the page's own answer follows, so it never claims that a list was narrowed
 /// that was not.
@@ -154,6 +155,7 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
     place: _follows(ViewPart.place) ? null : _scope.place,
     activity: _follows(ViewPart.activity) ? null : _scope.activity,
     asOf: _follows(ViewPart.day) ? null : _scope.asOf,
+    form: _follows(ViewPart.form) ? (null,) : null,
   );
 
   /// The countries the reader's own entities have something in come first, and say so.
@@ -199,6 +201,7 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
         'part': _scope.place == country ? null : '${_scope.place}',
         'activity': _scope.activity,
         'day': _scope.asOf,
+        'form': _scope.form,
       },
       // A part is a part of the country it was chosen in.
       settle: (name, answers) {
@@ -237,6 +240,10 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
             hint: strings('legal.view.dayHint'),
             to: DateTime.utc(today.year, today.month, today.day),
           ),
+        if (_follows(ViewPart.form))
+          FormAsk.choice('form', strings('legal.view.form'), [
+            for (final form in choices.forms) (form, isolated(form), null),
+          ], hint: strings(choices.forms.isEmpty ? 'legal.view.noForms' : 'legal.view.everyForm')),
       ],
       send: (answers) async {
         final place = int.tryParse('${answers['part'] ?? answers['country'] ?? ''}');
@@ -244,6 +251,7 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
           place: _follows(ViewPart.place) ? place : _scope.place,
           activity: _follows(ViewPart.activity) ? answers['activity'] as String? : _scope.activity,
           asOf: _follows(ViewPart.day) ? answers['day'] as String? : _scope.asOf,
+          form: _follows(ViewPart.form) ? (answers['form'] as String?,) : null,
         );
 
         return true;
@@ -273,6 +281,7 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
       if (_follows(ViewPart.activity) && _scope.activity != null) isolated(activity()),
       if (_scope.asOf case final day? when _follows(ViewPart.day))
         strings('legal.view.on', {'date': isolated(formatsOf(context).date(day))}),
+      if (_scope.form case final form? when _follows(ViewPart.form)) isolated(form),
     ];
   }
 
@@ -294,6 +303,7 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
                   ViewPart.place => 'legal.view.everyPlace',
                   ViewPart.activity => 'legal.view.everyActivity',
                   ViewPart.day => 'legal.view.today',
+                  ViewPart.form => 'legal.view.everyForm',
                 }),
           onTap: busy ? null : _open,
           onClear: words.isEmpty ? null : _clear,

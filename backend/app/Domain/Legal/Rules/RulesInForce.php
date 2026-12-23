@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Support\ReadOnce;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
@@ -94,8 +95,10 @@ final class RulesInForce
     public function governingOn(int|array $jurisdiction, string $date, array $kinds, ?Closure $about = null, ?CarbonInterface $knownAt = null): array
     {
         $history = $this->historyOf($jurisdiction, $kinds, $knownAt);
+        $supposed = $knownAt === null ? SupposedLaw::of($kinds) : null;
+        $settled = $this->settledOn($history, $supposed->day ?? $date);
 
-        return self::only($this->settledOn($history, $date), self::byId($history), $about);
+        return self::only($supposed?->over($settled, (array) $jurisdiction, $kinds) ?? $settled, self::byId($history), $about);
     }
 
     /**
@@ -108,10 +111,7 @@ final class RulesInForce
      */
     public function ofRule(LegalRule $rule, string $date): array
     {
-        return $this->settledOn(
-            $this->read(CountryPack::query()->whereKey($rule->country_pack_id), LegalRule::query()->whereKey($rule->id)),
-            $date,
-        );
+        return $this->settledOn($this->historyOfRule($rule), $date);
     }
 
     /**
@@ -150,7 +150,7 @@ final class RulesInForce
             return $version->effective_to?->toDateString();
         }
 
-        $history = $this->read(CountryPack::query()->whereKey($rule->country_pack_id), LegalRule::query()->whereKey($rule->id));
+        $history = $this->historyOfRule($rule);
 
         foreach (self::edgesWithin($history, $date, '9999-12-31') as $edge) {
             $governing = array_map(static fn (array $pair): int => (int) $pair[1]->id, $this->settledOn($history, $edge)['governing']);
@@ -202,6 +202,7 @@ final class RulesInForce
      *
      * A period the law did not move in comes back as one stretch. A version that restates its
      * predecessor word for word does not cut it, and the stretch names the version that opened it.
+     * So does every period while a law is supposed: {@see SupposedLaw} takes that of one day for all of it.
      *
      * @param  int|list<int>  $jurisdiction  as for {@see self::governingOn()}
      * @param  list<string>  $kinds
@@ -217,6 +218,10 @@ final class RulesInForce
      */
     public function stretchesOf(int|array $jurisdiction, string $from, string $to, array $kinds, ?Closure $about = null): array
     {
+        if (SupposedLaw::of($kinds) !== null) {
+            return [['from' => $from, 'to' => $to, ...$this->governingOn($jurisdiction, $from, $kinds, $about)]];
+        }
+
         $history = $this->historyOf($jurisdiction, $kinds);
         $byId = self::byId($history);
         $starts = [$from];
@@ -267,11 +272,35 @@ final class RulesInForce
      */
     private function historyOf(int|array $jurisdiction, array $kinds, ?CarbonInterface $knownAt = null): array
     {
-        return $this->read(
+        $read = fn (): array => $this->read(
             CountryPack::query()->whereIn('jurisdiction_id', (array) $jurisdiction),
             LegalRule::query()->whereIn('kind', $kinds),
             $knownAt,
         );
+
+        // What was known on an earlier day is asked for one answer at a time.
+        return $knownAt === null
+            ? ReadOnce::of('rules of '.implode(',', (array) $jurisdiction).': '.implode(',', $kinds), $read)
+            : $read();
+    }
+
+    /**
+     * The same for one rule, whatever its kind.
+     *
+     * @return array{
+     *     packs: array<int, CountryPackVersion>,
+     *     pack_replaced_by: array<int, ?int>,
+     *     withdrawn: array<int, bool>,
+     *     rules: list<LegalRuleVersion>,
+     *     replaced_by: array<int, ?int>,
+     * }
+     */
+    private function historyOfRule(LegalRule $rule): array
+    {
+        return ReadOnce::of('rule '.$rule->country_pack_id.': '.$rule->id, fn (): array => $this->read(
+            CountryPack::query()->whereKey($rule->country_pack_id),
+            LegalRule::query()->whereKey($rule->id),
+        ));
     }
 
     /**

@@ -59,6 +59,9 @@ final class Filings implements OfficerStep
             ->whereIn('lifecycle_state', [LegalObligation::DRAFT, LegalObligation::ASSIGNED, LegalObligation::IN_PROGRESS])
             ->whereNotNull('period_start')
             ->whereNotNull('period_end')
+            // Most of these were filed before the platform was asked. No return is drawn up for one
+            // until somebody takes it up.
+            ->exceptUntold()
             ->whereDate('due_on', '<=', $turn->today->addDays(self::DAYS_AHEAD))
             ->whereNotIn('id', LegalFiling::query()->where('legal_entity_id', '=', $turn->entity->id)->select('legal_obligation_id'))
             ->orderBy('due_on')

@@ -31,7 +31,7 @@ final class ClosingVersions
     public static function begin(ClosingPeriod $period, Approval $first, ?Approval $second): ClosingVersion
     {
         return ClosingVersion::query()->firstOrCreate(['approval_id' => $first->id], [
-            'company_id' => $period->company_id,
+            ...$period->book()->columns(),
             'closing_period_id' => $period->id,
             'number' => self::latest($period) + 1,
             'second_approval_id' => $second?->id,

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxReconciliation;
 use App\Domain\Reporting\Statements\LiquidityJournals;
@@ -15,6 +17,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\User;
+use App\Providers\Legal\OwnBooksClose;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,9 +32,13 @@ class ClosingFiguresController extends Controller
     /** How many entries a line of the working paper names before it points at the register. */
     private const RECORDS_NAMED = 20;
 
-    /** What each bank and cash journal holds in the ledger, and what nothing has been matched to. */
+    /** What each bank and cash journal holds in the ledger, what nothing has been matched to, and what the bank's statement says beside it. */
     public function bankAndCash(Request $request, ClosingPeriod $period, LiquidityJournals $liquidity): JsonResponse
     {
+        if ($period->book()->isOwn()) {
+            return response()->json(['data' => OwnBooksClose::bankAndCash()]);
+        }
+
         [$company, $from, $to] = $this->bookOf($period);
 
         if (! $this->user($request)->hasPermission(Permissions::FINANCE_VIEW_BANK_BALANCES)) {
@@ -42,6 +49,7 @@ class ClosingFiguresController extends Controller
                 'reason_ar' => 'تظهر أرصدة البنوك والنقد لمن يملك صلاحية عرض الأرصدة البنكية.',
                 'currency' => null,
                 'journals' => [],
+                'statements' => null,
                 'what_this_is' => null,
             ]]);
         }
@@ -56,6 +64,10 @@ class ClosingFiguresController extends Controller
         RecordedTax $recorded,
         TaxReconciliation $reconciliation,
     ): JsonResponse {
+        if ($period->book()->isOwn()) {
+            return response()->json(['data' => OwnBooksClose::tax($period->legalEntity, (string) $period->period_start?->toDateString(), (string) $period->period_end?->toDateString())]);
+        }
+
         [$company, $from, $to] = $this->bookOf($period);
 
         return response()->json(['data' => $reconciliation->of(
@@ -73,23 +85,15 @@ class ClosingFiguresController extends Controller
      */
     public function taxWorkingPaper(Request $request, ClosingPeriod $period, TaxWorkingPaper $papers): JsonResponse
     {
+        if ($period->book()->isOwn()) {
+            return self::withoutLines(OwnBooks::doNotSay(OwnBooks::TAXES));
+        }
+
         [$company, $from, $to] = $this->bookOf($period);
         $may = TaxDisclosure::visibleTo($this->user($request));
 
         if (! $may->recorded) {
-            $withheld = $may->withheldFromTheRecord();
-
-            return response()->json(['data' => [
-                'state' => 'unavailable',
-                'reason_code' => $withheld->reason,
-                'reason' => $withheld->detail,
-                'reason_ar' => $withheld->detailAr,
-                'currency' => null,
-                'lines' => [],
-                'totals' => null,
-                'lines_agree_with_totals' => null,
-                'register' => null,
-            ]]);
+            return self::withoutLines($may->withheldFromTheRecord());
         }
 
         $paper = $papers->of($company, $from, $to);
@@ -111,6 +115,22 @@ class ClosingFiguresController extends Controller
             'lines_agree_with_totals' => $paper['lines_agree_with_totals'],
             // Where every entry is listed one by one, over the same days.
             'register' => ['report' => 'tax_working_paper', 'from' => $from, 'to' => $to],
+        ]]);
+    }
+
+    /** A working paper that cannot be drawn, and why. */
+    private static function withoutLines(Metric $why): JsonResponse
+    {
+        return response()->json(['data' => [
+            'state' => 'unavailable',
+            'reason_code' => $why->reason,
+            'reason' => $why->detail,
+            'reason_ar' => $why->detailAr,
+            'currency' => null,
+            'lines' => [],
+            'totals' => null,
+            'lines_agree_with_totals' => null,
+            'register' => null,
         ]]);
     }
 

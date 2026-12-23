@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Closing;
 
+use App\Domain\Access\Book;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Company;
 use App\Models\LegalEntityCompany;
@@ -89,8 +90,24 @@ final readonly class FiscalAnchor
             return null;
         }
 
-        $entityId = (int) $link->legal_entity_id;
+        return self::ofEntity((int) $link->legal_entity_id, $asOf);
+    }
 
+    /** The year of these books: of the entity itself where they are its own, else of the company's. */
+    public static function of(Book $book, CarbonImmutable $asOf): ?self
+    {
+        if ($book->isOwn()) {
+            return self::ofEntity((int) $book->entityId, $asOf);
+        }
+
+        $company = Company::query()->find($book->companyId);
+
+        return $company instanceof Company ? self::for($company, $asOf) : null;
+    }
+
+    /** The year this legal entity reports by on that day, or null where nobody recorded one. */
+    public static function ofEntity(int $entityId, CarbonImmutable $asOf): ?self
+    {
         $fact = LegalEntityFact::query()
             ->where('legal_entity_id', '=', $entityId)
             ->ofKind(LegalFactKey::FISCAL_PERIOD)

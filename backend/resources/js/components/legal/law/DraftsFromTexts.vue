@@ -68,7 +68,7 @@ const why = computed(() => {
 });
 
 const about = computed(() => [
-    words('asked', { name: asWritten(run.value.asked_by ?? words('somebody')), when: formatDateTime(run.value.asked_at, locale.value) }),
+    words(run.value.begun_by_officer ? 'byOfficer' : 'asked', { name: asWritten(run.value.asked_by ?? words('somebody')), when: formatDateTime(run.value.asked_at, locale.value) }),
     run.value.why && said(run.value.why, locale.value),
 ].filter(Boolean));
 

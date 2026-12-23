@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentDuties;
 use App\Domain\Legal\Documents\DocumentReadings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentView;
 use App\Jobs\ReadLegalDocument;
+use App\Models\Currency;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntity;
@@ -73,16 +75,24 @@ final class LegalDocumentReadingController extends Controller
 
         $data = $request->validate([
             'value_sha256' => ['required', 'string', 'size:64'],
-            'corrected' => ['sometimes', 'array:number,date,name,days,day_type,runs_from'],
+            'corrected' => ['sometimes', 'array:number,date,name,days,day_type,runs_from,amount,currency'],
             'corrected.number' => ['sometimes', 'string', 'max:128'],
             'corrected.date' => ['sometimes', 'date_format:Y-m-d'],
             'corrected.name' => ['sometimes', 'string', 'max:255'],
             'corrected.days' => ['sometimes', 'integer', 'min:1', 'max:3650'],
             'corrected.day_type' => ['sometimes', 'string', 'max:32'],
             'corrected.runs_from' => ['sometimes', 'string', 'max:32'],
+            'corrected.amount' => ['sometimes', 'decimal:0,6'],
+            'corrected.currency' => ['sometimes', ...Currency::codeRules()],
         ]);
 
-        [$verified, $problems] = $this->readings->confirmValue($fact, $data['value_sha256'], $data['corrected'] ?? null, $request->user());
+        if ($this->isWithheld($fact, $document, $request)) {
+            return self::refused(['stale:value']);
+        }
+
+        $corrected = $data['corrected'] ?? null;
+        $corrected = isset($corrected['amount']) ? [...$corrected, 'amount' => (string) $corrected['amount']] : $corrected;
+        [$verified, $problems] = $this->readings->confirmValue($fact, $data['value_sha256'], $corrected, $request->user());
 
         return $this->answered($verified !== null, $problems, $document, $request);
     }
@@ -96,6 +106,10 @@ final class LegalDocumentReadingController extends Controller
             'value_sha256' => ['required', 'string', 'size:64'],
             'reason' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
+
+        if ($this->isWithheld($fact, $document, $request)) {
+            return self::refused(['stale:value']);
+        }
 
         [$rejected, $problems] = $this->readings->rejectValue($fact, $data['value_sha256'], $data['reason'] ?? null, $request->user());
 
@@ -144,6 +158,15 @@ final class LegalDocumentReadingController extends Controller
         return $obligation === null
             ? self::refused($problems)
             : response()->json(['data' => self::duty($obligation)], 201);
+    }
+
+    /**
+     * Whether this reader was not shown the value. It came to them without its hash, and one they made up
+     * is answered as any other wrong one is, or trying them out would tell what is withheld.
+     */
+    private function isWithheld(LegalEntityFact $fact, LegalDocument $document, Request $request): bool
+    {
+        return DocumentDisclosure::visibleTo($request->user())->withholds($fact, $document);
     }
 
     /** @return array<string, mixed> */

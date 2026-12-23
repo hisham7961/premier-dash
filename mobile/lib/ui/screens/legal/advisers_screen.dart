@@ -1,5 +1,5 @@
-/// People from outside the business: who is at work for the entity being read and what each of them
-/// waits for, and everybody who was ever invited.
+/// People from outside the business: who is at work for the entity being read, or for every one the
+/// reader may open, and what each of them waits for, and everybody who was ever invited.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +8,7 @@ import '../../../data/advisers_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
@@ -18,11 +19,12 @@ import 'adviser_pieces.dart';
 import 'adviser_screen.dart';
 import 'approvals_screen.dart';
 import 'compliance_pieces.dart';
+import 'each_company.dart';
 import 'engagement_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
-import 'searched_list.dart' show bothOf;
+import 'searched_list.dart' show PagedList, bothOf;
 
 class AdvisersScreen extends StatefulWidget {
   const AdvisersScreen({super.key, required this.auth, required this.filters});
@@ -47,21 +49,29 @@ class _AdvisersScreenState extends State<AdvisersScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
+      several: true,
+      follows: const {ViewPart.form},
       floatingAction: FloatingActionButton.extended(
         onPressed: () => _people.currentState?.engage(),
         icon: const Icon(Icons.add_rounded),
         label: Text(strings('legal.adviser.engage.title')),
       ),
       regions: (context, subject) {
-        final desk = Desk(auth: widget.auth, filters: widget.filters, entity: subject.entity);
+        final desk = deskOf(subject, widget.auth, widget.filters);
+        final engagements = engagementsOf(desk).list;
 
         return [
           AsyncSection<(Json, Json)>(
             load: () =>
-                bothOf(engagementsOf(desk).list(), AdvisersRepository(widget.auth.api).list()),
+                bothOf(engagements(subject.view), AdvisersRepository(widget.auth.api).list()),
             rows: 5,
-            builder: (context, read) =>
-                _People(key: _people, desk: desk, engagements: read.$1, advisers: read.$2),
+            builder: (context, read) => _People(
+              key: _people,
+              desk: desk,
+              engagements: read.$1,
+              page: (page) => engagements({...subject.view, 'page': page}),
+              advisers: read.$2,
+            ),
           ),
           // Clear of the button that floats over the last row.
           const SizedBox(height: 50),
@@ -72,10 +82,19 @@ class _AdvisersScreenState extends State<AdvisersScreen> {
 }
 
 class _People extends StatefulWidget {
-  const _People({super.key, required this.desk, required this.engagements, required this.advisers});
+  const _People({
+    super.key,
+    required this.desk,
+    required this.engagements,
+    required this.page,
+    required this.advisers,
+  });
 
   final Desk desk;
   final Json engagements;
+
+  /// A further page of them, where they are of several companies. One company's come all at once.
+  final Future<Json> Function(int page) page;
   final Json advisers;
 
   @override
@@ -87,6 +106,12 @@ class _PeopleState extends State<_People> {
 
   Future<void> _open(Widget page) async {
     await openPage<void>(context, page);
+    if (mounted) await SectionedPage.refresh(context);
+  }
+
+  /// What is about one company opens under it.
+  Future<void> _openUnder(Json row, Widget Function(Desk desk) page) async {
+    await _desk.openUnder(context, row, page, title: Strings.of(context)('legal.modules.advisors'));
     if (mounted) await SectionedPage.refresh(context);
   }
 
@@ -129,18 +154,39 @@ class _PeopleState extends State<_People> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        RowsCard(
-          title: t('engagedNow'),
-          rows: [for (final row in now) _engagement(row)],
-          empty: t('nobodyEngaged'),
-        ),
+        if (_desk.every) ...[
+          EachCompany(
+            mapOf(widget.engagements['meta']),
+            desk: _desk,
+            figures: [
+              (label: t('engagedNow'), count: (counts) => counts['running'], tone: null),
+              (
+                label: t('waitsForApproval'),
+                count: (counts) => counts['asked_for'],
+                tone: Urgency.warning,
+              ),
+            ],
+          ),
+          PagedList(
+            title: t('tabs.engagements'),
+            first: widget.engagements,
+            page: widget.page,
+            row: _engagement,
+            none: t('nobodyEngaged'),
+          ),
+        ] else
+          RowsCard(
+            title: t('engagedNow'),
+            rows: [for (final row in now) _engagement(row)],
+            empty: t('nobodyEngaged'),
+          ),
         if (asked.isNotEmpty)
           RowsCard(
             title: t('waitsForApproval'),
             note: t('waitsForApprovalBody'),
             rows: [for (final row in asked) _asked(row)],
           ),
-        if (over.isNotEmpty)
+        if (over.isNotEmpty && !_desk.every)
           FoldedRows(
             title: strings.plural('legal.adviser.overCount', over.length),
             rows: [for (final row in over) _engagement(row)],
@@ -170,6 +216,7 @@ class _PeopleState extends State<_People> {
 
     return RowTile(
       title: isolated('${mapOf(row['adviser'])['name'] ?? ''}'),
+      company: _desk.whose(strings, row),
       quiet: const {'ended', 'revoked'}.contains(row['state']),
       chips: [
         stateOf(strings, row, engagementSignals),
@@ -181,7 +228,7 @@ class _PeopleState extends State<_People> {
         isolated('${row['purpose'] ?? ''}'),
         if (reviews > 0) strings.plural('legal.adviser.waitsForThem', reviews),
       ],
-      onTap: () => _open(EngagementScreen(desk: _desk, id: idOf(row['id']))),
+      onTap: () => _openUnder(row, (desk) => EngagementScreen(desk: desk, id: idOf(row['id']))),
     );
   }
 
@@ -191,6 +238,7 @@ class _PeopleState extends State<_People> {
 
     return RowTile(
       title: isolated('${row['adviser'] ?? ''}'),
+      company: _desk.whose(strings, row),
       lines: [
         fieldAndDays(
           context,
@@ -207,10 +255,11 @@ class _PeopleState extends State<_People> {
           'date': isolated(formatsOf(context).date('${row['asked_at'] ?? ''}')),
         }),
       ],
-      onTap: () => _open(
-        ApprovalsScreen(
-          auth: _desk.auth,
-          filters: _desk.filters,
+      onTap: () => _openUnder(
+        row,
+        (desk) => ApprovalsScreen(
+          auth: desk.auth,
+          filters: desk.filters,
           request: (row['approval_id'] as num?)?.toInt(),
         ),
       ),

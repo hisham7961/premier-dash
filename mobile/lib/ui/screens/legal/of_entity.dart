@@ -14,6 +14,68 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 
+/// The row of `GET /legal/entities` that an address names, once it is among those on show: where none
+/// of its companies was chosen, one of them comes into view, and the reader is told. Null where this
+/// reader cannot open it.
+Future<Json?> broughtIntoView(
+  BuildContext context, {
+  required AuthController auth,
+  required FiltersController filters,
+  int? entityId,
+  int? booksOf,
+}) async {
+  final (scope, api) = (filters.legal, LegalRepository(auth.api));
+
+  Future<Json> directory() async {
+    final companies = {...filters.companyIds};
+    final answer = await api.entities();
+    scope.remember(companies, answer);
+
+    return answer;
+  }
+
+  /// The reader's own companies that show it, or null where it is not theirs to open.
+  Future<List<int>?> companiesBehind() async {
+    bool holds(Object? id) => filters.available.any((company) => company.id == id);
+    if (entityId == null) return holds(booksOf) ? [booksOf!] : null;
+
+    final row = entityAmong(await api.entities(only: entityId), entityId, booksOf);
+    if (row == null) return null;
+    final own = [
+      for (final link in rowsOf(row['company_links']))
+        if (link['link_state'] == 'verified' && holds(link['company_id'])) idOf(link['company_id']),
+    ];
+
+    return own.contains(booksOf) ? [booksOf!] : own;
+  }
+
+  final found = entityAmong(
+    scope.directoryFor(filters.companyIds) ?? await directory(),
+    entityId,
+    booksOf,
+  );
+  if (found != null) return found;
+
+  final companies = await companiesBehind();
+  if (companies == null || !context.mounted) return null;
+
+  final strings = Strings.of(context);
+  final shown = filters.bringIntoView(companies);
+  if (shown != null) {
+    sayDone(context, strings('notifications.nowShowing', {'company': named(shown.displayName)}));
+  }
+
+  // Where no company had to move, it was recorded after the list was read.
+  return entityAmong(await directory(), entityId, booksOf);
+}
+
+/// The entity with this number in a list of them, or the one that answers for these books where only
+/// the company is named.
+Json? entityAmong(Json? directory, int? entityId, int? booksOf) =>
+    rowsOf(directory?['data'])
+        .where((row) => entityId == null ? keepsBooksOf(row, booksOf) : row['id'] == entityId)
+        .firstOrNull;
+
 /// Opens [page] once the legal entity an address names is among those on show.
 ///
 /// The center shows the entities behind the companies chosen at the top. A link can be about another
@@ -52,67 +114,28 @@ class _OfEntityState extends State<OfEntity> {
   Json? _entity;
   bool _isOutOfReach = false;
 
-  LegalScope get _scope => widget.filters.legal;
-
   @override
   void initState() {
     super.initState();
-    _entity = _among(_scope.directoryFor(widget.filters.companyIds));
+    final filters = widget.filters;
+    _entity = entityAmong(
+      filters.legal.directoryFor(filters.companyIds),
+      widget.entityId,
+      widget.booksOf,
+    );
     if (_entity == null) _find();
-  }
-
-  Json? _among(Json? directory) => rowsOf(directory?['data'])
-      .where(
-        (row) => widget.entityId == null
-            ? keepsBooksOf(row, widget.booksOf)
-            : row['id'] == widget.entityId,
-      )
-      .firstOrNull;
-
-  Future<Json> _directory() async {
-    final companies = {...widget.filters.companyIds};
-    final answer = await LegalRepository(widget.auth.api).entities();
-    _scope.remember(companies, answer);
-
-    return answer;
-  }
-
-  /// The reader's own companies that show it, or null where it is not theirs to open.
-  Future<List<int>?> _companiesBehind() async {
-    bool holds(Object? id) => widget.filters.available.any((company) => company.id == id);
-    final (id, books) = (widget.entityId, widget.booksOf);
-    if (id == null) return holds(books) ? [books!] : null;
-
-    final row = _among(await LegalRepository(widget.auth.api).entities(only: id));
-    if (row == null) return null;
-    final own = [
-      for (final link in rowsOf(row['company_links']))
-        if (link['link_state'] == 'verified' && holds(link['company_id'])) idOf(link['company_id']),
-    ];
-
-    return own.contains(books) ? [books!] : own;
   }
 
   Future<void> _find() async {
     Json? found;
     try {
-      found = _among(_scope.directoryFor(widget.filters.companyIds) ?? await _directory());
-
-      if (found == null) {
-        final companies = await _companiesBehind();
-        if (!mounted) return;
-
-        if (companies != null) {
-          final strings = Strings.of(context);
-          final shown = widget.filters.bringIntoView(companies);
-          if (shown != null) {
-            final name = named(shown.displayName);
-            sayDone(context, strings('notifications.nowShowing', {'company': name}));
-          }
-          // Where no company had to move, it was recorded after the list was read.
-          found = _among(await _directory());
-        }
-      }
+      found = await broughtIntoView(
+        context,
+        auth: widget.auth,
+        filters: widget.filters,
+        entityId: widget.entityId,
+        booksOf: widget.booksOf,
+      );
     } on ApiException {
       // Without the list there is still the record, which says itself whether it can be read.
       found = {'id': ?widget.entityId};

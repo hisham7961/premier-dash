@@ -74,6 +74,7 @@ class PasswordController extends Controller
 
         return response()->json([
             'message' => 'Password changed.',
+            'message_ar' => 'تغيّرت كلمة المرور.',
             'other_sessions_revoked' => $revoked,
         ]);
     }

@@ -50,6 +50,12 @@ final class SearchIndexCoverageTest extends TestCase
     private const SOURCES = [
         'app/Domain/Business/GlobalSearch.php',
         'app/Domain/Legal/Workspace/LegalSearch.php',
+        'app/Domain/Legal/Workspace/Search/LawKinds.php',
+        'app/Domain/Legal/Workspace/Search/RegisterKinds.php',
+        'app/Domain/Legal/Workspace/Search/GroupKinds.php',
+        'app/Domain/Legal/Workspace/Search/WorkKinds.php',
+        'app/Domain/Legal/Workspace/Search/OutsideKinds.php',
+        'app/Providers/Legal/FindingsInSearch.php',
         'app/Http/Controllers/Api/V1/Legal/LegalEntityController.php',
         'app/Http/Controllers/Api/V1/DeliveryController.php',
         'app/Http/Controllers/Api/V1/InventoryController.php',
@@ -60,6 +66,16 @@ final class SearchIndexCoverageTest extends TestCase
         'app/Http/Controllers/Api/V1/ProductController.php',
         'app/Http/Controllers/Api/V1/PurchaseOrderController.php',
         'app/Http/Controllers/Api/V1/Admin/UserAdminController.php',
+    ];
+
+    /**
+     * The parts of the global search. Each names a model per block, and all but the first are handed
+     * their pattern by it, wildcards and all.
+     *
+     * @var list<string>
+     */
+    private const KINDS_OF_RECORD = [
+        'GlobalSearch', 'LegalSearch', 'LawKinds', 'RegisterKinds', 'GroupKinds', 'WorkKinds', 'OutsideKinds', 'FindingsInSearch',
     ];
 
     /**
@@ -103,10 +119,10 @@ final class SearchIndexCoverageTest extends TestCase
     {
         $pairs = $this->searchedPairs();
 
-        // Not vacuous. The record lists and the two halves of the global search come to more than
-        // fifty in all; a scan that found a handful has stopped reading the sources.
+        // Not vacuous. The record lists and the parts of the global search come to more than
+        // ninety in all; a scan that found a handful has stopped reading the sources.
         self::assertGreaterThanOrEqual(
-            50,
+            90,
             count($pairs),
             'the source scan found too few ilike call sites to be reading the application',
         );
@@ -197,8 +213,7 @@ final class SearchIndexCoverageTest extends TestCase
 
             // The leading wildcard is what makes a btree useless, so only those count. Every
             // search box in this application builds it the same way.
-            // `LegalSearch` is handed its pattern by `GlobalSearch`, wildcards and all.
-            if (! str_contains($source, "'%'.") && $class !== 'LegalSearch') {
+            if (! str_contains($source, "'%'.") && ! in_array($class, self::KINDS_OF_RECORD, true)) {
                 continue;
             }
 
@@ -249,8 +264,8 @@ final class SearchIndexCoverageTest extends TestCase
             return [$table, $column];
         }
 
-        // The two halves of the global search name a model per block; the controllers have one each.
-        if (in_array($class, ['GlobalSearch', 'LegalSearch'], true)) {
+        // The parts of the global search name a model per block; the controllers have one each.
+        if (in_array($class, self::KINDS_OF_RECORD, true)) {
             return [$this->tableAbove($source, $at, $reference), $reference];
         }
 
@@ -278,7 +293,7 @@ final class SearchIndexCoverageTest extends TestCase
         preg_match_all('/([A-Za-z]+)::query\(\)/', substr($source, $block, $at - $block), $models);
 
         if ($models[1] === []) {
-            preg_match('/->map\(fn \(([A-Za-z]+) \$/', substr($source, $at), $presented);
+            preg_match('/->map\((?:static )?fn \(([A-Za-z]+) \$/', substr($source, $at), $presented);
             $models[1] = array_slice($presented, 1);
         }
 
