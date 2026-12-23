@@ -201,6 +201,10 @@ Json catalogueOf([List<Json> kinds = const []]) => {
       {'key': 'active', ...called('Active', 'سارٍ')},
       {'key': 'deregistered', ...called('Deregistered', 'مشطوب')},
     ],
+    'filing_frequencies': [
+      {'key': 'month', ...called('Every month', 'كل شهر')},
+      {'key': 'quarter', ...called('Every three months', 'كل ثلاثة أشهر')},
+    ],
     'decided_by': {
       'establishment': ['expansion'],
       'registration': <String>[],

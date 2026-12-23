@@ -180,6 +180,10 @@ test('how often a return is due is never guessed', async () => {
     assert.match(unknown, /Nobody has said how often/);
     assert.doesNotMatch(unknown, /annual|yearly/i);
     assert.match(await read(registration({ filing_period_days: 90, filing_cycle: 'known' })), /Every 90 days/);
+
+    const given = await read(registration({ filing_frequency: 'quarter', filing_frequency_name: { name: 'Every three months', name_ar: 'كل ثلاثة أشهر' }, filing_periods_from: '2026-02-01', filing_cycle: 'known' }));
+    assert.match(given, /Every three months/);
+    assert.match(given, /Feb 01, 2026/);
 });
 
 test('a registration nobody compared with its document is not drawn as settled', async () => {
