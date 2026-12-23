@@ -144,7 +144,10 @@ final readonly class CapabilitySwitches
                 },
                 $legalEntityId === null ? null : LegalEntity::query()->find($legalEntityId),
                 ['is_on' => ['from' => $was, 'to' => $on]],
-                array_filter(['module' => $key, 'legal_entity_id' => $legalEntityId, 'jurisdiction_id' => $jurisdictionId], static fn (mixed $one): bool => $one !== null),
+                array_filter([
+                    'module' => $key, 'legal_entity_id' => $legalEntityId, 'jurisdiction_id' => $jurisdictionId,
+                    'asked_by' => $agreedBy === null ? null : (int) $by->id,
+                ], static fn (mixed $one): bool => $one !== null),
                 $agreedBy ?? $by,
             );
         });

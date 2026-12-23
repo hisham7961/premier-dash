@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
@@ -19,6 +20,7 @@ use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
 use App\Models\LegalCorrespondence;
@@ -273,13 +275,17 @@ final class LegalCorrespondenceView
     }
 
     /**
-     * What the letter puts a figure on. An exposure of the business, so it costs that grant.
+     * What the letter puts a figure on. An exposure of the business, so it costs that grant, and where
+     * the letter is a tax assessment what any amount of tax costs.
      *
      * @return array<string, mixed>
      */
     private function amount(LegalCorrespondence $letter, User $reader): array
     {
-        $visible = $reader->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
+        $lacks = $reader->firstMissing($letter->classification === CorrespondenceVocabulary::TAX_ASSESSMENT
+            ? TaxDisclosure::MODELLED
+            : [Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE]);
+        $visible = $lacks === null;
         $places = CurrencyPrecision::for((string) $letter->stated_currency);
 
         return [
@@ -289,6 +295,7 @@ final class LegalCorrespondenceView
                 'decimals' => $places,
             ],
             'stated_amount_withheld' => $letter->stated_amount !== null && ! $visible,
+            'stated_amount_withheld_because' => $letter->stated_amount === null ? null : MissingPermission::field($lacks, $reader),
         ];
     }
 

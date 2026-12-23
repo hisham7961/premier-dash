@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Models\Approval;
 use App\Models\Company;
 use App\Models\LegalEntityCompany;
 use App\Models\ReportExport;
@@ -148,6 +150,21 @@ final class TransferPricingWorkpaperTest extends TestCase
         $this->ask($this->both, 'PATCH', $this->papers((string) $paper), [])->assertOk()->assertJsonPath('data.has_drifted', false);
         $this->ask($this->both, 'POST', $this->papers("{$paper}/approval"), ['approval_id' => $asked['approval_id']])->assertStatus(422);
         self::assertSame('draft', DB::table('transfer_pricing_workpapers')->value('state'));
+    }
+
+    /** The argument is theirs, whoever asks for it to be approved. */
+    #[Test]
+    public function whoever_drew_it_up_does_not_approve_it(): void
+    {
+        $this->askingRule();
+        $this->sale('1000');
+        $paper = $this->draft();
+        $asked = (int) $this->ask($this->another, 'POST', $this->papers("{$paper}/approval-request"))->assertStatus(202)->json('data.approval_id');
+        $digest = (string) Approval::query()->withoutGlobalScopes()->findOrFail($asked)->payload_digest;
+
+        self::assertSame([null, ['you_prepared_it']], app(ApprovalGate::class)->approve($asked, $this->both, $digest, null, 'a qualified reviewer'));
+        $this->decided($asked, $this->holderOf([$this->company, $this->otherCompany]));
+        $this->ask($this->both, 'POST', $this->papers("{$paper}/approval"), ['approval_id' => $asked])->assertOk();
     }
 
     #[Test]

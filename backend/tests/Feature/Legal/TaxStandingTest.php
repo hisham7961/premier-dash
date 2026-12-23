@@ -136,6 +136,22 @@ final class TaxStandingTest extends TestCase
         self::assertSame('legal.tax_standing.concluded', DB::table('audit_logs')->latest('id')->value('action'));
     }
 
+    /** Whoever put the question prepared what is concluded, and somebody else asking for the answer does not change that. */
+    #[Test]
+    public function whoever_put_the_question_does_not_agree_to_the_conclusion(): void
+    {
+        $this->treatmentRule($this->there, CrossBorderVocabulary::RESIDENCE, 'residence_indicated');
+        $this->clerk = $this->approverOf([Permissions::TAX_PREPARE_CALCULATIONS]);
+        $answer = $this->askAbout(CrossBorderVocabulary::RESIDENCE, $this->there);
+        $approval = (int) $this->ask($this->approverOf(), 'POST', "entities/{$this->entity->id}/tax-standing/{$answer['id']}/conclusion-request", [
+            'conclusion' => CrossBorderVocabulary::NOT_ESTABLISHED, 'why' => 'On synthetic advice.',
+        ])->assertStatus(202)->json('data.approval_id');
+        $digest = (string) Approval::query()->withoutGlobalScopes()->findOrFail($approval)->payload_digest;
+
+        self::assertSame([null, ['you_prepared_it']], app(ApprovalGate::class)->approve($approval, $this->clerk, $digest, null, 'a qualified reviewer'));
+        $this->decided($approval, $this->approverOf());
+    }
+
     #[Test]
     public function a_new_rule_brings_a_new_answer_with_no_conclusion_on_it(): void
     {
