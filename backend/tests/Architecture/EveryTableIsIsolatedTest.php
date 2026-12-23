@@ -56,7 +56,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'How this installation is set up' => [
             'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'platform_integrations', 'locales', 'locale_messages',
             'ai_providers', 'ai_models', 'ai_routing_profiles', 'ai_routing_steps', 'ai_benchmark_cases', 'ai_benchmark_runs',
-            'product_brands', 'product_brand_mappings', 'roles', 'permissions', 'permission_role', 'legal_module_switches',
+            'product_brands', 'product_brand_mappings', 'roles', 'permissions', 'permission_role', 'legal_module_switches', 'legal_module_decisions',
         ],
         'The people who may sign in. What each may see is in the two tables of grants' => ['users'],
         'Exchange rates, which every company converts with' => ['currency_rate_days', 'currency_rate_calendar_state'],
@@ -152,6 +152,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'cash_flow_assumptions' => ['Plans somebody entered for one company.', 'tests/Feature/Intelligence/CashFlowPlanningAssumptionTest.php::a_plan_for_a_company_outside_the_readers_scope_is_not_found'],
         'company_business_activities' => ['What one company does.', 'tests/Feature/Business/BusinessProfileTest.php::one_companys_profile_is_not_anothers'],
         'company_tax_settings' => ['Whether one company is registered for tax.', 'tests/Feature/Tax/TaxSettingsTest.php::a_reader_cannot_see_or_change_a_company_they_have_no_access_to'],
+        'company_tax_setting_versions' => ['What one company\'s tax settings said before somebody changed them.', 'tests/Feature/Tax/EarlierRegistrationsTest.php::whoever_does_not_hold_the_company_reads_none_of_it'],
         'tax_category_assignments' => ['What one company calls each of its taxes.', 'tests/Feature/Tax/TaxSettingsTest.php::a_reader_cannot_see_or_change_a_company_they_have_no_access_to'],
         'dashboards' => ['A layout somebody made, and may share with people who hold the same company.', 'tests/Feature/Access/DashboardRecordScopeTest.php::a_shared_dashboard_about_a_company_the_reader_does_not_hold_is_not_readable_by_its_id'],
         'inventory_thresholds' => ['When stock of something is low, for one company or for all.', 'tests/Feature/Analytics/LowStockScopeTest.php::a_rule_naming_one_company_does_not_set_another_companys_threshold'],

@@ -159,6 +159,7 @@ use App\Models\LegalStandingTask;
 use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxBookEntry;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxonomyFile;
 use App\Models\LegalTaxonomyMapping;
@@ -286,6 +287,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'tax credit' => [LegalTaxCredit::class, 'legal_entity_id'];
         yield 'tax payment' => [LegalTaxPayment::class, 'legal_entity_id'];
         yield 'tax tied to an entry in the books' => [LegalTaxBookEntry::class, 'legal_entity_id'];
+        yield 'tax liability event' => [LegalTaxLiabilityEvent::class, 'legal_entity_id'];
         yield 'tax refund claim' => [LegalTaxRefundClaim::class, 'legal_entity_id'];
         yield 'tax refund step' => [LegalTaxRefundStep::class, 'legal_entity_id'];
         yield 'tax period result' => [LegalTaxPeriodResult::class, 'legal_entity_id'];
@@ -2359,7 +2361,7 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
     }
 
-    /** A payment to an authority, and a claim against one with its first step. */
+    /** A payment to an authority, a penalty from one, and a claim against one with its first step. */
     private function taxSettlementsFor(LegalEntity $entity): void
     {
         $of = [
@@ -2373,6 +2375,10 @@ final class LegalEntityIsolationTest extends TestCase
         ];
 
         LegalTaxPayment::query()->create([...$of, 'paid_on' => '2026-04-20', 'reference' => 'FIX-'.$entity->id]);
+        LegalTaxLiabilityEvent::query()->create([
+            ...$of, 'kind' => LegalTaxLiabilityEvent::PENALTY, 'state' => LegalTaxLiabilityEvent::STANDS,
+            'happened_on' => '2026-05-02', 'reason' => 'Charged for paying late, in this fixture.',
+        ]);
         LegalTaxBookEntry::query()->create([
             ...array_diff_key($of, ['amount' => 0, 'currency_code' => 0]),
             'odoo_connection_id' => Company::query()->withoutGlobalScopes()->whereKey($of['company_id'])->value('odoo_connection_id'),
