@@ -195,10 +195,17 @@ void main() {
     // A company is read on the page that lists them, which opens on the one that is named.
     expect(without, ['LegalEntity']);
     expect(LegalModule.at('/legal/entities/41'), LegalModule.entities);
-    expect(
-      legalRecord(Uri.parse('/legal/entities/7/lifecycle'), auth, FiltersController()),
-      isNotNull,
-    );
+    for (final address in const [
+      '/legal/entities/7/lifecycle',
+      '/legal/onboarding/7',
+      '/legal/onboarding/7/ownership',
+    ]) {
+      expect(
+        legalRecord(Uri.parse(address), auth, FiltersController()),
+        isNotNull,
+        reason: address,
+      );
+    }
   });
 
   testWidgets('a page about tax opens only for whoever holds each of its permissions', (
