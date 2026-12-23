@@ -27,7 +27,7 @@ final class WorkAbout
     /** @return list<array<string, mixed>> what is still to do first, then what was finished, the latest first */
     public static function of(Model $record, User $reader): array
     {
-        $about = Task::query()->forSubject($record)->with(self::PEOPLE);
+        $about = Task::query()->forSubject($record)->withSubjectNamed()->with(self::PEOPLE);
         $withheld = Task::kindsWithheldFrom($reader);
 
         return self::soonest($about->clone()->live())->get()
@@ -53,7 +53,7 @@ final class WorkAbout
         $withheld = Task::kindsWithheldFrom($reader);
 
         return self::soonest(Task::query()->live()->where('subject_type', $first->getMorphClass())->whereIn('subject_id', $records->modelKeys()))
-            ->with(self::PEOPLE)->get()
+            ->withSubjectNamed()->with(self::PEOPLE)->get()
             ->unique('subject_id')
             ->mapWithKeys(static fn (Task $task): array => [(int) $task->subject_id => self::row($task, $reader, $withheld)])
             ->all();
