@@ -391,11 +391,13 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           const Divider(height: 18),
           Row(
             children: [
-              Text(
-                strings('ledger.balanceShown'),
-                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+              Expanded(
+                child: Text(
+                  strings('ledger.balanceShown'),
+                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 12),
               MoneyText(
                 ledger['balance_shown'],
                 currency: '${ledger['currency'] ?? ''}',
@@ -1141,17 +1143,19 @@ class _Movement extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Text(
-                strings('deliveries.movedOfOrdered', {
-                  'moved': formats.count(done),
-                  'ordered': formats.count(demanded),
-                }),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  strings('deliveries.movedOfOrdered', {
+                    'moved': formats.count(done),
+                    'ordered': formats.count(demanded),
+                  }),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 12),
               // Both ways of missing the ordered quantity are worth chasing: one leaves a
               // customer short, the other sends out goods nobody was billed for. The word
               // tells them apart; the colour only says "look at this".
