@@ -12,6 +12,7 @@ use App\Domain\Access\OutsideAccounts;
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Recovery\PrivilegedAccount;
+use App\Domain\Access\SignedInDevices;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Domain\Access\WhoDecides;
 use App\Http\Controllers\Controller;
@@ -413,8 +414,7 @@ final class UserAdminController extends Controller
                 'locked_until' => null,
             ])->save();
 
-            $count = $user->tokens()->count();
-            $user->tokens()->delete();
+            $count = SignedInDevices::end($user);
 
             // While the row is held. A recovery that waits for this change reads here who made it.
             $this->audit->log('admin.user_password_set', $user, context: [
@@ -582,7 +582,8 @@ final class UserAdminController extends Controller
          * means "stop now", and `destroy()` still takes the tokens.
          */
         if ($this->accessWasNarrowed($data)) {
-            $user->tokens()->delete();
+            // Each notice asks again what its reader may read, so a phone goes on hearing of the rest. Closing the account ends that.
+            $user->is_active ? $user->tokens()->delete() : SignedInDevices::end($user);
             $this->audit->log('admin.user_tokens_revoked', $user, context: ['reason' => 'access_changed']);
         }
 
@@ -607,7 +608,7 @@ final class UserAdminController extends Controller
             ], 422);
         }
 
-        $user->tokens()->delete();
+        SignedInDevices::end($user);
         $user->is_active = false;
         $user->save();
         $user->delete();
@@ -671,7 +672,7 @@ final class UserAdminController extends Controller
             $user->is_active = true;
             $user->givePassword(Hash::make($temporaryPassword), $actor, mustChange: true)->save();
 
-            $user->tokens()->delete();
+            SignedInDevices::end($user);
             $this->audit->log('admin.user_restored', $user, context: ['credential' => 'reissued']);
         });
 
