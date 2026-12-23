@@ -309,6 +309,8 @@ class _RankingPanelState extends State<RankingPanel> {
   }
 
   Future<void> _run() async {
+    // The page may have been closed while its choices were on their way.
+    if (!mounted) return;
     final ticket = ++_asked;
     setState(() {
       _loading = true;
