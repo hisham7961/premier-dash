@@ -724,10 +724,8 @@ final class DeadlineResolverTest extends TestCase
         self::assertSame([], $recordProblems);
         self::assertInstanceOf(LegalRuleVersion::class, $version);
 
-        $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
-        $version = $version->fresh() ?? $version;
-
         $rules->cite($version, (int) $this->acceptedText()->id, 'Article 19(1)');
+        $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
         $version = $version->fresh() ?? $version;
 
         [$approval] = $rules->requestActivation($version, $this->curator());

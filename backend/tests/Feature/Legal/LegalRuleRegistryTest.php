@@ -287,10 +287,12 @@ final class LegalRuleRegistryTest extends TestCase
 
         self::assertSame([], $problems);
         self::assertSame('Article 19', $citation?->article());
+        $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
         self::assertSame(['cites_no_accepted_text'], $this->rules()->activationProblemsWith($version->fresh() ?? $version));
 
         // And an accepted one clears it.
         $this->rules()->cite($version, (int) $this->text(LegalSourceVersion::ACCEPTED)->id);
+        $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
 
         self::assertSame([], $this->rules()->activationProblemsWith($version->fresh() ?? $version));
     }
@@ -482,6 +484,7 @@ final class LegalRuleRegistryTest extends TestCase
 
         $activatedWith = function (array $cases) use ($version, $decided): array {
             self::assertSame([], $this->rules()->setCases($version->fresh() ?? $version, $cases)[1]);
+            $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
 
             return $this->rules()->activate($version->fresh() ?? $version, $this->approver(), (int) $decided->id)[1];
         };
@@ -503,6 +506,7 @@ final class LegalRuleRegistryTest extends TestCase
     {
         [, , $version] = $this->reviewedRule();
         $this->rules()->cite($version, (int) $this->text(LegalSourceVersion::ACCEPTED)->id);
+        $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
         $version = $version->fresh() ?? $version;
 
         [$approval, $problems] = $this->rules()->requestActivation($version, $this->curator());
@@ -528,6 +532,7 @@ final class LegalRuleRegistryTest extends TestCase
     {
         [, , $version] = $this->reviewedRule();
         $this->rules()->cite($version, (int) $this->text(LegalSourceVersion::ACCEPTED)->id);
+        $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
         $version = $version->fresh() ?? $version;
 
         [$approval] = $this->rules()->requestActivation($version, $this->curator());
@@ -549,12 +554,60 @@ final class LegalRuleRegistryTest extends TestCase
     }
 
     #[Test]
+    public function other_cases_and_other_texts_send_a_checked_version_back_to_be_checked(): void
+    {
+        [, , $version] = $this->reviewedRule();
+        $text = (int) $this->text(LegalSourceVersion::ACCEPTED)->id;
+        $check = fn () => $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
+        $asIs = $version->cases ?? [];
+
+        self::assertSame([], $this->rules()->setCases($version, $asIs)[1]);
+        self::assertSame(LegalRuleVersion::REVIEWED, $version->fresh()?->status, 'the same cases are what was checked');
+
+        $change = [
+            'cases' => fn (): array => $this->rules()->setCases($version, [[...$asIs[0], 'name' => 'Nobody recorded anything']]),
+            'a text' => fn (): array => $this->rules()->cite($version, $text),
+            'one text less' => fn (): array => $this->rules()->uncite($version, $text),
+        ];
+
+        foreach ($change as $what => $do) {
+            $check();
+            self::assertSame([], $do()[1], $what);
+            self::assertSame(LegalRuleVersion::DRAFT, $version->fresh()?->status, $what);
+            self::assertNull($version->fresh()?->reviewed_by, $what);
+        }
+    }
+
+    #[Test]
+    public function what_goes_in_force_is_the_wording_that_was_approved_even_if_it_moves_while_it_is_put_in_force(): void
+    {
+        [, , $version] = $this->reviewedRule();
+        $this->rules()->cite($version, (int) $this->text(LegalSourceVersion::ACCEPTED)->id);
+        $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
+        [$approval] = $this->rules()->requestActivation($version, $this->curator());
+        self::assertInstanceOf(Approval::class, $approval);
+        $decided = $this->decide($approval);
+
+        // Read by the one who puts it in force, and then revised and checked again by somebody else.
+        $read = LegalRuleVersion::query()->findOrFail($version->id);
+        $expression = ['compare' => ['input' => 'turnover_12m', 'op' => '>=', 'value' => '400000']];
+        [$revised, $problems] = $this->rules()->reviseVersion($version, $this->versionAttributes(['expression' => $expression]));
+        self::assertSame([], $problems);
+        $this->rules()->markVersion($revised ?? $version, LegalRuleVersion::REVIEWED, $this->curator());
+
+        self::assertSame(['digest_mismatch'], $this->rules()->activate($read, $this->approver(), (int) $decided->id)[1]);
+        self::assertSame(LegalRuleVersion::REVIEWED, $version->fresh()?->status);
+        self::assertNull($decided->fresh()?->consumed_at, 'a refusal does not spend the approval');
+    }
+
+    #[Test]
     public function a_digest_that_stopped_matching_blocks_activation(): void
     {
         // Nothing in the registry writes an expression without recomputing the digest, so this is a
         // corruption report. Activating on it would bind an approval to a tree nobody saw.
         [, , $version] = $this->reviewedRule();
         $this->rules()->cite($version, (int) $this->text(LegalSourceVersion::ACCEPTED)->id);
+        $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
 
         $version->forceFill(['expression' => ['always' => true]])->save();
 
@@ -826,6 +879,7 @@ final class LegalRuleRegistryTest extends TestCase
     {
         [$pack, $packVersion, $version] = $this->reviewedRule();
         $this->rules()->cite($version, (int) $this->text(LegalSourceVersion::ACCEPTED)->id, 'Article 19(1)');
+        $this->rules()->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
         $version = $version->fresh() ?? $version;
 
         [$approval] = $this->rules()->requestActivation($version, $this->curator());

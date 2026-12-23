@@ -141,10 +141,8 @@ trait BuildsAnApprovedRule
         $this->assertNoProblems($problems, 'recordVersion(rule)');
 
         /** @var LegalRuleVersion $version */
-        $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->ruleCurator());
-        $version = $version->fresh() ?? $version;
-
         $rules->cite($version, (int) $this->acceptedSourceText()->id, 'Article 1');
+        $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->ruleCurator());
         $version = $version->fresh() ?? $version;
 
         if (! $activate) {
