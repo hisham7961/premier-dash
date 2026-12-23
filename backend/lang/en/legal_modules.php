@@ -9,6 +9,8 @@ declare(strict_types=1);
 return [
     'not_turned_on' => ':part is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
     'not_turned_on_for' => ':part is not turned on for :name. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
+    'takes_nothing_new' => ':part is turned off here. What is on it can still be read, and what was paid or ended can still be recorded. Nothing new is begun on it until somebody who manages the center’s settings turns it on.',
+    'takes_nothing_new_for' => ':part is turned off for :name. What is on it can still be read, and what was paid or ended can still be recorded. Nothing new is begun on it until somebody who manages the center’s settings turns it on.',
 
     'not_saved' => 'Nothing was changed.',
     'not_found' => 'That company was not found.',
@@ -18,6 +20,7 @@ return [
         'always_on' => 'Other parts stand on this one, so it is always on.',
         'unknown_place' => 'That place is not on record.',
         'an_entity_or_a_place' => 'Choose one company or one place, not both.',
+        'no_reason' => 'Say why it is turned off, in a sentence. Whoever opens the register later reads it.',
     ],
 
     'name' => [

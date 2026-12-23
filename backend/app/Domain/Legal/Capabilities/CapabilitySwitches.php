@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Nothing that was recorded is touched. A part that is off keeps its records and shows them again
  * the day it is on. Taking a decision back leaves the entity or the place to what holds above it.
+ *
+ * A register of what is owed, filed or registered shows them while it is off as well, so turning it off
+ * asks why. The reason is read by whoever opens the register afterwards.
  */
 final readonly class CapabilitySwitches
 {
@@ -29,8 +32,14 @@ final readonly class CapabilitySwitches
 
     public const ONE_AT_A_TIME = 'an_entity_or_a_place';
 
+    public const NO_REASON = 'no_reason';
+
+    /** Shorter than this and it is a word and not a reason. */
+    public const REASON_IS_AT_LEAST = 12;
+
     public function __construct(
         private CapabilityStates $states,
+        private CapabilityDecisions $decisions,
         private LegalEntityContext $entities,
         private AuditLogger $audit,
     ) {}
@@ -74,11 +83,16 @@ final readonly class CapabilitySwitches
 
     /**
      * @param  bool|null  $on  null takes back what was decided at this place
+     * @param  string|null  $reason  asked for where a register whose records stay open is turned off
+     * @param  bool  $stopsEstimates  for the tax ledger: no more estimates for a tax whose registration is on record as ended before the period
      * @return list<string> why nothing was changed, or none. `unknown:legal_entity` for one the
      *                      person cannot open, which is what a number nobody has gets.
      */
-    public function decide(string $key, ?bool $on, User $by, ?int $legalEntityId = null, ?int $jurisdictionId = null): array
-    {
+    public function decide(
+        string $key, ?bool $on, User $by, ?int $legalEntityId = null, ?int $jurisdictionId = null, ?string $reason = null, bool $stopsEstimates = false,
+    ): array {
+        $reason = trim((string) $reason);
+
         if ($legalEntityId !== null && ! $this->entities->allows($legalEntityId)) {
             return ['unknown:legal_entity'];
         }
@@ -91,13 +105,14 @@ final readonly class CapabilitySwitches
             },
             $legalEntityId !== null && $jurisdictionId !== null ? self::ONE_AT_A_TIME : null,
             $jurisdictionId !== null && ! Jurisdiction::query()->whereKey($jurisdictionId)->exists() ? self::UNKNOWN_PLACE : null,
+            $on === false && CapabilityRegister::find($key)?->keepsRecords === true && mb_strlen($reason) < self::REASON_IS_AT_LEAST ? self::NO_REASON : null,
         ]));
 
         if ($problems !== []) {
             return $problems;
         }
 
-        DB::transaction(function () use ($key, $on, $by, $legalEntityId, $jurisdictionId): void {
+        DB::transaction(function () use ($key, $on, $by, $legalEntityId, $jurisdictionId, $reason, $stopsEstimates): void {
             DB::statement("select pg_advisory_xact_lock(hashtext('legal.module_switches'))");
             $held = $legalEntityId === null
                 ? LegalModuleSwitch::query()->where('module', $key)->where('jurisdiction_id', $jurisdictionId)
@@ -119,6 +134,7 @@ final readonly class CapabilitySwitches
                 LegalEntityModuleSwitch::query()->create(['module' => $key, 'legal_entity_id' => $legalEntityId, 'is_on' => $on, 'decided_by' => $by->id]);
             }
 
+            $this->decisions->keep($key, $on, $by, $legalEntityId, $jurisdictionId, $reason === '' ? null : $reason, $stopsEstimates && $key === CapabilityRegister::TAX_LEDGER);
             $this->audit->log(
                 match ($on) {
                     true => 'legal.module.turned_on',

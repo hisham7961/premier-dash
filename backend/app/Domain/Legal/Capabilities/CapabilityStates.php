@@ -77,6 +77,43 @@ final class CapabilityStates
     }
 
     /**
+     * Which decision a part is off by for one entity: its own, the one for a place it is in, or the one
+     * for the installation. Null where the part is on for it.
+     *
+     * @return array{level: string, place: ?int}|null
+     */
+    public function offBy(string $key, int $entityId): ?array
+    {
+        if ($this->isOn($key, $entityId)) {
+            return null;
+        }
+
+        $decided = $this->decided();
+
+        if (isset($decided['entities'][$key][$entityId])) {
+            return ['level' => CapabilityDecisions::OF_THE_ENTITY, 'place' => null];
+        }
+
+        foreach ($this->lineagesOf($entityId) as $lineage) {
+            foreach ($lineage as $place) {
+                if (($decided['places'][$key][$place] ?? null) === false) {
+                    return ['level' => CapabilityDecisions::OF_ITS_PLACE, 'place' => $place];
+                }
+            }
+        }
+
+        return ['level' => CapabilityDecisions::OF_THE_INSTALLATION, 'place' => null];
+    }
+
+    /** @return list<list<int>> each place an entity is in, with what it is part of, the nearest first */
+    public function lineagesOf(int $entityId): array
+    {
+        $this->learnPlacesOf([$entityId]);
+
+        return $this->placesOf[$entityId] ?? [];
+    }
+
+    /**
      * The same for companies, each by the entity that answers for it. A company nobody has linked to
      * one is held to what was decided for the installation.
      *
@@ -99,16 +136,21 @@ final class CapabilityStates
     }
 
     /**
-     * What is off for each of the entities, by entity.
+     * What is closed for each of the entities, by entity. A register that is off and stays open to be
+     * read is not among them: it is resting, which is asked for by itself.
      *
      * @param  list<int>  $entityIds
      * @return array<int, list<string>>
      */
-    public function offForEach(array $entityIds): array
+    public function offForEach(array $entityIds, bool $resting = false): array
     {
         $off = array_fill_keys($entityIds, []);
 
         foreach (CapabilityRegister::thatMayRest() as $key) {
+            if ($this->staysOpen($key) !== $resting) {
+                continue;
+            }
+
             foreach (array_diff($entityIds, $this->awake($key, $entityIds)) as $id) {
                 $off[$id][] = $key;
             }
@@ -124,11 +166,12 @@ final class CapabilityStates
      * @param  list<int>  $entityIds
      * @return list<string>
      */
-    public function offForAll(array $entityIds): array
+    public function offForAll(array $entityIds, bool $resting = false): array
     {
         return array_values(array_filter(
             CapabilityRegister::thatMayRest(),
-            fn (string $key): bool => $entityIds === [] ? ! $this->isOnEverywhere($key) : $this->awake($key, $entityIds) === [],
+            fn (string $key): bool => $this->staysOpen($key) === $resting
+                && ($entityIds === [] ? ! $this->isOnEverywhere($key) : $this->awake($key, $entityIds) === []),
         ));
     }
 
@@ -137,10 +180,10 @@ final class CapabilityStates
      *
      * @return list<string>
      */
-    public function offForReader(User $reader): array
+    public function offForReader(User $reader, bool $resting = false): array
     {
         return $this->anythingDecided() && $reader->hasPermission('legal.view')
-            ? $this->offForAll(LegalEntityContext::grantedTo($reader))
+            ? $this->offForAll(LegalEntityContext::grantedTo($reader), $resting)
             : [];
     }
 
@@ -161,6 +204,12 @@ final class CapabilityStates
     private function mayRest(string $key): bool
     {
         return CapabilityRegister::find($key)?->mayRest === true;
+    }
+
+    /** Whether what is on record in it is still read while it is off. */
+    private function staysOpen(string $key): bool
+    {
+        return CapabilityRegister::find($key)?->keepsRecords === true;
     }
 
     /**
