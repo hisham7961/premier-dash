@@ -156,7 +156,7 @@ test('a protected record keeps its place and its dates and gives up nothing else
     const director = masked(fact('director', { name: 'Example Director', role: 'Chair' }, { source_note: null, source_note_masked: true, evidence: { id: 3, title: null, title_ar: null, title_masked: true } }));
     const text = await visit('/legal/entities/1/people', recordOf({ facts: [director] }), { permissions: READER });
 
-    inOrder(text, 'Directors', 'Name withheld', 'Since Jan 01, 2024', 'Role', '•••', 'Written down', 'Test clerk, Feb 03, 2026', 'Source', 'Note withheld', 'Document', 'Title withheld');
+    inOrder(text, 'Directors', 'Name withheld', 'Since Jan 1, 2024', 'Role', '•••', 'Written down', 'Test clerk, Feb 3, 2026', 'Source', 'Note withheld', 'Document', 'Title withheld');
     assert.doesNotMatch(text, /Example Director|Chair/);
 });
 
@@ -165,7 +165,7 @@ test('when something was true and when it was written down are two dates', async
         facts: [fact('licence', { label: 'Example licence', expires_on: '2028-01-31' }, { expiry: { on: '2028-01-31', state: 'current' }, verified_at: '2026-03-04T08:00:00Z', verified_by: 'Test reviewer' })],
     }));
 
-    inOrder(text, 'Example licence', 'Valid until Jan 31, 2028', 'Checked', 'Held true', 'Since Jan 01, 2024', 'Written down', 'Test clerk, Feb 03, 2026', 'Checked', 'Test reviewer, Mar 04, 2026');
+    inOrder(text, 'Example licence', 'Valid until Jan 31, 2028', 'Checked', 'Held true', 'Since Jan 1, 2024', 'Written down', 'Test clerk, Feb 3, 2026', 'Checked', 'Test reviewer, Mar 4, 2026');
 });
 
 test('an activity the platform knows is read in the reader’s language, and never by its key', async () => {
@@ -200,7 +200,7 @@ test('how often a return is due is never guessed', async () => {
 
     const given = await read(registration({ filing_frequency: 'quarter', filing_frequency_name: { name: 'Every three months', name_ar: 'كل ثلاثة أشهر' }, filing_periods_from: '2026-02-01', filing_cycle: 'known' }));
     assert.match(given, /Every three months/);
-    assert.match(given, /Feb 01, 2026/);
+    assert.match(given, /Feb 1, 2026/);
 });
 
 test('a registration nobody compared with its document is not drawn as settled', async () => {
@@ -350,6 +350,18 @@ test('once its company in Odoo is confirmed, the record is read through that com
         await press(page, 'Confirm');
         assert.deepEqual(shown(), ['2'], 'the page would otherwise answer that this company is not among theirs');
     });
+});
+
+test('of books on Odoo only the months before them are asked about', async () => {
+    const months = { data: [], meta: { year: 2026, years: [2026], currency: 'KWD', books: { read_from: 'odoo' }, quiet: [], before_books: ['2026-06', '2026-05'], accounts: [], accounts_in_all: 0, account_types: [] } };
+
+    const text = await visit('/legal/entities/1/money', recordOf({ '/books/months': months }));
+    inOrder(text, 'Before its books on Odoo', 'Nothing was booked', 'Nobody has said anything of these months.');
+    assert.doesNotMatch(text, /Its entries, month by month/);
+
+    const said = { id: 5, from: '2025-10-01', to: '2026-05-31', source_note: 'Said by its owner', document: null, said_by: 'Test clerk', said_at: '2026-12-22T09:00:00Z' };
+    const after = await visit('/legal/entities/1/money', recordOf({ '/books/months': { ...months, meta: { ...months.meta, quiet: [said] } } }));
+    assert.match(after, /Oct 1, 2025 – May 31, 2026/);
 });
 
 test('books kept outside Odoo keep their own currency and what could not be read is said by line', async () => {

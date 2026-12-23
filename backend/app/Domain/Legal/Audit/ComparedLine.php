@@ -25,7 +25,10 @@ final class ComparedLine
     /** Nobody recorded anything about it. */
     public const NOTHING_ON_RECORD = 'nothing_on_record';
 
-    /** The same, and its last day has not come yet, as with the return of a December. */
+    /** The rules gave no tax for the period, and nobody recorded anything about it either. */
+    public const NO_TAX_CAME_OUT = 'no_tax_came_out';
+
+    /** Nothing is on record, and its last day has not come yet, as with the return of a December. */
     public const NOT_DUE_YET = 'not_due_yet';
 
     /** What is on record says it was not done, or was turned down with nothing in its place. */
@@ -43,7 +46,7 @@ final class ComparedLine
     /** @var list<string> */
     public const ALL = [
         self::ON_RECORD, self::AFTER_ITS_DAY, self::DIFFERS, self::NOTHING_ON_RECORD, self::NOT_DUE_YET,
-        self::NOT_MET, self::NOT_SETTLED, self::EXCUSED, self::NOT_REACHED,
+        self::NOT_MET, self::NOT_SETTLED, self::EXCUSED, self::NOT_REACHED, self::NO_TAX_CAME_OUT,
     ];
 
     /** @var list<string> those a person has something to do about */

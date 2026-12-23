@@ -23,6 +23,7 @@ import 'each_company.dart';
 import 'engagement_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart' show PagedList, bothOf;
 
@@ -51,10 +52,9 @@ class _AdvisersScreenState extends State<AdvisersScreen> {
       entity: true,
       several: true,
       follows: const {ViewPart.form},
-      floatingAction: FloatingActionButton.extended(
-        onPressed: () => _people.currentState?.engage(),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(strings('legal.adviser.engage.title')),
+      floatingAction: MainButton(
+        strings('legal.adviser.engage.title'),
+        () => _people.currentState?.engage,
       ),
       regions: (context, subject) {
         final desk = deskOf(subject, widget.auth, widget.filters);

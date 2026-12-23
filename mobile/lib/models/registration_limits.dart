@@ -140,6 +140,7 @@ class RegistrationLimit {
   /// Whether it has to register is the duty's to say. This names the day that duty has, or why it has none.
   List<LimitDay> days(bool arabic) {
     final passed = mapOf(_row['passed']);
+    final asks = mapOrNull(passed['asks']);
     final duty = mapOf(_row['duty']);
     final registered = mapOrNull(_row['registered']);
     final on = passed['on'] as String?;
@@ -172,6 +173,9 @@ class RegistrationLimit {
       if (on != null && passed['figure'] != null)
         day(passed['at_least'] == true ? 'thatDayAtLeast' : 'thatDay', metric: passed['figure']),
       if (passed['limit'] != null) day('limitThatDay', metric: passed['limit']),
+      // The passing the time to register counts from, where it is not the last one.
+      if (asks != null)
+        day('firstPassed', on: asks['on'] as String?, why: asks[arabic ? 'ar' : 'en'] as String?),
       if (earlier.isNotEmpty) day('overBefore', times: earlier),
       if (registered != null) day('registeredSince', on: registered['since'] as String?),
       if (isOpen && duty['due_on'] != null) day('lastDay', on: duty['due_on'] as String?),

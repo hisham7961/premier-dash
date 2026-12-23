@@ -38,8 +38,8 @@ use Tests\TestCase;
  * What is read out of a picture is marked as that wherever it goes, and a figure nobody could read is
  * never made up.
  *
- * The engine here says what the test tells it to. What Tesseract itself makes of a page is tried by the
- * pipeline, in the image it is installed in.
+ * The engine here says what the test tells it to, apart from one letter in Arabic. What Tesseract itself
+ * makes of a page is tried by the pipeline too, in the image it is installed in.
  */
 final class TextRecognitionTest extends TestCase
 {
@@ -101,6 +101,30 @@ final class TextRecognitionTest extends TestCase
             self::assertNull(BoundedProgram::run([(string) BoundedProgram::find('sleep'), '30'], $folder, 0.3));
             self::assertLessThan(10, microtime(true) - $started);
         });
+    }
+
+    /**
+     * The dots of Arabic are taken for dirt by the engines since 5.4, and a line that is left out leaves no
+     * mark: of this letter its subject, its list of enclosures and one of them were gone.
+     */
+    #[Test]
+    public function no_line_of_an_arabic_letter_is_left_out(): void
+    {
+        $engine = new TesseractRecognition(1, 60, 60);
+
+        if (! $engine->available()) {
+            $this->markTestSkipped('Text recognition is not installed here.');
+        }
+
+        [$page] = $engine->pages(base_path('tests/Fixtures/scans/arabic-letter.png'), 'png');
+        $read = explode("\n", (string) preg_replace('/[\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $page));
+
+        foreach ([
+            'السادة وزارة التجارة والصناعة المحترمين', 'الموضوع: طلب تجديد رخصة تجارية', 'تحية طيبة وبعد', 'المرفقات',
+            'صورة عن الرخصة السارية', 'صورة عن شهادة التسجيل', 'شهادة من الهيئة العامة للقوى العاملة', 'المدير العام',
+        ] as $line) {
+            self::assertContains($line, $read, $engine->version().' left it out');
+        }
     }
 
     /** How many pages a file has is what the file says of itself. */

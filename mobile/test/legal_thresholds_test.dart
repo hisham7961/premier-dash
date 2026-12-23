@@ -393,6 +393,42 @@ void main() {
       );
     });
 
+    testWidgets('names the passing the time to register counts from', (tester) async {
+      const why = 'It was first passed on 20 June 2026 and stayed so until 1 August 2026.';
+      final page = await open(
+        tester,
+        _position([
+          _limit({
+            'crossed': false,
+            'passed': {
+              ...day,
+              'on': null,
+              'figure': null,
+              'asks': {
+                'on': '2026-06-20',
+                'is_exact': true,
+                'ended_on': '2026-08-01',
+                'en': why,
+                'ar': '',
+              },
+            },
+            'duty': duty,
+          }),
+        ]),
+      );
+
+      expect(
+        page.lines,
+        containsAllInOrder([
+          'First passed on',
+          '20 Jun 2026',
+          why,
+          'Last day to register',
+          '20 Jul 2026',
+        ]),
+      );
+    });
+
     testWidgets('names no last day where the day itself is not certain, nor for whoever is '
         'registered', (tester) async {
       final unsure = await open(

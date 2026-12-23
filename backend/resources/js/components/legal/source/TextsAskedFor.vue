@@ -2,6 +2,7 @@
 /* Sources this platform could not read. Somebody has to open each one and bring its text. */
 import { computed, ref } from 'vue';
 import BringText from './BringText.vue';
+import FirstFew from '../../FirstFew.vue';
 import OptionalSection from '../OptionalSection.vue';
 import UiButton from '../../UiButton.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
@@ -34,22 +35,24 @@ function brought() {
 
 <template>
   <OptionalSection :title="t('legal.source.asked')" :subtitle="t('legal.source.askedIntro')" :resource="asked" :count="rows.length">
-    <ul class="asked">
-      <li v-for="row in rows" :key="row.id">
-        <div class="asked__what">
-          <router-link :to="{ name: 'legal.source', params: { source: row.source.id } }" class="asked__name"><bdi>{{ nameOf(row.source) }}</bdi></router-link>
-          <p>{{ said(row.why, locale) }}</p>
-          <p class="asked__quiet">{{ isolateFigures(t('legal.source.askedOn', { date: formatDate(row.asked_at, locale) })) }}</p>
-          <p v-if="!row.source.text_is_permitted" class="asked__quiet">{{ t('legal.source.copyNotAllowed') }}</p>
-        </div>
-        <UiButton
-          v-if="mayBring && row.source.text_is_permitted"
-          size="sm"
-          :aria-label="t('legal.source.bringOf', { name: nameOf(row.source) })"
-          @click="bringing = row.source"
-        >{{ t('legal.source.bring') }}</UiButton>
-      </li>
-    </ul>
+    <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="5">
+      <ul class="asked">
+        <li v-for="row in shown" :key="row.id">
+          <div class="asked__what">
+            <router-link :to="{ name: 'legal.source', params: { source: row.source.id } }" class="asked__name"><bdi>{{ nameOf(row.source) }}</bdi></router-link>
+            <p>{{ said(row.why, locale) }}</p>
+            <p class="asked__quiet">{{ isolateFigures(t('legal.source.askedOn', { date: formatDate(row.asked_at, locale) })) }}</p>
+            <p v-if="!row.source.text_is_permitted" class="asked__quiet">{{ t('legal.source.copyNotAllowed') }}</p>
+          </div>
+          <UiButton
+            v-if="mayBring && row.source.text_is_permitted"
+            size="sm"
+            :aria-label="t('legal.source.bringOf', { name: nameOf(row.source) })"
+            @click="bringing = row.source"
+          >{{ t('legal.source.bring') }}</UiButton>
+        </li>
+      </ul>
+    </FirstFew>
     <BringText :source="bringing" @close="bringing = null" @brought="brought" />
   </OptionalSection>
 </template>

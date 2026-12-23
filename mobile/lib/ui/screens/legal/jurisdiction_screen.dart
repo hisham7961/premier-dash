@@ -225,7 +225,8 @@ class _Place extends StatelessWidget {
         ),
         RowsCard(
           title: strings('legal.place.bySubject'),
-          rows: [for (final subject in begun) _subject(context, strings, subject)],
+          most: 6,
+          rows: [for (final subject in waitingFirst(begun)) _subject(context, strings, subject)],
           empty: strings('legal.place.nothingBegun'),
         ),
         if (unread.isNotEmpty)
@@ -448,9 +449,7 @@ class _Place extends StatelessWidget {
     final standing = mapOf(subject['standing']);
     final waiting = mapOrNull(subject['waiting']);
     final byModel = (subject['proposed_by_a_model'] as num?)?.toInt() ?? 0;
-    final sources = [
-      for (final source in rowsOf(subject['sources'])) named(nameOf(strings, source)),
-    ];
+    final sources = textsBehind(strings, subject);
 
     return RowTile(
       title: saidOf(strings, subject['name']) ?? '',
@@ -484,6 +483,7 @@ class _Place extends StatelessWidget {
 
     return Panel(
       title: strings('legal.place.authorities'),
+      most: 4,
       rows: [
         if (found.isEmpty) NothingYet(strings('legal.place.noAuthority')),
         for (final one in found)
@@ -572,6 +572,8 @@ class RulesInForce extends StatelessWidget {
 
       return RowsCard(
         title: strings('legal.place.rulesInForce'),
+        // Two versions that claim one day are first, and never among the ones behind a press.
+        most: contested.length > 8 ? contested.length : 8,
         note: day == null
             ? null
             : strings('legal.place.onDay', {'date': isolated(formatsOf(context).date(day))}),

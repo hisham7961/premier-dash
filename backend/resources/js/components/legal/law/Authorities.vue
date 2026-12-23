@@ -5,6 +5,7 @@
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
+import FirstFew from '../../FirstFew.vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
@@ -56,18 +57,20 @@ const form = computed(() => {
 <template>
   <PageSection :title="t('legal.place.authorities')">
     <template v-if="mayKeep" #actions><UiButton size="sm" @click="doing = { act: 'add' }">{{ t('legal.place.addAuthority') }}</UiButton></template>
-    <RowList v-if="rows.length > 0" :rows="rows">
-      <template #within="{ row }">
-        <p class="known">
-          <router-link v-if="row.text" :to="row.text.to"><bdi>{{ isolateFigures(row.one.source_locator ? t('legal.place.namedAt', { text: row.text.label, where: asWritten(row.one.source_locator) }) : t('legal.place.namedIn', { text: row.text.label })) }}</bdi></router-link>
-          <template v-if="row.one.standing.code !== 'named_in_an_accepted_text'">{{ said(row.one.standing, locale) }}</template>
-        </p>
-      </template>
-      <template v-if="mayKeep" #acts="{ row }">
-        <UiButton variant="ghost" size="sm" :aria-label="t('legal.source.correctOf', { name: row.name })" @click="doing = { act: 'correct', one: row.one }">{{ t('legal.source.correct') }}</UiButton>
-        <UiButton variant="ghost" size="sm" :aria-label="t('legal.place.removeOf', { name: row.name })" @click="doing = { act: 'remove', one: row.one }">{{ t('legal.place.remove') }}</UiButton>
-      </template>
-    </RowList>
+    <FirstFew v-if="rows.length > 0" v-slot="{ rows: shown }" :rows="rows" :most="5">
+      <RowList :rows="shown">
+        <template #within="{ row }">
+          <p class="known">
+            <router-link v-if="row.text" :to="row.text.to"><bdi>{{ isolateFigures(row.one.source_locator ? t('legal.place.namedAt', { text: row.text.label, where: asWritten(row.one.source_locator) }) : t('legal.place.namedIn', { text: row.text.label })) }}</bdi></router-link>
+            <template v-if="row.one.standing.code !== 'named_in_an_accepted_text'">{{ said(row.one.standing, locale) }}</template>
+          </p>
+        </template>
+        <template v-if="mayKeep" #acts="{ row }">
+          <UiButton variant="ghost" size="sm" :aria-label="t('legal.source.correctOf', { name: row.name })" @click="doing = { act: 'correct', one: row.one }">{{ t('legal.source.correct') }}</UiButton>
+          <UiButton variant="ghost" size="sm" :aria-label="t('legal.place.removeOf', { name: row.name })" @click="doing = { act: 'remove', one: row.one }">{{ t('legal.place.remove') }}</UiButton>
+        </template>
+      </RowList>
+    </FirstFew>
     <NothingYet v-else :text="t('legal.place.noAuthority')" />
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
   </PageSection>

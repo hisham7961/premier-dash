@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
-import { asWritten } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { lastRead, SUBJECT_TONES, versionLine } from '../../../lib/legalLaw.js';
@@ -21,7 +21,9 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 const words = computed(() => ({ t, tn, locale: locale.value }));
 
-const rows = computed(() => props.subjects.map((subject) => ({ ...subject, id: subject.topic })));
+/** What waits for somebody first, then what is no longer or not yet the law, then the rest as they are arranged. */
+const place = (subject) => (subject.waiting ? 0 : subject.standing.code === 'in_force' ? 2 : 1);
+const rows = computed(() => props.subjects.map((subject) => ({ ...subject, id: subject.topic })).sort((a, b) => place(a) - place(b)));
 const columns = computed(() => [
     { key: 'name', label: t('legal.place.subject'), primary: true, prose: true },
     { key: 'standing', label: t('legal.place.standing') },
@@ -31,12 +33,19 @@ const columns = computed(() => [
 const addressOf = (row) => ({ name: 'legal.pack', params: { pack: row.pack_id }, query: row.waiting ? { version: row.waiting.version_id } : {} });
 
 /** "3 in force, 1 draft". */
-const rulesOf = (row) => formatList(row.rules.map((one) => t('legal.place.rulesOf', { n: formatNumber(one.count, { locale: locale.value }), standing: said(one, locale.value) })), locale.value);
-const sourcesOf = (row) => formatList(row.sources.map((source) => asWritten(locale.value === 'ar' ? source.name_ar || source.name : source.name)), locale.value);
+const rulesOf = (row) => formatList(row.rules.map((one) => t('legal.place.rulesOf', { n: formatNumber(one.count, { locale: locale.value }), standing: amidLine(said(one, locale.value)) })), locale.value);
+/** The texts behind it by name, each once however many of its passages were taken, and past the first few how many more. */
+const FEW = 3;
+const sourcesOf = (row) => {
+    const names = [...new Set(row.sources.map((source) => inLocale(source, 'name', locale.value)))];
+    const more = names.length - FEW;
+
+    return formatList([...names.slice(0, more > 1 ? FEW : names.length).map(asWritten), more > 1 && tn('legal.place.moreTexts', more)].filter(Boolean), locale.value);
+};
 </script>
 
 <template>
-  <DataTable :columns="columns" :rows="rows" :row-to="addressOf">
+  <DataTable :columns="columns" :rows="rows" :most="8" :row-to="addressOf">
     <template #cell-name="{ row }">
       <router-link :to="addressOf(row)" class="name" @click.stop><bdi>{{ said(row.name, locale) }}</bdi></router-link>
       <span v-if="row.test_only" class="under">{{ t('legal.law.invented') }}</span>

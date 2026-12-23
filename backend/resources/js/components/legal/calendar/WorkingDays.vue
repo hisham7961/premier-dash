@@ -7,6 +7,7 @@
  */
 import { computed, shallowRef } from 'vue';
 import ActForm from '../ActForm.vue';
+import FirstFew from '../../FirstFew.vue';
 import PageSection from '../../PageSection.vue';
 import { legalCalendar as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -34,7 +35,9 @@ const nameOf = (place) => inLocale(place, 'name', locale.value);
 const weekendOf = (place) => (place.weekend === null
     ? t('legal.calendar.weekendUnknown')
     : t('legal.calendar.weekendIs', { days: formatList(place.weekend.map((day) => weekdayName(day, locale.value)), locale.value) }));
-const yearOf = ({ year, whole }) => t(`legal.calendar.year.${whole === null ? 'none' : whole ? 'whole' : 'part'}`, { year });
+const yearOf = ({ year, whole, lacking }) => (lacking.length > 0
+    ? t('legal.calendar.year.partAbove', { year, places: formatList(lacking.map(nameOf), locale.value) })
+    : t(`legal.calendar.year.${whole === null ? 'none' : whole ? 'whole' : 'part'}`, { year }));
 
 const actFor = (held) => (held === null ? t('legal.calendar.record') : t('legal.calendar.change'));
 /** The same two words stand beside every line, so a reader who only hears the page is told of what. */
@@ -103,8 +106,8 @@ const askYear = (place, year) => ask(place, year, (held) => ({
 
 <template>
   <PageSection v-if="places.length > 0" :title="t('legal.calendar.workingDays')" :subtitle="t('legal.calendar.workingDaysIntro')">
-    <ul class="places">
-      <li v-for="place in places" :key="place.id" class="place">
+    <FirstFew v-slot="{ rows: shown }" :rows="places" :most="3"><ul class="places">
+      <li v-for="place in shown" :key="place.id" class="place">
         <p class="place__name">{{ nameOf(place) }}</p>
         <ul class="place__facts">
           <li class="fact">
@@ -117,7 +120,7 @@ const askYear = (place, year) => ask(place, year, (held) => ({
           </li>
         </ul>
       </li>
-    </ul>
+    </ul></FirstFew>
 
     <ActForm
       :open="form !== null"

@@ -441,6 +441,34 @@ final class LegalCalendarTest extends TestCase
         self::assertSame(2, LegalHoliday::query()->whereNotNull('source_reference')->count());
     }
 
+    /** A list known not to hold every holiday leaves the year open, whether it is the emirate's or the country's. */
+    #[Test]
+    public function a_year_is_whole_only_where_no_list_of_it_is_known_not_to_be(): void
+    {
+        $reader = $this->reader();
+        $below = $this->jurisdictionNamed('KW-CITY', 'Fixture city', 'مدينة اختبارية', null, (int) $this->place->id);
+        $this->place->forceFill(['weekend_days' => [5, 6], 'weekend_reference' => 'Fixture decree'])->save();
+        $this->entity->forceFill(['jurisdiction_id' => $below->id])->save();
+        $listed = static fn (Jurisdiction $place, bool $isWhole) => LegalHolidayYear::query()->updateOrCreate(['jurisdiction_id' => $place->id, 'year' => 2027], ['is_complete' => $isWhole, 'source_reference' => 'Fixture decree']);
+        $said = fn (): array => array_intersect_key(collect($this->calendar($reader)['meta']['working_days'])->firstWhere('year', 2027), ['is_complete' => 0, 'not_whole' => 0]);
+        $day = static fn (): string => (new WorkingDays)->dayIn($below, '2027-06-30')->state;
+        $named = static fn (Jurisdiction $place): array => [['id' => (int) $place->id, 'name' => $place->name, 'name_ar' => $place->name_ar]];
+
+        $listed($this->place, true);
+        self::assertSame(WorkingDay::WORKING, $day());
+
+        $listed($below, false);
+        self::assertSame([WorkingDay::UNKNOWN, ['is_complete' => false, 'not_whole' => $named($below)]], [$day(), $said()]);
+        self::assertSame($named($below), (new WorkingDays)->after($below, '2027-06-30', 3)['not_whole']);
+
+        $listed($below, true);
+        $listed($this->place, false);
+        self::assertSame([WorkingDay::UNKNOWN, ['is_complete' => false, 'not_whole' => $named($this->place)]], [$day(), $said()]);
+
+        $listed($this->place, true);
+        self::assertSame([WorkingDay::WORKING, ['is_complete' => true, 'not_whole' => []]], [$day(), $said()]);
+    }
+
     #[Test]
     public function a_date_on_a_holiday_is_marked_and_not_moved(): void
     {

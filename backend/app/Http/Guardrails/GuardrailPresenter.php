@@ -14,6 +14,7 @@ use App\Domain\Legal\Guardrails\ModeResolver;
 use App\Domain\Legal\Guardrails\PolicyDefinition;
 use App\Domain\Legal\Guardrails\PolicyState;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleName;
 use App\Models\Approval;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -23,6 +24,7 @@ use App\Models\LegalGuardrailDecision;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
 use App\Models\LegalGuardrailRelease;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 
 /**
@@ -39,6 +41,9 @@ final class GuardrailPresenter
 {
     /** @var array<int, array{id: int, name: string, name_ar: string}|null> */
     private array $places = [];
+
+    /** @var array<int, array{en: string, ar: string}|null> */
+    private array $rules = [];
 
     /** @var array<int, array{id: int, name: string, name_ar: string}>|null */
     private ?array $companies = null;
@@ -97,6 +102,7 @@ final class GuardrailPresenter
             'reason_ar' => (string) $decision->reason_ar,
             'policy' => self::policyInTrace($trace),
             'rule_version' => $trace['rule_version']['label'] ?? null,
+            'rule_called' => $this->ruleCalled($trace['rule_version']['id'] ?? null),
             'entity' => $this->entity($decision->legal_entity_id),
             ...$this->companiesOf($decision->company_id === null ? (array) ($trace['company_ids'] ?? []) : [$decision->company_id]),
             'releases' => $decision->releases->map(fn (LegalGuardrailRelease $release): array => $this->release($release))->all(),
@@ -161,6 +167,7 @@ final class GuardrailPresenter
                 'rule_version' => $policy->legal_rule_version_id === null ? null : [
                     'id' => (int) $policy->legal_rule_version_id,
                     'label' => PolicyDefinition::ruleLabel($policy),
+                    'called' => $this->ruleCalled($policy->legal_rule_version_id),
                 ],
             ],
             // What governs now. Null while nothing ever has.
@@ -269,6 +276,7 @@ final class GuardrailPresenter
             'overruled' => array_values((array) ($trace['overruled'] ?? [])),
             'softens_a_firmer_policy' => (bool) ($trace['softens_a_firmer_policy'] ?? false),
             'rule_version' => $trace['rule_version']['label'] ?? null,
+            'rule_called' => $this->ruleCalled($trace['rule_version']['id'] ?? null),
             'governing_record' => $this->record($trace['governing_record'] ?? null),
             'considered' => array_values(array_filter(array_map($this->record(...), (array) ($trace['considered'] ?? [])))),
             'considered_total' => (int) ($trace['considered_total'] ?? 0),
@@ -303,9 +311,31 @@ final class GuardrailPresenter
         }
 
         $record['jurisdiction'] = $this->place(isset($record['jurisdiction_id']) ? (int) $record['jurisdiction_id'] : null);
+        $record['rule_called'] = $this->ruleCalled($record['legal_rule_version_id'] ?? null);
         unset($record['jurisdiction_id']);
 
         return $record;
+    }
+
+    /**
+     * A rule by its title, as every sentence names one. What was kept of a decision has its key, which
+     * is for whoever compares two decisions and is nobody's name for a rule.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    private function ruleCalled(mixed $version): ?array
+    {
+        if ($version === null) {
+            return null;
+        }
+
+        if (! array_key_exists((int) $version, $this->rules)) {
+            $found = LegalRuleVersion::query()->with('rule')->find((int) $version);
+            [$en, $ar] = $found?->rule === null ? [null, null] : RuleName::of($found->rule, (string) $found->version_label);
+            $this->rules[(int) $version] = $en === null ? null : ['en' => $en, 'ar' => $ar];
+        }
+
+        return $this->rules[(int) $version];
     }
 
     /**

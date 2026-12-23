@@ -53,7 +53,7 @@ async function answer(page, label, value) {
 test('a confirmed day leads with how long is left, and says how it was counted', async () => {
     const text = await theirs(letter());
 
-    assert.match(text, /Days left to answer\n18\nAnswer by Jan 09, 2027/);
+    assert.match(text, /Days left to answer\n18\nAnswer by Jan 9, 2027/);
     assert.match(text, /Please reply within 21 days of receipt\.\nPage 2, line 3\nCounted as 21 days from the day it was received, Dec 19, 2026\./);
     assert.match(text, /does not say whether these are working days/);
     assert.match(await theirs(letter({ deadline: due('2026-12-18', -4) })), /Days late\n4/);
@@ -155,12 +155,12 @@ test('a letter that is finished with says the day it had only where somebody con
     const counted = { counted: { days: 21, day_type: 'unstated', runs_from: 'receipt', from: '2026-12-19' } };
     const text = await theirs(letter({ answered: true, deadline: due('2027-01-09', null, 'answered', counted) }));
 
-    assert.match(text, /Day to answer by\nAnswered\nIt had to be answered by Jan 09, 2027\./);
+    assert.match(text, /Day to answer by\nAnswered\nIt had to be answered by Jan 9, 2027\./);
     assert.match(text, /Counted as 21 days from the day it was received, Dec 19, 2026\./);
 
     const closed = await theirs(letter({ state: 'closed', response_due_reviewed_at: null, deadline: due('2027-01-09', null, 'closed', counted) }));
     assert.match(closed, /Day to answer by\nClosed/);
-    for (const unsaid of ['Jan 09, 2027', 'Counted as', 'The day ends on']) assert.ok(!closed.includes(unsaid), unsaid);
+    for (const unsaid of ['Jan 9, 2027', 'Counted as', 'The day ends on']) assert.ok(!closed.includes(unsaid), unsaid);
 });
 
 test('a task is given to somebody by name, and finished with what was done', async () => {
@@ -199,7 +199,7 @@ test('what happened is told newest first, under the day that comes next, with wh
     }));
 
     const told = text.slice(text.indexOf('What happened'));
-    assert.match(told, /^What happened\nNext deadline in this exchange\nJan 09, 2027\n18 days left\nClosed\n[^\n]+\nDone by the platform\nShown by receipt EX-5512 from Example Post\nDeadline settled: Jan 09, 2027/);
+    assert.match(told, /^What happened\nNext deadline in this exchange\nJan 9, 2027\n18 days left\nClosed\n[^\n]+\nDone by the platform\nShown by receipt EX-5512 from Example Post\nDeadline settled: Jan 9, 2027/);
     assert.match(told, /Received\n[^\n]+\nOwner\nShown by a document on file/);
 });
 

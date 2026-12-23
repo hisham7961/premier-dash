@@ -7,6 +7,7 @@
  * its own; only a piece of work is started, stopped and finished from here. What they were told
  * about the center and have not read stands beneath it.
  */
+import FirstFew from '../../components/FirstFew.vue';
 import { computed, ref, watch } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import CenterAlerts from '../../components/legal/work/CenterAlerts.vue';
@@ -164,8 +165,9 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
         <div class="waiting">
           <section v-for="group in byDue(items)" :key="group.code" class="waiting__group" :aria-label="said(group.words, locale)">
             <h2 class="waiting__name" :class="{ 'waiting__name--late': group.code === 'overdue' }">{{ said(group.words, locale) }}</h2>
+            <FirstFew v-slot="{ rows: shown }" :rows="group.items" :most="group.code === 'overdue' ? group.items.length : 6" :named="group.items.findIndex(({ key }) => key === followed)" inset>
             <ul>
-              <li v-for="item in group.items" :id="item.key" :key="item.key">
+              <li v-for="item in shown" :id="item.key" :key="item.key">
                 <WorkRow
                   :item="item"
                   :whose="whose"
@@ -176,6 +178,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
                 />
               </li>
             </ul>
+            </FirstFew>
           </section>
         </div>
         <ListNotes :notes="cut" />

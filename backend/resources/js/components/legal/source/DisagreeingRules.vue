@@ -1,6 +1,7 @@
 <script setup>
 /* Approved rules that answer one question differently. Both are shown, and neither is chosen. */
 import { computed } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import OptionalSection from '../OptionalSection.vue';
 import { legalChanges as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -31,17 +32,19 @@ const aboutIt = ({ version_label: label, effective_from: from, effective_to: to,
 
 <template>
   <OptionalSection :title="t('legal.source.disagree')" :subtitle="t('legal.source.disagreeIntro')" :resource="found" :count="rows.length">
-    <ul class="pairs">
-      <li v-for="row in rows" :key="row.versions.map(({ version_id: id }) => id).join('-')">
-        <p>{{ inOneLine([placeOf(row), said(row.why, locale)], locale) }}</p>
-        <ul class="pair">
-          <li v-for="version in row.versions" :key="version.version_id">
-            <span class="pair__name"><bdi>{{ inLocale(version.rule, 'title', locale) }}</bdi></span>
-            <span class="pair__about">{{ isolateFigures(aboutIt(version)) }}</span>
-          </li>
-        </ul>
-      </li>
-    </ul>
+    <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="5">
+      <ul class="pairs">
+        <li v-for="row in shown" :key="row.versions.map(({ version_id: id }) => id).join('-')">
+          <p>{{ inOneLine([placeOf(row), said(row.why, locale)], locale) }}</p>
+          <ul class="pair">
+            <li v-for="version in row.versions" :key="version.version_id">
+              <span class="pair__name"><bdi>{{ inLocale(version.rule, 'title', locale) }}</bdi></span>
+              <span class="pair__about">{{ isolateFigures(aboutIt(version)) }}</span>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </FirstFew>
   </OptionalSection>
 </template>
 

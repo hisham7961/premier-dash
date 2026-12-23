@@ -386,6 +386,8 @@ return [
         .'threshold screen.',
     'threshold_known_in_part' => 'What the entries come to is less than the limit, and some of these months have none, so whether it was passed is not known.',
     'threshold_known_apart_from_what_is_missing' => 'What the books hold is less than the limit, and they may not hold all of it, so whether it was passed is not known.',
+    'limit_passed_before_and_again' => 'It was first passed on :day and stayed so until :until. No registration followed, so the time to register counts from then.',
+    'limit_passed_and_under_it_again' => 'It was passed on :day and stayed so until :until. No registration followed, and no approved rule says that falling back under it ends the duty.',
     'threshold_known_apart_from_some_sales' => 'What is certain is less than the limit. With the sales nobody can place it may be more, so whether it was passed is not known.',
     'threshold_is_in_another_unit' => 'One of the two is a number of sales and the other an amount, so they are not compared.',
     'limits_may_be_missing' => 'A limit of a place this company only sells into may be missing here. :because',

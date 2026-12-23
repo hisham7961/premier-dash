@@ -317,7 +317,7 @@ const form = (id, status, over = {}) => ({ [`/legal/filing-forms/${id}`]: { data
 test('the forms described here say whose they are, for when, and whether filings may use them', async () => {
     const answers = { '/legal/filing-forms': { data: [published(1, 'approved'), published(2, 'waiting', { version: '2027.1', effective_from: '2027-01-01', effective_to: '2027-12-31' })], meta: {} } };
 
-    inOrder(await visit('/legal/filings/forms', answers), 'Forms', 'Example return', 'EX-1', 'Version 2026.1', 'Example Returns Office', 'from Jan 01, 2026', 'Approved', 'Not proven yet', 'Version 2027.1', 'Waiting for approval');
+    inOrder(await visit('/legal/filings/forms', answers), 'Forms', 'Example return', 'EX-1', 'Version 2026.1', 'Example Returns Office', 'from Jan 1, 2026', 'Approved', 'Not proven yet', 'Version 2027.1', 'Waiting for approval');
     inOrder(await visit('/legal/filings/forms', { '/legal/filing-forms': { data: [], meta: {} } }), 'No authority’s form is described here yet', 'Describe a form');
 });
 
@@ -477,7 +477,7 @@ test('no authority is connected until somebody has recorded, confirmed and allow
 
     await visit('/legal/filings/connections', answers, {}, async (page) => {
         inOrder(page.text(), 'Connected authorities', 'None', 'A person hands every filing in', 'Sending from this platform is switched off', 'Example Returns Office', 'Address for testing: https://filings.example.gov/in', 'No verified address',
-            'Example Registry', 'Add an address', 'Example Customs', 'Confirmed on Dec 01, 2026, from: Its letter of 1 December', 'connection not allowed');
+            'Example Registry', 'Add an address', 'Example Customs', 'Confirmed on Dec 1, 2026, from: Its letter of 1 December', 'connection not allowed');
         await page.click('Confirm the address');
         await page.fill('Where you saw it', 'The page for developers');
         await press(page, 'Save');

@@ -32,6 +32,14 @@ String? inLanguage(Strings strings, Object? english, Object? arabic) {
   return said.isEmpty ? null : said;
 }
 
+/// Words of a chip or a heading taken into a line of ours: "2 in force". An abbreviation keeps its
+/// capitals, and Arabic has none.
+String amidLine(String? words) => words == null || words.isEmpty
+    ? ''
+    : RegExp(r'^\p{Lu}{2}', unicode: true).hasMatch(words)
+    ? words
+    : '${words[0].toLowerCase()}${words.substring(1)}';
+
 /// A name inside a sentence: kept whole, and in its own direction whichever way the sentence runs.
 String named(Object? name) => name == null || '$name'.isEmpty
     ? ''

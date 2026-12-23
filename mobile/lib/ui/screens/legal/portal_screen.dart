@@ -24,6 +24,7 @@ import 'compliance_reports.dart';
 import 'document_screen.dart';
 import 'legal_modules.dart';
 import 'legal_view.dart' show ChoiceCell;
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'portal_acts.dart';
 import 'searched_list.dart' show PagedRows;
@@ -438,10 +439,9 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(strings('legal.portal.tabs.${_part.name}'))),
       floatingActionButton: switch (_add) {
-        (final words, final sheet)? => FloatingActionButton.extended(
-          onPressed: () => _press(sheet),
-          icon: const Icon(Icons.add_rounded),
-          label: Text(strings(words)),
+        (final words, final sheet)? => MainButton(
+          strings(words),
+          () => _section.currentState?.value == null ? null : () => _press(sheet),
         ),
         null => null,
       },

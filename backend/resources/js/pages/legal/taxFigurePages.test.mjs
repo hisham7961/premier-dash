@@ -143,7 +143,7 @@ test('a tax is read line by line, with the records and the rule behind each line
 test('an amount of another currency names the published rate it was taken at', async () => {
     const text = await read(WORKINGS, workings());
 
-    assert.match(text, /Amounts converted from another currency\s+Category: Devices\s+9,708\.345 SAR at 12\.13543125 SAR for 1 KWD, published Oct 01, 2026 is 800\.000 KWD\./);
+    assert.match(text, /Amounts converted from another currency\s+Category: Devices\s+9,708\.345 SAR at 12\.13543125 SAR for 1 KWD, published Oct 1, 2026 is 800\.000 KWD\./);
     assert.doesNotMatch(await read(WORKINGS, workings(working({ lines: LINES.filter(({ key }) => key !== 'sales:0') }))), /Amounts converted/);
 });
 
@@ -309,7 +309,7 @@ test('each supplier document says who was paid, the rate that governs it and wha
 
     assert.match(text, /Tax to hold back\s+600\.000\s*KWD/);
     assert.match(text, /Documents of suppliers at home\s+4/);
-    assert.match(text, /BILL\/2026-11\/0077\s+Example Works \(United Arab Emirates\), Nov 06, 2026\.\s+For: Royalty\.\s+25\.000 KWD was already taken off on the document\.\s+3,000\.000\s*KWD\s+10%\s+300\.000/);
+    assert.match(text, /BILL\/2026-11\/0077\s+Example Works \(United Arab Emirates\), Nov 6, 2026\.\s+For: Royalty\.\s+25\.000 KWD was already taken off on the document\.\s+3,000\.000\s*KWD\s+10%\s+300\.000/);
 });
 
 test('a document no rule covers, or nobody can settle, is not one with nothing to hold back', async () => {

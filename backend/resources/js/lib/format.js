@@ -52,7 +52,7 @@ export function formatDate(value, locale = 'en') {
 
     const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value).trim());
 
-    return dtf(locale, { day: '2-digit', month: 'short', year: 'numeric' }, dateOnly ? 'UTC' : TZ)
+    return dtf(locale, { day: 'numeric', month: 'short', year: 'numeric' }, dateOnly ? 'UTC' : TZ)
         .format(new Date(value));
 }
 
@@ -65,7 +65,7 @@ export function formatDate(value, locale = 'en') {
 export function formatDateRange(from, to, locale = 'en') {
     if (!from || !to) return formatDate(from || to, locale);
 
-    return dtf(locale, { day: '2-digit', month: 'short', year: 'numeric' }, 'UTC')
+    return dtf(locale, { day: 'numeric', month: 'short', year: 'numeric' }, 'UTC')
         .formatRange(new Date(from), new Date(to));
 }
 
@@ -103,7 +103,7 @@ export function formatBucket(value, grain, locale = 'en', { long = false } = {})
 export function formatDateTime(value, locale = 'en', zone = TZ) {
     if (!value) return '—';
     return dtf(locale, {
-        day: '2-digit',
+        day: 'numeric',
         month: 'short',
         year: 'numeric',
         hour: '2-digit',

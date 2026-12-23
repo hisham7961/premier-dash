@@ -108,6 +108,11 @@ every table and every stored file, throws the scratch database away and has to e
 `Restore verified: ... everything in the manifest present as expected.` Copy the five files to another
 machine. The private key is not kept on this server: bring it for the drill and take it away again.
 
+With Docker the tools of the database's own container are used, whatever this machine has, because
+`COMPOSE_FILE` is set. On a host they are the installed ones, and where `pg_dump` is newer than the
+server the first command answers 3 and takes nothing: an older server cannot read back what a newer one
+writes. Put the tools of the server's own release first in `PATH` then.
+
 ### 1.4 What would be done
 
 With Docker, build the images first. The old release goes on running meanwhile:
@@ -614,8 +619,9 @@ PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it BACKUP_IDENTITY=premier-backup.key \
 #    delete from personal_access_tokens;
 ```
 
-With Docker the first is `compose run --rm --no-deps php php artisan premier:after-restore --write`, and the
-third is typed into `compose exec postgres psql -U <user> -d <name>`. Then "The old code".
+With Docker the first is `compose run --rm --no-deps php php artisan premier:after-restore --write`, the
+second needs the two variables of 1.3 again, and the third is typed into
+`compose exec postgres psql -U <user> -d <name>`. Then "The old code".
 
 Is it the new release that is to go on, on a database restored from before the upgrade, then the order is
 another: restore, `premier:upgrade`, `premier:after-restore --write`, start.

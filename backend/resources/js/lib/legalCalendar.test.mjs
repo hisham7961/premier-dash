@@ -43,5 +43,10 @@ test('a place has one line for its weekend and one for each year', () => {
     const kuwait = { id: 1, name: 'Kuwait' };
     const [place] = byPlace([{ jurisdiction: kuwait, year: 2026, weekend: [5, 6], is_complete: false }, { jurisdiction: kuwait, year: 2027, weekend: [5, 6], is_complete: null }]);
 
-    assert.deepEqual([place.name, place.weekend, place.years], ['Kuwait', [5, 6], [{ year: 2026, whole: false }, { year: 2027, whole: null }]]);
+    assert.deepEqual([place.name, place.weekend, place.years], ['Kuwait', [5, 6], [{ year: 2026, whole: false, lacking: [] }, { year: 2027, whole: null, lacking: [] }]]);
+
+    // The list of the place itself is said by its own line, and one above it by its name.
+    const above = { id: 2, name: 'Fixtureland' };
+    const [below] = byPlace([{ jurisdiction: kuwait, year: 2026, weekend: null, is_complete: false, not_whole: [kuwait, above] }]);
+    assert.deepEqual(below.years, [{ year: 2026, whole: false, lacking: [above] }]);
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
+use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Models\LegalObligationContribution;
@@ -108,7 +109,7 @@ final class EvaluationReplay
                 $verdict = $version->evaluate($read);
 
                 foreach (array_filter((array) ($rule['doubt'] ?? []), is_string(...)) as $doubt) {
-                    $verdict = $verdict->leftOpenBecause($doubt);
+                    $verdict = $doubt === ObligationEngine::NOTHING_ENDED_IT ? $verdict->keptOpenBecause($doubt) : $verdict->leftOpenBecause($doubt);
                 }
 
                 $verdict = isset($rule['not_asked']) ? $verdict->notAskedFor() : $verdict;

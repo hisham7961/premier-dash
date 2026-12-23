@@ -4,6 +4,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import FirstFew from '../components/FirstFew.vue';
 import SecondFactor from '../components/access/SecondFactor.vue';
 import ActDialog from '../components/legal/ActDialog.vue';
 import PlainForm from '../components/legal/PlainForm.vue';
@@ -28,7 +29,8 @@ const router = useRouter();
 const { t, locale } = useI18n();
 
 const sessions = useResource(() => authApi.sessions());
-const sessionRows = computed(() => sessions.data.value?.data ?? []);
+/** The one in use first, then the others from the latest used, and those never used at the end. */
+const sessionRows = computed(() => [...(sessions.data.value?.data ?? [])].sort((a, b) => b.current - a.current || (b.last_used_at ?? '').localeCompare(a.last_used_at ?? '')));
 
 const passwordFields = computed(() => [
     { key: 'current_password', type: 'password', label: t('auth.currentPassword'), required: true, wide: true },
@@ -176,8 +178,8 @@ if (!auth.isFromOutside) onMounted(identities.load);
 
             <StateBlock v-if="sessions.blocked.value" :state="sessions.state.value" @retry="sessions.load" />
             <StateBlock v-else-if="!sessions.data.value" state="loading" :rows="3" />
-            <ul v-else class="sessions">
-                <li v-for="session in sessionRows" :key="session.id" class="sessions__item">
+            <FirstFew v-else v-slot="{ rows: shown }" :rows="sessionRows" :most="5"><ul class="sessions">
+                <li v-for="session in shown" :key="session.id" class="sessions__item">
                     <div>
                         <p class="sessions__name">
                             <bdi>{{ session.name }}</bdi>
@@ -193,7 +195,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
                     </div>
                     <UiButton size="sm" variant="ghost" @click="revoke(session)">{{ t('settings.revoke') }}</UiButton>
                 </li>
-            </ul>
+            </ul></FirstFew>
         </UiCard>
 
         <UiCard :title="t('settings.about')">

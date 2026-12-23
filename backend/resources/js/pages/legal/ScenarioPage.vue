@@ -102,7 +102,11 @@ const reader = computed(() => ({
 /* ── The answer, and what was supposed to reach it ─────────────────────────────────────── */
 
 const lead = computed(() => answer.value.headline);
-const also = computed(() => lead.value.also.map((line) => inLanguage(locale.value, line.en, line.ar)));
+const also = computed(() => [
+    ...lead.value.also.map((line) => inLanguage(locale.value, line.en, line.ar)),
+    // An approved relief is listed further down and in no figure: whether it applies is for a person to decide.
+    ...(answer.value.optimization.options.length > 0 ? [t('legal.scenario.reliefs.notTakenOff')] : []),
+]);
 const tables = computed(() => scenarioTables(answer.value, reader.value));
 
 // What stands beside the lead, unless a table below holds the same figures.

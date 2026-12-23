@@ -275,6 +275,15 @@ void main() {
             'weekend': [5, 6],
             'is_complete': null,
           },
+          {
+            'jurisdiction': _kuwait,
+            'year': 2028,
+            'weekend': [5, 6],
+            'is_complete': false,
+            'not_whole': [
+              {'id': 90, 'name': 'Fixtureland', 'name_ar': 'بلد التجربة'},
+            ],
+          },
         ],
       ),
     );
@@ -283,6 +292,7 @@ void main() {
     expect(page.says('Weekend: Friday and Saturday.'), isTrue);
     expect(page.says('2026: every official holiday is recorded.'), isTrue);
     expect(page.says('2027: nobody has recorded the official holidays.'), isTrue);
+    expect(page.says('2028: the official holidays recorded for Fixtureland are not said'), isTrue);
   });
 
   testWidgets('it is narrowed by entity, record and days, and each can be taken off again', (

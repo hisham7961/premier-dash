@@ -21,6 +21,7 @@ import 'compliance_pieces.dart' show StateChip;
 import 'executive_review_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'market_pieces.dart' show RecordRow, openAndReturn;
 import 'paper_pieces.dart';
 import 'searched_list.dart' show PagedRows;
@@ -45,10 +46,9 @@ class _ExecutiveReviewsScreenState extends State<ExecutiveReviewsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     entity: true,
-    floatingAction: FloatingActionButton.extended(
-      onPressed: () => _list.currentState?._ask(),
-      icon: const Icon(Icons.add_rounded),
-      label: Text(Strings.of(context)('legal.workspace.reviews.ask')),
+    floatingAction: MainButton(
+      Strings.of(context)('legal.workspace.reviews.ask'),
+      () => _list.currentState?._ask,
     ),
     regions: (context, subject) {
       final desk = Desk(auth: widget.auth, filters: widget.filters, entity: subject.entity);

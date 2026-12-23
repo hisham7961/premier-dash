@@ -60,6 +60,8 @@ export function limitDays({ crossed, passed, registered, duty }) {
         passed?.on && { key: passed.is_exact ? 'passedOn' : 'passedOnOrBefore', on: passed.on, because: [passed.because, passed.because_ar] },
         passed?.on && passed.figure && { key: passed.at_least ? 'thatDayAtLeast' : 'thatDay', metric: passed.figure },
         passed?.limit && { key: 'limitThatDay', metric: passed.limit },
+        // The passing the time to register counts from, where it is not the last one.
+        passed?.asks && { key: 'firstPassed', on: passed.asks.on, because: [passed.asks.en, passed.asks.ar] },
         passed?.earlier?.length > 0 && { key: 'overBefore', times: passed.earlier },
         registered && { key: 'registeredSince', on: registered.since, isUndated: !registered.since },
         isOpen && duty?.due_on && { key: 'lastDay', on: duty.due_on },

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Audit\AuditSubject;
 use App\Domain\Legal\Audit\ComparedLine;
@@ -12,7 +13,9 @@ use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Jobs\CarryLegalAudit;
 use App\Models\Approval;
@@ -174,6 +177,27 @@ final class AuditOfEarlierYearsTest extends TestCase
         self::assertSame('taxable_result_not_recorded', $profit()['unavailable_reason']);
     }
 
+    /** The look back and the walk of the night answer the same question with one function. */
+    #[Test]
+    public function a_limit_passed_twice_in_a_year_is_dated_alike_by_the_look_back_and_by_the_night(): void
+    {
+        $this->formedOn('2024-01-01');
+        $this->lawOnDuties();
+        $this->sold('2025-03-10', '30000.000');
+        $this->with($this->document($this->company, '2025-06-15', '10000.000', '0.000', 'out_refund'), 'ZZ', ['amount_untaxed_signed' => '-10000.000']);
+        $this->sold('2025-11-20', '9000.000');
+
+        $limits = array_values(array_filter($this->audited(AuditSubject::DUTIES, '2025')['opened']['rules'], static fn (array $rule): bool => $rule['kind'] === RuleOutcome::REGISTRATION_THRESHOLD));
+        $night = app(LegalEntityContext::class)->runOnly((int) $this->entity->id, function (): LegalObligation {
+            app(ObligationEngine::class)->evaluateEntity($this->entity->refresh(), CarbonImmutable::parse('2025-12-22'));
+
+            return LegalObligation::query()->where('obligation_key', 'like', '%vat.registration%')->firstOrFail();
+        });
+
+        self::assertSame([['2025-03-10', '2025-04-09', ComparedLine::NOTHING_ON_RECORD]], array_map(static fn (array $duty): array => [$duty['happened_on'], $duty['due_on'], $duty['stands']], $limits[0]['duties']));
+        self::assertSame(['2025-03-10', '2025-04-09'], [$night->applicability_reason['event']['on'], $night->due_on?->toDateString()]);
+    }
+
     /** Beside a limit, and beside a registration that ended, stands the day the company registered. */
     #[Test]
     public function whoever_may_not_see_tax_registrations_is_not_told_whether_the_company_registered(): void
@@ -264,6 +288,36 @@ final class AuditOfEarlierYearsTest extends TestCase
         [$found] = $this->found($run, FindingType::NOTHING_ON_RECORD_OF_A_TAX);
         self::assertSame('2016.000', self::figure($found, 'tax_estimated'));
         self::assertArrayNotHasKey('tax_recorded', $found['figures']);
+    }
+
+    /** Nobody handed anything in for it, so it is not on record because the rules gave no tax. */
+    #[Test]
+    public function a_year_whose_tax_came_to_nothing_is_not_said_to_be_on_record(): void
+    {
+        $this->aYearUnderARelief('2025-01-01');
+        $run = $this->audited(AuditSubject::PROFIT_TAX);
+
+        self::assertSame([[ComparedLine::NO_TAX_CAME_OUT, null], []], [self::line($run), $run['findings']]);
+    }
+
+    #[Test]
+    public function a_relief_that_began_two_weeks_before_a_year_ended_does_not_settle_the_year(): void
+    {
+        $this->aYearUnderARelief('2025-12-15');
+
+        self::assertSame(ComparedLine::NOT_SETTLED, self::line($this->audited(AuditSubject::PROFIT_TAX))[0]);
+    }
+
+    private function aYearUnderARelief(string $since): void
+    {
+        $this->formedOn('2025-01-01');
+        $this->pack('FIX.profit', 'corporate_tax');
+        $this->rule(RuleOutcome::EXEMPTION, [
+            'scope' => 'Small businesses', 'full' => true, 'treatment' => TaxRelief::EXEMPT, 'tax' => TaxType::CORPORATE_INCOME,
+        ], 'profit.small', 'FIX.profit', 'corporate_tax', from: $since);
+        $this->rule(RuleOutcome::RATE, ['rate' => '9', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME], 'profit.standard', 'FIX.profit', 'corporate_tax', isLast: true);
+        $this->sold('2025-03-05', '30000.000');
+        $this->journalEntry($this->company, '2025-04-30', [['5000', '3000', '0'], ['1200', '0', '3000']]);
     }
 
     #[Test]

@@ -27,6 +27,7 @@ use App\Models\LegalEntityRegistration;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Throwable;
 
 /**
@@ -34,8 +35,9 @@ use Throwable;
  * whether a registration is on record.
  *
  * Read out of the documents by the law of each day, as the page about limits reads them for today
- * ({@see LimitPassages}). A limit passed in an earlier year is said in that year and not again. What is
- * passed twice in a year asked for a registration the first time.
+ * ({@see LimitPassages}). A limit passed in an earlier year is said in that year and not again. Of the times
+ * it was passed in one year the one told is the one the duty of tonight would count from
+ * ({@see LimitPassage::unanswered()}).
  */
 final readonly class LimitsOfAYear
 {
@@ -113,9 +115,10 @@ final readonly class LimitsOfAYear
         ];
         // The day before the year is looked at as well, so that the first of January is known to be the day or not.
         $within = $this->passages->of($entity, $rule, $year->end, false, $year->start->subDay());
-        [$on, $isExact, $passage] = $this->firstOf($entity, $rule, $within, $year, $isTheFirst);
+        $held = $this->registrationsFor($rule, (array) $version->outcome, $place, $cycles);
+        $passage = $this->toldOf($entity, $rule, $within, $held, $year, $isTheFirst);
 
-        if ($on === null) {
+        if ($passage?->on === null) {
             $isOver = $within->on !== null || $within->earlier !== [];
 
             return match (true) {
@@ -125,6 +128,7 @@ final readonly class LimitsOfAYear
             };
         }
 
+        [$on, $isExact] = [$passage->on, $passage->isExact()];
         $day = $on->toDateString();
         $law = $passage->law ?? $this->rules->ofRule($rule, $day)['governing'][0][1] ?? $version;
         $says = (array) $law->outcome;
@@ -138,8 +142,7 @@ final readonly class LimitsOfAYear
             ...$line, 'rule_version_id' => (int) $law->id, 'happened_on' => $day,
             'event' => ['code' => $isExact ? Happening::LIMIT_PASSED : Happening::LIMIT_PASSED_BY, 'on' => $day],
         ];
-        $tax = TaxType::of($says, (string) $rule->key);
-        $held = $tax === TaxType::UNKNOWN ? collect() : $cycles->registeredFor($tax, (int) $place->id)->where('status', '!=', 'pending');
+        $held = $this->registrationsFor($rule, $says, $place, $cycles);
         $registered = static fn (LegalEntityRegistration $row): ?string => ($row->registered_on ?? $row->effective_from)?->toDateString();
         $had = $held->first(static fn (LegalEntityRegistration $row): bool => $row->coveredOn($day));
 
@@ -149,7 +152,7 @@ final readonly class LimitsOfAYear
 
         $deadline = $isExact
             ? $this->deadlines->ofPassedLimit($entity, $place, $rule, $says, $on)
-            : Deadline::none($passage->isExact() ? 'the_books_do_not_show_the_limit_as_passed' : $passage->whyNoDay());
+            : Deadline::none($passage->whyNoDay());
         $line = [...$line, 'due_on' => $deadline->on?->toDateString(), 'no_date' => $deadline->absent];
         $later = $held->filter(static fn (LegalEntityRegistration $row): bool => $registered($row) !== null && $registered($row) >= $day)->sortBy($registered)->first();
 
@@ -161,34 +164,29 @@ final readonly class LimitsOfAYear
     }
 
     /**
-     * The first day in the year on which the limit was passed, or null where it was in none.
+     * The passing of the year that is told, or null where the limit was passed in none of its days.
      *
-     * @return array{0: CarbonImmutable|null, 1: bool, 2: LimitPassage} with whether it is the day itself
+     * @param  Collection<int, LegalEntityRegistration>  $held
      */
-    private function firstOf(LegalEntity $entity, LegalRule $rule, LimitPassage $within, AuditPeriod $year, bool $isTheFirst): array
+    private function toldOf(LegalEntity $entity, LegalRule $rule, LimitPassage $within, Collection $held, AuditPeriod $year, bool $isTheFirst): ?LimitPassage
     {
         $opens = $year->start->toDateString();
-        $runs = [
-            ...array_reverse($within->earlier),
-            ...($within->on === null ? [] : [['from' => $within->on->toDateString(), 'from_is_exact' => $within->isExact()]]),
-        ];
 
-        if ($isTheFirst && $runs !== [] && $runs[0]['from'] < $opens) {
-            // It was over the limit already when the look begins, so the day lies further back.
-            $before = $this->passages->of($entity, $rule, $year->start->subDay());
+        // It was over the limit already when the look begins, so the day lies further back.
+        return $isTheFirst && $within->passings !== [] && $within->passings[0]->on?->toDateString() < $opens
+            ? $this->passages->of($entity, $rule, $year->start->subDay())
+            : $within->from($opens)->toBeTold($held, $year->end->toDateString());
+    }
 
-            return [$before->on, $before->isExact(), $before];
-        }
+    /**
+     * @param  array<string, mixed>  $says
+     * @return Collection<int, LegalEntityRegistration> those for the tax of the limit in its place
+     */
+    private function registrationsFor(LegalRule $rule, array $says, Jurisdiction $place, FilingCycles $cycles): Collection
+    {
+        $tax = TaxType::of($says, (string) $rule->key);
 
-        foreach ($runs as $run) {
-            if ($run['from'] >= $opens) {
-                $isTheLast = $within->on?->toDateString() === $run['from'];
-
-                return [CarbonImmutable::parse($run['from']), $run['from_is_exact'], $isTheLast ? $within : $this->passages->of($entity, $rule, CarbonImmutable::parse($run['from']), false, $year->start->subDay())];
-            }
-        }
-
-        return [null, false, $within];
+        return $tax === TaxType::UNKNOWN ? collect() : $cycles->registeredFor($tax, (int) $place->id)->where('status', '!=', 'pending');
     }
 
     /**

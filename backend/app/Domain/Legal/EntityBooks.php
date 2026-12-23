@@ -306,6 +306,8 @@ final class EntityBooks
     /**
      * Why no figure of this entity's can be stated at all, or null where they can.
      *
+     * What the days of a figure lack all the same is asked of {@see WindowOfBooks}.
+     *
      * Said on every figure it applies to. A nought in one of them would be read as a period with
      * nothing in it, when the truth is that nobody has said whose books these are.
      *

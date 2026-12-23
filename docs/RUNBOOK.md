@@ -665,6 +665,13 @@ numbers show what kind of thing to expect and not how often:
   source says so and asks for a text. Where only some pages of its file are pictures, the words of the
   others are kept and the text names the pages that are missing from it.
 - **HEIC**, in which some telephones keep photographs, is kept and not read. Saved as JPEG or PDF it is.
+- **Tesseract from 5.4 on leaves lines of Arabic out unless it is told not to.** It takes many dots beside few
+  letters for dirt. The image brings 5.5, which read 12 of the 15 lines of a letter and lost its subject with
+  no mark; told `-c textord_noise_normratio=6`, as the application tells it, it read all 15. Whoever runs
+  the program by hand has to say it too.
+- **A page with next to nothing on it** can lose a line altogether, and nothing marks the place. Of a page
+  with two words in English and two in Arabic, the Arabic was read in one drawing and left out in another
+  that differed by single dots. In five lines and more of each, in the same faces, none was left out.
 - Handwriting was not tried, nor a third language.
 
 **The scans from before.** What was filed while nothing read it stays unread until somebody asks:

@@ -265,7 +265,7 @@ test('a check says what to do before it lists what it found', async () => {
     assert.match(text, /Payment state against what is owed/);
     assert.ok(text.indexOf('look at its reconciliation') < text.indexOf('INV/2026/1'));
     assert.match(text, /\nRecord\nDate\nAmount\n/);
-    assert.match(text, /INV\/2026\/1 NewIt is marked paid and 40\.500 is still owed\.\nMar 04, 2026\n−40\.500 ?KWD/);
+    assert.match(text, /INV\/2026\/1 NewIt is marked paid and 40\.500 is still owed\.\nMar 4, 2026\n−40\.500 ?KWD/);
     assert.match(text, /INV\/2026\/2It is marked unpaid and nothing is owed\.\n/, 'two things were found, so each record says which');
     assert.doesNotMatch(text, /In each of these/);
 });
@@ -510,7 +510,7 @@ test('every year with records is in the table, and those without are named in on
     });
 
     assert.match(text, /Years looked at\n3\nNo records are held for Mar 1 – Dec 31, 2023, so nothing could be looked at there\./);
-    assert.match(text, /Starts on the day the entity was formed\nThe first record held is from Oct 02, 2024/);
+    assert.match(text, /Starts on the day the entity was formed\nThe first record held is from Oct 2, 2024/);
     assert.match(text, /2024\n2\n1\n1\n3/);
     assert.equal(times(text, '2023'), 2, 'the day the run began and the sentence, and no row of noughts');
 });
@@ -519,7 +519,7 @@ test('nobody having looked back is said, and looking back starts where the reade
     const text = await years([], { [`POST ${SWEEPS}`]: { data: back({ state: 'open' }), meta: said } }, async (page) => {
         assert.match(page.text(), /Nobody has looked back yet/);
         await page.click('Look back');
-        assert.match(page.text(), /Leave it empty to start on Mar 01, 2023, the day the entity was formed\./);
+        assert.match(page.text(), /Leave it empty to start on Mar 1, 2023, the day the entity was formed\./);
 
         await page.fill('Starting on', '2024-01-01');
         await page.fire(page.all('button').filter((button) => button.text() === 'Look back').at(-1), 'click');
@@ -783,7 +783,7 @@ test('a tax that agrees with its record is told beside one that does not, and on
         periods: [
             { key: 'FY2023', start: '2022-07-01', end: '2023-06-30', state: 'not_checked', reason: noRate.en, reason_ar: noRate.ar, findings_count: 0, compared: { counts: { not_settled: 1 }, gaps: 0, taxes: [line({ stands: 'not_settled', beside: null, reason: noRate })] } },
             { key: 'FY2024', start: '2023-07-01', end: '2024-06-30', state: 'examined', reason: null, reason_ar: null, findings_count: 1, compared: { counts: {}, gaps: 0, taxes: [line(), line({ company: second, stands: 'differs' })] } },
-            { key: 'FY2025', start: '2024-07-01', end: '2025-06-30', state: 'examined', reason: null, reason_ar: null, findings_count: 0, compared: { counts: {}, gaps: 0, taxes: [line({ beside: null }), line({ company: second, stands: 'not_settled', beside: null, reason: { code: 'y', en: 'Its books are not whole.', ar: 'دفاترها غير كاملة.' } })] } },
+            { key: 'FY2025', start: '2024-07-01', end: '2025-06-30', state: 'examined', reason: null, reason_ar: null, findings_count: 0, compared: { counts: {}, gaps: 0, taxes: [line({ stands: 'no_tax_came_out', beside: null }), line({ company: second, stands: 'not_settled', beside: null, reason: { code: 'y', en: 'Its books are not whole.', ar: 'دفاترها غير كاملة.' } })] } },
         ],
         findings: [differs({ finding_type: 'tax_on_record_differs_from_the_rules_of_then', affected_periods: ['FY2024'], evidence: [{ company_id: 7, jurisdiction_id: 3 }], figures: { tax_recorded: '500.000', tax_estimated: '412.500', difference: '87.500' } })],
         not_checked: [{ period_key: 'FY2023', unavailable_reason: 'x', reason: noRate.en, reason_ar: noRate.ar }],

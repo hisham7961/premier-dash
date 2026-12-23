@@ -46,6 +46,7 @@ return [
     'says' => [
         'applicability' => 'تنطبق حيث تتحقق شروطها',
         'threshold' => ':figure خلال :period',
+        'threshold_ends_below' => ':figure خلال :period؛ والنزول عنه ينهي الالتزام',
         'rate' => ':figure',
         'rate_per' => ':figure عن :period',
         'exempt_full' => ':scope، بالكامل',
@@ -54,6 +55,8 @@ return [
         'cost' => 'المطلوب إثباته: :evidence',
         'cost_limited' => 'المطلوب إثباته: :evidence الحد: :restriction',
         'day_of_month' => 'اليوم :n من الشهر',
+        'last_day_of_month' => 'آخر يوم من ذلك الشهر',
+        'last_day_of_a_month' => 'آخر يوم من الشهر :month',
         'day_and_month' => 'اليوم :day من الشهر :month',
         'months' => '{1} شهر واحد|{2} شهران|[3,10] :count أشهر|[11,*] :count شهراً',
         'days' => '{1} يوم واحد|{2} يومان|[3,10] :count أيام|[11,*] :count يوماً',

@@ -28,7 +28,7 @@ test('how two texts differ names only what did, and says so where only fingerpri
 
 test('a text with no first day covers no days, and one with no last day still applies', () => {
     assert.equal(daysCovered(null, null, words), 'No day given');
-    assert.equal(daysCovered('2026-01-01', null, words), 'From Jan 01, 2026');
+    assert.equal(daysCovered('2026-01-01', null, words), 'From Jan 1, 2026');
     assert.match(daysCovered('2026-01-01', '2026-06-30', words), /^Jan 1\s–\sJun 30, 2026$/);
 });
 

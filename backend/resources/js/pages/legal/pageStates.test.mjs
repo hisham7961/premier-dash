@@ -39,7 +39,9 @@ const tidy = (words) => words.replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+
 const literal = (words) => words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const REFUSED = 'You do not have permission to view this.';
-const sentences = new Set([...every(en), ...every(directory), REFUSED, new Intl.DisplayNames('en', { type: 'region' }).of('KW')].map(tidy));
+// A link that stands alone begins with a capital, though the dictionary has its name for the middle of a sentence.
+const alone = every(en.legal.trail).map((words) => words.charAt(0).toUpperCase() + words.slice(1));
+const sentences = new Set([...every(en), ...alone, ...every(directory), REFUSED, new Intl.DisplayNames('en', { type: 'region' }).of('KW')].map(tidy));
 /** Sentences with a place for a name or a number, where enough is left of them to be recognised. */
 const filled = every(en).filter((words) => /\{\w+\}/.test(words) && words.replace(/\{\w+\}/g, '').trim().length > 3)
     .map((words) => new RegExp(`^${tidy(words).split(/\{\w+\}/).map(literal).join('.*')}$`));

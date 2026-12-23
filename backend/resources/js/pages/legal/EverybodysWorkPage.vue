@@ -5,6 +5,7 @@
  * For whoever gives the work out. It is given to somebody else from here or from the page of what it
  * is about, and it is finished by whoever has it, on their own list.
  */
+import FirstFew from '../../components/FirstFew.vue';
 import { computed } from 'vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -122,11 +123,11 @@ const cut = computed(() => (meta.value?.is_cut
         <div class="waiting">
           <section v-for="group in groups" :key="group.code" class="waiting__group" :aria-label="group.words ? said(group.words, locale) : t('legal.everybody.title')">
             <h2 v-if="group.words" class="waiting__name" :class="{ 'waiting__name--late': group.code === 'overdue' }">{{ said(group.words, locale) }}</h2>
-            <ul>
-              <li v-for="item in group.items" :key="item.key">
+            <FirstFew v-slot="{ rows: shown }" :rows="group.items" :most="group.code === 'overdue' ? group.items.length : 6" inset><ul>
+              <li v-for="item in shown" :key="item.key">
                 <WorkRow :item="item" :whose="whose" everybodys @changed="list.resource.load()" />
               </li>
-            </ul>
+            </ul></FirstFew>
           </section>
         </div>
         <ListNotes :notes="cut" />

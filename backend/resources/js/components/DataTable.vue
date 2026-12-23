@@ -21,7 +21,9 @@
  */
 import { computed } from 'vue';
 import { useI18n } from '../i18n/index.js';
+import MoreRows from './MoreRows.vue';
 import StateBlock from './StateBlock.vue';
+import { useFirstFew } from '../composables/useFirstFew.js';
 
 const props = defineProps({
     columns: { type: Array, required: true },
@@ -60,10 +62,13 @@ const props = defineProps({
     totalsLabel: { type: String, default: null },
     /** Which rows add others up, where a report puts its totals among its rows: `(row) => boolean`. */
     addsUp: { type: Function, default: null },
+    /** How many rows are in view until somebody asks for the others. What decides is to be among the first. */
+    most: { type: Number, default: null },
 });
 const emit = defineEmits(['sort', 'retry']);
 
 const { t } = useI18n();
+const { shown, isLong, all, toggle } = useFirstFew(() => props.rows, () => props.most);
 
 /** A row that opens at a press opens by a key as well. Where a cell holds a link of its own, that link is the way in. */
 function withinReach(row) {
@@ -145,7 +150,7 @@ function ariaSort(column) {
             </thead>
             <tbody>
                 <tr
-                    v-for="row in rows"
+                    v-for="row in shown"
                     :key="row[rowKey]"
                     :ref="withinReach"
                     :class="{ 'tr--link': rowTo, 'tr--total': addsUp?.(row) }"
@@ -203,6 +208,7 @@ function ariaSort(column) {
                 </tr>
             </tfoot>
         </table>
+        <MoreRows v-if="isLong && !loading && !refusal" :all="all" :count="rows.length" inset @toggle="toggle" />
     </div>
 </template>
 

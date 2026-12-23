@@ -23,7 +23,7 @@ final class NothingSoldBefore
         }
 
         LegalAccountingImport::query()->withoutLegalEntityScope()->firstOrCreate(
-            ['legal_entity_id' => $entityId, 'kind' => LegalAccountingImport::NOTHING_BOOKED, 'covers_from' => '1990-01-01', 'covers_to' => '2040-12-31'],
+            ['legal_entity_id' => $entityId, 'kind' => LegalAccountingImport::NOTHING_BOOKED, 'covers_from' => '1900-01-01', 'covers_to' => '2040-12-31'],
             ['state' => LegalAccountingImport::ACCEPTED, 'accepted_at' => now(), 'source_note' => 'Said by its owner'],
         );
     }

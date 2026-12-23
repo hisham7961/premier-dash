@@ -23,7 +23,7 @@ final class WorkingDays
     /** @var array<int, array{weekend: ?list<int>, places: list<int>}> */
     private array $places = [];
 
-    /** @var array<string, array{complete: bool, days: array<string, LegalHoliday>}> */
+    /** @var array<string, array{complete: bool, not_whole: list<array{id: int, name: string, name_ar: string}>, days: array<string, LegalHoliday>}> */
     private array $years = [];
 
     public function dayIn(Jurisdiction $jurisdiction, string $date): WorkingDay
@@ -68,7 +68,7 @@ final class WorkingDays
      * Counting stops at the first day nobody can place, and what is missing there is named. A day guessed
      * past it would be a deadline that is early by a weekend or late by a holiday.
      *
-     * @return array{on: ?string, passed_over: list<WorkingDay>, missing: array{what: 'weekend'|'holidays', year: int}|null}
+     * @return array{on: ?string, passed_over: list<WorkingDay>, missing: array{what: 'weekend'|'holidays', year: int}|null, not_whole?: list<array{id: int, name: string, name_ar: string}>}
      */
     public function after(Jurisdiction $jurisdiction, string $date, int $days): array
     {
@@ -95,7 +95,7 @@ final class WorkingDays
         return ['on' => null, 'passed_over' => $passed, 'missing' => [
             'what' => $this->places[(int) $jurisdiction->id]['weekend'] === null ? 'weekend' : 'holidays',
             'year' => $day->year,
-        ]];
+        ], 'not_whole' => $this->yearIn($this->places[(int) $jurisdiction->id]['places'], $day->year)['not_whole']];
     }
 
     /** @return array{on: ?string, coverage: 'known'|'unknown', passed_over: list<WorkingDay>} */
@@ -137,19 +137,21 @@ final class WorkingDays
     }
 
     /**
-     * The holidays of a year in a place and above it, and whether any of those lists is whole.
+     * The holidays of a year in a place and above it, and whether they are all of them:
+     * {@see LegalHolidayYear::areWhole()}.
      *
      * @param  list<int>  $places
-     * @return array{complete: bool, days: array<string, LegalHoliday>}
+     * @return array{complete: bool, not_whole: list<array{id: int, name: string, name_ar: string}>, days: array<string, LegalHoliday>}
      */
     private function yearIn(array $places, int $year): array
     {
         return $this->years[implode(',', $places).':'.$year] ??= (static function () use ($places, $year): array {
-            $lists = LegalHolidayYear::query()->with('holidays')
+            $lists = LegalHolidayYear::query()->with(['holidays', 'jurisdiction:id,name,name_ar'])
                 ->whereIn('jurisdiction_id', $places)->where('year', $year)->get();
 
             return [
-                'complete' => $lists->contains('is_complete', true),
+                'complete' => LegalHolidayYear::areWhole($lists) === true,
+                'not_whole' => LegalHolidayYear::notWhole($lists),
                 'days' => $lists->flatMap(static fn (LegalHolidayYear $list) => $list->holidays)
                     ->mapWithKeys(static fn (LegalHoliday $holiday): array => [$holiday->observed_on->toDateString() => $holiday])
                     ->all(),
