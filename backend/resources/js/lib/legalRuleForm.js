@@ -35,6 +35,58 @@ const months = (locale) => Array.from({ length: 12 }, (_, at) => ({
     label: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, at, 1))),
 }));
 
+/* What a percentage is a share of is asked for once. The answer says which field of the rule it is kept
+   in, and what it asks for beside it stands in braces: `taxable_profit:{from}-{to}:{currency}`. */
+
+const PART = /\{(\w+)\}/g;
+const asksFor = ({ sets }, part) => Object.values(sets).some((said) => said.includes(`{${part}}`));
+
+/** The answers that go with the tax and the unit already given. Words on record stay on offer, or they would be lost unseen. */
+const sharesFor = (answers, { tax, unit, share_words: words }) => answers.filter((one) => (!tax || !one.taxes || one.taxes.includes(tax))
+    && (!unit || !one.in || one.in === (unit === CURRENCY ? 'money' : unit) || (Boolean(words) && asksFor(one, 'words'))));
+
+const shareIn = (answers, values) => sharesFor(answers, values).find(({ code }) => code === values.share_of);
+
+function shareFields(field, answers, { t, locale }) {
+    const asks = (part) => (values) => { const one = shareIn(answers, values); return one !== undefined && asksFor(one, part); };
+
+    return [
+        { ...field, type: 'choice', options: (values) => offered(sharesFor(answers, values), locale) },
+        { key: 'share_from', type: 'number', label: t('legal.law.shareFrom'), required: true, when: asks('from') },
+        { key: 'share_to', type: 'number', label: t('legal.law.shareTo'), hint: t('legal.law.shareToHint'), when: asks('to') },
+        { key: 'share_currency', type: 'text', label: t('legal.place.currency'), hint: t('legal.place.currencyHint'), required: true, when: asks('currency') },
+        { key: 'share_words', type: 'text', label: t('legal.law.shareWords'), required: true, when: asks('words') },
+    ];
+}
+
+/** The parts of `said` where it is written the way `pattern` is, by name, or null. */
+function partsOf(pattern, said) {
+    const names = [...pattern.matchAll(PART)].map(([, name]) => name);
+    const shape = pattern.split(/\{\w+\}/).map((plain) => plain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*)');
+    const found = new RegExp(`^${shape}$`, 's').exec(said);
+
+    return found && Object.fromEntries(names.map((name, at) => [`share_${name}`, found[at + 1]]));
+}
+
+function shareHeld({ writes }, answers, outcome) {
+    const field = writes.find((one) => outcome[one]);
+    if (!field) return {};
+
+    for (const { code, sets, was } of answers) {
+        const parts = [sets, was].map((one) => (one?.[field] ? partsOf(one[field], outcome[field]) : null)).find(Boolean);
+        if (parts) return { share_of: code, ...parts };
+    }
+
+    return {};
+}
+
+function shareOf(answers, body) {
+    const sets = answers.find(({ code }) => code === body.share_of)?.sets ?? {};
+    const part = (_, name) => (name === 'currency' ? String(body.share_currency ?? '').toUpperCase() : body[`share_${name}`] ?? '');
+
+    return Object.fromEntries(Object.entries(sets).map(([field, pattern]) => [field, pattern.replace(PART, part)]));
+}
+
 /**
  * The boxes for what one kind of rule states where it applies.
  *
@@ -46,12 +98,12 @@ export function outcomeFields(kind, offers, rules, { t, locale }) {
         const field = { key, label: said(label, locale), hint: hint ? said(hint, locale) : undefined, required };
 
         if (type === 'unit') return unitFields(key, { label: field.label, offers, required }, { t, locale });
+        if (type === 'share_of') return shareFields(field, offers.lists[list], { t, locale });
         if (type === 'boolean') return [{ ...field, type: 'yes_no' }];
         if (type === 'month') return [{ ...field, type: 'choice', options: months(locale) }];
         if (type === 'rule_key') return [{ ...field, type: 'choice', options: rules.filter((rule) => rule.kind.code === 'due_date').map((rule) => ({ value: rule.key, label: said({ en: rule.title, ar: rule.title_ar }, locale) })) }];
         if (list === 'answers') return [{ ...field, type: 'choice', options: ({ question }) => offered(offers.answers[question], locale) }];
         if (list === 'demands') return [{ ...field, type: 'choice', options: ({ subject }) => offered(offers.demands[subject], locale) }];
-        if (list === 'taxable_base') return [{ ...field, type: 'choice', options: ({ tax }) => offered(offers.lists[list].filter(({ taxes }) => !tax || taxes.includes(tax)), locale) }];
         if (list) return [{ ...field, type: 'choice', options: offered(offers.lists[list], locale) }];
         if (NUMBERS.includes(type)) return [{ ...field, type: 'number' }];
 
@@ -60,19 +112,25 @@ export function outcomeFields(kind, offers, rules, { t, locale }) {
 }
 
 /** What is on record, as those boxes show it. */
-export function outcomeHeld(kind, outcome = {}) {
-    return Object.assign({}, outcome, ...kind.fields.map(({ field, type }) => {
+export function outcomeHeld(kind, outcome, offers) {
+    return Object.assign({}, outcome, ...kind.fields.map(({ field, type, list, writes }) => {
         if (type === 'unit') return unitHeld(field, outcome[field]);
+        if (type === 'share_of') return shareHeld({ writes }, offers.lists[list], outcome);
 
         return outcome[field] !== undefined && WHOLE.includes(type) ? { [field]: String(outcome[field]) } : {};
     }));
 }
 
 /** And what they say, as the rule holds it. */
-export function outcomeOf(kind, body) {
+export function outcomeOf(kind, body, offers) {
     const outcome = {};
 
-    for (const { field, type } of kind.fields) {
+    for (const { field, type, list } of kind.fields) {
+        if (type === 'share_of') {
+            Object.assign(outcome, shareOf(offers.lists[list], body));
+            continue;
+        }
+
         const given = type === 'unit' ? unitOf(field, body) : body[field];
         if (given !== undefined && given !== null) outcome[field] = WHOLE.includes(type) && /^-?\d+$/.test(given) ? Number(given) : given;
         if (body[`${field}_ar`]) outcome[`${field}_ar`] = body[`${field}_ar`];

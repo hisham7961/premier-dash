@@ -88,8 +88,10 @@ const reader = computed(() => ({
     placeOf: placeCalled(named.value, locale.value),
     companyOf: (company) => words((answer.value?.legs ?? []).find(({ legal_entity_id: one }) => one === company), 'name'),
     money: (metric) => figure(formatDecimal(metric.value, { decimals: metric.decimals, locale: locale.value }), metric.currency),
-    charged: (basis) => {
-        const said = inLanguage(locale.value, catalogue.value.meta.charged_on[basis]?.en, catalogue.value.meta.charged_on[basis]?.ar);
+    charged: (rate) => {
+        // An answer from before its words were kept with it is read by the catalogue.
+        const listed = catalogue.value.meta.charged_on[rate.charged_on];
+        const said = inLanguage(locale.value, rate.charged_on_label ?? listed?.en, rate.charged_on_label_ar ?? listed?.ar);
 
         // Worded to stand inside a sentence, and here it is a cell.
         return said ? said.charAt(0).toUpperCase() + said.slice(1) : null;

@@ -304,6 +304,7 @@ return [
         'rate' => 'Rate',
         'applies_per' => 'Charged per',
         'taxable_base' => 'Charged on',
+        'share_of' => 'What it is taken on',
         'price_treatment' => 'Prices are stated',
         'tax_currency' => 'Currency of the tax',
         'conversion_basis' => 'Exchange rate used',
@@ -361,6 +362,15 @@ return [
         'most_held_from_abroad' => 'Between people and companies from outside, together. Leave it out where no text says.',
         'least_capital' => 'Leave it out where no text says. An empty field is read as unknown, never as none.',
         'first_period_after_registration' => 'A period that was over before the company was registered for this tax is not asked for. Name the tax as well.',
+        'rate_share' => 'Left empty, the rate is one on what this tax is usually charged on.',
+        'penalty_share' => 'For a percentage. With words that are not on the list the amount is asked for each time, and nothing is worked out without it.',
+    ],
+    // What a percentage is a share of, beside the names the lists of rates and penalties hold.
+    'share' => [
+        'part_of_the_profit' => 'a part of the taxable profit, between two amounts',
+        'other' => 'something else, in the words of the text',
+        'unread' => 'The platform does not know these words, so it takes the rate as one on what the tax is charged on. The next version of the rule can choose from the list.',
+        'taken_as_the_base' => 'what its rule calls ":words", which is taken as what the tax is charged on',
     ],
 
     'yes' => 'Yes',
@@ -865,6 +875,7 @@ return [
         'it_does_not_say_where' => 'Say where: in the place this law is of, in one country, in one state, abroad or anywhere.',
         'not_a_form_on_file' => 'No rule on file for this country describes that form of company. Write the rule that describes it first.',
         'a_first_period_needs_its_tax' => 'Name the tax. Without it nobody can tell which registration the first period follows.',
+        'a_share_is_chosen_from_the_list' => 'Choose from the list what the percentage is taken on. In any other words it would be read as the rate of the tax itself.',
         'unknown_derived_key' => 'Choose which figure is worked out.',
         'sale_key_does_not_answer_this_type' => 'That part of a sale is a different kind of answer.',
         'record_key_does_not_answer_this_type' => 'That part of the item is a different kind of answer.',

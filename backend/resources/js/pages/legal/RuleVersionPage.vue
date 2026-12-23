@@ -47,11 +47,11 @@ const title = computed(() => (sheet.value ? inLocale(sheet.value.rule, 'title', 
 const of = computed(() => [sheet.value.pack.id, sheet.value.rule.id, version.value.id]);
 
 const isProposal = computed(() => version.value.provenance === 'ai_proposed');
-const gives = computed(() => sheet.value.gives.map(({ field, label, value, rule }) => ({
+const gives = computed(() => sheet.value.gives.map(({ field, label, value, rule, note }) => ({
     key: field,
     label: said(label, locale.value),
     value: said(value, locale.value),
-    note: rule ? inLocale(rule, 'title', locale.value) : null,
+    note: rule ? inLocale(rule, 'title', locale.value) : note && said(note, locale.value),
 })));
 
 const reads = computed(() => sheet.value.reads.map((input) => ({ ...input, id: input.name })));

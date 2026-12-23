@@ -334,7 +334,7 @@ function rates({ tax }, reader) {
     const { t, placeOf } = reader;
     const rows = (tax?.rates ?? []).map((one) => ({
         key: `${one.jurisdiction_id}-${one.rule_version_id}`, jurisdiction_id: one.jurisdiction_id, place: placeOf(one.jurisdiction_id),
-        what: titled(one, reader), rate: rateInWords(one, reader), on: one.relief ? '' : reader.charged(one.charged_on),
+        what: titled(one, reader), rate: rateInWords(one, reader), on: one.relief ? '' : reader.charged(one),
         applies: { tone: TONES[one.applies], label: t(`legal.scenario.applies.${one.applies}`) },
     }));
 

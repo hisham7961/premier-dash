@@ -70,10 +70,15 @@ class Reading {
     return (row) => several ? named(placeOf(row['jurisdiction_id'])) : null;
   }
 
-  /// What a rate is charged on. It is worded to stand inside a sentence, and here it is a line.
-  String? charged(Object? basis) {
-    final named = mapOf(mapOf(mapOf(catalogue['meta'])['charged_on'])['$basis']);
-    final said = inLanguage(strings, named['en'], named['ar']);
+  /// What a rate is charged on. It is worded to stand inside a sentence, and here it is a line. An
+  /// answer from before its words were kept with it is read by the catalogue.
+  String? charged(Json rate) {
+    final listed = mapOf(mapOf(mapOf(catalogue['meta'])['charged_on'])['${rate['charged_on']}']);
+    final said = inLanguage(
+      strings,
+      rate['charged_on_label'] ?? listed['en'],
+      rate['charged_on_label_ar'] ?? listed['ar'],
+    );
 
     return said == null ? null : '${said[0].toUpperCase()}${said.substring(1)}';
   }
@@ -546,9 +551,7 @@ ScenarioTable _rates(Reading reading) {
             if (stated && one['relief'] == null)
               (
                 strings('legal.scenario.table.chargedOn'),
-                WordsCell(
-                  reading.charged(one['charged_on']) ?? strings('legal.scenario.table.notStated'),
-                ),
+                WordsCell(reading.charged(one) ?? strings('legal.scenario.table.notStated')),
               ),
             if (!settled) (strings('legal.scenario.stands'), appliesCell(strings, one['applies'])),
           ],
