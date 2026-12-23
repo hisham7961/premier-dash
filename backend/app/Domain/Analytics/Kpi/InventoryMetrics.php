@@ -30,7 +30,10 @@ use Illuminate\Support\Facades\DB;
  */
 class InventoryMetrics
 {
-    public function __construct(private readonly MoneyAggregator $aggregator) {}
+    public function __construct(
+        private readonly MoneyAggregator $aggregator,
+        private readonly WhatWasRead $read,
+    ) {}
 
     /** Total units on hand. A quantity, not money, so no currency conversion is involved. */
     public function quantityOnHand(MetricContext $context): Metric
@@ -66,7 +69,7 @@ class InventoryMetrics
 
         $total = BigDecimal::of(UnitBasis::trim((string) ($basis->total ?? '0')));
 
-        return UnitBasis::decide(Metric::ok($total), (array) ($basis ?? []));
+        return $this->read->marked(UnitBasis::decide(Metric::ok($total), (array) ($basis ?? [])), $context, WhatWasRead::STOCK);
     }
 
     /**
@@ -104,13 +107,13 @@ class InventoryMetrics
 
         // Valuation has no transaction date of its own: it is a position as at now, so
         // today's rate is the right one to convert it at.
-        $metric = $this->aggregator->sum(
+        $metric = $this->read->marked($this->aggregator->sum(
             $query,
             'value',
             'currency_code',
             'CURRENT_DATE',
             $context->reportingCurrency,
-        );
+        ), $context, WhatWasRead::STOCK);
 
         return $valuedWithoutCurrency === 0
             ? $metric
@@ -209,11 +212,11 @@ class InventoryMetrics
 
         return $money === null
             ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE)
-            : Metric::estimated($money, 'current_standard_cost', [
+            : $this->read->marked(Metric::estimated($money, 'current_standard_cost', [
                 ...$metric->meta,
                 'products_without_cost' => $withoutCost,
                 'products_without_currency' => $withoutCurrency,
-            ]);
+            ]), $context, WhatWasRead::STOCK);
     }
 
     /**
@@ -549,9 +552,9 @@ class InventoryMetrics
             return $guard;
         }
 
-        return Metric::ok(
+        return $this->read->marked(Metric::ok(
             (int) $this->onHandQuery($context)->where('quantity', '>', 0)->distinct()->count('product_id'),
-        );
+        ), $context, WhatWasRead::STOCK);
     }
 
     /**
@@ -654,6 +657,6 @@ class InventoryMetrics
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 
-        return null;
+        return $this->read->missing($context, WhatWasRead::STOCK);
     }
 }

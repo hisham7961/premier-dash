@@ -121,8 +121,7 @@ class EntityFactController extends EntityRecordController
     public function verify(Request $request, int $entity, int $fact): JsonResponse
     {
         [$row, $problems] = $this->facts->verify(
-            $entity, $fact, $this->actor($request),
-            $request->filled('evidence_document_id') ? (int) $request->input('evidence_document_id') : null,
+            $entity, $fact, $this->actor($request), $this->statement($request, 'effective_from')->evidenceDocumentId,
         );
 
         return $this->answer($request, $row, $problems, 'legal.fact.verified');

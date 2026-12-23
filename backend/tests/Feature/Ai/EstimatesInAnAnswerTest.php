@@ -16,6 +16,7 @@ use App\Domain\Ai\Tools\ToolRegistry;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\Company;
+use App\Models\SyncCheckpoint;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -95,6 +96,28 @@ final class EstimatesInAnAnswerTest extends TestCase
 
         self::assertSame([], $answer->evidence[0]['doubted'], 'and that it was looked at is on the record');
         self::assertDoesNotMatchRegularExpression('/(?:is an|are) estimate/', implode("\n", $this->notesOf($answer)));
+    }
+
+    /** The engine counts what is here, and what never arrived counts to nought. */
+    #[Test]
+    public function over_orders_odoo_has_not_handed_over_no_figure_counts_as_measured(): void
+    {
+        $orders = ['metrics' => ['revenue']] + self::NOVEMBER;
+        $answer = $this->answered('Nothing was ordered in November.', with: $orders);
+
+        self::assertStringContainsString('This data has not been synchronised from Odoo yet.', implode("\n", $this->notesOf($answer)));
+        self::assertStringContainsString('never state a nought among them as something that was measured', $this->wordsSentToTheModel());
+        self::assertSame(['revenue'], $answer->evidence[0]['doubted']);
+
+        foreach (['sales_orders' => 'sale.order', 'sales_order_lines' => 'sale.order.line'] as $step => $model) {
+            SyncCheckpoint::query()->create([
+                'odoo_connection_id' => $this->company->odoo_connection_id, 'step_key' => $step, 'model' => $model, 'last_success_at' => now(),
+            ]);
+        }
+
+        $answer = $this->answered('Nothing was ordered in November.', with: $orders);
+        self::assertSame([], $answer->evidence[0]['doubted'], 'a month without an order is a measurement once the orders were read');
+        self::assertStringNotContainsString('synchronised from Odoo', implode("\n", $this->notesOf($answer)));
     }
 
     #[Test]
