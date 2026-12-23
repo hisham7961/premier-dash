@@ -37,6 +37,7 @@ final class RunbookCommandTest extends TestCase
         'docs/RUNBOOK.md',
         'docs/RELEASE.md',
         'docs/v3/MIGRATION_AND_ROLLBACK.md',
+        'docs/v4/DEPLOYMENT_AND_ROLLBACK.md',
     ];
 
     /**

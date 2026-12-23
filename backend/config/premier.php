@@ -156,6 +156,10 @@ return [
         'disk' => env('EXPORT_DISK', 'local'),
         'retention_hours' => (int) env('EXPORT_RETENTION_HOURS', 48),
         'max_rows' => (int) env('EXPORT_MAX_ROWS', 100000),
+        // The rows of all the tables of one package together. Larger than the line above because a
+        // package names every Odoo record a year's figures rest on, one to a row, and nobody can
+        // choose a shorter period for it.
+        'package_max_rows' => (int) env('EXPORT_PACKAGE_MAX_ROWS', 500000),
         // A range longer than this goes to the queue instead of being built inside the
         // request. Ninety-three days is a quarter: the ordinary export, which finishes in
         // under a second and should not make the reader wait for a worker to pick it up.

@@ -191,14 +191,13 @@ before it, what `premier:upgrade` asks before it changes anything, and the ways 
 once the backup is taken and verified:
 
 ```bash
-cd /var/www/premier
+cd /var/www/premier/backend
+php artisan down --render="errors::503"
+systemctl stop premier-horizon          # before the code changes, or the old workers load the new classes
 git fetch origin
 git checkout <tag-or-branch>
-
-cd backend
-php artisan down --render="errors::503"
 composer install --no-dev --optimize-autoloader
-php artisan config:clear
+php artisan config:clear && php artisan route:clear && php artisan view:clear
 php artisan premier:upgrade --dry-run   # what would be done; it stops here where something is missing
 php artisan premier:upgrade
 npm ci && npm run build
@@ -218,16 +217,29 @@ every request.
 ### Rolling back
 
 ```bash
-git checkout <previous-tag>
-composer install --no-dev --optimize-autoloader
+cd /var/www/premier/backend
+php artisan down --render="errors::503"
+systemctl stop premier-horizon
 
-# Only if the release added migrations. Read the batch number first:
+# Only if the release added migrations and its records are not wanted, and before the code changes.
+# Read the batch number first:
 php artisan migrate:status              # the batch column; the release's migrations share one
 php artisan migrate:rollback --batch=<n> --force
+php artisan config:clear && php artisan route:clear && php artisan view:clear
 
+git checkout <previous-tag>
+composer install --no-dev --optimize-autoloader
 npm ci && npm run build
-php artisan config:cache && systemctl restart php8.3-fpm premier-horizon
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+systemctl restart php8.3-fpm && systemctl start premier-horizon
+php artisan up
 ```
+
+**The schema before the code.** The previous release does not have the migrations of the one you are
+leaving. With its code in place the rollback answers 0, says "Migration not found" for each of them and
+takes nothing back. **All three caches, not the first alone.** A list of routes kept from the newer
+release names controllers the older one does not have. Both were tried.
+[docs/v4/DEPLOYMENT_AND_ROLLBACK.md](docs/v4/DEPLOYMENT_AND_ROLLBACK.md) §7 has the three ways back.
 
 **`--batch`, not `--step`.** The framework's own option text is the distinction: `--step` is
 *"the number of migrations to be reverted"* and `--batch` is *"the batch of migrations

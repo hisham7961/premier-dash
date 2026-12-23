@@ -21,6 +21,9 @@ docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod --
 With the gateway stopped, absent or broken, every business screen still works and the AI
 reports itself unavailable. That is a requirement, not a side effect.
 
+The three settings below are filled in all the same. Compose reads the whole file first, and refuses
+every command while one of them is empty.
+
 ## The image is pinned by digest
 
 ```

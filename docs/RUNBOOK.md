@@ -11,6 +11,10 @@ DEPLOYMENT.md §5 covers updating and rolling back the **host install**. This fi
 rollback at all — and covers the part that has to be true *before* a deployment for a
 rollback to be possible afterwards.
 
+From `main` to the release with the legal centre and back, for both kinds of installation and with what
+each command answered when it was tried, is
+[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md). Where the two differ, that one was tried.
+
 ---
 
 ## 1. The one thing that has to be right before you deploy
@@ -145,6 +149,11 @@ docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod \
   exec php php artisan migrate:status | tail -20
 ```
 
+To take the schema back as well, do it **before** the first command of §2, while the newer code is still
+the one that runs: `php artisan migrate:rollback --batch=<n> --force`, with the batch that
+`migrate:status` shows for the release you are leaving. The older code does not have those migrations. It
+answers 0, says "Migration not found" for each, and takes nothing back.
+
 **Data written by the newer release.** Exports, notifications, sync windows and anything the
 owner did while the newer release was up stay as they are. That is usually what you want.
 
@@ -158,18 +167,23 @@ has to wait for it.
 ## 4. When a rollback is really a restore
 
 If the release you are leaving ran a destructive migration, stop. Restore the backup you took
-in §1 instead, and accept the loss of everything written since it:
+in §1 instead, and accept the loss of everything written since it.
+
+The scripts and the last command are those of the release you are leaving, because an older one may not
+have them, so the code changes at the end:
 
 ```bash
 cd /var/www/premier
-git checkout <previous-tag>
-sed -i 's/^APP_VERSION=.*/APP_VERSION=<previous-version>/' .env.prod
 
 # Only the database has to be up for the restore; leave the application down so nothing
 # writes to the database while it is being replaced.
 compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
-compose stop php worker scheduler
+compose stop nginx php worker scheduler
 compose up -d --no-build postgres redis
+
+# Only where an older release is to run afterwards: what waits in Redis is put away now, because that
+# release may have no command for it. Where this one goes on, it is done after the restore, below.
+compose run --rm --no-deps php php artisan premier:after-restore --write
 
 # First into the scratch copy, which is what restore.sh does with no target. Read the last
 # line: it verifies against the manifest, names the tables that differ, says that stored files are
@@ -190,10 +204,24 @@ PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it BACKUP_IDENTITY=premier-backup.key \
 # supervisor records, which is how you lose the ability to see whether the worker came back.
 #
 # First what there is, then the same with --write, which puts it away. The workers have to be
-# stopped, as they are here. Everybody signs in again afterwards.
-compose run --rm php php artisan premier:after-restore
-compose run --rm php php artisan premier:after-restore --write
+# stopped, as they are here. Everybody signs in again afterwards. A backup from before the last upgrade
+# has to be brought up to this release first; the command says so and changes nothing until then.
+compose run --rm --no-deps migrate php artisan premier:upgrade
+compose run --rm --no-deps php php artisan premier:after-restore
+compose run --rm --no-deps php php artisan premier:after-restore --write
 
+compose up -d --no-build
+```
+
+Is an older release to run instead, leave those three out. End the telephones' sign-ins by hand, which
+came back with the backup, and then take the older code:
+
+```bash
+compose exec postgres psql -U "$(grep '^DB_USERNAME=' .env.prod | cut -d= -f2-)" \
+  -d "$(grep '^DB_DATABASE=' .env.prod | cut -d= -f2-)" -c 'delete from personal_access_tokens'
+
+git checkout <previous-tag>
+sed -i 's/^APP_VERSION=.*/APP_VERSION=<previous-version>/' .env.prod
 compose up -d --no-build
 ```
 
