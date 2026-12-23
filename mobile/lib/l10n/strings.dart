@@ -5334,8 +5334,7 @@ const Map<String, String> _en = {
       'A sale comes from an income account. A payment comes from the bank.',
   'legal.books.entry.creditName': 'Credit: name of the account it comes from',
   'legal.books.entry.another': 'Another account',
-  'legal.books.entry.listed':
-      'These are the first {n} of {all} accounts. For one that is not here, choose Another account and type its name.',
+  'legal.books.entry.listed': 'These are the first {n} of {all} accounts. For one that is not here, choose Another account and type its name.',
   'legal.books.entry.kind': 'Kind of account',
   'legal.books.entry.code': 'Account number, if it has one',
   'legal.books.entry.what': 'What it was for',
@@ -7142,7 +7141,8 @@ const Map<String, String> _en = {
       'In the authenticator app, add an account by hand and paste it. It goes by the time.',
   'recover.copyKey': 'Copy the key',
   'recover.openApp': 'Open the app on this phone',
-  'recover.noApp': 'No app on this phone takes the key. Copy it, and add it by hand in the app you use.',
+  'recover.noApp':
+      'No app on this phone takes the key. Copy it, and add it by hand in the app you use.',
   'recover.code': 'The code the app shows',
   'recover.codeHint': 'Six digits, and new ones every half a minute.',
   'recover.finish': 'Use this authenticator',
@@ -7158,7 +7158,8 @@ const Map<String, String> _en = {
   'secondFactor.whenOn': 'Signing in takes your password and a code from your authenticator app.',
   'secondFactor.leftOne': 'You have one recovery code left.',
   'secondFactor.left': 'You have {n} recovery codes left.',
-  'secondFactor.noneLeft': 'You have no recovery code left. Make new ones while you still have your authenticator.',
+  'secondFactor.noneLeft':
+      'You have no recovery code left. Make new ones while you still have your authenticator.',
   'secondFactor.enable': 'Enable two-factor authentication',
   'secondFactor.onLead': 'Your password first. Then you add this account to an authenticator app.',
   'secondFactor.next': 'Continue',
@@ -7173,7 +7174,8 @@ const Map<String, String> _en = {
   'secondFactor.offTitle': 'Switch off two-factor authentication',
   'secondFactor.offLead': 'Your password alone will open this account, and the recovery codes you have stop working. What takes a second factor is closed to you until you set one up again.',
   'secondFactor.devices': 'Signed-in devices',
-  'secondFactor.devicesBody': 'Sign out the ones you do not know, and change your password after that.',
+  'secondFactor.devicesBody':
+      'Sign out the ones you do not know, and change your password after that.',
   'secondFactor.thisDevice': 'This device',
   'secondFactor.since': 'Signed in {when}',
   'secondFactor.lastUsed': 'Last used {when}',
@@ -8834,8 +8836,7 @@ const Map<String, String> _en = {
   'odoo.protocol.state.not_there': 'Not there',
   'odoo.protocol.problem.the_endpoint_does_not_exist_in_this_series':
       '{protocol} does not exist in Odoo {series}. Every read would fail.',
-  'odoo.protocol.problem.the_version_typed_is_not_the_one_the_server_says':
-      "Version {typed} is entered here, and the server says it is {said}. The server's own word counts. Correct the entry, or make sure that this is the server you mean.",
+  'odoo.protocol.problem.the_version_typed_is_not_the_one_the_server_says': "Version {typed} is entered here, and the server says it is {said}. The server's own word counts. Correct the entry, or make sure that this is the server you mean.",
   'odoo.protocol.changeOnTheWeb': 'Change these on the web, where the password is asked for again.',
   'odoo.protocol.name.json2': 'JSON-2',
   'odoo.protocol.name.jsonrpc': 'JSON-RPC',
@@ -21627,7 +21628,8 @@ const Map<String, String> _ar = {
   'recover.keyHint': 'أضف في تطبيق المصادقة حساباً يدوياً والصق المفتاح. ونوعه حسب الوقت.',
   'recover.copyKey': 'نسخ المفتاح',
   'recover.openApp': 'فتح التطبيق على هذا الهاتف',
-  'recover.noApp': 'لا يوجد على هذا الهاتف تطبيق يأخذ المفتاح. انسخه وأضفه يدوياً في التطبيق الذي تستخدمه.',
+  'recover.noApp':
+      'لا يوجد على هذا الهاتف تطبيق يأخذ المفتاح. انسخه وأضفه يدوياً في التطبيق الذي تستخدمه.',
   'recover.code': 'الرمز الظاهر في التطبيق',
   'recover.codeHint': 'ستة أرقام تتجدد كل نصف دقيقة.',
   'recover.finish': 'اعتماد هذا التطبيق',
@@ -21638,19 +21640,23 @@ const Map<String, String> _ar = {
   'recover.uncopied': 'لم تنسخ الرموز بعد. وحين تُغلق هذه الصفحة لا يمكن عرضها ثانية.',
   'secondFactor.title': 'التحقق بخطوتين',
   'secondFactor.settingsTitle': 'التحقق بخطوتين والأجهزة',
-  'secondFactor.whenOff': 'تكفي للدخول كلمة المرور وحدها. ومع التحقق بخطوتين يُطلب أيضاً رمز من تطبيق على هاتفك.',
+  'secondFactor.whenOff':
+      'تكفي للدخول كلمة المرور وحدها. ومع التحقق بخطوتين يُطلب أيضاً رمز من تطبيق على هاتفك.',
   'secondFactor.whenOn': 'يتطلب الدخول كلمة مرورك ورمزاً من تطبيق المصادقة.',
   'secondFactor.leftOne': 'بقي لديك رمز استرداد واحد.',
   'secondFactor.leftTwo': 'بقي لديك رمزا استرداد.',
   'secondFactor.leftFew': 'بقيت لديك {n} رموز استرداد.',
   'secondFactor.left': 'بقي لديك {n} رمز استرداد.',
-  'secondFactor.noneLeft': 'لم يبقَ لديك أي رمز استرداد. أنشئ رموزاً جديدة ما دام تطبيق المصادقة لديك.',
+  'secondFactor.noneLeft':
+      'لم يبقَ لديك أي رمز استرداد. أنشئ رموزاً جديدة ما دام تطبيق المصادقة لديك.',
   'secondFactor.enable': 'تفعيل التحقق بخطوتين',
   'secondFactor.onLead': 'كلمة مرورك أولاً، ثم تضيف هذا الحساب إلى تطبيق مصادقة.',
   'secondFactor.next': 'متابعة',
-  'secondFactor.add': 'أضف هذا الحساب إلى تطبيق مصادقة، ثم أدخل الرمز الذي يظهر فيه. لا يتغير شيء قبل ذلك.',
+  'secondFactor.add':
+      'أضف هذا الحساب إلى تطبيق مصادقة، ثم أدخل الرمز الذي يظهر فيه. لا يتغير شيء قبل ذلك.',
   'secondFactor.finish': 'تفعيل الآن',
-  'secondFactor.keepLead': 'تظهر هذه المرة فقط. يُدخلك كل رمز مرة واحدة إن فقدت هاتفك، فاحفظها في مكان غير الهاتف.',
+  'secondFactor.keepLead':
+      'تظهر هذه المرة فقط. يُدخلك كل رمز مرة واحدة إن فقدت هاتفك، فاحفظها في مكان غير الهاتف.',
   'secondFactor.kept': 'حفظتُها',
   'secondFactor.regenerate': 'إنشاء رموز استرداد جديدة',
   'secondFactor.codesLead': 'تحل الرموز الجديدة محل الرموز التي لديك، ولا تعود القديمة صالحة.',
@@ -23290,8 +23296,7 @@ const Map<String, String> _ar = {
   'odoo.protocol.state.not_there': 'غير موجود',
   'odoo.protocol.problem.the_endpoint_does_not_exist_in_this_series':
       '{protocol} غير موجود في أودو {series}. ستفشل كل قراءة.',
-  'odoo.protocol.problem.the_version_typed_is_not_the_one_the_server_says':
-      'أُدخل هنا الإصدار {typed}، ويقول الخادم إنه {said}. والعبرة بما يقوله الخادم. صحّح المُدخَل، أو تأكّد أن هذا هو الخادم المقصود.',
+  'odoo.protocol.problem.the_version_typed_is_not_the_one_the_server_says': 'أُدخل هنا الإصدار {typed}، ويقول الخادم إنه {said}. والعبرة بما يقوله الخادم. صحّح المُدخَل، أو تأكّد أن هذا هو الخادم المقصود.',
   'odoo.protocol.changeOnTheWeb': 'غيّرها من الويب، حيث يُطلب تأكيد كلمة المرور.',
   'odoo.protocol.name.json2': 'JSON-2',
   'odoo.protocol.name.jsonrpc': 'JSON-RPC',
