@@ -145,7 +145,7 @@ class PlacesActs extends StatelessWidget {
 }
 
 RecordAct correctPlace(Strings strings, Desk desk, Json place) => RecordAct.asking(
-  strings('legal.source.correct'),
+  strings('legal.place.correct'),
   () => _PlaceSheet(desk: desk, held: place),
   quiet: true,
 );
