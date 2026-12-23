@@ -13,7 +13,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'bank_requests.dart';
-import 'company_books.dart';
+import 'company_months.dart' show booksOf;
 import 'company_footprint.dart';
 import 'company_forms.dart';
 import 'company_links.dart';
@@ -111,7 +111,7 @@ class CompanyPartScreen extends StatelessWidget {
           'money' => [
             ...records.panels(),
             BankRequests(records.forms, onWritten: written),
-            if (BooksPanel.isFor(desk.auth)) BooksPanel(desk, onWritten: written),
+            ...booksOf(desk, onWritten: written),
           ],
           _ => records.panels(),
         },

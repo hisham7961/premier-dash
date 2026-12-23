@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import BankRequests from './BankRequests.vue';
 import BooksSection from './BooksSection.vue';
 import FactSection from './FactSection.vue';
+import MonthsSection from './MonthsSection.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDateRange } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -33,6 +34,7 @@ const says = computed(() => {
   <FactSection kind="bank_account" />
   <BankRequests />
   <FactSection kind="accounting_source" />
+  <MonthsSection v-if="may.money" />
   <BooksSection v-if="may.money" />
 </template>
 

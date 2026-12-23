@@ -1344,6 +1344,11 @@ export const entityRecord = {
     },
     acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
+    bookMonths: (entity, params, signal) => api.get(recordOf(entity, '/books/months'), { params, signal }),
+    bookedIn: (entity, month, signal) => api.get(recordOf(entity, '/books/entries'), { params: { month }, signal }),
+    bookEntry: (entity, payload) => api.post(recordOf(entity, '/books/entries'), payload),
+    reverseEntry: (entity, one, payload) => api.post(recordOf(entity, `/books/entries/${one}/reverse`), payload),
+    nothingBooked: (entity, payload) => api.post(recordOf(entity, '/books/quiet-months'), payload),
 
     /** `holds` is `facts`, `evidence` or `duties`. */
     fileNeeds: (entity, holds, signal) => api.get(fileOf(entity, holds), { signal }),

@@ -83,6 +83,7 @@ use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityDutyController;
+use App\Http\Controllers\Api\V1\Legal\EntityEntriesController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
 use App\Http\Controllers\Api\V1\Legal\EntityIntakeController;
@@ -1702,11 +1703,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // What a company's own books say is recorded money, whoever keeps them.
                     Route::whereNumber(['entity', 'import'])->middleware('permission:finance.view')->name('books.')->group(function (): void {
                         Route::get('{entity}/books', [EntityBooksController::class, 'index'])->name('index');
+                        // Entries typed by hand, beside those that came in files.
+                        Route::get('{entity}/books/months', [EntityEntriesController::class, 'months'])->name('months');
+                        Route::get('{entity}/books/entries', [EntityEntriesController::class, 'index'])->name('entries.index');
                         Route::get('{entity}/books/{import}', [EntityBooksController::class, 'show'])->name('show');
                         Route::middleware('permission:legal.manage_entities')->group(function (): void {
                             Route::post('{entity}/books', [EntityBooksController::class, 'store'])->name('store');
                             Route::post('{entity}/books/{import}/accept', [EntityBooksController::class, 'accept'])->name('accept');
                             Route::post('{entity}/books/{import}/close', [EntityBooksController::class, 'close'])->name('close');
+                            Route::post('{entity}/books/entries', [EntityEntriesController::class, 'store'])->name('entries.store');
+                            Route::post('{entity}/books/entries/{import}/reverse', [EntityEntriesController::class, 'reverse'])->name('entries.reverse');
+                            Route::post('{entity}/books/quiet-months', [EntityEntriesController::class, 'quiet'])->name('quiet-months.store');
                         });
                     });
                     Route::get('{entity}/timeline', [EntityGovernanceController::class, 'timeline'])

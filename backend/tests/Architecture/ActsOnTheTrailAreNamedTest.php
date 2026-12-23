@@ -69,7 +69,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         ClosingReopening::class => [ClosingWorkspace::REOPENED],
         ClosingDecision::class => [ClosingExceptions::ENDED, ClosingReopening::REFUSED],
         UserAdminController::class => ['admin.company_access_changed', 'admin.permissions_changed'],
-        EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn'],
+        EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn', 'legal.books.nothing_booked_withdrawn'],
         TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
         Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
