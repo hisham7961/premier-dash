@@ -13,6 +13,7 @@ use App\Domain\Legal\Packs\RuleCases;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\Approval;
 use App\Models\CountryPack;
