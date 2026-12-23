@@ -120,7 +120,9 @@ final class ToolRegistry
     public function restedOn(string $key, array $arguments, User $reader): array
     {
         $tool = $this->tools[$key] ?? null;
-        $more = $tool instanceof OpensMore ? array_filter($tool->opens($arguments), $reader->hasPermission(...)) : [];
+        // Half of what an amount of tax takes opened none of it, and an answer that kept it would be closed to
+        // the very person it was given to.
+        $more = $tool instanceof OpensMore ? array_filter($tool->opens($arguments), $reader->mayReadFiguresOf(...)) : [];
 
         return array_values(array_unique(array_filter([$tool?->permission(), ...$more])));
     }
