@@ -137,6 +137,8 @@ class AuditLogger
         'advisor.engagement_requested',
         'advisor.engaged',
         'advisor.engagement_ended',
+        'advisor.assigned',
+        'advisor.assignment_ended',
         'advisor.refused',
         'advisor.report_downloaded',
         'advisor.standing_recorded',

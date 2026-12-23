@@ -8,6 +8,7 @@ use App\Models\Concerns\CompanyScoped;
 use App\Models\Concerns\KeptOverOneBook;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\MadeByTheOfficer;
+use App\Models\Scopes\AdviserScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -148,7 +149,9 @@ class LegalFiling extends Model
     /** @return BelongsTo<LegalObligation, $this> */
     public function obligation(): BelongsTo
     {
-        return $this->belongsTo(LegalObligation::class, 'legal_obligation_id');
+        // A return is known by what it answers. An adviser who was given the return is told that, and the
+        // obligation's own page stays shut to them.
+        return $this->belongsTo(LegalObligation::class, 'legal_obligation_id')->withoutGlobalScope(AdviserScope::class);
     }
 
     /** @return BelongsTo<LegalFormDefinition, $this> */

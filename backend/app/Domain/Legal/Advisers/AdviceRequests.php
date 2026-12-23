@@ -11,6 +11,7 @@ use App\Domain\Legal\Closing\ClosingGuard;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Models\AdviserAssignment;
 use App\Models\ClosingPeriod;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalAdviceReview;
@@ -46,6 +47,7 @@ final class AdviceRequests
         private readonly TaskTrail $tasks,
         private readonly AuditLogger $audit,
         private readonly ClosingGuard $closings,
+        private readonly Assignments $assignments,
     ) {}
 
     /**
@@ -153,6 +155,10 @@ final class AdviceRequests
             }
 
             $worked = $closing === null ? [] : $this->closings->worked($closing, $by);
+
+            if ($paper !== null) {
+                $this->assignments->give($by, $request->engagement, 'document', (int) $paper->id, ['origin' => AdviserAssignment::HANDED_OVER, 'copy' => true, 'purpose' => $request->title]);
+            }
 
             $this->settle($by, $request, [
                 'state' => LegalAdviceRequest::ANSWERED,

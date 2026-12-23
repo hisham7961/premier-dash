@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Models\AdviserAssignment;
 use App\Models\AdvisorStanding;
 use App\Models\Approval;
 use App\Models\LegalAdviceReview;
@@ -47,6 +48,7 @@ final class Reviews
         private readonly Standings $standings,
         private readonly WhatMayBeAsked $asked,
         private readonly Vouching $vouching,
+        private readonly Assignments $assignments,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -79,6 +81,11 @@ final class Reviews
                 'question' => filled($given['question'] ?? null) ? trim((string) $given['question']) : null,
                 'wanted_by' => $given['wanted_by'] ?? null,
                 'state' => LegalAdviceReview::OPEN,
+            ]);
+
+            // Whoever is asked about a record has to be able to read it, and a report is a file.
+            $this->assignments->give($by, $engagement, $subject->kind, (int) $subject->record->getKey(), [
+                'origin' => AdviserAssignment::ASKED_ABOUT, 'copy' => $subject->kind === AdviceSubject::REPORT, 'purpose' => $review->question,
             ]);
 
             // A task has one title, so it is written for whoever has to do it.
@@ -183,6 +190,7 @@ final class Reviews
                 'withdrawn_because' => $because,
             ]);
             $this->settleTask($review, Task::CANCELLED, $by);
+            $this->assignments->endWithTheQuestion($by, $review->engagement, (string) $review->subject_kind, (int) $review->subject_id);
 
             if ($review->approval_id !== null) {
                 $this->gate->supersede((int) $review->approval_id, $by);

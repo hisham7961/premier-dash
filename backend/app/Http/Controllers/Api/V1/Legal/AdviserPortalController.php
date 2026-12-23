@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\OutsideAdvisers;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\AdviceView;
 use App\Http\Support\AdviserLog;
 use App\Http\Support\AskableRecords;
+use App\Http\Support\AssignmentView;
 use App\Http\Support\EngagementView;
 use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
@@ -37,6 +39,7 @@ use App\Http\Support\Refusal;
 use App\Http\Support\Words;
 use App\Jobs\ReadAttachment;
 use App\Jobs\ReadLegalDocument;
+use App\Models\AdviserAssignment;
 use App\Models\AiAttachment;
 use App\Models\LegalAdviceNote;
 use App\Models\LegalAdviceRequest;
@@ -73,6 +76,8 @@ final class AdviserPortalController extends Controller
         private readonly Standings $standings,
         private readonly Vouching $vouching,
         private readonly AuditLogger $audit,
+        private readonly AssignmentView $assigned,
+        private readonly AdviserAssignments $given,
     ) {}
 
     /** Where an adviser starts: what they are engaged for here, and what waits for them. */
@@ -85,6 +90,8 @@ final class AdviserPortalController extends Controller
             'data' => EngagementView::terms($engagement) + [
                 'entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
                 'permissions' => $adviser->grantedPermissionKeys(),
+                // What there is to see here, and nothing else is.
+                'assigned' => $this->assigned->under($engagement, $adviser),
                 'reviews' => $this->mine(LegalAdviceReview::query(), $adviser, $entity)
                     ->where('state', LegalAdviceReview::OPEN)
                     ->with(AdviceView::REVIEW_WITH)
@@ -327,19 +334,19 @@ final class AdviserPortalController extends Controller
             : response()->json(['data' => AdviceView::request($adviceRequest->load(AdviceView::REQUEST_WITH), $adviser)]);
     }
 
-    /** The papers the adviser brought in, and the ones they were given in answer. */
+    /** The papers the adviser brought in, the ones they were given in answer and the ones assigned to them. */
     public function documents(Request $request, LegalEntity $entity): JsonResponse
     {
         [$adviser, $engagement] = $this->standing($request);
-        $given = LegalAdviceRequest::query()
+        $given = AdviserAssignment::query()
             ->where('legal_entity_id', $entity->id)
-            ->where('asked_by', $adviser->id)
-            ->whereNotNull('answer_document_id')
-            ->orderBy('answered_at')
-            ->pluck('answered_at', 'answer_document_id');
+            ->where('engagement_id', $engagement->id)
+            ->where('subject_kind', 'document')
+            ->standing()
+            ->pluck('created_at', 'subject_id');
 
         return response()->json([
-            'data' => $this->papers($adviser, $entity)
+            'data' => $this->papers($entity)
                 ->with(LegalDocumentView::RELATIONS)
                 ->orderByDesc('id')
                 ->limit(200)
@@ -368,7 +375,7 @@ final class AdviserPortalController extends Controller
         // Compared with their own papers and with no others. That the business holds the same file
         // already is something it would tell them itself.
         $again = $file?->isValid() === true
-            ? $this->papers($adviser, $entity)->whereHas('attachment', static fn ($held) => $held->where('sha256', (string) hash_file('sha256', (string) $file->getRealPath())))->first()
+            ? $this->papers($entity)->whereHas('attachment', static fn ($held) => $held->where('sha256', (string) hash_file('sha256', (string) $file->getRealPath())))->first()
             : null;
 
         if ($again !== null) {
@@ -415,25 +422,28 @@ final class AdviserPortalController extends Controller
     }
 
     /**
-     * A file to the adviser: one of their own, one they were given, or one of the register's where
-     * their engagement opens the register and lets them read who is named in it.
+     * A file to the adviser: one of their own, one they were handed in answer, or one of the register's
+     * that was assigned to them with a copy, where their engagement lets them read who is named in it.
      */
     public function download(Request $request, LegalEntity $entity, LegalDocument $document, LegalDocumentView $papers, LegalDocumentDelivery $delivery): StreamedResponse|JsonResponse
     {
         [$adviser, $engagement] = $this->standing($request);
-        $via = ['engagement_id' => (int) $engagement->id];
+        $assignment = $this->assignmentOf($document, $engagement);
+        $via = ['engagement_id' => (int) $engagement->id] + ($assignment === null ? [] : ['assignment_id' => (int) $assignment->id]);
+        $papers->admit($entity, $document);
 
-        if ($this->papers($adviser, $entity)->whereKey($document->id)->exists()) {
-            $papers->admit($entity, $document);
-
+        if ($this->isTheirs($document, $adviser)) {
             return $delivery->give($document, $adviser, $via);
         }
 
-        // One that the engagement does not open is one that does not exist.
-        abort_unless(in_array('documents', $engagement->areas ?? [], true), 404);
-        $papers->admit($entity, $document);
+        if ($assignment === null || ! $this->given->mayTakeACopyOf($adviser, 'document', (int) $document->id)) {
+            return Refusal::because(['copy_not_allowed'], self::WORDS, 403);
+        }
 
-        return $delivery->hand($document, $adviser, $via);
+        // Handed to them by somebody who could have taken it: that decision was about this file.
+        return $assignment->origin === AdviserAssignment::HANDED_OVER
+            ? $delivery->give($document, $adviser, $via)
+            : $delivery->hand($document, $adviser, $via);
     }
 
     /** What they did here, for themselves. */
@@ -441,7 +451,7 @@ final class AdviserPortalController extends Controller
     {
         [, $engagement] = $this->standing($request);
 
-        return AdviserLog::page(AdviserActivity::of($engagement, $request->integer('per_page', 50)));
+        return AdviserLog::page(AdviserActivity::of($engagement, $request->integer('per_page', 50)), $request->user());
     }
 
     private function sign(Request $request, LegalEntity $entity, LegalAdviceReview $review, string $kind): JsonResponse
@@ -501,18 +511,27 @@ final class AdviserPortalController extends Controller
         return $rows->where('legal_entity_id', $entity->id)->whereIn('engagement_id', $this->engagementsOf($adviser, $entity));
     }
 
-    /** @return Builder<LegalDocument> */
-    private function papers(User $adviser, LegalEntity $entity): Builder
+    /**
+     * The papers of this entity that are open to them: the scope on the papers leaves exactly those.
+     *
+     * @return Builder<LegalDocument>
+     */
+    private function papers(LegalEntity $entity): Builder
     {
-        return LegalDocument::query()
-            ->where('legal_entity_id', $entity->id)
-            ->where(fn (Builder $theirs): Builder => $theirs
-                ->whereIn('engagement_id', $this->engagementsOf($adviser, $entity))
-                ->orWhereIn('id', LegalAdviceRequest::query()
-                    ->where('legal_entity_id', $entity->id)
-                    ->where('asked_by', $adviser->id)
-                    ->whereNotNull('answer_document_id')
-                    ->select('answer_document_id')));
+        return LegalDocument::query()->where('legal_entity_id', $entity->id);
+    }
+
+    /** Whether they brought it in themselves. */
+    private function isTheirs(LegalDocument $paper, User $adviser): bool
+    {
+        return $paper->engagement_id !== null && (int) $paper->recorded_by === (int) $adviser->id;
+    }
+
+    private function assignmentOf(LegalDocument $paper, UserLegalEntityAccess $engagement): ?AdviserAssignment
+    {
+        return AdviserAssignment::query()
+            ->where('legal_entity_id', $engagement->legal_entity_id)->where('engagement_id', $engagement->id)
+            ->where('subject_kind', 'document')->where('subject_id', $paper->id)->standing()->first();
     }
 
     /** @return Builder<UserLegalEntityAccess> */
@@ -524,7 +543,8 @@ final class AdviserPortalController extends Controller
     /** @return array<string, mixed> */
     private function paper(LegalDocument $paper, User $adviser, UserLegalEntityAccess $engagement): array
     {
-        $brought = $paper->engagement_id !== null && (int) $paper->recorded_by === (int) $adviser->id;
+        $brought = $this->isTheirs($paper, $adviser);
+        $takes = $brought || $this->given->mayTakeACopyOf($adviser, 'document', (int) $paper->id);
 
         return [
             'id' => (int) $paper->id,
@@ -536,7 +556,7 @@ final class AdviserPortalController extends Controller
             'brought_by_you' => $brought,
             'at' => $paper->created_at?->toIso8601String(),
             'has_file' => $paper->ai_attachment_id !== null && $paper->bytes_discarded_at === null,
-            'may_download' => $engagement->may_take_copies && $paper->ai_attachment_id !== null && $paper->bytes_discarded_at === null
+            'may_download' => $takes && $engagement->may_take_copies && $paper->ai_attachment_id !== null && $paper->bytes_discarded_at === null
                 && $paper->attachment?->isQuarantined() !== true && $paper->attachment?->awaitsAScan() !== true,
             // Why a file that is there does not open: the malware scan has not looked at it, or found something.
             'held' => match (true) {
