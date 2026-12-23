@@ -42,8 +42,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 2 |
-| `partial` | 24 |
-| `implemented` | 429 |
+| `partial` | 21 |
+| `implemented` | 432 |
 | `tested` | 223 |
 | `verified` | 251 |
 | `externally blocked` | 6 |
@@ -60,7 +60,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M7 | — | 2 | 44 | 2 | 34 | — | 82 |
 | M8 | — | 1 | 64 | 13 | 16 | — | 94 |
 | M9 | 1 | 4 | 28 | 1 | 25 | — | 59 |
-| M10 | — | 4 | 50 | 15 | — | 1 | 70 |
+| M10 | — | 1 | 53 | 15 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**7** now `partial`, **421** now `implemented`, **223** now `tested`, **251** now `verified` — 902 of 935 sub-capabilities.
+**7** now `partial`, **424** now `implemented`, **223** now `tested`, **251** now `verified` — 905 of 935 sub-capabilities.
 
 ## Index
 
@@ -12299,7 +12299,7 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 1 | 11 | 19 | 1 |
+| 1 | 9 | 21 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -12332,9 +12332,9 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 | `R33.27` | M9 | `partial` | Every V4 screen is rendered end to end against a fixture-backed API in Arabic and English, light and dark, with its loading, empty, error, forbidden and offline states captured, and the run fails on a console error or a missing translation key. |
 | `R33.28` | M10 | `implemented` ⟵ | The whole existing backend, web and Flutter suite passes unchanged alongside V4, no approved V1–V3 feature is removed, every pre-V4 deep link still resolves, and the actual commands, results and exact head SHA are recorded rather than asserted. |
 | `R33.29` | M10 | `partial` | docs/v4/SECURITY_TEST_MATRIX.md enumerates every scenario spec §31 requires — unauthorised company ids in requests, direct URLs, group permission bypass, jurisdiction filters, scoped search and sort, data-room link expiry and revocation, file substitution, stale approvals, repeated external action attempts, scope-switch stale responses, queue scope changes, revoked AI memory permissions, prompt injection in official-source text and uploads, cache isolation, cross-source id collisions, exports and backups — each row naming the test that proves it. |
-| `R33.30` | M10 | `partial` | Benchmark realistic multi-company legal queries, evidence retrieval, exports, the Control Tower dashboard and a large evidence package against the same synthetic multi-connection dataset the V3 benchmark used, publish p95 per case against a declared budget, and re-publish the V3 cases so a V4 regression is visible rather than averaged away. |
+| `R33.30` | M10 | `implemented` ⟵ | Benchmark realistic multi-company legal queries, evidence retrieval, exports, the Control Tower dashboard and a large evidence package against the same synthetic multi-connection dataset the V3 benchmark used, publish p95 per case against a declared budget, and re-publish the V3 cases so a V4 regression is visible rather than averaged away. |
 | `R33.31` | M10 | `implemented` ⟵ | The existing encrypted backup and restore drill is run with the V4 tables and data present, every V4 migration is proved reversible or its forward-only nature documented with a restore procedure, and the post-restore residuals — queued legal jobs popped against rolled-back ids, held concurrency slots — are named and cleared by lane. |
-| `R33.32` | M10 | `partial` | One published table of every V4 operational ceiling — rows per export, time budget per streamed export, page sizes, maximum dimensions and metrics per query, concurrency slots, retention windows, evidence package size, retrieval corpus size and the number of queue lanes — each with its config key and what happens when it is hit. |
+| `R33.32` | M10 | `implemented` ⟵ | One published table of every V4 operational ceiling — rows per export, time budget per streamed export, page sizes, maximum dimensions and metrics per query, concurrency slots, retention windows, evidence package size, retrieval corpus size and the number of queue lanes — each with its config key and what happens when it is hit. |
 
 <details>
 <summary>Acceptance and evidence for §33</summary>
@@ -12675,11 +12675,17 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 *Notes.* docs/v4/SECURITY_TEST_MATRIX.md does not exist — docs/v4/ holds only ARCHITECTURE_AND_REUSE.md. Scenarios with no test anywhere today: data-room link expiry/revocation, file substitution, stale approvals, repeated external action attempts, jurisdiction filters, prompt injection in official-source text, and backup leakage. Those overlap R33.10, R33.24 and R33.26, which must point at the same tests rather than duplicating them.
 
-**`R33.30` — M10 · `partial`**
+**`R33.30` — M10 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* New legal cases in tools/bench/api.php with per-case budgets, and a V4 results document holding both the new budgets and the V3 cases re-measured on the same host, naming every case over budget individually.
 
-*Evidence.* Confirmed: tools/bench/ holds api.php, ai-tools.php, dataset.php, before-after.sh, before-after-table.py, second-connection.php, currency-months.php, fold-answers.php, scope-selfcheck.sh and README.md — plus two the claim omits, residual-forms.php and statements.php. Per-case budgets confirmed as the third positional element of each case ('dashboard (month)' => ['GET', uri, 500, ['ok' => 6]] at line 316). Zero legal cases (grep -ci legal over api.php returns 0). docs/v3/PERFORMANCE_RESULTS.md confirms median p95 ratio 1.021 (line 32) and names 'query: product × month' as the one case that met its budget before and does not now, 977.5 → 1021.0 ms against a 1,000 ms budget (line 34, detail row at 488). COUNTS UNCONFIRMED: api.php holds 78 literal GET/POST case entries, not 90, and ai-tools.php 17 bracketed entries, not 14; PERFORMANCE_RESULTS.md itself reports '87 common cases', so the three figures disagree and none of them is 90.
+*Evidence.* tools/bench/legal-cases.php holds 38 cases of the legal centre, each with a budget of its own: lists, one record with everything about it, books and taxes of a year, products and their markets, findings of the audit, the control tower, finding a passage in the papers, files, and a whole package of evidence. tools/bench/api.php asks them over companies of two Odoo accounts, which tools/bench/dataset.php, tools/bench/second-connection.php and tools/bench/legal-records.php make, and tools/bench/every-address.php asks each address once. tools/bench/all.sh does all of it from an empty database and tools/bench/publish.py writes the tables. docs/v4/PERFORMANCE_RESULTS.md has the 38 new cases and 91 of the business pages with their budgets, 91 of the latter also asked of main at d61d8c7 on the same data and machine, and 9 that keep their answer once more with nothing kept. It names every case over its budget: 5 of the legal centre at ca4666b3 and 19 of the business pages at 697750dc, and says for which of them the work alone takes longer than the budget (2 and 4). No average is taken over several cases.
+
+*Tests.* `the_day_a_second_currency_appears_ends_the_statements_and_not_the_ones_before_it`, `a_request_that_reads_is_told_one_answer_and_the_next_request_asks_again`, `nothing_is_kept_where_nobody_began_or_where_the_work_broke_off`, `what_was_read_for_one_view_is_never_told_in_another`
+
+*Remaining.* It is the small run: a twentieth of the trade V3 was measured at, 5 requests a case, on a machine that others used at the same time. The run at V3's size is one command (docs/v4/PERFORMANCE_RESULTS.md, section 9), takes some hours alone on the machine and has not been made. A database of that size was looked at on the busy machine, some cases of both releases in turn: `query: product × month` works no longer than in main, 30 business pages are over their budget by the work alone (25 of them among V3's 29, the other five no slower than in main), 11 of 35 cases of the legal centre are over, and the cash flow works a quarter longer than in main. Section 8 names each and says that this is a look and no measurement. The cases over their budget are named and stand. The tests named hold what was made faster on the way and have not been run.
 
 *Notes.* No legal cases exist in tools/bench/api.php. The one case already sitting on its budget is `query: product × month` at 1021.0 ms against a 1,000 ms budget — that is the baseline to watch, not a new regression. PERFORMANCE_RESULTS.md records that nothing in it was measured against live data and that V3 §52/§53 forbid pointing a development environment at the owner's Odoo; a benchmark is exactly the workload that must never be aimed at a production account.
 
@@ -12695,11 +12701,17 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 *Notes.* The drill exits 0 with a SKIP message when psql, pg_dump, age or age-keygen is absent, so a container run can report SKIP rather than pass — read the output, do not trust the exit code alone. The runbook's lane list is sync/sync-2/sync-3/sync-4/notifications/exports/default, so R33.16's legal lane means editing that list and the two architecture tests above are what catch config/doc drift. No V4 migration has been rolled back even once; docs/v4/DEPLOYMENT_AND_ROLLBACK.md, required by spec §34, does not exist.
 
-**`R33.32` — M10 · `partial`**
+**`R33.32` — M10 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* A limits section in the V4 deployment document with one row per ceiling naming its config key, and ConfigKeyExistsTest passing for every key the table names.
 
-*Evidence.* Confirmed, with the path fixed: the analytics ceilings are constants on backend/app/Domain/Intelligence/AnalyticsQuery.php — MAX_DIMENSIONS=3 (line 26), MAX_METRICS=12 (28), MAX_LIMIT=500 (30), MAX_GROUPS=20000 (33), MAX_FOLD_ROWS=100000 (65) — not under app/Domain/Analytics; MAX_GROUPS is enforced in app/Domain/Intelligence/QueryEngine.php (lines 227-229, 308-311) and MAX_FOLD_ROWS is overridable per config in Analytics/Kpi/CustomerDirectory.php:433 and CustomerProducts.php:492. The export time budget is config/premier.php line 152, 'budget_seconds' => (int) env('EXPORT_BUDGET_SECONDS', 600). backend/tests/Architecture/ConfigKeyExistsTest.php exists with three tests. No published table of ceilings exists in any document. LIMIT FOUND: ConfigKeyExistsTest asserts only code→config — every_premier_setting_the_application_reads_is_one_the_configuration_defines (line 95) — and reads no document, so it cannot by itself hold a limits table honest.
+*Evidence.* docs/LIMITS.md has a row for every ceiling of the platform: how much, by which setting or line of the program, and what happens when it is reached. Section 9 of docs/v4/DEPLOYMENT_AND_ROLLBACK.md leads there and names what a business may want to change after the upgrade. backend/tests/Support/LimitsTable.php compares each row with the configuration or the constant it names, the lanes with backend/config/horizon.php, and finds a setting that is a number and has no row. It also finds a variable of the table that infrastructure/docker-compose.prod.yml does not hand to the containers: all but two were not, and are now. What had no ceiling and needed one got it: all rows of one package of papers together, and the occurrences kept of a fault. What has none is listed in section 11.
+
+*Tests.* `every_row_agrees_with_what_it_names`, `every_lane_stands_there_with_its_workers`, `no_setting_that_is_a_number_is_missing`, `what_is_set_for_a_container_reaches_it`, `every_premier_setting_the_application_reads_is_one_the_configuration_defines`, `a_package_is_held_to_the_rows_of_all_its_tables_together`, `the_newest_stay_and_the_count_of_the_fault_does_not_move`
+
+*Remaining.* Its tests are written and have not been run. The same comparison was made by hand and found nothing that differs. The Compose file was rendered with every value and never started in a container.
 
 *Notes.* Scattered across config files and class constants with no single published table, and nothing V4-specific is declared. Spec §31's closing sentence ('Document any operational limits') makes the table itself the deliverable, not just the enforcement.
 
@@ -12743,7 +12755,7 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 | `partial` | `implemented` |
 |---|---|
-| 5 | 12 |
+| 4 | 13 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -12760,7 +12772,7 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 | `R34.11` | M1 | `implemented` ⟵ | Give isolation, security and arithmetic correctness absolute priority: isolation tests written before the feature they protect, fail-closed scope on every legal record including non-Odoo entities, NOT NULL scope columns with no nullable escape hatch, and exact decimal money arithmetic. |
 | `R34.12` | M10 | `implemented` ⟵ | Provide one comprehensive, idempotent, non-interactive execution path matched to the repository's existing conventions that brings a live installation to a V4-ready state — migrations, permission rows, jurisdiction registry, feature-flag and rule activation, worker restarts, backup and rollback — with no reliance on a seeder that production never runs. |
 | `R34.13` | M9 | `implemented` ⟵ | Ship no dashboard shell, mock dataset or cosmetic feature: every V4 screen is backed by a real API route and renders loading, empty, error, unknown and blocked states, and any fixture used for screenshots is drift-checked against the live contract. |
-| `R34.14` | M10 | `partial` | Deliver real engines rather than descriptions: every V4 capability lands as a server-side service with automated tests and, where it serves a screen or a report, a benchmark case run under representative multi-company, multi-connection load. |
+| `R34.14` | M10 | `implemented` ⟵ | Deliver real engines rather than descriptions: every V4 capability lands as a server-side service with automated tests and, where it serves a screen or a report, a benchmark case run under representative multi-company, multi-connection load. |
 | `R34.15` | M2 | `implemented` ⟵ | State for every capability what it depends on externally — approved legal sources, paid subscriptions, government integrations, qualified human review — as an explicit blocker, so an implemented interface is never reported as a completed capability. |
 | `R34.16` | M2 | `implemented` ⟵ | Never treat a country, a tax model or a government integration as supported without actual proof and tests: support status is a checked vocabulary in which 'certified' requires linked evidence of real rules and a real validated filing, and a synthetic rule pack can only ever reach 'software tested'. |
 | `R34.17` | M9 | `implemented` ⟵ | Maintain a traceability matrix with one entry per owner §1–35 and per sub-capability, carrying state (planned, implemented, tested, verified, partial, externally blocked), implementation evidence, dependencies and blocked prerequisites, with real legal-source coverage recorded separately from software feature coverage. |
@@ -12904,11 +12916,17 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Notes.* No legal UI exists yet in either client (`find backend/resources/js -iname '*legal*'` and the same under mobile/ return nothing), but the API came first: backend/routes/api.php:1030 opens one permission-gated `legal/` prefix with App\Http\Controllers\Api\V1\Legal\LegalEntityController behind it, which is the order this requirement wants. Reuse the existing drift guard rather than adding a second fixture mechanism.
 
-**`R34.14` — M10 · `partial`**
+**`R34.14` — M10 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* Each milestone's commit contains code plus named tests, and the benchmark harness runs V4 legal queries across at least two connections and exits non-zero on an empty case, with the numbers recorded against a head SHA.
 
-*Evidence.* The V3 harness exists unmodified at tools/bench/: api.php (42,807 bytes), second-connection.php (16,174), scope-selfcheck.sh (3,304, executable), dataset.php (74,599), plus README.md and seven other scripts. The non-zero-on-empty behaviour is documented at docs/IMPLEMENTATION_TRACKER.md:305 — '`php tools/bench/api.php` exits non-zero if any case came back empty; both published passes exited zero with no empty cases' — and the standing V3 result is recorded just above it as 'Twenty-nine of ninety cases are over a target set at half this volume — listed individually, with what is slow in each, rather than averaged away', together with an explicit rule at §9 'Never reduce the benchmark dataset or relax a performance target to report success'. The first V4 slice did ship as service plus tests: backend/app/Domain/Legal/LegalEntityDirectory.php and LegalFactKey.php with backend/tests/Feature/Legal/LegalEntityApiTest.php (exactly 17 #[Test]). No V4 benchmark case exists anywhere under tools/bench/.
+*Evidence.* The harness asks the legal centre over companies of two Odoo accounts (tools/bench/api.php --part=legal, tools/bench/legal-cases.php). It ends with 2 where a case has nothing to show or answers with less than there is, with 1 where one fails or a statement finds no end, and a script that breaks no longer ends with 0. Its results name the commit, whether anything was changed since, the machine, how busy it was and what the database held; docs/v4/PERFORMANCE_RESULTS.md was written from them, the legal centre at ca4666b3 and the business pages at 697750dc. Its section 8 leaves V3's 29 of 90 cases over their target as they stand and says that the smaller dataset does not take them back. tools/bench/every-address.php --of=platform asks every page of the platform once and ends with 1 where one breaks, and backend/tests/Architecture/EveryNameHasAValueTest.php names what a join of two branches leaves without a value. Which tests came with which milestone stands in tools/v4/delivered.json: of the 798 rows recorded for M1 to M10 all but 23 name theirs.
+
+*Tests.* `every_name_a_function_reads_was_given_a_value`, `the_check_sees_what_a_request_would_break_on`, `a_request_that_changes_something_asks_every_time`, `the_direction_of_every_combination_is_the_same_in_the_list_and_on_the_page`
+
+*Remaining.* The run at the size of V3 is open, with the command for it in docs/v4/PERFORMANCE_RESULTS.md, section 9. The tests named have not been run.
 
 *Notes.* No V4 benchmark case exists. The tracker's standing V3 result — 29 of 90 cases over a target set at half the real volume — carries into V4 and must not be hidden by averaging or by shrinking the dataset.
 

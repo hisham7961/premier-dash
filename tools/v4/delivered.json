@@ -9644,6 +9644,18 @@
   "remaining": "The recorded run of the Unit, Feature, Architecture, web and phone suites with exit codes, counts and the commit. The lead makes it at the end. The tests named here were each run alone on wt/w0 and passed.",
   "landed": "M10"
  },
+ "R33.30": {
+  "state": "implemented",
+  "evidence": "tools/bench/legal-cases.php holds 38 cases of the legal centre, each with a budget of its own: lists, one record with everything about it, books and taxes of a year, products and their markets, findings of the audit, the control tower, finding a passage in the papers, files, and a whole package of evidence. tools/bench/api.php asks them over companies of two Odoo accounts, which tools/bench/dataset.php, tools/bench/second-connection.php and tools/bench/legal-records.php make, and tools/bench/every-address.php asks each address once. tools/bench/all.sh does all of it from an empty database and tools/bench/publish.py writes the tables. docs/v4/PERFORMANCE_RESULTS.md has the 38 new cases and 91 of the business pages with their budgets, 91 of the latter also asked of main at d61d8c7 on the same data and machine, and 9 that keep their answer once more with nothing kept. It names every case over its budget: 5 of the legal centre at ca4666b3 and 19 of the business pages at 697750dc, and says for which of them the work alone takes longer than the budget (2 and 4). No average is taken over several cases.",
+  "tests": [
+   "the_day_a_second_currency_appears_ends_the_statements_and_not_the_ones_before_it",
+   "a_request_that_reads_is_told_one_answer_and_the_next_request_asks_again",
+   "nothing_is_kept_where_nobody_began_or_where_the_work_broke_off",
+   "what_was_read_for_one_view_is_never_told_in_another"
+  ],
+  "remaining": "It is the small run: a twentieth of the trade V3 was measured at, 5 requests a case, on a machine that others used at the same time. The run at V3's size is one command (docs/v4/PERFORMANCE_RESULTS.md, section 9), takes some hours alone on the machine and has not been made. A database of that size was looked at on the busy machine, some cases of both releases in turn: `query: product × month` works no longer than in main, 30 business pages are over their budget by the work alone (25 of them among V3's 29, the other five no slower than in main), 11 of 35 cases of the legal centre are over, and the cash flow works a quarter longer than in main. Section 8 names each and says that this is a look and no measurement. The cases over their budget are named and stand. The tests named hold what was made faster on the way and have not been run.",
+  "landed": "M10"
+ },
  "R33.31": {
   "state": "implemented",
   "evidence": "scripts/backup.sh and scripts/restore.sh carry the stored files with the database, and the drill (scripts/tests/backup-restore.test.sh) was run against a database with the legal tables full: 272 tables and 97 files back, 1.7 s and 8 s. docs/UPGRADE.md records the way back over the new migrations. php artisan premier:after-restore (app/Console/Commands/SettleAfterRestore.php) names each lane, held place, sign-in and cut-off piece of work the old database left and puts them away with --write; docs/RUNBOOK.md §4 has them by name, the legal lane among them. The drill against containers was not run: there is no docker here.",
@@ -9655,6 +9667,21 @@
    "the_restore_procedure_clears_redis_before_bringing_the_stack_back"
   ],
   "landed": "M9"
+ },
+ "R33.32": {
+  "state": "implemented",
+  "evidence": "docs/LIMITS.md has a row for every ceiling of the platform: how much, by which setting or line of the program, and what happens when it is reached. Section 9 of docs/v4/DEPLOYMENT_AND_ROLLBACK.md leads there and names what a business may want to change after the upgrade. backend/tests/Support/LimitsTable.php compares each row with the configuration or the constant it names, the lanes with backend/config/horizon.php, and finds a setting that is a number and has no row. It also finds a variable of the table that infrastructure/docker-compose.prod.yml does not hand to the containers: all but two were not, and are now. What had no ceiling and needed one got it: all rows of one package of papers together, and the occurrences kept of a fault. What has none is listed in section 11.",
+  "tests": [
+   "every_row_agrees_with_what_it_names",
+   "every_lane_stands_there_with_its_workers",
+   "no_setting_that_is_a_number_is_missing",
+   "what_is_set_for_a_container_reaches_it",
+   "every_premier_setting_the_application_reads_is_one_the_configuration_defines",
+   "a_package_is_held_to_the_rows_of_all_its_tables_together",
+   "the_newest_stay_and_the_count_of_the_fault_does_not_move"
+  ],
+  "remaining": "Its tests are written and have not been run. The same comparison was made by hand and found nothing that differs. The Compose file was rendered with every value and never started in a container.",
+  "landed": "M10"
  },
  "R34.1": {
   "state": "implemented",
@@ -9755,6 +9782,18 @@
   ],
   "remaining": "The phone is held by its code and its widget tests only: nothing was seen on a real device, and the whole suites are the lead's to run. No page of the centre has a captured fixture that could drift: tools/screens/screens.json holds 57 screens and none of them, and tools/screens/tour.mjs opens the centre live instead.",
   "landed": "M9"
+ },
+ "R34.14": {
+  "state": "implemented",
+  "evidence": "The harness asks the legal centre over companies of two Odoo accounts (tools/bench/api.php --part=legal, tools/bench/legal-cases.php). It ends with 2 where a case has nothing to show or answers with less than there is, with 1 where one fails or a statement finds no end, and a script that breaks no longer ends with 0. Its results name the commit, whether anything was changed since, the machine, how busy it was and what the database held; docs/v4/PERFORMANCE_RESULTS.md was written from them, the legal centre at ca4666b3 and the business pages at 697750dc. Its section 8 leaves V3's 29 of 90 cases over their target as they stand and says that the smaller dataset does not take them back. tools/bench/every-address.php --of=platform asks every page of the platform once and ends with 1 where one breaks, and backend/tests/Architecture/EveryNameHasAValueTest.php names what a join of two branches leaves without a value. Which tests came with which milestone stands in tools/v4/delivered.json: of the 798 rows recorded for M1 to M10 all but 23 name theirs.",
+  "tests": [
+   "every_name_a_function_reads_was_given_a_value",
+   "the_check_sees_what_a_request_would_break_on",
+   "a_request_that_changes_something_asks_every_time",
+   "the_direction_of_every_combination_is_the_same_in_the_list_and_on_the_page"
+  ],
+  "remaining": "The run at the size of V3 is open, with the command for it in docs/v4/PERFORMANCE_RESULTS.md, section 9. The tests named have not been run.",
+  "landed": "M10"
  },
  "R34.15": {
   "state": "implemented",
