@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform;
 
+use App\Domain\Support\Redactor;
+
 /**
  * What an error report may say about a business — V4-OPS.
  *
@@ -60,7 +62,8 @@ final class ErrorScrubber
      */
     public function text(string $raw, bool $scrubMoney = true, bool $scrubHostnames = true): string
     {
-        $out = $raw;
+        // Credentials, and what a database quotes of a row, as everywhere a fault is kept.
+        $out = Redactor::string($raw);
 
         // An address, before anything that would eat its digits or its dots.
         $out = (string) preg_replace('/[\w.+-]+@[\w-]+\.[\w.-]+/u', self::MARK, $out);

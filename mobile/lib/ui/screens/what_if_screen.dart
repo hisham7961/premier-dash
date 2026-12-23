@@ -623,7 +623,11 @@ class _Cell extends StatelessWidget {
         // The figure itself cross-fades when a new run replaces it: a reader sees that it
         // changed without ever reading a number between the two.
         FigureFade(value: metric.raw, child: MetricText(metric)),
-        if (change?.isAvailable == true) ...[const SizedBox(height: 2), ChangeBadge(change!)],
+        // The figure above it carries the mark of an estimate, and holds for both.
+        if (change?.isAvailable == true) ...[
+          const SizedBox(height: 2),
+          SupposedFigures(child: ChangeBadge(change!)),
+        ],
       ],
     );
   }

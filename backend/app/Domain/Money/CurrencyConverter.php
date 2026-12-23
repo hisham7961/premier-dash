@@ -577,6 +577,8 @@ final class CurrencyConverter
             return $this->series[$key];
         }
 
+        // Plain rows and not models: six years of days are two thousand of them, and giving each a date
+        // object took a hundred times as long as reading them.
         $rows = CurrencyRate::query()
             ->where('currency_code', $currency)
             ->where('base_currency_code', $base)
@@ -588,14 +590,13 @@ final class CurrencyConverter
             ->when($connectionId !== null, fn ($q) => $q->where('odoo_connection_id', $connectionId))
             ->orderBy('rate_date')
             ->orderBy('id')
+            ->toBase()
             ->get(['rate_date', 'rate']);
 
         $series = [];
 
         foreach ($rows as $row) {
-            $date = $row->rate_date instanceof DateTimeInterface
-                ? CarbonImmutable::parse($row->rate_date)->toDateString()
-                : (string) $row->rate_date;
+            $date = (string) $row->rate_date;
 
             // One row per date, by the table's own unique key. Taking the last of a date
             // keeps the behaviour the single-row query had if that key is ever relaxed.

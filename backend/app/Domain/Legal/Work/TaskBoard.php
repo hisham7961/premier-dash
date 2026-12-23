@@ -21,6 +21,7 @@ use App\Models\LegalOutwardAttempt;
 use App\Models\LegalRisk;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
 use App\Models\ProductRecall;
 use App\Models\Scopes\TaskScope;
@@ -318,6 +319,12 @@ final class TaskBoard
             return [$task, ['the_text_is_not_decided_yet']];
         }
 
+        // Nor is a text compared with its original by saying that it was.
+        if ($state === Task::DONE && $task->subject instanceof LegalSourceVersion
+            && LegalSourceVersion::query()->whereKey($task->subject->id)->notVerified()->exists()) {
+            return [$task, ['the_text_is_not_compared_yet']];
+        }
+
         // The same for what passes between a business and its adviser: the answer is what ends it.
         if (in_array($state, Task::SETTLED, true)
             && ($task->subject instanceof LegalAdviceReview || $task->subject instanceof LegalAdviceRequest)
@@ -512,10 +519,10 @@ final class TaskBoard
 
         // The law is the same for everybody, so work on reading it belongs to nobody's company. What a
         // change means for one entity is worked out separately and read through that entity.
-        if ($subject instanceof LegalSourceChange || $subject instanceof LegalRuleVersion) {
-            $jurisdictionId = $subject instanceof LegalSourceChange
-                ? $subject->source?->jurisdiction_id
-                : $subject->packVersion?->pack?->jurisdiction_id;
+        if ($subject instanceof LegalSourceChange || $subject instanceof LegalSourceVersion || $subject instanceof LegalRuleVersion) {
+            $jurisdictionId = $subject instanceof LegalRuleVersion
+                ? $subject->packVersion?->pack?->jurisdiction_id
+                : $subject->source?->jurisdiction_id;
 
             return [
                 Task::SCOPE_GLOBAL,

@@ -19034,7 +19034,7 @@
         "/api/v1/legal/calendar": {
             "get": {
                 "operationId": "legalCalendar",
-                "summary": "Every date that stands on a legal record, by day: duties, risks, cases, letters, registrations, documents, evidence, company decisions, rules that start or stop, announced changes, accounting periods, tasks and approvals nobody has used. Read from the records themselves, never from a copy. Each says how far its date can be trusted and why, how many days are left where it falls, and whether that is a working day there. Dates that passed unmet, and records that should have a date and have none, are listed apart. A year at most.",
+                "summary": "Every date that stands on a legal record, by day: duties, risks, cases, letters, registrations, documents, evidence, company decisions, rules that start or stop, announced changes, accounting periods, tasks and approvals nobody has used. Read from the records themselves, never from a copy. Each says how far its date can be trusted and why, how many days are left where it falls, and whether that is a working day there. Dates that passed unmet, and records that should have a date and have none, are listed apart. Which tax a registration is for is said to whoever holds tax.view_registrations; to anybody else its title says only that it is a tax registration, and withheld_because says why. A year at most.",
                 "tags": [
                     "Analytics"
                 ],
@@ -54294,7 +54294,7 @@
         "/api/v1/legal/packs/{pack}/rules/{rule}/versions/{version}/activation": {
             "post": {
                 "operationId": "legalPacksRulesVersionsActivation",
-                "summary": "Ask for permission to put a rule in force. Returns the approval to be decided, never an activation. Bound to the expression digest, so a threshold edited between this request and the activation makes the approval stop matching. A proposal no person has signed for is refused here, as is a rule citing no accepted text, one nobody has reviewed, one with no date it speaks from, and one whose stored digest has stopped matching its expression — that last is a corruption report, and activating on it would bind an approval to a tree nobody saw.",
+                "summary": "Ask for permission to put a rule in force. Returns the approval to be decided, never an activation. Bound to the expression digest, so a threshold edited between this request and the activation makes the approval stop matching. A proposal no person has signed for is refused here, as is a rule citing no accepted text, one quoting an accepted text that nobody has compared with the original, one nobody has reviewed, one with no date it speaks from, and one whose stored digest has stopped matching its expression — that last is a corruption report, and activating on it would bind an approval to a tree nobody saw.",
                 "tags": [
                     "Analytics"
                 ],
@@ -60833,6 +60833,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/sources/uncompared": {
+            "get": {
+                "operationId": "legalSourcesUncompared",
+                "summary": "Rules that are in force although nobody has compared a text they rest on with the original, text by text, with why each is listed. They entered into force before that was asked and go on deciding. `jurisdiction_id` narrows it to one place and the places within it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/sources/{source}": {
             "get": {
                 "operationId": "legalSourcesShow",
@@ -61459,7 +61506,7 @@
         "/api/v1/legal/sources/{source}/versions": {
             "post": {
                 "operationId": "legalSourcesVersionsStore",
-                "summary": "Record a version of a source's text. It enters draft; nothing is in force. The version carries the words themselves where the licence permits, or a reference to where the evidence snapshot lives where it does not, and the database refuses a version that carries neither — a version citing nothing is an assertion dressed as a citation. Both digests are computed here rather than accepted from the caller, because a checksum somebody else calculated is a claim about a checksum. The date the law speaks from is kept separate from the moment this platform retrieved it.",
+                "summary": "Record a version of a source's text. It enters draft; nothing is in force. The version carries the words themselves where the licence permits, or a reference to where the evidence snapshot lives where it does not, and the database refuses a version that carries neither — a version citing nothing is an assertion dressed as a citation. Both digests are computed here rather than accepted from the caller, because a checksum somebody else calculated is a claim about a checksum. The date the law speaks from is kept separate from the moment this platform retrieved it. A text recorded as compared with the original keeps the day and the person, and, where the source is not an authority's own, the official text it was compared with in `compared_with`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -61646,6 +61693,76 @@
                     "legal.approve_rules"
                 ],
                 "description": "Requires: legal.view, legal.approve_rules. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/sources/{source}/versions/{version}/comparisons": {
+            "post": {
+                "operationId": "legalSourcesVersionsComparisonsStore",
+                "summary": "Write down that somebody held a text on file beside the original: `outcome` is `same` or `differs`, `compared_on` the day, and `note` what differs where it does. A text that does not come from an authority's own publication also names the official text it was compared with in `compared_with`, with its address where it has one. The newest comparison says how the text stands. It is kept with the person and never changed, an accepted text included, and it puts nothing in force: it is what a rule needs of every accepted text it quotes before it may be.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "source",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,

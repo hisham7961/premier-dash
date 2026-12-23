@@ -8,6 +8,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
@@ -51,11 +52,12 @@ class WaitingChanges extends StatelessWidget {
           RequestLine(line, auth: desk.auth, filters: desk.filters),
         if (!mayDecide)
           ProseText(
-            strings(
-              one['needs_somebody_else'] == true
-                  ? 'legal.approval.needsSomebodyElse'
-                  : 'legal.approval.notYours',
-            ),
+            saidOf(strings, one['why_not_yours']) ??
+                strings(
+                  one['needs_somebody_else'] == true
+                      ? 'legal.approval.needsSomebodyElse'
+                      : 'legal.approval.notYours',
+                ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         // An engagement opens what waits to be read, and never the request itself.

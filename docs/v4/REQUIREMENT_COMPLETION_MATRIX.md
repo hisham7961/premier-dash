@@ -41,9 +41,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 39 |
+| `planned` | 12 |
 | `partial` | 168 |
-| `implemented` | 249 |
+| `implemented` | 276 |
 | `tested` | 213 |
 | `verified` | 256 |
 | `externally blocked` | 10 |
@@ -60,7 +60,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M7 | — | 10 | 31 | 2 | 35 | 4 | 82 |
 | M8 | 5 | 9 | 49 | 14 | 17 | — | 94 |
 | M9 | 5 | 12 | 15 | 1 | 26 | — | 59 |
-| M10 | 27 | 6 | 34 | 2 | — | 1 | 70 |
+| M10 | — | 6 | 61 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -123,13 +123,13 @@ noticing: most corrections were `partial` → `planned`, where the named code ex
 exactly the line claimed and was not the thing the requirement asked for. A file path that
 resolves is not evidence that the requirement is met.
 
-**Not re-checked.** Sections §17, §36, §37 claimed existing evidence that was not put through the second pass. Treat an `evidence` line there as a first-pass claim, not a confirmed one.
+**Not re-checked.** Sections §17, §36, §37, §38, §39, §40 claimed existing evidence that was not put through the second pass. Treat an `evidence` line there as a first-pass claim, not a confirmed one.
 
 ## What has been delivered since the extraction
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**122** now `partial`, **243** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 838 of 935 sub-capabilities.
+**122** now `partial`, **270** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 865 of 935 sub-capabilities.
 
 ## Index
 
@@ -606,7 +606,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Tests.* `money_never_passes_through_a_float`, `the_ban_looks_at_rooms_that_exist_and_knows_a_float_however_it_is_written`, `a_rule_that_states_a_band_is_published_as_a_band`
 
-*Remaining.* Its tests are written and have not been run. Asked once by itself, the scan for floats finds none unexplained. Another rule of the same file, that money is totalled in the engine alone, finds one place outside the law: app/Domain/Sync/InvoiceLineRefresh.php.
+*Remaining.* Its tests are written and have not been run. Asked once by itself, the scan for floats finds none unexplained, and no file outside the engine adds up a money column.
 
 *Notes.* The engine exists and is the designated reuse target; no legal caller exists yet. 'Missing is not zero' (§35) maps onto the existing unavailable-with-reason envelope rather than a new one.
 
@@ -13822,65 +13822,145 @@ For an employee who lost both the MFA device and the recovery codes. No permanen
 
 Company-scoped permissions for tax settings and tax information. A hidden control is not a boundary, and `legal.view` alone opens no sensitive tax figure.
 
-| `planned` |
+| `implemented` |
 |---|
 | 10 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R38.1` | M10 | `planned` | Separate permissions for viewing tax registrations and settings, and for viewing financial and tax exposure. |
-| `R38.2` | M10 | `planned` | Separate permissions for creating and editing tax settings, and for managing tax registrations. |
-| `R38.3` | M10 | `planned` | Separate permissions for preparing and for reviewing tax calculations. |
-| `R38.4` | M10 | `planned` | Separate permissions for preparing and for approving tax returns. |
-| `R38.5` | M10 | `planned` | A permission of its own for exporting sensitive tax information. |
-| `R38.6` | M10 | `planned` | A permission of its own for approving sensitive tax configuration changes, and those changes wait for approval. |
-| `R38.7` | M10 | `planned` | The owner decides who holds each permission and for which companies. |
-| `R38.8` | M10 | `planned` | Enforcement at the backend, API, reporting, export, AI tools and both clients. |
-| `R38.9` | M10 | `planned` | Existing holders keep what the owner had already given them for the screens they use, without widening; the change is explained in the upgrade notes. |
-| `R38.10` | M10 | `planned` | Both clients show what the reader may do and why something is withheld, in both languages. |
+| `R38.1` | M10 | `implemented` ⟵ | Separate permissions for viewing tax registrations and settings, and for viewing financial and tax exposure. |
+| `R38.2` | M10 | `implemented` ⟵ | Separate permissions for creating and editing tax settings, and for managing tax registrations. |
+| `R38.3` | M10 | `implemented` ⟵ | Separate permissions for preparing and for reviewing tax calculations. |
+| `R38.4` | M10 | `implemented` ⟵ | Separate permissions for preparing and for approving tax returns. |
+| `R38.5` | M10 | `implemented` ⟵ | A permission of its own for exporting sensitive tax information. |
+| `R38.6` | M10 | `implemented` ⟵ | A permission of its own for approving sensitive tax configuration changes, and those changes wait for approval. |
+| `R38.7` | M10 | `implemented` ⟵ | The owner decides who holds each permission and for which companies. |
+| `R38.8` | M10 | `implemented` ⟵ | Enforcement at the backend, API, reporting, export, AI tools and both clients. |
+| `R38.9` | M10 | `implemented` ⟵ | Existing holders keep what the owner had already given them for the screens they use, without widening; the change is explained in the upgrade notes. |
+| `R38.10` | M10 | `implemented` ⟵ | Both clients show what the reader may do and why something is withheld, in both languages. |
 
 <details>
 <summary>Acceptance and evidence for §38</summary>
 
-**`R38.1` — M10 · `planned`**
+**`R38.1` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* `legal.view` alone is refused both; each key opens only its own.
 
-**`R38.2` — M10 · `planned`**
+*Evidence.* app/Domain/Access/Permissions.php carries tax.view_registrations and tax.view_exposure in a group of their own. app/Domain/Legal/Tax/RegistrationDisclosure.php judges each registration, number and setting, and app/Domain/Legal/Tax/TaxDisclosure.php each amount. An amount out of the books also takes finance.view_tax and an estimate legal.view_financial_exposure, so nobody sees more than before. With legal.view alone somebody reads that a company has a tax registration and never which: in its file, the calendar (app/Domain/Legal/Calendar/CalendarView.php), the notices and the tasks of the officer.
+
+*Tests.* `an_address_that_asks_at_the_door_is_closed_without_what_it_asks_for`, `a_page_shows_each_figure_to_whoever_holds_its_permissions_and_withholds_that_one_from_the_rest`, `nothing_that_can_be_read_shows_tax_to_whoever_lacks_both_permissions_to_see_it`, `a_registration_for_a_tax_keeps_its_day_and_names_the_tax_only_to_whoever_may_see_those`, `a_notice_says_that_a_tax_registration_ends_and_not_for_which_tax`, `what_a_tax_assessment_comes_to_costs_the_grant_for_amounts_of_tax_as_well`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.2` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Reading does not write; each write is refused without its key.
 
-**`R38.3` — M10 · `planned`**
+*Evidence.* tax.manage_settings and tax.manage_registrations. app/Http/Controllers/Api/V1/TaxController.php asks for the one or the other by what is changed, app/Http/Controllers/Api/V1/Legal/EntityRegistrationController.php asks for the second for every kind that is a tax, and a tax number takes it wherever one can be written: a company entered, corrected or registered (app/Http/Controllers/Api/V1/Legal/EntityOnboardingController.php, app/Http/Controllers/Api/V1/Legal/EntityLifecycleController.php). Reading writes nothing.
+
+*Tests.* `an_address_that_asks_at_the_door_is_closed_without_what_it_asks_for`, `nothing_opens_tax_with_the_permission_that_opened_it_before`, `who_may_change_one_company_changes_nothing_at_the_other`, `a registration for a tax is kept by whoever manages those, and no other is`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.3` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Whoever prepared a calculation cannot review it.
 
-**`R38.4` — M10 · `planned`**
+*Evidence.* tax.prepare_calculations and tax.review_calculations, asked by every address of the ledger, the workings, the standing, payments, claims, withholding and transfer pricing in backend/routes/api.php. app/Domain/Approvals/NamesWhoPrepared.php and app/Domain/Approvals/ApprovalGate.php turn whoever prepared a figure away from its approval, whoever asked for it and the owner included.
+
+*Tests.* `somebody_holding_both_grants_never_approves_what_they_proposed`, `the_owner_does_not_approve_a_figure_they_proposed_either`, `whoever_put_the_question_does_not_agree_to_the_conclusion`, `whoever_drew_it_up_does_not_approve_it`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.4` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A return cannot be approved by whoever prepared it, nor with the preparing key.
 
-**`R38.5` — M10 · `planned`**
+*Evidence.* tax.prepare_returns and tax.approve_returns. app/Models/LegalFiling.php keeps everybody who had a hand in a return, app/Domain/Legal/Filings/FilingDecision.php refuses each of them the approval, and the review takes another holder of the first permission. An amendment has preparers of its own. app/Domain/Legal/Filings/SubmissionGate.php asks for tax.approve_returns and legal.approve_actions together, and nothing is sent as shipped.
+
+*Tests.* `nobody_who_had_a_hand_in_a_return_says_yes_to_it`, `an_owner_who_prepared_it_is_no_exception`, `preparing_one_and_approving_one_are_two_permissions`, `an_amendment_has_preparers_of_its_own`, `whoever_prepared_a_filing_does_not_let_it_be_sent`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.5` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Every export, report and package that holds tax figures is refused without it.
 
-**`R38.6` — M10 · `planned`**
+*Evidence.* tax.export. app/Domain/Access/Permissions.php (figuresNeed, filesNeed) says what a file takes, and app/Domain/Reporting/ReportFile.php, app/Http/Support/ExportContents.php, app/Http/Guardrails/GuardedExport.php and app/Providers/Legal/ClosingPackages.php, TaxWorkpapers, AdvisorPacks and FilingDocuments beside it ask for it when a file is made, when it is handed over and when one is offered. A file about tax is refused and names the permission. One that also holds other things leaves its tax out and says so.
+
+*Tests.* `a_file_with_tax_in_it_takes_what_its_page_takes_and_the_permission_to_take_tax_along`, `a_register_that_can_do_without_its_tax_numbers_leaves_them_out_and_says_so`, `an_annual_report_leaves_tax_numbers_out_for_whoever_may_not_take_them_along`, `a_file_of_the_forecast_leaves_the_tax_out_for_whoever_may_not_take_it_along`, `what_tax_comes_to_is_kept_from_an_administrator_who_may_not_see_it`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.6` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A change to a sensitive setting takes effect only when somebody else who holds the key approves it.
 
-**`R38.7` — M10 · `planned`**
+*Evidence.* tax.approve_settings. Changing a scheme, a period, which taxes count and how, a registration, a tax number, or whether a register is used becomes a request in app/Domain/Approvals/ApprovalGate.php (app/Domain/Approvals/WaitingChange.php, app/Providers/Legal/CompanyTaxChanges.php, app/Domain/Legal/Profile/RegistrationChanges.php, app/Domain/Legal/Capabilities/RegisterSwitches.php). Nothing changes until another holder agrees, the owner and the first set-up included, and an answer is to exactly what was asked. It is read and decided on the page of what it would change (backend/resources/js/components/legal/WaitingChanges.vue, mobile/lib/ui/screens/legal/waiting_changes.dart), which names the permission it waits for. The tax settings have no page on the phone yet.
+
+*Tests.* `it_takes_effect_when_somebody_else_who_may_approve_it_agrees`, `a_no_leaves_it_as_it_was`, `a_yes_is_to_what_was_asked_and_to_nothing_that_moved_since`, `an_owner_who_asks_does_not_agree_to_it_either`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.7` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A grant for one company opens nothing in another, on every door.
 
-**`R38.8` — M10 · `planned`**
+*Evidence.* app/Domain/Access/CompanyAuthority.php: one permission for one person for named companies, with a purpose, a first and a last day, taken back at any time. app/Domain/Access/CompanyAuthorityDesk.php gives it under the rule for every other permission, with the password, and only an owner gives one that approves. app/Domain/Access/AuthorityInView.php judges it by the companies a record is of, all of them. Given and ended in the permission centre (backend/resources/js/components/access/CompanyGrants.vue) and on the page of a person on the phone (mobile/lib/ui/screens/person_permissions_screen.dart).
+
+*Tests.* `a_permission_given_for_one_company_opens_nothing_at_another`, `a_legal_entity_with_two_companies_needs_it_for_both`, `it_counts_from_its_first_day_to_the_end_of_its_last_and_not_after_it_is_taken_back`, `nobody_gives_what_they_may_not_hand_on`, `what_was_given_for_one_company_shows_nothing_of_the_other`, `who_may_change_one_company_changes_nothing_at_the_other`, `who_may_approve_for_one_company_decides_nothing_about_the_other`, `a_file_is_made_and_opened_for_the_company_it_was_given_for`, `an_answer_kept_and_a_notice_are_judged_by_the_company_they_are_about`, `the_two_selectors_are_not_played_against_each_other`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.8` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A matrix of every tax door against every key holds in a test that fails on a door without a key.
 
-**`R38.9` — M10 · `planned`**
+*Evidence.* tests/Feature/Access/TaxDoorsTest.php holds the matrix: every address of tax found in the router against every permission, every page, report, figure, file and lookup of the assistant, and one sweep over everything that can be read, which looks for amounts, numbers and names of taxes. An address of tax without a permission fails it. The assistant asks through app/Domain/Ai/Chat/ReadScope.php and app/Domain/Ai/Tools/ToolRegistry.php, figures through app/Domain/Intelligence/MetricRegistry.php, the web in backend/resources/js/router.js and backend/resources/js/lib/legalModules.js, the phone in mobile/lib/ui/screens/legal/legal_modules.dart.
+
+*Tests.* `every_address_of_tax_asks_for_a_permission_of_its_own_or_judges_each_figure`, `an_address_that_asks_at_the_door_is_closed_without_what_it_asks_for`, `nothing_that_can_be_read_shows_tax_to_whoever_lacks_both_permissions_to_see_it`, `the_assistant_looks_up_no_more_than_the_page_shows`, `every_report_and_figure_of_tax_is_closed_without_each_of_its_permissions`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.9` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The migration maps today's grants one for one and adds no sensitive access to a holder of `legal.view` alone.
 
-**`R38.10` — M10 · `planned`**
+*Evidence.* backend/database/migrations/2027_03_12_091000_tax_has_permissions_of_its_own.php gives roles, single persons and engagements what the permissions they held had opened, and legal.view alone nothing. backend/database/migrations/2027_03_12_093000_what_was_kept_about_tax_asks_for_its_permissions.php does the same for files, notices and answers already kept. docs/UPGRADE.md, "Who may do what with tax", lists old against new, what closes, the one thing that opens wider, and what the owner has to give: tax.approve_settings goes to nobody by itself.
+
+*Tests.* `whatever_a_role_held_it_opens_the_same_doors_and_no_other`, `the_one_door_that_closes_does_so_only_for_whoever_had_no_part_in_tax`, `whoever_could_write_a_registration_in_one_place_may_ask_for_it_in_the_other`, `somebody_whose_account_differs_from_their_role_keeps_what_they_themselves_could_do`, `what_was_kept_about_tax_asks_for_the_permission_its_page_asks_for_now`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.10` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The administration of roles lists the keys with descriptions; a refused figure says which key is missing.
+
+*Evidence.* Every permission has a name and a description in both languages. The roles (backend/resources/js/pages/admin/RolesPage.vue), the permission centre and the page of a person on the phone list them. app/Domain/Access/MissingPermission.php words what a refusal or a withheld figure needs, and for which company it is missing. A closed page (backend/resources/js/pages/ForbiddenPage.vue), a withheld amount, a file that is not offered (backend/resources/js/components/FileNeeds.vue) and a request that waits name the permission. Roles are changed on the web only, the permissions of one person on both.
+
+*Tests.* `a_page_shows_each_figure_to_whoever_holds_its_permissions_and_withholds_that_one_from_the_rest`, `one for a tax that is withheld is on the list, and says why no more is`, `a permission the reader does not hold is not theirs to give`, `what an owner or an adviser may do is read, and decided elsewhere`
+
+*Remaining.* Its tests are written and have not been run.
 
 </details>
 
@@ -13892,65 +13972,145 @@ Company-scoped permissions for tax settings and tax information. A hidden contro
 
 The owner stays the default approver and may delegate `legal.approve_closing` for named companies. Separation of duties holds for the owner too. Nothing is closed or posted in Odoo.
 
-| `planned` |
+| `implemented` |
 |---|
 | 10 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R39.1` | M10 | `planned` | The owner delegates the approval of a close to a named person for named companies, with a start, an end and a reason. |
-| `R39.2` | M10 | `planned` | Preparation, review and approval of a close are done by different persons. |
-| `R39.3` | M10 | `planned` | Dual control for sensitive closing decisions (year end, reopening, a documented exception). |
-| `R39.4` | M10 | `planned` | Nobody approves their own work, the owner included. |
-| `R39.5` | M10 | `planned` | Approval and delegation can be revoked, with effect at once. |
-| `R39.6` | M10 | `planned` | A complete history of delegation, preparation, review, approval, revocation and reopening. |
-| `R39.7` | M10 | `planned` | Checks of readiness and reconciliation before approval, and blocking where evidence is incomplete. |
-| `R39.8` | M10 | `planned` | Documented exceptions and a reopening workflow with reason, approval and a new close after it. |
-| `R39.9` | M10 | `planned` | Both clients show delegation, steps, who may act next and why somebody may not. |
-| `R39.10` | M10 | `planned` | Everything stays local to this platform. |
+| `R39.1` | M10 | `implemented` ⟵ | The owner delegates the approval of a close to a named person for named companies, with a start, an end and a reason. |
+| `R39.2` | M10 | `implemented` ⟵ | Preparation, review and approval of a close are done by different persons. |
+| `R39.3` | M10 | `implemented` ⟵ | Dual control for sensitive closing decisions (year end, reopening, a documented exception). |
+| `R39.4` | M10 | `implemented` ⟵ | Nobody approves their own work, the owner included. |
+| `R39.5` | M10 | `implemented` ⟵ | Approval and delegation can be revoked, with effect at once. |
+| `R39.6` | M10 | `implemented` ⟵ | A complete history of delegation, preparation, review, approval, revocation and reopening. |
+| `R39.7` | M10 | `implemented` ⟵ | Checks of readiness and reconciliation before approval, and blocking where evidence is incomplete. |
+| `R39.8` | M10 | `implemented` ⟵ | Documented exceptions and a reopening workflow with reason, approval and a new close after it. |
+| `R39.9` | M10 | `implemented` ⟵ | Both clients show delegation, steps, who may act next and why somebody may not. |
+| `R39.10` | M10 | `implemented` ⟵ | Everything stays local to this platform. |
 
 <details>
 <summary>Acceptance and evidence for §39</summary>
 
-**`R39.1` — M10 · `planned`**
+**`R39.1` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The delegate approves only for those companies and within those dates.
 
-**`R39.2` — M10 · `planned`**
+*Evidence.* An owner gives `legal.approve_closing`, or `legal.review_closing`, to one person for the companies they name, from a day, to a day and with a reason: app/Domain/Access/CompanyAuthorityDesk.php writes the grant and app/Domain/Access/CompanyAuthority.php says for which companies and on which days it counts. Both parts of a close are handed out by an owner alone (app/Domain/Access/Permissions.php), and app/Domain/Approvals/ApprovalGate.php asks for the permission at the company the period belongs to when somebody decides. app/Domain/Legal/Closing/ClosingAuthority.php tells, company by company, who holds which part, who gave it, until when and who may give it (`GET legal/closing/authority`). It is given, read and ended on resources/js/pages/legal/ClosingPeoplePage.vue and on mobile/lib/ui/screens/legal/closing_people_screen.dart, where a last day is asked for.
+
+*Tests.* `a_delegate_approves_for_the_company_and_the_days_they_were_given_and_not_once_it_is_revoked`, `who_was_given_it_is_told_company_by_company_and_why_only_to_those_it_concerns`, `it_counts_from_its_first_day_to_the_end_of_its_last_and_not_after_it_is_taken_back`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R39.2` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* One person cannot hold two of the three steps for one period.
 
-**`R39.3` — M10 · `planned`**
+*Evidence.* Preparing, reviewing and approving are three permissions, and app/Domain/Legal/Closing/ClosingDuties.php keeps one person to one of the three for one period and every version of it, whatever permissions they hold. Every writing to a period goes through app/Domain/Legal/Closing/ClosingGuard.php, which notes who worked on it; app/Domain/Legal/Closing/ClosingDecision.php holds a review or an approval of somebody who did another part, on the page of the period and in the list of approvals alike; app/Domain/Legal/Closing/ClosingReviewers.php offers nobody as a reviewer who prepared or approved it. Whoever could work on a close before keeps preparing and reviewing through a migration that gives both (database/migrations/2027_03_13_094000_the_steps_of_a_close_have_permissions_of_their_own.php under backend).
+
+*Tests.* `nobody_takes_two_of_the_three_parts_of_one_close`, `the_named_reviewer_reviews_and_the_approver_signs`, `no_role_ships_with_the_final_approval`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R39.3` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* These need two approvers who are not the preparer.
 
-**`R39.4` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Closing/ClosingApproval.php: a year, a period opened again and something accepted as missing take two approvers. The first yes asks for the second and changes nothing else, so there is no moment at which one person closed a year. Neither of the two may have prepared the period, one person is not both, and for a year neither may have reviewed it. Both clients say how many it takes, who gave the first and who could give the second (resources/js/components/legal/closing/ClosingSigning.vue, mobile/lib/ui/screens/legal/closing_signing.dart).
+
+*Tests.* `a_year_takes_two_approvers_and_one_person_is_not_both`, `reopening_needs_a_reason_and_two_who_may_approve`, `what_is_missing_holds_the_close_until_two_approvers_accept_it`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R39.4` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The owner who prepared a close is refused its approval with the reason said.
 
-**`R39.5` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Closing/ClosingDuties.php asks what the person did to this period and never whether they are an owner. An owner who prepared it is refused with `you_prepared_it`, in words in both languages, on the period, in the list of approvals and by the gate itself (app/Domain/Approvals/ApprovalGate.php, through app/Domain/Approvals/KeepsStepsApart.php). The page tells them before they try.
+
+*Tests.* `an_owner_who_prepared_a_close_is_refused_its_approval`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R39.5` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A revoked delegate is refused on the next request; an approval taken back reopens the decision and keeps its history.
 
-**`R39.6` — M10 · `planned`**
+*Evidence.* A grant that is ended counts for nothing on the next request, because app/Domain/Access/CompanyAuthority.php reads what stands again for every request. A review, an approval or an agreement that was given can be taken back with a reason by whoever gave it, while they could still give it, or by an owner (`POST legal/approvals/{approval}/taking-back`, app/Domain/Approvals/ApprovalGate.php `takeBack`): the period waits again, the version is closed with how it ended, and who signed, who took it back, when and why stay on record. A signature under which another already stands is taken back after that one. Both clients offer it to whoever the server says (resources/js/composables/useClosingActs.js, mobile/lib/ui/screens/legal/signing_pieces.dart).
+
+*Tests.* `a_delegate_approves_for_the_company_and_the_days_they_were_given_and_not_once_it_is_revoked`, `an_approval_taken_back_reopens_the_decision_and_keeps_what_was_decided`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R39.6` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Each act is one audit entry and is shown with the close.
 
-**`R39.7` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Closing/ClosingHistory.php reads everything done about one close out of the audit trail and keeps nothing a second time: prepared, asked, reviewed, approved, refused, taken back, opened again, accepted as missing, and who was given the authority for its company or lost it. Each act is one entry, each line names its version (`GET legal/closing/periods/{period}/history`). Shown by resources/js/components/legal/closing/ClosingPast.vue and mobile/lib/ui/screens/legal/closing_past.dart. Why a permission was given is told to owners, the giver and the holder. Downloads are left to the trail itself.
+
+*Tests.* `a_period_opened_again_keeps_the_version_that_was_signed_and_every_act_is_in_its_history_once`, `every_act_leaves_one_audit_entry_naming_the_company`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R39.7` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A close with a blocking check cannot be approved except through a documented exception with its own approval.
 
-**`R39.8` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Closing/ClosingReadiness.php names everything that holds a period: the calendar, each step, what was asked for and did not come, each ledger check that failed and each that could not be made. While anything is on that list the approval can be neither asked for nor given, and what was signed stands only for the figures that were signed. The one way past it is an exception with an approval of its own (app/Domain/Legal/Closing/ClosingExceptions.php), and a period that is not over or books that were never read take none.
+
+*Tests.* `what_is_missing_holds_the_close_until_two_approvers_accept_it`, `a_blocked_period_cannot_be_sent_for_approval_but_can_be_sent_for_review`, `a_period_held_since_it_was_asked_about_cannot_be_signed`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R39.8` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* An exception names what was missing, who accepted it and until when; a reopened period keeps its earlier versions.
 
-**`R39.9` — M10 · `planned`**
+*Evidence.* app/Models/ClosingException.php keeps what was missing, why the business went on without it, until which day, who asked and which two accepted it. It lifts that one thing, names it with the close from then on, and after its day the period is held again. app/Domain/Legal/Closing/ClosingReopening.php opens a signed period with a reason and two approvers; app/Models/ClosingVersion.php keeps each version that was signed with its people, its figures and how it ended, the database lets none be rewritten or deleted (2027_03_13_096000), and the period is reviewed and approved again as the next one. A file can be made of an earlier version from the figures signed then. Web: resources/js/components/legal/closing/ClosingExceptions.vue and resources/js/components/legal/closing/ClosingPast.vue. Phone: mobile/lib/ui/screens/legal/closing_exceptions.dart and mobile/lib/ui/screens/legal/closing_past.dart.
+
+*Tests.* `what_is_missing_holds_the_close_until_two_approvers_accept_it`, `what_was_accepted_until_a_day_holds_the_close_again_after_it`, `a_period_opened_again_keeps_the_version_that_was_signed_and_every_act_is_in_its_history_once`, `reopening_keeps_the_approval_and_marks_it_as_no_longer_binding`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R39.9` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Web and phone, both languages, real states.
 
-**`R39.10` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Closing/ClosingPeople.php names who did each part, who could take the next one and why this reader may not; app/Domain/Legal/Closing/ClosingOffers.php says what they may do as it stands. The web shows both on resources/js/pages/legal/ClosingPeriodPage.vue (resources/js/components/legal/closing/ClosingStanding.vue, resources/js/components/legal/closing/ClosingSigning.vue) and the delegation on resources/js/pages/legal/ClosingPeoplePage.vue; the phone on mobile/lib/ui/screens/legal/closing_period_screen.dart, mobile/lib/ui/screens/legal/closing_signing.dart and mobile/lib/ui/screens/legal/closing_people_screen.dart. Every sentence stands in English and Arabic, and the reasons are the server's own, so the page and the refusal say the same.
+
+*Tests.* `what_a_reader_is_offered_is_what_they_may_do_next`, `a_signed_period_offers_only_its_reopening`, `the signatures say whether they still cover the period, and a package whether it was overtaken`, `a part of the closing is given for one company and its days, by whoever may`
+
+*Remaining.* Its tests are written and have not been run. No page was opened in a browser or on a phone, in either language.
+
+**`R39.10` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* No closing class reaches an Odoo client.
+
+*Evidence.* tests/Architecture/ClosingNeverReachesOdooTest.php reads the approval gate, every class under Closing, its models, providers, controllers, job and command, and finds none that names what speaks to Odoo. A close is a record of this platform: it locks no period, posts no entry and changes no figure in the mirror, and whoever approves one is told that nothing is locked or posted in Odoo, on the web and on the phone.
+
+*Tests.* `nothing_a_close_is_made_of_names_what_speaks_to_odoo`
+
+*Remaining.* Its tests are written and have not been run.
 
 </details>
 
@@ -13962,50 +14122,106 @@ The owner stays the default approver and may delegate `legal.approve_closing` fo
 
 Turning a company's tax register off removes nothing that was already owed or recorded.
 
-| `planned` |
+| `implemented` |
 |---|
 | 7 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R40.1` | M10 | `planned` | Turning a tax register off keeps its outstanding balances and obligations in the statements and in the cash-flow forecast. |
-| `R40.2` | M10 | `planned` | Registrations, filed returns, payments, penalties, adjustments, evidence and audit records of an inactive register stay readable. |
-| `R40.3` | M10 | `planned` | A liability leaves only by a recorded event: settled, reversed, cancelled or otherwise resolved, with its document, person and date. |
-| `R40.4` | M10 | `planned` | Active registration, inactive registration, recorded liability, estimated future obligation and settled liability are told apart everywhere they appear. |
-| `R40.5` | M10 | `planned` | A recorded liability and a forecast tax payment for the same tax and period are never counted twice. |
-| `R40.6` | M10 | `planned` | Turning a register off asks for a reason, says what stays owed, and stops only future estimates where that is justified. |
-| `R40.7` | M10 | `planned` | Figures of an earlier date stay what they were on that date, with their source. |
+| `R40.1` | M10 | `implemented` ⟵ | Turning a tax register off keeps its outstanding balances and obligations in the statements and in the cash-flow forecast. |
+| `R40.2` | M10 | `implemented` ⟵ | Registrations, filed returns, payments, penalties, adjustments, evidence and audit records of an inactive register stay readable. |
+| `R40.3` | M10 | `implemented` ⟵ | A liability leaves only by a recorded event: settled, reversed, cancelled or otherwise resolved, with its document, person and date. |
+| `R40.4` | M10 | `implemented` ⟵ | Active registration, inactive registration, recorded liability, estimated future obligation and settled liability are told apart everywhere they appear. |
+| `R40.5` | M10 | `implemented` ⟵ | A recorded liability and a forecast tax payment for the same tax and period are never counted twice. |
+| `R40.6` | M10 | `implemented` ⟵ | Turning a register off asks for a reason, says what stays owed, and stops only future estimates where that is justified. |
+| `R40.7` | M10 | `implemented` ⟵ | Figures of an earlier date stay what they were on that date, with their source. |
 
 <details>
 <summary>Acceptance and evidence for §40</summary>
 
-**`R40.1` — M10 · `planned`**
+**`R40.1` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The same figures stand before and after the register is turned off.
 
-**`R40.2` — M10 · `planned`**
+*Evidence.* app/Providers/Legal/TaxBalances.php and app/Providers/Legal/TaxDueInCash.php read what is on record and never ask whether the register is turned on, so the balances and the cash statement hold the same figures the moment after. A recorded tax is counted however old it is, first where it is overdue or has no day (app/Domain/Intelligence/CashFlow/TaxLiabilitySchedule.php). A company whose tax settings are turned off keeps its tax reports as long as any tax is on record (app/Domain/Tax/RecordedTax.php).
+
+*Tests.* `turning_the_register_off_changes_no_balance_and_no_cash`, `a_recorded_tax_that_is_overdue_is_the_first_to_leave`, `tax_reports_are_offered_as_long_as_tax_is_on_record`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R40.2` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Each is reachable and marked as belonging to an inactive register.
 
-**`R40.3` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Capabilities/CapabilityRegister.php marks the balances, the registrations and the returns as registers that keep records: turned off, app/Http/Middleware/CapabilityIsOn.php lets everything on them be read and takes only what ends a liability or says what became of a return. app/Http/Support/TaxRegisterView.php says that the register is off, since when, by whom, why, and every decision before (`GET legal/entities/{entity}/tax-registers`), and one return carries it itself. The web shows it above the balances, the credits, provisions and results, the registrations, the standing, the notices, the adjustments, the returns and one return (resources/js/components/legal/tax/RegisterAtRest.vue); the phone on the same pages (mobile/lib/ui/screens/legal/register_at_rest.dart). What a company said about its tax before is kept with who said it (app/Models/CompanyTaxSettingVersion.php) and shown as earlier registrations.
+
+*Tests.* `a_register_that_is_off_is_read_and_takes_only_what_ends_a_liability`, `a_return_of_a_register_that_is_off_says_so_and_takes_only_what_became_of_it`, `what_was_said_before_is_kept_with_who_said_it`, `whoever_does_not_hold_the_company_reads_none_of_it`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R40.3` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* No other way removes one; each event is on the trail.
 
-**`R40.4` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Tax/TaxLiabilityEvents.php is the one register of what changed a liability without being a payment: assessed, penalty, reversed, cancelled, otherwise resolved. One that sets or lowers what is owed names its document, its day and its reason, and counts once a second person agreed (app/Domain/Legal/Tax/TaxLiabilityDecision.php), who sees again how much is left. The database lets no event be changed or deleted (2027_03_13_090000 and 2027_03_13_096000) and none begin approved, a mistake is taken back and stays, and every step is an entry of the trail. Nobody takes off more than is owed. Entered and read on resources/js/components/legal/tax/TaxEvents.vue and in mobile/lib/ui/screens/legal/tax_ledger_acts.dart.
+
+*Tests.* `a_liability_leaves_only_by_an_event_somebody_else_approved`, `what_is_already_asked_for_is_not_there_to_be_asked_for_again`, `a_penalty_counts_at_once_and_is_not_taken_back_by_one_person`, `the_database_keeps_an_event_as_it_was_written`, `each_act_costs_its_own_permission`, `whoever_may_not_see_what_is_owed_takes_nothing_off_it_and_is_told_no_amount`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R40.4` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Each figure carries its kind in the API and in the words of both clients.
 
-**`R40.5` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Tax/TaxRecordKind.php names the five kinds with a word and an explanation in both languages. Every balance, every tax of the cash statement, every tax that is late, every registration and every earlier one carries its kind, and so do the assistant's answer about tax (app/Domain/Ai/Tools/Definitions/LegalTaxDueTool.php) and the step of the executives (app/Domain/Ai/Executives/Steps/Taxes.php). The clients print the server's words: resources/js/pages/legal/TaxLedgerPage.vue, resources/js/pages/legal/TaxRegistrationsPage.vue, resources/js/components/legal/tax/TaxPayments.vue, resources/js/components/legal/tax/LatenessList.vue, mobile/lib/ui/screens/legal/tax_ledger_screen.dart, mobile/lib/ui/screens/legal/tax_registrations_screen.dart, mobile/lib/ui/screens/legal/tax_payments.dart, mobile/lib/ui/screens/legal/tax_lateness.dart.
+
+*Tests.* `turning_the_register_off_changes_no_balance_and_no_cash`, `a_recorded_tax_that_is_overdue_is_the_first_to_leave`, `what_was_said_before_is_kept_with_who_said_it`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R40.5` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A hand-computed forecast holds one of the two, and says which and why.
 
-**`R40.6` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Tax/TaxCountedOnce.php settles what each tax adds where one period lies in another: the record speaks for the estimate, and of two of a kind the shorter stands and the longer adds what goes beyond it. A tax tied to an entry of the books is counted by the payables while the entry is open or paid, and what goes beyond the entry by the register (app/Domain/Legal/Tax/TaxEntriesToday.php). A plan that names the tax it pays counts only where the statement has no figure for that tax (app/Domain/Intelligence/CashFlow/PlannedCashSchedule.php), and both clients ask which tax a planned payment is for. Every line that is not counted says which record is and why (resources/js/components/legal/tax/TaxPayments.vue, mobile/lib/ui/screens/legal/tax_payments.dart). Two periods that only overlap cannot be told apart: both are counted and the statement warns.
+
+*Tests.* `a_plan_that_names_the_tax_it_pays_is_not_counted_beside_the_tax`, `a_month_inside_a_quarter_is_counted_once`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R40.6` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The confirmation lists the outstanding balances; nothing is concluded about the law.
 
-**`R40.7` — M10 · `planned`**
+*Evidence.* app/Domain/Legal/Capabilities/CapabilitySwitches.php refuses to turn a tax register off without a reason, and to somebody who may not see what is owed; the switch waits for a second person (app/Domain/Legal/Capabilities/RegisterSwitches.php). app/Providers/Legal/WhatStaysOwed.php lists beforehand what stays owed, company by company and without a sum across them, and which estimates could stop: only those of periods still to begin, for a tax whose registration is itself on record as ended, and only where whoever decides asks for it (app/Domain/Legal/Tax/TaxLedgerRest.php). The confirmation is resources/js/components/legal/settings/WhatStaysOwed.vue. It says that a setting here is no evidence about anybody's duties and concludes nothing about the law. Turning a part of the centre off is done on the web; the phone shows that it is off, since when, by whom and why.
+
+*Tests.* `turning_it_off_asks_for_a_reason_and_lists_what_stays_owed`, `only_estimates_of_periods_to_come_stop_and_only_where_a_registration_ended`
+
+*Remaining.* Its tests are written and have not been run. On the phone a register is not turned off or on: the settings of the centre have no page there yet (gap S31.6, piece `run`).
+
+**`R40.7` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The statement as of a date before the change is unchanged.
+
+*Evidence.* app/Domain/Legal/Tax/TaxesOnRecord.php reads the same records as they stood on an earlier day, by the day each thing happened, and app/Domain/Legal/Capabilities/CapabilityDecisions.php says whether the register was on that day. `GET legal/entities/{entity}/tax-settlements` takes `as_of`; the answer names the day, says where something was only written down later, and keeps the source of every figure. Both clients offer the day (resources/js/pages/legal/TaxLedgerPage.vue, mobile/lib/ui/screens/legal/tax_ledger_screen.dart).
+
+*Tests.* `what_was_owed_on_an_earlier_day_is_told_as_it_was_that_day`
+
+*Remaining.* Its tests are written and have not been run.
 
 </details>
 

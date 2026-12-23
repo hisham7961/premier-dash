@@ -240,7 +240,7 @@ foreach ($filled as $table) {
             || (! $grows && ($key === 'subject_id' || in_array($points[$table][$key] ?? '', $owned, true)))
             // Empty here, and nothing is the same as nothing.
             || (isset($points[$table][$key]) && ! in_array($points[$table][$key], [...$filled, 'companies', 'odoo_connections', 'users'], true)));
-        $words = array_filter($keys, static fn (string $key): bool => str_starts_with($columns[$table][$key]->type ?? '', 'character varying'));
+        $words = array_filter($keys, static fn (string $key): bool => str_starts_with($columns[$table][$key]->type ?? '', 'character'));
 
         if ($told === [] && $words === []) {
             $stop("{$table} has to be told apart by ".implode(', ', $keys).', which no word can do. Take it out of DEEP.');
@@ -269,6 +269,8 @@ foreach ($filled as $table) {
                 return $cases === '' ? 'w.subject_id' : "(case w.subject_type{$cases} end)::{$about->type}";
             })(),
             $parent !== null && $parent !== 'users' => $numbered($parent, 'w.'.$column),
+            // The digest of a link or a file has one length, and only another digest takes its place.
+            $column === $apart && $about->type === 'character' && $about->room === 64 => "case when w.of_a_company and g + k > 0 then encode(sha256(convert_to(w.{$column} || '~' || {$shift($table)}, 'UTF8')), 'hex') else w.{$column} end",
             $column === $apart => "case when w.of_a_company and g + k > 0 then left(w.{$column}, ".($about->room - 6).") || '~' || {$shift($table)} else w.{$column} end",
             default => 'w.'.$column,
         };

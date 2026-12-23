@@ -20,6 +20,9 @@ final class NotificationTypes
 
     public const EXECUTIVE_BRIEF = 'executive_brief';
 
+    /** A file somebody asked to have made for them, day after day, is there. */
+    public const SCHEDULED_REPORT = 'scheduled_report';
+
     public const LARGE_ORDER = 'large_order';
 
     public const LARGE_PAYMENT = 'large_payment';
@@ -125,6 +128,17 @@ final class NotificationTypes
                 'description_ar' => 'ما وجده مركز الرؤى، مرة كل صباح. وكل فحص يلتزم بصلاحياتك وشركاتك.',
                 'push_body' => 'Your executive brief is ready.',
                 'push_body_ar' => 'موجزك التنفيذي جاهز.',
+            ],
+            self::SCHEDULED_REPORT => [
+                'name' => 'Scheduled report ready',
+                'name_ar' => 'التقرير المجدول جاهز',
+                'permission' => Permissions::REPORTS_EXPORT,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A report you scheduled has been made. It goes to you alone.',
+                'description_ar' => 'أُعد تقرير وضعت له جدولة. يصل إليك وحدك.',
+                'push_body' => 'A report you scheduled is ready.',
+                'push_body_ar' => 'تقرير وضعت له جدولة جاهز.',
             ],
             self::LARGE_ORDER => [
                 'name' => 'Large order confirmed',

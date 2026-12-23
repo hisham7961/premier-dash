@@ -356,6 +356,9 @@ closing balance against them is entitled to see which is which, and `assumed_out
 | A plan is entered for one company | The same rule as every other row in the platform. A request body naming a company id is a request and not an authority, and the check is made against the resolved scope in `PlanningAssumptionLog`, not in the controller |
 | Entering, approving, rejecting and withdrawing need `finance.plan_cash` | Reading a cash statement and adding money to one are different acts. The grant sits on no system role but the owner's, exactly as `inventory.decide_reorder` does |
 | An approved plan may be withdrawn; a rejected one may not be revived | Withdrawal is how a plan that has happened, or has changed, leaves the forecast without its figure being edited. Reviving a rejection would overwrite whose rejection it was |
+| From version 4 on a plan is decided at the one approval gate, as `finance.planned_cash.approve` | It is asked for the moment it is entered, and what is asked is all of it: company, direction, name, amount, currency, day and note, held by a fingerprint. An answer to anything else is refused with both fingerprints. Deciding asks for the password again |
+| One person still enters and approves, unless the business asks for two | A second person is asked for under Legal, Settings. Then whoever entered the plan can take it back and not approve it |
+| Plans from before the gate stand as they did | One that was approved stays counted. For one that still waited the upgrade raised the request, in the name of whoever entered it and at the time they did |
 
 ### The rate for a day that has not come
 

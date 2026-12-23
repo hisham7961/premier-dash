@@ -32,8 +32,8 @@ final readonly class DemandOfProducts implements ProductsInDemand
     /** The value of confirmed orders, which demand is projected from as well. */
     private const SALES = 'revenue';
 
-    /** How many products are read off the list of what runs low. */
-    private const RUNNING_LOW = 1000;
+    /** Lines read off the list of what runs low. A ranking holds no more either, and with a part of them nothing is said. */
+    private const MOST = AnalyticsQuery::MAX_GROUPS;
 
     public function __construct(
         private CompanyContext $scope,
@@ -91,14 +91,13 @@ final readonly class DemandOfProducts implements ProductsInDemand
     {
         // How much to order rests on what sells, so without the sales there is no suggestion to pass on.
         $withheld = $this->lacking([Permissions::INVENTORY_VIEW, Permissions::SALES_VIEW], 'purchases_withheld');
+        $low = $withheld === null ? $this->stock->lowStock($this->about($companies), self::MOST + 1) : [];
 
-        return [
-            'products' => $withheld !== null ? [] : array_values(array_unique(array_column(
-                $this->stock->lowStock($this->about($companies), self::RUNNING_LOW),
-                'product_id',
-            ))),
-            'withheld' => $withheld,
-        ];
+        if (count($low) > self::MOST) {
+            [$low, $withheld] = [[], self::inBoth('low_too_many', ['count' => number_format(self::MOST)])];
+        }
+
+        return ['products' => array_values(array_unique(array_column($low, 'product_id'))), 'withheld' => $withheld];
     }
 
     public function outlook(array $companies, array $products): array
@@ -149,9 +148,20 @@ final readonly class DemandOfProducts implements ProductsInDemand
     /** @return array{en: string, ar: string} */
     private static function notRanked(string $english, ?string $arabic): array
     {
+        $said = self::inBoth('not_ranked');
+
+        return ['en' => $said['en'].' '.$english, 'ar' => trim($said['ar'].' '.$arabic)];
+    }
+
+    /**
+     * @param  array<string, string>  $with
+     * @return array{en: string, ar: string}
+     */
+    private static function inBoth(string $sentence, array $with = []): array
+    {
         return [
-            'en' => __('legal_products.first.not_ranked', locale: 'en').' '.$english,
-            'ar' => trim(__('legal_products.first.not_ranked', locale: 'ar').' '.$arabic),
+            'en' => (string) __('legal_products.first.'.$sentence, $with, 'en'),
+            'ar' => (string) __('legal_products.first.'.$sentence, $with, 'ar'),
         ];
     }
 
