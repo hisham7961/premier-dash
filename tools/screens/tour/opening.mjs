@@ -173,7 +173,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                     await page.emulateMedia({ colorScheme: theme });
                     await settled(page, pending, { heedful: false, patience: 2000 });
                 }
-                const seen = await page.evaluate(judge, { locale: language, theme, phone: width === 'phone', signs: SIGNS, aName: A_NAME, ...LETTERS[language] });
+                const seen = await page.evaluate(judge, { locale: language, theme, phone: width === 'phone', signs: SIGNS, aName: A_NAME, letters: LETTERS });
                 for (const fault of seen.faults) {
                     const ofTheme = ['contrast', 'theme'].includes(fault.kind);
                     // What looks like a key and came with an answer is the server's code, and no word that is missing here.
@@ -183,7 +183,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                 first ??= seen;
             }
             if (state === 'ordinary') {
-                for (const run of first.other) { const fault = faultOf(run, language, texts, book); if (fault) note(fault.kind, fault.what, { file: fault.file ?? run.file, at: fault.at ?? run.at }); }
+                for (const run of first.other) { const fault = faultOf(run, first.spoken, texts, book); if (fault) note(fault.kind, fault.what, { file: fault.file ?? run.file, at: fault.at ?? run.at }); }
                 for (const fault of await unnamed(page)) note(fault.kind, fault.what, fault);
                 for (const { state: said, words, file, at } of first.said) if (['error', 'offline'].includes(said)) note('state', `the page says that something went wrong: "${words}"`, { file, at });
             }
