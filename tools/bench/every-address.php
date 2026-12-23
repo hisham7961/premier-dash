@@ -146,7 +146,7 @@ $looked = [
     'module' => 'compliance_records.module_key', 'invoice' => 'invoices',
     'customer' => $tradedWith('invoices'), 'supplier' => $tradedWith('purchase_orders'), 'v1/orders|order' => 'sales_orders', 'connection' => 'odoo_connections',
     'v1/exports|export' => 'report_exports', 'errors|group' => 'platform_error_groups', 'consolidation|group' => 'consolidation_groups',
-    'recovery' => 'account_recoveries', 'locales|code' => '=ar', 'v1/reports/{report}/schema|report' => '=profit_and_loss', 'v1/reports|report' => '=sales_by_customer', 'v1/reports|format' => '=json',
+    'recovery' => 'account_recoveries', 'locales|code' => '=ar', 'v1/reports/{report}/schema|report' => '=profit_and_loss', 'v1/reports|report' => '=sales_by_customer', 'format' => '=json',
     'panels|panel' => '=customer_ranking',
 ];
 
