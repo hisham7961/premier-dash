@@ -76,10 +76,14 @@ const { busy, refusals, run } = useAct();
 const texts = ref(null);
 const doing = ref(null);
 
+/** Where the first text nobody has compared is held beside the original: the page of its source. */
+const uncompared = computed(() => sheet.value.trust.sources.find(({ verification_state: checked }) => checked !== 'human_verified') ?? null);
+
 const writing = computed(() => ({ name: 'legal.rule.write', params: { pack: sheet.value.pack.id }, query: { rule: sheet.value.rule.id, correct: version.value.id } }));
 const acts = computed(() => ({
     claimed: { label: t('legal.law.answerFor') },
     cited: { label: t('legal.law.cite') },
+    ...(uncompared.value ? { compared: { label: t('legal.source.openSource'), to: { name: 'legal.source', params: { source: uncompared.value.id } } } } : {}),
     dated: { label: t('legal.law.setDays'), to: writing.value },
     tested: { label: t('legal.law.putRight'), to: writing.value },
     reviewed: { label: t('legal.law.markChecked') },
