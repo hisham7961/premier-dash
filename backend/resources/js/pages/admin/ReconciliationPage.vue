@@ -443,7 +443,7 @@ onBeforeUnmount(() => {
 
                 <UiCard padded class="footnotes">
                     <p>{{ (locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note }}</p>
-                    <p v-if="run.note" class="footnotes__note">{{ run.note }}</p>
+                    <p v-if="said(run)" class="footnotes__note">{{ said(run) }}</p>
                 </UiCard>
             </template>
         </template>

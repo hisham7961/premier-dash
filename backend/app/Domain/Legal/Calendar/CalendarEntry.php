@@ -29,6 +29,7 @@ final readonly class CalendarEntry
      * @param  string|null  $dayOff  what a day off does to it, one of `DayOff::ALL`
      * @param  string|null  $needs  a permission beyond the calendar's own that somebody has to hold to be told of it
      * @param  bool  $namesATax  its title says which tax the entity is registered for
+     * @param  bool  $untold  its day was over before anybody looked, and nothing says whether it was met
      */
     public function __construct(
         public string $kind,
@@ -52,6 +53,7 @@ final readonly class CalendarEntry
         public ?string $dayOff = null,
         public ?string $needs = null,
         public bool $namesATax = false,
+        public bool $untold = false,
     ) {
         $this->link = RecordPage::of($link, $legalEntityId);
     }

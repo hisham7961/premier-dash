@@ -193,6 +193,35 @@ final class CommercialBasis
     }
 
     /**
+     * What is not known about invoice lines that are shown or counted as lines, and not added up.
+     *
+     * The amounts on them are right either way: the two halves of a cost cancel each other out, and a down
+     * payment is revenue. It is the number of lines that may be too high, and each quantity beside them.
+     *
+     * @return list<array{en: string, ar: string}>
+     */
+    public static function remarks(int $lines, int $unclassified, int $unanswered = 0): array
+    {
+        return [
+            ...($unclassified === 0 ? [] : [[
+                'en' => 'Odoo has not said what kind of line '.$unclassified.' of these '.$lines.' lines '.($unclassified === 1 ? 'is' : 'are').'. '
+                    .($unclassified === 1 ? 'It' : 'Any of them').' may be the cost of a sale and not a sale: Odoo posts that cost on the '
+                    .'invoice as two more lines with the same product and the same quantity. The amounts are right, because the two cancel '
+                    .'each other out, and fewer lines may have been sold than are counted here. A reconciliation of the invoice lines settles it.',
+                'ar' => 'لم يقل أودو ما نوع '.$unclassified.' من هذه البنود الـ'.$lines.'. وقد يكون أيٌّ منها تكلفة بيع لا بيعاً، فأودو يقيّد '
+                    .'التكلفة على الفاتورة ببندين آخرين بالمنتج نفسه والكمية نفسها. والمبالغ صحيحة لأن البندين يلغي أحدهما الآخر، وقد تكون '
+                    .'البنود المبيعة أقل من المعدودة هنا. ومطابقة سطور الفواتير تحسم ذلك.',
+            ]]),
+            ...($unanswered === 0 ? [] : [[
+                'en' => 'Odoo has not said of '.$unanswered.' of these '.$lines.' lines whether '.($unanswered === 1 ? 'it is' : 'they are')
+                    .' a down payment. Quantities count '.($unanswered === 1 ? 'it' : 'them').' as goods, and are shown as estimates for that reason.',
+                'ar' => 'لم يقل أودو عن '.$unanswered.' من هذه البنود الـ'.$lines.' هل هي دفعة مقدَّمة. والكميات تحسبها بضاعةً، ولذلك تُعرض '
+                    .'على أنها تقديرية.',
+            ]]),
+        ];
+    }
+
+    /**
      * The predicate the figure itself is filtered by, for a caller writing its own SQL.
      *
      * Named here rather than repeated, so that the rows this class counts are the rows the figure

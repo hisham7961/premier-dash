@@ -12,6 +12,9 @@ import { useFilterStore } from '../stores/filters.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
 import { useResource } from './useResource.js';
 
+/** The address of a list as it opens. The third page of one company's letters is no page of another's. */
+export const fromTheFirstPage = (query) => Object.fromEntries(Object.entries(query).filter(([name]) => !/(^|\.)page$/.test(name)));
+
 /**
  * The entity being read, kept from page to page.
  *
@@ -45,7 +48,7 @@ export function useLegalEntity() {
         /** One of them by its number, or `all`. Another company's list starts again from its first page. */
         choose(chosen) {
             take(String(chosen));
-            router.replace({ query: { ...route.query, entity: chosen, page: undefined } });
+            router.replace({ query: { ...fromTheFirstPage(route.query), entity: chosen } });
         },
     };
 }

@@ -19,6 +19,7 @@ use App\Domain\Legal\Modules\Records\RecordFindings;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
+use App\Domain\Legal\Modules\Records\RegisterCounts;
 use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkAbout;
@@ -65,16 +66,27 @@ class ComplianceRegisterController extends Controller
         return response()->json(['data' => $rows, 'meta' => ['legal_entity_id' => (int) $entity->id] + $meta]);
     }
 
-    /** What is on these registers for every company that was asked about. */
+    /**
+     * What is on these registers for every company that was asked about. A module that is named is
+     * described with it, because no page of one company does that here.
+     */
     public function across(Request $request, ListAcross $lists): JsonResponse
     {
-        return $lists->over($request, function (array $companies, int $off) use ($request): JsonResponse {
+        $named = $request->input('module');
+        $module = is_string($named) ? ComplianceModuleRegistry::get($named) : null;
+        abort_unless($module === null || $this->mayRead($module, $this->reader($request)), 403);
+
+        return $lists->over($request, function (array $companies, int $off) use ($request, $module): JsonResponse {
             [$rows, $meta, $counted] = $this->register($request, $companies);
 
             return response()->json([
                 'data' => ListAcross::naming($companies, $rows),
                 'meta' => [
-                    ...array_intersect_key($meta, array_flip(['names_no_place', 'names_no_activity', 'may_read_people', 'may_read_money'])),
+                    ...($module === null ? [] : [
+                        'module' => array_intersect_key($module->toArray(), array_flip(['key', 'label', 'label_ar', 'about', 'about_ar', 'serves_every_entity', 'record_kinds'])),
+                        'registers' => array_values(array_map(static fn (RecordKind $kind): array => $kind->toArray(), $module->kinds())),
+                    ]),
+                    ...array_intersect_key($meta, array_flip(['may_read_people', 'may_read_money'])),
                     ...ListAcross::pages($meta['total'], $meta['page'], $meta['per_page']),
                     ...ListAcross::about(ListAcross::counting($companies, $counted), $off),
                 ],
@@ -86,7 +98,7 @@ class ComplianceRegisterController extends Controller
      * One page of what is on the registers of these companies, each line judged by its own company's day.
      *
      * @param  list<LegalEntity>  $companies
-     * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>, 2: array<int, array{live: int, ended: int, expired: int}>} the lines, what holds for them all, and what was counted for each company
+     * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>, 2: array<int, array{live: int, ended: int, expired: int, names_no_place: int, names_no_activity: int, on_file: object}>} the lines, what holds for them all, and what was counted for each company
      */
     private function register(Request $request, array $companies): array
     {
@@ -145,17 +157,13 @@ class ComplianceRegisterController extends Controller
             ->paginate((int) ($data['per_page'] ?? 50));
 
         $clock = new EntityClock;
+        $counts = new RegisterCounts($registers, $scope, (bool) $place, (bool) $activity);
         [$today, $counted] = [[], []];
 
         foreach ($companies as $company) {
             $id = (int) $company->id;
             $today[$id] = $clock->today($company);
-            $its = fn (): Builder => (clone $scope)->where('legal_entity_id', $id);
-            $counted[$id] = [
-                'live' => $its()->live()->count(),
-                'ended' => $its()->whereNotIn('status', Words::LIVE)->count(),
-                'expired' => $its()->live()->whereDate('ends_on', '<', $today[$id]->toDateString())->count(),
-            ];
+            $counted[$id] = $counts->of($id, $today[$id]->toDateString());
         }
 
         $unread = $this->readings->waitingIn(array_filter(
@@ -178,10 +186,7 @@ class ComplianceRegisterController extends Controller
                 'per_page' => $page->perPage(),
                 'pages' => $page->lastPage(),
                 // Of the one company the list is of.
-                ...(count($companies) === 1 ? $counted[(int) $companies[0]->id] : []),
-                // Left out by a country or an activity because nobody wrote one on them, and so not ruled out by it.
-                'names_no_place' => $place === null ? 0 : (clone $registers)->live()->whereNull('jurisdiction_id')->count(),
-                'names_no_activity' => $activity === null ? 0 : (clone $registers)->live()->whereNull('activity_code')->count(),
+                ...(count($companies) === 1 ? array_diff_key($counted[(int) $companies[0]->id], ['on_file' => true]) : []),
                 'may_read_people' => $disclosure->people,
                 'may_read_money' => $disclosure->money,
             ],

@@ -80,7 +80,10 @@ final class LimitWatcher implements Watcher
             return false;
         }
 
-        return BigDecimal::of($figure->decimal())->multipliedBy(100)->isGreaterThanOrEqualTo(
+        // Below the limit even with what nobody can place, which is then what it has to be near with.
+        $stands = $limit['crossed'] === false ? $limit['up_to'] ?? $figure->decimal() : $figure->decimal();
+
+        return BigDecimal::of($stands)->multipliedBy(100)->isGreaterThanOrEqualTo(
             BigDecimal::of((string) $limit['amount'])->multipliedBy((int) config('premier.legal.monitoring.near_a_limit_percent', 80)),
         );
     }

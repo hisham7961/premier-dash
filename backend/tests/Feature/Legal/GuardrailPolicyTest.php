@@ -403,6 +403,7 @@ final class GuardrailPolicyTest extends TestCase
             'a sale' => ['sale.confirm', 'operation_is_outside_this_platform'],
             'a payment' => ['payment.release', 'operation_is_outside_this_platform'],
             'a filing with an authority' => ['filing.submit', 'operation_is_outside_this_platform'],
+            'a call to somebody else\'s server' => ['webhook.send', 'operation_is_outside_this_platform'],
             'something nobody listed' => ['report.delete', 'operation_is_not_one_a_guardrail_may_cover'],
         ];
     }

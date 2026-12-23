@@ -126,10 +126,10 @@ final class RuleGrammar
                 'taxes' => RateTerms::BASES[$base],
             ], array_keys(RateTerms::BASES)),
             'tax_type' => self::keyed(RuleCitation::taxes()),
-            'derived_key' => self::keyed(array_map(
-                static fn (array $figure): array => ['en' => $figure['label'], 'ar' => $figure['label_ar']],
-                DerivedFigure::catalogue(),
-            )),
+            // What a limit can be measured on: what the books add up to, and what was sold where.
+            'derived_key' => array_map(
+                static fn (string $key): array => ['code' => $key, ...(array) FigureName::ofTheLaw($key)], [...DerivedFigure::all(), ...DealingFigure::limits()],
+            ),
         ];
     }
 

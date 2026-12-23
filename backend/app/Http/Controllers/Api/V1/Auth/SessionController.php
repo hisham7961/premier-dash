@@ -47,7 +47,7 @@ class SessionController extends Controller
             $token->delete();
         }
 
-        return response()->json(['message' => 'Signed out.']);
+        return response()->json(['message' => 'Signed out.', 'message_ar' => 'سُجّل خروجك.']);
     }
 
     /** Revoke every token for this account — the "sign out everywhere" button. */
@@ -61,7 +61,10 @@ class SessionController extends Controller
 
         $this->audit->log('auth.token_revoked', $user, actor: $user, context: ['scope' => 'all', 'count' => $count]);
 
-        return response()->json(['message' => "Signed out of {$count} session(s)."]);
+        return response()->json([
+            'message' => 'Signed out everywhere. Sessions closed: '.$count.'.',
+            'message_ar' => 'سُجّل خروجك من كل الأجهزة. الجلسات التي أُغلقت: '.$count.'.',
+        ]);
     }
 
     /**
@@ -107,6 +110,6 @@ class SessionController extends Controller
 
         $token->delete();
 
-        return response()->json(['message' => 'Session revoked.']);
+        return response()->json(['message' => 'Session revoked.', 'message_ar' => 'أُنهيت الجلسة.']);
     }
 }

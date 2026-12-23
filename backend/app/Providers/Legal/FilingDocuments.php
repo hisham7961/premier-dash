@@ -165,7 +165,7 @@ final class FilingDocuments
             'format' => (string) $document->format,
             // The hash of what was taken is on that row. The trail masks anything that looks like a key.
             'report_export_id' => (int) $document->report_export_id,
-        ], actor: $by, companyId: (int) $document->company_id);
+        ], actor: $by, companyId: $document->book()->companyId);
     }
 
     /**
@@ -298,7 +298,7 @@ final class FilingDocuments
                 'document_id' => (int) $document->id,
                 'format' => (string) $document->format,
                 'outcome' => $document->validation['outcome'] ?? null,
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
 
             $filing->forceFill(['prepared_by' => $filing->preparers($by)])->save();
             $this->register->sendBack($filing, $by, 'document_made');
@@ -312,7 +312,7 @@ final class FilingDocuments
     {
         return $this->calculations->keep(
             kind: self::KIND,
-            companyId: (int) $filing->company_id,
+            book: $filing->book(),
             subject: self::KIND.':'.$filing->id,
             metricIds: $content->figures(),
             scope: $content->digest(),
@@ -322,7 +322,7 @@ final class FilingDocuments
             ], PackVersions::behind($content->ruleVersionIds)),
             asOf: null,
             payload: ['lines' => array_map(static fn (FilingLine $line): array => $line->toArray(), $content->lines), 'currency' => $content->currency],
-            inputs: ['company_id' => (int) $filing->company_id, 'legal_entity_id' => (int) $filing->legal_entity_id, 'form_definition_id' => $filing->form_definition_id],
+            inputs: ['company_id' => $filing->book()->companyId, 'legal_entity_id' => (int) $filing->legal_entity_id, 'form_definition_id' => $filing->form_definition_id],
             by: $by,
         );
     }

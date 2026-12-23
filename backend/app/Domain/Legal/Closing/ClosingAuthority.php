@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Closing;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyAuthorityDesk;
 use App\Domain\Access\CompanyContext;
+use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\UserCompanyPermission;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,13 +51,23 @@ final readonly class ClosingAuthority
     }
 
     /**
-     * Who may take each part for one company today, by name and by how they come to hold it.
+     * The companies in view that are not on Odoo and may be closed: formed, and with no confirmed company.
+     *
+     * @return Collection<int, LegalEntity>
+     */
+    public function ownBooks(): Collection
+    {
+        return LegalEntity::query()->registered()->withoutAnOdooCompany()->orderBy('name')->orderBy('id')->get();
+    }
+
+    /**
+     * Who may take each part for one set of books today, by name and by how they come to hold it.
      *
      * @return array<string, list<array{name: string, how: string}>> by part
      */
-    public function holders(int $companyId): array
+    public function holders(Book $book): array
     {
-        return array_map(static fn (string $permission): array => array_values(CompanyAuthority::peopleHolding($permission, $companyId)
+        return array_map(static fn (string $permission): array => array_values(CompanyAuthority::peopleHoldingAt($permission, $book)
             ->map(static fn (User $person): array => ['name' => (string) $person->name, 'how' => match (true) {
                 (bool) $person->is_owner => self::AS_OWNER,
                 in_array($permission, $person->grantedPermissionKeys(), true) => self::BY_ROLE,

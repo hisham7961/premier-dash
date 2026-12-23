@@ -99,7 +99,7 @@ final class FilingDecision implements DecisionRule, NamesWhoPrepared
             'approval_id' => (int) $decided->id,
             'document_id' => $decided->payload['document_id'] ?? null,
             'status' => (string) $filing->status,
-        ], actor: $by, companyId: (int) $filing->company_id);
+        ], actor: $by, companyId: $filing->book()->companyId);
     }
 
     private static function filing(Approval $request): ?LegalFiling
