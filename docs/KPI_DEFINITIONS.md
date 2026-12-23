@@ -104,6 +104,12 @@ If no cost-of-revenue entry was posted in the period, gross profit and margin ar
 returned **`unavailable`** with reason `no_cost_basis` — never zero, because a cost of zero
 reads as a 100% margin. The same holds when revenue is available and cost is not.
 
+Cost of sales, depreciation and the everyday expenses are told apart by the kind of the account alone. A
+posting to an account whose kind Odoo does not say, as Odoo 14 and 15 do not for a type of account the
+company made itself, is counted with the everyday operating expenses. Gross profit, its margin and those
+expenses are then an **estimate** that says how many such postings there are. Net profit takes every
+expense off once and does not rest on the difference.
+
 > This section once promised that the cost would be resolved through three tiers — posted
 > COGS, then stock valuation layers, then the product's current standard cost — with the
 > method returned alongside the value and an "Estimated" badge on the third. Only the first

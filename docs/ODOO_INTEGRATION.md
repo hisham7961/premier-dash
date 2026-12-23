@@ -270,9 +270,10 @@ Every sync step now starts by asking Odoo for the model's field map (`fields_get
 `search_count` on an impossible id to prove the model is readable) and requests only fields
 that map contains. The registry may list a field under several names — the one an older Odoo used and
 the present one — and discovery decides which one is sent. Every such name, from 14.0 to 20.1, is in
-[v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md) §3, with what a release does not have at all. If discovery fails, the step fails;
-it never falls back to the registry's full list. A required field missing from the map fails the
-model by name. Changing the server, database, key or provider forgets the map.
+[v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md) §3, with what a release does not have
+at all. If discovery fails, the step fails; it never falls back to the registry's full list. A required
+field missing from the map fails the model by name. Changing the server, database, key or provider
+forgets the map.
 
 Fields Odoo 19.0 removed, verified against the odoo/odoo 19.0 source, and what is read instead:
 
