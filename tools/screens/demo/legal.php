@@ -56,6 +56,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Tests\Support\BuildsAnApprovedRule;
 
 $backend = dirname(__DIR__, 3).'/backend';
@@ -69,6 +70,10 @@ if (app()->isProduction() || ! str_starts_with(DB::connection()->getDatabaseName
     fwrite(STDERR, "Refused: this writes invented law, and only into a database whose name starts with pd_.\n");
     exit(1);
 }
+
+// What is written down once an hour is remembered in the cache. In the shared one, a second world
+// built within that hour would lack those entries.
+config(['cache.default' => 'array']);
 
 final class LegalDemoWorld
 {
@@ -90,6 +95,9 @@ final class LegalDemoWorld
 
     /** @var list<Closure(): void> what a section does once every section has written its rules */
     public array $afterwards = [];
+
+    /** @var array<string, mixed> tokens of whoever else a page is looked at as, and links that were made */
+    public array $tokens = [];
 
     /** @var array<string, true> the sections that have been run */
     private array $written = [];
@@ -195,17 +203,10 @@ final class LegalDemoWorld
      */
     public function call(User $as, string $method, string $path, array $body = []): array
     {
-        app()->forgetScopedInstances();
-
-        // A route keeps the controller it built, and that controller keeps the first call's scope.
-        foreach (Route::getRoutes()->getRoutes() as $route) {
-            $route->flushController();
-        }
-
-        Auth::forgetGuards();
+        $this->forgetTheCallBefore();
         Auth::guard('sanctum')->setUser($as);
-        // Unnamed, a request is about one company; this world has two.
-        $path .= (str_contains($path, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
+        // Unnamed, a request is about one company; this world has two. An adviser is held to one entity.
+        $path .= $as->isFromOutside() ? '' : (str_contains($path, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
         $files = array_filter($body, static fn (mixed $value): bool => $value instanceof UploadedFile);
         $request = Request::create('/api/v1'.$path, $method, array_diff_key($body, $files), files: $files, server: ['HTTP_ACCEPT' => 'application/json']);
         $request->setUserResolver(static fn (): User => $as);
@@ -217,6 +218,28 @@ final class LegalDemoWorld
         }
 
         return $json;
+    }
+
+    /** What somebody with a link to a data room and no account asks for. The answer to a refusal is an answer. */
+    public function callAsGuest(string $link, string $method, string $path = ''): int
+    {
+        $this->forgetTheCallBefore();
+
+        return app()->handle(Request::create('/api/v1/outside/room'.$path, $method, server: [
+            'HTTP_ACCEPT' => 'application/json', 'HTTP_X_ROOM_KEY' => Str::after($link, '#'),
+        ]))->getStatusCode();
+    }
+
+    private function forgetTheCallBefore(): void
+    {
+        app()->forgetScopedInstances();
+
+        // A route keeps the controller it built, and that controller keeps the first call's scope.
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            $route->flushController();
+        }
+
+        Auth::forgetGuards();
     }
 
     public function token(User $user): string
@@ -333,4 +356,5 @@ echo json_encode([
     'owner' => $world->token($world->owner),
     'reader' => $world->token($world->reader),
     'entities' => array_map(static fn (LegalEntity $e): int => (int) $e->id, $world->entities),
+    ...$world->tokens,
 ], JSON_PRETTY_PRINT).PHP_EOL;
