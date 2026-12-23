@@ -29,6 +29,7 @@ use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\CalculationArtifacts;
+use App\Domain\Support\PeriodName;
 use App\Models\CalculationArtifact;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
