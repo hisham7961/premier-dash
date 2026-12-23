@@ -12,6 +12,7 @@ declare(strict_types=1);
  * that reads and names no record is asked as the owner, and what each answered is taken back again. It ends
  * with 1 where one answers with another status than before.
  */
+use App\Models\User;
 use Illuminate\Contracts\Console\Kernel as Console;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ config(['database.connections.pgsql.database' => $database, 'logging.default' =>
 DB::purge('pgsql');
 DB::beginTransaction();
 
-$owner = App\Models\User::query()->orderBy('id')->firstOrFail();
+$owner = User::query()->orderBy('id')->firstOrFail();
 $owner->forceFill(['must_change_password' => false, 'is_owner' => true, 'is_active' => true])->save();
 $token = $owner->createToken('rehearsal')->plainTextToken;
 $company = DB::table('companies')->min('id');
