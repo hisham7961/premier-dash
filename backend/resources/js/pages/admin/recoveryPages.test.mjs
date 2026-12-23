@@ -61,6 +61,33 @@ test('somebody whose account the opener made reads why they cannot agree, and ca
     });
 });
 
+test('once somebody else would have to agree, the page says so and not when the link works', async () => {
+    const gone = said('takes_two_people_now', 'Since the recovery was opened, this account has come to need a second person.', 'أصبح هذا الحساب يحتاج إلى موافقة شخص ثانٍ.');
+    const issued = (over = {}) => recovery({
+        state: said('issued', 'Link given out', 'أُعطي الرابط'), digest: null,
+        link: { made: 1, at_most: 5, expires_at: '2099-01-01T10:00:00Z' },
+        may: { make_link: true, withdraw: true, answer: false, agree: false },
+        no_longer_good_because: null, ...over,
+    });
+
+    await open(at, { [at]: { data: issued() } }, {}, async (page) => {
+        assert.match(page.text(), /The link works now and until/);
+        assert.match(page.text(), /Has to be finished by/);
+    });
+
+    await open(at, { [at]: { data: issued({ no_longer_good_because: gone, no_link_because: gone, may: { make_link: false, withdraw: true, answer: false, agree: false } }) } }, {}, async (page) => {
+        assert.match(page.text(), /this account has come to need a second person\./);
+        assert.doesNotMatch(page.text(), /The link works/);
+        assert.ok(buttons(page).includes('Withdraw the recovery') && !buttons(page).includes('Make another link'));
+    });
+
+    // Before anybody answered, what runs out is their time to do it.
+    await open(at, { [at]: { data: recovery() } }, {}, async (page) => {
+        assert.match(page.text(), /Has to be agreed to by/);
+        assert.doesNotMatch(page.text(), /Has to be finished by/);
+    });
+});
+
 const account = (over) => ({
     id: 9, name: 'Example colleague', username: 'colleague', email: null, sign_in_identifier: 'colleague', is_owner: false,
     is_active: true, is_deactivated: false, must_change_password: false, two_factor_enabled: false, implicit_companies: false,

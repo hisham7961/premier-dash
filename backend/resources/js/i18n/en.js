@@ -13281,6 +13281,7 @@ export default {
             signsInAs: 'Signs in as',
             password: 'Password',
             because: 'Why a second person is asked',
+            agreeBy: 'Has to be agreed to by',
             standsUntil: 'Has to be finished by',
             endedBy: 'Ended by',
             steps: 'What has happened',

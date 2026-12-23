@@ -13958,6 +13958,7 @@ export default {
             signsInAs: 'اسم الدخول',
             password: 'كلمة المرور',
             because: 'لماذا يلزم شخص ثانٍ',
+            agreeBy: 'يجب أن يوافق عليها شخص ثانٍ قبل',
             standsUntil: 'يجب أن تكتمل قبل',
             endedBy: 'أنهاها',
             steps: 'ما جرى حتى الآن',

@@ -40,7 +40,8 @@ List<String> _whyNot(BuildContext context, ApiException cause) {
 
   return switch (cause.status) {
     0 => [strings('auth.offline')],
-    429 => [strings('auth.locked')],
+    // This server says what else can be done. One that stands in between says nothing.
+    429 when cause.payload['message_ar'] == null => [strings('auth.locked')],
     >= 500 => [strings('auth.unavailable')],
     _ => refusalsOf(strings, cause),
   };

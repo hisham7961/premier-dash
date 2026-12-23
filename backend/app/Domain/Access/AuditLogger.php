@@ -52,6 +52,8 @@ class AuditLogger
          */
         'admin.user_updated',
         'admin.user_deactivated',
+        // Brought back, with a password somebody was told.
+        'admin.user_restored',
         // An administrator setting somebody else's password. There is no e-mail-based reset
         // here — an account need not have an address — so this is the only way a forgotten
         // password is replaced, and it is indistinguishable, from the outside, from taking

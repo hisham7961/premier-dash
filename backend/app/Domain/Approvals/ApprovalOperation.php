@@ -1054,6 +1054,25 @@ final class ApprovalOperation
             || in_array($operation, (array) AppSetting::get(self::SECOND_PERSON_SETTING, []), true);
     }
 
+    /**
+     * The permissions whose holders decide what takes two people here, the business's own additions
+     * among them. Whoever has one of these accounts in hand has the second yes in hand.
+     *
+     * @return list<string>
+     */
+    public static function permissionsOfASecondPerson(): array
+    {
+        $permissions = [];
+
+        foreach (self::catalogue() as $operation => $declared) {
+            if ($declared['permission'] !== null && self::needsASecondPerson($operation)) {
+                $permissions[] = $declared['permission'];
+            }
+        }
+
+        return array_values(array_unique($permissions));
+    }
+
     /** Is this approval spent when it is acted on? Unknown operations read as single use. */
     public static function isSingleUse(string $operation): bool
     {

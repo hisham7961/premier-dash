@@ -166,9 +166,10 @@ final class Recoveries
                 'password_mode' => $passwordMode,
                 'second_person_because' => $because,
                 'usable_from' => $usable,
+                // However long the wait after it is, the second person answers within the same time.
                 'stands_until' => $because === []
                     ? $usable->addHours(RecoveryTerms::STANDS_HOURS)
-                    : $now->addHours(RecoveryTerms::SECOND_PERSON_HOURS)->max($usable),
+                    : $now->addHours(RecoveryTerms::SECOND_PERSON_HOURS),
                 'links_made' => 0,
                 'wrong_attempts' => 0,
             ])->setRelation('user', $held);
@@ -259,6 +260,19 @@ final class Recoveries
         });
     }
 
+    /**
+     * Why no link of it works any more, whoever has it, or nothing. Said to everybody who reads it, since
+     * any of them can withdraw it.
+     */
+    public function noLongerGood(AccountRecovery $recovery): ?string
+    {
+        return match (true) {
+            ! $recovery->isOpen() || $recovery->state === AccountRecovery::WAITING => null,
+            $recovery->openedBy === null || ! self::may($recovery->openedBy) => 'opener_left',
+            default => $this->privileged->noLongerCovers($recovery),
+        };
+    }
+
     /** Why this person cannot make a link for it now, or nothing. */
     public function againstALink(AccountRecovery $recovery, User $by): ?string
     {
@@ -266,6 +280,7 @@ final class Recoveries
             ! $recovery->isOpen() || $recovery->stands_until->isPast() => 'already_over',
             (int) $recovery->opened_by !== (int) $by->id => 'only_who_opened_it',
             $recovery->state === AccountRecovery::WAITING => 'waits_for_second_person',
+            ($gone = $this->noLongerGood($recovery)) !== null => $gone,
             $recovery->state === AccountRecovery::BEGUN && $recovery->session_expires_at->isFuture() => 'being_used',
             $recovery->links_made >= RecoveryTerms::LINKS_AT_MOST => 'links_used_up',
             default => null,
