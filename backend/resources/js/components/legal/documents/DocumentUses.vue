@@ -21,10 +21,12 @@ import { recordPlace, said, together } from '../../../lib/compliance.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({ document: { type: Object, required: true } });
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const uses = computed(() => props.document.relied_on_for?.entries ?? []);
 const withheld = computed(() => props.document.relied_on_for?.withheld ?? 0);
 
@@ -71,7 +73,7 @@ const record = () => beginning.run(async () => {
     <ul v-if="uses.length > 0 || withheld > 0" class="uses">
       <li v-for="use in uses" :key="use.key">
         <span class="quiet">{{ sortOf(use) }}</span>
-        <router-link v-if="use.page" :to="use.page">{{ nameOf(use) }}</router-link>
+        <router-link v-if="opens(use.page)" :to="use.page">{{ nameOf(use) }}</router-link>
         <span v-else class="uses__name">{{ nameOf(use) }}</span>
         <span v-if="use.on" class="quiet">{{ isolateFigures(on(use)) }}</span>
         <span v-if="use.accepted === false" class="quiet">{{ t('legal.document.restsOn.waiting') }}</span>

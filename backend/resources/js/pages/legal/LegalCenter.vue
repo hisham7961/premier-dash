@@ -43,7 +43,7 @@ const isOff = computed(() => (auth.user?.legal_parts_off ?? []).includes(legalMo
       </router-view>
       <PageBody v-else-if="state === 'looking'"><StateBlock state="loading" :rows="6" /></PageBody>
       <PageBody v-else>
-        <StateBlock state="forbidden" :title="t('legal.frame.outOfReach')" :body="t('legal.frame.outOfReachBody')">
+        <StateBlock state="forbidden" page :title="t('legal.frame.outOfReach')" :body="t('legal.frame.outOfReachBody')">
           <UiButton size="sm" @click="forget">{{ t('legal.frame.ownCompanies') }}</UiButton>
         </StateBlock>
       </PageBody>

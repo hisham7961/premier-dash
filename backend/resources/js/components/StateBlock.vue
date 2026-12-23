@@ -10,20 +10,23 @@
  * What the reader can do about it instead goes into the slot.
  */
 import { useI18n } from '../i18n/index.js';
+import { useWindowName } from '../composables/useWindowName.js';
 import UiButton from './UiButton.vue';
 
-defineProps({
+const props = defineProps({
     state: { type: String, required: true }, // loading | empty | error | forbidden | off | offline | unknown
     title: { type: String, default: null },
     body: { type: String, default: null },
     retryable: { type: Boolean, default: true },
     rows: { type: Number, default: 3 },
-    /** Where this is all there is on the page, its title is the title of the page. */
+    /** Where this is all there is on the page, its title is the title of the page and of its window. */
     page: { type: Boolean, default: false },
 });
 defineEmits(['retry']);
 
 const { t } = useI18n();
+
+if (props.page) useWindowName(() => [props.title ?? t(`states.${props.state}Title`)]);
 </script>
 
 <template>

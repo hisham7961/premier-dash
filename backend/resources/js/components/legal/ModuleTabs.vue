@@ -5,8 +5,9 @@
  * The first is the module's own address, so it is current only on that address and on a record
  * opened from it that no other tab claims.
  */
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
+import { tabShown } from '../../composables/useWindowName.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 
 const props = defineProps({
@@ -22,6 +23,10 @@ const shown = computed(() => props.tabs.filter(({ to }) => opens(to) !== null));
 const current = computed(() => shown.value
     .filter(({ to }) => route.path === to || route.path.startsWith(`${to}/`))
     .sort((a, b) => b.to.length - a.to.length)[0]?.to ?? null);
+
+/* They stand under one title, so the window is called after the tab as well. */
+watchEffect(() => { tabShown.value = shown.value.length > 1 ? shown.value.find(({ to }) => to === current.value)?.label ?? null : null; });
+onBeforeUnmount(() => { tabShown.value = null; });
 
 /* On a phone the strip is wider than the screen, and the page one is on has to be the one in sight. */
 const strip = ref(null);

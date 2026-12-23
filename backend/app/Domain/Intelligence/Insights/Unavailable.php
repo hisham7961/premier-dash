@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Insights;
 
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Support\PeriodName;
 use JsonSerializable;
 
@@ -141,11 +142,17 @@ final class Unavailable implements JsonSerializable
         ]);
     }
 
-    public static function metricUnavailable(string $metric): self
+    /**
+     * @param  string  $metric  the identifier of a figure of the registry, or a figure named in English
+     * @param  string|null  $metricAr  the same name in Arabic, for one the registry does not hold
+     */
+    public static function metricUnavailable(string $metric, ?string $metricAr = null): self
     {
+        $known = MetricRegistry::has($metric) ? MetricRegistry::get($metric) : null;
+
         return new self(self::METRIC_UNAVAILABLE, [
-            'en' => 'The figure this needs ('.$metric.') is not available for the companies in scope.',
-            'ar' => 'الرقم المطلوب ('.$metric.') غير متاح للشركات ضمن النطاق.',
+            'en' => 'A figure this needs is not available for the companies in scope: '.($known->label ?? $metric).'.',
+            'ar' => 'رقم يلزم لهذا غير متاح للشركات ضمن النطاق: '.($known->labelAr ?? $metricAr ?? $metric).'.',
         ]);
     }
 

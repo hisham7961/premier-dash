@@ -70,7 +70,7 @@ final class Receivables implements Detector
         $now = $this->finance->receivablesAsOf($context, $asAt);
 
         if (! $now->isAvailable()) {
-            return Unavailable::metricUnavailable('receivables');
+            return Unavailable::metricUnavailable('receivables', 'الذمم المدينة');
         }
 
         $before = $this->finance->receivablesAsOf($context, $previouslyAsAt);

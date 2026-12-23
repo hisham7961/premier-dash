@@ -14,6 +14,7 @@ import { legal as api } from '../../../api/endpoints.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useResource } from '../../../composables/useResource.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -22,6 +23,7 @@ const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
 const words = useLegalVocabulary();
+const opens = useOpenable();
 const { busy, refusals, act, unlink, forget, mayFile } = useDocumentActs(props, emit);
 
 const nameOf = (record) => (record.masked ? t('legal.document.links.withheld') : inLanguage(locale.value, record.title, record.title_ar));
@@ -71,7 +73,7 @@ function remove(link) {
       <li v-for="link in document.links" :key="link.id">
         <div class="links__what">
           <span class="links__kind">{{ t(`legal.document.linkKind.${link.kind}`) }}</span>
-          <router-link v-if="link.page" :to="link.page"><bdi>{{ nameOf(link) }}</bdi></router-link>
+          <router-link v-if="opens(link.page)" :to="link.page"><bdi>{{ nameOf(link) }}</bdi></router-link>
           <bdi v-else class="links__name">{{ nameOf(link) }}</bdi>
           <bdi v-if="link.detail" class="links__more">{{ link.detail }}</bdi>
           <bdi v-if="link.note" class="links__more">{{ link.note }}</bdi>

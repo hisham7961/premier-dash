@@ -107,7 +107,7 @@ final class CashShortage implements Detector
         ];
 
         if (! $statement->minimum->isAvailable()) {
-            return Unavailable::metricUnavailable('the forecast cash balance');
+            return Unavailable::metricUnavailable('the forecast cash balance', 'الرصيد النقدي المتوقع');
         }
 
         if ($statement->hasShortfall()) {
