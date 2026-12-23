@@ -11,10 +11,8 @@ The whole suite runs these tests on every change. To run this gate by itself:
 scripts/isolation-gate.sh
 ```
 
-Last run: 2026-12-22, 82 server tests passed (148,100 assertions) and 5 in the browser's suite, none failed.
-
-That run covered rows 1 to 29 as they stood then. It has not been made since, so the rows from 30 on,
-and what was added to rows 8, 10, 11, 13, 16, 24, 27 and 28, still wait for one.
+Last run: 2026-12-23, over every row below: 267 server tests passed (2,860,071 assertions) and 5 in the browser's
+suite, none failed.
 
 ## What the tests are made of
 

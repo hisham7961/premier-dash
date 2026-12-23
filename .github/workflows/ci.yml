@@ -133,6 +133,10 @@ jobs:
         # generated artefacts have belongs here.
         run: php artisan premier:ai-corpus --check
 
+      - name: Every requirement on record names files and tests that are there
+        working-directory: .
+        run: python3 tools/v4/record.py --all
+
       - name: A backup can be taken, and brought back only where it should be
         working-directory: .
         env:

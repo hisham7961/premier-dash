@@ -3,6 +3,7 @@
 
     python3 tools/v4/record.py rows.json [rows.json …]      record, then rebuild the matrix
     python3 tools/v4/record.py --check rows.json            say what is wrong and write nothing
+    python3 tools/v4/record.py --all                        the same for every row on record
 
 A rows file is an object of requirement id to entry:
 
@@ -79,7 +80,10 @@ def problems(rows, ids, tests):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != '--check']
+    args = [a for a in sys.argv[1:] if a not in ('--check', '--all')]
+    if '--all' in sys.argv:
+        # A file moved or a test renamed since a row was written leaves the row without its proof.
+        args, sys.argv = [str(OVERLAY)], [*sys.argv, '--check']
     if not args:
         raise SystemExit(__doc__)
     ids, tests, incoming = known_ids(), every_test_source(), {}

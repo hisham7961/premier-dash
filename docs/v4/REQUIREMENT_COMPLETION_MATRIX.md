@@ -12918,7 +12918,7 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Evidence.* docs/v4/DISAGREEMENTS.md is the register: each line names the two requirements with their place, what holds in the code until then, and whether the owner has to rule. Section 1 holds what the owner settled, section 2 what the stricter reading settles, section 3 what waits for the owner with the way that holds meanwhile, section 4 how a line is added.
 
-*Remaining.* No test holds the register to the code. Its lines were checked by reading. The conflicts were written down after M0 and not before it, as the row asks.
+*Remaining.* It is held to the code by reading and by no test. The conflicts were written down while V4 was built and not all before it.
 
 *Notes.* What exists are gaps (missing capabilities) and defects in the old system, not conflicts between V4's asks and approved decisions. `grep -n -i conflict docs/v4/ARCHITECTURE_AND_REUSE.md` returns one unrelated hit. The spec preamble's duty to 'document the conflict for owner resolution' has no artifact.
 
@@ -13082,7 +13082,7 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Acceptance.* docs/v4/REQUIREMENT_COMPLETION_MATRIX.md maps all 35 owner sections with every row citing code, a test name, a rendered screen or a verified artifact, and M9's acceptance 'all 35 requirements mapped' can be answered by reading it.
 
-*Evidence.* docs/v4/REQUIREMENT_COMPLETION_MATRIX.md, rebuilt by tools/v4/build_requirement_matrix.py from what tools/v4/record.py accepts: 878 rows over the 35 sections, each with its state, proof and tests; a path or a test that does not exist is refused.
+*Evidence.* docs/v4/REQUIREMENT_COMPLETION_MATRIX.md, rebuilt by tools/v4/build_requirement_matrix.py from what tools/v4/record.py accepts: 935 rows over the 35 sections and the five decisions, each with its state, its proof, its tests and what it still lacks. A path or a test that does not exist is refused when a row is written, and `record.py --all` asks the same of every row in the pipeline. What is known of the law of a country stands apart from what the software can do, in docs/v4/COUNTRY_RULE_COVERAGE.md.
 
 *Notes.* The file is already referenced as the authority by docs/v4/ARCHITECTURE_AND_REUSE.md ('a proposal is not a commitment: the milestone that reaches it decides, and REQUIREMENT_COMPLETION_MATRIX.md records what was actually built') but does not exist. This cataloguing pass is producing its content for §34; the states it records must never read tested or verified until a V4 test has actually been run and its output recorded against a head SHA.
 
