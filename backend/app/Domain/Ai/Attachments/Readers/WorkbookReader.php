@@ -8,6 +8,7 @@ use App\Domain\Ai\Attachments\Extraction;
 use App\Domain\Ai\Attachments\Kinds;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Reader;
+use App\Domain\Support\WorkbookClaims;
 use App\Models\AiAttachment;
 use DateTimeInterface;
 use OpenSpout\Common\Entity\Cell;
@@ -38,7 +39,7 @@ use Throwable;
  * One more guard before OpenSpout is handed the file. Both formats are zip archives, and a zip
  * that expands a thousandfold is a denial-of-service dressed as a workbook, so the ratio is
  * measured from the archive's own directory first and an absurd one is refused without being
- * opened.
+ * opened. What the sheets themselves claim to hold is asked with it: {@see WorkbookClaims}.
  */
 final class WorkbookReader implements Reader
 {
@@ -64,7 +65,7 @@ final class WorkbookReader implements Reader
 
     public function read(string $path, string $extension): Extraction
     {
-        if (! $this->expansionIsSane($path)) {
+        if (! $this->expansionIsSane($path) || WorkbookClaims::areAbsurd($path)) {
             return Extraction::unread(AiAttachment::FAILED, 'suspicious_archive');
         }
 

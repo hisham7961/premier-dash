@@ -105,6 +105,7 @@ keywords = ["key", "api", "token", "secret", "password"]
   regexes = [
     '''THIS-IS-NOT-A-REAL-KEY''',
     '''JBSWY3DPEHPK3PXP''',
+    '''ABCDEFGH23456789''',
     '''hunter2''',
     '''abcd0123456789efgh''',
   ]
