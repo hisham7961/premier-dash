@@ -17,7 +17,7 @@ return [
     'not_found' => 'There is no such recovery.',
 
     'in_recovery' => 'This account is being recovered, and nobody can sign in to it until that is over. If you did not ask for this, stop it from the sign-in page.',
-    'account_waits' => 'This account is being recovered. Its name, what they sign in with, its role and what it opens stay as they are until that is over. Withdraw the recovery first, or turn the account off.',
+    'account_waits' => 'This account is being recovered. Its name, what they sign in with, its role and what it was given stay as they are until that is over. Withdraw the recovery first, or turn the account off.',
     'password_waits' => 'This account is being recovered. Wait until that is over, or withdraw the recovery, before you give it another password.',
     'confirm_first' => 'Confirm with your password and a code from your authenticator app.',
     'set_up_yours_first' => 'Set up two-factor authentication on your own account first. Letting somebody back in takes a code from your authenticator app.',

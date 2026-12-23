@@ -148,9 +148,9 @@ permission than reading data.
   it takes their password and a code from their authenticator, how they made sure who is asking, and
   why. Every session, token and sign-in of the account ends at once, and nobody signs in to it until
   the recovery is over. Until then nobody changes its name, what it signs in with, its password or its
-  role either. The link is said once, kept only as a digest, works after a waiting time, for an hour
-  and once, and leads to the password, a new authenticator and new recovery codes, and to nothing
-  else. Where the person is to choose a new password, the link takes six digits as well, which whoever
+  role, and nobody gives it anything more to open. The link is said once, kept only as a digest, works
+  after a waiting time, for an hour and once, and leads to the password, a new authenticator and new
+  recovery codes, and to nothing else. Where the person is to choose a new password, the link takes six digits as well, which whoever
   made it says to them by voice. It signs nobody in, and it ends with the right of whoever made it,
   because they have read it. Nobody recovers their own account. A second person has to agree within 24
   hours where the account is an owner's, administers, may give the answer of a second person anywhere,

@@ -194,6 +194,7 @@ return [
     'problems' => [
         // Engaging.
         'not_an_adviser' => 'Choose an adviser who has been invited and whose account is active.',
+        'is_being_let_back_in' => 'This adviser is being let back into their account now. Engage them once that is over.',
         'already_asked' => 'Another engagement of this adviser for this entity is waiting for a decision. Decide on it or take it back first.',
         'discipline_unknown' => 'Say what field the adviser works in.',
         'purpose_too_short' => 'Say what the engagement is for, in at least 10 characters.',

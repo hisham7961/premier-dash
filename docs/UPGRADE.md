@@ -386,7 +386,7 @@ what somebody asks for.
 |---|---|
 | Giving a permission that decides: `legal.approve_actions`, `legal.approve_rules`, `legal.review_closing`, `legal.approve_closing`, `tax.review_calculations`, `tax.approve_returns`, `tax.approve_settings`, `finance.approve_consolidation` and `admin.recover_accounts`, be it by name, with a role, with a new account or for one company | An owner. Another administrator does not hand on the ones they hold |
 | Setting the password of an adviser from outside, or of somebody who reaches a company, a legal entity or a permission the administrator does not, and bringing such an account back once it was closed | An owner |
-| Changing the name, the sign-in name, the password or the role of somebody whose account is being recovered | Nobody, until the recovery is over |
+| Changing the name, the sign-in name, the password or the role of somebody whose account is being recovered, or giving them a company, a permission, access to a legal entity or an engagement | Nobody, until the recovery is over. Taking something away is always possible |
 | Opening the page of the queues, `/horizon` | Whoever holds `admin.manage_settings`. `admin.view_sync_health` still opens the page that says how old the figures are |
 
 - **Before the first approval that takes two people.** Somebody who signs in with a password another person

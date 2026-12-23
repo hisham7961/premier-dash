@@ -11,9 +11,11 @@ use App\Domain\Access\Roles;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Models\AccountRecovery;
 use App\Models\AppSetting;
+use App\Models\AuditLog;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;
@@ -158,6 +160,31 @@ final class PrivilegedAccountTest extends TestCase
         $this->travel(RecoveryTerms::CHANGED_DAYS)->days();
         $this->by($this->confirmed($token), 'PATCH', "/admin/users/{$subject->id}", ['timezone' => 'Asia/Dubai'])->assertOk();
         self::assertSame([], $this->because($subject, $administrator));
+    }
+
+    /** A recovery that is opened at the same moment waits for the change, and reads who made it once the account is let go. */
+    #[Test]
+    public function who_changed_an_account_is_on_the_trail_before_the_account_is_let_go(): void
+    {
+        [, $token] = $this->somebody(isOwner: true);
+        $around = DB::transactionLevel();
+        $written = [];
+        AuditLog::created(static function (AuditLog $entry) use (&$written): void {
+            $written[$entry->action] = DB::transactionLevel();
+        });
+
+        $id = $this->by($this->confirmed($token), 'POST', '/admin/users', [
+            'name' => 'Reed Harbour', 'username' => 'reed.harbour', 'password' => 'Said-Out-Loud-4-You!',
+            'role_id' => Role::query()->where('key', Roles::MANAGER)->value('id'), 'company_ids' => [],
+        ])->assertCreated()->json('data.id');
+        $this->by($this->confirmed($token), 'PUT', "/admin/users/{$id}/password", ['password' => 'Said-Once-More-4-You!'])->assertOk();
+        $this->by($this->confirmed($token), 'PATCH', "/admin/users/{$id}", ['email' => 'reed.harbour@premier-dash.test'])->assertOk();
+        $this->by($this->confirmed($token), 'DELETE', "/admin/users/{$id}")->assertSuccessful();
+        $this->by($this->confirmed($token), 'POST', "/admin/users/{$id}/restore")->assertOk();
+
+        foreach (['admin.user_created', 'admin.user_password_set', 'admin.user_updated', 'admin.user_restored'] as $act) {
+            self::assertGreaterThan($around, $written[$act] ?? 0, $act);
+        }
     }
 
     #[Test]
