@@ -15,9 +15,12 @@ use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\TaxComputationLine;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\AuditLog;
+use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntityEstablishment;
+use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxPlaceFigure;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -203,6 +206,59 @@ final class ProfitDividedBetweenPlacesTest extends TestCase
         self::assertStringNotContainsString('10000', (string) $trail->toJson());
     }
 
+    /**
+     * An entity may have two companies on Odoo, each with books of its own, and holding one of them opens the entity.
+     * What was recorded over the other's books is not theirs to take out, to correct or to add to.
+     */
+    #[Test]
+    public function what_is_recorded_over_the_books_of_a_company_is_changed_only_by_whoever_holds_that_company(): void
+    {
+        $this->rules($this->north, ['standard' => $this->taxed('4'), 'fines' => $this->taxed('50', RateBasis::ADDED_BACK)]);
+        $other = Company::query()->where('odoo_id', 2)->sole();
+        $this->link($this->entity, $other);
+        $one = $this->userWithEverything([(int) $this->company->id]);
+        $both = $this->userWithEverything([(int) $this->company->id, (int) $other->id]);
+        $over = ['company_id' => (int) $other->id];
+        $why = ['reason' => 'Recorded for another year.'];
+
+        $kept = [
+            'tax-place-figures' => (int) $this->record($this->north, 'sales', '9000', '20000', $over, $both)->assertCreated()->json('data.id'),
+            'tax-adjustments' => (int) $this->adjustment($this->north, '600', $over, $both)->assertCreated()->json('data.id'),
+        ];
+        $rows = fn (): array => [LegalTaxPlaceFigure::query()->withoutGlobalScopes()->get()->toArray(), LegalTaxAdjustment::query()->withoutGlobalScopes()->get()->toArray()];
+        $before = $rows();
+        $takeOut = fn (User $by, string $register, int $id): TestResponse => $this->actingAs($by)->deleteJson("/api/v1/legal/{$register}/{$id}", $why);
+
+        foreach ($kept as $register => $id) {
+            $nobodys = $takeOut($one, $register, 2_000_000_000)->assertNotFound()->getContent();
+            self::assertSame($nobodys, $takeOut($one, $register, $id)->assertNotFound()->getContent(), $register.' says that it is there');
+        }
+
+        // Named in what is sent, the company is answered as one that nobody has.
+        foreach ([(int) $other->id, 2_000_000_000] as $named) {
+            foreach ([
+                $this->record($this->north, 'wages', '1', '2', ['company_id' => $named], $one),
+                $this->record($this->north, 'sales', '1', '2', ['company_id' => $named, 'instead_of' => $kept['tax-place-figures'], ...$why], $one),
+                $this->adjustment($this->north, '10', ['company_id' => $named], $one),
+            ] as $refused) {
+                self::assertSame(['not_these_books'], $refused->assertUnprocessable()->json('problems'));
+            }
+        }
+
+        // Nor does a figure for their own books take the place of one in the other's.
+        foreach ([$kept['tax-place-figures'], 2_000_000_000] as $named) {
+            self::assertSame(['no_longer_stands'], $this->record($this->north, 'sales', '1', '2', ['instead_of' => $named, ...$why], $one)->assertUnprocessable()->json('problems'));
+        }
+
+        self::assertSame($before, $rows());
+
+        foreach ($kept as $register => $id) {
+            $takeOut($both, $register, $id)->assertNoContent();
+        }
+
+        self::assertSame([0, 0], [LegalTaxPlaceFigure::query()->withoutGlobalScopes()->standing()->count(), LegalTaxAdjustment::query()->withoutGlobalScopes()->standing()->count()]);
+    }
+
     #[Test]
     public function what_cannot_be_a_share_is_refused_before_anything_is_kept(): void
     {
@@ -297,9 +353,15 @@ final class ProfitDividedBetweenPlacesTest extends TestCase
 
     private function adjust(Jurisdiction $place, string $amount): void
     {
-        $this->actingAs($this->owner)->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments', [
+        $this->adjustment($place, $amount)->assertCreated();
+    }
+
+    /** @param  array<string, mixed>  $more */
+    private function adjustment(Jurisdiction $place, string $amount, array $more = [], ?User $by = null): TestResponse
+    {
+        return $this->actingAs($by ?? $this->owner)->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments', [
             'company_id' => $this->company->id, 'period_from' => self::FROM, 'period_to' => self::TO, 'jurisdiction_id' => $place->id,
-            'direction' => 'added_back', 'name' => 'Invented fines', 'rule_key' => 'profit.fines', 'amount' => $amount, 'basis' => 'Written for this test.',
-        ])->assertCreated();
+            'direction' => 'added_back', 'name' => 'Invented fines', 'rule_key' => 'profit.fines', 'amount' => $amount, 'basis' => 'Written for this test.', ...$more,
+        ]);
     }
 }

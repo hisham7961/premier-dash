@@ -591,7 +591,7 @@ final class LegalEntityApiTest extends TestCase
         $all->companyAccess()->where('company_id', $third->id)->delete();
         $ask($all, 'DELETE', (string) $proposed->id)->assertNotFound();
 
-        // The owner takes off a company they closed as well. Nobody else could.
+        // The owner takes off a company they closed as well.
         $third->forceFill(['is_active' => false])->save();
         $ask($owner, 'DELETE', (string) $proposed->id)->assertOk()->assertJsonPath('data.link_state', LegalEntityCompany::UNLINKED);
     }
