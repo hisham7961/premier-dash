@@ -149,7 +149,7 @@ return [
         'result_until_it_left' => ':company left the group on :on. What it earned up to that day is not in this report.',
         'taken_in_otherwise_before' => 'How :company is taken in changed on :on. This report does not show the days before as they were approved then. Ask for them in a report that ends before :on.',
         'no_structure_before' => 'Nobody has approved how :company was held before :on. This report uses the share of that day for the days before. Approve a structure that takes effect earlier.',
-        'no_cost_basis' => 'No cost of sales was entered in these books, so there is no gross profit to state.',
+        'no_cost_basis' => 'No cost of sales was entered in these books in this period, so there is no gross profit to state.',
         'parts_without_a_figure' => 'Something under :section has no figure.',
 
         'share_changed' => 'The share the group holds of :company went from :before% to :share% on :on. What it earned is shared by what was held on each day.',
@@ -162,6 +162,7 @@ return [
         'may_be_paid_out' => 'In the books of :company, :amount from :other stands under :section and is on no invoice. This report already holds the share of what :other earned. If the amount was paid out of that, it counts twice until a group entry takes it out.',
         'entries_are_found_by_their_contact' => 'Loans, dividends and other entries between these companies are found by the contact on each line. An entry without a contact is not found.',
         'no_contact_recognised' => 'No contact in the books of :companies was recognised as another company of the group. If they deal with each other, give the contact in Odoo the name or the tax number of that company.',
+        'no_cost_of_sales_there' => 'No cost of sales was entered in the books of :companies in this period, so all the income there counts as gross profit here. If there was a cost, the gross profit is lower.',
         'it_is_no_consolidation' => 'This is a combined view for running the business. It is not a consolidated financial statement.',
         'by_types_and_not_accounts' => 'The group has no approved accounts, so the lines follow the types Odoo gives each account.',
         'years_end_apart' => 'The financial years of these companies end on different days. Every company is shown over the same dates.',

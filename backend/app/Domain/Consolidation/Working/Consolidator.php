@@ -146,6 +146,7 @@ final readonly class Consolidator
             ...array_map(static fn (array $one): array => Reason::of('paid_and_not_matched', $one), $out->notMatched),
             ...$mayBe,
             ...count($worked) < 2 ? [] : self::unseen(array_values(array_intersect($this->partners->silent($groupId, array_keys($worked)), array_keys($inTheLines)))),
+            ...$sheet->withoutCostOfSales() === [] ? [] : [Reason::of('no_cost_of_sales_there', ['companies' => implode(',', $sheet->withoutCostOfSales())])],
             ...$sheet->has('own:goods_bought_inside') ? [Reason::of('stock_may_hold_a_profit')] : [],
         ];
 
