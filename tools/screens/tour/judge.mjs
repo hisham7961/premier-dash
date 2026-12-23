@@ -159,7 +159,7 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         const found = signs.find(([kind, sign]) => sign.test(text) && !(['dictionary', 'code'].includes(kind) && aName.test(text)) && !(kind === 'style' && isDrawnOnly(el)));
         if (found) {
             say(found[0], `${found[2]}: "${cut(text)}"`, el);
-            if (found[0] === 'dictionary') faults.at(-1).said = text;
+            if (found[0] === 'dictionary') faults.at(-1).said = found[1].exec(text)[0];
         }
         // What is not in the page's own language is kept for whoever knows where each word came from,
         // but not where the page says itself that it is the name in the other language.
