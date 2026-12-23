@@ -14551,6 +14551,8 @@ export default {
                     closing_item_completed_withdrawn: 'أُعيد بند من إقفال إلى غير منجز',
                     closing_missing_data_raised: 'سُجّل نقص في بيانات إقفال',
                     closing_missing_data_answered: 'أُجيب عن نقص في بيانات إقفال',
+                    closing_adviser_request_tied: 'رُبط إقفال بما طلبه مستشار',
+                    closing_adviser_request_untied: 'لم يعد إقفال ينتظر ما طلبه مستشار',
                     closing_reviewer_assigned: 'عُيّن مراجع لإقفال',
                     closing_review_recorded: 'سُجّلت مراجعة إقفال',
                     closing_review_refused: 'لم تُقبل مراجعة إقفال',

@@ -10,6 +10,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Closing\AdviceAwaited;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDeadlines;
@@ -34,6 +35,7 @@ use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\ClosingVersion;
+use App\Models\LegalAdviceRequest;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -308,6 +310,31 @@ class ClosingController extends Controller
         return response()->json([
             'data' => $period instanceof ClosingPeriod ? $this->readiness->readFor($period, $this->user($request)) : [],
         ]);
+    }
+
+    /** The close waits for what an adviser of these books asked for. */
+    public function awaitRequest(Request $request, ClosingPeriod $period, LegalAdviceRequest $adviceRequest): JsonResponse
+    {
+        // One of an entity these are not the books of has no address here.
+        abort_unless(AdviceAwaited::concerns($period, (int) $adviceRequest->legal_entity_id), 404);
+
+        return $this->awaited($request, $period, $this->workspace->awaitRequest($period, $adviceRequest, $this->user($request)));
+    }
+
+    /** It does not wait for it after all. */
+    public function awaitNoLonger(Request $request, ClosingPeriod $period, LegalAdviceRequest $adviceRequest): JsonResponse
+    {
+        abort_unless((int) $adviceRequest->closing_period_id === (int) $period->id, 404);
+
+        return $this->awaited($request, $period, $this->workspace->awaitNoLonger($period, $adviceRequest, $this->user($request)));
+    }
+
+    /** @param  list<string>  $problems */
+    private function awaited(Request $request, ClosingPeriod $period, array $problems): JsonResponse
+    {
+        return $problems !== []
+            ? $this->refused($problems)
+            : response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
     }
 
     /**

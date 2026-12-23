@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * Whoever was asked is on the work and not on the entry as well, so that handing the work on changes
  * one thing. A request names its closing by number and is not deleted with it: it is between the
- * business and its adviser, and the closing only waits for it.
+ * business and its adviser, and the closing only waits for it. Who said that it waits is kept beside
+ * it, because a tie the adviser made is not one the business takes back.
  */
 return new class extends Migration
 {
@@ -26,6 +27,7 @@ return new class extends Migration
 
         Schema::table('legal_advice_requests', function (Blueprint $table): void {
             $table->foreignId('closing_period_id')->nullable()->constrained('legal_closing_periods')->nullOnDelete();
+            $table->foreignId('closing_tied_by')->nullable()->constrained('users')->nullOnDelete();
             $table->index(['closing_period_id', 'state']);
         });
     }
@@ -33,6 +35,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('legal_advice_requests', function (Blueprint $table): void {
+            $table->dropConstrainedForeignId('closing_tied_by');
             $table->dropConstrainedForeignId('closing_period_id');
         });
 

@@ -10,6 +10,7 @@ use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Cases\CaseFile;
+use App\Domain\Legal\Closing\AdviceAwaited;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingDocuments;
 use App\Domain\Legal\Closing\ClosingExceptions;
@@ -70,7 +71,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.governance_act.drafted', 'legal.governance_act.revised', 'legal.governance_act.discarded', 'legal.governance_act.recorded',
             'legal.governance_act.withdrawn', 'legal.governance_act.superseded', 'legal.governance_act.proof_recorded',
         ],
-        ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn'],
+        ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn', AdviceAwaited::TIED, AdviceAwaited::UNTIED],
         ClosingExplanations::class => ['legal.closing_finding_explained_withdrawn'],
         ClosingDocuments::class => ['legal.closing_document_attached_withdrawn'],
         ClosingReopening::class => [ClosingWorkspace::REOPENED],

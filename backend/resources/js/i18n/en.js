@@ -13877,6 +13877,8 @@ export default {
                     closing_item_completed_withdrawn: 'Item of a closing marked as not done',
                     closing_missing_data_raised: 'Missing data of a closing recorded',
                     closing_missing_data_answered: 'Missing data of a closing answered',
+                    closing_adviser_request_tied: 'A closing waits for what an adviser asked for',
+                    closing_adviser_request_untied: 'A closing no longer waits for what an adviser asked for',
                     closing_reviewer_assigned: 'Reviewer of a closing named',
                     closing_review_recorded: 'Review of a closing recorded',
                     closing_review_refused: 'Review of a closing not accepted',
