@@ -7,8 +7,13 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Closing\ClosingLifecycle;
+use App\Domain\Legal\Closing\ClosingWorkspace;
+use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Http\Guardrails\GuardrailAnswer;
 use App\Jobs\RunReportExport;
+use App\Models\AuditLog;
+use App\Models\ClosingPeriod;
 use App\Models\LegalEntity;
 use App\Models\LegalGuardrailDecision;
 use App\Models\ReportExport;
@@ -122,6 +127,33 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
 
         self::assertSame(['skipped', 0], [$scheduled->refresh()->last_status, ReportExport::query()->count()]);
         self::assertSame([(int) $this->abroad->id], LegalGuardrailDecision::query()->withoutGlobalScopes()->distinct()->pluck('legal_entity_id')->map(intval(...))->all());
+    }
+
+    /** What was handed out for it, and the steps of its books, are found by its own name as the gate knows it. */
+    #[Test]
+    public function a_policy_on_it_is_tried_on_what_was_really_done_for_it(): void
+    {
+        foreach ([$this->abroad, $this->strangers] as $entity) {
+            $this->actingAs($this->letInto($entity))->postJson('/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv', 'mode' => 'sync'])->assertCreated();
+
+            foreach ([[ClosingWorkspace::STATE_MOVED, ['to' => ClosingLifecycle::IN_REVIEW]], [ClosingWorkspace::REOPENED, []]] as [$action, $changes]) {
+                AuditLog::query()->create([
+                    'action' => $action, 'legal_entity_id' => $entity->id, 'subject_type' => ClosingPeriod::class, 'subject_id' => '1', 'changes' => $changes,
+                ]);
+            }
+        }
+
+        $writer = $this->staff([Permissions::LEGAL_MANAGE_SETTINGS], []);
+        $this->let($writer, $this->abroad);
+
+        foreach ([GuardedOperation::EXPORT, GuardedOperation::CLOSING, GuardedOperation::REOPENING] as $operation) {
+            $tried = $this->actingAs($writer)->postJson('/api/v1/legal/guardrails/dry-run', $this->about($operation, ['legal_entity_id' => $this->abroad->id])
+                + self::says('approval', ['trigger' => 'every_time']))->assertOk();
+
+            self::assertSame(1, $tried->json('data.past.looked_at'), $operation);
+            self::assertSame(1, $tried->json('data.past.by_operation.0.tried.held'), $operation);
+            self::assertStringNotContainsString('Saltmarsh', (string) $tried->getContent());
+        }
     }
 
     /** Both are in view unasked, so a file about both is no group and takes no permission to combine. */
