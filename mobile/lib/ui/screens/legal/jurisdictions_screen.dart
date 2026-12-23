@@ -23,7 +23,9 @@ import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
+import 'place_acts.dart';
 import 'searched_list.dart';
+import 'source_pieces.dart' show SourceRights;
 
 class JurisdictionsScreen extends StatelessWidget {
   const JurisdictionsScreen({super.key, required this.auth, required this.filters});
@@ -49,7 +51,7 @@ class JurisdictionsScreen extends StatelessWidget {
           builder: (context, answer) => _Places(
             desk: desk,
             places: inTree(Strings.of(context), rowsOf(answer['data'])),
-            withLaw: mapOf(answer['meta'])['with_law_in_force'],
+            meta: mapOf(answer['meta']),
           ),
         ),
       ],
@@ -58,11 +60,11 @@ class JurisdictionsScreen extends StatelessWidget {
 }
 
 class _Places extends StatefulWidget {
-  const _Places({required this.desk, required this.places, required this.withLaw});
+  const _Places({required this.desk, required this.places, required this.meta});
 
   final Desk desk;
   final List<Placed> places;
-  final Object? withLaw;
+  final Json meta;
 
   @override
   State<_Places> createState() => _PlacesState();
@@ -79,14 +81,27 @@ class _PlacesState extends State<_Places> {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
     final places = widget.places;
+    final keeping = widget.desk.keepsSources
+        ? PlacesActs(
+            desk: widget.desk,
+            missing: (widget.meta['first_places_missing'] as num?)?.toInt() ?? 0,
+          )
+        : null;
 
     if (places.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          title: strings('legal.place.none'),
-          body: strings('legal.place.noneBody'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            StateBlock(
+              state: LoadState.empty,
+              title: strings('legal.place.none'),
+              body: strings('legal.place.noneBody'),
+            ),
+            ?keeping,
+          ],
         ),
       );
     }
@@ -102,7 +117,7 @@ class _PlacesState extends State<_Places> {
       children: [
         LeadFigure(
           label: strings('legal.place.withLaw'),
-          metric: counted(widget.withLaw),
+          metric: counted(widget.meta['with_law_in_force']),
           kind: MetricKind.count,
           scope: [ProseText(strings.plural('legal.place.onTheList', places.length), style: small)],
         ),
@@ -122,7 +137,7 @@ class _PlacesState extends State<_Places> {
                 ),
             ],
             rows: [for (final row in found.take(shown)) _row(strings, row)],
-            foot: more,
+            foot: [...more, ?keeping],
             empty: strings('legal.place.noneMatch'),
           ),
         ),
