@@ -1770,6 +1770,77 @@ void main() {
     });
   });
 
+  testWidgets('what the checks find in a company’s own books opens with its records', (
+    tester,
+  ) async {
+    final page = await open(
+      tester,
+      {
+        '/legal/entities/1/books/checks': {
+          'data': {
+            'from': '2026-01-01',
+            'to': '2026-12-22',
+            'clean': false,
+            'checks_run': 2,
+            'lines': 40,
+            'findings': [
+              {
+                'key': 'unbalanced_entries',
+                'label': 'Entries that do not balance',
+                'label_ar': 'قيود غير متوازنة',
+                'status': 'found',
+                'affected': 2,
+                'amount': '12.500',
+                'currency': 'KWD',
+                'decimals': 3,
+                'method': 'The debits and the credits of each entry are added up.',
+                'method_ar': 'يُجمع مدين كل قيد ودائنه.',
+                'remediation': 'Correct the entry and bring its month in again.',
+                'remediation_ar': 'صحّح القيد وأعد إدخال شهره.',
+                'evidence_capped': true,
+                'evidence': [
+                  {
+                    'reference': 'JE-7',
+                    'date': '2026-03-31',
+                    'amount': '12.500',
+                    'currency': 'KWD',
+                    'decimals': 3,
+                  },
+                ],
+              },
+              {'key': 'future_dated', 'label': 'Entries of days to come', 'status': 'clean'},
+            ],
+            'not_checked': <dynamic>[],
+            'months_missing': null,
+            'why_not': null,
+          },
+          'meta': {'longest_years': 7},
+        },
+      },
+      entities: legalEntities([
+        {
+          'own_books': {'are_read': true, 'have_entries': true},
+        },
+      ]),
+      permissions: const ['legal.view', 'finance.view'],
+    );
+
+    expect(page.says('1 check found something'), isTrue);
+    await page.tap('Entries that do not balance');
+
+    expect(page.lines, containsAll(['2 found', 'What it found', 'JE-7', '31 Mar 2026']));
+    for (final said in [
+      'Together 12.500 KWD',
+      'Only the first ones are listed.',
+      'The debits and the credits of each entry are added up.',
+      'Correct the entry and bring its month in again.',
+    ]) {
+      expect(page.says(said), isTrue, reason: said);
+    }
+    expect(_sent(page).where((one) => one.path.endsWith('/checks')), hasLength(1));
+    expect(page.asked.where((one) => one.method != 'GET'), isEmpty, reason: 'it is only read here');
+  });
+
   testWidgets('what an old link names is said not to be here, and is no fault', (tester) async {
     final gone = <String, (String, Widget Function(AuditBooks))>{
       'This check is not here': (

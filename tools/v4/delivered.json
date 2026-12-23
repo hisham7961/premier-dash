@@ -316,6 +316,17 @@
   ],
   "landed": "M9"
  },
+ "R2.11": {
+  "state": "tested",
+  "landed": "M0",
+  "evidence": "docs/v4/ARCHITECTURE_AND_REUSE.md is the one inventory of what is used again. It was written before anything of V4 was built, with the file, the calls, the caveats and the searches that found nothing, and kept since: each part of the platform the owner names has a line with what uses it today, and everything that was missing at the start is answered. backend/tests/Architecture/ReuseInventoryTest.php holds that every file and class it names is there, has the calls it says and is used where it says. Passed in the full round of 2026-12-23 at `9f99827e`.",
+  "tests": [
+   "what_is_listed_is_there_has_its_calls_and_is_used_where_it_says",
+   "every_part_of_the_platform_the_owner_names_has_a_line",
+   "everything_that_was_missing_at_the_start_is_answered",
+   "every_file_it_names_is_there_and_a_line_of_the_start_is_found_where_it_says"
+  ]
+ },
  "R2.12": {
   "state": "tested",
   "evidence": "backend/tests/Architecture/SharedServicesAreNotCopiedTest.php compares the name of every class of the centre with every shared one, so that a second converter, trail or notifier with a word in front of it or a number behind fails, and names the fifteen that are alike in name and about something else. It also looks for work only one class may do: turning a currency, writing on the trail, recording an approval, writing a file and asking a model. backend/tests/Architecture/ComplianceModuleReuseTest.php asks the same of the modules, backend/tests/Architecture/OneAuditEngineTest.php of the checks of the books and backend/tests/Architecture/LegalMonitoringBoundaryTest.php of notices. Passed in the full round of 2026-12-23 at `9f99827e`.",
@@ -8896,6 +8907,18 @@
   ],
   "landed": "M9"
  },
+ "R31.4": {
+  "state": "tested",
+  "landed": "M1",
+  "evidence": "backend/app/Domain/Access/Permissions.php declares every permission of the centre and of taxes in the one catalogue, and backend/app/Domain/Access/EffectivePermissions.php works out what somebody holds, as before. The group `legal` of backend/routes/api.php asks for legal.view, each act for its own permission, and a serious act for the password again. No table of users, roles or permissions was added: user_legal_entity_access says which legal entities somebody may open, as user_company_access does for companies, and user_company_permissions gives a permission of the same catalogue for a named company (the owner's decisions 3 and 4, backend/app/Domain/Access/CompanyAuthority.php). What the release before asked at its addresses, finance.view_tax among it, is held by backend/tests/Architecture/ReleaseBeforeTest.php. Passed in the full round of 2026-12-23 at `9f99827e`.",
+  "tests": [
+   "every_route_in_the_centre_is_gated_by_legal_view",
+   "no_legal_door_opens_to_nobody_or_to_a_reader_who_holds_nothing",
+   "every_serious_legal_act_asks_for_the_password_again_or_says_why_it_does_not",
+   "no_address_opens_without_each_permission_it_names",
+   "the_migrated_tax_routes_keep_their_own_gate"
+  ]
+ },
  "R31.5": {
   "state": "tested",
   "evidence": "app/Domain/Access/LegalEntityContext.php derives the entities a reader may open from verified links to their companies, and from user_legal_entity_access for those no company reaches. The company chosen narrows them.",
@@ -10554,6 +10577,16 @@
    "a list of records is rows, and only what is compared is a grid"
   ],
   "landed": "M9"
+ },
+ "R35.24": {
+  "state": "tested",
+  "landed": "M1",
+  "evidence": "The group `legal` of backend/routes/api.php is the only one, under api/v1/legal/. backend/tests/Architecture/LegalBoundaryTest.php reads the live table of routes: whatever speaks of law, taxes or compliance stands inside it or is named with its reason among those that were there before V4, each of which has to exist, and every route inside asks for legal.view. Passed in the full round of 2026-12-23 at `9f99827e`.",
+  "tests": [
+   "every_legal_route_is_inside_the_one_centre",
+   "every_exemption_names_a_route_that_exists",
+   "every_route_in_the_centre_is_gated_by_legal_view"
+  ]
  },
  "R35.25": {
   "state": "tested",

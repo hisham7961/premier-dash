@@ -12,3 +12,4 @@ What an engineer saw in somebody else's part, and nobody has yet. The lead takes
 | 42 | Payments and invoices offered as evidence of a duty come from Odoo only; an own entry could be offered as well. A paper can be given for both. | own | stays |
 | 43 | A paper read before version 4 of the PDF reader keeps its old words until somebody has it read again. | papers | for the owner's report |
 | 44 | A sale that falls abroad stands in the home country's estimate as well as in the other country's; the page says so. | taxes | for the owner's report, as a decision that is theirs |
+| 45 | “How it was worked out” of a tax offers each kind of tax to every reader. Whoever may not open the report of one is told which permission it needs and sees no figure of it; the list could leave it out. | the walk of the adviser on the phone | stays: the server refuses, and the page says why |

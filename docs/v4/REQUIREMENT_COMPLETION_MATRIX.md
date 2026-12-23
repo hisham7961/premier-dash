@@ -41,15 +41,15 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `implemented` | 5 |
-| `tested` | 674 |
+| `implemented` | 2 |
+| `tested` | 677 |
 | `verified` | 250 |
 | `externally blocked` | 6 |
 | **total** | **935** |
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | — | — | 4 | 100 | 31 | — | 135 |
+| M1 | — | — | 1 | 103 | 31 | — | 135 |
 | M2 | — | — | — | 67 | 12 | 4 | 83 |
 | M3 | — | — | — | 88 | 19 | 1 | 108 |
 | M4 | — | — | — | 84 | 32 | — | 116 |
@@ -127,7 +127,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**2** now `implemented`, **674** now `tested`, **250** now `verified` — 926 of 935 sub-capabilities.
+**2** now `implemented`, **677** now `tested`, **250** now `verified` — 929 of 935 sub-capabilities.
 
 ## Index
 
@@ -474,9 +474,9 @@ milestones.
 
 Owner §2 is the decision register: ten architectural decisions are already approved and may not be re-litigated — an integrated legal/tax manager, a Level-3 autonomous AI legal agent, a Hybrid Legal Intelligence Engine, a Dynamic Global Country Builder, multi-company/multi-jurisdiction architecture, continuous compliance monitoring, AI executive collaboration, a three-level Compliance Guardrails Engine, full strict isolation between companies, and integration with every existing Premier Dash section. The normative English section that cites owner §2 turns those decisions into one binding engineering constraint: V4 adds bounded domain modules to the existing Laravel/PostgreSQL/Redis/Sanctum/Vue/Flutter monolith and reuses the named shared engines, with no second backend, user directory, Odoo mirror, financial engine, AI gateway, document store, permissions implementation or legal-only workflow engine. Each approved decision must therefore exist exactly once, in the shared architecture, with architecture tests proving Odoo stays read-only and that legal modules respect declared dependency boundaries.
 
-| `implemented` | `tested` | `verified` |
-|---|---|---|
-| 1 | 30 | 1 |
+| `tested` | `verified` |
+|---|---|
+| 31 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -490,7 +490,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.8` | M4 | `tested` ⟵ | Take recorded business facts from the existing analytics/BI engine (QueryEngine, MetricRegistry, DimensionRegistry, FactSource) instead of recomputing them in a legal module, so no legal screen or filing carries a duplicate business calculation. |
 | `R2.9` | M8 | `tested` ⟵ | Run the AI CLCO through the one existing AI gateway: specialists declared in the existing AgentRegistry, tools declared as typed read-only tools behind the single invocation path, model selection through the existing LiteLLM routing, and outbound content through the existing privacy classification ceilings — no second gateway, registry, tool interface or privacy layer. |
 | `R2.10` | M7 | `tested` ⟵ | Store legal documents and evidence in the existing document/attachment/OCR infrastructure — the same intake pipeline, byte-sniffing, private disk, content hash and authenticated download with live re-authorisation — extended for immutable versions and retention, with no redundant legal document store. |
-| `R2.11` | M1 | `implemented` | Produce, at the start of implementation, a reuse inventory naming the actual classes, tables, contracts, dependencies, tests and the capabilities that are missing, and keep it as the single authoritative copy. |
+| `R2.11` | M1 | `tested` ⟵ | Produce, at the start of implementation, a reuse inventory naming the actual classes, tables, contracts, dependencies, tests and the capabilities that are missing, and keep it as the single authoritative copy. |
 | `R2.12` | M1 | `tested` ⟵ | Extend the existing shared services in place, preserving their current callers, rather than forking a legal copy of a service or adding a parallel 'v2' class beside one. |
 | `R2.13` | M1 | `tested` ⟵ | Extend the V3 CompanyContext / CompanyScope / ScopeSelection and connection identities so a legal company may exist without an Odoo connection — standalone and planned entities — without inventing fake Odoo source IDs for them. |
 | `R2.14` | M2 | `tested` ⟵ | Introduce exactly one legal rule-evaluation service — the approved Hybrid Legal Intelligence Engine — as the single path by which any statutory liability or obligation applicability is computed, so no module evaluates legal rules on its own. |
@@ -638,11 +638,15 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* The pipeline exists and is the designated target; immutable versioning and legal retention/legal-hold are recorded as gaps in that area's 'Gaps' block (docs/v4/ARCHITECTURE_AND_REUSE.md:493 onward). Export-file retention exists (PruneExports) and is the nearest precedent.
 
-**`R2.11` — M1 · `implemented`**
+**`R2.11` — M1 · `tested`**
+
+> Moved from `implemented` (M0).
 
 *Acceptance.* docs/v4/ARCHITECTURE_AND_REUSE.md exists, names a file path (and for a service, the signature a caller literally calls) per entry, records gaps with the searches that failed to find them, and is the only copy of that inventory in the repository.
 
-*Evidence.* Verified by measurement. docs/v4/ARCHITECTURE_AND_REUSE.md is 4,287 lines with nine `## ` subsystem sections (Documents/files/OCR :35, AI Core :558, Money/FX/tax :890, Company scope/permissions/isolation :1381, BI/metrics/cash-flow/quality :1968, Odoo adapters/mirror :2401, Vue web shell :2880, Approvals/notifications/scheduler/audit :3374, Flutter mobile :3856) plus two front-matter sections, 261 `###` entry headings, 240 'Where' entries and exactly 94 'Searched for, not found' gap markers across nine 'Gaps in this area' blocks. Every cited line resolves to what the claim says it does: :1482 the three Odoo identity columns rule, :2398 the absent approval primitive, :2813 'Writing a second Odoo client. The highest-cost mistake available.', :3341 the absent approval UI. `find . -name '*ARCHITECTURE_AND_REUSE*' -not -path './.git/*'` returns exactly one path — it is the only copy. Still untracked: `git ls-files docs/v4/` returns nothing; docs/v4/ now also holds IMPLEMENTATION_TRACKER.md and RESUME_HERE.md.
+*Evidence.* docs/v4/ARCHITECTURE_AND_REUSE.md is the one inventory of what is used again. It was written before anything of V4 was built, with the file, the calls, the caveats and the searches that found nothing, and kept since: each part of the platform the owner names has a line with what uses it today, and everything that was missing at the start is answered. backend/tests/Architecture/ReuseInventoryTest.php holds that every file and class it names is there, has the calls it says and is used where it says. Passed in the full round of 2026-12-23 at `9f99827e`.
+
+*Tests.* `what_is_listed_is_there_has_its_calls_and_is_used_where_it_says`, `every_part_of_the_platform_the_owner_names_has_a_line`, `everything_that_was_missing_at_the_start_is_answered`, `every_file_it_names_is_there_and_a_line_of_the_start_is_found_where_it_says`
 
 *Notes.* The whole docs/v4/ directory is untracked in git (status '?? docs/v4/'), so this evidence is not yet committed. §34 lists this file as a required deliverable and warns against duplicate inconsistent copies.
 
@@ -11363,16 +11367,16 @@ milestones.
 
 Owner §31 requires the Legal & Compliance Center to be built on top of the Premier Dash modules that already exist rather than beside them, naming seventeen of them explicitly (Multi-Company Management, Multi-Account Odoo Integration, Financial Intelligence, Business Intelligence, Data Quality Center, AI Model Benchmark, ABC Analysis, Demand Forecasting, Smart Reorder, Cash Flow Forecast, What-if Analysis, Dashboard Builder, Workflow Builder, Notifications, Reporting Engine, Permissions & Security, Audit Logs). It further requires that multi-account Odoo support keep working across Odoo versions, Community and Enterprise, self-hosting and custom domains; that companies with no Odoo link still be served, through additional data sources, manual entry, Excel/CSV import and documents; and that the existing Odoo connection policy be preserved with no assumption that write permissions exist. Normative §2 turns this into the "no parallel system" rule (no second backend, user directory, Odoo mirror, financial engine, AI gateway, document store or permissions implementation) plus an up-front reuse inventory and architecture tests; normative §30 adds that local legal metadata stays separate from source-authoritative financial records and that imports be validated, previewed, provenanced, deduplicated and barred from cross-entity assignment.
 
-| `implemented` | `tested` |
-|---|---|
-| 1 | 25 |
+| `tested` |
+|---|
+| 26 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R31.1` | M1 | `tested` ⟵ | Publish a reuse inventory that names, for every shared Premier Dash capability V4 will build on, the actual file paths, classes, tables, entry-point signatures, dependencies, caveats and the capabilities that are missing, covering at minimum the module areas owner §31 enumerates. |
 | `R31.2` | M1 | `tested` ⟵ | Declare and enforce, by architecture test, exactly which existing domain modules the Legal module may import, so no legal class can reach a module the boundary map does not name and no legal-only copy of a shared engine can be introduced unnoticed. |
 | `R31.3` | M1 | `tested` ⟵ | Prove by test that no legal or compliance code path can write to Odoo: legal code reaches Odoo only through the read-only provider contract, never calls a mutating method, and never constructs a write request body. |
-| `R31.4` | M1 | `implemented` | Express every legal authorization as permission keys inside the existing Permissions/Roles/EffectivePermissions system and enforce them with the existing route middleware; add no second user directory, role table or permission evaluator, and do not re-gate any screen a reader already holds. |
+| `R31.4` | M1 | `tested` ⟵ | Express every legal authorization as permission keys inside the existing Permissions/Roles/EffectivePermissions system and enforce them with the existing route middleware; add no second user directory, role table or permission evaluator, and do not re-gate any screen a reader already holds. |
 | `R31.5` | M1 | `tested` ⟵ | Reuse Multi-Company Management for legal scope: a legal entity's access derives from the existing user_company_access grants plus an explicit legal-entity grant, and standalone and planned entities work without relaxing the mirror's (odoo_connection_id, odoo_id) identity and without dummy Odoo IDs. |
 | `R31.6` | M1 | `tested` ⟵ | Carry source provenance on every legal record derived from mirrored data, as the (odoo_connection_id, odoo_id) pair the mirror uses, so evidence drawn from two Odoo accounts with colliding source IDs is never conflated and a record the owner typed says nothing about a source it does not have. |
 | `R31.7` | M1 | `tested` ⟵ | Read all mirrored business and financial evidence through the existing canonical mirror models and the read-only Odoo provider; introduce no second mirror table, no legal-only copy of an Odoo record shape, and no legal sync path. |
@@ -11435,11 +11439,15 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* The platform-wide guarantee (three enforcement layers: method allowlist, model registry, recursive body scan) genuinely exists and is strong. What is missing is a legal-specific assertion. Today ModuleBoundaryTest's `'Legal' => ['Access']` forbids Legal from importing Odoo at all, which is the strongest form of the proof while it lasts — that is the thing to keep asserting when the boundary row widens.
 
-**`R31.4` — M1 · `implemented`**
+**`R31.4` — M1 · `tested`**
+
+> Moved from `implemented` (M1).
 
 *Acceptance.* app/Domain/Access/Permissions.php declares the legal keys, the legal route group is gated by `permission:legal.view` plus a per-act key with `reauth` on grant-widening acts, no new users/roles/permissions table appears under database/migrations, and the existing tax permissions (finance.view_tax) are unchanged.
 
-*Evidence.* All four acceptance clauses verify statically. (1) backend/app/Domain/Access/Permissions.php declares eleven legal keys, LEGAL_VIEW = 'legal.view' at :320 through LEGAL_MANAGE_SETTINGS at :449, all eleven present in `catalogue()` at :562-572, with the two narrowed view keys parented to LEGAL_VIEW at :493-494. (2) backend/routes/api.php:1030-1031 `Route::prefix('legal')->name('legal.')->middleware('permission:legal.view')`, writes nested under `permission:legal.manage_entities`, and `reauth` on exactly the grant-widening acts (companies.propose / companies.verify / companies.unlink); `reauth` is registered at backend/bootstrap/app.php:40. (3) No V4 migration creates a users, roles or permissions table — the ten tables the 2026_12_30_* migrations create are jurisdictions, legal_authorities, legal_entities, legal_entity_companies, user_legal_entity_access, legal_entity_facts, legal_entity_establishments, legal_entity_registrations, approvals, approval_events; the eleven keys are INSERTed into the existing `permissions` table by 2026_12_30_090000_*.php:56-81, which touches no `permission_role` row, and the migration's own header (:37-40) states none of the eleven is attached to a system role. backend/app/Models/UserLegalEntityAccess.php:35 is `belongsTo(User::class, 'user_id')` against the existing users table. (4) `git diff` of Permissions.php has 0 removed lines, so finance.view_tax is untouched; LegalBoundaryTest::OUTSIDE_THE_CENTRE records the four tax routes as deliberately keeping it. The claim's own caveat is confirmed: `LegalRouteShapeTest` is referenced at routes/api.php:1011 and exists nowhere — though route shape is in fact enforced, under a different name, by LegalBoundaryTest::every_legal_route_is_inside_the_one_centre and ::every_route_in_the_centre_is_gated_by_legal_view.
+*Evidence.* backend/app/Domain/Access/Permissions.php declares every permission of the centre and of taxes in the one catalogue, and backend/app/Domain/Access/EffectivePermissions.php works out what somebody holds, as before. The group `legal` of backend/routes/api.php asks for legal.view, each act for its own permission, and a serious act for the password again. No table of users, roles or permissions was added: user_legal_entity_access says which legal entities somebody may open, as user_company_access does for companies, and user_company_permissions gives a permission of the same catalogue for a named company (the owner's decisions 3 and 4, backend/app/Domain/Access/CompanyAuthority.php). What the release before asked at its addresses, finance.view_tax among it, is held by backend/tests/Architecture/ReleaseBeforeTest.php. Passed in the full round of 2026-12-23 at `9f99827e`.
+
+*Tests.* `every_route_in_the_centre_is_gated_by_legal_view`, `no_legal_door_opens_to_nobody_or_to_a_reader_who_holds_nothing`, `every_serious_legal_act_asks_for_the_password_again_or_says_why_it_does_not`, `no_address_opens_without_each_permission_it_names`, `the_migrated_tax_routes_keep_their_own_gate`
 
 *Notes.* Uncommitted. The eleven keys are granted to no system role, so nothing existing is revoked. Route comment references a `LegalRouteShapeTest` that does not yet exist on disk — that test is owed.
 
@@ -12934,9 +12942,9 @@ milestones.
 
 The owner requires every legal, tax, regulatory and governance capability of owner §§1–34 to live behind exactly one main-menu destination called `Legal & Compliance Center`, whose landing view is the Global Legal Control Tower, with its own internal grouped navigation, internal pages/tabs per module, a unified company selector, country/jurisdiction filters, scoped search, a unified notifications-tasks-approvals centre, one AI Legal Workspace and its own legal/tax settings. Selected company, jurisdiction, as-of and return context must survive navigation between internal pages, and the whole centre must be responsive in Arabic RTL and English LTR on Vue and Flutter. The centre is integrated with Premier Dash at code, data and service level — modular internally, unified externally — so other sections may show legal indicators with deep links but may never duplicate legal functions, and no earlier capability may be lost to UI consolidation.
 
-| `implemented` | `tested` |
-|---|---|
-| 1 | 24 |
+| `tested` |
+|---|
+| 25 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -12963,7 +12971,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.21` | M9 | `tested` ⟵ | No end-user legal capability is omitted on mobile; only narrow administrative exceptions (sensitive source and credential administration) may be web-only, each named explicitly as a parity exception with its reason. |
 | `R35.22` | M1 | `tested` ⟵ | Unifying the interface does not merge the engines: the centre stays modular internally — bounded legal domain modules with declared dependencies and one component per internal module rather than one giant legal service or one mega page. |
 | `R35.23` | M9 | `tested` ⟵ | The centre's screens are built from the shared Premier Dash presentation layer — the one table, state block, analysis renderer, chart palette, page header, company chip and scope store — and introduce no legal-only duplicate of any of them. |
-| `R35.24` | M1 | `implemented` | Every legal API route lives under one `api/v1/legal/` prefix and nothing legal is reachable outside it, with pre-V4 tax and privacy surfaces listed explicitly as migrating exceptions — the server-side expression of "one unified workspace". |
+| `R35.24` | M1 | `tested` ⟵ | Every legal API route lives under one `api/v1/legal/` prefix and nothing legal is reachable outside it, with pre-V4 tax and privacy surfaces listed explicitly as migrating exceptions — the server-side expression of "one unified workspace". |
 | `R35.25` | M10 | `tested` ⟵ | No earlier capability is lost to the consolidation: the pre-V4 finance, sales, reports, tax, AI and business navigation and their deep links still resolve after the centre ships, and all 35 owner sections are mapped in the completion matrix. |
 
 <details>
@@ -13247,11 +13255,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* Named reuse targets with their paths: components/DataTable.vue (the one table, funnels forbidden/offline/error into StateBlock.vue), components/AnalysisView.vue + lib/analysis.js + lib/series.js (the `{rows, totals, metrics, total_groups}` + meta envelope, including unavailable-reason vocabulary), lib/chartPalette.js (policed by chartPalette.test.mjs), components/CompanyChip.vue + composables/companyChips.js, components/PageHeader.vue. Two deliberate scope-summary functions exist — lib/scope.js `scopeNaming` (server answer, empty = nothing asked) and companyChips.js `scopeSummary` (switcher, empty = every company I may see): pick the right one per call site, do not write a third, do not unify them.
 
-**`R35.24` — M1 · `implemented`**
+**`R35.24` — M1 · `tested`**
+
+> Moved from `implemented` (M1).
 
 *Acceptance.* tests/Architecture/LegalBoundaryTest.php::every_legal_route_is_inside_the_one_centre and ::every_route_in_the_centre_is_gated_by_legal_view, which scan the live route table for the legal vocabulary outside the prefix and for any route inside it missing `permission:legal.view`.
 
-*Evidence.* backend/routes/api.php:1030-1031 is the only legal prefix (`Route::prefix('legal')->name('legal.')->middleware('permission:legal.view')`); the group spans 1030-1065, under the §3 header comment at 1003-1029 — so the claimed range '1005-1060' is off at both ends. backend/tests/Architecture/LegalBoundaryTest.php: ::every_legal_route_is_inside_the_one_centre at lines 55-101 and ::every_route_in_the_centre_is_gated_by_legal_view at lines 129-152 with `assertGreaterThan(0, $found)` at line 146 — the claimed '52-116' covers the first guard plus ::every_exemption_names_a_route_that_exists (104-127) and EXCLUDES the second guard and line 146. OUTSIDE_THE_CENTRE (lines 36-52) lists FOUR tax routes (api.v1.tax.consistency, api.v1.tax.settings, api.v1.tax.settings.update, api.v1.tax.category.assign) plus legal.privacy — not six; the test's own docblock records that the first version listed six invented names and that ::every_exemption_names_a_route_that_exists now exists to catch that. OBSERVED PASSING: `php artisan test --filter=LegalBoundaryTest` → 5 passed, 9 assertions, reproduced twice (one earlier run failed only on leftover test-DB migration state). Replicated independently against `php artisan route:list --json`: 0 stray routes, no ghost exemptions, 9 routes under api/v1/legal/ all carrying `permission:legal.view` in gatherMiddleware(). The note's 'written but not observed passing' is now out of date. CONFIRMED STALE: no file named LegalRouteShapeTest exists anywhere (`find` → empty); the dead reference is at routes/api.php:1011, and should be corrected to LegalBoundaryTest. CAVEAT: route placement and gating are correct, but every route inside the centre that reaches LegalEntityController currently 500s on the missing LegalEntityContext import (see R35.22), so the prefix is a correctly-shaped shell.
+*Evidence.* The group `legal` of backend/routes/api.php is the only one, under api/v1/legal/. backend/tests/Architecture/LegalBoundaryTest.php reads the live table of routes: whatever speaks of law, taxes or compliance stands inside it or is named with its reason among those that were there before V4, each of which has to exist, and every route inside asks for legal.view. Passed in the full round of 2026-12-23 at `9f99827e`.
+
+*Tests.* `every_legal_route_is_inside_the_one_centre`, `every_exemption_names_a_route_that_exists`, `every_route_in_the_centre_is_gated_by_legal_view`
 
 *Notes.* This is the API-level half only — it says nothing about the sidebar, which is still untouched (R35.1). The files are uncommitted M1 work (`git status`: modified routes/api.php and Permissions.php; untracked app/Domain/Legal/, tests/Feature/Legal/, LegalBoundaryTest.php), and no V4 test has been run in this session, so the guard is written but not observed passing. routes/api.php's docblock refers to a `LegalRouteShapeTest` that does not exist under that name — the guard now lives in LegalBoundaryTest; correct the comment.
 
