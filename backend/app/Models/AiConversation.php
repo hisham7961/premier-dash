@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One person's conversation with the assistant.
@@ -56,6 +57,12 @@ class AiConversation extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(AiMessage::class)->orderBy('id');
+    }
+
+    /** The question it is called after. */
+    public function firstQuestion(): HasOne
+    {
+        return $this->hasOne(AiMessage::class)->ofMany(['id' => 'min'], static fn ($turns) => $turns->where('role', AiMessage::USER));
     }
 
     public function attachments(): HasMany

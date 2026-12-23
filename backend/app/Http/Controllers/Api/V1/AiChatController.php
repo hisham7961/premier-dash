@@ -76,6 +76,7 @@ class AiChatController extends Controller
         $allowed = $this->scope($request)->ids();
 
         $rows = AiConversation::query()
+            ->with('firstQuestion.sources')
             ->where('user_id', $request->user()->id)
             ->where('is_archived', $request->boolean('archived'))
             ->orderByDesc('last_message_at')
@@ -537,7 +538,9 @@ class AiChatController extends Controller
          * see that the row is theirs and when they last used it; what they do not get is what
          * it was about. The flag is there so a client can say so rather than render a blank.
          */
-        $readable = $conversation->titleReadableBy($allowed, $this->entities->ids());
+        $readable = $conversation->titleReadableBy($allowed, $this->entities->ids())
+            // Asked from the page of a paper this reader can no longer open, it goes with the paper.
+            && ReadScope::opens($conversation->firstQuestion?->legalPapers() ?? []);
 
         return [
             'id' => $conversation->id,

@@ -150,7 +150,7 @@ final readonly class ReadScope
      *
      * @param  list<int>  $papers
      */
-    private static function opens(array $papers): bool
+    public static function opens(array $papers): bool
     {
         return $papers === [] || LegalDocument::query()->whereKey($papers)->count() === count($papers);
     }
