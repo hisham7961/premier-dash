@@ -62,7 +62,7 @@ final class RelatedPartyReportsTest extends TestCase
             'level' => 'account', 'source' => ['type' => 'invoice', 'id' => $declared],
         ]], self::dealings($rows));
         self::assertStringNotContainsString($this->numberOf($lookalike), (string) json_encode($rows));
-        self::assertStringNotContainsString('777', (string) json_encode($rows));
+        self::assertFigureNowhere('777', $rows);
     }
 
     #[Test]

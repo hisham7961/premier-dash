@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Packs;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Rules\RuleExpression;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -297,6 +298,9 @@ final readonly class PackFile
 
             $rows[$index] = $rule;
         }
+
+        // Another rule of the file may speak of a form of company that one of these describes.
+        uasort($rows, static fn (LegalRule $one, LegalRule $other): int => ($other->kind === RuleOutcome::ENTITY_FORM) <=> ($one->kind === RuleOutcome::ENTITY_FORM));
 
         foreach ($rows as $index => $rule) {
             $said = $rules[$index];

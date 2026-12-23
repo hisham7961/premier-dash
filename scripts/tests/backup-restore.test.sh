@@ -201,6 +201,15 @@ check "the live database still has its rows" \
       2000 "$(psql -h "${PGHOST:-127.0.0.1}" -U "${PGUSER:-premier}" -d "${scratch_db}" \
               -At -c 'SELECT count(*) FROM ledger;')"
 
+cp "${archive}" "${work}/older.sql.gz.age"
+status=0
+bash "${root}/scripts/restore.sh" "${work}"/older.sql.gz.age "${archive}" > "${work}/two.log" 2>&1 || status=$?
+
+check "two archives, and not one: exits 2" 2 "${status}"
+check "no database is named after the second" \
+      0 "$(psql -h "${PGHOST:-127.0.0.1}" -U "${PGUSER:-premier}" -d postgres \
+           -At -c "SELECT count(*) FROM pg_database WHERE datname LIKE '%/%' OR datname LIKE '%.age';")"
+
 # ---------------------------------------------------------------- 7. the files left behind
 
 echo

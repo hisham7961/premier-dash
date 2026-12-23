@@ -144,13 +144,12 @@ final class MirroredBooks
     }
 
     /** @param  string  $type  Odoo's own: `consu` for goods, `service` for work */
-    public function product(string $name, string $type = 'consu'): int
+    public function product(string $name, string $type = 'consu', ?int $odooId = null): int
     {
-        $odooId = $this->odooId();
+        $odooId ??= $this->odooId();
 
-        DB::table('products')->insert([
-            'odoo_connection_id' => $this->company->odoo_connection_id,
-            'odoo_id' => $odooId,
+        // Every company of one account has the same products, so another's books may have written it.
+        DB::table('products')->updateOrInsert(['odoo_connection_id' => $this->company->odoo_connection_id, 'odoo_id' => $odooId], [
             'name' => $name,
             'product_type' => $type,
             'synced_at' => now(),
@@ -290,7 +289,7 @@ final class MirroredBooks
         $rate = (string) ($with['rate'] ?? '1');
         $inBooks = static fn (string $amount): string => (string) BigDecimal::of($amount)->multipliedBy($rate);
         $columns = array_diff_key($with, array_flip([
-            'untaxed', 'tax', 'lines', 'partner', 'account', 'ledger', 'items', 'tax_line', 'rate', 'odoo_id', 'tax_odoo_id', 'tax_odoo_ids',
+            'untaxed', 'tax', 'lines', 'partner', 'account', 'ledger', 'items', 'tax_line', 'rate', 'odoo_id', 'tax_odoo_id', 'tax_odoo_ids', 'product', 'quantity',
         ]));
 
         $id = DB::table('invoices')->insertGetId([
@@ -346,7 +345,7 @@ final class MirroredBooks
 
             if ($with['ledger'] ?? true) {
                 $this->ledgerLine($account, $inBooks((string) $subtotal), $credit, [
-                    ...$context, 'odoo_id' => $lineId, 'product_odoo_id' => ($with['items'] ?? true) ? 900000 + $lineId : null,
+                    ...$context, 'odoo_id' => $lineId, 'product_odoo_id' => ($with['items'] ?? true) ? $with['product'] ?? 900000 + $lineId : null,
                     'amount_currency' => $credit ? '-'.$subtotal : $subtotal,
                 ]);
             }
@@ -356,9 +355,10 @@ final class MirroredBooks
                     ...$this->owned($lineId),
                     'invoice_id' => $id,
                     'move_odoo_id' => $odooId,
-                    'product_odoo_id' => 900000 + $lineId,
+                    'product_odoo_id' => $with['product'] ?? 900000 + $lineId,
+                    'product_id' => isset($with['product']) ? DB::table('products')->where(['odoo_connection_id' => $this->company->odoo_connection_id, 'odoo_id' => $with['product']])->value('id') : null,
                     'name' => 'Fixture product',
-                    'quantity' => '1',
+                    'quantity' => $with['quantity'] ?? '1',
                     'price_unit' => $subtotal,
                     'price_subtotal' => $subtotal,
                     'price_total' => $subtotal,

@@ -90,8 +90,8 @@ final class SourceFinder implements FindsOfficialPages
                 ])],
             ], [
                 'max_tokens' => self::TOKENS_BACK,
-                'temperature' => 0,
-                // The provider's own search. Where it looks from is left out: only the place is said.
+                // The provider's own search. Where it looks from is left out: only the place is said. A
+                // temperature is left out too, because the models that only search refuse one.
                 'web_search_options' => ['search_context_size' => 'medium'],
             ]);
         } catch (AiGatewayException) {

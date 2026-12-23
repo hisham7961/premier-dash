@@ -2,12 +2,13 @@
 /*
  * Amounts of money, each of one kind and closed on its figure: what it is, in which currency and as
  * at which day. Opened, it says what it rests on, how the companies were brought into one currency,
- * and each company's own amount or why it has none.
+ * and each company's own amount or why it has none. Each of those opens in turn on what it is made of.
  *
  * No two of them are ever added. A tax the books recorded and a tax a rule works out are two answers
  * to two questions, and so are a penalty somebody imposed and one that is only possible.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import AmountParts from './AmountParts.vue';
 import FigureValue from '../../FigureValue.vue';
 import FoldedRow from '../compliance/FoldedRow.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -22,6 +23,8 @@ import { basisText, isEstimate, isRange, unavailableText } from '../../../lib/me
 const props = defineProps({
     figures: { type: Object, required: true },
     companies: { type: Array, required: true },
+    /** What the tower is narrowed to: its amounts are opened over the same place. */
+    view: { type: Object, default: () => ({}) },
 });
 
 const { t, tn, locale } = useI18n();
@@ -34,7 +37,10 @@ function howConverted({ conversion }) {
     return [inLocale(conversion, 'said', locale.value), age > 0 && tn('legal.tower.ratesAged', age)].filter(Boolean).join(' ');
 }
 
-const amounts = computed(() => amountsShown(props.figures, props.companies).map(({ key, label, of }) => {
+/** What has been opened, so that its parts are asked for then and stay when it is closed again. */
+const opened = ref(new Set());
+
+const amounts = computed(() => amountsShown(props.figures, props.companies).map(({ key, label, of, from }) => {
     const metric = props.figures[key];
     const meta = metric.meta ?? {};
     const together = hasFigure(metric);
@@ -52,12 +58,15 @@ const amounts = computed(() => amountsShown(props.figures, props.companies).map(
         basis: isEstimate(metric) || isRange(metric) ? basisText(metric, t, locale.value) : null,
         why: together ? null : unavailableText(metric, t, locale.value),
         converted: howConverted(meta),
-        companies: props.companies.filter((company) => of(company)).map((company) => ({
+        opens: t(from ? 'legal.tower.madeOf.openForecast' : 'legal.tower.madeOf.open'),
+        companies: props.companies.filter((company) => of(company) || hasFigure(from?.(company))).map((company) => ({
             id: company.id,
+            key: `${key}-${company.id}`,
             to: company.link,
             name: inLocale(company, 'name', locale.value),
             metric: of(company),
-            why: hasFigure(of(company)) ? null : unavailableText(of(company), t, locale.value),
+            why: !of(company) || hasFigure(of(company)) ? null : unavailableText(of(company), t, locale.value),
+            opens: hasFigure((from ?? of)(company)),
         })),
     };
 }));
@@ -81,7 +90,13 @@ const amounts = computed(() => amountsShown(props.figures, props.companies).map(
         <div v-for="company in amount.companies" :key="company.id" class="each__row">
           <dt><router-link :to="company.to"><bdi>{{ company.name }}</bdi></router-link></dt>
           <dd v-if="company.why" class="each__why">{{ isolateFigures(company.why) }}</dd>
-          <dd v-else><FigureValue :metric="company.metric" /></dd>
+          <dd v-else-if="company.metric"><FigureValue :metric="company.metric" /></dd>
+          <dd v-if="company.opens" class="each__made">
+            <details @toggle="$event.target.open && opened.add(company.key)">
+              <summary><span class="sr-only"><bdi>{{ company.name }}</bdi> </span>{{ amount.opens }}</summary>
+              <AmountParts v-if="opened.has(company.key)" :entity="company.id" :amount="amount.key" :view="view" />
+            </details>
+          </dd>
         </div>
       </dl>
     </FoldedRow>
@@ -98,6 +113,9 @@ const amounts = computed(() => amountsShown(props.figures, props.companies).map(
 .each__row + .each__row { border-block-start: 1px solid var(--border); }
 .each dt { flex: 0 1 14rem; min-width: 0; }
 .each dd { margin: 0; font-variant-numeric: tabular-nums; }
+.each .each__made { flex: 1 1 100%; font-variant-numeric: normal; }
+.each__made summary { width: fit-content; padding-block: 4px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+.each__made summary:hover { color: var(--brand-ink); }
 .each .each__why { flex: 1 1 18rem; max-width: 40rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .each a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
 .each a:hover { text-decoration: underline; }

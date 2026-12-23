@@ -63,6 +63,11 @@ String findingLine(Strings strings, Json finding) {
   };
 }
 
+/// What is said of each record of a finding, where the server says more of one than that it was found.
+List<String> saidOfEach(Strings strings, Json finding) => [
+  for (final one in listOf(finding['said'])) ?saidOf(strings, one),
+];
+
 /// What was left out and why, with whose it was.
 String gapLine(Strings strings, Json gap) {
   final why = saidOf(strings, gap['why']) ?? '';

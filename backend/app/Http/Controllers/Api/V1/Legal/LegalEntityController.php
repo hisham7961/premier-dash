@@ -10,6 +10,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\LifecycleCases;
@@ -129,13 +130,14 @@ class LegalEntityController extends Controller
         $ids = $entities->pluck('id')->map(intval(...))->all();
         $taxes = RegistrationDisclosure::visibleTo($request->user());
         [$off, $resting] = [$this->parts->offForEach($ids), $this->parts->offForEach($ids, resting: true)];
+        $own = ReadableBooks::ownOf($ids);
 
         return response()->json([
             'data' => $entities->map(fn (LegalEntity $entity): array => $this->present(
                 $entity,
                 $links->get($entity->id)?->all() ?? [],
                 $taxes,
-                ['parts_off' => $off[(int) $entity->id], 'parts_resting' => $resting[(int) $entity->id]],
+                ['parts_off' => $off[(int) $entity->id], 'parts_resting' => $resting[(int) $entity->id], 'own' => $own],
             ))->all(),
             'meta' => [
                 // §4: a count the reader can trust is a count that says what it excludes. Planned
@@ -445,10 +447,10 @@ class LegalEntityController extends Controller
 
     /**
      * @param  list<LegalEntityCompany>  $links
-     * @param  array{parts_off: list<string>, parts_resting: list<string>}|null  $off  the parts of the centre that are off for it, where they are known already
+     * @param  array{parts_off: list<string>, parts_resting: list<string>, own: array{entries: list<int>, records: list<int>}}|null  $known  the parts of the centre that are off for it and which entities keep books of their own, where that was asked for all of them at once
      * @return array<string, mixed>
      */
-    private function present(LegalEntity $entity, array $links, RegistrationDisclosure $taxes, ?array $off = null): array
+    private function present(LegalEntity $entity, array $links, RegistrationDisclosure $taxes, ?array $known = null): array
     {
         $nameable = $this->companies->nameableCompanyIds();
         $named = static fn (LegalEntityCompany $link): bool => in_array((int) $link->company_id, $nameable, true);
@@ -474,10 +476,8 @@ class LegalEntityController extends Controller
             'accent_color' => $entity->accent_color,
             'notes' => $entity->notes,
             // The parts that are closed for it, and the registers that are off and still read.
-            ...$off ?? [
-                'parts_off' => $this->parts->offForEach([(int) $entity->id])[(int) $entity->id],
-                'parts_resting' => $this->parts->offForEach([(int) $entity->id], resting: true)[(int) $entity->id],
-            ],
+            'parts_off' => $known['parts_off'] ?? $this->parts->offForEach([(int) $entity->id])[(int) $entity->id],
+            'parts_resting' => $known['parts_resting'] ?? $this->parts->offForEach([(int) $entity->id], resting: true)[(int) $entity->id],
             'fact_count' => $entity->facts_count ?? null,
             'establishment_count' => $entity->establishments_count ?? null,
             'registration_count' => $entity->registrations_count ?? null,
@@ -496,11 +496,30 @@ class LegalEntityController extends Controller
                 // Written about the company, and may say its name.
                 'reason' => $named($link) ? $link->reason : null,
             ], $links),
+            'own_books' => self::ownBooks($entity, $links, $known['own'] ?? ReadableBooks::ownOf([(int) $entity->id])),
             // §5's four kinds of entity, said out loud rather than left for a client to infer from
             // an empty array — "no ERP" and "an ERP nobody has linked yet" are different states and
             // the onboarding screen has to tell them apart.
             'source' => $this->sourceOf($links, $entity),
         ];
+    }
+
+    /**
+     * The books it keeps itself. Every figure about it is read from them where no company on Odoo is
+     * confirmed as its. Once one is, they are only what was recorded over them before. Null where
+     * neither is so.
+     *
+     * @param  list<LegalEntityCompany>  $links
+     * @param  array{entries: list<int>, records: list<int>}  $own
+     * @return array{are_read: bool, have_entries: bool}|null
+     */
+    private static function ownBooks(LegalEntity $entity, array $links, array $own): ?array
+    {
+        $isRead = ! $entity->isPlanned() && array_filter($links, static fn (LegalEntityCompany $link): bool => $link->isVerified()) === [];
+
+        return $isRead || in_array((int) $entity->id, $own['records'], true)
+            ? ['are_read' => $isRead, 'have_entries' => in_array((int) $entity->id, $own['entries'], true)]
+            : null;
     }
 
     /**

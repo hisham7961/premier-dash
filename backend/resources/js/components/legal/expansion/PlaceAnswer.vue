@@ -12,10 +12,11 @@ import FigureValue from '../../FigureValue.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatList } from '../../../lib/format.js';
-import { formsInWords, isAnswered, lengthInWords, outcomeTone, penaltyInWords, rateInWords } from '../../../lib/legalExpansion.js';
+import { formsInWords, isAnswered, lengthInWords, outcomeTone, penaltyInWords, rateInWords, textOnFile } from '../../../lib/legalExpansion.js';
 import { inLanguage, nameIn, SEVERITY_TONES } from '../../../lib/legalRisk.js';
 import { isAvailable, isRange, unavailableText } from '../../../lib/metric.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     cell: { type: Object, required: true },
@@ -25,6 +26,7 @@ const props = defineProps({
 const emit = defineEmits(['correct']);
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 
 const words = (row, key) => inLanguage(locale.value, row?.[key], row?.[`${key}_ar`]);
 const names = (list) => formatList(list.map(nameIn), locale.value);
@@ -82,11 +84,15 @@ const aside = computed(() => (markets.value?.set_aside > 0 ? t('legal.expansion.
 const NEAR = ['zone', 'entity_form'];
 const near = computed(() => (props.cell.holds_under ?? []).filter(({ key }) => NEAR.includes(key)).map((one) => words(one, 'says')));
 
+/** The official text on file it was read in, where whoever wrote it down named one, and whether that was accepted. */
+const text = computed(() => (props.cell.source ? textOnFile(props.cell.source, locale.value) : null));
+
 const facts = computed(() => [
     ...(reasoned.value ? [{ key: 'found', label: t('legal.expansion.source.found'), value: words(props.cell, 'statement') }] : []),
     ...(props.cell.holds_under ?? []).filter(({ key }) => !NEAR.includes(key)).map((one) => ({ key: one.key, label: words(one, 'label'), value: words(one, 'says') })),
     ...(props.cell.assumptions ?? []).map((one, at) => ({ key: `assumed-${at}`, label: t('legal.expansion.source.assumes'), value: inLanguage(locale.value, one.en, one.ar) })),
     { key: 'where', label: t('legal.expansion.source.where'), value: props.cell.source_locator },
+    { key: 'text', label: t('legal.expansion.source.text'), value: text.value?.name, note: text.value?.standing, to: text.value && opens(props.cell.source.to) },
     { key: 'who', label: t('legal.expansion.source.standing'), value: props.cell.provenance ? t(`legal.expansion.standing.${props.cell.provenance}`) : null },
 ]);
 const readOn = (day) => isolateFigures(t('legal.expansion.source.read', { date: formatDate(day, locale.value) }));

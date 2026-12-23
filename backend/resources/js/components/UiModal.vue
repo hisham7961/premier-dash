@@ -52,6 +52,7 @@ onMounted(() => {
     document.addEventListener('keydown', onKeydown);
     if (props.open) enter();
 });
+
 onBeforeUnmount(() => {
     document.removeEventListener('keydown', onKeydown);
     leave();

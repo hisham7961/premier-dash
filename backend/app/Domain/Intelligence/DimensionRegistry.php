@@ -446,6 +446,7 @@ final class DimensionRegistry
                     FactSource::SALES_ORDERS => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                     FactSource::SUBSCRIPTIONS => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                     FactSource::INVOICES => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
+                    FactSource::INVOICE_LINES => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)')]],
                 ],
             ),
             /*

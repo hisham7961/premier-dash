@@ -10,6 +10,7 @@ use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\ReportSubjects;
 use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\ReportExecutor;
 use App\Domain\Tax\TaxReportVisibility;
@@ -39,6 +40,7 @@ class ReportController extends Controller
     public function __construct(
         private readonly ReportExecutor $executor,
         private readonly ReportAvailability $availability,
+        private readonly ReportSubjects $subjects,
     ) {}
 
     /** The catalogue: every report this reader may run, by category, with its availability. */
@@ -63,6 +65,8 @@ class ReportController extends Controller
                 $inCategory[] = [
                     ...$report->toArray($request->user()),
                     ...$this->availability->check($report->requires),
+                    // The only ones that can be about a legal entity that is not on Odoo.
+                    'about_legal_entities' => $this->subjects->isOfTheLegalRecord($report->id),
                 ];
             }
 

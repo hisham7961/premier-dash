@@ -103,7 +103,7 @@ class _Change {
             _concerned(rowsOf(found['entities']), rowsOf(found['activities'])),
       ),
     _steps(),
-    if (rowsOf(change['looked_at_again']) case final runs when runs.isNotEmpty) _again(runs),
+    if (rowsOf(change['looked_at_again']) case final runs when runs.isNotEmpty) _Again(runs),
   ];
 
   /// Nothing else can be decided before somebody has said what the change is.
@@ -555,29 +555,41 @@ class _Change {
           .then((_) => true),
     );
   }
+}
 
-  // ─── What was worked out again because of it ───
+/// What was worked out again because of it, company by company.
+class _Again extends StatelessWidget {
+  const _Again(this.runs);
 
-  Widget _again(List<Json> runs) => Panel(
-    title: _w('again'),
-    rows: [
-      for (final run in runs)
-        PanelRow(
-          children: [
-            Text(isolated(nameOf(strings, run['entity']) ?? ''), style: _text.titleMedium),
-            ProseText(
-              saidOf(strings, run['why']) ??
-                  switch (listOf(run['touched']).length) {
-                    0 => _w('nothingMoved'),
-                    final moved => strings.plural('legal.change.moved', moved),
-                  },
-              style: _text.bodyMedium,
-            ),
-            if (run['finished_at'] != null) _quiet(_day(run['finished_at'])),
-          ],
-        ),
-    ],
-  );
+  final List<Json> runs;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final text = Theme.of(context).textTheme;
+
+    return Panel(
+      title: strings('legal.change.again'),
+      rows: [
+        for (final run in runs)
+          PanelRow(
+            children: [
+              Text(isolated(nameOf(strings, run['entity']) ?? ''), style: text.titleMedium),
+              ProseText(
+                saidOf(strings, run['why']) ??
+                    switch (listOf(run['touched']).length) {
+                      0 => strings('legal.change.nothingMoved'),
+                      final moved => strings.plural('legal.change.moved', moved),
+                    },
+                style: text.bodyMedium,
+              ),
+              if (run['finished_at'] case final String at)
+                ProseText(isolated(formatsOf(context).date(at)), style: text.bodySmall),
+            ],
+          ),
+      ],
+    );
+  }
 }
 
 /// One place of the text, with what was taken out of it and what was put in.

@@ -423,7 +423,7 @@ final class ExpansionAdvisorTest extends TestCase
     /** @return array<string, string> */
     private function percent(string $rate): array
     {
-        return ['rate' => $rate, 'unit' => 'percent', 'basis' => 'taxable_supply', 'tax' => 'vat'];
+        return ['rate' => $rate, 'unit' => 'percent', 'taxable_base' => 'sale_price', 'tax' => 'vat'];
     }
 
     private function rate(string $percent, ?Jurisdiction $place = null, bool $publish = true): LegalRuleVersion

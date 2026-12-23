@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
-use App\Domain\Legal\Tax\ProfitBand;
-
 /**
  * What a rate rule may say it is charged on, where a scenario has to work the charge out.
  *
@@ -31,7 +29,7 @@ final class ChargeBasis
 
     public const EMPLOYEE_PER_PERSON = 'employee_per_person';
 
-    /** The profit of a year, or a band of it: {@see ProfitBand}. */
+    /** The profit of a year, or a band of it, as `ProfitBand` reads one. */
     public const PROFIT = 'taxable_profit';
 
     /** Whether this is what goods are charged as they cross a border. Such a rate is not the one on a sale. */
@@ -51,32 +49,6 @@ final class ChargeBasis
             self::EMPLOYER_PER_PERSON => ['en' => 'each person, paid by the employer', 'ar' => 'كل شخص، ويدفعها صاحب العمل'],
             self::EMPLOYEE_PER_PERSON => ['en' => 'each person, deducted from pay', 'ar' => 'كل شخص، وتُقتطع من الأجر'],
             self::PROFIT => ['en' => 'the profit', 'ar' => 'الربح'],
-        ];
-    }
-
-    /**
-     * What a rate is charged on, in words, with the ends of its band where it has one.
-     *
-     * Null where the rule does not say. A basis this platform has no words for comes back as the
-     * rule wrote it.
-     *
-     * @return array{basis: string, label: string, label_ar: string, band: array{from: string, to: string|null, currency: string}|null}|null
-     */
-    public static function described(mixed $basis): ?array
-    {
-        if (! is_string($basis) || trim($basis) === '') {
-            return null;
-        }
-
-        $band = ProfitBand::read($basis);
-        $label = self::labels()[$band === null ? $basis : self::PROFIT] ?? null;
-        $asWritten = str_replace('_', ' ', $basis);
-
-        return [
-            'basis' => $basis,
-            'label' => $label['en'] ?? $asWritten,
-            'label_ar' => $label['ar'] ?? $asWritten,
-            'band' => $band === null || $band->isTheWhole() ? null : $band->toArray(),
         ];
     }
 }

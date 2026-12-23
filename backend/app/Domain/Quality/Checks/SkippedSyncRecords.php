@@ -137,13 +137,14 @@ final class SkippedSyncRecords extends MirrorCheck
                 ->orderByDesc('finished_at')
                 ->value('skipped_sample');
 
+            $name = self::called((string) $step->step_key);
             $evidence = [
                 'step' => $step->step_key,
                 'records_read' => $read,
                 'records_skipped' => $skipped,
                 'skipped_percent' => $percent,
                 'skipped_sample' => $sample === null ? null : json_decode((string) $sample, true),
-                'last_run' => (string) $step->last_run,
+                'last_run' => self::moment($step->last_run),
             ];
 
             // A rate over a handful of records is noise; the count is still published.
@@ -153,8 +154,8 @@ final class SkippedSyncRecords extends MirrorCheck
                 ? $this->confirmed(
                     Finding::MEDIUM,
                     [
-                        'en' => $step->step_key.' skipped '.$percent.'% of what it read',
-                        'ar' => 'تخطّت '.$step->step_key.' '.$percent.'% مما قرأته',
+                        'en' => $name['en'].': '.$percent.'% of what was read was not kept',
+                        'ar' => $name['ar'].': لم يُحفظ '.$percent.'% مما قُرئ',
                     ],
                     [
                         'en' => $skipped.' of '.$read.' records were read from Odoo and not '
@@ -169,8 +170,8 @@ final class SkippedSyncRecords extends MirrorCheck
                 : $this->warning(
                     Finding::LOW,
                     [
-                        'en' => $step->step_key.' skipped '.$skipped.' record'.($skipped === 1 ? '' : 's'),
-                        'ar' => 'تخطّت '.$step->step_key.' '.$skipped.' سجلاً',
+                        'en' => $name['en'].': '.$skipped.' record'.($skipped === 1 ? '' : 's').' read and not kept',
+                        'ar' => $name['ar'].': سجلات قُرئت ولم تُحفظ، وعددها '.$skipped,
                     ],
                     [
                         'en' => 'Out of '.$read.' read. Most skips are correct by design — a line '

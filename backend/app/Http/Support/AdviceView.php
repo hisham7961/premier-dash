@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Closing\AdviceAwaited;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Reporting\ExportNames;
 use App\Models\LegalAdviceNote;
@@ -79,6 +80,7 @@ final class AdviceView
             : AdviceSubject::find((string) $request->subject_kind, (int) $request->subject_id, (int) $request->legal_entity_id);
         $paper = $request->answerDocument;
         $mine = $reader !== null && (int) $request->asked_by === (int) $reader->id;
+        $closing = AdviceAwaited::closingOf($request, $reader);
 
         return [
             'id' => (int) $request->id,
@@ -88,6 +90,10 @@ final class AdviceView
             'title' => $request->title,
             'detail' => $request->detail,
             'about' => $about === null ? null : self::subject($request, $about),
+            // The period that waits for the answer, to whoever may open those books. Whoever works here
+            // and may not is still told that one does, because answering it is work on that period.
+            'closing' => $closing,
+            'is_for_a_closing' => $closing !== null || ($request->closing_period_id !== null && $reader?->isFromOutside() === false),
             'needed_on' => $request->needed_on?->toDateString(),
             'state' => $request->state,
             'state_label' => Words::name('legal_advisers.request_state.'.$request->state),

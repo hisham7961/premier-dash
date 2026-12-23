@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Concerns;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Builder;
  * The page asks what its reader holds and not which companies they are looking at, so the address of a
  * record on it does the same. With the choice alone in its place, a payment listed on the page could
  * not be taken off it. A company the reader does not hold is still no address at all.
+ *
+ * A record of the books an entity keeps itself names no company, and is found by whoever holds the entity.
  */
 trait FoundByGrant
 {
@@ -23,8 +26,15 @@ trait FoundByGrant
      */
     public function resolveRouteBindingQuery($query, $value, $field = null): Builder
     {
+        $company = $this->qualifyColumn('company_id');
+
         return parent::resolveRouteBindingQuery($query, $value, $field)
             ->withoutCompanyScope()
-            ->whereIn($this->qualifyColumn('company_id'), app(CompanyContext::class)->grantedIds());
+            ->where(fn (Builder $theirs): Builder => $theirs
+                ->whereIn($company, app(CompanyContext::class)->grantedIds())
+                ->when(method_exists($this, 'ownBooksColumn'), fn (Builder $either): Builder => $either->orWhere(
+                    fn (Builder $own): Builder => $own->whereNull($company)
+                        ->whereIntegerInRaw($this->qualifyColumn($this->ownBooksColumn()), app(LegalEntityContext::class)->ids()),
+                )));
     }
 }

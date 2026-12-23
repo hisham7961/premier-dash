@@ -151,6 +151,11 @@ final class DataQualityTool implements AiTool, OpensMore
                 'findings_per_state_capped_at' => self::PER_STATE,
             ],
             classification: Classification::INTERNAL,
+            // A finding names the company it is about, and a name goes to a model only as a token.
+            entities: array_map(
+                static fn (int $id): array => ['kind' => 'company', 'id' => $id, 'name' => $scope->companyName($id)],
+                $scope->companyIds,
+            ),
             note: $this->note($report, $arabic),
             direction: 'Keep the four states apart. A confirmed finding is a measured defect; a '
                 .'warning is correct behaviour reported honestly, such as a field this Odoo does not '

@@ -220,7 +220,8 @@ final readonly class ClosingPackageTables
         ]), array_map(fn (array $row): array => [
             'subject' => $this->text($row, 'subject'),
             'affects' => $this->text($row, 'affects'),
-            'asked' => $row['requested_from'],
+            // Figures stored before a colleague could be asked say only the first of the two.
+            'asked' => $row['asked_of'] ?? $row['requested_from'],
             'due' => $row['due_on'],
             'status' => $standing[$row['status']] ?? $row['status'],
             'answer' => $row['answer'],

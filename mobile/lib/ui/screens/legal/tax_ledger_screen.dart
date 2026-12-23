@@ -97,7 +97,7 @@ class TaxLedgerScreen extends StatelessWidget {
             desk,
             (book) => [
               AsyncSection<Json>(
-                key: ValueKey(book.id),
+                key: ValueKey(book.key),
                 rows: 5,
                 panel: true,
                 load: () => desk.api.settlements({...desk.about, 'as_of': ?asOf}),
@@ -391,7 +391,11 @@ class _Balance extends StatelessWidget {
         if (may)
           ActRow([
             acts.pay(one.row),
-            entry == null ? acts.nameEntry(one.row) : acts.forgetEntry(entry),
+            // Only a company's ledger in Odoo has an entry a tax can be tied to.
+            if (entry != null)
+              acts.forgetEntry(entry)
+            else if (!desk.book!.isOwn)
+              acts.nameEntry(one.row),
             acts.change(one.row),
           ], done: (done) => settled(context, done)),
       ],

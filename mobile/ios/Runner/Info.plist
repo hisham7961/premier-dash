@@ -17,7 +17,7 @@
 	<key>CFBundleName</key>
 	<string>Premier Dashboard</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Premier Dashboard uses the camera when you photograph a document to file it. The picture is removed from this phone once it is filed.</string>
+	<string>Premier Dashboard uses the camera when you photograph a document to file it or to ask about it. The picture is removed from this phone once it has been sent.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Confirm it is you before the dashboard opens.</string>
 	<key>NSMicrophoneUsageDescription</key>

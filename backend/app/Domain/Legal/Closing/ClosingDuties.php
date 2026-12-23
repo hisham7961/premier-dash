@@ -54,6 +54,20 @@ final class ClosingDuties
         };
     }
 
+    /**
+     * The same of a colleague somebody is about to ask for something: whoever answers has worked on the
+     * period. Said of them and not to them.
+     */
+    public static function whyNotAsk(ClosingPeriod $period, User $person): ?string
+    {
+        return match (self::whyNotPrepare($period, $person)) {
+            null => null,
+            'you_are_to_review_it' => 'they_are_to_review_it',
+            'you_reviewed_it' => 'they_reviewed_it',
+            default => 'they_approved_it',
+        };
+    }
+
     public static function whyNotReview(ClosingPeriod $period, User $person): ?string
     {
         return self::prepared($period, $person) ? 'you_prepared_it' : (self::approved($period, $person) ? 'you_approved_it' : null);

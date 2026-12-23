@@ -110,7 +110,7 @@ final class ComparisonMatrixTest extends TestCase
         self::assertNull($cell['figure']);
 
         // The researched figure is not published at all — not as a number, not in the trace.
-        self::assertStringNotContainsString('500', json_encode($cell, JSON_UNESCAPED_UNICODE) ?: '');
+        self::assertFigureNowhere('500', $cell);
     }
 
     #[Test]

@@ -24,6 +24,8 @@ final class FilingWatcher implements Watcher
         $annual = LegalObligation::query()
             ->where('legal_entity_id', $at->entityId())
             ->where('recurrence', 'annual')
+            // A limit measured over a year comes round once a year too, and nothing is filed for it.
+            ->exceptToRegister()
             ->where('applicability', '!=', 'no')
             ->whereNotIn('lifecycle_state', LegalObligation::FILED_STATES)
             ->orderBy('due_on')

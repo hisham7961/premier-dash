@@ -784,8 +784,8 @@ final class OtherTaxPositionTest extends TestCase
         self::assertArrayNotHasKey('base', $withholding['estimated']->meta['parts'][0]);
         self::assertSame(1, $withholding['excluded_for_unknown_residence']['documents']);
         self::assertSame(Unavailable::NOT_PERMITTED, $withholding['excluded_for_unknown_residence']['amount']->reason);
-        self::assertStringNotContainsString('750', (string) json_encode($withholding));
-        self::assertStringNotContainsString('1000', (string) json_encode($withholding));
+        self::assertFigureNowhere('750', $withholding);
+        self::assertFigureNowhere('1000', $withholding);
     }
 
     // ── Fixtures ──────────────────────────────────────────────────────────────────────

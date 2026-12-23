@@ -11,6 +11,7 @@ use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Status\StatusJudgement;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonInterface;
@@ -616,6 +617,21 @@ class LegalObligation extends Model
             'coalesce(status_because = ? and compliance_status = ?, false)',
             [StatusJudgement::NOTHING_RECORDED, self::UNKNOWN],
         );
+    }
+
+    /**
+     * Whether it asks the company to register, because it passed a limit. Its last day is counted from the day
+     * the limit was passed, and nothing is filed for the days the limit is measured over.
+     */
+    public function isToRegister(): bool
+    {
+        return $this->rule?->kind === RuleOutcome::REGISTRATION_THRESHOLD;
+    }
+
+    /** Leaves those out, for whoever reads a duty as a return of its period. */
+    public function scopeExceptToRegister(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('rule', static fn (Builder $rule): Builder => $rule->where('kind', RuleOutcome::REGISTRATION_THRESHOLD));
     }
 
     /** Due from today to `$days` days from now, each on its own calendar. */

@@ -81,7 +81,7 @@ final class AmountInAPaperTest extends TestCase
 
         self::assertCount(2, $letter['paper']['amounts'], 'that amounts were read is said');
         self::assertStringContainsString('View estimated liability and exposure', $letter['paper']['amounts'][0]['withheld_because']['en']);
-        self::assertStringNotContainsString('1250', $said);
+        self::assertFigureNowhere('1250', $said);
         self::assertStringNotContainsString('1,250', $said);
         self::assertStringNotContainsString($hash, $said);
 

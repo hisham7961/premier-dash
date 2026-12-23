@@ -180,12 +180,16 @@ final class CommercialBasis
 
         if ($unanswered > 0) {
             $metric = $metric->doubted(
-                'Odoo has not said of '.$unanswered.' of the '.$all.' invoice lines behind this figure '
-                    .'whether they are a down payment. They are counted as goods, and a down payment is '
-                    .'not one. A reconciliation of the invoice lines asks Odoo for it.',
-                'لم يقل أودو عن '.$unanswered.' من سطور الفواتير الـ'.$all.' التي خلف هذا الرقم هل هي دفعة '
-                    .'مقدَّمة. وهي محسوبة بضاعةً، والدفعة المقدَّمة ليست بضاعة. ومطابقة سطور الفواتير تسأل '
-                    .'أودو عن ذلك.',
+                ($all === 1
+                    ? 'Odoo has not said whether the one invoice line behind this figure is a down payment. It is'
+                    : 'Odoo has not said of '.$unanswered.' of the '.$all.' invoice lines behind this figure '
+                        .'whether they are a down payment. They are')
+                    .' counted as goods, and a down payment is not one. A reconciliation of the invoice lines asks Odoo for it.',
+                ($all === 1
+                    ? 'لم يقل أودو هل سطر الفاتورة الوحيد الذي خلف هذا الرقم دفعة مقدَّمة. وهو محسوب'
+                    : 'لم يقل أودو عن '.$unanswered.' من سطور الفواتير الـ'.$all.' التي خلف هذا الرقم هل هي دفعة '
+                        .'مقدَّمة. وهي محسوبة')
+                    .' بضاعةً، والدفعة المقدَّمة ليست بضاعة. ومطابقة سطور الفواتير تسأل أودو عن ذلك.',
             );
         }
 
@@ -204,19 +208,27 @@ final class CommercialBasis
     {
         return [
             ...($unclassified === 0 ? [] : [[
-                'en' => 'Odoo has not said what kind of line '.$unclassified.' of these '.$lines.' lines '.($unclassified === 1 ? 'is' : 'are').'. '
+                'en' => ($lines === 1
+                    ? 'Odoo has not said what kind of line this is. '
+                    : 'Odoo has not said what kind of line '.$unclassified.' of these '.$lines.' lines '.($unclassified === 1 ? 'is' : 'are').'. ')
                     .($unclassified === 1 ? 'It' : 'Any of them').' may be the cost of a sale and not a sale: Odoo posts that cost on the '
                     .'invoice as two more lines with the same product and the same quantity. The amounts are right, because the two cancel '
                     .'each other out, and fewer lines may have been sold than are counted here. A reconciliation of the invoice lines settles it.',
-                'ar' => 'لم يقل أودو ما نوع '.$unclassified.' من هذه البنود الـ'.$lines.'. وقد يكون أيٌّ منها تكلفة بيع لا بيعاً، فأودو يقيّد '
+                'ar' => ($lines === 1
+                    ? 'لم يقل أودو ما نوع هذا البند. وقد يكون'
+                    : 'لم يقل أودو ما نوع '.$unclassified.' من هذه البنود الـ'.$lines.'. وقد يكون أيٌّ منها').' تكلفة بيع لا بيعاً، فأودو يقيّد '
                     .'التكلفة على الفاتورة ببندين آخرين بالمنتج نفسه والكمية نفسها. والمبالغ صحيحة لأن البندين يلغي أحدهما الآخر، وقد تكون '
                     .'البنود المبيعة أقل من المعدودة هنا. ومطابقة سطور الفواتير تحسم ذلك.',
             ]]),
             ...($unanswered === 0 ? [] : [[
-                'en' => 'Odoo has not said of '.$unanswered.' of these '.$lines.' lines whether '.($unanswered === 1 ? 'it is' : 'they are')
+                'en' => ($lines === 1
+                    ? 'Odoo has not said whether this line is'
+                    : 'Odoo has not said of '.$unanswered.' of these '.$lines.' lines whether '.($unanswered === 1 ? 'it is' : 'they are'))
                     .' a down payment. Quantities count '.($unanswered === 1 ? 'it' : 'them').' as goods, and are shown as estimates for that reason.',
-                'ar' => 'لم يقل أودو عن '.$unanswered.' من هذه البنود الـ'.$lines.' هل هي دفعة مقدَّمة. والكميات تحسبها بضاعةً، ولذلك تُعرض '
-                    .'على أنها تقديرية.',
+                'ar' => ($lines === 1
+                    ? 'لم يقل أودو هل هذا البند دفعة مقدَّمة. والكميات تحسبه'
+                    : 'لم يقل أودو عن '.$unanswered.' من هذه البنود الـ'.$lines.' هل هي دفعة مقدَّمة. والكميات تحسبها')
+                    .' بضاعةً، ولذلك تُعرض على أنها تقديرية.',
             ]]),
         ];
     }

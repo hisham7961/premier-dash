@@ -157,13 +157,12 @@ final class AttachmentRefused extends \RuntimeException
 
     /**
      * A type refused by name, with the sentence that says what to do about it.
+     *
+     * @param  list<string>  $accepted  the extensions taken in its place
      */
-    public static function type(string $extension, string $reason, bool $asRecord = false): self
+    public static function type(string $extension, string $reason, array $accepted): self
     {
-        $accepted = implode(', ', array_map(
-            static fn (string $e): string => '.'.$e,
-            AcceptedTypes::extensions($asRecord),
-        ));
+        $accepted = implode(', ', array_map(static fn (string $e): string => '.'.$e, $accepted));
 
         $said = match ($reason) {
             'macro_enabled' => [
@@ -177,6 +176,10 @@ final class AttachmentRefused extends \RuntimeException
             'no_text_recognition' => [
                 'en' => 'The words in a picture cannot be read: there is no text recognition here for this type of file. Upload a PDF whose text can be selected, a spreadsheet, or a CSV.',
                 'ar' => 'لا يمكن قراءة كلمات من صورة، إذ لا توجد هنا خدمة للتعرّف على النصوص في هذا النوع من الملفات. ارفع ملف PDF يمكن تحديد نصّه، أو جدول بيانات، أو ملف CSV.',
+            ],
+            'picture_kind_not_read' => [
+                'en' => "The words on a .{$extension} photograph cannot be read here. Save it as a JPEG, a PNG or a PDF and upload that.",
+                'ar' => "لا يمكن هنا قراءة الكلمات في صورة بصيغة ‎.{$extension}. احفظها بصيغة JPEG أو PNG أو PDF وارفعها.",
             ],
             'archive' => [
                 'en' => 'Archives are not accepted. Upload the file itself rather than a folder of files.',

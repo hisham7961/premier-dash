@@ -446,7 +446,11 @@ class _Choices extends StatelessWidget {
 
     final names = booksOf(entity);
     if (names.isEmpty) {
-      return strings(booksAreKept(entity) ? 'legal.frame.closedBooks' : 'legal.frame.noBooks');
+      return strings(switch (entity) {
+        _ when booksAreKept(entity) => 'legal.frame.closedBooks',
+        _ when readsOwnEntries(entity) => 'legal.frame.ownBooks',
+        _ => 'legal.frame.noBooks',
+      });
     }
 
     return strings('legal.frame.books', {

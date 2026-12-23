@@ -190,6 +190,8 @@ return [
         'a_typed_entry_is_reversed' => 'An entry somebody typed is never taken away. Reverse it with a second one.',
         'not_a_month' => 'Write the month as 2026-01.',
         'ends_before_it_starts' => 'The last month comes before the first.',
+        'the_last_day_comes_first' => 'The last day comes before the first.',
+        'more_than_three_years' => 'Choose three years or less.',
         'that_month_is_not_over' => 'This month is not over, so something can still be booked in it.',
         'something_was_booked_then' => 'Something is booked in one of these months.',
         'that_period_is_closed' => 'That day is in a period somebody approved as closed. Ask for the period to be opened again, or use a later day.',

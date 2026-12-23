@@ -33,6 +33,7 @@ const GRIDS = [
     'components/legal/expansion/ComparisonTable.vue',
     'components/legal/expansion/RulesOnFile.vue',
     'components/legal/filings/FormSheet.vue',
+    'components/legal/filings/LayoutPreview.vue',
     'components/legal/guardrails/PolicyWords.vue',
     'components/legal/risk/RiskGrid.vue',
     'components/legal/scenario/FigureTable.vue',
@@ -58,7 +59,8 @@ test('what a reader narrowed the center to is kept in the one scope store', () =
 
 test('a list of records is the one table', () => {
     assert.deepEqual(holding(/<table\b/).sort(), GRIDS, 'use DataTable, or say here why this is no list');
-    for (const path of GRIDS.filter((name) => !/MonthsAhead|FigureTable/.test(name))) assert.match(read(path), /<th[^>]*scope="row"/, `${path} has no heading for its lines`);
+    // The preview is a picture of a file, and a file has headings for its columns or none at all.
+    for (const path of GRIDS.filter((name) => !/MonthsAhead|FigureTable|LayoutPreview/.test(name))) assert.match(read(path), /<th[^>]*scope="row"/, `${path} has no heading for its lines`);
 });
 
 test('waiting, refused, offline and empty are drawn by the one state block', () => {

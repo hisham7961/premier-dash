@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -173,7 +174,11 @@ final class RuleSetDeclarationTest extends TestCase
             LegalFactKey::TAX_RESIDENCY,
             LegalFactKey::LICENCE,
             LegalFactKey::CERTIFICATE,
+            // Read only through the question it answers, "is it registered" or "how many branches", and
+            // by no rule of itself: it answers no type.
+            LegalFactKey::HAS_NONE,
         ], $readable);
+        self::assertSame([], FactEvidence::typesOf(LegalFactKey::HAS_NONE));
     }
 
     #[Test]

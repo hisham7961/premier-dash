@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
@@ -16,6 +17,7 @@ use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -50,7 +52,7 @@ final readonly class WhatStaysOwed
         return [
             'entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
             'on' => $today->toDateString(),
-            'books' => $this->books->companies($entity)->map(fn (Company $book): array => $this->inOneBook($entity, $book, $today, $registrations, $reader))->values()->all(),
+            'books' => array_map(fn (Company|LegalEntity $book): array => $this->inOneBook($entity, $book, $today, $registrations, $reader), $this->books->withWhatWasKept($entity)),
             // Another company stands behind it whose books this reader may not open, so the list is not the whole of it.
             'is_whole' => EntityBooks::verifiedCompanies($entity) === [] || $this->books->areWhole($entity),
             'registrations' => ['active' => $active, 'inactive' => $registrations->count() - $active],
@@ -62,12 +64,12 @@ final readonly class WhatStaysOwed
      * @param  Collection<int, LegalEntityRegistration>  $registrations
      * @return array<string, mixed>
      */
-    private function inOneBook(LegalEntity $entity, Company $book, CarbonImmutable $today, Collection $registrations, User $reader): array
+    private function inOneBook(LegalEntity $entity, Company|LegalEntity $book, CarbonImmutable $today, Collection $registrations, User $reader): array
     {
         $owed = $this->balances->recorded($entity, $book, $today->toDateString(), $reader);
 
         return [
-            'company' => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code],
+            'company' => EntityBooks::told($book),
             'owed' => array_map(static fn (array $row): array => array_intersect_key($row, array_flip([
                 'place', 'tax', 'label', 'label_ar', 'period', 'owed_on', 'basis', 'kind', 'outstanding', 'counted_how',
             ])), $owed),
@@ -78,16 +80,17 @@ final readonly class WhatStaysOwed
 
     /**
      * What one company owes on all of them, in the currency of its own books. A period that is counted in
-     * another one adds nothing.
+     * another one adds nothing. Books that name no currency are added in the one the first of them is in.
      *
      * @param  list<array<string, mixed>>  $owed
      */
-    private static function inAll(array $owed, Company $book, CarbonImmutable $today): Metric
+    private static function inAll(array $owed, Company|LegalEntity $book, CarbonImmutable $today): Metric
     {
-        $sum = new MoneySum((string) $book->currency_code, CurrencyConverter::make());
+        $counts = array_values(array_filter(array_column($owed, 'counted')));
+        $sum = new MoneySum(EntityBooks::currencyOf($book) ?? (string) (($counts[0] ?? null)?->money()->currency ?? 'XXX'), CurrencyConverter::make());
         $isEstimated = false;
 
-        foreach (array_filter(array_column($owed, 'counted')) as $counted) {
+        foreach ($counts as $counted) {
             $money = $counted->money();
 
             if ($money === null) {
@@ -98,7 +101,7 @@ final readonly class WhatStaysOwed
                 );
             }
 
-            $sum->addMoney($money, $today, (int) $book->id);
+            $sum->addMoney($money, $today, Book::of($book)->companyId);
             $isEstimated = $isEstimated || $counted->isEstimated();
         }
 
@@ -126,7 +129,7 @@ final readonly class WhatStaysOwed
                 'label_ar' => TaxDomain::labelAr($row->tax),
                 'may_stop' => $ended !== null,
                 'because' => $ended !== null
-                    ? ['en' => 'Its registration is on record as ended on '.$ended.'.', 'ar' => 'تسجيلها مسجَّل أنه انتهى في '.$ended.'.']
+                    ? ['en' => 'Its registration is on record as ended on '.PeriodName::day($ended, 'en').'.', 'ar' => 'تسجيلها مسجَّل أنه انتهى في '.PeriodName::day($ended, 'ar').'.']
                     : ['en' => 'No registration for it is on record as ended, so it goes on being estimated.', 'ar' => 'لا يوجد تسجيل لها مسجَّل أنه انتهى، فيستمر تقديرها.'],
             ];
         }, $taxes);

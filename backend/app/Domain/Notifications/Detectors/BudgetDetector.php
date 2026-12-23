@@ -161,6 +161,7 @@ final class BudgetDetector implements Detector
 
             $percent = $this->trim((string) $consumption->decimal());
             $what = (string) ($subject['member_label'] ?? $subject['member_key']);
+            $whatAr = (string) ($subject['member_label_ar'] ?? $what);
             $figure = (string) $subject['measure_label'];
             $figureAr = (string) $subject['measure_label_ar'];
             $isOver = $status === 'over';
@@ -186,7 +187,7 @@ final class BudgetDetector implements Detector
                     'أُنفق %s%% من ميزانية %s الخاصة بـ%s، وبقي %d من %d يوماً من الفترة.',
                     $percent,
                     $figureAr,
-                    $what,
+                    $whatAr,
                     max(0, (int) $period['period']['days_total'] - (int) $period['period']['days_elapsed']),
                     (int) $period['period']['days_total'],
                 ),
