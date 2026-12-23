@@ -10,6 +10,7 @@ use App\Domain\Ai\Executives\ExecutiveReview;
 use App\Domain\Ai\Executives\ReviewsInMemory;
 use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Ai\Research\ChangeExplainer;
+use App\Domain\Ai\Research\ClauseWriter;
 use App\Domain\Ai\Research\RuleDrafter;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
@@ -35,6 +36,9 @@ use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
+use App\Domain\Legal\Documents\Contracts\ContractDecision;
+use App\Domain\Legal\Documents\Contracts\KeepsDraftPapers;
+use App\Domain\Legal\Documents\Contracts\WordsAClause;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
@@ -90,6 +94,7 @@ use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
+use App\Providers\Legal\ContractPapers;
 use App\Providers\Legal\DemandOfProducts;
 use App\Providers\Legal\DocumentsOfSuppliers;
 use App\Providers\Legal\LegalCostsInCash;
@@ -230,6 +235,7 @@ class LegalServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
+            $rules->register(ApprovalOperation::CONTRACT_TEXT_APPROVE, ContractDecision::class);
             $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
             $rules->register(ApprovalOperation::RISK_FINE_LOWER, RiskFineDecision::class);
             $rules->register(ApprovalOperation::TAX_SETTINGS_CHANGE, CompanyTaxChanges::class);
@@ -248,6 +254,9 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
         $this->app->bind(DraftsFromLaw::class, RuleDrafter::class);
+        // A clause a model words, and the paper of a draft, which takes what prints a page.
+        $this->app->bind(WordsAClause::class, ClauseWriter::class);
+        $this->app->bind(KeepsDraftPapers::class, ContractPapers::class);
         // What the mirrored books come to. Every amount is the analytics engine's own figure of them.
         $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
         $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);

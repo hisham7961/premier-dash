@@ -168,6 +168,7 @@ final readonly class ComplianceReports
             ],
             self::EVIDENCE => [
                 LegalDocument::ACTIVE => ['en' => 'Current version', 'ar' => 'النسخة الحالية'],
+                LegalDocument::DRAFT => ['en' => 'Draft, not signed', 'ar' => 'مسودة غير موقّعة'],
                 LegalDocument::SUPERSEDED => ['en' => 'Replaced since', 'ar' => 'حلّت محلها نسخة أحدث'],
                 LegalDocument::RETIRED => ['en' => 'No longer in use', 'ar' => 'لم تعد مستخدمة'],
             ],

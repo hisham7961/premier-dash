@@ -14,6 +14,7 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Models\BooksAuditFinding;
 use App\Models\ComplianceRecord;
+use App\Models\LegalContractText;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -125,6 +126,8 @@ final class RecordNames
             $row instanceof LegalDocument => DocumentDisclosure::visibleTo($reader)->showsWordsOf($row)
                 && ($row->attachment === null || $row->attachment->stillReadableBy($this->companies->grantedIds()))
                 ? [$row->title, $row->title_ar] : [null, null],
+            // A template names nobody. A draft is of one contract, and is called after it.
+            $row instanceof LegalContractText => $row->isDraft() && ! $parties ? [null, null] : [$row->title, $row->title_ar],
             $row instanceof Task => in_array((string) $row->kind, Task::NAMES_PARTIES, true) && ! $parties
                 ? [null, null] : [$row->title, $row->title],
             $row instanceof LegalEntity => [$row->displayName('en'), $row->displayName('ar')],

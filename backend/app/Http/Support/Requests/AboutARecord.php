@@ -33,6 +33,7 @@ final class AboutARecord implements SaysWhatIsAsked
             ApprovalOperation::WORKFLOW_STEP_APPROVE => $this->step($asked, $said),
             ApprovalOperation::PRODUCT_CLAIM_DECIDE => $this->claim($asked, $said),
             ApprovalOperation::RECALL_TEXT_APPROVE => $this->recall($asked, $said),
+            ApprovalOperation::CONTRACT_TEXT_APPROVE => $this->contractText($asked, $said),
             ApprovalOperation::GOVERNANCE_ACT_RECORD => $this->decision($asked, $said),
             ApprovalOperation::GOVERNANCE_ACT_WITHDRAW => $this->decisionTakenBack($asked, $said),
             ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => $this->registration($asked, $said),
@@ -156,6 +157,29 @@ final class AboutARecord implements SaysWhatIsAsked
             ->code('audience', 'audience', $asked['audience'] ?? null)
             ->code('language', 'language', $asked['language'] ?? null)
             ->typed('words', $asked['body'] ?? null);
+    }
+
+    /**
+     * The words themselves are on their own page. Repeated here they would name the other side to everybody
+     * who may answer requests.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function contractText(array $asked, Said $said): void
+    {
+        $said->record('text', 'contract_text', $asked['contract_text_id'] ?? null)
+            ->from('kind', 'legal_contracts.kinds', $asked['kind'] ?? null)
+            ->from('contract', 'legal_contracts.types', $asked['contract_type'] ?? null)
+            ->from('language', 'legal_contracts.languages', $asked['language'] ?? null)
+            ->typed('version', $asked['version'] ?? null)
+            ->record('record', 'record', $asked['compliance_record_id'] ?? null)
+            ->count('clauses', $asked['clauses'] ?? null)
+            ->items('rests_on', $said->named('rule_version', (array) ($asked['rule_version_ids'] ?? [])))
+            ->words('words', Said::both('exact_words'));
+
+        if ((int) ($asked['first_worded_by_a_model'] ?? 0) > 0) {
+            $said->count('first_worded_by_a_model', $asked['first_worded_by_a_model']);
+        }
     }
 
     /** @param array<string, mixed> $asked */

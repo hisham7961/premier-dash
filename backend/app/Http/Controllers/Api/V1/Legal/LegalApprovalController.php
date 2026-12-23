@@ -102,7 +102,7 @@ class LegalApprovalController extends Controller
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */
     private const NAMES_THE_OTHER_SIDE = [
         ApprovalOperation::CORRESPONDENCE_SEND, ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, ApprovalOperation::PAYMENT_AUTHORISE,
-        ApprovalOperation::CONTRACT_SIGN, ApprovalOperation::PROCEDURE_PERFORM,
+        ApprovalOperation::CONTRACT_SIGN, ApprovalOperation::PROCEDURE_PERFORM, ApprovalOperation::CONTRACT_TEXT_APPROVE,
     ];
 
     /** How many requests are read at once. More than this and a count is said to be at least that. */
@@ -385,6 +385,7 @@ class LegalApprovalController extends Controller
             in_array($operation, ClosingApproval::DECISIONS, true) => ClosingProblems::explain($problems),
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
             $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
+            $operation === ApprovalOperation::CONTRACT_TEXT_APPROVE => Refusal::sentences($problems, 'legal_contracts'),
             $operation === ApprovalOperation::TAX_LIABILITY_RESOLVE => TaxSettlementWords::explain($problems),
             $operation === ApprovalOperation::RISK_FINE_LOWER => RiskProblems::explain($problems),
             isset(self::ASKED_ELSEWHERE[$operation]) => Refusal::sentences($problems, self::ASKED_ELSEWHERE[$operation]),

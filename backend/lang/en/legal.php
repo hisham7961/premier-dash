@@ -402,6 +402,7 @@ return [
         'legal.obligation_status.override' => 'Replace a worked-out compliance status with a judgement',
         'legal.filing.submit_external' => 'Submit a filing to an authority',
         'legal.correspondence.send' => 'Send correspondence to an authority',
+        'legal.contract_text.approve' => 'Approve the words of a contract',
         'legal.document.share_external' => 'Share a document outside this installation',
         'legal.advisor.engage' => 'Engage an outside adviser for one legal entity',
         'legal.advisor.rule_sign_off' => 'An adviser\'s sign-off on a rule version',

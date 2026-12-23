@@ -32,6 +32,7 @@ use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
+use App\Models\LegalContractText;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
@@ -97,6 +98,7 @@ final class RecordPage
         Jurisdiction::class => '/legal/jurisdictions/',
         LegalAuditRun::class => '/legal/audit/periods/',
         LegalCase::class => '/legal/cases/',
+        LegalContractText::class => '/legal/documents/contracts/',
         LegalCorrespondence::class => '/legal/correspondence/',
         LegalDataRoom::class => '/legal/data-room/',
         LegalDocument::class => '/legal/documents/',
