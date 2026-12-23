@@ -10,12 +10,14 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
 use App\Models\LegalAuthority;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
 /**
- * The forms and taxonomies authorities publish, as described here, version by version.
+ * The forms and taxonomies authorities publish and the layouts they want a form's file in, as described
+ * here, version by version.
  *
  * A version is written as a draft, approved whole by somebody who may approve rules and did not
  * write it, and never edited after that. What the authority changes is another version beside it.
@@ -38,6 +40,7 @@ final class PublishedLibrary
     /** What is asked for when one is to be taken into use. */
     public const OPERATIONS = [
         LegalFormDefinition::class => ApprovalOperation::FILING_FORM_ADOPT,
+        LegalFormLayout::class => ApprovalOperation::FILING_LAYOUT_ADOPT,
         LegalTaxonomy::class => ApprovalOperation::TAXONOMY_ADOPT,
     ];
 
@@ -48,33 +51,45 @@ final class PublishedLibrary
     ) {}
 
     /**
-     * @param  class-string<LegalFormDefinition|LegalTaxonomy>  $kind
+     * @param  class-string<LegalFormDefinition|LegalFormLayout|LegalTaxonomy>  $kind
      * @param  array<string, mixed>  $input
-     * @return array{0: LegalFormDefinition|LegalTaxonomy|null, 1: list<string>}
+     * @return array{0: LegalFormDefinition|LegalFormLayout|LegalTaxonomy|null, 1: list<string>}
      */
     public function describe(string $kind, array $input, User $by): array
     {
-        $authority = LegalAuthority::query()->find((int) ($input['authority_id'] ?? 0));
+        // A layout is of one version of a form, and whose it is follows from that.
+        $form = $kind === LegalFormLayout::class ? LegalFormDefinition::query()->find((int) ($input['form_definition_id'] ?? 0)) : null;
+
+        if ($kind === LegalFormLayout::class && $form === null) {
+            return [null, ['unknown:form']];
+        }
+
+        $authority = LegalAuthority::query()->find((int) ($form?->authority_id ?? $input['authority_id'] ?? 0));
 
         if ($authority === null) {
             return [null, ['unknown:authority']];
         }
 
-        $invented = (bool) ($input['test_only'] ?? false);
+        $invented = (bool) ($input['test_only'] ?? false) || $form?->isInvented() === true;
         $there = $kind::query()
-            ->where('authority_id', '=', $authority->id)
+            ->where($form === null ? 'authority_id' : 'form_definition_id', '=', $form?->id ?? $authority->id)
             ->where('code', '=', $input['code'])
             ->where('version', '=', $input['version'])
             ->where('test_only', '=', $invented)
             ->exists();
-        $problems = [...$this->problemsWith($input), ...($there ? ['version_exists'] : [])];
+        $problems = [
+            ...$this->problemsWith($input),
+            ...($form === null ? [] : self::problemsWithTheLayout($form, (string) $input['kind'], $input)),
+            ...($there ? ['version_exists'] : []),
+        ];
 
         if ($problems !== []) {
             return [null, $problems];
         }
 
         $row = $kind::query()->create([
-            ...$this->writable($kind, $input),
+            ...$this->writable($kind, $input, (string) ($input['kind'] ?? '')),
+            ...($form === null ? [] : ['form_definition_id' => $form->id, 'kind' => $input['kind']]),
             'jurisdiction_id' => $authority->jurisdiction_id,
             'authority_id' => $authority->id,
             'code' => $input['code'],
@@ -94,27 +109,29 @@ final class PublishedLibrary
      * @param  array<string, mixed>  $input
      * @return list<string>
      */
-    public function change(LegalFormDefinition|LegalTaxonomy $row, array $input, User $by): array
+    public function change(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row, array $input, User $by): array
     {
         $problems = [...self::problemsChanging($row), ...$this->problemsWith([
             'effective_from' => $row->effective_from->toDateString(),
             'effective_to' => $row->effective_to?->toDateString(),
             ...$input,
-        ])];
+        ]), ...($row instanceof LegalFormLayout && array_intersect_key($input, ['settings' => true, 'places' => true]) !== []
+            ? self::problemsWithTheLayout($row->form, (string) $row->kind, [...$row->only(['settings', 'places']), ...$input])
+            : [])];
 
         if ($problems !== []) {
             return $problems;
         }
 
         $before = $row->writtenBy($by)->getAttributes();
-        $row->forceFill($this->writable($row::class, $input))->save();
+        $row->forceFill($this->writable($row::class, $input, $row instanceof LegalFormLayout ? (string) $row->kind : ''))->save();
         $this->audit->log(self::CHANGED, $row, ['fields' => array_keys(array_diff_assoc($row->getAttributes(), $before))], actor: $by);
 
         return [];
     }
 
     /** Only what nothing has been made from: a version that was ever approved is retired instead. @return list<string> */
-    public function remove(LegalFormDefinition|LegalTaxonomy $row, User $by): array
+    public function remove(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row, User $by): array
     {
         $problems = self::problemsChanging($row);
 
@@ -133,7 +150,7 @@ final class PublishedLibrary
      *
      * @return array{0: ?Approval, 1: list<string>}
      */
-    public function requestApproval(LegalFormDefinition|LegalTaxonomy $row, User $by): array
+    public function requestApproval(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row, User $by): array
     {
         $problems = [...self::problemsChanging($row), ...$this->problemsAsking($row, $by)];
 
@@ -144,7 +161,7 @@ final class PublishedLibrary
         [$approval, $problems] = $this->approvals->request(
             operation: self::OPERATIONS[$row::class],
             by: $by,
-            payload: $row->approvalPayload(),
+            payload: [...$row->approvalPayload(), ...($row instanceof LegalFormLayout ? self::whatItLaysOut($row) : [])],
             jurisdictionId: (int) $row->jurisdiction_id,
             subjectType: $row::class,
             subjectId: (int) $row->id,
@@ -158,11 +175,33 @@ final class PublishedLibrary
         return [$approval, $problems];
     }
 
+    /**
+     * The form a layout is of, and the fields it has no place for: whoever approves it approves that
+     * these are missing from the file.
+     *
+     * @return array<string, mixed>
+     */
+    private static function whatItLaysOut(LegalFormLayout $layout): array
+    {
+        return [
+            'form_definition_id' => (int) $layout->form_definition_id,
+            'laid_out_as' => (string) $layout->kind,
+            'without_a_place' => array_map(
+                static fn (FormField $field): array => ['en' => $field->label, 'ar' => $field->labelAr],
+                LayoutRules::of($layout)->withoutAPlace(),
+            ),
+        ];
+    }
+
     /** Use it for nothing new. What was made from it still names it. @return list<string> */
-    public function retire(LegalFormDefinition|LegalTaxonomy $row, User $by): array
+    public function retire(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row, User $by): array
     {
         if (! $row->isApproved()) {
-            return [$row instanceof LegalTaxonomy ? 'taxonomy_not_approved' : 'form_not_approved'];
+            return [match ($row::class) {
+                LegalTaxonomy::class => 'taxonomy_not_approved',
+                LegalFormLayout::class => 'layout_not_approved',
+                default => 'form_not_approved',
+            }];
         }
 
         $row->forceFill(['status' => $row::RETIRED])->save();
@@ -177,7 +216,7 @@ final class PublishedLibrary
      *
      * @return list<array{code: string, message: string, message_ar: string}>
      */
-    public function stillNeeds(LegalFormDefinition|LegalTaxonomy $row, User $asks): array
+    public function stillNeeds(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row, User $asks): array
     {
         return self::problemsChanging($row) === [] ? FilingWords::say($this->problemsAsking($row, $asks)) : [];
     }
@@ -186,7 +225,7 @@ final class PublishedLibrary
      * How many people here may take it into use: they may approve rules, and neither wrote in it
      * nor ask for it.
      */
-    public static function othersWhoMayApprove(LegalFormDefinition|LegalTaxonomy $row, ?int $askedBy): int
+    public static function othersWhoMayApprove(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row, ?int $askedBy): int
     {
         $needed = (string) ApprovalOperation::permissionFor(self::OPERATIONS[$row::class]);
 
@@ -201,7 +240,7 @@ final class PublishedLibrary
     }
 
     /** A request that nobody here could ever grant is not made. @return list<string> */
-    private function problemsAsking(LegalFormDefinition|LegalTaxonomy $row, User $asks): array
+    private function problemsAsking(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row, User $asks): array
     {
         return [
             ...$this->problemsAdopting($row),
@@ -210,17 +249,17 @@ final class PublishedLibrary
     }
 
     /** What has to be in it before anybody is asked to approve it. @return list<string> */
-    public function problemsAdopting(LegalFormDefinition|LegalTaxonomy $row): array
+    public function problemsAdopting(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row): array
     {
-        if ($row instanceof LegalFormDefinition) {
-            return FormField::problems(array_map(FormField::read(...), $row->fields), array_keys($this->figures->catalogue()));
-        }
-
-        return TaxonomyLibrary::problemsAdopting($row);
+        return match ($row::class) {
+            LegalTaxonomy::class => TaxonomyLibrary::problemsAdopting($row),
+            LegalFormLayout::class => LayoutLibrary::problemsAdopting($row),
+            default => FormField::problems(array_map(FormField::read(...), $row->fields), array_keys($this->figures->catalogue())),
+        };
     }
 
     /** @return list<string> */
-    public static function problemsChanging(LegalFormDefinition|LegalTaxonomy $row): array
+    public static function problemsChanging(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row): array
     {
         return match (true) {
             $row->status !== $row::DRAFT => ['approved_does_not_change'],
@@ -246,16 +285,38 @@ final class PublishedLibrary
     }
 
     /**
-     * @param  class-string<LegalFormDefinition|LegalTaxonomy>  $kind
+     * A layout can be saved half described as well, and what is described of it has to be right.
+     *
      * @param  array<string, mixed>  $input
+     * @return list<string>
+     */
+    private static function problemsWithTheLayout(LegalFormDefinition $form, string $laidOutAs, array $input): array
+    {
+        return (new LayoutRules($laidOutAs, (array) ($input['settings'] ?? []), array_values((array) ($input['places'] ?? [])), $form))->problems();
+    }
+
+    /**
+     * @param  class-string<LegalFormDefinition|LegalFormLayout|LegalTaxonomy>  $kind
+     * @param  array<string, mixed>  $input
+     * @param  string  $laidOutAs  of a layout: XML, a file of fixed width or a sheet
      * @return array<string, mixed>
      */
-    private function writable(string $kind, array $input): array
+    private function writable(string $kind, array $input, string $laidOutAs): array
     {
         $row = array_intersect_key($input, array_flip(['title', 'title_ar', 'published_at', 'effective_from', 'effective_to']));
 
         if ($kind === LegalTaxonomy::class) {
             return [...$row, ...array_intersect_key($input, ['entry_point' => true])];
+        }
+
+        if ($kind === LegalFormLayout::class) {
+            return [
+                ...$row,
+                ...(array_key_exists('settings', $input) ? ['settings' => LayoutSettings::read((array) $input['settings'])->toArray($laidOutAs)] : []),
+                ...(array_key_exists('places', $input)
+                    ? ['places' => array_map(static fn (array $place): array => LayoutPlace::read($place)->toArray($laidOutAs), array_values((array) $input['places']))]
+                    : []),
+            ];
         }
 
         return array_key_exists('fields', $input)

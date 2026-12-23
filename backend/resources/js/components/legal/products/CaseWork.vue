@@ -42,7 +42,7 @@ const TONES = { done: 'positive', blocked: 'warning', cancelled: 'neutral' };
       </template>
       <template #cell-responsible="{ row, value }">
         <bdi>{{ value ?? t('legal.duty.work.unheld') }}</bdi>
-        <HandOn :work="row.hand_on" :title="row.title" @done="$emit('done')" />
+        <HandOn :work="row.hand_on" :title="row.words_withheld ? null : row.title" @done="$emit('done')" />
       </template>
       <template #cell-target_on="{ value }">{{ value ? formatDate(value, locale) : t('legal.shared.notRecorded') }}</template>
       <template #cell-state="{ value }"><StatusChip :tone="TONES[value] ?? 'info'" :label="t(`legal.products.recalls.taskState.${value}`)" /></template>

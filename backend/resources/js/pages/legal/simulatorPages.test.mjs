@@ -565,6 +565,66 @@ test('an answer no rule asked about is said to change nothing', async () => {
     assert.match(text, /You also answered Has a seal\. No rule read here asks about it, so it changes nothing\./);
 });
 
+/* ── What it does to profit ───────────────────────────────────────────────────────────── */
+
+const kwd = (value) => supposed(value, { currency: 'KWD', decimals: 3 });
+const profitLine = (key, label, labelAr, before, after, change) => ({ key, label, label_ar: labelAr, before, after, change });
+const madeOf = (key, label, labelAr, amount, paid, over = {}) => ({ key, label, label_ar: labelAr, amount, paid, adds: false, stated_by: 'author', ...over });
+const part = (lines, over = {}) => ({
+    whose: 'company', legal_entity_id: 1, name: 'First Trading Company W.L.L.', name_ar: 'شركة الأولى للتجارة ذ.م.م', jurisdiction_id: KUWAIT, companies: null, currency: 'KWD', why: null,
+    lines: [
+        profitLine('sales', 'Sales', 'المبيعات', ...lines.sales), profitLine('profit', 'Profit before tax', 'الربح قبل الضريبة', ...lines.profit),
+        profitLine('tax', 'Tax on the profit', 'الضريبة على الربح', ...lines.tax), profitLine('left', 'Left after tax', 'ما يبقى بعد الضريبة', ...lines.left),
+    ],
+    made_of: [], later: null, taxed_in: KUWAIT, rates: [], rules: [], notes: [], ...over,
+});
+const added = (effect, over = {}) => outcome({ scenario_type: 'new_activity', employment: [], risks: [], sensitivity: [], outflows: [], tax: { liability: kwd('925.000'), trace: [] }, effect: { why: null, period: null, unknown: [], notes: [], ...effect }, ...over });
+
+test('what an activity does to profit is shown with who stated each cost, the tax by its rule, and the years after the first', async () => {
+    const effect = {
+        period: { from: '2025-12-20', to: '2026-12-19' },
+        parts: [part({
+            sales: [kwd('100000.000'), kwd('120000.000'), kwd('20000.000')], profit: [kwd('15000.000'), kwd('24700.000'), kwd('9700.000')],
+            tax: [kwd('462.500'), kwd('1359.750'), kwd('897.250')], left: [kwd('14537.500'), kwd('23340.250'), kwd('8802.750')],
+        }, {
+            made_of: [madeOf('added_sales', 'Sales', 'المبيعات', kwd('20000.000'), 'yearly', { adds: true }), madeOf('running_costs', 'Running it', 'تشغيله', kwd('10000.000'), 'yearly'), madeOf('licence_fee', 'Cost of the licence', 'تكلفة الرخصة', kwd('300.000'), 'one_off')],
+            rules: [
+                { jurisdiction_id: KUWAIT, rule_version_id: 41, label: 'Nothing on the first part', label_ar: 'لا شيء على الجزء الأول', base: '10000.000000', base_currency: 'KWD', band_from: '0', band_to: '10000', rate_percent: '0', amount: '0.000000' },
+                { jurisdiction_id: KUWAIT, rule_version_id: 42, label: 'Tax on profit', label_ar: 'الضريبة على الأرباح', base: '14700.000000', base_currency: 'KWD', band_from: '10000', band_to: null, rate_percent: '9.250', amount: '1359.750000' },
+            ],
+            later: { profit: kwd('10000.000'), left: kwd('9075.000') },
+        })],
+    };
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': added(effect) }));
+
+    assert.match(text, /What it does to First Trading Company W\.L\.L\.\n?Line\n?Today\n?In this scenario\n?Change/);
+    assert.match(text, /Running it ?Every year, as supposed here\n?\+10,000\.000 ?KWD\n?Cost of the licence ?Once, as supposed here\n?\+300\.000 ?KWD/);
+    assert.match(text, /0% of 10,000\.000 KWD: Nothing on the first part ?9\.25% of 14,700\.000 KWD: Tax on profit\n?462\.500 ?KWD\n?1,359\.750 ?KWD\n?\+897\.250 ?KWD/);
+    assert.match(text, /Left after tax\n?14,537\.500 ?KWD\n?23,340\.250 ?KWD\n?\+8,802\.750 ?KWD/);
+    assert.match(text, /In each year after the first, the change is 10,000\.000 KWD in profit before tax and 9,075\.000 KWD in what is left\./);
+    assert.match(text, /The figures for today are those in the books for Dec 20, 2025 – Dec 19, 2026\./);
+});
+
+test('what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn', async () => {
+    const licence = ['What the licence costs is not stated.', 'تكلفة الرخصة غير مذكورة.'];
+    const missing = unavailable('data_not_available', ...licence);
+    const effect = {
+        parts: [part({ sales: [null, null, missing], profit: [null, null, missing], tax: [null, null, missing], left: [null, null, missing] })],
+        unknown: [{ key: 'licence_fee', en: licence[0], ar: licence[1], field: 'licence_fee' }],
+    };
+    const asked = answers({ '/legal/simulations/7/outcome': added(effect, { tax: { liability: missing, trace: [] } }) });
+    const text = await read(PAGE, asked, {}, async (page) => {
+        assert.match(page.text(), /What is not known yet[\s\S]*Change the question\n?What the licence costs is not stated\./);
+        assert.doesNotMatch(page.text(), /What it does to First Trading/);
+    });
+    assert.equal(text.split(licence[0]).length - 1, 1);
+
+    // Whoever may not change the question is told what is missing and is offered no way to state it.
+    const theirs = await read(PAGE, asked, { permissions: ['legal.view'] });
+    assert.match(theirs, /What the licence costs is not stated\./);
+    assert.doesNotMatch(theirs, /Change the question/);
+});
+
 /* ── Asking again ─────────────────────────────────────────────────────────────────────── */
 
 test('a scenario whose rules changed says so in words, and is asked again as of today', async () => {
@@ -641,6 +701,11 @@ test('an earlier run shows what was said then and whether it still comes to the 
     assert.match(text, /Employer contributions\n?Mar 12, 2027/);
     assert.doesNotMatch(text, /829,560|Ask for approval|Change the question|on the cash flow/);
     assert.match(text, /3 times, last on Dec 02, 2026[^\n]*under the rules of Dec 01, 2026 ?\n?Shown now/);
+
+    // One kept before an answer said what happens to profit has nothing to be held against word for word.
+    const older = await read(`${PAGE}?run=30`, answers({ '/legal/simulations/7/runs/30': { ...then, meta: { ...then.meta, reproduced_exactly: null } } }));
+    assert.match(older, /so the two cannot be compared word for word/);
+    assert.doesNotMatch(older, /no longer comes to the same answer|came to the same/);
 });
 
 /* ── The plan ─────────────────────────────────────────────────────────────────────────── */

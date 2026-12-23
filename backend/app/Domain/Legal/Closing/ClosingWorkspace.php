@@ -16,6 +16,7 @@ use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
 use App\Models\ClosingPeriod;
+use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -215,6 +216,10 @@ final class ClosingWorkspace
 
         if ($problems !== []) {
             return [null, $problems];
+        }
+
+        if ($definition->check !== null && $this->readiness->isHeld($period, $itemKey)) {
+            return [null, ['held_by_a_check']];
         }
 
         /** @var ClosingChecklistItem $row */

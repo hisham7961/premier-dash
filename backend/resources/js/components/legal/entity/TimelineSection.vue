@@ -1,14 +1,15 @@
 <script setup>
 /* What happened to a company, the latest first. Nothing on it is ever taken off, and what was withdrawn says so. */
 import { computed, ref } from 'vue';
+import FactList from '../FactList.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
 import { isolateFigures } from '../../figureText.js';
-import { nameOf } from '../../../lib/entityWords.js';
+import { changeRow, nameOf } from '../../../lib/entityWords.js';
 import { saidIn } from '../../../lib/bilingual.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -16,7 +17,7 @@ import { useI18n } from '../../../i18n/index.js';
 /** How many a page opens with. The rest is asked for. */
 const FIRST = 15;
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const { entityId } = useEntityRecord();
 const timeline = useAbout((entity, signal) => api.timeline(entity, {}, signal));
 const all = ref(false);
@@ -27,6 +28,11 @@ const line = (event) => ({
     what: nameOf(event, locale.value),
     about: event.masked || event.withheld ? t('legal.shared.withheld') : inLanguage(locale.value, event.title, event.title_ar),
     act: event.about.type === 'act' ? event.about.id : event.act_id ?? null,
+    // Which of its particulars changed, and behind them what each said before.
+    changed: event.change ? {
+        fields: formatList(event.fields.map((field) => nameOf(field, locale.value)), locale.value),
+        facts: changeRow(event.change, { t, tn, locale: locale.value }).facts,
+    } : null,
     over: ['withdrawn', 'superseded'].includes(event.record_state) ? t(`legal.governance.state.${event.record_state}`) : null,
 });
 const events = computed(() => [...timeline.data.value.data.events, ...timeline.data.value.data.undated].map(line));
@@ -47,6 +53,10 @@ const meta = computed(() => timeline.data.value.meta);
               <bdi v-else>{{ event.about }}</bdi>
             </span>
             <span v-if="event.over" class="timeline__about">{{ event.over }}</span>
+            <details v-if="event.changed" class="timeline__about timeline__before">
+              <summary>{{ event.changed.fields }}</summary>
+              <FactList :facts="event.changed.facts" />
+            </details>
           </span>
         </li>
       </ol>
@@ -66,6 +76,8 @@ const meta = computed(() => timeline.data.value.meta);
 .timeline__what { color: var(--text); font-weight: 600; }
 .timeline__about { display: block; font-weight: 400; color: var(--text-muted); overflow-wrap: anywhere; }
 .timeline__about a { color: var(--brand-ink); }
+.timeline__before summary { width: fit-content; cursor: pointer; }
+.timeline__before summary:hover { color: var(--text); }
 .timeline__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .timeline__more, .timeline__cut, .timeline__left { margin-block-start: 10px; }
 .timeline__left { margin-block-end: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }

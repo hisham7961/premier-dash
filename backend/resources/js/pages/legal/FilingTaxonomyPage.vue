@@ -6,10 +6,10 @@
 import { computed } from 'vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import PublishedFiles from '../../components/legal/filings/PublishedFiles.vue';
 import PublishedStanding from '../../components/legal/filings/PublishedStanding.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import TaxonomyFiles from '../../components/legal/filings/TaxonomyFiles.vue';
 import TaxonomyNames from '../../components/legal/filings/TaxonomyNames.vue';
 import { filingForms, taxonomies as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -41,7 +41,7 @@ const facts = computed(() => [{ key: 'entry', label: t('legal.filing.taxonomies.
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.taxonomies.notHere')" :body="t('legal.filing.published.notHere')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <PublishedStanding kind="taxonomies" :one="one" :dialog="dialog" :facts="facts" />
-      <TaxonomyFiles :one="one" :may-change="mayChange" :dialog="dialog" @changed="record.load()" />
+      <PublishedFiles kind="taxonomies" :one="one" :may-change="mayChange" :dialog="dialog" @changed="record.load()" />
       <TaxonomyNames :one="one" :vocabulary="record.data.value.data.vocabulary" :may-change="mayChange" :dialog="dialog" @changed="record.load()" />
     </ResourceState>
     <LegalDialog :dialog="dialog" />

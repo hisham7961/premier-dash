@@ -1,5 +1,5 @@
 <script setup>
-/* The files the authority published this version of its taxonomy in, kept as they were. */
+/* The files an authority published with this version, kept as they were: of its taxonomy, or the schema a layout is held against. */
 import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import FileChoice from '../FileChoice.vue';
@@ -9,11 +9,13 @@ import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiInput from '../../UiInput.vue';
-import { taxonomies as api } from '../../../api/endpoints.js';
+import { filingLayouts, taxonomies } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
+    /** `taxonomies` or `layouts`. */
+    kind: { type: String, required: true },
     one: { type: Object, required: true },
     mayChange: { type: Boolean, required: true },
     dialog: { type: Object, required: true },
@@ -21,7 +23,10 @@ const props = defineProps({
 const emit = defineEmits(['changed']);
 
 const { t } = useI18n();
-const rows = computed(() => props.one.files.map((file) => ({ key: file.id, name: file.path, file, about: [t(`legal.filing.taxonomies.role.${file.role}`)] })));
+const api = { taxonomies, layouts: filingLayouts }[props.kind];
+/** What such a file is to a taxonomy. A schema is made of files that are all alike. */
+const roleOf = (file) => (file.role ? t(`legal.filing.taxonomies.role.${file.role}`) : null);
+const rows = computed(() => props.one.files.map((file) => ({ key: file.id, name: file.path, file, about: [roleOf(file)] })));
 
 /* ── Adding some ───────────────────────────────────────────────────────────────────────── */
 
@@ -53,28 +58,28 @@ async function send() {
 }
 
 const drop = (row) => props.dialog.ask({
-    title: t('legal.filing.taxonomies.removeFile'),
-    action: t('legal.filing.taxonomies.removeFile'),
-    body: t('legal.filing.taxonomies.removeFileBody', { file: row.name }),
+    title: t('legal.filing.published.removeFile'),
+    action: t('legal.filing.published.removeFile'),
+    body: t('legal.filing.published.removeFileBody', { file: row.name }),
     danger: true,
     send: () => api.removePart(props.one.id, row.file.id),
 });
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.taxonomies.files')" :subtitle="t('legal.filing.taxonomies.filesNote')">
-    <template v-if="mayChange && rows.length > 0" #actions><UiButton size="sm" @click="begin">{{ t('legal.filing.taxonomies.addFiles') }}</UiButton></template>
+  <PageSection :title="t(`legal.filing.${kind}.files`)" :subtitle="t(`legal.filing.${kind}.filesNote`)">
+    <template v-if="mayChange && rows.length > 0" #actions><UiButton size="sm" @click="begin">{{ t('legal.filing.published.addFiles') }}</UiButton></template>
     <RowList v-if="rows.length > 0" :rows="rows">
       <template v-if="mayChange" #acts="{ row }"><UiButton size="sm" variant="ghost" @click="drop(row)">{{ t('legal.filing.forms.remove') }}</UiButton></template>
     </RowList>
-    <NothingYet v-else :text="t('legal.filing.taxonomies.noFiles')">
-      <UiButton v-if="mayChange" size="sm" @click="begin">{{ t('legal.filing.taxonomies.addFiles') }}</UiButton>
+    <NothingYet v-else :text="t(`legal.filing.${kind}.noFiles`)">
+      <UiButton v-if="mayChange" size="sm" @click="begin">{{ t('legal.filing.published.addFiles') }}</UiButton>
     </NothingYet>
 
-    <ActDialog :open="adding" :title="t('legal.filing.taxonomies.addFiles')" :action="t('legal.filing.taxonomies.addFiles')" :disabled="files.length === 0" :busy="busy" :refusals="refusals" @close="adding = false" @done="send">
-      <FileChoice :files="files" accept=".xsd,.xml" :hint="t('legal.filing.taxonomies.addFilesHint')" @update:files="choose" />
-      <UiField v-if="files.length === 1" :label="t('legal.filing.taxonomies.path')" :hint="t('legal.filing.taxonomies.pathHint')" for-id="taxonomy-path">
-        <UiInput id="taxonomy-path" v-model="path" dir="ltr" />
+    <ActDialog :open="adding" :title="t('legal.filing.published.addFiles')" :action="t('legal.filing.published.addFiles')" :disabled="files.length === 0" :busy="busy" :refusals="refusals" @close="adding = false" @done="send">
+      <FileChoice :files="files" accept=".xsd,.xml" :hint="t(`legal.filing.${kind}.addFilesHint`)" @update:files="choose" />
+      <UiField v-if="files.length === 1" :label="t('legal.filing.published.path')" :hint="t('legal.filing.published.pathHint')" for-id="published-path">
+        <UiInput id="published-path" v-model="path" dir="ltr" />
       </UiField>
     </ActDialog>
   </PageSection>

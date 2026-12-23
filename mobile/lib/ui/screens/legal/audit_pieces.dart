@@ -917,13 +917,15 @@ class _FollowingState extends State<Following> {
 class RecordLink extends StatelessWidget {
   const RecordLink({
     super.key,
-    required this.books,
+    required this.auth,
+    required this.filters,
     required this.reference,
     required this.link,
     required this.companyId,
   });
 
-  final AuditBooks books;
+  final AuthController auth;
+  final FiltersController filters;
   final String reference;
 
   /// `{type, id}`, or nothing where there is no page of it.
@@ -932,7 +934,6 @@ class RecordLink extends StatelessWidget {
 
   Widget? _page() {
     final id = countOf(link?['id']);
-    final AuditBooks(:auth, :filters) = books;
 
     return switch (link?['type']) {
       'invoice' => RecordDetailScreen.invoice(
@@ -955,7 +956,7 @@ class RecordLink extends StatelessWidget {
   }
 
   void _open(BuildContext context, Widget page) {
-    if (!books.filters.companyIds.contains(companyId)) books.filters.setCompanies({companyId});
+    if (!filters.companyIds.contains(companyId)) filters.setCompanies({companyId});
     openPage<void>(context, page);
   }
 

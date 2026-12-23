@@ -50,7 +50,7 @@ final readonly class TaxWorking implements JsonSerializable
      * Work an amount out, and keep how.
      *
      * @param  list<array{amount: string, code: string, date: string, company_id?: int|null}>  $amounts
-     * @param  array{kind: string, count: int, ids?: list<int>}  $records  what was read, by number
+     * @param  array{kind: string, count: int, kind_not_said?: int, ids?: list<int>}  $records  what was read, by number
      * @param  string|null  $rate  the percentage, as the rule writes it, or null where a relief leaves no tax
      * @param  array<string, mixed>|null  $rule  the rule the rate is from
      * @param  list<array<string, mixed>>  $reliefs  each by name
@@ -87,11 +87,28 @@ final readonly class TaxWorking implements JsonSerializable
     }
 
     /**
+     * Lines of sale as a working counts them. One of which Odoo has not said what kind it is may be the
+     * cost of a sale, so how many of them there are is said wherever there is one.
+     *
+     * @param  list<int>  $ids
+     * @return array{kind: string, count: int, kind_not_said?: int, ids?: list<int>}
+     */
+    public static function linesOfSale(int $lines, int $kindNotSaid, array $ids = []): array
+    {
+        return [
+            'kind' => 'sale_lines',
+            'count' => $lines,
+            ...($kindNotSaid === 0 ? [] : ['kind_not_said' => $kindNotSaid]),
+            ...($ids === [] ? [] : ['ids' => $ids]),
+        ];
+    }
+
+    /**
      * A working at the percentage {@see RatesForEntity} settled, or under the relief that covers the
      * entity in place of one.
      *
      * @param  list<array{amount: string, code: string, date: string, company_id?: int|null}>  $amounts
-     * @param  array{kind: string, count: int, ids?: list<int>}  $records
+     * @param  array{kind: string, count: int, kind_not_said?: int, ids?: list<int>}  $records
      * @param  array{rate: string|null, rule_key: string, rule_version_id: int, pack_version: string, title: string, title_ar: string, terms: RateTerms, relief: array<string, mixed>|null}  $settled
      */
     public static function at(array $amounts, array $records, TaxCurrency $in, array $settled): self|Metric
@@ -107,7 +124,7 @@ final readonly class TaxWorking implements JsonSerializable
      * A working where each band of a profit is charged at the rate of its own rule.
      *
      * @param  list<array{amount: string, code: string, date: string, company_id?: int|null}>  $amounts
-     * @param  array{kind: string, count: int, ids?: list<int>}  $records
+     * @param  array{kind: string, count: int, kind_not_said?: int, ids?: list<int>}  $records
      */
     public static function inBands(array $amounts, array $records, TaxCurrency $in, ProfitBands $bands): self|Metric
     {

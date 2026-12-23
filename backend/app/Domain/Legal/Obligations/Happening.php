@@ -11,6 +11,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
 use App\Models\ProductAdverseEvent;
 use App\Models\ProductRecall;
+use App\Models\RelatedParty;
 use Carbon\CarbonImmutable;
 
 /** One thing that happened to a company, or is about to, and the record that says so. */
@@ -72,7 +73,7 @@ final readonly class Happening
         $page = match ($kept['record']['table'] ?? null) {
             'legal_entities', 'legal_entity_facts', 'legal_entity_registrations' => RecordPage::PAGES[LegalEntity::class].$entityId,
             'legal_governance_acts' => RecordPage::PAGES[LegalGovernanceAct::class].$kept['record']['id'],
-            'related_parties' => '/legal/cross-border/related-parties/'.$kept['record']['id'],
+            'related_parties' => RecordPage::PAGES[RelatedParty::class].$kept['record']['id'],
             'invoices' => '/legal/cross-border/documents/'.$kept['record']['id'],
             'product_adverse_events' => RecordPage::PAGES[ProductAdverseEvent::class].$kept['record']['id'],
             'product_recalls' => RecordPage::PAGES[ProductRecall::class].$kept['record']['id'],

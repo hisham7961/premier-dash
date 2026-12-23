@@ -218,13 +218,13 @@ final class LegalCorrespondenceController extends Controller
         ), $request->user());
     }
 
-    /** Settle what a letter asks for, or by when: confirm it, correct it, or say it gives no day. */
+    /** Settle what a letter asks for, by when or how much: confirm it, correct it, or say it gives none. */
     public function review(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
         $this->view->admit($entity, $correspondence);
 
         $data = $request->validate([
-            'field' => ['required', 'string', 'in:requested_action,response_due_at'],
+            'field' => ['required', 'string', 'in:requested_action,response_due_at,stated_amount'],
             'saw_value' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'value' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'zone' => ['sometimes', 'nullable', 'timezone:all'],

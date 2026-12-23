@@ -8,7 +8,7 @@ import UiButton from '../../UiButton.vue';
 import { changedFields } from '../../../lib/documentUpload.js';
 import { formatDate } from '../../../lib/format.js';
 import { formatDecimal, moneyDecimals } from '../../../lib/money.js';
-import { inLanguage, nameOf } from '../../../lib/legalWords.js';
+import { inLanguage, nameOf, placeOf } from '../../../lib/legalWords.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { mayChange } from '../../../lib/letterSteps.js';
 import { saidIn } from '../../../lib/bilingual.js';
@@ -45,7 +45,7 @@ const facts = computed(() => {
         ...(incoming.value ? [
             { key: 'issued', label: t('legal.letter.form.issued'), value: day(letter.issued_on) },
             { key: 'received', label: t('legal.letter.form.received'), value: day(letter.received_on) },
-            { key: 'amount', label: t('legal.letter.amount'), value: amount.value, sentence: props.letter.stated_amount_withheld === true },
+            { key: 'amount', label: t('legal.letter.amount'), value: amount.value, sentence: props.letter.stated_amount_withheld === true, note: readAt.value },
             {
                 key: 'severity', label: t('legal.letter.severity'),
                 value: letter.severity ? words.label('letters', 'severity_labels', letter.severity) : null,
@@ -53,6 +53,14 @@ const facts = computed(() => {
             },
         ] : []),
     ];
+});
+
+/** Where the letter gives the recorded amount, once somebody took it over from there. */
+const readAt = computed(() => {
+    const stated = props.letter.stated_amount;
+    const row = stated && (props.letter.paper?.amounts ?? []).find(({ state, value }) => state === 'confirmed' && value?.amount === stated.amount && value.currency === stated.currency);
+
+    return row ? placeOf(row, t) : null;
 });
 
 /* ── Changing it ──────────────────────────────────────────────────────────────────────── */

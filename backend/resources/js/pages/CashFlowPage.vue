@@ -43,7 +43,7 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { isolateFigures } from '../components/figureText.js';
-import { formatDate, formatDateTime } from '../lib/format.js';
+import { formatBucket, formatDate, formatDateTime } from '../lib/format.js';
 import { refusalsOf } from '../lib/refusals.js';
 
 const { t, tn, locale } = useI18n();
@@ -72,6 +72,20 @@ const statement = useResource((signal) =>
 );
 
 const plan = computed(() => statement.data.value?.data ?? null);
+
+const OVER_SEVERAL_DAYS = {
+    minimum: { week: 'cashFlow.minimumInWeek', month: 'cashFlow.minimumInMonth' },
+    shortfall: { week: 'cashFlow.shortfallInWeek', month: 'cashFlow.shortfallInMonth' },
+};
+
+/** Nothing is known to have happened on the first day of a week or a month, which can lie before today. */
+const whenOf = (what, first) => {
+    const grain = plan.value?.horizon?.grain;
+
+    return t(OVER_SEVERAL_DAYS[what][grain] ?? `cashFlow.${what}On`, {
+        date: grain === 'month' ? formatBucket(first, grain, locale.value, { long: true }) : formatDate(first, locale.value),
+    });
+};
 const meta = computed(() => statement.data.value?.meta ?? null);
 
 const presets = computed(() => (meta.value?.horizon_presets ?? [30, 60, 90]).map((days) => ({
@@ -210,7 +224,7 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                     <MoneyText :metric="plan.minimum_cash" signed />
                 </p>
                 <p class="headline__when">
-                    {{ t('cashFlow.minimumOn', { date: formatDate(plan.minimum_on, locale) }) }}
+                    {{ plan.minimum_on ? whenOf('minimum', plan.minimum_on) : '' }}
                     {{ t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) }) }}
                 </p>
 
@@ -218,7 +232,7 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                     <StatusChip
                         :tone="plan.first_shortfall ? 'danger' : 'positive'"
                         :label="plan.first_shortfall
-                            ? t('cashFlow.shortfallOn', { date: formatDate(plan.first_shortfall, locale) })
+                            ? whenOf('shortfall', plan.first_shortfall)
                             : t('cashFlow.noShortfall')"
                     />
                     <StatusChip

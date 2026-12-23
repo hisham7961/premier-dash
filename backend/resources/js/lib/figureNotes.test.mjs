@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { figureColumns, figureNotes } from './figureNotes.js';
+import { figureColumns, figureNotes, rowNotes } from './figureNotes.js';
 
 const t = (key) => key;
 const missing = (detail, detailAr = null) => ({ state: 'unavailable', value: null, reason: 'x', detail, detail_ar: detailAr });
@@ -50,6 +50,38 @@ test('two bounds are explained rather than reported as missing', () => {
     const range = { state: 'range', value: null, low: '1.000', high: '2.000' };
 
     assert.equal(figureNotes([{ label: 'Penalty', metric: range }], { t, locale: 'en' })[0].text, 'metric.rangeNote');
+});
+
+const supposed = (basis) => ({ state: 'estimated', value: '300', basis, basis_ar: basis });
+const months = [
+    { name: 'March', quantity: supposed('2 of the 7 invoice lines may be costs.') },
+    { name: 'April', quantity: ok },
+    { name: 'May', quantity: missing('Most of the lines may be costs.') },
+];
+const invoiced = (total) => [{ label: 'Invoiced', total, of: (row) => row.quantity }];
+const inRows = { t, locale: 'en', nameOf: (row) => row.name };
+
+test('a total that is an estimate is explained once and for every row', () => {
+    const total = supposed('9 of the 107 invoice lines may be costs.');
+
+    assert.deepEqual(rowNotes(invoiced(total), months, inRows), [
+        { figures: ['Invoiced'], text: '9 of the 107 invoice lines may be costs.', metric: total, rows: [], more: 0 },
+    ]);
+});
+
+test('where the total is withheld, each sentence names the rows it is true of', () => {
+    const said = rowNotes(invoiced(missing('Nothing.')), months, inRows);
+
+    assert.deepEqual(said.map(({ text, rows }) => [text, rows]), [['2 of the 7 invoice lines may be costs.', ['March']]]);
+});
+
+test('beneath a chart the figure that is only a gap is named with its reason', () => {
+    const said = rowNotes(invoiced(null), months, { ...inRows, missing: true });
+
+    assert.deepEqual(said.map(({ text, rows }) => [text, rows]), [
+        ['2 of the 7 invoice lines may be costs.', ['March']],
+        ['Most of the lines may be costs.', ['May']],
+    ]);
 });
 
 test('figures are laid out in rows as even as they can be', () => {

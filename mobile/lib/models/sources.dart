@@ -191,6 +191,15 @@ List<Json> authoritiesFor(Json? place, List<Json> authorities) => [
         one,
 ];
 
+/// A name to begin with for what a search brought up: the one a model gave it, or the title of the
+/// page in whichever of the two languages it is written.
+Json heldFromFind(Json find) => switch (find) {
+  {'name': null, 'name_ar': null, 'title': final String title} => {
+    RegExp('[\u0600-\u06ff]').hasMatch(title) ? 'name_ar' : 'name': title,
+  },
+  _ => {'name': find['name'], 'name_ar': find['name_ar']},
+};
+
 /// What the form about a source sends: a place brings its country with it.
 Json sourceBody(Json answers, List<Json> places) {
   final place = places

@@ -201,10 +201,10 @@ final class HostGuard
             // wording sent them to an environment variable on a machine they cannot log into.
             throw new UnsafeOdooHostException(
                 "Odoo host '{$host}' is not authorised for this installation. "
-                .'Authorise it in Administration → Odoo accounts → Authorised hosts, '
+                .'Authorise it under Authorised hosts on the Odoo accounts page of Administration, '
                 .'then try again.',
                 messageAr: "مضيف أودو '{$host}' غير مُصرَّح به لهذا التثبيت. "
-                    .'صرِّح به من الإدارة ← حسابات أودو ← المضيفات المُصرَّح بها، ثم أعد المحاولة.',
+                    .'صرِّح به من «المضيفات المُصرَّح بها» في صفحة حسابات أودو ضمن الإدارة، ثم أعد المحاولة.',
             );
         }
 
@@ -385,7 +385,7 @@ final class HostGuard
             if ($long >= ip2long($range['start']) && $long <= ip2long($range['end'])) {
                 // Both forms, because the one the owner typed is the one they will search the
                 // configuration for and the plain one is the one that says why it was refused.
-                $named = $asWritten === $address ? $address : "{$asWritten} → {$address}";
+                $named = $asWritten === $address ? $address : "{$asWritten} = {$address}";
 
                 throw new UnsafeOdooHostException(
                     "Odoo host '{$host}' resolves to a non-public address ({$named}).",

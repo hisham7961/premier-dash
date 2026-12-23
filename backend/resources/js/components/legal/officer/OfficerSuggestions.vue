@@ -33,7 +33,7 @@ const VIEWS = ['proposed', 'accepted', 'declined', 'lapsed'];
 const view = ref('proposed');
 const list = useEntityResource((entity, signal) => api.suggestions(entity, { state: view.value, per_page: 50 }, signal), () => view.value);
 const rows = computed(() => list.data.value?.data ?? []);
-const meta = computed(() => list.data.value?.meta ?? { severities: [], likelihoods: [] });
+const meta = computed(() => list.data.value?.meta ?? { severities: [], likelihoods: [], evidence_kinds: [] });
 
 const { named, isThere } = useNamedRow('suggestion', () => rows.value.map(({ id }) => `suggestion:${id}`));
 /** A link to one that has been decided on says so, once the waiting ones have been read. */
@@ -50,11 +50,16 @@ const decided = (row) => (row.decided_by === null ? null : t('legal.officer.sugg
 /** `{ row, how }`: which one is being decided on, and whether it is taken up. */
 const deciding = ref(null);
 const isRisk = computed(() => deciding.value?.row.kind.code === 'risk');
-const people = useResource((signal) => legalWork.holders({ kind: 'general', entity: props.entity }, signal));
-watch(deciding, (now) => { if (now?.how === 'accept' && !isRisk.value && people.state.value === 'idle') people.load(); });
-watch(() => props.entity, () => people.clear());
+/** Those who may be given a task, and those who may be put in charge of a risk. */
+const people = {
+    task: useResource((signal) => legalWork.holders({ kind: 'general', entity: props.entity }, signal)),
+    risk: useResource((signal) => legalWork.holders({ kind: 'risk_corrective_action', entity: props.entity }, signal)),
+};
+const asked = computed(() => people[isRisk.value ? 'risk' : 'task']);
+watch(deciding, (now) => { if (now?.how === 'accept' && asked.value.state.value === 'idle') asked.value.load(); });
+watch(() => props.entity, () => Object.values(people).forEach((list) => list.clear()));
 
-const fields = computed(() => acceptFields(deciding.value?.row, { ...meta.value, people: people.data.value?.data ?? [] }, { t }));
+const fields = computed(() => acceptFields(deciding.value?.row, { ...meta.value, people: asked.value.data.value?.data ?? [] }, { t }));
 
 function settled() {
     deciding.value = null;
@@ -102,6 +107,7 @@ function settled() {
 
     <ActForm
       :open="deciding?.how === 'accept'"
+      :size="isRisk ? 'lg' : 'md'"
       :title="t(isRisk ? 'legal.officer.suggestions.riskTitle' : 'legal.officer.suggestions.taskTitle')"
       :action="t('legal.officer.suggestions.accept')"
       :body="t(isRisk ? 'legal.officer.suggestions.riskBody' : 'legal.officer.suggestions.taskBody')"

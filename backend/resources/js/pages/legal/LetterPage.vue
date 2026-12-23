@@ -12,6 +12,7 @@ import AlertBanner from '../../components/AlertBanner.vue';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LetterAmounts from '../../components/legal/letters/LetterAmounts.vue';
 import LetterApproval from '../../components/legal/letters/LetterApproval.vue';
 import LetterChecklist from '../../components/legal/letters/LetterChecklist.vue';
 import LetterDeadline from '../../components/legal/letters/LetterDeadline.vue';
@@ -131,6 +132,7 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
         <div class="column">
           <template v-if="incoming">
             <LetterDemand :letter="letter" @changed="changed" />
+            <LetterAmounts :letter="letter" @changed="changed" />
             <LetterChecklist :letter="letter" @changed="changed" />
           </template>
           <template v-else>

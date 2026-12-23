@@ -197,7 +197,12 @@ class CaseWork extends StatelessWidget {
             ],
             children: [
               ActRow([
-                handOn(strings, auth, task['hand_on'], title: task['title'] as String?),
+                handOn(
+                  strings,
+                  auth,
+                  task['hand_on'],
+                  title: task['words_withheld'] == true ? null : task['title'] as String?,
+                ),
               ], done: (answer) => workDone(context, answer)),
             ],
           ),

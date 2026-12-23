@@ -62,6 +62,8 @@ final readonly class PaperReading
         public ?int $becameRecordId = null,
         public ?int $obligationId = null,
         public ?ComplianceRecordReading $decision = null,
+        /** An amount of money, which costs its reader more than the words around it. */
+        public bool $money = false,
     ) {}
 
     /** @return array<string, mixed> */
