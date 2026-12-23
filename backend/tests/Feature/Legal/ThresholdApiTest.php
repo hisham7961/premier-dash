@@ -78,6 +78,9 @@ final class ThresholdApiTest extends TestCase
         self::assertFalse($row['crossed']);
         self::assertSame('75000.000', $row['headroom']);
         self::assertTrue($body['meta']['may_read_figures']);
+        // Where the phone app of the release before looks for what the row's figure is called.
+        self::assertSame($row['measures_name']['en'], $body['meta']['figures'][$row['measures']]['label']);
+        self::assertSame($row['measures_name']['ar'], $body['meta']['figures'][$row['measures']]['label_ar']);
 
         // Two sentences the screen prints rather than invents, and the second is the one §10's
         // own qualification requires: no date is given for when a limit will be reached.

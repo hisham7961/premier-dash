@@ -17,6 +17,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'document_screen.dart';
+import 'duty_pieces.dart' show linkerOf;
 import 'finish_work.dart';
 import 'letter_acts.dart';
 import 'letter_screen.dart';
@@ -36,8 +37,11 @@ class OpenLetter {
   bool get masked => letter['masked'] == true;
   bool get ours => isOurs(letter);
 
+  /// What became of it may be recorded by this reader.
+  bool get mayRecord => desk.mayFile && !masked;
+
   /// Its papers and its answer may be worked on by this reader.
-  bool get mayFile => desk.mayFile && !masked;
+  bool get mayFile => mayRecord && letter['may_be_written'] != false;
 
   /// What it says and what it needs may still be settled.
   bool get maySettle => mayFile && mayChange(letter);
@@ -181,7 +185,7 @@ class LetterDeadline extends LetterPart {
       scope: [
         for (final passage in passages)
           if (passage['quote'] case final String quote)
-            QuoteText(quote, place: placeOf(strings, passage)),
+            QuoteText(quote, place: aboutQuote(strings, quote, passage)),
         if (on == null || told)
           for (final line in [
             if (passages.length > 1) w(context, 'deadline.several'),
@@ -255,7 +259,7 @@ class LetterDemand extends LetterPart {
                 ProseText(w(context, 'demand.none'), style: Theme.of(context).textTheme.bodyMedium)
               else
                 for (final (line, place) in _lines(strings))
-                  QuoteText(line, place: placeOf(strings, place)),
+                  QuoteText(line, place: aboutQuote(strings, line, place)),
             ],
           ),
       ],
@@ -683,7 +687,7 @@ class LetterTimeline extends LetterPart {
 /// Recording what became of a letter: received, refused, accepted, closed or withdrawn. Null where
 /// there is nothing of the kind to record, or no authority to.
 RecordAct? recordEvent(Strings strings, OpenLetter open) {
-  final events = open.mayFile ? eventsOf(open.letter) : const <String>[];
+  final events = open.mayRecord ? eventsOf(open.letter) : const <String>[];
   if (events.isEmpty) return null;
 
   return RecordAct.asking(
@@ -734,6 +738,11 @@ class LetterDetails extends LetterPart {
               final country? => named(country),
               null => null,
             }),
+            if (mapOrNull(letter['about']) case final about?)
+              LinkText(
+                '${w(context, 'case.${about['kind']}')} ${named(about['reference'])}',
+                onTap: linkerOf(context, open.desk)('${about['link']}'),
+              ),
             // Only a letter that came to us has a day it came, an amount it asks for and a grade. On
             // one of ours "not recorded" would read as something still to be filled in.
             if (!open.ours) ...[

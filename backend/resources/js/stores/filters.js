@@ -9,6 +9,7 @@
 import { defineStore } from 'pinia';
 import { setRequestScope } from '../api/client.js';
 import { analytics as analyticsApi } from '../api/endpoints.js';
+import { OWN_BOOKS } from '../lib/legalEntities.js';
 
 const STORAGE_KEY = 'premier.filters';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -145,6 +146,9 @@ export function activeConnectionName(companies, selectedIds) {
     return only.id === null ? null : only.name;
 }
 
+/** Whether something kept from an earlier visit can name a set of books at all. */
+const isABook = (id) => Number.isInteger(id) || id === OWN_BOOKS;
+
 function restore() {
     try {
         const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
@@ -160,7 +164,7 @@ function restore() {
         if (!Number.isInteger(saved.entity)) delete saved.entity;
         if (saved.everyEntity !== true) delete saved.everyEntity;
         if (typeof saved.filingPeriod !== 'string') delete saved.filingPeriod;
-        if (!Number.isInteger(saved.booksCompany)) delete saved.booksCompany;
+        if (!isABook(saved.booksCompany)) delete saved.booksCompany;
         if (!Number.isInteger(saved.jurisdiction)) delete saved.jurisdiction;
         if (!ACTIVITY_CODE.test(saved.activity ?? '')) delete saved.activity;
         if (!isDay(saved.asOf)) delete saved.asOf;
@@ -379,8 +383,9 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
+        /** A company's number, or the word for the own books of an entity, which are no company's. */
         setBooksCompany(id) {
-            this.booksCompany = Number.isInteger(id) ? id : null;
+            this.booksCompany = isABook(id) ? id : null;
             this.persist();
         },
 

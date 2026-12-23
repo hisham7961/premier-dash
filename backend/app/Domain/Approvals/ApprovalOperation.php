@@ -315,6 +315,15 @@ final class ApprovalOperation
     /** Put a verified treaty version in force, which is what lets a reduced rate be read from it. */
     public const TREATY_ACTIVATE = 'legal.treaty_version.activate';
 
+    /**
+     * Exchange rates an authority published, copied from its paper, may be worked with.
+     *
+     * Given to the paper as a whole, down to each currency and day on it, because that is how it was
+     * published. It says that what was typed is what was printed. Whoever says so needs no
+     * qualification for it, and holds the permission by which any law is put in force.
+     */
+    public const EXCHANGE_RATES_APPROVE = 'legal.exchange_rates.approve';
+
     /** Record a qualified person's conclusion on a permanent establishment in one country. */
     public const ESTABLISHMENT_CONCLUDE = 'legal.permanent_establishment.conclude';
 
@@ -385,7 +394,8 @@ final class ApprovalOperation
     public const FILING_APPROVE = 'legal.filing.approve';
 
     /**
-     * Take a description of an authority's form, or of its taxonomy, as the one filings are made on.
+     * Take a description of an authority's form, of its taxonomy or of its own layout for a file, as the
+     * one filings are made on.
      *
      * A field described wrongly puts the right figure in the wrong box on every filing made from it,
      * so it costs what taking a source's text as authoritative costs.
@@ -393,6 +403,8 @@ final class ApprovalOperation
     public const FILING_FORM_ADOPT = 'legal.filing_form.adopt';
 
     public const TAXONOMY_ADOPT = 'legal.taxonomy.adopt';
+
+    public const FILING_LAYOUT_ADOPT = 'legal.filing_layout.adopt';
 
     /**
      * Let somebody from outside the business into one legal entity's records, for a purpose and a
@@ -810,7 +822,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
             self::FILING_APPROVE => [
                 'permission' => Permissions::TAX_APPROVE_RETURNS,
@@ -818,9 +829,8 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
-            // Returns are made from both, so nobody takes into use what they wrote or asked for.
+            // Returns are made from all three, so nobody takes into use what they wrote or asked for.
             self::FILING_FORM_ADOPT => [
                 'permission' => Permissions::LEGAL_APPROVE_RULES,
                 'second_person' => true,
@@ -829,6 +839,13 @@ final class ApprovalOperation
                 'qualified_reviewer' => true,
             ],
             self::TAXONOMY_ADOPT => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::FILING_LAYOUT_ADOPT => [
                 'permission' => Permissions::LEGAL_APPROVE_RULES,
                 'second_person' => true,
                 'single_use' => false,
@@ -920,6 +937,14 @@ final class ApprovalOperation
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
+            ],
+
+            self::EXCHANGE_RATES_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
             ],
 
             self::ESTABLISHMENT_CONCLUDE => [

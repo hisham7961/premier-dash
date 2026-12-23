@@ -24,6 +24,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'amount_parts_screen.dart';
 import 'duty_pieces.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
@@ -57,6 +58,16 @@ class ControlTowerScreen extends StatelessWidget {
           meta: mapOf(answer['meta']),
           viewed: subject.viewed,
           link: (address) => legalLink(context, address as String?, auth: auth, filters: filters),
+          onParts: (company, amount) => openPage<void>(
+            context,
+            AmountPartsScreen(
+              auth: auth,
+              filters: filters,
+              company: company,
+              amount: amount,
+              view: subject.view,
+            ),
+          ),
           onPlace: (id) => filters.legal.place == id ? null : () => filters.legal.choosePlace(id),
         ),
       ),
@@ -81,6 +92,7 @@ class _Tower extends StatelessWidget {
     required this.meta,
     required this.viewed,
     required this.link,
+    required this.onParts,
     required this.onPlace,
   });
 
@@ -90,6 +102,7 @@ class _Tower extends StatelessWidget {
   /// One place is being read, so a page with nothing on it is not an empty center.
   final bool viewed;
   final TowerLink link;
+  final void Function(Json company, TowerFigure amount) onParts;
   final VoidCallback? Function(int id) onPlace;
 
   @override
@@ -174,6 +187,7 @@ class _Tower extends StatelessWidget {
                     metric: Metric.from(figures[amount.key]),
                     companies: companies,
                     link: link,
+                    onParts: onParts,
                   ),
               ],
             ),

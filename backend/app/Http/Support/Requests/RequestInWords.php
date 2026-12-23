@@ -28,8 +28,10 @@ final readonly class RequestInWords
         ApprovalOperation::SOURCE_CHANGE_ACCEPT => AboutTheLaw::class,
         ApprovalOperation::JURISDICTION_CERTIFY => AboutTheLaw::class,
         ApprovalOperation::TREATY_ACTIVATE => AboutTheLaw::class,
+        ApprovalOperation::EXCHANGE_RATES_APPROVE => AboutTheLaw::class,
         ApprovalOperation::FILING_FORM_ADOPT => AboutTheLaw::class,
         ApprovalOperation::TAXONOMY_ADOPT => AboutTheLaw::class,
+        ApprovalOperation::FILING_LAYOUT_ADOPT => AboutTheLaw::class,
 
         ApprovalOperation::OBLIGATION_CLOSE => AboutARecord::class,
         ApprovalOperation::EVIDENCE_ACCEPT => AboutARecord::class,

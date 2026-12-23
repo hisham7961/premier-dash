@@ -6,7 +6,7 @@ import { formatNumber } from './format.js';
 import { said } from './legalDuty.js';
 
 /** What the center does over and over that is not one of the subjects it watches. */
-export const PASSES = ['re_evaluation', 'standing_task'];
+export const PASSES = ['re_evaluation', 'look_back', 'standing_task'];
 
 export const LOOK_TONES = { running: 'info', finished: 'positive', failed: 'danger', refused: 'warning' };
 
@@ -35,6 +35,9 @@ export function findingLine({ what, how_many: n, how_many_new: fresh }, { t, loc
     return t(`legal.monitoring.${words}`, { what: said(what, locale), n: formatNumber(n, { locale }), new: formatNumber(fresh, { locale }) });
 }
 
+/** What is said of each record of a finding, where the server says more of one than that it was found. */
+export const saidOfEach = (finding, locale) => (finding.said ?? []).map((one) => said(one, locale));
+
 /** What was left out and why, with whose it was. */
 export function gapLine({ why, company, is_company_withheld: hidden }, { t, locale }) {
     if (company === null && !hidden) return said(why, locale);
@@ -42,10 +45,17 @@ export function gapLine({ why, company, is_company_withheld: hidden }, { t, loca
     return t('legal.monitoring.missedIn', { company: hidden ? t('legal.monitoring.hiddenCompany') : asWritten(company.name), why: said(why, locale) });
 }
 
-/** What came of a look where it found nothing to list. */
+/** Whether what came of it is one sentence and not a list: it found nothing, or it is a look back. */
+export const isOneSentence = (look) => look.state.code === 'finished' && (look.found === 0 || look.subject.code === 'look_back');
+
+/** That sentence. */
 export function emptyHanded(look, { t, tn }) {
     if (look.subject.code === 're_evaluation') {
         return look.touched.length > 0 ? tn('legal.monitoring.moved', look.touched.length) : t('legal.monitoring.nothingMoved');
+    }
+
+    if (look.subject.code === 'look_back') {
+        return look.found > 0 ? tn('legal.monitoring.placed', look.found) : t('legal.monitoring.nothingPlaced');
     }
 
     return t('legal.monitoring.nothing');

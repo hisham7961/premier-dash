@@ -18,8 +18,11 @@ import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import PublishedRates from '../../components/legal/law/PublishedRates.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import RowList from '../../components/legal/RowList.vue';
 import RulesOfPlace from '../../components/legal/law/RulesOfPlace.vue';
+import SourcesLookedFor from '../../components/legal/law/SourcesLookedFor.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import SubjectTable from '../../components/legal/law/SubjectTable.vue';
@@ -56,6 +59,13 @@ const above = computed(() => place.value?.lineage.slice(1) ?? []);
 
 const begun = computed(() => held.value.topics.filter((subject) => subject.standing.code !== 'nothing' || subject.waiting || subject.test_only));
 const untouched = computed(() => held.value.topics.filter((subject) => !begun.value.includes(subject)));
+/** Rules whose percentage is a share of something nobody here can read. */
+const unread = computed(() => held.value.topics.flatMap((subject) => subject.unread_shares.map((rule) => ({
+    key: rule.version_id,
+    name: asWritten(inLocale(rule, 'title', locale.value)),
+    to: { name: 'legal.rule', params: { version: rule.version_id } },
+    about: [said(subject.name, locale.value), t('legal.place.takenOn', { words: asWritten(rule.words) })],
+}))));
 const scope = computed(() => [
     t('legal.place.ofSubjects', { n: formatNumber(held.value.summary.of, { locale: locale.value }) }),
     held.value.summary.in_preparation > 0 && tn('legal.place.inPreparation', held.value.summary.in_preparation),
@@ -183,16 +193,21 @@ function done(answer) {
           <NothingYet v-else :text="t('legal.place.nothingBegun')" />
         </PageSection>
 
+        <PageSection v-if="unread.length > 0" :title="t('legal.place.unreadShares')" :subtitle="t('legal.place.unreadSharesNote')">
+          <RowList :rows="unread" />
+        </PageSection>
+
         <PageSection v-if="untouched.length > 0" :title="t('legal.place.untouched')" :subtitle="t('legal.place.untouchedNote')">
           <UntouchedSubjects v-if="place" :place="place" :subjects="untouched" :may-begin="mayKeep" />
         </PageSection>
       </ResourceState>
 
       <RulesOfPlace :place-id="id" :on="view.as_of ?? null" :above="above" />
-      <!-- Neither is among what an engagement opens. -->
+      <!-- None of them is among what an engagement opens. -->
       <template v-if="!auth.isFromOutside">
         <FormsOfPlace :place-id="id" :on="view.as_of ?? null" />
         <DraftsFromTexts v-if="place" :place="place" :may-keep="mayKeep" @changed="law.load()" />
+        <SourcesLookedFor v-if="place" :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
       </template>
 
       <ResourceState :resource="record" :rows="4">
@@ -200,6 +215,7 @@ function done(answer) {
           <p class="parts"><router-link v-for="part in place.children" :key="part.id" :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></router-link></p>
         </PageSection>
         <Authorities :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
+        <PublishedRates :place-id="id" :may-keep="mayKeep" :may-decide="auth.can('legal.approve_rules')" />
         <PageSection :title="t('legal.place.about')"><div class="boxed"><FactList :facts="facts" /></div></PageSection>
         <p class="onward">
           <router-link :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</router-link>

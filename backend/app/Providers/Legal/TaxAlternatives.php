@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Rules\RuleCitation;
@@ -63,7 +65,7 @@ final readonly class TaxAlternatives
     ) {}
 
     /** @return list<array<string, mixed>> */
-    public function of(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    public function of(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         return [
             ...$this->fromProfit($entity, $book, $from, $to, $reader),
@@ -73,7 +75,7 @@ final readonly class TaxAlternatives
     }
 
     /** @return list<array<string, mixed>> */
-    private function fromProfit(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    private function fromProfit(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         $places = ProfitTaxPlaces::of($entity, $to);
         $withheld = self::withheld(CorporateTaxComputation::KIND, $reader);
@@ -108,7 +110,7 @@ final readonly class TaxAlternatives
     }
 
     /** @return list<array<string, mixed>> */
-    private function fromSales(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    private function fromSales(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         $home = $entity->jurisdiction;
 
@@ -135,13 +137,14 @@ final readonly class TaxAlternatives
      *
      * @return list<array<string, mixed>>
      */
-    private function onSalesIn(Jurisdiction $place, string $tax, RatesInForce $rates, LegalEntity $entity, Company $book, string $from, string $to, User $reader, ?SoldTo $only = null): array
+    private function onSalesIn(Jurisdiction $place, string $tax, RatesInForce $rates, LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader, ?SoldTo $only = null): array
     {
-        $companies = [(int) $book->id];
-        $in = TaxCurrency::statedBy($rates->governing(), strtoupper((string) $book->currency_code), $to);
+        $companies = Book::of($book)->companyIds();
+        $in = TaxCurrency::statedBy($rates->governing(), (string) EntityBooks::currencyOf($book), $to);
         $withheld = self::withheld($tax === TaxType::SALES ? SalesTaxByPlace::KIND : VatReturn::KIND, $reader);
         $refused = match (true) {
             $withheld !== null => $withheld,
+            $companies === [] => EntityBooks::whyNotOnOdoo($entity, OwnBooks::DEALINGS),
             $in instanceof Metric => $in,
             default => EntityBooks::whyNotReadBackTo($companies, $from),
         };
@@ -154,8 +157,12 @@ final readonly class TaxAlternatives
                 continue;
             }
 
-            $say = fn (string $standing, array $record, ?Metric $figure, ?int $sales): array => $this->alternative(
-                self::SALES, $place, $tax, $rule, $version, $relief, $standing, $record, $figure, $sales === null ? null : ['kind' => self::SALES, 'count' => $sales],
+            $say = fn (string $standing, array $record, ?Metric $figure, ?array $part): array => $this->alternative(
+                self::SALES, $place, $tax, $rule, $version, $relief, $standing, $record, $figure, $part === null ? null : [
+                    'kind' => self::SALES,
+                    'count' => $part['lines'],
+                    ...($part['kind_not_said'] === 0 ? [] : ['kind_not_said' => $part['kind_not_said']]),
+                ],
             );
 
             if ($refused !== null) {
@@ -168,15 +175,15 @@ final readonly class TaxAlternatives
             $parts = $this->onSales->of($relief->key, $rates, $tax, $entity, $companies, $in, $only);
 
             if ($parts['covered'] !== null) {
-                $found[] = $say(LawfulPlanning::RECORD_MEETS_IT, array_fill_keys(array_keys($relief->inputs), LawfulPlanning::MEETS), $parts['covered']['figure'], $parts['covered']['lines']);
+                $found[] = $say(LawfulPlanning::RECORD_MEETS_IT, array_fill_keys(array_keys($relief->inputs), LawfulPlanning::MEETS), $parts['covered']['figure'], $parts['covered']);
             }
 
             if ($parts['open'] !== null) {
-                $found[] = $say(LawfulPlanning::NOT_ESTABLISHED, array_fill_keys($parts['open']['not_recorded'], LawfulPlanning::NOT_RECORDED), $parts['open']['figure'], $parts['open']['lines']);
+                $found[] = $say(LawfulPlanning::NOT_ESTABLISHED, array_fill_keys($parts['open']['not_recorded'], LawfulPlanning::NOT_RECORDED), $parts['open']['figure'], $parts['open']);
             }
 
             if ($parts['covered'] === null && $parts['open'] === null) {
-                $found[] = $say(LawfulPlanning::RECORD_DOES_NOT_MEET_IT, [], null, 0);
+                $found[] = $say(LawfulPlanning::RECORD_DOES_NOT_MEET_IT, [], null, ['lines' => 0, 'kind_not_said' => 0]);
             }
         }
 
@@ -188,7 +195,7 @@ final readonly class TaxAlternatives
      *
      * @return list<array<string, mixed>>
      */
-    private function fromTreaties(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    private function fromTreaties(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         $home = $entity->jurisdiction;
 
@@ -196,7 +203,7 @@ final readonly class TaxAlternatives
             return [];
         }
 
-        $schedule = WithholdingSchedule::of($this->rules, $entity, [(int) $book->id], $from, $to, $book->currency_code);
+        $schedule = WithholdingSchedule::of($this->rules, $entity, Book::of($book)->companyIds(), $from, $to, EntityBooks::currencyOf($book));
         $withheld = self::withheld(WithholdingReturn::KIND, $reader);
         $groups = [];
 
@@ -303,7 +310,7 @@ final readonly class TaxAlternatives
 
     /**
      * @param  array<string, string>  $record
-     * @param  array{kind: string, count: int}|null  $covers
+     * @param  array{kind: string, count: int, kind_not_said?: int}|null  $covers
      * @return array<string, mixed>
      */
     private function alternative(string $kind, Jurisdiction $place, string $tax, LegalRule $rule, LegalRuleVersion $version, TaxRelief $relief, string $standing, array $record, ?Metric $figure, ?array $covers): array

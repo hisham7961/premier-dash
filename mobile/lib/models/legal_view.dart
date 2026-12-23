@@ -1,5 +1,5 @@
 /// What the registers of the Legal & Compliance Center can be narrowed to: a country or a part of
-/// one, an activity, and the day they are read on.
+/// one, an activity, the day they are read on, and the legal form of the companies they are of.
 library;
 
 import 'json.dart';
@@ -10,22 +10,30 @@ import 'papers.dart';
 enum ViewPart {
   place('jurisdiction_id'),
   activity('activity_code'),
-  day('as_of');
+  day('as_of'),
+
+  /// It chooses among companies, so a list of one takes none.
+  form('legal_form');
 
   const ViewPart(this.parameter);
 
   final String parameter;
 }
 
-/// The countries, their parts and the activities there are to choose from:
-/// `GET /legal/choices/view`. The places the reader's own entities have something in are marked.
+/// The countries, their parts, the activities and the legal forms there are to choose from:
+/// `GET /legal/choices/view`. The places the reader's own entities have something in are marked, and
+/// the forms are those their own entities have.
 class ViewChoices {
   ViewChoices(Json answer)
     : places = rowsOf(mapOf(answer['data'])['places']),
-      activities = rowsOf(mapOf(answer['data'])['activities']);
+      activities = rowsOf(mapOf(answer['data'])['activities']),
+      forms = [for (final form in listOf(mapOf(answer['data'])['forms'])) '$form'];
 
   final List<Json> places;
   final List<Json> activities;
+
+  /// As they were written down for the companies: there is no list of them beside that.
+  final List<String> forms;
 
   late final Map<int, Json> _byId = {for (final place in places) idOf(place['id']): place};
 

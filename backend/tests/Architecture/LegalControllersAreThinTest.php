@@ -35,8 +35,8 @@ final class LegalControllersAreThinTest extends TestCase
      * that these have nowhere to put an owner.
      */
     private const PUBLIC_KNOWLEDGE = [
-        'CountryPack', 'CountryPackVersion', 'Jurisdiction', 'LegalAuthority', 'LegalEvidenceRequest', 'LegalFormDefinition', 'LegalHolidayYear', 'LegalRule',
-        'LegalRuleMergeReview', 'LegalRuleResearchRun', 'LegalRuleVersion', 'LegalSource', 'LegalSourceChange', 'LegalSourceCheck', 'LegalSourceText', 'LegalSourceVersion',
+        'CountryPack', 'CountryPackVersion', 'Jurisdiction', 'LegalAuthority', 'LegalEvidenceRequest', 'LegalExchangeRateList', 'LegalFormDefinition', 'LegalFormLayout', 'LegalFormLayoutFile', 'LegalHolidayYear', 'LegalRule',
+        'LegalRuleMergeReview', 'LegalRuleResearchRun', 'LegalRuleVersion', 'LegalSource', 'LegalSourceChange', 'LegalSourceCheck', 'LegalSourceFind', 'LegalSourceSearch', 'LegalSourceText', 'LegalSourceVersion',
         'LegalTaxonomy', 'LegalTaxonomyFile', 'LegalTaxonomyMapping', 'TaxTreaty',
     ];
 

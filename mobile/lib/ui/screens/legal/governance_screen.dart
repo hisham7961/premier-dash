@@ -14,11 +14,13 @@ import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'company_behind.dart';
 import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
 import 'decision_acts.dart' show writeAndOpen;
+import 'decision_dividend.dart' show dividendLine;
 import 'decision_screen.dart';
 import 'entities_screen.dart' show CompanyLine;
 import 'legal_modules.dart';
@@ -56,7 +58,14 @@ class GovernanceScreen extends StatelessWidget {
         AsyncSection<Json>(
           rows: 2,
           load: desk.record.ownership,
-          builder: (context, register) => _Owners(register),
+          builder: (context, register) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              _Owners(register),
+              if (pathsBehind(register).isNotEmpty) BehindOwners(desk, register),
+            ],
+          ),
         ),
         SignersPanel(forms, onWritten: written),
         AsyncSection<(List<Json>, Json)>(
@@ -257,7 +266,11 @@ class _Decisions extends StatelessWidget {
                 end: StandingChip(decisionStanding(strings, act)),
               ),
               ProseText(
-                together(strings, [decisionKind(strings, act), decidedWhen(strings, act)]),
+                together(strings, [
+                  decisionKind(strings, act),
+                  decidedWhen(strings, act),
+                  dividendLine(strings, act),
+                ]),
                 style: theme.textTheme.bodySmall,
               ),
             ],

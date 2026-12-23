@@ -129,6 +129,7 @@ const question = {
   'affects': 'The costs of the month',
   'affects_ar': 'مصاريف الشهر',
   'requested_from': 'Example landlord',
+  'asked_of': null,
   'due_on': '2026-12-01',
   'status': 'open',
   'blocking': true,
@@ -137,6 +138,51 @@ const question = {
   'answered_by': null,
   'answered_at': null,
   'answer': null,
+  'work': null,
+  'may_answer': true,
+  'may_withdraw': true,
+  'why_not': null,
+};
+
+/// The same, asked of whoever is reading: a piece of work on their own list.
+final askedOfTheReader = {
+  ...question,
+  'requested_from': null,
+  'asked_of': 'Test reader',
+  'work': {
+    'id': 81,
+    'what': {
+      'code': 'closing_information',
+      'en': 'Information a closing waits for',
+      'ar': 'معلومة ينتظرها إقفال',
+    },
+    'title': {'en': 'Rent invoice for November', 'ar': 'فاتورة إيجار نوفمبر'},
+    'is_title_withheld': false,
+    'state': {'code': 'open', 'en': 'Not started', 'ar': 'لم يبدأ'},
+    'holder': 'Test reader',
+    'asked_by': 'Example accountant',
+    'asked_at': '2026-11-28T06:00:00Z',
+    'hand_on': null,
+  },
+  'may_withdraw': false,
+};
+
+/// What an adviser from outside asked for, which the period waits for.
+Map<String, dynamic> adviceFor(int id, [Map<String, dynamic> over = const {}]) => {
+  'id': id,
+  'title': 'Lease of the warehouse',
+  'is_title_withheld': false,
+  'asked_by': 'Lantern Adviser',
+  'asked_at': '2026-12-11T06:00:00Z',
+  'needed_on': '2099-01-20',
+  'state': 'open',
+  'state_said': {'en': 'Waiting for an answer', 'ar': 'بانتظار الرد'},
+  'answered_by': null,
+  'answered_at': null,
+  'work': null,
+  'link': null,
+  'may_untie': false,
+  ...over,
 };
 
 /// A check that found two documents nobody has answered for yet.
@@ -310,6 +356,8 @@ Map<String, dynamic> wholePeriod(
         'retired': <Object>[],
       },
       'missing_data': [question],
+      'adviser_requests': <Object>[],
+      'adviser_requests_to_tie': <Object>[],
       'reconciliation': {
         'clean': false,
         'checks_run': 2,
@@ -347,6 +395,47 @@ Map<String, dynamic> wholePeriod(
   },
 };
 
+/// What the books speak against in a step, as the step carries it.
+const openInTheBooks = {
+  'check': 'bank_statement_agreement',
+  'detail': 'The bank statement agrees with the books: 1 to look at.',
+  'detail_ar': 'كشف البنك يطابق الدفاتر: أمر واحد.',
+};
+
+/// The bank's own statement beside the books: an account that is apart, and one without a statement.
+final besideTheBank = {
+  'state': 'ok',
+  'reason': null,
+  'reason_ar': null,
+  'rows': [
+    {
+      'journal': 3,
+      'code': 'BNK1',
+      'name': 'Example Bank',
+      'name_ar': 'بنك مثال',
+      'on_date': '2026-11-30',
+      'bank': money('1290.000'),
+      'books': money('1300.000'),
+      'difference': money('-10.000'),
+      'arose': money('-4.000'),
+    },
+    {
+      'journal': 4,
+      'code': 'BNK2',
+      'name': 'Second example bank',
+      'name_ar': 'بنك المثال الثاني',
+      'on_date': '2026-11-30',
+      'books': money('75.000'),
+      for (final side in ['bank', 'difference', 'arose'])
+        side: unavailable(
+          'nothing_to_compare',
+          'No statement of this account is entered in Odoo for this period.',
+          'لا كشف لهذا الحساب في أودو عن هذه الفترة.',
+        ),
+    },
+  ],
+};
+
 /// What the figures of a period ask for beside the period itself.
 Map<String, Object> closingFigures(int id) => {
   '$closingPath/$id/bank-and-cash': {
@@ -370,8 +459,8 @@ Map<String, Object> closingFigures(int id) => {
         },
       ],
       'what_this_is': {
-        'en': 'These are the balances of the ledger. No bank statement was compared with them.',
-        'ar': 'هذه أرصدة الدفتر، ولم يُقارَن بها أي كشف من البنك.',
+        'en': 'These are the balances the ledger records, not bank statement balances.',
+        'ar': 'هذه أرصدة يسجّلها دفتر الأستاذ، وليست أرصدة كشوف حساب بنكية.',
       },
     },
   },

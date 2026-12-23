@@ -50,7 +50,7 @@ class TaxAlternativesScreen extends StatelessWidget {
         desk,
         (book) => [
           AsyncSection<Json>(
-            key: ValueKey(book.id),
+            key: ValueKey(book.key),
             rows: 5,
             panel: true,
             load: () => desk.api.alternatives(desk.about),
@@ -171,6 +171,8 @@ class _Alternative extends StatelessWidget {
                   'legal.taxWork.alternatives.${covers['kind']}',
                   (covers['count'] as num).toInt(),
                 ),
+              if (covers?['kind_not_said'] case final num unknown)
+                strings.plural('legal.tax.linesOfNoKind', unknown.toInt()),
               ?_source(context, strings),
             ])
               ProseText(line, style: theme.textTheme.bodyMedium),

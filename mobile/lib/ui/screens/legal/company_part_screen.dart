@@ -13,6 +13,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'bank_requests.dart';
+import 'company_behind.dart';
 import 'company_months.dart' show booksOf;
 import 'company_footprint.dart';
 import 'company_forms.dart';
@@ -20,6 +21,7 @@ import 'company_links.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
+import 'decision_dividend.dart' show DividendsPanel;
 import 'forms_of_company.dart';
 import 'listed_mark.dart';
 import 'paper_pieces.dart';
@@ -106,7 +108,21 @@ class CompanyPartScreen extends StatelessWidget {
       return [
         _Stands(section),
         ...switch (part) {
-          'ownership' => [HoldingsPanel(mapOf(section['register'])), ...records.panels()],
+          'ownership' => [
+            HoldingsPanel(mapOf(section['register'])),
+            // The part of the record names the owners. Who stands behind them is asked for by itself.
+            AsyncSection<Json>(
+              title: Strings.of(context)('legal.owners.through.title'),
+              load: desk.record.ownership,
+              builder: (context, register) => BehindOwners(desk, register),
+            ),
+            ...records.panels(),
+            AsyncSection<List<Json>>(
+              title: Strings.of(context)('legal.owners.dividends'),
+              load: desk.record.decisions,
+              builder: (context, acts) => DividendsPanel(records.forms, acts, onWritten: written),
+            ),
+          ],
           'people' => [...records.panels(), SignersPanel(records.forms, onWritten: written)],
           'activities' => [...records.panels(), BooksFootprint(desk)],
           'money' => [
@@ -229,6 +245,7 @@ class PartRecords {
   String? _about(Json kind) => switch (kind['key']) {
     'ultimate_beneficial_owner' => strings('legal.owners.beneficialBody'),
     'assigned_advisor' => strings('legal.record.advisorsBody'),
+    'has_none' => strings('legal.record.noneBody'),
     'fiscal_period' => _years(),
     'actual_activity' => _compared(),
     _ => null,

@@ -43,6 +43,10 @@ with the permission its words cost and the part of the center it belongs to, a t
 column searched, and a name under `search.groups` on both clients. A kind its reader may not open is not
 searched, and the box says so.
 
+A page is found there by its name in either language, before any record. A page of the menu or of the
+center's navigation is found without more. One that only tabs lead to joins `PAGES_WITHIN` in
+`lib/legalModules.js`, with the keys it is called by, and `legalPagesWithin` on the phone.
+
 ### The way back
 
 `LegalPage` draws it above the title of every record, and no page draws its own: the list, then the

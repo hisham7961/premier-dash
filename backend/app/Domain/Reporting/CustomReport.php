@@ -36,8 +36,7 @@ final class CustomReport
     /** The shape of what is stored, so a later one is refused and not misread. */
     public const VERSION = 1;
 
-    /** A table can be written in each of these without a declared shape. */
-    public const FORMATS = ReportDefinition::TABLE_FORMATS;
+    public const FORMATS = ReportDefinition::DATA_FORMATS;
 
     private const LONGEST_CUSTOM_PERIOD = 1830;
 
@@ -131,8 +130,8 @@ final class CustomReport
 
         if (! in_array($format, self::FORMATS, true)) {
             $problems[] = self::problem('unknown_format',
-                'This report can be written as Excel, CSV or PDF.',
-                'يمكن كتابة هذا التقرير بصيغة Excel أو CSV أو PDF.');
+                'This report can be written as PDF, Excel, CSV, XML or JSON.',
+                'يمكن كتابة هذا التقرير بصيغة PDF أو Excel أو CSV أو XML أو JSON.');
         }
 
         return new self(
@@ -190,6 +189,12 @@ final class CustomReport
         $needed = MetricRegistry::permissionsBehind($this->figures);
 
         return $reader->firstMissing($needed) === null ? $reader->firstMissing(Permissions::filesNeed($needed)) : null;
+    }
+
+    /** Whether what it is written as is read by a program and not by a person. */
+    public function isForAProgram(): bool
+    {
+        return in_array($this->format, ReportDefinition::PROGRAM_FORMATS, true);
     }
 
     /** @throws InvalidAnalyticsQuery */

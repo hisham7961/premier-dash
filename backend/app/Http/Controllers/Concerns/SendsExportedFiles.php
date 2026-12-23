@@ -51,7 +51,7 @@ trait SendsExportedFiles
             }
         }, $filename, [
             'Content-Length' => (string) $file->size(),
-            'Content-Type' => match ($export->format) {
+            'Content-Type' => match (isset($export->filters['layout_id']) ? null : $export->format) {
                 'csv' => 'text/csv; charset=utf-8',
                 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'pdf' => 'application/pdf',

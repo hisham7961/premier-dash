@@ -21,6 +21,7 @@ import '../../widgets/report_tables.dart';
 import 'act_sheet.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'published_rates.dart' show rateInWords;
 
 /// The taxes a working can be asked for, in the order they are offered.
 const workingKinds = ['vat_return', 'sales_tax', 'corporate_tax', 'withholding_tax'];
@@ -177,10 +178,13 @@ class WorkingBody extends StatelessWidget {
   /// How a line was reached, or why it has no figure, and then what it was read from. A heading has
   /// neither.
   String? _note(Strings strings, Json line, String how, String detail) {
-    final read = counted(mapOf(mapOf(line['working'])['records'])['count']).count ?? 0;
+    final records = mapOf(mapOf(line['working'])['records']);
+    final read = counted(records['count']).count ?? 0;
+    final unknown = counted(records['kind_not_said']).count ?? 0;
     final said = [
       ?(line[how] ?? mapOf(line['amount'])[detail]) as String?,
       if (read > 0) strings.plural('legal.taxWork.working.records', read),
+      if (unknown > 0) strings.plural('legal.tax.linesOfNoKind', unknown),
     ];
 
     return said.isEmpty ? null : said.join(' ');
@@ -209,15 +213,7 @@ class WorkingBody extends StatelessWidget {
         if (rowsOf(one['rates']) case final rates when rates.isNotEmpty)
           _said(strings, 'converted', {
             'amount': amount(one['amount'], one['currency'], 2),
-            'rate': [
-              for (final rate in rates)
-                _said(strings, 'rateOf', {
-                  'rate': named(plainDecimal(rate['rate'])),
-                  'currency': named(rate['currency']),
-                  'per': named(rate['per']),
-                  'on': isolated(formats.date('${rate['published_on']}')),
-                }),
-            ].join('; '),
+            'rate': [for (final rate in rates) rateInWords(strings, formats, rate)].join('; '),
             'result': amount(one['comes_to'], currency, places),
           }),
     ];

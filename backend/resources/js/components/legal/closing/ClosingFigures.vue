@@ -1,12 +1,12 @@
 <script setup>
 /*
  * The figures of one period as its books hold them: what the checks made of them, the bank and cash
- * accounts, and the tax with the paper behind it.
+ * accounts with the bank's own statement beside them, and the tax with the paper behind it.
  */
 import { computed } from 'vue';
 import ClosingChecks from './ClosingChecks.vue';
+import ClosingStatements from './ClosingStatements.vue';
 import DataTable from '../../DataTable.vue';
-import FactList from '../FactList.vue';
 import FigureStrip from '../../FigureStrip.vue';
 import FigureValue from '../../FigureValue.vue';
 import ListNotes from '../ListNotes.vue';
@@ -46,6 +46,7 @@ const accounts = computed(() => (money.data.value?.data.journals ?? []).map((row
     balance: row.recorded_balance, unmatched: row.not_matched_yet,
 })));
 const accountColumns = computed(() => heading('bank', ['account', 'opening', 'moneyIn', 'moneyOut', 'balance', 'unmatched']));
+
 /* ── Tax ───────────────────────────────────────────────────────────────────────────────── */
 
 const recorded = computed(() => ['charged', 'collected', 'recoverable', 'paid', 'outstanding'].map((key) => ({
@@ -61,9 +62,9 @@ const estimated = computed(() => {
     ].filter(Boolean);
 });
 
-/** Every figure of a strip withheld from this reader for one reason: the reason says it once. */
+/** Every figure of a strip missing for one reason, which is the reader's role or books that say nothing of tax: it is said once. */
 function shut(figures) {
-    const reasons = new Set(figures.map(({ metric }) => (metric?.reason === 'not_permitted' ? unavailableText(metric, t, locale.value) : null)));
+    const reasons = new Set(figures.map(({ metric }) => (['not_permitted', 'not_said_by_own_entries'].includes(metric?.reason) ? unavailableText(metric, t, locale.value) : null)));
 
     return reasons.size === 1 ? [...reasons][0] : null;
 }
@@ -99,6 +100,8 @@ function chooseForTheRegister() {
     </ResourceState>
   </PageSection>
 
+  <ClosingStatements v-if="money.data.value?.data.statements" :statements="money.data.value.data.statements" />
+
   <PageSection :title="t('legal.closing.tax.title')">
     <template v-if="tax.data.value" #actions>
       <OpenableLink :to="{ name: 'legal.taxPosition', query: { entity: tax.data.value.data.legal_entity?.id } }" class="more">{{ t('legal.closing.tax.more') }}</OpenableLink>
@@ -107,8 +110,8 @@ function chooseForTheRegister() {
       <div class="stack">
         <p v-if="shut(recorded)" class="quiet">{{ shut(recorded) }}</p>
         <FigureStrip v-else :figures="recorded" basis />
-        <p v-if="shut(estimated)" class="quiet">{{ shut(estimated) }}</p>
-        <FigureStrip v-else :figures="estimated" />
+        <FigureStrip v-if="!shut(estimated)" :figures="estimated" />
+        <p v-else-if="shut(estimated) !== shut(recorded)" class="quiet">{{ shut(estimated) }}</p>
       </div>
     </ResourceState>
   </PageSection>

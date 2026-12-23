@@ -45,6 +45,7 @@ final class TaskDates implements DatedRecords
                 holderId: $task->assigned_to === null ? null : (int) $task->assigned_to,
                 settled: $task->isSettled(),
                 namesSomebody: in_array($task->kind, Task::NAMES_PARTIES, true),
+                tellsOfHarm: $task->kind === Task::REPORT_ACTION,
             );
         }
     }

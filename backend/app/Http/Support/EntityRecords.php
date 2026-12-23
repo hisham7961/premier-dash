@@ -28,6 +28,7 @@ use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\User;
 use App\Models\Warehouse;
+use Closure;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 
@@ -87,7 +88,9 @@ final readonly class EntityRecords
     public function fact(LegalEntityFact $fact, ?array $names = null): array
     {
         $names ??= $this->namesIn([$fact->loadMissing(['legalEntity', 'recordedBy', 'verifiedBy', 'evidenceDocument'])]);
-        $masked = $fact->isSensitive() && ! $this->mayReadParties;
+        // That it is registered for no such tax is as much about its taxes as a registration is.
+        $aTax = $fact->fact_key === LegalFactKey::HAS_NONE && ! $this->taxes->opens((int) $fact->legal_entity_id, $fact->value['what'] ?? null);
+        $masked = $aTax || ($fact->isSensitive() && ! $this->mayReadParties);
         $written = static fn (?string $note): bool => $note !== null && $note !== '';
 
         return [
@@ -95,6 +98,7 @@ final readonly class EntityRecords
             'fact_key' => $fact->fact_key,
             'sensitive' => $fact->isSensitive(),
             'masked' => $masked,
+            'withheld_because' => $aTax ? $this->taxes->why((int) $fact->legal_entity_id) : null,
             'source_note_masked' => $masked && $written($fact->source_note),
             'value' => $masked ? $fact->maskedValue() : $fact->value,
             'names' => $masked ? [] : $this->namesFor($fact, $names),
@@ -151,8 +155,17 @@ final readonly class EntityRecords
     {
         $changes = self::loaded($changes, ['recordedBy', 'evidenceDocument']);
         $notes = $this->typedBeside($changes);
+        $words = ChangeInWords::reading(
+            $changes,
+            fn (string $field, int $id): ?string => $this->inTheBooks($field === 'warehouse_id' ? Warehouse::class : FiscalPosition::class, $id)?->getAttribute('name'),
+            function (array $facts): Closure {
+                $names = $this->namesIn($facts);
 
-        return $changes->map(fn (LegalEntityChange $change): array => $this->change($change, $notes[(int) $change->id] ?? null))->all();
+                return fn (LegalEntityFact $fact): array => $this->namesFor($fact, $names);
+            },
+        );
+
+        return $changes->map(fn (LegalEntityChange $change): array => $this->change($change, $notes[(int) $change->id] ?? null, $words))->all();
     }
 
     /** @return array<string, mixed> */
@@ -247,19 +260,23 @@ final readonly class EntityRecords
     }
 
     /** @return array<string, mixed> */
-    private function change(LegalEntityChange $change, ?string $typedBeside): array
+    private function change(LegalEntityChange $change, ?string $typedBeside, ChangeInWords $words): array
     {
         $masked = LegalEntityChange::protects((string) $change->subject, $change->subject_key) && ! $this->mayReadParties;
         $note = $change->source_note ?? $typedBeside;
         [$before, $after] = [$this->withinReach($change->before), $this->withinReach($change->after)];
         $entity = (int) $change->legal_entity_id;
         $isATaxRegistration = $change->subject === LegalEntityChange::REGISTRATION && ! $this->taxes->opens($entity, $change->subject_key);
+        $isTheTaxNumber = false;
 
         if ($isATaxRegistration) {
             [$masked, $before, $after] = [true, null, null];
         } elseif ($change->subject === LegalEntityChange::IDENTITY && ! $this->taxes->opensAt($entity)) {
             // The company's own tax number stands among its other particulars, and its name goes with it.
             [$before, $after] = array_map(static fn (?array $said): ?array => $said === null ? null : array_diff_key($said, ['tax_identification_number' => true]), [$before, $after]);
+            // Where nothing else moved, that is all there is to say of it.
+            $isTheTaxNumber = $change->after !== null && ($before ?? []) === [] && ($after ?? []) === [];
+            $masked = $masked || $isTheTaxNumber;
         }
 
         return [
@@ -267,10 +284,15 @@ final readonly class EntityRecords
             'subject' => $change->subject,
             'subject_id' => $change->subject_id === null ? null : (int) $change->subject_id,
             'subject_key' => $isATaxRegistration ? null : $change->subject_key,
-            'withheld_because' => $isATaxRegistration ? $this->taxes->why($entity) : null,
+            'withheld_because' => $isATaxRegistration || $isTheTaxNumber ? $this->taxes->why($entity) : null,
             'action' => $change->action,
             'before' => $before,
             'after' => $after,
+            // The same, for a person: what it is about, what was done, and each particular now and before.
+            'about' => $words->about($change, ! $masked),
+            'action_name' => Words::name('legal_entities.change_actions.'.$change->action),
+            'said' => $masked ? [] : $words->lines($change, $before, $after),
+            'masked' => $masked,
             'effective_on' => $change->effective_on?->toDateString(),
             'provenance' => $change->provenance,
             'source_note' => $masked ? null : $note,

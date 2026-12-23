@@ -71,21 +71,25 @@ Future<void> Function()? legalLink(
 
   final books = int.tryParse(address.queryParameters['company'] ?? '');
   final place = int.tryParse(address.queryParameters['jurisdiction_id'] ?? '');
+  final period = RegExp(r'^\d{4}(-Q[1-4])?$').stringMatch(address.queryParameters['period'] ?? '');
 
-  return () {
+  final isOfEvery = entity != null && filters.legal.every;
+
+  Future<void> open() {
     // Before the page is built, so that it never opens on another entity or other books first.
     if (entity != null) {
       workUnder(auth, filters, entity);
-      filters.legal.chooseEntity(entity);
+      if (!isOfEvery) filters.legal.chooseEntity(entity);
     }
     if (books != null) {
       entity == null ? filters.legal.openBooks(books) : filters.legal.chooseBooks(books);
     }
-    // The place a link names becomes the center's own, as it does on the web.
+    // The place and the filing period a link names become the center's own, as they do on the web.
     if (place != null) {
       final view = filters.legal;
       view.setView(place: place, activity: view.activity, asOf: view.asOf);
     }
+    if (period != null) filters.legal.choosePeriod(period);
     final page = record ?? module.screen(auth, filters);
 
     return Navigator.of(context).push(
@@ -97,12 +101,16 @@ Future<void> Function()? legalLink(
                 filters: filters,
                 entityId: entity,
                 booksOf: books,
+                ofOneCompany: address.path.startsWith('/legal/closing/'),
                 title: Strings.of(context)('legal.modules.${module.name}'),
                 page: (_) => page,
               ),
       ),
     );
-  };
+  }
+
+  // Where every company is being read, only what the link opens is of the one it names.
+  return isOfEvery ? () => filters.legal.reading(entity, open, booksOf: books) : open;
 }
 
 /// The page of a plan or of a purchase that somebody asked to have approved. Null where it is another
@@ -127,7 +135,7 @@ String? _readIn(String path) {
     _ when behind('/legal/jurisdictions') || behind('/legal/cross-border/treaties') => 'rules',
     _ when behind('/legal/rules/packs') || behind('/legal/filings/reports') => '',
     _
-        when RegExp(r'^/legal/(entities/\d+/(access|from-file)|documents/\d+/redacted-copy)\b')
+        when RegExp(r'^/legal/(entities/\d+/(access|from-file|on)|documents/\d+/redacted-copy)\b')
             .hasMatch(path) =>
       '',
     _ => null,

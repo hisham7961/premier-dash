@@ -9,14 +9,20 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\Obligations\LimitDuties;
+use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Support\PeriodName;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,6 +57,12 @@ use Illuminate\Http\Request;
  *
  * The figure adds up every company of the entity, so it costs every one of those companies too. A
  * reader who holds only some of them is told so in the figure's place and still reads the limits.
+ *
+ * ## The day a limit was passed
+ *
+ * It is read out of the documents and shown with the figure it came to. By when the company has to
+ * register is another matter: an approved rule counts it, on the duty that stands on the limit, and
+ * what is shown here is that duty's own day or its own reason for having none.
  */
 class LegalThresholdController extends Controller
 {
@@ -69,8 +81,18 @@ class LegalThresholdController extends Controller
         // everybody and withhold the figures from the readers entitled to them.
         $mayReadFigures = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true;
 
-        $position = $this->thresholds->for($entity, $this->clock->date($entity), $mayReadFigures);
+        $asOf = $this->clock->date($entity);
         $everyBookIsOpen = EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) === null;
+        $position = $this->thresholds->for($entity, $asOf, $mayReadFigures, sinceWhen: $mayReadFigures && $everyBookIsOpen);
+
+        // The last day to register is the duty's own, read from it. It says that the limit was passed as
+        // plainly as the figure does, so it is told to whoever may read the figure.
+        $duties = $mayReadFigures && $everyBookIsOpen
+            ? LimitDuties::of($entity, array_column($position['thresholds'], 'rule_id'), $asOf->toDateString())
+            : [];
+        $position['thresholds'] = array_map(static fn (array $row): array => $row + [
+            'duty' => isset($duties[$row['rule_id']]) ? LimitDuties::told($duties[$row['rule_id']]) : null,
+        ], $position['thresholds']);
 
         return response()->json([
             'data' => $position,
@@ -81,6 +103,12 @@ class LegalThresholdController extends Controller
                 'near_from' => ThresholdPosition::NEAR_FROM,
                 'near_note' => __('legal.threshold_near_is_our_own_mark', ['share' => ThresholdPosition::NEAR_FROM]),
                 'may_read_figures' => $mayReadFigures && $everyBookIsOpen,
+                // What each figure is called. A row says so of its own, and the phone app of the release
+                // before looks for it here.
+                'figures' => [...DerivedFigure::catalogue(), ...array_map(
+                    static fn (array $named): array => ['label' => $named['en'], 'label_ar' => $named['ar']],
+                    array_filter(array_column($position['thresholds'] ?? [], 'measures_name', 'measures')),
+                )],
             ],
         ]);
     }
@@ -100,6 +128,10 @@ class LegalThresholdController extends Controller
      * The history ends at the **last complete month**, not today. The current month is part-traded
      * and a part-month at the end of a series is a dip the business never had — fitted to, it
      * drags every projected month down with it.
+     *
+     * A limit in another currency than the books is drawn towards in its own, at the exchange rate its
+     * rule names. Where that is the rate of the last day of the period, the last day known is today, so
+     * today's rate stands for the months to come as well and the answer says so.
      *
      * The engine's own refusal is carried through rather than reinterpreted. It knows how many
      * observations a method needed and how many it had, and that sentence — "eight months are
@@ -208,6 +240,8 @@ class LegalThresholdController extends Controller
             'pack_version' => $row['pack_version'] ?? null,
             'title' => $row['title'] ?? null,
             'title_ar' => $row['title_ar'] ?? null,
+            'jurisdiction' => $row['jurisdiction'] ?? null,
+            'known_from' => $row['known_from'] ?? null,
             'measures' => $row['measures'] ?? null,
             'measures_name' => $row['measures_name'] ?? null,
             'measured_over' => $row['measured_over'] ?? null,
@@ -215,6 +249,7 @@ class LegalThresholdController extends Controller
             'unit' => $row['unit'] ?? null,
             'currency' => $row['currency'] ?? null,
             'decimals' => $row['decimals'] ?? null,
+            'converted' => self::convertedFrom($row['converted'] ?? null, $asOf),
             'already_crossed' => $row['crossed'] ?? null,
         ];
 
@@ -249,13 +284,17 @@ class LegalThresholdController extends Controller
             ];
         }
 
-        $series = $this->figures->seriesFor($entity, (string) $row['measures'], $from, $to, $importedFrom, ...(array) $row['measured_in']);
+        $series = $this->figures->seriesFor(
+            $entity, (string) $row['measures'], $from, $to, $importedFrom, ...(array) $row['measured_in'],
+            in: LimitCurrency::of(LegalRuleVersion::query()->find($row['rule_version_id']), $asOf),
+        );
 
         if ($series['unavailable_reason'] !== null) {
             // What keeps the figure from being stated keeps its history from being drawn, and the
             // position has said it.
             $apart = $row['reason'] !== null && in_array($series['unavailable_reason'], [
                 Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS, Unavailable::NOT_SAID_BY_OWN_ENTRIES, Unavailable::MONTHS_WITHOUT_ENTRIES,
+                Unavailable::MISSING_EXCHANGE_RATE,
             ], true);
             // A month in which some of the sales cannot be placed, which is said in its own words.
             $why = isset($series['because']) ? 'legal.rule_gap_'.$series['because'] : 'legal.threshold_forecast_has_no_series';
@@ -267,6 +306,19 @@ class LegalThresholdController extends Controller
                 'coverage' => $this->coverage($series),
                 'reason' => $apart ? $row['reason'] : __($why),
                 'reason_ar' => $apart ? $row['reason_ar'] : __($why, [], 'ar'),
+            ];
+        }
+
+        // Months in one currency are not added up towards a limit in another. The position has said
+        // why the two are not compared, and what the rule would have to say.
+        if (($row['currency'] ?? null) !== null && $series['currency'] !== $row['currency']) {
+            return $answer + [
+                'projection' => null,
+                'crossing' => null,
+                'series' => null,
+                'coverage' => $this->coverage($series),
+                'reason' => $row['reason'] ?? __('legal.threshold_not_comparable_so_no_forecast'),
+                'reason_ar' => $row['reason_ar'] ?? __('legal.threshold_not_comparable_so_no_forecast', [], 'ar'),
             ];
         }
 
@@ -340,6 +392,23 @@ class LegalThresholdController extends Controller
             'reason' => $crossing['reason'],
             'reason_ar' => $crossing['reason_ar'],
         ];
+    }
+
+    /**
+     * How the months are brought into the currency of the limit, and what is taken for those to come.
+     *
+     * @param  array<string, mixed>|null  $converted  as the position says it of its own figure
+     * @return array<string, mixed>|null
+     */
+    private static function convertedFrom(?array $converted, CarbonImmutable $asOf): ?array
+    {
+        if ($converted === null || ! in_array($converted['conversion'], RateTerms::ON_THE_LAST_DAY, true)) {
+            return $converted;
+        }
+
+        $at = static fn (string $locale): string => ' '.__('legal_exchange.months_to_come_at', ['day' => PeriodName::day($asOf->toDateString(), $locale)], $locale);
+
+        return [...$converted, 'en' => $converted['en'].$at('en'), 'ar' => $converted['ar'].$at('ar')];
     }
 
     /*

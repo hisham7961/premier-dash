@@ -46,8 +46,10 @@ require $backend.'/vendor/autoload.php';
 
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+// Laravel's own prints what broke and lets the script end with 0, as if nothing had.
+restore_exception_handler();
 
-$options = ['database' => 'premier_bench', 'path' => '', 'user' => 1, 'over' => 60, 'kb' => 500];
+$options = ['database' => 'premier_bench', 'path' => '', 'user' => 0, 'over' => 60, 'kb' => 500];
 
 foreach (array_slice($argv, 1) as $argument) {
     if (! preg_match('/^--([a-z]+)=(.+)$/', $argument, $matches) || ! array_key_exists($matches[1], $options)) {
@@ -60,6 +62,8 @@ foreach (array_slice($argv, 1) as $argument) {
 
 config(['database.connections.pgsql.database' => $options['database']]);
 DB::purge('pgsql');
+
+require __DIR__.'/quiet.php';
 
 foreach (['api', 'analytics', 'search', 'exports', 'ai', 'sync'] as $limiter) {
     RateLimiter::for($limiter, static fn (): Limit => Limit::none());
@@ -191,7 +195,8 @@ $fillings = static function (Address $route) use ($candidates, $above, $looked, 
                 default => $candidates($table),
             };
 
-            foreach ($rows as $row) {
+            // A business that has only just been brought to this release may have no legal entity yet.
+            foreach (array_filter($rows) as $row) {
                 $grown[] = [...$set, $name => [$table, $row, $row->{$column}]];
             }
         }
@@ -222,7 +227,9 @@ $asked = [
 // Several companies by number, where every one of them is not taken for an answer.
 $several = implode(',', array_column(DB::select("select distinct legal_entity_id as id from legal_entity_companies where link_state = 'verified' order by 1 limit 4"), 'id'));
 
-$user = User::query()->findOrFail($options['user']);
+$user = $options['user'] > 0
+    ? User::query()->findOrFail($options['user'])
+    : User::query()->where('is_owner', true)->where('is_active', true)->orderBy('id')->firstOrFail();
 // The pages an outside adviser has are nobody else's, so they are asked as one who was let in.
 $adviser = User::query()->find($one("select user_id as x from user_legal_entity_access where kind = 'advisor' and revoked_at is null and expires_at > now() order by (legal_entity_id = {$entity}) desc, id desc limit 1"));
 $tokens = [];

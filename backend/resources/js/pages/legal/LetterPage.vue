@@ -35,6 +35,7 @@ import { legal as api } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useFollowing, WHILE_A_FILE_WAITS } from '../../composables/useBooks.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -47,6 +48,7 @@ words.ensure('letters');
 const id = useRecordId('letter');
 const record = useEntityResource((entity, signal) => api.letter(entity, id.value, signal), () => id.value);
 const letter = computed(() => record.data.value?.data ?? null);
+useFollowing(record, () => fileKey(letter.value?.paper?.document) === 'waiting', WHILE_A_FILE_WAITS);
 
 const pageOf = (one) => ({ name: 'legal.letter', params: { letter: one.id }, query: { entity: letter.value.legal_entity_id } });
 /** The letter as an act left it, the other letter the act opened, or this one read again. */
@@ -89,6 +91,7 @@ const LABELS = {
     open: 'legal.letter.reply.open',
     prepare: 'legal.letter.reply.prepare',
     write: 'legal.letter.write.title',
+    writeOwn: 'legal.letter.write.titleOwn',
     ask: 'legal.letter.approval.ask',
     decide: 'legal.letter.approval.decide',
     send: 'legal.letter.send.record',
@@ -105,14 +108,14 @@ const steps = {
 };
 const revising = ref(false);
 /** An approved letter that still stands may be taken back to change its words. */
-const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter.value.state === 'approved' && step.value !== 'revise');
+const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !== false && !letter.value.masked && letter.value.state === 'approved' && step.value !== 'revise');
 </script>
 
 <template>
   <LegalPage :title="title" :subtitle="subtitle" whose>
     <template #actions>
       <template v-if="letter && !writing">
-        <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step]) }}</UiButton>
+        <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</UiButton>
         <UiButton v-if="events.length > 0" variant="secondary" @click="moving = 'event'">{{ t(events.length === 1 ? `legal.letter.move.to.${events[0]}` : 'legal.letter.move.title') }}</UiButton>
         <UiButton v-if="mayRevise" variant="ghost" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
       </template>
@@ -121,6 +124,7 @@ const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter
     <RecordState :resource="record" :title="t('legal.letter.notFoundTitle')" :body="t('legal.letter.notFoundBody')">
       <RefusalNote :reasons="refusals" />
       <AlertBanner v-if="unread" v-bind="FILE_NOTE[unread] ?? {}" :title="t(`legal.document.file.${unread}`)" :body="t(`legal.letter.${unreadWhy}`)" />
+      <AlertBanner v-else-if="paper?.read_from_a_picture" :title="t('legal.document.file.recognised')" :body="t('legal.letter.recognised')" />
       <AlertBanner v-if="commands" :title="t('legal.document.file.instructions')" :body="t('legal.letter.commands')" />
 
       <LetterDeadline v-if="incoming" :letter="letter" @changed="changed" />

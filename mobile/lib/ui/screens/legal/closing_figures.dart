@@ -1,5 +1,5 @@
 /// The figures of one period as its books hold them: what the checks made of them, the bank and
-/// cash accounts, and the tax with the paper behind it.
+/// cash accounts with the bank's own statement beside them, and the tax with the paper behind it.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +42,14 @@ class ClosingFigures extends StatelessWidget {
         AsyncSection<Json>(
           title: strings('legal.closing.bank.title'),
           load: () => desk.closing.bankAndCash(_id),
-          builder: (context, answer) => _BankAndCash(answer),
+          builder: (context, answer) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              _BankAndCash(answer),
+              if (mapOrNull(answer['statements']) case final statements?) _Statements(statements),
+            ],
+          ),
         ),
         AsyncSection<Json>(
           title: strings('legal.closing.tax.title'),
@@ -108,9 +115,15 @@ class _Checks extends StatelessWidget {
             title: words(row, 'label') ?? '',
             end: StateChip(
               said(row['nothing_to_check'] == true ? 'nothing' : 'notChecked'),
-              row['nothing_to_check'] == true ? Signal.none : Signal.warning,
+              row['nothing_to_check'] == true || row['required'] == false
+                  ? Signal.none
+                  : Signal.warning,
             ),
-            lines: [words(row, 'reason')],
+            lines: [
+              words(row, 'reason'),
+              // One that needs what the business may not keep is said, and nobody has to wait for it.
+              if (row['required'] == false && row['nothing_to_check'] != true) said('holdsNothing'),
+            ],
           ),
         for (final finding in found)
           RecordRow(
@@ -161,8 +174,8 @@ List<Widget> _whyMissing(BuildContext context, List<(String, Metric)> figures) =
     ProseText(note.text, style: Theme.of(context).textTheme.bodySmall),
 ];
 
-/// What the books say of each bank and cash account. No statement of a bank was compared with it,
-/// and the panel says so.
+/// What the books say of each bank and cash account. What the bank's own statement says stands in a
+/// panel of its own.
 class _BankAndCash extends StatelessWidget {
   const _BankAndCash(this.answer);
 
@@ -228,6 +241,67 @@ class _BankAndCash extends StatelessWidget {
   }
 }
 
+/// What the bank's own statement says each account held at the end of each month, beside what the
+/// books say. An account without a statement says so.
+class _Statements extends StatelessWidget {
+  const _Statements(this.answer);
+
+  final Json answer;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final rows = rowsOf(answer['rows']);
+
+    return Panel(
+      title: strings('legal.closing.statements.title'),
+      rows: [
+        if (answer['state'] != 'ok')
+          NothingYet(
+            inLanguage(strings, answer['reason'], answer['reason_ar']) ??
+                strings('metric.unavailable'),
+          )
+        else if (rows.isEmpty)
+          NothingYet(strings('legal.closing.bank.none')),
+        for (final row in rows) _account(context, strings, row),
+      ],
+    );
+  }
+
+  Widget _account(BuildContext context, Strings strings, Json row) {
+    final theme = Theme.of(context);
+    final (bank, books) = (Metric.from(row['bank']), Metric.from(row['books']));
+    // The same difference stands at every later month end, so what is new in this month is said apart.
+    final arose =
+        mapOrNull(row['arose']) != null &&
+        mapOf(row['arose'])['value'] != mapOf(row['difference'])['value'];
+    String said(String key) => strings('legal.closing.statements.$key');
+
+    return PanelRow(
+      children: [
+        Text(
+          isolated(
+            inLanguage(strings, row['name'], row['name_ar']) ?? '${row['code'] ?? said('unnamed')}',
+          ),
+          style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+        ),
+        FigureRow(
+          start: Text(said('day'), style: theme.textTheme.bodySmall),
+          end: Text(
+            isolated(formatsOf(context).date('${row['on_date']}')),
+            style: theme.textTheme.bodyMedium,
+          ),
+        ),
+        if (bank.isAvailable) _FigureUnder(said('bank'), bank),
+        if (books.isAvailable) _FigureUnder(said('books'), books),
+        if (bank.isAvailable) _FigureUnder(said('difference'), Metric.from(row['difference'])),
+        if (arose) _FigureUnder(said('arose'), Metric.from(row['arose'])),
+        ..._whyMissing(context, [(said('bank'), bank), (said('books'), books)]),
+      ],
+    );
+  }
+}
+
 /// The tax the books recorded, and how far that is from what approved rules give.
 class _Tax extends StatelessWidget {
   const _Tax(this.answer, {required this.desk});
@@ -237,11 +311,12 @@ class _Tax extends StatelessWidget {
 
   static const _recorded = ['charged', 'collected', 'recoverable', 'paid', 'outstanding'];
 
-  /// Every figure withheld from this reader for one reason: the reason says it once.
+  /// Every figure missing for one reason, which is the reader's role or books that say nothing of tax:
+  /// it is said once.
   static String? _shut(Strings strings, List<Figure> figures) {
     final reasons = {
       for (final Figure(:metric) in figures)
-        metric.reason == 'not_permitted'
+        const ['not_permitted', 'not_said_by_own_entries'].contains(metric.reason)
             ? metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'))
             : null,
     };

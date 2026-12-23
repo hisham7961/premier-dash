@@ -8,7 +8,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RulesInForce;
-use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\Company;
@@ -336,7 +335,7 @@ final class TaxPosition
             return $refused;
         }
 
-        $sum = new MoneySum($in->code, CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $in->rates());
 
         foreach ($rows as $row) {
             $sum->add((string) $row->{$column}, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
@@ -404,7 +403,7 @@ final class TaxPosition
         $shapes = 0;
         $read = [];
         $tooMany = null;
-        $period = $in === null ? null : new MoneySum($in->code, CurrencyConverter::make());
+        $period = $in === null ? null : new MoneySum($in->code, $in->rates());
         $unpriced = null;
 
         foreach ($rates->stretches as $stretch) {
@@ -536,6 +535,7 @@ final class TaxPosition
                 'from' => $group['from'],
                 'to' => $group['to'],
                 'lines' => $group['lines'],
+                'kind_not_said' => $group['kind_not_said'],
                 'base' => $base,
                 'tax' => $group['tax'],
                 'state' => $group['state'],

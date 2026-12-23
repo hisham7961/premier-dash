@@ -37,6 +37,7 @@ final class CentreNotices implements LegalNotices
         private readonly GivenNotices $given,
         private readonly ProductCaseNotices $products,
         private readonly SanctionsNotices $sanctions,
+        private readonly FilingAnswerNotices $answers,
         private readonly CentrePartsAtRest $resting,
     ) {}
 
@@ -114,6 +115,7 @@ final class CentreNotices implements LegalNotices
             NotificationTypes::LEGAL_WORK_GIVEN => $this->given->of($entity),
             NotificationTypes::LEGAL_PRODUCT_CASE => $this->products->of($entity),
             NotificationTypes::LEGAL_SANCTIONS_MATCH => $this->sanctions->of($entity),
+            NotificationTypes::LEGAL_FILING_ANSWERED => $this->answers->of($entity),
             // What a text says today, and the day an announced one takes effect.
             NotificationTypes::LEGAL_REGULATION_CHANGED => [...$this->found->of($entity, $type, $window), ...$this->dated->of($entity, $type)],
             default => $this->dated->of($entity, $type),

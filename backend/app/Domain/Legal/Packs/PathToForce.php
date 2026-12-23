@@ -112,7 +112,10 @@ final readonly class PathToForce
             ...($version->isProposal() ? [self::step('claimed', false, self::SIGNER)] : []),
             ...($pack?->isSynthetic() === true ? [] : [
                 self::step('cited', $readable || $cites, self::KEEPER),
-                $readable && ! $compared ? self::notAskedThen('compared') : self::step('compared', $compared, self::KEEPER),
+                // In force, its texts are still to be compared. Replaced since, it only says that they were not.
+                $compared || ! $readable || ($cites && $version->isActive())
+                    ? self::step('compared', $compared, self::KEEPER)
+                    : self::notAskedThen('compared'),
             ]),
             self::step('dated', $version->effective_from !== null, self::KEEPER),
             $cases === [] && $readable
@@ -243,7 +246,7 @@ final readonly class PathToForce
      */
     private static function notAskedThen(string $step): array
     {
-        return ['step' => $step, 'state' => self::OPEN, 'permission' => self::KEEPER, 'by' => null, 'at' => null];
+        return ['step' => $step, 'state' => self::OPEN, 'permission' => self::KEEPER, 'by' => null, 'at' => null, 'note' => RuleWords::say('not_asked_then.'.$step)];
     }
 
     /**

@@ -183,6 +183,7 @@ return [
     // What follows from a case, where there is no duty to show
     'follows' => [
         'it_is_still_being_worked_out' => 'What follows from this is still being worked out. Look again in a few minutes.',
+        'a_case_found_not_needed_begins_nothing' => 'This case was found not to be needed, so no duty begins with it.',
         'the_rules_that_speak_of_it_do_not_reach_it' => 'The approved rules that speak of such a case do not reach this one. The list of duties says why.',
         'no_approved_rule_names_an_authority_or_a_day' => 'No approved rule names an authority or a number of days for this. That does not mean nobody has to be told. Have it checked for the countries concerned.',
     ],
@@ -222,7 +223,15 @@ return [
     'first' => [
         'sales_withheld' => 'What sells most is not shown to you here.',
         'purchases_withheld' => 'What is running low and what should be ordered is not shown to you here.',
+        'sales_never_read' => 'Sales orders have not been read from Odoo yet, so what sells is not known.',
+        'stock_never_read' => 'Stock has not been read from Odoo yet, so what is running low is not known.',
         'not_ranked' => 'The products could not be put in order of what they sell.',
         'low_too_many' => 'More than :count products are at or below their stock threshold, too many to look at here. What has to be ordered is not taken into account.',
+    ],
+
+    // What is sold and held of a product, beside its files
+    'trade' => [
+        'sales_withheld' => 'How much is sold in each country is not shown to you here, nor whether it is sold where nothing is on file.',
+        'stock_withheld' => 'What is in stock is not shown to you here.',
     ],
 ];

@@ -161,7 +161,8 @@ Schedule::command('premier:escalate-guardrail-holds')
 // at an hour each entity chose, on its own clock, so what a run left is told here too. And whoever is
 // given something to do hears of it within the hour. Serious harm, a recall and a party confirmed to be on
 // a sanctions list are told when they are recorded; one whose notice did not get through then is told here.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case --type=legal_sanctions_match')
+// So is what an authority's system answered about a filing when this platform asked it.
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case --type=legal_sanctions_match --type=legal_filing_answered')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')
@@ -480,6 +481,17 @@ Schedule::command('premier:recheck-filings')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Return a reviewed or approved filing to draft where what it rests on has moved since');
+
+// One that was sent from here and has no answer yet. Each has a time of its own at which it is asked about
+// again, later the longer it has waited. Nothing is looked for while sending is off, as it is delivered.
+// Before the notices of the hour, so that what it hears is told with them.
+Schedule::command('premier:ask-about-filings')
+    ->hourlyAt(12)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-filing-answers')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Ask an authority\'s system what became of a filing that was sent to it from here');
 
 // After the rules have been read and before anybody is reminded: a licence comes near its end
 // without anything being written, so the day itself is the reason to look.

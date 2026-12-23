@@ -99,7 +99,7 @@ const balances = computed(() => found.value.balances.map((row) => ({
     name: named(row),
     // The day it was assessed for, or the day of a penalty, where that is what is left.
     due_on: row.owed_on ?? row.due_on,
-    isLate: owes(row) && (row.owed_on ?? row.due_on) !== null && (row.owed_on ?? row.due_on) < (asOf.value ?? today()),
+    isLate: owes(row) && !row.duty?.untold && (row.owed_on ?? row.due_on) !== null && (row.owed_on ?? row.due_on) < (asOf.value ?? today()),
     remarks: balanceRemarks(row, { t, tn, locale: locale.value, period: period.value }),
 })));
 const known = computed(() => balances.value.filter((row) => isAvailable(row.due)));
@@ -214,7 +214,8 @@ const claims = computed(() => found.value.claims.map((row) => ({
                 <template v-if="mayRecord">
                   <UiButton size="sm" @click="act.pay(row)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
                   <UiButton v-if="row.in_books" size="sm" variant="ghost" @click="act.forgetEntry(row)">{{ t('legal.taxLedger.entry.forget') }}</UiButton>
-                  <UiButton v-else size="sm" variant="ghost" @click="act.nameEntry(row)">{{ t('legal.taxLedger.entry.name') }}</UiButton>
+                  <!-- Only a company's ledger in Odoo has an entry a tax can be tied to. -->
+                  <UiButton v-else-if="book.id !== null" size="sm" variant="ghost" @click="act.nameEntry(row)">{{ t('legal.taxLedger.entry.name') }}</UiButton>
                   <UiButton size="sm" variant="ghost" @click="act.change(row)">{{ t('legal.taxLedger.event.record') }}</UiButton>
                 </template>
               </p>

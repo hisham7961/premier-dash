@@ -6,6 +6,10 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
+use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\LimitCurrency;
+use App\Domain\Legal\Derived\LimitPassages;
+use App\Domain\Legal\Derived\SoldInto;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\DutyEvent;
@@ -14,9 +18,12 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\RuleVerdict;
+use App\Domain\Legal\Status\MissingFacts;
+use App\Domain\Legal\Tax\TaxType;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvaluation;
@@ -93,6 +100,11 @@ final class ObligationEngine
     /** Why the walk in progress was started, written beside every answer it changes. */
     private string $cause = LegalObligationEvaluation::SCHEDULED;
 
+    /** Kept for one walk, so that all it asks of the books rests on one reading of them, and no longer. */
+    private DerivedFigures $figures;
+
+    private LimitPassages $limits;
+
     public function __construct(
         private readonly ObligationRegistry $registry,
         private readonly LegalEntityContext $context,
@@ -100,7 +112,15 @@ final class ObligationEngine
         private readonly RecordedDealings $records,
         private readonly EntityClock $clock,
         private readonly Happenings $happenings,
-    ) {}
+    ) {
+        $this->readTheBooksAfresh();
+    }
+
+    private function readTheBooksAfresh(): void
+    {
+        $this->figures = DerivedFigures::forARule();
+        $this->limits = new LimitPassages($this->figures);
+    }
 
     /**
      * Work out and record what this entity owes as of a date.
@@ -127,6 +147,7 @@ final class ObligationEngine
         $asOf = ($asOf ?? $this->clock->today($entity))->startOfDay();
         $date = $asOf->toDateString();
         $this->cause = $cause;
+        $this->readTheBooksAfresh();
 
         /** @var list<int> $jurisdictionIds */
         $jurisdictionIds = $this->context->runOnly(
@@ -147,6 +168,10 @@ final class ObligationEngine
 
             return EntityJurisdictions::dealtWith($entity, $asOf, $jurisdictionIds, $reached);
         });
+
+        // And where its customers are, which nobody has to have written down.
+        $sold = $this->context->runOnly((int) $entity->id, fn (): array => $this->placesItSellsInto($entity, $asOf, [...$jurisdictionIds, ...array_keys($markets)], self::OBLIGATION_KINDS));
+        $markets += array_fill_keys($sold['places'], [RuleReach::SALES]);
 
         $summary = [
             'as_of' => $date,
@@ -182,6 +207,10 @@ final class ObligationEngine
             'merged' => [],
             'obligations' => [],
         ];
+
+        if ($sold['why'] !== null) {
+            $summary['declined'][] = ['rule' => '', 'jurisdiction_id' => (int) $entity->jurisdiction_id, 'reason' => NotWorkedOut::WHERE_IT_SELLS];
+        }
 
         // A nightly scan has no signed-in caller, so the reader's scope would fail closed and the
         // engine would decide that every entity owes nothing, the false clean bill §4 forbids. It is
@@ -225,7 +254,7 @@ final class ObligationEngine
                     $date,
                     [...self::OBLIGATION_KINDS, ...self::EVENT_KINDS, RuleOutcome::EXEMPTION],
                     fn (LegalRule $rule, LegalRuleVersion $version): bool => $rule->kind === RuleOutcome::EXEMPTION
-                        || $this->reaches($version, $through),
+                        || RuleReach::reaches($version, $through),
                 );
 
                 foreach ($settled['ambiguous'] as $clash) {
@@ -359,13 +388,25 @@ final class ObligationEngine
     }
 
     /**
+     * The places the entity has customers in on a day and whose rules of these kinds ask about that.
+     *
+     * @param  list<int>  $known  places whose rules are asked whatever it sells
+     * @param  list<string>  $kinds
+     * @return array{places: list<int>, why: string|null} the places, and why there may be others
+     */
+    public function placesItSellsInto(LegalEntity $entity, CarbonImmutable $on, array $known, array $kinds): array
+    {
+        return (new SoldInto($this->figures))->places($entity, $on, $known, $kinds);
+    }
+
+    /**
      * What the returns of one place asked of this entity for each period that ended on one day.
      *
      * By the law, the facts and the dealings of that day, and written nowhere. Only returns: a limit
      * and a duty to keep records have no period that ends.
      *
      * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $governing  the returns and the reliefs in force there on that day
-     * @param  list<string>|null  $through  what led there where the entity only deals there, as for {@see self::reaches()}
+     * @param  list<string>|null  $through  what led there where the entity only deals there, as for {@see RuleReach::reaches()}
      * @param  array<string, mixed>  $summary
      * @return list<AskedDuty>
      */
@@ -378,7 +419,7 @@ final class ObligationEngine
 
             foreach ($duties as [$rule, $version]) {
                 $key = self::keyFor($pack, $rule);
-                $one = $rule->kind === RuleOutcome::FILING_REQUIREMENT && mb_strlen($key) <= self::KEY_LIMIT && $this->reaches($version, $through)
+                $one = $rule->kind === RuleOutcome::FILING_REQUIREMENT && mb_strlen($key) <= self::KEY_LIMIT && RuleReach::reaches($version, $through)
                     ? $this->ask($entity, $jurisdiction, $pack, $rule, $version, $key, $day, $through !== null, $cycles, $summary, onlyWhatEnds: true)
                     : null;
 
@@ -544,21 +585,25 @@ final class ObligationEngine
         }
 
         $declared = is_array($version->inputs) ? $version->inputs : [];
-        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, place: $jurisdiction);
+        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, derived: $this->figures, place: $jurisdiction, in: LimitCurrency::of($version, $asOf));
 
         $verdict = $ofRecords['verdict'] ?? $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
 
         $gaps = $ofRecords['gaps'] ?? FactEvidence::outstanding($verdict, $gaps, $evidence);
         $recurrence = ObligationPeriod::recurrenceFor($frequency, $period);
 
-        // Only a filing requirement has a deadline. A record-keeping duty runs for a span rather than
-        // falling due on a day, and a registration threshold is crossed rather than met by a date —
-        // giving either one a `due_on` would put a date on screen that no rule ever stated.
-        $deadline = $rule->kind === RuleOutcome::FILING_REQUIREMENT
-            ? $this->deadlines->resolve($entity, $jurisdiction, $rule, $outcome, $period, $asOf)
-            : Deadline::none('this_kind_of_obligation_does_not_fall_due_on_a_date');
+        // A return is dated from its period and a registration from the day its limit was passed. A
+        // record-keeping duty runs for a span rather than falling due on a day, and giving it a `due_on`
+        // would put a date on screen that no rule ever stated.
+        [$deadline, $passed] = match ($rule->kind) {
+            RuleOutcome::FILING_REQUIREMENT => [$this->deadlines->resolve($entity, $jurisdiction, $rule, $outcome, $period, $asOf), []],
+            RuleOutcome::REGISTRATION_THRESHOLD => $this->lastDayToRegister($entity, $jurisdiction, $rule, $outcome, $verdict, $cycles, $asOf),
+            default => [Deadline::none(MissingFacts::RUNS_ON), []],
+        };
 
         $behind = [
+            // The day the limit was passed, where the documents show one.
+            ...$passed,
             // Which shipments or presences the answer rests on, by row.
             ...($ofRecords === null ? [] : ['records' => $ofRecords['records']]),
             // And which registration its period was read off, where an authority gave one of its own.
@@ -577,6 +622,57 @@ final class ObligationEngine
                 'inputs' => $ofRecords['read'] ?? $evidence,
             ], $evidence,
         );
+    }
+
+    /**
+     * The last day to register, counted from the day the limit was passed, and that day for whoever reads
+     * the duty.
+     *
+     * Nothing is counted for an entity the rule does not reach, nor for one that is registered. The day is
+     * looked for in the documents only where the answer needs it, so that a night over many entities stays
+     * as quick as it was.
+     *
+     * @param  array<string, mixed>  $outcome
+     * @return array{0: Deadline, 1: array<string, mixed>}
+     */
+    private function lastDayToRegister(
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        LegalRule $rule,
+        array $outcome,
+        RuleVerdict $verdict,
+        FilingCycles $cycles,
+        CarbonImmutable $asOf,
+    ): array {
+        if ($verdict->isNo()) {
+            return [Deadline::none(MissingFacts::RUNS_ON), []];
+        }
+
+        $registered = $cycles->registeredFor(TaxType::of($outcome, (string) $rule->key), (int) $jurisdiction->id);
+
+        if ($registered->contains(static fn (LegalEntityRegistration $row): bool => $row->coveredOn($asOf->toDateString()))) {
+            return [Deadline::none(MissingFacts::REGISTERED), []];
+        }
+
+        $passed = $this->limits->of($entity, $rule, $asOf);
+
+        if ($passed->on === null) {
+            return [Deadline::none($passed->whyNoDay()), []];
+        }
+
+        $on = $passed->on->toDateString();
+        $since = static fn (LegalEntityRegistration $row): string => max($on, (string) ($row->effective_from ?? $row->registered_on)?->toDateString());
+        $wasInBetween = static fn (LegalEntityRegistration $row): bool => $since($row) <= $asOf->toDateString() && $row->coveredOn($since($row));
+
+        return [
+            match (true) {
+                ! $passed->isExact() => Deadline::none($passed->whyNoDay()),
+                // The one who was registered in between did what the limit asked for at the time.
+                $registered->contains($wasInBetween) => Deadline::none('a_registration_ended_after_the_limit_was_passed'),
+                default => $this->deadlines->ofPassedLimit($entity, $jurisdiction, $rule, (array) $passed->law?->outcome, $passed->on),
+            },
+            ['event' => ['code' => $passed->isExact() ? Happening::LIMIT_PASSED : Happening::LIMIT_PASSED_BY, 'on' => $on]],
+        ];
     }
 
     /**
@@ -623,7 +719,7 @@ final class ObligationEngine
      * Each by the law of the day it happened, and written nowhere.
      *
      * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $governing  the rules that spoke there at any time between them, each once
-     * @param  list<string>|null  $through  what led there where the entity only deals there, as for {@see self::reaches()}
+     * @param  list<string>|null  $through  what led there where the entity only deals there, as for {@see RuleReach::reaches()}
      * @param  list<Happening>  $happened  what happened between them
      * @param  array<string, mixed>  $summary
      * @return list<AskedDuty>
@@ -638,7 +734,7 @@ final class ObligationEngine
             foreach ($duties as [$rule, $version]) {
                 $key = self::keyFor($pack, $rule);
 
-                if (! in_array($rule->kind, self::EVENT_KINDS, true) || mb_strlen($key) > self::KEY_LIMIT || ! $this->reaches($version, $through)) {
+                if (! in_array($rule->kind, self::EVENT_KINDS, true) || mb_strlen($key) > self::KEY_LIMIT || ! RuleReach::reaches($version, $through)) {
                     continue;
                 }
 
@@ -681,12 +777,14 @@ final class ObligationEngine
         $isCycle = $rule->kind === RuleOutcome::RENEWAL_CYCLE;
         $asked = [];
 
+        $day = $asOf->toDateString();
+
         foreach ($happened as $one) {
             if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere, ($today->outcome['abroad_too'] ?? false) === true)) {
                 continue;
             }
 
-            $isComing = $one->isAnnounced() && ! $one->on->lessThan($asOf);
+            $isComing = $one->isAnnounced() && $one->on->toDateString() >= $day;
             $on = $isComing ? $asOf : $one->on;
             $settled = $isComing ? ['governing' => [[$rule, $today]], 'ambiguous' => []] : (new RulesInForce)->ofRule($rule, $on->toDateString());
             $version = $settled['governing'][0][1] ?? null;
@@ -699,7 +797,7 @@ final class ObligationEngine
             }
 
             if (! $version instanceof LegalRuleVersion || ! ($isCycle || self::isAbout($outcome, $one))
-                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->greaterThan($asOf))) {
+                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->toDateString() > $day)) {
                 continue;
             }
 
@@ -714,7 +812,7 @@ final class ObligationEngine
             }
 
             $declared = is_array($version->inputs) ? $version->inputs : [];
-            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, place: $jurisdiction);
+            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, derived: $this->figures, place: $jurisdiction, in: LimitCurrency::of($version, $on));
             $verdict = $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
             $verdict = $one->doubt === null ? $verdict : $verdict->leftOpenBecause($one->doubt);
 
@@ -1113,22 +1211,6 @@ final class ObligationEngine
         $both = array_values(array_intersect($held, $named));
 
         return mb_substr($both[0] ?? $named[0] ?? $held[0] ?? LegalObligationContribution::NO_ACTIVITY, 0, 64);
-    }
-
-    /**
-     * Whether this entity is close enough to a jurisdiction for a rule of it to be asked.
-     *
-     * Everything is asked where the entity is. Where it only deals, a rule is asked when it reads
-     * the kind of fact that led there: the country's rule about foreign sellers, and not its rule
-     * about employers. An always-true rule of a country nobody is in would otherwise put every
-     * exporter under every duty its customers' countries have.
-     *
-     * @param  list<string>|null  $dealings  the facts and records that led there, or null where the entity is
-     */
-    private function reaches(LegalRuleVersion $version, ?array $dealings): bool
-    {
-        return $dealings === null
-            || array_intersect($dealings, [...RuleReach::facts($version), RuleReach::record($version), $version->outcome['on_event'] ?? null]) !== [];
     }
 
     /** The word a row is inserted with, before the judge has looked at what it rests on. */

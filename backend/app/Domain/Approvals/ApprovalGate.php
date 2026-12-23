@@ -76,6 +76,7 @@ final class ApprovalGate
         private readonly LegalEntityContext $entities,
         private readonly DecisionRules $rules,
         private readonly AuditLogger $audit,
+        private readonly DifferingDigests $differing,
     ) {}
 
     /**
@@ -434,7 +435,7 @@ final class ApprovalGate
             $problems[] = 'taken_back';
         }
 
-        if (! hash_equals($row->payload_digest, $digest)) {
+        if (! $this->differing->same($row->payload_digest, $digest)) {
             $problems[] = 'digest_mismatch';
         }
 
@@ -482,6 +483,16 @@ final class ApprovalGate
         }
 
         return [$fresh, []];
+    }
+
+    /**
+     * Whether an approval was given for exactly this. Asked by an act that has to know before it uses one.
+     *
+     * @param  array<array-key, mixed>  $payload
+     */
+    public function covers(string $approved, array $payload): bool
+    {
+        return $this->differing->same($approved, ApprovalDigest::of($payload));
     }
 
     /**

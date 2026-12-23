@@ -117,6 +117,57 @@ Json _change({bool mayDecide = true}) => {
       : both('It takes the approval of tax settings.', 'يتطلب صلاحية الموافقة على الإعدادات.'),
 };
 
+/// `GET /legal/modules/taxLedger/stays`: one company owes one period, and one tax whose registration
+/// ended is still estimated.
+const _staysOwed = {
+  'data': {
+    'entities': [
+      {
+        'entity': {'id': 1, 'name': 'First Trading Company W.L.L.', 'name_ar': null},
+        'books': [
+          {
+            'company': {'id': 1, 'name': 'First Trading', 'currency': 'KWD'},
+            'owed': [
+              {
+                'place': {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'},
+                'label': 'Example tax',
+                'label_ar': 'ضريبة مثال',
+                'period': {'from': '2026-07-01', 'to': '2026-09-30'},
+                'owed_on': null,
+                'kind': {'label': 'Return filed', 'label_ar': 'إقرار مقدَّم'},
+                'outstanding': _owed,
+              },
+            ],
+            'owed_in_all': _owed,
+            'estimates': [
+              {
+                'place': {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'},
+                'label': 'Second example tax',
+                'label_ar': 'ضريبة مثال ثانية',
+                'may_stop': true,
+                'because': {
+                  'en': 'Its registration is on record as ended on 30 June 2026.',
+                  'ar': 'تسجيلها مسجَّل أنه انتهى في 30 يونيو 2026.',
+                },
+              },
+            ],
+          },
+        ],
+        'registrations': {'active': 1, 'inactive': 1},
+        'returns': 1,
+        'is_whole': true,
+      },
+    ],
+    'not_listed': 0,
+    'may_stop_estimates': true,
+    'notes': [
+      {'text': 'Each stays until it is paid.', 'text_ar': 'يبقى كل منها حتى يُسدَّد.'},
+    ],
+  },
+};
+
+const _owed = {'state': 'ok', 'value': '1250.000', 'currency': 'KWD', 'decimals': 3};
+
 Json _account(int id, String name, String group, [String? role]) => {
   'account_id': id,
   'code': '$id',
@@ -434,6 +485,76 @@ void main() {
     expect(cannotAskTwo(decisions.last, on: false), isTrue);
     expect(cannotAskTwo(decisions.last, on: true), isFalse);
     expect(cannotAskTwo(decisions[2], on: false), isFalse);
+  });
+
+  testWidgets('a tax register is turned off for a reason, over what stays owed, and then waits', (
+    tester,
+  ) async {
+    const register = '/legal/modules/taxLedger';
+    const waits = {'text': 'It waits for somebody else.', 'text_ar': 'ينتظر شخصاً آخر.'};
+    const part = {
+      'key': 'taxLedger',
+      'name': 'Example register',
+      'name_ar': 'سجل مثال',
+      'may_be_turned_off': true,
+      'keeps_its_records': true,
+      'on': true,
+      'decided': {'everywhere': null, 'places': <Json>[], 'entities': <Json>[]},
+      'waiting': <Json>[],
+      'needs': <Json>[],
+    };
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.settings,
+      permissions: _writer,
+      answers: {
+        '/legal/settings': const {
+          'data': {
+            'decisions': <Json>[],
+            'subjects': <Json>[],
+            'cadences': <Json>[],
+            'paid_research': {'on': false, 'could_be_turned_on': false},
+          },
+        },
+        '/legal/modules': const {
+          'data': [part],
+        },
+        '/legal/choices/view': legalChoices(),
+        '$register/stays': _staysOwed,
+        'PUT $register': (
+          202,
+          const {
+            'data': [part],
+            'meta': {'waits': waits},
+          },
+        ),
+      },
+    );
+    await page.tap('Example register');
+    expect(page.says('What stays owed'), isFalse, reason: 'nobody said yet that it is turned off');
+
+    await page.tap('What to do');
+    await page.tap('Turn it off');
+    expect(page.last('$register/stays').query, isEmpty, reason: 'it is asked for everybody');
+    expect(page.says('1,250.000'), isTrue);
+    await page.tap('Save');
+    expect(_written(page), isEmpty, reason: 'whoever reads the register is told why');
+
+    await page.enter('Why', 'The branch is closed.');
+    await page.tap('What has not come yet');
+    await page.tap(
+      'Do not estimate a period that begins after today for a tax whose registration is on record '
+      'as ended',
+    );
+    await page.tap('Save');
+    expect(_written(page).single.path, register);
+    expect(_written(page).single.body, {
+      'reason': 'The branch is closed.',
+      'on': false,
+      'stops_estimates': true,
+    });
+    expect(page.says('It waits for somebody else.'), isTrue);
+    expect(page.lines, isNot(contains('Saved')), reason: 'nothing has changed yet');
   });
 
   // ─── What each account is for ───

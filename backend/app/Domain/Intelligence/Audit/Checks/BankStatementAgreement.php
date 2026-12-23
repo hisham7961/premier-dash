@@ -82,6 +82,19 @@ final class BankStatementAgreement extends CompanyCheck
 
     protected function examineBooks(CompanyBooks $books): CheckResult
     {
+        $until = self::heldUntil($books);
+
+        return $until instanceof CheckResult ? $until : $this->compare($books, $until, self::isStated($books));
+    }
+
+    /**
+     * The last day these books can be held against the bank's own record on, or why they cannot be.
+     *
+     * Asked as well by whoever shows the two side by side, so that a page and this check never say two
+     * things about one account.
+     */
+    public static function heldUntil(CompanyBooks $books): string|CheckResult
+    {
         $obstacle = $books->obstacleTo('account.bank.statement.line');
 
         if ($obstacle !== null || ! $books->hasRead('bank_statement_lines')) {
@@ -100,9 +113,8 @@ final class BankStatementAgreement extends CompanyCheck
             );
         }
 
-        // The statements say what the bank held. Where only their lines are offered, these are read alone.
-        $stated = $books->obstacleTo('account.bank.statement') === null;
-        $needed = ['journals', 'accounting_entries', 'ledger_lines', 'bank_statement_lines', ...($stated ? ['bank_statements'] : [])];
+        // Where only the lines are offered, these are read alone.
+        $needed = ['journals', 'accounting_entries', 'ledger_lines', 'bank_statement_lines', ...(self::isStated($books) ? ['bank_statements'] : [])];
 
         if (! $books->holdsAll(...$needed)) {
             return self::stillReading();
@@ -132,7 +144,13 @@ final class BankStatementAgreement extends CompanyCheck
             );
         }
 
-        return $this->compare($books, $until, $stated);
+        return $until;
+    }
+
+    /** Whether Odoo offers the statements themselves, which say what the bank held, or only their lines. */
+    public static function isStated(CompanyBooks $books): bool
+    {
+        return $books->obstacleTo('account.bank.statement') === null;
     }
 
     private function compare(CompanyBooks $books, string $until, bool $stated): CheckResult
@@ -317,7 +335,7 @@ final class BankStatementAgreement extends CompanyCheck
     }
 
     /** @return list<string> the last day of each month of the period that is judged, as `2026-03-31` */
-    private static function monthEnds(CompanyBooks $books, string $until): array
+    public static function monthEnds(CompanyBooks $books, string $until): array
     {
         $ends = array_map(
             static fn (string $month): string => CarbonImmutable::parse($month.'-01')->endOfMonth()->toDateString(),
@@ -341,19 +359,18 @@ final class BankStatementAgreement extends CompanyCheck
 
         foreach ($months as $month) {
             $held = $month->books !== null && ! BigDecimal::of($month->books)->isZero();
+            $standing = BankBalances::standing($month);
 
-            if (! $month->recorded && $month->issues_statements) {
-                // Nothing from the bank for this month, so there is no balance of its to compare either.
+            if ($standing === BankBalances::WITHOUT_THE_BANK) {
                 if ($month->moved > 0) {
                     $silent[] = $month;
                 } elseif ($held) {
                     $quiet++;
                 }
-            } elseif ($month->books === null) {
+            } elseif ($standing === BankBalances::SEVERAL_CURRENCIES) {
                 // Counted already, with the accounts that have no one balance.
                 continue;
-            } elseif (! $month->recorded || $month->difference === null) {
-                // A cash box nobody counted in this month is held against no older count.
+            } elseif ($standing === BankBalances::NOT_STATED) {
                 $unstated += $month->moved > 0 || $held ? 1 : 0;
             } else {
                 $compared[] = $month;

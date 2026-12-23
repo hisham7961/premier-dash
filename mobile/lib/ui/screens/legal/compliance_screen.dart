@@ -3,6 +3,9 @@
 ///
 /// Controls and digital technology are this one page over two lists of areas, and the server says
 /// which areas those are.
+///
+/// Over every company the reader may open it is what is asked of each of them, and the way to their
+/// registers. What falls due and which areas apply are worked out for one company at a time.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/figures.dart';
@@ -18,6 +22,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'compliance_lists.dart';
 import 'compliance_pieces.dart';
+import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 
@@ -44,7 +49,23 @@ class ComplianceScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    several: true,
+    follows: const {ViewPart.place, ViewPart.activity, ViewPart.form},
     regions: (context, subject) {
+      final view = subject.view;
+      if (subject.every) {
+        final desk = ComplianceDesk.ofEvery(auth: auth, filters: filters, workspace: workspace);
+
+        return [
+          RequirementsOfEvery(desk, workspace: workspace.name, view: view),
+          AsyncSection<Json>(
+            load: () => desk.repository.areas(workspace.name),
+            rows: 5,
+            builder: (context, answer) => _registers(context, desk, answer),
+          ),
+        ];
+      }
+
       final desk = ComplianceDesk(
         auth: auth,
         filters: filters,
@@ -54,18 +75,69 @@ class ComplianceScreen extends StatelessWidget {
 
       return [
         AsyncSection<Json>(
-          load: () => desk.repository.due(workspace: workspace.name, withinDays: _within),
+          load: () =>
+              desk.repository.due(workspace: workspace.name, withinDays: _within, view: view),
           panel: true,
           builder: (context, answer) => _due(context, desk, answer),
         ),
         AsyncSection<Json>(
           load: () => desk.repository.areas(workspace.name),
           rows: 5,
-          builder: (context, answer) => _areas(context, desk, answer),
+          builder: (context, answer) => _areas(context, desk, answer, view),
         ),
       ];
     },
   );
+
+  /// The areas that keep registers, each opened over every company.
+  Widget _registers(BuildContext context, ComplianceDesk desk, Json answer) {
+    final strings = Strings.of(context);
+    final duties = [
+      for (final area in rowsOf(mapOf(answer['data'])['modules']))
+        if (!isTool(area)) area,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        if (duties.isNotEmpty) _links(context, desk, 'legal.compliance.registers', duties),
+        ProseText(
+          strings('legal.compliance.oneByOne'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        _notes(strings, answer),
+      ],
+    );
+  }
+
+  /// Areas by name, each with what it is about, or that its reader may not open it.
+  Widget _links(BuildContext context, ComplianceDesk desk, String title, List<Json> areas) {
+    final strings = Strings.of(context);
+
+    return RowsCard(
+      title: strings(title),
+      rows: [
+        for (final area in areas)
+          area['permitted'] == true
+              ? RowTile(
+                  title: said(strings, area),
+                  lines: [said(strings, area, 'about')],
+                  onTap: () => openArea(context, desk, area),
+                )
+              : RowTile(
+                  title: said(strings, area),
+                  lines: [strings('legal.compliance.closed')],
+                  quiet: true,
+                ),
+      ],
+    );
+  }
+
+  Widget _notes(Strings strings, Json answer) => ExplainNotes([
+    said(strings, answer['meta'], 'applicability_note'),
+    said(strings, answer['meta'], 'absence_note'),
+  ], title: strings('legal.compliance.howToRead'));
 
   Widget _due(BuildContext context, ComplianceDesk desk, Json answer) {
     final strings = Strings.of(context);
@@ -92,16 +164,17 @@ class ComplianceScreen extends StatelessWidget {
               ('withheld', 'withheld'),
             ])
               if (countOf(meta[fact]) case final n when n > 0) line(key, n),
+            if (items.isEmpty)
+              for (final note in namesNone(context, meta)) ProseText(note, style: small),
           ],
         ),
-        if (items.isNotEmpty) DueCard(desk, items),
+        if (items.isNotEmpty) DueCard(desk, items, meta: meta),
       ],
     );
   }
 
-  Widget _areas(BuildContext context, ComplianceDesk desk, Json answer) {
+  Widget _areas(BuildContext context, ComplianceDesk desk, Json answer, Map<String, String> view) {
     final strings = Strings.of(context);
-    final meta = mapOf(answer['meta']);
     final areas = rowsOf(mapOf(answer['data'])['modules']);
     final duties = [
       for (final area in areas)
@@ -117,39 +190,25 @@ class ComplianceScreen extends StatelessWidget {
       spacing: 14,
       children: [
         if (duties.isNotEmpty) _AppliesCard(desk, duties),
+        if (view.isNotEmpty)
+          ProseText(
+            strings('legal.compliance.wholeCompany'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         AsyncSection<Json>(
-          load: () => desk.repository.requirements(workspace: workspace.name),
+          load: () => desk.repository.requirements(workspace: workspace.name, view: view),
           builder: (context, answer) => RequirementsCard(
             desk,
             rowsOf(answer['data']),
             words: mapOf(mapOf(answer['meta'])['words']),
-            nothing: whyNothingAsked(duties, planned: desk.planned),
+            empty: nothingAsked(strings, whyNothingAsked(duties, planned: desk.planned), view),
+            notes: namesNone(context, mapOf(answer['meta'])),
             // Several areas on one page, so each requirement says which it is in.
             named: true,
           ),
         ),
-        if (tools.isNotEmpty)
-          RowsCard(
-            title: strings('legal.compliance.tools'),
-            rows: [
-              for (final tool in tools)
-                tool['permitted'] == true
-                    ? RowTile(
-                        title: said(strings, tool),
-                        lines: [said(strings, tool, 'about')],
-                        onTap: () => openArea(context, desk, tool),
-                      )
-                    : RowTile(
-                        title: said(strings, tool),
-                        lines: [strings('legal.compliance.closed')],
-                        quiet: true,
-                      ),
-            ],
-          ),
-        ExplainNotes([
-          said(strings, meta, 'applicability_note'),
-          said(strings, meta, 'absence_note'),
-        ], title: strings('legal.compliance.howToRead')),
+        if (tools.isNotEmpty) _links(context, desk, 'legal.compliance.tools', tools),
+        _notes(strings, answer),
       ],
     );
   }

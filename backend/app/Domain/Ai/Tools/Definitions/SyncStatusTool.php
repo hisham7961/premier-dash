@@ -9,6 +9,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Analytics\Support\AccountInWords;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\FirstReading;
 use App\Models\Company;
@@ -192,7 +193,7 @@ final class SyncStatusTool implements AiTool
         $words = ['en' => [], 'ar' => []];
 
         foreach ($accounts->where('state', '<>', 'current') as $one) {
-            [$age, $ageAr] = $this->age((int) $one['hours_ago']);
+            ['en' => $age, 'ar' => $ageAr] = AccountInWords::age((int) $one['hours_ago'], inHours: 48);
             [$whose, $whoseAr] = [implode(', ', $one['companies']), implode('، ', $one['companies'])];
 
             [$words['en'][], $words['ar'][]] = match (true) {
@@ -219,14 +220,6 @@ final class SyncStatusTool implements AiTool
         }
 
         return $words['en'] === [] ? null : ['en' => implode(' ', $words['en']), 'ar' => implode(' ', $words['ar'])];
-    }
-
-    /** @return array{string, string} hours up to two days, and days from there */
-    private function age(int $hours): array
-    {
-        return $hours < 48
-            ? [$hours.' hours', $hours.' ساعة']
-            : [intdiv($hours, 24).' days', intdiv($hours, 24).' يوماً'];
     }
 
     /**

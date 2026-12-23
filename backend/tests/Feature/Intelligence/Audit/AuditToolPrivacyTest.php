@@ -42,7 +42,7 @@ final class AuditToolPrivacyTest extends AuditTestCase
         self::assertSame([[], true, null], [$detail['owner_movements']['examples'], $detail['owner_movements']['examples_are_in_the_audit_page_only'], $detail['owner_movements']['amount']]);
         self::assertGreaterThan(0, $detail['owner_movements']['affected']);
         self::assertStringNotContainsString('1234.5', $sent);
-        self::assertStringNotContainsString('8765', $sent, 'Opened for this reader, and not for a provider.');
+        self::assertFigureNowhere('8765', $sent, 'Opened for this reader, and not for a provider.');
 
         // An ordinary finding still travels whole, without the numbers a later run knows it by.
         self::assertSame('OFF/7', $detail['entries_balance']['examples'][0]['reference']);

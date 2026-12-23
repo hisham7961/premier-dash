@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Attachments;
 
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
+use App\Domain\Ai\Attachments\Recognition\PagesInWords;
 use App\Models\AiAttachment;
 
 /**
@@ -105,14 +107,7 @@ final class Attached
         }
 
         foreach ($attachments as $attachment) {
-            if (! $attachment->hasText()) {
-                $notes[] = self::unreadable($attachment);
-            } elseif ($attachment->recognised() !== null) {
-                $notes[] = [
-                    'en' => 'The words of '.$attachment->original_name.' were recognised from a picture, so some of them, and figures in particular, may be wrong.',
-                    'ar' => 'قُرئت كلمات '.$attachment->original_name.' من صورة بالتعرّف على النصوص، فقد يكون في بعضها، وفي الأرقام خاصةً، خطأ.',
-                ];
-            }
+            array_push($notes, ...($attachment->hasText() ? self::ofItsPictures($attachment) : [self::unreadable($attachment)]));
 
             $flags = array_values(array_filter(
                 (array) ($attachment->flags ?? []),
@@ -139,6 +134,37 @@ final class Attached
         return $notes;
     }
 
+    /**
+     * Which words came out of a picture, and which pages gave none.
+     *
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function ofItsPictures(AiAttachment $attachment): array
+    {
+        $seen = OnRecord::of($attachment);
+        $name = $attachment->original_name;
+        $notes = [];
+
+        if ($seen->gaveWords()) {
+            $some = $seen->whole ? null : $seen->withWords();
+            $notes[] = [
+                'en' => ($some === null ? 'The words of '.$name : 'The words on '.PagesInWords::en($some).' of '.$name)
+                    .' were recognised from a picture, so some of them, and figures in particular, may be wrong or missing.',
+                'ar' => ($some === null ? 'قُرئت كلمات '.$name : 'قُرئت الكلمات في '.PagesInWords::ar($some).' من '.$name)
+                    .' من صورة بالتعرّف على النصوص، فقد يكون فيها، وفي الأرقام خاصةً، خطأ أو نقص.',
+            ];
+        }
+
+        if (($unread = $seen->unread()) !== []) {
+            $notes[] = [
+                'en' => 'What stands as a picture on '.PagesInWords::en($unread).' of '.$name.' was not read, so this answer does not rest on it.',
+                'ar' => 'ما كان صورةً في '.PagesInWords::ar($unread).' من '.$name.' لم يُقرأ، فلا يستند هذا الجواب إليه.',
+            ];
+        }
+
+        return $notes;
+    }
+
     /** @return array{en: string, ar: string} */
     private static function unreadable(AiAttachment $attachment): array
     {
@@ -158,10 +184,10 @@ final class Attached
                 'en' => 'A malware scan found something in '.$name.', so nothing in it was read.',
                 'ar' => 'عثر فحص البرمجيات الخبيثة على شيء في '.$name.'، فلم يُقرأ منه شيء.',
             ],
-            AiAttachment::NO_TEXT_LAYER => ($attachment->summary['recognition']['available'] ?? false) === true
+            AiAttachment::NO_TEXT_LAYER => OnRecord::of($attachment)->wasLookedAt()
                 ? [
-                    'en' => 'The pages of '.$name.' are pictures, and text recognition found no words in them.',
-                    'ar' => 'صفحات '.$name.' صور، ولم يجد التعرّف على النصوص فيها كلمات.',
+                    'en' => 'The pages of '.$name.' are pictures, and no words could be read in them.',
+                    'ar' => 'صفحات '.$name.' صور، ولم يمكن قراءة كلمات فيها.',
                 ]
                 : [
                     'en' => $name.' is a scan with no machine-readable text. There is no text recognition here, '

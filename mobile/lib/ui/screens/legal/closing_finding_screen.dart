@@ -12,8 +12,10 @@ import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'audit_pieces.dart' show FactValue;
 import 'closing_acts.dart';
 import 'compliance_pieces.dart' show StateChip;
+import 'legal_links.dart';
 import 'market_pieces.dart' show PlainPage;
 import 'paper_pieces.dart';
 
@@ -116,6 +118,17 @@ class _Finding extends StatelessWidget {
     final given = mapOrNull(finding['explanation']);
     final evidence = rowsOf(finding['evidence']);
     final may = mapOf(one['may'])['work'] == true && finding['finding_digest'] != null;
+    // The same check in the audit of these books, which keeps what was found before and what came of it.
+    // A company's own books are checked there over the days a reader chooses.
+    final audit = legalLink(
+      context,
+      one['company_id'] == null
+          ? '/legal/audit?entity=${one['legal_entity_id']}'
+          : '/legal/audit/checks/${finding['key']}?company=${one['company_id']}'
+                '&year=${'${one['period_end']}'.split('-').first}',
+      auth: desk.auth,
+      filters: desk.filters,
+    );
     String said(String key) => strings('legal.closing.checks.$key');
 
     return Column(
@@ -161,12 +174,14 @@ class _Finding extends StatelessWidget {
             rows: [for (final row in evidence) _Record(row)],
           ),
         ProseText(inLanguage(strings, finding['method'], finding['method_ar']) ?? '', style: small),
+        if (audit != null) LinkText(said('inTheAudit'), onTap: audit),
       ],
     );
   }
 }
 
-/// One record a check found: a document with its day and its amount, or a setting in words.
+/// One record a check found: a document with its day, its amount and what was compared in it, or a
+/// setting in words.
 class _Record extends StatelessWidget {
   const _Record(this.row);
 
@@ -201,6 +216,22 @@ class _Record extends StatelessWidget {
         if (row['date'] case final day?)
           Text(isolated(formatsOf(context).date('$day')), style: theme.textTheme.bodySmall),
         if (about != null) ProseText(about, style: theme.textTheme.bodySmall),
+        // A value kept for a permission of its own is not in a close, whoever reads it.
+        for (final value in rowsOf(row['values']))
+          if (value['value'] != null)
+            FigureRow(
+              start: Text(
+                inLanguage(strings, value['label'], value['label_ar']) ?? '',
+                style: theme.textTheme.bodySmall,
+              ),
+              end: FactValue(
+                value: inLanguage(strings, value['value'], value['value_ar']),
+                kind: '${value['kind']}',
+                currency: value['currency'] as String?,
+                decimals: value['decimals'],
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
       ],
     );
   }

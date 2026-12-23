@@ -28,6 +28,7 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\User;
+use App\Providers\Legal\FindingsInSearch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -92,7 +93,7 @@ final class LegalSearchTest extends TestCase
         // The licence and not the contract, the plain resolution and not the share transfer.
         self::assertSame(['legal_entity' => 1, 'legal_document' => 1, 'legal_governance_act' => 1], array_column($answer['data']['groups'], 'total', 'type'));
         self::assertEqualsCanonicalizing(
-            ['legal_case', 'legal_risk', 'legal_correspondence'],
+            ['legal_case', 'legal_risk', 'legal_correspondence', 'legal_related_party'],
             array_values(array_filter(array_column($answer['meta']['skipped'], 'type'), static fn (string $type): bool => str_starts_with($type, 'legal'))),
         );
         self::assertStringNotContainsString('contract', json_encode($answer['data']));
@@ -160,8 +161,11 @@ final class LegalSearchTest extends TestCase
         $answer = $look($officer);
 
         self::assertSame($this->look($officer, 'falcon')['data']['groups'], $answer['data']['groups'], 'one search, asked from two places');
-        self::assertSame(['legal_entity', 'legal_place', 'legal_obligation', 'legal_filing', 'legal_document', 'legal_governance_act'], $answer['meta']['searched']);
-        self::assertEqualsCanonicalizing(['legal_correspondence', 'legal_case', 'legal_risk'], array_column($answer['meta']['skipped'], 'type'));
+        self::assertSame(['legal_entity', 'legal_place', 'legal_obligation', 'legal_filing', 'legal_document', 'legal_governance_act'], array_slice($answer['meta']['searched'], 0, 6));
+        self::assertSame([], array_filter($answer['meta']['searched'], static fn (string $kind): bool => ! str_starts_with($kind, 'legal_')));
+        self::assertEqualsCanonicalizing(['legal_correspondence', 'legal_case', 'legal_risk', 'legal_related_party'], array_column($answer['meta']['skipped'], 'type'));
+        // Whom somebody let in from outside is not even said to be kept back.
+        self::assertStringNotContainsString('legal_adviser', json_encode($answer));
 
         $all = $look($this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
         self::assertSame([], $all['meta']['skipped']);
@@ -235,7 +239,8 @@ final class LegalSearchTest extends TestCase
     #[Test]
     public function both_clients_have_a_name_for_every_kind_of_legal_record(): void
     {
-        $kinds = ['legal', ...array_keys(app(LegalSearch::class)->definitions($this->reader([])))];
+        $nobody = $this->reader([]);
+        $kinds = ['legal', 'consolidation_group', ...array_keys(app(LegalSearch::class)->definitions($nobody)), ...array_keys(app(FindingsInSearch::class)->definitions($nobody))];
         $phone = (string) file_get_contents(base_path('../mobile/lib/l10n/strings.dart'));
 
         foreach (['en', 'ar'] as $locale) {

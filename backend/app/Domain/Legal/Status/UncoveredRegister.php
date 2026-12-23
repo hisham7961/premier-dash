@@ -124,6 +124,24 @@ final class UncoveredRegister
     }
 
     /**
+     * The subjects no approved pack has ever spoken for in each of some places.
+     *
+     * @param  list<int>  $placeIds
+     * @return array<int, list<string>>
+     */
+    public function neverSpokenFor(array $placeIds): array
+    {
+        $windows = $this->windows($placeIds);
+        $never = [];
+
+        foreach ($placeIds as $id) {
+            $never[$id] = array_values(array_diff(CountryPack::TOPICS, array_keys($windows[$id] ?? [])));
+        }
+
+        return $never;
+    }
+
+    /**
      * Duties on record whose rule nobody stands behind for their period.
      *
      * @param  list<int>|null  $within

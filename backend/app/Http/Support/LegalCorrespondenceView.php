@@ -21,6 +21,7 @@ use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Money\CurrencyPrecision;
@@ -33,6 +34,7 @@ use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
+use App\Models\ProductRecall;
 use App\Models\Task;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -51,7 +53,7 @@ use Illuminate\Http\JsonResponse;
  */
 final class LegalCorrespondenceView
 {
-    public const RELATIONS = ['document.attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar'];
+    public const RELATIONS = ['document.attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'adverseEvent', 'recall'];
 
     public function __construct(
         private readonly LegalDocumentView $documents,
@@ -74,6 +76,29 @@ final class LegalCorrespondenceView
         if (! $this->letters->reaches($letter)) {
             throw new HttpResponseException(response()->json(['data' => $this->withheld($letter)], 403));
         }
+    }
+
+    /**
+     * The same for writing it. One about a report of harm is written by whoever may read about the
+     * person, because nobody else can tell what has to stay out of it.
+     */
+    public function admitWriter(LegalEntity $entity, LegalCorrespondence $letter, User $writer): void
+    {
+        $this->admit($entity, $letter);
+        self::mayWrite($letter, $writer);
+    }
+
+    /** Asked before a letter is written, and before one that answers it is opened. */
+    public static function mayWrite(LegalCorrespondence $letter, User $writer): void
+    {
+        if (! self::mayBeWrittenBy($letter, $writer)) {
+            throw MissingPermission::of(Permissions::LEGAL_VIEW_ADVERSE_EVENTS, $writer);
+        }
+    }
+
+    private static function mayBeWrittenBy(LegalCorrespondence $letter, User $writer): bool
+    {
+        return $letter->product_adverse_event_id === null || $writer->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS);
     }
 
     /** @return array<string, mixed> */
@@ -149,6 +174,24 @@ final class LegalCorrespondenceView
             // Null for a paper this reader is not told about, as it is where there is none.
             'legal_document_id' => $letter->document === null ? null : (int) $letter->document->id,
             'replies_to_id' => $letter->replies_to_id === null ? null : (int) $letter->replies_to_id,
+            'about' => self::about($letter),
+        ];
+    }
+
+    /**
+     * The report of harm or the recall it is about, which opens for whoever holds its company.
+     *
+     * @return array{kind: string, id: int, reference: string, link: string|null}|null
+     */
+    private static function about(LegalCorrespondence $letter): ?array
+    {
+        $case = $letter->recall ?? $letter->adverseEvent;
+
+        return $case === null ? null : [
+            'kind' => $case instanceof ProductRecall ? 'recall' : 'report',
+            'id' => (int) $case->id,
+            'reference' => (string) $case->reference,
+            'link' => RecordPage::of(RecordPage::about($case), (int) $letter->legal_entity_id),
         ];
     }
 
@@ -175,7 +218,11 @@ final class LegalCorrespondenceView
             'requirements' => $letter->requirements->map(fn (LegalCorrespondenceRequirement $item): array => $this->requirement($item, $disclosure, $reader))->all(),
             'checklist' => Checklist::standing($letter->requirements),
             'draft' => $this->draft($letter, $reader),
+            // Whoever works on letters may write this one, and not only record what became of it.
+            'may_be_written' => self::mayBeWrittenBy($letter, $reader),
             'approval' => $this->approval($letter, $reader, $disclosure),
+            // Papers nobody could read, so nobody has looked in them for what may not leave.
+            'enclosures_not_read' => count($this->letters->papersNobodyRead($letter)),
             'enclosures' => $gone->map(fn (LegalDocument $document): array => $this->documents->row($document, $reader))->all(),
             'tasks' => $this->tasks($letter, $disclosure, $reader),
             'evidence' => $this->evidence($letter, $reader),

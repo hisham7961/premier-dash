@@ -83,7 +83,7 @@ final class RevenueCategoryController extends Controller
                 'counts' => $counts,
                 'unclassified' => $counts[RevenueCategory::OTHER] ?? 0,
                 'note' => 'Classification is local to Premier and is never written back to Odoo. Accounts nobody has classified are reported as unclassified revenue.',
-                'note_ar' => 'التصنيف محلي في بريميير ولا يُكتب إلى أودو إطلاقاً. والحسابات التي لم يصنّفها أحد تظهر ضمن «إيرادات غير مصنَّفة».',
+                'note_ar' => 'التصنيف محلي في بريمير ولا يُكتب إلى أودو إطلاقاً. والحسابات التي لم يصنّفها أحد تظهر ضمن «إيرادات غير مصنَّفة».',
             ],
         ]);
     }

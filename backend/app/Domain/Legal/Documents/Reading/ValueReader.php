@@ -126,7 +126,7 @@ final class ValueReader
                 ...$this->parties($here, $next, $line, $lines[$index + 1] ?? null),
                 ...$money,
             ] as $value) {
-                $found[$value->identity()] ??= $value;
+                $found[$value->identity()] ??= $value->noSurerThan($text->ceilingOn($line->page));
             }
 
             if (count($found) >= self::MOST) {

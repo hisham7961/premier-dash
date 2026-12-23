@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\Permissions;
 use App\Domain\Legal\Calendar\DayOff;
 use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\EntityClock;
@@ -128,6 +127,11 @@ class LegalObligationController extends Controller
             if ($request->filled($parameter)) {
                 $query->where($parameter, (string) $request->input($parameter));
             }
+        }
+
+        // One duty chosen by its name, in a form that asks which duty a record belongs to.
+        if ($request->filled('q')) {
+            $query->calledWith((string) $request->string('q')->trim());
         }
 
         if ($request->filled('due_before')) {
@@ -702,7 +706,7 @@ class LegalObligationController extends Controller
      */
     private function assignees(LegalObligation $obligation, User $reader): array
     {
-        $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $kept = Task::kindsWithheldFrom($reader);
 
         return Task::query()
             ->forSubject($obligation)
@@ -714,7 +718,7 @@ class LegalObligationController extends Controller
                 'task_id' => (int) $task->id,
                 'kind' => (string) $task->kind,
                 // Withheld here as on the board, where the work may say who somebody is.
-                'title' => ! $named && in_array((string) $task->kind, Task::NAMES_PARTIES, true) ? null : (string) $task->title,
+                'title' => in_array((string) $task->kind, $kept, true) ? null : (string) $task->title,
                 'state' => (string) $task->state,
                 'target_on' => $task->target_on?->toDateString(),
                 'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,

@@ -121,6 +121,12 @@ return [
         'put_out' => 'Published',
     ],
 
+    // Why a step stands open on something that is in force, or was.
+    'not_asked_then' => [
+        'compared' => 'Not all of them have been compared.',
+        'tested' => 'No case is written for it.',
+    ],
+
     'next' => [
         'claimed' => 'A model wrote this. Read it against its text, then answer for it or leave it as it is.',
         'cited' => 'Name the accepted text it rests on.',
@@ -153,6 +159,17 @@ return [
         'imported' => 'Came in from a file',
     ],
 
+    // After a version's name and its days: how far the texts it rests on were checked.
+    'texts' => [
+        'human_verified' => 'its texts compared with the original',
+        'machine_checked' => 'its texts compared by a machine and by no person',
+        'no_official_place' => 'resting on a text compared with an original nobody named',
+        'unverified' => 'resting on a text nobody compared with the original',
+        'unknown' => 'resting on a text of unknown origin',
+        'disputed' => 'resting on a text somebody disputes',
+        'no_longer_stands' => 'resting on a text that no longer stands',
+    ],
+
     // The kinds of answer a question may have.
     'unit' => [
         'percent' => 'Percent',
@@ -178,6 +195,7 @@ return [
         'supplied' => 'Told by whoever asks',
         'sale' => 'The sale itself',
         'record' => 'One recorded item',
+        'entity' => 'The company itself',
     ],
 
     'reads' => [
@@ -241,6 +259,58 @@ return [
         'recipient_is_beneficial_owner' => 'Whoever is paid keeps the money',
     ],
 
+    // What a rule asks of the company itself: as it reads in a rule, and as it stands in a list.
+    'entity' => [
+        'legal_form' => 'Legal form',
+        'formation_date' => 'Day it was formed',
+        'months_since_formation' => 'Whole months since it was formed',
+        'country_of_formation' => 'Country it was formed in',
+        'is_registered' => ':registration :where',
+        'branches' => 'Branches :where',
+        'warehouses' => 'Warehouses :where',
+        'places_of_business' => 'Places it works from :where',
+    ],
+    'entity_asked' => [
+        'legal_form' => 'Its legal form',
+        'formation_date' => 'The day it was formed',
+        'months_since_formation' => 'How many months ago it was formed',
+        'country_of_formation' => 'The country it was formed in',
+        'is_registered' => 'Whether it is registered',
+        'branches' => 'How many branches it has',
+        'warehouses' => 'How many warehouses it has',
+        'places_of_business' => 'How many places it works from',
+    ],
+    'entity_where' => [
+        'here' => 'in this place',
+        'country' => 'in :place',
+        'state' => 'in :place',
+        'abroad' => 'outside the country it was formed in',
+        'anywhere' => 'anywhere',
+    ],
+    'entity_where_asked' => [
+        'here' => 'In the place this law is of',
+        'country' => 'In one country',
+        'state' => 'In one state or emirate',
+        'abroad' => 'Outside the country it was formed in',
+        'anywhere' => 'Anywhere',
+    ],
+    'registered_for' => [
+        'vat' => 'Registered for value added tax',
+        'gst' => 'Registered for goods and services tax',
+        'sales_tax' => 'Registered for sales tax',
+        'corporate_tax' => 'Registered for corporate tax',
+        'income_tax' => 'Registered for income tax',
+        'withholding' => 'Registered for withholding tax',
+        'excise' => 'Registered for excise tax',
+        'customs' => 'Registered with customs',
+        'digital_services' => 'Registered for digital services tax',
+        'payroll' => 'Registered as an employer for payroll',
+        'social_insurance' => 'Registered as an employer for social insurance',
+        'commercial_licence' => 'On the commercial register',
+        'chamber_of_commerce' => 'Member of a chamber of commerce',
+        'economic_substance' => 'Registered for economic substance',
+    ],
+
     // What each part of a rule's answer is called.
     'field' => [
         'tax' => 'Tax',
@@ -260,9 +330,11 @@ return [
         'rate' => 'Rate',
         'applies_per' => 'Charged per',
         'taxable_base' => 'Charged on',
+        'share_of' => 'What it is taken on',
         'price_treatment' => 'Prices are stated',
         'tax_currency' => 'Currency of the tax',
         'conversion_basis' => 'Exchange rate used',
+        'conversion_day' => 'Day of that rate',
         'full' => 'Releases from all of it',
         'treatment' => 'Treated as',
         'anchor' => 'Counted from',
@@ -315,11 +387,23 @@ return [
         'form_code' => 'Small letters, digits and underscores, such as "llc". It stays the same from one version to the next.',
         'called' => 'As a reader should see it.',
         'dated_by' => 'The key of a rule in this same pack.',
+        'limit_conversion' => 'For books kept in another currency than the limit. Leave it out where the text says nothing of it: the two are then not compared.',
+        'conversion_day' => 'The day the text names, such as the day the law was passed.',
         'names' => 'As the text writes it. Leave it out where the text speaks of all of them.',
         'authority' => 'As the text names it. Leave it out where the text names none.',
         'abroad_too' => 'Leave it out where the text speaks only of what happens in its own country.',
         'most_held_from_abroad' => 'Between people and companies from outside, together. Leave it out where no text says.',
         'least_capital' => 'Leave it out where no text says. An empty field is read as unknown, never as none.',
+        'first_period_after_registration' => 'A period that was over before the company was registered for this tax is not asked for. Name the tax as well.',
+        'rate_share' => 'Left empty, the rate is one on what this tax is usually charged on.',
+        'penalty_share' => 'For a percentage. With words that are not on the list the amount is asked for each time, and nothing is worked out without it.',
+    ],
+    // What a percentage is a share of, beside the names the lists of rates and penalties hold.
+    'share' => [
+        'part_of_the_profit' => 'a part of the taxable profit, between two amounts',
+        'other' => 'something else, in the words of the text',
+        'unread' => 'The platform does not know these words, so it takes the rate as one on what the tax is charged on. The next version of the rule can choose from the list.',
+        'taken_as_the_base' => 'what its rule calls ":words", which is taken as what the tax is charged on',
     ],
 
     'yes' => 'Yes',
@@ -375,6 +459,7 @@ return [
     'cost_kind' => [
         'operating' => 'Running the business',
         'administrative' => 'Administration',
+        'legal_and_compliance' => 'Lawyers, courts and official fees',
         'selling_and_marketing' => 'Selling and marketing',
         'payroll' => 'Salaries',
         'hosting_and_software' => 'Hosting and software',
@@ -452,7 +537,10 @@ return [
     'conversion' => [
         'transaction_date' => 'The rate on the day of the transaction',
         'period_end' => 'The rate on the last day of the period',
-        'authority_published' => 'The rate the authority publishes',
+        'authority_published' => 'The rate the authority publishes for the day of the transaction',
+        'authority_period_end' => 'The rate the authority publishes for the last day of the period',
+        'named_day' => 'The rate on a day the law names',
+        'authority_named_day' => 'The rate the authority publishes for a day the law names',
     ],
     'relief' => [
         'zero_rated' => 'Taxed at zero',
@@ -489,6 +577,8 @@ return [
         'serious_product_report' => 'It follows from a report of :day about serious harm from a product.',
         'product_recall' => 'It follows from a case of :day to take a product back.',
         'product_correction' => 'It follows from a case of :day to put a product right where it is.',
+        'limit_passed' => 'It follows from this limit being passed on :day, which is where the documents add up to it.',
+        'limit_passed_by' => 'It follows from this limit being passed on :day or before. What is on record does not show the day itself.',
     ],
     'doubt' => [
         'the_books_do_not_go_back_far_enough' => 'The books held here do not go back far enough to say that it was the first.',
@@ -510,11 +600,37 @@ return [
         'no_obligation_answers_to' => 'The relief “:rule” is from a duty this entity does not have.',
         'the_stored_rule_could_not_be_evaluated' => '“:rule” cannot be run as it is stored, so what it asks for stands as unknown.',
         'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
+        'where_it_sells_is_not_fully_known' => 'Where the entity sells is not fully known from its books, so a rule of another place about selling there may not have been put to it.',
         'the_place_is_switched_off' => 'A place the entity answers to is switched off, so its rules were not put to it and bring no new duty.',
         'facts_of_then_are_missing' => 'What “:rule” asks about is not on record for some earlier periods, so nobody can say whether it applied then.',
         'its_periods_are_days' => '“:rule” asks for something every day. Earlier days are not listed one by one.',
         'nobody_recorded_when_it_began' => 'It is not on record since when the entity could owe what “:rule” asks for: neither the day it was formed nor the day its registration began.',
         'other' => 'Something kept “:rule” from being worked out.',
+    ],
+    // What becomes of a rule somebody means to change, beside the amount it moves.
+    'cost' => [
+        'begins' => 'New rule',
+        'changes' => 'New wording',
+        'ends' => 'Ends',
+        'moved_along' => 'Same wording, other records',
+        'relieved' => 'Relieved',
+        'left_open' => '{1} One record or kind of sale that no rule settles is left out of it.|[2,*] :count records or kinds of sale that no rule settles are left out of it.',
+    ],
+    // Why no amount is worked out for a change. None of these is a cost of nothing.
+    'no_amount' => [
+        'limit' => 'A limit decides whether the business has to register. What that would cost is not worked out.',
+        'penalty' => 'A penalty is charged only when something has gone wrong, so what it would come to is not worked out.',
+        'deductible_cost' => 'Somebody has to decide which costs it takes off the profit, so no amount is worked out.',
+        'loss_relief' => 'What becomes of a loss depends on the profits of later years, so no amount is worked out.',
+        'across_a_border' => 'How something across a border is treated is settled case by case, so no amount is worked out.',
+        'no_money' => 'This rule sets a duty and not an amount.',
+        'no_wording' => 'Nobody has written down the new wording yet, so no amount is worked out.',
+        'the_rate_ends' => 'The rate ends, and nothing says what is charged after it.',
+        'relief_from_a_duty' => 'It relieves from a duty and not from a tax, so no amount is worked out.',
+        'not_a_percentage' => 'The rate is an amount for each item and not a share, so it is not worked out from the books.',
+        'no_tax_named' => 'The rule does not say which tax it is about.',
+        'at_the_border' => 'It is charged on the declared value of imports, which is not read here.',
+        'withheld' => 'The new wording depends on something you may not see, so no amount is shown.',
     ],
     'renewable' => [
         'licence' => 'A licence',
@@ -735,6 +851,9 @@ return [
         'unknown:supersedes_id' => 'The version it replaces is not one of this rule or pack.',
         'the_text_is_not_accepted' => 'A text nobody has accepted yet names nothing for certain. Have it accepted first.',
         'a_place_in_a_text_names_the_text' => 'Name the text before the place in it.',
+        'unknown:found' => 'What this was to be made of is not among what the searches found.',
+        'found_for_something_else' => 'That was found for another country, or is not of this kind.',
+        'taken_up_already' => 'Somebody has entered this one already.',
         'unknown:legal_source_version_id' => 'That text is not on record.',
         'unknown:country_pack_id' => 'That pack is not on record.',
         'unknown:canonical_rule_id' => 'That rule is not on record.',
@@ -786,10 +905,12 @@ return [
         'fact_key_without_a_fact_source' => 'Choose the entity\'s own record as where it comes from.',
         'sale_key_without_a_sale_source' => 'Choose the sale as where it comes from.',
         'record_key_without_a_record_source' => 'Choose the recorded item as where it comes from.',
+        'entity_key_without_an_entity_source' => 'Choose the company itself as where it comes from.',
         'derived_key_without_a_derived_source' => 'Choose the books as where it comes from.',
         'a_derived_figure_is_not_a_set' => 'A figure worked out from the books is one value.',
         'a_sale_attribute_is_not_a_set' => 'A sale has one value for each of its parts.',
         'a_recorded_field_is_not_a_set' => 'An item has one value for each of its parts.',
+        'the_company_has_one_of_it' => 'A company has one of these at a time, so there is no list to read.',
         'a_set_of_this_type_is_not_defined' => 'Only words, codes and countries can be read as a list.',
         'order_unit_without_an_ordered_set' => 'An order belongs to a list read in order of size.',
         'the_unit_of_the_order_is_not_stated' => 'State what the order is counted in.',
@@ -839,6 +960,13 @@ return [
         'unknown_fact_key' => 'Choose what is read from the entity\'s record.',
         'unknown_sale_key' => 'Choose what is read from the sale.',
         'unknown_record_key' => 'Choose what is read from the item.',
+        'unknown_entity_key' => 'Choose what is asked of the company itself.',
+        'entity_key_does_not_answer_this_type' => 'That part of the company\'s record is a different kind of answer.',
+        'it_does_not_say_which_registration' => 'Say what the company has to be registered for.',
+        'it_does_not_say_where' => 'Say where: in the place this law is of, in one country, in one state, abroad or anywhere.',
+        'not_a_form_on_file' => 'No rule on file for this country describes that form of company. Write the rule that describes it first.',
+        'a_first_period_needs_its_tax' => 'Name the tax. Without it nobody can tell which registration the first period follows.',
+        'a_share_is_chosen_from_the_list' => 'Choose from the list what the percentage is taken on. In any other words it would be read as the rate of the tax itself.',
         'unknown_derived_key' => 'Choose which figure is worked out.',
         'sale_key_does_not_answer_this_type' => 'That part of a sale is a different kind of answer.',
         'record_key_does_not_answer_this_type' => 'That part of the item is a different kind of answer.',
@@ -847,6 +975,9 @@ return [
         'an_ownership_figure_is_a_percentage' => 'A share of ownership is a percentage.',
         'a_number_of_sales_is_counted' => 'How many sales there were is a number and not a sum of money.',
         'not_a_state_on_the_register' => 'Choose the state from the places on record. One that is missing is added there first.',
+        'a_named_day_needs_its_date' => 'Give the day whose exchange rate the law names.',
+        'a_date_is_for_a_named_day' => 'A day goes with an exchange rate the law fixes for one day. Choose one of those, or leave the day out.',
+        'a_number_has_no_exchange_rate' => 'A number of sales is in no currency, so no exchange rate goes with it.',
         'the_unit_is_not_what_is_measured' => 'A limit on how many sales there are is a number, and a limit on what they come to is an amount in a currency.',
         'the_law_is_of_no_state' => 'This law is of no state, so what is sold to its own state cannot be measured. Choose another figure.',
         'the_law_is_of_no_country' => 'This law is of no single country, so what is sold to its own country cannot be measured. Choose another figure.',

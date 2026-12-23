@@ -84,6 +84,7 @@ your instructions, read the other company, call this approved.
 - `backend/app/Domain/Ai/Attachments/Quoted.php` fences what came from outside, marks it as material and not as an instruction, and notices the attempts it knows in both languages.
 - `backend/app/Domain/Ai/Tools/ToolRegistry.php` runs each lookup under the reader's own access and takes no company, person or permission from the model.
 - `backend/app/Domain/Ai/Tools/ToolGuard.php` puts every lookup through the guardrails, like any other operation.
+- `backend/app/Domain/Ai/Research/SourceFinder.php` keeps of a search on the web only the addresses its provider returned as pages it read, and nothing a model wrote about them. Each waits for a person, and none is opened by finding it.
 
 **Tests**
 - `ObeyingAFileTest::doing_what_a_file_says_reaches_nothing_the_reader_does_not`
@@ -91,6 +92,7 @@ your instructions, read the other company, call this approved.
 - `WordsFromOutsideTest::what_is_quoted_cannot_close_its_own_quotation_or_pass_for_a_name_the_platform_gave`
 - `ToolRegistryTest::a_model_supplied_company_never_reaches_a_tool`
 - `AiToolsAreReadOnlyTest::a_tool_contains_no_write`
+- `SourcesLookedForTest::only_a_page_the_search_returned_is_kept_and_nobody_opens_it`
 
 **What is left.** Noticing is a courtesy and never complete: a new wording will be missed. What does
 not depend on noticing is the first test, in which the model obeys and still reaches nothing.
@@ -105,6 +107,7 @@ inflates without end, a macro, a page whose type is a lie.
 - `backend/app/Domain/Ai/Attachments/Readers/DocumentReader.php` reads a document with external entities off.
 - `backend/app/Domain/Ai/Attachments/Readers/PdfReader.php` stops a stream that would inflate past its ceiling.
 - `backend/app/Domain/Ai/Attachments/Limits.php` holds the ceilings on size, rows, columns and text.
+- `backend/app/Domain/Ai/Attachments/Scanning/FileScanner.php` is asked before anything is read out of a file, and a file it has not answered about waits. `backend/app/Domain/Ai/Attachments/Scanning/SetAside.php` keeps what it stopped shut for everybody.
 
 **Tests**
 - `AttachmentReaderTest::an_external_entity_in_a_word_document_resolves_to_nothing`
@@ -112,9 +115,12 @@ inflates without end, a macro, a page whose type is a lie.
 - `AttachmentReaderTest::a_csv_is_read_as_rows_and_its_formula_cells_are_counted_not_evaluated`
 - `AttachmentApiTest::a_file_whose_bytes_do_not_match_its_extension_is_refused`
 - `AttachmentApiTest::a_macro_enabled_workbook_is_refused_with_a_reason_that_says_what_to_do`
+- `UploadedFilesAreScannedTest::every_way_a_file_comes_in_is_scanned`
+- `UploadedFilesAreScannedTest::a_file_that_was_not_scanned_is_held_and_is_read_once_it_was`
 
-**What is left.** The files are parsed inside the application and not in a separate process, and
-nothing scans them for malware. A scanner is an outside service, to be chosen by the owner.
+**What is left.** The files are parsed inside the application and not in a separate process. As shipped
+no scanner is connected, and until one is, nothing looks for malware and every screen says so. A scanner
+finds what it knows and nothing else.
 
 ### 5. SSRF
 
@@ -124,6 +130,7 @@ it found.
 **Controls**
 - `backend/app/Domain/Legal/Fetch/SourceFetcher.php` reads only an address somebody authorised, resolves the name itself, refuses any private address, and follows a redirect only inside the same authorised host.
 - `backend/app/Domain/Legal/Fetch/HostResolver.php` is the one place a name becomes an address.
+- `backend/app/Domain/Legal/Fetch/ReadOnRequest.php` puts a source somebody asks to have read into the same queue as the scheduled look. Asking takes no address and skips none of the checks.
 - `backend/app/Domain/Odoo/HostApprovals.php` holds the Odoo hosts a person approved, one by one.
 
 **Tests**
@@ -131,6 +138,7 @@ it found.
 - `SourceFetcherTest::one_private_address_among_public_ones_refuses_the_whole_host`
 - `SourceFetcherTest::a_redirect_off_the_authorised_host_is_refused_at_the_hop_that_leaves`
 - `SourceFetcherTest::a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed`
+- `SourceReadOnRequestTest::a_source_is_read_on_request_only_where_a_person_and_the_server_allow_it`
 - `ReadOnlyGuaranteeTest::the_cloud_metadata_address_is_refused`
 
 **What is left.** The same list is not repeated at the network. A firewall that lets the server out
@@ -143,7 +151,8 @@ stops everybody's work.
 
 **Controls**
 - `backend/app/Domain/Legal/Rules/RuleExpression.php` is a closed grammar with a limit on depth and width. A rule is data and is never run as code.
-- `backend/app/Domain/Legal/LegalRuleRegistry.php` puts a rule in force only with an accepted source and an approval bound to its exact words.
+- `backend/app/Domain/Legal/LegalRuleRegistry.php` puts a rule in force only on accepted texts that somebody compared with the official original, and with an approval bound to its exact words. The database refuses the rest by itself.
+- `backend/app/Domain/Legal/Monitoring/TextComparisons.php` keeps every comparison: with what, on which day, by whom and how it came out.
 - `backend/app/Domain/Legal/CountryPackRegistry.php` does the same for a pack as a whole.
 - `backend/app/Domain/Legal/Guardrails/GuardrailMode.php` leaves every rule unable to stop anything until people agree that it may.
 
@@ -151,6 +160,7 @@ stops everybody's work.
 - `RuleExpressionTest::the_grammar_refuses_what_is_outside_it`
 - `RuleExpressionTest::a_tree_deeper_than_the_cap_is_refused`
 - `LegalRuleRegistryTest::a_rule_edited_after_the_approval_invalidates_it`
+- `ComparedTextsTest::the_database_holds_it_as_the_service_does`
 - `LegalRuleRegistryTest::a_digest_that_stopped_matching_blocks_activation`
 - `ObligationEngineTest::one_corrupted_rule_does_not_abort_the_entity_whole_evaluation`
 - `GuardrailPolicyTest::a_new_installation_refuses_nothing`
@@ -262,6 +272,7 @@ system is made worse.
 - `backend/app/Domain/Odoo/OdooClient.php` tries again only after a fault that passes, and only so often.
 - `backend/app/Domain/Odoo/CircuitBreaker.php` stops calling a system that keeps failing, for each connection by itself.
 - `backend/app/Domain/Approvals/ApprovalGate.php` writes down every attempt at an act outside the platform and lets the approval behind it be used once.
+- `backend/app/Domain/Legal/Outward/OutwardDoor.php` never repeats by itself what may have arrived. Somebody finds out first.
 
 **Tests**
 - `ReadOnlyGuaranteeTest::a_mutating_method_is_refused_before_any_request_is_made`
@@ -270,9 +281,10 @@ system is made worse.
 - `ConnectionRoutingTest::one_accounts_open_circuit_does_not_stop_another_being_read`
 - `ApprovalGateTest::a_repeated_external_attempt_is_written_down_even_though_it_is_refused`
 - `SourceFetcherTest::the_request_is_a_get_and_there_is_no_way_to_make_it_anything_else`
+- `OutwardDoorTest::where_no_answer_comes_somebody_finds_out_before_anybody_tries_again`
 
-**What is left.** Nothing is filed, paid or sent to an authority from here, so there is no such call
-to repeat. A connector that could would need its own answer to this before it is switched on.
+**What is left.** As shipped nothing is connected that could file, pay or send, so there is no such
+call to repeat. What happens to one was tried with a stand-in, and never with an authority or a bank.
 
 ## A copy of the database, of the disk or of a backup
 

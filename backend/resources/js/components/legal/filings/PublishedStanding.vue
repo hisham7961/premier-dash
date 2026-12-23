@@ -73,7 +73,7 @@ const address = computed(() => (/^https?:\/\/\S+$/i.test(props.one.published_at)
             <UiButton @click="dialog.ask(acts.change())">{{ t('legal.filing.published.change') }}</UiButton>
             <UiButton variant="ghost" @click="dialog.ask(acts.discard())">{{ t('legal.filing.published.discard') }}</UiButton>
           </template>
-          <UiButton v-else-if="!waiting" @click="dialog.ask(acts.another())">{{ t('legal.filing.published.another') }}</UiButton>
+          <UiButton v-else-if="!waiting" @click="dialog.ask(acts.another)">{{ t('legal.filing.published.another') }}</UiButton>
         </template>
         <UiButton v-if="one.status === 'approved' && auth.can('legal.approve_rules')" variant="ghost" @click="dialog.ask(acts.withdraw())">{{ t('legal.filing.published.withdraw') }}</UiButton>
       </div>

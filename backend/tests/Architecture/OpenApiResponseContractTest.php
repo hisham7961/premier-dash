@@ -383,8 +383,9 @@ final class OpenApiResponseContractTest extends TestCase
         // `? 201 : 202,` the colon is the closing delimiter of the first match and the opening
         // one of the second, and a pattern that eats it can only ever find one of the two.
         // `->setStatusCode(201)` on an answer another method put together counts as well, and so
-        // does an arm of a `match`.
-        if (preg_match_all('/(?:(?<=[,?:])|(?<==>)|(?<=setStatusCode\())\s*(2\d\d|409)\s*(?=[,):])/', $source, $matches) > 0) {
+        // does an arm of a `match`, and what a method answers unless it is told otherwise:
+        // `int $status = 201`.
+        if (preg_match_all('/(?:(?<=[,?:])|(?<==>)|(?<=setStatusCode\()|(?<=\$status =))\s*(2\d\d|409)\s*(?=[,):])/', $source, $matches) > 0) {
             $found = $matches[1];
         }
 

@@ -67,6 +67,7 @@ final class DerivedFigureCoverageTest extends TestCase
      *
      * A rule's answer is the entity's and may not depend on who asked for it, so the one reader that
      * puts evidence to a rule does not ask who is reading, and what it read is masked in the trace.
+     * Beside it the engine finds the day a limit of a rule was passed, which is the day a duty began.
      * Anywhere else that way in would answer somebody who does not hold every company.
      */
     #[Test]
@@ -80,7 +81,8 @@ final class DerivedFigureCoverageTest extends TestCase
             }
         }
 
-        self::assertSame(['Domain/Legal/Obligations/FactEvidence.php'], $asking);
+        sort($asking);
+        self::assertSame(['Domain/Legal/Obligations/FactEvidence.php', 'Domain/Legal/Obligations/ObligationEngine.php'], $asking);
     }
 
     #[Test]

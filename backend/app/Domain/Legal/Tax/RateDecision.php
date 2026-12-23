@@ -75,7 +75,7 @@ use InvalidArgumentException;
  * @phpstan-import-type Might from RatesInForce
  *
  * @phpstan-type Row array{amount: string, with_tax: string|null, code: string, date: string, company_id: int}
- * @phpstan-type Sale array{attributes: array<string, mixed>, lines: int, rows: list<Row>, ids: list<int>}
+ * @phpstan-type Sale array{attributes: array<string, mixed>, lines: int, kind_not_said: int, rows: list<Row>, ids: list<int>}
  * @phpstan-type Rate array{key: string, versionId: int, pack_version: string, title: string, title_ar: string, rate: string, terms: RateTerms, on_the_usual_base: bool, expression: mixed, inputs: array<string, mixed>}
  * @phpstan-type Gap array{attributes: array<string, string>, inputs_unanswered: list<string>, evidence_refused: list<string>}
  */
@@ -342,10 +342,11 @@ final class RateDecision
             $signature = json_encode($values, JSON_THROW_ON_ERROR);
 
             if (! isset($groups[$signature])) {
-                $groups[$signature] = ['attributes' => $values, 'lines' => 0, 'rows' => [], 'ids' => []];
+                $groups[$signature] = ['attributes' => $values, 'lines' => 0, 'kind_not_said' => 0, 'rows' => [], 'ids' => []];
             }
 
             $groups[$signature]['lines'] += (int) $row->lines;
+            $groups[$signature]['kind_not_said'] += (int) $row->kind_not_said;
             $groups[$signature]['rows'][] = [
                 'amount' => (string) $row->base,
                 'with_tax' => (int) $row->without_a_total === 0 ? (string) $row->with_tax : null,
@@ -559,7 +560,7 @@ final class RateDecision
         $working = $short === []
             ? TaxWorking::of(
                 array_map(static fn (array $row): array => [...$row, 'amount' => $holdsTheTax ? (string) $row['with_tax'] : $row['amount']], $rows),
-                ['kind' => 'sale_lines', 'count' => $group['lines'], ...($group['ids'] === [] ? [] : ['ids' => $group['ids']])],
+                TaxWorking::linesOfSale($group['lines'], $group['kind_not_said'], $group['ids']),
                 $in,
                 $terms,
                 $rate,
@@ -577,6 +578,7 @@ final class RateDecision
         return [
             'attributes' => $group['attributes'],
             'lines' => $group['lines'],
+            'kind_not_said' => $group['kind_not_said'],
             'base' => $working instanceof Metric ? $working : Metric::ok($working->base),
             'tax' => $working instanceof Metric ? $working : Metric::estimated(
                 $working->tax,
@@ -606,6 +608,7 @@ final class RateDecision
         return [
             'attributes' => $group['attributes'],
             'lines' => $group['lines'],
+            'kind_not_said' => $group['kind_not_said'],
             'base' => $this->baseOf($group['rows'], $in),
             'tax' => Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $reason, [], $reasonAr),
             'working' => null,
@@ -770,7 +773,7 @@ final class RateDecision
     /** @param  list<Row>  $rows */
     private function summed(array $rows, TaxCurrency $in): MoneySum
     {
-        $sum = new MoneySum($in->code, $this->exchange ??= $this->converter ?? CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $in->rates($this->exchange ??= $this->converter ?? CurrencyConverter::make()));
 
         foreach ($rows as $row) {
             $sum->add($row['amount'], $row['code'], $in->dayFor($row['date']), $row['company_id']);

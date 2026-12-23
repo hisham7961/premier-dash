@@ -386,7 +386,7 @@ final class ExpansionApiTest extends TestCase
         // Not zero, not absent, and no trace that leaks the figure around the gate.
         self::assertNull($cost['figure']['value']);
         self::assertNull($cost['breakdown']);
-        self::assertStringNotContainsString('750', json_encode($cost, JSON_UNESCAPED_UNICODE) ?: '');
+        self::assertFigureNowhere('750', $cost);
 
         // And everything that is not the number still travels, so the reader knows to ask.
         self::assertSame('A commercial licence and a registration fee.', $cost['statement']);

@@ -33,8 +33,9 @@ use App\Models\User;
  * This list is what the mirror and the owner's §12 together support today. Items that would need
  * data Premier does not hold are deliberately absent rather than present-and-unverifiable. The
  * monthly item on the bank asks that a person has done the reconciliation *in the accounting source*.
- * Whether the books then agree with the statements entered there is a figure, so the financial audit
- * answers it, and only for an Odoo account that keeps statements at all.
+ * Whether the books then agree with the statements entered there is a figure, so a check of the
+ * financial audit answers it, and only for an Odoo account that keeps statements at all. The item names
+ * that check, and cannot be recorded while something it found stands open.
  */
 final class ChecklistRegistry
 {
@@ -63,6 +64,7 @@ final class ChecklistRegistry
                 responsibility: Permissions::FINANCE_VIEW_BANK_BALANCES,
                 blocking: true,
                 scopes: $monthly,
+                check: 'bank_statement_agreement',
                 evidenceOfOwnBooks: 'The balance of each account in these entries, checked against the statement the bank issued.',
                 evidenceOfOwnBooksAr: 'رصيد كل حساب في هذه القيود، مقارَناً بالكشف الذي أصدره البنك.',
             ),
@@ -238,5 +240,20 @@ final class ChecklistRegistry
         // Whoever may not see the amounts of a step cannot say it was done, and an amount of tax takes
         // a permission more than the part of finance it is in.
         return $actor->is_owner || $actor->mayReadFiguresOf($item->responsibility);
+    }
+
+    /**
+     * May this person read what that ledger check found?
+     *
+     * All of it takes the permission to see financial figures. A check that asks about the same thing
+     * as a step takes what the step takes as well, for the same reason: what a bank account holds costs
+     * no less in a finding than on the page of bank balances.
+     */
+    public static function mayReadCheck(User $reader, string $check): bool
+    {
+        $about = array_filter(self::all(), static fn (ChecklistItem $item): bool => $item->check === $check);
+
+        return $reader->hasPermission(Permissions::FINANCE_VIEW)
+            && array_filter($about, static fn (ChecklistItem $item): bool => ! self::mayComplete($reader, $item)) === [];
     }
 }

@@ -32,6 +32,7 @@ import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import WhatCouldGoWrong from '../../components/legal/scenario/WhatCouldGoWrong.vue';
 import WhatDiffers from '../../components/legal/scenario/WhatDiffers.vue';
+import WhatItDoes from '../../components/legal/scenario/WhatItDoes.vue';
 import { simulations as api } from '../../api/endpoints.js';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
@@ -88,8 +89,10 @@ const reader = computed(() => ({
     placeOf: placeCalled(named.value, locale.value),
     companyOf: (company) => words((answer.value?.legs ?? []).find(({ legal_entity_id: one }) => one === company), 'name'),
     money: (metric) => figure(formatDecimal(metric.value, { decimals: metric.decimals, locale: locale.value }), metric.currency),
-    charged: (basis) => {
-        const said = inLanguage(locale.value, catalogue.value.meta.charged_on[basis]?.en, catalogue.value.meta.charged_on[basis]?.ar);
+    charged: (rate) => {
+        // An answer from before its words were kept with it is read by the catalogue.
+        const listed = catalogue.value.meta.charged_on[rate.charged_on];
+        const said = inLanguage(locale.value, rate.charged_on_label ?? listed?.en, rate.charged_on_label_ar ?? listed?.ar);
 
         // Worded to stand inside a sentence, and here it is a cell.
         return said ? said.charAt(0).toUpperCase() + said.slice(1) : null;
@@ -164,6 +167,9 @@ const isMine = computed(() => scenario.value?.is_mine === true);
 const standing = computed(() => standingOf(scenario.value));
 const mayEdit = computed(() => mayWrite.value && scenario.value?.may_edit === true);
 
+/* A run kept before an answer said what happens to profit has nothing to be compared with word for word. */
+const cameToTheSame = computed(() => ({ true: 'same', false: 'different' }[past.data.value?.meta.reproduced_exactly] ?? 'earlierForm'));
+
 const again = useAct();
 const askToday = () => again.run(async () => {
     await api.save(restated(scenario.value, { asOf: today() }));
@@ -202,7 +208,7 @@ function written(saved) {
         tone="info"
         icon="i"
         :title="isolateFigures(t('legal.scenario.runs.of', { date: formatDateTime(past.data.value.meta.run.last_ran_at, locale) }))"
-        :body="t(past.data.value.meta.reproduced_exactly ? 'legal.scenario.runs.same' : 'legal.scenario.runs.different')"
+        :body="t(`legal.scenario.runs.${cameToTheSame}`)"
       >
         <router-link :to="{ query: {} }" class="link">{{ t('legal.scenario.runs.now') }}</router-link>
       </AlertBanner>
@@ -226,8 +232,9 @@ function written(saved) {
         </LeadFigure>
         <FigureStrip v-if="beside.length > 0" :figures="beside" />
 
-        <WhatDiffers v-for="one in differing" :key="one.key" :difference="one" />
         <p v-if="noFigures" class="quiet">{{ noFigures }}</p>
+        <WhatItDoes :answer="answer" :reader="reader" :may-change="mayEdit && !runId" @change="doing = 'change'" />
+        <WhatDiffers v-for="one in differing" :key="one.key" :difference="one" />
         <PageSection v-for="table in tables" :key="table.key" :title="table.title"><FigureTable :table="table" /></PageSection>
 
         <ContestedRules :rules="answer.contested_rules" />

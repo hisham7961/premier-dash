@@ -20,6 +20,9 @@ final class Link
 
     public const PURCHASE_ORDER = 'purchase_order';
 
+    /** The product with the files kept of it, in the legal centre. */
+    public const PRODUCT = 'product';
+
     /** @return array{type: string, id: int}|null */
     public static function invoice(mixed $id): ?array
     {
@@ -42,6 +45,12 @@ final class Link
     public static function purchaseOrder(mixed $id): ?array
     {
         return self::to(self::PURCHASE_ORDER, $id);
+    }
+
+    /** @return array{type: string, id: int}|null */
+    public static function product(mixed $id): ?array
+    {
+        return self::to(self::PRODUCT, $id);
     }
 
     /** @return array{type: string, id: int}|null */

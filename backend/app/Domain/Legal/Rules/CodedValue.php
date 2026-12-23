@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Simulation\SuppositionName;
 use App\Domain\Legal\Tax\SaleAttribute;
 
@@ -47,6 +48,9 @@ final class CodedValue
             'personnel' => ['en' => 'people working there', 'ar' => 'عاملون هناك'],
             'agent' => ['en' => 'an agent', 'ar' => 'وكيل'],
             'server' => ['en' => 'a server', 'ar' => 'خادم'],
+            'branch' => ['en' => 'a branch', 'ar' => 'فرع'],
+            'establishment' => ['en' => 'a place of business', 'ar' => 'مقر عمل'],
+            'representative_office' => ['en' => 'a representative office', 'ar' => 'مكتب تمثيل'],
         ],
         RecordAttribute::PAYMENT_KIND => [
             'dividend' => ['en' => 'a dividend', 'ar' => 'توزيع أرباح'],
@@ -71,9 +75,11 @@ final class CodedValue
         $isAnActivity = in_array($spec['fact_key'] ?? null, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)
             || in_array($input, [SuppositionName::ACTIVITY_CODE, SuppositionName::ACTIVITY_CODES], true);
 
-        return $isAnActivity
-            ? app(ActivityNames::class)->of([$value])[$value]
-            : self::NAMES[(string) ($spec['record_key'] ?? $spec['sale_key'] ?? '')][$value] ?? null;
+        return match (true) {
+            $isAnActivity => app(ActivityNames::class)->of([$value])[$value],
+            ($spec['entity_key'] ?? null) === EntityAttribute::LEGAL_FORM => FormsOfCompany::nameOf($value),
+            default => self::NAMES[(string) ($spec['record_key'] ?? $spec['sale_key'] ?? '')][$value] ?? null,
+        };
     }
 
     /**

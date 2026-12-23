@@ -36,7 +36,7 @@ const chain = (over = {}) => ({
 });
 
 const one = (over = {}) => ({
-    data: { ...row(), description: 'The penalty is too high.', description_ar: 'الغرامة أعلى من 5% بكثير.', decision_summary: null, decision_summary_ar: null, decision_document: null, chain: chain(), may_move_to: ['under_review', 'decided', 'withdrawn'], ...over },
+    data: { ...row(), description: 'The penalty is too high.', description_ar: 'الغرامة أعلى من 5% بكثير.', decision_summary: null, decision_summary_ar: null, decision_document: null, chain: chain(), fines: [], fine_on: [], may_move_to: ['under_review', 'decided', 'withdrawn'], ...over },
     meta: { may_read_financial_exposure: true, may_read_parties: true },
 });
 

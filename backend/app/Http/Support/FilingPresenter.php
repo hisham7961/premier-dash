@@ -18,6 +18,8 @@ use App\Domain\Legal\Filings\FilingFacts;
 use App\Domain\Legal\Filings\FilingLine;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FilingSubmissions;
+use App\Domain\Legal\Filings\FilingWords;
+use App\Domain\Legal\Filings\SubmissionGate;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
@@ -28,6 +30,7 @@ use App\Models\LegalDocument;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingSubmission;
+use App\Models\LegalFormLayout;
 use App\Models\User;
 use App\Providers\Legal\FilingDocuments;
 use Carbon\CarbonInterface;
@@ -50,6 +53,7 @@ final class FilingPresenter
         private readonly FilingReadiness $readiness,
         private readonly ApprovalGate $gate,
         private readonly TaxRegisterView $registers,
+        private readonly SubmissionGate $sending,
     ) {}
 
     /** @return array<string, mixed> */
@@ -68,8 +72,10 @@ final class FilingPresenter
             'legal_entity_id' => (int) $filing->legal_entity_id,
             'legal_entity' => $filing->legalEntity?->name,
             'legal_entity_ar' => $filing->legalEntity?->name_ar ?? $filing->legalEntity?->name,
-            'company_id' => (int) $filing->company_id,
-            'company' => $filing->company?->displayName(),
+            // None where the books are the entity's own, and then it is named in the company's place.
+            'company_id' => $filing->book()->companyId,
+            'company' => $filing->whose()->displayName(),
+            'company_ar' => $filing->whose()->displayName('ar'),
             'jurisdiction' => $filing->jurisdiction?->code,
             'jurisdiction_name' => $filing->jurisdiction?->name,
             'jurisdiction_name_ar' => $filing->jurisdiction?->name_ar ?? $filing->jurisdiction?->name,
@@ -115,7 +121,7 @@ final class FilingPresenter
         $lacks = $this->documents->whatAFileLacks($filing, $reader);
         $documents = LegalFilingArtifact::query()
             ->where('legal_filing_id', '=', $filing->id)
-            ->with(['export', 'taxonomy', 'maker', 'figures'])
+            ->with(['export', 'taxonomy', 'layout', 'maker', 'figures'])
             ->orderByDesc('id')
             ->get();
         $last = $documents->firstWhere('id', FilingApproval::documentOf($filing)?->id);
@@ -155,10 +161,13 @@ final class FilingPresenter
             ],
             'submissions' => LegalFilingSubmission::query()
                 ->where('legal_filing_id', '=', $filing->id)
-                ->with(['submitter', 'outcomeRecorder', 'receipt', 'outcomeDocument'])
+                ->with(['submitter', 'outcomeRecorder', 'receipt', 'outcomeDocument', 'asker'])
                 ->orderByDesc('id')
                 ->get()
-                ->map(static fn (LegalFilingSubmission $row): array => self::submission($row, $filing, $reader))
+                ->map(fn (LegalFilingSubmission $row): array => [
+                    ...self::submission($row, $filing, $reader),
+                    'asking' => $this->asking($row->setRelation('filing', $filing), $rests, $reader),
+                ])
                 ->all(),
             'versions' => self::versions($filing),
             'may' => self::may($filing, $readiness, $reads && $lacks === null, $approved !== [], $rests, $reader),
@@ -179,6 +188,8 @@ final class FilingPresenter
         $outcome = FilingChecks::describe((string) $document->validation['outcome']);
         $class = ArtifactClass::label((string) $export?->artifact_class);
         $taxonomy = $document->taxonomy?->named();
+        $layout = $document->layout?->named();
+        $schema = isset($document->validation['schema']) ? FilingChecks::describeSchema((string) $document->validation['schema']) : null;
 
         return [
             'id' => (int) $document->id,
@@ -191,6 +202,9 @@ final class FilingPresenter
             'class_label_ar' => $class['ar'] ?? null,
             'taxonomy' => $taxonomy['en'] ?? null,
             'taxonomy_ar' => $taxonomy['ar'] ?? null,
+            // The authority's own layout, where the file is in one.
+            'layout' => $layout['en'] ?? null,
+            'layout_ar' => $layout['ar'] ?? null,
             'made_by' => $document->maker?->name,
             'made_at' => $document->created_at?->toIso8601String(),
             'sha256' => (string) $document->content_sha256,
@@ -204,8 +218,12 @@ final class FilingPresenter
                 'checked_by' => $document->validation['validator'].' '.$document->validation['validator_version'],
                 // A finding can quote an amount.
                 'findings' => $reads ? $document->validation['findings'] : null,
-                // The lines a document in a taxonomy does not report, and why not.
+                // The lines a document in a taxonomy or in the authority's own layout does not report, and why not.
                 'left_out' => $reads ? ($document->validation['left_out'] ?? []) : null,
+                // Of a file in the authority's own layout: whether it was held against the authority's schema.
+                'schema' => $schema === null ? null : (string) $document->validation['schema'],
+                'schema_label' => $schema['en'] ?? null,
+                'schema_label_ar' => $schema['ar'] ?? null,
             ],
             'download_url' => $may && $export?->isDownloadable() === true
                 ? '/api/v1/legal/filings/documents/'.$document->id.'/download'
@@ -377,15 +395,63 @@ final class FilingPresenter
     }
 
     /**
+     * How asking the authority's system about it stands, for one that was sent from here and has no
+     * decision on record.
+     *
+     * Nothing where there is no connection to ask through. What was heard before a connection went is
+     * still told, because it is on record.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function asking(LegalFilingSubmission $row, bool $rests, User $reader): ?array
+    {
+        $connected = $this->sending->whyNotAsked($row) === [];
+
+        if ($row->outcome !== null || (! $connected && $row->asked_at === null)) {
+            return null;
+        }
+
+        $came = $row->asked_came_to === null ? null : LegalFilingSubmission::describeAsking((string) $row->asked_came_to);
+        // An answer that could be taken for a decision is the outcome. What is left is for a person to read.
+        $heard = $row->lastHeard();
+
+        return [
+            'may_ask' => $connected && $this->sending->whyNotAsked($row, $reader) === [],
+            'asked_at' => $row->asked_at?->toIso8601String(),
+            // Nobody, where this platform asked by itself.
+            'asked_by' => $row->asker?->name,
+            'came_to' => $row->asked_came_to,
+            'came_to_label' => $came['en'] ?? null,
+            'came_to_label_ar' => $came['ar'] ?? null,
+            // The platform asks by itself while the register is on and there is somebody to ask.
+            'ask_again_at' => $connected && ! $rests ? $row->ask_again_at?->toIso8601String() : null,
+            'heard' => $heard === null ? null : [
+                'at' => $heard['at'] ?? null,
+                // The word the authority's system used, the day it gave and the reason, as they came.
+                'said' => self::asItCame($heard['outcome'] ?? null, 200),
+                'dated' => self::asItCame($heard['on'] ?? null, 200),
+                'reason' => self::asItCame($heard['reason'] ?? null, 4000),
+                'not_recorded_because' => FilingWords::say($heard['why'] ?? []),
+            ],
+        ];
+    }
+
+    private static function asItCame(mixed $said, int $most): ?string
+    {
+        $said = is_scalar($said) ? trim((string) $said) : '';
+
+        return $said === '' ? null : mb_substr($said, 0, $most);
+    }
+
+    /**
      * The original and every amendment of it, first to last.
      *
      * @return list<array<string, mixed>>
      */
     private static function versions(LegalFiling $filing): array
     {
-        return LegalFiling::query()
+        return $filing->book()->narrow(LegalFiling::query())
             ->where('legal_obligation_id', '=', $filing->legal_obligation_id)
-            ->where('company_id', '=', $filing->company_id)
             ->whereDate('period_from', $filing->period_from->toDateString())
             ->whereDate('period_to', $filing->period_to->toDateString())
             ->orderBy('version')
@@ -423,12 +489,36 @@ final class FilingPresenter
             'make_document' => $manages && $open && $takesAFile,
             'formats' => FilingDocuments::formats(),
             'taxonomy_formats' => ReportDefinition::TAXONOMY_FORMATS,
+            'layouts' => $manages && $open && $takesAFile ? self::layoutsFor($filing) : [],
             'request_review' => $manages && in_array(FilingApproval::REVIEW, $readiness['may_ask'], true),
             'request_approval' => $manages && in_array(FilingApproval::APPROVE, $readiness['may_ask'], true),
             'record_submission' => $prepares && $open && $approved,
             'record_outcome' => $prepares && $filing->status === LegalFiling::SUBMITTED,
             'amend' => $manages && ! $open && $filing->amendment === null,
         ];
+    }
+
+    /**
+     * The ways its authority wants a file of this form laid out, as they were approved here for its period.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function layoutsFor(LegalFiling $filing): array
+    {
+        return $filing->form_definition_id === null ? [] : LegalFormLayout::query()
+            ->approved()
+            ->where('form_definition_id', '=', $filing->form_definition_id)
+            ->orderBy('code')->orderByDesc('effective_from')->orderByDesc('id')
+            ->get()
+            ->filter(static fn (LegalFormLayout $layout): bool => $layout->isFor($filing->period_to))
+            ->map(static fn (LegalFormLayout $layout): array => [
+                'id' => (int) $layout->id,
+                'title' => $layout->named()['en'],
+                'title_ar' => $layout->named()['ar'],
+                'format' => $layout->format(),
+                'test_only' => $layout->isInvented(),
+            ])
+            ->values()->all();
     }
 
     private static function operation(string $operation): string

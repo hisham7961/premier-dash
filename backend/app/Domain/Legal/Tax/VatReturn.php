@@ -11,7 +11,6 @@ use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
-use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Domain\Support\PeriodName;
@@ -414,7 +413,7 @@ final class VatReturn
             return $refused;
         }
 
-        $sum = new MoneySum($in->code, CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $in->rates());
 
         foreach ($rows as $row) {
             $sum->add((string) $row->{$side}, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);

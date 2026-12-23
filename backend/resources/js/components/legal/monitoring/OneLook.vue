@@ -13,7 +13,7 @@ import { isolateFigures } from '../../figureText.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDateTime, formatList } from '../../../lib/format.js';
 import { counted, said } from '../../../lib/legalDuty.js';
-import { findingLine, gapLine, gapsOf, isUnfinished } from '../../../lib/legalMonitoring.js';
+import { findingLine, gapLine, gapsOf, isOneSentence, isUnfinished, saidOfEach } from '../../../lib/legalMonitoring.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ look: { type: Object, required: true } });
@@ -53,10 +53,11 @@ const facts = computed(() => [
       <ul v-if="look.findings.length > 0" class="look__list">
         <li v-for="finding in look.findings" :key="finding.id">
           <component :is="finding.link ? 'router-link' : 'span'" :to="finding.link ?? undefined">{{ isolateFigures(findingLine(finding, words)) }}</component>
+          <span v-for="one in saidOfEach(finding, locale)" :key="one" class="look__whose">{{ isolateFigures(one) }}</span>
           <span v-if="finding.company" class="look__whose"><bdi>{{ finding.company.name }}</bdi></span>
         </li>
       </ul>
-      <LookResult v-if="!isUnfinished(look) && (look.found === 0 || look.findings_withheld > 0)" :look="{ ...look, left_out: [], not_looked: [] }" brief />
+      <LookResult v-if="!isUnfinished(look) && (look.found === 0 || isOneSentence(look) || look.findings_withheld > 0)" :look="{ ...look, left_out: [], not_looked: [] }" brief />
     </section>
 
     <section v-if="gaps.length > 0">

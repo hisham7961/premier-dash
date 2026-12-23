@@ -409,6 +409,62 @@ test('what a new rate would cost is worked out for one entity at a time, and say
     assert.doesNotMatch(text, /0\.000/);
 });
 
+const said_ = (en, ar = en) => ({ en, ar });
+const costly = (over = {}) => ({
+    period: { from: '2026-01-01', to: '2026-12-31' }, law_of: '2027-01-10', currency: 'KWD', total: estimate('25.000'),
+    taxes: [{
+        tax: 'corporate_income', label: 'Corporate income tax', label_ar: 'ضريبة دخل الشركات', place: { id: 4, name: 'Fixtureland', name_ar: 'بلاد التجربة' },
+        period: { from: '2026-01-01', to: '2026-12-31' }, currency: 'KWD', now: estimate('100.000'), then: estimate('125.000'), difference: estimate('25.000'), on_sales: false,
+    }],
+    rules: [
+        { rule_key: 'profit.upper', title: 'Upper rate (example)', title_ar: 'النسبة العليا (مثال)', rule_version_id: 81, recommendation_id: 3, move: { code: 'changes', ...said_('New wording', 'صياغة جديدة') }, rate_now: '20', rate_proposed: '25', said_now: said_('20%, the profit above 500 KWD', '20%، ما زاد من الربح على 500 KWD'), said_proposed: said_('25%, the profit above 500 KWD', '25%، ما زاد من الربح على 500 KWD'), base: money('300.000'), difference: estimate('12.500'), whole: true, by_itself: true, tax: 'corporate_income' },
+        { rule_key: 'profit.relief', title: 'Relief (example)', title_ar: 'إعفاء (مثال)', rule_version_id: 82, move: { code: 'ends', ...said_('Ends', 'تنتهي') }, rate_now: null, rate_proposed: null, said_now: said_('Exempt', 'معفى'), said_proposed: null, base: money('100.000'), difference: estimate('10.000'), whole: true, by_itself: true, tax: 'corporate_income' },
+    ],
+    without_an_amount: [{
+        rule_key: 'vat.limit', title: 'Limit for registering (example)', title_ar: 'حد التسجيل (مثال)', rule_version_id: 83, recommendation_id: 4,
+        kind: { code: 'registration_threshold', ...said_('Limit') }, move: { code: 'changes', ...said_('New wording', 'صياغة جديدة') },
+        why: { code: 'limit', ...said_('A limit costs nothing until it is passed.', 'لا يكلّف الحد شيئًا قبل تجاوزه.') },
+    }],
+    ...over,
+});
+const priced = (figure, ask = {}, change_ = undefined) => opened(change_, { '/legal/changes/5/impact': ({ query }) => impact(query.get('entity') ? figure : null) }, ask, (page) => page.click(ask.locale === 'ar' ? 'كم يكلّف الأولى للتجارة' : 'What it would cost First Trading'));
+
+test('a tax that is not on sales shows both wordings, and each rule by itself where they do not add up', async () => {
+    const text = await priced(costly());
+
+    assert.match(text, /25\.000\s*KWD\s*Estimate\n[^\n]*\nOn what is recorded, Jan 1 – Dec 31, 2026\nEvery other rule is taken as it stands on Jan 10, 2027\./);
+    assert.match(text, /Corporate income tax, Fixtureland\n100\.000\s*KWD[^]*125\.000\s*KWD[^]*\+25\.000/);
+    assert.match(text, /Amount it applies to/);
+    assert.match(text, /Upper rate \(example\)\n20%, the profit above 500 KWD\n25%, the profit above 500 KWD\n300\.000\s*KWD\n\+12\.500/);
+    assert.match(text, /Relief \(example\)\n?Ends\nExempt\nNone\n100\.000\s*KWD\n\+10\.000/);
+    assert.match(text, /worked out by itself, so together they need not come to the figure above/);
+    assert.doesNotMatch(text, /Sales it applies to|Proposed rate/);
+});
+
+test('a changed limit is listed with the reason that it has no amount, and is never a cost of nought', async () => {
+    const limit = step({ id: 4, kind: 'amend_rule', what: 'The limit falls.', rule: { id: 9, key: 'vat.limit', title: 'Limit for registering (example)', title_ar: 'حد التسجيل (مثال)', version_id: 83, version_label: '2026.01', status: 'active', rate: null } });
+    const alone = costly({ law_of: null, currency: null, taxes: [], rules: [], total: unavailable('nothing_to_compare', 'No amount is worked out for what changes here. That is not a cost of nought: each change is listed with the reason.', 'لا يُحتسب مبلغ لما يتغير هنا.') });
+
+    // Asked for although no rule of this change has a rate.
+    const text = await priced(alone, {}, wholeChange(said({ recommendations: [recordIt(), limit] })));
+    assert.match(text, /That is not a cost of nought/);
+    assert.match(text, /No amount is worked out for these\nLimit for registering \(example\)\nA limit costs nothing until it is passed\./);
+    assert.doesNotMatch(text, /0\.000/);
+
+    // Where nothing that rests on the text has a rate or would change, nothing can be asked.
+    const review = await opened(wholeChange(said({ recommendations: [recordIt(), step({ rule: { ...limit.rule } })] })));
+    assert.doesNotMatch(review, /What it would cost/);
+});
+
+test('in Arabic the cost of a change is Arabic down to the reason', async () => {
+    const text = await priced(costly(), { locale: 'ar', permissions: undefined });
+
+    assert.match(text, /ضريبة دخل الشركات/);
+    assert.match(text, /ما زاد من الربح على/);
+    assert.match(text, /لا يُحتسب مبلغ لما يلي\nحد التسجيل \(مثال\)\nلا يكلّف الحد شيئًا قبل تجاوزه\./);
+    assert.doesNotMatch(text, /Exempt|Ends|wording|profit/);
+});
+
 test('what an assistant makes of a change is labelled as that and is never shown as the reading of it', async () => {
     const text = await opened(wholeChange({ suggestion: { en: 'The rate seems to go up.', ar: 'يبدو أن النسبة ترتفع.', model: 'example-model', written_at: '2026-12-22T08:30:00+00:00' } }));
 

@@ -10,6 +10,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\Documents\Reading\Clause;
+use App\Domain\Legal\Products\WordsAboutAPerson;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
@@ -30,6 +31,7 @@ final class Checklist
         private readonly CompanyContext $companies,
         private readonly DocumentRegister $documents,
         private readonly CorrespondenceThread $letters,
+        private readonly WordsAboutAPerson $words,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
@@ -45,6 +47,10 @@ final class Checklist
 
         if (! $this->isOpen($letter)) {
             return [null, ['not_editable:'.(string) $letter->state]];
+        }
+
+        if ($this->words->repeatInLetter($letter, [$attributes['title'], $attributes['title_ar'] ?? null], $by)) {
+            return [null, [CorrespondenceThread::ABOUT_A_PERSON]];
         }
 
         $place = [];
@@ -94,6 +100,10 @@ final class Checklist
 
         if (! $this->isOpen($letter)) {
             return [null, ['not_editable:'.(string) $letter->state]];
+        }
+
+        if ($this->words->repeatInLetter($letter, [$note], $by)) {
+            return [null, [CorrespondenceThread::ABOUT_A_PERSON]];
         }
 
         if (($state === LegalCorrespondenceRequirement::SATISFIED) !== ($documentId !== null)) {

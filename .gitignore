@@ -57,6 +57,9 @@ node_modules/
 coverage/
 .phpactor.json
 
+# What a measurement leaves behind (tools/bench).
+/storage/bench/
+
 # Redis writes its snapshot into whatever directory it was started from.
 dump.rdb
 
@@ -72,3 +75,8 @@ premier-backup.key
 
 # Python tools
 __pycache__/
+
+# What tools/screens/tour.mjs and tour-phone.mjs write where no folder is named.
+/tour-report/
+/backend/tour-report/
+/mobile/tour-report/

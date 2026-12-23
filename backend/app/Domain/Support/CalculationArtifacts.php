@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Support;
 
-use App\Domain\Access\Book;
 use App\Models\CalculationArtifact;
 use App\Models\User;
 use DateTimeInterface;
@@ -26,7 +25,7 @@ final class CalculationArtifacts
      * Store an answer, or hand back the one already stored for the same question.
      *
      * @param  list<string>  $metricIds  every declared metric the answer reads
-     * @param  Book|int  $book  whose books it was worked out from: a company's by its number, or an entity's own
+     * @param  WhoseBooks  $book  those it was worked out from: a company's, or an entity's own
      * @param  string  $scope  digest of the scope it was computed over
      * @param  string  $engineVersion  version of the metric definitions
      * @param  array<string, mixed>  $rulePackVersions
@@ -36,7 +35,7 @@ final class CalculationArtifacts
      */
     public function keep(
         string $kind,
-        Book|int $book,
+        WhoseBooks $book,
         string $subject,
         array $metricIds,
         string $scope,
@@ -48,7 +47,6 @@ final class CalculationArtifacts
         array $recordReferences = [],
         ?User $by = null,
     ): CalculationArtifact {
-        $book = self::whose($book);
         $key = self::key($kind, $book, $subject, $metricIds, $scope, $engineVersion, $rulePackVersions, $asOf);
         $bytes = CanonicalJson::encode($payload);
         $digest = hash('sha256', $bytes);
@@ -87,9 +85,9 @@ final class CalculationArtifacts
     /**
      * The artifact holding exactly these bytes, for a subject, or nothing.
      */
-    public function holding(Book|int $book, string $subject, string $payloadDigest): ?CalculationArtifact
+    public function holding(WhoseBooks $book, string $subject, string $payloadDigest): ?CalculationArtifact
     {
-        return self::whose($book)->narrow(CalculationArtifact::query())
+        return $book->narrow(CalculationArtifact::query())
             ->where('subject', '=', $subject)
             ->where('payload_digest', '=', $payloadDigest)
             ->orderByDesc('id')
@@ -102,7 +100,7 @@ final class CalculationArtifacts
      */
     public static function key(
         string $kind,
-        Book|int $book,
+        WhoseBooks $book,
         string $subject,
         array $metricIds,
         string $scope,
@@ -115,7 +113,7 @@ final class CalculationArtifacts
         return CanonicalJson::digest([
             'kind' => $kind,
             // Of a company what it always said, so that nothing already stored has another key.
-            ...self::whose($book)->named(),
+            ...$book->named(),
             'subject' => $subject,
             'metric_ids' => $metricIds,
             'scope' => $scope,
@@ -123,10 +121,5 @@ final class CalculationArtifacts
             'rule_pack_versions' => $rulePackVersions,
             'as_of' => $asOf?->getTimestamp(),
         ]);
-    }
-
-    private static function whose(Book|int $book): Book
-    {
-        return is_int($book) ? Book::ofCompany($book) : $book;
     }
 }

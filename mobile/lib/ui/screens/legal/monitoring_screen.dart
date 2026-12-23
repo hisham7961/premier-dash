@@ -157,6 +157,7 @@ class _Watched extends StatelessWidget {
 
 String _passName(Strings strings, String pass) => switch (pass) {
   're_evaluation' => strings('legal.monitoring.passes.re_evaluation'),
+  'look_back' => strings('legal.monitoring.passes.look_back'),
   _ => strings('legal.monitoring.passes.standing_task'),
 };
 
@@ -217,10 +218,11 @@ class _LookResult extends StatelessWidget {
         else if (lookState(seen) == 'running')
           ProseText(saidOf(strings, seen['state']) ?? '', style: plain),
         if (!brief)
-          for (final finding in rowsOf(seen['findings']))
+          for (final finding in rowsOf(seen['findings'])) ...[
             ProseText(findingLine(strings, finding), style: plain),
-        if (lookState(seen) == 'finished' && foundBy(seen) == 0)
-          ProseText(emptyHanded(strings, seen), style: quiet),
+            for (final said in saidOfEach(strings, finding)) ProseText(said, style: quiet),
+          ],
+        if (isOneSentence(seen)) ProseText(emptyHanded(strings, seen), style: quiet),
         if (withheld > 0)
           ProseText(strings.plural('legal.monitoring.withheld', withheld), style: quiet),
         if (!brief && gaps > 0)
@@ -332,11 +334,13 @@ List<Widget> _partsOf(BuildContext context, Desk desk, Json look) {
             },
             children: [
               ProseText(findingLine(strings, finding), style: text.bodyLarge),
+              for (final said in saidOfEach(strings, finding))
+                ProseText(said, style: text.bodySmall),
               if (mapOf(finding['company'])['name'] case final company?)
                 Text(named(company), style: text.bodySmall),
             ],
           ),
-        if (!isUnfinished(look) && (foundBy(look) == 0 || withheld > 0))
+        if (!isUnfinished(look) && (foundBy(look) == 0 || isOneSentence(look) || withheld > 0))
           PanelRow(children: [_LookResult(look, brief: true)]),
       ],
     ),

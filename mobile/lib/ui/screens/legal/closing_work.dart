@@ -7,18 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
+import 'closing_advice.dart';
 import 'closing_exceptions.dart';
 import 'common_asks.dart' show today;
 import 'compliance_pieces.dart' show StateChip;
 import 'market_pieces.dart' show NothingYet, RecordRow;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart' show askOver;
+import 'work_pieces.dart';
 
 class ClosingWork extends StatelessWidget {
   const ClosingWork({super.key, required this.desk, required this.one, required this.onFigures});
@@ -52,8 +55,9 @@ class ClosingWork extends StatelessWidget {
           ),
         if (since.isNotEmpty)
           Panel(title: said('since'), rows: [for (final hold in since) reason(hold)]),
-        _Steps(desk: desk, one: one),
+        _Steps(desk: desk, one: one, onFigures: onFigures),
         _Missing(desk: desk, one: one),
+        if (ClosingAdvice.isThere(one)) ClosingAdvice(desk: desk, one: one),
         if (ClosingExceptions.isThere(one)) ClosingExceptions(desk: desk, one: one),
       ],
     );
@@ -61,10 +65,11 @@ class ClosingWork extends StatelessWidget {
 }
 
 class _Steps extends StatelessWidget {
-  const _Steps({required this.desk, required this.one});
+  const _Steps({required this.desk, required this.one, required this.onFigures});
 
   final Desk desk;
   final Json one;
+  final VoidCallback onFigures;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +86,8 @@ class _Steps extends StatelessWidget {
         'all': isolated(count(steps.length)),
       }),
       rows: [
-        for (final step in steps) _Step(step, acts: ClosingActs(context, desk, one)),
+        for (final step in steps)
+          _Step(step, acts: ClosingActs(context, desk, one), onFigures: onFigures),
         if (retired.isNotEmpty)
           FoldedPart(
             title: strings('legal.closing.work.retired'),
@@ -99,12 +105,13 @@ class _Steps extends StatelessWidget {
 }
 
 /// One step: whether it is done, by whom, and what shows it. Pressing it marks it as done, or takes
-/// that back.
+/// that back. One the checks still speak against leads to them instead.
 class _Step extends StatelessWidget {
-  const _Step(this.step, {required this.acts});
+  const _Step(this.step, {required this.acts, required this.onFigures});
 
   final Json step;
   final ClosingActs acts;
+  final VoidCallback onFigures;
 
   @override
   Widget build(BuildContext context) {
@@ -114,9 +121,12 @@ class _Step extends StatelessWidget {
     final small = theme.textTheme.bodySmall;
     final done = step['complete'] == true;
     final may = listOf(mapOf(acts.one['may'])['steps']).contains(step['key']);
+    final held = mapOrNull(step['held_by']);
 
     return PanelRow(
-      onTap: may ? () => askOver(context, done ? acts.undo(step) : acts.complete(step)) : null,
+      onTap: may && (done || held == null)
+          ? () => askOver(context, done ? acts.undo(step) : acts.complete(step))
+          : null,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,6 +169,15 @@ class _Step extends StatelessWidget {
                     QuoteText('$note'),
                   if (!done && step['blocking'] != true)
                     ProseText(strings('legal.closing.work.optional'), style: small),
+                  if (held != null)
+                    SaidText((
+                      text: strings('legal.closing.work.heldBy', {
+                        'what': inLanguage(strings, held['detail'], held['detail_ar']) ?? '',
+                      }),
+                      tone: Urgency.danger,
+                    )),
+                  if (may && !done && held != null)
+                    LinkText(strings('legal.closing.work.seeChecks'), onTap: onFigures),
                 ],
               ),
             ),
@@ -170,6 +189,9 @@ class _Step extends StatelessWidget {
 }
 
 /// What somebody else has to send before the period can be closed, and what they answered.
+///
+/// Asked of a colleague, it is a task on their list. They answer it here themselves, whatever else they
+/// may do on the period. What a bank or a supplier sends is written down by whoever prepares it.
 class _Missing extends StatelessWidget {
   const _Missing({required this.desk, required this.one});
 
@@ -192,22 +214,25 @@ class _Missing extends StatelessWidget {
       title: strings('legal.closing.missing.title'),
       rows: [
         if (rows.isEmpty) NothingYet(strings('legal.closing.missing.none')),
-        for (final row in rows) _question(context, strings, acts, row, may),
+        for (final row in rows) _question(context, strings, acts, row),
       ],
       foot: may ? ActRow([acts.askFor]) : null,
     );
   }
 
-  Widget _question(BuildContext context, Strings strings, ClosingActs acts, Json row, bool may) {
+  Widget _question(BuildContext context, Strings strings, ClosingActs acts, Json row) {
     String said(String key, [Json? args]) => strings('legal.closing.missing.$key', args);
     String day(Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
     final open = row['status'] == 'open';
     final holds = open && row['blocking'] == true;
     final due = open ? row['due_on'] as String? : null;
     final late = due != null && due.compareTo(today) < 0;
+    final title = inLanguage(strings, row['subject'], row['subject_ar']) ?? '';
+    final work = mapOf(row['work']);
+    final can = [...acts.settle(row), ?handOn(strings, desk.auth, work['hand_on'], title: title)];
 
     return RecordRow(
-      title: inLanguage(strings, row['subject'], row['subject_ar']) ?? '',
+      title: title,
       end: StateChip(
         holds ? said('holds') : said('state.${row['status']}'),
         switch (row['status']) {
@@ -220,15 +245,20 @@ class _Missing extends StatelessWidget {
         said('neededFor', {
           'what': written(inLanguage(strings, row['affects'], row['affects_ar']) ?? ''),
         }),
-        if (row['requested_from'] case final who?) said('askedOf', {'who': named(who)}),
+        if (row['asked_of'] ?? row['requested_from'] case final who?)
+          said('askedOf', {'who': named(who)}),
+        if (work['stopped_because'] case final String why)
+          strings('legal.inbox.stopped', {'reason': written(why)}),
         if (due != null && !late) said('neededBy', {'date': day(due)}),
         if (row['answered_by'] != null)
           said('recordedBy', {'name': named(row['answered_by']), 'date': day(row['answered_at'])}),
       ],
       children: [
         if (late) SaidText((text: said('late', {'date': day(due)}), tone: Urgency.danger)),
+        if (saidOf(strings, row['why_not']) case final why?)
+          SaidText((text: why, tone: Urgency.danger)),
         if (row['answer'] case final answer? when '$answer'.trim().isNotEmpty) QuoteText('$answer'),
-        if (may && open) ActRow(acts.settle(row)),
+        if (can.isNotEmpty) ActRow(can, done: (answer) => workDone(context, answer)),
       ],
     );
   }

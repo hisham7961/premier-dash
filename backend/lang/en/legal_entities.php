@@ -48,6 +48,11 @@ return [
         'no_authority_has_registered_it' => 'No authority has registered this decision yet, so what stood before still stands.',
         'not_what_was_decided' => 'The decision you chose says something different.',
 
+        // That there is none of something.
+        'it_is_on_record' => 'There is one on its record for that day. Put that right first, or give another day.',
+        'a_place_is_for_one_country' => 'Name a country or a place only where you say it of one country.',
+        'takes_the_right_to_manage_tax_registrations' => 'Only somebody who manages tax registrations can say that there is none.',
+
         // Following, correcting and ending.
         'already_replaced' => 'Something later has already replaced this.',
         'already_withdrawn' => 'This was already taken back.',
@@ -159,6 +164,7 @@ return [
         'fiscal_period' => 'Financial year',
         'bank_account' => 'Bank accounts',
         'accounting_source' => 'Where its accounts are kept',
+        'has_none' => 'What it does not have',
     ],
 
     'gaps' => [
@@ -218,6 +224,77 @@ return [
         'formation_date' => 'Formed on',
         'dissolution_date' => 'Dissolved on',
     ],
+
+    /** What a field of a place, a registration, a step or a request to a bank is called where it changed. */
+    'record_fields' => [
+        'establishment' => [
+            'kind' => 'Kind of place',
+            'name' => 'Name',
+            'name_ar' => 'Name in Arabic',
+            'jurisdiction_id' => 'Emirate, free zone or registry',
+            'country_code' => 'Country',
+            'licence_number' => 'Licence number',
+            'address' => 'Address',
+            'warehouse_id' => 'Warehouse in Odoo',
+            'opened_on' => 'Opened on',
+            'closed_on' => 'Closed on',
+        ],
+        'registration' => [
+            'kind' => 'What it is for',
+            'number' => 'Number',
+            'status' => 'State',
+            'jurisdiction_id' => 'Place',
+            'authority_id' => 'Authority',
+            'registered_on' => 'Registered on',
+            'effective_from' => 'Holds from',
+            'effective_to' => 'Last day',
+            'filing_frequency' => 'How often it files',
+            'filing_period_days' => 'Days in a filing period',
+            'filing_periods_from' => 'First day of one of its periods',
+            'group_registration' => 'Registered as a group',
+            'fiscal_position_id' => 'Fiscal position in Odoo',
+            'notes' => 'Note',
+        ],
+        'lifecycle_stage' => ['outcome' => 'How the step ended', 'settled_on' => 'Ended on'],
+        'bank_opening' => ['status' => 'Where the request stands'],
+    ],
+
+    'entity_kinds' => ['planned' => 'Planned', 'registered' => 'Registered'],
+
+    /** What a change is about, where the record itself has no name to give. */
+    'change_subjects' => [
+        'identity' => 'The company itself',
+        'ownership' => 'Shares passed to another owner',
+        'link' => 'The company it is in Odoo',
+        'bank_opening' => 'A request to a bank',
+    ],
+
+    /** The parts of a record a reader can narrow its changes to. */
+    'change_parts' => [
+        'identity' => 'The company itself',
+        'fact' => 'Facts about it',
+        'establishment' => 'Places',
+        'registration' => 'Registrations',
+        'ownership' => 'Transfers of shares',
+        'capital' => 'Capital',
+        'link' => 'Companies in Odoo',
+        'lifecycle_stage' => 'Forming and closing',
+        'bank_opening' => 'Requests to banks',
+    ],
+
+    'change_actions' => [
+        'recorded' => 'Written down',
+        'replaced' => 'Replaced',
+        'corrected' => 'Corrected',
+        'ended' => 'Ended',
+        'withdrawn' => 'Taken back',
+        'verified' => 'Checked',
+        'changed' => 'Changed',
+    ],
+
+    'last_day' => 'Last day',
+
+    'not_shown' => 'Not shown to you',
 
     // What a field is called in one kind of record, where its own word would say something else.
     'fields_of' => [
@@ -279,6 +356,8 @@ return [
         'nominal_value' => 'Nominal value of a share',
         'address' => 'Address',
         'address_ar' => 'Address in Arabic',
+        'what' => 'What there is none of',
+        'where' => 'Where',
     ],
 
     'choices' => [
@@ -307,6 +386,28 @@ return [
         'in_progress' => 'In progress',
         'renewed' => 'Renewed',
         'not_renewing' => 'Not being renewed',
+
+        // What a company can be said not to have, and where.
+        'vat' => 'A registration for value added tax',
+        'gst' => 'A registration for goods and services tax',
+        'sales_tax' => 'A registration for sales tax',
+        'corporate_tax' => 'A registration for corporate tax',
+        'income_tax' => 'A registration for income tax',
+        'withholding' => 'A registration for withholding tax',
+        'excise' => 'A registration for excise tax',
+        'customs' => 'A registration with customs',
+        'digital_services' => 'A registration for digital services tax',
+        'payroll' => 'A registration as an employer for payroll',
+        'social_insurance' => 'A registration as an employer for social insurance',
+        'commercial_licence' => 'An entry on the commercial register',
+        'chamber_of_commerce' => 'A membership of a chamber of commerce',
+        'economic_substance' => 'A registration for economic substance',
+        'branch' => 'A branch',
+        'warehouse' => 'A warehouse',
+        'place_of_business' => 'A place it works from, of any kind',
+        'in_one_country' => 'In one country, or in one place of it',
+        'abroad' => 'Outside the country it was formed in',
+        'anywhere' => 'Anywhere',
     ],
 
     // What a place is, what a company is registered for, and how a registration stands.

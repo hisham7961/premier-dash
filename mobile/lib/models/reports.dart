@@ -37,6 +37,7 @@ class ReportInfo {
     this.artifactClass,
     this.fileNeeds,
     this.needsPeriod = false,
+    this.aboutLegalEntities = false,
     this.shape = ReportShape.records,
   });
 
@@ -74,6 +75,9 @@ class ReportInfo {
   /// It covers a period, and says nothing until somebody has chosen which.
   final bool needsPeriod;
 
+  /// It is answered from the legal record, so a company that is not on Odoo is in it too.
+  final bool aboutLegalEntities;
+
   /// How its rows are read.
   final ReportShape shape;
 
@@ -106,6 +110,7 @@ class ReportInfo {
     artifactClass: row['artifact_class'] as String?,
     fileNeeds: row['file_needs'],
     needsPeriod: row['needs_period'] == true,
+    aboutLegalEntities: row['about_legal_entities'] == true,
     shape: shapeOf(_columns(row['columns'])),
   );
 }
@@ -398,6 +403,7 @@ class ReportAnswer {
     required this.reasonAr,
     required this.methodology,
     required this.methodologyAr,
+    this.remarks = const [],
     this.withheldDimensions = const [],
     this.taxBasisNote,
     this.taxBasisNoteAr,
@@ -426,6 +432,9 @@ class ReportAnswer {
   final String? reasonAr;
   final String? methodology;
   final String? methodologyAr;
+
+  /// What is not known about the rows of this period, a sentence in each language.
+  final List<Map<String, dynamic>> remarks;
 
   /// Columns this reader's role does not open, named rather than silently absent.
   ///
@@ -503,6 +512,7 @@ class ReportAnswer {
       reasonAr: meta['unavailable_reason_ar'] as String?,
       methodology: meta['methodology'] as String?,
       methodologyAr: meta['methodology_ar'] as String?,
+      remarks: listOf(meta['remarks']).map(mapOf).toList(),
       withheldDimensions: listOf(meta['withheld_dimensions'])
           .map((raw) => WithheldDimension.from(mapOf(raw)))
           .toList(),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support\Requests;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Exchange\ExchangeRateWords;
 use App\Domain\Legal\Rules\OutcomeWords;
 use App\Domain\Legal\Worded;
 use App\Models\Approval;
@@ -12,6 +13,7 @@ use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\LegalFormDefinition;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
@@ -33,8 +35,10 @@ final class AboutTheLaw implements SaysWhatIsAsked
             ApprovalOperation::SOURCE_CHANGE_ACCEPT => $this->change($asked, $said),
             ApprovalOperation::JURISDICTION_CERTIFY => $this->place($asked, $said),
             ApprovalOperation::TREATY_ACTIVATE => $this->treaty($asked, $said),
+            ApprovalOperation::EXCHANGE_RATES_APPROVE => $this->exchangeRates($asked, $said),
             ApprovalOperation::FILING_FORM_ADOPT => $this->form('form', $asked, $said),
             ApprovalOperation::TAXONOMY_ADOPT => $this->form('taxonomy', $asked, $said),
+            ApprovalOperation::FILING_LAYOUT_ADOPT => $this->layout($asked, $said),
         };
     }
 
@@ -120,6 +124,15 @@ final class AboutTheLaw implements SaysWhatIsAsked
     }
 
     /** @param array<string, mixed> $asked */
+    private function exchangeRates(array $asked, Said $said): void
+    {
+        $said->words('place', self::named(Jurisdiction::query()->find($asked['jurisdiction_id'] ?? null)))
+            ->items('exchange_rates', array_map(static fn (array $rate): array => ExchangeRateWords::of($rate), array_values(array_filter((array) ($asked['rates'] ?? []), is_array(...)))))
+            ->typed('where_in_it', $asked['source_locator'] ?? null)
+            ->items('cites', self::texts([$asked['legal_source_version_id'] ?? null]));
+    }
+
+    /** @param array<string, mixed> $asked */
     private function treaty(array $asked, Said $said): void
     {
         $version = TaxTreatyVersion::query()->with('treaty')->find($asked['treaty_version_id'] ?? null);
@@ -149,6 +162,21 @@ final class AboutTheLaw implements SaysWhatIsAsked
             ->typed('version', $asked['version'] ?? null)
             ->typed('published_at', $asked['published_at'] ?? null)
             ->days('in_force', $asked['effective_from'] ?? null, $asked['effective_to'] ?? null);
+    }
+
+    /**
+     * How a file is laid out, for which form, and what of the form would not be in it.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function layout(array $asked, Said $said): void
+    {
+        $form = LegalFormDefinition::query()->find($asked['form_definition_id'] ?? null);
+
+        $this->form('layout', $asked, $said);
+        $said->words('form', $form?->named(), Said::pageOf($form))
+            ->code('format', 'laid_out_as', $asked['laid_out_as'] ?? null)
+            ->items('without_a_place', array_values(array_filter((array) ($asked['without_a_place'] ?? []), is_array(...))));
     }
 
     /**

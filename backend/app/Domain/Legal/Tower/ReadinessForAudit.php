@@ -14,6 +14,7 @@ use App\Domain\Legal\RecordPage;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalAdviceRequest;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use Illuminate\Database\Eloquent\Builder;
@@ -160,6 +161,16 @@ final readonly class ReadinessForAudit
             }
         }
 
+        foreach ($read['adviser_requests'] as $asked) {
+            if ($asked['state'] !== LegalAdviceRequest::WITHDRAWN) {
+                $words = $asked['title'] === null
+                    ? TowerWords::pair('readiness.asked_by_an_adviser', ['name' => (string) $asked['asked_by']])
+                    : [(string) $asked['title'], (string) $asked['title']];
+
+                $mark(self::PAPERS, $asked['state'] !== LegalAdviceRequest::OPEN, self::item(self::PAPERS, $entity, $words, $page, $named));
+            }
+        }
+
         $ledger = $read['reconciliation'];
 
         foreach ($ledger['findings'] as $finding) {
@@ -172,8 +183,9 @@ final readonly class ReadinessForAudit
         }
 
         foreach ($ledger['not_checked'] as $check) {
-            // A check with nothing in the period to look at has not failed to look.
-            if (($check['nothing_to_check'] ?? false) !== true) {
+            // A check with nothing in the period to look at has not failed to look, and one that needs
+            // what this business does not keep is no part of whether its ledger agrees with itself.
+            if (($check['nothing_to_check'] ?? false) !== true && ($check['required'] ?? true) === true) {
                 $mark(self::LEDGER, null, self::item(self::LEDGER, $entity, [(string) $check['label'], (string) $check['label_ar']], $page, $named));
             }
         }

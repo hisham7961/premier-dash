@@ -77,6 +77,8 @@ class SearchedList extends StatefulWidget {
   /// What each figure asks for, by the name of its view. The server counts the same rows.
   final Map<String, Map<String, String>> views;
   final String Function(String view) viewName;
+
+  /// None where the list is of several companies, each of which has its own in [lead].
   final List<ViewCount> figures;
 
   /// What it can be narrowed by besides words, as a sheet asks for it.
@@ -157,8 +159,10 @@ class _SearchedListState extends State<SearchedList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final part in widget.lead) ...[part, const SizedBox(height: 14)],
-        FigureStrip(figures: [for (final one in widget.figures) figure(one)]),
-        const SizedBox(height: 16),
+        if (widget.figures.isNotEmpty) ...[
+          FigureStrip(figures: [for (final one in widget.figures) figure(one)]),
+          const SizedBox(height: 16),
+        ],
         SearchField(
           label: strings('legal.document.search'),
           hint: strings('${widget.named}.searchHint'),
@@ -352,6 +356,45 @@ class FoundList extends StatelessWidget {
         ),
         child,
       ],
+    ),
+  );
+}
+
+/// A list with nothing to search it by: its title, its rows page after page, and what it means that
+/// there are none.
+class PagedList extends StatelessWidget {
+  const PagedList({
+    super.key,
+    required this.title,
+    required this.first,
+    required this.page,
+    required this.row,
+    required this.none,
+    this.notes = const [],
+  });
+
+  final String title;
+
+  /// The first page as it was answered: `data` and `meta`.
+  final Json first;
+  final Future<Json> Function(int page) page;
+  final Widget Function(Json row) row;
+  final String none;
+
+  /// What has to be said under its rows.
+  final List<String> notes;
+
+  @override
+  Widget build(BuildContext context) => FoundList(
+    title: title,
+    all: '',
+    onAll: null,
+    child: PagedRows(
+      first: first,
+      page: page,
+      row: row,
+      notes: (_) => notes,
+      empty: ProseText(none, style: Theme.of(context).textTheme.bodyMedium),
     ),
   );
 }

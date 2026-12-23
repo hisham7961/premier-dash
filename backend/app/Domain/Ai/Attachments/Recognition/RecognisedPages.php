@@ -8,58 +8,64 @@ namespace App\Domain\Ai\Attachments\Recognition;
  * What text recognition read, page by page, and how sure it was of each page.
  *
  * Words out of a picture are a guess, and an engine says how good a guess. That number stays with the
- * page wherever its words go, so that whoever relies on a figure knows which page to compare.
+ * page wherever its words go, so that whoever relies on them knows which page to compare.
  */
 final readonly class RecognisedPages
 {
-    /** In a hundred. Below this a page is named to whoever reads what came out of it. */
-    public const FAINT = 70;
+    /**
+     * In a hundred. Below this a page is named to whoever reads what came out of it: on the pages
+     * this was tried on, at least one word in six was then wrong or missing.
+     */
+    public const FAINT = 80;
 
     /**
-     * @param  list<string>  $texts  one for each page that was looked at, in order, empty where nothing was found
-     * @param  list<int|null>  $confidence  in a hundred, beside each. Null where no word was found
-     * @param  int  $left  how many pages at the end nobody looked at
+     * @param  array<int, RecognisedPage>  $pages  by the number of the page, counted from 1
+     * @param  int  $left  how many more were to be looked at and were not
      */
-    public function __construct(
-        public array $texts,
-        public array $confidence,
-        public int $left = 0,
-    ) {}
+    public function __construct(public array $pages, public int $left = 0) {}
+
+    /**
+     * @param  list<string>  $texts  of every page, from an engine that says nothing of how sure it was
+     * @param  list<int>|null  $only  the pages wanted of them
+     */
+    public static function ofTexts(array $texts, ?array $only = null): self
+    {
+        $pages = [];
+
+        foreach ($texts as $i => $text) {
+            if ($only === null || in_array($i + 1, $only, true)) {
+                $pages[$i + 1] = new RecognisedPage($text);
+            }
+        }
+
+        return new self($pages);
+    }
 
     /** Whether any page gave a word. */
     public function saySomething(): bool
     {
-        return trim(implode('', $this->texts)) !== '';
+        return array_filter($this->pages, static fn (RecognisedPage $page): bool => $page->saysSomething()) !== [];
     }
 
     /**
-     * The numbers as they are kept with a file, with the page each belongs to.
+     * What is kept beside the words, without the words.
      *
-     * @param  array<array-key, mixed>  $confidence
-     * @return list<array{page: int, confidence: int|null}>
+     * @return list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool}>
      */
-    public static function named(array $confidence): array
+    public function kept(): array
     {
-        $pages = [];
+        $kept = [];
 
-        foreach (array_values($confidence) as $i => $sure) {
-            $pages[] = ['page' => $i + 1, 'confidence' => is_numeric($sure) ? (int) $sure : null];
+        foreach ($this->pages as $number => $page) {
+            $kept[] = [
+                'page' => $number,
+                'words' => $page->saysSomething(),
+                'confidence' => $page->confidence,
+                'left_out' => $page->leftOut,
+                'finished' => $page->finished,
+            ];
         }
 
-        return $pages;
-    }
-
-    /**
-     * The pages to compare with the file before anything on them is relied on.
-     *
-     * @param  array<array-key, mixed>  $pages  as {@see self::named()} gives them
-     * @return list<int>
-     */
-    public static function faint(array $pages): array
-    {
-        return array_values(array_map(
-            static fn (array $one): int => (int) $one['page'],
-            array_filter($pages, static fn (array $one): bool => $one['confidence'] !== null && $one['confidence'] < self::FAINT),
-        ));
+        return $kept;
     }
 }

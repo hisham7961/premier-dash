@@ -141,7 +141,7 @@ class _Rule {
   Widget _given(Json one) => Fact(
     saidOf(strings, one['label']) ?? '',
     isolated(saidOf(strings, one['value']) ?? ''),
-    note: titleIn(strings, mapOrNull(one['rule'])),
+    note: titleIn(strings, mapOrNull(one['rule'])) ?? saidOf(strings, one['note']),
   );
 
   /// One thing the rule needs to know: what kind of answer it takes, and where that is taken from.

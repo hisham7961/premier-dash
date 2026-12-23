@@ -164,7 +164,7 @@ class _LetterReplyState extends State<LetterReply> {
     final versions = rowsOf(draft?['versions']).skip(1).toList();
 
     return Panel(
-      title: _w('reply.title'),
+      title: _w(letter['replies_to_id'] == null ? 'reply.titleOwn' : 'reply.title'),
       note: letter['state'] == 'internal_draft' ? _w('reply.notAdvice') : null,
       rows: [
         if (draft == null || masked)
@@ -300,6 +300,12 @@ class _LetterReplyState extends State<LetterReply> {
             }),
             onTap: () => open.openPaper(context, paper['id']),
           ),
+        // In a letter about a report of harm, every enclosure is searched for what may not go out.
+        if (letter['enclosures_not_read'] case final int unread when unread > 0)
+          SaidText((
+            text: strings.plural('legal.letter.approval.enclosuresNotRead', unread),
+            tone: Urgency.warning,
+          )),
       ],
     );
   }

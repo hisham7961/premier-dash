@@ -126,8 +126,8 @@ final class OdooValue
      * The distinction {@see self::nullableDecimal()} exists for, applied to a flag: Odoo serves
      * `false` for a field it holds and nothing at all for a field it does not have, and a mirror
      * that stored `false` for silence would claim to know something nobody said. `is_downpayment`
-     * is the first field to need it — the field moved from the move to the line between Odoo
-     * versions, so an older instance answers neither true nor false.
+     * is the first field to need it: Odoo's sales application declares it, on an invoice line only
+     * from version 16, so an instance without either answers neither true nor false.
      *
      * `false` is deliberately read as `false` and not as null. Odoo's own `false` is a real answer
      * on an instance that holds the field; only a *missing key* is silence, and a caller signals

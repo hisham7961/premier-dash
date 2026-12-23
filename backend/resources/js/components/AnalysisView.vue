@@ -7,20 +7,23 @@
  * anything — a total shown here is the total the server produced, not the sum of the page.
  *
  * Two jobs beyond drawing. It says what the figures do not cover: a column whose total was
- * recounted rather than added says so, an estimate prints the basis it was estimated on, and
- * an unavailable figure prints its reason instead of a zero. And it states the conditions
+ * recounted rather than added says so, an estimate is marked where it stands and prints the
+ * basis it was estimated on beneath, with the figure and the rows it is about, and an
+ * unavailable figure prints its reason instead of a zero. And it states the conditions
  * under each answer — the period, the currency, the tax presentation and the records the
  * figures came from — because a figure without its conditions is a figure somebody will
  * misquote.
  */
 import { computed, defineAsyncComponent } from 'vue';
 import DataTable from './DataTable.vue';
+import EstimateMark from './EstimateMark.vue';
 import MoneyText from './MoneyText.vue';
+import RowNotes from './RowNotes.vue';
 import StateBlock from './StateBlock.vue';
 import { formatDate, formatFacts, formatList, formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
-import { decimalsFor, estimateNotes, metricColumns, rowKey, rowLabel, totalIsASum } from '../lib/analysis.js';
+import { decimalsFor, metricColumns, rowKey, rowLabel, totalIsASum } from '../lib/analysis.js';
 import { useI18n } from '../i18n/index.js';
 
 /* ECharts is only pulled in when a chart is actually asked for; a table view never loads it. */
@@ -37,6 +40,8 @@ const props = defineProps({
     direction: { type: String, default: 'desc' },
     loading: { type: Boolean, default: false },
     error: { type: Boolean, default: false },
+    /** What became of the request, as `useResource` names it. A panel that was refused said nothing at all. */
+    state: { type: String, default: null },
     /** Hide the conditions footer where the surrounding page already states them. */
     conditions: { type: Boolean, default: true },
     chartHeight: { type: Number, default: 260 },
@@ -59,6 +64,12 @@ const emit = defineEmits(['sort', 'retry']);
 
 const { t, locale } = useI18n();
 
+const refused = computed(() => {
+    if (['error', 'forbidden', 'off', 'offline'].includes(props.state)) return props.state;
+
+    return props.error ? 'error' : null;
+});
+
 const rows = computed(() => props.result?.rows ?? []);
 const currency = computed(() => props.meta?.currency ?? null);
 const currencyDecimals = computed(() => props.meta?.currency_decimals ?? 2);
@@ -69,7 +80,7 @@ const grouped = computed(() => (props.meta?.dimensions ?? []).length > 0);
 const labelColumn = computed(() => ({
     key: '__label',
     label: grouped.value
-        ? formatFacts((props.meta?.dimensions ?? []).map((id) => t(`dimension.${id}`)), locale.value)
+        ? formatFacts([grain.value && t('explorer.period'), ...(props.meta?.dimensions ?? []).map((id) => t(`dimension.${id}`))], locale.value)
         : t('explorer.period'),
     sortable: true,
     align: 'start',
@@ -100,10 +111,16 @@ const uniformCurrency = computed(() => {
 const columns = computed(() =>
     [labelColumn.value, ...metricColumns(props.result, props.meta, locale.value)].map((column) =>
         column.kind === 'money' && uniformCurrency.value
-            ? { ...column, label: `${column.label} (${uniformCurrency.value})` }
-            : column,
+            ? { ...column, name: column.label, label: `${column.label} (${uniformCurrency.value})` }
+            : { ...column, name: column.label },
     ),
 );
+
+/** What a row is called: its period, its group, or both where the answer has both. */
+const nameOf = (row) => formatFacts([
+    row.bucket && formatDate(row.bucket, locale.value),
+    (!row.bucket || Object.keys(row.labels ?? {}).length > 0) && rowLabel(row, { meta: props.meta, locale: locale.value }),
+], locale.value);
 
 /*
  * DataTable takes flat rows keyed by column, so the engine's rows are adapted here rather
@@ -114,7 +131,7 @@ const tableRows = computed(() =>
     rows.value.map((row, index) => {
         const flat = {
             id: rowKey(row, index),
-            __label: row.bucket ? formatDate(row.bucket, locale.value) : rowLabel(row, { meta: props.meta, locale: locale.value }),
+            __label: nameOf(row),
             __keys: row.keys && Object.keys(row.keys).length ? row.keys : null,
         };
         Object.entries(row.metrics ?? {}).forEach(([id, metric]) => {
@@ -182,7 +199,17 @@ const plottedLabel = computed(() => {
     return money && uniformCurrency.value ? t('app.inCurrency', { label, currency: uniformCurrency.value }) : label;
 });
 
-const notes = computed(() => estimateNotes(props.result, locale.value));
+/** The figures on show, for the notes beneath: every column of a table, and the one that a chart draws. */
+const shown = computed(() =>
+    columns.value
+        .slice(1)
+        .filter((column) => props.view === 'table' || column.key === plotted.value)
+        .map((column) => ({
+            label: column.name,
+            total: props.result?.totals?.[column.key] ?? null,
+            of: (row) => row.metrics?.[column.key] ?? null,
+        })),
+);
 
 /** Columns whose total was recounted over the whole set rather than added up. */
 const recounted = computed(() =>
@@ -217,7 +244,7 @@ function onSort(event) {
 
 <template>
     <div class="analysis">
-        <StateBlock v-if="error" state="error" @retry="emit('retry')" />
+        <StateBlock v-if="refused" :state="refused" @retry="emit('retry')" />
         <StateBlock v-else-if="loading && !result" state="loading" :rows="5" />
 
         <template v-else-if="result">
@@ -262,8 +289,9 @@ function onSort(event) {
                         :decimals="decimalsFor(row[column.key], column.definition, currencyDecimals)"
                         :show-currency="!uniformCurrency"
                     />
-                    <span v-else class="figure" :class="{ 'figure--missing': !isAvailable(row[column.key]) }">
-                        {{ cellText(row[column.key], column) }}
+                    <span v-else class="cell">
+                        <span class="figure" :class="{ 'figure--missing': !isAvailable(row[column.key]) }">{{ cellText(row[column.key], column) }}</span>
+                        <EstimateMark :metric="row[column.key]" />
                     </span>
                 </template>
             </DataTable>
@@ -276,9 +304,8 @@ function onSort(event) {
                 {{ t('explorer.recounted', { columns: formatList(recounted, locale) }) }}
             </p>
 
-            <p v-for="note in notes" :key="note" class="analysis__note analysis__note--estimate">
-                {{ note }}
-            </p>
+            <!-- A cell says why it is empty and a chart only leaves a gap, so there the note says it. -->
+            <RowNotes :figures="shown" :rows="rows" :name-of="nameOf" :missing="view !== 'table'" />
 
             <dl v-if="conditions" class="conditions">
                 <div>
@@ -315,6 +342,14 @@ function onSort(event) {
     flex-direction: column;
     gap: 10px;
 }
+/* The figure keeps its own direction; the mark beside it is a word of the page and follows the page's. */
+.cell {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 5px;
+}
 .figure {
     font-variant-numeric: tabular-nums;
     direction: ltr;
@@ -331,9 +366,6 @@ function onSort(event) {
     font-size: 12.5px;
     color: var(--text-muted);
     line-height: 1.7;
-}
-.analysis__note--estimate {
-    color: var(--warning-text);
 }
 /*
  * The conditions a figure was computed under. Set small and quiet, but never hidden behind

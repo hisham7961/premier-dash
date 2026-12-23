@@ -295,12 +295,25 @@ return [
 
             // Where ClamAV listens, as host:port. Empty, as shipped, means that nothing looks at a
             // file and every screen says so. With an address every file is held until the scanner
-            // has looked at it, so an address nobody answers at holds them all.
+            // has looked at it, so an address nobody answers at holds them all. The file goes there
+            // as it is, so a host outside a private network is sent none, and holds them all too.
             'clamav' => [
                 'address' => env('CLAMAV_ADDRESS', ''),
                 // How long an upload waits for the answer. What takes longer is held and looked at
                 // by `premier:scan-files`, which has more time.
                 'seconds' => (int) env('CLAMAV_SECONDS', 30),
+            ],
+
+            // Words read off photographs and scanned pages by Tesseract, on this server. It works where
+            // the programs and both languages are installed, as they are in the production image; where
+            // they are not, or this is false, every screen says that a picture is kept and not read.
+            'recognition' => [
+                'enabled' => (bool) env('TEXT_RECOGNITION', true),
+                // Of one file. What lies beyond is said to be unread.
+                'max_pages' => (int) env('TEXT_RECOGNITION_MAX_PAGES', 50),
+                'page_seconds' => (int) env('TEXT_RECOGNITION_PAGE_SECONDS', 60),
+                // For one file in all. No more than 840 count, so that the job reading it ends by itself.
+                'seconds' => (int) env('TEXT_RECOGNITION_SECONDS', 600),
             ],
 
             'max_bytes' => (int) env('AI_ATTACHMENT_MAX_BYTES', 10 * 1024 * 1024),

@@ -77,7 +77,7 @@ const facts = computed(() => [
     { key: 'authority', label: t('legal.filing.authority'), value: inLocale(props.one, 'authority', locale.value), note: inLocale(props.one, 'jurisdiction_name', locale.value) },
     { key: 'form', label: t('legal.filing.form'), value: inLocale(props.one, 'form', locale.value) ?? props.one.form_code ?? t('legal.filing.noForm') },
     { key: 'reference', label: t('legal.filing.reference'), value: last.value?.reference },
-    { key: 'books', label: t('legal.filing.books'), value: props.one.company },
+    { key: 'books', label: t('legal.filing.books'), value: inLocale(props.one, 'company', locale.value) },
     { key: 'opened', label: t('legal.filing.opened'), value: t('legal.filing.openedBy', { date: day(props.one.opened_at), name: asWritten(props.one.opened_by) }), sentence: true },
 ].filter(Boolean));
 

@@ -7,13 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../models/papers.dart';
+import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
+import 'account_pieces.dart';
+import 'account_sync_screen.dart';
+import 'errors_screen.dart';
 import 'files_set_aside_screen.dart';
 import 'legal/act_sheet.dart';
+import 'legal/compliance_pieces.dart' show LinkLine, RowsCard;
 import 'legal/legal_links.dart';
 import 'legal/paper_pieces.dart';
+import 'odoo_accounts_screen.dart';
 import 'record_detail_screens.dart';
 import 'recovery_screen.dart';
 
@@ -44,6 +50,14 @@ Future<void> Function()? followNotice(
     return () => openPage<void>(context, FilesSetAsideScreen(auth: auth));
   }
 
+  // Work in the background that fails or waits is told on the page of faults.
+  if (address == '/admin/errors' && _maySeeFaults(auth.user)) {
+    return () => openPage<void>(context, ErrorsScreen(auth: auth));
+  }
+
+  final account = accountLink(context, address, auth);
+  if (account != null) return account;
+
   final record = RegExp(r'^/(orders|invoices|products|admin/recoveries)/(\d+)$')
       .firstMatch(address);
   if (record == null) return null;
@@ -57,6 +71,28 @@ Future<void> Function()? followNotice(
     'admin/recoveries' => RecoveryScreen(auth: auth, id: id),
     _ => RecordDetailScreen.product(auth: auth, id: id, title: title, filters: filters),
   });
+}
+
+bool _maySeeFaults(SessionUser? user) =>
+    user != null && user.can('admin.view') && user.can('admin.view_errors');
+
+/// The page about the Odoo account an address names, or null where this reader may not open it. An
+/// address written before accounts were named leaves the choice to the page.
+Future<void> Function()? accountLink(BuildContext context, String address, AuthController auth) {
+  final parts = RegExp(r'^/admin/(odoo|sync)(?:\?connection=(\d+))?$').firstMatch(address);
+  final id = int.tryParse(parts?[2] ?? '');
+
+  return switch (parts?[1]) {
+    'odoo' when mayManageAccounts(auth.user) => () => openPage<void>(
+      context,
+      OdooAccountsScreen(auth: auth, requestedAccountId: id),
+    ),
+    'sync' when mayWatchAccounts(auth.user) => () => openPage<void>(
+      context,
+      AccountSyncScreen(auth: auth, accountId: id),
+    ),
+    _ => null,
+  };
 }
 
 /// Opening one is reading it. Whether that was kept must not hold the reader back.
@@ -155,6 +191,56 @@ class NoticeWords extends StatelessWidget {
           style: text.bodySmall?.copyWith(color: colors.subtle),
         ),
       ],
+    );
+  }
+}
+
+/// The alerts this person does not get yet, one line for the companies of each account, and what they
+/// wait for. It stands above the notices, because without it a quiet list reads as a quiet business.
+class WaitingAlerts extends StatelessWidget {
+  const WaitingAlerts(this.waiting, {super.key, required this.auth});
+
+  /// `meta.waiting` of the list of notices.
+  final List<Json> waiting;
+  final AuthController auth;
+
+  @override
+  Widget build(BuildContext context) => RowsCard(
+    title: Strings.of(context)('notifications.waiting.title'),
+    rows: [for (final one in waiting) _row(context, one)],
+  );
+
+  Widget _row(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final text = Theme.of(context).textTheme;
+    final names = [for (final alert in rowsOf(one['alerts'])) nameOf(strings, alert) ?? ''];
+    // Only somebody who may open the page of that account is told its name.
+    final account = mapOrNull(one['account']);
+    final follow = account == null
+        ? null
+        : accountLink(context, '/admin/sync?connection=${account['id']}', auth);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          ProseText(
+            inLanguage(strings, one['message'], one['message_ar']) ?? '',
+            style: text.bodyMedium,
+          ),
+          ProseText(
+            strings('notifications.waiting.which', {'names': formatsOf(context).list(names)}),
+            style: text.bodySmall,
+          ),
+          if (follow != null)
+            LinkLine(
+              strings('notifications.waiting.open', {'name': named(account?['name'])}),
+              follow,
+            ),
+        ],
+      ),
     );
   }
 }

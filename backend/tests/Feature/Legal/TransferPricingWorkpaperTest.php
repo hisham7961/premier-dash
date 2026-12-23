@@ -212,7 +212,7 @@ final class TransferPricingWorkpaperTest extends TestCase
         $partly = $this->ask($clerk, 'GET', $this->papers((string) $paper['id']))->json('data');
         self::assertSame(['100000.000', null], [$partly['transactions'][0]['amount']['amount'], $partly['transactions'][1]['amount']]);
         self::assertSame([false, true, ['draw']], [$partly['amounts_withheld'], $partly['estimates_withheld'], array_column($partly['totals'], 'flow')]);
-        self::assertStringNotContainsString('5000', (string) json_encode($partly['transactions']));
+        self::assertFigureNowhere('5000', $partly['transactions']);
 
         $this->approve($paper['id']);
         $seen = $this->ask($this->both, 'GET', $this->agreements((string) $loan))->json('data');

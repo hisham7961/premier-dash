@@ -240,7 +240,7 @@ final readonly class DigitalServices
                 array_map(static fn (\stdClass $row): array => [
                     'amount' => (string) $row->base, 'code' => (string) $row->code, 'date' => (string) $row->date, 'company_id' => (int) $row->company_id,
                 ], $rows),
-                ['kind' => 'sale_lines', 'count' => (int) array_sum(array_column($rows, 'lines'))],
+                TaxWorking::linesOfSale((int) array_sum(array_column($rows, 'lines')), (int) array_sum(array_column($rows, 'kind_not_said'))),
                 $in, $rate,
             ),
         };
@@ -383,7 +383,7 @@ final readonly class DigitalServices
     /** @param  list<\stdClass>  $rows */
     private static function added(array $rows, TaxCurrency $in): Metric
     {
-        $sum = new MoneySum($in->code, CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $in->rates());
 
         foreach ($rows as $row) {
             $sum->add((string) $row->base, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
