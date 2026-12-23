@@ -71,7 +71,9 @@ final class LegalDocumentController extends Controller
             'data' => [
                 'categories' => DocumentCategory::CATEGORIES,
                 'category_labels' => DocumentCategory::labels(),
+                // Those a missing end date is worth remarking on, and all an end date is asked for.
                 'expirable_categories' => DocumentCategory::EXPIRABLE,
+                'may_end_categories' => DocumentCategory::MAY_END,
                 'sensitive_categories' => DocumentCategory::NAMES_A_PARTY,
                 'states' => LegalDocument::STATES,
                 'provenances' => LegalDocument::PROVENANCES,
