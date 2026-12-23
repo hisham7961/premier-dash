@@ -252,6 +252,23 @@ test('the approvals page opens on the request that a link names', async () => {
     }
 });
 
+test('the history of a request says in words why an attempt was turned down', async () => {
+    const tried = { action: 'refused', actor: 'Example clerk', note: null, at: '2026-12-20T09:00:00Z', because: [{ code: 'digest_mismatch', en: 'What you were shown has changed since.', ar: 'تغيّر ما عُرض عليك.' }] };
+    const page = await openPage('/legal/approvals?request=34&entity=1', { permissions: ['legal.view'], answers: {
+        '/legal/entities': legalEntities(), '/legal/approvals': { data: [], meta: { pending: 0, note: 'Approving carries nothing out.' } },
+        '/legal/approvals/34': { data: {
+            id: 34, operation: 'legal.evidence.accept', operation_label: 'Accept evidence that a duty was met', status: 'pending', payload: null, payload_withheld_because: 'the_operation_is_decided_by_somebody_else',
+            requested_by: 'Example clerk', requested_at: '2026-12-20T08:00:00Z', payload_digest: 'example-digest', events: [tried], may_decide: false, is_mine: false, needs_a_stated_qualification: false,
+        } },
+    } });
+    try {
+        assert.match(page.text(), /Turned down\n[^]*What you were shown has changed since\./);
+        assert.doesNotMatch(page.text(), /digest_mismatch/);
+    } finally {
+        page.close();
+    }
+});
+
 test('in Arabic one\'s own work is Arabic, with Western digits that stay where they belong', async () => {
     const text = await read(inbox([work(), toDecide(), toStepIn()], { elsewhere: 3 }), {
         locale: 'ar', permissions: undefined, answers: { ...TWO, '/legal/standing-tasks': roundList(comesRound(), comesRound({ id: 2, cadence: 'weekly', weekday: 0, day_of_month: null }), comesRound({ id: 3, cadence: 'annual', month: 1, day_of_month: 10 })) },

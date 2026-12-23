@@ -133,12 +133,13 @@ integration user the right to manage keys, which is a larger permission than rea
   opens it, or somebody given `admin.recover_accounts`, which no role carries as shipped. Each time
   it takes their password and a code from their authenticator, how they made sure who is asking, and
   why. Every session, token and sign-in of the account ends at once, and nobody signs in to it until
-  the recovery is over. The link is said once, kept only as a digest, works after a waiting time, for
-  an hour and once, and leads to the password, a new authenticator and new recovery codes, and to
-  nothing else. It signs nobody in. An account that administers, approves, consolidates or reaches
-  more than whoever opens the recovery takes a second person, and nobody recovers their own. The
-  person is told at every step and can stop it from the sign-in page. There is no password that opens
-  every account, no exception from the second factor and no way to sign in as somebody else, and
+  the recovery is over. The link is said once, kept only as a digest, works after a waiting time,
+  for an hour and once, and leads to the password, a new authenticator and new recovery codes, and
+  to nothing else. It signs nobody in, and it ends with the right of whoever made it, because they
+  have read it. An account that administers, approves, consolidates or reaches more than whoever
+  opens the recovery takes a second person, and nobody recovers their own. The person is told at
+  every step and can stop it from the sign-in page. There is no password that opens every account,
+  no exception from the second factor and no way to sign in as somebody else, and
   `NoWayRoundTheSecondFactorTest` reads the code for one. [docs/RUNBOOK.md](docs/RUNBOOK.md) §9 says
   what is left when it is the owner's own account.
 - **Permissions** — a role is a named set of permission keys; a permission is checked in the

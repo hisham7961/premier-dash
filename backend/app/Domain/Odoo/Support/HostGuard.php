@@ -256,7 +256,7 @@ final class HostGuard
 
         // A host we cannot resolve is refused rather than optimistically allowed.
         if (! $answer['resolved']) {
-            throw new UnsafeOdooHostException("Odoo host '{$host}' did not resolve.", messageAr: "لا يوجد عنوان للمضيف '{$host}'. تأكد من كتابته.");
+            throw new UnsafeOdooHostException("Odoo host '{$host}' did not resolve.", ['category' => 'dns_failure'], messageAr: "لا يوجد عنوان للمضيف '{$host}'. تأكد من كتابته.");
         }
 
         $judged = [];
@@ -273,6 +273,7 @@ final class HostGuard
         if ($judged === []) {
             throw new UnsafeOdooHostException(
                 "Odoo host '{$host}' resolved, but to no address this guard could examine.",
+                ['category' => 'dns_failure'],
                 messageAr: "المضيف '{$host}' موجود، لكن بلا عنوان يمكن فحصه.",
             );
         }
@@ -407,6 +408,7 @@ final class HostGuard
 
                 throw new UnsafeOdooHostException(
                     "Odoo host '{$host}' resolves to a non-public address ({$named}).",
+                    ['category' => 'address_not_public'],
                     messageAr: "يشير المضيف '{$host}' إلى عنوان غير عام ({$named}).",
                 );
             }
@@ -426,6 +428,7 @@ final class HostGuard
                 throw new UnsafeOdooHostException(
                     "Odoo host '{$host}' resolves to a non-public IPv6 address "
                     ."({$ip}, {$range['why']}).",
+                    ['category' => 'address_not_public'],
                     messageAr: "يشير المضيف '{$host}' إلى عنوان IPv6 غير عام ({$ip}).",
                 );
             }

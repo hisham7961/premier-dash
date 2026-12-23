@@ -219,6 +219,21 @@ final class DimensionPermissions
         return self::MAP[$dimension] ?? null;
     }
 
+    /**
+     * What it takes to see figures cut by these. A name that is no grouping takes nothing: these may be a
+     * model's own words.
+     *
+     * @param  array<mixed>  $dimensions
+     * @return list<string>
+     */
+    public static function behind(array $dimensions): array
+    {
+        return array_values(array_unique(array_filter(array_map(
+            static fn (mixed $one): ?string => is_string($one) ? self::for($one) : null,
+            $dimensions,
+        ))));
+    }
+
     /** The dimensions that need a permission. @return list<string> */
     public static function gated(): array
     {

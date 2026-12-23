@@ -264,6 +264,7 @@ abstract class TaxLedger
         $signed = $entry->signature();
 
         [$consumed, $problems] = $this->approvals->consume(
+            $this->operation(),
             $approvalId,
             $by,
             $this->payload($entry),
@@ -369,6 +370,7 @@ abstract class TaxLedger
         [$consumed, $problems] = $asked === null
             ? [null, ['unknown:approval']]
             : $this->approvals->consume(
+                ApprovalOperation::TAX_LEDGER_RELEASE,
                 $approvalId,
                 $by,
                 $this->releasing($entry, $reason),

@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
+import '../../../models/papers.dart' show together;
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
 import '../../../theme/app_theme.dart';
@@ -144,7 +145,22 @@ class _LegalPageState extends State<LegalPage> {
     final reader = widget.auth.user;
 
     return reader != null &&
-        widget.module.opensTo(reader.can, reader.engagedFor, area: widget.area);
+        widget.module.opensTo(reader.canSomewhere, reader.engagedFor, area: widget.area);
+  }
+
+  /// The permissions this page needs and its reader has for no company, so that they know what to ask
+  /// the owner for. Null where one of them has no name among this app's words.
+  String? _missing(Strings strings) {
+    final missing = [
+      for (final one in widget.module.permissions)
+        if (!(widget.auth.user?.canSomewhere(one) ?? false))
+          strings.or('permissions.named.$one', ''),
+    ];
+    if (missing.isEmpty || missing.contains('')) return null;
+
+    return strings.plural('state.forbiddenNeeds', missing.length, {
+      'names': together(strings, [for (final name in missing) isolated(name)]),
+    });
   }
 
   /// An adviser from outside reads for the one business that engaged them: they choose among no
@@ -204,7 +220,9 @@ class _LegalPageState extends State<LegalPage> {
               child: StateBlock(
                 state: _permitted ? LoadState.off : LoadState.forbidden,
                 title: _notPart ? Strings.of(context)('legal.portal.notPart') : null,
-                body: _notPart ? Strings.of(context)('legal.portal.notPartBody') : null,
+                body: _notPart
+                    ? Strings.of(context)('legal.portal.notPartBody')
+                    : _missing(Strings.of(context)),
               ),
             )
           else if (widget.entity)

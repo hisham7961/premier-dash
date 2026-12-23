@@ -110,10 +110,11 @@ final readonly class ClosingGuard
             return;
         }
 
-        DB::update(
-            'update legal_closing_periods set prepared_by = prepared_by || to_jsonb(?::bigint) where id = ? and company_id = ? and not prepared_by @> to_jsonb(?::bigint)',
-            [$person, $period->id, $period->company_id, $person],
-        );
+        DB::table('legal_closing_periods')
+            ->where('company_id', $period->company_id)
+            ->where('id', $period->id)
+            ->whereRaw('not prepared_by @> to_jsonb(?::bigint)', [$person])
+            ->update(['prepared_by' => DB::raw("prepared_by || to_jsonb({$person}::bigint)")]);
 
         // As it is in the table now, so that saving the row for another reason does not write a list back.
         $period->forceFill(['prepared_by' => [...$period->preparers(), $person]])->syncOriginalAttribute('prepared_by');

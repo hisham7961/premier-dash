@@ -205,7 +205,7 @@ final class ClosingSnapshotTest extends TestCase
         $whole = $this->take($period);
 
         $narrow = $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING,
         ], [(int) $this->company->id]);
         app(CompanyContext::class)->resolve($narrow);
         app(LegalEntityContext::class)->resolve($narrow);

@@ -27,7 +27,7 @@ import '../../widgets/states.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
-import 'market_pieces.dart' show WaysOn;
+import 'market_pieces.dart' show Rights, WaysOn;
 import 'tax_alternatives_screen.dart';
 import 'tax_pieces.dart';
 import 'tax_position_pieces.dart';
@@ -75,15 +75,16 @@ class TaxPositionScreen extends StatelessWidget {
               'legal.taxWork.tabs.compare',
               () => TaxReconciliationScreen(auth: auth, filters: filters),
             ),
-            // Both are figures worked out from rules, which not every reader may see.
-            if (desk.mayReadModelled) ...[
+            // Figures worked out from rules, which not every reader may see.
+            if (desk.mayReadWorkings)
               ('legal.taxWork.tabs.working', () => TaxWorkingsScreen(auth: auth, filters: filters)),
+            if (desk.mayReadModelled)
               (
                 'legal.taxWork.tabs.alternatives',
                 () => TaxAlternativesScreen(auth: auth, filters: filters),
               ),
-            ],
-            ('legal.taxWork.openLedger', () => LegalModule.taxLedger.screen(auth, filters)),
+            if (auth.opens(LegalModule.taxLedger))
+              ('legal.taxWork.openLedger', () => LegalModule.taxLedger.screen(auth, filters)),
           ])
             (title: Strings.of(context)(title), figure: null, signal: Signal.none, page: page),
         ]),

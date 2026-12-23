@@ -291,7 +291,7 @@ final class GuardrailGate
 
             if ($release instanceof Approval) {
                 [$spent, $problems] = $this->approvals->consume(
-                    (int) $release->id, $attempt->actor, self::askedFor($attempt, $assessment), 'guardrail decision '.$decision->id,
+                    ApprovalOperation::GUARDRAIL_RELEASE, (int) $release->id, $attempt->actor, self::askedFor($attempt, $assessment), 'guardrail decision '.$decision->id,
                 );
 
                 if ($spent === null) {

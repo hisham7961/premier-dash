@@ -228,10 +228,15 @@ final class RecoveryUse
         return null;
     }
 
+    /**
+     * Whoever made the link read the word in it. So it is worth something for as long as they may let
+     * people in, and somebody who lost that right, or their account, has no door left open by it.
+     */
     private static function stands(AccountRecovery $recovery): bool
     {
         $holder = $recovery->user;
 
-        return $recovery->stands_until->isFuture() && $holder !== null && $holder->is_active && ! $holder->trashed();
+        return $recovery->stands_until->isFuture() && $holder !== null && $holder->is_active && ! $holder->trashed()
+            && $recovery->openedBy !== null && Recoveries::may($recovery->openedBy);
     }
 }

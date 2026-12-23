@@ -116,6 +116,10 @@ return [
             'title' => 'The address is not approved for this account',
             'fix' => 'Approve the address for this particular account. Being allowed on the installation and being approved for an account are two separate yeses, so that an address added for one account is not quietly reachable by another.',
         ],
+        'address_not_public' => [
+            'title' => 'The server address leads into a private network',
+            'fix' => 'Give the address at which this Odoo can be reached from the internet. This installation opens no address inside a private network, whoever has authorised it, because a mistyped address could otherwise reach a server nobody meant. Nothing was sent.',
+        ],
         'forbidden_method' => [
             'title' => 'This platform refused to send that request',
             'fix' => 'Nothing to do on the server. The request was stopped here because it is not a read, and this platform never writes to Odoo. Report it: a read-only integration asking for anything else is a fault in this platform.',

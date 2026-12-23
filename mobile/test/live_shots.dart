@@ -181,6 +181,7 @@ void main() {
         final user = auth.user!;
         filters.setAvailable(user.companies, landing: user.selectedCompanyIds);
         auth.companiesInScope = () => filters.companyIds;
+        auth.companiesOnShow = () => filters.companiesOnShow;
 
         final entity = _env['SHOT_ENTITY'];
         if (entity != null) {

@@ -392,6 +392,9 @@ class _Asking extends StatelessWidget {
               ),
               if (event['note'] case final note?)
                 Text(named(note), style: theme.textTheme.bodyMedium),
+              for (final why in rowsOf(event['because']))
+                if (inLanguage(strings, why['en'], why['ar']) case final said?)
+                  ProseText(said, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 10),
             ],
             Text(strings('legal.letter.approval.digest'), style: theme.textTheme.labelLarge),

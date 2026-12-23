@@ -12,6 +12,7 @@ import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
+import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
 import 'paper_pieces.dart';
 import 'tax_working_pieces.dart';
@@ -73,7 +74,8 @@ class TaxWorkingScreen extends StatelessWidget {
           if (kept['may_export'] == true && !auth.fromOutside) ...[
             ProseText(said('workpaperBody'), style: theme.textTheme.bodySmall),
             ActRow([_workpaper(context, said('workpaper'))]),
-          ],
+          ] else
+            FileNeeds(kept['export_needs']),
         ],
         scope: [
           Fact(said('entity'), named(entity)),

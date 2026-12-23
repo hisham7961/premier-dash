@@ -242,6 +242,7 @@ const Map<String, String> _en = {
   'nav.waitingOne': '1 waits for you',
   // ─── Duties, dates, sources and the work they make ───
   'app.saved': 'Saved',
+  'app.noFile': 'You cannot take this in a file. {why}',
   'legal.calendar.ahead': '{n} dates from {from} to {to}',
   'legal.calendar.aheadOne': 'One date from {from} to {to}',
   'legal.calendar.because': 'Why {n} dates are not certain: {why}',
@@ -2294,6 +2295,7 @@ const Map<String, String> _en = {
   'legal.letter.timeline.approval_rejected': 'Approval refused',
   'legal.letter.timeline.approval_withdrawn': 'Request for approval withdrawn',
   'legal.letter.timeline.approval_superseded': 'Request closed because the letter changed',
+  'legal.letter.timeline.approval_taken_back': 'Approval taken back',
   'legal.letter.timeline.other': 'Changed',
   'legal.letter.timeline.byItself': 'Done by the platform',
   'legal.letter.timeline.withheld': 'withheld from you',
@@ -2499,6 +2501,7 @@ const Map<String, String> _en = {
   'legal.approval.needsSomebodyElse':
       'This one needs a second person. You asked for it, so somebody else decides it.',
   'legal.approval.notYours': 'Deciding this needs an authority you do not hold.',
+  'legal.approval.youPreparedIt': 'You prepared this, so somebody else has to decide it.',
   'legal.approval.forYou': 'For you to decide: {n}',
   'legal.approval.forOthers': 'For somebody else to decide: {n}',
   'legal.approval.forOthersWhy':
@@ -6981,6 +6984,15 @@ const Map<String, String> _en = {
   'state.offBody': 'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
+  'state.forbiddenNeedsOne':
+      'This page needs a permission you do not have: {names}. Ask the owner if you need it.',
+  'state.forbiddenNeeds':
+      'This page needs permissions you do not have: {names}. Ask the owner if you need them.',
+  // The permissions a page here can be missing, as the owner reads them where they are given.
+  'permissions.named.legal.view': 'Open the Legal & Compliance Center',
+  'permissions.named.legal.view_financial_exposure': 'View estimated liability and exposure',
+  'permissions.named.tax.view_registrations': 'View tax registrations and settings',
+  'permissions.named.tax.view_exposure': 'View amounts of tax',
   // Drawn over figures that are real and are the previous answer: the refresh did not
   // happen, so what is on the screen is not the scope on the label.
   'state.notRefreshed': 'These figures were not refreshed',
@@ -11548,6 +11560,7 @@ const Map<String, String> _en = {
   'legal.filing.documents.writtenIn': 'Written in {taxonomy}',
   'legal.filing.documents.checked': 'Checks by {by}: {outcome}',
   'legal.filing.documents.withheld': 'It holds figures your role does not open',
+  'legal.filing.documents.needs': 'You cannot make a document here. {why}',
   'legal.filing.documents.gone': 'The file is no longer kept',
   'legal.filing.documents.standing.approved': 'Approved',
   'legal.filing.documents.standing.current': 'The current one',
@@ -11815,6 +11828,7 @@ const Map<String, String> _ar = {
   'nav.waitingTwo': 'اثنان بانتظارك',
   // ─── Duties, dates, sources and the work they make ───
   'app.saved': 'تم الحفظ',
+  'app.noFile': 'لا يمكنك أخذه في ملف. {why}',
   'legal.calendar.ahead': '{n} موعدًا من {from} إلى {to}',
   'legal.calendar.aheadFew': '{n} مواعيد من {from} إلى {to}',
   'legal.calendar.aheadOne': 'موعد واحد من {from} إلى {to}',
@@ -14037,6 +14051,7 @@ const Map<String, String> _ar = {
   'legal.letter.timeline.approval_rejected': 'رُفض الاعتماد',
   'legal.letter.timeline.approval_withdrawn': 'سُحب طلب الاعتماد',
   'legal.letter.timeline.approval_superseded': 'أُغلق الطلب لتغيّر الرسالة',
+  'legal.letter.timeline.approval_taken_back': 'سُحبت الموافقة بعد منحها',
   'legal.letter.timeline.other': 'تغيير',
   'legal.letter.timeline.byItself': 'تم تلقائياً',
   'legal.letter.timeline.withheld': 'محجوب عنك',
@@ -14239,6 +14254,7 @@ const Map<String, String> _ar = {
   'legal.approval.refused': 'لم يُسجَّل هذا القرار:',
   'legal.approval.needsSomebodyElse': 'يحتاج هذا إلى شخص ثانٍ. وأنت من طلبه، فيبتّ فيه غيرك.',
   'legal.approval.notYours': 'يتطلب البتّ في هذا صلاحية لا تملكها.',
+  'legal.approval.youPreparedIt': 'أنت من أعدّ هذا، فيبتّ فيه شخص غيرك.',
   'legal.approval.forYou': 'بانتظار قرارك: {n}',
   'legal.approval.forOthers': 'بانتظار قرار غيرك: {n}',
   'legal.approval.forOthersWhy':
@@ -18903,6 +18919,14 @@ const Map<String, String> _ar = {
   'state.offBody': 'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
+  'state.forbiddenNeedsOne':
+      'تحتاج هذه الصفحة إلى صلاحية ليست لديك: {names}. اطلبها من المالك إذا كنت بحاجة إليها.',
+  'state.forbiddenNeeds':
+      'تحتاج هذه الصفحة إلى صلاحيات ليست لديك: {names}. اطلبها من المالك إذا كنت بحاجة إليها.',
+  'permissions.named.legal.view': 'فتح مركز الشؤون القانونية والامتثال',
+  'permissions.named.legal.view_financial_exposure': 'عرض الالتزام المقدَّر والتعرُّض',
+  'permissions.named.tax.view_registrations': 'عرض التسجيلات والإعدادات الضريبية',
+  'permissions.named.tax.view_exposure': 'عرض المبالغ الضريبية',
   'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',
   'state.notRefreshedError': 'لم يكتمل الطلب الأخير. هذه هي الإجابة السابقة.',
   'state.notRefreshedOffline': 'لا يوجد اتصال. هذه هي الإجابة السابقة.',
@@ -23631,6 +23655,7 @@ const Map<String, String> _ar = {
   'legal.filing.documents.writtenIn': 'مكتوب وفق {taxonomy}',
   'legal.filing.documents.checked': 'فحصه {by}: {outcome}',
   'legal.filing.documents.withheld': 'فيه أرقام لا يفتحها دورك',
+  'legal.filing.documents.needs': 'لا يمكنك إعداد مستند من هنا. {why}',
   'legal.filing.documents.gone': 'لم يعد الملف محفوظاً',
   'legal.filing.documents.standing.approved': 'معتمد',
   'legal.filing.documents.standing.current': 'المستند الحالي',

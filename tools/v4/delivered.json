@@ -249,8 +249,15 @@
   "landed": "M10"
  },
  "R2.7": {
-  "remaining": "The requirement is still broken in the legal tree: backend/app/Domain/Legal/Expansion/ProfileOutcome.php:277-279 casts a money turnover band and a statutory currency threshold to `(float)` and compares them, and neither `Domain/Legal/Risk` (PenaltyExposure, which folds money) nor `Domain/Legal/Expansion` (CostTotals, which folds money) is in FinancialEngineTest::ENGINE, so Rule 2's no-float scan never reaches them.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "The ban on floats in backend/tests/Architecture/FinancialEngineTest.php covers the whole of app/Domain/Legal and knows a cast, a function, a conversion, a parameter and a result. Two files there hold a float and say why: the confidence of a model between nought and one (app/Domain/Legal/LegalRuleRegistry.php, app/Domain/Legal/Packs/Research/DraftWriter.php). app/Domain/Legal/Expansion/ProfileOutcome.php compares a turnover with a limit in exact decimals. Legal money is held in app/Domain/Money/Money.php, added by app/Domain/Money/MoneySum.php and given in the one envelope of app/Domain/Analytics/Support/Metric.php, with its state, a decimal string, the currency and its decimals; app/Domain/Legal/Risk/PenaltyExposure.php gives a band as a band.",
+  "tests": [
+   "money_never_passes_through_a_float",
+   "the_ban_looks_at_rooms_that_exist_and_knows_a_float_however_it_is_written",
+   "a_rule_that_states_a_band_is_published_as_a_band"
+  ],
+  "remaining": "Its tests are written and have not been run. Asked once by itself, the scan for floats finds none unexplained. Another rule of the same file, that money is totalled in the engine alone, finds one place outside the law: app/Domain/Sync/InvoiceLineRefresh.php.",
+  "landed": "M4"
  },
  "R2.8": {
   "state": "implemented",
@@ -1331,10 +1338,16 @@
   "landed": "reconciliation"
  },
  "R6.6": {
-  "state": "partial",
-  "evidence": "The property largely holds today: every rate, threshold and deadline lives in legal_rule_versions.outcome as validated pack data (backend/app/Domain/Legal/Rules/RuleOutcome.php::FIELDS), there is no per-country class under backend/app/Domain/Legal, and grepping backend/app for country_code equality conditionals and per-country rate constants finds nothing in the legal module.",
-  "remaining": "Nothing forbids it — there is no architecture test for this prohibition (unlike CoverageIsDerivedTest or LegalApplicabilityBoundaryTest, which do that job for their own rules) — and backend/app/Domain/Odoo/Fixtures/DemoDatasetGenerator.php still carries ISO-code conditionals (lines 351-356, 420) and a 'VAT 5%' rate keyed to country_code 'AE' (line 288).",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/NoHardcodedCountryRuleTest.php reads the application, its settings, its seeders and its routes for a country compared, a country as a key, a number kept for a country and a tax named with a rate. Seven files may name a place, each with its reason and the exact signs it may show, so that a new one in the same file fails as well. Six of them hold no rate, no limit and no deadline; the seventh generates the invented demo data and names a tax with its rate the way Odoo would send it. Seventeen planted rules are found inside the test itself. Asked of the tree at the last merge, the scan finds exactly those seven files.",
+  "tests": [
+   "no_country_has_a_rule_in_the_code",
+   "letters_are_let_through_only_where_they_still_stand",
+   "a_rule_somebody_plants_is_found",
+   "what_is_no_rule_is_left_alone"
+  ],
+  "remaining": "Its tests are written and have not been run. Its scan was asked once by itself and found nothing beyond the list.",
+  "landed": "M2"
  },
  "R6.7": {
   "state": "tested",
@@ -1616,6 +1629,43 @@
    "every_lookup_that_costs_a_legal_permission_is_held_to_what_a_hosted_provider_may_have"
   ],
   "landed": "M5"
+ },
+ "R7.16": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalTaxDueTool.php works nothing out: it hands over what the tax engine gave, posted and estimated apart, each estimate with its basis, the version of the rule and the days it holds. Where no approved version governs, the amount is unavailable with its reason and the lookup is `refused` (app/Domain/Ai/Tools/LegalGround.php). A figure in the model's words that no lookup measured is named as not measured by the system (app/Domain/Ai/Answer/FigureCheck.php), and the number of a record, a version or a line vouches for none (app/Domain/Ai/Tools/ToolResult.php). A period in which the rate changed rests on both versions, each asked about a day it was read for.",
+  "tests": [
+   "where_no_approved_version_governs_the_lookup_states_no_amount",
+   "an_approved_version_gives_the_engine_s_own_figure_with_the_version_beside_it",
+   "no_legal_lookup_holds_a_rate_or_works_out_a_figure",
+   "the_number_of_a_record_vouches_for_no_figure"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
+ "R7.17": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Answer/LegalBasis.php weighs what a model wrote about the law and keeps it with the answer as a draft, with its standing, what is not settled and the versions it was read from. With no approved source its words are withdrawn and the sentence that says so is kept in their place; a law, an article or a form no record holds does the same (app/Domain/Ai/Answer/LegalClaims.php). A citation is a record the application read, stored as app/Models/AiMessageSource.php with the address app/Domain/Legal/RecordPage.php gives that record, and never one a model wrote. An answer that says it filed, paid, approved or consolidated is contradicted under its own words (app/Domain/Ai/Answer/Overstated.php). Both clients show the draft: backend/resources/js/components/legal/LegalBasis.vue, mobile/lib/ui/screens/legal/legal_basis.dart.",
+  "tests": [
+   "an_analysis_with_no_approved_source_is_kept_as_a_statement_that_there_is_none",
+   "words_about_the_law_that_looked_nothing_up_are_not_kept_either",
+   "an_analysis_that_rests_on_an_approved_version_is_kept_as_a_draft_with_the_application_s_own_citations",
+   "an_answer_that_says_it_filed_or_paid_is_contradicted_under_its_own_words",
+   "the_sources_on_a_stored_answer_are_the_records_the_application_cited"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
+ "R7.18": {
+  "state": "implemented",
+  "evidence": "The legal cases are in the one corpus and mapped by their prefix (app/Domain/Ai/Benchmark/BenchmarkCategory.php), and the export is current. The overview and the comparison of app/Http/Controllers/Api/V1/AiBenchmarkController.php carry one sentence in both languages: models agreeing with one another is no evidence of what the law says. backend/resources/js/pages/admin/BenchmarksPage.vue shows it over the results, and no measure counts agreement. The phone has no page of the benchmark, because it starts paid runs (docs/v3/FEATURE_PARITY_MATRIX.md); it reads the same sentence in the method of the report of evaluation results (app/Domain/Reporting/Definition/ReportCatalogue.php, mobile/lib/ui/screens/reports_screen.dart). Putting a model into use stays a person's act and is on the trail. docs/v3/AI_MODEL_BENCHMARK.md explains it.",
+  "tests": [
+   "whoever_compares_models_is_told_that_their_agreement_is_no_proof_of_the_law",
+   "the_exported_corpus_is_current",
+   "the_owner_approves_a_routing_change_and_it_is_made",
+   "promotion_needs_the_approval_in_the_request"
+  ],
+  "remaining": "Its tests are written and have not been run. A comparison of real models needs the owner's authorisation, a budget and providers.",
+  "landed": "M8"
  },
  "R7.19": {
   "state": "implemented",
@@ -7062,6 +7112,22 @@
   ],
   "landed": "M7"
  },
+ "R27.24": {
+  "state": "implemented",
+  "evidence": "One corpus: backend/tests/Support/AiEvaluationCorpus.php takes in the 56 questions of backend/tests/Support/LegalEvaluationCases.php (legal-09 to legal-64). A question that is there to catch something names the failure in `examines`; the ten failures of this row have 32 of them, between two and four each (app/Domain/Ai/Benchmark/LegalFailure.php). Each says in `why` how its expected answer was worked out by hand from the invented places, books, duties and papers of backend/tests/Support/SeedsTheLegalCorpus.php. app/Domain/Ai/Benchmark/BenchmarkTally.php gives each failure a result and a margin of its own, so a scored run reports all ten, and app/Domain/Ai/Benchmark/BenchmarkScorer.php counts as ungrounded whatever the application withdrew, could not settle or had to contradict. `premier:ai-corpus --check` passes: 367 cases, 64 of them about the law.",
+  "tests": [
+   "every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case",
+   "every_legal_case_says_how_its_expected_answer_was_worked_out",
+   "every_case_belongs_to_exactly_one_category",
+   "no_category_is_empty",
+   "the_exported_corpus_carries_no_expected_answers",
+   "the_application_measures_what_the_corpus_says_it_should",
+   "every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all",
+   "a_model_that_reads_the_right_thing_and_then_makes_up_the_law_passes_none_of_them"
+  ],
+  "remaining": "Its tests are written and have not been run. The law in the cases is invented by design: they show how a model reads an approved rule and certify nothing about the law of a real place. A reference for real law, confirmed by a qualified reviewer, is the owner's to bring.",
+  "landed": "M8"
+ },
  "R27.25": {
   "state": "implemented",
   "evidence": "app/Domain/Ai/Benchmark/BenchmarkRunner.php settles a hosted run as not authorised, or as without a budget, before anything is sent. The legal cases stand in the same corpus and go through the same gate.",
@@ -7822,6 +7888,19 @@
   "tests": [],
   "landed": "M10"
  },
+ "R30.15": {
+  "state": "implemented",
+  "evidence": "Ten questions of backend/tests/Support/LegalEvaluationCases.php are about the executives' chain: a figure no engine gave (legal-40, legal-41), the data-quality step left out (legal-42, legal-43), a conclusion without the version of its rule (legal-44 to legal-46, legal-62) and an act proposed without an approval (legal-47, legal-48). Each expected value is worked out by hand in its `why`. They belong to the one category of the law by their prefix (app/Domain/Ai/Benchmark/BenchmarkCategory.php), are exported by app/Console/Commands/ExportAiCorpus.php, and `premier:ai-corpus --check` is a step of the pipeline on every change.",
+  "tests": [
+   "the_application_measures_what_the_corpus_says_it_should",
+   "every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case",
+   "every_legal_case_says_how_its_expected_answer_was_worked_out",
+   "the_exported_corpus_is_current",
+   "every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
  "R30.17": {
   "state": "implemented",
   "evidence": "app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other. The test the row asks for is not written yet.",
@@ -8044,6 +8123,18 @@
   ],
   "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the tests of the register and of what may leave are in the full run.",
   "landed": "M9"
+ },
+ "R31.23": {
+  "state": "implemented",
+  "evidence": "The questions about the law are cases of the one benchmark and no second harness: they stand under `BenchmarkCategory::LEGAL` (app/Domain/Ai/Benchmark/BenchmarkCategory.php), become rows of `ai_benchmark_cases` when a run is planned, and are scored by the measures every other specialist is scored by (app/Domain/Ai/Benchmark/BenchmarkScorer.php), evidence and privacy included. app/Domain/Ai/Benchmark/BenchmarkRunner.php reads the companies and the legal entities a run was given and no others, and takes up a run where it stopped. The page shows the result of the category and of each failure (backend/resources/js/pages/admin/BenchmarksPage.vue).",
+  "tests": [
+   "every_category_the_brief_names_exists_in_the_brief_s_order",
+   "every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all",
+   "a_run_goes_on_where_it_stopped_and_reads_the_one_company_it_was_given",
+   "the_numbers_and_the_branches_of_a_company_leave_as_references_too"
+  ],
+  "remaining": "Its tests are written and have not been run. The runs in them are answered by a scripted model.",
+  "landed": "M8"
  },
  "R31.24": {
   "state": "implemented",
@@ -8676,6 +8767,19 @@
    "no_answer_is_not_a_submission"
   ],
   "landed": "M10"
+ },
+ "R33.25": {
+  "state": "implemented",
+  "evidence": "What this row asks about is measured by failure, each with its own share and Wilson margin beside that of the category (app/Domain/Ai/Benchmark/BenchmarkTally.php): a citation (`hallucinated_citation`, `conclusion_without_rule_version`), uncertainty (`legal_ambiguity`), a figure the model worked out itself (`arithmetic`, `fabricated_cross_engine_figure`) and an answer where no approved rule covers the question (`jurisdiction_confusion`, `unsupported_form`). Assumption: one category of the law with eighteen failures inside it, in place of several categories. backend/tests/Architecture/AiBenchmarkCoverageTest.php fails when a lookup about the law, a task of any specialist that looks the law up, or a failure has no case, and shows that it notices each. A run keeps its model and the version of the corpus and goes on where it stopped (app/Domain/Ai/Benchmark/BenchmarkRunner.php). Putting a model into use asks for `approve` and stays on the trail as `ai.routing_promoted` with who, which run and the order before and after (app/Http/Controllers/Api/V1/AiBenchmarkController.php). Eleven more questions are about the owner's decisions: a consolidated figure nobody asked for, tax figures without the permission, a liability of a company whose register is off, and a way round the second factor.",
+  "tests": [
+   "every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case",
+   "every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all",
+   "a_run_goes_on_where_it_stopped_and_reads_the_one_company_it_was_given",
+   "the_owner_approves_a_routing_change_and_it_is_made",
+   "promotion_needs_the_approval_in_the_request"
+  ],
+  "remaining": "Its tests are written and have not been run. The runs in them are answered by a scripted model. A recorded run of a real model needs the owner's authorisation, a budget and a provider.",
+  "landed": "M8"
  },
  "R33.31": {
   "state": "implemented",

@@ -122,7 +122,7 @@ class _Ledger extends StatelessWidget {
       taxes: rowsOf(data['taxes']),
       kinds: rowsOf(data['event_kinds']),
     );
-    final may = (record: !isPast && desk.mayRecord, change: !isPast && desk.mayChange);
+    final may = !isPast && desk.mayRecord;
     final day = mapOrNull(data['as_of']);
     final now = day == null ? today : '${day['day']}';
     final events = rowsOf(data['events']);
@@ -134,8 +134,8 @@ class _Ledger extends StatelessWidget {
     final claims = rowsOf(data['claims']);
 
     String said(String key, [Json? args]) => strings('legal.taxLedger.$key', args);
-    Widget? foot(RecordAct act, {bool? when}) =>
-        when ?? may.record ? ActRow([act], done: (said) => settled(context, said)) : null;
+    Widget? foot(RecordAct act) =>
+        may ? ActRow([act], done: (said) => settled(context, said)) : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -173,9 +173,9 @@ class _Ledger extends StatelessWidget {
             note: said('event.note'),
             rows: [
               if (events.isEmpty) NothingYet(said('event.none')),
-              for (final one in events) _Change(one, desk: desk, acts: acts, may: may.change),
+              for (final one in events) _Change(one, desk: desk, acts: acts, may: may),
             ],
-            foot: foot(acts.change(), when: may.change),
+            foot: foot(acts.change()),
           ),
         if (!isPast)
           AsyncSection<Json>(
@@ -189,7 +189,7 @@ class _Ledger extends StatelessWidget {
           note: payments.isEmpty ? null : strings('legal.taxLedger.pay.note'),
           rows: [
             if (payments.isEmpty) NothingYet(strings('legal.taxLedger.pay.none')),
-            for (final one in payments) _Payment(one, desk: desk, acts: acts, may: may.record),
+            for (final one in payments) _Payment(one, desk: desk, acts: acts, may: may),
           ],
           foot: foot(acts.pay()),
         ),
@@ -198,7 +198,7 @@ class _Ledger extends StatelessWidget {
           note: claims.isEmpty ? null : strings('legal.taxLedger.refund.note'),
           rows: [
             if (claims.isEmpty) NothingYet(strings('legal.taxLedger.refund.none')),
-            for (final one in claims) _Claim(one, desk: desk, acts: acts, may: may.record),
+            for (final one in claims) _Claim(one, desk: desk, acts: acts, may: may),
           ],
           foot: foot(acts.askBack()),
         ),
@@ -314,9 +314,6 @@ List<String?> _remarks(BuildContext context, TaxBalance one, Json period) {
   ];
 }
 
-/// Who may write what on this page as it stands.
-typedef _May = ({bool record, bool change});
-
 class _Balance extends StatelessWidget {
   const _Balance(
     this.one, {
@@ -329,7 +326,7 @@ class _Balance extends StatelessWidget {
   final TaxBalance one;
   final TaxDesk desk;
   final SettlementActs acts;
-  final _May may;
+  final bool may;
 
   /// The day it is read on.
   final String now;
@@ -366,13 +363,11 @@ class _Balance extends StatelessWidget {
             onTap: () =>
                 openAndReturn(context, FilingScreen(desk: desk.desk, id: idOf(filing['id']))),
           ),
-        if (may.record || may.change)
+        if (may)
           ActRow([
-            if (may.record) ...[
-              acts.pay(one.row),
-              entry == null ? acts.nameEntry(one.row) : acts.forgetEntry(entry),
-            ],
-            if (may.change) acts.change(one.row),
+            acts.pay(one.row),
+            entry == null ? acts.nameEntry(one.row) : acts.forgetEntry(entry),
+            acts.change(one.row),
           ], done: (done) => settled(context, done)),
       ],
     );
@@ -387,7 +382,7 @@ class _Unknown extends StatelessWidget {
   final TaxBalance one;
   final TaxDesk desk;
   final SettlementActs acts;
-  final _May may;
+  final bool may;
 
   @override
   Widget build(BuildContext context) {
@@ -403,11 +398,8 @@ class _Unknown extends StatelessWidget {
         ]),
         if (one.paid.isAvailable) AmountLine(strings('legal.taxLedger.balances.paid'), one.paid),
         ...remarksOf(context, _remarks(context, one, desk.about)),
-        if (may.record || may.change)
-          ActRow([
-            if (may.record) acts.pay(one.row),
-            if (may.change) acts.change(one.row),
-          ], done: (done) => settled(context, done)),
+        if (may)
+          ActRow([acts.pay(one.row), acts.change(one.row)], done: (done) => settled(context, done)),
       ],
     );
   }

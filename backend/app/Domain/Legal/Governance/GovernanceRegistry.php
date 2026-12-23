@@ -364,6 +364,7 @@ final class GovernanceRegistry
         $signedDigest = (string) $act->content_digest;
 
         [$consumed, $approvalProblems] = $this->approvals->consume(
+            ApprovalOperation::GOVERNANCE_ACT_RECORD,
             $approvalId,
             $by,
             $this->recordingPayload($act),
@@ -510,6 +511,7 @@ final class GovernanceRegistry
 
         if ($recorded) {
             [$consumed, $approvalProblems] = $this->approvals->consume(
+                ApprovalOperation::GOVERNANCE_ACT_WITHDRAW,
                 (int) $approvalId,
                 $by,
                 $this->withdrawalPayload($act, $reason),
@@ -789,6 +791,7 @@ final class GovernanceRegistry
         $payload = $this->attestationPayload($act, $attributes);
 
         [$consumed, $approvalProblems] = $this->approvals->consume(
+            ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST,
             $approvalId,
             $by,
             $payload,
@@ -971,6 +974,7 @@ final class GovernanceRegistry
             : [];
 
         [$consumed, $approvalProblems] = $this->approvals->consume(
+            ApprovalOperation::GOVERNANCE_REGISTRATION_WITHDRAW,
             $approvalId,
             $by,
             $this->proofWithdrawalPayload($proof, $reason),

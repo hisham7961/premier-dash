@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Ai\Tools\AiTool;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Ai\Tools\ToolResult;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -137,6 +139,11 @@ final class AiToolsAreReadOnlyTest extends TestCase
     {
         $allowed = ['key', 'purpose', 'schema', 'permission', 'ceiling', 'run', '__construct'];
 
+        // The one interface beside it. The registry asks it what a kept answer closes with.
+        if (is_a($class, OpensMore::class, true)) {
+            $allowed[] = 'opens';
+        }
+
         $extra = [];
 
         foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
@@ -152,6 +159,39 @@ final class AiToolsAreReadOnlyTest extends TestCase
             ."registry never calls is an entry point the registry never gates:\nmake it private, "
             .'or argue for a new interface beside AiTool in the documentation first.',
         );
+    }
+
+    /**
+     * What stands beside the interface says names of permissions and does nothing.
+     *
+     * A tool that says more to a reader who holds more names what opened it, and an answer kept from it
+     * closes with the first of them that goes. A name the catalogue does not hold is held by nobody: it
+     * would never be written down, and what it opened would stay open.
+     */
+    #[Test]
+    public function what_a_tool_adds_to_the_interface_is_a_list_of_permissions(): void
+    {
+        self::assertSame(['opens'], get_class_methods(OpensMore::class));
+
+        $asked = 0;
+
+        foreach (self::tools() as [$class]) {
+            $tool = $this->toolInstance($class);
+
+            if (! $tool instanceof OpensMore) {
+                continue;
+            }
+
+            $asked++;
+            // As a model might send them: every name it could give, and none of them right.
+            $wrong = array_fill_keys(array_keys((array) ($tool->schema()['properties'] ?? [])), 'no such thing');
+
+            foreach ([[], $wrong] as $arguments) {
+                self::assertSame([], array_values(array_diff($tool->opens($arguments), array_keys(Permissions::catalogue()))), $class);
+            }
+        }
+
+        self::assertGreaterThan(0, $asked);
     }
 
     #[Test]

@@ -124,7 +124,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
             onBasis: (value) => _change(() => _basis = value),
             onScenario: (value) => _change(() => _scenario = value),
             onLeaveScenario: _leaveScenario,
-            onOpenTaxes: widget.auth.may('legal.view')
+            onOpenTaxes: widget.auth.opens(LegalModule.taxLedger)
                 ? () => openPage<void>(
                     context,
                     LegalModule.taxLedger.screen(widget.auth, widget.filters),

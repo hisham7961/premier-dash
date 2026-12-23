@@ -123,7 +123,7 @@ final readonly class RegisterSwitches implements DecisionRule
             throw new LogicException('An approved switch of a register was not written: '.implode(', ', $problems));
         }
 
-        $this->gate->consume((int) $decided->id, $by, $asked, 'legal_module:'.$module);
+        $this->gate->consume(ApprovalOperation::TAX_REGISTER_SWITCH, (int) $decided->id, $by, $asked, 'legal_module:'.$module);
     }
 
     /**
