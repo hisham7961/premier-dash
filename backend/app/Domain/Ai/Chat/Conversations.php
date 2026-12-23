@@ -78,6 +78,8 @@ final class Conversations
      *                                           for ownership and for today's company scope
      * @param  ?AskedAbout  $about  the screen it was asked from, already resolved against this
      *                              reader's own companies and permissions
+     * @param  ?ReadScope  $earlier  what of this conversation may be read back, where the question is
+     *                               about fewer companies than its reader has in view
      */
     public function ask(
         User $user,
@@ -88,15 +90,20 @@ final class Conversations
         string $profileKey = 'chat',
         array $attachments = [],
         ?AskedAbout $about = null,
+        ?ReadScope $earlier = null,
     ): AskedTurn {
+        $askedOf = $this->legalEntitiesAskedOf($about, $companies);
+        // A file closes with the companies it came in under, and so does what is said about it.
+        $brought = array_merge(...array_map(static fn (AiAttachment $file): array => $file->companyIds(), $attachments));
         $asked = $this->record($conversation, [
             'role' => AiMessage::USER,
             'content' => $question,
-            'company_ids' => $companies->ids(),
+            'company_ids' => array_values(array_unique([...$companies->ids(), ...$brought])),
             // §42 lists the connection scope among the things a stored turn must retain. On
             // the question it is the scope the reader asked under; on the answer below it is
             // the scope the answer was actually built from, which can be narrower.
             'connection_ids' => $companies->connectionIds(),
+            'legal_entity_ids' => $askedOf ?: null,
             'state' => AiMessage::ANSWERED,
             // Stored on the turn, not the conversation: a conversation that starts on a
             // product screen may carry on about the brand, and reading it back should show
@@ -118,7 +125,7 @@ final class Conversations
             $user,
             $companies,
             $question,
-            $this->context($conversation, $asked, ReadScope::for($user, $companies)),
+            $this->context($conversation, $asked, $earlier ?? ReadScope::for($user, $companies)),
             $locale,
             $profileKey,
             $attachments,
@@ -126,7 +133,8 @@ final class Conversations
         );
 
         $permissions = $this->permissionsBehind($answer, $user);
-        $entities = $this->legalEntitiesBehind($permissions);
+        $consulted = $this->legalEntitiesBehind($permissions);
+        $entities = array_values(array_unique([...$askedOf, ...$consulted]));
 
         if ($entities !== []) {
             // The question was put to the records of these entities, and it closes with them as it
@@ -161,7 +169,7 @@ final class Conversations
             // privacy review starts from this question and should not have to reconstruct it.
             'classification' => $answer->classification,
             'failure' => $answer->failure,
-            'company_ids' => $answer->companyIds,
+            'company_ids' => array_values(array_unique([...$answer->companyIds, ...$brought])),
             'connection_ids' => $this->connectionsBehind($answer->companyIds, $companies),
             'legal_entity_ids' => $entities,
             'legal_basis' => $answer->legal,
@@ -193,7 +201,7 @@ final class Conversations
             // The title is the question's own words, so it has to be judged on the question's
             // access — a reader who gained a company and asked about it here would otherwise
             // have the title checked against a scope the question was never asked under.
-            $conversation->title_company_ids = $companies->ids();
+            $conversation->title_company_ids = $asked->companyIds();
             $conversation->title_entity_ids = $entities;
         }
 
@@ -207,13 +215,13 @@ final class Conversations
             'profile_key' => $profileKey,
         ])->save();
 
-        if ($entities !== []) {
+        if ($consulted !== []) {
             // Who consulted the records of which legal person, and through what. Never the question.
             app(AuditLogger::class)->log('ai.legal_consulted', $conversation, [], [
-                'legal_entity_ids' => $entities,
+                'legal_entity_ids' => $consulted,
                 'tools' => array_values(array_unique(array_column($answer->evidence, 'tool'))),
                 'standing' => $answer->legal['standing'] ?? null,
-            ] + (count($entities) === 1 ? ['legal_entity_id' => $entities[0]] : []), $user);
+            ] + (count($consulted) === 1 ? ['legal_entity_id' => $consulted[0]] : []), $user);
         }
 
         return new AskedTurn(
@@ -457,6 +465,23 @@ final class Conversations
         // elsewhere, not a gap to paper over here; recording the context's own connections in
         // that case keeps the stored row no wider than the request that produced it.
         return $out === [] ? array_values($companies->connectionIds()) : $out;
+    }
+
+    /**
+     * The legal entities a question was put about, whatever came of it.
+     *
+     * The one whose page it was asked from: its name stands over the question even where nothing was
+     * read. And every one in scope where no company is, since there is nothing else it could close with.
+     *
+     * @return list<int>
+     */
+    private function legalEntitiesAskedOf(?AskedAbout $about, CompanyContext $companies): array
+    {
+        return match (true) {
+            $about?->legalEntityId !== null => [$about->legalEntityId],
+            $companies->isEmpty() => app(LegalEntityContext::class)->ids(),
+            default => [],
+        };
     }
 
     /**
