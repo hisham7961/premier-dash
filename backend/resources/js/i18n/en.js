@@ -3855,6 +3855,7 @@ export default {
             statements: {
                 title: 'What its entries come to',
                 body: 'Worked out from its entries each time this page is opened. It is not audited.',
+                exportAs: 'Export as {format}',
                 which: 'Statement',
                 none: 'No entry is booked in these days.',
             },

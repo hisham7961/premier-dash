@@ -209,6 +209,19 @@ class _StatementsPanelState extends State<StatementsPanel> {
     );
   }
 
+  /// The same days as on the screen. The file says as well how far its months are known to be complete.
+  Future<Object?> _take(String format, Json it) async {
+    final desk = widget.desk;
+    final path = await desk.record.statementFile(_which, {
+      'from': it['from'],
+      'to': it['to'],
+      'format': format,
+    });
+    if (mounted) await shareDownload(context, desk.auth, path, '$_which-${it['to']}.$format');
+
+    return null;
+  }
+
   Widget _drawn(BuildContext context, Json answer) {
     final strings = Strings.of(context);
     final it = mapOf(answer['data']);
@@ -253,6 +266,17 @@ class _StatementsPanelState extends State<StatementsPanel> {
           // A line adds up entries of several months, and those are opened by month above.
           opens: (_) => null,
         ),
+        if (widget.desk.mayTakeBooks)
+          ActRow([
+            for (final format in const ['xlsx', 'csv'])
+              RecordAct(
+                strings('legal.books.statements.exportAs', {
+                  'format': strings('legal.audit.file.$format'),
+                }),
+                () => _take(format, it),
+                quiet: true,
+              ),
+          ]),
       ],
     );
   }

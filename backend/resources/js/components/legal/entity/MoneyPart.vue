@@ -53,7 +53,7 @@ const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).m
     <BooksComplete v-if="isNotOnOdoo(company)" />
   </template>
   <StatementsSection v-if="may.entries && readsOwnEntries(company)" />
-  <BooksSection v-if="may.entries" />
+  <BooksSection v-if="may.entries || may.money" />
   <BookRights v-if="may.givesBooks" />
 </template>
 

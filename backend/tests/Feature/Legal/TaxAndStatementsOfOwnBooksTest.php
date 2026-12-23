@@ -148,7 +148,13 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
         $this->nothingWasBookedInNovember();
         $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries/'.$rent.'/reverse'), ['reason' => 'There was no receipt']), $this->clerk);
         $made = $this->checks();
-        $this->assertSame([true, null, []], [$made['clean'], $made['months_missing'], $this->found($made)]);
+        // Nothing found is no clean answer while nobody has shown that the months are all there.
+        $this->assertSame([false, null, [], 'unverified'], [$made['clean'], $made['months_missing'], $this->found($made), $made['completeness']['state']]);
+
+        // October has a paper behind its entry, and the bank says the same as the books. The rent of December has none.
+        $this->agreesWithItsPapers($this->entity, '2026-10', 'Bank', '500.25', 'KWD');
+        $made = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books/checks', 'from=2026-10-01&to=2026-10-31'))->assertOk()->json('data');
+        $this->assertSame([true, 'reconciled', []], [$made['clean'], $made['completeness']['state'], $this->found($made)]);
     }
 
     /** Once a company on Odoo is confirmed its figures are read there. What was recorded before stays where it was recorded. */

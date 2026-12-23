@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Quality\Checks\OwnBooksCompleteness;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\QualityScope;
@@ -16,6 +17,7 @@ use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\LegalBookGap;
 use App\Models\LegalEntity;
+use App\Models\Notification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -157,6 +159,9 @@ final class BooksAreCompleteOnEvidenceTest extends TestCase
         $approve = self::bookAt($this->entity, 'completeness/2026-03/approve');
 
         $this->callAs($reviewer, 'POST', self::bookAt($this->entity, 'completeness/2026-03/put-forward'))->assertOk();
+        // Who may answer hears of it, and whoever asked does not.
+        $this->artisan('notifications:evaluate --type='.NotificationTypes::LEGAL_APPROVAL_PENDING)->assertSuccessful();
+        $this->assertSame([1, 0], array_map(static fn (User $one): int => Notification::query()->where('user_id', $one->id)->count(), [$approver, $reviewer]));
         // Whoever wrote the entries does not say that they are all, whatever they hold, and neither does whoever asked.
         $everything = $this->granted([Permissions::LEGAL_VIEW, Permissions::BOOKS_REVIEW, Permissions::BOOKS_APPROVE], $this->entity);
         DB::table('legal_accounting_imports')->update(['prepared_by' => $everything->id]);

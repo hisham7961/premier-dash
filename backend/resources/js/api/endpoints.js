@@ -1469,6 +1469,8 @@ export const entityRecord = {
     nothingBooked: (entity, payload) => api.post(recordOf(entity, '/books/quiet-months'), payload),
     /** What its own entries come to, and what the checks of them find. Left without days, over its financial year so far. */
     statement: (entity, statement, over, signal) => api.get(recordOf(entity, `/books/statements/${statement}`), { params: over, signal }),
+    /** Written into a file that is fetched afterwards, by whoever may take these books away. */
+    exportStatement: (entity, which, payload) => api.post(recordOf(entity, `/books/statements/${which}/export`), payload),
     booksChecked: (entity, over, signal) => api.get(recordOf(entity, '/books/checks'), { params: over, signal }),
 
     /** `holds` is `facts`, `evidence` or `duties`. */

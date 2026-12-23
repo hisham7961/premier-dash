@@ -5593,6 +5593,7 @@ const Map<String, String> _en = {
   'legal.books.statements.title': 'What its entries come to',
   'legal.books.statements.body':
       'Worked out from its entries each time this page is opened. It is not audited.',
+  'legal.books.statements.exportAs': 'Export as {format}',
   'legal.books.statements.which': 'Statement',
   'legal.books.statements.none': 'No entry is booked in these days.',
   'legal.books.checks.lead': 'What the checks found',
@@ -20462,6 +20463,7 @@ const Map<String, String> _ar = {
   'legal.books.days.atTheEnd': 'في نهاية يوم',
   'legal.books.statements.title': 'حصيلة قيودها',
   'legal.books.statements.body': 'تُحتسب من قيودها كلما فُتحت هذه الصفحة، وهي غير مدقّقة.',
+  'legal.books.statements.exportAs': 'تصدير بصيغة {format}',
   'legal.books.statements.which': 'القائمة',
   'legal.books.statements.none': 'لا قيد في هذه الأيام.',
   'legal.books.checks.lead': 'نتيجة الفحوص',

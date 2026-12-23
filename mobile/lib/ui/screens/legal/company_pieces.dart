@@ -68,6 +68,9 @@ class CompanyDesk {
   bool get opensBooks =>
       may('finance.view') || _booksRights.any((one) => auth.user?.canAt('books.$one', id) ?? false);
 
+  /// Whether what these books say may leave the platform with them.
+  bool get mayTakeBooks => may('reports.export') && (auth.user?.canAt('books.export', id) ?? false);
+
   static const _booksRights = [
     'prepare',
     'record',

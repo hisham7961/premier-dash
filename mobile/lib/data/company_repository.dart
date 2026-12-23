@@ -235,6 +235,13 @@ class CompanyRepository {
   Future<Json> statement(String which, {String? from, String? to}) =>
       _api.get('$_company/books/statements/$which', query: {'from': ?from, 'to': ?to});
 
+  /// Writes one of them into a file over the same days, and says where it is fetched.
+  Future<String> statementFile(String which, Json said) async {
+    final made = await _data(_api.post('$_company/books/statements/$which/export', body: said));
+
+    return '/exports/download/${Uri.parse('${made['download_url']}').pathSegments.lastOrNull}';
+  }
+
   /// What the checks find in its own books over those days.
   Future<Json> booksChecked({String? from, String? to}) =>
       _api.get('$_company/books/checks', query: {'from': ?from, 'to': ?to});
