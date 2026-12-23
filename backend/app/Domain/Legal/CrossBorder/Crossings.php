@@ -226,7 +226,8 @@ final class Crossings
 
         $kinds = $this->kindsOn($entity, $ids);
 
-        return $invoices->map(static fn (Invoice $invoice): Supply => Supply::onAnInvoice(
+        // Not a list of models any more, not even where it is empty: what it is joined to has no number.
+        return $invoices->toBase()->map(static fn (Invoice $invoice): Supply => Supply::onAnInvoice(
             $invoice,
             $facts->get($invoice->id),
             $kinds[(int) $invoice->id] ?? ['kind' => null, 'id' => null, 'provenance' => null],
