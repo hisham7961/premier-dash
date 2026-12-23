@@ -14,6 +14,7 @@ use App\Domain\Legal\Risk\RiskMoney;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CorrectionInWords;
 use App\Http\Support\RecordTrail;
+use App\Http\Support\RiskFineView;
 use App\Models\Jurisdiction;
 use App\Models\LegalCase;
 use App\Models\LegalCaseChange;
@@ -66,6 +67,7 @@ final class LegalCaseController extends Controller
         private readonly CaseFile $cases,
         private readonly CaseChain $chain,
         private readonly CorrectionInWords $corrections,
+        private readonly RiskFineView $fines,
     ) {}
 
     /**
@@ -193,6 +195,11 @@ final class LegalCaseController extends Controller
                     // The whole matter in order, from any step of it.
                     'whole' => array_map(fn (array $step): array => $this->presentWhole($step, $case, $disclosure), $this->chain->wholeOf($case)),
                 ],
+
+                // What its decision set, each amount on the risk it is about, and the risks such an
+                // amount can still be recorded on.
+                'fines' => $this->fines->onCase($case, $disclosure, $this->user($request)),
+                'fine_on' => $this->fines->placesFor($case, $disclosure, $this->user($request)),
 
                 // Which stages are open from here, so a screen offers only those rather than
                 // offering one and showing a refusal afterwards.

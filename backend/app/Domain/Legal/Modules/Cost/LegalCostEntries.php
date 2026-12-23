@@ -7,12 +7,14 @@ namespace App\Domain\Legal\Modules\Cost;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Risk\FinePayments;
 use App\Domain\Money\Money;
 use App\Models\LegalCase;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
+use App\Models\LegalRiskFine;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -31,6 +33,8 @@ final readonly class LegalCostEntries
         'legal_obligation_id' => LegalObligation::class,
         'legal_case_id' => LegalCase::class,
         'legal_entity_registration_id' => LegalEntityRegistration::class,
+        // The decision of an authority this paid. It comes from the page of the risk and stays with it.
+        'legal_risk_fine_id' => LegalRiskFine::class,
     ];
 
     public function __construct(private LegalEntityContext $entities, private AuditLogger $audit) {}
@@ -79,7 +83,7 @@ final readonly class LegalCostEntries
             'description_ar' => $cost->description_ar,
             ...$cost->only(array_keys(self::LINKS)),
         ];
-        [$row, $problems] = $this->read((int) $cost->legal_entity_id, [...$as, ...$input]);
+        [$row, $problems] = $this->read((int) $cost->legal_entity_id, [...$as, ...$input], $cost);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -112,9 +116,10 @@ final readonly class LegalCostEntries
 
     /**
      * @param  array<string, mixed>  $input
+     * @param  LegalCost|null  $was  the cost as it is, where one is written again
      * @return array{0: array<string, mixed>, 1: list<string>}
      */
-    private function read(int $entityId, array $input): array
+    private function read(int $entityId, array $input, ?LegalCost $was = null): array
     {
         if (! $this->entities->isGranted($entityId)) {
             return [[], ['unknown:legal_entity']];
@@ -163,6 +168,10 @@ final readonly class LegalCostEntries
             }
         }
 
+        if ($problems === [] && $amount !== null && $links['legal_risk_fine_id'] !== null) {
+            $problems = self::aboutTheFine($links['legal_risk_fine_id'], (string) $input['category'], $amount, strtoupper((string) $input['currency']), $was);
+        }
+
         if ($problems !== []) {
             return [[], $problems];
         }
@@ -184,6 +193,26 @@ final readonly class LegalCostEntries
             'description_ar' => self::text($input['description_ar'] ?? null) ?? $said,
             ...$links,
         ], []];
+    }
+
+    /**
+     * What pays a fine is a penalty, in the currency of the fine and no more than is left of it.
+     *
+     * @return list<string>
+     */
+    private static function aboutTheFine(int $id, string $category, BigDecimal $amount, string $currency, ?LegalCost $was): array
+    {
+        $named = LegalRiskFine::query()->findOrFail($id);
+        // A later decision may have taken over from the one it was paid on. What is left is of what stands.
+        $fine = LegalRiskFine::query()->standing()->where('legal_risk_id', $named->legal_risk_id)->first() ?? $named;
+        $isSmaller = $was?->legal_risk_fine_id !== null && $was->currency === $currency && ! $amount->isGreaterThan((string) $was->amount);
+        $left = $isSmaller ? null : FinePayments::left($fine, $was === null ? null : (int) $was->id)->money();
+
+        return array_keys(array_filter([
+            'a_fine_is_paid_as_a_penalty:category' => $category !== LegalCostVocabulary::PENALTY_PAID,
+            'not_the_currency_of_the_fine:currency' => ! $isSmaller && $currency !== $fine->currency,
+            'more_than_is_left_of_the_fine:amount' => $left !== null && $currency === $left->currency && $amount->isGreaterThan($left->toDecimalString()),
+        ]));
     }
 
     private static function amount(mixed $written): ?BigDecimal

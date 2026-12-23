@@ -60,6 +60,8 @@ return [
         'result' => 'النتيجة الخاضعة للضريبة',
         'may_be_taken' => 'هل يجوز استخدامه',
         'replaces' => 'يحل محل',
+        'asked_for_now' => 'المطلوب الآن',
+        'asked_for_before' => 'المحتسَب حتى الآن',
         'register' => 'يُحذف من',
         'step' => 'الخطوة',
         'part_of' => 'ضمن',
@@ -210,6 +212,7 @@ return [
         'paper_allows_copies' => '{1}:what: :allows، مرة واحدة على الأكثر|{2}:what: :allows، مرتين على الأكثر|[3,10]:what: :allows، :count مرات على الأكثر|[11,*]:what: :allows، :count مرة على الأكثر',
         'paper_version' => ':paper، النسخة :version',
         'not_known' => 'غير معروف',
+        'not_shown_to_you' => 'لا يظهر لك',
         'nothing' => 'لا شيء',
         'nobody_named' => 'لم يُذكر أحد',
         'rate' => ':payment: ‏:rate بالمئة (المادة :article)',
@@ -366,6 +369,11 @@ return [
             'required' => 'يلزم تسجيله',
             'not_required' => 'لا يلزم تسجيله، لسبب مذكور',
             'unknown' => 'لم يحدد أحد بعد هل يلزم تسجيله',
+        ],
+        'fine_does' => [
+            'lowers' => 'تطلب الجهة أقل مما يُحتسب مفروضاً، ويُحتسب المبلغ الأقل من ذلك الحين.',
+            'cancels' => 'لم تعد الجهة تطلب شيئاً، ويتوقف احتساب الغرامة.',
+            'another_currency' => 'تطلبها الجهة بعملة أخرى، ويُحتسب هذا المبلغ بدل السابق.',
         ],
         'closed_as' => [
             'resolved' => 'مُعالَجة',

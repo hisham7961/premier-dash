@@ -147,6 +147,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRelatedPartyController;
 use App\Http\Controllers\Api\V1\Legal\LegalReplyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskClosureController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
+use App\Http\Controllers\Api\V1\Legal\LegalRiskFineController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSettingsController;
@@ -1872,6 +1873,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('risk')->name('closure-approval');
                             Route::post('{risk}/closure', [LegalRiskClosureController::class, 'close'])
                                 ->whereNumber('risk')->name('closure');
+
+                            // What an authority decided about its fine, what was paid of it and which
+                            // tax it is on. All of it is amounts. What touches the register of a tax
+                            // takes `tax.prepare_calculations` as well, which the controller asks.
+                            Route::middleware('permission:legal.view_financial_exposure')->whereNumber('risk')->group(function (): void {
+                                Route::get('{risk}/fine', [LegalRiskFineController::class, 'show'])->name('fine.show');
+                                Route::post('{risk}/fine', [LegalRiskFineController::class, 'store'])->name('fine.store');
+                                Route::post('{risk}/fine/payments', [LegalRiskFineController::class, 'pay'])->name('fine.payments.store');
+                                Route::delete('{risk}/fine/payments/{cost}', [LegalRiskFineController::class, 'loosen'])->whereNumber('cost')->name('fine.payments.destroy');
+                                Route::post('{risk}/fine/tax-register', [LegalRiskFineController::class, 'putOnItsTax'])->name('fine.tax-register');
+                            });
 
                             // It answers with an amount, so it takes the grant for amounts as well.
                             Route::post('{risk}/penalty-estimates', [LegalPenaltyEstimateController::class, 'store'])

@@ -56,6 +56,7 @@ use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Products\ProductsInDemand;
 use App\Domain\Legal\Profile\RegistrationChanges;
+use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
 use App\Domain\Legal\Tax\SupplierDocuments;
@@ -226,6 +227,7 @@ class LegalServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
             $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
+            $rules->register(ApprovalOperation::RISK_FINE_LOWER, RiskFineDecision::class);
             $rules->register(ApprovalOperation::TAX_SETTINGS_CHANGE, CompanyTaxChanges::class);
             $rules->register(ApprovalOperation::TAX_REGISTRATION_CHANGE, RegistrationChanges::class);
             $rules->register(ApprovalOperation::TAX_REGISTER_SWITCH, RegisterSwitches::class);

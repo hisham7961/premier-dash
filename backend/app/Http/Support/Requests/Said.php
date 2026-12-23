@@ -108,6 +108,24 @@ final class Said
             : $this;
     }
 
+    /** An amount of what the company may have to pay, for whoever may see those. The others are told that there is one. */
+    public function exposure(string $label, mixed $amount, mixed $currency): self
+    {
+        return match (true) {
+            $amount === null => $this,
+            $this->reader->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE) => $this->money($label, $amount, $currency),
+            default => $this->words($label, self::both('not_shown_to_you')),
+        };
+    }
+
+    /** What somebody wrote about a matter, for whoever may read who it is with. The others are told that there is something. */
+    public function aboutParties(string $label, mixed $text): self
+    {
+        return $text === null || $this->reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES)
+            ? $this->typed($label, $text)
+            : $this->words($label, self::both('not_shown_to_you'));
+    }
+
     public function count(string $label, mixed $how): self
     {
         return is_int($how) || (is_string($how) && ctype_digit($how)) ? $this->add($label, 'count', ['count' => (int) $how]) : $this;
