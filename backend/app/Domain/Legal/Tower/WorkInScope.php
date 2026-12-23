@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tower;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Models\LegalObligation;
 use App\Models\Task;
@@ -63,7 +64,7 @@ final class WorkInScope
                     'id' => (int) $task->id,
                     'title' => $withheld ? null : $task->called(),
                     'is_title_withheld' => $withheld,
-                    'what' => Worded::of('task_kind', (string) $task->kind),
+                    'what' => TaskSubjects::called((string) $task->kind),
                     'state' => Worded::of('work_state', (string) $task->state),
                     'because' => $withheld ? null : $task->blocked_reason,
                     'on' => $task->target_on?->toDateString(),

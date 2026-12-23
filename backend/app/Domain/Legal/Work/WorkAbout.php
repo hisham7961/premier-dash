@@ -78,7 +78,7 @@ final class WorkAbout
     {
         return [
             'id' => (int) $task->id,
-            'what' => Worded::of('task_kind', (string) $task->kind),
+            'what' => TaskSubjects::called((string) $task->kind),
             'title' => $withheld ? null : $task->called(),
             'is_title_withheld' => $withheld,
             'detail' => $withheld ? null : $task->detail,

@@ -87,11 +87,18 @@ final class TaskBoard
         ?User $by = null,
         ?User $assignTo = null,
     ): array {
-        if (! in_array($kind, Task::KINDS, true)) {
+        $registered = self::subjects()->kind($kind);
+
+        if ($registered === null && ! in_array($kind, Task::KINDS, true)) {
             return [null, ['unknown_kind:'.$kind]];
         }
 
-        $title = trim((string) ($attributes['title'] ?? ''));
+        if (! self::subjects()->goTogether($kind, $subject)) {
+            return [null, ['this_kind_is_about_something_else:'.$kind]];
+        }
+
+        $title = trim((string) ($attributes['title'] ?? '')) ?: trim((string) (self::subjects()->ruleFor($subject)?->title($subject)['en'] ?? ''));
+        $isPlural = $registered === null ? in_array($kind, Task::PLURAL_KINDS, true) : $registered->severalAtOnce;
 
         if ($title === '') {
             return [null, ['title_is_blank']];
@@ -103,7 +110,7 @@ final class TaskBoard
             return [null, $scopeProblems];
         }
 
-        if ($assignTo === null && in_array($kind, Task::MUST_BE_ASSIGNED, true)) {
+        if ($assignTo === null && ($registered === null ? in_array($kind, Task::MUST_BE_ASSIGNED, true) : $registered->namesSomebody)) {
             // Named here rather than left to the constraint, so a caller that forgot reads why.
             return [null, ['this_kind_names_somebody:'.$kind]];
         }
@@ -121,7 +128,7 @@ final class TaskBoard
             return [null, $problems];
         }
 
-        $open = fn (): array => DB::transaction(function () use ($subject, $kind, $attributes, $by, $assignTo, $title, $scopeKind, $scope): array {
+        $open = fn (): array => DB::transaction(function () use ($subject, $kind, $attributes, $by, $assignTo, $title, $scopeKind, $scope, $registered, $isPlural): array {
             // `TaskScope` is lifted for this one lookup, and the reason it is safe to lift is the
             // reason `scopeOf()` exists: a task's scope is DERIVED from its subject, never passed in.
             // So every live task on this subject carries this subject's own scope, and a caller
@@ -143,13 +150,14 @@ final class TaskBoard
              * second step of a remediation plan — the caller would read a task back and never learn
              * that what it asked for was not written.
              */
-            if (! in_array($kind, Task::PLURAL_KINDS, true) && ($existing = self::liveOn($subject, $kind)) !== null) {
+            if (! $isPlural && ($existing = self::liveOn($subject, $kind)) !== null) {
                 return [$existing, []];
             }
 
             /** @var Task $task */
             $task = Task::query()->create([
                 'kind' => $kind,
+                'one_of_several' => $registered !== null && $isPlural,
                 'subject_type' => $subject->getMorphClass(),
                 'subject_id' => $subject->getKey(),
                 'scope_kind' => $scopeKind,
@@ -373,7 +381,7 @@ final class TaskBoard
         }
 
         if ($state === Task::DONE && $note === '' && $documentId === null
-            && in_array((string) $task->kind, Task::CLOSES_ON_EVIDENCE, true)) {
+            && (self::subjects()->kind((string) $task->kind)->closesOnEvidence ?? in_array((string) $task->kind, Task::CLOSES_ON_EVIDENCE, true))) {
             return [$task, ['this_kind_closes_on_evidence:'.(string) $task->kind]];
         }
 
@@ -540,6 +548,18 @@ final class TaskBoard
      */
     private function scopeOf(Model $subject): array
     {
+        $rule = self::subjects()->ruleFor($subject);
+
+        if ($rule !== null) {
+            $whose = array_intersect_key($rule->scope($subject), array_flip(['company_id', 'legal_entity_id', 'jurisdiction_id']));
+
+            return match (true) {
+                ($whose['company_id'] ?? null) !== null => [Task::SCOPE_COMPANY, $whose, []],
+                ($whose['legal_entity_id'] ?? null) !== null => [Task::SCOPE_LEGAL_ENTITY, $whose, []],
+                default => ['', [], ['the_subject_names_nobody_it_belongs_to']],
+            };
+        }
+
         if ($subject instanceof LegalObligation) {
             return [
                 Task::SCOPE_LEGAL_ENTITY,
@@ -674,6 +694,11 @@ final class TaskBoard
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];
+    }
+
+    private static function subjects(): TaskSubjects
+    {
+        return app(TaskSubjects::class);
     }
 
     private function isDate(string $value): bool
