@@ -48,7 +48,36 @@ final class CashMovement
         'equity_unaffected' => ['financing', 'Undistributed profit account', 'حساب الأرباح غير الموزعة'],
     ];
 
+    private const OPENING = ['Bank and cash at the start of the period', 'النقد لدى البنوك وفي الصندوق في بداية الفترة'];
+
+    private const NET = ['Net movement', 'صافي الحركة'];
+
+    private const CLOSING = ['Bank and cash at the end of the period', 'النقد لدى البنوك وفي الصندوق في نهاية الفترة'];
+
     public function __construct(private readonly LedgerBalances $ledger) {}
+
+    /**
+     * The lines it can have whatever the company, in the order they are printed and by the key each
+     * is found under. What could not be placed is not one of them: nobody asks for it by name.
+     *
+     * @return array<string, array{0: string, 1: string}> key => [label, label in Arabic]
+     */
+    public static function lines(): array
+    {
+        $lines = ['opening' => self::OPENING];
+
+        foreach (array_diff_key(self::sections(), ['unplaced' => true]) as $section => [, , $label, $labelAr]) {
+            foreach (self::OTHER_SIDE as $type => [$of, $name, $nameAr]) {
+                if ($of === $section) {
+                    $lines['from:'.$type] = [$name, $nameAr];
+                }
+            }
+
+            $lines['total:'.$section] = [$label, $labelAr];
+        }
+
+        return $lines + ['net' => self::NET, 'closing' => self::CLOSING];
+    }
 
     public function for(Company $company, string $from, string $to): Statement
     {
@@ -70,11 +99,7 @@ final class CashMovement
 
         $movements = $this->otherSides((int) $company->id, $from, $to);
 
-        $lines = [new StatementLine(
-            'opening', StatementLine::TOTAL,
-            'Bank and cash at the start of the period', 'النقد لدى البنوك وفي الصندوق في بداية الفترة',
-            ['amount' => $opening],
-        )];
+        $lines = [new StatementLine('opening', StatementLine::TOTAL, ...self::OPENING, amounts: ['amount' => $opening])];
         $net = BigDecimal::zero();
 
         foreach (self::sections() as $section => [$heading, $headingAr, $label, $labelAr]) {
@@ -110,7 +135,7 @@ final class CashMovement
             $net = $net->plus($subtotal);
         }
 
-        $lines[] = new StatementLine('net', StatementLine::TOTAL, 'Net movement', 'صافي الحركة', ['amount' => $net]);
+        $lines[] = new StatementLine('net', StatementLine::TOTAL, ...self::NET, amounts: ['amount' => $net]);
 
         // Zero in books that balance. Stated rather than folded into a section where it is not.
         $unexplained = $closing->minus($opening)->minus($net);
@@ -124,9 +149,7 @@ final class CashMovement
         }
 
         $lines[] = new StatementLine(
-            'closing', StatementLine::TOTAL,
-            'Bank and cash at the end of the period', 'النقد لدى البنوك وفي الصندوق في نهاية الفترة',
-            ['amount' => $closing],
+            'closing', StatementLine::TOTAL, ...self::CLOSING, amounts: ['amount' => $closing],
             note: 'As recorded in the ledger. It is not a bank statement balance.',
             noteAr: 'كما هو مسجَّل في دفتر الأستاذ، وليس رصيد كشف حساب بنكي.',
         );

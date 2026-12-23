@@ -34,6 +34,14 @@ final readonly class TaxonomyConcept
         return $namespace.'#'.$name;
     }
 
+    /** @return array{namespace: string, name: string} the two halves of a key, which a namespace may itself hold a # in */
+    public static function named(string $key): array
+    {
+        $at = (int) strrpos($key, '#');
+
+        return ['namespace' => substr($key, 0, $at), 'name' => substr($key, $at + 1)];
+    }
+
     /** The unit a value of this kind is stated in. */
     public function unit(): string
     {

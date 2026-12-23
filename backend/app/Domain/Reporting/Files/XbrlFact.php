@@ -30,6 +30,12 @@ final readonly class XbrlFact
         public ?string $decimals,
         // 1, or -1 where the taxonomy counts it the other way round
         public int $sign = 1,
+        /**
+         * The part of a breakdown it is reported for. `container` is segment or scenario, as the taxonomy asks.
+         *
+         * @var list<array{axis_namespace: string, axis_name: string, member_namespace: string, member_name: string, container: string}>
+         */
+        public array $members = [],
     ) {}
 
     public function isNumeric(): bool

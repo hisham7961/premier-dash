@@ -15,14 +15,13 @@ final readonly class XbrlFacts
         public array $facts,
     ) {}
 
-    public function at(int $row): ?XbrlFact
+    /**
+     * Everything one printed line is reported as. A figure can have a name of its own for each part of a breakdown.
+     *
+     * @return list<XbrlFact>
+     */
+    public function at(int $row): array
     {
-        foreach ($this->facts as $fact) {
-            if ($fact->row === $row) {
-                return $fact;
-            }
-        }
-
-        return null;
+        return array_values(array_filter($this->facts, static fn (XbrlFact $fact): bool => $fact->row === $row));
     }
 }
