@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CredentialCheck;
 use App\Domain\Access\PasswordPolicy;
+use App\Domain\Access\SignedInDevices;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -63,8 +64,7 @@ class PasswordController extends Controller
 
         $user->givePassword(Hash::make($data['password']), $user)->save();
 
-        $revoked = $user->tokens()->when($currentId !== null, fn ($q) => $q->whereKeyNot($currentId))->count();
-        $user->tokens()->when($currentId !== null, fn ($q) => $q->whereKeyNot($currentId))->delete();
+        $revoked = SignedInDevices::end($user, but: $currentId === null ? null : (int) $currentId);
 
         $this->audit->log('auth.password_changed', $user, actor: $user, context: ['other_sessions_revoked' => $revoked]);
 
