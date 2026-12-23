@@ -22,9 +22,6 @@ import 'paper_pieces.dart';
 import 'searched_list.dart' show bothOf;
 
 /// Answers with the id of the policy that was proposed, or with null where nothing was.
-Future<int?> writePolicy(BuildContext context, GuardrailDesk desk, {int? id}) =>
-    openPage<int>(context, GuardrailPolicyForm(desk: desk, id: id));
-
 class GuardrailPolicyForm extends StatefulWidget {
   const GuardrailPolicyForm({super.key, required this.desk, this.id});
 
