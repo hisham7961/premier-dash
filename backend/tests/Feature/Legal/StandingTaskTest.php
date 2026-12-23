@@ -125,6 +125,37 @@ final class StandingTaskTest extends TestCase
         self::assertSame([1, 0, 1], $runs->pluck('found')->all());
     }
 
+    /** The scheduler was off from Saturday to Tuesday. The work of the week is asked for on Tuesday, once. */
+    #[Test]
+    public function a_turn_whose_day_was_missed_opens_its_task_late_once_and_says_so(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-19 05:00:00', 'UTC'));
+        $id = $this->set();
+
+        foreach (['22', '23', '24'] as $day) {
+            $this->travelTo(CarbonImmutable::parse("2026-12-{$day} 05:00:00", 'UTC'));
+            $this->anHourPasses();
+        }
+
+        $row = $this->row($id);
+        self::assertSame(['2026-W51', '2026-12-20', '2026-12-22'], [$row->last_slot, $row->last_due_on->toDateString(), $row->last_fired_at->toDateString()]);
+        self::assertSame(1, Task::query()->withoutGlobalScopes()->count());
+        $shown = $this->actingAs($this->manager)->getJson('/api/v1/legal/standing-tasks')->assertOk()->json('data.0');
+        self::assertSame(['2026-12-20', '2026-12-27'], [$shown['last']['late_since'], $shown['next_on']]);
+    }
+
+    /** On a Tuesday, for Sundays. The Sunday before was never its turn. */
+    #[Test]
+    public function work_set_after_its_day_begins_with_the_next_turn(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-22 05:00:00', 'UTC'));
+        $id = $this->set();
+        $this->anHourPasses();
+
+        self::assertNull($this->row($id)->last_slot);
+        self::assertSame(0, Task::query()->withoutGlobalScopes()->count());
+    }
+
     #[Test]
     public function of_two_runs_started_together_one_takes_the_turn_and_the_other_changes_nothing(): void
     {

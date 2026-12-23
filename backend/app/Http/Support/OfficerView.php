@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\Turn;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Officer\OfficerMandates;
 use App\Domain\Legal\Officer\OfficerProposals;
@@ -33,7 +34,7 @@ use Illuminate\Support\Collection;
 final class OfficerView
 {
     /** Loaded with every run that is shown. */
-    public const RUN_WITH = ['grantor:id,name', 'asker:id,name'];
+    public const RUN_WITH = ['grantor:id,name', 'asker:id,name', 'legalEntity'];
 
     /** Loaded with every suggestion that is shown. */
     public const PROPOSAL_WITH = [...OfficerProposals::SAID_FROM, 'decider:id,name', 'task:id,state,subject_type,subject_id', 'risk:id,legal_entity_id'];
@@ -81,6 +82,10 @@ final class OfficerView
             'why' => $run->why === null ? null : OfficerWords::why((string) $run->why),
             'started_at' => $run->started_at?->toIso8601String(),
             'finished_at' => $run->finished_at?->toIso8601String(),
+            // The day it was due, where it was begun on a later one.
+            'late_since' => $run->due_on === null || $run->legalEntity === null ? null : Turn::lateSince(
+                $run->due_on->toDateString(), $run->started_at?->toImmutable()->setTimezone($this->clock->zoneOf($run->legalEntity)['zone']),
+            ),
             'on_authority_of' => $run->grantor?->only(['id', 'name']),
             'asked_by' => $run->asker?->only(['id', 'name']),
             // More than once where it was cut off and went on.
