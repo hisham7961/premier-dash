@@ -174,6 +174,15 @@ class CompanyRepository {
   Future<Json> reverseEntry(int id, Json said) =>
       _data(_api.post('$_company/books/entries/$id/reverse', body: said));
 
+  /// One statement out of its own entries, over its financial year so far where no days are named, and
+  /// which others there are.
+  Future<Json> statement(String which, {String? from, String? to}) =>
+      _api.get('$_company/books/statements/$which', query: {'from': ?from, 'to': ?to});
+
+  /// What the checks find in its own books over those days.
+  Future<Json> booksChecked({String? from, String? to}) =>
+      _api.get('$_company/books/checks', query: {'from': ?from, 'to': ?to});
+
   /// Says that nothing was booked in some months, so that they are nought and no longer unknown.
   Future<Json> nothingBooked(Json said) =>
       _data(_api.post('$_company/books/quiet-months', body: said));
