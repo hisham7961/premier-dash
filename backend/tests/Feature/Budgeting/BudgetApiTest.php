@@ -628,9 +628,7 @@ final class BudgetApiTest extends TestCase
             'format' => 'csv',
         ])->assertCreated();
 
-        $file = Storage::disk('local')->get(
-            ReportExport::query()->latest('id')->firstOrFail()->file_path,
-        );
+        $file = ReportExport::query()->latest('id')->firstOrFail()->file()?->contents();
 
         $table = $this->table((string) $file);
         $header = $table[0];
@@ -682,9 +680,7 @@ final class BudgetApiTest extends TestCase
             'format' => 'csv',
         ])->assertCreated();
 
-        $file = (string) Storage::disk('local')->get(
-            ReportExport::query()->latest('id')->firstOrFail()->file_path,
-        );
+        $file = (string) ReportExport::query()->latest('id')->firstOrFail()->file()?->contents();
 
         $table = $this->table($file);
         $header = $table[0];

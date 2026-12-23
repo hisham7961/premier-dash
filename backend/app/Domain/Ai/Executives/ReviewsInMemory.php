@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Executives;
 
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Workspace\Memory\MemoryEntry;
 use App\Domain\Legal\Workspace\Memory\MemoryStore;
 use App\Models\LegalEntity;
@@ -49,7 +50,7 @@ final readonly class ReviewsInMemory implements MemoryStore
                 detail: ['en' => $line['period']['from'].' – '.$line['period']['to'], 'ar' => $line['period']['from'].' – '.$line['period']['to']],
                 state: $said === null || $said['withheld'] ? null : MemoryEntry::state((string) $said['code'], $said),
                 by: $line['asked_by'],
-                href: '/legal/workspace/reviews/'.$run->id.'?entity='.$entity->id,
+                href: RecordPage::of(RecordPage::about($run), (int) $entity->id),
             );
         }
 

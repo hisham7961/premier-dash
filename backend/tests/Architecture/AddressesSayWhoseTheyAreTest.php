@@ -31,7 +31,6 @@ final class AddressesSayWhoseTheyAreTest extends TestCase
         'GET legal/modules/{module}/stays' => 'every legal entity in view is asked about',
         'GET tax/settings' => 'a list of companies that leaves out each its reader may not read',
         'GET tax/consistency' => 'one figure over the chosen companies, and the permission is needed for all of them',
-        'POST legal/closing/periods' => 'the company in its body is asked about by itself',
     ];
 
     #[Test]
@@ -55,6 +54,7 @@ final class AddressesSayWhoseTheyAreTest extends TestCase
         self::assertGreaterThan(60, $told);
         self::assertSame([], array_values(array_diff($silent, array_keys(self::NAME_NOBODY))),
             'nothing says whose these are, so a permission held for one company opens them for another. Add the record to AddressedCompanies');
+        self::assertSame([], array_values(array_diff(array_keys(self::NAME_NOBODY), $silent)), 'these say whose they are by now, or cost no such permission');
     }
 
     /** A table without an owner would answer "nobody's", and nothing given for a company would ever open it. */

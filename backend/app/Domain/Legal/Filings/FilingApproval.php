@@ -13,7 +13,6 @@ use App\Models\LegalFilingSubmission;
 use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * The two stages of a filing and what each is bound to: the bytes of one document.
@@ -73,15 +72,13 @@ final class FilingApproval
             ->get();
     }
 
-    /** The hash of the file as it is now, or null where it cannot be read. */
+    /** The hash of what is in the file as it is now, or null where it cannot be read. */
     public static function hashInStorage(LegalFilingArtifact $document): ?string
     {
         /** @var ?ReportExport $export */
         $export = $document->export;
-        $path = $export?->file_path;
-        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
 
-        return $path === null || ! $disk->exists($path) ? null : hash('sha256', (string) $disk->get($path));
+        return $export?->file()?->digest();
     }
 
     /**

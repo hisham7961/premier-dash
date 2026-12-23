@@ -135,7 +135,7 @@ class FilingController extends Controller
                     'forms' => ($forms->get($authority->id) ?? collect())
                         ->filter(static fn (LegalFormDefinition $form): bool => $obligation->period_end === null || $form->isFor($obligation->period_end->toDateString()))
                         ->map(static fn (LegalFormDefinition $form): array => [
-                            'id' => (int) $form->id, 'code' => $form->code, 'version' => $form->version,
+                            'id' => (int) $form->id, 'code' => $form->code, 'version' => $form->version, 'test_only' => $form->isInvented(),
                             'title' => $form->title, 'title_ar' => $form->title_ar,
                             'effective_from' => $form->effective_from->toDateString(),
                             'effective_to' => $form->effective_to?->toDateString(),

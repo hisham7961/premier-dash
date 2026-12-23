@@ -41,10 +41,12 @@ class FilingSubmissionController extends Controller
             'submitted_at' => ['required', 'date'],
             'submission_reference' => ['sometimes', 'nullable', 'string', 'max:160'],
             'receipt_document_id' => ['sometimes', 'nullable', 'integer'],
+            // Whoever has neither says so.
+            'nothing_to_show' => ['sometimes', 'boolean'],
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
-        [$row, $problems] = $this->submissions->record($filing, $data, self::reader($request));
+        [$row, $problems] = $this->submissions->record($filing, [...$data, 'nothing_to_show' => $request->boolean('nothing_to_show')], self::reader($request));
 
         return $row === null ? self::refused($problems) : response()->json(['data' => $this->presented($request, $filing)], 201);
     }

@@ -799,6 +799,8 @@ export const legalChoices = {
 export const productFiles = {
     vocabulary: (signal) => api.get('/legal/product-vocabulary', { signal }),
     summary: (params, signal) => api.get('/legal/product-summary', { params, signal }),
+    // Those whose missing registration or licence matters first, an answer for each Odoo account.
+    priorities: (params, signal) => api.get('/legal/product-priorities', { params, signal }),
     products: (params, signal) => api.get('/legal/products', { params, signal }),
     product: (product, signal) => api.get(`/legal/products/${product}`, { signal }),
     batches: (product, signal) => api.get(`/legal/products/${product}/batches`, { signal }),

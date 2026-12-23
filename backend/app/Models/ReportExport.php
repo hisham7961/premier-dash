@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Support\KeptFile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,9 @@ class ReportExport extends Model
     /** The states from which the work can still be asked to stop. */
     public const IN_FLIGHT = [self::QUEUED, self::RUNNING];
 
+    /** The file was encrypted with the application's own key before it reached the disk. */
+    public const SEALED_WITH_APP_KEY = 'app_key';
+
     protected $guarded = ['id'];
 
     protected $hidden = ['file_path'];
@@ -81,6 +85,22 @@ class ReportExport extends Model
         $named = [$filters['legal_entity_id'] ?? null, ...(array) ($filters['legal_entity_ids'] ?? [])];
 
         return array_values(array_unique(array_map(intval(...), array_filter($named, is_numeric(...)))));
+    }
+
+    /**
+     * The file as it was made, or null where there is none on the disk.
+     *
+     * The only way to what is in it: on the disk it is sealed. Whoever calls this has already asked
+     * whether the reader may have it.
+     */
+    public function file(): ?KeptFile
+    {
+        return KeptFile::on(self::disk(), $this->file_path, $this->encryption !== null);
+    }
+
+    public static function disk(): string
+    {
+        return (string) config('premier.exports.disk', 'local');
     }
 
     public function isDownloadable(): bool

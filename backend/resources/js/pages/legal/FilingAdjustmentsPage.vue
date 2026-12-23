@@ -14,6 +14,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
@@ -22,6 +23,7 @@ import { taxAdjustments as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
+import { useResting } from '../../composables/useResting.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { decimalsOf, formatPercent } from '../../lib/money.js';
@@ -43,7 +45,9 @@ const list = useEntityResource(
 );
 const found = computed(() => list.data.value?.data ?? null);
 const dialog = useDialog(() => list.load());
-const mayRecord = computed(() => auth.can('tax.prepare_calculations'));
+// Turned off, what is on record is read and nothing is put on it or taken off.
+const rests = useResting('filings');
+const mayRecord = computed(() => !rests.value && auth.can('tax.prepare_calculations'));
 
 /* ── One line each ─────────────────────────────────────────────────────────────────────── */
 
@@ -162,6 +166,7 @@ const takeOut = (row) => dialog.ask({
   <LegalPage :title="t('legal.filing.tabs.adjustments')" :subtitle="t('legal.filing.adjustments.subtitle')" entity period>
     <template #choices><BookPicker :books="books" :book="book" @choose="choose" /></template>
     <FilingsTabs />
+    <RegisterAtRest register="filings" />
 
     <ResourceState :resource="list" :rows="6">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.filing.adjustments.noBooks')" />

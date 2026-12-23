@@ -35,7 +35,6 @@ use App\Models\ReportExport;
 use App\Models\User;
 use Generator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Makes the document of a filing, through the one export lifecycle, and keeps it.
@@ -251,7 +250,7 @@ final class FilingDocuments
     private function keep(LegalFiling $filing, FilingContent $content, ReportExport $export, ?LegalTaxonomy $taxonomy, string $locale, User $by): LegalFilingArtifact
     {
         $this->runner->hold($export, ReportExport::HELD_FOR_FILING);
-        $bytes = (string) Storage::disk((string) config('premier.exports.disk', 'local'))->get((string) $export->file_path);
+        $bytes = (string) $export->file()?->contents();
 
         return DB::transaction(function () use ($filing, $content, $export, $taxonomy, $locale, $by, $bytes): LegalFilingArtifact {
             $document = LegalFilingArtifact::query()->create([
@@ -266,9 +265,13 @@ final class FilingDocuments
                 'taxonomy_id' => $taxonomy?->id,
                 'figures_digest' => $content->digest(),
                 'content_sha256' => $export->content_sha256,
-                'validation' => $taxonomy === null
-                    ? FilingChecks::ofFields($content)
-                    : FilingChecks::ofInstance($bytes, (string) $export->format, $taxonomy, $this->validator),
+                'validation' => [
+                    ...($taxonomy === null
+                        ? FilingChecks::ofFields($content)
+                        : FilingChecks::ofInstance($bytes, (string) $export->format, $taxonomy, $this->validator)),
+                    // Whether it was held against something of the authority's own, or something made up to try the software.
+                    'invented' => $taxonomy?->isInvented() === true || $filing->form?->isInvented() === true,
+                ],
                 'made_from' => [
                     'kind' => $content->kind,
                     'form' => $filing->form === null ? null : ['id' => (int) $filing->form->id, 'code' => $filing->form->code, 'version' => $filing->form->version],

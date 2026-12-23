@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Chat;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Tools\LegalGround;
@@ -95,6 +96,11 @@ final class Subjects
 
         $id = isset($raw['id']) && $raw['id'] !== '' ? (string) $raw['id'] : null;
         [$label, $reference] = $this->identify($kind, $id, $user);
+        $entity = match ($kind) {
+            AskedAbout::LEGAL_ENTITY => (int) $id,
+            AskedAbout::AGREEMENT => (int) $this->contracts->find((int) $id)?->legal_entity_id,
+            default => null,
+        };
 
         return new AskedAbout(
             kind: $kind,
@@ -102,17 +108,14 @@ final class Subjects
             label: $label,
             reference: $reference,
             // Not the companies the client asked for: the ones the middleware already
-            // resolved from this reader's own grants, for this request.
-            companyIds: $companies->ids(),
+            // resolved from this reader's own grants, for this request. And of those only the ones
+            // behind the legal entity, where it is one's record: the others are somebody else.
+            companyIds: $entity === null ? $companies->ids() : array_values(array_intersect($companies->ids(), CompanyAuthority::companiesBehind($entity))),
             range: $this->range($raw),
             currency: $this->currency($raw),
             taxPresentation: $this->tax($raw),
             names: $id === null ? [] : $this->namedIn($kind, $id),
-            legalEntityId: match ($kind) {
-                AskedAbout::LEGAL_ENTITY => (int) $id,
-                AskedAbout::AGREEMENT => (int) $this->contracts->find((int) $id)?->legal_entity_id,
-                default => null,
-            },
+            legalEntityId: $entity,
         );
     }
 

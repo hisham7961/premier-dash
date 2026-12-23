@@ -16,11 +16,18 @@ import '../reports_screen.dart';
 import 'act_sheet.dart' show openPage;
 import 'paper_pieces.dart';
 
-/// "VAT return, version 3": one version of an authority's form or taxonomy.
-String versionName(Strings strings, Json row) => strings('legal.filing.formVersion', {
-  'form': isolated(inLanguage(strings, row['title'], row['title_ar']) ?? '${row['code']}'),
-  'version': isolated('${row['version']}'),
-});
+/// "VAT return, version 3": one version of an authority's form or taxonomy. One that was made up to
+/// try the software says so with its name.
+String versionName(Strings strings, Json row) {
+  final name = strings('legal.filing.formVersion', {
+    'form': isolated(inLanguage(strings, row['title'], row['title_ar']) ?? '${row['code']}'),
+    'version': isolated('${row['version']}'),
+  });
+
+  return row['test_only'] == true
+      ? strings('legal.filing.published.inventedName', {'name': name})
+      : name;
+}
 
 /// "PDF, in Arabic": what a document is told from the others by.
 String documentName(Strings strings, Json document) => strings('legal.filing.documents.called', {

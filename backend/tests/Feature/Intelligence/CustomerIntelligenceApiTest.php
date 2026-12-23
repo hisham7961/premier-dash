@@ -136,7 +136,9 @@ final class CustomerIntelligenceApiTest extends TestCase
 
         $this->putJson('/api/v1/customers/segments/thresholds', [
             'frequency_orders' => [5, 4, 3, 2],
-        ])->assertStatus(422)->assertJsonValidationErrors('frequency_orders');
+        ])->assertStatus(422)->assertJsonValidationErrors('frequency_orders')
+            ->assertJsonPath('message', 'Cut points must rise, each above the one before it.')
+            ->assertJsonPath('message_ar', 'يجب أن تتصاعد الحدود، كل حد أكبر من الذي قبله.');
 
         // Nothing was written: the stored thresholds are still the defaults.
         self::assertTrue(RfmSettings::current()->isDefault());

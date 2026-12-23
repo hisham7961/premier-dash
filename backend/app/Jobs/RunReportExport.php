@@ -107,8 +107,10 @@ class RunReportExport implements ShouldQueue
             static fn (int $id): bool => $id > 0,
         ));
 
+        // A report about legal entities alone names no company, and both steps read an empty list as
+        // whatever this person may see by now.
         try {
-            $companies->resolve($export->user, $selection->resolve($export->user, $stored));
+            $companies->resolve($export->user, $stored === [] ? [-1] : $selection->resolve($export->user, $stored));
         } catch (CombinedScopeNotPermitted) {
             $export->forceFill([
                 'status' => ReportExport::FAILED,
@@ -119,9 +121,11 @@ class RunReportExport implements ShouldQueue
             return;
         }
 
+        $about = $export->legalEntityIds();
+
         // Access to the legal entity a report is about can end while it waits, and a scope without
         // the entity would read nothing and hand over a file that says there is nothing.
-        if (array_diff($export->legalEntityIds(), LegalEntityContext::grantedTo($export->user)) !== []) {
+        if (array_diff($about, LegalEntityContext::grantedTo($export->user)) !== []) {
             $export->forceFill([
                 'status' => ReportExport::FAILED,
                 'error' => 'The legal entity this report is about is no longer available to this account.',
@@ -131,7 +135,7 @@ class RunReportExport implements ShouldQueue
             return;
         }
 
-        if ($companies->isEmpty()) {
+        if ($companies->isEmpty() && ($stored !== [] || $about === [])) {
             $export->forceFill([
                 'status' => ReportExport::FAILED,
                 'error' => 'The companies this report covers are no longer available to this account.',
@@ -141,8 +145,9 @@ class RunReportExport implements ShouldQueue
             return;
         }
 
-        // The legal entities behind those companies, for a report that needs to know whose they are.
-        $entities->resolve($export->user);
+        // The legal entities it was asked about, or else the ones behind those companies, for a report
+        // that needs to know whose they are.
+        $entities->resolve($export->user, $about);
 
         try {
             $runner->run(

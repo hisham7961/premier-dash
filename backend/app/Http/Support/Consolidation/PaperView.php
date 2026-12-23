@@ -59,7 +59,7 @@ final readonly class PaperView
         return [
             'id' => (int) $paper->id,
             'number' => (int) ($isEntry ? $paper->number : $paper->version),
-            'status' => Worded::one('status', PaperDesk::standingOf($paper)),
+            'status' => GroupWords::one('status', PaperDesk::standingOf($paper)),
             'effective_from' => ($isEntry ? $paper->effective_on : $paper->effective_from)->toDateString(),
             'prepared_by' => $paper->preparer?->name,
             'prepared_at' => $paper->created_at?->toIso8601String(),
@@ -133,17 +133,17 @@ final readonly class PaperView
             'members' => $paper->members->map(static fn (ConsolidationMember $one): array => [
                 'company' => $companies[(int) $one->company_id] ?? null,
                 'ownership' => self::plain((string) $one->ownership),
-                'control' => Worded::one('control', $one->control),
-                'method' => Worded::one('method', $one->method),
+                'control' => GroupWords::one('control', $one->control),
+                'method' => GroupWords::one('method', $one->method),
                 'joined_on' => $one->joined_on?->toDateString(),
                 'left_on' => $one->left_on?->toDateString(),
-                'investment' => Worded::one('investment', $one->investment),
+                'investment' => GroupWords::one('investment', $one->investment),
                 'basis' => $one->basis,
             ])->values()->all(),
             'rulings' => $paper->rulings->map(static fn (ConsolidationPairRuling $one): array => [
                 'company' => $companies[(int) $one->company_id] ?? null,
                 'other' => $companies[(int) $one->other_company_id] ?? null,
-                'verdict' => Worded::one('verdict', $one->verdict),
+                'verdict' => GroupWords::one('verdict', $one->verdict),
                 'counts' => $companies[(int) $one->counts_company_id] ?? null,
                 'left_out' => $companies[StructurePaper::copy($one)] ?? null,
                 'basis' => $one->basis,
@@ -156,13 +156,13 @@ final readonly class PaperView
     {
         return [
             'currency' => $paper->currency_code,
-            'balances_rate' => Worded::one('balances_rate', $paper->balances_rate),
-            'flows_rate' => Worded::one('flows_rate', $paper->flows_rate),
-            'equity_rate' => Worded::one('equity_rate', $paper->equity_rate),
-            'rate_source' => Worded::one('rate_source', $paper->rate_source),
+            'balances_rate' => GroupWords::one('balances_rate', $paper->balances_rate),
+            'flows_rate' => GroupWords::one('flows_rate', $paper->flows_rate),
+            'equity_rate' => GroupWords::one('equity_rate', $paper->equity_rate),
+            'rate_source' => GroupWords::one('rate_source', $paper->rate_source),
             'rate_company' => $paper->rate_company_id === null ? null : CompaniesNamed::of([$paper->rate_company_id])[(int) $paper->rate_company_id] ?? null,
-            'period_alignment' => Worded::one('period_alignment', $paper->period_alignment),
-            'minority_method' => Worded::one('minority_method', $paper->minority_method ?? 'none'),
+            'period_alignment' => GroupWords::one('period_alignment', $paper->period_alignment),
+            'minority_method' => GroupWords::one('minority_method', $paper->minority_method ?? 'none'),
         ];
     }
 
@@ -182,7 +182,7 @@ final readonly class PaperView
             }, array_keys($companies), $companies),
             'accounts' => $paper->accounts->map(static fn (ConsolidationAccount $one): array => [
                 'code' => $one->code, 'name' => $one->name, 'name_ar' => $one->name_ar,
-                'class' => Worded::one('class', $one->class), 'placed' => (int) ($placed[$one->id] ?? 0),
+                'class' => GroupWords::one('class', $one->class), 'placed' => (int) ($placed[$one->id] ?? 0),
             ])->values()->all(),
             'placed' => $paper->mappings->count(),
         ];
@@ -207,18 +207,18 @@ final readonly class PaperView
         $amount = static fn (string $amount): ?Metric => BigDecimal::of($amount)->isZero() ? null : Metric::ok(Money::of($amount, $paper->currency_code), ['exact' => self::plain($amount)]);
 
         return [
-            'kind' => Worded::one('entry_kind', $paper->kind),
+            'kind' => GroupWords::one('entry_kind', $paper->kind),
             'currency' => $paper->currency_code,
             'total' => Metric::ok(Money::of($total, $paper->currency_code)),
             'reason' => $paper->reason,
             'evidence' => $paper->evidence,
             'reverses' => $paper->reverses === null ? null : ['id' => (int) $paper->reverses->id, 'number' => (int) $paper->reverses->number],
             'reversed_by' => $paper->reversal === null ? null : [
-                'id' => (int) $paper->reversal->id, 'number' => (int) $paper->reversal->number, 'status' => Worded::one('status', PaperDesk::standingOf($paper->reversal)),
+                'id' => (int) $paper->reversal->id, 'number' => (int) $paper->reversal->number, 'status' => GroupWords::one('status', PaperDesk::standingOf($paper->reversal)),
             ],
             'lines' => $paper->lines->map(static fn (ConsolidationAdjustmentLine $one): array => [
                 'account_code' => $one->account_code,
-                'class' => Worded::one('class', $one->account_class),
+                'class' => GroupWords::one('class', $one->account_class),
                 'company' => $companies[(int) $one->company_id] ?? null,
                 'debit' => $amount((string) $one->debit),
                 'credit' => $amount((string) $one->credit),

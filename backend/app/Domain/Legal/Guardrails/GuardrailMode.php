@@ -12,8 +12,10 @@ namespace App\Domain\Legal\Guardrails;
  * those three modes with that refinement spelled out, so there is one ladder and one word for each
  * rung: observe, warn, hold, block.
  *
- * Everything starts at the bottom. {@see self::DEFAULT_POSTURE} is what applies where nobody has
- * written a policy, and it is the reason a fresh installation can refuse nothing.
+ * Where nobody has written a policy the platform advises, which is {@see self::DEFAULT_POSTURE}: it
+ * tells whoever acts over a confirmed breach what is on record and what to do, tells the people who
+ * look after it once, and stops nothing. Anything firmer has to be written and agreed to, so a fresh
+ * installation can refuse nothing. Watching in silence has to be written as well.
  */
 final class GuardrailMode
 {
@@ -35,6 +37,9 @@ final class GuardrailMode
     /** @var list<string> */
     public const ADVICE = [self::OBSERVE, self::WARN];
 
+    /** What an advisory policy does when it does not say which of the two. */
+    public const DEFAULT_ADVICE = self::WARN;
+
     /** The operation waits for a person who may release it. */
     public const HOLD = 'hold';
 
@@ -44,7 +49,7 @@ final class GuardrailMode
     /** @var list<string> Gentlest first, which is the order {@see self::rank()} reads. */
     public const POSTURES = [self::OBSERVE, self::WARN, self::HOLD, self::BLOCK];
 
-    public const DEFAULT_POSTURE = self::OBSERVE;
+    public const DEFAULT_POSTURE = self::WARN;
 
     /** The one word for a mode and its advice. */
     public static function posture(string $mode, ?string $advice): string

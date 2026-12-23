@@ -336,6 +336,16 @@ Schedule::command('premier:check-legal-sources')
     ->onOneServer()
     ->description('Look at the legal sources that are due, and record whether their text has changed');
 
+// A rule that entered into force before its texts had to be compared with the original goes on deciding.
+// Each of those texts is somebody's work until it has been compared. After the obligations, and off the hour.
+Schedule::command('premier:follow-uncompared-texts')
+    ->dailyAt('04:20')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-uncompared-texts')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Open the work of comparing each text that a rule in force rests on and nobody has compared');
+
 // Daily rather than hourly: what an entity owes changes when the law changes, a fact is recorded or a
 // period turns over, and none of those happens on the hour. The run is idempotent — an obligation
 // whose derivation has not changed is not written — so a daily pass costs a read per rule and leaves

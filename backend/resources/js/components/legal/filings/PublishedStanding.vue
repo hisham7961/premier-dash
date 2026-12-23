@@ -44,7 +44,8 @@ const standing = computed(() => {
 });
 const lines = computed(() => [
     ...needs.value.map((row) => inLocale(row, 'message', locale.value)),
-    ...(props.one.status === 'approved' && props.one.proven_on === null ? [t(`legal.filing.${props.kind}.notProven`)] : []),
+    ...(props.one.test_only ? [t('legal.filing.published.inventedMeans')] : []),
+    ...(props.one.status === 'approved' && props.one.proven_on === null && !props.one.test_only ? [t(`legal.filing.${props.kind}.notProven`)] : []),
     ...props.notes,
 ]);
 

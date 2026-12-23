@@ -30,6 +30,7 @@ import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'engagement_screen.dart';
 import 'entity_access_screen.dart';
+import 'entity_file_screen.dart';
 import 'executive_review_screen.dart';
 import 'executive_reviews_screen.dart';
 import 'expansion_study_screen.dart';
@@ -46,6 +47,7 @@ import 'monitoring_screen.dart';
 import 'of_entity.dart';
 import 'officer_run_screen.dart';
 import 'officer_screen.dart';
+import 'onboarding_steps_screen.dart';
 import 'outside_screen.dart';
 import 'pack_screen.dart';
 import 'paper_pieces.dart';
@@ -74,6 +76,8 @@ import 'workspace_screen.dart';
 final _numbered = RegExp(r'^(/legal/.+)/(\d+)$');
 final _access = RegExp(r'^/legal/entities/(\d+)/access$');
 final _life = RegExp(r'^/legal/entities/(\d+)/lifecycle$');
+final _fromFile = RegExp(r'^/legal/entities/(\d+)/from-file(?:/(\w+))?$');
+final _entering = RegExp(r'^/legal/onboarding/(\d+)(?:/(\w+))?$');
 final _engagement = RegExp(r'^/legal/advisors/(\d+)/engagements/(\d+)$');
 
 /// How a figure was worked out states the rule's side of it and the books', so it takes both.
@@ -206,6 +210,21 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
       LegalModule.entities,
       (row) => CompanyLifeScreen(desk: company(row)),
     );
+  }
+
+  if (_fromFile.firstMatch(address.path) case final match?) {
+    return inItsRow(
+      int.parse(match[1]!),
+      LegalModule.entities,
+      (row) => EntityFileScreen(
+        desk: Desk(auth: auth, filters: filters, entity: row),
+        holds: match[2],
+      ),
+    );
+  }
+
+  if (_entering.firstMatch(address.path) case final match?) {
+    return OnboardingStepsScreen.of(auth, filters, int.parse(match[1]!), step: match[2]);
   }
 
   // Two numbers: whose engagement it is, and which.

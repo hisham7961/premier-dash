@@ -9,7 +9,6 @@ use App\Domain\Legal\Outward\OutwardCarrier;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingEndpoint;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
 
 /** One approved document on its way to one authority's own address, by the connection there is to it. */
 final class FilingCarrier implements OutwardCarrier
@@ -24,7 +23,7 @@ final class FilingCarrier implements OutwardCarrier
 
     public function unmet(OutwardAct $act, User $by): array
     {
-        $this->bytes = (string) Storage::disk((string) config('premier.exports.disk', 'local'))->get((string) $this->document->export?->file_path);
+        $this->bytes = (string) $this->document->export?->file()?->contents();
 
         return array_values(array_filter([
             $this->connectors->has((string) $this->endpoint->connector) ? null : 'no_connector',

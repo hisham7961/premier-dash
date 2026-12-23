@@ -6,8 +6,8 @@ declare(strict_types=1);
  * What the guardrails say to people.
  *
  * A sentence under `reason` is stored with the decision it explains, in both languages, so changing
- * one here changes what is said from now on and nothing already said. Each names the policy and,
- * where something is stopped over a breach, the rule. None names the record.
+ * one here changes what is said from now on and nothing already said. Each names the policy, where
+ * somebody wrote one, and the rule where something is stopped over a breach. None names the record.
  */
 return [
     'reason' => [
@@ -26,6 +26,7 @@ return [
             'none' => 'Nothing on record concerns this operation.',
             'every_time' => 'The policy “:policy” asks that this operation be noted every time. It went ahead.',
             'violation' => 'The policy “:policy” points to an established breach on record. The operation went ahead.',
+            'violation_with_no_policy' => 'An established breach is on record. This is advice only, and the operation went ahead.',
             'suspected' => 'The policy “:policy” points to a possible breach on record. The operation went ahead.',
             'evidence_missing' => 'The policy “:policy” points to a duty with nothing on record to show it was met. That is a gap in the file and not a breach, so the operation went ahead.',
             'unknown' => 'The policy “:policy” could not tell whether its rule applies here. Nothing was stopped and no breach was recorded.',
@@ -63,8 +64,15 @@ return [
         'blocked' => 'The business does not allow this at present. Ask whoever engaged you.',
     ],
 
+    // Added to a warning for somebody who has no page to put anything right on.
+    'who_can_say_more' => 'Whoever looks after compliance in your company can say what it is about.',
+
     // Said outside the page, so neither names whose operation it was nor what was on record.
     'alert' => [
+        'advised' => [
+            'title' => 'Work is going ahead over an established breach',
+            'body' => 'An established breach is still open. Nothing was stopped or changed over it. Put right what it names and close it with proof.',
+        ],
         'warned' => [
             'title' => 'An operation went ahead with a warning',
             'body' => 'A guardrail policy had something to say about this: :operation. The guardrails page says what was found and what to do about it.',
@@ -90,7 +98,7 @@ return [
     'release_turned_down' => 'Somebody looked at this and did not release it.',
     'policy_waits' => 'Nothing has changed yet. The change waits for the approval of these exact words, and what governed before goes on governing.',
     'enforcement_waits' => 'Nothing has changed yet. Turning a refusal on or off waits for a qualified second person, and the owner has to be one of the people who agree to it.',
-    'everything_starts_watching' => 'An operation no policy covers is watched and never stopped.',
+    'without_a_policy' => 'Where no policy is written the platform only advises. Over an established breach it tells whoever acts and whoever is responsible, and it stops and changes nothing.',
     'reaches_only_this_platform' => 'Guardrails act on this platform’s own operations. They stop no sale, change nothing in Odoo and reach no outside system.',
     'overrides_end' => 'A release has a reason and an end. After it, the policy applies again by itself.',
     'dry_run_changes_nothing' => 'Nothing was decided, sent or held. This is what the policy would have answered.',
@@ -242,7 +250,7 @@ return [
             'not_known' => 'Not on record',
         ],
         'because' => [
-            'no_policy_covers_this' => 'No policy covers this, so it is watched and never stopped.',
+            'no_policy_covers_this' => 'No policy covers this, so the platform advises over an established breach and stops nothing.',
             'the_only_policy_that_covers_this' => 'It is the only policy that covers this.',
             'the_closest_of_several' => 'It is the closest of the policies that cover this.',
             'what_the_policy_says_it_does_then' => 'It is what the policy says it does in this situation.',

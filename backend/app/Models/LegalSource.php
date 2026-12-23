@@ -131,6 +131,12 @@ class LegalSource extends Model
         return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 
+    /** Whether its own publication is the original, so that nobody has to name another place for it. */
+    public function isAuthoritative(): bool
+    {
+        return in_array($this->trust_tier, self::AUTHORITATIVE_TIERS, true);
+    }
+
     /** Whether a rule may cite this source at all. A proposal has not been accepted by anybody. */
     public function isCitable(): bool
     {

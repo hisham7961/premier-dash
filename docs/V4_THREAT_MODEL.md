@@ -62,12 +62,14 @@ error message, an ordering, a name that is already taken.
 - `backend/app/Domain/Access/GroupView.php` asks for the permission to combine before several companies or entities are read together.
 - `backend/app/Models/Scopes/LegalScenarioScope.php` keeps a shared scenario from readers who do not reach every entity it names.
 - `backend/app/Domain/Legal/DependentsInReach.php` counts what a country or an authority is used for only as far as the reader reaches.
+- `backend/app/Domain/Access/CompanyAuthority.php` judges a permission given for one company by the companies a record is of, every one of them.
 
 **Tests**
 - `LegalEntityIsolationTest::what_belongs_to_somebody_else_changes_nothing_a_reader_is_told`
 - `LegalEntityIsolationTest::what_a_reader_is_not_told_changes_nothing_else_they_are_told`
 - `EveryTableIsIsolatedTest::every_table_is_held_by_its_model_or_is_written_down_here`
 - `GroupViewTest::a_group_view_reaches_nothing_its_reader_was_not_granted_one_by_one`
+- `CompanyAuthorityTest::a_permission_given_for_one_company_opens_nothing_at_another`
 - `SharedScenarioScopeTest::a_question_that_names_two_entities_opens_only_for_a_reader_of_both`
 
 **What is left.** How long an answer takes is not held to anything. A reader who measures it could
@@ -200,12 +202,14 @@ access ended.
 - `backend/app/Http/Controllers/Api/V1/ExportController.php` asks again at the moment of download whether the reader still reaches everything in the file.
 - `backend/app/Jobs/RunReportExport.php` makes a file under the access its owner has when it is made, not when it was asked for.
 - `backend/app/Http/Middleware/EnforceGuardrail.php` puts an export through the guardrails before it is started.
+- `backend/app/Domain/Access/Permissions.php` names what a figure needs in a file: with an amount or a number of tax in it, a permission of its own.
 - `backend/config/filesystems.php` gives no stored file an address of its own.
 
 **Tests**
 - `LegalExportScopeTest::a_file_about_an_entity_goes_with_the_access_and_the_trail_says_whose_it_was`
 - `LegalQueuedScopeTest::a_report_about_an_entity_is_not_made_once_the_access_has_ended_while_it_waited`
 - `ExportRevocationTest::a_role_that_no_longer_includes_the_subject_matter_cannot_fetch_the_old_file`
+- `TaxDoorsTest::a_file_with_tax_in_it_takes_what_its_page_takes_and_the_permission_to_take_tax_along`
 - `FilesLeaveByOneDoorTest::no_address_opens_a_stored_file_by_itself`
 - `GuardrailBoundaryTest::every_route_that_produces_a_file_is_guarded_or_says_why_not`
 
@@ -219,8 +223,10 @@ Somebody gives themselves, or a friend, an authority nobody gave them.
 **Controls**
 - `backend/app/Domain/Access/Escalation.php` lets nobody hand out a permission they do not hold, nor change their own.
 - `backend/app/Domain/Access/LegalEntityAccessDesk.php` does the same for access to a legal entity, with a purpose, an end and a name behind each grant.
+- `backend/app/Domain/Access/CompanyAuthorityDesk.php` does the same for a permission given for named companies.
 - `backend/app/Http/Middleware/EnsureRecentAuthentication.php` asks for the password again before a serious act.
 - `backend/app/Domain/Approvals/ApprovalOperation.php` says which acts take a second person, the owner included.
+- `backend/app/Domain/Approvals/NamesWhoPrepared.php` keeps whoever prepared a calculation or a return from agreeing to it, whoever asked.
 - `backend/app/Domain/Access/Recovery/PrivilegedAccount.php` takes a second person before anybody is let back into an account that administers, approves, or reaches more than whoever opens the recovery.
 - `backend/app/Domain/Access/Recovery/RecoveryTerms.php` makes every recovery wait, and the person whose account it is can stop it in that time.
 
@@ -228,7 +234,10 @@ Somebody gives themselves, or a friend, an authority nobody gave them.
 - `EscalationTest::an_administrator_cannot_grant_a_permission_they_do_not_hold`
 - `EscalationTest::an_administrator_cannot_change_their_own_role_or_permissions`
 - `LegalEntityAccessTest::nobody_hands_on_more_than_they_have`
+- `CompanyAuthorityTest::nobody_gives_what_they_may_not_hand_on`
 - `ApprovalGateTest::dual_control_does_not_exempt_the_owner`
+- `FilingPreparersTest::nobody_who_had_a_hand_in_a_return_says_yes_to_it`
+- `TaxSetUpWaitsTest::an_owner_who_asks_does_not_agree_to_it_either`
 - `AccountRecoveryTest::nobody_recovers_their_own_account`
 - `AccountRecoveryTest::a_privileged_account_takes_a_second_person`
 - `RecoveryDoorsTest::the_person_stops_it_with_what_signing_in_takes`
@@ -270,12 +279,18 @@ to repeat. A connector that could would need its own answer to this before it is
 Somebody has the records without the application, so nothing that asks who is reading is in the way.
 
 **Controls**
-- `backend/app/Domain/Ai/Attachments/Attachments.php` encrypts the original of a legal document before it reaches the disk.
+- `backend/app/Domain/Ai/Attachments/Attachments.php` encrypts every file that arrives before it reaches the disk.
+- `backend/app/Domain/Reporting/ReportRunner.php` does the same with every report, return, package and export, and `backend/app/Domain/Support/SealedFile.php` is how: a part that was changed, moved, left out or added does not open.
+- `backend/app/Domain/Support/TemporaryFolder.php` is where a file lies until then. In the containers that is memory, and it goes with the work.
+- `backend/app/Domain/Platform/UnsealedFiles.php` encrypts what was stored before.
 - `backend/app/Domain/Platform/EncryptedAtRest.php` lists everything that is stored encrypted, and brings it under a new key when the key is replaced.
 - `scripts/backup.sh` encrypts a backup for a key that is not on the server.
 
 **Tests**
 - `DocumentCustodyTest::the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived`
+- `StoredFilesAreSealedTest::a_file_that_was_made_is_not_readable_on_the_disk_and_is_handed_over_whole`
+- `StoredFilesAreSealedTest::a_sealed_file_that_is_not_the_one_that_was_made_is_refused`
+- `StoredFilesAreSealedTest::what_was_stored_before_is_read_as_it_is_and_sealed_by_a_command_that_can_be_run_again`
 - `KeyRotationTest::whatever_is_encrypted_is_on_the_list_a_new_key_is_brought_to`
 - `KeyRotationTest::everything_opens_under_a_new_key_and_the_old_one_can_then_be_taken_away`
 

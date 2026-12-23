@@ -6,12 +6,14 @@ namespace App\Providers\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\ControlTower;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Domain\Legal\Tower\StandingOfEach;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Quality\LegalReadiness;
 use App\Models\AuditLog;
 use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
 use App\Models\User;
 
 /** The gaps of the legal records for the data quality page, as the control tower reads them. */
@@ -58,7 +60,7 @@ final class WhatRecordsLack implements LegalReadiness
     private static function told(array $one): array
     {
         $id = $one['id'];
-        $page = '/legal/entities/'.$id.'?entity='.$id;
+        $page = RecordPage::of(RecordPage::PAGES[LegalEntity::class].$id, $id);
         $bare = array_filter($one['places'], static fn (Jurisdiction $place): bool => ! $place->hasCoverage());
 
         return [

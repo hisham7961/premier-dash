@@ -40,17 +40,17 @@ fresh() {
 echo "===== BEFORE: PHP fold, fold ceiling lifted so refused cases yield a time ====="
 stale
 PREMIER_ANALYTICS_MAX_FOLD_ROWS=2000000 \
-    php tools/bench/api.php --database="$DB" --runs="$RUNS" --json="$OUT/before-lifted.json"
+    php tools/bench/api.php --part=business --database="$DB" --runs="$RUNS" --json="$OUT/before-lifted.json"
 
 echo
 echo "===== BEFORE: PHP fold, shipped ceiling — the refusals as the owner met them ====="
 stale
-php tools/bench/api.php --database="$DB" --runs=3 --json="$OUT/before-shipped.json"
+php tools/bench/api.php --part=business --database="$DB" --runs=3 --json="$OUT/before-shipped.json"
 
 echo
 echo "===== AFTER: SQL fold, shipped ceiling ====="
 fresh
-php tools/bench/api.php --database="$DB" --runs="$RUNS" --json="$OUT/after.json"
+php tools/bench/api.php --part=business --database="$DB" --runs="$RUNS" --json="$OUT/after.json"
 
 echo
 echo "Wrote $OUT/{before-lifted,before-shipped,after}.json"

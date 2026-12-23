@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Access\Roles;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\RecordPage;
@@ -20,6 +21,8 @@ use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalStandingTask;
 use App\Models\LegalTaxonomy;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -124,6 +127,11 @@ final class RecordPagesTest extends TestCase
             ...(isset(RecordPage::PART_OF[$class]) ? [RecordPage::PART_OF[$class][0] => 5] : []),
         ]);
 
+        // Only somebody from outside is asked about, and only they have a page.
+        if ($record instanceof User) {
+            $record->setAttribute('role_id', 5)->setRelation('role', (new Role)->forceFill(['id' => 5, 'key' => Roles::EXTERNAL_LAWYER]));
+        }
+
         // A notice is read with its record, and a step with whatever its workflow is run for.
         if ($record instanceof ComplianceNotice) {
             $record->setRelation('record', (new ComplianceRecord)->forceFill(['id' => 5, 'module_key' => $area]));
@@ -166,7 +174,8 @@ final class RecordPagesTest extends TestCase
     private static function pages(): array
     {
         $routes = (string) file_get_contents(resource_path('js/router.js'));
-        preg_match_all("~path: '(/(?:legal|finance|admin)/[^']+)'~", $routes, $found);
+        // Every page has a name in its address. The one that takes in all the rest has none.
+        preg_match_all("~path: '(/[a-z][^']*)'~", $routes, $found);
         // The pages the two compliance workspaces share are written once, under a name for each.
         preg_match_all("~\\['(:module[^']*)', '\\w+'~", $routes, $shared);
 

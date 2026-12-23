@@ -312,6 +312,7 @@ return [
         'CarryOutwardAct' => 'Doing something outside that was approved',
         'RunLegalOfficer' => 'The legal officer\'s run',
         'RunExecutiveReview' => 'A review by the executives together',
+        'FollowUncomparedText' => 'Asking for a text behind a rule in force to be compared with the original',
         'ResearchPlaceRules' => 'A model drafting rules from official texts',
         'something' => 'A piece of legal work',
     ],

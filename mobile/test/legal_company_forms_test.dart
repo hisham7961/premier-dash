@@ -13,18 +13,6 @@ import 'legal_screen.dart';
 
 const _at = '/legal/entities/1';
 
-/// A refusal as the server words it: the reason, and the field it is about.
-(int, Object) refusal(String key, String text, [String? arabic]) => (
-  422,
-  {
-    'message': 'This was not taken.',
-    'message_ar': 'لم يُقبل هذا.',
-    'details': [
-      {'code': key, 'en': text, 'ar': arabic ?? '$text (بالعربية)'},
-    ],
-  },
-);
-
 void main() {
   /// The part of the record called [part], open for somebody who may write.
   Future<LegalScreen> open(
@@ -35,6 +23,7 @@ void main() {
     Json company = const {},
     List<Json> places = const [],
     List<Json> registrations = const [],
+    List<Json> waiting = const [],
     List<Json> others = const [],
     List<String> then = const [],
     List<String> permissions = writer,
@@ -52,6 +41,7 @@ void main() {
         {'id': 4, 'name': 'Example store'},
       ],
       registrations: registrations,
+      waiting: waiting,
       sections: [sectionOf(part, 'This part', 'unknown')],
       more: more,
     ),
@@ -135,11 +125,228 @@ void main() {
       );
       expect(held.says('Add'), isFalse);
     });
+
+    testWidgets('a registration for a tax is kept by whoever manages those, and no other is', (
+      tester,
+    ) async {
+      final chamber = registrationOf({
+        'id': 42,
+        'kind': 'chamber_of_commerce',
+        'kind_name': called('Chamber of commerce'),
+        'is_tax': false,
+      });
+      Future<LegalScreen> as(List<String> permissions, String row) => open(
+        tester,
+        'registrations',
+        registrations: [registrationOf(), chamber],
+        permissions: permissions,
+        then: [row],
+      );
+      const taxOnly = ['legal.view', 'tax.manage_registrations'];
+
+      expect((await as(writer, 'Value added tax')).says('Change'), isFalse);
+      expect((await as(writer, 'Chamber of commerce')).says('Change'), isTrue);
+      expect((await as(taxOnly, 'Value added tax')).says('Mark as checked'), isTrue);
+      expect((await as(taxOnly, 'Chamber of commerce')).says('Mark as checked'), isFalse);
+    });
+
+    testWidgets('a kind this reader may not keep is not offered for a new one', (tester) async {
+      Future<LegalScreen> kinds(List<String> permissions) =>
+          open(tester, 'registrations', permissions: permissions, then: ['Add', 'Registered for']);
+
+      final file = await kinds(writer);
+      expect(file.says('Chamber of commerce'), isTrue);
+      expect(file.says('Value added tax'), isFalse);
+
+      final both = await kinds(taxWriter);
+      expect(both.says('Chamber of commerce'), isTrue);
+      expect(both.says('Value added tax'), isTrue);
+    });
+
+    testWidgets('the tax number is asked of nobody who may not write it', (tester) async {
+      final page = await open(tester, 'identity', then: ['Fill in what is missing']);
+
+      expect(page.says('True since'), isTrue, reason: 'the form is open');
+      expect(find.widgetWithText(TextField, 'Tax number'), findsNothing);
+    });
+  });
+
+  group('A change that waits for somebody else', () {
+    const waits = 'Nothing has changed yet. It takes effect once somebody else agrees to it.';
+
+    testWidgets('is said to have changed nothing, and stands beside what it would change', (
+      tester,
+    ) async {
+      var asked = false;
+      final page = await open(
+        tester,
+        'registrations',
+        permissions: taxWriter,
+        more: {
+          '$_at/registrations': (Asked _) => {
+            'data': [registrationOf()],
+            'meta': {
+              'waiting': [
+                if (asked) waitingOf({'is_mine': true, 'needs_somebody_else': true}),
+              ],
+            },
+          },
+          'PATCH $_at/registrations/41': (Asked _) {
+            asked = true;
+
+            return (
+              202,
+              {
+                'data': waitingOf({'is_mine': true, 'needs_somebody_else': true}),
+                'meta': {'waits': said(waits, 'لم يتغيّر شيء بعد.')},
+              },
+            );
+          },
+        },
+        then: ['Value added tax', 'Change'],
+      );
+      expect(page.says('Waiting for approval'), isFalse);
+
+      await page.day('Changed on', '01/01/2027');
+      await page.enter('Number', 'EXAMPLE-VAT-2');
+      await page.tap('Save');
+
+      expect(page.says(waits), isTrue);
+      expect(page.says('EXAMPLE-VAT-2'), isFalse, reason: 'it is not on record');
+      page.inOrder([
+        'EXAMPLE-VAT-1',
+        'Waiting for approval',
+        'Change a registration with a tax authority',
+        'You asked, ',
+        'Takes effect on',
+        'This one needs a second person.',
+        'Open',
+      ]);
+    });
+
+    testWidgets('is read and decided from there by whoever the decision is of', (tester) async {
+      final page = await open(
+        tester,
+        'registrations',
+        registrations: [registrationOf()],
+        permissions: taxWriter,
+        waiting: [
+          waitingOf({'may_decide': true, 'request_note': 'Moved to another office'}),
+        ],
+        more: {
+          '/legal/approvals/61': {
+            'data': {
+              ...waitingOf(),
+              'events': const <Json>[],
+              'payload': const <String, dynamic>{},
+            },
+          },
+        },
+      );
+
+      page.inOrder(['Asked by First Clerk, ', 'Moved to another office', 'Read and decide']);
+      expect(page.says('Deciding this needs an authority you do not hold.'), isFalse);
+
+      await page.tap('Read and decide');
+      expect(page.asked.last.path, '/legal/approvals/61');
+    });
+
+    testWidgets('says why a reader cannot decide it, in Arabic as well', (tester) async {
+      final page = await open(
+        tester,
+        'registrations',
+        registrations: [registrationOf()],
+        locale: 'ar',
+        waiting: [waitingOf()],
+      );
+
+      page.inOrder([
+        'بانتظار الموافقة',
+        'تغيير تسجيل لدى جهة ضريبية',
+        'يسري اعتباراً من',
+        'يتطلب البتّ في هذا صلاحية لا تملكها.',
+        'افتح',
+      ]);
+      expect(page.driftingFigures(), isEmpty);
+    });
+  });
+
+  group('The companies it is in Odoo', () {
+    const identity = 'identity';
+
+    testWidgets('one that nobody has a record of is named, and is confirmed in a step of its own', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        identity,
+        more: {
+          '/legal/onboarding': {
+            'data': {
+              'unfinished': const <Json>[],
+              'companies': [
+                {'id': 14, 'name': 'Second Trading', 'legal_name': null, 'country_code': 'KW'},
+              ],
+            },
+            'meta': {'ways': const <Json>[]},
+          },
+          'POST $_at/companies': (201, {'data': <String, dynamic>{}}),
+        },
+        then: ['Add an Odoo company', 'Company in Odoo', 'Second Trading', 'Add an Odoo company'],
+      );
+
+      expect(page.sent('$_at/companies'), {'company_id': 14});
+    });
+
+    testWidgets('with none left to name, the form says so', (tester) async {
+      final page = await open(
+        tester,
+        identity,
+        more: {
+          '/legal/onboarding': {
+            'data': {'unfinished': const <Json>[], 'companies': const <Json>[]},
+            'meta': {'ways': const <Json>[]},
+          },
+        },
+        then: ['Add an Odoo company'],
+      );
+
+      expect(
+        page.says('Every Odoo company you may see already belongs to a legal entity.'),
+        isTrue,
+      );
+    });
+
+    testWidgets('a planned company is in no Odoo company, so none can be named', (tester) async {
+      final page = await open(
+        tester,
+        identity,
+        company: {'kind': 'planned', 'company_links': const <Json>[]},
+      );
+
+      expect(page.says('Add an Odoo company'), isFalse);
+    });
+
+    testWidgets('taking one away asks why', (tester) async {
+      final page = await open(
+        tester,
+        identity,
+        more: {
+          'DELETE $_at/companies/5': {'data': <String, dynamic>{}},
+        },
+        then: ['First Trading', 'Separate', 'Separate'],
+      );
+      expect(page.asked.where((one) => one.method == 'DELETE'), isEmpty);
+      expect(page.says('Its figures stop being read here. Nothing changes in Odoo.'), isTrue);
+
+      await page.enter('Why', 'It is another company of the group');
+      await page.tap('Separate');
+      expect(page.sent('$_at/companies/5'), {'reason': 'It is another company of the group'});
+    });
   });
 
   group('A change to a fact', () {
     const facts = 'POST $_at/facts';
-    const taken = {'data': <String, dynamic>{}};
 
     testWidgets('keeps the earlier record, says since when, and drops nothing on record', (
       tester,
@@ -510,6 +717,7 @@ void main() {
         more: {
           'PATCH $_at/registrations/41': {'data': <String, dynamic>{}},
         },
+        permissions: taxWriter,
         then: ['Value added tax', 'Change'],
       );
       expect(page.says('In force until'), isFalse);
@@ -578,6 +786,7 @@ void main() {
         more: {
           patch: {'data': <String, dynamic>{}},
         },
+        permissions: taxWriter,
         then: ['Fill in what is missing'],
       );
       expect(find.widgetWithText(TextField, 'Registration number'), findsNothing);
@@ -667,6 +876,255 @@ void main() {
     });
   });
 
+  group('A share that changes hands', () {
+    const path = '$_at/ownership/transfers';
+    final decided = {
+      '$_at/governance-acts': {
+        'data': [
+          actOf({'kind': 'share_transfer', 'title': 'Let the sister company in'}),
+        ],
+      },
+      '$_at/documents': const {
+        'data': [
+          {'id': 12, 'title': 'Signed transfer', 'masked': false, 'issued_on': '2026-12-10'},
+        ],
+      },
+    };
+    const proven = [
+      'Decision behind it',
+      'Let the sister company in',
+      'Document',
+      'Signed transfer',
+      'Transfer',
+    ];
+
+    testWidgets('is refused beside its box with what was typed kept, and then taken', (
+      tester,
+    ) async {
+      const effect = 'Nothing has passed in law until the authority registers the transfer.';
+      final page = await open(
+        tester,
+        'ownership',
+        facts: [owner],
+        permissions: trusted,
+        more: {
+          ...decided,
+          'POST $path': (Asked asked) => (asked.body! as Json)['percentage'] == '70'
+              ? refusal('more_than_they_hold:percentage', 'That is more than they hold.')
+              : {
+                  'data': {'effect': said(effect)},
+                },
+        },
+        then: ['Transfer a share', 'Transfer'],
+      );
+      expect(page.says('Still needed: From, Share handed over (%), Name'), isTrue);
+      expect(page.written, isEmpty);
+
+      await page.tap('From');
+      await page.tap('Owner One');
+      await page.enter('Share handed over (%)', '70');
+      await page.enter('Name', 'Example Sister');
+      await page.day('On', '12/01/2026');
+      for (final press in proven) {
+        await page.tap(press);
+      }
+      expect(page.says('That is more than they hold.'), isTrue);
+      expect(page.says('Look again at: Share handed over (%).'), isTrue);
+      expect(find.text('Example Sister'), findsOneWidget, reason: 'what was typed stays');
+      expect(page.says(effect), isFalse);
+
+      await page.enter('Share handed over (%)', '20');
+      await page.tap('Transfer');
+      expect(page.sent(path), {
+        'from': 90,
+        'percentage': '20',
+        'effective_on': '2026-12-01',
+        'caused_by_act_id': 71,
+        'evidence_document_id': 12,
+        'to': {'name': 'Example Sister'},
+      });
+      expect(page.says(effect), isTrue, reason: 'the server says what the entry does not do');
+    });
+
+    testWidgets('can go to somebody who holds one already, but never to the one it comes from', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        'ownership',
+        facts: [
+          owner,
+          holding('Owner Two', '40.000000', {'id': 91}),
+        ],
+        permissions: trusted,
+        more: {...decided, 'POST $path': taken},
+        then: ['Transfer a share', 'From', 'Owner One'],
+      );
+      final behind = page.times('Owner One');
+      await page.tap('To');
+      expect(page.times('Owner One'), behind, reason: 'it is not offered as the one to receive');
+
+      await page.tap('Owner Two');
+      expect(find.widgetWithText(TextField, 'Name'), findsNothing);
+      await page.enter('Share handed over (%)', '10');
+      await page.day('On', '12/01/2026');
+      for (final press in proven) {
+        await page.tap(press);
+      }
+      expect(page.sent(path), containsPair('from', 90));
+      expect(page.sent(path), containsPair('to', {'holding_id': 91}));
+    });
+
+    testWidgets('comes of a decision, which is written first where there is none', (tester) async {
+      final page = await open(
+        tester,
+        'ownership',
+        facts: [owner],
+        permissions: trusted,
+        then: ['Transfer a share'],
+      );
+      expect(page.says('A share changes hands by a decision.'), isTrue);
+
+      await page.tap('Write down a decision');
+      page.inOrder(['Transfer of shares', 'Save the draft']);
+      expect(page.written, isEmpty);
+    });
+
+    testWidgets('is offered to whoever may write and see whose shares they are', (tester) async {
+      Future<bool> isOffered(List<String> permissions, List<Json> facts) async => (await open(
+        tester,
+        'ownership',
+        facts: facts,
+        permissions: permissions,
+      )).says('Transfer a share');
+
+      expect(await isOffered(trusted, [owner]), isTrue);
+      expect(await isOffered(trusted, const []), isFalse, reason: 'nobody holds one to give');
+      expect(await isOffered(writer, [owner]), isFalse);
+      expect(
+        await isOffered(const ['legal.view', 'legal.view_sensitive_parties'], [owner]),
+        isFalse,
+      );
+    });
+  });
+
+  group('A request to a bank', () {
+    const path = '$_at/bank-openings';
+    Map<String, Object> asked([Json over = const {}]) => {
+      '$_at/lifecycle': lifeOf({
+        'bank_openings': [bankRequestOf(over)],
+      }),
+    };
+
+    testWidgets('is offered only to whoever may write about a bank and read its name', (
+      tester,
+    ) async {
+      const acts = {'New request', 'The bank answered', 'Update the documents'};
+
+      for (final (permissions, offered) in [
+        (trusted, acts),
+        (writer, const <String>{}),
+        (const ['legal.view', 'legal.view_sensitive_parties'], const <String>{}),
+      ]) {
+        final page = await open(
+          tester,
+          'money',
+          permissions: permissions,
+          more: asked(),
+          then: ['Example Bank'],
+        );
+
+        expect(page.lines.toSet().intersection(acts), offered, reason: '$permissions');
+      }
+    });
+
+    testWidgets('is kept with each document the bank wants', (tester) async {
+      final page = await open(
+        tester,
+        'money',
+        permissions: trusted,
+        more: {'POST $path': taken},
+        then: ['New request', 'Place', 'Kuwait', 'Add a document'],
+      );
+      await page.enter('What it asked for', 'Articles of the company');
+      await page.tap('Add');
+      page.inOrder(['Articles of the company', 'Not sent']);
+
+      await page.tap('Save');
+      expect(page.says('Still needed: Bank.'), isTrue);
+      expect(page.written, isEmpty);
+
+      await page.enter('Bank', 'Example Bank');
+      await page.tap('Save');
+      expect(page.sent(path), {
+        'bank_name': 'Example Bank',
+        'jurisdiction_id': 2,
+        'requested_on': today,
+        'checklist': [
+          {'what': 'Articles of the company'},
+        ],
+      });
+    });
+
+    testWidgets('keeps what was handed over when another document is asked for', (tester) async {
+      final page = await open(
+        tester,
+        'money',
+        permissions: trusted,
+        more: {
+          ...asked({
+            'checklist': [
+              {
+                'what': 'Articles of the company',
+                'sent_on': '2026-11-10',
+                'document_id': 12,
+                'document': {'id': 12, 'title': 'Signed articles', 'title_masked': false},
+              },
+            ],
+          }),
+          'PATCH $path/21': taken,
+        },
+        then: ['Example Bank', 'Update the documents', 'Add a document'],
+      );
+      await page.enter('What it asked for', 'Licence to trade');
+      await page.tap('Add');
+      await page.tap('Save');
+
+      expect(page.sent('$path/21'), {
+        'checklist': [
+          {'what': 'Articles of the company', 'sent_on': '2026-11-10', 'document_id': 12},
+          {'what': 'Licence to trade'},
+        ],
+      });
+    });
+
+    testWidgets('names an account only where the bank opened one, and a reason where it did not', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        'money',
+        permissions: trusted,
+        more: {...asked(), 'POST $path/21/answer': taken},
+        then: ['Example Bank', 'The bank answered', 'What happened', 'The bank refused', 'Save'],
+      );
+      expect(page.says('Still needed: Why.'), isTrue);
+      expect(page.says('Account number or IBAN'), isFalse);
+      expect(page.written, isEmpty);
+
+      await page.tap('What happened');
+      await page.tap('The account is open');
+      await page.enter('Name for the account', 'Current account');
+      await page.enter('Account number or IBAN', 'EXAMPLE0001');
+      await page.tap('Save');
+      expect(page.sent('$path/21/answer'), {
+        'status': 'opened',
+        'on': today,
+        'account': {'account_label': 'Current account', 'identifier': 'EXAMPLE0001'},
+      });
+    });
+  });
+
   group('What is typed', () {
     test('a comma that parts thousands is taken out, and a doubtful one is left to be refused', () {
       expect(figureTyped('1,250'), '1250');
@@ -713,6 +1171,7 @@ void main() {
           tester,
           'registrations',
           registrations: [registrationOf()],
+          permissions: taxWriter,
           locale: locale,
           textScale: 1.5,
           then: [if (locale == 'ar') 'ضريبة القيمة المضافة' else 'Value added tax', change],

@@ -113,7 +113,7 @@ Can be cut by: `company`, `connection`, `revenue_category`, `account`
 
 ### Customers
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `customer_count` — Distinct customers | عدد العملاء | count | `non_additive` | order_date | `none` | `sales.view_customers` |
 | `revenue_per_customer` — Revenue per customer (orders) | الإيراد لكل عميل (حسب أوامر البيع) | money | `ratio` | order_date | `net` | `sales.view_customers` |
@@ -126,7 +126,7 @@ Recomputed as `revenue` ÷ `customer_count`.
 
 ### Finance
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `invoiced_revenue` — Invoiced revenue | الإيراد المفوتر | money | `additive` | invoice_date | `net` | `finance.view` |
 | `invoiced_revenue_incl_tax` — Invoiced revenue including tax | الإيراد المفوتر شاملاً الضريبة | money | `additive` | invoice_date | `gross` | `finance.view` |
@@ -201,7 +201,7 @@ Recomputed as `operating_expenses` ÷ `invoiced_revenue` × 100.
 
 ### Inventory
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `stock_quantity` — Stock on hand | المخزون الموجود فعلياً | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
 | `available_quantity` — Available to sell | المتاح للبيع | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
@@ -231,7 +231,7 @@ Recomputed as `inventory_value` ÷ `cost_of_sales` × days_in_range.
 
 ### Logistics
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `deliveries_due` — Deliveries promised | عمليات التسليم الموعودة | count | `additive` | scheduled_date | `none` | `sales.view` |
 | `deliveries_completed` — Deliveries completed | عمليات التسليم المنفَّذة | count | `additive` | scheduled_date | `none` | `sales.view` |
@@ -293,7 +293,7 @@ Recomputed as `receipt_days_late` ÷ `receipts_completed`.
 
 ### Products
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `product_count` — Distinct products | عدد المنتجات | count | `non_additive` | order_date | `none` | `products.view` |
 
@@ -301,7 +301,7 @@ Recomputed as `receipt_days_late` ÷ `receipts_completed`.
 
 ### Profit
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `gross_profit` — Gross profit (orders) | إجمالي الربح (حسب أوامر البيع) | money | `additive` | order_date | `net` | `finance.view_profit` |
 | `cost_of_sales` — Cost of sales (orders) | تكلفة المبيعات (حسب أوامر البيع) | money | `additive` | order_date | `net` | `finance.view_profit` |
@@ -320,7 +320,7 @@ Recomputed as `gross_profit` ÷ `revenue_with_cost` × 100.
 
 ### Purchasing
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `purchase_cost` — Purchasing cost | تكلفة المشتريات | money | `additive` | order_date | `net` → switches | `purchases.view` |
 | `purchase_cost_incl_tax` — Purchasing cost including tax | تكلفة المشتريات شاملة الضريبة | money | `additive` | order_date | `gross` | `purchases.view` |
@@ -369,7 +369,7 @@ Recomputed as `purchase_total` ÷ `purchase_order_count`.
 
 ### Quantity
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `qty_ordered` — Ordered quantity | الكمية المطلوبة | quantity | `additive` | order_date | `none` | `sales.view` |
 | `qty_delivered` — Delivered quantity | الكمية المسلَّمة | quantity | `additive` | order_date | `none` | `sales.view` |
@@ -405,7 +405,7 @@ Recomputed as `qty_delivered` ÷ `qty_ordered` × 100.
 
 ### Sales
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `revenue` — Revenue (orders) | الإيراد (حسب أوامر البيع) | money | `additive` | order_date | `net` → switches | `sales.view` |
 | `revenue_incl_tax` — Revenue including tax (orders) | الإيراد شاملاً الضريبة (حسب أوامر البيع) | money | `additive` | order_date | `gross` | `sales.view` |
@@ -445,7 +445,7 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 ### Subscriptions
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `recurring_revenue` — Monthly recurring revenue | الإيراد الشهري المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view_subscriptions` |
 | `annual_recurring_revenue` — Annual recurring revenue | الإيراد السنوي المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view_subscriptions` |
@@ -470,17 +470,17 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 
 ### Tax
 
-| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `sales_tax` — Recorded sales tax (orders) | ضريبة المبيعات المسجَّلة (حسب أوامر البيع) | money | `additive` | order_date | `tax` | `sales.view` |
 | `invoice_tax` — Recorded invoice tax | ضريبة الفواتير المسجَّلة | money | `additive` | invoice_date | `tax` | `finance.view` |
-| `tax_collected` — Tax collected | الضريبة المحصَّلة | money | `additive` | invoice_date | `tax` | `finance.view_tax` |
-| `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `tax` | `finance.view_tax` |
-| `tax_net` — Net tax position | صافي المركز الضريبي | money | `additive` | invoice_date | `tax` | `finance.view_tax` |
-| `taxable_base` — Taxable base | الوعاء الخاضع للضريبة | money | `additive` | invoice_date | `net` | `finance.view_tax` |
-| `taxable_base_collected` — Base of tax collected | وعاء الضريبة المحصَّلة | money | `additive` | invoice_date | `net` | `finance.view_tax` |
-| `taxable_base_paid` — Base of tax paid | وعاء الضريبة المدفوعة | money | `additive` | invoice_date | `net` | `finance.view_tax` |
-| `tax_line_count` — Tax lines | عدد السطور الضريبية | count | `additive` | invoice_date | `none` | `finance.view_tax` |
+| `tax_collected` — Tax collected | الضريبة المحصَّلة | money | `additive` | invoice_date | `tax` | `finance.view_tax`, `tax.view_exposure` |
+| `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `tax` | `finance.view_tax`, `tax.view_exposure` |
+| `tax_net` — Net tax position | صافي المركز الضريبي | money | `additive` | invoice_date | `tax` | `finance.view_tax`, `tax.view_exposure` |
+| `taxable_base` — Taxable base | الوعاء الخاضع للضريبة | money | `additive` | invoice_date | `net` | `finance.view_tax`, `tax.view_exposure` |
+| `taxable_base_collected` — Base of tax collected | وعاء الضريبة المحصَّلة | money | `additive` | invoice_date | `net` | `finance.view_tax`, `tax.view_exposure` |
+| `taxable_base_paid` — Base of tax paid | وعاء الضريبة المدفوعة | money | `additive` | invoice_date | `net` | `finance.view_tax`, `tax.view_exposure` |
+| `tax_line_count` — Tax lines | عدد السطور الضريبية | count | `additive` | invoice_date | `none` | `finance.view_tax`, `tax.view_exposure` |
 
 **`sales_tax`** · The tax amount Odoo recorded on confirmed order lines. Read from the transaction; never derived by applying a rate.
 

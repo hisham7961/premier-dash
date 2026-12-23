@@ -11,6 +11,7 @@ use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Attachments\Attached;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Chat\AskedAbout;
+use App\Domain\Ai\Chat\ReadScope;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGateway;
@@ -163,7 +164,7 @@ final class Answerer implements Answers
             );
         }
 
-        if ($companies->isEmpty()) {
+        if ($companies->isEmpty() && ! ReadScope::for($user, $companies)->coversAnybody()) {
             return Answer::refused(
                 ToolRefused::NO_COMPANIES,
                 [
@@ -232,6 +233,12 @@ final class Answerer implements Answers
         $registry = $registry->restrictedTo(
             $attachments === [] ? $agent->tools : [...$agent->tools, 'read_attachment'],
         );
+
+        // Every lookup of this specialist reads the books, and there are none here. A model with nothing to
+        // look up is not asked to put into words what nobody could read.
+        if ($companies->isEmpty() && $registry->definitions($context) === []) {
+            return Answer::refused(ToolRefused::NO_COMPANIES, ToolRefused::noCompanies()->said, []);
+        }
 
         /*
          * What this request is classified as, and the floor under it.
@@ -371,7 +378,7 @@ final class Answerer implements Answers
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
 
-        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic(), $agent);
+        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic(), $agent, ! $companies->isEmpty());
         $figures = new FigureCheck;
         $evidence = [];
         $sources = [];
@@ -1262,6 +1269,7 @@ final class Answerer implements Answers
         ?AskedAbout $about = null,
         bool $arabic = false,
         ?AgentProfile $agent = null,
+        bool $hasBooks = true,
     ): array {
         $system = self::SYSTEM;
 
@@ -1288,6 +1296,12 @@ final class Answerer implements Answers
         if ($toolless) {
             $system .= "\n\nYou have no tools in this conversation. Say that you cannot look "
                 .'anything up for this reader, and do not answer from memory.';
+        }
+
+        if (! $hasBooks) {
+            // A legal entity that is not on Odoo, or whose companies this reader may not open.
+            $system .= "\n\nNo company from Odoo is in scope, so there are no sales, invoices, stock or accounts to "
+                .'look up. If the question needs them, say that they cannot be read here.';
         }
 
         if ($minimiser !== null) {
