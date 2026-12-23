@@ -16,6 +16,7 @@ import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show Desk;
 import 'package:premier_dashboard/ui/screens/legal/workspace_screen.dart';
 
+import 'layout_fit.dart';
 import 'legal_company.dart' show ReadingARecord;
 import 'legal_screen.dart';
 
@@ -93,7 +94,13 @@ Json _review([Json over = const {}]) => {
   ...over,
 };
 
-Future<LegalScreen> _reviewed(WidgetTester tester, Json review) => openLegalScreen(
+Future<LegalScreen> _reviewed(
+  WidgetTester tester,
+  Json review, {
+  String locale = 'en',
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
+}) => openLegalScreen(
   tester,
   LegalModule.workspace,
   page: (auth, filters) => ExecutiveReviewScreen(
@@ -107,6 +114,9 @@ Future<LegalScreen> _reviewed(WidgetTester tester, Json review) => openLegalScre
   answers: {
     '$_entity/executive-reviews/3': {'data': review},
   },
+  locale: locale,
+  textScale: textScale,
+  brightness: brightness,
 );
 
 // ─── An answer about the entity ───
@@ -320,6 +330,33 @@ void main() {
       'AI Risk Analyst',
     ]);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('in Arabic a review is whole at large type, in the ${brightness.name} theme', (
+      tester,
+    ) async {
+      final page = await _reviewed(
+        tester,
+        _review({
+          'steps': [
+            _taxes({
+              'figures': [
+                _figure('Tax posted, net', money('-1250.500'), 'On record'),
+                _figure('Still to pay', estimate('1300.250'), 'Worked out'),
+              ],
+            }),
+          ],
+        }),
+        locale: 'ar',
+        textScale: 1.5,
+        brightness: brightness,
+      );
+
+      page.inOrder(['خلاصة المراجعة', 'الخطوة 1:', 'تقدير']);
+      expect(page.driftingFigures(), isEmpty);
+      expect(clippedIn(tester, find.byType(ExecutiveReviewScreen)), isEmpty);
+    });
+  }
 
   testWidgets('an answer names the specialist, its sources and the seven things it stands on', (
     tester,

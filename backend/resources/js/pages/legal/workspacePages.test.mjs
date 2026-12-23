@@ -33,7 +33,7 @@ const review = (over = {}) => ({
     conclusion: { withheld: false, ...word('action_needed', 'There is something to do'), about: said('What is open is listed below.'), because: [], open: [] },
     steps: [taxes()], statement: said('A review aid.'), ...over,
 });
-const reviewed = (one, options) => visit('/legal/workspace/reviews/3?entity=1', { [`${ENTITY}/executive-reviews/3`]: { data: one } }, options);
+const reviewed = (one, options, look) => visit('/legal/workspace/reviews/3?entity=1', { [`${ENTITY}/executive-reviews/3`]: { data: one } }, options, look);
 
 test('a step says who took it, where each figure was read, which of them was worked out, and what still waits for approval', async () => {
     const step = taxes({
@@ -83,6 +83,15 @@ test('a review under way says so, and names the steps still to come', async () =
     }));
 
     inOrder(text, 'It is under way', 'Step 1: Tax', 'Done', 'Step 2: Risk', 'Not reached yet', 'AI Risk Analyst');
+});
+
+test('in Arabic a review keeps every amount and its sign in place', async () => {
+    const step = taxes({ figures: [figure('Tax posted, net', money('-1250.500'), 'On record'), figure('Still to pay', estimate('1300.250'), 'Worked out')] });
+
+    await reviewed(review({ steps: [step] }), { locale: 'ar' }, (page) => {
+        inOrder(page.text(), 'خلاصة المراجعة', 'الخطوة 1:', 'تقدير');
+        assert.deepEqual(page.driftingFigures(), []);
+    });
 });
 
 /* ── An answer about the entity ──────────────────────────────────────────────────────── */
