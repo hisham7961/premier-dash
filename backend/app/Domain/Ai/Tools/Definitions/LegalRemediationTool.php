@@ -100,6 +100,7 @@ final class LegalRemediationTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
+        LegalGround::oneOrTogether();
         $standing = $this->standing->read(taxes: RegistrationDisclosure::visibleTo($context->user));
         $obligations = $this->obligations->read();
         $proposed = $this->remediation->propose($standing, $obligations);

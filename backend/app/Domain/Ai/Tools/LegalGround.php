@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Tools;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -44,6 +45,29 @@ final class LegalGround
     ];
 
     /**
+     * One legal person, or several for a reader who may combine them.
+     *
+     * A page may show everybody's entities side by side, each in a row of its own. An answer is one
+     * text over everything that was read for it, so over several of them it is a group answer, and a
+     * scope that holds several without anybody having asked for a group is refused here by name. It is
+     * not narrowed to the first: that would answer about one and be read as an answer about all.
+     *
+     * Asked by every tool that reads whatever is in scope. One that reads the law, or one paper, puts
+     * nobody together.
+     *
+     * @throws ToolRefused
+     */
+    public static function oneOrTogether(): void
+    {
+        $scope = app(LegalEntityContext::class);
+        $reader = $scope->user();
+
+        if (count($scope->ids()) > 1 && $reader?->hasPermission(Permissions::REPORTS_VIEW_COMBINED) !== true) {
+            throw ToolRefused::severalEntities($reader);
+        }
+    }
+
+    /**
      * The legal entities this question is about, at most {@see self::MOST_ENTITIES} of them.
      *
      * @return Collection<int, LegalEntity>
@@ -52,6 +76,7 @@ final class LegalGround
      */
     public static function entities(): Collection
     {
+        self::oneOrTogether();
         $ids = app(LegalEntityContext::class)->ids();
 
         if ($ids === []) {
