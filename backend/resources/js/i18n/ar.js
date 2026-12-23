@@ -10590,6 +10590,7 @@ export default {
         },
         forecast_basis: {
             measured: 'مقاس',
+            estimated: 'تقدير',
             projected: 'متوقَّع',
         },
         forecast_method: {
