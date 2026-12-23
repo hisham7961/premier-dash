@@ -578,10 +578,11 @@ class _Quiet extends StatelessWidget {
   }
 }
 
-/// Its months and its files, for whoever may see what a company's books say.
+/// Its months and its files, for whoever may see what a company's books say. No engagement opens the
+/// months to somebody from outside.
 List<Widget> booksOf(CompanyDesk desk, {required Future<void> Function() onWritten}) => [
   if (BooksPanel.isFor(desk.auth)) ...[
-    MonthsPanel(desk, onWritten: onWritten),
+    if (!desk.auth.fromOutside) MonthsPanel(desk, onWritten: onWritten),
     BooksPanel(desk, onWritten: onWritten),
   ],
 ];
