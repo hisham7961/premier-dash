@@ -43,17 +43,20 @@ const rows = computed(() => props.one.documents.map((row) => {
     return {
         key: row.id,
         row,
-        name: t('legal.filing.documents.called', { format: formatName(row.format), language: t(`legal.filing.documents.in.${row.language}`) }),
+        name: said(row, 'layout')
+            ? t('legal.filing.documents.laidOut', { format: formatName(row.format), layout: asWritten(said(row, 'layout')) })
+            : t('legal.filing.documents.called', { format: formatName(row.format), language: t(`legal.filing.documents.in.${row.language}`) }),
         about: [
             said(row, 'class_label'),
             t('legal.filing.documents.made', { name: asWritten(row.made_by), date: formatDateTime(row.made_at, locale.value), size: fileSize(row.bytes, locale.value) ?? '' }),
             said(row, 'taxonomy') && t('legal.filing.documents.writtenIn', { taxonomy: asWritten(said(row, 'taxonomy')) }),
             { text: t('legal.filing.documents.checked', { outcome: said(row.validation, 'outcome_label'), by: asWritten(row.validation.checked_by) }), tone: failed ? 'danger' : null },
+            said(row.validation, 'schema_label'),
             ...(row.validation.findings ?? []).map((finding) => said(finding, 'message')),
             row.withheld && [t('legal.filing.documents.withheld'), saidIn(row.withheld_because, locale.value)].filter(Boolean).join('. '),
             !row.withheld && !row.download_url && t('legal.filing.documents.gone'),
         ],
-        // The lines a document in a taxonomy does not report, each with why.
+        // The lines a document in a taxonomy or a layout does not report, each with why.
         leftOut: (row.validation.left_out ?? []).map((line) => `${said(line, 'label')}: ${said(line, 'why')}`),
         state: t(`legal.filing.documents.standing.${state}`),
         tone,

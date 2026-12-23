@@ -32,6 +32,8 @@ class FilingFormController extends Controller
 
     private const RELATIONS = ['authority', 'jurisdiction', 'approval.decider'];
 
+    private const LAYOUTS = ['layouts.form', 'layouts.authority', 'layouts.jurisdiction', 'layouts.approval.decider'];
+
     public function __construct(
         private readonly PublishedLibrary $library,
         private readonly FilingFigures $figures,
@@ -157,13 +159,15 @@ class FilingFormController extends Controller
     /** @return array<string, mixed> */
     private function presented(Request $request, LegalFormDefinition $form): array
     {
-        $form = ($form->fresh() ?? $form)->load(self::RELATIONS);
+        $form = ($form->fresh() ?? $form)->load([...self::RELATIONS, ...self::LAYOUTS]);
 
         return [
             ...ReferencePresenter::whole($form, self::reader($request)),
             'still_needs' => $this->library->stillNeeds($form, self::reader($request)),
             'field_count' => count($form->fields),
             'fields' => $form->fields,
+            // How its authority wants the file laid out, where somebody described that.
+            'layouts' => $form->layouts->map(ReferencePresenter::layout(...))->all(),
         ];
     }
 }

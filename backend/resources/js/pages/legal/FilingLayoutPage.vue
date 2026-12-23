@@ -1,0 +1,62 @@
+<script setup>
+/*
+ * One version of the layout an authority wants the file of a form in: whether documents may be made
+ * in it, what stands where, and what such a file looks like.
+ */
+import { computed } from 'vue';
+import LayoutFile from '../../components/legal/filings/LayoutFile.vue';
+import LayoutPlaces from '../../components/legal/filings/LayoutPlaces.vue';
+import LayoutPreview from '../../components/legal/filings/LayoutPreview.vue';
+import LegalDialog from '../../components/legal/LegalDialog.vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import PublishedFiles from '../../components/legal/filings/PublishedFiles.vue';
+import PublishedStanding from '../../components/legal/filings/PublishedStanding.vue';
+import ResourceState from '../../components/ResourceState.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import { filingForms, filingLayouts as api } from '../../api/endpoints.js';
+import { useDialog } from '../../composables/useDialog.js';
+import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
+import { inLocale } from '../../lib/bilingual.js';
+import { useAuthStore } from '../../stores/auth.js';
+import { useI18n } from '../../i18n/index.js';
+
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const id = useRecordId('layout');
+
+const record = useCompanyResource(async (signal) => {
+    const [{ data: one }, { data: vocabulary }] = await Promise.all([api.one(id.value, signal), filingForms.vocabulary(null, signal)]);
+
+    return { data: { one, vocabulary } };
+}, () => id.value);
+const one = computed(() => record.data.value?.data.one ?? null);
+const missing = computed(() => record.error.value?.status === 404);
+const dialog = useDialog(() => record.load());
+
+const mayChange = computed(() => one.value.may_change && auth.can('legal.manage_jurisdictions'));
+const facts = computed(() => [
+    { key: 'form', label: t('legal.filing.layouts.form'), value: inLocale(one.value, 'form', locale.value) },
+    { key: 'kind', label: t('legal.filing.layouts.kind'), value: t(`legal.filing.layouts.kinds.${one.value.kind}`) },
+]);
+</script>
+
+<template>
+  <LegalPage :title="inLocale(one, 'title', locale) ?? t('legal.filing.layouts.one')" :subtitle="one && t('legal.filing.versionOf', { n: one.version })">
+    <template v-if="one" #actions>
+      <router-link class="go" :to="{ name: 'legal.filing.form', params: { form: one.form_definition_id } }">{{ t('legal.filing.layouts.toForm') }}</router-link>
+    </template>
+    <StateBlock v-if="missing" state="empty" :title="t('legal.filing.layouts.notHere')" :body="t('legal.filing.published.notHere')" :retryable="false" />
+    <ResourceState v-else :resource="record" :rows="6">
+      <PublishedStanding kind="layouts" :one="one" :dialog="dialog" :facts="facts" />
+      <LayoutFile :one="one" :may-change="mayChange" :dialog="dialog" />
+      <LayoutPlaces :one="one" :vocabulary="record.data.value.data.vocabulary" :may-change="mayChange" :dialog="dialog" />
+      <LayoutPreview :one="one" />
+      <PublishedFiles v-if="one.kind === 'xml'" kind="layouts" :one="one" :may-change="mayChange" :dialog="dialog" @changed="record.load()" />
+    </ResourceState>
+    <LegalDialog :dialog="dialog" />
+  </LegalPage>
+</template>
+
+<style scoped>
+.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
+</style>
