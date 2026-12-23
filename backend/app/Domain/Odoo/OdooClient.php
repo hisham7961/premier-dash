@@ -215,9 +215,33 @@ final class OdooClient
             $this->interpret($response, 'common', 'authenticate', 0, 1);
         }
 
+        // Read before the login is, because Odoo reports both by not signing anybody in: an owner told
+        // that the login was refused would go on correcting a login that was right.
+        if (OdooErrorDiagnostics::saysNoSuchDatabase($response->body())) {
+            throw new OdooRequestException(
+                'Odoo answered, and has no database of the name this account sends. Nobody was signed in and '
+                .'nothing was read. Correct the database name on this account.',
+                'database_unknown',
+                [
+                    'model' => 'common', 'method' => 'authenticate',
+                    'protocol' => $this->wire->protocol(),
+                    'category' => 'database_unknown', 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
+                ],
+            );
+        }
+
         $uid = $this->wire->uidFrom($response);
 
         if ($uid === null || $uid <= 0) {
+            // Nobody was signed in, and it was not always Odoo that said so: a maintenance page and a
+            // server that speaks another protocol identify no user either, and correcting the login
+            // of a server that is down helps nobody. The wire says what came back.
+            try {
+                $this->wire->result($response, 'common', 'authenticate');
+            } catch (OdooPermissionException) {
+                // The refusal, in the words of an error. It is told below like any other.
+            }
+
             throw new OdooAuthenticationException(
                 'Odoo refused this account\'s login. Over '.$this->wire->protocol().' it authenticates with the '
                 .'database name, a login and the key together, and it answered that the three of them do not '
