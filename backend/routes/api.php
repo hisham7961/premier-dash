@@ -226,6 +226,7 @@ use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
 use App\Http\Middleware\CapabilityIsOn;
+use App\Http\Middleware\ProofIsOpenToWhoeverNamesIt;
 use App\Http\Support\Consolidation\GroupAccess;
 use App\Http\Support\Consolidation\RunFile;
 use Illuminate\Support\Facades\Route;
@@ -1365,10 +1366,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | a silent revocation dressed up as a reorganisation.
         |
         | Which part of the centre each address belongs to is in `CapabilityRegister`, and a part that is
-        | turned off answers here, before anything below is asked.
+        | turned off answers here, before anything below is asked. A paper or a letter named in a form is
+        | looked at next: one its sender could not open is read as one that is not there.
         */
         Route::prefix('legal')->name('legal.')
-            ->middleware(['permission:legal.view', CapabilityIsOn::class])
+            ->middleware(['permission:legal.view', CapabilityIsOn::class, ProofIsOpenToWhoeverNamesIt::class])
             ->group(function (): void {
 
                 // The vocabulary a client needs before it can offer a form: which fact keys exist,

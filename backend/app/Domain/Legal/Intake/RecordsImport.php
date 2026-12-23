@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Intake;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
@@ -67,6 +68,7 @@ final class RecordsImport
         private readonly EvidenceRegister $evidence,
         private readonly DutiesByHand $byHand,
         private readonly EntityClock $clock,
+        private readonly CompanyContext $companies,
     ) {}
 
     /**
@@ -357,16 +359,21 @@ final class RecordsImport
         return in_array(TableFile::plain($named), $names, true) ? [] : ['not_this_company:company'];
     }
 
-    /** @return array{0: ?LegalDocument, 1: list<string>} */
+    /**
+     * The paper a row names, where whoever brings the file could open it. One they could not is not there.
+     *
+     * @return array{0: ?LegalDocument, 1: list<string>}
+     */
     private function paper(LegalEntity $entity, string $number): array
     {
         if ($number === '' || preg_match('/^\d{1,15}$/D', $number) !== 1) {
             return [null, []];
         }
 
-        $paper = LegalDocument::query()->where('legal_entity_id', $entity->id)->whereKey((int) $number)->first();
+        $paper = LegalDocument::query()->with('attachment')->where('legal_entity_id', $entity->id)->whereKey((int) $number)->first();
+        $opens = $paper instanceof LegalDocument && ($paper->attachment === null || $paper->attachment->stillReadableBy($this->companies->grantedIds()));
 
-        return $paper instanceof LegalDocument ? [$paper, []] : [null, ['unknown:paper']];
+        return $opens ? [$paper, []] : [null, ['unknown:paper']];
     }
 
     /**
