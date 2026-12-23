@@ -155,7 +155,7 @@ onMounted(load);
 <template>
     <PageBody>
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <StateBlock v-else-if="!invoice" state="loading" :rows="5" />
+        <StateBlock v-else-if="!invoice" state="loading" page :rows="5" />
 
         <template v-else>
             <PageHeader :title="invoice.number" :subtitle="invoice.customer?.name">

@@ -53,6 +53,10 @@ const { t } = useI18n();
     color: var(--text);
 }
 .toast__close {
+    flex: none;
+    min-inline-size: 28px;
+    min-block-size: 28px;
+    margin-block: -4px;
     border: 0;
     background: transparent;
     color: var(--text-muted);

@@ -660,6 +660,7 @@ watch(locale, loadStatus);
                     :body="blockers.join(' ')"
                 />
 
+                <h1 v-if="loading || failed || messages.length > 0" class="sr-only">{{ t('assistant.openerTitle') }}</h1>
                 <div ref="thread" class="thread">
                     <StateBlock v-if="loading" state="loading" :rows="3" />
                     <StateBlock v-else-if="failed" state="error" :retryable="true" @retry="open(current?.id)" />
@@ -1270,6 +1271,7 @@ watch(locale, loadStatus);
     line-height: 1.5;
     resize: vertical;
 }
+.composer__input::placeholder { color: var(--text-subtle); }
 
 .caution {
     margin: 0;

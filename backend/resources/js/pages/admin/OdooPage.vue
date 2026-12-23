@@ -761,9 +761,9 @@ onMounted(async () => {
                             :label="t('admin.odoo.accountName')"
                             :hint="t('admin.odoo.accountNameHint')"
                             :error="nameError"
-                            for-id="odoo-account-name"
+                            for-id="odoo-account-rename"
                         >
-                            <UiInput id="odoo-account-name" v-model="nameDraft" :invalid="!!nameError" />
+                            <UiInput id="odoo-account-rename" v-model="nameDraft" :invalid="!!nameError" />
                         </UiField>
                         <div class="account__submit">
                             <UiButton

@@ -49,6 +49,7 @@ const source = () => ({ key: 'source_reference', type: 'text', label: t('legal.c
 
 /** What is on record is fetched first: a list opens with its days in it, or saving it would lose them. */
 async function ask(place, year, make) {
+    if (opening.value !== null) return;
     opening.value = `${place.id}-${year ?? 'weekend'}`;
     try {
         const held = await api.holidays(place.id, year ?? props.known[0].year);
@@ -108,11 +109,11 @@ const askYear = (place, year) => ask(place, year, (held) => ({
         <ul class="place__facts">
           <li class="fact">
             <span>{{ weekendOf(place) }}</span>
-            <button v-if="may" type="button" class="fact__act" :disabled="opening !== null" :aria-label="actOn(place.weekend, t('legal.calendar.weekendTitle', { place: nameOf(place) }))" @click="askWeekend(place)">{{ actFor(place.weekend) }}</button>
+            <button v-if="may" type="button" class="fact__act" :aria-disabled="opening !== null || undefined" :aria-label="actOn(place.weekend, t('legal.calendar.weekendTitle', { place: nameOf(place) }))" @click="askWeekend(place)">{{ actFor(place.weekend) }}</button>
           </li>
           <li v-for="year in place.years" :key="year.year" class="fact">
             <span>{{ isolateFigures(yearOf(year)) }}</span>
-            <button v-if="may" type="button" class="fact__act" :disabled="opening !== null" :aria-label="actOn(year.whole, t('legal.calendar.holidaysTitle', { place: nameOf(place), year: year.year }))" @click="askYear(place, year.year)">{{ actFor(year.whole) }}</button>
+            <button v-if="may" type="button" class="fact__act" :aria-disabled="opening !== null || undefined" :aria-label="actOn(year.whole, t('legal.calendar.holidaysTitle', { place: nameOf(place), year: year.year }))" @click="askYear(place, year.year)">{{ actFor(year.whole) }}</button>
           </li>
         </ul>
       </li>
@@ -143,7 +144,7 @@ const askYear = (place, year) => ask(place, year, (held) => ({
 .fact { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; color: var(--text-muted); }
 .fact__act { min-height: 32px; padding: 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .fact__act:hover { text-decoration: underline; }
-.fact__act:disabled { color: var(--text-muted); cursor: progress; }
+.fact__act[aria-disabled] { color: var(--text-muted); cursor: progress; }
 @media (min-width: 720px) {
     .place { grid-template-columns: 11rem minmax(0, 1fr); }
 }
