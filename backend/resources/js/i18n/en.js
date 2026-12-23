@@ -5215,6 +5215,7 @@ export default {
                 kinds: { obligation: 'A duty', filing: 'A return', rule_version: 'A rule', report: 'A report' },
                 which: 'Which one',
                 whichHint: 'Type a few letters of its name.',
+                ownReports: 'Only reports you made yourself are listed, and only where the engagement opens everything in them.',
                 question: 'What you want to know',
                 questionHint: 'Leave it empty to have the whole record read.',
                 wantedBy: 'Wanted by',

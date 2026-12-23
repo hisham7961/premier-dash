@@ -2,7 +2,7 @@
  * How what passes between the business and an adviser is put into words and colours. A colour only
  * ever repeats the word beside it.
  */
-import { formatDate, formatDateRange } from './format.js';
+import { formatDate, formatDateRange, formatDateTime } from './format.js';
 import { inLocale } from './bilingual.js';
 import { inOneLine, periodName } from './legalDuty.js';
 
@@ -29,7 +29,7 @@ const PAGES = { obligation: '/legal/status/', filing: '/legal/filings/', rule_ve
 
 export const recordPath = ({ kind, id, gone }, entity) => (gone || !PAGES[kind] ? null : `${PAGES[kind]}${id}?entity=${entity}`);
 
-/** What a record is, besides its name: the kind of thing, the period it is for and the version. */
+/** What a record is, besides its name: the kind of thing, the period and the version, or for a file the moment it was made and its format. */
 export function recordLine(subject, { t, locale }) {
     const period = subject.period ? periodName(subject.period, { t, locale }) : formatDateRange(subject.from, subject.until, locale);
 
@@ -38,6 +38,9 @@ export function recordLine(subject, { t, locale }) {
         subject.version && t('legal.adviser.version', { version: subject.version }),
         subject.kind !== 'rule_version' && (subject.from || subject.period) && period,
         subject.due_on && t('legal.adviser.due', { date: formatDate(subject.due_on, locale) }),
+        subject.made_at && formatDateTime(subject.made_at, locale),
+        // Last, because a line that begins with Latin letters is laid out from the left.
+        subject.format?.toUpperCase(),
     ], locale);
 }
 

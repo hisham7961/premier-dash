@@ -5558,6 +5558,7 @@ export default {
                 kinds: { obligation: 'التزام', filing: 'إقرار', rule_version: 'قاعدة', report: 'تقرير' },
                 which: 'السجل المقصود',
                 whichHint: 'اكتب بضعة أحرف من اسمه.',
+                ownReports: 'تُدرج هنا التقارير التي أعددتها أنت فقط، ما دام التكليف يفتح كل ما فيها.',
                 question: 'ما تريد معرفته',
                 questionHint: 'اتركه فارغاً ليُقرأ السجل كله.',
                 wantedBy: 'الموعد المطلوب',
