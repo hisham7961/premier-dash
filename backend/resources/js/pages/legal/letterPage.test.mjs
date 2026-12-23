@@ -169,6 +169,9 @@ test('a task is given to somebody by name, and finished with what was done', asy
     await theirs(letter({ tasks: [task] }), {}, async (page) => {
         assert.match(page.text(), /Ask the auditor\nOpen\nExample officer\nBy Dec 31, 2026/);
         await page.click('Give somebody a task');
+        // Only whoever could open the letter is offered, so the letter is named to the list.
+        const asked = last(page, '/legal/tasks/people', 'GET').query;
+        assert.deepEqual(['kind', 'entity', 'letter'].map((key) => asked.get(key)), ['correspondence_action', '1', '1']);
         await answer(page, 'Task', 'Collect the signed copy');
         await answer(page, 'Who does it', '5');
         await press(page, 'Give the task');
