@@ -286,8 +286,8 @@ final class NotificationDispatcher
                 fn (Collection $users): Collection => $users->where('id', $candidate->onlyForUserId),
             )
             ->when(
-                $candidate->notForUserId !== null,
-                fn (Collection $users): Collection => $users->where('id', '!=', $candidate->notForUserId),
+                $candidate->notForUserIds !== [],
+                fn (Collection $users): Collection => $users->whereNotIn('id', $candidate->notForUserIds),
             )
             ->filter(function (User $user) use ($candidate, $needed): bool {
                 if (! $this->mayHear($candidate, $user, $needed)) {

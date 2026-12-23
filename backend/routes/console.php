@@ -162,7 +162,7 @@ Schedule::command('premier:escalate-guardrail-holds')
 // given something to do hears of it within the hour. Serious harm, a recall and a party confirmed to be on
 // a sanctions list are told when they are recorded; one whose notice did not get through then is told here.
 // So is what an authority's system answered about a filing when this platform asked it.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case --type=legal_sanctions_match --type=legal_filing_answered')
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=decision_waiting --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case --type=legal_sanctions_match --type=legal_filing_answered')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')

@@ -153,6 +153,7 @@ final class WordsOfCodesTest extends TestCase
         // One of several sentences, chosen by looking at more than one thing.
         'legal.tower',
         'legal.compliance.requirement',
+        'legal.contractText.none',
         'legal.crossBorder.supply',
         'legal.crossBorder.supply.titled',
         'legal.decision.near',
