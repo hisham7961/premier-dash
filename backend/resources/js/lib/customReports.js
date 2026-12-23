@@ -9,6 +9,9 @@ export const PERIODS = ['last_month', 'last_quarter', 'last_year', 'this_month',
 
 export const periodWords = ({ range, start, end }, { t, locale }) => (range === 'custom' ? formatDateRange(start, end, locale) : t(`range.${range}`));
 
+/** Read by a program, which is told what the file looks like by its schema. */
+export const isForAProgram = (format) => ['xml', 'json'].includes(format);
+
 /** What a role does not open is counted among the figures and not named. */
 const named = (rows, { t, locale }) => formatList(rows.map((row) => (row.withheld ? t('legal.filing.reports.withheld') : inLocale(row, 'label', locale))), locale);
 

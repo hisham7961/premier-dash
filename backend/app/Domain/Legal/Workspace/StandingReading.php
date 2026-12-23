@@ -269,7 +269,7 @@ final class StandingReading
             'country_code' => (string) $entity->country_code,
             'registrations' => $registrations,
             'establishments' => $establishments,
-            'facts_on_record' => $this->factKindsOnRecord($entity, $asOf),
+            'facts_on_record' => $this->factKindsOnRecord($entity, $asOf, $taxes),
         ];
     }
 
@@ -284,7 +284,7 @@ final class StandingReading
      *
      * @return list<array<string, mixed>>
      */
-    private function factKindsOnRecord(LegalEntity $entity, CarbonImmutable $asOf): array
+    private function factKindsOnRecord(LegalEntity $entity, CarbonImmutable $asOf, ?RegistrationDisclosure $taxes): array
     {
         /** @var list<LegalEntityFact> $facts */
         $facts = LegalEntityFact::query()
@@ -320,8 +320,12 @@ final class StandingReading
                 continue;
             }
 
-            $row['value'] = $fact->value;
-            $row['withheld'] = null;
+            // That it is registered for no such tax is as much a matter of that register as that it is.
+            $aboutATax = $key === LegalFactKey::HAS_NONE && LegalRegistrationKind::isTax((string) ($fact->value['what'] ?? ''))
+                && $taxes?->opensAt((int) $entity->id) !== true;
+
+            $row['value'] = $aboutATax ? null : $fact->value;
+            $row['withheld'] = $aboutATax ? $taxes?->why((int) $entity->id)['en'] ?? true : null;
             $out[] = $row;
         }
 

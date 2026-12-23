@@ -34,6 +34,7 @@ import 'compliance_pieces.dart' show LinkLine, RowTile;
 import 'entity_access_screen.dart';
 import 'entity_file_screen.dart';
 import 'governance_screen.dart';
+import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show Rights, openAndReturn;
@@ -66,7 +67,8 @@ class EntitiesScreen extends StatelessWidget {
       if (subject.every) return [CompaniesFound(auth: auth, filters: filters, every: true)];
 
       final desk = CompanyDesk.of(auth, filters, subject);
-      final list = fromTheList
+      // One company is no list.
+      final list = fromTheList || listOf(subject.directory['data']).length < 2
           ? null
           : () => openAndReturn(context, CompaniesScreen(auth: auth, filters: filters));
 
@@ -88,11 +90,10 @@ class EntitiesScreen extends StatelessWidget {
                     label: nameOf(Strings.of(context), desk.company) ?? '',
                   ),
                 ),
-                // One company is no list.
-                if (list != null && listOf(subject.directory['data']).length > 1)
+                if (list != null)
                   TextButton.icon(
                     onPressed: list,
-                    icon: const Icon(Icons.format_list_bulleted_rounded, size: 18),
+                    icon: const Icon(Icons.table_rows_rounded, size: 18),
                     label: Text(Strings.of(context)('legal.entities.all')),
                   ),
               ],
@@ -354,6 +355,16 @@ class _Overview extends StatelessWidget {
     // A company that is not on Odoo is read from the entries of its own books.
     final read = mapOf(position['books']);
     final fromOwn = read['read_from'] == 'own_entries';
+    // Its taxes are read line by line over the same year, where a tax page can be asked for that year.
+    final taxed = '${tax?['from']}';
+    final taxLines = taxed.endsWith('-01-01')
+        ? legalLink(
+            context,
+            '/legal/tax-position/reconciliation?entity=${desk.id}&period=${taxed.substring(0, 4)}',
+            auth: desk.auth,
+            filters: desk.filters,
+          )
+        : null;
     final saidOfBooks = (strings.isArabic ? read['said_ar'] : null) ?? read['said'];
 
     return [
@@ -381,6 +392,7 @@ class _Overview extends StatelessWidget {
                   Metric.from(tax[part]),
                   signed: part == 'net',
                   note: span(tax),
+                  onTap: taxLines,
                 ),
           ],
         )
@@ -649,7 +661,7 @@ class _Everyone extends StatelessWidget {
 
   final Json meta;
 
-  /// The list of them. Null where it is behind this page already.
+  /// The list of them. Null where there is none, or where it is behind this page already.
   final VoidCallback? onList;
 
   /// Null where this reader enters no company.

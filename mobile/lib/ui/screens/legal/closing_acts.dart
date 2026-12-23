@@ -9,8 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../models/records.dart' show Company;
-import '../../widgets/primitives.dart' show isolated;
+import '../../widgets/primitives.dart' show isolated, written;
 import 'act_sheet.dart';
 import 'choosing.dart' show yesNoAsk;
 import 'common_asks.dart' show today;
@@ -47,17 +46,30 @@ Json _written(Json answers, List<String> names) => {
     if ('${answers[name] ?? ''}'.trim().isNotEmpty) name: '${answers[name]}'.trim(),
 };
 
-/// The books being looked at that this reader prepares, [mayOpenFor] being all of theirs as the
-/// server names them. A permission for one company opens no period in another.
-List<Company> booksToOpen(Desk desk, List<Object?> mayOpenFor) => [
+/// A set of books a period can be opened in, and how the request names it.
+typedef BooksToClose = ({String key, String name, Json of});
+
+/// The books being looked at that this reader prepares, [meta] being what came with the list of periods.
+/// A permission for one company opens no period in another. A company that is not on Odoo is none of
+/// those chosen at the top, so its books are always among them.
+List<BooksToClose> booksToOpen(Strings strings, Desk desk, Json meta) => [
   for (final company in desk.filters.available)
-    if (mayOpenFor.contains(company.id) &&
+    if (listOf(meta['may_open_for']).contains(company.id) &&
         (desk.filters.companyIds.isEmpty || desk.filters.companyIds.contains(company.id)))
-      company,
+      (key: '${company.id}', name: company.displayName, of: {'company_id': company.id}),
+  for (final entity in rowsOf(meta['may_open_own_books_of']))
+    (
+      key: ownBooksOf(entity['id']),
+      name: nameOf(strings, entity) ?? '',
+      of: {'legal_entity_id': entity['id']},
+    ),
 ];
 
+/// What tells an entity's own books from a company's, which are told by their number.
+String ownBooksOf(Object? entity) => 'own $entity';
+
 /// A period is opened in one of these [books], by its length and any day inside it.
-FormSheet openPeriodSheet(Strings strings, Desk desk, List<Company> books, Json catalogue) {
+FormSheet openPeriodSheet(Strings strings, Desk desk, List<BooksToClose> books, Json catalogue) {
   String said(String key) => strings('legal.closing.open.$key');
 
   return FormSheet(
@@ -65,14 +77,14 @@ FormSheet openPeriodSheet(Strings strings, Desk desk, List<Company> books, Json 
     action: said('action'),
     body: said('body'),
     held: {
-      if (books.length == 1) 'company_id': '${books.single.id}',
+      if (books.length == 1) 'book': books.single.key,
       'scope': 'month',
       'as_of': _lastMonth(),
     },
     asks: (_) => [
       if (books.length > 1)
-        FormAsk.choice('company_id', strings('legal.closing.company'), [
-          for (final company in books) ('${company.id}', company.displayName, null),
+        FormAsk.choice('book', strings('legal.closing.company'), [
+          for (final book in books) (book.key, isolated(book.name), null),
         ], required: true),
       FormAsk.choice('scope', said('scope'), [
         for (final row in rowsOf(catalogue['scopes']))
@@ -81,7 +93,7 @@ FormSheet openPeriodSheet(Strings strings, Desk desk, List<Company> books, Json 
       FormAsk.day('as_of', said('day'), hint: said('dayHint'), required: true),
     ],
     send: (answers) => desk.closing.open({
-      'company_id': int.tryParse('${answers['company_id']}'),
+      ...books.firstWhere((book) => book.key == answers['book']).of,
       'scope': answers['scope'],
       'as_of': answers['as_of'],
     }),
@@ -158,13 +170,17 @@ class ClosingActs {
   RecordAct sign(Json request) {
     final stage = '${request['stage']}';
     final (name, body) = _signedAs[stage]!;
+    // What approving does to the books: nothing in Odoo, and in a company's own no more entry is taken.
+    final effect = body == 'approvalBody'
+        ? _signs(one['company_id'] == null ? 'locksOwn' : 'locksNothing')
+        : null;
 
     return RecordAct.asking(
       _signs(name),
       () => FormSheet(
         title: _signs(name),
         action: _signs(name),
-        body: _signs(stage == 'approval' && _isYear ? 'yearBody' : body),
+        body: [_signs(stage == 'approval' && _isYear ? 'yearBody' : body), ?effect].join(' '),
         asks: (_) => signatureAsks(strings, _signing),
         send: (answers) => _decide(request, signatureOf(answers), agrees: true),
       ),
@@ -352,17 +368,13 @@ class ClosingActs {
   /// The form a step is marked as done on.
   FormSheet complete(Json step) {
     String said(String key) => strings('legal.closing.work.$key');
-    // Somebody who could still review or approve the period gives that up by working on it, and is told
-    // so first.
-    final givesUp = rowsOf(one['steps'])
-        .any((part) => part['step'] != 'prepare' && part['why_not'] == null);
 
     return FormSheet(
       title: inLanguage(strings, step['label'], step['label_ar']) ?? '',
       action: said('markDone'),
       body: [
         ?inLanguage(strings, step['evidence'], step['evidence_ar']),
-        if (givesUp) said('countsAsPreparing'),
+        if (wouldGiveUp(one)) said('countsAsPreparing'),
       ].join(' '),
       asks: (_) => [
         FormAsk.words('evidence_reference', said('reference'), hint: said('referenceHint')),
@@ -383,40 +395,63 @@ class ClosingActs {
     send: (_) => _api.undo(_id, '${step['key']}'),
   );
 
+  /// Offers the colleagues who may be asked, by name. One question is asked of one of them or of
+  /// somebody outside.
   RecordAct get askFor {
     String said(String key) => strings('legal.closing.missing.$key');
 
-    return RecordAct.asking(
+    return RecordAct(
       said('ask'),
-      () => FormSheet(
-        title: said('ask'),
-        action: said('action'),
-        held: const {'without': false},
-        asks: (_) => [
-          ...bothAsks(strings, 'subject', said('subject'), required: true),
-          ...bothAsks(strings, 'affects', said('affects'), required: true),
-          FormAsk.words('requested_from', said('from')),
-          FormAsk.day('due_on', said('due')),
-          yesNoAsk(strings, 'without', said('blocking'), required: true),
-        ],
-        send: (answers) => _api.askFor(_id, {
-          ..._written(answers, const [
-            'subject',
-            'subject_ar',
-            'affects',
-            'affects_ar',
-            'requested_from',
-            'due_on',
-          ]),
-          // Asked the way a person decides it: whether the period can do without the answer.
-          'blocking': answers['without'] != true,
-        }),
+      () => sheetOf(
+        context,
+        () => _api.peopleToAsk(_id),
+        (people) => FormSheet(
+          title: said('ask'),
+          action: said('action'),
+          held: const {'without': false},
+          asks: (answers) => [
+            ...bothAsks(strings, 'subject', said('subject'), required: true),
+            ...bothAsks(strings, 'affects', said('affects'), required: true),
+            if (people.isNotEmpty)
+              FormAsk.choice(
+                'asked_of',
+                said('colleague'),
+                peopleChoices(people),
+                hint: said('colleagueHint'),
+              ),
+            if (answers['asked_of'] == null)
+              FormAsk.words(
+                'requested_from',
+                said(people.isEmpty ? 'from' : 'orFrom'),
+                hint: said('fromHint'),
+              ),
+            FormAsk.day('due_on', said('due')),
+            yesNoAsk(strings, 'without', said('blocking'), required: true),
+          ],
+          send: (answers) => _api.askFor(_id, {
+            ..._written(answers, [
+              'subject',
+              'subject_ar',
+              'affects',
+              'affects_ar',
+              // A name typed before a colleague was chosen is no longer who is asked.
+              if (answers['asked_of'] == null) 'requested_from',
+              'due_on',
+            ]),
+            'asked_of': ?int.tryParse('${answers['asked_of']}'),
+            // Asked the way a person decides it: whether the period can do without the answer.
+            'blocking': answers['without'] != true,
+          }),
+        ),
       ),
     );
   }
 
+  /// What this reader may do about one question. Whoever was asked and does not prepare the period
+  /// answers for themselves. Everybody else writes down what came.
   List<RecordAct> settle(Json question) {
     String said(String key) => strings('legal.closing.missing.$key');
+    final prepares = question['may_withdraw'] == true;
     final title = inLanguage(strings, question['subject'], question['subject_ar']) ?? '';
     RecordAct act(String status, String label, String asked, {String? body, bool quiet = false}) =>
         RecordAct.asking(
@@ -435,10 +470,61 @@ class ClosingActs {
         );
 
     return [
-      act('answered', said('answer'), said('answerLabel')),
-      act('withdrawn', said('withdraw'), said('why'), body: said('withdrawBody'), quiet: true),
+      if (question['may_answer'] == true)
+        act(
+          'answered',
+          said(prepares ? 'answer' : 'reply'),
+          said('answerLabel'),
+          body: wouldGiveUp(one) ? said('countsAsPreparing') : null,
+        ),
+      if (prepares)
+        act('withdrawn', said('withdraw'), said('why'), body: said('withdrawBody'), quiet: true),
     ];
   }
+
+  String _advice(String key, [Json? args]) => strings('legal.closing.advice.$key', args);
+
+  /// What an adviser asked for, or who asked where the words are not for this reader.
+  String calledRequest(Json row) => row['title'] == null
+      ? _advice('untitled', {'name': named(row['asked_by'])})
+      : written('${row['title']}');
+
+  String askedByAdviser(Json row) => strings('legal.adviser.askedBy', {
+    'who': named(row['asked_by']),
+    'date': isolated(formatsOf(context).date('${row['asked_at'] ?? ''}')),
+  });
+
+  /// Makes the period wait for one of [offered], which advisers asked and nobody has answered.
+  RecordAct awaitRequest(List<Json> offered) => RecordAct.asking(
+    _advice('add'),
+    () => FormSheet(
+      title: _advice('add'),
+      action: _advice('act'),
+      body: [
+        _advice('addBody'),
+        if (wouldGiveUp(one)) strings('legal.closing.work.countsAsPreparing'),
+      ].join(' '),
+      held: {if (offered.length == 1) 'request': '${offered.single['id']}'},
+      asks: (_) => [
+        FormAsk.choice('request', _advice('which'), [
+          for (final row in offered)
+            ('${row['id']}', calledRequest(row), row['title'] == null ? null : askedByAdviser(row)),
+        ], required: true),
+      ],
+      send: (answers) => _api.awaitRequest(_id, int.parse('${answers['request']}')),
+    ),
+  );
+
+  RecordAct awaitNoLonger(Json row) => RecordAct.asking(
+    _advice('untie'),
+    () => FormSheet(
+      title: calledRequest(row),
+      action: _advice('untie'),
+      body: _advice('untieBody'),
+      send: (_) => _api.awaitNoLonger(_id, idOf(row['id'])),
+    ),
+    quiet: true,
+  );
 
   // ─── What the checks found ───
 

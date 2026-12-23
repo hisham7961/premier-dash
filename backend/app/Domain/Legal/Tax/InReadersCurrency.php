@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Support\PeriodName;
 use App\Models\Company;
+use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
 /**
@@ -24,12 +26,13 @@ final readonly class InReadersCurrency
 
     /**
      * The figures that are in another currency than the reader's, each brought into it at the rate
-     * these books hold for the last day of the period.
+     * these books hold for the last day of the period. An entity's own books hold none, and are read at
+     * the rates its companies on Odoo share.
      *
      * @param  array<string, Metric|null>  $figures
      * @return array{currency: string, on: string, figures: array<string, Metric>}|null null where nothing needs it
      */
-    public function of(array $figures, string $currency, string $on, Company $book): ?array
+    public function of(array $figures, string $currency, string $on, Company|LegalEntity $book): ?array
     {
         $currency = strtoupper($currency);
         $shown = [];
@@ -45,11 +48,11 @@ final readonly class InReadersCurrency
         return $shown === [] ? null : ['currency' => $currency, 'on' => $on, 'figures' => $shown];
     }
 
-    private function one(Metric $figure, string $currency, string $on, Company $book): Metric
+    private function one(Metric $figure, string $currency, string $on, Company|LegalEntity $book): Metric
     {
         try {
             // Through the currency these books are kept in, which is what the converter reads of them.
-            $converted = $this->converter->convert($figure->money(), $currency, CarbonImmutable::parse($on), (int) $book->id);
+            $converted = $this->converter->convert($figure->money(), $currency, CarbonImmutable::parse($on), Book::of($book)->companyId);
         } catch (MissingExchangeRateException $missing) {
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,

@@ -1,5 +1,5 @@
-/// One study: how much of it can be compared, the places side by side, what their rules leave
-/// unsaid, and how the question changed.
+/// One study: how much of it can be compared, the places side by side, what to find out or do next
+/// about each, what their rules leave unsaid, and how the question changed.
 ///
 /// Nothing on this page says which place is better. A place with nothing on file is named as that
 /// and is neither.
@@ -20,11 +20,12 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'common_asks.dart' show Asking;
 import 'expansion_forms.dart';
+import 'expansion_next.dart';
 import 'expansion_subject_screen.dart';
 import 'expansion_words.dart';
 import 'form_asks.dart';
-import 'legal_links.dart';
 import 'legal_rates.dart';
 import 'paper_pieces.dart';
 import 'risk_words.dart';
@@ -105,8 +106,6 @@ class ExpansionStudyScreen extends StatelessWidget {
                   ?inLanguage(strings, problem['en'], problem['ar']),
               ],
             ),
-          if (study['is_about_a_prospect'] != true)
-            _Advice(auth: auth, filters: filters, study: study),
           _Versions(versions, onOpen: (id) => openPage<void>(context, _other(id))),
         ];
       },
@@ -334,19 +333,36 @@ class _Comparison extends StatelessWidget {
           NoteBox(lines: [?wordsOf(strings, comparison, 'notice')]),
         ],
         if (record != null) ActRow([record], done: (_) => _recorded(context)),
+        WhatFollows(
+          desk: Desk.ofEvery(auth: auth, filters: filters),
+          study: study,
+          on: filters.legal.rulesOn,
+          only: chosen,
+          record: (place) => record == null || !compared.any((one) => one['id'] == place['id'])
+              ? null
+              : RecordAct(
+                  strings('legal.expansion.next.recordFor', {
+                    'place': isolated(wordsOf(strings, place, 'name') ?? ''),
+                  }),
+                  () => _record(context, compared, about: place['id']),
+                ),
+          recorded: () => _recorded(context),
+        ),
         if (compared.isNotEmpty) _RulesOnFile(comparison, places: places),
       ],
     );
   }
 
-  Future<Object?> _record(BuildContext context, List<Json> places) => sheetOf(
+  /// [about] is the place it was begun from, where it was.
+  Future<Object?> _record(BuildContext context, List<Json> places, {Object? about}) => sheetOf(
     context,
     () => findingChoices(auth.api),
     (choices) => findingSheet(
-      Strings.of(context),
+      Asking(context, auth),
       auth.api,
       choices,
       places: places,
+      about: about,
       currency: '${study['reporting_currency']}',
       seesCosts: _can('legal.view_financial_exposure'),
     ),
@@ -649,58 +665,6 @@ class _RulesOnFile extends StatelessWidget {
       ),
     ]);
   }
-}
-
-/// What is on file about the company itself that the study turns on.
-class _Advice extends StatelessWidget {
-  const _Advice({required this.auth, required this.filters, required this.study});
-
-  final AuthController auth;
-  final FiltersController filters;
-  final Json study;
-
-  @override
-  Widget build(BuildContext context) => AsyncSection<Json>(
-    key: ValueKey('advice/${study['id']}'),
-    load: () => ExpansionRepository(auth.api).advice(idOf(study['id'])),
-    builder: (context, advice) {
-      final strings = Strings.of(context);
-      final theme = Theme.of(context);
-      final points = rowsOf(advice['recommendations']);
-      final open = legalLink(
-        context,
-        '/legal/entities?entity=${study['legal_entity_id']}',
-        auth: auth,
-        filters: filters,
-      );
-
-      return Panel(
-        title: strings('legal.expansion.fromTheFile'),
-        note: strings('legal.expansion.fromTheFileNote'),
-        rows: [
-          for (final point in points)
-            PanelRow(
-              children: [
-                ProseText(
-                  wordsOf(strings, point, 'statement') ?? '',
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ],
-            ),
-          if (points.isEmpty)
-            PanelRow(
-              children: [
-                ProseText(
-                  wordsOf(strings, advice, 'reason') ?? '',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-        ],
-        foot: open == null ? null : LinkText(strings('legal.expansion.openTheFile'), onTap: open),
-      );
-    },
-  );
 }
 
 class _Versions extends StatelessWidget {

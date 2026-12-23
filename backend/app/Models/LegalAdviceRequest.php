@@ -64,6 +64,12 @@ class LegalAdviceRequest extends Model
         return $this->belongsTo(User::class, 'answered_by')->withTrashed();
     }
 
+    /** The closing that waits for the answer, where somebody said that one does. */
+    public function closing(): BelongsTo
+    {
+        return $this->belongsTo(ClosingPeriod::class, 'closing_period_id');
+    }
+
     public function answerDocument(): BelongsTo
     {
         return $this->belongsTo(LegalDocument::class, 'answer_document_id');

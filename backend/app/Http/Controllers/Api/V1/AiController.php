@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\AcceptedTypes;
+use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\Intents;
@@ -86,11 +87,12 @@ class AiController extends Controller
      * The same list the model is given, filtered by the same permissions, so what a screen
      * promises and what the model can actually do cannot drift apart.
      */
-    public function capabilities(Request $request, ToolRegistry $registry, Recordings $recordings): JsonResponse
+    public function capabilities(Request $request, ToolRegistry $registry, Recordings $recordings, Attachments $files): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
         $locale = $request->header('X-Locale') === 'ar' ? 'ar' : 'en';
+        $picturesAreRead = $files->readsPictures();
 
         $context = new ToolContext(
             $user,
@@ -115,13 +117,13 @@ class AiController extends Controller
                 | upload rather than after the 422.
                 */
                 'attachments' => [
-                    'accepted_extensions' => AcceptedTypes::extensions(),
-                    'refused_extensions' => AcceptedTypes::REFUSED,
+                    'accepted_extensions' => AcceptedTypes::extensions(picturesAreRead: $picturesAreRead),
+                    'refused_extensions' => AcceptedTypes::refused(picturesAreRead: $picturesAreRead),
                     'max_bytes' => Limits::bytes(),
                     'max_per_conversation' => Limits::perConversation(),
                     'max_per_question' => Limits::perQuestion(),
                     // Said plainly, because it is the one capability readers assume is there.
-                    'text_recognition' => false,
+                    'text_recognition' => $picturesAreRead,
                 ],
                 /*
                 | Voice, with the two halves reported separately because they are not the same

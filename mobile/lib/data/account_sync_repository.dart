@@ -22,6 +22,10 @@ class AccountSyncRepository {
   Future<Json> readNow(int account) =>
       _api.post('/admin/sync/run', body: {'connection_id': account, 'mode': 'incremental'});
 
+  /// Whether the invoice lines of [account] are known well enough to count units. Asks Odoo nothing.
+  Future<Json> invoiceLines(int account) =>
+      _api.get('/admin/sync/invoice-lines', query: {'connection_id': account});
+
   Future<Json> comparison(int? account, List<int> companies) =>
       _api.get(_comparison, query: {'connection_id': account, 'companies': _named(companies)});
 

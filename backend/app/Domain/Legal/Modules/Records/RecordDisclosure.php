@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
+use App\Domain\Legal\Modules\Sanctions\ListedParties;
 use App\Domain\Legal\Modules\WrittenAmount;
 use App\Models\Approval;
 use App\Models\ComplianceEvidence;
@@ -41,6 +42,7 @@ final readonly class RecordDisclosure
         private EvidenceDisclosure $evidence,
         /** An amount read in an entry's paper beside the one the entry holds: what both of them cost. */
         public bool $moneyInPapers = false,
+        private ListedParties $listed = new ListedParties,
     ) {}
 
     public static function visibleTo(User $user): self
@@ -104,7 +106,26 @@ final readonly class RecordDisclosure
             'cited_line' => $record->cited_line,
             'cited_section' => $record->cited_section,
             'fields' => $this->fields($record, $kind),
+            'listed' => $this->people ? $this->listed($record, $kind) : [],
         ];
+    }
+
+    /**
+     * Whom the entry names that somebody confirmed to be on a sanctions list.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function listed(ComplianceRecord $record, ?RecordKind $kind): array
+    {
+        $marks = [];
+
+        foreach ($kind?->fields ?? [] as $field) {
+            if (in_array($field->type, [RecordField::TEXT, RecordField::WORDS], true)) {
+                array_push($marks, ...$this->listed->marksAmong((int) $record->legal_entity_id, $record->fieldValue($field->key)));
+            }
+        }
+
+        return $marks;
     }
 
     /**

@@ -23,6 +23,7 @@ import { useDialog } from '../../composables/useDialog.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { bySoonest, someOf, STAGE_TONES, stillOpen } from '../../lib/closing.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
+import { OWN_BOOKS } from '../../lib/legalEntities.js';
 import { counted, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -30,6 +31,9 @@ import { useI18n } from '../../i18n/index.js';
 
 /** Signed periods shown before somebody asks for the rest. */
 const RECENT = 12;
+
+/** An entity's own books among those of companies: they have no number of theirs. */
+const ownOf = (entity) => `${OWN_BOOKS} ${entity}`;
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -45,12 +49,12 @@ const signed = computed(() => periods.value.filter(({ status }) => status === 'a
 const every = ref(false);
 const shown = computed(() => (every.value ? signed.value : signed.value.slice(0, RECENT)));
 
-const several = computed(() => new Set(periods.value.map((row) => row.company_id)).size > 1);
+const several = computed(() => new Set(periods.value.map((row) => row.company_id ?? ownOf(row.legal_entity_id))).size > 1);
 const name = (row) => inLocale(row, 'name', locale.value);
 const open = (row) => ({ name: 'legal.closing.period', params: { period: row.id } });
 
 /** What stands under the name of a period: whose it is, and which time it is being closed. */
-const about = (row) => [several.value && row.company, row.version > 1 && t('legal.closing.versions.one', { n: formatNumber(row.version, { locale: locale.value }) })].filter(Boolean);
+const about = (row) => [several.value && inLocale(row, 'company', locale.value), row.version > 1 && t('legal.closing.versions.one', { n: formatNumber(row.version, { locale: locale.value }) })].filter(Boolean);
 const waits = (row) => (row.waiting ? t(`legal.closing.waits.${row.waiting.stage}`) : null);
 /** One name, or the two that a year takes. */
 const approvedBy = ({ approved }) => (approved ? someOf([approved.by, approved.with].filter(Boolean), { t, locale: locale.value }) : '—');
@@ -64,7 +68,7 @@ const facts = computed(() => {
 
     return [
         { key: 'filed', label: t('legal.closing.filed'), value: inLocale(next.value.next_filing, 'title', locale.value) },
-        { key: 'company', label: t('legal.closing.company'), value: next.value.company },
+        { key: 'company', label: t('legal.closing.company'), value: inLocale(next.value, 'company', locale.value) },
         { key: 'behind', label: t('legal.closing.drawnFrom'), value: formatList(behind.map(name), locale.value), sentence: true },
     ];
 });
@@ -87,8 +91,16 @@ const signedColumns = computed(() => [
 
 const dialog = useDialog((made) => router.push({ name: 'legal.closing.period', params: { period: made.data.id } }));
 
-/** The books being looked at that this reader prepares: a period can only be opened in one of them. */
-const books = computed(() => auth.companies.filter(({ id }) => (chosen.companies.length === 0 || chosen.companies.includes(id)) && meta.value.may_open_for?.includes(id)));
+/**
+ * The books being looked at that this reader prepares: a period can only be opened in one of them. A
+ * company that is not on Odoo is none of those the top bar chooses between, so its books are always here.
+ */
+const books = computed(() => [
+    ...auth.companies
+        .filter(({ id }) => (chosen.companies.length === 0 || chosen.companies.includes(id)) && meta.value.may_open_for?.includes(id))
+        .map(({ id, name: label }) => ({ key: String(id), label, of: { company_id: id } })),
+    ...(meta.value.may_open_own_books_of ?? []).map((row) => ({ key: ownOf(row.id), label: inLocale(row, 'name', locale.value), of: { legal_entity_id: row.id } })),
+]);
 const mayOpen = computed(() => books.value.length > 0);
 
 function lastMonth() {
@@ -107,12 +119,12 @@ async function openForm() {
         said: t('legal.closing.open.said'),
         fields: [
             ...(books.value.length > 1
-                ? [{ key: 'company_id', type: 'choice', label: t('legal.closing.company'), options: books.value.map((row) => ({ value: row.id, label: row.name })), required: true, wide: true }]
+                ? [{ key: 'book', type: 'choice', label: t('legal.closing.company'), options: books.value.map(({ key: value, label }) => ({ value, label })), required: true, wide: true }]
                 : []),
             { key: 'scope', type: 'choice', label: t('legal.closing.open.scope'), options: data.scopes.map((row) => ({ value: row.scope, label: inLocale(row, 'label', locale.value) })), required: true, start: 'month' },
             { key: 'as_of', type: 'date', label: t('legal.closing.open.day'), hint: t('legal.closing.open.dayHint'), required: true, start: lastMonth() },
         ],
-        send: (body) => api.open({ company_id: books.value[0]?.id, ...body }),
+        send: ({ book, ...body }) => api.open({ ...(books.value.find(({ key }) => key === book) ?? books.value[0]).of, ...body }),
     };
 }
 </script>

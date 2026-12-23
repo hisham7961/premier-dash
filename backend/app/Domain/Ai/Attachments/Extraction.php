@@ -93,17 +93,17 @@ final class Extraction
      */
     public function readBy(string $reader, string $version): self
     {
-        return new self(
-            state: $this->state,
-            text: $this->text,
-            failure: $this->failure,
-            pages: $this->pages,
-            rows: $this->rows,
-            columns: $this->columns,
-            sheets: $this->sheets,
-            summary: [...$this->summary, 'reader' => ['name' => $reader, 'version' => $version]],
-            truncated: $this->truncated,
-        );
+        return $this->noting(['reader' => ['name' => $reader, 'version' => $version]]);
+    }
+
+    /**
+     * The same extraction with more said about how the file was read.
+     *
+     * @param  array<string, mixed>  $more
+     */
+    public function noting(array $more): self
+    {
+        return new self(...[...get_object_vars($this), 'summary' => [...$this->summary, ...$more]]);
     }
 
     /**

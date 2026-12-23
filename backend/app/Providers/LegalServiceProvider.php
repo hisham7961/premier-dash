@@ -51,6 +51,7 @@ use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\ReadsFindings;
 use App\Domain\Legal\Industries\UsualSubjects;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Modules\Sanctions\SanctionsNews;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
@@ -59,6 +60,7 @@ use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Products\ProductCaseNews;
 use App\Domain\Legal\Products\ProductsInDemand;
+use App\Domain\Legal\Products\ProductTrade;
 use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
@@ -105,11 +107,13 @@ use App\Providers\Legal\ProductCaseNotices;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\RuleWorkings;
+use App\Providers\Legal\SanctionsNotices;
 use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\TaxLinesOfTheBooks;
+use App\Providers\Legal\TradeInProducts;
 use App\Providers\Legal\WhatIsThere;
 use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
@@ -271,9 +275,11 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(TradeLines::class, LinesOfTrade::class);
         $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
         $this->app->bind(ProductsInDemand::class, DemandOfProducts::class);
+        $this->app->bind(ProductTrade::class, TradeInProducts::class);
 
         // Serious harm and a recall are told at once, and what follows from them is worked out again.
         $this->app->bind(ProductCaseNews::class, ProductCaseNotices::class);
+        $this->app->bind(SanctionsNews::class, SanctionsNotices::class);
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);

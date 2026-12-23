@@ -130,7 +130,7 @@ final class BooksSweepTest extends AuditTestCase
         foreach (['entries_balance', 'document_references'] as $stopped) {
             self::assertSame(BooksAuditUnit::NOT_CHECKED, $units[$stopped]->state);
             self::assertSame(CheckResult::FAILED, $units[$stopped]->code);
-            self::assertStringNotContainsString('4711', self::written($units[$stopped]->toArray()));
+            self::assertFigureNowhere('4711', $units[$stopped]->toArray());
         }
 
         self::assertSame(BooksAuditUnit::FOUND, $units['payment_status_agreement']->state);
@@ -672,7 +672,7 @@ final class BooksSweepTest extends AuditTestCase
         $sweep = $this->finish($this->sweeps()->openRecent((int) $this->home->id));
         $found = $this->units($sweep)->where('state', BooksAuditUnit::FOUND)->pluck('check_key')->all();
         $kept = $this->findings()->distinct()->pluck('check_key')->all();
-        $waiting = ['related_party_transactions', 'deduction_candidates', 'intercompany_mirrors'];
+        $waiting = ['related_party_transactions', 'deduction_candidates', 'intercompany_mirrors', 'sold_without_a_product_file'];
 
         self::assertEqualsCanonicalizing($found, $kept);
         self::assertSame([], array_values(array_diff(

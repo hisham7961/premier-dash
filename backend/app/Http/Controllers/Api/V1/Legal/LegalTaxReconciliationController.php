@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
@@ -40,8 +41,8 @@ final class LegalTaxReconciliationController extends Controller
 
         return response()->json(['data' => [
             'period' => ['from' => $asked['from'], 'to' => $asked['to']],
-            'books' => $books->companies($entity)->map(static fn (Company $book): array => $measures->of($entity, $book, $asked['from'], $asked['to'], $reader))->all(),
-            'every_book_is_here' => $books->areWhole($entity),
+            'books' => array_map(static fn (Company|LegalEntity $book): array => $measures->of($entity, $book, $asked['from'], $asked['to'], $reader), $books->sets($entity)),
+            'every_book_is_here' => EntityBooks::verifiedCompanies($entity) === [] || $books->areWhole($entity),
             'what_this_is' => [
                 'en' => 'What the books recorded and what the approved rules work out to answer two different questions. They are shown side by side and never added together.',
                 'ar' => 'ما سجّلته الدفاتر وما تُفضي إليه القواعد المعتمدة إجابتان عن سؤالين مختلفين. يُعرضان جنباً إلى جنب ولا يُجمعان أبداً.',

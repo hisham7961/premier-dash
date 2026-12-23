@@ -12,6 +12,7 @@ import NothingYet from '../NothingYet.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateRange, formatNumber } from '../../../lib/format.js';
+import { bookKey } from '../../../lib/legalEntities.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -31,8 +32,8 @@ const entities = computed(() => props.answer.entities.map((one) => ({
     isWhole: one.is_whole,
     kept: word('registrations', { active: count(one.registrations.active), inactive: count(one.registrations.inactive), returns: count(one.returns) }),
     books: one.books.map((book) => ({
-        key: book.company.id,
-        name: asWritten(book.company.name),
+        key: bookKey(book.company.id),
+        name: asWritten(inLocale(book.company, 'name', locale.value)),
         inAll: book.owed_in_all,
         owed: book.owed.map((row) => ({
             key: `${row.place.id} ${row.tax} ${row.period.from} ${row.period.to}`,

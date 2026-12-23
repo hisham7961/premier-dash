@@ -13,6 +13,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
 use App\Domain\Legal\Modules\Requirements\InputWords;
+use App\Domain\Legal\Modules\Sanctions\ListedParties;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\LegalCase;
 use App\Models\LegalDocument;
@@ -103,6 +104,7 @@ final readonly class EntityFile
     public function parties(LegalEntity $entity, User $reader): array
     {
         $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $listed = new ListedParties;
 
         return LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
@@ -124,6 +126,7 @@ final readonly class EntityFile
                 'verified_by' => $fact->verifiedBy?->name,
                 'verified_at' => $fact->verified_at?->toIso8601String(),
                 'since' => $fact->effective_from?->toDateString(),
+                'listed' => $named ? $listed->markOf((int) $entity->id, $fact->value['name'] ?? $fact->value['bank_name'] ?? null) : null,
             ])->values()->all();
     }
 

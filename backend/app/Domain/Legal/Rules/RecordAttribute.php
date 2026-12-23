@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\CrossBorder\OnTheGround;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
 
 /**
@@ -115,7 +116,7 @@ final class RecordAttribute
             self::CUSTOMER_IS_A_BUSINESS => $of(self::CROSSING, RuleInputs::BOOLEAN, 'cross_border_facts.customer_is_a_business'),
             self::DATA_CATEGORY => $of(self::CROSSING, RuleInputs::STRING, 'cross_border_facts.data_category', CrossBorderVocabulary::DATA_CATEGORIES),
 
-            self::PRESENCE_KIND => $of(self::PRESENCE, RuleInputs::STRING, 'cross_border_presences.kind', CrossBorderVocabulary::PRESENCE_KINDS),
+            self::PRESENCE_KIND => $of(self::PRESENCE, RuleInputs::STRING, 'cross_border_presences.kind', OnTheGround::KINDS),
             self::HAS_PREMISES => $of(self::PRESENCE, RuleInputs::BOOLEAN, 'cross_border_presences.has_premises'),
             self::PERSONNEL_COUNT => $of(self::PRESENCE, RuleInputs::INTEGER, 'cross_border_presences.personnel_count'),
             self::DAYS_PRESENT => $of(self::PRESENCE, RuleInputs::INTEGER, 'cross_border_presences.days_present'),

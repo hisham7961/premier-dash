@@ -503,7 +503,7 @@ function rates({ tax, effect }, reader) {
     const amounts = found.map(({ comes_to: amount }) => amount).filter(isKnown);
     const rows = found.map((one) => ({
         key: idOf(one), jurisdiction_id: one.jurisdiction_id, place: placeOf(one.jurisdiction_id),
-        what: titled(one, reader), rate: rateInWords(one, reader), on: one.relief ? '' : reader.charged(one.charged_on), comes: isKnown(one.comes_to) ? one.comes_to : null,
+        what: titled(one, reader), rate: rateInWords(one, reader), on: one.relief ? '' : reader.charged(one), comes: isKnown(one.comes_to) ? one.comes_to : null,
         applies: { tone: TONES[one.applies], label: t(`legal.scenario.applies.${one.applies}`) },
     }));
 

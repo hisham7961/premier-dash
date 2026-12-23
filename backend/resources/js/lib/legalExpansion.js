@@ -5,7 +5,9 @@
  * reads as a place that asks for nothing.
  */
 import { figure, isolateFigures } from '../components/figureText.js';
+import { asWritten, inLocale } from './bilingual.js';
 import { formatNumber } from './format.js';
+import { inOneLine } from './legalDuty.js';
 import { decimalsOf, formatPercent } from './money.js';
 import { inLanguage } from './legalRisk.js';
 import { chargeText } from './measuredOver.js';
@@ -79,3 +81,10 @@ export function penaltyInWords(penalty, { t, locale }) {
 
     return isolateFigures(title ? `${title}: ${says}` : says);
 }
+
+/** An official text on file as one line, and how it stands where the server says so: a rule's own texts are all accepted. */
+export const textOnFile = (text, locale) => ({
+    key: text.source_version_id,
+    name: inOneLine([inLocale(text, 'name', locale), text.version, text.article].filter(Boolean).map(asWritten), locale),
+    standing: text.standing?.[locale] ?? null,
+});

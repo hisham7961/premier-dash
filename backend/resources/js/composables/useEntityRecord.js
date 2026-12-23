@@ -65,7 +65,7 @@ export function provideEntityRecord(entityId) {
      */
     const held = {
         data: computed(() => (catalogue.kindsState === 'ready' ? facts.data.value : null)),
-        state: computed(() => [facts.state.value, catalogue.kindsState].find((state) => ['error', 'forbidden', 'offline'].includes(state))
+        state: computed(() => [facts.state.value, catalogue.kindsState].find((state) => ['error', 'forbidden', 'off', 'offline'].includes(state))
             ?? (facts.state.value === 'ready' && catalogue.kindsState === 'ready' ? 'ready' : 'loading')),
         error: facts.error,
         load: () => Promise.all([catalogue.ensureKinds(), facts.load()]),

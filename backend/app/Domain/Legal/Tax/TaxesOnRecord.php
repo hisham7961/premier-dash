@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\Book;
 use App\Domain\Legal\EntityClock;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
@@ -39,8 +40,9 @@ final readonly class TaxesOnRecord
      * @param  ?string  $asOf  null for today
      * @return array<string, TaxOnRecord>
      */
-    public function of(LegalEntity $entity, int $companyId, string $from, string $to, Closure $named, ?string $asOf = null): array
+    public function of(LegalEntity $entity, Book|int $book, string $from, string $to, Closure $named, ?string $asOf = null): array
     {
+        $book = Book::of($book);
         /** @var array<string, TaxOnRecord> $rows */
         $rows = [];
         $open = static function (int $place, string $tax, string $from, string $to) use (&$rows): TaxOnRecord {
@@ -61,7 +63,7 @@ final readonly class TaxesOnRecord
             $row->owes($duty);
         }
 
-        foreach (FiledTax::declared($entity, $companyId, $from, $to, $asOf) as $filed) {
+        foreach (FiledTax::declared($entity, $book, $from, $to, $asOf) as $filed) {
             $filing = $filed['filing'];
             $said = self::taxOf($filing->obligation);
             $called = $said === null && count($filed['taxes']) > 1 ? $named((int) $filing->jurisdiction_id) : null;
@@ -101,13 +103,14 @@ final readonly class TaxesOnRecord
         }
 
         $day = $asOf ?? $this->clock->today($entity)->toDateString();
-        $ties = $this->entries->of($entity, $companyId, $from, $to);
-        $today = $this->books->of($companyId, $ties, $day);
+        // Only the ledger of a company on Odoo has an entry a tax can be tied to.
+        $ties = $book->isOwn() ? [] : $this->entries->of($entity, (int) $book->companyId, $from, $to);
+        $today = $book->isOwn() ? [] : $this->books->of((int) $book->companyId, $ties, $day);
         $of = static fn (LegalTaxPayment|LegalTaxRefundClaim|LegalTaxBookEntry|LegalTaxLiabilityEvent $held): TaxOnRecord => $open(
             (int) $held->jurisdiction_id, (string) $held->tax_domain, $held->period_from->toDateString(), $held->period_to->toDateString(),
         );
 
-        foreach ($this->register->payments($entity, $companyId, $from, $to) as $payment) {
+        foreach ($this->register->payments($entity, $book, $from, $to) as $payment) {
             if ($asOf === null || $payment->paid_on->toDateString() <= $asOf) {
                 $row = $of($payment);
                 $row->payments[] = $payment;
@@ -115,7 +118,7 @@ final readonly class TaxesOnRecord
             }
         }
 
-        foreach ($this->register->claims($entity, $companyId, $from, $to) as $claim) {
+        foreach ($this->register->claims($entity, $book, $from, $to) as $claim) {
             if ($asOf !== null) {
                 $claim->setRelation('steps', $claim->steps->filter(static fn (LegalTaxRefundStep $step): bool => $step->happened_on->toDateString() <= $asOf)->values());
             }
@@ -131,7 +134,7 @@ final readonly class TaxesOnRecord
             $row->entry = $today[(int) $tie->id];
         }
 
-        foreach ($this->history->of($entity, $companyId, $from, $to) as $event) {
+        foreach ($this->history->of($entity, $book, $from, $to) as $event) {
             $this->put($event, $of, $asOf);
         }
 
@@ -185,6 +188,7 @@ final readonly class TaxesOnRecord
             ->where('legal_entity_id', $entity->id)
             ->whereIn('applicability', ['yes', 'unknown'])
             ->whereDate('period_start', '<=', $to)->whereDate('period_end', '>=', $from)
+            ->exceptToRegister()
             ->orderBy('period_start')->orderBy('id')->get() as $duty) {
             $tax = self::taxOf($duty);
 

@@ -127,6 +127,12 @@ x-app-env: &app-env
   # installation whose .env.prod is older than this line stays as it was.
   CLAMAV_ADDRESS: ${CLAMAV_ADDRESS:-}
   CLAMAV_SECONDS: ${CLAMAV_SECONDS:-30}
+  # Photographs and scans are read by the programs this image brings. `false` leaves them unread,
+  # and every page that shows one says so.
+  TEXT_RECOGNITION: ${TEXT_RECOGNITION:-true}
+  TEXT_RECOGNITION_MAX_PAGES: ${TEXT_RECOGNITION_MAX_PAGES:-50}
+  TEXT_RECOGNITION_PAGE_SECONDS: ${TEXT_RECOGNITION_PAGE_SECONDS:-60}
+  TEXT_RECOGNITION_SECONDS: ${TEXT_RECOGNITION_SECONDS:-600}
   # Alerts on a telephone and by e-mail. Each has a default here and not only in the template, so
   # that an installation whose .env.prod is older than these lines keeps sending nothing instead of
   # being handed an empty driver. The key file is a file: see the mount below.

@@ -153,10 +153,13 @@ then the old containers may already have been replaced. That is why section 2 ru
   with every kind of record, the platform asks by itself with the next readings, with the workers running.
   It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
-- **Invoice lines that were copied before quantities were corrected.** Whether they have to be read
-  again, and with which command, `php artisan odoo:invoice-lines --all` says for each account. Until then
-  the quantities counted from them are shown as not available. The same document, §6. The lines of orders
-  are asked about down payments by the first comparison of the night, and nobody has to do anything.
+- **Invoice lines that were copied before quantities were corrected.** They have to be read from Odoo
+  once more, account by account, and `php artisan odoo:invoice-lines --all` says for each account with
+  which command. Until then every quantity counted from them is not available or an estimate, and says so
+  wherever it stands. The steps are below, and `premier:upgrade` names the accounts that wait for them.
+  What each step does stands in [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6. The
+  lines of orders are asked about down payments by the first comparison of the night, and nobody has to
+  do anything.
 - **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
   given theirs under Administration. Tax has permissions of its own from this release on, and those are
   the one exception: whoever worked on tax before is given what opens the same, as the table below says.
@@ -165,15 +168,24 @@ then the old containers may already have been replaced. That is why section 2 ru
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
   qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
   say so.
+- **Rules that were in force before.** From this release on a rule goes in force only on texts that
+  somebody compared with the official original. A rule that is in force already stays in force and goes on
+  deciding. Each text it rests on that nobody compared is listed under Legal, Official sources, and the
+  night opens the work of comparing it. `php artisan premier:follow-uncompared-texts --dry-run` says how
+  many there are.
+- **Places marked as not in use.** Until now that only left a place out of some lists. From this release
+  on it brings no new duty to any company, and neither does a place inside it. Its pages, the coverage and
+  the companies registered there say so. Look through Legal, Countries & places before the first
+  evaluation is relied on, and switch on again what is in use.
+- **Looking for where a law is published.** It takes a model whose provider searches the web. Whoever
+  administers the assistant marks it under Administration, AI Core, with what one search costs. Until then
+  the page of a place says that this is missing. Pages that are found are proposals: a person makes a
+  source of one, and its host is allowed in `LEGAL_FETCH_ALLOWED_HOSTS` before it is read.
 - **Duties of periods that are over.** Where rules are in force, each company is looked back at once, over
   24 months unless `LEGAL_LOOK_BACK_MONTHS` says another number. What the law of then asked for and nobody
   recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was
   missed. The people of a company are told once, not once for each duty. It begins with the first
   evaluation after the upgrade.
-- **Texts nobody has compared.** A rule that is in force stays in force. Where nobody has said that a text
-  it rests on is the same as the official original, that text is listed on the page of the sources, and
-  comparing it becomes somebody's task the next morning at 04:20. A new rule comes into force only once its
-  texts have been compared.
 - **Bank statements and attached files.** Two checks of the financial audit read them from Odoo, which
   no earlier release did. Whoever administers Odoo decides whether the user that reads may read them;
   [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right
@@ -188,6 +200,66 @@ then the old containers may already have been replaced. That is why section 2 ru
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
   encrypts them once a backup has been taken: [RUNBOOK.md](RUNBOOK.md) §8.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
+
+### The invoice lines that have to be read again
+
+Where Odoo values stock as it sells, an invoice holds the cost of a sale as two further lines with the
+same product and the same quantity. Earlier releases copied them as if they were sales, so a quantity
+could be counted several times. Amounts were never touched by it: the two halves add up to nothing.
+
+An ordinary synchronisation does not reach these lines, because nothing about them changed in Odoo, and
+neither does a historical import. The comparison of the night does read them, and stops before step 4,
+which is a person's to decide.
+
+```bash
+# 1. Where each account stands, and the next command with everything filled in. It asks Odoo nothing.
+php artisan odoo:invoice-lines --all
+
+# 2. Read the lines of one account again.
+php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile
+
+# 3. What would go. Where it names documents whose amount would change, stop and open one of them in Odoo.
+php artisan odoo:invoice-lines --connection=<id>
+
+# 4. Allow exactly the number that step 3 named.
+php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile --allow-large-removal --at-most=<number>
+
+# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's.
+php artisan odoo:invoice-lines --connection=<id>
+php artisan odoo:verify-completeness --connection=<id> --step=invoice_items
+
+# To put a pass back: which there were, what would come back, and doing it.
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<marked at>"
+php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<marked at>" --apply
+```
+
+Administration, Synchronisation shows the same for an account under "Invoice lines", with a button for
+step 2 and one for step 4. The phone's page of that name shows it too, and leaves both to the web.
+
+What to compare with Odoo afterwards stands in
+[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6.4.
+
+- **Nothing is written to Odoo, nothing is deleted, and no quantity is divided by anything.** Odoo says
+  what each line is. A line it does not return is marked as gone: it stays here and no figure counts it.
+- **Step 2 usually marks nothing.** The cost lines are more than a quarter of what is held, and so many
+  are never marked without being told. That is why there are steps 3 and 4.
+- **How long it takes.** One request for each page of 200 lines, and one more: 501 for 100,000 lines.
+  Step 1 names the number for the account and says how long an earlier pass took. It was never measured
+  on a real Odoo.
+- **A company that is archived.** Odoo is not asked for its lines, so a pass takes them for gone. Step 1
+  names such a company and how many lines it has.
+- **An Odoo before version 16** does not say what kind of line each one is. Step 1 says so, the quantities
+  stay unavailable, and the amounts are right all the same.
+- **Down payments.** The same reading asks whether a line is a down payment, which is no goods. Until Odoo
+  has answered, the quantities count every line and are estimates. An Odoo without the sales application
+  has no such field: there step 1 says that nothing is left to do, and they stay estimates.
+- **The lines of orders** are asked the same from this release on. The comparison of the next night brings
+  the answer. To have it at once:
+  `php artisan odoo:sync --connection=<id> --step=sales_order_lines --mode=reconcile`.
+- **What was made before.** An answer of the assistant that names a quantity from invoices says by itself
+  that quantities have been corrected since. A file that was made before the lines were read again keeps
+  the quantities of its day. Make it again.
 
 ### Who may do what with tax
 
@@ -297,6 +369,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_03_15_090000` | Nothing of what the demo data had answered under the name of a server | Nothing. The account is tested once more |
 | `2027_03_03_090000` | The requests about planned cash that were answered, and those about what to buy. The plan or the decision no longer says which of them stands behind it | Nothing. What was decided stands. Coming forward again, a plan that still waits is asked about anew |
 | `2027_03_10_092000` | Nothing: an approval about a group of companies is deleted, because the older release has no groups | Restore the backup to have it |
+| `2027_03_24_090000` | A text that was compared since goes on reading as compared. With what, on which day and by whom is deleted | Restore the backup to have it, or compare the text again after coming forward |
+| `2027_03_24_100000` | A place that was switched off stays marked as not in use, without who did it and why. The older release works out duties there as before | Nothing |
+| `2027_03_24_150000` | Nothing: what was looked for and found is deleted. A source that was made of a page found stays, and no longer says so | Restore the backup to have both |
 | `2027_03_14_091000` | A duty that came from a file, which now reads as entered by hand and has lost the title it was given | Restore the backup to have both |
 | `2027_03_12_090000` | Nothing: what was given to somebody for named companies only is deleted | Give it again after coming forward. The audit trail says who was given what |
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |

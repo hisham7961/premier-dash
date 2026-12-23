@@ -16,6 +16,9 @@ import { useEntityResource, useLegalEntity } from './useLegalScope.js';
 /** How often a run under way is asked how far it has got. */
 const EVERY = 4000;
 
+/** How often a paper is, that waits its turn to be read or for the malware scan. */
+export const WHILE_A_FILE_WAITS = 15000;
+
 /**
  * The legal entity and the books an address of the audit names, `?entity=2&company=12`, chosen before
  * anything is asked. An alert, a task or a link somebody was sent opens on what it is about, whatever
@@ -70,14 +73,15 @@ export function useBooksOf() {
  *
  * @param {{load: () => Promise<unknown>, state: import('vue').Ref<string>}} resource
  * @param {() => boolean} going
+ * @param {number} every  milliseconds between two answers
  */
-export function useFollowing(resource, going) {
+export function useFollowing(resource, going, every = EVERY) {
     let timer = null;
     const stop = () => clearTimeout(timer);
 
     watch([resource.state, going], () => {
         stop();
-        if (resource.state.value === 'ready' && going()) timer = setTimeout(() => resource.load(), EVERY);
+        if (resource.state.value === 'ready' && going()) timer = setTimeout(() => resource.load(), every);
     }, { immediate: true });
 
     onBeforeUnmount(stop);

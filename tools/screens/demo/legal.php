@@ -74,8 +74,9 @@ if (app()->isProduction() || ! str_starts_with(DB::connection()->getDatabaseName
 }
 
 // What is written down once an hour is remembered in the cache. In the shared one, a second world
-// built within that hour would lack those entries.
-config(['cache.default' => 'array']);
+// built within that hour would lack those entries. And nothing is left in a queue: a worker that reads
+// it works for another database. A section carries out itself what it needs done.
+config(['cache.default' => 'array', 'queue.default' => 'null']);
 
 final class LegalDemoWorld
 {

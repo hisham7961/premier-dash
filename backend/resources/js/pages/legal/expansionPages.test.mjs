@@ -39,7 +39,7 @@ const LABELS = {
 /** One place's answer on one subject; nothing on record unless told otherwise. */
 const cell = (dimension, over = {}) => ({
     dimension, statement: null, statement_ar: null, figure: null, native_figure: null, outcome: null, cap_percent: null, as_of: null, assumptions: [], applicability: {}, holds_under: [],
-    provenance: null, source_status: null, authoritative: false, legal_source_version_id: null, source_locator: null, needs_expert_verification: true,
+    provenance: null, source_status: null, authoritative: false, legal_source_version_id: null, source: null, source_locator: null, needs_expert_verification: true,
     unavailable: unavailable('not_yet_measured'), label: LABELS[dimension][0], label_ar: LABELS[dimension][1], note: '', note_ar: '', rules: null, answered_against: [],
     for_this_study: null, for_these_markets: null, breakdown: null, ...over,
 });
@@ -106,7 +106,41 @@ const matrix = (over = {}) => ({
     },
 });
 
-const suggestions = { data: { state: 'not_about_an_entity', reason: 'Nothing on file.', reason_ar: 'لا شيء على الملف.', recommendations: [], facts_considered: [], facts_excluded: [] }, meta: {} };
+/** The text a finding was read in, waiting for somebody to accept it. */
+const textOf = (over = {}) => ({
+    source_version_id: 31, name: 'Example company law', name_ar: 'قانون الشركات (مثال)', version: '2025', document: null, article: 'Article 9', published_on: null, read_on: null, to: '/legal/sources/12',
+    is_accepted: false, standing: { code: 'draft', en: 'Waiting to be accepted', ar: 'بانتظار الاعتماد' }, ...over,
+});
+
+const askedFor = (label, says) => ({ kind: 'asked', field: label, label, label_ar: 'النسبة التي يريدون امتلاكها', says, says_ar: says });
+
+const overTheLimit = {
+    key: 'ask_how_to_hold_the_share', subjects: ['foreign_ownership'],
+    statement: 'The owners want to hold 100%, and what is on file for Kuwait stops at 49%. Ask an adviser there who could hold the rest.', statement_ar: 'يريد المُلّاك امتلاك 100%، والمسجَّل عن الكويت يقف عند 49%. اسأل مستشاراً هناك.',
+    rests_on: [
+        askedFor('Share they want to hold', '100%'),
+        {
+            kind: 'finding', jurisdiction_id: KUWAIT, place: null, place_ar: null, dimension: 'foreign_ownership', label: 'Foreign ownership', label_ar: 'الملكية الأجنبية', says: 'Up to 49% without a licence for more.', says_ar: 'حتى 49% دون ترخيص (مثال).',
+            read_on: '2026-08-24', read_in: 'Example schedule, page 4', provenance: 'observed', is_checked: false, source: textOf(),
+        },
+        { kind: 'rule', rule_version_id: 5, title: 'Example ownership rule', title_ar: 'قاعدة ملكية (مثال)', version: '2026.1', effective_from: '2026-01-01', texts: [textOf({ standing: undefined, is_accepted: undefined })] },
+    ],
+};
+
+const suggestions = {
+    data: {
+        state: 'not_about_an_entity', reason: 'Nothing on file.', reason_ar: 'لا شيء على الملف.', recommendations: [], facts_considered: [], facts_excluded: [],
+        about_the_places: {
+            rules_as_of: '2026-12-22', together: [],
+            places: [
+                { id: KUWAIT, name: 'Kuwait', name_ar: 'الكويت', remarks: [overTheLimit] },
+                { id: DUBAI, name: 'Dubai', name_ar: 'دبي', remarks: [] },
+                { id: OMAN, name: 'Oman', name_ar: 'عُمان', remarks: [{ key: 'have_the_rules_reviewed', subjects: [], statement: 'Nobody has reviewed what is on file for Oman.', statement_ar: 'لم يراجع أحد المسجَّل عن عُمان.', rests_on: [{ kind: 'place', jurisdiction_id: OMAN, name: 'Oman', name_ar: 'عُمان', is_covered: false }] }] },
+            ],
+        },
+    },
+    meta: { places_note: 'Each of these follows from what is on file about the place.', places_note_ar: 'كل بند هنا مبنيّ على المسجَّل عن المكان.' },
+};
 
 const choices = { data: { activities: [{ value: 'medical_supplies_wholesale', label: 'Medical supplies wholesale', label_ar: 'تجارة المستلزمات الطبية بالجملة' }], countries: Array.from({ length: 14 }, (_, at) => ({ value: `X${at}`, label: `Country ${at}`, label_ar: `دولة ${at}` })).concat({ value: 'LB', label: 'Lebanon', label_ar: 'لبنان' }, { value: 'IQ', label: 'Iraq', label_ar: 'العراق' }), places, currencies: ['KWD', 'AED'] } };
 
@@ -246,6 +280,40 @@ test('nothing on the page promises anything, and what the rules leave unsaid is 
     assert.match(text, /Version 2 ?Changed: the places, the number of employees/);
 });
 
+test('a company not yet formed is told what to find out about each place, with what every remark rests on', async () => {
+    await read('/legal/expansion/2', answers(), {}, (page) => {
+        const text = page.text();
+        const links = page.all('a').map((link) => link.props.href);
+
+        assert.match(text, /What to find out or do next\nEach of these follows from what is on file about the place\.\nKuwait\nRecord what was found\nThe owners want to hold 100%/);
+        assert.match(text, /This study\nShare they want to hold: 100%\nFound\nForeign ownership: Up to 49% without a licence for more\.\nRead on Aug 24, 2026 in Example schedule, page 4\nNot checked by an expert\nExample company law, 2025, Article 9 ?Waiting to be accepted\nApproved rule\nExample ownership rule\nVersion 2026\.1, in force since Jan 0?1, 2026\nExample company law, 2025, Article 9\n/);
+        for (const address of ['/legal/rules/versions/5', '/legal/sources/12', `/legal/jurisdictions/${OMAN}`]) assert.ok(links.some((href) => href?.startsWith(address)), `${address} is not opened`);
+
+        // Nothing left open is not a place approved of, and one nobody reviewed has nothing to record beside the others.
+        assert.match(text, /Dubai\nRecord what was found\nWhat is on file leaves nothing open here that this study asks about\. That does not mean the company would be allowed or safe there\./);
+        assert.match(text, /Oman\nNobody has reviewed what is on file for Oman\.\nOn file\nOman\nNobody has reviewed its rules/);
+        assert.ok(!text.includes('From the company\'s own file'), 'a company not yet formed has a file');
+    });
+});
+
+test('what follows is worked out by the rules of the day chosen, as the comparison is', async () => {
+    await read('/legal/expansion/2', answers(), {}, async (page) => {
+        await page.fill('Rules in force on', '2027-06-01');
+
+        const last = (path) => page.asked.filter((request) => request.path === path).at(-1).query.get('as_of');
+        assert.deepEqual([last('/legal/expansion-studies/2/comparison'), last('/legal/expansion-studies/2/recommendations')], ['2027-06-01', '2027-06-01']);
+    });
+});
+
+test('what is said of the file of the company names the facts it rests on, and never what they hold', async () => {
+    const company = one({ is_about_a_prospect: false, legal_entity_id: 1, legal_entity: 'First Trading' });
+    const claimed = { key: 'verify_a_claimed_activity', statement: 'An activity is claimed and nobody has checked it.', statement_ar: 'نشاط مُدّعى لم يتحقق منه أحد.', rests_on: [{ legal_entity_fact_id: 8, fact_key: 'actual_activity', provenance: 'asserted', is_sensitive: false }] };
+    const about = { data: { ...suggestions.data, state: 'derived', reason: null, reason_ar: null, recommendations: [claimed] }, meta: suggestions.meta };
+    const text = await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2': company, '/legal/expansion-studies/2/recommendations': about }));
+
+    assert.match(text, /An activity is claimed and nobody has checked it\.\nCompany file\nActivity carried on\nTold to us/);
+});
+
 test('an older version says so, and only the latest can be changed', async () => {
     const older = one({ versions: versions.map((version) => ({ ...version, is_this: version.id === 2 })).concat({ id: 5, version: 3, is_this: false, changed: ['title'], author: 'Owner', recorded_at: '2026-12-22T10:00:00Z' }) });
     const text = await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2': older }));
@@ -291,6 +359,51 @@ test('what was found is written down for a place and a subject, with the day and
             statement: 'A free-zone package.', statement_ar: 'باقة منطقة حرة.', amount_low: '14000', amount_high: '22000', currency: 'AED',
             zone: 'free_zone', source_locator: 'Example schedule, page 4', as_of: '2026-12-20', provenance: 'observed', needs_expert_verification: true,
         });
+    });
+});
+
+test('a finding can say what it assumes and which official text it was read in', async () => {
+    await read('/legal/expansion/2', answers({
+        [`PUT /legal/jurisdictions/${DUBAI}/research/banking`]: { data: {} },
+        '/legal/choices/accepted-texts': { data: [{ id: 44, name: 'Example banking circular', name_ar: 'تعميم مصرفي (مثال)', version_label: '2026', country_code: 'AE', effective_from: null }], meta: { has_more: false } },
+    }), {}, async (page) => {
+        await page.click('Record what was found about Dubai');
+        await page.fill('Subject', 'banking');
+        await page.fill('What was found (In English)', 'A resident manager is asked for.');
+        await page.fill('What was found (In Arabic)', 'يُطلب مدير مقيم.');
+        await page.fill('It assumes that (In English)', 'One owner.');
+        await page.fill('It assumes that (In Arabic)', 'مالك واحد.');
+        await page.fill('Where it was read', 'Page 2');
+        await page.fill('Official text it was read in', 'banking');
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await page.settle();
+        await page.fire(page.all('button').find((piece) => piece.text().startsWith('Example banking circular')), 'click');
+        await page.fill('How it is known', 'observed');
+        await page.click('Save');
+
+        const { path, body } = sent(page);
+        assert.equal(path, `/legal/jurisdictions/${DUBAI}/research/banking`, 'the place it was opened from is not the one it is kept for');
+        assert.deepEqual([body.assumptions, body.legal_source_version_id], [[{ en: 'One owner.', ar: 'مالك واحد.' }], 44]);
+    });
+});
+
+/** Correcting one word used to erase both: the server keeps a finding whole, as it was sent. */
+test('correcting an answer keeps what it assumes and the text it was read in, and both are shown', async () => {
+    const known = matrix();
+    Object.assign(known.data.dimensions[2].cells[KUWAIT], { assumptions: [{ en: 'No licence for more.', ar: 'دون ترخيص إضافي.' }], legal_source_version_id: 31, source: textOf() });
+
+    await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2/comparison': known, [`PUT /legal/jurisdictions/${KUWAIT}/research/foreign_ownership`]: { data: {} } }), {}, async (page) => {
+        const text = page.text();
+        assert.match(text, /Assumes\nNo licence for more\.\nRead in\nExample schedule, page 4\nOfficial text\nExample company law, 2025, Article 9\nWaiting to be accepted/);
+        assert.ok(page.all('a').some((link) => link.props.href?.startsWith('/legal/sources/12')), 'the text is not opened');
+
+        // The first answer of the table is the one about who may own it, in Kuwait.
+        await page.click('Correct this');
+        await page.fill('What was found (In English)', 'Up to 49%.');
+        await page.click('Save');
+
+        const { body } = sent(page);
+        assert.deepEqual([body.statement, body.assumptions, body.legal_source_version_id], ['Up to 49%.', [{ en: 'No licence for more.', ar: 'دون ترخيص إضافي.' }], 31]);
     });
 });
 

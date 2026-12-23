@@ -46,6 +46,27 @@ export function limitRows(position, forecast = null) {
     });
 }
 
+/**
+ * The days that hang on a limit, in the order they are read: since when this business is over it, with
+ * what it came to and what the limit was on that day, the earlier times it was over it, the registration
+ * on record, and by when to register.
+ *
+ * Whether it has to register is the duty's to say. This names the day that duty has, or why it has none.
+ */
+export function limitDays({ crossed, passed, registered, duty }) {
+    const isOpen = duty?.applicability !== 'not_applicable' && !duty?.is_done && !registered;
+
+    return [
+        passed?.on && { key: passed.is_exact ? 'passedOn' : 'passedOnOrBefore', on: passed.on, because: [passed.because, passed.because_ar] },
+        passed?.on && passed.figure && { key: passed.at_least ? 'thatDayAtLeast' : 'thatDay', metric: passed.figure },
+        passed?.limit && { key: 'limitThatDay', metric: passed.limit },
+        passed?.earlier?.length > 0 && { key: 'overBefore', times: passed.earlier },
+        registered && { key: 'registeredSince', on: registered.since, isUndated: !registered.since },
+        isOpen && duty?.due_on && { key: 'lastDay', on: duty.due_on },
+        isOpen && crossed !== false && duty?.no_date && { key: 'lastDay', why: [duty.no_date.en, duty.no_date.ar] },
+    ].filter(Boolean);
+}
+
 /** The limit this business is nearest to, or the first one where none could be compared. */
 export function nearestLimit(rows) {
     return rows.reduce((nearest, row) => ((row.share ?? -1) > (nearest?.share ?? -1) ? row : nearest), null) ?? rows[0] ?? null;

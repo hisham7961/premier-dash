@@ -25,11 +25,12 @@ final class CalendarView
     public const LIMIT = 500;
 
     /** The days that leave something undone once they are gone. */
-    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'pay_by', 'answer_by', 'runs_out', 'aimed_for', 'review_by', 'test_by', 'put_right_by'];
+    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'pay_by', 'answer_by', 'runs_out', 'aimed_for', 'needed_by', 'review_by', 'test_by', 'put_right_by'];
 
     /** The records that have such a day. */
     private const LEAVE_SOMETHING_UNDONE = [
-        'duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'task', 'register', 'requirement', 'control', 'workflow',
+        'duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'closing', 'task', 'register', 'requirement', 'control', 'workflow',
+        'dividend',
     ];
 
     /** Before any record there is, so that nothing unmet falls off the end of the list by itself. */
@@ -71,6 +72,7 @@ final class CalendarView
         bool $mayNamePeople,
         ?int $jurisdictionId = null,
         ?RegistrationDisclosure $taxes = null,
+        bool $mayReadOfHarm = false,
     ): array {
         $this->taxes = $taxes ?? RegistrationDisclosure::visibleTo(null);
         $this->todays = [];
@@ -105,7 +107,7 @@ final class CalendarView
         $words = [...$missed, ...$within, ...$undated];
         $companies = $this->companyNames($words);
         $people = $this->peopleNames($words);
-        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $mayNamePeople);
+        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $entry->tellsOfHarm ? $mayReadOfHarm : $mayNamePeople);
 
         return [
             'data' => [

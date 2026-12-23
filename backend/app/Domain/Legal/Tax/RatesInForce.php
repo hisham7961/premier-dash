@@ -7,6 +7,8 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Rules\RuleWords;
+use App\Domain\Legal\Rules\ShareOf;
 use App\Domain\Legal\Simulation\ChargeBasis;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
@@ -147,8 +149,16 @@ final readonly class RatesInForce
                 }
 
                 $id = (int) $version->id;
-                $basis = ((array) $version->outcome)['basis'] ?? null;
-                $band = ProfitBand::isNamedIn($basis) ? ProfitBand::read($basis)?->inWords() : null;
+                $outcome = (array) $version->outcome;
+                $band = ProfitBand::isNamedIn($outcome['basis'] ?? null) ? ProfitBand::read($outcome['basis'])?->inWords() : null;
+                // Said beside the rate where it is a part of the profit, and where its rule names
+                // something nobody here can read and the rate was taken as the one of the tax.
+                $unread = ShareOf::unread(RuleOutcome::RATE, $outcome);
+                $on = match (true) {
+                    $band !== null => ['en' => $band[0], 'ar' => $band[1]],
+                    $unread !== null => RuleWords::say('share.taken_as_the_base', ['words' => str_replace('_', ' ', $unread)]),
+                    default => null,
+                };
 
                 $listed[$id] ??= [
                     'rule_key' => (string) $rule->key,
@@ -156,10 +166,10 @@ final readonly class RatesInForce
                     'title_ar' => (string) $rule->title_ar,
                     'rule_version_id' => $id,
                     'pack_version' => (string) $version->packVersion?->version_label,
-                    'rate' => (string) ((array) $version->outcome)['rate'],
+                    'rate' => (string) $outcome['rate'],
                     'from' => $stretch['from'],
                     'to' => $stretch['to'],
-                    ...($band === null ? [] : ['charged_on' => ['en' => $band[0], 'ar' => $band[1]]]),
+                    ...($on === null ? [] : ['charged_on' => $on]),
                 ];
                 $listed[$id]['to'] = $stretch['to'];
             }

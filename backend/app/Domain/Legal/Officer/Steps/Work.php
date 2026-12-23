@@ -55,7 +55,7 @@ final class Work implements OfficerStep
     public function take(OfficerTurn $turn): void
     {
         $duties = LegalObligation::query()
-            ->with(['jurisdiction', 'owner', 'rule:id,title,title_ar'])
+            ->with(['jurisdiction', 'owner', 'rule:id,kind,title,title_ar'])
             ->where('legal_entity_id', '=', $turn->entity->id)
             ->where('applicability', '=', 'yes')
             ->whereIn('lifecycle_state', [LegalObligation::DRAFT, LegalObligation::ASSIGNED, LegalObligation::IN_PROGRESS, LegalObligation::REJECTED])
@@ -69,7 +69,7 @@ final class Work implements OfficerStep
 
         foreach ($duties as $duty) {
             if (! $this->hadOne($duty, Task::OBLIGATION_FILING)) {
-                $this->open($turn, $duty, Task::OBLIGATION_FILING, 'duty', $duty->owner, $duty->due_on->toDateString(), $duty->jurisdiction, [
+                $this->open($turn, $duty, Task::OBLIGATION_FILING, $duty->isToRegister() ? 'to_register' : 'duty', $duty->owner, $duty->due_on->toDateString(), $duty->jurisdiction, [
                     'subject' => $duty->called(),
                     'period' => ['en' => (string) $duty->period_key, 'ar' => (string) $duty->period_key],
                 ]);
