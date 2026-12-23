@@ -203,6 +203,15 @@ final class TextRecognitionTest extends TestCase
         $this->artisan('premier:read-scans')->expectsOutputToContain('0 queued to be read.')->assertSuccessful();
 
         self::assertNull(LegalSourceText::query()->sole()->words());
+
+        // Where only one page is a picture the words of the others are kept, and it is named.
+        $picture = "90 0 obj\n<< /Subtype /Image /Width 1240 /Height 1754 /Length 1 >>\nstream\nx\nendstream\nendobj\n";
+        $partly = $this->pdf(['Article 1. The rate of this invented tax is five per cent of what is sold in a month, and it is due monthly.', '']);
+        $this->post("/api/v1/legal/sources/{$source->id}/texts", ['file' => $this->paper(str_replace('trailer', $picture.'trailer', $partly), 'partly.pdf')], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('data.state.code', LegalSourceText::READ)
+            ->assertJsonPath('data.picture_pages', [2]);
+
         self::assertSame(0, $engine->looked);
     }
 

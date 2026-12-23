@@ -644,7 +644,8 @@ numbers show what kind of thing to expect and not how often:
   So whatever is taken from such a paper is a proposal, never surer than its page was, until somebody has
   compared it with the paper.
 - **The text of a law is never read from a picture.** One wrong digit would be a rule nobody passed. The
-  source says so and asks for a text.
+  source says so and asks for a text. Where only some pages of its file are pictures, the words of the
+  others are kept and the text names the pages that are missing from it.
 - **HEIC**, in which some telephones keep photographs, is kept and not read. Saved as JPEG or PDF it is.
 - Handwriting was not tried, nor a third language.
 

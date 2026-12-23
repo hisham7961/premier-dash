@@ -125,6 +125,7 @@ class LegalSourceController extends Controller
                 'authority:id,jurisdiction_id,name,name_ar',
                 'versions' => fn ($q) => $q->orderByRaw('effective_from DESC NULLS LAST')->orderByDesc('id'),
                 'versions.lastComparison.comparer:id,name',
+                'versions.text:id,picture_pages',
             ])
             ->whereKey($source)
             ->first();
@@ -777,7 +778,7 @@ class LegalSourceController extends Controller
     /** @return array<string, mixed> */
     private function presentVersion(LegalSourceVersion $version, ?bool $isVerified = null): array
     {
-        $version->loadMissing('lastComparison.comparer:id,name');
+        $version->loadMissing(['lastComparison.comparer:id,name', 'text:id,picture_pages']);
         $isVerified ??= LegalSourceVersion::query()->whereKey($version->id)->verified()->exists();
 
         return [
@@ -818,6 +819,8 @@ class LegalSourceController extends Controller
             // Whether the words were read, uploaded or typed, and which kept copy they are.
             'text_came_from' => $version->text_came_from,
             'legal_source_text_id' => $version->legal_source_text_id === null ? null : (int) $version->legal_source_text_id,
+            // Pages of that copy that are pictures. What stands on them is not in `original_text`.
+            'picture_pages' => $version->text?->picture_pages,
             'approval_id' => $version->approval_id === null ? null : (int) $version->approval_id,
             'is_frozen' => $version->isFrozen(),
             'is_citable' => $version->isCitable(),
