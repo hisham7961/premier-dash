@@ -10,6 +10,8 @@
  * | type | what it asks for |
  * |---|---|
  * | `text`, `long`, `date` | words, several lines of them, a day; a text may suggest `options` |
+ * | `password` | a password, sent exactly as it was typed; `autocomplete` where it is not the one in use |
+ * | `code` | the digits an authenticator shows, sent without the spaces somebody reads them with |
  * | `both`, `bothLong` | the same in English and in Arabic: `key` and `key_ar` |
  * | `number` | a figure, sent as the plain decimal the server reads |
  * | `share` | a percentage, sent as a part of one |
@@ -132,6 +134,8 @@ export function sendable(fields, values, held = {}) {
         const value = values[field.key];
 
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
+        else if (field.type === 'password') put(field.key, value);
+        else if (field.type === 'code') put(field.key, plainNumber(value));
         else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
         else if (field.type === 'share') put(field.key, partOfOne(plainNumber(value)));
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);

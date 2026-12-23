@@ -112,9 +112,10 @@ function tick(field, value, on) {
           <UiInput
             :id="idOf(field)"
             v-model="values[field.key]"
-            :type="field.type === 'date' ? 'date' : 'text'"
-            :inputmode="field.type === 'number' ? 'decimal' : null"
-            :numeric="field.type === 'number'"
+            :type="['date', 'password'].includes(field.type) ? field.type : 'text'"
+            :inputmode="{ number: 'decimal', code: 'numeric' }[field.type] ?? null"
+            :autocomplete="field.autocomplete ?? { password: 'current-password', code: 'one-time-code' }[field.type] ?? null"
+            :numeric="['number', 'code'].includes(field.type)"
             :placeholder="field.placeholder"
             :dir="field.type === 'text' ? 'auto' : null"
             :list="field.options ? `${idOf(field)}-known` : null"

@@ -1,0 +1,50 @@
+<script setup>
+/* Recovery codes, said once: the server keeps digests of them and cannot say them again. */
+import CopyButton from '../CopyButton.vue';
+
+defineProps({
+    codes: { type: Array, required: true },
+    /** `(name) => string` for `keep`, `keepLead`, `copyCodes` and `copied`. */
+    say: { type: Function, required: true },
+    heading: { type: String, default: 'h3' },
+});
+</script>
+
+<template>
+    <section class="codes" aria-labelledby="codes">
+        <component :is="heading" id="codes" class="t-label" tabindex="-1">{{ say('keep') }}</component>
+        <p class="t-body-sm">{{ say('keepLead') }}</p>
+        <ul dir="ltr" class="mono">
+            <li v-for="one in codes" :key="one">{{ one }}</li>
+        </ul>
+        <div class="codes__acts">
+            <CopyButton :text="codes.join('\n')" :label="say('copyCodes')" :copied="say('copied')" />
+            <slot />
+        </div>
+    </section>
+</template>
+
+<style scoped>
+.codes {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+.codes :is(h2, h3, p) { margin: 0; }
+.codes :is(h2, h3):focus { outline: none; }
+.codes ul {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 6px 16px;
+    margin: 4px 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+}
+.codes__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+</style>
