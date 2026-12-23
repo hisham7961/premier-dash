@@ -32,8 +32,10 @@ final readonly class MatchDesk
      */
     public function choose(ConsolidationGroup $group, User $by, int $soldId, int $boughtId): array
     {
-        if ($group->archived_at !== null) {
-            return [null, ['group_is_put_away']];
+        $stops = $this->holding->stopsChanging($group);
+
+        if ($stops !== []) {
+            return [null, $stops];
         }
 
         $found = $this->documents->byId([$soldId, $boughtId], $this->holding->of($group));
@@ -107,8 +109,11 @@ final readonly class MatchDesk
     /** @return array{0: ConsolidationMatch|null, 1: list<string>} */
     private function put(ConsolidationMatch $match, User $by, string $state, ?string $note): array
     {
-        if ($match->group->archived_at !== null) {
-            return [null, ['group_is_put_away']];
+        // What is verified here changes the report of the whole group, and not only of these two.
+        $stops = $this->holding->stopsChanging($match->group);
+
+        if ($stops !== []) {
+            return [null, $stops];
         }
 
         $digest = null;

@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  * What it means to approve, or refuse, something a group rests on.
  *
  * Registered with the shared gate, so the approvals page and the group's own page keep one rule: what
- * is approved is what was put up, and neither whoever put it up nor whoever wrote it is the one who
- * approves it. The owner is asked like anybody else.
+ * is approved is what was put up, and neither whoever put it up nor anybody who wrote in it is the one
+ * who approves it. The owner is asked like anybody else.
  */
 final readonly class PaperDecision implements DecisionRule, NamesWhoPrepared
 {
@@ -29,12 +29,10 @@ final readonly class PaperDecision implements DecisionRule, NamesWhoPrepared
         return false;
     }
 
-    /** Whoever wrote it last. Somebody else may have put it up. */
+    /** Everybody who wrote any of it, and not only whoever did last. Somebody else may have put it up. */
     public function preparers(Approval $request): array
     {
-        $by = $this->paper($request)?->prepared_by;
-
-        return $by === null ? [] : [(int) $by];
+        return $this->paper($request)?->preparers() ?? [];
     }
 
     public function objections(Approval $request, User $by, string $decision): array
