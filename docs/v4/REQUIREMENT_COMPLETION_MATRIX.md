@@ -41,9 +41,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 1 |
-| `partial` | 1 |
-| `implemented` | 394 |
+| `implemented` | 396 |
 | `tested` | 283 |
 | `verified` | 250 |
 | `externally blocked` | 6 |
@@ -59,7 +57,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M6 | — | — | 29 | 49 | 14 | — | 92 |
 | M7 | — | — | 17 | 31 | 34 | — | 82 |
 | M8 | — | — | 65 | 13 | 16 | — | 94 |
-| M9 | 1 | 1 | 30 | 2 | 25 | — | 59 |
+| M9 | — | — | 32 | 2 | 25 | — | 59 |
 | M10 | — | — | 30 | 39 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -129,7 +127,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**386** now `implemented`, **283** now `tested`, **250** now `verified` — 919 of 935 sub-capabilities.
+**388** now `implemented`, **283** now `tested`, **250** now `verified` — 921 of 935 sub-capabilities.
 
 ## Index
 
@@ -12339,9 +12337,9 @@ milestones.
 
 The owner requires the whole V4 legal/compliance module to be founded at enterprise production-ready level, and lists twenty-one named reliability pillars: eleven test families (unit, integration, end-to-end, tax calculation, historical rule, jurisdiction, AI evaluation, tenant isolation, authorization, approval workflow, document security, API security, filing validation, XBRL validation, regression) plus monitoring and observability, error handling, retry policies, idempotency, auditability and disaster recovery. Two closing demands sit above the list: calculation accuracy must be verifiable and every result reproducible from the original rules and rule versions, and no untested or unapproved legal rule may ever be activated in production. The normative English section (spec §31) makes each of these concrete — independently derived expected answers over synthetic multi-connection datasets, a named battery of boundary and edge cases, a seventeen-item security scenario list, structured logs/metrics/alerts for eleven named subjects, dead-letter and review flows, benchmarks that keep the V3 budgets visible, and the honesty rules that synthetic rule packs never certify real law and an HTTP 200 is not an accepted filing.
 
-| `partial` | `implemented` | `tested` |
-|---|---|---|
-| 1 | 30 | 1 |
+| `implemented` | `tested` |
+|---|---|
+| 31 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -12371,7 +12369,7 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 | `R33.24` | M7 | `implemented` ⟵ | A suite proves a stored legal document cannot be read by substituting another id or guessing a URL, a data-room link expires and can be revoked mid-session, a revoked advisor grant stops working on the next read rather than the next sign-in, and a replaced file cannot pass as the approved original because the content hash is checked on retrieval. |
 | `R33.25` | M8 | `implemented` ⟵ | The existing versioned AI evaluation corpus is extended with legal categories — citation required, legal uncertainty stated, calculation delegated to the deterministic engine rather than produced by the model, refusal where no approved rule covers the question — and a run reports per-category scores with confidence intervals and cannot be promoted without a human decision. |
 | `R33.26` | M8 | `implemented` ⟵ | Prompt injection embedded in official-source text and in an uploaded document is defused and never acted on, a revoked AI memory permission stops the memory being replayed on the very next question, and two readers of the same records never share a cached AI answer. |
-| `R33.27` | M9 | `partial` | Every V4 screen is rendered end to end against a fixture-backed API in Arabic and English, light and dark, with its loading, empty, error, forbidden and offline states captured, and the run fails on a console error or a missing translation key. |
+| `R33.27` | M9 | `implemented` ⟵ | Every V4 screen is rendered end to end against a fixture-backed API in Arabic and English, light and dark, with its loading, empty, error, forbidden and offline states captured, and the run fails on a console error or a missing translation key. |
 | `R33.28` | M10 | `implemented` ⟵ | The whole existing backend, web and Flutter suite passes unchanged alongside V4, no approved V1–V3 feature is removed, every pre-V4 deep link still resolves, and the actual commands, results and exact head SHA are recorded rather than asserted. |
 | `R33.29` | M10 | `implemented` ⟵ | docs/v4/SECURITY_TEST_MATRIX.md enumerates every scenario spec §31 requires — unauthorised company ids in requests, direct URLs, group permission bypass, jurisdiction filters, scoped search and sort, data-room link expiry and revocation, file substitution, stale approvals, repeated external action attempts, scope-switch stale responses, queue scope changes, revoked AI memory permissions, prompt injection in official-source text and uploads, cache isolation, cross-source id collisions, exports and backups — each row naming the test that proves it. |
 | `R33.30` | M10 | `implemented` ⟵ | Benchmark realistic multi-company legal queries, evidence retrieval, exports, the Control Tower dashboard and a large evidence package against the same synthetic multi-connection dataset the V3 benchmark used, publish p95 per case against a declared budget, and re-publish the V3 cases so a V4 regression is visible rather than averaged away. |
@@ -12733,11 +12731,15 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 *Notes.* Covers uploads and conversation history. Official-source text is a new untrusted input class with no retrieval pipeline yet, so the first half of the injection requirement has nothing to test against. Cache isolation is proved for the legal entity set (LegalEntityIsolationTest::the_cache_fingerprint_separates_two_readers_of_the_same_entity_set) but not for AI answers.
 
-**`R33.27` — M9 · `partial`**
+**`R33.27` — M9 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* New entries in tools/screens/screens.json with fixtures, tools/screens/check.mjs passing for each, ScreenFixtureDriftTest failing when a V4 screen changes without its fixture, and the Flutter strings-parity test still green with the V4 keys added.
 
-*Evidence.* Confirmed: tools/screens/ holds shoot.mjs, check.mjs, screens.json, fixtures/ and README.md; screens.json is a 57-entry list with zero legal entries. No Playwright or Cypress anywhere in the repo (the only package.json match is inside backend/node_modules/tailwindcss). mobile/test/ holds 77 .dart files (73 of them *_test.dart) including strings_parity_test.dart, parity_screens_test.dart and palette_parity_test.dart. REFUTED — backend/tests/Architecture/ScreenFixtureDriftTest.php has only two tests, the_captured_metric_catalogue_is_the_catalogue_the_registry_serves (line 31) and the_captured_kpi_dictionary_is_the_dictionary_the_service_publishes (line 71). It compares two captured catalogue fixtures against what the backend registry and service publish. It does not enumerate screens and would not fail when a V4 screen changes without its fixture.
+*Evidence.* tools/screens/tour.mjs opens every page of the web and tools/screens/tour-phone.mjs every page of the phone (mobile/test/live_tour.dart starts the app as it is), both over the running server and the demonstration world and not over captured answers. The pages come from the client's router, the server's routes, the records of that world and the links of the pages (tools/screens/tour/pages.mjs), so a new page is opened without anybody listing it. Each is seen in Arabic and English, light and dark, at a desk and on a phone (on the phone also with text at one and a half), as the owner, a reader with few permissions, an adviser from outside and a company with nothing recorded, whose pages are the empty states. With `--states` each page is opened once more with its answers held back, broken, refused and cut off: loading, error, forbidden and offline. tools/screens/tour/judge.mjs, tools/screens/tour/words.mjs and tools/screens/tour/signs.mjs judge what stands there: an error in the console, an answer of 4xx or 5xx, a word that is in no dictionary, a code, a sentence in the other language, a part without a name, text under WCAG AA, a page wider than its window. It ends with 1 where anything was found and writes faults.md for a person and faults.json for a machine; tools/screens/README.md says how both are run. On 23 December that was, on the web, 328 pages in 2041 openings as the owner and as whoever alone may open a page, 1674 openings as the other readers, and 1839 with the answers held back, broken, refused and cut off and with every press (Arabic, light, phone); on the phone 214 pages and forms in 3757 looks in all eight of its corners. What was found is mended. The last whole looks over the joined tree: the web 1051 and 530 openings of 332 pages with no fault and exit code 0, the phone 2364 looks at 224 pages and forms with no fault on a page, and exit code 1 because it names twelve pages nothing led to, of which seven were opened by no other walk either. What is left are those seven and the doors that ask for less than the server behind them, which wait for the owner's word. The checks over captured answers stay beside it: tools/screens/check.mjs and tests/Architecture/ScreenFixtureDriftTest.php, and mobile/test/strings_parity_test.dart for the words of the phone. No test suite was run for this row.
+
+*Tests.* `the_captured_metric_catalogue_is_the_catalogue_the_registry_serves`, `every phrase a page asks for by name exists in the dictionaries`, `every key built from a server reason code resolves in both languages`
 
 *Notes.* docs/v4/ARCHITECTURE_AND_REUSE.md calls this harness 'the only thing that renders components' — there is no Playwright or Cypress and no browser E2E against a live backend, so 'end-to-end' here means fixture-backed render plus console/translation checks, not a full stack walk. A V4 screen must be added to screens.json with fixtures or the drift test will not cover it. Real iOS/device verification is reported separately per spec §32.
 
@@ -13120,9 +13122,9 @@ milestones.
 
 The owner requires every legal, tax, regulatory and governance capability of owner §§1–34 to live behind exactly one main-menu destination called `Legal & Compliance Center`, whose landing view is the Global Legal Control Tower, with its own internal grouped navigation, internal pages/tabs per module, a unified company selector, country/jurisdiction filters, scoped search, a unified notifications-tasks-approvals centre, one AI Legal Workspace and its own legal/tax settings. Selected company, jurisdiction, as-of and return context must survive navigation between internal pages, and the whole centre must be responsive in Arabic RTL and English LTR on Vue and Flutter. The centre is integrated with Premier Dash at code, data and service level — modular internally, unified externally — so other sections may show legal indicators with deep links but may never duplicate legal functions, and no earlier capability may be lost to UI consolidation.
 
-| `planned` | `implemented` | `tested` |
-|---|---|---|
-| 1 | 22 | 2 |
+| `implemented` | `tested` |
+|---|---|
+| 23 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -13144,7 +13146,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.16` | M9 | `implemented` ⟵ | Other sections (sales, finance, reporting, dashboards) may show brief legal indicators, authorized summary widgets or alerts that deep-link into the centre, and must not implement any duplicate legal workflow — enforced on the client side as it already is on the API side. |
 | `R35.17` | M3 | `implemented` ⟵ | A direct or saved legal URL revalidates permissions on arrival: the single client guard refuses it and the server refuses the same request independently, so a bookmarked deep link grants nothing. |
 | `R35.18` | M9 | `implemented` ⟵ | Every string of the centre exists in both dictionaries on both clients — one `legal:` section in resources/js/i18n/en.js mirrored in ar.js, and every key in both `_en` and `_ar` of mobile/lib/l10n/strings.dart — including enumerated runtime-built key families such as status and reason codes. |
-| `R35.19` | M9 | `planned` | Every screen of the centre renders correctly responsive on Vue and Flutter, in Arabic RTL and English LTR, in light, dark and system themes, with accessible contrast, small readable explanations and real API-backed loading/empty/error/unknown/blocked states — not a mock-only dashboard. |
+| `R35.19` | M9 | `implemented` ⟵ | Every screen of the centre renders correctly responsive on Vue and Flutter, in Arabic RTL and English LTR, in light, dark and system themes, with accessible contrast, small readable explanations and real API-backed loading/empty/error/unknown/blocked states — not a mock-only dashboard. |
 | `R35.20` | M9 | `tested` ⟵ | The Flutter handset gains one Legal Center entry in the navigation sheet with the centre's own internal navigation inside it, gated by a single permission check applied both to the navigation row and at the top of the screen's build. |
 | `R35.21` | M9 | `implemented` ⟵ | No end-user legal capability is omitted on mobile; only narrow administrative exceptions (sensitive source and credential administration) may be web-only, each named explicitly as a parity exception with its reason. |
 | `R35.22` | M1 | `implemented` ⟵ | Unifying the interface does not merge the engines: the centre stays modular internally — bounded legal domain modules with declared dependencies and one component per internal module rather than one giant legal service or one mega page. |
@@ -13385,9 +13387,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* `grep -i legal` in backend/resources/js/i18n/en.js → zero. en.js is 3113 lines and ar.js 3292, one flat `export default {}` each with 65 top-level sections, both in the main bundle; do not split them (the parity tests import `en`/`ar` directly). Arabic is the default locale on both clients. On Flutter, counts go through `strings.plural(key, n)` (never `{'n': '$n'}`, which the parity test forbids) and server codes through `strings.or(key, fallback)`. Backend lang files already exist: backend/lang/en/legal.php and lang/ar/legal.php.
 
-**`R35.19` — M9 · `planned`**
+**`R35.19` — M9 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Screenshot runs of each centre screen in ar/en × light/dark at handset and desktop widths; the StateBlock-based states render for each condition including an explicit `unknown` branch; lib/contrast.test.mjs, lib/tokens/layout tests and mobile/test/handset_layout_test.dart + palette_parity_test.dart pass with the new screens.
+
+*Evidence.* Every page of the centre was opened on the web and on the phone over the real API with tools/screens/tour.mjs and tools/screens/tour-phone.mjs, in Arabic from the right and English from the left, light and dark, at a desk and on a phone. Of the centre alone that was on 23 December 236 pages in 1591 openings as the owner and 215 in 1389 as the other readers on the web, and 2019 looks on the phone, and once more over the joined tree on both; no text under WCAG AA, no page wider than its window and no words cut off or written over others were left. Which way a sentence runs is not measured by it. Loading, empty, error, forbidden, offline and unknown are states of components/StateBlock.vue and mobile/lib/ui/widgets/states.dart, and `--states` draws the first five on every page. The theme that follows the device is stores/ui.js on the web, which now draws a page again when the device changes while it is open, and mobile/lib/state/app_state.dart on the phone. Contrast is measured by the tour on every page as it is painted, and on the palette by lib/contrast.test.mjs, lib/tokens.test.mjs and mobile/test/palette_parity_test.dart; sizes by lib/layout.test.mjs and mobile/test/handset_layout_test.dart. These suites have not been run on this tree; what the machine still finds is written down page by page for whoever has the page.
+
+*Tests.* `ordinary and muted text are readable on every surface, in both themes`, `an unknown state says so in both languages, with no`, `a page that follows the device is drawn again when the device goes dark, and back`, `every semantic tone clears 4.5:1 on the surface it is drawn on`
 
 *Notes.* Infrastructure is reusable and needs no per-component RTL branching: `applyDocumentLocale()` sets `document.documentElement.dir`/`lang` with logical CSS properties, theme tokens live in backend/resources/css/app.css (`:root` + `:root[data-theme='dark']`) with the switch in stores/ui.js, and Flutter RTL is automatic via `locale: _settings.locale` + GlobalWidgetsLocalizations in mobile/lib/theme/app_theme.dart. Gap to close first: components/StateBlock.vue has no `unknown` branch and i18n has no `states.unknownTitle/unknownBody` — that is the component the "Unknown is not compliant" rule needs. Screenshot tool: `node tools/screens/shoot.mjs`.
 

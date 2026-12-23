@@ -10062,6 +10062,16 @@
   "remaining": "Its tests are written and have not been run.",
   "landed": "M8"
  },
+ "R33.27": {
+  "state": "implemented",
+  "evidence": "tools/screens/tour.mjs opens every page of the web and tools/screens/tour-phone.mjs every page of the phone (mobile/test/live_tour.dart starts the app as it is), both over the running server and the demonstration world and not over captured answers. The pages come from the client's router, the server's routes, the records of that world and the links of the pages (tools/screens/tour/pages.mjs), so a new page is opened without anybody listing it. Each is seen in Arabic and English, light and dark, at a desk and on a phone (on the phone also with text at one and a half), as the owner, a reader with few permissions, an adviser from outside and a company with nothing recorded, whose pages are the empty states. With `--states` each page is opened once more with its answers held back, broken, refused and cut off: loading, error, forbidden and offline. tools/screens/tour/judge.mjs, tools/screens/tour/words.mjs and tools/screens/tour/signs.mjs judge what stands there: an error in the console, an answer of 4xx or 5xx, a word that is in no dictionary, a code, a sentence in the other language, a part without a name, text under WCAG AA, a page wider than its window. It ends with 1 where anything was found and writes faults.md for a person and faults.json for a machine; tools/screens/README.md says how both are run. On 23 December that was, on the web, 328 pages in 2041 openings as the owner and as whoever alone may open a page, 1674 openings as the other readers, and 1839 with the answers held back, broken, refused and cut off and with every press (Arabic, light, phone); on the phone 214 pages and forms in 3757 looks in all eight of its corners. What was found is mended. The last whole looks over the joined tree: the web 1051 and 530 openings of 332 pages with no fault and exit code 0, the phone 2364 looks at 224 pages and forms with no fault on a page, and exit code 1 because it names twelve pages nothing led to, of which seven were opened by no other walk either. What is left are those seven and the doors that ask for less than the server behind them, which wait for the owner's word. The checks over captured answers stay beside it: tools/screens/check.mjs and tests/Architecture/ScreenFixtureDriftTest.php, and mobile/test/strings_parity_test.dart for the words of the phone. No test suite was run for this row.",
+  "tests": [
+   "the_captured_metric_catalogue_is_the_catalogue_the_registry_serves",
+   "every phrase a page asks for by name exists in the dictionaries",
+   "every key built from a server reason code resolves in both languages"
+  ],
+  "landed": "M10"
+ },
  "R33.28": {
   "state": "implemented",
   "evidence": "Each address of tax and of privacy that LegalBoundaryTest names as standing outside the centre, and that the release before had, is asked as each role that could ask it then, and answers (tests/Feature/Platform/ReleaseBeforeAnswersTest.php; the roles are read from tests/Fixtures/release_before.json). A page of the web that moved leads on with everything that stood behind its address (resources/js/releaseBefore.test.mjs). What was there before the centre is still held as it was by tests/Feature/Platform/BeforeTheCenterTest.php, resources/js/beforeTheCenter.test.mjs and mobile/test/before_the_center_test.dart, which were not touched.",
@@ -10544,6 +10554,17 @@
   ],
   "remaining": "The tests have not been run.",
   "landed": "M9"
+ },
+ "R35.19": {
+  "state": "implemented",
+  "evidence": "Every page of the centre was opened on the web and on the phone over the real API with tools/screens/tour.mjs and tools/screens/tour-phone.mjs, in Arabic from the right and English from the left, light and dark, at a desk and on a phone. Of the centre alone that was on 23 December 236 pages in 1591 openings as the owner and 215 in 1389 as the other readers on the web, and 2019 looks on the phone, and once more over the joined tree on both; no text under WCAG AA, no page wider than its window and no words cut off or written over others were left. Which way a sentence runs is not measured by it. Loading, empty, error, forbidden, offline and unknown are states of components/StateBlock.vue and mobile/lib/ui/widgets/states.dart, and `--states` draws the first five on every page. The theme that follows the device is stores/ui.js on the web, which now draws a page again when the device changes while it is open, and mobile/lib/state/app_state.dart on the phone. Contrast is measured by the tour on every page as it is painted, and on the palette by lib/contrast.test.mjs, lib/tokens.test.mjs and mobile/test/palette_parity_test.dart; sizes by lib/layout.test.mjs and mobile/test/handset_layout_test.dart. These suites have not been run on this tree; what the machine still finds is written down page by page for whoever has the page.",
+  "tests": [
+   "ordinary and muted text are readable on every surface, in both themes",
+   "an unknown state says so in both languages, with no",
+   "a page that follows the device is drawn again when the device goes dark, and back",
+   "every semantic tone clears 4.5:1 on the surface it is drawn on"
+  ],
+  "landed": "M10"
  },
  "R35.20": {
   "state": "tested",
