@@ -60,6 +60,7 @@ use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Products\ProductCaseNews;
 use App\Domain\Legal\Products\ProductsInDemand;
+use App\Domain\Legal\Products\ProductTrade;
 use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
@@ -112,6 +113,7 @@ use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\TaxLinesOfTheBooks;
+use App\Providers\Legal\TradeInProducts;
 use App\Providers\Legal\WhatIsThere;
 use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
@@ -273,6 +275,7 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(TradeLines::class, LinesOfTrade::class);
         $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
         $this->app->bind(ProductsInDemand::class, DemandOfProducts::class);
+        $this->app->bind(ProductTrade::class, TradeInProducts::class);
 
         // Serious harm and a recall are told at once, and what follows from them is worked out again.
         $this->app->bind(ProductCaseNews::class, ProductCaseNotices::class);
