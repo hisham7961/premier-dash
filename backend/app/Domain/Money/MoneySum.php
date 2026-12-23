@@ -50,7 +50,7 @@ final class MoneySum
 
     public function __construct(
         private readonly string $reportingCurrency,
-        private readonly CurrencyConverter $converter,
+        private readonly ExchangeRates $converter,
     ) {
         $this->total = Money::zero($reportingCurrency);
     }
@@ -229,6 +229,7 @@ final class MoneySum
                     ? 'on '.PeriodName::day((string) $first, 'en')
                     : "on {$dates} dates between ".PeriodName::day((string) $first, 'en').' and '.PeriodName::day((string) $last, 'en'),
             ),
+            $dates === 0 ? null : $this->converter->whereTheyAreFrom()['en'] ?? null,
             $this->withoutCurrency === 0 ? null : sprintf(
                 '%d amount%s carr%s no currency code.',
                 $this->withoutCurrency,
@@ -251,6 +252,7 @@ final class MoneySum
                     ? 'في تاريخ '.PeriodName::day((string) $first, 'ar')
                     : "عدد التواريخ: {$dates}، بين ".PeriodName::day((string) $first, 'ar').' و'.PeriodName::day((string) $last, 'ar'),
             ),
+            $dates === 0 ? null : $this->converter->whereTheyAreFrom()['ar'] ?? null,
             $this->withoutCurrency === 0 ? null : sprintf('مبالغ بلا رمز عملة: %d.', $this->withoutCurrency),
         );
     }

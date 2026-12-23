@@ -458,7 +458,10 @@ return [
     'conversion' => [
         'transaction_date' => 'The rate on the day of the transaction',
         'period_end' => 'The rate on the last day of the period',
-        'authority_published' => 'The rate the authority publishes',
+        'authority_published' => 'The rate the authority publishes for the day of the transaction',
+        'authority_period_end' => 'The rate the authority publishes for the last day of the period',
+        'named_day' => 'The rate on a day the law names',
+        'authority_named_day' => 'The rate the authority publishes for a day the law names',
     ],
     'relief' => [
         'zero_rated' => 'Taxed at zero',

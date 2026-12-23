@@ -115,6 +115,7 @@ use App\Models\LegalEntityModuleDecision;
 use App\Models\LegalEntityModuleSwitch;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalEntitySuccession;
+use App\Models\LegalExchangeRateList;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalExecutiveStep;
 use App\Models\LegalFiling;
@@ -965,7 +966,7 @@ final class LegalEntityIsolationTest extends TestCase
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
         LegalRuleResearchRun::class, LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
-        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
+        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class, LegalExchangeRateList::class,
         // What an authority asks for and where it takes it. No filing of anybody's is in them.
         LegalFormDefinition::class, LegalFormLayout::class, LegalFormLayoutFile::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
     ];

@@ -129,6 +129,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalExchangeRateController;
 use App\Http\Controllers\Api\V1\Legal\LegalExecutiveReviewController;
 use App\Http\Controllers\Api\V1\Legal\LegalGroupComparisonController;
 use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
@@ -4280,6 +4281,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::put('jurisdictions/{jurisdiction}/weekend', [LegalHolidayController::class, 'weekend'])
                         ->whereNumber('jurisdiction')->name('jurisdictions.weekend');
                 });
+
+                // The exchange rates the authority of a place publishes, copied from its paper and apart
+                // from those of the books. A rule that asks for them is worked out with nothing else.
+                Route::prefix('jurisdictions/{jurisdiction}/exchange-rates')->name('jurisdictions.exchange-rates.')
+                    ->whereNumber(['jurisdiction', 'list'])
+                    ->group(function (): void {
+                        Route::get('/', [LegalExchangeRateController::class, 'index'])->name('index');
+
+                        Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                            Route::post('/', [LegalExchangeRateController::class, 'store'])->name('store');
+                            Route::put('{list}', [LegalExchangeRateController::class, 'update'])->name('update');
+                        });
+
+                        Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                            Route::post('{list}/approve', [LegalExchangeRateController::class, 'approve'])->middleware('reauth')->name('approve');
+                            Route::post('{list}/refuse', [LegalExchangeRateController::class, 'refuse'])->name('refuse');
+                            Route::post('{list}/withdraw', [LegalExchangeRateController::class, 'withdraw'])->middleware('reauth')->name('withdraw');
+                        });
+                    });
             });
 
         /*

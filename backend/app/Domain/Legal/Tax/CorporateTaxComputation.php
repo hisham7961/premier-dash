@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Exchange\PublishedRates;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleName;
@@ -446,6 +447,12 @@ final class CorporateTaxComputation
                 Unavailable::RULES_DO_NOT_SETTLE_IT,
                 'The approved rule works this tax out in '.$in->code.' at the exchange rate of the day of each entry, and the profit here is one figure in '.$currency.'.', [],
                 'تُحتسب هذه الضريبة وفق القاعدة المعتمدة بعملة '.$in->code.' بسعر صرف يوم كل قيد، والربح هنا رقم واحد بعملة '.$currency.'.',
+            ),
+            // One rate for the whole year is what an authority publishes for a profit. Of a day's rates, none is it.
+            $in->conversion === RateTerms::PUBLISHED && ! PublishedRates::of($in->publishedIn)->holdsOver($currency, $in->code, $from, $to) => Metric::unavailable(
+                Unavailable::MISSING_EXCHANGE_RATE,
+                'The approved rule takes the exchange rate the authority publishes. The profit is one figure for the whole period, and no published rate between '.$currency.' and '.$in->code.' that holds for all of it is recorded here.', [],
+                'تعتمد القاعدة المعتمدة سعر الصرف الذي تنشره الجهة الضريبية. والربح رقم واحد للفترة كلها، ولا يوجد سعر منشور بين '.$currency.' و'.$in->code.' يسري عليها كلها مسجَّلٌ هنا.',
             ),
             default => $in,
         };

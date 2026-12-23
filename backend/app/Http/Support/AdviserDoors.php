@@ -64,6 +64,7 @@ final class AdviserDoors
         'legal.jurisdictions.index',
         'legal.jurisdictions.show',
         'legal.jurisdictions.holidays.index',
+        'legal.jurisdictions.exchange-rates.index',
         'legal.authorities.index',
         'legal.compliance-places.index',
     ];

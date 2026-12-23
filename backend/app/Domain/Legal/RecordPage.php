@@ -39,6 +39,7 @@ use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalExchangeRateList;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
@@ -144,6 +145,7 @@ final class RecordPage
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
         LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceSearch::class => ['jurisdiction_id', Jurisdiction::class],
+        LegalExchangeRateList::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
         // A claim is decided for one market, on the product's papers for it.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],

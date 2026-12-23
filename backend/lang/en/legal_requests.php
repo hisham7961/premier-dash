@@ -38,6 +38,8 @@ return [
         'treaty' => 'Treaty',
         'relief' => 'Relief',
         'rates' => 'Rates',
+        'exchange_rates' => 'Exchange rates',
+        'where_in_it' => 'Where in the text',
         'duty' => 'Obligation',
         'evidence' => 'Evidence',
         'shows' => 'It would show',

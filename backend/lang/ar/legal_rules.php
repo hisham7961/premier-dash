@@ -441,7 +441,10 @@ return [
     'conversion' => [
         'transaction_date' => 'سعر يوم المعاملة',
         'period_end' => 'سعر آخر يوم في الفترة',
-        'authority_published' => 'السعر الذي تنشره الجهة',
+        'authority_published' => 'السعر الذي تنشره الجهة ليوم المعاملة',
+        'authority_period_end' => 'السعر الذي تنشره الجهة لآخر يوم في الفترة',
+        'named_day' => 'سعر يوم يحدّده القانون',
+        'authority_named_day' => 'السعر الذي تنشره الجهة ليوم يحدّده القانون',
     ],
     'relief' => [
         'zero_rated' => 'خاضعة بنسبة صفر',

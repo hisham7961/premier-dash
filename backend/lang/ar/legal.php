@@ -398,6 +398,7 @@ return [
         'legal.intercompany_relationship.approve' => 'السماح بقراءة كيانين من كياناتك جنباً إلى جنب',
         'legal.transfer_pricing_workpaper.approve' => 'اعتماد ملف لتسعير المعاملات',
         'legal.treaty_version.activate' => 'وضع نسخة معاهدة متحقَّق منها موضع التنفيذ',
+        'legal.exchange_rates.approve' => 'استعمال أسعار الصرف التي نشرتها جهة رسمية',
         'legal.permanent_establishment.conclude' => 'تسجيل خلاصة بشأن وجود منشأة دائمة',
         'legal.tax_standing.conclude' => 'تسجيل خلاصة بشأن الإقامة الضريبية أو الارتباط الاقتصادي أو الاستفادة من معاهدة',
         'admin.account.recover' => 'إعادة شخص إلى حسابه',
