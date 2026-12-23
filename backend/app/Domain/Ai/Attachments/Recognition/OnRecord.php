@@ -29,6 +29,12 @@ final readonly class OnRecord
         private bool $pagesUnknown = false,
     ) {}
 
+    /** Of a file nobody has read, which says nothing of its pages. */
+    public static function ofNothing(): self
+    {
+        return new self(null, null, true, [], []);
+    }
+
     public static function of(AiAttachment $file): self
     {
         $summary = (array) ($file->summary ?? []);
@@ -69,6 +75,22 @@ final readonly class OnRecord
         return $this->pages === [] && $this->notLookedAt === []
             ? null
             : ['whole' => $this->whole, 'pages' => $this->pages, 'not_looked_at' => $this->notLookedAt];
+    }
+
+    /**
+     * The same for a paper made from these words, in which that many pages of its own stand before them.
+     *
+     * @return array{whole: bool, pages: list<array{page: int, words: bool, confidence: int|null, left_out: int, finished: bool}>, not_looked_at: list<int>}|null
+     */
+    public function keptBehind(int $pages): ?array
+    {
+        $kept = $this->kept();
+
+        return $kept === null ? null : [
+            'whole' => false,
+            'pages' => array_map(static fn (array $page): array => [...$page, 'page' => $page['page'] + $pages], $kept['pages']),
+            'not_looked_at' => array_map(static fn (int $page): int => $page + $pages, $kept['not_looked_at']),
+        ];
     }
 
     /**

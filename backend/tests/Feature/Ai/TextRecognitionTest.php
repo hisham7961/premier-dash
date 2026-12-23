@@ -118,6 +118,21 @@ final class TextRecognitionTest extends TestCase
         self::assertStringContainsString('[?]', implode(' ', $shown['file']['remarks']));
     }
 
+    /** A copy goes to people outside, who cannot tell what is missing from it. */
+    #[Test]
+    public function no_copy_is_made_from_a_paper_with_a_page_nobody_read_and_the_others_carry_a_warning(): void
+    {
+        $this->connect([1 => new RecognisedPage('Between Sample Person One and Sarnple Person One', 84)]);
+        $whole = $this->wordsOf($this->file($this->scannedPdf(), 'scan.pdf'));
+        self::assertStringContainsString('Sarnple', $whole['data']['words']);
+        self::assertStringContainsString('spelled in more than one way', $whole['meta']['recognised']['text']);
+
+        $this->connect([1 => new RecognisedPage('Between Sample Person One and another', 84), 2 => new RecognisedPage('', finished: false)]);
+        $lacking = $this->wordsOf($this->file($this->scannedPdf(), 'again.pdf', ['allow_duplicate' => '1']));
+        self::assertNull($lacking['data']['words']);
+        self::assertSame(['words_cut_short'], array_column($lacking['meta']['in_the_way'], 'key'));
+    }
+
     #[Test]
     public function a_model_is_told_which_words_came_out_of_a_picture_and_what_nobody_read(): void
     {
@@ -225,6 +240,17 @@ final class TextRecognitionTest extends TestCase
     private function readNow(int $document): void
     {
         $this->app->call([new ReadLegalDocument((int) $this->cedar?->id, $document), 'handle']);
+    }
+
+    /**
+     * What a copy without some passages would be made of.
+     *
+     * @param  array<string, mixed>  $filed
+     * @return array<string, mixed>
+     */
+    private function wordsOf(array $filed): array
+    {
+        return $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/'.$filed['id'].'/words')->assertOk()->json();
     }
 
     /** @return array<string, mixed> */
