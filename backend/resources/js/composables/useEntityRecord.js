@@ -34,6 +34,8 @@ export function provideEntityRecord(entityId) {
 
     const may = {
         write: auth.can('legal.manage_entities'),
+        /** To say that an authority acted, or that it did not after all. */
+        attest: auth.can('legal.approve_actions'),
         /** The number a tax authority gave it, and its registrations for a tax. */
         taxNumber: auth.can('tax.manage_registrations'),
         parties: auth.can('legal.view_sensitive_parties'),

@@ -59,10 +59,11 @@ class BudgetPeriod {
     required this.variance,
     this.variancePercent,
     this.achievementPercent,
+    this.consumptionPercent,
     this.remaining,
     this.expectedToDate,
     this.status = 'unknown',
-    this.favourable = false,
+    this.favourable,
     this.note,
     this.alertAtPercent,
   });
@@ -78,7 +79,12 @@ class BudgetPeriod {
 
   final Metric variance;
   final Metric? variancePercent;
+
+  /// How much of the plan was earned, for a figure you earn against.
   final Metric? achievementPercent;
+
+  /// How much of it is gone, for one you spend against. A period has one of the two.
+  final Metric? consumptionPercent;
   final Metric? remaining;
 
   /// Straight-line: what share of the period has passed, applied to the plan. Not a forecast
@@ -90,11 +96,15 @@ class BudgetPeriod {
 
   /// Whether the distance from plan is the good direction. A measure you SPEND against is
   /// favourable when it is under; one you EARN against is favourable when it is over — so the
-  /// sign alone never says which, and the server decides it.
-  final bool favourable;
+  /// sign alone never says which, and the server decides it. Null where the distance is not known.
+  final bool? favourable;
 
   final String? note;
   final int? alertAtPercent;
+
+  /// The share of the plan reached, whichever way it is measured. Null where it is not known.
+  Metric? get share =>
+      [achievementPercent, consumptionPercent].nonNulls.where((one) => one.isAvailable).firstOrNull;
 
   factory BudgetPeriod.from(Map<String, dynamic> map) => BudgetPeriod(
     window: BudgetWindow.from(mapOf(map['period'])),
@@ -105,10 +115,13 @@ class BudgetPeriod {
     achievementPercent: map['achievement_percent'] == null
         ? null
         : Metric.from(map['achievement_percent']),
+    consumptionPercent: map['consumption_percent'] == null
+        ? null
+        : Metric.from(map['consumption_percent']),
     remaining: map['remaining'] == null ? null : Metric.from(map['remaining']),
     expectedToDate: map['expected_to_date'] == null ? null : Metric.from(map['expected_to_date']),
     status: '${map['status'] ?? 'unknown'}',
-    favourable: map['favourable'] == true,
+    favourable: map['favourable'] as bool?,
     note: map['note']?.toString(),
     alertAtPercent: (map['alert_at_percent'] as num?)?.toInt(),
   );
@@ -175,7 +188,9 @@ class BudgetSubject {
     this.measureLabel,
     this.measureLabelAr,
     this.scope = 'company',
+    this.memberKey,
     this.memberLabel,
+    this.memberLabelAr,
     this.periodType = 'month',
     this.fiscalYear = 0,
     this.direction = 'earn',
@@ -188,11 +203,13 @@ class BudgetSubject {
   final String? measureLabel;
   final String? measureLabelAr;
 
-  /// `company`, `brand`, `product_category` or `business_activity`.
+  /// `company`, `brand`, `product_category`, `business_activity` or `expense_category`.
   final String scope;
 
-  /// Which brand, category or activity, where the scope is not the whole company.
+  /// Which brand, category, activity or kind of expense, where the scope is not the whole company.
+  final String? memberKey;
   final String? memberLabel;
+  final String? memberLabelAr;
 
   final String periodType;
   final int fiscalYear;
@@ -204,8 +221,15 @@ class BudgetSubject {
   String measureText(bool arabic) =>
       (arabic ? (measureLabelAr ?? measureLabel) : measureLabel) ?? measure;
 
-  /// What the plan is drawn around: the company, or the brand or category inside it.
-  String get subjectLabel => scope == 'company' ? (company ?? '') : (memberLabel ?? company ?? '');
+  /// What the plan is drawn around: the company, and what inside it where it is not all of it. Two
+  /// companies can each have one for the same thing.
+  String subjectText(bool arabic) => [
+    company,
+    if (scope != 'company') arabic ? (memberLabelAr ?? memberLabel) : memberLabel,
+  ].nonNulls.join(arabic ? '، ' : ', ');
+
+  /// It is set and changed on the page of legal costs.
+  bool get isLegalCosts => scope == 'expense_category' && memberKey == 'legal_and_compliance';
 
   factory BudgetSubject.from(Map<String, dynamic> map) => BudgetSubject(
     companyId: (map['company_id'] as num?)?.toInt(),
@@ -214,7 +238,9 @@ class BudgetSubject {
     measureLabel: map['measure_label']?.toString(),
     measureLabelAr: map['measure_label_ar']?.toString(),
     scope: '${map['scope'] ?? 'company'}',
+    memberKey: map['member_key']?.toString(),
     memberLabel: map['member_label']?.toString(),
+    memberLabelAr: map['member_label_ar']?.toString(),
     periodType: '${map['period_type'] ?? 'month'}',
     fiscalYear: (map['fiscal_year'] as num?)?.toInt() ?? 0,
     direction: '${map['direction'] ?? 'earn'}',

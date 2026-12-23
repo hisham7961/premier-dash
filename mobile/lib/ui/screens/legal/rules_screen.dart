@@ -26,6 +26,7 @@ import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
+import 'report_line.dart';
 import 'searched_list.dart' show bothOf;
 
 class RulesScreen extends StatelessWidget {
@@ -213,6 +214,7 @@ class _Rules extends StatelessWidget {
                 openPage<void>(context, LegalModule.jurisdictions.screen(desk.auth, desk.filters)),
           ),
         ),
+        ?reportLine(context, 'legal_rules', auth: desk.auth, filters: desk.filters),
         ExplainNotes([
           strings('legal.law.howShips'),
           strings('legal.law.howApproved'),

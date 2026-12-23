@@ -170,14 +170,20 @@ then the old containers may already have been replaced. That is why section 2 ru
   What each step does stands in [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6. The
   lines of orders are asked about down payments by the first comparison of the night, and nobody has to
   do anything.
-- **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
-  given theirs under Administration. Tax has permissions of its own from this release on, and those are
-  the one exception: whoever worked on tax before is given what opens the same, as the table below says.
+- **Permissions.** `premier:upgrade` names the ones that are new. The owner holds them all; everybody else
+  keeps what they had and is given the new ones under Administration. Where the legal centre itself is new,
+  every `legal.*` permission is one of them. Tax has permissions of its own from this release on, and those
+  are the one exception: whoever worked on tax before is given what opens the same, as the table below says.
 - **Companies.** `php artisan premier:bring-in-companies` says which legal record it would make for each
   company already here, and `--write` makes them. Each link waits for somebody to confirm it.
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
   qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
   say so.
+- **Duties that were marked as met.** Entering evidence used to be enough for that. From this release on
+  somebody has to accept the evidence first, so such a duty is under review after the upgrade and says
+  what it waits for. Its evidence, its owner and its history stay, and accepting the evidence on the page
+  of the duty makes it met again. `premier:upgrade` says how many there are. One that was closed stays
+  as it was closed.
 - **Rules that were in force before.** From this release on a rule goes in force only on texts that
   somebody compared with the official original. A rule that is in force already stays in force and goes on
   deciding. Each text it rests on that nobody compared is listed under Legal, Official sources, and the
@@ -400,6 +406,10 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |
 | `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
 | `2027_01_29_090000`, `2027_02_01_091000`, `2027_02_08_092000` | Stored files whose records went with the legal tables | They stay on the disk, sealed, with nothing naming them. Restore the backup to have both |
+| `2027_04_02_090000` | Nothing: a name a taxonomy has for one part of a figure is deleted, because the older release gives a figure one name | Give it again after coming forward |
+| `2027_04_02_091000` | Nothing: the layouts of an authority's own files are deleted. A file made in one stays, and no longer says which layout it is in | Restore the backup to have both |
+| `2027_04_02_093000` | Nothing: what an authority's system answered about a filing and nobody had recorded as a decision is deleted. A decision on record stays | Nothing. The older release does not ask by itself |
+| `2027_04_02_094000` | Room for a number of any length that an authority gave a filing. Cut short it would be the number of something else | Nothing. The older release reads it as it is |
 | `2027_04_03_090000` | Files that were encrypted since, which now say nothing of it | The older release does not open them. This one knows them by how they begin, and `premier:seal-files` writes it down again |
 | `2027_04_03_091000` | A file a scanner found something in and whoever brought it had let go of. Its record is deleted, because the older release knows no file that belongs to nobody. What a person decided about any such file is deleted too | Nothing. The file stays on the disk with nothing naming it, and the audit trail says who decided what, and when |
 | `2027_04_03_092000` | Nothing: what each reading of a scanned legal paper noted about its pages is deleted. The words stay, and the file itself goes on saying which of its pages came from a picture and how sure each was | Nothing. Whoever wants it in the paper's list of readings has the paper read again after coming forward |
@@ -430,8 +440,9 @@ On 22 and 23 December 2026, on PostgreSQL 16, on one development machine and wit
 | Back with the legal tables full: 153 of the 169 new tables held records, 6,275 rows | `migrate:rollback --batch=2`, `premier:upgrade` | At first six migrations could not be undone with records in place and stopped the rollback half way. They were repaired, and then all 126 went back in 1.2 seconds and forward again in 3.3 |
 | Backup and restore drill of a database with the legal centre in use | `scripts/backup.sh`, `scripts/restore.sh` | Taken in 1.7 seconds and verified in 8: 272 tables and 97 stored files |
 | What a restore leaves behind: 6 jobs, 7 held places, 2 sessions, 226 telephones signed in, 3 pieces of work under way | `premier:after-restore`, `premier:after-restore --write`, `premier:after-restore` | The first changed nothing. The second put all of it away in half a second and left the workers' own records. The third found nothing |
-| From `main` at `d61d8c7`, filled with invented records in 123 of its 129 tables: 44,459 rows | `premier:upgrade --dry-run`, `premier:upgrade`, `migrate:rollback --batch=2`, `premier:upgrade` | 134 migrations in 5.0 seconds, back in 2.1 with records in 311 of 321 tables, forward again in 3.7. Every row of `main` read the same after the upgrade |
-| From the same with trading of six years in two Odoo accounts: 7.9 million rows, 3.3 GB | the same, `scripts/backup.sh`, `scripts/restore.sh` | 2.9 seconds, back in 1.3, forward again in 2.9: no migration works through the sales or ledger lines. The backup took 2 minutes 39 seconds and 254 MB, the drill 1 minute 46 seconds |
+| From `main` at `d61d8c7`, with invented records in 127 of its 128 tables: 44,358 records | [`tools/upgrade/rehearse.sh`](../tools/upgrade/rehearse.sh): `premier:upgrade --dry-run`, `premier:upgrade` twice, `migrate:rollback --batch=2`, `premier:upgrade` | 174 migrations in 4 to 7 seconds, back in 2 to 5 with records in 327 of 331 tables, forward again in 4 to 6. After every step each record of `main` was the same, apart from two duties that are worked out again and the description of one permission |
+| From the same with trading of six years in two Odoo accounts: 8.0 million records, 3.4 GB | the same | 28 seconds, 9 of them for the migrations and the rest for the first evaluation of 24 legal entities, which a server leaves to its workers. Back in 3, forward again in 29. Two migrations build an index over ledger lines and lines of orders, in 1 or 2 seconds each. No other works through the lines of trade |
+| A backup of that database, at an earlier state of this release | `scripts/backup.sh`, `scripts/restore.sh` | 2 minutes 39 seconds and 254 MB, and the drill 1 minute 46 seconds |
 
 [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §8 has every rehearsal from `main`, and
 what of it could not be tried.
