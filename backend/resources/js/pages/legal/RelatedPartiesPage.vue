@@ -170,7 +170,7 @@ const notes = computed(() => [
         <div class="framed">
           <DataTable :columns="doneColumns" :rows="rows" row-key="key" :empty-text="t('legal.crossBorder.party.noTransactions')">
             <template #cell-document="{ row }">
-              <router-link v-if="row.what === 'document'" :to="`/legal/cross-border/documents/${row.id}`" class="record"><bdi>{{ row.name }}</bdi></router-link>
+              <router-link v-if="row.what === 'document'" :to="{ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } }" class="record"><bdi>{{ row.name }}</bdi></router-link>
               <bdi v-else class="record">{{ row.name }}</bdi>
               <span v-if="row.reference" class="under"><bdi>{{ row.reference }}</bdi></span>
             </template>

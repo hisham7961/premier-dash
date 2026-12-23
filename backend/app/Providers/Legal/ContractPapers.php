@@ -6,6 +6,7 @@ namespace App\Providers\Legal;
 
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Ai\Attachments\Extraction;
 use App\Domain\Legal\Documents\Contracts\ContractClauses;
 use App\Domain\Legal\Documents\Contracts\ContractVocabulary;
 use App\Domain\Legal\Documents\Contracts\KeepsDraftPapers;
@@ -16,6 +17,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportWriter;
+use App\Domain\Support\Figures;
 use App\Domain\Support\Pdf\PdfRefused;
 use App\Domain\Support\Pdf\StampedPdf;
 use App\Domain\Support\PeriodName;
@@ -37,6 +39,9 @@ use Throwable;
 final readonly class ContractPapers implements KeepsDraftPapers
 {
     private const SIDE = 842;
+
+    /** What its reading is signed with, because no reader looked at its pages. */
+    private const READER = ['contract-draft', '1'];
 
     public function __construct(
         private Attachments $files,
@@ -92,6 +97,13 @@ final readonly class ContractPapers implements KeepsDraftPapers
             ->whereIn('id', $text->versions()->whereNotNull('legal_document_id')->select('legal_document_id'))
             ->first();
 
+        $words = self::words($text, $version);
+
+        // Known to the letter, so it waits for nobody to look at its pages.
+        if (! $file->isQuarantined()) {
+            $file->forceFill(Extraction::read($words, (array) $file->summary, $file->pages)->readBy(...self::READER)->columns([]))->save();
+        }
+
         [$paper, $problems] = $this->register->record([
             'legal_entity_id' => (int) $text->legal_entity_id,
             'classification' => DocumentCategory::CONTRACT,
@@ -103,9 +115,9 @@ final readonly class ContractPapers implements KeepsDraftPapers
         ], $by, $file, new DocumentText(
             state: DocumentText::EXTRACTED,
             sourceSha256: (string) $file->sha256,
-            text: self::words($text, $version),
-            reader: 'contract-draft',
-            readerVersion: '1',
+            text: $words,
+            reader: self::READER[0],
+            readerVersion: self::READER[1],
             pages: $file->pages,
         ), draft: true);
 
@@ -138,9 +150,9 @@ final readonly class ContractPapers implements KeepsDraftPapers
                 $sides .= self::block($in, sprintf(
                     '<h2><bdi>%d.</bdi> %s</h2><p class="%s">%s</p>%s',
                     $at + 1,
-                    self::marked((string) $heading),
+                    self::marked((string) $heading, $in),
                     $words === null ? 'note' : 'words',
-                    $words === null ? e(self::word('nothing_here', $in)) : self::marked($words),
+                    $words === null ? e(self::word('nothing_here', $in)) : self::marked($words, $in),
                     implode('', array_map(static fn (string $note): string => '<p class="note">'.e($note).'</p>', $notes)),
                 ));
             }
@@ -240,9 +252,12 @@ final readonly class ContractPapers implements KeepsDraftPapers
     }
 
     /** Words as they were written, with a line under each place nobody has filled. */
-    private static function marked(string $words): string
+    private static function marked(string $words, string $in): string
     {
-        return (string) preg_replace('/\[[^\[\]\r\n]+\]/u', '<mark>$0</mark>', e($words));
+        // An amount in an Arabic clause is printed with its currency at its own end.
+        $whole = $in === ContractVocabulary::ARABIC ? Figures::inSentence($words) : $words;
+
+        return (string) preg_replace('/\[[^\[\]\r\n]+\]/u', '<mark>$0</mark>', e($whole));
     }
 
     private static function block(string $in, string $html): string

@@ -174,6 +174,34 @@ final class RuleOutcomeTest extends TestCase
         ]];
 
         yield 'a profit divided by shares' => [RuleOutcome::PROFIT_DIVISION, self::division(['for_its_parts' => true])];
+
+        yield 'a profit from abroad that is left out' => [RuleOutcome::DOUBLE_TAX_RELIEF, [
+            'tax' => 'corporate_income', 'relief_method' => 'exemption', 'left_out_percent' => '95', 'losses_too' => false,
+        ]];
+
+        yield 'tax paid abroad that comes off without a limit' => [RuleOutcome::DOUBLE_TAX_RELIEF, [
+            'tax' => 'corporate_income', 'relief_method' => 'credit', 'credit_limit' => 'none', 'over_a_treaty' => true,
+        ]];
+
+        yield 'tax paid abroad that comes off up to a limit' => [RuleOutcome::DOUBLE_TAX_RELIEF, self::creditAbroad()];
+    }
+
+    /**
+     * A credit for tax paid abroad that says everything it has to, by an invented law.
+     *
+     * @param  array<string, mixed>  $with
+     * @return array<string, mixed>
+     */
+    private static function creditAbroad(array $with = []): array
+    {
+        return [
+            'tax' => 'corporate_income',
+            'relief_method' => 'credit',
+            'credit_limit' => 'share_of_the_tax',
+            'income_counted' => 'after_costs',
+            'limited_for' => 'each_country',
+            ...$with,
+        ];
     }
 
     /**
@@ -698,6 +726,44 @@ final class RuleOutcomeTest extends TestCase
     public function a_division_of_a_profit_says_by_what_and_when(array $with, array $problems): void
     {
         self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::PROFIT_DIVISION, self::division($with)));
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, list<string>}> */
+    public static function reliefsFromDoubleTaxationSaidWrongly(): iterable
+    {
+        $unlimited = ['income_counted' => null, 'limited_for' => null];
+        $exemption = [...$unlimited, 'relief_method' => 'exemption', 'credit_limit' => null];
+
+        yield 'no tax' => [['tax' => null], ['missing:tax']];
+        yield 'a tax on what is sold' => [['tax' => 'vat'], ['only_a_tax_on_a_profit_is_relieved:double_tax_relief']];
+        yield 'no word on which way' => [['relief_method' => null], ['missing:relief_method']];
+
+        // Every term is one somebody would otherwise have to assume.
+        yield 'a credit that is silent about a limit' => [[...$unlimited, 'credit_limit' => null], ['a_credit_says_its_limit:double_tax_relief']];
+        yield 'a limit nobody can measure' => [$unlimited, ['a_limit_says_how_it_is_measured:double_tax_relief']];
+        yield 'a limit measured by half' => [['limited_for' => null], ['a_limit_says_how_it_is_measured:double_tax_relief']];
+        yield 'no limit, and how it is measured' => [['credit_limit' => 'none'], ['a_limit_says_how_it_is_measured:double_tax_relief']];
+        yield 'a credit that leaves something out' => [['left_out_percent' => '50'], ['this_is_asked_of_an_exemption:double_tax_relief']];
+
+        yield 'an exemption of nobody knows how much' => [$exemption, ['an_exemption_says_how_much:double_tax_relief']];
+        yield 'more than the whole of it' => [[...$exemption, 'left_out_percent' => '101'], ['a_part_left_out_is_up_to_a_hundred:double_tax_relief']];
+        yield 'an exemption with the limit of a credit' => [
+            [...$exemption, 'left_out_percent' => '100', 'credit_limit' => 'none'], ['this_is_asked_of_a_credit:double_tax_relief'],
+        ];
+
+        // What comes off is worked out from what was recorded, and a rule never states the answer.
+        yield 'the credit itself' => [['amount' => '500'], ['unknown_field:amount']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('reliefsFromDoubleTaxationSaidWrongly')]
+    public function a_relief_from_double_taxation_says_every_term_it_is_worked_out_by(array $with, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::DOUBLE_TAX_RELIEF, self::creditAbroad($with)));
     }
 
     /** A rule about a kind no company can give an account would match nothing, and say so nowhere. */

@@ -42,6 +42,7 @@ import UiSwitch from '../../components/UiSwitch.vue';
 import DataTable from '../../components/DataTable.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
+import CopyButton from '../../components/CopyButton.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -239,9 +240,13 @@ async function remove(user) {
     }
 }
 
+/** An account that came back, and the password it came back with, which the server says this once. */
+const restored = ref(null);
+
 async function restore(user) {
     try {
-        await admin.restoreUser(user.id);
+        const { meta } = await admin.restoreUser(user.id);
+        restored.value = { name: user.name, password: meta.temporary_password };
         await load();
     } catch (cause) {
         ui.toast(cause.message, 'danger');
@@ -307,10 +312,9 @@ onMounted(load);
                 </template>
                 <template #cell-actions="{ row }">
                     <span class="actions">
-                        <template v-if="!row.is_owner">
+                        <template v-if="!row.is_owner && !row.is_deactivated">
                             <button type="button" class="link" @click.stop="startEdit(row)">{{ t('app.edit') }}</button>
                             <button
-                                v-if="!row.is_deactivated"
                                 type="button"
                                 class="link"
                                 @click.stop="setActive(row, !row.is_active)"
@@ -485,12 +489,42 @@ onMounted(load);
                 <UiButton variant="primary" :loading="busy" @click="submitPassword">{{ t('app.save') }}</UiButton>
             </template>
         </UiModal>
+
+        <UiModal
+            :open="Boolean(restored)"
+            :title="t('admin.users.restoredTitle', { name: asWritten(restored?.name) })"
+            @close="restored = null"
+        >
+            <div v-if="restored" class="form">
+                <UiField :label="t('admin.users.oneTimePassword')" for-id="one-time-password" :hint="t('admin.users.oneTimePasswordHint')">
+                    <div class="once">
+                        <output id="one-time-password" class="once__password mono" dir="ltr">{{ restored.password }}</output>
+                        <CopyButton :text="restored.password" :label="t('admin.users.copyPassword')" :copied="t('app.copied')" />
+                    </div>
+                </UiField>
+            </div>
+
+            <template #footer>
+                <UiButton variant="primary" @click="restored = null">{{ t('app.close') }}</UiButton>
+            </template>
+        </UiModal>
     </PageBody>
 </template>
 
 <style scoped>
 .form { display: flex; flex-direction: column; gap: 14px; }
 .companies { display: flex; flex-direction: column; gap: 4px; }
+.once { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.once__password {
+    padding: 8px 12px;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    user-select: all;
+    overflow-wrap: anywhere;
+}
 .created { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .actions { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
 .link {

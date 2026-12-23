@@ -142,7 +142,8 @@ final class Text
         }
 
         $total = mb_strlen($trimmed);
-        $noise = preg_match_all('/[\x{E000}-\x{F8FF}\x{FFF0}-\x{FFFF}\x{0000}-\x{001F}]/u', $trimmed);
+        // A break between lines or pages is no noise, however short the lines of a table are.
+        $noise = preg_match_all('/[\x{E000}-\x{F8FF}\x{FFF0}-\x{FFFF}\x{0000}-\x{0008}\x{000B}\x{000E}-\x{001F}]/u', $trimmed);
 
         return $total > 0 && (($total - (int) $noise) / $total) >= self::PRINTABLE_SHARE;
     }

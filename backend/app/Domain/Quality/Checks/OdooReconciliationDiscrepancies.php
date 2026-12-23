@@ -9,6 +9,7 @@ use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Domain\Reconciliation\FinancialMeasure;
 use App\Domain\Reconciliation\FinancialReconciler;
+use App\Domain\Support\Figures;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -317,7 +318,7 @@ final class OdooReconciliationDiscrepancies extends MirrorCheck
                 [
                     'en' => $label.' differs from Odoo in '.count($differs).' period'
                         .(count($differs) === 1 ? '' : 's'),
-                    'ar' => 'تختلف '.$labelAr.' عن أودو في '.count($differs).' فترة',
+                    'ar' => 'تختلف '.$labelAr.' عن أودو في '.Figures::periods(count($differs)),
                 ],
                 [
                     'en' => 'The gap is under a tenth of what Odoo reported, which usually means a '

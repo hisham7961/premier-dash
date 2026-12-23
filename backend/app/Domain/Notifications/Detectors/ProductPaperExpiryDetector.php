@@ -97,6 +97,8 @@ final class ProductPaperExpiryDetector implements Detector
                 ageExempt: true,
                 announceOnFirstRun: true,
                 legalEntityId: $paper['entity'],
+                // Another company of the same entity cannot open the paper, so nobody there is told of it.
+                companyDecides: true,
             );
         }
     }

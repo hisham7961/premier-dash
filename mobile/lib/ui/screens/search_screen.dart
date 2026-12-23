@@ -264,6 +264,7 @@ class _SearchScreenState extends State<SearchScreen> {
           },
           decoration: InputDecoration(
             hintText: strings(widget.ofTheCenter ? 'legal.search.hint' : 'search.hint'),
+            hintMaxLines: 2,
             border: InputBorder.none,
             isDense: true,
             suffixIcon: _field.text.isEmpty

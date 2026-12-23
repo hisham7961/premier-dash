@@ -12,6 +12,11 @@ namespace App\Domain\Intelligence\Audit;
  */
 interface ProductPapers
 {
-    /** @return list<ProductOnFile> the products this company keeps a file of, for any country */
-    public function of(int $companyId): array;
+    /**
+     * The products this company keeps a file of, for any country, and null where files are not kept for it
+     * at all: the part of the centre that holds them is turned off.
+     *
+     * @return list<ProductOnFile>|null
+     */
+    public function of(int $companyId): ?array;
 }

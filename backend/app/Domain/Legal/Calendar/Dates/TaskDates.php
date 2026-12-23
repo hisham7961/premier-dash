@@ -41,7 +41,7 @@ final class TaskDates implements DatedRecords
                 companyId: $task->company_id === null ? null : (int) $task->company_id,
                 jurisdictionId: $task->jurisdiction_id === null ? null : (int) $task->jurisdiction_id,
                 // Only its holder has it on their list, so a reader is taken to what it is about.
-                link: RecordPage::about($task->subject) ?? '/legal/inbox?task='.$task->id,
+                link: RecordPage::ofWork($task) ?? '/legal/inbox?task='.$task->id,
                 holderId: $task->assigned_to === null ? null : (int) $task->assigned_to,
                 settled: $task->isSettled(),
                 namesSomebody: in_array($task->kind, Task::NAMES_PARTIES, true),

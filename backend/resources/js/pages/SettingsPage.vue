@@ -1,30 +1,25 @@
 <script setup>
 /*
- * My account: profile, password, two-factor, and the devices holding a token.
- *
- * Recovery codes are shown once, here and nowhere else — the server stores them hashed and
- * cannot show them again, so the screen says so plainly rather than implying they can be
- * looked up later.
+ * My account: profile, password, second factor, what else opens it, and the devices signed in to it.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import SecondFactor from '../components/access/SecondFactor.vue';
+import ActDialog from '../components/legal/ActDialog.vue';
+import PlainForm from '../components/legal/PlainForm.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import UiCard from '../components/UiCard.vue';
 import UiButton from '../components/UiButton.vue';
-import UiField from '../components/UiField.vue';
-import UiInput from '../components/UiInput.vue';
-import UiModal from '../components/UiModal.vue';
 import StatusChip from '../components/StatusChip.vue';
-import AlertBanner from '../components/AlertBanner.vue';
 import { auth as authApi } from '../api/endpoints.js';
+import { useAct } from '../composables/useAct.js';
 import { useResource } from '../composables/useResource.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDateTime, formatList } from '../lib/format.js';
 import { inLocale } from '../lib/bilingual.js';
-import { ApiError } from '../api/client.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -34,98 +29,18 @@ const { t, locale } = useI18n();
 const sessions = useResource(() => authApi.sessions());
 const sessionRows = computed(() => sessions.data.value?.data ?? []);
 
-const passwordForm = ref({ current_password: '', password: '', password_confirmation: '' });
-const passwordErrors = ref({});
-const passwordBusy = ref(false);
+const passwordFields = computed(() => [
+    { key: 'current_password', type: 'password', label: t('auth.currentPassword'), required: true, wide: true },
+    { key: 'password', type: 'password', autocomplete: 'new-password', label: t('auth.newPassword'), required: true, wide: true },
+    { key: 'password_confirmation', type: 'password', autocomplete: 'new-password', label: t('auth.confirmPassword'), required: true, wide: true },
+]);
+/** How often it was changed from here, which is what empties the boxes again. */
+const changed = ref(0);
 
-const enrolment = ref(null); // { secret, otpauth_uri, qr_svg }
-const confirmCode = ref('');
-const recoveryCodes = ref(null);
-const twoFactorErrors = ref({});
-const twoFactorBusy = ref(false);
-const disableOpen = ref(false);
-const disablePassword = ref('');
-// Turning the second factor off now takes the second factor, as the sign-in challenge and
-// re-authentication already do. A recovery code is accepted here too — somebody who has lost
-// the device has to be able to clear it with the codes they were given for that.
-const disableCode = ref('');
-
-async function changePassword() {
-    passwordBusy.value = true;
-    passwordErrors.value = {};
-    try {
-        const result = await authApi.changePassword(passwordForm.value);
-        passwordForm.value = { current_password: '', password: '', password_confirmation: '' };
-        ui.toast(inLocale(result, 'message', locale.value) || t('app.saved'), 'success');
-        await sessions.load();
-    } catch (cause) {
-        passwordErrors.value = fieldErrors(cause);
-    } finally {
-        passwordBusy.value = false;
-    }
-}
-
-function fieldErrors(cause) {
-    if (cause instanceof ApiError && cause.isValidation) {
-        return Object.fromEntries(Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]));
-    }
-    return { _: cause.message };
-}
-
-async function beginTwoFactor() {
-    twoFactorBusy.value = true;
-    twoFactorErrors.value = {};
-    try {
-        enrolment.value = await authApi.twoFactorBegin({});
-    } catch (cause) {
-        twoFactorErrors.value = fieldErrors(cause);
-    } finally {
-        twoFactorBusy.value = false;
-    }
-}
-
-async function confirmTwoFactor() {
-    twoFactorBusy.value = true;
-    twoFactorErrors.value = {};
-    try {
-        const result = await authApi.twoFactorConfirm({ code: confirmCode.value });
-        recoveryCodes.value = result.recovery_codes;
-        enrolment.value = null;
-        confirmCode.value = '';
-        await auth.refresh();
-    } catch (cause) {
-        twoFactorErrors.value = fieldErrors(cause);
-    } finally {
-        twoFactorBusy.value = false;
-    }
-}
-
-async function regenerate() {
-    try {
-        const result = await authApi.recoveryCodes({});
-        recoveryCodes.value = result.recovery_codes;
-    } catch (cause) {
-        ui.toast(cause.message, 'danger');
-    }
-}
-
-async function disableTwoFactor() {
-    twoFactorBusy.value = true;
-    try {
-        await authApi.twoFactorDisable({
-            current_password: disablePassword.value,
-            code: disableCode.value,
-        });
-        disableOpen.value = false;
-        disablePassword.value = '';
-        disableCode.value = '';
-        await auth.refresh();
-        ui.toast(t('app.saved'), 'success');
-    } catch (cause) {
-        twoFactorErrors.value = fieldErrors(cause);
-    } finally {
-        twoFactorBusy.value = false;
-    }
+async function passwordChanged(answer) {
+    changed.value += 1;
+    ui.toast(inLocale(answer, 'message', locale.value) || t('app.saved'), 'success');
+    await sessions.load();
 }
 
 async function revoke(session) {
@@ -142,43 +57,45 @@ async function revoke(session) {
     }
 }
 
+/* What is asked about twice: signing out everywhere, and taking a linked account off. */
+const { busy, refusals, run, forget } = useAct();
+const leaving = ref(false);
+const removing = ref(null);
+
+function askToLeave() {
+    forget();
+    leaving.value = true;
+}
+
+function askToRemove(row) {
+    forget();
+    removing.value = row;
+}
+
 async function revokeAll() {
-    if (!window.confirm(t('settings.revokeAll'))) return;
-    await authApi.logoutAll();
+    if (!await run(() => authApi.logoutAll())) return;
+    leaving.value = false;
     auth.forceSignOut();
     router.push('/login');
 }
 
 /*
- * V4-OPS. The Google and Apple accounts that can open this one.
+ * The Google and Apple accounts that can open this one. They are shown and can be taken off, and are
+ * linked where somebody signs in, because linking needs what only the provider's own page gives.
  *
- * Read-only here, with one destructive action. There is deliberately no "link" button: linking
- * needs an ID token, which means completing the provider's own sign-in flow in a browser, and
- * the server refuses the link without the password typed again. A button that opened a provider
- * popup and then met a 403 would be a worse experience than not offering it, so until the
- * provider flow is wired into the sign-in page this screen shows what is linked and lets it be
- * removed.
- *
- * Removal is offered without reauthentication because it can only NARROW access — making it
- * harder than linking is how a compromised link stays live while somebody hunts for a password.
+ * Taking one off asks for no password: it can only narrow who gets in.
  */
 const identities = useResource(() => authApi.federatedIdentities());
-
 const identityRows = computed(() => (identities.data.value?.data ?? []).map((row) => ({
     ...row,
     label: t(`settings.federated.${row.provider}`, {}, row.provider),
 })));
 
-async function unlink(provider) {
-    if (!window.confirm(t('settings.federated.confirmRemove'))) return;
-
-    try {
-        await authApi.federatedUnlink(provider);
-        ui.toast(t('settings.federated.removed'), 'success');
-        await identities.load();
-    } catch (cause) {
-        ui.toast(cause instanceof ApiError ? cause.message : t('settings.federated.removeFailed'), 'danger');
-    }
+async function unlink() {
+    if (!await run(() => authApi.federatedUnlink(removing.value.provider))) return;
+    removing.value = null;
+    ui.toast(t('settings.federated.removed'), 'success');
+    await identities.load();
 }
 
 onMounted(sessions.load);
@@ -208,70 +125,27 @@ if (!auth.isFromOutside) onMounted(identities.load);
         </UiCard>
 
         <UiCard :title="t('auth.changePassword')">
-            <form class="form" @submit.prevent="changePassword">
-                <UiField :label="t('auth.currentPassword')" :error="passwordErrors.current_password" required>
-                    <UiInput v-model="passwordForm.current_password" type="password" autocomplete="current-password" />
-                </UiField>
-                <UiField :label="t('auth.newPassword')" :error="passwordErrors.password" required>
-                    <UiInput v-model="passwordForm.password" type="password" autocomplete="new-password" />
-                </UiField>
-                <UiField :label="t('auth.confirmPassword')" required>
-                    <UiInput v-model="passwordForm.password_confirmation" type="password" autocomplete="new-password" />
-                </UiField>
-                <div class="form__submit">
-                    <UiButton type="submit" variant="primary" :loading="passwordBusy">{{ t('auth.changePassword') }}</UiButton>
-                </div>
-            </form>
+            <PlainForm
+                class="password"
+                :action="t('auth.changePassword')"
+                :fields="passwordFields"
+                :send="authApi.changePassword"
+                :about="changed"
+                @done="passwordChanged"
+            />
         </UiCard>
 
-        <UiCard :title="t('settings.twoFactor')">
-            <template #actions>
-                <StatusChip
-                    :tone="auth.twoFactorEnabled ? 'positive' : 'warning'"
-                    :label="auth.twoFactorEnabled ? t('settings.twoFactorOn') : t('settings.twoFactorOff')"
-                />
-            </template>
-
-            <div v-if="recoveryCodes" class="recovery">
-                <AlertBanner tone="warning" icon="!" :title="t('settings.recoveryCodes')" :body="t('settings.recoveryCodesHint')" />
-                <ul class="recovery__list mono">
-                    <li v-for="code in recoveryCodes" :key="code">{{ code }}</li>
-                </ul>
-                <UiButton size="sm" @click="recoveryCodes = null">{{ t('app.close') }}</UiButton>
-            </div>
-
-            <div v-else-if="enrolment" class="enrol">
-                <p class="t-body-sm">{{ t('settings.scanQr') }}</p>
-                <!-- The QR is an SVG the server rendered from the enrolment URI; it carries no
-                     script and is inserted as markup so it scales cleanly. -->
-                <div class="enrol__qr" v-html="enrolment.qr_svg" />
-                <p class="mono enrol__secret">{{ enrolment.secret }}</p>
-                <UiField :label="t('auth.code')" :error="twoFactorErrors.code" required>
-                    <UiInput v-model="confirmCode" inputmode="numeric" numeric />
-                </UiField>
-                <UiButton variant="primary" :loading="twoFactorBusy" @click="confirmTwoFactor">{{ t('auth.verify') }}</UiButton>
-            </div>
-
-            <div v-else class="twofa">
-                <UiButton v-if="!auth.twoFactorEnabled" variant="primary" :loading="twoFactorBusy" @click="beginTwoFactor">
-                    {{ t('settings.enableTwoFactor') }}
-                </UiButton>
-                <template v-else>
-                    <UiButton @click="regenerate">{{ t('settings.regenerate') }}</UiButton>
-                    <UiButton variant="danger" @click="disableOpen = true">{{ t('settings.disableTwoFactor') }}</UiButton>
-                </template>
-                <p v-if="twoFactorErrors._" class="t-body-sm error">{{ twoFactorErrors._ }}</p>
-            </div>
-        </UiCard>
+        <SecondFactor />
 
         <UiCard v-if="!auth.isFromOutside" :title="t('settings.federated.title')">
             <p class="t-body-sm federated__hint">{{ t('settings.federated.hint') }}</p>
 
-            <p v-if="!identityRows.length" class="t-body-sm federated__empty">
+            <p v-if="identities.error.value" class="t-body-sm federated__empty">{{ identities.error.value.message }}</p>
+            <p v-else-if="identities.data.value && !identityRows.length" class="t-body-sm federated__empty">
                 {{ t('settings.federated.none') }}
             </p>
 
-            <ul v-else class="federated">
+            <ul v-else-if="identityRows.length" class="federated">
                 <li v-for="row in identityRows" :key="row.provider" class="federated__item">
                     <div>
                         <p class="federated__name">{{ row.label }}</p>
@@ -287,7 +161,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
                             <span v-if="row.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(row.last_used_at, locale) }}</span>
                         </p>
                     </div>
-                    <UiButton size="sm" variant="danger" @click="unlink(row.provider)">
+                    <UiButton size="sm" variant="danger" :aria-label="t('settings.federated.removeOf', { provider: row.label })" @click="askToRemove(row)">
                         {{ t('settings.federated.remove') }}
                     </UiButton>
                 </li>
@@ -296,7 +170,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
 
         <UiCard :title="t('settings.sessions')">
             <template #actions>
-                <UiButton size="sm" variant="danger" @click="revokeAll">{{ t('settings.revokeAll') }}</UiButton>
+                <UiButton size="sm" variant="danger" @click="askToLeave">{{ t('settings.revokeAll') }}</UiButton>
             </template>
 
             <ul class="sessions">
@@ -328,18 +202,30 @@ if (!auth.isFromOutside) onMounted(identities.load);
             </a>
         </UiCard>
 
-        <UiModal :open="disableOpen" :title="t('settings.disableTwoFactor')" size="sm" @close="disableOpen = false">
-            <UiField :label="t('auth.currentPassword')" :error="twoFactorErrors.current_password" required>
-                <UiInput v-model="disablePassword" type="password" autocomplete="current-password" />
-            </UiField>
-            <UiField :label="t('auth.code')" :error="twoFactorErrors.code" required>
-                <UiInput v-model="disableCode" inputmode="numeric" autocomplete="one-time-code" />
-            </UiField>
-            <template #footer>
-                <UiButton variant="ghost" @click="disableOpen = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="danger" :loading="twoFactorBusy" @click="disableTwoFactor">{{ t('app.confirm') }}</UiButton>
-            </template>
-        </UiModal>
+        <ActDialog
+            :open="removing !== null"
+            size="sm"
+            danger
+            :title="t('settings.federated.removeOf', { provider: removing?.label ?? '' })"
+            :body="t('settings.federated.confirmRemove')"
+            :action="t('settings.federated.remove')"
+            :busy="busy"
+            :refusals="refusals"
+            @close="removing = null"
+            @done="unlink"
+        />
+        <ActDialog
+            :open="leaving"
+            size="sm"
+            danger
+            :title="t('settings.revokeAll')"
+            :body="t('settings.revokeAllBody')"
+            :action="t('settings.revokeAll')"
+            :busy="busy"
+            :refusals="refusals"
+            @close="leaving = false"
+            @done="revokeAll"
+        />
     </PageBody>
 </template>
 
@@ -360,23 +246,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
 }
 .facts dt { font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
 .facts dd { margin: 0; font-size: 15px; }
-.form { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
-.form__submit { display: flex; }
-.twofa { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.enrol { display: flex; flex-direction: column; gap: 12px; max-width: 320px; }
-.enrol__qr { width: 180px; height: 180px; background: #fff; padding: 8px; border-radius: var(--radius-md); }
-.enrol__qr :deep(svg) { width: 100%; height: 100%; }
-.enrol__secret { color: var(--text-muted); word-break: break-all; }
-.recovery { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.recovery__list {
-    list-style: none;
-    margin: 0;
-    padding: 12px 16px;
-    background: var(--surface-sunken);
-    border-radius: var(--radius-md);
-    columns: 2;
-    gap: 16px;
-}
+.password { max-width: 420px; }
 .sessions { list-style: none; margin: 0; padding: 0; }
 .sessions__item {
     display: flex;
@@ -407,5 +277,4 @@ if (!auth.isFromOutside) onMounted(identities.load);
 .federated__meta { margin: 2px 0 0; color: var(--text-muted); }
 .federated__hint { margin: 0 0 10px; color: var(--text-muted); }
 .federated__empty { margin: 0; color: var(--text-subtle); }
-.error { color: var(--danger-text); margin: 0; }
 </style>

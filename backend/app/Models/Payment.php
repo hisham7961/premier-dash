@@ -24,34 +24,20 @@ class Payment extends Model
     /**
      * Payment states that represent money that actually moved.
      *
-     * Three values and not four. `reconciled` was here and is gone: it belongs to a pre-14
-     * `account.payment` series, this platform is verified against 19.0 alone
-     * (`ServerIdentity::VERIFIED`, and `docs/v3/ODOO_COMPATIBILITY_MATRIX.md` §8), and the
-     * platform's own payment vocabulary — `StatusLabels::PAYMENT_STATUS` — does not contain
-     * it. So a payment arriving in that state would have been counted as settled and then
-     * rendered with no label at all.
+     * Which release sends which:
      *
-     * Nothing was wrong on any screen, because a value Odoo never sends matches no row:
-     * `scopeSettled()` is a `whereIn`. What it cost was a reader who could not tell which
-     * series contributes which value, and the standing invitation to add `reconciled`-specific
-     * logic for a state that never arrives. `scopeExternal()` below names the series for
-     * `is_internal_transfer`; this does the same.
+     *  - `posted`     up to 17.0. The payment is in the books.
+     *  - `in_process` 18.0 and 19.0, which split "asked for" from "settled".
+     *  - `paid`       from 18.0 on.
+     *  - `reconciled` from 20.0 on: paid, and matched with the bank or with what it paid. It follows
+     *                 `paid`, so without it a payment would leave the collections the day it is matched.
      *
-     * Where each surviving value comes from:
+     * That a payment was matched is a boolean of its own on this mirror, whatever the release. See
+     * `is_reconciled`.
      *
-     *  - `posted`   — every series. The payment is in the books.
-     *  - `in_process` — 18.0 and 19.0, which split "asked for" from "settled".
-     *  - `paid`     — 19.0's own settled state, and the value `account.move.payment_state`
-     *                 carries on every series, which this mirror also stores in this column
-     *                 for a payment reconstructed from a move.
-     *
-     * Reconciliation is a boolean on this mirror and not a state: see `is_reconciled`.
-     *
-     * `LargePaymentDetector` reads this constant rather than repeating it — it used to carry
-     * its own copy of the same list minus `reconciled`, so the two would have disagreed the
-     * moment either moved.
+     * Every reader takes the list from here. A copy of it is one that disagrees the day this moves.
      */
-    public const SETTLED_STATES = ['paid', 'posted', 'in_process'];
+    public const SETTLED_STATES = ['paid', 'posted', 'in_process', 'reconciled'];
 
     protected $guarded = ['id'];
 

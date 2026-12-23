@@ -18,6 +18,7 @@ use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProtocolProbe;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ReadOnlyRights;
+use App\Domain\Odoo\ReleaseDifferences;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Odoo\Support\AuthorizedHosts;
@@ -26,6 +27,7 @@ use App\Domain\Support\Redactor;
 use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\AccountHealth;
 use App\Domain\Sync\ConnectionConcurrency;
+use App\Domain\Sync\ProtocolAnswers;
 use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncFailure;
 use App\Domain\Sync\SyncLane;
@@ -643,6 +645,10 @@ final class OdooConnectionController extends Controller
      * against Odoo 17 may well work and this platform has not tested it — that is a warning, and
      * §10 forbids claiming it either way.
      *
+     * **Asking says what each of them answered.** The two older protocols sign in with a login, which
+     * an account set up for JSON-2 does not have, so the login can be given in the same request and one
+     * that cannot be asked says what it lacks.
+     *
      * Nothing is deleted. The key, the companies, the history and the mirror are untouched:
      * *"preserve all existing working connections, credentials, historical records"*.
      */
@@ -669,7 +675,19 @@ final class OdooConnectionController extends Controller
             ? ($data['configured_series'] ?: null)
             : $connection->configured_series;
 
-        if (OdooProtocol::isImpossible($protocol, $series ?? $connection->server_series)) {
+        /*
+         * Refused where a person chose the protocol and nothing that is known of the version allows it.
+         * What was typed and what the server said may differ, and either of them may be the old one, so
+         * one yes is enough to let a test decide. An automatic account is not refused: its protocol is
+         * this platform's own guess, and whoever says "this is a 17" is putting that guess right.
+         */
+        $chosen = isset($data['protocol']) || ($data['protocol_mode'] ?? $connection->protocol_mode) === OdooProtocol::MANUAL;
+        $allowing = array_filter(
+            array_filter([$series, $connection->server_series]) ?: [null],
+            static fn (?string $one): bool => ! OdooProtocol::isImpossible($protocol, $one),
+        );
+
+        if ($chosen && $allowing === []) {
             return response()->json([
                 'message' => __('odoo.protocol_pairing_impossible'),
                 'problems' => OdooProtocol::problemsWith($protocol, $series ?? $connection->server_series),
@@ -722,8 +740,13 @@ final class OdooConnectionController extends Controller
         }
 
         // The two older protocols sign in with the login as well, so another login is another user.
+        $anotherLogin = $connection->isDirty('auth_login');
         $mustBeTested = $connection->isDirty('protocol')
-            || ($connection->isDirty('auth_login') && in_array('auth_login', OdooProtocol::requires($connection->protocol), true));
+            || ($anotherLogin && in_array('auth_login', OdooProtocol::requires($connection->protocol), true));
+
+        if ($anotherLogin) {
+            $connection->protocol_answers = null;
+        }
 
         if ($mustBeTested) {
             /*
@@ -735,7 +758,7 @@ final class OdooConnectionController extends Controller
              * `verified_at` goes for the same reason, exactly as installing a new key clears it.
              * Nothing else is touched: the key, the companies, the mirror and the history stay.
              */
-            AccountCheck::forget($connection);
+            AccountCheck::forget($connection, onlyTheProtocol: ! $anotherLogin);
             $connection->health_state = 'degraded';
         }
 
@@ -749,7 +772,7 @@ final class OdooConnectionController extends Controller
 
             // Moved by what answered is moved all the same.
             if ($detection['switched']) {
-                AccountCheck::forget($connection);
+                AccountCheck::forget($connection, onlyTheProtocol: true);
                 $connection->health_state = 'degraded';
                 $connection->save();
                 $mustBeTested = true;
@@ -763,6 +786,11 @@ final class OdooConnectionController extends Controller
                 'protocol_mode' => $connection->protocol_mode,
                 'configured_series' => $connection->configured_series,
             ],
+            ...($detection === null ? [] : [
+                'detected' => $detection['detected'],
+                'server_series' => $connection->server_series,
+                'answers' => array_column($detection['answers'], 'state', 'protocol'),
+            ]),
         ], $request->user());
 
         return response()->json([
@@ -771,10 +799,10 @@ final class OdooConnectionController extends Controller
                 'detection' => $detection,
                 // Untested is not refused, and is said out loud. §10: "Do not claim support for an
                 // untested version."
-                'warnings' => OdooProtocol::problemsWith(
-                    $connection->protocol,
-                    $connection->configured_series ?? $connection->server_series,
-                ),
+                'warnings' => array_values(array_unique([
+                    ...OdooProtocol::problemsWith($connection->protocol, $connection->server_series ?? $connection->configured_series),
+                    ...OdooProtocol::problemsOf($connection),
+                ])),
                 'requires' => OdooProtocol::requires($connection->protocol),
                 'must_be_tested_again' => $mustBeTested,
             ],
@@ -800,6 +828,8 @@ final class OdooConnectionController extends Controller
             'protocol_detected_at' => $connection->protocol_detected_at?->toIso8601String(),
             'configured_series' => $connection->configured_series,
             'detected_series' => $connection->server_series,
+            'protocol_answers' => ProtocolAnswers::of($connection),
+            'protocol_problems' => OdooProtocol::problemsOf($connection),
             'hosting_type' => $connection->hosting_type,
             'edition' => $connection->edition,
             'auth_login' => $connection->auth_login,
@@ -820,7 +850,7 @@ final class OdooConnectionController extends Controller
         $request->validate(['confirm' => ['required', 'accepted']]);
 
         try {
-            ['ladder' => $ladder, 'result' => $result, 'demo' => $demo] = $check->run($connection);
+            ['ladder' => $ladder, 'result' => $result, 'demo' => $demo, 'moved_from' => $movedFrom] = $check->run($connection);
         } catch (Throwable $e) {
             $said = Redactor::string($e->getMessage());
             $connection->forceFill([
@@ -847,6 +877,7 @@ final class OdooConnectionController extends Controller
             'series' => $identity->series,
             'support' => $identity->support(),
             ...($demo ? ['answered_by' => 'demo'] : []),
+            ...($movedFrom === null ? [] : ['protocol_from' => $movedFrom, 'protocol_to' => $connection->protocol]),
         ]);
 
         return response()->json([
@@ -854,9 +885,13 @@ final class OdooConnectionController extends Controller
             'meta' => [
                 'result' => $result,
                 'read_only_verified' => $connection->isVerified(),
-                // Said in the reader's language: nobody was asked, or the rest is being read now.
+                // Said in the reader's language: nobody was asked, the account is read over another
+                // protocol than before, or the rest is being read now.
                 'warning' => $demo ? __('odoo.test.answered_by_the_demo') : null,
-                'note' => AccountCheck::progress($connection) === AccountCheck::READING ? __('odoo.test.reading') : null,
+                'note' => implode(' ', array_filter([
+                    $movedFrom === null ? null : __('odoo.test.moved', ['from' => OdooProtocol::NAMES[$movedFrom], 'to' => OdooProtocol::NAMES[$connection->protocol]]),
+                    AccountCheck::progress($connection) === AccountCheck::READING ? __('odoo.test.reading') : null,
+                ])) ?: null,
                 'server' => $identity->toArray(),
                 // What was actually shown to work, rung by rung, and which rung stopped it. Nothing of
                 // the kind where the demo dataset answered: it shows nothing about a server.
@@ -1184,16 +1219,16 @@ final class OdooConnectionController extends Controller
                 'notes' => $capability->notes,
                 'probed_at' => $capability->probed_at?->toIso8601String(),
                 'needed' => self::isNeeded($capability),
+                // Not copied, and it should be. A field this release has no name for hinders nothing.
+                'incomplete' => self::isIncomplete($capability),
                 // What would be copied if it were there. What is only asked about is not missed.
                 'left_out' => ModelRegistry::isCopied($capability->model)
                     && ModelRegistry::doesWithout($capability->model, $capability->obstacle()),
             ])->all(),
             'meta' => [
                 'probed' => $capabilities->count(),
-                'incomplete' => $capabilities->filter(
-                    fn (OdooCapability $c): bool => self::isNeeded($c)
-                        && (! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== [])
-                )->count(),
+                'incomplete' => $capabilities->filter(self::isIncomplete(...))->count(),
+                'release' => ReleaseDifferences::for($connection),
             ],
         ]);
     }
@@ -1204,6 +1239,11 @@ final class OdooConnectionController extends Controller
         return ModelRegistry::isCopied($capability->model)
             && ! ModelRegistry::mayBeLeftOut($capability->model)
             && ! ModelRegistry::doesWithout($capability->model, $capability->obstacle());
+    }
+
+    private static function isIncomplete(OdooCapability $capability): bool
+    {
+        return self::isNeeded($capability) && $capability->obstacle() !== null;
     }
 
     /**
@@ -1611,6 +1651,10 @@ final class OdooConnectionController extends Controller
             'protocol_mode' => $connection->protocol_mode,
             'detected_protocol' => $connection->detected_protocol,
             'protocol_detected_at' => $connection->protocol_detected_at?->toIso8601String(),
+            // What each of them answered then, and what stands against the present choice.
+            'protocol_answers' => ProtocolAnswers::of($connection),
+            'protocol_problems' => OdooProtocol::problemsOf($connection),
+            'signs_in_with' => OdooProtocol::signsInWith($connection),
             'configured_series' => $connection->configured_series,
             'auth_login' => $connection->auth_login,
             'is_demo' => $connection->isMock(),

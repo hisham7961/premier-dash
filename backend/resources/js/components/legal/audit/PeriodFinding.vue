@@ -8,11 +8,13 @@ import UiModal from '../../UiModal.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatList } from '../../../lib/format.js';
-import { inLanguage, periodLabel } from '../../../lib/legalAudit.js';
+import { inLanguage } from '../../../lib/legalAudit.js';
 
 const props = defineProps({
     finding: { type: Object, default: null },
     entity: { type: Number, default: null },
+    /** What the periods of this comparison are called: `(key) => string`. */
+    name: { type: Function, required: true },
     mayAsk: { type: Boolean, default: false },
 });
 defineEmits(['close', 'ask', 'finish', 'changed']);
@@ -27,6 +29,8 @@ const FIGURES = [
     ['sales_base', 'law.sales'],
     ['sales_base_at_a_decided_rate', 'law.salesAtARate'],
     ['sales_base_without_a_decided_rate', 'law.salesWithoutARate'],
+    ['purchases_base', 'law.purchases'],
+    ['purchases_without_a_country', 'law.purchasesWithoutACountry'],
 ];
 const figures = computed(() => FIGURES
     .filter(([key]) => props.finding?.figures?.[key] !== undefined)
@@ -38,9 +42,7 @@ const read = (rule) => [
     rule.from && (rule.to ? formatDateRange(rule.from, rule.to, locale.value) : t('legal.audit.law.since', { date: formatDate(rule.from, locale.value) })),
 ].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
 
-const title = computed(() => (props.finding === null ? '' : formatList(
-    props.finding.affected_periods.map((key) => periodLabel(key, { t, locale: locale.value })), locale.value,
-)));
+const title = computed(() => (props.finding === null ? '' : formatList(props.finding.affected_periods.map(props.name), locale.value)));
 </script>
 
 <template>

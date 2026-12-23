@@ -65,7 +65,7 @@ final class TransferPricingView
         $argument = [
             'counterparty' => $paper['party']['name'] ?? $say('withheld'),
             'category' => $word('categories', $paper['category']),
-            'arrangement' => $paper['arrangement']['title'] ?? null,
+            'arrangement' => ($paper['arrangement']['title_withheld'] ?? false) ? $say('withheld') : ($paper['arrangement']['title'] ?? null),
             'method' => $word('methods', $paper['method']),
             'method_reason' => $paper['method_reason'],
             'tested_party' => $word('tested', $paper['tested_party']),

@@ -68,13 +68,16 @@ final class LegalDealingController extends Controller
             return Refusal::notFound(self::CATALOGUE);
         }
 
+        // What a line was is asked of a document, and the entries of a company that is not on Odoo name none.
+        $note = $companies === [] ? null : self::CATALOGUE.'.notes.what_a_line_was';
+
         return response()->json([
             'data' => $trade->over($entity, $companies, $from, $to, $request->user()),
             'meta' => [
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
                 'company_id' => isset($data['company']) ? $companies[0] : null,
-                'note' => __(self::CATALOGUE.'.notes.what_a_line_was', locale: 'en'),
-                'note_ar' => __(self::CATALOGUE.'.notes.what_a_line_was', locale: 'ar'),
+                'note' => __($note, locale: 'en'),
+                'note_ar' => __($note, locale: 'ar'),
             ],
         ]);
     }

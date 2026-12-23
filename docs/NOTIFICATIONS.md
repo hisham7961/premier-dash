@@ -33,7 +33,9 @@ being up — exactly when it most needs not to.
 
 `App\Domain\Notifications\NotificationTypes::catalogue()` is the single list. Each entry
 declares the permission a person must hold to receive it, so a notification can never carry
-a figure that person's own dashboard would refuse to show them.
+a figure that person's own dashboard would refuse to show them. Where each of the things a type
+tells of has a permission of its own, the entry names them under `any_of`: whoever holds one of
+them is shown the switch, and each notice asks for its own.
 
 | Type | Raised when | Permission | Can be silenced |
 |---|---|---|---|
@@ -53,7 +55,8 @@ a figure that person's own dashboard would refuse to show them.
 | `legal_obligation_overdue` | An obligation passed its due date with no filing recorded | `legal.view` | yes |
 | `legal_renewal_due` | A licence, a registration, a document or an agreement with a related party is about to lapse, or has lapsed | `legal.view` | yes |
 | `legal_regulation_changed` | An official text changed, or a rule that applies to an entity did | `legal.view` | yes |
-| `legal_approval_pending` | A decision waits for somebody who may give it | `legal.view`, and the approval's own | yes |
+| `legal_approval_pending` | A decision waits. Told to whoever the approval gate would take a yes from now, and leads to the centre's list. What `decision_waiting` tells somebody of is not told to them here | `legal.view`, and the approval's own | yes |
+| `decision_waiting` | A decision waits that is given on a page of the business: a planned receipt or payment, a purchase, a change to how a company's tax is set up, or a paper a group of companies is consolidated by. Told to whoever may give it and opens that page, and leads there | the approval's own and the page's; for a paper of a group every company of the group as well | yes |
 | `legal_monitoring` | A scheduled look at an entity found something | `legal.view` | yes |
 | `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
 | `legal_work_given` | Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. Told to that person alone | `legal.view` | yes |
@@ -372,6 +375,7 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | `legal_guardrail` | `guardrail:held:{decision}`, `guardrail:unanswered:{decision}` | once per hold, and once more if nobody answers |
 | | `guardrail:{warned or blocked}:{policy version}:{operation}:{company}:{date}` | once per policy, operation and company a day |
 | | `guardrail:advised:{entity}:risk-{id}`, `:obligation-{id}` | once for the breach confirmed last, however many operations go ahead over it |
+| `legal_approval_pending`, `decision_waiting` | `legal_approval:{request}` | never; one key for both, so nobody is told of one request twice |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 | `malware_scan` | `malware_scan:{audit_log_id}` | never; the trail says once that the scanner stopped answering, and not again until it answered in between |

@@ -44,6 +44,12 @@ String documentName(Strings strings, Json document) {
       : strings('legal.filing.documents.laidOut', {'format': format, 'layout': isolated(layout)});
 }
 
+/// Why what the authority's system answered about [submission] was not taken for a decision.
+List<String> notTakenBecause(Strings strings, Json submission) => [
+  for (final why in rowsOf(answerToRead(submission)?['not_recorded_because']))
+    ?inLanguage(strings, why['message'], why['message_ar']),
+];
+
 /// A figure with every decimal the server sent: a filing is copied from here digit by digit.
 String exactly(Formats formats, Object? raw) {
   final point = '$raw'.indexOf('.');

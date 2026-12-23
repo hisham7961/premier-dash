@@ -26,4 +26,5 @@ return [
     ],
 
     'limits_are_kept_back' => 'Whether a registration limit was passed says how much was sold, so it is shown to whoever may see the sales of every company of this entity.',
+    'registrations_are_kept_back' => 'Whether the company registered for a tax after passing a limit, or again after a registration ended, and on which day, is not said here.',
 ];

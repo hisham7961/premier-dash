@@ -867,7 +867,7 @@ class _Choice extends StatelessWidget {
                 Expanded(
                   child: Text(
                     value,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyLarge
                         ?.copyWith(fontSize: 13, color: colors.text),

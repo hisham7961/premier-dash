@@ -36,9 +36,11 @@ import 'legal_rates.dart';
 import 'market_pieces.dart' show Rights, WaysOn;
 import 'paper_pieces.dart' show LinkText;
 import 'tax_alternatives_screen.dart';
+import 'tax_credit_pieces.dart';
 import 'tax_pieces.dart';
 import 'tax_position_pieces.dart';
 import 'tax_reconciliation_screen.dart';
+import 'tax_register_screen.dart' show registerOfCredits;
 import 'tax_workings_screen.dart';
 
 class TaxPositionScreen extends StatelessWidget {
@@ -181,7 +183,8 @@ class _Position extends StatelessWidget {
               figure('base_without_a_decided_rate', 'baseUndecided'),
             ],
           ),
-          if (TaxCredits.from(data['credits']) case final credits?) CreditsHeld(credits),
+          if (TaxCredits.from(data['credits']) case final credits?)
+            CreditsHeld(credits, open: registerOfCredits(context, desk.auth, desk.filters)),
         ],
         // The same figures in the reader's own currency, where the law works the tax out in another.
         if (yours.isNotEmpty)

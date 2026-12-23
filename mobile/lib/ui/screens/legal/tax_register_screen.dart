@@ -24,6 +24,8 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'tax_credit_pieces.dart';
+import 'tax_held_back.dart';
 import 'tax_pieces.dart';
 import 'tax_register_acts.dart';
 
@@ -60,6 +62,18 @@ class TaxRegisterScreen extends StatelessWidget {
     },
   );
 }
+
+/// The way to the register of credits, for a reader it is open to.
+VoidCallback? registerOfCredits(
+  BuildContext context,
+  AuthController auth,
+  FiltersController filters,
+) => auth.opens(LegalModule.taxLedger)
+    ? () => openAndReturn(
+        context,
+        TaxRegisterScreen(auth: auth, filters: filters, register: TaxRegister.credits),
+      )
+    : null;
 
 String _whatAndWhere(Strings strings, Json row) => together(strings, [
   strings('legal.otherTax.tax.${row['tax_type']}'),
@@ -108,6 +122,10 @@ class _Register extends StatelessWidget {
       desk,
       register,
       taxTypes: [for (final one in meta['tax_types'] as List? ?? const []) '$one'],
+      abroad: (
+        on: [for (final one in listOf(meta['taxed_on'])) '$one'],
+        taxes: [for (final one in listOf(meta['taxes_on_a_profit'])) '$one'],
+      ),
     );
     String said(String key) => strings('legal.taxEntry.$key');
     String own(String key) => strings('legal.taxEntry.${register.name}.$key');
@@ -150,6 +168,9 @@ class _Register extends StatelessWidget {
         ),
         if (closed.isNotEmpty)
           Panel(title: said('closed'), rows: [for (final one in closed) row(one)]),
+        // What a customer held back is read from the documents of the books, which is another right.
+        if (register == TaxRegister.credits && desk.auth.may('finance.view_tax'))
+          HeldBackAbroad(desk, acts: acts),
         ExplainNotes([
           inLanguage(strings, meta['estimate_note'], meta['estimate_note_ar']),
           inLanguage(strings, meta['eligibility_note'], meta['eligibility_note_ar']),
@@ -219,7 +240,10 @@ class _Entry extends StatelessWidget {
         ),
         if (register == TaxRegister.credits) ...[
           strings('legal.taxEntry.credits.mayLine.${row['eligibility']}'),
+          ...paidAbroad(strings, row),
           strings('legal.taxEntry.credits.${entry.hasPaper ? 'proven' : 'unproven'}'),
+          if (mapOf(row['paper'])['withheld'] == true)
+            strings('legal.taxEntry.credits.paperWithheld'),
         ],
         if (row['supersedes_id'] != null && standing != EntryStanding.carried)
           strings('legal.taxEntry.revises'),
@@ -232,6 +256,7 @@ class _Entry extends StatelessWidget {
       ],
       children: [
         if (inLanguage(strings, figure.basis, figure.basisAr) case final basis?) QuoteText(basis),
+        if (register == TaxRegister.credits) ...proofOf(context, desk, row),
         if (standing == EntryStanding.proposed)
           ApprovalStep(
             auth: desk.auth,

@@ -7,6 +7,7 @@ namespace App\Http\Support\Consolidation;
 use App\Domain\Consolidation\Governing;
 use App\Domain\Consolidation\Papers\ChartDesk;
 use App\Domain\Consolidation\Working\Part;
+use App\Domain\Consolidation\Working\Sections;
 use App\Models\ConsolidationMember;
 use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationRun;
@@ -16,6 +17,7 @@ use App\Models\ConsolidationRunPart;
 use App\Models\ConsolidationRunRate;
 use App\Models\OdooConnection;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -86,6 +88,8 @@ final readonly class GroupReportView
                 'basis' => GroupWords::one('basis', $one->basis), 'period' => $one->period, 'days' => (int) $one->days,
                 'rate' => $one->rate === null ? null : (string) BigDecimal::of((string) $one->rate)->strippedOfTrailingZeros(),
                 'missing_on' => $one->missing_on?->toDateString(),
+                // The day it was given on, where that is not the day it is used for. For an average, the earliest of them.
+                'given_on' => $one->given_on?->toDateString(),
             ])->values()->all(),
             'digest' => $run->digest,
         ];
@@ -133,6 +137,8 @@ final readonly class GroupReportView
             'basis' => GroupWords::one('basis', $part->basis),
             'rate' => $plain($part->rate),
             'share' => $plain($part->share),
+            // Of which days it is: from the first there is where `from` is null. Not on record for older reports.
+            'days' => $part->counted_to === null ? null : ['from' => $part->counted_from?->toDateString(), 'to' => $part->counted_to->toDateString()],
             'amount' => $figures->of($part->amount, $currency, $part->missing),
             'steps' => array_map(static fn (array $step): array => [
                 'period' => $step['period'] ?? null,
@@ -153,7 +159,25 @@ final readonly class GroupReportView
     /** Whether the amount is what one account of one company comes to. Behind any other part stands a match, an entry or a sum. */
     public static function hasEntries(ConsolidationRunPart $part): bool
     {
-        return $part->kind === Part::ACCOUNT && $part->company_id !== null && $part->account_odoo_id !== null;
+        return in_array($part->kind, [Part::ACCOUNT, Part::EARLIER, Part::NET_WORTH], true) && $part->company_id !== null && $part->account_odoo_id !== null;
+    }
+
+    /**
+     * The days whose entries make a part. Where it does not say so itself, a result is of the days its
+     * company is counted for, what was earned before them ends on the day before, and a balance is of
+     * everything up to the end.
+     *
+     * @return array{0: string|null, 1: string}
+     */
+    public static function daysOf(ConsolidationRunPart $part, string $section, ConsolidationRun $run, ConsolidationRunCompany $of): array
+    {
+        $first = (string) ($of->coverage['counted_from'] ?? $run->period_from->toDateString());
+
+        return match (true) {
+            $part->counted_to !== null => [$part->counted_from?->toDateString(), $part->counted_to->toDateString()],
+            $part->kind === Part::EARLIER => [null, CarbonImmutable::parse($first)->subDay()->toDateString()],
+            default => [in_array($section, Sections::OF_THE_PERIOD, true) ? $first : null, $run->period_to->toDateString()],
+        };
     }
 
     /** @return list<list<array{code: string, with: array<string, scalar|null>}>> every reason anywhere in the answer */

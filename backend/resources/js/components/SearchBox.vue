@@ -280,6 +280,7 @@ defineExpose({ focusField });
     font: inherit;
     font-size: 13.5px;
 }
+.search__field::placeholder { color: var(--text-subtle); }
 .search__field:focus-visible {
     outline: 2px solid var(--brand-600);
     outline-offset: 1px;

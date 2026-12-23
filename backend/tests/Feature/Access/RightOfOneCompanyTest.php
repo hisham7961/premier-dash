@@ -109,6 +109,8 @@ final class RightOfOneCompanyTest extends TestCase
 
         foreach ([(int) $this->second->id, self::NOBODYS] as $company) {
             $this->ask('POST', $this->at($this->firstEntity, 'tax-workings'), ['company_id' => $company] + $working)->assertNotFound();
+            $this->ask('GET', $this->at($this->firstEntity, 'tax-withheld-abroad').'&from=2026-11-01&to=2026-11-30&company_id='.$company)->assertNotFound();
+            $this->ask('POST', $this->at($this->firstEntity, 'tax-withheld-abroad'), ['company_id' => $company, 'country' => 'YY', 'documents' => [1]])->assertNotFound();
         }
     }
 
@@ -126,6 +128,15 @@ final class RightOfOneCompanyTest extends TestCase
             );
 
             self::assertSame($answers[1]->json(), $answers[0]->json(), $register);
+        }
+
+        // A credit is refused for each thing that is wrong with it, and names the paper by its field.
+        foreach ([$theirs, self::NOBODYS] as $paper) {
+            $this->ask('POST', $this->at($this->firstEntity, 'tax-credits'), [
+                'jurisdiction_id' => $this->place->id, 'tax_type' => TaxType::CORPORATE_INCOME, 'period_from' => '2026-11-01', 'period_to' => '2026-11-30',
+                'amount' => '10.00', 'currency_code' => 'KWD', 'eligibility' => 'eligible', 'eligibility_basis' => self::REASON, 'eligibility_basis_ar' => 'مكتوب في خطاب الهيئة المختلقة.',
+                'document_id' => $paper,
+            ])->assertUnprocessable()->assertJsonPath('problems', ['unknown:document_id']);
         }
 
         $paid = $this->ask('POST', $this->at($this->firstEntity, 'tax-payments'), ['company_id' => $this->first->id] + $entries['tax-payments'])->assertCreated()->json('data.id');

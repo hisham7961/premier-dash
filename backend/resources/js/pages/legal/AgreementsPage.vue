@@ -30,7 +30,7 @@ import { counted } from '../../lib/legalRisk.js';
 import { formatList } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { periodText } from '../../lib/records.js';
-import { termFacts } from '../../lib/agreements.js';
+import { agreementName, termFacts } from '../../lib/agreements.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -82,8 +82,8 @@ const notes = computed(() => [
         <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="page">
           <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
           <template #cell-title="{ row }">
-            <router-link :to="page(row)" class="name" @click.stop><bdi>{{ row.title }}</bdi></router-link>
-            <span class="under">{{ t(`legal.crossBorder.agreement.kind.${row.kind}`) }}</span>
+            <router-link :to="page(row)" class="name" @click.stop><bdi>{{ agreementName(row, t) }}</bdi></router-link>
+            <span v-if="!row.title_withheld" class="under">{{ t(`legal.crossBorder.agreement.kind.${row.kind}`) }}</span>
           </template>
           <template #cell-party="{ row }">
             <div>

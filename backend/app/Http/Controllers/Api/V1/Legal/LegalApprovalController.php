@@ -12,13 +12,13 @@ use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingExceptions;
 use App\Domain\Legal\Closing\ClosingProblems;
-use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Filings\FilingWords;
 use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
+use App\Domain\Legal\Work\RequestsOutOfReach;
 use App\Http\Controllers\Controller;
 use App\Http\Support\BothDigests;
 use App\Http\Support\Consolidation\DecisionWords;
@@ -107,7 +107,7 @@ class LegalApprovalController extends Controller
     /** How many requests are read at once. More than this and a count is said to be at least that. */
     private const MOST = 200;
 
-    /** Requests in hand about a letter of a company this reader has lost. @var list<int> */
+    /** Requests in hand about what a company keeps that this reader does not reach. @var list<int> */
     private array $withheld = [];
 
     /** @var array<int, ?string> by request, where what it is about can be read */
@@ -115,7 +115,7 @@ class LegalApprovalController extends Controller
 
     public function __construct(
         private readonly ApprovalGate $gate,
-        private readonly CorrespondenceThread $letters,
+        private readonly RequestsOutOfReach $elsewhere,
         private readonly PagesOfParts $pages,
         private readonly RequestInWords $words,
     ) {}
@@ -151,7 +151,7 @@ class LegalApprovalController extends Controller
         $rows = $rows->take(self::MOST);
 
         $user = $request->user();
-        $this->withheld = $this->letters->withheldAmong($rows);
+        $this->withheld = $this->elsewhere->among($rows);
         $about = RequestedRecords::recordsOf($rows);
         $this->records = RequestedRecords::pagesOf($rows, $about);
         $said = $list->of($rows, $about, $user, fn (Approval $row): bool => $this->mayReadWhatIsAsked($row, $user));
@@ -209,7 +209,7 @@ class LegalApprovalController extends Controller
     {
         $user = $request->user();
 
-        $this->withheld = $this->letters->withheldAmong([$approval]);
+        $this->withheld = $this->elsewhere->among([$approval]);
         $this->records = RequestedRecords::pagesOf([$approval]);
         $lost = $this->withheld !== [];
         $mayRead = $this->mayReadWhatIsAsked($approval, $user);
@@ -344,11 +344,13 @@ class LegalApprovalController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
-        [$row, $problems] = $this->gate->withdraw(
-            (int) $approval->id,
-            $request->user(),
-            $data['note'] ?? null,
-        );
+        $user = $request->user();
+        $this->withheld = $this->elsewhere->among([$approval]);
+
+        // Whoever asked may always. For anybody else it takes reaching the company it is about.
+        [$row, $problems] = (int) $approval->requested_by === (int) $user->id || $this->withheld === []
+            ? $this->gate->withdraw((int) $approval->id, $user, $data['note'] ?? null)
+            : [null, ['not_permitted']];
 
         return $this->answer($approval, $row, $problems, $request);
     }
@@ -510,14 +512,14 @@ class LegalApprovalController extends Controller
      *
      * A note about a letter to an authority names what the letter names, so it goes to whoever may
      * read the letter in the request and to nobody else. The same goes for one about a payment, a paper
-     * that is shared or signed, and dealings with somebody.
+     * that is shared or signed, and dealings with somebody. About what a company keeps that they do not
+     * reach, no note is shown at all.
      */
     private function mayReadWordsOf(Approval $row, ?User $user): bool
     {
-        return ! in_array($row->operation, self::NAMES_THE_OTHER_SIDE, true)
-            || ($user !== null
-                && ! in_array((int) $row->id, $this->withheld, true)
-                && ((int) $row->requested_by === (int) $user->id || $this->gate->mayDecideThis($user, $row)));
+        return ! in_array((int) $row->id, $this->withheld, true)
+            && (! in_array($row->operation, self::NAMES_THE_OTHER_SIDE, true)
+                || ($user !== null && ((int) $row->requested_by === (int) $user->id || $this->gate->mayDecideThis($user, $row))));
     }
 
     /** Whether this reader could answer this one now, with everything the gate asks that can be told beforehand. */

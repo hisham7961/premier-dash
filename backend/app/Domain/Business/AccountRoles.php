@@ -189,7 +189,8 @@ final class AccountRoles
             ->where('odoo_connection_id', $company->odoo_connection_id)
             ->where('company_id', $company->id)
             ->whereIn('internal_group', array_values(array_unique(array_merge(...array_column(self::catalogue(), 'groups')))))
-            ->whereNotIn('account_type', self::ALREADY_SAID)
+            // An account without a kind is not one of those, and `NOT IN` alone would leave it out.
+            ->where(static fn ($either) => $either->whereNull('account_type')->orWhereNotIn('account_type', self::ALREADY_SAID))
             ->orderBy('code')->orderBy('id')
             ->get()
             ->mapWithKeys(static fn (AccountingAccount $account): array => [(int) $account->id => [

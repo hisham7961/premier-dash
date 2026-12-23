@@ -173,7 +173,7 @@ class _Limits extends StatelessWidget {
               ),
             ),
         ],
-        if (RegistrationLimit.mayMiss(data, strings.isArabic) case final said?)
+        for (final said in RegistrationLimit.notSaid(data, strings.isArabic))
           ProseText(said, style: small),
         if (leftOut.isNotEmpty)
           SectionCard(

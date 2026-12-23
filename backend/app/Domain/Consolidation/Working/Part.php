@@ -22,8 +22,11 @@ final readonly class Part
     /** What a company's net worth moved by only because currencies did. */
     public const TRANSLATION = 'translation';
 
-    /** The group's share of a company that is taken in as one line. */
+    /** The group's share of a company that is taken in as one line: of one of its accounts. */
     public const NET_WORTH = 'share_of_net_worth';
+
+    /** What net worth gained or lost because the share of a company changed within the period. */
+    public const SHARE_CHANGED = 'change_of_share';
 
     public const SOLD = 'sold_inside';
 
@@ -44,6 +47,8 @@ final readonly class Part
      * @param  BigDecimal|null  $share  a percentage
      * @param  list<array{code: string, with: array<string, scalar|null>}>  $missing
      * @param  list<array<string, string|null>>  $steps  where more than one rate was used
+     * @param  string|null  $from  the first of the days it counts, or null for everything up to the last
+     * @param  string|null  $to  the last of them, or null where it counts no days of its own
      */
     public function __construct(
         public string $side,
@@ -60,5 +65,7 @@ final readonly class Part
         public array $steps = [],
         public ?int $match = null,
         public ?int $entry = null,
+        public ?string $from = null,
+        public ?string $to = null,
     ) {}
 }

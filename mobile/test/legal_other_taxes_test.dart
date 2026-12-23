@@ -22,6 +22,7 @@ import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/other_taxes_screen.dart';
 
 import 'layout_fit.dart';
+import 'legal_credits.dart';
 import 'legal_screen.dart';
 
 final _notMirrored = unavailable(
@@ -267,6 +268,25 @@ void main() {
 
       expect(page.lines, containsAllInOrder(['Credits applied', '30.000 KWD']));
       expect(page.lines, containsAllInOrder(['After credits', '70.000 KWD']));
+    });
+
+    testWidgets('draws the credits of another tax under that tax’s own name', (tester) async {
+      final page = await open(
+        tester,
+        _position({
+          'corporate_income': _tax({
+            'base': money('12000.000'),
+            'estimated': estimate('1200.000'),
+            'credits': creditsOfATax(),
+          }),
+        }),
+      );
+
+      expect(page.says('Tax credits, Corporate income tax'), isTrue);
+      expect(page.lines, isNot(contains('Tax credits')), reason: 'the tax that leads has none');
+      expect(page.says('Tax paid in Exampleland'), isTrue);
+      expect(page.says('Limit for Exampleland'), isTrue);
+      expect(page.says('300.000 KWD'), isTrue);
     });
   });
 

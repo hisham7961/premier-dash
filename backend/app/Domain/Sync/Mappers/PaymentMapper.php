@@ -66,7 +66,8 @@ final class PaymentMapper extends BaseMapper
             'partner_id' => $resolver->resolve('partners', OdooValue::id($record['partner_id'] ?? null)),
             'partner_odoo_id' => OdooValue::id($record['partner_id'] ?? null),
             'partner_name' => OdooValue::label($record['partner_id'] ?? null),
-            'state' => OdooValue::string($record['state'] ?? null, 'draft'),
+            // From 18.0 on Odoo writes `canceled` for what it called `cancel`. One thing, one word here.
+            'state' => ($record['state'] ?? null) === 'canceled' ? 'cancel' : OdooValue::string($record['state'] ?? null, 'draft'),
             'date' => $date,
             'amount' => OdooValue::decimal($record['amount'] ?? null),
             'currency_code' => $currency,

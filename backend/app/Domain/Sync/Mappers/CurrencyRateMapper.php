@@ -136,6 +136,12 @@ final class CurrencyRateMapper extends BaseMapper
             'rate_date' => $date,
             'rate' => (string) $rate->toScale(12, RoundingMode::HalfUp),
             'inverse_rate' => (string) BigDecimal::one()->dividedBy($rate, 12, RoundingMode::HalfUp),
+            // Odoo 14 has only `rate`, which is quoted against the currency whose rate is one. That need
+            // not be the company's, so what it said is kept and set against the company's own currency
+            // once its rates are here as well: `PostSyncPasses::quoteAgainstTheOwnCurrency()`.
+            'rate_as_given' => array_key_exists('company_rate', $record)
+                ? null
+                : (string) $rate->toScale(12, RoundingMode::HalfUp),
             'source' => 'odoo',
             'synced_at' => CarbonImmutable::now(),
             'created_at' => CarbonImmutable::now(),

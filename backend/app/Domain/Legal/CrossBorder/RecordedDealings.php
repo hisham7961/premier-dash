@@ -74,7 +74,7 @@ final readonly class RecordedDealings
      * `read` is everything the deciding record and the entity answered on the day `on`, protected
      * values among it. It is there to be sealed beside the answer and for nothing else.
      *
-     * @return array{verdict: RuleVerdict, gaps: array<string, string>, read: array<string, mixed>, on: CarbonImmutable, records: list<array{table: string, id: int, answer: string}>}|null
+     * @return array{verdict: RuleVerdict, gaps: array<string, string>, left_open_by: list<string>, read: array<string, mixed>, on: CarbonImmutable, records: list<array{table: string, id: int, answer: string}>}|null
      */
     public function put(LegalRuleVersion $version, LegalEntity $entity, Jurisdiction $jurisdiction, ?CarbonImmutable $from, CarbonImmutable $to): ?array
     {
@@ -87,9 +87,11 @@ final readonly class RecordedDealings
 
         foreach ($records as [$table, $id, $values, $on, $isThere]) {
             ['verdict' => $verdict, 'gaps' => $gaps] = RecordQuestion::ask($version, $values, $entity, $on);
+            $doubts = [];
 
             // On record for the whole country, and one part of it is asking: it may be there or elsewhere.
             if (! $isThere && ! $verdict->isNo()) {
+                $doubts = [self::SOMEWHERE_IN_THE_COUNTRY];
                 $verdict = $verdict->leftOpenBecause(self::SOMEWHERE_IN_THE_COUNTRY);
                 $gaps = array_fill_keys(RuleReach::readFromARecord($version), self::SOMEWHERE_IN_THE_COUNTRY) + $gaps;
             }
@@ -99,7 +101,7 @@ final readonly class RecordedDealings
             }
 
             $decided = $decided === null || self::weighs($verdict) > self::weighs($decided['verdict'])
-                ? ['verdict' => $verdict, 'gaps' => $gaps, 'values' => $values, 'on' => $on]
+                ? ['verdict' => $verdict, 'gaps' => $gaps, 'left_open_by' => $doubts, 'values' => $values, 'on' => $on]
                 : $decided;
         }
 
@@ -112,6 +114,7 @@ final readonly class RecordedDealings
         return [
             'verdict' => $decided['verdict'],
             'gaps' => $decided['gaps'],
+            'left_open_by' => $decided['left_open_by'],
             'read' => $read,
             'on' => $decided['on'],
             'records' => $behind,

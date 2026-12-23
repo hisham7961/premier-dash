@@ -114,23 +114,27 @@ export function useLegalView(follows, several = () => true) {
 }
 
 /**
- * A link can name the place it is about, `?jurisdiction_id=12` from a figure counted by country, and the
- * filing period, `?period=2026-Q4` from an amount of that quarter. Each becomes the center's own choice,
- * and leaves the address, where it would outlast the next one.
+ * A link can name what it is about: the place and the activity, `?jurisdiction_id=12&activity_code=trading`
+ * from a figure counted by them, and the filing period, `?period=2026-Q4` from an amount of that quarter.
+ * Each becomes the center's own choice, and leaves the address, where it would outlast the next one.
  */
 export function useNamedView() {
     const filters = useFilterStore();
     const route = useRoute();
     const router = useRouter();
 
-    watch([() => route.query.jurisdiction_id, () => route.query.period], ([place, period]) => {
-        const { jurisdiction_id: _place, period: _period, ...others } = route.query;
-        const names = { place: /^[1-9]\d*$/.test(place ?? ''), period: /^\d{4}(-Q[1-4])?$/.test(period ?? '') };
-        if (!names.place && !names.period) return;
+    watch(() => [route.query.jurisdiction_id, route.query.activity_code, route.query.period], ([place, activity, period]) => {
+        const view = {
+            ...(/^[1-9]\d*$/.test(place ?? '') ? { jurisdiction: Number(place) } : {}),
+            ...(/^[a-z0-9]/i.test(activity ?? '') ? { activity } : {}),
+        };
+        const isPeriod = /^\d{4}(-Q[1-4])?$/.test(period ?? '');
+        if (Object.keys(view).length === 0 && !isPeriod) return;
 
-        if (names.place) filters.setLegalView({ jurisdiction: Number(place) });
-        if (names.period) filters.setFilingPeriod(period);
-        router.replace({ query: others, hash: route.hash });
+        filters.setLegalView(view);
+        if (isPeriod) filters.setFilingPeriod(period);
+        const { jurisdiction_id: _place, activity_code: _activity, period: _period, ...query } = route.query;
+        router.replace({ query, hash: route.hash });
     }, { immediate: true, flush: 'sync' });
 }
 

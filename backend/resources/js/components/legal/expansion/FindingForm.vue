@@ -147,7 +147,7 @@ const fields = computed(() => [
     },
     {
         key: 'items', type: 'rows', label: t('legal.expansion.steps'), hint: t('legal.expansion.form.stepsHint'), add: t('legal.expansion.form.addStep'), when: isExit, of: [
-            { key: 'label', type: 'both', label: t('legal.expansion.form.step') },
+            { key: 'label', type: 'both', label: t('legal.expansion.form.step'), required: true },
             { key: 'days', type: 'number', label: t('legal.expansion.form.stepDays') },
             { key: 'amount', type: 'money', currency: 'amount_currency', startCurrency: props.currency, label: t('legal.expansion.form.stepCost') },
             { key: 'as_of', type: 'date', label: t('legal.expansion.form.readOn'), hint: t('legal.expansion.form.partDay') },
@@ -155,10 +155,10 @@ const fields = computed(() => [
     },
     {
         key: 'risks', type: 'rows', label: t('legal.expansion.form.risks'), hint: t('legal.expansion.form.risksHint'), add: t('legal.expansion.form.addRisk'), when: ({ subject }) => subject === 'risks', of: [
-            { key: 'category', type: 'choice', label: t('legal.expansion.form.riskAbout'), options: matters.value },
-            { key: 'severity', type: 'choice', label: t('legal.expansion.form.riskSeverity'), options: severities.value },
-            { key: 'statement', type: 'both', label: t('legal.expansion.form.risk') },
-            { key: 'source_locator', type: 'text', label: t('legal.expansion.form.where'), hint: t('legal.expansion.form.whereHint'), wide: true },
+            { key: 'category', type: 'choice', label: t('legal.expansion.form.riskAbout'), options: matters.value, required: true },
+            { key: 'severity', type: 'choice', label: t('legal.expansion.form.riskSeverity'), options: severities.value, required: true },
+            { key: 'statement', type: 'both', label: t('legal.expansion.form.risk'), required: true },
+            { key: 'source_locator', type: 'text', label: t('legal.expansion.form.where'), hint: t('legal.expansion.form.whereHint'), required: true, wide: true },
             ...(penaltyRules.value.length > 0 ? [{ key: 'legal_rule_id', type: 'choice', label: t('legal.expansion.form.riskRule'), hint: t('legal.expansion.form.riskRuleHint'), options: penaltyRules.value, placeholder: t('legal.expansion.form.noRule'), wide: true }] : []),
         ],
     },
@@ -172,7 +172,7 @@ const fields = computed(() => [
     { key: 'entity_form', type: 'text', label: t('legal.expansion.form.entityForm'), ...(forms.value.length > 0 ? { options: forms.value, hint: t('legal.place.form.suggested') } : {}) },
     {
         key: 'assumptions', type: 'rows', label: t('legal.expansion.form.assumptions'), hint: t('legal.expansion.form.assumptionsHint'), add: t('legal.expansion.form.addAssumption'),
-        of: [{ key: 'said', type: 'both', label: t('legal.expansion.form.assumption') }],
+        of: [{ key: 'said', type: 'both', label: t('legal.expansion.form.assumption'), required: true }],
     },
     { key: 'source_locator', type: 'text', label: t('legal.expansion.form.where'), hint: t('legal.expansion.form.whereHint'), required: true, wide: true },
     shared.acceptedText({ label: t('legal.expansion.form.text'), options: named.value, wide: true }),

@@ -5,7 +5,6 @@
  */
 import { watchEffect } from 'vue';
 import UiButton from '../components/UiButton.vue';
-import { boot } from '../boot.js';
 import { LANGUAGES, choose, locale, say } from './language.js';
 
 const props = defineProps({
@@ -23,7 +22,7 @@ const props = defineProps({
 defineEmits(['retry']);
 
 watchEffect(() => {
-    document.title = [props.title, boot.appName].join(locale.value === 'ar' ? '، ' : ', ');
+    document.title = [props.title, say('frame.name')].join(locale.value === 'ar' ? '، ' : ', ');
 });
 </script>
 
@@ -32,7 +31,7 @@ watchEffect(() => {
         <header class="outside__bar">
             <p class="outside__brand">
                 <span class="outside__mark" aria-hidden="true">P</span>
-                {{ boot.appName }}
+                {{ say('frame.name') }}
             </p>
             <div class="outside__languages" role="group" :aria-label="say('frame.languages')">
                 <button

@@ -28,8 +28,11 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
+import 'package:premier_dashboard/ui/screens/files_set_aside_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_settings_screen.dart';
+import 'package:premier_dashboard/ui/screens/recoveries_screen.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
+import 'package:premier_dashboard/ui/screens/users_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
@@ -422,6 +425,62 @@ void main() {
       expect(inSheet('Overview'), findsNothing);
       expect(inSheet('Records'), findsOneWidget);
       expect(inSheet('Tools'), findsOneWidget);
+    });
+  });
+
+  group('The search', () {
+    Future<void> lookFor(WidgetTester tester, String words) async {
+      await tester.tap(find.widgetWithIcon(IconButton, Icons.search_rounded));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+      await tester.enterText(find.byType(TextField), words);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+    }
+
+    // The menu has no row for these three. What people know of them is their name.
+    for (final (key, name, arabic, page) in const [
+      ('admin.manage_users', 'People', 'الأشخاص', UsersScreen),
+      ('admin.recover_accounts', 'Account recovery', 'استعادة الحسابات', RecoveriesScreen),
+      ('admin.decide_files', 'Files set aside', 'الملفات المعزولة', FilesSetAsideScreen),
+    ]) {
+      for (final (locale, called) in [('en', name), ('ar', arabic)]) {
+        testWidgets('finds "$name", which only Settings leads to, by its name ($locale)', (
+          tester,
+        ) async {
+          await open(tester, also: [key], locale: locale);
+          await lookFor(tester, called);
+
+          expect(find.widgetWithText(ListTile, called), findsOneWidget);
+          await tester.tap(find.widgetWithText(ListTile, called));
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 80));
+          }
+          expect(find.byType(page), findsOneWidget);
+        });
+      }
+
+      testWidgets('says nothing of "$name" to a reader it would refuse', (tester) async {
+        await open(tester, without: ['admin.view'], also: [key]);
+        await lookFor(tester, name);
+
+        expect(find.widgetWithText(ListTile, name), findsNothing);
+      });
+    }
+
+    testWidgets('finds once what both the menu and Settings lead to', (tester) async {
+      await open(tester, also: ['admin.view_errors']);
+
+      for (final name in ['Odoo accounts', 'Errors']) {
+        await lookFor(tester, name);
+        expect(find.widgetWithText(ListTile, name), findsOneWidget, reason: name);
+        await tester.tap(find.byType(BackButton));
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 80));
+        }
+      }
     });
   });
 

@@ -229,14 +229,15 @@ final class MockOdooProvider implements OdooProvider
      * Odoo holds no stock while the mirror holds a hundred and twenty records — a discrepancy
      * that exists nowhere but in demo mode.
      *
-     * Three paths, which is every dotted field in the application's domains. `SyncDomainTest`
-     * fails if a fourth appears without an entry here, so the next one is caught at test time
-     * rather than as a phantom difference on somebody's screen.
+     * These are every dotted field in the application's domains, the one only 14.0 and 15.0 are
+     * asked for among them. `SyncDomainTest` fails if another appears without an entry here, so the
+     * next one is caught at test time rather than as a phantom difference on somebody's screen.
      */
     public const RELATIONS = [
         'location_id.usage' => 'stock.location',
         'move_id.move_type' => 'account.move',
         'account_id.account_type' => 'account.account',
+        'account_id.internal_type' => 'account.account',
     ];
 
     /**
