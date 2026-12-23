@@ -153,6 +153,11 @@ abstract class MirrorCheck implements QualityCheck
         ?string $lastVerifiedAt,
     ): Finding {
         $retry = $this->retryAction();
+        // A finding about one account carries the date of that account. The oldest of all in scope
+        // would call a mirror old that was read this morning.
+        $verifiedAt = $connectionId !== null && in_array($lastVerifiedAt, $this->readAt, true)
+            ? $this->readAt[$connectionId] ?? null
+            : $lastVerifiedAt;
 
         return new Finding(
             check: $this->key(),
@@ -170,11 +175,8 @@ abstract class MirrorCheck implements QualityCheck
             connection: $connection,
             companyId: $companyId,
             company: $company,
-            // A finding about one account carries the date of that account. The oldest of all in scope
-            // would call a mirror old that was read this morning.
-            lastVerifiedAt: $connectionId !== null && in_array($lastVerifiedAt, $this->readAt, true)
-                ? $this->readAt[$connectionId] ?? null
-                : $lastVerifiedAt,
+            // Straight from the table it carries no zone, and a client would take it for its own.
+            lastVerifiedAt: in_array($verifiedAt, [null, ''], true) ? null : CarbonImmutable::parse($verifiedAt)->toIso8601String(),
         );
     }
 
