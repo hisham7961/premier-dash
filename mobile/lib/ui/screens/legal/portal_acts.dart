@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/file_source.dart' show ChosenFile;
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
@@ -154,6 +155,22 @@ Widget askForSheet(BuildContext page, Desk desk, {Json? about}) {
               ('${one['id']}', isolated('${one['name']}'), null),
           ],
         ),
+        // The closings of the books, where the engagement opens those: one can be made to wait for the
+        // answer.
+        if (rowsOf(start['closings']) case final closings when closings.isNotEmpty)
+          pickAsk(
+            'closing_period_id',
+            t('closing'),
+            hint: t('closingHint'),
+            choices: [
+              for (final one in closings)
+                (
+                  '${one['id']}',
+                  isolated(saidOf(strings, one['name']) ?? '${one['id']}'),
+                  saidOf(strings, one['books']),
+                ),
+            ],
+          ),
       ],
       send: (body) async {
         await portalOf(desk).ask({

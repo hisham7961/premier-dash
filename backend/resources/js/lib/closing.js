@@ -51,8 +51,11 @@ export const standingName = (readiness) => (readiness.state === 'approval_invali
     ? 'review_invalidated'
     : readiness.state);
 
-/** Reasons a close is held that the page already shows as rows of their own: a step, a question. */
-const ROWS = ['checklist_item_outstanding', 'missing_data_unanswered'];
+/** Whether this reader could still review or approve the period. Doing some of the work on it ends that, and is said first. */
+export const wouldGiveUp = ({ steps }) => steps.some(({ step, why_not: why }) => step !== 'prepare' && why === null);
+
+/** Reasons a close is held that the page already shows as rows of their own: a step, a question, one of an adviser. */
+const ROWS = ['checklist_item_outstanding', 'missing_data_unanswered', 'adviser_request_unanswered'];
 
 /** What holds the close and is nobody's step: the calendar, and the books themselves. */
 export const heldByTheBooks = (readiness) => readiness.holding_the_close.filter(({ reason }) => !ROWS.includes(reason));

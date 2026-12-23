@@ -105,6 +105,10 @@ final class AdviceAwaited
             'adviser_requests' => $tied->map(static fn (LegalAdviceRequest $one): array => [
                 ...$said($one),
                 'state' => (string) $one->state,
+                'state_said' => [
+                    'en' => (string) __('legal_advisers.request_state.'.$one->state, [], 'en'),
+                    'ar' => (string) __('legal_advisers.request_state.'.$one->state, [], 'ar'),
+                ],
                 'answered_by' => $one->answeredBy?->name,
                 'answered_at' => $one->answered_at?->toIso8601String(),
                 // Who here has it now, and where it is answered.

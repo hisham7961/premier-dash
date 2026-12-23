@@ -101,6 +101,7 @@ Future<void> Function()? legalLink(
                 filters: filters,
                 entityId: entity,
                 booksOf: books,
+                ofOneCompany: address.path.startsWith('/legal/closing/'),
                 title: Strings.of(context)('legal.modules.${module.name}'),
                 page: (_) => page,
               ),
