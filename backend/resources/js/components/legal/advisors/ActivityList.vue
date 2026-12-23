@@ -21,7 +21,11 @@ watch(asked, () => log.load(), { immediate: true });
 
 const rows = computed(() => log.data.value?.data ?? []);
 /** A page that was opened is named by the part of the center it is in, and a refusal by its reason. */
-const more = ({ area_label: area, why }) => [area && inLocale(area, 'name', locale.value), why && t(`legal.adviser.log.why.${why}`, {}, '')].filter(Boolean).join(': ');
+const more = ({ area_label: area, why }) => {
+    const line = [area && inLocale(area, 'name', locale.value), why && t(`legal.adviser.log.why.${why}`, {}, '')].filter(Boolean).join(': ');
+
+    return line.charAt(0).toUpperCase() + line.slice(1);
+};
 </script>
 
 <template>

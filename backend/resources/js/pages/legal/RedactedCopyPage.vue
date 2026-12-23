@@ -191,7 +191,13 @@ async function make() {
     font-size: 14.5px;
     line-height: 1.9;
     color: var(--text);
-    background: var(--surface);
+    /* A shade at the edge that has more of the paper behind it, as at the side of a wide table. */
+    background:
+        linear-gradient(to bottom, var(--surface) 30%, transparent) top / 100% 32px no-repeat local,
+        linear-gradient(to top, var(--surface) 30%, transparent) bottom / 100% 32px no-repeat local,
+        radial-gradient(farthest-side at 50% 0, var(--edge-shade), transparent) top / 100% 14px no-repeat scroll,
+        radial-gradient(farthest-side at 50% 100%, var(--edge-shade), transparent) bottom / 100% 14px no-repeat scroll,
+        var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }

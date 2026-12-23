@@ -163,6 +163,7 @@ const invite = () => ({
 .name:hover { text-decoration: underline; }
 .link { font-weight: 600; color: var(--brand-ink); }
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.link + .chip { margin-inline-start: 6px; }
 .stack { display: inline-grid; gap: 6px; }
 .quiet { color: var(--text-muted); }
 .ours { font-weight: 600; color: var(--warning-text); }

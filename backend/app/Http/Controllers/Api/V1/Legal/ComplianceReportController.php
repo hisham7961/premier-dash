@@ -68,7 +68,9 @@ class ComplianceReportController extends Controller
                 ),
                 'saved' => ComplianceReportDefinition::query()->where('legal_entity_id', $entity->id)
                     ->with('creator:id,name')->orderBy('name')->get()
-                    ->map(fn (ComplianceReportDefinition $saved): array => $this->saved($saved, $mayCombine))->all(),
+                    // Its name was typed for the people here, and may be that of the other entity.
+                    ->reject(static fn (ComplianceReportDefinition $saved): bool => $reader->isFromOutside() && isset($saved->filters['entities']))
+                    ->map(fn (ComplianceReportDefinition $saved): array => $this->saved($saved, $mayCombine))->values()->all(),
             ],
             'meta' => [
                 'formats' => ReportWriter::browser() === null ? ['csv', 'xlsx'] : ['csv', 'xlsx', 'pdf'],

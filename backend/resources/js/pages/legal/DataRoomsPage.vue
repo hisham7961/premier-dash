@@ -52,7 +52,6 @@ const make = () => ({
     title: t('legal.room.make.title'),
     body: inLocale(meta.value.limits, 'text', locale.value),
     action: t('legal.room.make.act'),
-    size: 'lg',
     fields: roomFields(t, { today: meta.value.today, latestEnd: day(meta.value.latest_end), zone: name(meta.value.zone_label) }),
     send: (body) => api.make(entityId.value, body),
 });

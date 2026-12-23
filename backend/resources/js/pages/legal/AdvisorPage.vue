@@ -21,7 +21,8 @@ import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { ENGAGEMENT_TONES, LICENCE_TONES } from '../../lib/advice.js';
-import { formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
+import { formatDate, formatDateRange, formatDateTime } from '../../lib/format.js';
+import { inOneLine } from '../../lib/legalDuty.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalAdvisers as api } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
@@ -91,7 +92,7 @@ const licences = computed(() => adviser.value.standings.map((one) => ({
     of: one,
     name: inLocale(one, 'body', locale.value),
     about: [
-        formatList([name(one.discipline_label), t('legal.adviser.licence.number', { number: asWritten(one.number) }), name(one.place)].filter(Boolean), locale.value),
+        inOneLine([name(one.discipline_label), t('legal.adviser.licence.number', { number: asWritten(one.number) }), name(one.place)], locale.value),
         one.valid_until ? formatDateRange(one.valid_from, one.valid_until, locale.value) : t('legal.adviser.licence.noEnd', { date: day(one.valid_from) }),
         t('legal.adviser.licence.shown', { who: asWritten(one.attested_by), date: day(one.attested_at), what: asWritten(one.attested_on) }),
         one.withdrawn_because && t('legal.adviser.licence.offBecause', { why: asWritten(one.withdrawn_because) }),
@@ -199,9 +200,6 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
 .name:hover { text-decoration: underline; }
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
 .cell { display: inline-block; }
-@media (max-width: 640px) {
-    .cell { text-align: end; }
-}
 @media (min-width: 1100px) {
     .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; }
 }
