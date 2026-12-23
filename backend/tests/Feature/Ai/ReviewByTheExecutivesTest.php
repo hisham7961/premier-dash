@@ -83,6 +83,11 @@ final class ReviewByTheExecutivesTest extends TestCase
         // Two of the duties rest on an approved rule. Nobody knows yet whether the third applies.
         self::assertSame([3, 2], [count(array_filter($of('task', 'obligation_id'))), count(array_filter($of('task', 'rule_version_id')))]);
 
+        // Kept in the language of whoever holds it, and said in both.
+        $called = $made->where('kind.code', 'task')->pluck('title');
+        self::assertEqualsCanonicalizing(Task::query()->withoutGlobalScopes()->whereKey($of('task', 'id'))->pluck('title')->all(), $called->pluck('en')->all());
+        self::assertSame([], $called->pluck('ar')->reject(static fn (string $title): bool => preg_match('/\p{Arabic}/u', $title) === 1)->values()->all());
+
         $listed = fn (string $address): array => collect($this->actingAs($by->fresh())->getJson($address)->assertOk()->json('data'))->pluck('id')->all();
         self::assertSame([], array_diff($of('task', 'id'), $listed('/api/v1/legal/tasks')));
         self::assertSame([], array_diff($of('approval', 'id'), $listed('/api/v1/legal/approvals')));
