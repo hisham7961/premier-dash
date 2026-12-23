@@ -153,7 +153,7 @@ final class AnalyticsQuery implements JsonSerializable
 
             $definition = MetricRegistry::get($id);
 
-            if ($user !== null && ! $user->hasPermission($definition->permission)) {
+            if ($user !== null && ! $user->mayReadFiguresOf($definition->permission)) {
                 throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'.", 403, "لا تسمح صلاحياتك بالاطلاع على «{$definition->labelAr}».");
             }
 
@@ -165,7 +165,7 @@ final class AnalyticsQuery implements JsonSerializable
             foreach (self::componentsOf($definition) as $componentId) {
                 $component = MetricRegistry::get($componentId);
 
-                if ($user !== null && ! $user->hasPermission($component->permission)) {
+                if ($user !== null && ! $user->mayReadFiguresOf($component->permission)) {
                     throw new InvalidAnalyticsQuery(
                         'metrics',
                         "The metric '{$definition->id}' is computed from '{$componentId}', which your role does not open.",

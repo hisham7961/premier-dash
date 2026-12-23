@@ -23,20 +23,74 @@ final class AuthorityInView
     /** @var list<int>|null */
     private ?array $companyIds = null;
 
+    /** Whether the answer can hold something of every legal entity in view, and not of the chosen companies alone. */
+    private bool $spansEntities = true;
+
+    private bool $forAFile = false;
+
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly LegalEntityContext $entities,
     ) {}
 
     /**
-     * @param  Closure(): (list<int>|null)  $companyIds  null for an address that names nothing of a
-     *                                                   company's, and empty for something no company
-     *                                                   stands behind
+     * @param  (Closure(): (list<int>|null))|null  $companyIds  null, or answering null, for a request
+     *                                                          that names nothing of a company's, and
+     *                                                          empty for something no company stands behind
+     * @param  bool  $spansEntities  false where only the books of the chosen companies are read
      */
-    public function isAbout(Closure $companyIds): void
+    public function isAbout(?Closure $companyIds, bool $spansEntities = true): void
     {
         $this->named = $companyIds;
         $this->companyIds = null;
+        $this->spansEntities = $spansEntities;
+    }
+
+    /**
+     * Ask something about these companies, whatever the request itself is about. A file is the case: it
+     * covers the companies it was written for, and not the ones its reader has chosen by now.
+     *
+     * @template T
+     *
+     * @param  list<int>  $companyIds
+     * @param  Closure(): T  $ask
+     * @return T
+     */
+    public function about(array $companyIds, Closure $ask): mixed
+    {
+        $before = [$this->named, $this->companyIds];
+        [$this->named, $this->companyIds] = [null, $companyIds];
+
+        try {
+            return $ask();
+        } finally {
+            [$this->named, $this->companyIds] = $before;
+        }
+    }
+
+    /**
+     * Write a file, with every figure in it asked for as one that leaves.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $write
+     * @return T
+     */
+    public function forAFile(Closure $write): mixed
+    {
+        $before = $this->forAFile;
+        $this->forAFile = true;
+
+        try {
+            return $write();
+        } finally {
+            $this->forAFile = $before;
+        }
+    }
+
+    public function isForAFile(): bool
+    {
+        return $this->forAFile;
     }
 
     /** Whether what this person was given for named companies covers everything the request is about. */
@@ -71,7 +125,7 @@ final class AuthorityInView
     {
         $all = $this->companies->ids();
 
-        foreach ($this->entities->ids() as $entity) {
+        foreach ($this->spansEntities ? $this->entities->ids() : [] as $entity) {
             $behind = CompanyAuthority::companiesBehind($entity);
 
             if ($behind === []) {

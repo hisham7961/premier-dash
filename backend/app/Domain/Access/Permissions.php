@@ -626,11 +626,41 @@ final class Permissions
      * it needs the permission to see amounts of tax as well. Asked through
      * `User::mayReadFiguresOf()`, so that a figure added later is behind both from the start.
      *
+     * @param  bool  $inAFile  whether it is to leave in a file, which for anything about tax is a
+     *                         permission of its own
      * @return non-empty-list<string>
      */
-    public static function figuresNeed(string $permission): array
+    public static function figuresNeed(string $permission, bool $inAFile = false): array
     {
-        return $permission === self::FINANCE_VIEW_TAX ? [$permission, self::TAX_VIEW_EXPOSURE] : [$permission];
+        $needs = $permission === self::FINANCE_VIEW_TAX ? [$permission, self::TAX_VIEW_EXPOSURE] : [$permission];
+
+        return $inAFile && array_filter($needs, self::isAboutTax(...)) !== []
+            ? array_values(array_unique([...$needs, self::TAX_EXPORT]))
+            : $needs;
+    }
+
+    /**
+     * Every permission it takes to have a file of figures, by the permissions they are declared behind:
+     * the one to export at all, and what each figure needs in a file.
+     *
+     * Asked where a file is made, where it is handed over and where one is offered, so that the three
+     * cannot come to differ.
+     *
+     * @param  list<string>  $permissions
+     * @return non-empty-list<string>
+     */
+    public static function filesNeed(array $permissions): array
+    {
+        return array_values(array_unique([
+            self::REPORTS_EXPORT,
+            ...array_merge(...array_map(static fn (string $one): array => self::figuresNeed($one, inAFile: true), $permissions)),
+        ]));
+    }
+
+    /** Whether a permission is one of those on tax. */
+    public static function isAboutTax(string $key): bool
+    {
+        return (self::catalogue()[$key][0] ?? null) === 'tax';
     }
 
     /**
@@ -802,6 +832,16 @@ final class Permissions
             static fn (array $row): array => ['name' => $row[1], 'name_ar' => $row[2]],
             array_intersect_key(self::catalogue(), array_flip($keys)),
         );
+    }
+
+    /**
+     * One permission with its name, or null where none is missing.
+     *
+     * @return array{key: string, name: string, name_ar: string}|null
+     */
+    public static function named(?string $key): ?array
+    {
+        return $key === null ? null : ['key' => $key, 'name' => self::catalogue()[$key][1], 'name_ar' => self::catalogue()[$key][2]];
     }
 
     /** @return list<string> */

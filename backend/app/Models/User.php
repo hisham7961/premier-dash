@@ -250,11 +250,23 @@ class User extends Authenticatable
 
     /**
      * Whether this reader may be shown a figure that is declared behind a permission, which for an
-     * amount of tax is not that permission alone: {@see Permissions::figuresNeed()}.
+     * amount of tax is not that permission alone: {@see Permissions::figuresNeed()}. While a file is
+     * being written it is asked for the file, so one that holds other things leaves the tax out of it.
      */
     public function mayReadFiguresOf(string $permission): bool
     {
-        return $this->firstMissing(Permissions::figuresNeed($permission)) === null;
+        return $this->firstMissing(Permissions::figuresNeed($permission, app(AuthorityInView::class)->isForAFile())) === null;
+    }
+
+    /**
+     * Whether figures declared behind these permissions may leave in a file made for this reader. It
+     * takes more than seeing them: {@see Permissions::filesNeed()}.
+     *
+     * @param  list<string>  $permissions
+     */
+    public function mayTakeAway(array $permissions): bool
+    {
+        return $this->firstMissing(Permissions::filesNeed($permissions)) === null;
     }
 
     /**

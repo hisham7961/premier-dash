@@ -6,6 +6,12 @@ declare(strict_types=1);
 return [
     'not_saved' => 'The permission was not given.',
 
+    // What a page or a figure says when it is withheld for want of a permission.
+    'missing' => [
+        'altogether' => 'It needs the permission “:name”.',
+        'for_all_of_these' => 'It needs the permission “:name” for every company shown here, and you hold it for some companies only.',
+    ],
+
     'reasons' => [
         'company_taken_away' => 'The company was taken away from this person.',
     ],

@@ -165,7 +165,7 @@ final class MetricRegistry
             }
 
             foreach ([$id, ...self::componentsOf($id)] as $needed) {
-                if (! $user->hasPermission(self::get($needed)->permission)) {
+                if (! $user->mayReadFiguresOf(self::get($needed)->permission)) {
                     return false;
                 }
             }

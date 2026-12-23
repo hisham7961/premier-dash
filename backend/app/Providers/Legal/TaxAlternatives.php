@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
@@ -77,7 +76,7 @@ final readonly class TaxAlternatives
     private function fromProfit(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
     {
         $places = ProfitTaxPlaces::of($entity, $to);
-        $mayRead = self::mayRead(CorporateTaxComputation::KIND, $reader);
+        $withheld = self::withheld(CorporateTaxComputation::KIND, $reader);
         $found = [];
 
         foreach ($places->taxing as $place) {
@@ -89,7 +88,7 @@ final readonly class TaxAlternatives
                     ->figure((string) CorporateTaxComputation::keyIn($places, $place, CorporateTaxComputation::DUE));
                 $figure = match (true) {
                     $verdict->isNo() => null,
-                    ! $mayRead => TaxDisclosure::withheld(Permissions::FINANCE_VIEW_PROFIT),
+                    $withheld !== null => $withheld,
                     default => ReliefOnSales::less(
                         $due(SupposedRelief::absent($relief->key)),
                         $due($open ? SupposedRelief::whereverItMay($relief->key) : SupposedRelief::whereProved($relief->key)),
@@ -140,9 +139,9 @@ final readonly class TaxAlternatives
     {
         $companies = [(int) $book->id];
         $in = TaxCurrency::statedBy($rates->governing(), strtoupper((string) $book->currency_code), $to);
-        $mayRead = self::mayRead($tax === TaxType::SALES ? SalesTaxByPlace::KIND : VatReturn::KIND, $reader);
+        $withheld = self::withheld($tax === TaxType::SALES ? SalesTaxByPlace::KIND : VatReturn::KIND, $reader);
         $refused = match (true) {
-            ! $mayRead => TaxDisclosure::withheld(Permissions::FINANCE_VIEW_TAX),
+            $withheld !== null => $withheld,
             $in instanceof Metric => $in,
             default => EntityBooks::whyNotReadBackTo($companies, $from),
         };
@@ -198,7 +197,7 @@ final readonly class TaxAlternatives
         }
 
         $schedule = WithholdingSchedule::of($this->rules, $entity, [(int) $book->id], $from, $to, $book->currency_code);
-        $mayRead = self::mayRead(WithholdingReturn::KIND, $reader);
+        $withheld = self::withheld(WithholdingReturn::KIND, $reader);
         $groups = [];
 
         foreach ($schedule->lines as $line) {
@@ -222,7 +221,7 @@ final readonly class TaxAlternatives
 
         foreach ($groups as $at => $lines) {
             [$id, $standing] = explode('|', $at);
-            $found[] = $this->byTreaty($versions[(int) $id], $standing, $lines, $schedule, $home, $mayRead);
+            $found[] = $this->byTreaty($versions[(int) $id], $standing, $lines, $schedule, $home, $withheld);
         }
 
         return $found;
@@ -232,7 +231,7 @@ final readonly class TaxAlternatives
      * @param  non-empty-list<array<string, mixed>>  $lines
      * @return array<string, mixed>
      */
-    private function byTreaty(TaxTreatyVersion $treaty, string $standing, array $lines, WithholdingSchedule $schedule, Jurisdiction $home, bool $mayRead): array
+    private function byTreaty(TaxTreatyVersion $treaty, string $standing, array $lines, WithholdingSchedule $schedule, Jurisdiction $home, ?Metric $withheld): array
     {
         $open = $standing === LawfulPlanning::NOT_ESTABLISHED;
         $figure = null;
@@ -296,8 +295,8 @@ final readonly class TaxAlternatives
                 ]] : []),
             ],
             ...LawfulPlanning::standing($standing),
-            'covers' => ['kind' => 'documents', 'count' => $mayRead ? count($lines) : null],
-            ...self::worth($standing, $mayRead ? $figure : TaxDisclosure::withheld(Permissions::FINANCE_VIEW_TAX)),
+            'covers' => ['kind' => 'documents', 'count' => $withheld === null ? count($lines) : null],
+            ...self::worth($standing, $withheld ?? $figure),
             'rests_on' => self::restsOn(self::WITHHOLDING, $open),
         ];
     }
@@ -406,8 +405,10 @@ final readonly class TaxAlternatives
     }
 
     /** What an alternative is worth is read off a report's figure, so it costs what the report costs. */
-    private static function mayRead(string $kind, User $reader): bool
+    private static function withheld(string $kind, User $reader): ?Metric
     {
-        return ReportCatalogue::get($kind)->permits($reader);
+        $missing = ReportCatalogue::get($kind)->whatIsMissing($reader);
+
+        return $missing === null ? null : TaxDisclosure::withheld($missing, $reader);
     }
 }
