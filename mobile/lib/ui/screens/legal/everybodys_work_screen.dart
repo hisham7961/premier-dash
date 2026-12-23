@@ -30,10 +30,18 @@ import 'searched_list.dart';
 import 'work_pieces.dart';
 
 class EverybodysWorkScreen extends StatelessWidget {
-  const EverybodysWorkScreen({super.key, required this.auth, required this.filters});
+  const EverybodysWorkScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.only = const {},
+  });
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// What a link narrowed the list to: whose work, of which kind, and how it stands.
+  final Map<String, String> only;
 
   @override
   Widget build(BuildContext context) => LegalPage(
@@ -56,6 +64,7 @@ class EverybodysWorkScreen extends StatelessWidget {
           view: subject.view,
           answer: answers.$1,
           entities: rowsOf(answers.$2['data']),
+          only: only,
         ),
       ),
     ],
@@ -69,11 +78,13 @@ class _Everybodys extends StatefulWidget {
     required this.view,
     required this.answer,
     required this.entities,
+    required this.only,
   });
 
   final AuthController auth;
   final FiltersController filters;
   final Map<String, String> view;
+  final Map<String, String> only;
 
   /// All that is still to do there. How much of it there is stays on screen while the list under it
   /// is narrowed.
@@ -85,7 +96,7 @@ class _Everybodys extends StatefulWidget {
 }
 
 class _EverybodysState extends State<_Everybodys> {
-  Map<String, String> _filters = const {};
+  late Map<String, String> _filters = widget.only;
 
   Json get _meta => mapOf(widget.answer['meta']);
 
