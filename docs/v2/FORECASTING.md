@@ -93,6 +93,20 @@ Consequences that fall out of that, rather than being implemented again:
   buckets renders as the refusal, the chart's own "No results.", and "9 periods in this window
   could not be measured, and are left out of the history."
 
+### Buckets that are estimates
+
+A bucket the engine answered with an estimate stays in the series and is said to be one: its point
+carries `state` and `basis`, `meta.buckets_estimated` counts them, and `meta.notes` says it in whole
+sentences that both clients print under the chart and the assistant carries with its answer. The
+case that matters is a quantity counted off invoice lines of which Odoo did not say the kind: such a
+line may be the cost of a sale and not the sale (`CommercialBasis`), so a month whose lines were read
+again stands lower than one whose lines were not, and a line through both reads the synchronisation
+as a trend of the business.
+
+Where more than half of the buckets the fit would read are of that kind, there is no projection and
+nothing is called unusual; the reason stands in place of both. Nothing is divided or corrected to
+make the months comparable. `DoubtfulBuckets` holds the rule and the words.
+
 ### Buckets that have not finished
 
 A bucket still filling up is not comparable to the ones before it. The window may stop
@@ -370,7 +384,7 @@ gap is the finding; its cause is not."*
 
 The answer carries `data.history`, `data.projection`, `data.anomalies`, and in `meta`: the
 metric, the grain, the horizon, `observations`, `buckets_not_measured`, `buckets_incomplete`,
-`buckets_dropped`, `anomaly_threshold`, and every method with the history it would need — so
+`buckets_estimated`, `buckets_dropped`, `notes`, `anomaly_threshold`, and every method with the history it would need — so
 the interface can say "needs 24 measured periods" before the reader asks for one.
 
 `data.projection` carries `buckets_excluded` beside its points: the measured buckets the fit was

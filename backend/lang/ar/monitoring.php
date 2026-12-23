@@ -15,6 +15,8 @@ return [
     // الأيام المتبقية داخل الجملة.
     'when' => '{0} اليوم|{1} غدًا|{2} بعد يومين|[3,10] بعد :count أيام|[11,*] بعد :count يومًا',
 
+    'still_open' => 'ما زال مفتوحًا.',
+
     // اليوم الذي تُحسب منه المهلة.
     'anchor' => [
         'period_end' => 'نهاية الفترة',
@@ -94,6 +96,20 @@ return [
         'named' => ':entity: :title. التاريخ: :on.',
         'unnamed' => ':entity، التاريخ: :on.',
     ],
+    // أُسند إلى أحدهم عمل. يقرؤه هو، ومن يوزّعون العمل إن لم يُجب.
+    'given' => [
+        'duty' => 'إسناد التزام',
+        'task' => 'إسناد مهمة',
+        'risk' => 'إسناد مخاطرة',
+        'case' => 'إسناد قضية',
+        'step_in' => 'طلب تدخّل في التزام',
+        'given_by' => 'الإسناد من :by بتاريخ :on.',
+        'given_on' => 'تاريخ الإسناد: :on.',
+        'asked_by' => 'الطلب من :by بتاريخ :on.',
+        'asked_on' => 'تاريخ الطلب: :on.',
+        'falls_due' => 'موعد الاستحقاق: :on.',
+        'aimed_for' => 'التاريخ المستهدف: :on.',
+    ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
     'notice_decision' => [
@@ -162,6 +178,7 @@ return [
     'gap' => [
         'nobody_recorded_it' => 'لم يسجّل أحد هذه المعلومة للكيان.',
         'recorded_but_not_verified' => 'المعلومة مسجَّلة ولم يوثّقها أحد، فلا يجوز لأي قاعدة أن تعتمد عليها.',
+        'it_is_recorded_only_for_another_place' => 'المعلومة مسجَّلة لمكان آخر فقط، ولم يذكرها أحد للمكان الذي تتبعه هذه القاعدة.',
         'the_recorded_fact_does_not_answer_this_input' => 'المعلومة مسجَّلة دون التفصيل الذي تقرؤه هذه القاعدة.',
         'the_recorded_figure_is_not_exact' => 'الرقم المسجَّل نطاق أو تقدير، وهذه القاعدة تقارن رقمًا محدَّدًا.',
         'the_entity_has_several_and_the_rule_reads_one' => 'للكيان أكثر من قيمة من هذا النوع، والقاعدة كُتبت لتقرأ قيمة واحدة.',
@@ -181,13 +198,16 @@ return [
         'nobody_answered_it' => 'تسأل القاعدة هذا عمّا حدث، ولم يُجب أحد بعد.',
         'what_was_read_does_not_fit_the_rule' => 'ما قُرئ ليس بالصيغة التي تتوقعها القاعدة.',
         'the_stored_rule_could_not_be_evaluated' => 'تعذّر تشغيل القاعدة المعتمدة بصيغتها الحالية.',
-        'no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا شركة مرتبطة بهذا الكيان برابط موثَّق، فلا يمكن قراءة دفاتره.',
+        'no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا شركة على أودو مرتبطة بهذا الكيان برابط موثَّق ولم تُضف قيود من دفاتره الخاصة، فلا دفاتر تُقرأ.',
         'not_every_company_of_this_entity_is_open_to_the_reader' => 'يجمع الرقم دفاتر كل شركات الكيان، وليست كلها ضمن صلاحيتك.',
         'the_books_of_this_entity_are_in_several_odoo_accounts' => 'دفاتر الكيان في أكثر من حساب على أودو، ولا تُجمع مبالغ حسابات مختلفة معًا.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدّد الكيان عملة، وشركاته تستخدم عملات مختلفة، فلا يمكن جمع أرقامها.',
         'the_figures_could_not_be_stated_in_one_currency' => 'ينقص سعر صرف، فلا يمكن عرض الأرقام بعملة واحدة.',
         'part_of_the_window_has_not_been_read' => 'ترجع القاعدة إلى أيام لم تُقرأ من أودو بعد.',
         'no_document_of_this_side_carries_a_tax' => 'لا يحمل شيء في الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.',
+        'some_months_have_no_entry_in_its_own_books' => 'الكيان ليس على أودو، ولا تذكر قيود دفاتره الخاصة شيئًا عن بعض الأشهر التي ترجع إليها القاعدة.',
+        'its_own_entries_are_in_several_currencies' => 'قيود دفاتر الكيان الخاصة بأكثر من عملة ولم تُذكر له عملة خاصة به، فلا يمكن جمعها.',
+        'an_entry_of_its_own_books_does_not_say_this' => 'الكيان ليس على أودو، ولا تذكر قيود دفاتره الخاصة ما تسأل عنه القاعدة.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'لا توجد سنة مالية مسجَّلة لهذا الكيان.',
         'no_formation_date_is_recorded_for_this_entity' => 'لا يوجد تاريخ تأسيس مسجَّل لهذا الكيان.',
         'this_entity_records_no_country' => 'لا توجد دولة مسجَّلة لهذا الكيان، فلا يُعرف ما هو خارجها.',
@@ -197,7 +217,11 @@ return [
         'the_recorded_holdings_do_not_come_to_a_hundred' => 'لا يبلغ مجموع الحصص المسجَّلة 100%.',
         'the_reader_may_not_see_this_part_of_the_books' => 'هذا الجزء من الدفاتر ليس ضمن صلاحيتك.',
         'the_rule_does_not_say_which_country' => 'تقارن القاعدة رقمًا يخص دولة واحدة ولا تحدّد أي دولة.',
+        'the_rule_does_not_say_which_state' => 'تقارن القاعدة رقمًا يخص ولاية واحدة ولا تحدّد أي ولاية.',
+        'the_state_is_not_on_the_register_of_places' => 'الولاية التي تسمّيها هذه القاعدة ليست بين الأماكن المدوَّنة، فلا يُعرف أي عميل فيها.',
         'some_customers_have_no_country_on_record' => 'بعض العملاء بلا دولة في أودو، فقد يكون جزء من هذه المبيعات هناك.',
+        'some_customers_have_no_state_on_record' => 'بعض العملاء في تلك الدولة بلا ولاية أو محافظة في أودو، فقد يكون جزء من هذه المبيعات هناك.',
+        'odoo_does_not_say_of_some_customers_whether_they_are_businesses' => 'لا يبيّن أودو عن بعض العملاء ما يكفي للتمييز بين المنشأة والفرد، فقد يدخل جزء من هذه المبيعات هنا.',
         'only_payments_recorded_in_odoo_are_counted' => 'لا تُحتسب إلا المدفوعات المسجَّلة في أودو، فقد يوجد أكثر منها. ولم يُفحص الحساب البنكي نفسه.',
         'odoo_does_not_say_which_payments_are_transfers' => 'لا يبيّن أودو أيّ هذه المدفوعات تحويلات بين حسابات الشركة نفسها، فلم يُحتسب أيٌّ منها.',
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => 'سطور كشف البنك المقروءة من أودو لا تذكر من أي بنك أو دولة جاء التحويل.',
@@ -219,13 +243,14 @@ return [
         'no_registration_in_this_jurisdiction_states_a_date' => 'تحسب القاعدة من تاريخ التسجيل، ولا يوجد هنا تسجيل يذكر تاريخًا واحدًا محدَّدًا.',
         'the_entity_has_no_recorded_formation_date' => 'تحسب القاعدة من تاريخ التأسيس، ولا تاريخ تأسيس مسجَّل لهذا الكيان.',
         'nobody_gave_its_date' => 'لم يذكر له أحد موعدًا عند إضافته.',
+        'nobody_recorded_when_its_periods_begin' => 'حدّدت الجهة لهذا التسجيل فترات خاصة به، ولم يسجّل أحد يومًا تبدأ فيه إحداها.',
     ],
 
     'remedy' => [
         'record_it' => 'سجّلها على الكيان مع ذكر مصدرها.',
         'verify_it' => 'يلزم أن يوثّق السجلَّ شخصٌ يستطيع أن يشهد بصحته.',
         'complete_it' => 'أكمل السجل بالتفصيل المحدَّد الذي تقرؤه القاعدة.',
-        'link_a_company' => 'اربط الكيان بشركته ووثّق الرابط.',
+        'link_a_company' => 'اربط الكيان بشركته ووثّق الرابط. وإن لم تكن الشركة على أودو فأضف قيود دفاترها الخاصة بدلاً من ذلك.',
         'state_the_currency' => 'حدّد العملة الخاصة بالكيان.',
         'add_the_rate' => 'أضف سعر الصرف الناقص لهذه الفترة.',
         'correct_the_rule' => 'يلزم تصحيح القاعدة واعتمادها من جديد، ولن يجيب عنها أي تسجيل على الكيان.',
@@ -237,9 +262,11 @@ return [
         'wait_for_odoo' => 'لا شيء مطلوب هنا، فما زالت المستندات الأقدم تُقرأ من أودو.',
         'check_the_taxes' => 'راجع الضرائب على هذه المستندات في أودو، أو اسأل مستشاراً ضريبياً عمّا يُحتسب ضمن الحدّ.',
         'read_them_apart' => 'اقرأ رقم كل شركة من دفاترها، واسأل مستشارًا ضريبيًا عمّا تبلغه معًا.',
-        'complete_it_in_odoo' => 'أضف الدولة الناقصة لهؤلاء العملاء في أودو.',
+        'complete_it_in_odoo' => 'أكمل عناوين هؤلاء العملاء في أودو، وبيّن أيّهم شركة.',
         'check_the_bank' => 'راجعها مع كشف البنك نفسه.',
         'name_the_party' => 'اذكر الكيان ضمن الأطراف ذات العلاقة واختر جهة اتصاله في أودو.',
+        'bring_in_its_entries' => 'أضف قيود تلك الأشهر، أو سجّل أنه لم يُقيَّد فيها شيء.',
+        'ask_who_keeps_its_books' => 'اسأل من يمسك دفاتر الكيان، أو مستشارًا ضريبيًا، ثم أضف الالتزام يدويًا إن كان ينطبق.',
     ],
 
     // How far a source can still be relied on.
@@ -709,6 +736,8 @@ return [
         'registration_renewal' => 'تجديد تسجيل',
         'risk_corrective_action' => 'معالجة خطر',
         'recall_action' => 'إجراء في استرداد منتج',
+        'report_action' => 'إجراء بشأن بلاغ ضرر',
+        'product_file_action' => 'إجراء بشأن مستندات منتج',
         'correspondence_action' => 'إجراء بشأن رسالة من جهة رسمية',
         'audit_remediation' => 'معالجة ما وجده التدقيق',
         'audit_review' => 'مراجعة ما وجده التدقيق',
@@ -826,6 +855,7 @@ return [
         'unknown:trust_tier' => 'اختر وزن الاستشهاد به.',
         'unknown:jurisdiction' => 'هذا البلد أو المكان غير مسجَّل.',
         'unknown:authority' => 'هذه الجهة غير مسجَّلة.',
+        'authority_of_another_place' => 'هذه الجهة تتبع دولة غير الدولة التي يخصها هذا المصدر.',
         'unknown:review_state' => 'المصدر يُعتمد أو يُرفض أو يُترك.',
         'unknown:change_kind' => 'اختر نوع التغيير من القائمة.',
         'unknown:verification_state' => 'حدّد من قارنه بالنص الرسمي.',

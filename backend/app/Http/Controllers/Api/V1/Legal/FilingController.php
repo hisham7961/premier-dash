@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingAuthorities;
+use App\Domain\Legal\Filings\FilingCounts;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FilingRegister;
 use App\Domain\Legal\Filings\SubmissionGate;
@@ -114,22 +115,10 @@ class FilingController extends Controller
      */
     private function countedForEach(array $companies, int|string|null $place): array
     {
-        $filings = LegalFiling::query()
-            ->whereIn('legal_entity_id', ListAcross::numbers($companies))
-            ->when($place, static fn ($query) => $query->whereHas('obligation', static fn ($duty) => $duty->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $place))))
-            ->toBase()
-            ->selectRaw('legal_entity_id, status, count(*) as counted')
-            ->groupBy('legal_entity_id', 'status')
-            ->get();
-        $each = [];
+        $each = FilingCounts::ofEach(ListAcross::numbers($companies), $place === null ? null : (int) $place);
 
         foreach ($companies as $company) {
-            $theirs = $filings->where('legal_entity_id', $company->id);
-            $each[(int) $company->id] = [
-                'total' => (int) $theirs->sum('counted'),
-                'to_hand_in' => (int) $theirs->whereNotIn('status', LegalFiling::FILED)->sum('counted'),
-                ...$this->booksLeftOut($company),
-            ];
+            $each[(int) $company->id] += $this->booksLeftOut($company);
         }
 
         return $each;

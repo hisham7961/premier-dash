@@ -13,6 +13,7 @@ use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Modules\Requirements\RequirementSummary;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListAcross;
@@ -275,9 +276,11 @@ class ComplianceRequirementController extends Controller
     private function answer(Request $request, ComplianceRequirement $requirement, int $status = 200): JsonResponse
     {
         $requirement->load(RequirementDisclosure::WITH);
+        $reader = $this->reader($request);
 
         $body = [
-            'data' => RequirementDisclosure::visibleTo($this->reader($request))->full($requirement),
+            // Who was asked to review it, by when, and whether they did.
+            'data' => RequirementDisclosure::visibleTo($reader)->full($requirement) + ['work' => WorkAbout::of($requirement, $reader)],
             'meta' => ['legal_entity_id' => (int) $requirement->legal_entity_id, 'words' => self::requirementWords()],
         ];
 

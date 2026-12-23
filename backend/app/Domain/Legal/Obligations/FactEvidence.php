@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\HeldSet;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Legal\Rules\SetCompleteness;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Carbon\CarbonImmutable;
@@ -67,6 +71,13 @@ use Carbon\CarbonImmutable;
  * `in` compares one held value against a list of literals, not a set against a set. That is a limit
  * of the expression language, recorded in the tracker, not something evidence gathering can paper
  * over.
+ *
+ * ## A fact of one country is no answer to a rule of another
+ *
+ * How an entity is classified for tax, how many people it employs, what it is licensed to do: each
+ * is recorded for a place, and several stand side by side. So the evidence is asked with the place of
+ * the rule. What was recorded for that place answers, else what was recorded for no place, and where
+ * there is only something about elsewhere the answer is that nobody has said it for here.
  *
  * ## The legal clock
  *
@@ -175,10 +186,41 @@ final class FactEvidence
         'percentage' => 'percent',
     ];
 
+    /**
+     * The questions each kind answers only for the place it was recorded for.
+     *
+     * Where a kind says in which countries something is so, the country is the answer and not a limit
+     * on who may read it, so that question is not here: a market in Kuwait is as true for a rule of
+     * the Emirates as for one of Kuwait. Since when the entity sells there is.
+     *
+     * @var array<string, list<string>>
+     */
+    private const HOLDS_WHERE_RECORDED = [
+        LegalFactKey::EMPLOYEE_COUNT => [RuleInputs::INTEGER],
+        LegalFactKey::TAX_CLASSIFICATION => [RuleInputs::STRING],
+        LegalFactKey::TAX_RESIDENCY => [RuleInputs::STRING],
+        LegalFactKey::LICENSED_ACTIVITY => [RuleInputs::STRING, RuleInputs::INTEGER],
+        LegalFactKey::ACTUAL_ACTIVITY => [RuleInputs::STRING, RuleInputs::INTEGER],
+        LegalFactKey::LICENCE => [RuleInputs::STRING, RuleInputs::DATE, RuleInputs::INTEGER],
+        LegalFactKey::CERTIFICATE => [RuleInputs::STRING, RuleInputs::DATE, RuleInputs::INTEGER],
+        LegalFactKey::MARKET => [RuleInputs::DATE],
+    ];
+
     /** Which part of a recorded fact answers a rule that asks for this type, or null where none does. */
     public static function fieldRead(string $factKey, string $type): ?string
     {
         return self::ANSWERS[$factKey][$type] ?? null;
+    }
+
+    /**
+     * Whether the answer to this input depends on whose rule is asking.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public static function readsByPlace(array $input): bool
+    {
+        return ($input['source'] ?? null) === RuleInputs::FROM_FACT
+            && in_array($input['type'] ?? null, self::HOLDS_WHERE_RECORDED[(string) ($input['fact_key'] ?? '')] ?? [], true);
     }
 
     /** @return list<string> the types a rule may ask this kind of fact for */
@@ -207,6 +249,8 @@ final class FactEvidence
      *                                    reading, where a person is told what came of it by degrees,
      *                                    as in a simulator: moving a supposition until the answer
      *                                    turns would spell the figure out
+     * @param  Jurisdiction|LegalRuleVersion|null  $place  whose rule is asking. Without it only what
+     *                                                     was recorded for no place is read
      * @return array{0: array<string, mixed>, 1: array<string, string>}
      */
     public static function gather(
@@ -215,6 +259,7 @@ final class FactEvidence
         CarbonImmutable $asOf,
         array $supplied = [],
         ?DerivedFigures $derived = null,
+        Jurisdiction|LegalRuleVersion|null $place = null,
     ): array {
         $evidence = [];
         $gaps = [];
@@ -255,7 +300,7 @@ final class FactEvidence
             }
 
             if ($source === RuleInputs::FROM_DERIVED) {
-                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? DerivedFigures::forARule());
+                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ??= DerivedFigures::forARule());
 
                 // Both, for a figure that is certain up to a point: the gap says why there may be more.
                 if ($gap !== null) {
@@ -269,7 +314,7 @@ final class FactEvidence
                 continue;
             }
 
-            [$value, $gap] = self::answer($entity, $input, $asOf);
+            [$value, $gap] = self::answer($entity, $input, $asOf, $place);
 
             // Both, for a set some of whose rows could not be given.
             if ($gap !== null) {
@@ -293,9 +338,10 @@ final class FactEvidence
      * shareholders there are.
      *
      * @param  array<string, mixed>  $declared
+     * @param  Jurisdiction|LegalRuleVersion|null  $place  as {@see self::gather()} was asked with
      * @return list<array{input: string, fact_key: string, fact_ids: list<int>, withheld: bool}>
      */
-    public static function rowsRead(LegalEntity $entity, array $declared, CarbonImmutable $asOf): array
+    public static function rowsRead(LegalEntity $entity, array $declared, CarbonImmutable $asOf, Jurisdiction|LegalRuleVersion|null $place = null): array
     {
         $read = [];
 
@@ -313,7 +359,7 @@ final class FactEvidence
                 'fact_key' => $key,
                 'fact_ids' => $withheld ? [] : array_map(
                     static fn (LegalEntityFact $fact): int => (int) $fact->id,
-                    self::factsFor($entity, $key, $asOf),
+                    self::holdingAt($place, $key, (string) ($input['type'] ?? ''), self::factsFor($entity, $key, $asOf)),
                 ),
                 'withheld' => $withheld,
             ];
@@ -347,8 +393,8 @@ final class FactEvidence
      * wrong number.
      *
      * The value is handed to the evaluator in the shape a decimal input takes — `['value' =>
-     * ..., 'unit' => ...]` — and the unit is the figure's **own** currency, not the one the rule
-     * declared. A threshold stated in dirhams against a figure in dinars is refused by the
+     * ..., 'unit' => ...]` — and the unit is the figure's **own** currency, or a count, not the one
+     * the rule declared. A threshold stated in dirhams against a figure in dinars is refused by the
      * evaluator rather than converted here, which is the whole reason units are declared: a
      * conversion needs a rate, and a threshold test decided by an unstated rate is a figure this
      * engine invented.
@@ -383,13 +429,13 @@ final class FactEvidence
         }
 
         if ((string) ($input['type'] ?? '') !== RuleInputs::DECIMAL) {
-            // Every figure in the catalogue is money. An input asking for a count or a date from
-            // one would be comparing a sum against something it is not.
+            // Every figure in the catalogue is an amount or a number of sales. An input asking for a
+            // word or a date from one would be comparing it against something it is not.
             return [null, 'no_computed_figure_answers_this_type'];
         }
 
-        $country = $input['country'] ?? null;
-        $answer = $derived->for($entity, $key, $window, $asOf, is_string($country) ? $country : null);
+        [$country, $state] = [$input['country'] ?? null, $input['state'] ?? null];
+        $answer = $derived->for($entity, $key, $window, $asOf, is_string($country) ? $country : null, is_string($state) ? $state : null);
 
         /** @var Metric $metric */
         $metric = $answer['metric'];
@@ -399,7 +445,7 @@ final class FactEvidence
         }
 
         if (isset($answer['known'])) {
-            return [$answer['known']->toEvidence((string) $answer['currency']), $answer['gap']];
+            return [$answer['known']->toEvidence(DealingFigure::unitOf($key, $answer['currency'])), $answer['gap']];
         }
 
         return [
@@ -414,7 +460,7 @@ final class FactEvidence
      * @param  array<string, mixed>  $input
      * @return array{0: mixed, 1: string|null}
      */
-    private static function answer(LegalEntity $entity, array $input, CarbonImmutable $asOf): array
+    private static function answer(LegalEntity $entity, array $input, CarbonImmutable $asOf, Jurisdiction|LegalRuleVersion|null $place): array
     {
         $key = (string) ($input['fact_key'] ?? '');
         $type = (string) ($input['type'] ?? '');
@@ -443,16 +489,20 @@ final class FactEvidence
          * onboarding; "recorded, not verified" sends them to the person who can check it against
          * the licence.
          */
-        $unchecked = LegalFactKey::needsVerification($key) && self::hasUnverified($entity, $key, $asOf)
-            ? 'recorded_but_not_verified'
-            : null;
+        $claimed = LegalFactKey::needsVerification($key) ? self::unverified($entity, $key, $asOf) : [];
+        $unchecked = self::holdingAt($place, $key, $type, $claimed) === [] ? null : 'recorded_but_not_verified';
         $isASet = ($input['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET;
 
         if ($unchecked !== null && ! $isASet) {
             return [null, $unchecked];
         }
 
-        $facts = self::factsFor($entity, $key, $asOf);
+        $recorded = self::factsFor($entity, $key, $asOf);
+        $facts = self::holdingAt($place, $key, $type, $recorded);
+
+        if ($facts === [] && $unchecked === null && [...$recorded, ...$claimed] !== []) {
+            return [null, 'it_is_recorded_only_for_another_place'];
+        }
 
         if ($facts === []) {
             return [null, $unchecked ?? 'nobody_recorded_it'];
@@ -497,9 +547,10 @@ final class FactEvidence
             return [null, 'no_recorded_fact_answers_this_type'];
         }
 
-        if (! LegalFactKey::recordsOneStateOverTime($key) && count($facts) > 1) {
+        if (LegalFactKey::recordsOneStateOverTime($key) ? self::areOfSeveralPlaces($key, $type, $facts) : count($facts) > 1) {
             // Several rows in force and the rule reads one value. Answering from the newest would be
-            // an arbitrary pick presented as the entity's position.
+            // an arbitrary pick presented as the entity's position. One state is recorded once for
+            // each place, so a rule that asks which place is it meets several of them there.
             return [null, 'the_entity_has_several_and_the_rule_reads_one'];
         }
 
@@ -705,15 +756,17 @@ final class FactEvidence
     }
 
     /**
-     * Whether anything of this kind is on record for the entity and still unverified.
+     * What is on record of this kind for the entity and still unverified.
      *
      * Asked only of the kinds §15 holds to verification. A proposal does not count as recorded:
      * §7 keeps the AI's extractions out of every engine read, and a reader told that an activity
      * is recorded and awaiting verification would go looking for a person who had recorded
      * nothing. So this asks for the authoritative provenances that are not `verified` — what a
      * person put on record and nobody has checked.
+     *
+     * @return list<LegalEntityFact>
      */
-    private static function hasUnverified(LegalEntity $entity, string $key, CarbonImmutable $asOf): bool
+    private static function unverified(LegalEntity $entity, string $key, CarbonImmutable $asOf): array
     {
         return LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
@@ -721,6 +774,70 @@ final class FactEvidence
             ->authoritative()
             ->where('provenance', '!=', LegalFactKey::VERIFIED)
             ->effectiveOn($asOf)
-            ->exists();
+            ->get()
+            ->all();
+    }
+
+    /**
+     * Of these rows, the ones that hold where the rule is.
+     *
+     * A kind that records one state answers from the nearest place: the rule's own, the one that
+     * lies above it, and then what was recorded for no place. A country's classification holds in its
+     * emirates, but how many people work in the country is not how many work in one of them, so a
+     * head count is never taken from a wider place. A list takes in what lies inside the place too.
+     *
+     * @param  list<LegalEntityFact>  $facts  newest first
+     * @return list<LegalEntityFact>
+     */
+    public static function holdingAt(Jurisdiction|LegalRuleVersion|null $asking, string $key, string $type, array $facts): array
+    {
+        if (! in_array($type, self::HOLDS_WHERE_RECORDED[$key] ?? [], true)
+            || array_filter($facts, static fn (LegalEntityFact $fact): bool => self::recordedFor($fact) !== null) === []) {
+            return $facts;
+        }
+
+        $place = $asking === null ? null : RulePlace::of($asking);
+        $isOneState = LegalFactKey::recordsOneStateOverTime($key);
+        $byDistance = [];
+
+        foreach ($facts as $fact) {
+            $code = self::recordedFor($fact);
+            $steps = $code === null ? PHP_INT_MAX : $place?->stepsUpTo($code);
+
+            $holds = match (true) {
+                $code === null, $steps === 0 => true,
+                $isOneState => $steps !== null && $key !== LegalFactKey::EMPLOYEE_COUNT,
+                default => $steps !== null || $place?->contains($code) === true,
+            };
+
+            if ($holds) {
+                $byDistance[$isOneState ? $steps : 0][] = $fact;
+            }
+        }
+
+        ksort($byDistance);
+
+        return array_values($byDistance)[0] ?? [];
+    }
+
+    /** The code of the place a row was recorded for, or null where whoever recorded it named none. */
+    private static function recordedFor(LegalEntityFact $fact): ?string
+    {
+        $value = is_array($fact->value) ? $fact->value : [];
+
+        foreach (['jurisdiction_code', 'country'] as $field) {
+            if (is_string($value[$field] ?? null) && trim($value[$field]) !== '') {
+                return mb_strtoupper(trim($value[$field]));
+            }
+        }
+
+        return null;
+    }
+
+    /** @param  list<LegalEntityFact>  $facts */
+    private static function areOfSeveralPlaces(string $key, string $type, array $facts): bool
+    {
+        return ! in_array($type, self::HOLDS_WHERE_RECORDED[$key] ?? [], true)
+            && count(array_unique(array_map(self::recordedFor(...), $facts))) > 1;
     }
 }

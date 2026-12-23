@@ -195,7 +195,7 @@ final class CapabilityRegister
 
             new Capability('taxPosition', true,
                 addresses: ['tax-workings'],
-                ofAnEntity: ['tax-alternatives', 'tax-position', 'tax-reconciliation', 'tax-working', 'tax-workings'],
+                ofAnEntity: ['tax-alternatives', 'tax-position', 'tax-reconciliation', 'tax-working', 'tax-workings', 'taxes-abroad'],
                 waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
                 betterWith: [Prerequisite::QUALIFIED_REVIEW],
             ),
@@ -260,7 +260,7 @@ final class CapabilityRegister
                     'products',
                 ],
                 ofAnEntity: ['product-parties'],
-                notices: ['product_paper_expiring'],
+                notices: ['product_paper_expiring', 'legal_product_case'],
                 waitsFor: [Prerequisite::AUTHORITY_PAPERS, Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
             ),
@@ -315,7 +315,9 @@ final class CapabilityRegister
             ),
 
             new Capability('calendar', true, addresses: ['calendar'], ofAnEntity: ['calendar'], waitsFor: [Prerequisite::APPROVED_RULES]),
-            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks']),
+            // What was given to somebody is told as part of what waits for them, while the page it is read
+            // on is turned on.
+            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks'], notices: ['legal_work_given']),
             // Whatever would leave the platform is asked for, stopped and written down beside the approvals.
             new Capability('approvals', false,
                 addresses: ['approvals'],

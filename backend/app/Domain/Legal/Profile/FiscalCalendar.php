@@ -31,6 +31,9 @@ final readonly class FiscalCalendar
 
     public const GRAINS = [self::MONTH, self::QUARTER, self::YEAR];
 
+    /** A length a law may ask a return for. No company says it reports by the half year, so it is not a grain. */
+    public const HALF_YEAR = 'half_year';
+
     /** The first period, whose bounds somebody recorded. */
     public const FIRST_PERIOD = 'first_period_as_recorded';
 
@@ -135,12 +138,13 @@ final readonly class FiscalCalendar
      */
     public function named(string $name): ?FiscalPeriod
     {
-        if (preg_match('/^FY(\d{4})(?:-(Q[1-4]|M(?:0[1-9]|1[0-2])|to-\d{4}-\d{2}-\d{2}))?$/D', $name, $parts) !== 1) {
+        if (preg_match('/^FY(\d{4})(?:-(Q[1-4]|H[12]|M(?:0[1-9]|1[0-2])|to-\d{4}-\d{2}-\d{2}))?$/D', $name, $parts) !== 1) {
             return null;
         }
 
         $grain = match (($parts[2] ?? '')[0] ?? '') {
             'Q' => self::QUARTER,
+            'H' => self::HALF_YEAR,
             'M' => self::MONTH,
             default => self::YEAR,
         };
@@ -225,7 +229,7 @@ final readonly class FiscalCalendar
     }
 
     /**
-     * A year cut into quarters or months, on the grid its own opening day sets.
+     * A year cut into halves, quarters or months, on the grid its own opening day sets.
      *
      * A short year keeps the names its months would have had, so the third quarter is the third
      * quarter whether or not the company existed for the first two.
@@ -240,7 +244,11 @@ final readonly class FiscalCalendar
             return [];
         }
 
-        $months = $grain === self::QUARTER ? 3 : 1;
+        [$months, $called] = match ($grain) {
+            self::HALF_YEAR => [6, '-H%d'],
+            self::QUARTER => [3, '-Q%d'],
+            default => [1, '-M%02d'],
+        };
         $opens = self::opensBefore($fact, $year->from);
         $periods = [];
 
@@ -254,7 +262,7 @@ final readonly class FiscalCalendar
                 }
 
                 $periods[] = new FiscalPeriod(
-                    'FY'.$opens->format('Y').($grain === self::QUARTER ? '-Q'.($n + 1) : sprintf('-M%02d', $n + 1)),
+                    'FY'.$opens->format('Y').sprintf($called, $n + 1),
                     $grain,
                     $from < $year->from ? $year->from : $from,
                     $to > $year->to ? $year->to : $to,

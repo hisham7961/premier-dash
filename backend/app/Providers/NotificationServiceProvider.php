@@ -30,6 +30,7 @@ use App\Domain\Notifications\Detectors\LargePaymentDetector;
 use App\Domain\Notifications\Detectors\LegalNoticeDetector;
 use App\Domain\Notifications\Detectors\LegalWorkDetector;
 use App\Domain\Notifications\Detectors\LowStockDetector;
+use App\Domain\Notifications\Detectors\MalwareScanDetector;
 use App\Domain\Notifications\Detectors\OverdueInvoiceDetector;
 use App\Domain\Notifications\Detectors\ProductPaperExpiryDetector;
 use App\Domain\Notifications\Detectors\SecurityEventDetector;
@@ -65,6 +66,8 @@ class NotificationServiceProvider extends ServiceProvider
         NotificationTypes::LEGAL_SOURCE_UNREACHABLE,
         NotificationTypes::LEGAL_OFFICER,
         NotificationTypes::LEGAL_ADVISER_REQUEST,
+        NotificationTypes::LEGAL_WORK_GIVEN,
+        NotificationTypes::LEGAL_PRODUCT_CASE,
     ];
 
     public function register(): void
@@ -90,6 +93,7 @@ class NotificationServiceProvider extends ServiceProvider
             ...[
                 new SyncFailingDetector,
                 new SecurityEventDetector,
+                new MalwareScanDetector,
                 new LegalWorkDetector(static fn ($now): array => $app->make(WorkWatch::class)->inTrouble($now)),
                 new LargeOrderDetector,
                 new LargePaymentDetector,
@@ -108,6 +112,7 @@ class NotificationServiceProvider extends ServiceProvider
                 new ComplianceDateDetector(static fn ($now): array => array_map(
                     static fn (DueNotice $notice): array => [
                         'key' => $notice->key, 'matter' => $notice->matter,
+                        'asked_before' => $notice->askedBefore, 'holder' => $notice->item->ownerId,
                         'entity' => $notice->legalEntityId, 'days' => $notice->item->daysLeft,
                         'title' => $notice->title, 'title_ar' => $notice->titleAr,
                         'body' => $notice->body, 'body_ar' => $notice->bodyAr,

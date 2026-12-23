@@ -19,7 +19,7 @@ import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TextsOnRecord from '../../components/legal/source/TextsOnRecord.vue';
 import UiButton from '../../components/UiButton.vue';
-import { legalChanges, legalSources as api } from '../../api/endpoints.js';
+import { legal, legalChanges, legalSources as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDateTime } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
@@ -75,13 +75,21 @@ const opens = computed(() => /^https?:\/\//i.test(source.value.url ?? ''));
 
 /* ── Correcting it ─────────────────────────────────────────────────────────────────────── */
 
-/** The places a source can speak for are asked for only when somebody opens the form. */
-const places = useResource((signal) => api.places({}, signal));
+/** The places a source can speak for and their authorities are asked for only when somebody opens the form. */
+const places = useResource(async (signal) => {
+    const [found, authorities] = await Promise.all([api.places({}, signal), legal.authorities(signal)]);
+
+    return { data: found.data, authorities: authorities.data };
+});
 const correcting = ref(false);
 const known = computed(() => (places.data.value?.data ?? []).map(({ jurisdiction }) => jurisdiction));
 watch(correcting, (open) => { if (open && !places.data.value) places.load(); });
 
-const held = computed(() => ({ ...source.value, jurisdiction_id: source.value.jurisdiction ? String(source.value.jurisdiction.id) : '' }));
+const held = computed(() => ({
+    ...source.value,
+    jurisdiction_id: String(source.value.jurisdiction?.id ?? ''),
+    authority_id: String(source.value.authority?.id ?? ''),
+}));
 
 function corrected(answer) {
     // A new address is a new place to read, so the permission to read the old one is gone.
@@ -131,7 +139,7 @@ function corrected(answer) {
         :title="t('legal.source.correctOf', { name: asWritten(title) })"
         :action="t('app.save')"
         size="lg"
-        :fields="sourceFields(meta.worded, known, { t, locale })"
+        :fields="sourceFields(meta.worded, known, places.data.value.authorities, { t, locale })"
         :held="held"
         :send="(body) => api.correct(source.id, sourceBody(body, known))"
         @close="correcting = false"

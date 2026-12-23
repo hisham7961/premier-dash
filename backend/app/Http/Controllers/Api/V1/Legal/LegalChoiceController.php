@@ -59,12 +59,14 @@ final class LegalChoiceController extends Controller
      * What every page of the center can be narrowed to: a country or a part of one, an activity, and the
      * legal form of a company.
      *
-     * Where the reader's own entities have something is marked, so that a menu can begin there. The forms
-     * are the ones their companies are recorded with, whichever company is looked at now.
+     * Where the reader's own entities have something is marked, so that a menu can begin there. A place
+     * that is switched off is left out unless they have something in it: that is still theirs to read.
+     * The forms are the ones their companies are recorded with, whichever company is looked at now.
      */
     public function view(Request $request, LegalEntityContext $entities): JsonResponse
     {
-        $places = Jurisdiction::query()->where('is_active', true)->orderBy('name')->get(['id', 'parent_id', 'level', 'name', 'name_ar'])->keyBy('id');
+        $places = Jurisdiction::query()->orderBy('name')->get(['id', 'parent_id', 'level', 'name', 'name_ar'])->keyBy('id');
+        $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
         $own = [];
 
         foreach ([LegalEntity::class, LegalObligation::class, LegalEntityRegistration::class, LegalEntityEstablishment::class] as $record) {
@@ -77,7 +79,7 @@ final class LegalChoiceController extends Controller
         }
 
         return response()->json(['data' => [
-            'places' => $places->map(static fn (Jurisdiction $place): array => [
+            'places' => $places->reject(static fn (Jurisdiction $place): bool => isset($switchedOff[(int) $place->id]) && ! isset($own[(int) $place->id]))->map(static fn (Jurisdiction $place): array => [
                 'id' => (int) $place->id,
                 'parent_id' => $place->parent_id === null ? null : (int) $place->parent_id,
                 'level' => $place->level,

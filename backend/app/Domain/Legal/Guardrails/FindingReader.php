@@ -202,6 +202,7 @@ final class FindingReader implements ReadsFindings
             $entity,
             is_array($version->inputs) ? $version->inputs : [],
             $day,
+            place: $version,
         );
 
         try {

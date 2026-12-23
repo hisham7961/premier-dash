@@ -27,7 +27,9 @@ final class RoomProof
         $shown = DocumentDisclosure::visibleTo($reader);
 
         return ['documents' => $this->view->papersIn($room, everything: true)->map(static function (LegalDataRoomDocument $kept) use ($shown): array {
-            [$bytes, $why] = $kept->document?->attachment?->toHandOver() ?? [null, 'integrity:bytes_discarded'];
+            $file = $kept->document?->attachment;
+            // A digest says nothing to anybody that the file itself would, so one that is held is compared.
+            [$bytes, $why] = ($file?->awaitsAScan() === true ? $file->intact() : $file?->toHandOver()) ?? [null, 'integrity:bytes_discarded'];
             $says = match (true) {
                 $bytes !== null && hash_equals((string) $kept->sha256, hash('sha256', $bytes)) => 'kept',
                 in_array($why, ['integrity:bytes_discarded', 'quarantined:file'], true) => 'gone',

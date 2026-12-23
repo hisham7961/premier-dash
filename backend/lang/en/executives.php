@@ -97,9 +97,12 @@ return [
         'penalty_imposed' => 'Penalties imposed',
     ],
 
+    // Said to a reader who is not who the review ran for.
+    'figure_not_theirs' => 'Whoever this ran for may not see this figure, so the review does not hold it.',
+
     // A sentence for each thing a step found.
     'finding' => [
-        'books_not_theirs' => '{1} The books of one more company of this entity were not read: whoever this ran for has no access to it.|[2,*] The books of :count more companies of this entity were not read: whoever this ran for has no access to them.',
+        'books_not_theirs' => '{1} The books of one company of this entity were not read: whoever this ran for has no access to it.|[2,*] The books of :count companies of this entity were not read: whoever this ran for has no access to them.',
         'no_books' => 'No set of books is confirmed as belonging to this entity, so no figure could be read.',
         'books_not_checked' => 'The books were not checked: that needs the permission to see the state of the data.',
         'check_failed' => 'A check of the books failed: :what',
@@ -122,6 +125,7 @@ return [
         'cash_short' => 'Cash runs short in the days from :on',
         'cash_short_with_assumptions' => 'Cash holds on what is on paper, and runs short in the days from :on once recurring costs and plans are counted',
         'cash_holds' => 'Cash holds over the whole of these days',
+        'tax_not_in_cash' => 'Not every tax is in this cash: for one at least, what it comes to, the day it falls due or whether it was paid is not known.',
         'loss' => 'The books show a loss for these months',
         'risk_open' => 'A risk is open on the register, rated :severity',
         'risks_not_read' => '{1} One suggested risk has not been read by anybody.|[2,*] :count suggested risks have not been read by anybody.',
@@ -167,6 +171,7 @@ return [
         'no_place_on_record' => 'No country is on record for this entity.',
         'no_law_on_file' => 'No approved law is on file for :place.',
         'rules_conflict' => 'Two approved versions of a rate claim the same dates.',
+        'tax_not_in_cash' => 'Not every tax is counted in the cash.',
         'step_not_done' => 'A step is missing: :step',
     ],
 

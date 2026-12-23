@@ -144,6 +144,8 @@ final readonly class ReadOnlyRights
                 $outcome === self::PASSED => $now,
                 default => null,
             },
+            // From here on the account has shown everything that a new one has to show.
+            ...($outcome === self::PASSED ? ['carried_over_at' => null] : []),
             'server_capabilities' => [
                 'read_only_confirmed' => $stands || $outcome === self::PASSED,
                 'outcome' => $outcome,

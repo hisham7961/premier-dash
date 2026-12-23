@@ -33,11 +33,32 @@ final class DutyEvent
     /** The books hold a first dealing with another of the owner's own entities. */
     public const FIRST_DEALING_WITHIN_THE_GROUP = 'first_dealing_within_the_group';
 
+    /** A report reached the company that a product of its own harmed somebody. */
+    public const PRODUCT_REPORT = 'product_report';
+
+    /** The same, where the harm was serious. One nobody has weighed yet leaves the question open. */
+    public const SERIOUS_PRODUCT_REPORT = 'serious_product_report';
+
+    /** The company opened a case to take a product back. */
+    public const PRODUCT_RECALL = 'product_recall';
+
+    /** Or to put it right where it is. */
+    public const PRODUCT_CORRECTION = 'product_correction';
+
+    /** What happens to a product, in the market where it happens. */
+    public const ABOUT_A_PRODUCT = [
+        self::PRODUCT_REPORT, self::SERIOUS_PRODUCT_REPORT, self::PRODUCT_RECALL, self::PRODUCT_CORRECTION,
+    ];
+
     /** @var list<string> */
     public const ALL = [
         self::FORMATION, self::REGISTRATION, self::REGISTRATION_ENDING, self::LICENCE, self::LICENCE_ENDING,
         self::FIRST_SALE_INTO_A_MARKET, self::SHARE_TRANSFER, self::FIRST_DEALING_WITHIN_THE_GROUP,
+        ...self::ABOUT_A_PRODUCT,
     ];
+
+    /** Read where they happened, also in a country the company is not in and only sells to. */
+    public const IN_A_MARKET = [self::FIRST_SALE_INTO_A_MARKET, ...self::ABOUT_A_PRODUCT];
 
     /** Known before the day comes, so that somebody can be told in time. */
     public const STILL_TO_COME = [self::REGISTRATION_ENDING, self::LICENCE_ENDING];

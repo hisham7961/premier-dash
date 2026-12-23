@@ -81,7 +81,7 @@ final class SupposedEvidence
             }
 
             if ($this->isProtected($spec)) {
-                $this->fromTheRecord($name, $spec, $evidence, $basis, $gaps, 'this_question_reads_protected_information');
+                $this->fromTheRecord($version, $name, $spec, $evidence, $basis, $gaps, 'this_question_reads_protected_information');
 
                 continue;
             }
@@ -98,7 +98,7 @@ final class SupposedEvidence
                 }
             }
 
-            [$value, $closed] = $this->supposed($name, $spec);
+            [$value, $closed] = $this->supposed($version, $name, $spec);
 
             if ($value === Supposition::NOT_KNOWN && ($spec['source'] ?? null) === RuleInputs::FROM_DERIVED) {
                 $gaps[$name] = $this->mayReadFigures ? 'this_figure_cannot_be_worked_out' : self::NEEDS_FINANCE;
@@ -107,7 +107,7 @@ final class SupposedEvidence
             }
 
             if ($value === null) {
-                $this->fromTheRecord($name, $spec, $evidence, $basis, $gaps, 'nobody_supposed_it');
+                $this->fromTheRecord($version, $name, $spec, $evidence, $basis, $gaps, 'nobody_supposed_it');
 
                 continue;
             }
@@ -137,7 +137,7 @@ final class SupposedEvidence
      * @param  array<string, mixed>  $spec
      * @return array{0: mixed, 1: bool}
      */
-    private function supposed(string $name, array $spec): array
+    private function supposed(LegalRuleVersion $asking, string $name, array $spec): array
     {
         $isASet = RuleInputs::isASetReading((string) ($spec['reads'] ?? RuleInputs::READS_ONE));
 
@@ -145,13 +145,13 @@ final class SupposedEvidence
             RuleInputs::FROM_SUPPLIED => [$this->supposition->named[$name] ?? null, true],
             RuleInputs::FROM_DERIVED => [$this->supposition->figure((string) ($spec['derived_key'] ?? ''), (string) ($spec['period'] ?? '')), true],
             RuleInputs::FROM_SALE => [$this->supposition->sale[(string) ($spec['sale_key'] ?? '')] ?? null, true],
-            RuleInputs::FROM_FACT => $this->supposedFact((string) ($spec['fact_key'] ?? ''), (string) ($spec['type'] ?? ''), $isASet),
+            RuleInputs::FROM_FACT => $this->supposedFact($asking, (string) ($spec['fact_key'] ?? ''), (string) ($spec['type'] ?? ''), $isASet),
             default => [null, false],
         };
     }
 
     /** @return array{0: mixed, 1: bool} */
-    private function supposedFact(string $key, string $type, bool $isASet): array
+    private function supposedFact(LegalRuleVersion $asking, string $key, string $type, bool $isASet): array
     {
         $members = $this->supposition->sets[$key] ?? null;
 
@@ -180,7 +180,7 @@ final class SupposedEvidence
             return [$members, true];
         }
 
-        return [array_values(array_unique([...$this->recordedMembers($key, $type), ...$members])), false];
+        return [array_values(array_unique([...$this->recordedMembers($asking, $key, $type), ...$members])), false];
     }
 
     /**
@@ -188,14 +188,14 @@ final class SupposedEvidence
      *
      * @return list<string>
      */
-    private function recordedMembers(string $key, string $type): array
+    private function recordedMembers(LegalRuleVersion $asking, string $key, string $type): array
     {
         [$recorded] = ($this->record ?? ScenarioRecord::live())->evidence($this->entity, [
             'type' => $type,
             'source' => RuleInputs::FROM_FACT,
             'fact_key' => $key,
             'reads' => RuleInputs::READS_SET,
-        ], $this->asOf);
+        ], $this->asOf, $asking);
 
         return HeldSet::fromEvidence($recorded)?->members ?? [];
     }
@@ -209,6 +209,7 @@ final class SupposedEvidence
      * @param  array<string, string>  $gaps
      */
     private function fromTheRecord(
+        LegalRuleVersion $asking,
         string $name,
         array $spec,
         array &$evidence,
@@ -231,7 +232,7 @@ final class SupposedEvidence
             return;
         }
 
-        [$found, $gap] = ($this->record ?? ScenarioRecord::live())->evidence($this->entity, $spec, $this->asOf);
+        [$found, $gap] = ($this->record ?? ScenarioRecord::live())->evidence($this->entity, $spec, $this->asOf, $asking);
 
         if ($found !== null || $gap === null) {
             $evidence[$name] = $found;
@@ -307,7 +308,7 @@ final class SupposedEvidence
      */
     public static function asSupplied(array $spec): array
     {
-        unset($spec['fact_key'], $spec['derived_key'], $spec['sale_key'], $spec['record_key']);
+        unset($spec['fact_key'], $spec['derived_key'], $spec['sale_key'], $spec['record_key'], $spec['country'], $spec['state']);
 
         return [...$spec, 'source' => RuleInputs::FROM_SUPPLIED];
     }

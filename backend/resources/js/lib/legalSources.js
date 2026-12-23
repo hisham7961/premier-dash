@@ -2,9 +2,9 @@
  * What the pages about official texts say, from what the server sends.
  */
 import { formatDate, formatDateRange, formatList } from './format.js';
-import { inLocale } from './bilingual.js';
+import { asWritten, inLocale } from './bilingual.js';
 import { decimalsOf, formatPercent } from './money.js';
-import { said } from './legalDuty.js';
+import { inOneLine, said } from './legalDuty.js';
 
 export const HEALTH_TONES = {
     current: 'positive', overdue: 'warning', out_of_reach: 'warning', withdrawn: 'danger', never_read: 'neutral', not_watched: 'neutral',
@@ -37,6 +37,21 @@ export function daysCovered(from, to, { t, locale }) {
     return to ? formatDateRange(from, to, locale) : t('legal.source.appliesFrom', { date: formatDate(from, locale) });
 }
 
+/**
+ * Who held a text beside the original, which one that was, and what they found.
+ *
+ * @param {{outcome: string, compared_with: ?string, compared_on: string, by: ?string}} comparison
+ */
+export const howCompared = ({ outcome, compared_with: place, compared_on: day, by }, { t, locale }) => t(
+    `legal.source.${outcome === 'differs' ? 'foundDifferent' : 'comparedBy'}${place ? '' : 'Itself'}`,
+    { name: by ? asWritten(by) : t('legal.source.somebody'), what: asWritten(place ?? ''), date: formatDate(day, locale) },
+);
+
+/** How far a text was checked: who compared it and when, or that nobody has. */
+export const howChecked = (text, { t, locale }) => (text.comparison && (text.is_verified || text.comparison.outcome === 'differs')
+    ? howCompared(text.comparison, { t, locale })
+    : said(text.worded.verification_state, locale));
+
 /** The place a source speaks for, or its country where nobody named a place. */
 export const placeName = (source, locale) => inLocale(source.jurisdiction, 'name', locale) ?? nameOfCode('region', source.country_code, locale);
 
@@ -58,14 +73,27 @@ function nameOfCode(type, code, locale) {
 }
 
 /**
+ * The authorities that can publish the law of a place, as the choices of a menu: those of its country,
+ * and those of a union it belongs to. One that is of another place than this names it.
+ */
+export const authoritiesFor = (place, authorities, locale) => (place ? authorities : [])
+    .filter(({ jurisdiction: of }) => of.level === 'economic_bloc' || of.country_code === place.country_code)
+    .map((one) => ({
+        value: String(one.id),
+        label: inOneLine([inLocale(one, 'name', locale), one.jurisdiction.id !== place.id && inLocale(one.jurisdiction, 'name', locale)], locale),
+    }));
+
+/**
  * The form that adds a source, and the one that corrects it.
  *
  * @param {object} worded what a source can be: `{ kinds, trust_tiers }`
  * @param {Array<{id: number, code: string}>} places the jurisdictions it may speak for
+ * @param {Array} authorities every authority on record, from `GET /legal/authorities`
  */
-export const sourceFields = (worded, places, { t, locale }) => [
+export const sourceFields = (worded, places, authorities, { t, locale }) => [
     { key: 'name', type: 'both', label: t('legal.source.itsName'), required: true },
     { key: 'jurisdiction_id', type: 'choice', label: t('legal.source.place'), required: true, options: places.map((place) => ({ value: String(place.id), label: inLocale(place, 'name', locale) })) },
+    { key: 'authority_id', type: 'choice', label: t('legal.source.authority'), hint: t('legal.source.authorityHint'), options: ({ jurisdiction_id: place }) => authoritiesFor(places.find(({ id }) => String(id) === String(place)), authorities, locale) },
     { key: 'kind', type: 'choice', label: t('legal.source.kind'), required: true, options: choicesOf(worded.kinds, locale) },
     { key: 'url', type: 'text', wide: true, label: t('legal.source.address'), hint: t('legal.source.addressHint'), placeholder: 'https://' },
     { key: 'document_identifier', type: 'text', label: t('legal.source.document') },
@@ -80,20 +108,41 @@ export const sourceFields = (worded, places, { t, locale }) => [
 export function sourceBody(body, places) {
     const place = places.find(({ id }) => String(id) === String(body.jurisdiction_id));
 
-    return place ? { ...body, jurisdiction_id: place.id, country_code: place.country_code } : body;
+    return {
+        ...body,
+        ...(place && { jurisdiction_id: place.id, country_code: place.country_code }),
+        ...(body.authority_id && { authority_id: Number(body.authority_id) }),
+    };
 }
+
+/** A translation is a copy in other words, so it is asked for only where a copy may be kept. */
+const translationFields = ({ t, locale }) => [
+    { key: 'translation', type: 'long', label: t('legal.source.translation'), hint: t('legal.source.translationHint') },
+    { key: 'translation_language', type: 'choice', label: t('legal.source.translationLanguage'), required: true, options: LANGUAGES.map((code) => ({ value: code, label: languageName(code, locale) })), when: ({ translation }) => String(translation ?? '').trim() !== '' },
+];
+
+/**
+ * Which original a text was held beside, and when. Where its source is not itself the original, the
+ * official text is named, or nobody could look it up again.
+ */
+const comparedWith = (authoritative, t, when = undefined) => [
+    { key: 'compared_with', type: 'text', wide: true, label: t('legal.source.comparedWith'), hint: t(authoritative ? 'legal.source.comparedWithHint' : 'legal.source.comparedWithNeeded'), required: !authoritative, when },
+    { key: 'compared_with_url', type: 'text', wide: true, label: t('legal.source.comparedWithUrl'), placeholder: 'https://', when },
+    { key: 'compared_on', type: 'date', label: t('legal.source.comparedOn'), hint: t('legal.source.comparedOnHint'), when },
+];
 
 /**
  * The form that records a text.
  *
  * @param {object} about
  * @param {boolean} about.mayCopy whether the source lets its words be kept
+ * @param {boolean} about.authoritative whether the source is itself where the law is published
  * @param {Array} about.states how far a text can have been checked
  * @param {Array} [about.kinds] what sort of text it can be, unless a change has said so already
  * @param {Array} [about.earlier] the texts it can replace
  * @param {boolean} [about.wordsKept] the words are on record already and are not asked for again
  */
-export const textFields = ({ mayCopy, states, kinds = null, earlier = [], wordsKept = false }, t) => [
+export const textFields = ({ mayCopy, authoritative, states, kinds = null, earlier = [], wordsKept = false }, { t, locale }) => [
     { key: 'version_label', type: 'text', wide: true, label: t('legal.source.textName'), hint: t('legal.source.textNameHint'), required: true },
     kinds && { key: 'change_kind', type: 'choice', label: t('legal.change.kind'), options: kinds, start: kinds[0]?.value, required: true },
     earlier.length > 0 && { key: 'supersedes_id', type: 'choice', label: t('legal.source.replaces'), placeholder: t('legal.source.replacesNone'), options: earlier },
@@ -105,8 +154,32 @@ export const textFields = ({ mayCopy, states, kinds = null, earlier = [], wordsK
     { key: 'published_on', type: 'date', label: t('legal.source.publishedOn') },
     { key: 'article_section', type: 'text', label: t('legal.source.article') },
     { key: 'verification_state', type: 'choice', wide: true, label: t('legal.source.comparedState'), options: states, start: states[0]?.value },
+    ...comparedWith(authoritative, t, ({ verification_state: checked }) => checked === 'human_verified'),
+    { key: 'confidence', type: 'share', label: t('legal.source.confidence'), hint: t('legal.source.confidenceHint'), when: ({ verification_state: checked }) => checked === 'machine_checked' },
+    { key: 'applicability_note', type: 'long', label: t('legal.source.conditions'), hint: t('legal.source.conditionsHint') },
+    { key: 'exceptions_note', type: 'long', label: t('legal.source.exceptions'), hint: t('legal.source.exceptionsHint') },
+    ...(mayCopy || wordsKept ? translationFields({ t, locale }) : []),
     { key: 'interpretation', type: 'long', label: t('legal.source.interpretation'), hint: t('legal.source.interpretationHint') },
 ].filter(Boolean);
+
+/** The form in which somebody who held a text beside the original says how it came out. */
+export const comparisonFields = ({ is_authoritative: authoritative }, { t }) => [
+    { key: 'outcome', type: 'choice', wide: true, label: t('legal.source.cameOut'), required: true, options: ['same', 'differs'].map((value) => ({ value, label: t(`legal.source.outcomes.${value}`) })) },
+    { key: 'note', type: 'long', label: t('legal.source.whatDiffers'), required: true, when: ({ outcome }) => outcome === 'differs' },
+    ...comparedWith(authoritative, t),
+];
+
+/**
+ * What stands beside the words of a text, a part each: where it is found when no copy is kept, what
+ * it says of itself, a translation, and somebody's reading of it. None of them is the law itself.
+ */
+export const besideTheWords = (text, { t, locale }) => [
+    { key: 'found', title: t('legal.source.whereFound'), words: text.original_text ? null : text.evidence_reference },
+    { key: 'conditions', title: t('legal.source.conditions'), words: text.applicability_note },
+    { key: 'exceptions', title: t('legal.source.exceptions'), words: text.exceptions_note },
+    { key: 'translation', title: t('legal.source.translationIn', { language: languageName(text.translation_language, locale) }), note: t('legal.source.translationHint'), words: text.translation },
+    { key: 'interpretation', title: t('legal.source.interpretation'), note: t('legal.source.interpretationHint'), words: text.interpretation },
+].filter(({ words }) => words);
 
 export const STEP_TONES = { accepted: 'positive', rejected: 'neutral' };
 

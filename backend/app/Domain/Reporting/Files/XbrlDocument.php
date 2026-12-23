@@ -26,6 +26,8 @@ final class XbrlDocument
 
     private const INLINE = 'http://www.xbrl.org/2013/inlineXBRL';
 
+    private const XBRLDI = 'http://xbrl.org/2006/xbrldi';
+
     /** @var array<string, string> what each context says, to its id */
     private array $contexts = [];
 
@@ -39,7 +41,10 @@ final class XbrlDocument
     {
         foreach ($facts->facts as $fact) {
             $this->contexts[self::contextKey($fact)] ??= 'c'.(count($this->contexts) + 1);
-            $this->prefixes[$fact->namespace] ??= 't'.(count($this->prefixes) + 1);
+
+            foreach ([$fact->namespace, ...array_column($fact->members, 'axis_namespace'), ...array_column($fact->members, 'member_namespace')] as $namespace) {
+                $this->prefixes[$namespace] ??= 't'.(count($this->prefixes) + 1);
+            }
 
             if ($fact->isNumeric()) {
                 $this->units[self::measure($fact)] ??= 'u'.(count($this->units) + 1);
@@ -153,12 +158,12 @@ final class XbrlDocument
             $xml->startElement('tr');
 
             foreach (array_values($row) as $column => $value) {
-                $fact = $column === $this->facts->column ? $this->facts->at($count) : null;
+                $facts = $column === $this->facts->column ? $this->facts->at($count) : [];
                 $this->cell(
                     'td',
                     ($types[$column] ?? '') === 'money',
                     preg_match('/^[-+]?\d[\d,.]*%?$/', (string) $value) === 1,
-                    fn () => $fact === null ? $xml->text(self::plain((string) $value)) : $this->marked($fact),
+                    fn () => $facts === [] ? $xml->text(self::plain((string) $value)) : $this->marked($facts),
                 );
             }
 
@@ -176,36 +181,44 @@ final class XbrlDocument
         return $count;
     }
 
-    /** The printed digits, with what they are called in the taxonomy around them. */
-    private function marked(XbrlFact $fact): void
+    /**
+     * What is printed, with everything it is called in the taxonomy around it, one name inside the other.
+     *
+     * @param  non-empty-list<XbrlFact>  $facts  the names of one printed value
+     */
+    private function marked(array $facts): void
     {
         $xml = $this->xml;
+        $printed = $facts[0]->value;
+        $numbers = array_filter($facts, static fn (XbrlFact $fact): bool => $fact->isNumeric());
 
-        if (! $fact->isNumeric()) {
+        // Words go around, because a number may hold nothing but another number.
+        foreach (array_filter($facts, static fn (XbrlFact $fact): bool => ! $fact->isNumeric()) as $fact) {
             $xml->startElement('ix:nonNumeric');
             $xml->writeAttribute('name', $this->nameOf($fact));
             $xml->writeAttribute('contextRef', $this->contexts[self::contextKey($fact)]);
-            $xml->text(self::plain($fact->value));
-            $xml->endElement();
-
-            return;
         }
 
         // The minus a reader sees is outside the mark-up. What the taxonomy is told is in `sign`.
-        if (str_starts_with($fact->value, '-')) {
+        if ($numbers !== [] && str_starts_with($printed, '-')) {
             $xml->text('-');
         }
 
-        $xml->startElement('ix:nonFraction');
-        $xml->writeAttribute('name', $this->nameOf($fact));
-        $this->attributesOf($fact);
+        foreach ($numbers as $fact) {
+            $xml->startElement('ix:nonFraction');
+            $xml->writeAttribute('name', $this->nameOf($fact));
+            $this->attributesOf($fact);
 
-        if ($fact->isNegative()) {
-            $xml->writeAttribute('sign', '-');
+            if ($fact->isNegative()) {
+                $xml->writeAttribute('sign', '-');
+            }
         }
 
-        $xml->text($fact->digits());
-        $xml->endElement();
+        $xml->text($numbers === [] ? self::plain($printed) : $facts[0]->digits());
+
+        for ($open = count($facts); $open > 0; $open--) {
+            $xml->endElement();
+        }
     }
 
     /** @param  callable(): mixed  $content */
@@ -257,6 +270,7 @@ final class XbrlDocument
             $xml->writeAttribute('scheme', $fact->scheme);
             $xml->text(self::plain($fact->identifier));
             $xml->endElement();
+            $this->members($fact, 'segment');
             $xml->endElement();
             $xml->startElement('xbrli:period');
 
@@ -268,8 +282,30 @@ final class XbrlDocument
             }
 
             $xml->endElement();
+            $this->members($fact, 'scenario');
             $xml->endElement();
         }
+    }
+
+    /** The members of a context that belong in one of its two places. */
+    private function members(XbrlFact $fact, string $container): void
+    {
+        $here = array_filter($fact->members, static fn (array $member): bool => $member['container'] === $container);
+
+        if ($here === []) {
+            return;
+        }
+
+        $this->xml->startElement('xbrli:'.$container);
+
+        foreach ($here as $member) {
+            $this->xml->startElement('xbrldi:explicitMember');
+            $this->xml->writeAttribute('dimension', $this->prefixes[$member['axis_namespace']].':'.$member['axis_name']);
+            $this->xml->text($this->prefixes[$member['member_namespace']].':'.$member['member_name']);
+            $this->xml->endElement();
+        }
+
+        $this->xml->endElement();
     }
 
     private function units(): void
@@ -295,7 +331,10 @@ final class XbrlDocument
     /** @param  array<string, string>  $standard */
     private function declareNamespaces(array $standard): void
     {
-        foreach ($standard as $prefix => $namespace) {
+        // Declared where something is broken down and nowhere else.
+        $broken = array_filter($this->facts->facts, static fn (XbrlFact $fact): bool => $fact->members !== []) !== [];
+
+        foreach ([...$standard, ...($broken ? ['xbrldi' => self::XBRLDI] : [])] as $prefix => $namespace) {
             $this->xml->writeAttribute('xmlns:'.$prefix, $namespace);
         }
 
@@ -316,7 +355,10 @@ final class XbrlDocument
 
     private static function contextKey(XbrlFact $fact): string
     {
-        return implode(' ', [$fact->scheme, $fact->identifier, $fact->periodType === 'instant' ? '' : $fact->from, $fact->to]);
+        $members = array_map(static fn (array $member): string => implode('#', $member), $fact->members);
+        sort($members);
+
+        return implode(' ', [$fact->scheme, $fact->identifier, $fact->periodType === 'instant' ? '' : $fact->from, $fact->to, ...$members]);
     }
 
     private static function open(string $path): XMLWriter

@@ -194,6 +194,18 @@ final class MetricRegistry
         return array_values(array_unique($needed));
     }
 
+    /** Whether a figure counts goods off invoice lines, itself or through a figure it is built from. */
+    public static function countsInvoicedGoods(string $id): bool
+    {
+        foreach (self::has($id) ? [$id, ...self::componentsOf($id)] : [] as $metric) {
+            if (isset(self::get($metric)->companions[CommercialBasis::CLASSIFIED])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Every metric a derived figure is built from, including the components of its components.
      *

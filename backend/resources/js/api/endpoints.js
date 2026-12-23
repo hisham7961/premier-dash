@@ -633,7 +633,6 @@ export const legal = {
     authoriseMailbox: (payload) => api.post('/legal/mailboxes', payload),
     withdrawMailbox: (mailbox) => api.post(`/legal/mailboxes/${mailbox}/withdrawal`, {}),
 
-    tasks: (params) => api.get('/legal/tasks', { params }),
     updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
     openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
 };
@@ -728,6 +727,10 @@ export const compliance = {
     addVersion: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/versions`, payload),
     moveRecord: (entity, record, status) => api.patch(`${entityAt(entity)}/compliance-records/${record}/status`, { status }),
     confirmRecord: (entity, record) => api.post(`${entityAt(entity)}/compliance-records/${record}/confirmation`, {}),
+    /** One thing read in its document: `{ about, reading, outcome: 'taken' | 'left', …what a clause's entry says }`. */
+    compareWithPaper: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/readings`, payload),
+    /** What an entry of the register of contracts would begin with, from the paper of one. */
+    contractFrom: (entity, document) => api.get(`${entityAt(entity)}/documents/${document}/contract-entry`),
     askForDecision: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/decision-request`, payload),
     draftNotice: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/notices`, payload),
 
@@ -972,6 +975,8 @@ export const legalCalendar = {
 /** What waits for the person signed in, and the work that comes round by itself. */
 export const legalWork = {
     inbox: (params, signal) => api.get('/legal/inbox', { params, signal }),
+    /** Who has each piece of work: `{ entity, company, jurisdiction_id, assigned_to, unassigned, work, due, state, page, per_page }`. */
+    everybodys: (params, signal) => api.get('/legal/inbox/everybody', { params, signal }),
     /** How far along its holder is: in_progress, blocked with a reason, or done. */
     progress: (task, body) => api.post(`/legal/inbox/tasks/${task}/progress`, body),
     /** Who work of one kind can be given to: `{ kind, entity, company }`. Every form that names somebody asks here. */
@@ -1123,6 +1128,8 @@ export const legalSources = {
     askedFor: (params, signal) => api.get('/legal/sources/requests', { params, signal }),
     /** How far each place is supported, and who signed for it. */
     places: (params, signal) => api.get('/legal/sources/coverage', { params, signal }),
+    /** Texts behind rules in force that nobody has compared with the original, each with those rules. */
+    uncompared: (params, signal) => api.get('/legal/sources/uncompared', { params, signal }),
     add: (body) => api.post('/legal/sources', body),
     correct: (source, body) => api.patch(`/legal/sources/${source}`, body),
     review: (source, body) => api.post(`/legal/sources/${source}/review`, body),
@@ -1139,6 +1146,8 @@ export const legalSources = {
     recordText: (source, body) => api.post(`/legal/sources/${source}/versions`, body),
     /** `act` is accept, reject or withdraw. */
     decideText: (source, version, act, body) => api.post(`/legal/sources/${source}/versions/${version}/${act}`, body),
+    /** How a text came out beside the original. */
+    compare: (source, version, body) => api.post(`/legal/sources/${source}/versions/${version}/comparisons`, body),
     askToSign: (place, body) => api.post(`/legal/sources/coverage/${place}/certification`, body),
     sign: (place, body) => api.post(`/legal/sources/coverage/${place}/certify`, body),
 };
@@ -1203,7 +1212,7 @@ export const legalPacks = {
     correctVersion: (pack, version, body) => api.patch(`/legal/packs/${pack}/versions/${version}`, body),
     tryOut: (pack, version) => api.post(`/legal/packs/${pack}/versions/${version}/dry-run`),
     impact: (pack, version, params, signal) => api.get(`/legal/packs/${pack}/versions/${version}/impact`, { params, signal }),
-    mark: (pack, version, status) => api.post(`/legal/packs/${pack}/versions/${version}/status`, { status }),
+    mark: (pack, version, body) => api.post(`/legal/packs/${pack}/versions/${version}/status`, body),
     askToPublish: (pack, version) => api.post(`/legal/packs/${pack}/versions/${version}/publication`),
     publish: (pack, version, approval) => api.post(`/legal/packs/${pack}/versions/${version}/publish`, { approval_id: approval }),
     withdraw: (pack, version, body) => api.post(`/legal/packs/${pack}/versions/${version}/withdraw`, body),
@@ -1229,7 +1238,7 @@ export const legalRules = {
     setCases: (pack, rule, version, cases) => api.put(`/legal/packs/${pack}/rules/${rule}/versions/${version}/cases`, { cases }),
     cite: (pack, rule, version, body) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/citations`, body),
     uncite: (pack, rule, version, text) => api.delete(`/legal/packs/${pack}/rules/${rule}/versions/${version}/citations/${text}`),
-    mark: (pack, rule, version, status) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/status`, { status }),
+    mark: (pack, rule, version, body) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/status`, body),
     answerFor: (pack, rule, version, body) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/responsibility`, body),
     askToActivate: (pack, rule, version) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/activation`),
     activate: (pack, rule, version, approval) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/activate`, { approval_id: approval }),
@@ -1356,6 +1365,11 @@ export const entityRecord = {
     },
     acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
+    bookMonths: (entity, params, signal) => api.get(recordOf(entity, '/books/months'), { params, signal }),
+    bookedIn: (entity, month, signal) => api.get(recordOf(entity, '/books/entries'), { params: { month }, signal }),
+    bookEntry: (entity, payload) => api.post(recordOf(entity, '/books/entries'), payload),
+    reverseEntry: (entity, one, payload) => api.post(recordOf(entity, `/books/entries/${one}/reverse`), payload),
+    nothingBooked: (entity, payload) => api.post(recordOf(entity, '/books/quiet-months'), payload),
 
     /** `holds` is `facts`, `evidence` or `duties`. */
     fileNeeds: (entity, holds, signal) => api.get(fileOf(entity, holds), { signal }),
@@ -1603,7 +1617,10 @@ export const filingForms = {
 export const taxonomies = {
     list: (authority, signal) => api.get('/legal/taxonomies', { params: authority ? { authority_id: authority } : {}, signal }),
     one: (taxonomy, signal) => api.get(`/legal/taxonomies/${taxonomy}`, { signal }),
-    concepts: (taxonomy, search, signal) => api.get(`/legal/taxonomies/${taxonomy}/concepts`, { params: { search }, signal }),
+    /** Only the concepts that take a value like `figure`, which is named as the vocabulary names it. */
+    concepts: (taxonomy, { search, figure }, signal) => api.get(`/legal/taxonomies/${taxonomy}/concepts`, { params: { search, figure }, signal }),
+    /** What a concept is broken down by, and into which members. */
+    breakdown: (taxonomy, { namespace, name }, signal) => api.get(`/legal/taxonomies/${taxonomy}/breakdown`, { params: { concept_namespace: namespace, concept_name: name }, signal }),
     describe: (body) => api.post('/legal/taxonomies', body),
     change: (taxonomy, body) => api.patch(`/legal/taxonomies/${taxonomy}`, body),
     discard: (taxonomy) => api.delete(`/legal/taxonomies/${taxonomy}`),
@@ -1675,6 +1692,8 @@ export const taxRegister = {
 /** How a tax figure was reached, what stands beside it, and what the law would allow instead. */
 export const taxFigures = {
     reconciliation: (entity, params, signal) => api.get(under(entity, 'tax-reconciliation'), { params, signal }),
+    /** The other places where the entity is registered for a tax, each by its own rules and in its currency. */
+    abroad: (entity, params, signal) => api.get(under(entity, 'taxes-abroad'), { params, signal }),
     working: (entity, params, signal) => api.get(under(entity, 'tax-working'), { params, signal }),
     kept: (entity, params, signal) => api.get(under(entity, 'tax-workings'), { params, signal }),
     keep: (entity, body) => api.post(under(entity, 'tax-workings'), body),

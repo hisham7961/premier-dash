@@ -23,6 +23,7 @@ use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentExpiry;
+use App\Domain\Legal\Documents\Reading\NoticeBeforeTheEnd;
 use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\Expansion\Conditions;
 use App\Domain\Legal\Expansion\ExpansionDimension;
@@ -40,6 +41,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\Due\DueItems;
 use App\Domain\Legal\Modules\ModuleApplicability;
+use App\Domain\Legal\Modules\Records\PaperReading;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
@@ -281,6 +283,9 @@ final class WordsOfCodesTest extends TestCase
             'legal.compliance.coverage' => [ModuleCoverage::NO_APPROVED_RULE, ModuleCoverage::NOT_SETTLED],
             'legal.compliance.date' => self::kept(DueItems::class, 'RECORD_DATES'),
             'legal.compliance.invoice.isRequired' => RuleEvaluator::ANSWERS,
+            'legal.compliance.paperRead.before' => NoticeBeforeTheEnd::UNITS,
+            'legal.compliance.paperRead.from' => PaperReading::COUNTED_FROM,
+            'legal.compliance.paperRead.state' => PaperReading::STATES,
             'legal.compliance.markets' => [ModuleCoverage::NO_APPROVED_RULE, ModuleCoverage::NOT_SETTLED, ModuleCoverage::NOT_VERIFIED],
 
             // Trade across borders
