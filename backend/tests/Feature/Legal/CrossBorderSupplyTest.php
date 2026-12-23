@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\CrossingDirection;
+use App\Domain\Legal\CrossBorder\Crossings;
 use App\Domain\Legal\CrossBorder\Determinations;
+use App\Domain\Legal\Rules\RecordAttribute;
 use App\Models\CrossBorderDetermination;
 use App\Models\CrossBorderFact;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 use App\Models\Product;
 use App\Models\SupplyClassification;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -287,6 +291,24 @@ final class CrossBorderSupplyTest extends TestCase
         self::assertSame(['data_transfer_basis'], array_column($answer['answers'], 'question'));
         self::assertSame('permitted_with_safeguards', $answer['answers'][0]['outcome']);
         self::assertSame('A signed data transfer agreement', $answer['answers'][0]['rules'][0]['names']);
+    }
+
+    #[Test]
+    public function what_was_described_as_a_class_is_read_where_no_document_was_described(): void
+    {
+        $this->ask($this->clerk, 'POST', $this->crossings('classes'), [
+            'record_kind' => 'data_transfer', 'transaction_class' => 'Customer files held by a host abroad',
+            'data_category' => 'personal', 'dispatch_country' => 'KW', 'destination_country' => 'AE',
+            'effective_from' => '2026-01-01',
+        ])->assertCreated();
+
+        $this->ask($this->reader, 'GET', "entities/{$this->entity->id}/activities")->assertOk();
+
+        app(LegalEntityContext::class)->resolve($this->reader);
+        $read = app(Crossings::class)->recordedWithin($this->entity, CarbonImmutable::parse('2026-01-01'), CarbonImmutable::parse('2026-12-31'));
+
+        self::assertCount(1, $read);
+        self::assertSame('AE', $read->first()->values[RecordAttribute::DESTINATION_COUNTRY]);
     }
 
     #[Test]

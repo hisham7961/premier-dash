@@ -167,6 +167,10 @@ then the old containers may already have been replaced. That is why section 2 ru
   [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right
   everything goes on as before and the two checks say that they were not made. With it they answer once a
   night's full reading has gone by.
+- **Planned cash and what to buy.** Both are now decided as every other approval is, by whoever could
+  decide them before and still alone. Deciding asks for the password again. Where two people should
+  decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
+  A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
 
 ### Who may do what with tax
@@ -189,18 +193,33 @@ role had it and on the person where the person differs from the role.
 
 - **To read tax the old permission is still needed beside the new one.** `finance.view_tax` opens the tax
   pages of finance and `legal.view_financial_exposure` what is estimated, as before. An amount of tax
-  needs `tax.view_exposure` besides, and a registration or a setting needs `tax.view_registrations`. To act on tax
-  only the new one is asked for, so `legal.manage_obligations` and `legal.approve_actions` no longer do it.
+  needs `tax.view_exposure` besides, and a registration or a setting needs `tax.view_registrations`. To
+  act on tax only the new one is asked for, so `legal.manage_obligations` and `legal.approve_actions` no
+  longer do it.
 - **Whoever opens the legal centre and has nothing to do with tax loses one page.** Where each company is
   registered was open to everybody with `legal.view`. Give `tax.view_registrations` to those who
   should go on seeing it.
 - **Two people, always.** Whoever prepared a calculation or a return does not review or approve it, the
-  owner included. A business of one person can prepare both and approve neither until somebody else is
-  given `tax.review_calculations` or `tax.approve_returns`.
-- **Changes that wait.** A registration, its number and dates, how a tax is worked out, and whether a
-  company's tax register is on or off are changed by asking. Somebody else approves the change and only then
-  does it count. That takes `tax.approve_settings`, which nobody is given: until the owner gives it, only the
-  owner can approve, and a change the owner asks for waits for somebody else to hold it.
+  owner included, and it makes no difference who asked for the approval. A business of one person can
+  prepare both and approve neither until somebody else is given `tax.review_calculations` or
+  `tax.approve_returns`. The review of a return takes another holder of `tax.prepare_returns`. Sending one to
+  an authority, which is off as shipped, takes `legal.approve_actions` as well.
+- **Changes that wait.** A registration, its number and dates, a company's tax number, how a tax is worked
+  out, and whether a company's tax register is on or off are changed by asking, the first time included.
+  Somebody else approves the change and only then does it count. That takes `tax.approve_settings`, which
+  nobody is given: until the owner gives it, only the owner can approve, and a change the owner asks for
+  waits for somebody else to hold it. What waits is shown on the page of what it would change, and a
+  request that nobody answers goes on waiting until whoever asked takes it back.
+- **Files.** A report, an export or a package with amounts of tax in it takes `tax.export` as well as the
+  permission to export. One that is about tax is refused without it. One that is about something wider
+  leaves its tax out and says so. The same figures are read on their pages without it.
+- **What was kept before.** An annual report, a register or an answer of the assistant that names a tax
+  registration or an amount of tax is closed to a reader who lacks the permission for it now, whenever it
+  was made.
+- **What is read without these.** That a company has a registration for some tax, and in the calendar the
+  day it ends, though not which tax, its number or its state. A notice says no more than that to anybody.
+  The balance of a tax account in the trial balance, the ledger and the balance sheet. Tax certificates,
+  penalties and the file on transfer pricing, which keep the permissions they had.
 - **One thing is wider than before.** A registration can be written in the tax settings and in the company's
   own file, and one permission now covers both. Whoever could change it in one of them can ask for a
   change in the other. Neither counts until it is approved.
@@ -254,6 +273,7 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2026_12_30_090000`, `2027_02_01_090000`, `2027_02_03_092000`, `2027_03_10_090000`, `2027_03_12_091000`, `2027_03_13_094000`, and `2026_12_18_040000` before them | The permissions they added, and those the last two gave | Nothing. An older release does not ask for them, and taking a row away would take away what somebody was given |
 | `2027_03_12_093000` | What answers, reviews and files that were kept ask for before they are read again: the permissions for tax | Nothing. Those permissions stay as well, so whoever was given them still opens what was kept |
 | `2027_03_15_090000` | Nothing of what the demo data had answered under the name of a server | Nothing. The account is tested once more |
+| `2027_03_03_090000` | The requests about planned cash that were answered, and those about what to buy. The plan or the decision no longer says which of them stands behind it | Nothing. What was decided stands. Coming forward again, a plan that still waits is asked about anew |
 | `2027_03_10_092000` | Nothing: an approval about a group of companies is deleted, because the older release has no groups | Restore the backup to have it |
 | `2027_03_14_091000` | A duty that came from a file, which now reads as entered by hand and has lost the title it was given | Restore the backup to have both |
 | `2027_03_12_090000` | Nothing: what was given to somebody for named companies only is deleted | Give it again after coming forward. The audit trail says who was given what |

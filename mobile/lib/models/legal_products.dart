@@ -4,9 +4,12 @@
 /// thing about the same file.
 library;
 
+import '../core/formats.dart';
+import '../core/money.dart';
 import '../l10n/countries.dart';
 import '../l10n/strings.dart';
 import 'compliance.dart' show Signal;
+import 'duties.dart' show saidOf;
 import 'json.dart';
 import 'papers.dart';
 
@@ -183,3 +186,106 @@ List<({bool isRecall, Json row, String on})> happenedTo(Json product) => [
   for (final row in rowsOf(product['adverse_events']))
     (isRecall: false, row: row, on: '${row['reported_on'] ?? ''}'),
 ]..sort((a, b) => b.on.compareTo(a.on));
+
+// ─── Which product to see to first ───
+
+/// What a market file lacks, in the words the file itself has for it, and how much it wants
+/// attention.
+(String, Signal) lackState(Strings strings, Json lack) => switch ((lack['status'], lack['state'])) {
+  (final String status, _) => (strings('legal.products.state.$status'), standingSignal(status)),
+  (_, final String state) => (
+    strings('legal.products.file.states.$state'),
+    requirementSignal(state),
+  ),
+  _ => (strings('legal.products.first.notInForce'), Signal.danger),
+};
+
+/// The paper it lacks, by the name it has in the file.
+String lackedPaper(Strings strings, Json lack) => strings(
+  lack['what'] == 'licence'
+      ? 'legal.products.file.paperKind.health_licence'
+      : 'legal.products.file.paperKind.market_registration',
+);
+
+bool _isShown(Json account, String part) => mapOf(account[part])['withheld'] == null;
+
+/// What decides the order, as far as the reader may know it.
+String orderOf(Strings strings, Json account) => strings(switch ((
+  purchases: _isShown(account, 'purchases'),
+  sales: _isShown(account, 'sales'),
+)) {
+  (purchases: true, sales: true) => 'legal.products.first.order.demand',
+  (purchases: true, sales: false) => 'legal.products.first.order.orders',
+  (purchases: false, sales: true) => 'legal.products.first.order.sales',
+  (purchases: false, sales: false) => 'legal.products.first.order.open',
+});
+
+/// What the order rests on, and what of it this reader is not shown.
+List<String> whatItRestsOn(Strings strings, Formats formats, Json account) {
+  final sales = mapOf(account['sales']);
+  String day(String name) => formats.date('${sales[name]}');
+
+  return {
+    if (_isShown(account, 'sales'))
+      strings('legal.products.first.period', {'from': day('from'), 'to': day('to')}),
+    if (sales['read_from'] != null)
+      strings('legal.products.first.readFrom', {'on': day('read_from')}),
+    ?saidOf(strings, sales['withheld']),
+    ?saidOf(strings, mapOf(account['purchases'])['withheld']),
+    if (account['without_a_file'] == null) strings('legal.products.first.unopenedWithheld'),
+  }.toList();
+}
+
+/// Why a product stands where it does, what decided it first. The lines of one company stand
+/// together, under its name where the account has several.
+List<({String? company, List<String> lines})> standsFor(
+  Strings strings,
+  Formats formats,
+  Json row,
+  Json account,
+) {
+  final several = listOf(account['companies']).length > 1;
+  final outlook = rowsOf(row['outlook']);
+  String amount(Object? figure, Object? unit) =>
+      [plainDecimal(figure), named(unit)].nonNulls.where((word) => word.isNotEmpty).join(' ');
+  String said(String key, Map<String, Object?> args) => strings('legal.products.first.$key', args);
+
+  final ofCompanies = [
+    for (final one in outlook)
+      (
+        company: several ? one['company'] as String? : null,
+        lines: [
+          if (one['order'] case final order?)
+            said('orderNow', {'what': amount(order, one['unit'])})
+          else if (one['order_by'] case final on?)
+            said('orderBy', {'on': formats.date('$on')}),
+          if (one['per_day'] case final pace?) said('perDay', {'what': amount(pace, one['unit'])}),
+          if (one['runs_out_on'] case final on?) said('lasts', {'on': formats.date('$on')}),
+        ],
+      ),
+  ];
+  final ofAll = (
+    company: null as String?,
+    lines: [
+      if (row['running_low'] == true) strings('legal.products.first.low'),
+      if (row['sales'] case final Map<dynamic, dynamic> place)
+        said('rank', {
+          'rank': formats.count(place['rank'] as num?),
+          'ranked': formats.count(mapOf(account['sales'])['ranked'] as num?),
+          'share': '${formats.decimal(Decimal.tryParse('${place['share']}'))}%',
+        })
+      else if (_isShown(account, 'sales'))
+        strings('legal.products.first.notSold'),
+    ],
+  );
+
+  return [
+    if (outlook.any((one) => one['order'] != null)) ...[
+      ...ofCompanies,
+      ofAll,
+    ] else ...[
+      ofAll,
+      ...ofCompanies,
+    ],
+  ].where((part) => part.lines.isNotEmpty).toList();
+}

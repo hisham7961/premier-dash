@@ -243,7 +243,7 @@ final class AccountRecoveryTest extends TestCase
 
         // No link before that, not for whoever opened it and not for the other one.
         $this->by($this->confirmed($opening), 'POST', "/admin/recoveries/{$id}/link")->assertJsonPath('problems', ['waits_for_second_person']);
-        $agree($opening)->assertUnprocessable();
+        $agree($opening)->assertUnprocessable()->assertJsonPath('requested_by', $opener->name);
         $this->by($subjects, 'GET', '/auth/me')->assertUnauthorized();
 
         [, $outsider] = $this->somebody([Permissions::ADMIN_VIEW]);

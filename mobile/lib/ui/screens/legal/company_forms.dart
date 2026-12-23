@@ -19,6 +19,7 @@ import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'choosing.dart' show NothingToAsk;
 import 'company_pieces.dart';
 import 'company_words.dart';
 
@@ -36,7 +37,7 @@ class Choice {
   final Object sent;
 }
 
-enum _Asks { words, long, figure, day, choice }
+enum _Asks { words, long, figure, day, choice, own }
 
 /// One thing a form asks for.
 class Box {
@@ -51,7 +52,9 @@ class Box {
        sentAs = null,
        choices = null,
        find = null,
-       follows = null;
+       follows = null,
+       notAs = null,
+       ask = null;
 
   const Box.long(this.key, this.label, {this.required = false, this.when})
     : _asks = _Asks.long,
@@ -60,7 +63,9 @@ class Box {
       hint = null,
       choices = null,
       find = null,
-      follows = null;
+      follows = null,
+      notAs = null,
+      ask = null;
 
   const Box.figure(this.key, this.label, {this.hint, this.required = false})
     : _asks = _Asks.figure,
@@ -69,6 +74,8 @@ class Box {
       choices = null,
       find = null,
       follows = null,
+      notAs = null,
+      ask = null,
       when = null;
 
   const Box.day(this.key, this.label, {this.required = false, this.when, this.sentAs})
@@ -77,7 +84,9 @@ class Box {
       hint = null,
       choices = null,
       find = null,
-      follows = null;
+      follows = null,
+      notAs = null,
+      ask = null;
 
   const Box.choice(
     this.key,
@@ -85,12 +94,29 @@ class Box {
     this.choices,
     this.find,
     this.follows,
+    this.notAs,
     this.hint,
     this.required = false,
     this.when,
   }) : _asks = _Asks.choice,
        offers = const [],
+       ask = null,
        sentAs = null;
+
+  /// A question another part of the center draws: several of a list, or rows of something. It is
+  /// answered in its own shape, which the form's `send` puts as the server reads it.
+  Box.asked(FormAsk this.ask, {this.when})
+    : _asks = _Asks.own,
+      key = ask.name,
+      label = ask.label,
+      required = ask.required,
+      hint = null,
+      offers = const [],
+      sentAs = null,
+      choices = null,
+      find = null,
+      follows = null,
+      notAs = null;
 
   final _Asks _asks;
   final String key;
@@ -116,16 +142,27 @@ class Box {
   /// The box that says what this one can be. Another answer there takes this one away.
   final String? follows;
 
+  /// The box whose answer is not offered here a second time.
+  final String? notAs;
+
+  /// The question of [Box.asked].
+  final FormAsk? ask;
+
   /// A value on record as this box opens with it. One that is offered no more stays as it is, or a
   /// change to the rest of the record would take it away.
   Object? opened(Object? value) => switch (value) {
     null || Choice() => value,
+    _ when _asks == _Asks.own => value,
     _ when _asks != _Asks.choice => '$value',
     _ =>
       (choices ?? const []).where((choice) => choice.key == '$value').firstOrNull ??
           Choice('$value', '$value', sent: value),
   };
 }
+
+/// Whether the box [key] was answered with one of [said], for a box that hangs on it.
+bool Function(Json answers) answered(String key, Set<String> said) =>
+    (answers) => said.contains((answers[key] as Choice?)?.key);
 
 /// A figure as the server reads it, or as it was typed where a comma could mean either thing: `1,5`
 /// is one and a half to one person and fifteen without its comma, so the server is left to refuse it.
@@ -160,13 +197,19 @@ String figureTyped(String typed) {
         inLanguage(strings, reason['en'], reason['ar']) ?? '',
       ),
     for (final MapEntry(:key, value: lines) in cause.errors.entries)
-      for (final line in lines) (key.split('.').last, line),
+      for (final line in lines) (key, line),
   ].where((reason) => reason.$2.isNotEmpty);
   final beside = <String, String>{};
   final rest = <String>{};
 
+  // `value.percentage` is the percentage, and `checklist.0.what` is about the box of that list.
+  Box? boxOf(String field) => {field, field.split('.').last, field.split('.').first}
+      .map((name) => shown.where((box) => box.key == name || box.sentAs == name).firstOrNull)
+      .nonNulls
+      .firstOrNull;
+
   for (final (field, sentence) in said) {
-    final box = shown.where((box) => box.key == field || box.sentAs == field).firstOrNull;
+    final box = boxOf(field);
     if (box == null) {
       rest.add(sentence);
     } else {
@@ -223,6 +266,7 @@ class _BoxSheetState extends State<BoxSheet> with Acts {
       '' => null,
       final said => said,
     },
+    List(isEmpty: true) => null,
     _ => answer,
   };
 
@@ -251,7 +295,14 @@ class _BoxSheetState extends State<BoxSheet> with Acts {
     Object? answer;
     final done = await act(() async => answer = await widget.send(_said));
     if (!mounted) return;
-    if (done) return Navigator.of(context).pop(answer ?? true);
+    if (done) {
+      // A change that waits for somebody else has not happened yet, so it is not left to look done.
+      if (answer case {'meta': {'waits': final Object said}}) {
+        sayDone(context, textIn(strings, said));
+      }
+
+      return Navigator.of(context).pop(answer ?? true);
+    }
 
     final (beside, rest) = refusedBoxes(strings, refused!, _shown);
     if (beside.isEmpty) return;
@@ -331,6 +382,7 @@ class _BoxSheetState extends State<BoxSheet> with Acts {
         },
         onClear: box.required ? null : () => _answer(box, null),
       ),
+      _Asks.own => box.ask!.field(value, (answer) => _answer(box, answer), error: error),
     };
   }
 
@@ -362,7 +414,9 @@ class _ChoiceSheet extends StatefulWidget {
 class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
   static const _short = 10;
 
-  late List<Choice>? _found = widget.box.choices;
+  late List<Choice>? _found = widget.box.choices
+      ?.where((choice) => choice.key != (widget.answers[widget.box.notAs] as Choice?)?.key)
+      .toList();
   String _words = '';
   Timer? _typing;
 
@@ -482,9 +536,14 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
   }
 }
 
+/// What the server says about something that was done, where it is more than that it was.
+Future<void> tell(BuildContext context, String title, List<String> said) =>
+    showSheet<void>(context, NothingToAsk(title: title, why: said.join('\n')));
+
 // ─── Everything that may be written about a company from a phone ───
 
-typedef _Offered = ({
+/// What the forms offer, fetched once.
+typedef Offered = ({
   List<Json> places,
   List<Json> people,
   List<Json> decisions,
@@ -494,11 +553,11 @@ typedef _Offered = ({
 List<Choice> _byName(Iterable<Choice> choices) =>
     [...choices]..sort((a, b) => a.name.compareTo(b.name));
 
-List<Choice> _named(Strings strings, Object? rows) => [
+List<Choice> namedChoices(Strings strings, Object? rows) => [
   for (final row in rowsOf(rows)) Choice('${row['key']}', nameOf(strings, row) ?? '${row['key']}'),
 ];
 
-Choice _record(Strings strings, Json row) =>
+Choice recordChoice(Strings strings, Json row) =>
     Choice('${row['id']}', nameOf(strings, row) ?? '', sent: idOf(row['id']));
 
 /// A record that a value on file refers to, by the name it had then: it may be out of this
@@ -518,12 +577,12 @@ List<Choice> _yesOrNo(Strings strings) => [
   Choice('false', strings('app.no'), sent: false),
 ];
 
-List<Choice> _countries(Strings strings) =>
+List<Choice> countryChoices(Strings strings) =>
     _byName([for (final code in countryNames.keys) Choice(code, countryIn(strings, code))]);
 
 /// Places by their id, or by the code a fact names them with. One inside another says which, for
 /// two countries can each have a free zone of the same name.
-List<Choice> _places(Strings strings, List<Json> places, {bool byCode = false}) => _byName([
+List<Choice> placeChoices(Strings strings, List<Json> places, {bool byCode = false}) => _byName([
   for (final place in places)
     Choice(
       '${place[byCode ? 'code' : 'id']}',
@@ -541,8 +600,7 @@ List<Choice> _places(Strings strings, List<Json> places, {bool byCode = false}) 
 /// These boxes stand among the record's own, so [_how] and [_since] are names no record uses: a
 /// market has a day of its own called `since`.
 List<Box> _howItDiffers(Strings strings, String date) {
-  bool Function(Json) how(String said) =>
-      (answers) => (answers[_how] as Choice?)?.key == said;
+  bool Function(Json) how(String said) => answered(_how, {said});
 
   return [
     Box.choice(
@@ -603,19 +661,20 @@ Json _said(Json company) =>
 /// Every record says since when it is true and what bears it out: a document from the company's own
 /// archive, or where the writer had it from.
 class RecordForms {
-  RecordForms(this.desk, this.catalogue);
+  RecordForms(this.desk, [this.catalogue = const {}]);
 
   final CompanyDesk desk;
 
-  /// The whole answer of `/legal/fact-keys`.
+  /// The whole answer of `/legal/fact-keys`. Only the forms about facts, places and registrations
+  /// need it, and passing shares on.
   final Json catalogue;
 
   Json get _offers => mapOf(catalogue['meta']);
 
-  _Offered? _known;
+  Offered? _known;
 
   /// What the forms offer. It is asked for when the first of them opens, and not with the page.
-  Future<_Offered> _offered() async {
+  Future<Offered> ready() async {
     if (_known case final known?) return known;
 
     final [places, people, decisions, formsOfCompany] = await Future.wait([
@@ -643,18 +702,24 @@ class RecordForms {
     }
   }
 
-  Future<Object?> _open(
+  Future<Object?> open(
     BuildContext context,
-    BoxSheet Function(Strings strings, _Offered offered) sheet,
+    BoxSheet Function(Strings strings, Offered offered) sheet,
   ) async {
-    final offered = await _offered();
+    final offered = await ready();
     if (!context.mounted) return null;
 
     return showSheet<Object>(context, sheet(Strings.of(context), offered));
   }
 
+  /// Who can be given something to do, with what tells two of one name apart.
+  List<Choice> people(Offered offered) => [
+    for (final (id, name, signIn) in peopleChoices(offered.people))
+      Choice(id, name, detail: signIn, sent: int.parse(id)),
+  ];
+
   /// Those the reader's companies keep their books in come first.
-  List<Choice> _currencies(Strings strings) {
+  List<Choice> currencies(Strings strings) {
     final near = {
       for (final company in desk.companies)
         if (company['functional_currency'] case final String code) code,
@@ -673,14 +738,15 @@ class RecordForms {
   ///
   /// A reference nobody could type, such as the version of a rule, has no box. What it holds is kept
   /// when the rest of the record is changed.
-  List<Box> _boxesFor(Strings strings, Json kind, _Offered offered) {
+  List<Box> _boxesFor(Strings strings, Json kind, Offered offered) {
     final fields = rowsOf(kind['fields']);
     final saysWhether = fields.any((field) => field['key'] == 'is_entity');
 
-    return [for (final field in fields) ?_boxFor(strings, field, offered, saysWhether)];
+    return [for (final field in fields) ?boxFor(strings, field, offered, saysWhether: saysWhether)];
   }
 
-  Box? _boxFor(Strings strings, Json field, _Offered offered, bool saysWhether) {
+  /// One field the server describes, as the box that asks for it, or nothing where no form can.
+  Box? boxFor(Strings strings, Json field, Offered offered, {bool saysWhether = false}) {
     final key = '${field['key']}';
     final label = nameOf(strings, field) ?? key;
     final required = field['required'] == true;
@@ -694,10 +760,10 @@ class RecordForms {
       'date' => Box.day(key, label, required: required),
       'long_text' => Box.long(key, label, required: required),
       'yes_no' => choice(_yesOrNo(strings)),
-      'choice' => choice(_named(strings, field['choices'])),
-      'country' => choice(_countries(strings)),
-      'currency' => choice(_currencies(strings)),
-      'jurisdiction' => choice(_places(strings, offered.places, byCode: true)),
+      'choice' => choice(namedChoices(strings, field['choices'])),
+      'country' => choice(countryChoices(strings)),
+      'currency' => choice(currencies(strings)),
+      'jurisdiction' => choice(placeChoices(strings, offered.places, byCode: true)),
       'month' => choice([
         for (var month = 1; month <= 12; month++)
           Choice('$month', monthIn(strings, month), sent: month),
@@ -705,22 +771,27 @@ class RecordForms {
       'entity' when desk.companies.length < 2 => null,
       'entity' => choice([
         for (final company in desk.companies)
-          if (company['id'] != desk.company['id']) _record(strings, company),
+          if (company['id'] != desk.company['id']) recordChoice(strings, company),
       ], when: saysWhether ? (answers) => (answers['is_entity'] as Choice?)?.sent == true : null),
       'user' when offered.people.isEmpty => null,
-      'user' => choice([
-        for (final (id, name, signIn) in peopleChoices(offered.people))
-          Choice(id, name, detail: signIn, sent: int.parse(id)),
-      ]),
+      'user' => choice(people(offered)),
       'rule_version' => null,
       _ => Box.words(key, label, required: required),
     };
   }
 
-  Box _document(Strings strings, {String? hint}) => Box.choice(
+  /// A document out of the company's own archive.
+  Box paper(
+    Strings strings, {
+    String? hint,
+    bool required = false,
+    bool Function(Json answers)? when,
+  }) => Box.choice(
     'evidence_document_id',
     strings('legal.record.paper'),
-    hint: hint ?? strings('legal.record.paperHint'),
+    hint: hint ?? strings('legal.record.${required ? 'paperNeeded' : 'paperHint'}'),
+    required: required,
+    when: when,
     find: (words, _) async => [
       for (final paper in await desk.record.documents(words))
         if (titleOf(strings, paper) case final title? when paper['withheld'] != true)
@@ -734,7 +805,14 @@ class RecordForms {
   );
 
   /// The decisions on record a change can have come of, or no box where there is none.
-  List<Box> _decision(Strings strings, _Offered offered, bool Function(Json act) fits) {
+  List<Box> decision(
+    Strings strings,
+    Offered offered,
+    bool Function(Json act) fits, {
+    String key = 'caused_by_act_id',
+    bool required = false,
+    bool Function(Json answers)? when,
+  }) {
     final rows = [
       for (final act in offered.decisions)
         if (act['masked'] != true && fits(act)) act,
@@ -743,8 +821,10 @@ class RecordForms {
     return [
       if (rows.isNotEmpty)
         Box.choice(
-          'caused_by_act_id',
+          key,
           strings('legal.record.decision'),
+          required: required,
+          when: when,
           choices: [
             for (final act in rows)
               Choice(
@@ -758,26 +838,40 @@ class RecordForms {
     ];
   }
 
-  bool Function(Json) _decided(String about) =>
+  bool Function(Json) decided(String about) =>
       (act) => listOf(mapOf(_offers['decided_by'])[about]).contains(act['kind']);
 
-  Box _source(Strings strings, {String? hint}) => Box.words(
+  Box source(Strings strings, {String? hint, bool Function(Json answers)? when}) => Box.words(
     'source_note',
     strings('legal.record.source'),
     hint: hint ?? strings('legal.record.sourceHint'),
+    when: when,
   );
 
   /// What stands behind a record: a document, a sentence, and the decision it came of.
   List<Box> _behind(
     Strings strings,
-    _Offered offered,
+    Offered offered,
     bool Function(Json act) fits, {
     Object? wants,
   }) => [
-    _document(strings, hint: wants == 'paper' ? strings('legal.record.paperWanted') : null),
-    _source(strings, hint: wants == 'source' ? strings('legal.record.sourceWanted') : null),
-    ..._decision(strings, offered, fits),
+    paper(strings, hint: wants == 'paper' ? strings('legal.record.paperWanted') : null),
+    source(strings, hint: wants == 'source' ? strings('legal.record.sourceWanted') : null),
+    ...decision(strings, offered, fits),
   ];
+
+  /// Puts aside what never held. [send] is the request it is told with.
+  Future<Object?> neverTrue(BuildContext context, Future<Object?> Function(Json said) send) {
+    final strings = Strings.of(context);
+
+    return because(
+      context,
+      title: strings('legal.record.never.title'),
+      body: strings('legal.record.never.body'),
+      action: strings('legal.record.never.action'),
+      send: send,
+    );
+  }
 
   /// The kinds of fact a part of the record is made of, in the server's order.
   List<Json> kindsIn(String section) => [
@@ -785,25 +879,56 @@ class RecordForms {
       if (kind['section'] == section) kind,
   ];
 
+  /// Asks for nothing but the reason: taking something back, giving it up, putting it aside.
+  Future<Object?> because(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required String action,
+    required Future<Object?> Function(Json said) send,
+    bool danger = true,
+  }) => showSheet<Object>(
+    context,
+    BoxSheet(
+      title: title,
+      body: body,
+      action: action,
+      danger: danger,
+      boxes: [Box.long('reason', Strings.of(context)('legal.shared.why'), required: true)],
+      send: send,
+    ),
+  );
+
+  /// Asks for nothing, and says what is done before it is.
+  Future<Object?> sure(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required String action,
+    required Future<Object?> Function() send,
+    bool danger = false,
+  }) => showSheet<Object>(
+    context,
+    BoxSheet(title: title, body: body, action: action, danger: danger, send: (_) => send()),
+  );
+
   /// Somebody has held the record against its document. [send] is the request it is told with.
   Future<Object?> check(BuildContext context, Future<Object?> Function() send) {
     final strings = Strings.of(context);
 
-    return showSheet<Object>(
+    return sure(
       context,
-      BoxSheet(
-        title: strings('legal.record.check.title'),
-        body: strings('legal.record.check.body'),
-        action: strings('legal.record.check.action'),
-        send: (_) => send(),
-      ),
+      title: strings('legal.record.check.title'),
+      body: strings('legal.record.check.body'),
+      action: strings('legal.record.check.action'),
+      send: send,
     );
   }
 }
 
 /// What is known of a company, a kind at a time.
 extension FactForms on RecordForms {
-  Future<Object?> addFact(BuildContext context, Json kind) => _open(
+  Future<Object?> addFact(BuildContext context, Json kind) => open(
     context,
     (strings, offered) => BoxSheet(
       title: nameOf(strings, kind) ?? '',
@@ -818,7 +943,7 @@ extension FactForms on RecordForms {
   );
 
   Future<Object?> changeFact(BuildContext context, Json kind, Json fact) =>
-      _open(context, (strings, offered) {
+      open(context, (strings, offered) {
         final boxes = _boxesFor(strings, kind, offered);
         final value = mapOf(fact['value']);
         final names = mapOf(fact['names']);
@@ -867,42 +992,29 @@ extension FactForms on RecordForms {
     );
   }
 
-  Future<Object?> setFactAside(BuildContext context, Json fact) {
-    final strings = Strings.of(context);
-
-    return showSheet<Object>(
-      context,
-      BoxSheet(
-        title: strings('legal.record.never.title'),
-        body: strings('legal.record.never.body'),
-        action: strings('legal.record.never.action'),
-        danger: true,
-        boxes: [Box.words('reason', strings('legal.shared.why'), required: true)],
-        send: (said) => desk.record.setFactAside(idOf(fact['id']), said),
-      ),
-    );
-  }
+  Future<Object?> setFactAside(BuildContext context, Json fact) =>
+      neverTrue(context, (said) => desk.record.setFactAside(idOf(fact['id']), said));
 }
 
 /// Where it is.
 extension PlaceForms on RecordForms {
-  List<Box> _placeBoxes(Strings strings, _Offered offered, List<Json> warehouses) => [
+  List<Box> _placeBoxes(Strings strings, Offered offered, List<Json> warehouses) => [
     Box.choice(
       'kind',
       strings('legal.record.place.kind'),
       required: true,
-      choices: _named(strings, _offers['establishment_kinds']),
+      choices: namedChoices(strings, _offers['establishment_kinds']),
     ),
     Box.choice(
       'jurisdiction_id',
       strings('legal.record.place.where'),
       hint: strings('legal.record.place.whereHint'),
-      choices: _places(strings, offered.places),
+      choices: placeChoices(strings, offered.places),
     ),
     Box.choice(
       'country_code',
       strings('legal.record.place.country'),
-      choices: _countries(strings),
+      choices: countryChoices(strings),
       when: (answers) => answers['jurisdiction_id'] == null,
     ),
     Box.words('name', strings('legal.record.particulars.name'), required: true),
@@ -913,11 +1025,11 @@ extension PlaceForms on RecordForms {
       Box.choice(
         'warehouse_id',
         strings('legal.record.place.warehouse'),
-        choices: [for (final warehouse in warehouses) _record(strings, warehouse)],
+        choices: [for (final warehouse in warehouses) recordChoice(strings, warehouse)],
       ),
   ];
 
-  Future<Object?> addPlace(BuildContext context, List<Json> warehouses) => _open(
+  Future<Object?> addPlace(BuildContext context, List<Json> warehouses) => open(
     context,
     (strings, offered) => BoxSheet(
       title: strings('legal.record.place.title'),
@@ -925,13 +1037,13 @@ extension PlaceForms on RecordForms {
       boxes: [
         ..._placeBoxes(strings, offered, warehouses),
         Box.day('opened_on', strings('legal.record.place.opened'), required: true),
-        ..._behind(strings, offered, _decided('establishment')),
+        ..._behind(strings, offered, decided('establishment')),
       ],
       send: desk.record.writePlace,
     ),
   );
 
-  Future<Object?> changePlace(BuildContext context, Json place, List<Json> warehouses) => _open(
+  Future<Object?> changePlace(BuildContext context, Json place, List<Json> warehouses) => open(
     context,
     (strings, offered) => BoxSheet(
       title: nameOf(strings, place) ?? '',
@@ -939,14 +1051,14 @@ extension PlaceForms on RecordForms {
       boxes: [
         ..._howItDiffers(strings, 'effective_on'),
         ..._placeBoxes(strings, offered, warehouses),
-        ..._behind(strings, offered, _decided('establishment')),
+        ..._behind(strings, offered, decided('establishment')),
       ],
       held: {..._heldOf(place), _how: 'changed', _since: place['opened_on']},
       send: (said) => desk.record.changePlace(idOf(place['id']), _asChange(said)),
     ),
   );
 
-  Future<Object?> closePlace(BuildContext context, Json place) => _open(
+  Future<Object?> closePlace(BuildContext context, Json place) => open(
     context,
     (strings, offered) => BoxSheet(
       title: strings('legal.record.place.close'),
@@ -954,7 +1066,7 @@ extension PlaceForms on RecordForms {
       action: strings('legal.record.place.close'),
       boxes: [
         Box.day('closed_on', strings('legal.record.place.closed'), required: true),
-        ..._behind(strings, offered, _decided('establishment')),
+        ..._behind(strings, offered, decided('establishment')),
       ],
       send: (said) => desk.record.closePlace(idOf(place['id']), said),
     ),
@@ -963,19 +1075,26 @@ extension PlaceForms on RecordForms {
 
 /// Whom it is registered with.
 extension RegistrationForms on RecordForms {
-  List<Box> _registrationBoxes(Strings strings, _Offered offered) => [
+  /// Whether this reader keeps the record of [registration], or of one of that kind: those for a tax
+  /// take a permission of their own, and the others are the company's file.
+  bool keeps(Json registration) => registration['is_tax'] == true ? desk.keepsTaxes : desk.mayWrite;
+
+  /// The kinds this reader may add one of.
+  List<Json> get registrationKinds => rowsOf(_offers['registration_kinds']).where(keeps).toList();
+
+  List<Box> _registrationBoxes(Strings strings, Offered offered) => [
     Box.words('number', strings('legal.record.registration.number')),
     Box.choice(
       'status',
       strings('legal.record.registration.status'),
       required: true,
-      choices: _named(strings, _offers['registration_statuses']),
+      choices: namedChoices(strings, _offers['registration_statuses']),
     ),
     Box.choice(
       'jurisdiction_id',
       strings('legal.record.place.where'),
       required: true,
-      choices: _places(strings, offered.places),
+      choices: placeChoices(strings, offered.places),
     ),
     Box.choice(
       'authority_id',
@@ -986,7 +1105,7 @@ extension RegistrationForms on RecordForms {
         for (final authority in await desk.record.authoritiesOf(
           (answers['jurisdiction_id'] as Choice).sent as int,
         ))
-          _record(strings, authority),
+          recordChoice(strings, authority),
       ],
     ),
     Box.day('registered_on', strings('legal.record.registration.registered')),
@@ -995,8 +1114,7 @@ extension RegistrationForms on RecordForms {
       'effective_to',
       strings('legal.record.registration.to'),
       required: true,
-      when: (answers) =>
-          const {'deregistered', 'expired'}.contains((answers['status'] as Choice?)?.key),
+      when: answered('status', const {'deregistered', 'expired'}),
     ),
     Box.figure(
       'filing_period_days',
@@ -1011,7 +1129,7 @@ extension RegistrationForms on RecordForms {
     Box.long('notes', strings('legal.shared.note')),
   ];
 
-  Future<Object?> addRegistration(BuildContext context) => _open(
+  Future<Object?> addRegistration(BuildContext context) => open(
     context,
     (strings, offered) => BoxSheet(
       title: strings('legal.record.registration.title'),
@@ -1021,17 +1139,17 @@ extension RegistrationForms on RecordForms {
           'kind',
           strings('legal.record.registration.kind'),
           required: true,
-          choices: _named(strings, _offers['registration_kinds']),
+          choices: namedChoices(strings, registrationKinds),
         ),
         ..._registrationBoxes(strings, offered),
-        ..._behind(strings, offered, _decided('registration')),
+        ..._behind(strings, offered, decided('registration')),
       ],
       send: desk.record.writeRegistration,
     ),
   );
 
   /// What it is for never changes: that would be another registration.
-  Future<Object?> changeRegistration(BuildContext context, Json registration) => _open(
+  Future<Object?> changeRegistration(BuildContext context, Json registration) => open(
     context,
     (strings, offered) => BoxSheet(
       title: nameOf(strings, registration['kind_name']) ?? '',
@@ -1039,7 +1157,7 @@ extension RegistrationForms on RecordForms {
       boxes: [
         ..._howItDiffers(strings, 'effective_on'),
         ..._registrationBoxes(strings, offered),
-        ..._behind(strings, offered, _decided('registration')),
+        ..._behind(strings, offered, decided('registration')),
       ],
       held: {
         ..._heldOf(registration),
@@ -1072,7 +1190,7 @@ extension ParticularsForms on RecordForms {
     );
   }
 
-  List<Box> _particulars(Strings strings, Json company, [_Offered? offered]) {
+  List<Box> _particulars(Strings strings, Json company, [Offered? offered]) {
     final forms = [
       for (final form in offered?.formsOfCompany ?? const <Json>[]) ?nameOf(strings, form),
     ];
@@ -1085,7 +1203,7 @@ extension ParticularsForms on RecordForms {
         'country_code',
         label('country_code'),
         required: true,
-        choices: _countries(strings),
+        choices: countryChoices(strings),
       ),
       Box.choice(
         'jurisdiction_id',
@@ -1094,7 +1212,7 @@ extension ParticularsForms on RecordForms {
         find: (_, answers) async {
           final country = (answers['country_code'] as Choice?)?.key ?? company['country_code'];
 
-          return _places(strings, [
+          return placeChoices(strings, [
             for (final place in offered?.places ?? const <Json>[])
               if (place['country_code'] == country) place,
           ]);
@@ -1107,17 +1225,15 @@ extension ParticularsForms on RecordForms {
         offers: [for (final name in forms) (name, name)],
       ),
       Box.words('registration_number', label('registration_number')),
-      Box.words('tax_identification_number', label('tax_identification_number')),
+      // Another number waits for somebody else, and is written by whoever manages tax registrations.
+      if (desk.keepsTaxes)
+        Box.words('tax_identification_number', label('tax_identification_number')),
       Box.day('formation_date', label('formation_date')),
-      Box.choice(
-        'functional_currency',
-        label('functional_currency'),
-        choices: _currencies(strings),
-      ),
+      Box.choice('functional_currency', label('functional_currency'), choices: currencies(strings)),
       Box.choice(
         'tax_residency_country',
         label('tax_residency_country'),
-        choices: _countries(strings),
+        choices: countryChoices(strings),
       ),
     ];
   }
@@ -1127,7 +1243,7 @@ extension ParticularsForms on RecordForms {
   bool hasBlanks(Strings strings, Json company) =>
       _particulars(strings, company).any((box) => !_said(company).containsKey(box.key));
 
-  Future<Object?> fillIn(BuildContext context, Json company) => _open(
+  Future<Object?> fillIn(BuildContext context, Json company) => open(
     context,
     (strings, offered) => BoxSheet(
       title: strings('legal.record.particulars.fillIn'),
@@ -1136,13 +1252,13 @@ extension ParticularsForms on RecordForms {
         for (final box in _particulars(strings, company, offered))
           if (!_said(company).containsKey(box.key)) box,
         Box.day('effective_on', strings('legal.record.trueFrom'), required: true),
-        _source(strings),
+        source(strings),
       ],
       send: desk.record.changeParticulars,
     ),
   );
 
-  Future<Object?> changeParticulars(BuildContext context, Json company) => _open(
+  Future<Object?> changeParticulars(BuildContext context, Json company) => open(
     context,
     (strings, offered) => BoxSheet(
       title: strings('legal.record.particulars.change'),
@@ -1152,8 +1268,8 @@ extension ParticularsForms on RecordForms {
         ..._howItDiffers(strings, 'effective_on'),
         for (final box in _particulars(strings, company, offered))
           if (_said(company).containsKey(box.key)) box,
-        _source(strings),
-        ..._decision(strings, offered, _decided('particulars')),
+        source(strings),
+        ...decision(strings, offered, decided('particulars')),
       ],
       held: {
         ..._said(company),

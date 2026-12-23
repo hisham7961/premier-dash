@@ -28,6 +28,7 @@ import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/file_needs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'assistant_files.dart';
@@ -1599,6 +1600,7 @@ class _ReportCardState extends State<_ReportCard> {
                 ),
             ],
           ),
+          FileNeeds(report.fileNeeds),
         ],
       ),
     );

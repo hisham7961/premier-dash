@@ -57,7 +57,7 @@ List<String> namesAmong(Strings strings, Object? choices, Object? keys) => [
 ];
 
 const engagementSignals = {'standing': Signal.positive, 'not_begun': Signal.info};
-const invitationSignals = {'open': Signal.info, 'expired': Signal.warning};
+const invitationSignals = {'open': Signal.info, 'expired': Signal.warning, 'ended': Signal.warning};
 
 /// A licence was shown to somebody here and confirmed by nobody, so none of them is an all-clear.
 const licenceSignals = {'not_begun': Signal.info, 'ended': Signal.warning};

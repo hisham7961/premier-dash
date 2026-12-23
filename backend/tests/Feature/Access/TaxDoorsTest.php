@@ -57,6 +57,9 @@ final class TaxDoorsTest extends TestCase
 
     private const LICENCE = 'LIC-777';
 
+    /** What the registration is called where it is not known by its number. */
+    private const WHICH_TAX = 'VAT registration';
+
     private const BOOKS = [P::FINANCE_VIEW_TAX, P::TAX_VIEW_EXPOSURE];
 
     private const RULES = [P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE];
@@ -437,6 +440,7 @@ final class TaxDoorsTest extends TestCase
             'legal.closing.tax-working-paper' => ['legal/closing/periods/'.$this->period.'/tax-working-paper', [self::IN_THE_BOOKS => self::BOOKS]],
             'legal.entities.show' => [$entity, [self::TAX_NUMBER => self::NUMBERS]],
             'legal.entities.registrations.index' => [$entity.'/registrations', [self::REGISTRATION => self::NUMBERS]],
+            'legal.calendar' => ['legal/calendar?from=2026-12-21&to=2027-01-31&entity='.$this->entity->id, [self::WHICH_TAX => self::NUMBERS]],
             'legal.entities.tax-registrations' => [$entity.'/tax-registrations?'.$november, [self::REGISTRATION => self::NUMBERS]],
             'analytics.query' => ['analytics/query?metrics[]=tax_paid&'.$range, [self::IN_THE_BOOKS => self::BOOKS]],
             'reports.show' => ['reports/tax_summary?'.$range, [self::IN_THE_BOOKS => self::BOOKS]],
@@ -480,7 +484,7 @@ final class TaxDoorsTest extends TestCase
         return $addresses;
     }
 
-    /** @return list<string> the amounts of tax and the tax numbers in an answer, an amount only where it is the whole of what is said */
+    /** @return list<string> the amounts of tax, the tax numbers and the name of the tax in an answer, an amount only where it is the whole of what is said */
     private static function taxIn(mixed $said): array
     {
         if (is_array($said)) {
@@ -490,8 +494,8 @@ final class TaxDoorsTest extends TestCase
         $said = is_scalar($said) ? (string) $said : '';
 
         return array_values(array_filter(
-            [self::IN_THE_BOOKS, self::BY_THE_RULES, self::HELD_BACK, self::TAX_NUMBER, self::REGISTRATION],
-            static fn (string $mark): bool => $said === $mark || (in_array($mark, [self::TAX_NUMBER, self::REGISTRATION], true) && str_contains($said, $mark)),
+            [self::IN_THE_BOOKS, self::BY_THE_RULES, self::HELD_BACK, self::TAX_NUMBER, self::REGISTRATION, self::WHICH_TAX],
+            static fn (string $mark): bool => $said === $mark || (in_array($mark, [self::TAX_NUMBER, self::REGISTRATION, self::WHICH_TAX], true) && str_contains($said, $mark)),
         ));
     }
 

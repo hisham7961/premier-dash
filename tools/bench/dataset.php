@@ -48,15 +48,19 @@ declare(strict_types=1);
  *
  * USAGE
  * -----
- *   php tools/bench/dataset.php --database=premier_bench --fresh
+ *   php tools/bench/dataset.php --database=premier_bench                 # small, well under a minute
+ *   php tools/bench/dataset.php --database=premier_bench --scale=1       # the published volumes
  *   php tools/bench/dataset.php --database=premier_bench --orders=5000 --invoices=6000
  *
  * Then, for §48's second requirement — two Odoo accounts whose ids collide:
  *
  *   php tools/bench/second-connection.php --database=premier_bench --fresh
  *
- * The defaults are the volumes `docs/v2/PERFORMANCE.md` and `docs/v3/PERFORMANCE_RESULTS.md`
- * report against.
+ * `--scale=1` is the volume `docs/v2/PERFORMANCE.md`, `docs/v3/PERFORMANCE_RESULTS.md` and
+ * `docs/v4/PERFORMANCE_RESULTS.md` report against. Without it the documents are a twentieth of that,
+ * which shows that a case works and never what it costs: no figure from a small load belongs beside a
+ * published one. Customers and products are not scaled, because a list of a thousand is what several
+ * cases ask for.
  */
 
 $backend = dirname(__DIR__, 2).'/backend';
@@ -70,15 +74,21 @@ use Illuminate\Support\Facades\DB;
 
 // ── Options ──────────────────────────────────────────────────────────────────────────────────
 
-$options = [
-    'database' => 'premier_bench',
+/** What `--scale` multiplies. A number given for one of them by name stands as it was given. */
+$scaled = [
     'orders' => 60000,      // per company
     'invoices' => 75000,    // per company
     'payments' => 90000,    // per company
-    'partners' => 6000,     // total, split between the companies
-    'products' => 8000,     // total, split between the companies
     'balances' => 20000,    // per company
     'purchases' => 20000,   // purchase orders per company
+];
+
+$options = [
+    'database' => 'premier_bench',
+    'scale' => '0.05',      // of the published volumes; 1 is all of them
+    ...array_fill_keys(array_keys($scaled), 0),
+    'partners' => 6000,     // total, split between the companies
+    'products' => 8000,     // total, split between the companies
     'subscriptions' => 8,   // percent of the order book promoted to a subscription
     'months' => 17,         // month-ends of synthetic subscription observations (plus this one)
     'from' => '2021-01-01',
@@ -121,6 +131,16 @@ foreach (array_slice($argv, 1) as $argument) {
 }
 
 $options['to'] ??= (new DateTimeImmutable('yesterday'))->format('Y-m-d');
+$scale = (float) $options['scale'];
+
+if ($scale <= 0 || $scale > 20) {
+    fwrite(STDERR, "--scale is a share of the published volumes, such as 0.05 or 1.\n");
+    exit(1);
+}
+
+foreach ($scaled as $name => $published) {
+    $options[$name] = $options[$name] > 0 ? $options[$name] : max(1, (int) round($published * $scale));
+}
 
 // ── Safety ───────────────────────────────────────────────────────────────────────────────────
 //
@@ -173,10 +193,14 @@ $totals = [];
 
 /**
  * Run one bulk statement and report how long it took and how many rows it left behind.
+ *
+ * The table is analysed at once, because the next statement reads it. Without that the planner takes
+ * a table of thousands for one of none, and joining two of them takes seconds where it needs none.
  */
 $load = function (string $table, string $sql, array $bindings = []) use ($connection, &$totals): void {
     $t0 = hrtime(true);
     $connection->statement($sql, $bindings);
+    $connection->statement("analyze {$table}");
     $elapsed = (hrtime(true) - $t0) / 1e9;
     $rows = (int) $connection->table($table)->count();
     $totals[$table] = $rows;
@@ -222,8 +246,9 @@ $partnersPer = intdiv($partners, 2);
 $productsPer = intdiv($products, 2);
 
 printf(
-    "Loading %s: %s days (%s … %s), %s orders, %s invoices, %s payments per company\n\n",
+    "Loading %s at %s of the published volumes: %s days (%s … %s), %s orders, %s invoices, %s payments per company\n\n",
     $database,
+    $scale === 1.0 ? 'all' : rtrim(rtrim(number_format($scale * 100, 2), '0'), '.').'%',
     number_format($span),
     $from,
     $to,
