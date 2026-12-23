@@ -58,7 +58,8 @@ final class DayALimitWasPassedTest extends TestCase
 
         $duty = $this->duty();
         self::assertSame(['yes', '2026-07-20'], [$duty->applicability, $duty->due_on?->toDateString()]);
-        self::assertSame(['code' => Happening::LIMIT_PASSED, 'on' => '2026-06-20'], $duty->applicability_reason['event']);
+        // The database keeps the keys of a record in an order of its own.
+        self::assertEquals(['code' => Happening::LIMIT_PASSED, 'on' => '2026-06-20'], $duty->applicability_reason['event']);
 
         $row = $this->row();
         self::assertSame(['2026-06-20', true, '1100.000', null, []], [
@@ -161,7 +162,7 @@ final class DayALimitWasPassedTest extends TestCase
         $passed = collect($limits)->sole(static fn (Sighting $one): bool => $one->code === LimitWatcher::PASSED);
 
         self::assertSame(['2026-06-20', true, '2026-07-20'], [$passed->about[0]['passed_on'], $passed->about[0]['is_exact'], $passed->about[0]['register_by']]);
-        self::assertStringNotContainsString('1200', (string) json_encode($passed->about));
+        self::assertFigureNowhere('1200', $passed->about);
 
         // Measured over a year, and still no return of that year.
         $filings = $this->inScope(static fn (): array => app(FilingWatcher::class)->look($look)->found());

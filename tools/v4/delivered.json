@@ -529,10 +529,14 @@
  },
  "R3.1": {
   "state": "partial",
-  "evidence": "app/Domain/Legal/Officer/AutonomyCatalogue.php lists sixteen operations, the owner's nine as `autonomous` and the owner's seven as `approval_required`, each with its words in both languages (backend/lang/en/officer.php, backend/lang/ar/officer.php), the approval it is spent against and the guarded operation it meets.",
-  "tests": [],
-  "landed": "M10",
-  "remaining": "[S1.1] Nobody can have a contract drafted. [S1.6] The officer never looks for the law by itself. [S22.8] No contract is ever drafted"
+  "evidence": "app/Domain/Legal/Officer/AutonomyCatalogue.php lists sixteen operations, the owner's nine as `autonomous` and the owner's seven as `approval_required`, each with its words in both languages (backend/lang/en/officer.php, backend/lang/ar/officer.php), the approval it is spent against and the guarded operation it meets. The officer now begins the research of the law itself (app/Domain/Legal/Officer/Steps/LawCoverage.php): where a place has an accepted text and no rules it has the text read for draft rules, a reading for each subject, and where no text is on file it looks for where that law is published, at most two readings and two searches in one turn (app/Domain/Legal/Packs/Research/TextsToRead.php, app/Domain/Legal/Fetch/Search/SourceSearches.php). Both run only where paid research is on, within its limits, at the cost of whoever turned it on, and end in drafts and proposals that a person decides on.",
+  "tests": [
+   "every_operation_the_owner_named_is_on_one_side_and_on_no_other",
+   "the_officer_has_a_text_on_file_read_once_and_does_not_look_for_another",
+   "the_officer_looks_once_for_a_subject_of_the_file_at_the_cost_of_whoever_turned_it_on"
+  ],
+  "remaining": "[S1.1] Nobody can have a contract drafted. [S22.8] No contract is ever drafted. Both are the work of the piece `papers`.",
+  "landed": "M10"
  },
  "R3.2": {
   "state": "implemented",
@@ -1345,9 +1349,14 @@
   ]
  },
  "R6.3": {
-  "state": "partial",
-  "evidence": "currency_code, timezone, fiscal_year_start_month and fiscal_year_start_day are columns on jurisdictions, the last two nullable because an unresearched fiscal calendar is unknown rather than January. No code reads them yet.",
-  "remaining": "[S6.20] Things the server holds and no page offers."
+  "state": "implemented",
+  "evidence": "currency_code, timezone, fiscal_year_start_month and fiscal_year_start_day are columns on jurisdictions, the last two empty where nobody looked, because an unresearched calendar is unknown and not January. The zone is read by app/Domain/Legal/EntityClock.php: the nearest place up the chain that states one, and the business's own only where none does. The day a place's tax year opens is asked for on the page of the place on both clients (pages/legal/JurisdictionPage.vue, mobile/lib/ui/screens/legal/jurisdiction_screen.dart) and shown beside the company's own financial year (app/Http/Support/EntityTwin.php, components/legal/entity/MoneyPart.vue, mobile/lib/ui/screens/legal/company_part_screen.dart). It moves no duty: a period is cut from the company's own year (app/Domain/Legal/Profile/FiscalCalendar.php), which may open in any month, and a company with none on record has none.",
+  "tests": [
+   "a_fiscal_year_start_is_a_month_and_a_day_or_neither",
+   "a_free_zone_inherits_the_timezone_of_the_jurisdiction_above_it",
+   "a_timezone_that_does_not_exist_is_refused_because_a_deadline_is_computed_in_it",
+   "a_year_that_opens_in_april_is_cut_into_its_own_quarters_and_months"
+  ]
  },
  "R6.4": {
   "state": "implemented",
@@ -1361,8 +1370,16 @@
  },
  "R6.5": {
   "state": "partial",
-  "evidence": "backend/routes/api.php lines 1355-1374: POST/PATCH/DELETE legal/jurisdictions{,/{id}} and the authority sub-routes, all behind middleware('permission:legal.manage_jurisdictions'); backend/app/Domain/Legal/JurisdictionRegistry.php::create/update/remove with writable() exposing parent_id (re-parenting) and update() handling is_active (deactivation), parentProblems() refusing cannot_be_its_own_parent / cannot_be_beneath_itself / a_bloc_has_no_parent; attaching a pack is POST legal/packs with jurisdiction_id (backend/app/Domain/Legal/CountryPackRegistry.php::createPack). No migration or deploy is involved in any of it.",
-  "remaining": "[S6.16] On the phone nobody can add or correct a place, an authority, a weekend or a year's holidays; begin, try out, send for approval, publish or withdraw a version of a place's rules; take one in from a file or hand one out; write a rule, name its text, set its cases or put it in force; answer a rule that a model drafted; settle whether two rules are one; or see and change a company's tax settings. [S6.20] Things the server holds and no page offers.",
+  "evidence": "backend/routes/api.php holds POST, PATCH and DELETE of legal/jurisdictions and of the authorities of a place, all behind permission:legal.manage_jurisdictions. backend/app/Domain/Legal/JurisdictionRegistry.php creates, corrects, gives another parent, switches off and removes, and refuses a place that would be its own parent or lie beneath itself. A pack is attached with POST legal/packs and its place (backend/app/Domain/Legal/CountryPackRegistry.php::createPack). No migration or deploy is involved in any of it. A place is switched off and on again on both clients with a reason (pages/legal/JurisdictionPage.vue, mobile/lib/ui/screens/legal/jurisdiction_screen.dart). From then on it and every place inside it bring no new duty to anybody, and the walk, the coverage and the companies there say so (backend/app/Domain/Legal/Obligations/ObligationEngine.php, backend/app/Domain/Legal/Status/UncoveredRegister.php). What it brought before stays.",
+  "tests": [
+   "every_write_needs_the_country_builder_permission",
+   "its_rules_bring_no_duty_and_the_walk_says_it_was_passed_over",
+   "what_it_brought_before_stays_and_no_later_period_joins_it",
+   "a_place_inside_it_is_off_with_it",
+   "it_takes_a_permission_and_a_reason_and_leaves_both_on_the_trail",
+   "switched_on_again_the_companies_there_are_gone_through_once_more"
+  ],
+  "remaining": "[S6.16] On the phone nobody can add a place or correct its name, its parent or its currency, nor a weekend or a year's holidays; begin, try out, send for approval, publish, withdraw or mark a version of a place's rules; take one in from a file or hand one out; write a rule, name its text, set its cases or put it in force; answer a rule that a model drafted; or settle whether two rules are one. That is the piece `lawphone`. What the phone has: a place is switched off and on, its tax year is set, and an authority a search found is entered.",
   "landed": "reconciliation"
  },
  "R6.6": {
@@ -1390,9 +1407,16 @@
   "landed": "reconciliation"
  },
  "R6.8": {
-  "state": "partial",
-  "evidence": "backend/app/Models/CountryPackVersion.php::STATUSES is the eight-state vocabulary, CHECK-enforced as country_pack_versions_status_known; backend/app/Domain/Legal/CountryPackRegistry.php::markVersion() restricts hand-moves to researched/draft/verified/reviewed/unavailable/unsupported and cannot reach active, publicationProblemsWith() requires verified-or-reviewed plus effective_from plus at least one rule, and publish() consumes an approval and writes approval_id, activated_by and activated_at in one transaction while closing the predecessor (supersedes_id / superseded_by_id). Tests passing: backend/tests/Feature/Legal/CountryPackRegistryTest.php::marking_a_version_cannot_reach_active, ::publishing_requires_a_review_a_start_date_and_at_least_one_rule, ::a_supersession_closes_the_predecessor_in_the_same_breath, ::a_second_live_version_must_say_what_it_replaces; backend/tests/Feature/Legal/CountryPackApiTest.php::a_version_cannot_be_marked_active_by_hand.",
-  "remaining": "[S6.20] Things the server holds and no page offers.",
+  "state": "implemented",
+  "evidence": "backend/app/Models/CountryPackVersion.php::STATUSES is the vocabulary of eight states, CHECK-enforced as country_pack_versions_status_known. backend/app/Domain/Legal/CountryPackRegistry.php::markVersion() moves by hand only to researched, draft, verified, reviewed, unavailable and unsupported and cannot reach active. publicationProblemsWith() requires verified or reviewed, a day it begins and at least one rule, each resting on texts somebody compared, and publish() spends an approval and writes who and when in one transaction while it closes the version before. The web marks a version or a rule as researched, draft, verified, unavailable or unsupported on its page, and as reviewed in a step of its way into force, and asks what was looked for where the law could not be had or is not supported (pages/legal/PackPage.vue, pages/legal/RuleVersionPage.vue, backend/app/Domain/Legal/Packs/PackSheet.php, database/migrations/2027_03_24_110000_a_version_without_law_says_what_was_looked_for.php). The phone shows the state. Marking there is part of writing the law on it, which row R6.5 names.",
+  "tests": [
+   "marking_a_version_cannot_reach_active",
+   "publishing_requires_a_review_a_start_date_and_at_least_one_rule",
+   "a_supersession_closes_the_predecessor_in_the_same_breath",
+   "a_second_live_version_must_say_what_it_replaces",
+   "a_version_cannot_be_marked_active_by_hand",
+   "a_pack_is_not_published_with_an_approved_rule_on_a_text_nobody_compared"
+  ],
   "landed": "reconciliation"
  },
  "R6.9": {
@@ -1439,16 +1463,15 @@
   "landed": "reconciliation"
  },
  "R6.14": {
-  "state": "partial",
-  "evidence": "backend/app/Models/CountryPackVersion.php::STATUSES and backend/app/Models/LegalRuleVersion.php::STATUSES are each exactly the eight spec states (researched, draft, verified, reviewed, active, superseded, unavailable, unsupported), enforced independently by CHECK country_pack_versions_status_known and CHECK legal_rule_versions_status_known in backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php; status is per topic because country_packs is unique(jurisdiction_id, topic, test_only), and per rule because legal_rule_versions carries its own status with a one-active-per-rule partial index; backend/app/Domain/Legal/CountryPackRegistry.php::coverageFor() ranks only real packs and jurisdictions.coverage_status is derived from them, never hand-set (held to two writers by backend/tests/Architecture/CoverageIsDerivedTest.php). Tests executed and passed: backend/tests/Feature/Legal/CountryPackSchemaTest.php::a_topic_or_a_kind_outside_the_vocabulary_is_refused; backend/tests/Feature/Legal/CountryPackRegistryTest.php::coverage_is_the_highest_any_topic_reached_and_says_nothing_about_the_rest and ::a_topic_nobody_could_obtain_reads_as_that_rather_than_as_nothing; backend/tests/Feature/Legal/JurisdictionApiTest.php::has_coverage_is_not_a_synonym_for_a_status_that_is_not_unknown.",
+  "state": "implemented",
+  "evidence": "backend/app/Models/CountryPackVersion.php::STATUSES and backend/app/Models/LegalRuleVersion.php::STATUSES are each exactly the eight spec states (researched, draft, verified, reviewed, active, superseded, unavailable, unsupported), enforced independently by CHECK country_pack_versions_status_known and CHECK legal_rule_versions_status_known in backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php; status is per topic because country_packs is unique(jurisdiction_id, topic, test_only), and per rule because legal_rule_versions carries its own status with a one-active-per-rule partial index; backend/app/Domain/Legal/CountryPackRegistry.php::coverageFor() ranks only real packs and jurisdictions.coverage_status is derived from them, never hand-set (held to two writers by backend/tests/Architecture/CoverageIsDerivedTest.php). Tests: backend/tests/Feature/Legal/CountryPackSchemaTest.php::a_topic_or_a_kind_outside_the_vocabulary_is_refused; backend/tests/Feature/Legal/CountryPackRegistryTest.php::coverage_is_the_highest_any_topic_reached_and_says_nothing_about_the_rest and ::a_topic_nobody_could_obtain_reads_as_that_rather_than_as_nothing; backend/tests/Feature/Legal/JurisdictionApiTest.php::has_coverage_is_not_a_synonym_for_a_status_that_is_not_unknown. The web marks a version and a rule as researched, draft, verified, unavailable or unsupported, and as reviewed in a step of its way into force, with what was looked for where there is no law to show (pages/legal/PackPage.vue, pages/legal/RuleVersionPage.vue).",
   "tests": [
    "a_topic_or_a_kind_outside_the_vocabulary_is_refused",
    "coverage_is_the_highest_any_topic_reached_and_says_nothing_about_the_rest",
    "a_topic_nobody_could_obtain_reads_as_that_rather_than_as_nothing",
    "has_coverage_is_not_a_synonym_for_a_status_that_is_not_unknown"
   ],
-  "landed": "reconciliation",
-  "remaining": "[S6.20] Things the server holds and no page offers."
+  "landed": "reconciliation"
  },
  "R6.15": {
   "state": "implemented",
@@ -1488,9 +1511,8 @@
   "landed": "reconciliation"
  },
  "R6.19": {
-  "state": "partial",
-  "landed": "M2",
-  "evidence": "A person asks for the draft rules of one place on one subject: app/Domain/Legal/Packs/Research/PlaceResearch.php keeps the run, app/Jobs/ResearchPlaceRules.php does it and asks for both permissions again when it begins. It reads only accepted official texts held here for that place, one part of a text at a time, through the one gateway with its budget, its privacy policy and its trail (app/Domain/Ai/Research/RuleDrafter.php). app/Domain/Legal/Packs/Research/DraftWriter.php writes each answer through LegalRuleRegistry::propose() as a model's draft with its confidence, the stored version of the text and the passage. The passage has to stand in what was sent and in the stored text; the table checks it again (database/migrations/2027_02_27_090000_a_model_may_be_asked_for_drafts_of_a_places_rules.php) and refuses a proposal without a source. A line of a text that speaks to an assistant is not sent and is counted on the run. A model changes no existing rule and writes into no version somebody checked. The run says who asked, over which texts, what came of it and why it stopped, and its table is in app/Domain/Legal/JurisdictionRetention.php. With no model to ask, the page says so and offers writing by hand. A run is one subject and not the fifteen at once: a person chooses, and each subject has its own candidate pack. Web: components/legal/law/DraftsFromTexts.vue on the page of a place. Phone: ui/screens/legal/drafts_from_texts.dart. The tests are written and have not run, and no model was asked anything: what a real one answers is untried.",
+  "state": "implemented",
+  "evidence": "A person asks for the draft rules of one place on one subject: app/Domain/Legal/Packs/Research/PlaceResearch.php keeps the run, app/Jobs/ResearchPlaceRules.php does it and asks for both permissions again when it begins. It reads only accepted official texts held here for that place, one part of a text at a time, through the one gateway with its budget, its privacy policy and its trail (app/Domain/Ai/Research/RuleDrafter.php). app/Domain/Legal/Packs/Research/DraftWriter.php writes each answer through LegalRuleRegistry::propose() as a model's draft with its confidence, the stored version of the text and the passage. The passage has to stand in what was sent and in the stored text; the table checks it again (database/migrations/2027_02_27_090000_a_model_may_be_asked_for_drafts_of_a_places_rules.php) and refuses a proposal without a source. A line of a text that speaks to an assistant is not sent and is counted on the run. A model changes no existing rule and writes into no version somebody checked. The run says who asked, over which texts, what came of it and why it stopped, and its table is in app/Domain/Legal/JurisdictionRetention.php. With no model to ask, the page says so and offers writing by hand. A run is one subject and not the fifteen at once: a person chooses, and each subject has its own candidate pack. Web: components/legal/law/DraftsFromTexts.vue on the page of a place. Phone: ui/screens/legal/drafts_from_texts.dart. The officer begins such a reading by itself where a place has an accepted text and no rules (app/Domain/Legal/Officer/Steps/LawCoverage.php). What a place lacks is looked for as well: where its law is published and which authorities it has, by a model whose provider searches the web, each a proposal a person decides on (app/Domain/Legal/Fetch/Search/SourceSearches.php, components/legal/law/SourcesLookedFor.vue, mobile/lib/ui/screens/legal/sources_looked_for.dart). A drafted rule goes in force only once somebody compared the text it quotes with the original (app/Domain/Legal/Monitoring/TextComparisons.php). No real model was asked anything: what one answers is untried.",
   "tests": [
    "every_draft_names_the_stored_text_and_the_words_it_stands_on",
    "a_place_with_no_official_text_on_file_gets_no_drafts_and_no_model_is_asked",
@@ -1498,9 +1520,14 @@
    "what_a_model_wrote_never_governs_until_a_person_answers_for_it",
    "a_rule_that_cites_nothing_is_not_put_in_force",
    "a_line_in_a_text_that_speaks_to_an_assistant_is_not_sent_and_changes_nothing",
-   "a_model_changes_nobodys_rule_and_writes_into_no_version_somebody_checked"
+   "a_model_changes_nobodys_rule_and_writes_into_no_version_somebody_checked",
+   "a_search_is_told_a_place_a_subject_and_a_language_and_nothing_else",
+   "only_a_page_the_search_returned_is_kept_and_nobody_opens_it",
+   "pages_a_model_names_without_having_searched_are_not_kept",
+   "a_source_made_of_a_find_is_as_unreviewed_as_any_other_and_is_made_once",
+   "the_officer_has_a_text_on_file_read_once_and_does_not_look_for_another"
   ],
-  "remaining": "[S6.11] Nothing looks for laws, authorities or sources."
+  "landed": "M2"
  },
  "R6.20": {
   "state": "implemented",
@@ -1562,9 +1589,13 @@
   "landed": "reconciliation"
  },
  "R7.4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/Rules/RuleVerdict.php carries trace, missing, refused and unused; backend/app/Domain/Legal/Rules/RuleEvaluator.php builds the trace as an ordered node tree (op, path, answer, reason, input, op, value and the evidence value with its unit) and deliberately does not short-circuit, so every child of a settled node is present; the trace is persisted whole in legal_obligations.applicability_reason beside determined_rule_version_id (backend/app/Domain/Legal/Obligations/ObligationEngine.php:340-390), and backend/app/Domain/Legal/Obligations/DeadlineResolver.php names the rule version each date came from. Tests passing: backend/tests/Feature/Legal/RuleEvaluatorTest.php::the_trace_holds_every_child_even_once_the_answer_is_settled and ::a_node_that_could_not_be_read_says_so_in_the_trace; backend/tests/Feature/Legal/DeadlineResolverTest.php::the_date_names_the_rule_version_it_came_from.",
-  "remaining": "[S6.19] With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence.",
+  "state": "implemented",
+  "evidence": "backend/app/Domain/Legal/Rules/RuleVerdict.php carries trace, missing, refused and unused. backend/app/Domain/Legal/Rules/RuleEvaluator.php builds the trace as an ordered node tree (op, path, answer, reason, input, op, value and the evidence value with its unit) and deliberately does not stop at the first answer, so every child of a settled node is present. The trace is kept whole in legal_obligations.applicability_reason beside determined_rule_version_id (backend/app/Domain/Legal/Obligations/ObligationEngine.php), and backend/app/Domain/Legal/Obligations/DeadlineResolver.php names the rule version each date came from. Behind that version stand its texts with the day they were published and how far each was checked (backend/app/Domain/Legal/Monitoring/RuleProvenance.php, components/legal/law/TextsBehind.vue). The phone's page of a rule says at its head how far they were checked, by the least checked of them (backend/app/Domain/Legal/Packs/RuleSheet.php, mobile/lib/models/law.dart), and with what and when each was compared stands on the page of the source it opens.",
+  "tests": [
+   "the_trace_holds_every_child_even_once_the_answer_is_settled",
+   "a_node_that_could_not_be_read_says_so_in_the_trace",
+   "the_date_names_the_rule_version_it_came_from"
+  ],
   "landed": "reconciliation"
  },
  "R7.5": {
@@ -1642,15 +1673,38 @@
   "landed": "M2"
  },
  "R7.13": {
-  "state": "partial",
-  "evidence": "Activation is gated on a cited, accepted authoritative text in two independent places: the trigger legal_rule_versions_cites_its_source (premier_rule_version_cites_its_source, in backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php) refuses an active row that cites nothing or whose cited texts are none of them accepted or superseded, with two distinct messages, and backend/app/Domain/Legal/LegalRuleRegistry.php::activationProblemsWith() returns cites_no_accepted_text before the database would; the cited row itself (legal_source_versions, migration 2026_12_30_095000) carries document_identifier, article_section, published_on, effective_from/effective_to, content_digest and normalised_digest, with the authority reached through legal_sources.authority_id. Tests passing: backend/tests/Feature/Legal/CountryPackSchemaTest.php::a_draft_rule_cannot_activate_without_citing_an_accepted_text and ::a_citation_of_a_text_nobody_accepted_does_not_count; backend/tests/Feature/Legal/LegalRuleRegistryTest.php::a_rule_cannot_be_activated_without_citing_an_accepted_text.",
-  "remaining": "[S6.13] A rule goes into force on any accepted text, also on one still marked 'unverified' and on one from a source marked as supplied by a user or as secondary.",
+  "state": "implemented",
+  "evidence": "A rule goes in force only on texts that are accepted and that somebody compared with the official original, and it is asked in two independent places. backend/app/Domain/Legal/LegalRuleRegistry.php::activationProblemsWith() names what is wrong: no accepted text, one nobody compared, one that differs, one whose official place is not named. The trigger legal_rule_versions_cites_its_source refuses the same by itself, and another one refuses to publish a pack that holds an approved rule on such a text (database/migrations/2027_03_24_090000_a_rule_enters_into_force_on_texts_somebody_compared.php). A text of an authority's own source is verified by whoever compares it with the original. One a user brought, or one from a secondary source, also names the official place, the day and the person (backend/app/Domain/Legal/Monitoring/TextComparisons.php). Every comparison is kept and never changed. The cited row carries document identifier, article, day of publication, effective days and checksums, with the authority reached through legal_sources.authority_id. What was in force before stays in force, is listed as resting on a text nobody compared, and is opened as work until somebody has (backend/app/Domain/Legal/Monitoring/UncomparedTexts.php, premier:follow-uncompared-texts every night). Both clients take the comparison and show the list: components/legal/source/TextsOnRecord.vue, components/legal/source/UncomparedTexts.vue, mobile/lib/ui/screens/legal/source_screen.dart, mobile/lib/ui/screens/legal/sources_screen.dart.",
+  "tests": [
+   "a_draft_rule_cannot_activate_without_citing_an_accepted_text",
+   "a_citation_of_a_text_nobody_accepted_does_not_count",
+   "a_rule_cannot_be_activated_without_citing_an_accepted_text",
+   "an_accepted_text_nobody_compared_carries_no_rule_until_somebody_does",
+   "a_text_somebody_brought_names_the_official_place_it_was_compared_with",
+   "a_text_that_differs_is_in_dispute_and_carries_nothing",
+   "the_database_holds_it_as_the_service_does",
+   "a_pack_is_not_published_with_an_approved_rule_on_a_text_nobody_compared",
+   "a_rule_in_force_on_such_a_text_stays_is_listed_and_is_somebodys_work_until_it_is_compared",
+   "only_who_keeps_the_law_says_how_a_comparison_came_out"
+  ],
   "landed": "reconciliation"
  },
  "R7.14": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/Fetch/SourceFetcher.php is the only thing that may reach a source URL: it issues GET with no method parameter and no body, so read-only is a property of the class; it is off by default because legal_sources.fetch_allowed defaults to false and config premier.legal.fetch.allowed_hosts is empty by default; the two authorisations are held by different people (PUT legal/sources/{source}/fetch-permission behind permission:legal.manage_settings plus reauth, and the operator's host allowlist), and backend/app/Domain/Legal/SourceRegistry.php::allowFetch() refuses source_not_accepted so only a source somebody approved may be read. Tests passing: backend/tests/Feature/Legal/SourceFetcherTest.php::a_source_nobody_authorised_is_not_fetched_and_nothing_leaves_the_building, ::a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed, ::the_request_is_a_get_and_there_is_no_way_to_make_it_anything_else; backend/tests/Feature/Legal/SourceRegistryTest.php::a_fetch_is_not_permitted_from_a_source_nobody_has_accepted.",
-  "remaining": "[S6.11] Nothing looks for laws, authorities or sources.",
+  "state": "implemented",
+  "evidence": "backend/app/Domain/Legal/Fetch/SourceFetcher.php is the only thing that may reach a source's address: it issues GET with no method parameter and no body, so read-only is a property of the class. It is off by default, because legal_sources.fetch_allowed defaults to false and premier.legal.fetch.allowed_hosts is empty, and the two authorisations are held by different people: PUT legal/sources/{source}/fetch-permission behind legal.manage_settings with the password asked again, and the operator's list of hosts. backend/app/Domain/Legal/SourceRegistry.php::allowFetch() refuses a source nobody accepted. Whoever manages sources asks on both clients for one to be read now (backend/app/Domain/Legal/Fetch/ReadOnRequest.php, components/legal/source/SourceCare.vue, mobile/lib/ui/screens/legal/source_screen.dart): the same queue, the same fetcher, the same two authorisations, and what is missing is said where one of them is. Where a law is published is looked for through the one gateway, by a model whose provider searches the web (backend/app/Domain/Ai/Research/SourceFinder.php behind backend/app/Domain/Legal/Fetch/Search/FindsOfficialPages.php). Only the place, the subject and the language are sent. Only the addresses the provider returned as pages are kept, none is opened, and each waits for a person who makes a source or an authority of it (backend/app/Domain/Legal/Fetch/Search/SourceFinds.php). It takes a model marked as searching the web, the price of a search, paid research and a limit, and the page of the place and the list of what the center needs name what is missing. No real provider was asked.",
+  "tests": [
+   "a_source_nobody_authorised_is_not_fetched_and_nothing_leaves_the_building",
+   "a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed",
+   "the_request_is_a_get_and_there_is_no_way_to_make_it_anything_else",
+   "a_fetch_is_not_permitted_from_a_source_nobody_has_accepted",
+   "a_source_is_read_on_request_only_where_a_person_and_the_server_allow_it",
+   "an_authority_is_called_on_once_however_often_somebody_asks",
+   "a_search_is_told_a_place_a_subject_and_a_language_and_nothing_else",
+   "only_a_page_the_search_returned_is_kept_and_nobody_opens_it",
+   "pages_a_model_names_without_having_searched_are_not_kept",
+   "a_search_takes_a_model_that_searches_its_price_leave_to_spend_and_a_limit",
+   "asking_takes_both_permissions_and_they_are_looked_at_again_when_the_work_begins"
+  ],
   "landed": "reconciliation"
  },
  "R7.15": {
@@ -1803,27 +1857,26 @@
   ]
  },
  "R8.9": {
-  "state": "partial",
-  "landed": "reconciliation",
-  "evidence": "Finished before this wave and unchanged by it. `legal_rule_versions` and `legal_rule_version_sources` hold every field the owner names (database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php), and a trigger refuses to put a version in force that quotes no accepted text.",
+  "state": "implemented",
+  "evidence": "`legal_rule_versions` and `legal_rule_version_sources` hold every field the owner names (database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php), and a trigger refuses to put a version in force that quotes no accepted text. With a text both clients ask for the day it was published, the conditions it applies under, its exceptions, a translation with its language, an interpretation and, where a machine read it, how sure it was, and show each of them on the text: components/legal/source/TextsOnRecord.vue, components/legal/source/ReadWords.vue, mobile/lib/ui/screens/legal/source_screen.dart, mobile/lib/ui/screens/legal/source_pieces.dart. Original, translation and interpretation stand apart, each under its own name, and none is shown in place of the law. How far each text was checked is said beside it, with what it was compared with, on which day and by whom.",
   "tests": [
    "the_clocks_and_the_chain_survive_a_supersession",
    "a_rule_cannot_be_activated_without_citing_an_accepted_text",
    "activation_requires_a_review_and_a_start_date",
-   "a_version_cites_the_text_or_says_where_the_evidence_is"
+   "a_version_cites_the_text_or_says_where_the_evidence_is",
+   "an_accepted_text_nobody_compared_carries_no_rule_until_somebody_does"
   ],
-  "remaining": "[S6.19] With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence."
+  "landed": "reconciliation"
  },
  "R8.10": {
-  "state": "partial",
-  "landed": "reconciliation",
-  "evidence": "Finished before this wave and unchanged by it. The text, its translation and its interpretation are three columns, each with its language, and an accepted text refuses every change to what it says (database/migrations/2026_12_30_095000_versioned_legal_sources_the_text_a_rule_may_cite.php).",
+  "state": "implemented",
+  "evidence": "The text, its translation and its interpretation are three columns, each with its language, and an accepted text refuses every change to what it says (database/migrations/2026_12_30_095000_versioned_legal_sources_the_text_a_rule_may_cite.php). With a text both clients ask for the day it was published, the conditions it applies under, its exceptions, a translation with its language, an interpretation and, where a machine read it, how sure it was, and show each of them on the text: components/legal/source/TextsOnRecord.vue, components/legal/source/ReadWords.vue, mobile/lib/ui/screens/legal/source_screen.dart, mobile/lib/ui/screens/legal/source_pieces.dart. Original, translation and interpretation stand apart, each under its own name, and none is shown in place of the law. A translation is asked for only where the source's terms allow a copy, because it is one.",
   "tests": [
    "a_translation_and_its_language_arrive_together_or_not_at_all",
    "an_accepted_version_refuses_every_change_to_what_it_says",
    "a_version_cites_the_text_or_says_where_the_evidence_is"
   ],
-  "remaining": "[S6.19] With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence."
+  "landed": "reconciliation"
  },
  "R8.11": {
   "state": "tested",
@@ -1855,14 +1908,13 @@
   ]
  },
  "R8.14": {
-  "state": "partial",
-  "landed": "M2",
-  "evidence": "app/Domain/Legal/Monitoring/TextComparison.php compares two texts article by article, in Arabic and in English, and the comparison is kept with the change between two copies that nobody can edit. Seen on the running application on both clients: what was taken out and put in is said in words as well as drawn.",
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Monitoring/TextComparison.php compares two texts article by article, in Arabic and in English, and the comparison is kept with the change between two copies that nobody can edit. Seen on the running application on both clients: what was taken out and put in is said in words as well as drawn. A text recorded from a change is asked for with the same fields as any other, on the page of the change: components/legal/source/WhatToDo.vue, mobile/lib/ui/screens/legal/change_screen.dart.",
   "tests": [
    "a_difference_is_kept_article_by_article_between_two_copies_that_never_change",
    "what was taken out and what was put in is said in words as well as drawn"
   ],
-  "remaining": "[S6.19] With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence."
+  "landed": "M2"
  },
  "R8.15": {
   "state": "verified",
@@ -1874,13 +1926,12 @@
   ]
  },
  "R8.16": {
-  "state": "partial",
-  "landed": "M2",
-  "evidence": "app/Domain/Legal/Monitoring/ChangeImpact.php names the entities a change concerns and why each of them, when it is noticed, and keeps it; a reader is shown only their own, and the page says that they are theirs and not all of them. Seen on the running application: `GET legal/changes/{change}/impact`.",
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Monitoring/ChangeImpact.php names the entities a change concerns and why each of them, when it is noticed, and keeps it; a reader is shown only their own, and the page says that they are theirs and not all of them. Seen on the running application: `GET legal/changes/{change}/impact`. The activities a change concerns are named with it, for all of them and for each company, on both clients: app/Http/Controllers/Api/V1/Legal/SourceChangeController.php, components/legal/source/WhomItConcerns.vue, mobile/lib/ui/screens/legal/change_screen.dart.",
   "tests": [
    "a_change_names_the_entities_it_concerns_and_only_to_those_who_reach_them"
   ],
-  "remaining": "[S6.20] Things the server holds and no page offers."
+  "landed": "M2"
  },
  "R8.17": {
   "state": "tested",
@@ -3889,16 +3940,15 @@
   ]
  },
  "R15.2": {
-  "state": "partial",
-  "landed": "M5",
-  "evidence": "app/Domain/Business/Profiles/BusinessActivity.php carries obligation families, legal pages and legal words on the one declaration beside the metrics; app/Domain/Business/Profiles/ActivityRegistry.php fills the families and the pages for every activity, and the pages named are ones the center draws.",
+  "state": "implemented",
+  "evidence": "app/Domain/Business/Profiles/BusinessActivity.php carries obligation families, legal pages and legal words on the one declaration beside the metrics; app/Domain/Business/Profiles/ActivityRegistry.php fills the families and the pages for every activity, and the pages named are ones the center draws. Both are read: the list of activities on both clients shows for each what the law usually asks about in that trade, as subjects to research and never as duties, with the places where an approved rule speaks on each and those where none does, and the pages of the center it opens (app/Http/Controllers/Api/V1/Legal/LegalIndustryController.php, components/legal/industries/ActivityRows.vue, mobile/lib/ui/screens/legal/activity_screen.dart). The officer takes the same subjects as what to have read and looked for (app/Providers/Legal/SubjectsOfActivities.php).",
   "tests": [
    "every_obligation_family_named_is_one_an_obligation_can_actually_carry",
    "every_legal_section_named_is_a_module_the_legal_center_draws",
    "an_activity_opens_the_pages_that_answer_for_what_it_deals_in",
    "no_activity_names_a_legal_word_the_clients_cannot_resolve"
   ],
-  "remaining": "[S11.4] What the law usually asks about for each activity (sector rules, licensing, customs, data protection and so on) is declared for every activity and sent by the server with each one, and neither client shows it."
+  "landed": "M5"
  },
  "R15.3": {
   "state": "verified",
@@ -4046,21 +4096,19 @@
   ]
  },
  "R15.16": {
-  "state": "partial",
-  "landed": "M9",
-  "evidence": "resources/js/pages/legal/IndustriesPage.vue and resources/js/pages/legal/IndustryCoveragePage.vue, inside the one legal center: what each activity and market asks for, the rule that says so with its version, duties that several rules ask for counted once, exemptions beside what they let off, and what nobody researched. resources/js/lib/layout.test.mjs holds the menu to one legal entry. Looked at in Arabic and English, light and dark, on a desk and at a phone's width.",
+  "state": "implemented",
+  "evidence": "resources/js/pages/legal/IndustriesPage.vue and resources/js/pages/legal/IndustryCoveragePage.vue, inside the one legal center: what each activity and market asks for, the rule that says so with its version, duties that several rules ask for counted once, exemptions beside what they let off, and what nobody researched. resources/js/lib/layout.test.mjs holds the menu to one legal entry. Looked at in Arabic and English, light and dark, on a desk and at a phone's width. Since then each activity also names the subjects the law usually asks about in its trade, set apart from requirements and said to be worth researching (resources/js/components/legal/industries/ActivityRows.vue). That part has not been looked at.",
   "tests": [
    "a requirement names the activity that brings it and every rule that asks for it, and is counted once",
    "an exemption stands beside the requirement it lets off, and says when it ended",
    "both pages read in Arabic, with their figures where they were written",
    "the tax settings screen is reachable: a route, a nav entry, and a label in both languages"
   ],
-  "remaining": "[S11.4] What the law usually asks about for each activity (sector rules, licensing, customs, data protection and so on) is declared for every activity and sent by the server with each one, and neither client shows it."
+  "landed": "M9"
  },
  "R15.17": {
-  "state": "partial",
-  "landed": "M9",
-  "evidence": "mobile/lib/ui/screens/legal/industries_screen.dart and mobile/lib/ui/screens/legal/industry_coverage_screen.dart read the same answers as the web, with the same words and the same acts, inside the shared frame of the center. Looked at from the running application in Arabic and English, light and dark, and at one and a half times the text. Real devices are the owner's to provide, and the parity matrix is the lead architect's document.",
+  "state": "implemented",
+  "evidence": "mobile/lib/ui/screens/legal/industries_screen.dart and mobile/lib/ui/screens/legal/industry_coverage_screen.dart read the same answers as the web, with the same words and the same acts, inside the shared frame of the center. Looked at from the running application in Arabic and English, light and dark, and at one and a half times the text. Real devices are the owner's to provide, and the parity matrix is the lead architect's document. Since then the phone names the same subjects of each activity from the same answer (mobile/lib/ui/screens/legal/activity_screen.dart). That part has not been looked at.",
   "tests": [
    "a requirement names what brings it and every rule that asks for it, and counts once",
    "a record is confirmed with what it was checked against, and ended on its last day",
@@ -4068,7 +4116,7 @@
    "names every page and every group in both languages",
    "every English key has an Arabic sentence"
   ],
-  "remaining": "[S11.4] What the law usually asks about for each activity (sector rules, licensing, customs, data protection and so on) is declared for every activity and sent by the server with each one, and neither client shows it."
+  "landed": "M9"
  },
  "R15.18": {
   "state": "tested",
@@ -5426,15 +5474,17 @@
   "landed": "M6"
  },
  "R21.1": {
-  "state": "partial",
-  "evidence": "`legal_risks` carries all fourteen fields the owner enumerates, with nineteen CHECKs and `RiskRegister` as the only writer. M6b added the band, the exclusivity group, the triggering obligation and the citations.",
+  "state": "implemented",
+  "evidence": "`legal_risks` carries all fourteen fields the owner enumerates, with the checks of its table, and app/Domain/Legal/Risk/RiskRegister.php is their only writer. It also keeps the band of a penalty, what excludes what, the duty that started it and the citations. A risk that is open is corrected and completed with a reason (`POST legal/entities/{entity}/risks/{risk}/corrections`): title, description, plan, severity, likelihood, confidence, legal deadline, responsible person, papers needed to close, the duty it belongs to, the financial impact, and the penalty as one amount or as a lowest and a highest. Every change is kept with what was there before, why and by whom (app/Models/LegalRiskChange.php) and stands in the history of the risk (app/Http/Support/CorrectionInWords.php). The trail names a sentence that was changed and repeats none, and says of an amount only that it changed. Nobody corrects what they may not read. Web: components/legal/risk/RiskForm.vue, opened from pages/legal/RiskPage.vue and pages/legal/RisksPage.vue. Phone: ui/screens/legal/risk_form.dart, opened from ui/screens/legal/risk_screen.dart and ui/screens/legal/risks_screen.dart. A suggestion of the officer asks for the responsible person, the deadline, the plan and the papers when it is taken over (app/Domain/Legal/Officer/OfficerProposals.php).",
   "tests": [
    "a_risk_starts_as_a_suspicion_whoever_writes_it",
    "a_risk_is_never_deleted",
-   "one_risk_carries_its_evidence_and_the_moves_open_from_where_it_stands"
+   "one_risk_carries_its_evidence_and_the_moves_open_from_where_it_stands",
+   "the_trail_says_what_a_correction_changed_and_repeats_no_sentence_and_no_amount",
+   "nobody_corrects_what_they_may_not_read",
+   "whoever_takes_a_confirmed_breach_out_of_what_is_critical_does_not_close_it"
   ],
-  "landed": "M6a",
-  "remaining": "[S16.1] A risk already on the register can never be corrected or completed. [S16.8] The financial impact of a risk cannot be entered on either client."
+  "landed": "M6a"
  },
  "R21.2": {
   "state": "tested",
@@ -5487,42 +5537,45 @@
   "landed": "M6a"
  },
  "R21.6": {
-  "state": "partial",
-  "evidence": "`legal_risk_evidence` with `content_digest`, `provenance` and `affects`, one row per item, attached by its own act before any promotion.",
+  "state": "implemented",
+  "evidence": "`legal_risk_evidence` with `content_digest`, `provenance` and `affects`, one row per item, attached by its own act before any promotion. A paper is chosen from the archive: app/Domain/Legal/Risk/RiskPapers.php reads the hash off the stored file, refuses a file that no longer matches the one that arrived, and ties the paper to the risk, so that the page of the paper says what it is used for. A hash typed beside a paper of the archive is refused. Nobody names a paper they could not open themselves (app/Http/Support/NamedAsProof.php). Each item says which figures it affects (app/Domain/Legal/Risk/AffectedFigure.php). A paper tied from its own page stands on the risk as well and can be taken as evidence there. Web: components/legal/risk/RiskEvidence.vue. Phone: ui/screens/legal/risk_evidence.dart. Both open the paper from the risk and show its hash.",
   "tests": [
    "one_risk_carries_its_evidence_and_the_moves_open_from_where_it_stands",
    "a_closure_records_the_evidence_set_it_was_made_against",
-   "a_determination_cites_the_authoritys_own_document"
+   "a_determination_cites_the_authoritys_own_document",
+   "a_paper_of_the_archive_brings_its_own_hash_and_is_one_its_namer_can_open"
   ],
-  "landed": "M6a",
-  "remaining": "[S16.9] Evidence of a risk is only a reference somebody types."
+  "landed": "M6a"
  },
  "R21.7": {
-  "state": "partial",
-  "evidence": "`penalty_basis` is the discriminator — only `actual` means an authority imposed it — and `isImposedPenalty()` is what every total filters on. M6b's roll-up publishes the imposed and the potential as two figures and never adds them, and the guardrail commit stopped a model writing the imposed basis at all.",
+  "state": "implemented",
+  "evidence": "`penalty_basis` is the discriminator: only `actual` means that an authority imposed it, and `isImposedPenalty()` is what every total filters on. The imposed and the potential are published as two figures and never added, and no model writes the imposed basis. When an authority decides a fine, its amount, currency, day, last day to pay and paper go on the risk that stands and on the case the decision was made in (app/Domain/Legal/Risk/RiskFines.php, app/Models/LegalRiskFine.php). What was estimated before stays readable as the estimate it was. One decision stands at a time. A lower one, or none any more, waits for a second person who may see amounts (app/Domain/Legal/Risk/RiskFineDecision.php), and an imposed amount is never typed over. Web: components/legal/risk/RiskFine.vue with components/legal/risk/useFineActs.js on the risk and on pages/legal/CasePage.vue. Phone: ui/screens/legal/fine_acts.dart and ui/screens/legal/fine_pieces.dart on both pages. The form for a new risk no longer offers an imposed penalty: it is recorded with its day and its paper.",
   "tests": [
    "a_potential_penalty_is_never_an_imposed_one",
    "an_imposed_penalty_is_never_summed_with_a_potential_one",
    "only_one_basis_may_be_summed_as_imposed",
    "the_amount_on_a_risk_says_what_kind_of_figure_it_is",
-   "an_imposed_penalty_and_an_estimated_one_do_not_read_alike"
+   "an_imposed_penalty_and_an_estimated_one_do_not_read_alike",
+   "a_decided_fine_counts_once_and_the_estimate_stays_readable_as_one",
+   "asking_for_less_waits_for_somebody_else_who_may_see_the_amount",
+   "each_part_of_it_costs_its_own_permission_and_another_companys_risk_is_not_found"
   ],
-  "landed": "M6a/M6b",
-  "remaining": "[S16.5] When an authority decides a fine, its amount cannot be put on the risk that is already on the register."
+  "landed": "M6a/M6b"
  },
  "R21.8": {
-  "state": "partial",
-  "evidence": "Three classes with promotion refused without linked evidence and a recorded reviewer attestation; a determination additionally names the authority's own document. M6b made every promotion audited, which is the clause M6a left open.",
+  "state": "implemented",
+  "evidence": "Three classes, with promotion refused without linked evidence and a recorded attestation of a reviewer; a determination also names the authority's own document. Every promotion is on the trail. The amount an authority decided is an act of its own beside the promotion (app/Domain/Legal/Risk/RiskFines.php). It needs a paper of the archive, a letter or a named paper that whoever records it could open, that paper becomes evidence of the risk, and a model's proposal takes no fine. The severity of a confirmed breach leaves critical only with a reason, and whoever lowered it neither asks for its closing nor closes it, the owner included (app/Domain/Legal/Risk/RiskClosure.php). Closing goes on needing a second person.",
   "tests": [
    "a_promotion_costs_evidence_and_a_named_reviewer",
    "a_promotion_is_one_step_and_never_two",
    "a_model_proposal_is_never_promoted",
    "the_database_refuses_a_promoted_proposal_too",
    "a_promotion_is_refused_without_evidence_and_named_for_what_is_missing",
-   "a_writer_cannot_type_a_determination"
+   "a_writer_cannot_type_a_determination",
+   "whoever_takes_a_confirmed_breach_out_of_what_is_critical_does_not_close_it",
+   "each_part_of_it_costs_its_own_permission_and_another_companys_risk_is_not_found"
   ],
-  "landed": "M6a/M6b",
-  "remaining": "[S16.5] When an authority decides a fine, its amount cannot be put on the risk that is already on the register."
+  "landed": "M6a/M6b"
  },
  "R21.9": {
   "state": "tested",
@@ -5547,16 +5600,16 @@
   "landed": "M6b"
  },
  "R21.11": {
-  "state": "partial",
-  "evidence": "Corrective actions are tasks on the shared board: `Task::RISK_CORRECTIVE_ACTION`, the one kind a subject may hold several live ones of and the only kind the database requires an assignee for (`tasks_a_corrective_action_names_somebody`). `TaskBoard::openCorrectiveAction()` opens and assigns in one INSERT, because a CHECK cannot be deferred. The risk detail lists the open actions with who holds each. Work is offered and given only to somebody who can open the risk.",
+  "state": "implemented",
+  "evidence": "Corrective actions are tasks on the shared board: `Task::RISK_CORRECTIVE_ACTION`, the one kind a subject may hold several live ones of and the only kind the database requires an assignee for (`tasks_a_corrective_action_names_somebody`). `TaskBoard::openCorrectiveAction()` opens and assigns in one statement. The risk lists the open actions with who holds each. Work is offered and given only to somebody who can open the risk. The responsible person, the plan and the papers needed to close are set and changed while the risk is open (app/Domain/Legal/Risk/RiskRegister.php). Whoever becomes responsible has to be able to open it, and is told, and nobody else (app/Providers/Legal/GivenNotices.php). Web: components/legal/risk/RiskForm.vue. Phone: ui/screens/legal/risk_form.dart.",
   "tests": [
    "a_corrective_action_cannot_be_opened_without_somebody_responsible",
    "a_risk_holds_as_many_live_corrective_actions_as_its_plan_has_steps",
    "a_corrective_action_moves_along_the_board_and_stops_when_it_is_settled",
-   "work_is_offered_and_given_only_to_somebody_who_can_open_it"
+   "work_is_offered_and_given_only_to_somebody_who_can_open_it",
+   "it_is_given_only_to_somebody_who_can_open_it_and_put_only_under_a_duty_of_the_same_company"
   ],
-  "landed": "M6b",
-  "remaining": "[S16.1] A risk already on the register can never be corrected or completed."
+  "landed": "M6b"
  },
  "R21.12": {
   "state": "tested",
@@ -5606,18 +5659,21 @@
   "landed": "M6b"
  },
  "R21.16": {
-  "state": "partial",
-  "evidence": "`PenaltyExposure::for()` rolls exposure up per entity, jurisdiction and period through `MoneySum`, keeping imposed money and modelled money as two figures, excluding and counting a model's proposals and closed risks, resolving every exclusivity group, and refusing the total rather than shrinking it when a rate is missing. Every figure is withheld by name without `legal.view_financial_exposure`. A rule can say which penalties exclude each other, and a risk priced from it inherits that.",
+  "state": "implemented",
+  "evidence": "`PenaltyExposure::for()` rolls exposure up by entity, jurisdiction and period through `MoneySum`, keeping imposed money and modelled money as two figures, leaving out a model's proposals and closed risks and saying how many, resolving every exclusivity group, and refusing the total rather than shrinking it when a rate is missing. Every figure is withheld by name without `legal.view_financial_exposure`. A rule can say which penalties exclude each other, and a risk priced from it inherits that. A decided fine counts as imposed from the day it was decided and leaves what may still come: once in the exposure, once in the control tower and once in the cash forecast. It is owed either on its risk, where it lowers the forecast with assumptions until it is paid (app/Providers/Legal/LegalCostsInCash.php, app/Domain/Legal/Risk/FinePayments.php), or on the register of the tax it was charged on (app/Domain/Legal/Tax/FinesOnTaxes.php), and never on both: the register refuses to take the same penalty again, and a fine recorded on the risk can be moved to its tax whole. One owed on no known day is named and is in no balance.",
   "tests": [
    "two_penalties_that_cannot_both_apply_are_not_added_together",
    "an_imposed_penalty_is_never_summed_with_a_potential_one",
    "a_risk_inherits_the_exclusion_its_rule_declares",
    "where_one_alternative_has_been_settled_it_governs_and_the_rest_are_named",
    "a_penalty_in_a_currency_with_no_rate_refuses_the_total_rather_than_shrinking_it",
-   "a_reader_without_the_exposure_grant_is_refused_every_figure_by_name"
+   "a_reader_without_the_exposure_grant_is_refused_every_figure_by_name",
+   "a_decided_fine_counts_once_and_the_estimate_stays_readable_as_one",
+   "asking_for_less_waits_for_somebody_else_who_may_see_the_amount",
+   "a_fine_on_a_tax_is_owed_on_the_register_of_that_tax_and_nowhere_beside_it",
+   "one_fine_is_not_typed_on_a_tax_as_well_and_moves_there_whole"
   ],
-  "landed": "M6b",
-  "remaining": "[S16.5] When an authority decides a fine, its amount cannot be put on the risk that is already on the register."
+  "landed": "M6b"
  },
  "R21.17": {
   "state": "tested",
@@ -5629,17 +5685,20 @@
   "landed": "M6a"
  },
  "R21.18": {
-  "state": "partial",
-  "evidence": "`legal_cases` carries all six types with the forum, the counterparty, the posture, the stage and four dated columns; `legal_case_risks` carries `concerns`, `contests_penalty` and `arose_from`; and `contests_case_id` carries the objection-to-appeal step. The chain renders in both directions and sideways to each risk's penalty, read off the risk rather than copied. A contesting type that names nothing it contests is refused, and a cycle is refused by a walk rather than by a CHECK, which sees only one hop.",
+  "state": "implemented",
+  "evidence": "`legal_cases` carries all six types with the forum, the counterparty, the posture, the stage and four dated columns; `legal_case_risks` carries `concerns`, `contests_penalty` and `arose_from`; and `contests_case_id` carries the step from objection to appeal. The chain renders in both directions and sideways to the penalty of each risk, read off the risk rather than copied. A contesting type that names nothing it contests is refused, and so is a circle. At any stage that is not final a case takes new dates and corrected particulars with a reason (`POST legal/entities/{entity}/cases/{case}/corrections`, app/Domain/Legal/Cases/CaseFile.php): the hearing, the last day to act, the day it was filed, the responsible person, the other side, the authority, the court and its words. An adjournment also needs a paper of the archive, a letter or a named paper. The day it was stays in the history of the case with the reason and the paper (app/Models/LegalCaseChange.php), and the calendar, the notices, the list of what is due and the tower read the new one. What its decision set as a fine is recorded from the case and shown on it. Web: pages/legal/CasePage.vue with components/legal/case/useCaseCorrection.js. Phone: ui/screens/legal/case_screen.dart with ui/screens/legal/case_correction.dart.",
   "tests": [
    "the_chain_runs_from_the_violation_to_the_penalty_to_the_objection_to_the_appeal",
    "all_six_kinds_of_matter_can_be_opened",
    "an_objection_is_refused_unless_it_names_the_penalty_it_contests",
    "a_case_cannot_contest_itself_or_close_a_loop",
-   "a_case_tells_what_happened_to_it_and_never_repeats_its_words"
+   "a_case_tells_what_happened_to_it_and_never_repeats_its_words",
+   "an_adjourned_hearing_is_read_on_its_new_day_and_the_history_keeps_the_day_it_was",
+   "a_day_moves_with_its_paper_and_nothing_moves_once_the_case_is_over",
+   "nobody_corrects_what_they_may_not_read_or_shows_a_paper_they_could_not_open",
+   "the_trail_names_what_was_corrected_and_repeats_no_name"
   ],
-  "landed": "M6b",
-  "remaining": "[S16.2] The dates of a case that has left the draft stage cannot be changed except by moving it to a later stage."
+  "landed": "M6b"
  },
  "R21.19": {
   "state": "tested",
@@ -8355,16 +8414,20 @@
   "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R31.14": {
-  "state": "partial",
-  "evidence": "Days coming and gone, a permit about to end, a change in the law, a decision waiting, a reading that failed and what a look found are candidates of the one detector (app/Domain/Notifications/Detectors/LegalNoticeDetector.php), told by app/Providers/Legal/CentreNotices.php and sent by the one dispatcher.",
+  "state": "implemented",
+  "evidence": "Days coming and gone, a permit about to end, a change in the law, a decision waiting, a reading that failed and what a look found are candidates of the one detector (app/Domain/Notifications/Detectors/LegalNoticeDetector.php), told by app/Providers/Legal/CentreNotices.php and sent by the one dispatcher. The first reading of an Odoo account holds back only what is worked out from the books of its own companies (app/Domain/Analytics/Support/FirstReading.php, app/Domain/Notifications/WaitingAlerts.php), and no alert about the law waits for it. The schedule ends that reading by itself (app/Domain/Sync/SyncRunner.php), also where Odoo refuses a dataset for good. Both clients say which alerts wait, for which companies and why: components/notices/WaitingAlerts.vue and components/odoo/FirstReading.vue on the web, ui/screens/notice_pieces.dart and ui/screens/account_sync_screen.dart on the phone.",
   "tests": [
    "a_day_is_told_of_as_it_comes_closer_and_not_every_morning",
    "a_licence_on_record_is_told_of_before_it_ends_and_its_name_is_not_in_the_notice",
    "a_change_in_the_law_nobody_took_on_is_raised_to_whoever_decides_it",
-   "a_decision_is_told_to_whoever_can_give_it_and_not_to_the_one_who_asked_where_two_are_needed"
+   "a_decision_is_told_to_whoever_can_give_it_and_not_to_the_one_who_asked_where_two_are_needed",
+   "an_account_that_is_still_arriving_silences_nobody_elses_alerts",
+   "an_alert_that_is_not_read_from_odoo_waits_for_no_account",
+   "what_is_added_up_over_both_accounts_waits_for_both",
+   "a_dataset_odoo_refuses_ends_the_first_reading_and_only_what_rests_on_it_goes_on_waiting",
+   "whoever_reads_their_notices_is_told_what_waits_for_the_companies_they_hold"
   ],
-  "landed": "M10",
-  "remaining": "[P2.1] One account whose first complete reading has not ended silences every business and legal alert of every company of every account."
+  "landed": "M10"
  },
  "R31.15": {
   "state": "implemented",

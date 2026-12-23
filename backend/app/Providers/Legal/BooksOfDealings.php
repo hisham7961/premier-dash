@@ -73,7 +73,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
         }
 
         if ($at !== null) {
-            return self::salesAt($at, $companies, $from, $to, $currency, $by, $every);
+            return $this->salesAt($at, $companies, $from, $to, $currency, $by, $every);
         }
 
         $result = $this->books->ask(
@@ -119,39 +119,44 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
     }
 
     /**
-     * The same rows out of the documents themselves, where each is brought in at a rate the engine does
-     * not know: the one an authority published for its day.
+     * The same rows, with each day brought in at a rate the engine does not know: the one an authority
+     * published for it. The engine adds each day up in the currency its books are kept in, so nothing is
+     * counted here on other terms than everywhere else.
      *
      * @param  list<int>  $companies
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>>|Metric
      */
-    private static function salesAt(ExchangeRates $at, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $by, ?string $every): array
+    private function salesAt(ExchangeRates $at, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $by, ?string $every): array|Metric
     {
-        $groups = self::invoices($companies, $from, $to)
-            ->selectRaw("nullif(upper(trim(coalesce(business.country_code, ''))), '') as country")
-            ->selectRaw($by === self::BY_STATE ? "nullif(trim(business.state_name), '') as customer_state" : 'null::text as customer_state')
-            ->selectRaw(($by === self::BY_CUSTOMER ? CustomerKind::sql('business') : 'null::text').' as customer_kind')
-            ->selectRaw("moved.move_type = 'out_refund' as is_credit, moved.company_currency_code, moved.invoice_date as on_day")
-            ->selectRaw('count(*) as documents, sum(moved.amount_untaxed_signed)::text as amount')
-            ->groupByRaw('1, 2, 3, 4, 5, 6')->orderByRaw('1, 2, 3, 6, 4, 5')
-            ->get();
-
         $lines = [];
 
-        foreach ($groups as $group) {
-            $about = [
-                'country' => $group->country,
-                ...($by === self::BY_STATE ? ['state' => $group->customer_state] : []),
-                ...($by === self::BY_CUSTOMER ? ['customer' => self::CUSTOMERS[$group->customer_kind]] : []),
-                ...($every === null ? [] : ['on' => substr((string) $group->on_day, 0, self::GRAINS[$every][1])]),
-            ];
-            $line = &$lines[implode('|', $about)];
-            $line ??= [
-                ...$about, 'invoices' => 0, 'credit_notes' => 0, 'invoiced' => new MoneySum($currency, $at), 'credited' => new MoneySum($currency, $at),
-            ];
-            $line[$group->is_credit ? 'credit_notes' : 'invoices'] += (int) $group->documents;
-            $line[$group->is_credit ? 'credited' : 'invoiced']->add((string) $group->amount, (string) $group->company_currency_code, CarbonImmutable::parse((string) $group->on_day));
-            unset($line);
+        foreach (DB::table('companies')->whereIn('id', $companies)->orderBy('id')->get(['id', 'currency_code'])->groupBy('currency_code') as $own => $some) {
+            $days = $this->sales($some->pluck('id')->map(intval(...))->all(), $from, $to, (string) $own, null, $by, self::EVERY_DAY);
+
+            if ($days instanceof Metric) {
+                return $days;
+            }
+
+            foreach ($days as $day) {
+                $about = [
+                    ...array_intersect_key($day, ['country' => true, 'state' => true, 'customer' => true]),
+                    ...($every === null ? [] : ['on' => substr($day['on'], 0, self::GRAINS[$every][1])]),
+                ];
+                $key = implode('|', $about);
+                $lines[$key] ??= [
+                    ...$about, 'invoices' => 0, 'credit_notes' => 0, 'invoiced' => new MoneySum($currency, $at), 'credited' => new MoneySum($currency, $at),
+                ];
+
+                // A day with none of them needs no rate, and is no reason to say that one is missing.
+                foreach (array_filter(['invoiced' => $day['invoices'], 'credited' => $day['credit_notes']]) as $which => $documents) {
+                    if (! $day[$which]->isAvailable()) {
+                        return $day[$which];
+                    }
+
+                    $lines[$key][$which === 'invoiced' ? 'invoices' : 'credit_notes'] += $documents;
+                    $lines[$key][$which]->add((string) $day[$which]->decimal(), (string) $own, CarbonImmutable::parse($day['on']));
+                }
+            }
         }
 
         return array_map(static fn (array $line): array => [

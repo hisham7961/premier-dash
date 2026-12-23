@@ -150,7 +150,7 @@ final class PlaceRemarksTest extends TestCase
 
         $seen = $this->remark($this->ask(keys: [Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE]), PlaceRemarks::RECORD_AN_EXCHANGE_RATE);
         self::assertStringContainsString('AED', $seen['statement']);
-        self::assertStringNotContainsString('900', (string) json_encode($seen), 'a remark names the subject and never the amount');
+        self::assertFigureNowhere('900', $seen, 'a remark names the subject and never the amount');
 
         $answer = $this->ask();
         self::assertNull($this->remark($answer, PlaceRemarks::RECORD_AN_EXCHANGE_RATE));
