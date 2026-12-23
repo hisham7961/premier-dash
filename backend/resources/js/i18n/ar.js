@@ -12216,6 +12216,10 @@ export default {
                         revised: 'صُحّحت مسودة قاعدة',
                         cases_set: 'عُدّلت حالات قاعدة',
                     },
+                    rule_research: {
+                        asked: 'طُلب من نموذج صياغة قواعد مكان',
+                        ended: 'انتهت صياغة القواعد بنموذج',
+                    },
                     rule_merge_review: {
                         raised: 'عُرضت قواعد للدمج',
                         approved: 'وُوفق على دمج قواعد',

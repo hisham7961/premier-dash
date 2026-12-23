@@ -11662,6 +11662,10 @@ export default {
                         revised: 'Draft of a rule corrected',
                         cases_set: 'Cases of a rule changed',
                     },
+                    rule_research: {
+                        asked: 'A model asked to draft the rules of a place',
+                        ended: 'Drafting of rules by a model ended',
+                    },
                     rule_merge_review: {
                         raised: 'Rules put forward to be merged',
                         approved: 'Merging of rules agreed',

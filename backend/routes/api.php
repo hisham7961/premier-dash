@@ -168,6 +168,7 @@ use App\Http\Controllers\Api\V1\Legal\PackVersionController;
 use App\Http\Controllers\Api\V1\Legal\PlaceCoverageController;
 use App\Http\Controllers\Api\V1\Legal\RedactedCopyController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
+use App\Http\Controllers\Api\V1\Legal\RuleResearchController;
 use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
@@ -2078,6 +2079,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('coverage', [PlaceCoverageController::class, 'index'])->name('coverage.index');
                     Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
                         ->whereNumber('jurisdiction')->name('show');
+                    Route::get('{jurisdiction}/rule-research', [RuleResearchController::class, 'index'])
+                        ->whereNumber('jurisdiction')->name('rule-research.index');
+                    Route::get('{jurisdiction}/rule-research/{run}', [RuleResearchController::class, 'show'])
+                        ->whereNumber('jurisdiction')->whereNumber('run')->name('rule-research.show');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [JurisdictionController::class, 'store'])->name('store');
@@ -2087,6 +2092,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('jurisdiction')->name('update');
                         Route::delete('{jurisdiction}', [JurisdictionController::class, 'destroy'])
                             ->whereNumber('jurisdiction')->name('destroy');
+
+                        // A model drafts the rules of one subject from the official texts held for the place.
+                        // It is a use of the assistant as well, and is paid for by whoever asks.
+                        Route::post('{jurisdiction}/rule-research', [RuleResearchController::class, 'store'])
+                            ->whereNumber('jurisdiction')->middleware('permission:ai.use')->name('rule-research.store');
 
                         // What somebody found out about a place on one of the advisor's subjects.
                         Route::put('{jurisdiction}/research/{subject}', [ExpansionResearchController::class, 'record'])

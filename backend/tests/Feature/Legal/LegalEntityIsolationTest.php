@@ -149,6 +149,7 @@ use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
+use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
@@ -940,7 +941,7 @@ final class LegalEntityIsolationTest extends TestCase
     private const PUBLIC_KNOWLEDGE = [
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
-        LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
+        LegalRuleResearchRun::class, LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
         LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
         // What an authority asks for and where it takes it. No filing of anybody's is in them.
         LegalFormDefinition::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,

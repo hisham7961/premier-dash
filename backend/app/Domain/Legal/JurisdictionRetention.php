@@ -195,6 +195,8 @@ final class JurisdictionRetention
     public const KNOWLEDGE_TABLES = [
         'country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays', 'tax_treaty_parties',
         'legal_form_definitions', 'legal_taxonomies',
+        // What a model was asked about its law, over which texts, and what came of it.
+        'legal_rule_research_runs',
     ];
 
     /**

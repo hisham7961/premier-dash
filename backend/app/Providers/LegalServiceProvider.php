@@ -10,6 +10,7 @@ use App\Domain\Ai\Executives\ExecutiveReview;
 use App\Domain\Ai\Executives\ReviewsInMemory;
 use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Ai\Research\ChangeExplainer;
+use App\Domain\Ai\Research\RuleDrafter;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\ProvenanceLine;
@@ -51,6 +52,7 @@ use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
+use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\Acts\ProposalDecision;
 use App\Domain\Legal\Workspace\LegalSearch;
@@ -212,6 +214,7 @@ class LegalServiceProvider extends ServiceProvider
         // Both live in modules `Domain\Legal` does not import.
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
+        $this->app->bind(DraftsFromLaw::class, RuleDrafter::class);
         // Whom an entity dealt with. Sales by country are the analytics engine's own figure.
         $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
 

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Packs;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Models\CountryPackVersion;
+use App\Models\LegalRuleResearchProposal;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +104,11 @@ final readonly class NextVersion
                 return $problems;
             }
         }
+
+        // The words a model's draft stands on go where the draft goes, as long as it still cites the text.
+        $stood = LegalRuleResearchProposal::query()->where('legal_rule_version_id', $version->id)
+            ->whereIn('legal_source_version_id', $version->citations->pluck('legal_source_version_id'))->first();
+        $stood?->replicate()->fill(['legal_rule_version_id' => $carried->id, 'carried_from_id' => $stood->id])->save();
 
         return [];
     }

@@ -45,6 +45,7 @@ use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
+use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
@@ -106,6 +107,7 @@ final class RecordPage
         LegalObligationEvidence::class => ['legal_obligation_id', LegalObligation::class],
         LegalObligationOverride::class => ['legal_obligation_id', LegalObligation::class],
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
+        LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
         // A claim is decided for one market, on the product's papers for it.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],

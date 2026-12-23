@@ -46,6 +46,9 @@ final class EveryTableIsIsolatedTest extends TestCase
             'expansion_facts', 'expansion_comparable_jurisdictions',
         ],
         'What trying out a draft of the law said: its own declared cases, and no business\'s records' => ['country_pack_dry_runs'],
+        'What a model was asked about a place\'s law, over which official texts, and the words its drafts stand on' => [
+            'legal_rule_research_runs', 'legal_rule_research_texts', 'legal_rule_research_proposals',
+        ],
         'What an authority published to file with: its forms, its taxonomies and its address' => [
             'legal_form_definitions', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
         ],
