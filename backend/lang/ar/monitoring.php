@@ -119,6 +119,11 @@ return [
     ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
+    'limit_passed' => [
+        'on' => ':limit، جرى تجاوزه في :day',
+        'by' => ':limit، جرى تجاوزه في :day أو قبله',
+        'register' => ':passed، وآخر يوم للتسجيل :day',
+    ],
     'notice_decision' => [
         'title' => 'قرار ينتظر من يصدره',
         'whose' => ':what، بشأن :whose، طُلب بتاريخ :on.',
@@ -239,9 +244,9 @@ return [
 
     'no_date' => [
         'the_filing_rule_names_no_dating_rule' => 'قاعدة الإقرار لا تذكر القاعدة التي تحدّد موعده.',
-        'the_dating_rule_has_no_version_in_force' => 'القاعدة التي تحدّد موعد هذا الإقرار ليست لها نسخة معتمدة لهذه الفترة.',
-        'the_dating_rule_does_not_cover_this_entity' => 'القاعدة التي تحدّد موعد هذا الإقرار لا تشمل هذا الكيان.',
-        'the_dating_rule_is_undecidable' => 'القاعدة التي تحدّد موعد هذا الإقرار تحتاج معلومة لم يسجّلها أحد.',
+        'the_dating_rule_has_no_version_in_force' => 'القاعدة التي تحدّد الموعد ليست لها نسخة معتمدة لتلك الأيام.',
+        'the_dating_rule_does_not_cover_this_entity' => 'القاعدة التي تحدّد الموعد لا تشمل هذا الكيان.',
+        'the_dating_rule_is_undecidable' => 'القاعدة التي تحدّد الموعد تحتاج معلومة لم يسجّلها أحد.',
         'the_anchor_is_not_one_this_platform_can_place' => 'تحسب القاعدة من حدث لا تستطيع المنصة تحديد تاريخه.',
         'the_anchor_date_is_not_on_record' => 'التاريخ الذي تحسب منه القاعدة غير مسجَّل.',
         'no_jurisdiction_in_the_chain_states_a_timezone' => 'لا توجد منطقة زمنية مسجَّلة لهذا النطاق القضائي ولا لما فوقه.',
@@ -252,6 +257,16 @@ return [
         'the_entity_has_no_recorded_formation_date' => 'تحسب القاعدة من تاريخ التأسيس، ولا تاريخ تأسيس مسجَّل لهذا الكيان.',
         'nobody_gave_its_date' => 'لم يذكر له أحد موعدًا عند إضافته.',
         'nobody_recorded_when_its_periods_begin' => 'حدّدت الجهة لهذا التسجيل فترات خاصة به، ولم يسجّل أحد يومًا تبدأ فيه إحداها.',
+        'the_limit_names_no_dating_rule' => 'لا تذكر القاعدة التي تضع هذا الحدّ المهلة المتاحة للتسجيل.',
+        'the_limit_does_not_say_what_it_is_measured_on' => 'لا تذكر القاعدة التي تضع هذا الحدّ الرقم الذي يُقارَن به، فلا يمكن معرفة يوم تجاوزه.',
+        'the_books_do_not_show_the_limit_as_passed' => 'لا تُظهر الدفاتر تجاوز هذا الحدّ، فلا يوم يُحسب منه الموعد.',
+        'the_day_it_was_passed_is_in_books_not_read_yet' => 'لم تُقرأ بعد من أودو كل مستندات الفترة السابقة، فلا يمكن معرفة يوم تجاوز الحدّ.',
+        'the_day_it_was_passed_turns_on_months_without_entries' => 'لم يسجّل أحد شيئًا عن بعض الأشهر السابقة، فقد يكون الحدّ قد جرى تجاوزه قبل ما تُظهره القيود.',
+        'the_day_it_was_passed_turns_on_customers_without_an_address' => 'لبعض العملاء في أودو دولة أو ولاية أو صفة غير مسجَّلة، فقد يكون الحدّ قد جرى تجاوزه قبل ما يُظهره المؤكَّد.',
+        'the_day_it_was_passed_turns_on_an_exchange_rate' => 'ينقص سعر صرف لبعض الأيام السابقة، فلا يمكن معرفة يوم تجاوز الحدّ.',
+        'the_day_it_was_passed_turns_on_sales_without_a_tax' => 'لا تحمل أي مبيعات في الفترة السابقة ضريبة، فلا يُعرف كم منها احتُسب من الحدّ.',
+        'the_law_of_the_days_before_is_not_settled' => 'تشمل نسختان معتمدتان من هذا الحدّ الأيام السابقة، فلا يمكن معرفة يوم تجاوزه.',
+        'a_registration_ended_after_the_limit_was_passed' => 'كان الكيان مسجَّلًا لهذه الضريبة بعد تجاوز الحدّ، ثم انتهى ذلك التسجيل. ولم يُسجَّل من أي يوم تبدأ مهلة التسجيل من جديد.',
     ],
 
     'remedy' => [
