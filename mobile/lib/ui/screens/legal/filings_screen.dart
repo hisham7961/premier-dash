@@ -25,6 +25,7 @@ import 'filing_screen.dart';
 import 'form_asks.dart' show sheetOf;
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'market_pieces.dart' show RecordRow, Rights, WaysOn;
 import 'paper_pieces.dart';
 import 'register_at_rest.dart' show StillTakes;
@@ -60,11 +61,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
       follows: const {ViewPart.place, ViewPart.form},
       stillTakes: StillTakes.filed,
       floatingAction: auth.may('tax.prepare_returns')
-          ? FloatingActionButton.extended(
-              onPressed: () => _register.currentState?.open(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.filing.open.title')),
-            )
+          ? MainButton(strings('legal.filing.open.title'), () => _register.currentState?.open)
           : null,
       regions: (context, subject) {
         final desk = deskOf(subject, auth, widget.filters);

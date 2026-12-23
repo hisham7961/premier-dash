@@ -18,6 +18,7 @@ import 'expansion_words.dart';
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 
 class ExpansionScreen extends StatefulWidget {
@@ -43,11 +44,7 @@ class _ExpansionScreenState extends State<ExpansionScreen> {
       auth: widget.auth,
       filters: widget.filters,
       floatingAction: widget.auth.user?.can('legal.manage_entities') ?? false
-          ? FloatingActionButton.extended(
-              onPressed: () => _list.currentState?.start(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.expansion.start')),
-            )
+          ? MainButton(strings('legal.expansion.start'), () => _list.currentState?.start)
           : null,
       regions: (context, _) => [
         AsyncSection<List<Json>>(
