@@ -14605,6 +14605,7 @@ export default {
                         match_chosen: 'Two documents put together by hand',
                         match_decided: 'Decision on two documents',
                         matches_decided: 'Decision on several pairs of documents',
+                        contact_settled: 'Which company a contact is, settled for a group',
                         report_asked: 'Report of a group asked for',
                     },
                     planned_cash: {

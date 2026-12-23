@@ -15296,6 +15296,7 @@ export default {
                         match_chosen: 'قُرن مستندان يدوياً',
                         match_decided: 'صدر قرار في مستندين',
                         matches_decided: 'صدر قرار في عدة أزواج من المستندات',
+                        contact_settled: 'حُدد لمجموعة أي شركة هي جهة اتصال',
                         report_asked: 'طُلب تقرير مجموعة',
                     },
                     planned_cash: {

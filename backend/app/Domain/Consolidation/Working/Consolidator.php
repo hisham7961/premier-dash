@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Consolidation\Working;
 
 use App\Domain\Consolidation\Governing;
+use App\Domain\Consolidation\Matching\KnownPartners;
 use App\Domain\Consolidation\Ports\CompanyRegisters;
 use App\Domain\Consolidation\Reason;
 use App\Domain\Money\CurrencyConverter;
@@ -41,6 +42,7 @@ final readonly class Consolidator
         private Owners $owners,
         private Reconciliation $reconciliation,
         private CompanyRegisters $registers,
+        private KnownPartners $partners,
     ) {}
 
     public function work(ConsolidationRun $run): void
@@ -68,7 +70,7 @@ final readonly class Consolidator
                 continue;
             }
 
-            // What a company earned before it joined was never the group's. It is part of what was bought.
+            // What a company earned before it joined was never the group's. It is part of what was bought, in this period and in every later one.
             $joined = $members->get($id)?->joined_on?->toDateString();
             $first = $joined !== null && $joined > $from ? $joined : $from;
             $books = StatementBooks::of($row->company, $first, $to, balances: true);
@@ -83,7 +85,8 @@ final readonly class Consolidator
 
             $worked[$id] = $this->figures->of(new Taken(
                 $id, (string) $row->method, $row->ownership === null ? null : BigDecimal::of((string) $row->ownership), BigDecimal::of((string) $row->share),
-                (string) $books->currency, $first,
+                (string) $books->currency, $first, $joined,
+                array_map(static fn (array $one): array => ['ownership' => BigDecimal::of($one['ownership']), 'share' => BigDecimal::of($one['share'])] + $one, $row->coverage['stretches'] ?? []),
             ), $policy, $rates, $placing, $to);
 
             foreach ($worked[$id]->parts as [$place, $part]) {
@@ -97,20 +100,42 @@ final readonly class Consolidator
             return;
         }
 
+        $groupId = (int) $run->consolidation_group_id;
         $inTheLines = array_map(static fn (Worked $one): Taken => $one->taken, array_filter($worked, static fn (Worked $one): bool => $one->taken->isInTheLines()));
-        $dealings = $this->dealings->among((int) $run->consolidation_group_id, array_keys($inTheLines), $from, $to);
-        $this->eliminations->into($sheet, $dealings['standing'], $inTheLines, $policy, $rates, $placing, $to);
-        $entries = $run->isFormal() ? Prerequisites::entries((int) $run->consolidation_group_id, $to) : [];
+        $this->partners->forget();
+        $dealings = $this->dealings->among($groupId, $inTheLines, $from, $to);
+        $out = $this->eliminations->into($sheet, $dealings, $inTheLines, $rates, $placing, $to);
+        [$entries, $waits, $wrong] = $run->isFormal() ? GroupEntries::inForce(Prerequisites::entries($groupId, $to), array_keys($worked)) : [[], [], []];
 
         if ($run->isFormal()) {
             $this->entries->into($sheet, $entries, $placing, $from);
             $this->owners->into($sheet, array_values($worked), $entries, $policy, $from);
         }
 
-        DB::transaction(function () use ($run, $sheet, $rates, $worked, $about, $unreadable, $dealings, $members, $entries, $placing, $policy, $from): void {
+        $turned = GroupEntries::turned($entries);
+        $standing = array_values(array_filter($entries, static fn (ConsolidationAdjustment $one): bool => ! in_array((int) $one->id, $turned, true)));
+        $inside = (new StillInside($inTheLines, $rates, $placing))->entered($standing, $from)->named($dealings->inside(), $out, $to);
+
+        foreach ($wrong as $company => $reasons) {
+            $inside[$company] = [...$inside[$company] ?? [], ...$reasons];
+        }
+
+        $isShared = array_filter($worked, static fn (Worked $one): bool => $one->taken->hasOutsideOwners()) !== [];
+        $notes = [
+            ...self::held(array_values($worked), $rates->group()),
+            ...$rates->olderThanTheEnd(),
+            ...$waits,
+            ...array_map(static fn (int $number): array => Reason::of('entry_says_not_whose', ['number' => $number]), $isShared ? GroupEntries::ofNobody($standing) : []),
+            ...array_map(static fn (array $one): array => Reason::of('taken_out_on_a_word', $one), $dealings->onAWord($sheet->matches())),
+            ...array_map(static fn (array $one): array => Reason::of('paid_and_not_matched', $one), $out->notMatched),
+            ...count($inTheLines) < 2 ? [] : self::unseen($this->partners->silent($groupId, array_keys($inTheLines))),
+            ...$sheet->has('own:goods_bought_inside') ? [Reason::of('stock_may_hold_a_profit')] : [],
+        ];
+
+        DB::transaction(function () use ($run, $sheet, $rates, $worked, $about, $unreadable, $dealings, $members, $entries, $placing, $policy, $from, $inside, $notes): void {
             $digest = $this->keep($run, $sheet, $rates);
             $reconciled = $this->reconciliation->of($run, array_values($worked), $placing);
-            $covered = $this->cover($run, $worked, $about, $unreadable, $dealings, $members, $entries, $placing, $policy, $from, $sheet->has('own:goods_bought_inside'));
+            $covered = $this->cover($run, $worked, $about, $unreadable, $dealings, $members, $entries, $placing, $policy, $from, $inside, $notes);
 
             $run->forceFill([
                 'state' => ConsolidationRun::COMPLETED,
@@ -201,6 +226,7 @@ final readonly class Consolidator
                     'local_currency' => $part->currency, 'local_amount' => $written($part->local), 'basis' => $part->basis, 'rate' => $written($part->rate),
                     'share' => $written($part->share), 'amount' => $written($part->amount),
                     'missing' => json_encode($part->missing, JSON_THROW_ON_ERROR), 'steps' => json_encode($part->steps, JSON_THROW_ON_ERROR),
+                    'counted_from' => $part->from, 'counted_to' => $part->to,
                     'consolidation_match_id' => $part->match, 'consolidation_adjustment_id' => $part->entry, 'created_at' => $now, 'updated_at' => $now,
                 ];
             }
@@ -231,13 +257,14 @@ final readonly class Consolidator
      * @param  array<int, Worked>  $worked
      * @param  array<int, array<string, mixed>>  $about
      * @param  array<int, array{code: string, with: array<string, scalar|null>}>  $unreadable
-     * @param  array<string, mixed>  $dealings
      * @param  Collection<int, ConsolidationMember>  $members
      * @param  iterable<ConsolidationAdjustment>  $entries
+     * @param  array<int, list<array{code: string, with: array<string, scalar|null>}>>  $inside  what is still between companies of the group, by company
+     * @param  list<array{code: string, with: array<string, scalar|null>}>  $notes  what is found out while it was worked out
      * @return array<string, mixed>
      */
     private function cover(
-        ConsolidationRun $run, array $worked, array $about, array $unreadable, array $dealings, Collection $members, iterable $entries, Placing $placing, ConsolidationPolicy $policy, string $from, bool $boughtForStock,
+        ConsolidationRun $run, array $worked, array $about, array $unreadable, Dealings $dealings, Collection $members, iterable $entries, Placing $placing, ConsolidationPolicy $policy, string $from, array $inside, array $notes,
     ): array {
         $rows = $run->companies()->get();
         $ends = $this->registers->yearEnds($rows->pluck('company_id')->map(intval(...))->all(), $run->period_to->toDateString());
@@ -254,11 +281,14 @@ final readonly class Consolidator
                 $row->forceFill(['method' => ConsolidationMember::EXCLUDED, 'share' => '0']);
                 $kept += ['left_out' => $unreadable[$id], ...$about[$id]];
             } elseif ($one !== null) {
-                $of = $dealings['companies'][$id] ?? ['verified' => 0, 'waiting' => 0, 'changed' => 0, 'left_in' => 0];
+                $of = $dealings->companies[$id] ?? ['verified' => 0, 'waiting' => 0, 'changed' => 0, 'left_in' => 0, 'may_be' => 0];
                 $member = $members->get($id);
                 $kept += [
                     'counted_from' => $one->taken->from, 'books' => $about[$id]['books'], 'accounts' => $one->accounts, 'dealings' => $of,
-                    'reasons' => [...$about[$id]['reasons'], ...Coverage::figures($one, $of), ...$run->isFormal() && $member !== null ? Coverage::investment($member, $entries) : []],
+                    'reasons' => [
+                        ...$about[$id]['reasons'], ...Coverage::figures($one, $of), ...$inside[$id] ?? [],
+                        ...$run->isFormal() && $member !== null ? Coverage::investment($member, $entries) : [],
+                    ],
                 ];
                 $count += $one->accounts['count'];
                 $placed += $one->accounts['placed'];
@@ -268,6 +298,8 @@ final readonly class Consolidator
             }
 
             $kept += ['reasons' => []];
+            // What is wrong about a company that is not there, such as an entry that goes on naming it.
+            $kept['reasons'] = [...self::overTime($id, $kept), ...$kept['reasons'], ...$one === null ? $inside[$id] ?? [] : []];
             $isComplete = $isComplete && $kept['reasons'] === [];
             $row->forceFill([
                 'coverage' => $kept, 'currency_code' => $one?->taken->currency, 'books_read_at' => $about[$id]['books']['read_at'] ?? null, 'is_complete' => $kept['reasons'] === [],
@@ -279,13 +311,73 @@ final readonly class Consolidator
         return [
             'is_complete' => $isComplete,
             'accounts' => ['count' => $count, 'placed' => $placed, 'by' => $placing->hasAccounts() ? 'accounts' : 'types'],
-            'pairs' => count($dealings['standing']),
+            'pairs' => count($dealings->standing),
             'notes' => array_values(array_filter([
                 $placing->hasAccounts() ? null : Reason::of('by_types_and_not_accounts'),
                 count($known) > 1 && $policy->period_alignment === ConsolidationPolicy::SAME_DATES ? Reason::of('years_end_apart') : null,
-                $boughtForStock ? Reason::of('stock_may_hold_a_profit') : null,
+                ...$notes,
                 $run->isFormal() ? null : Reason::of('it_is_no_consolidation'),
             ])),
+        ];
+    }
+
+    /**
+     * Days of the period on which a company was held in another way than the report takes it in, or on
+     * which nobody had said how. That it left within the period is said with the day it left.
+     *
+     * @param  array<string, mixed>  $kept  what is known of the company, with what the versions of the structure say
+     * @return list<array{code: string, with: array<string, scalar|null>}>
+     */
+    private static function overTime(int $company, array $kept): array
+    {
+        $changed = $kept['changed_on'] ?? null;
+        $left = ($kept['left_out']['code'] ?? null) === 'left_the_group' ? $kept['left_out']['with']['on'] ?? null : null;
+
+        return [
+            ...$changed === null || $changed === $left ? [] : [Reason::of('taken_in_otherwise_before', ['company' => $company, 'on' => $changed])],
+            ...isset($kept['not_said_before']) ? [Reason::of('no_structure_before', ['company' => $company, 'on' => $kept['not_said_before']])] : [],
+        ];
+    }
+
+    /**
+     * What to know about how the companies were held: a share that changed on the way, and what a
+     * company brought with it when it joined.
+     *
+     * @param  list<Worked>  $companies
+     * @return list<array{code: string, with: array<string, scalar|null>}>
+     */
+    private static function held(array $companies, string $currency): array
+    {
+        $notes = [];
+        $plain = static fn (?BigDecimal $share): string => (string) ($share ?? BigDecimal::of(100))->strippedOfTrailingZeros();
+
+        foreach ($companies as $worked) {
+            $taken = $worked->taken;
+
+            foreach (array_slice($taken->stretches, 1) as $at => $one) {
+                $notes[] = Reason::of('share_changed', ['company' => $taken->company, 'before' => $plain($taken->stretches[$at]['ownership']), 'share' => $plain($one['ownership']), 'on' => $one['from']]);
+            }
+
+            if ($taken->joined !== null && $taken->currency !== $currency) {
+                $notes[] = Reason::of('bought_at_the_rate_of_the_day', ['company' => $taken->company, 'on' => $taken->joined]);
+            }
+        }
+
+        return $notes;
+    }
+
+    /**
+     * What no check here can find, said beside every report of several companies: an entry that names no
+     * contact, and dealings of a company none of whose contacts was recognised.
+     *
+     * @param  list<int>  $silent
+     * @return list<array{code: string, with: array<string, scalar|null>}>
+     */
+    private static function unseen(array $silent): array
+    {
+        return [
+            Reason::of('entries_are_found_by_their_contact'),
+            ...$silent === [] ? [] : [Reason::of('no_contact_recognised', ['companies' => implode(',', $silent)])],
         ];
     }
 }

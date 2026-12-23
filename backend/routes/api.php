@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySelectionController;
 use App\Http\Controllers\Api\V1\Consolidation\ChartController as ConsolidationChartController;
+use App\Http\Controllers\Api\V1\Consolidation\ContactController as ConsolidationContactController;
 use App\Http\Controllers\Api\V1\Consolidation\EntryController as ConsolidationEntryController;
 use App\Http\Controllers\Api\V1\Consolidation\GroupController as ConsolidationGroupController;
 use App\Http\Controllers\Api\V1\Consolidation\MatchController as ConsolidationMatchController;
@@ -1086,8 +1087,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::prefix('matches')->name('matches.')->middleware($figures)->group(function () use ($prepare): void {
                         Route::get('/', [ConsolidationMatchController::class, 'index'])->name('index');
                         Route::get('alone', [ConsolidationMatchController::class, 'alone'])->middleware('throttle:analytics')->name('alone');
+                        Route::get('contacts', [ConsolidationContactController::class, 'index'])->middleware('throttle:analytics')->name('contacts.index');
                         Route::get('{match}', [ConsolidationMatchController::class, 'show'])->name('show');
                         Route::middleware($prepare)->group(function (): void {
+                            Route::post('contacts', [ConsolidationContactController::class, 'settle'])->middleware('throttle:analytics')->name('contacts.settle');
                             Route::post('/', [ConsolidationMatchController::class, 'store'])->name('store');
                             Route::post('find', [ConsolidationMatchController::class, 'find'])->middleware('throttle:analytics')->name('find');
                             Route::post('decisions', [ConsolidationMatchController::class, 'decideMany'])->name('decide-many');
