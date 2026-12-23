@@ -18,6 +18,7 @@ use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\CalculationArtifact;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -350,8 +351,8 @@ final class TaxWorkpapers
                 $arabic => 'مضروباً في '.$leg['rate'],
                 default => 'multiplied by '.$leg['rate'],
             }.($arabic
-                ? ' ('.$leg['currency'].' لكل '.$leg['per'].'، نُشر '.$leg['published_on'].')'
-                : ' ('.$leg['currency'].' for one '.$leg['per'].', published '.$leg['published_on'].')'),
+                ? ' ('.$leg['currency'].' لكل '.$leg['per'].'، نُشر في '.PeriodName::day($leg['published_on'], 'ar').')'
+                : ' ('.$leg['currency'].' for one '.$leg['per'].', published on '.PeriodName::day($leg['published_on'], 'en').')'),
             $legs,
         ));
     }

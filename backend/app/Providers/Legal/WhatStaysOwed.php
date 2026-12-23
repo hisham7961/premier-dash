@@ -16,6 +16,7 @@ use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -126,7 +127,7 @@ final readonly class WhatStaysOwed
                 'label_ar' => TaxDomain::labelAr($row->tax),
                 'may_stop' => $ended !== null,
                 'because' => $ended !== null
-                    ? ['en' => 'Its registration is on record as ended on '.$ended.'.', 'ar' => 'تسجيلها مسجَّل أنه انتهى في '.$ended.'.']
+                    ? ['en' => 'Its registration is on record as ended on '.PeriodName::day($ended, 'en').'.', 'ar' => 'تسجيلها مسجَّل أنه انتهى في '.PeriodName::day($ended, 'ar').'.']
                     : ['en' => 'No registration for it is on record as ended, so it goes on being estimated.', 'ar' => 'لا يوجد تسجيل لها مسجَّل أنه انتهى، فيستمر تقديرها.'],
             ];
         }, $taxes);

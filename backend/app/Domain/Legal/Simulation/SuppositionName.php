@@ -200,7 +200,7 @@ final class SuppositionName
             LegalFactKey::DIRECTOR => ['en' => 'Directors', 'ar' => 'أعضاء الإدارة'],
             LegalFactKey::BANK_ACCOUNT => ['en' => 'Bank accounts', 'ar' => 'الحسابات البنكية'],
             LegalFactKey::ACCOUNTING_SOURCE => ['en' => 'Accounting source', 'ar' => 'المصدر المحاسبي'],
-            LegalFactKey::ASSIGNED_ADVISOR => ['en' => 'Advisor', 'ar' => 'المستشار'],
+            LegalFactKey::ASSIGNED_ADVISOR => ['en' => 'Adviser', 'ar' => 'المستشار'],
             LegalFactKey::LICENSED_ACTIVITY => ['en' => 'Licensed activities', 'ar' => 'الأنشطة المرخَّصة'],
             LegalFactKey::ACTUAL_ACTIVITY => ['en' => 'Activities carried on', 'ar' => 'الأنشطة المُمارَسة'],
             LegalFactKey::MARKET => ['en' => 'Markets', 'ar' => 'الأسواق'],

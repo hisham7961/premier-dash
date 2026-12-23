@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalTaxonomy;
@@ -92,8 +93,8 @@ final class FilingSheet
             ], $content->lines),
             'notes' => [
                 $arabic
-                    ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.$form->published_at
-                    : 'Form: '.$form->named()['en'].', as described here from '.$form->published_at,
+                    ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.PeriodName::day((string) $form->published_at, 'ar')
+                    : 'Form: '.$form->named()['en'].', as described here from '.PeriodName::day((string) $form->published_at, 'en'),
                 ...($content->in(FilingLine::UNMAPPED) === [] ? [] : [$arabic
                     ? 'خانات لا مصدر لها هنا: '.count($content->in(FilingLine::UNMAPPED)).'. وكل منها مبيَّن في مكانه.'
                     : 'Fields with no source here: '.count($content->in(FilingLine::UNMAPPED)).'. Each one says so in its place.']),
