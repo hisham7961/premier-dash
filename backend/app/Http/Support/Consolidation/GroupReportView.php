@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Model;
  * Everything comes from what was stored. Nothing is worked out again here, so a report reads the same
  * for as long as it is kept, whatever changed in Odoo or in the group since.
  */
-final readonly class RunView
+final readonly class GroupReportView
 {
     public const WITH = ['requester:id,name,deleted_at', 'group'];
 
@@ -36,11 +36,11 @@ final readonly class RunView
     {
         return [
             'id' => (int) $run->id,
-            'kind' => Worded::one('kind', $run->kind),
-            'reach' => Worded::one('reach', $run->reach),
+            'kind' => GroupWords::one('kind', $run->kind),
+            'reach' => GroupWords::one('reach', $run->reach),
             'period' => ['from' => $run->period_from->toDateString(), 'to' => $run->period_to->toDateString()],
             'currency' => $run->currency_code,
-            'state' => Worded::one('state', $run->state),
+            'state' => GroupWords::one('state', $run->state),
             'is_over' => $run->isOver(),
             'is_complete' => $run->is_complete,
             'is_reconciled' => $run->is_reconciled,
@@ -64,7 +64,7 @@ final readonly class RunView
             'chosen' => self::chosen($run, $companies),
             // As they were sent, so that the same can be asked again.
             'chosen_ids' => array_map(intval(...), $run->reach_ids ?? []),
-            'failure' => Worded::one('failure', $run->failure),
+            'failure' => GroupWords::one('failure', $run->failure),
             'withheld' => $reasons->of($run->withheld ?? []),
             'rests_on' => $this->restsOn($run),
             'totals' => $run->totals === null ? null : self::totals($run, $figures),
@@ -83,7 +83,7 @@ final readonly class RunView
             'rates' => $run->rates->map(static fn (ConsolidationRunRate $one): array => [
                 'company' => $companies[(int) $one->company_id] ?? null,
                 'from' => $one->from_currency, 'to' => $one->to_currency,
-                'basis' => Worded::one('basis', $one->basis), 'period' => $one->period, 'days' => (int) $one->days,
+                'basis' => GroupWords::one('basis', $one->basis), 'period' => $one->period, 'days' => (int) $one->days,
                 'rate' => $one->rate === null ? null : (string) BigDecimal::of((string) $one->rate)->strippedOfTrailingZeros(),
                 'missing_on' => $one->missing_on?->toDateString(),
             ])->values()->all(),
@@ -98,7 +98,7 @@ final readonly class RunView
 
         return [
             'id' => (int) $line->id,
-            'section' => Worded::one('section', $line->section),
+            'section' => GroupWords::one('section', $line->section),
             'code' => $line->code,
             'label' => $line->label,
             'label_ar' => $line->label_ar,
@@ -122,21 +122,21 @@ final readonly class RunView
 
         return [
             'id' => (int) $part->id,
-            'side' => Worded::one('side', $part->side),
-            'kind' => Worded::one('part', $part->kind),
+            'side' => GroupWords::one('side', $part->side),
+            'kind' => GroupWords::one('part', $part->kind),
             'company' => $companies[(int) $part->company_id] ?? null,
             'account' => $part->account_odoo_id === null ? null : [
                 'code' => $part->account_code, 'name' => $part->account_name,
                 'type' => $part->account_type === null ? null : ['code' => $part->account_type, 'en' => ChartDesk::typeNamed($part->account_type, 'en'), 'ar' => ChartDesk::typeNamed($part->account_type, 'ar')],
             ],
             'local' => $part->local_amount === null ? null : $figures->of($part->local_amount, $part->local_currency),
-            'basis' => Worded::one('basis', $part->basis),
+            'basis' => GroupWords::one('basis', $part->basis),
             'rate' => $plain($part->rate),
             'share' => $plain($part->share),
             'amount' => $figures->of($part->amount, $currency, $part->missing),
             'steps' => array_map(static fn (array $step): array => [
                 'period' => $step['period'] ?? null,
-                'of' => Worded::one('step', $step['of'] ?? null),
+                'of' => GroupWords::one('step', $step['of'] ?? null),
                 'rate' => $step['rate'] ?? null,
                 'local' => $figures->of($step['local'], $part->local_currency),
                 'at_closing' => array_key_exists('at_closing', $step) ? $figures->of($step['at_closing'], $currency, $part->missing) : null,
@@ -217,7 +217,7 @@ final readonly class RunView
 
         // In the order of a balance sheet and then of a result, which is not the order JSON keeps them in.
         return array_values(array_map(
-            static fn (string $what): array => ['what' => Worded::one('measure', $what)] + array_map(static fn (array $kept) => $figures->kept($kept, $run->currency_code), $totals[$what]),
+            static fn (string $what): array => ['what' => GroupWords::one('measure', $what)] + array_map(static fn (array $kept) => $figures->kept($kept, $run->currency_code), $totals[$what]),
             array_values(array_filter(['assets', 'liabilities', 'equity', 'net_worth', 'income', 'gross_profit', 'expenses', 'result'], static fn (string $what): bool => isset($totals[$what]))),
         ));
     }
@@ -231,21 +231,21 @@ final readonly class RunView
         $found = $run->reconciliation;
         $currency = $run->currency_code;
         $stated = static fn (array $of, array $keys): array => array_combine($keys, array_map(static fn (string $key) => $figures->of($of[$key], $currency, $of['missing']), $keys));
-        $settled = static fn (array $of): array => ['state' => Worded::one('check', $of['state']), 'reasons' => $reasons->of($of['missing'])];
+        $settled = static fn (array $of): array => ['state' => GroupWords::one('check', $of['state']), 'reasons' => $reasons->of($of['missing'])];
 
         return [
             'is_reconciled' => (bool) $found['is_reconciled'],
-            'measures' => array_map(static fn (array $one): array => ['measure' => Worded::one('measure', $one['measure'])]
+            'measures' => array_map(static fn (array $one): array => ['measure' => GroupWords::one('measure', $one['measure'])]
                 + $stated($one, ['companies', 'translation', 'eliminations', 'adjustments', 'consolidated', 'difference']) + $settled($one), $found['measures']),
             'balance' => $stated($found['balance'], ['assets', 'liabilities', 'net_worth', 'difference']) + $settled($found['balance']),
-            'lines' => ['checked' => $found['lines']['checked'], 'off' => $found['lines']['off'], 'state' => Worded::one('check', $found['lines']['state'])],
+            'lines' => ['checked' => $found['lines']['checked'], 'off' => $found['lines']['off'], 'state' => GroupWords::one('check', $found['lines']['state'])],
             'companies' => array_map(static fn (array $one): array => [
                 'company' => $companies[(int) $one['company']] ?? null,
                 'books_out_by' => $figures->of($one['books_out_by'], $one['currency']),
                 'moved_since' => array_map(static fn (string $measure, string $by): array => [
-                    'measure' => Worded::one('measure', $measure), 'by' => $figures->of($by, $one['currency']),
+                    'measure' => GroupWords::one('measure', $measure), 'by' => $figures->of($by, $one['currency']),
                 ], array_keys($one['moved_since']), array_values($one['moved_since'])),
-                'state' => Worded::one('check', $one['state']),
+                'state' => GroupWords::one('check', $one['state']),
             ], $found['companies']),
         ];
     }
@@ -267,7 +267,7 @@ final readonly class RunView
         return [
             'company' => $companies[(int) $one->company_id] ?? null,
             'currency' => $one->currency_code,
-            'method' => Worded::one('method', $one->method),
+            'method' => GroupWords::one('method', $one->method),
             'ownership' => $one->ownership === null ? null : (string) BigDecimal::of((string) $one->ownership)->strippedOfTrailingZeros(),
             'share' => (string) BigDecimal::of((string) $one->share)->strippedOfTrailingZeros(),
             'counts' => $one->method !== ConsolidationMember::EXCLUDED,

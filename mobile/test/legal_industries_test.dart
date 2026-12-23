@@ -190,7 +190,7 @@ Future<LegalScreen> _open(
 }) => openLegalScreen(
   tester,
   LegalModule.industries,
-  answers: {_path: answer, ...more},
+  answers: {_path: answer, '/legal/product-priorities': productPriorities(), ...more},
   permissions: permissions,
 );
 
@@ -554,6 +554,27 @@ void main() {
     expect(page.says('Requirements its activities bring'), isFalse);
   });
 
+  testWidgets('the products to see to first are those of the business, unless it is without them', (
+    tester,
+  ) async {
+    final page = await _open(tester, _scope());
+    final asked = page.asked.lastWhere((one) => one.path == '/legal/product-priorities');
+    expect(asked.query, {'legal_entity_id': '1'});
+    expect(page.says('What to see to first'), isTrue);
+
+    final without = await openLegalScreen(
+      tester,
+      LegalModule.industries,
+      answers: {_path: _scope()},
+      entities: legalEntities([
+        {
+          'parts_off': ['products'],
+        },
+      ]),
+    );
+    expect(without.says('What to see to first'), isFalse);
+  });
+
   // ─── Country by country ───
 
   Future<LegalScreen> countries(WidgetTester tester) => openLegalScreen(
@@ -638,7 +659,11 @@ void main() {
           tester,
           LegalModule.industries,
           page: page,
-          answers: {_path: _scope(), '/legal/activity-coverage': _coverage},
+          answers: {
+            _path: _scope(),
+            '/legal/activity-coverage': _coverage,
+            '/legal/product-priorities': productPriorities(),
+          },
           permissions: _owner,
           locale: 'ar',
           textScale: 1.5,

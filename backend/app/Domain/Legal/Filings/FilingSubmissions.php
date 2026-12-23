@@ -64,7 +64,10 @@ final class FilingSubmissions
      * entry posted in the books after it was handed in changes what the next version should say. It
      * does not change what the authority was given.
      *
-     * @param  array{document_id?: ?int, submitted_at: string, submission_reference?: ?string, receipt_document_id?: ?int, note?: ?string}  $input
+     * Without the authority's number and without its receipt there is only somebody's word for it, so
+     * they are asked to say in as many words that they have neither.
+     *
+     * @param  array{document_id?: ?int, submitted_at: string, submission_reference?: ?string, receipt_document_id?: ?int, nothing_to_show?: bool, note?: ?string}  $input
      * @return array{0: ?LegalFilingSubmission, 1: list<string>}
      */
     public function record(LegalFiling $filing, array $input, User $by): array
@@ -72,6 +75,8 @@ final class FilingSubmissions
         // A day on its own is a day where it is owed. The column keeps no offset, so it is told UTC.
         $at = CarbonImmutable::parse($input['submitted_at'], self::zoneOf($filing))->utc();
         $receipt = $input['receipt_document_id'] ?? null;
+        $reference = self::textOrNull($input['submission_reference'] ?? null);
+        $onTheirWord = $receipt === null && $reference === null;
         $approved = FilingApproval::approvedDocuments($filing);
         $document = isset($input['document_id']) ? $approved->firstWhere('id', (int) $input['document_id']) : $approved->first();
 
@@ -81,6 +86,7 @@ final class FilingSubmissions
             $document !== null && FilingApproval::hashInStorage($document) !== $document->content_sha256 ? 'file_not_as_approved' : null,
             $at->isFuture() ? 'submitted_in_the_future' : null,
             $receipt !== null && ! self::isOnFile($filing, (int) $receipt) ? 'unknown:document' : null,
+            $onTheirWord && ($input['nothing_to_show'] ?? false) !== true ? 'nothing_to_show_for_it' : null,
         ]));
 
         if ($problems !== [] || $document === null) {
@@ -89,8 +95,9 @@ final class FilingSubmissions
 
         $row = $this->handedIn($filing, $document, $by, $at, [
             'channel' => LegalFilingSubmission::MANUAL,
-            'submission_reference' => self::textOrNull($input['submission_reference'] ?? null),
+            'submission_reference' => $reference,
             'receipt_document_id' => $receipt === null ? null : (int) $receipt,
+            'said_nothing_to_show' => $onTheirWord,
             'note' => self::textOrNull($input['note'] ?? null),
         ]);
 
@@ -258,6 +265,7 @@ final class FilingSubmissions
                 'legal_filing_id' => (int) $filing->id,
                 'channel' => $row->channel,
                 'document_id' => (int) $row->artifact_id,
+                'said_nothing_to_show' => (bool) $row->said_nothing_to_show,
             ], actor: $by, companyId: (int) $filing->company_id);
 
             return $row;

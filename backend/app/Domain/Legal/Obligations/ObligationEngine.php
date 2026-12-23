@@ -141,7 +141,7 @@ final class ObligationEngine
         $markets = $this->context->runOnly((int) $entity->id, function () use ($entity, $asOf, $jurisdictionIds, $happened): array {
             $reached = $this->records->reach($entity, $asOf);
 
-            foreach (Happenings::reach($happened) as $id => $kinds) {
+            foreach ($this->happenings->reach($happened) as $id => $kinds) {
                 $reached[$id] = [...($reached[$id] ?? []), ...$kinds];
             }
 
@@ -189,6 +189,7 @@ final class ObligationEngine
         // to name the entity would still read no other's records.
         $this->context->runOnly((int) $entity->id, function () use ($entity, $jurisdictionIds, $markets, $happened, $date, $asOf, &$summary): void {
             $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
+            $cycles = new FilingCycles($entity);
 
             foreach ([...$jurisdictionIds, ...array_keys($markets)] as $jurisdictionId) {
                 if (isset($switchedOff[$jurisdictionId])) {
@@ -248,7 +249,7 @@ final class ObligationEngine
                             $this->considerEvents($entity, $jurisdiction, $pack, $rule, $version, $asOf, $through !== null, $happened, $summary);
                         } else {
                             $this->consider(
-                                $entity, $jurisdiction, $pack, $rule, $version, $asOf, $through !== null, $summary,
+                                $entity, $jurisdiction, $pack, $rule, $version, $asOf, $through !== null, $cycles, $summary,
                             );
                         }
                     }
@@ -336,6 +337,7 @@ final class ObligationEngine
         LegalRuleVersion $version,
         CarbonImmutable $asOf,
         bool $onlyDealsThere,
+        FilingCycles $cycles,
         array &$summary,
     ): void {
         $jurisdictionId = (int) $jurisdiction->id;
@@ -359,16 +361,17 @@ final class ObligationEngine
             return;
         }
 
-        $period = ObligationPeriod::containing($frequency, $asOf, $entity);
+        [$period, $whyNone] = $cycles->periodOf($rule, $outcome, $jurisdictionId, $asOf);
 
         if ($period === null) {
-            // A fiscal year for an entity whose fiscal period nobody recorded, or a frequency this
-            // platform cannot place on a calendar. Either way there is no window to file for, and
-            // assuming January would be inventing the date the obligation starts.
+            // A fiscal year for an entity whose fiscal period nobody recorded, a frequency this
+            // platform cannot place on a calendar, or a cycle an authority gave with no day to count
+            // it from. There is no window to file for, and assuming January would be inventing the
+            // date the obligation starts.
             $summary['declined'][] = [
                 'rule' => $rule->key,
                 'jurisdiction_id' => $jurisdictionId,
-                'reason' => 'no_period_could_be_placed',
+                'reason' => $whyNone ?? FilingCycles::NO_PERIOD,
             ];
 
             return;
@@ -385,12 +388,12 @@ final class ObligationEngine
         }
 
         $declared = is_array($version->inputs) ? $version->inputs : [];
-        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf);
+        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, place: $jurisdiction);
 
         $verdict = $ofRecords['verdict'] ?? $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
 
         $gaps = $ofRecords['gaps'] ?? FactEvidence::outstanding($verdict, $gaps, $evidence);
-        $recurrence = ObligationPeriod::recurrenceFor($frequency);
+        $recurrence = ObligationPeriod::recurrenceFor($frequency, $period);
 
         // Only a filing requirement has a deadline. A record-keeping duty runs for a span rather than
         // falling due on a day, and a registration threshold is crossed rather than met by a date —
@@ -399,10 +402,14 @@ final class ObligationEngine
             ? $this->deadlines->resolve($entity, $jurisdiction, $rule, $outcome, $period, $asOf)
             : Deadline::none('this_kind_of_obligation_does_not_fall_due_on_a_date');
 
-        // Which shipments or presences the answer rests on, by row.
-        $behind = $ofRecords === null ? [] : ['records' => $ofRecords['records']];
+        $behind = [
+            // Which shipments or presences the answer rests on, by row.
+            ...($ofRecords === null ? [] : ['records' => $ofRecords['records']]),
+            // And which registration its period was read off, where an authority gave one of its own.
+            ...($period->cycle === null ? [] : [LegalObligation::PERIOD_GIVEN => $period->cycle->toArray()]),
+        ];
 
-        $this->write(
+        $what = $this->write(
             $entity, $jurisdictionId, $pack, $rule, $version, $key, [$period->key, ''], [
                 'recurrence' => ObligationPeriod::recurrenceIsKnown($recurrence) ? $recurrence : 'conditional',
                 'period_start' => $period->start?->toDateString(),
@@ -410,10 +417,15 @@ final class ObligationEngine
             ], $verdict, $gaps, $deadline, $behind, [
                 // Which rows were read, by id, and what they said, sealed. The first is served; the
                 // second only ever answers the same question again.
-                'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf),
+                'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf, $jurisdiction),
                 'inputs' => $ofRecords['read'] ?? $evidence,
             ], $evidence, $asOf, $summary,
         );
+
+        // A period nobody had asked for yet is where one can have taken the place of another.
+        if ($what === 'recorded' && $rule->kind === RuleOutcome::FILING_REQUIREMENT && $asOf->toDateString() === $this->clock->today($entity)->toDateString()) {
+            $this->registry->closeOtherPeriods($entity, $jurisdictionId, $key, $cycles, $asOf);
+        }
     }
 
     /**
@@ -450,7 +462,7 @@ final class ObligationEngine
         $happened = $isCycle ? $this->happenings->endings($entity, (array) $today->outcome, $asOf) : $happened;
 
         foreach ($happened as $one) {
-            if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere)) {
+            if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere, ($today->outcome['abroad_too'] ?? false) === true)) {
                 continue;
             }
 
@@ -482,7 +494,7 @@ final class ObligationEngine
             }
 
             $declared = is_array($version->inputs) ? $version->inputs : [];
-            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on);
+            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, place: $jurisdiction);
             $verdict = $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
             $verdict = $one->doubt === null ? $verdict : $verdict->leftOpenBecause($one->doubt);
 
@@ -490,7 +502,7 @@ final class ObligationEngine
                 $entity, $jurisdictionId, $pack, $rule, $version, $key, $one->identity(), ['recurrence' => 'event_driven'],
                 $verdict, FactEvidence::outstanding($verdict, $gaps, $evidence), $deadline,
                 ['event' => $one->toArray(), ...($one->record === null ? [] : ['records' => [[...$one->record, 'answer' => $verdict->answer]]])],
-                ['facts_read' => FactEvidence::rowsRead($entity, $declared, $on), 'inputs' => $evidence],
+                ['facts_read' => FactEvidence::rowsRead($entity, $declared, $on, $jurisdiction), 'inputs' => $evidence],
                 $evidence, $asOf, $summary,
             );
         }
@@ -521,6 +533,7 @@ final class ObligationEngine
      * @param  array<string, mixed>  $read
      * @param  array<string, mixed>  $evidence
      * @param  array<string, mixed>  $summary
+     * @return string what became of it, in the words of {@see ObligationRegistry::deriveOrRefresh()}
      */
     private function write(
         LegalEntity $entity,
@@ -539,7 +552,7 @@ final class ObligationEngine
         array $evidence,
         CarbonImmutable $asOf,
         array &$summary,
-    ): void {
+    ): string {
         [$obligation, $problems, $what] = $this->registry->deriveOrRefresh(
             [
                 'legal_entity_id' => $entity->id,
@@ -606,6 +619,8 @@ final class ObligationEngine
         if ($obligation instanceof LegalObligation) {
             $summary['obligations'][] = $obligation;
         }
+
+        return $what;
     }
 
     /**
@@ -819,7 +834,7 @@ final class ObligationEngine
             return LegalObligationException::CANNOT_BE_CONFIRMED;
         }
 
-        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf, place: $version);
 
         try {
             $verdict = $version->evaluate($evidence);

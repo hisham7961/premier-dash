@@ -62,25 +62,46 @@ final class LegalScenarioDefinition implements JsonSerializable
             'entity_form' => [ScenarioInput::CODE, true],
             'activity_codes' => [ScenarioInput::CODES, false],
             'supposed_turnover' => [ScenarioInput::DECIMAL, false],
+            'running_costs' => [ScenarioInput::DECIMAL, false],
+            'formation_cost' => [ScenarioInput::DECIMAL, false],
+            'yearly_fees' => [ScenarioInput::DECIMAL, false],
             'currency' => [ScenarioInput::CURRENCY, false],
+            'exchange_rate' => [ScenarioInput::RATE, false],
             'headcount' => [ScenarioInput::INTEGER, false],
+            'yearly_costs_from' => [ScenarioInput::DATE, false],
         ],
 
         LegalScenarioType::NEW_BRANCH => [
             'activity_codes' => [ScenarioInput::CODES, false],
             'supposed_turnover' => [ScenarioInput::DECIMAL, false],
+            'running_costs' => [ScenarioInput::DECIMAL, false],
+            'formation_cost' => [ScenarioInput::DECIMAL, false],
+            'yearly_fees' => [ScenarioInput::DECIMAL, false],
             'currency' => [ScenarioInput::CURRENCY, false],
+            'exchange_rate' => [ScenarioInput::RATE, false],
             'headcount' => [ScenarioInput::INTEGER, false],
+            'yearly_costs_from' => [ScenarioInput::DATE, false],
         ],
 
+        // What the licence costs is asked for because nothing else here knows it: unless an approved
+        // rule states a fee, an activity whose price nobody typed is one of unknown price.
         LegalScenarioType::NEW_ACTIVITY => [
             'activity_codes' => [ScenarioInput::CODES, true],
+            'added_sales' => [ScenarioInput::DECIMAL, false],
+            'running_costs' => [ScenarioInput::DECIMAL, false],
+            'licence_fee' => [ScenarioInput::DECIMAL, false],
+            'licence_renewal' => [ScenarioInput::DECIMAL, false],
             'currency' => [ScenarioInput::CURRENCY, false],
+            'exchange_rate' => [ScenarioInput::RATE, false],
+            'yearly_costs_from' => [ScenarioInput::DATE, false],
         ],
 
         LegalScenarioType::NEW_MARKET => [
             'sales_by_jurisdiction' => [ScenarioInput::AMOUNTS, false],
+            'costs_by_jurisdiction' => [ScenarioInput::AMOUNTS, false],
+            'entry_cost_by_jurisdiction' => [ScenarioInput::AMOUNTS, false],
             'currency' => [ScenarioInput::CURRENCY, false],
+            'exchange_rate' => [ScenarioInput::RATE, false],
             'product_kind' => [ScenarioInput::PRODUCT_KIND, false],
             'supply_country' => [ScenarioInput::COUNTRY, false],
             'customers_are_businesses' => [ScenarioInput::BOOLEAN, false],
@@ -90,11 +111,16 @@ final class LegalScenarioDefinition implements JsonSerializable
             'from_legal_entity_id' => [ScenarioInput::ENTITY, true],
             'to_legal_entity_id' => [ScenarioInput::ENTITY, true],
             'moved_share_percent' => [ScenarioInput::PERCENT, true],
+            'rate_between_the_two' => [ScenarioInput::RATE, false],
         ],
 
         LegalScenarioType::IMPORT => [
             'customs_value' => [ScenarioInput::DECIMAL, true],
             'currency' => [ScenarioInput::CURRENCY, true],
+            'resale_value' => [ScenarioInput::DECIMAL, false],
+            'other_costs' => [ScenarioInput::DECIMAL, false],
+            'import_tax_is_recovered' => [ScenarioInput::BOOLEAN, false],
+            'exchange_rate' => [ScenarioInput::RATE, false],
             // Optional, because an owner who does not yet know it is asking a real question — and
             // the answer to it is an unavailable duty that says so, never a duty of nought.
             'classification_code' => [ScenarioInput::CODE, false],
@@ -103,21 +129,33 @@ final class LegalScenarioDefinition implements JsonSerializable
 
         LegalScenarioType::CROSS_BORDER_SAAS => [
             'sales_by_jurisdiction' => [ScenarioInput::AMOUNTS, true],
+            'costs_by_jurisdiction' => [ScenarioInput::AMOUNTS, false],
+            'entry_cost_by_jurisdiction' => [ScenarioInput::AMOUNTS, false],
             'currency' => [ScenarioInput::CURRENCY, true],
+            'exchange_rate' => [ScenarioInput::RATE, false],
             'supply_country' => [ScenarioInput::COUNTRY, false],
             'customers_are_businesses' => [ScenarioInput::BOOLEAN, false],
         ],
 
+        // When each is paid is asked apart: people start on one day, are paid on another, and what an
+        // employer owes on top of the pay goes to an authority on a third.
         LegalScenarioType::HIRING => [
             'salary_bands' => [ScenarioInput::BANDS, true],
+            'added_sales' => [ScenarioInput::DECIMAL, false],
+            'other_costs' => [ScenarioInput::DECIMAL, false],
             'currency' => [ScenarioInput::CURRENCY, true],
+            'exchange_rate' => [ScenarioInput::RATE, false],
+            'salaries_paid_from' => [ScenarioInput::DATE, false],
+            'contributions_paid_from' => [ScenarioInput::DATE, false],
         ],
 
         LegalScenarioType::DIVIDENDS => [
             'distribution_amount' => [ScenarioInput::DECIMAL, true],
             'currency' => [ScenarioInput::CURRENCY, true],
+            'exchange_rate' => [ScenarioInput::RATE, false],
             'recipient_country' => [ScenarioInput::COUNTRY, false],
             'recipient_is_a_business' => [ScenarioInput::BOOLEAN, false],
+            'recipient_is_in_the_group' => [ScenarioInput::BOOLEAN, false],
             'recipient_share_percent' => [ScenarioInput::PERCENT, false],
             'distributable_reserves' => [ScenarioInput::DECIMAL, false],
         ],
@@ -128,13 +166,18 @@ final class LegalScenarioDefinition implements JsonSerializable
             'joins_a_tax_group' => [ScenarioInput::BOOLEAN, false],
             'adds_a_holding_company' => [ScenarioInput::BOOLEAN, false],
             'supposed_turnover' => [ScenarioInput::DECIMAL, false],
+            'running_costs' => [ScenarioInput::DECIMAL, false],
+            'formation_cost' => [ScenarioInput::DECIMAL, false],
             'currency' => [ScenarioInput::CURRENCY, false],
+            'exchange_rate' => [ScenarioInput::RATE, false],
             'headcount' => [ScenarioInput::INTEGER, false],
         ],
 
         LegalScenarioType::THRESHOLD_CROSSING => [
             'supposed_turnover' => [ScenarioInput::DECIMAL, true],
+            'running_costs' => [ScenarioInput::DECIMAL, false],
             'currency' => [ScenarioInput::CURRENCY, true],
+            'exchange_rate' => [ScenarioInput::RATE, false],
             'supposed_monthly_turnover' => [ScenarioInput::DECIMAL, false],
         ],
     ];
@@ -155,6 +198,8 @@ final class LegalScenarioDefinition implements JsonSerializable
     /** Inputs that are money, and so mean nothing until the scenario names a currency. */
     private const MONEY = [
         'supposed_turnover', 'supposed_monthly_turnover', 'sales_by_jurisdiction', 'distributable_reserves',
+        'added_sales', 'running_costs', 'other_costs', 'formation_cost', 'yearly_fees', 'licence_fee', 'licence_renewal',
+        'costs_by_jurisdiction', 'entry_cost_by_jurisdiction', 'resale_value',
     ];
 
     /** The most questions a scenario may carry its author's own answers to. */

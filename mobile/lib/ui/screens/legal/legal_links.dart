@@ -41,11 +41,11 @@ Future<void> Function()? legalLink(
   }
   if (!'${address.path}/'.startsWith('/legal/')) return null;
 
-  // A company's own page and an engagement with it are at its number, and every other page says
-  // whose it opens on.
+  // A company's own page, entering it and an engagement with it are at its number, and every other
+  // page says whose it opens on.
   final entity = int.tryParse(
     address.queryParameters['entity'] ??
-        RegExp(r'^/legal/(?:entities/(\d+)|advisors/(\d+)/engagements/)')
+        RegExp(r'^/legal/(?:(?:entities|onboarding)/(\d+)|advisors/(\d+)/engagements/)')
             .firstMatch(address.path)
             ?.groups([1, 2])
             .nonNulls
@@ -126,7 +126,10 @@ String? _readIn(String path) {
   return switch (path) {
     _ when behind('/legal/jurisdictions') || behind('/legal/cross-border/treaties') => 'rules',
     _ when behind('/legal/rules/packs') || behind('/legal/filings/reports') => '',
-    _ when behind('/legal/entities') && path.endsWith('/access') => '',
+    _
+        when RegExp(r'^/legal/(entities/\d+/(access|from-file)|documents/\d+/redacted-copy)\b')
+            .hasMatch(path) =>
+      '',
     _ => null,
   };
 }

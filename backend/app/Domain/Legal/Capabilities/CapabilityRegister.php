@@ -48,7 +48,9 @@ final class CapabilityRegister
     public const WORKSPACE = 'workspace';
 
     /** The registers of two pages over one set of addresses, open while either of the two is on. */
-    private const COMPLIANCE_ADDRESSES = ['compliance-modules', 'compliance-places', 'compliance-reports', 'internal-controls', 'sanctions-lists'];
+    private const COMPLIANCE_ADDRESSES = [
+        'compliance-modules', 'compliance-places', 'compliance-records', 'compliance-reports', 'compliance-requirements', 'internal-controls', 'sanctions-lists',
+    ];
 
     private const COMPLIANCE_OF_AN_ENTITY = [
         'compliance-due-items', 'compliance-modules', 'compliance-notices', 'compliance-records', 'compliance-reports',
@@ -193,7 +195,7 @@ final class CapabilityRegister
 
             new Capability('taxPosition', true,
                 addresses: ['tax-workings'],
-                ofAnEntity: ['tax-alternatives', 'tax-position', 'tax-reconciliation', 'tax-working', 'tax-workings'],
+                ofAnEntity: ['tax-alternatives', 'tax-position', 'tax-reconciliation', 'tax-working', 'tax-workings', 'taxes-abroad'],
                 waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
                 betterWith: [Prerequisite::QUALIFIED_REVIEW],
             ),
@@ -207,6 +209,7 @@ final class CapabilityRegister
             new Capability(self::TAX_LEDGER, true,
                 addresses: [
                     'tax-book-entries', 'tax-credits', 'tax-liability-events', 'tax-payments', 'tax-period-results', 'tax-provisions', 'tax-refund-claims',
+                    'tax-settlements',
                 ],
                 ofAnEntity: [
                     'tax-book-entries', 'tax-credits', 'tax-lateness', 'tax-liability-events', 'tax-loss-schedule', 'tax-payments', 'tax-period-results',
@@ -216,7 +219,9 @@ final class CapabilityRegister
                 keepsRecords: true,
                 whileOff: self::ENDS_A_LIABILITY,
             ),
-            new Capability(self::TAX_REGISTRATIONS, true, ofAnEntity: ['tax-registrations', 'tax-standing'],
+            new Capability(self::TAX_REGISTRATIONS, true,
+                addresses: ['tax-registrations'],
+                ofAnEntity: ['tax-registrations', 'tax-standing'],
                 waitsFor: [Prerequisite::APPROVED_RULES],
                 betterWith: [Prerequisite::QUALIFIED_REVIEW],
                 keepsRecords: true,
@@ -250,8 +255,9 @@ final class CapabilityRegister
             new Capability('industries', true, addresses: ['activity-coverage'], waitsFor: [Prerequisite::APPROVED_RULES]),
             new Capability(self::PRODUCTS, true,
                 addresses: [
-                    'product-adverse-events', 'product-claims', 'product-files', 'product-parties', 'product-recalls',
-                    'product-site-certificates', 'product-sites', 'product-summary', 'product-vocabulary', 'products',
+                    'product-adverse-events', 'product-claims', 'product-files', 'product-parties', 'product-priorities',
+                    'product-recalls', 'product-site-certificates', 'product-sites', 'product-summary', 'product-vocabulary',
+                    'products',
                 ],
                 ofAnEntity: ['product-parties'],
                 notices: ['product_paper_expiring'],
@@ -267,7 +273,7 @@ final class CapabilityRegister
             ),
 
             new Capability('crossBorder', true,
-                addresses: ['group-comparison', 'intercompany-links', 'treaties'],
+                addresses: ['arrangements', 'group-comparison', 'intercompany-links', 'treaties'],
                 ofAnEntity: ['arrangements', 'crossings', 'dealings', 'presences', 'related-parties', 'transfer-pricing'],
                 waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
             ),
@@ -279,11 +285,11 @@ final class CapabilityRegister
             new Capability('simulator', true, addresses: ['simulation-types', 'simulation-vocabulary', 'simulations'], waitsFor: [Prerequisite::APPROVED_RULES], betterWith: [Prerequisite::ODOO_ACCOUNT]),
 
             new Capability(self::RISKS, true,
-                addresses: ['risk-vocabulary'],
+                addresses: ['risk-vocabulary', 'risks'],
                 ofAnEntity: ['penalty-exposure', 'penalty-forecast', 'risk-heatmap', 'risks'],
                 betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
             ),
-            new Capability('cases', true, addresses: ['case-vocabulary'], ofAnEntity: ['cases', 'legal-cost-entries', 'legal-costs'], waitsFor: [Prerequisite::QUALIFIED_REVIEW]),
+            new Capability('cases', true, addresses: ['case-vocabulary', 'cases'], ofAnEntity: ['cases', 'legal-cost-entries', 'legal-costs'], waitsFor: [Prerequisite::QUALIFIED_REVIEW]),
             new Capability(self::CONTROLS, true,
                 addresses: self::COMPLIANCE_ADDRESSES,
                 ofAnEntity: self::COMPLIANCE_OF_AN_ENTITY,
@@ -309,7 +315,9 @@ final class CapabilityRegister
             ),
 
             new Capability('calendar', true, addresses: ['calendar'], ofAnEntity: ['calendar'], waitsFor: [Prerequisite::APPROVED_RULES]),
-            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks']),
+            // What was given to somebody is told as part of what waits for them, while the page it is read
+            // on is turned on.
+            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks'], notices: ['legal_work_given']),
             // Whatever would leave the platform is asked for, stopped and written down beside the approvals.
             new Capability('approvals', false,
                 addresses: ['approvals'],
@@ -336,14 +344,14 @@ final class CapabilityRegister
             // engagements are not ended by it: they stand as they were when it is turned on again, and
             // one whose last day passed in the meantime has ended like any other.
             new Capability(self::ADVISORS, true,
-                addresses: ['advisors', 'portal'],
+                addresses: ['advisors', 'engagements', 'portal'],
                 ofAnEntity: ['engagements'],
                 notices: ['legal_adviser_request'],
                 waitsFor: [Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::PROFESSIONAL_REGISTER, Prerequisite::OUTGOING_MAIL],
             ),
             // Its guests come in by an address outside this register. Turned off, no link opens a room.
-            new Capability(self::DATA_ROOM, true, ofAnEntity: ['data-rooms'], betterWith: [Prerequisite::OUTGOING_MAIL]),
+            new Capability(self::DATA_ROOM, true, addresses: ['data-rooms'], ofAnEntity: ['data-rooms'], betterWith: [Prerequisite::OUTGOING_MAIL]),
 
             new Capability(self::WORKSPACE, true,
                 ofAnEntity: ['executive-reviews', 'memory'],

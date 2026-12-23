@@ -7,6 +7,9 @@ set -euo pipefail
 BRANCH=${BRANCH:-$(git -C /home/user/premier-dash branch --show-current)}
 S=/tmp/premier-v4
 cd "$S/wt/int"
+# A joining that stopped at a conflict is finished by hand first (joined.sh). Nothing half joined goes out.
+if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || git diff --name-only --diff-filter=U | grep -q .; then echo "A joining is not finished:"; git status --short | grep -E '^(UU|AA|DU|UD)' ; exit 4; fi
+if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . ; then echo "These lines are what git leaves at a conflict"; exit 4; fi
 if [ -n "$(git status --short)" ]; then
   git add -A
   git commit -q -m "$1" -m "$(cat "$S/attribution.txt")"
@@ -15,7 +18,7 @@ git fetch -q origin $BRANCH
 base=$(git rev-parse origin/$BRANCH)
 found=$(git diff "$base"..HEAD | grep '^+' | grep -v '^+++' | grep -niE \
  "$(paste -sd"|" "$S/private-words.txt" 2>/dev/null || echo no-private-words)|"'\.odoo\.com|BEGIN (RSA|OPENSSH|PRIVATE)|sk-[A-Za-z0-9]{20}|ghp_[A-Za-z0-9]{20}|AKIA[0-9A-Z]{16}|xox[bp]-|claude-(opus|sonnet|haiku|fable)-[0-9]' \
- | grep -viE 'example\.odoo\.com|demo\.odoo\.com|your-?(company|instance)|noreply@anthropic' || true)
+ | grep -viE '(second-account|example)\.odoo\.com|demo\.odoo\.com|your-?(company|instance)|noreply@anthropic' || true)
 if [ -n "$found" ]; then echo "LOOK AT THESE FIRST"; echo "$found" | cut -c1-220 | head -40; [ "${2:-}" = "--seen" ] || exit 3; fi
 git -C /home/user/premier-dash merge -q --ff-only wt/int
 git -C /home/user/premier-dash push -u origin $BRANCH 2>&1 | tail -1

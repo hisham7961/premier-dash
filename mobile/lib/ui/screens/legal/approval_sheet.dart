@@ -92,11 +92,15 @@ class ApprovalSheet extends StatefulWidget {
     required this.filters,
     required this.id,
     this.desk,
+    this.at,
   });
 
   final AuthController auth;
   final FiltersController filters;
   final int id;
+
+  /// The address requests of its kind are read and decided at, where that is not the center's own.
+  final String? at;
 
   /// Whose request it is, where it is opened from the page of what it is about.
   final Desk? desk;
@@ -110,8 +114,13 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
   String _note = '';
   String _qualification = '';
 
+  LegalRepository get _gate => switch (widget.at) {
+    final at? => LegalRepository(widget.auth.api, requests: at),
+    null => LegalRepository(widget.auth.api),
+  };
+
   Future<_Asked> _ask() async {
-    final request = mapOf((await LegalRepository(widget.auth.api).approval(widget.id))['data']);
+    final request = mapOf((await _gate.approval(widget.id))['data']);
     final payload = mapOrNull(request['payload']);
     if (mounted) setState(() => _request = request);
     if (!isAboutLetter(request) || payload == null) {
@@ -132,14 +141,13 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
   }
 
   Future<void> _decide(Future<Object?> Function(LegalRepository gate, int id) decision) async {
-    final gate = LegalRepository(widget.auth.api);
-    if (await act(() => decision(gate, widget.id)) && mounted) Navigator.of(context).pop(true);
+    if (await act(() => decision(_gate, widget.id)) && mounted) Navigator.of(context).pop(true);
   }
 
   /// Asks why first: the reason stays on record beside the approval it ends.
   Future<void> _takeBack() async {
     final strings = Strings.of(context);
-    final gate = LegalRepository(widget.auth.api);
+    final gate = _gate;
     final done = await showSheet<Object>(
       context,
       FormSheet(
@@ -365,7 +373,7 @@ class _Asking extends StatelessWidget {
             )
           else
             for (final line in rowsOf(request['summary']))
-              _About(line, auth: auth, filters: filters),
+              RequestLine(line, auth: auth, filters: filters),
         ],
         const SizedBox(height: 8),
         ExpansionTile(
@@ -427,8 +435,8 @@ class _Asking extends StatelessWidget {
 }
 
 /// One line of what a request is about, in the server's own words.
-class _About extends StatelessWidget {
-  const _About(this.line, {required this.auth, required this.filters});
+class RequestLine extends StatelessWidget {
+  const RequestLine(this.line, {super.key, required this.auth, required this.filters});
 
   final Json line;
   final AuthController auth;

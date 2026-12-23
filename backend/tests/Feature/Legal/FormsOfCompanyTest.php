@@ -159,4 +159,24 @@ final class FormsOfCompanyTest extends TestCase
         self::assertSame(['open_company', 'shared_company', 'silent_company'], collect($unknown['offered'])->pluck('code')->sort()->values()->all());
         self::assertSame([], $asked(null)['asks']);
     }
+
+    /** Rules that ask every company something are in force there too, and none of those names a kind. */
+    #[Test]
+    public function the_tower_calls_a_kind_of_company_covered_only_where_a_rule_names_it(): void
+    {
+        $entity = $this->entityIn('Fixture Company', $this->place, $this->companyIds[0], 'AED');
+        $this->pack($this->place, 'value_added_tax', ['rate.standard' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent']]]);
+        $reader = $this->userWithEverything($this->companyIds);
+        $kinds = function (?string $form) use ($entity, $reader): array {
+            $entity->forceFill(['entity_form' => $form])->save();
+
+            return $this->actingAs($reader)->getJson('/api/v1/legal/control-tower')->assertOk()->json('data.coverage_by_kind.company_kinds');
+        };
+
+        self::assertSame(['covered' => 1, 'uncovered' => 0, 'unknown' => 0, 'missing' => []], $kinds('Form shared_company'));
+
+        $unnamed = $kinds('A form nobody described');
+        self::assertSame([0, 1, 'uncovered', 'A form nobody described'], [$unnamed['covered'], $unnamed['uncovered'], $unnamed['missing'][0]['state'], $unnamed['missing'][0]['form']]);
+        self::assertSame([0, 0, 1], array_values(array_slice($kinds(null), 0, 3)));
+    }
 }

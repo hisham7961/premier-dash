@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Ai\Executives\StepTold;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Closing\ClosingDuties;
@@ -16,10 +18,12 @@ use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\IntercompanyMatching;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\CrossBorder\Treaties;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentExpiry;
+use App\Domain\Legal\Documents\Reading\NoticeBeforeTheEnd;
 use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\Expansion\Conditions;
 use App\Domain\Legal\Expansion\ExpansionDimension;
@@ -37,6 +41,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\Due\DueItems;
 use App\Domain\Legal\Modules\ModuleApplicability;
+use App\Domain\Legal\Modules\Records\PaperReading;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
@@ -130,6 +135,10 @@ final class WordsOfCodesTest extends TestCase
         'legal.taxLedger.tabs',
         'legal.filing.*.notProven',
         'legal.filing.*.one',
+        'legal.portal.about',
+        'legal.portal.requests',
+        'legal.portal.tabs',
+        'legal.portal.*.none',
         // One of several sentences, chosen by looking at more than one thing.
         'legal.tower',
         'legal.compliance.requirement',
@@ -219,7 +228,9 @@ final class WordsOfCodesTest extends TestCase
             'legal.twin.duty' => LegalObligation::STATUSES,
 
             // Approvals and guardrails
+            'legal.approval.closed' => Approval::DECIDED,
             'legal.approval.event' => ApprovalEvent::ACTIONS,
+            'legal.approval.fact' => self::written('Http/Support/RequestsInAList.php', '/\[\'(\w+)\', \'(?:money|typed|day|days|code|measured)\'/'),
             'legal.approval.state' => Approval::STATUSES,
             'legal.approval.withheld' => self::written('Http/Controllers/Api/V1/Legal/LegalApprovalController.php', '/=> \'((?:it_is_about|the_operation_is)\w+)\',/'),
             'legal.guardrail.answers.*.act' => LegalGuardrailRelease::KINDS,
@@ -227,6 +238,11 @@ final class WordsOfCodesTest extends TestCase
             'legal.guardrail.answers.*.done' => LegalGuardrailRelease::KINDS,
             'legal.guardrail.answers.*.name' => LegalGuardrailRelease::KINDS,
             'legal.guardrail.doesWhat' => GuardrailMode::POSTURES,
+
+            // Advisers from outside and the reviews of the executives
+            'legal.adviser.invite' => array_diff(self::written('Models/AdvisorInvitation.php', '/(?:null|isPast\(\)|default) => \'(\w+)\',/'), ['accepted']),
+            'legal.portal.review.sign' => array_keys(AdviceSubject::SIGNED),
+            'legal.workspace.review.tone' => [StepTold::OPEN, StepTold::UNKNOWN],
 
             // The audit of the books
             'legal.audit.check.empty' => self::kept(AuditFindingsView::class, 'STATES'),
@@ -267,6 +283,9 @@ final class WordsOfCodesTest extends TestCase
             'legal.compliance.coverage' => [ModuleCoverage::NO_APPROVED_RULE, ModuleCoverage::NOT_SETTLED],
             'legal.compliance.date' => self::kept(DueItems::class, 'RECORD_DATES'),
             'legal.compliance.invoice.isRequired' => RuleEvaluator::ANSWERS,
+            'legal.compliance.paperRead.before' => NoticeBeforeTheEnd::UNITS,
+            'legal.compliance.paperRead.from' => PaperReading::COUNTED_FROM,
+            'legal.compliance.paperRead.state' => PaperReading::STATES,
             'legal.compliance.markets' => [ModuleCoverage::NO_APPROVED_RULE, ModuleCoverage::NOT_SETTLED, ModuleCoverage::NOT_VERIFIED],
 
             // Trade across borders
@@ -284,6 +303,9 @@ final class WordsOfCodesTest extends TestCase
             'legal.crossBorder.answer.said' => RuleEvaluator::ANSWERS,
             'legal.crossBorder.answer.status' => CrossBorderVocabulary::STATUSES,
             'legal.crossBorder.data' => CrossBorderVocabulary::DATA_CATEGORIES,
+            'legal.crossBorder.dealing.from' => [DealingFigure::FROM_SALES, DealingFigure::FROM_PAYMENTS, DealingFigure::FROM_OWN],
+            'legal.crossBorder.dealing.lead' => [DealingFigure::FROM_SALES, ...self::written('Domain/Legal/Derived/DealingsShown.php', '/^ +\'(\w+)\' => \$this->movement/m')],
+            'legal.crossBorder.dealing.leadAbroad' => [DealingFigure::FROM_SALES, ...self::written('Domain/Legal/Derived/DealingsShown.php', '/^ +\'(\w+)\' => \$this->movement/m')],
             'legal.crossBorder.direction' => CrossBorderVocabulary::DIRECTIONS,
             'legal.crossBorder.field' => array_filter(RecordAttribute::all(), static fn (string $key): bool => in_array(RecordAttribute::subjectOf($key), [RecordAttribute::CROSSING, RecordAttribute::PRESENCE, RecordAttribute::PAYMENT], true)),
             'legal.crossBorder.flow' => [...RelatedDealings::FLOWS, 'credit_sold', 'credit_bought', ...CrossBorderVocabulary::ENTRY_KINDS, ...array_diff(CrossBorderVocabulary::PAYMENT_OF, [CrossBorderVocabulary::DIVIDEND]), CrossBorderVocabulary::SHARED_EXPENSE],

@@ -434,6 +434,8 @@ final class ConnectionRetention
             'initial_sync_completed_at' => null,
             'verified_at' => null,
             'health_state' => 'unknown',
+            'last_error' => null,
+            'last_error_code' => null,
         ])->save();
 
         return $inventory;

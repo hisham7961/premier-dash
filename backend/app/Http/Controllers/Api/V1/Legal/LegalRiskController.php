@@ -23,11 +23,14 @@ use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
+use App\Http\Support\CorrectionInWords;
+use App\Http\Support\ListAcross;
 use App\Http\Support\RecordTrail;
 use App\Models\Currency;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
+use App\Models\LegalRiskChange;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRuleVersion;
 use App\Models\Task;
@@ -92,6 +95,8 @@ final class LegalRiskController extends Controller
         'penaltyRuleVersion.rule:id,key,title,title_ar',
         'responsible:id,name',
         'attester:id,name',
+        // The duty it belongs to goes by its rule's name, or by the one it was given.
+        'obligation.rule:id,title,title_ar',
         // Whose day a deadline is counted on.
         'legalEntity',
     ];
@@ -103,6 +108,7 @@ final class LegalRiskController extends Controller
         private readonly TaskBoard $tasks,
         private readonly RiskClosure $closure,
         private readonly CaseFile $cases,
+        private readonly CorrectionInWords $corrections,
 
         /*
          * §21's forecaster, and the one dependency this controller holds that neither module could.
@@ -163,6 +169,32 @@ final class LegalRiskController extends Controller
      */
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
+        return response()->json($this->list($request, $entity));
+    }
+
+    /**
+     * The registers of every company that was asked about, the most serious first.
+     *
+     * Whatever is critical and confirmed in any of them is told ahead of the list, as it is for one. What
+     * the risks could cost stays with each company's own page: no sum is made of several.
+     */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        $rank = array_flip(RiskVocabulary::SEVERITIES);
+
+        return $lists->answer(
+            $request,
+            fn (LegalEntity $entity): array => $this->list($request, $entity),
+            static fn (array $risk): array => [$rank[$risk['severity']] ?? 99, -(int) str_replace('-', '', (string) $risk['detected_on']), -$risk['id']],
+            counts: ['count', 'open', 'critical', 'proposals'],
+            same: ['may_read_financial_exposure', 'may_read_parties', 'note', 'note_ar'],
+            joined: ['always_shown'],
+        );
+    }
+
+    /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
+    private function list(Request $request, LegalEntity $entity): array
+    {
         $data = $request->validate([
             'severity' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::SEVERITIES)],
             'likelihood' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::LIKELIHOODS)],
@@ -222,11 +254,13 @@ final class LegalRiskController extends Controller
             ->with(self::RELATIONS)->withCount('evidence')->orderByDesc('detected_on')->orderByDesc('id')->get();
         $listed = $risks->modelKeys();
 
-        return response()->json([
-            'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->all(),
+        return [
+            'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->values()->all(),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'count' => $risks->count(),
+                'open' => $risks->reject(static fn (LegalRisk $risk): bool => in_array($risk->remediation_state, RiskVocabulary::CLOSED_STATES, true))->count(),
+                'critical' => $pinned->count(),
 
                 /*
                  * What no filter removes. A critical breach somebody has confirmed and nobody has
@@ -249,7 +283,7 @@ final class LegalRiskController extends Controller
                 'note_ar' => 'المخاطرة المحتملة ليست نتيجةً ثابتة، ولا هي غرامةٌ فرضتها جهة. وكل سطر '
                     .'يذكر أيَّ الثلاثة هو.',
             ],
-        ]);
+        ];
     }
 
     /**
@@ -437,14 +471,22 @@ final class LegalRiskController extends Controller
      *
      * No title, no description, no penalty figure, no closure note. The register's two gates do
      * not exist in this table, so the acts that write it record the shape of each change and never
-     * its words — see {@see RiskRegister::RECORDED} and the acts beside it. That is why this route
-     * needs neither gate: there is nothing gated in what it returns.
+     * its words — see {@see RiskRegister::RECORDED} and the acts beside it.
+     *
+     * A correction is kept in a table of its own, with what it changed and why. That is put beside
+     * its entry here and goes through both gates, for whoever is reading.
      */
     public function history(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
     {
         $this->belongsTo($risk, $entity);
 
-        $entries = RecordTrail::of($risk, RiskRegister::ACTIONS);
+        $entries = $this->corrections->told(
+            RecordTrail::of($risk, RiskRegister::ACTIONS),
+            LegalRiskChange::query()->where('legal_risk_id', $risk->id)->get(),
+            'legal_risk_change_id',
+            $this->disclosure($request),
+            $this->user($request),
+        );
 
         return response()->json([
             'data' => $entries,
@@ -465,11 +507,11 @@ final class LegalRiskController extends Controller
                  * untrue sentence rather than a repair of the first.
                  */
                 'note' => 'This trail is append-only and cannot be edited or deleted. It records '
-                    .'what changed and who changed it, and deliberately not the words of a risk or '
-                    .'its figures, which are read on the risk itself under their own permissions.',
+                    .'what changed and who changed it, and deliberately not the words of a risk. An '
+                    .'amount or a reason in it is shown to whoever may read it on the risk itself.',
                 'note_ar' => 'هذا الأثر يُضاف إليه فقط ولا يُعدَّل ولا يُحذف. يسجّل ما تغيّر ومَن '
-                    .'غيّره، ولا يسجّل عمداً نصّ المخاطرة ولا أرقامها، فتلك تُقرأ على المخاطرة نفسها '
-                    .'بصلاحياتها.',
+                    .'غيّره، ولا يسجّل عمداً نصّ المخاطرة. وما فيه من مبلغ أو سبب يظهر لمن يحق له '
+                    .'قراءته على المخاطرة نفسها.',
             ],
         ]);
     }
@@ -737,6 +779,56 @@ final class LegalRiskController extends Controller
         return response()->json(['data' => $this->presented($risk, $request)], 201);
     }
 
+    /**
+     * Correct or complete a risk while it is open, with why.
+     *
+     * What is not sent stays as it is. A part this person is not shown is not theirs to write over, so
+     * sending one is refused and not dropped.
+     */
+    public function correct(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
+    {
+        $this->belongsTo($risk, $entity);
+
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:2000'],
+            ...array_map(static fn (array $rules): array => ['sometimes', ...$rules], [
+                'title' => ['required', 'string', 'max:255'],
+                'title_ar' => ['required', 'string', 'max:255'],
+                'description' => ['required', 'string'],
+                'description_ar' => ['required', 'string'],
+                'remediation_plan' => ['nullable', 'string'],
+                'severity' => ['required', 'string', 'in:'.implode(',', RiskVocabulary::SEVERITIES)],
+                'likelihood' => ['required', 'string', 'in:'.implode(',', RiskVocabulary::LIKELIHOODS)],
+                'confidence' => ['nullable', 'numeric', 'between:0,1'],
+                'statutory_deadline' => ['nullable', 'date'],
+                'responsible_user_id' => ['nullable', 'integer'],
+                'legal_obligation_id' => ['nullable', 'integer'],
+                'required_closure_documents' => ['array'],
+                'financial_impact' => ['nullable', 'numeric'],
+                'financial_impact_currency' => ['nullable', ...Currency::codeRules()],
+                'penalty_basis' => ['nullable', 'string', 'in:'.implode(',', RiskVocabulary::PENALTY_BASES)],
+                'penalty_amount' => ['nullable', 'numeric'],
+                'penalty_low' => ['nullable', 'numeric'],
+                'penalty_high' => ['nullable', 'numeric'],
+                'penalty_currency' => ['nullable', ...Currency::codeRules()],
+            ]),
+            'required_closure_documents.*' => ['string', 'in:'.implode(',', LegalRiskEvidence::KINDS)],
+        ]);
+
+        $disclosure = $this->disclosure($request);
+
+        if ((! $disclosure->parties && array_intersect_key($data, array_flip(RiskRegister::SENTENCES)) !== [])
+            || (! $disclosure->exposure && array_intersect_key($data, array_flip(RiskRegister::MONEY)) !== [])) {
+            return $this->refused(['not_shown_to_you']);
+        }
+
+        [$corrected, $problems] = $this->register->correct($risk, $data, (string) $data['reason'], $this->user($request));
+
+        return $corrected === null
+            ? $this->refused($problems)
+            : response()->json(['data' => $this->presented($corrected, $request)]);
+    }
+
     public function attachEvidence(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
     {
         $this->belongsTo($risk, $entity);
@@ -878,6 +970,12 @@ final class LegalRiskController extends Controller
             'legal_source_version_id' => $risk->legal_source_version_id === null ? null : (int) $risk->legal_source_version_id,
             'source_locator' => $risk->source_locator,
             'legal_obligation_id' => $risk->legal_obligation_id === null ? null : (int) $risk->legal_obligation_id,
+            'obligation' => $risk->obligation === null ? null : [
+                'id' => (int) $risk->obligation->id,
+                'title' => $risk->obligation->called()['en'],
+                'title_ar' => $risk->obligation->called()['ar'],
+                'due_on' => $risk->obligation->due_on?->toDateString(),
+            ],
 
             // Which approved rule the penalty was worked out from. Public law, so nobody is refused it.
             'penalty_rule' => $risk->penaltyRuleVersion === null ? null : $this->named($risk->penaltyRuleVersion),

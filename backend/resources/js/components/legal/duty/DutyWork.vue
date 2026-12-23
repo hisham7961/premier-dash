@@ -31,7 +31,12 @@ const auth = useAuthStore();
 const closed = computed(() => props.duty.lifecycle_state === 'closed');
 
 const facts = computed(() => [
-    { key: 'owner', label: t('legal.duty.heldBy'), value: props.duty.owner ?? t('legal.duty.nobody') },
+    {
+        key: 'owner',
+        label: t('legal.duty.heldBy'),
+        value: props.duty.owner ?? t('legal.duty.nobody'),
+        note: props.duty.given_by && isolateFigures(t('legal.duty.givenBy', { name: asWritten(props.duty.given_by), date: formatDate(props.duty.given_at, locale.value) })),
+    },
     { key: 'closed', label: t('legal.duty.stages.closed'), value: props.duty.closure_reason },
 ]);
 

@@ -50,13 +50,14 @@ class RegisterAtRest extends StatelessWidget {
           .where((one) => one['key'] == register.name && one['on'] == false)
           .firstOrNull;
 
-      return state == null ? const SizedBox.shrink() : _Rest(state, takes);
+      return state == null ? const SizedBox.shrink() : RestNotice(state, takes);
     },
   );
 }
 
-class _Rest extends StatelessWidget {
-  const _Rest(this.state, this.takes);
+/// The same where one record came with how its register stands, as a return does.
+class RestNotice extends StatelessWidget {
+  const RestNotice(this.state, this.takes, {super.key});
 
   final Json state;
   final StillTakes takes;

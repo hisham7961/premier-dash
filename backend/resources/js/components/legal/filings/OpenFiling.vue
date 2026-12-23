@@ -12,6 +12,7 @@ import UiSelect from '../../UiSelect.vue';
 import { filings as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { versionName } from '../../../lib/filings.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -93,7 +94,7 @@ async function send() {
       <UiSelect id="filing-books" v-model="chosen.book" :options="asOptions(books, (row) => row.name)" :placeholder="t('legal.frame.choose')" />
     </UiField>
     <UiField v-if="forms.length > 1" :label="t('legal.filing.form')" for-id="filing-form">
-      <UiSelect id="filing-form" v-model="chosen.form" :options="asOptions(forms, (row) => t('legal.filing.formVersion', { form: named(row), version: row.version }))" :placeholder="t('legal.filing.open.noForm')" />
+      <UiSelect id="filing-form" v-model="chosen.form" :options="asOptions(forms, (row) => versionName(row, { t, locale }))" :placeholder="t('legal.filing.open.noForm')" />
     </UiField>
     <div v-if="needsDays" class="days">
       <UiField :label="t('legal.filing.open.from')" for-id="filing-from" required><UiInput id="filing-from" v-model="chosen.from" type="date" /></UiField>

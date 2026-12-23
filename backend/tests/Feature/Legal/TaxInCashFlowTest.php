@@ -21,7 +21,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use LogicException;
 use PHPUnit\Framework\Attributes\Test;
@@ -321,7 +320,7 @@ final class TaxInCashFlowTest extends TestCase
         $file = function (User $by): string {
             $this->callAs($by, 'POST', '/api/v1/exports', ['report' => 'cash_flow_forecast', 'format' => 'csv', 'range' => 'custom', 'start' => '2026-12-10', 'end' => '2026-12-10'])->assertCreated();
 
-            return (string) Storage::disk((string) config('premier.exports.disk'))->get((string) ReportExport::query()->latest('id')->firstOrFail()->file_path);
+            return (string) ReportExport::query()->latest('id')->firstOrFail()->file()?->contents();
         };
         $keeps = $this->userWith(array_values(array_diff(Permissions::all(), [Permissions::TAX_EXPORT])), [(int) $this->company->id]);
         $says = Permissions::catalogue()[Permissions::TAX_EXPORT][1];

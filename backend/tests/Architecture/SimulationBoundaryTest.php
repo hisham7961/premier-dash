@@ -227,7 +227,11 @@ final class SimulationBoundaryTest extends TestCase
         }
 
         sort($asking);
-        $this->assertSame(['LegalSimulation.php', 'ScenarioTool.php', 'WhatIfController.php'], $asking, 'another class asks the engine directly');
+        $this->assertSame(['LegalSimulation.php', 'Profitability.php', 'ScenarioTool.php', 'WhatIfController.php'], $asking, 'another class asks the engine directly');
+
+        // The executives' review takes the measured period from the engine and supposes nothing about it.
+        preg_match_all('/->under\(\$\w+, (\[.*?\]|[^,]+),/', (string) file_get_contents(app_path('Domain/Ai/Executives/Steps/Profitability.php')), $supposed);
+        $this->assertSame(['[]'], $supposed[1], 'a review of what was measured now supposes a change');
 
         // The question lives where every other scenario does, and beside it only what a run read.
         $tables = array_column(DB::select(

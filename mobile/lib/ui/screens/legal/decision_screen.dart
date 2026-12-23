@@ -1,7 +1,7 @@
 /// One decision of a company's bodies: what was decided and, apart from it, what an authority did.
 ///
-/// Read-only on a phone. A decision is written, asked about and put on record at a desk, with the
-/// minutes at hand.
+/// What a person may do about either is in `decision_acts.dart`. Asking and carrying out are two
+/// acts by two people, so what somebody asked for stands on the page until it is done.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +10,14 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
+import 'decision_acts.dart';
+import 'decision_forms.dart';
+import 'market_pieces.dart' show ApprovalStep;
 import 'paper_pieces.dart';
 
 // ─── A decision in words ───
@@ -47,8 +52,7 @@ String? decidedWhen(Strings strings, Json act) =>
     dayIn(strings, act['decided_on']) ??
     (act['decided_on_is_unknown'] == true ? strings('legal.governance.decisionDateUnknown') : null);
 
-/// What ends an authority to sign or to act. It names the one it ends and has no term of its own.
-bool _takesBack(Json act) => act['kind'] == 'authority_revocation';
+bool _takesBack(Json act) => act['kind'] == revocation;
 
 /// The currency an amount was written in, where a kind of decision holds more than one.
 const _currencyOf = <String, String>{
@@ -119,10 +123,13 @@ List<({String label, List<String> says, bool isList})> decisionDetails(
 // ─── The page ───
 
 class DecisionScreen extends StatelessWidget {
-  const DecisionScreen({super.key, required this.desk, required this.id});
+  const DecisionScreen({super.key, required this.desk, required this.id, this.onWritten});
 
   final CompanyDesk desk;
   final int id;
+
+  /// Asks the page this one was opened from again, once something was written.
+  final Future<void> Function()? onWritten;
 
   /// The decision, and what the company's owners are called: a transfer names a holding by number.
   Future<(Json, Map<Object?, String>)> _load() async {
@@ -149,20 +156,27 @@ class DecisionScreen extends StatelessWidget {
       load: _load,
       regions: (context, read) {
         final (act, holders) = read;
+        final forms = RecordForms(desk);
+        final requests = rowsOf(act['requests']);
+        Future<void> written() => Future.wait([SectionedPage.refresh(context), ?onWritten?.call()]);
 
         return [
-          _Head(act),
+          _Head(forms, act, written: written, gone: onWritten),
+          for (final request in requests)
+            if (request['does'] == 'withdraw') _Request(forms, act, request, written: written),
           _What(act, holders),
           if (mapOrNull(act['meeting']) case final meeting?) _Meeting(meeting),
-          if (act['record_state'] != 'drafted') _Answers(act),
-          ?_near(context, act),
+          if (act['record_state'] != 'drafted') _Answers(forms, act, written: written),
+          for (final request in requests)
+            if (request['does'] != 'withdraw') _Request(forms, act, request, written: written),
+          ?_near(context, act, written),
         ];
       },
     );
   }
 
   /// What it replaced, what it was taken under and what came of it, each opening on its own page.
-  Widget? _near(BuildContext context, Json act) {
+  Widget? _near(BuildContext context, Json act, Future<void> Function() written) {
     final strings = Strings.of(context);
     final outcome = mapOrNull(act['outcome']);
     final near = [
@@ -189,7 +203,10 @@ class DecisionScreen extends StatelessWidget {
           ),
         for (final (key, other) in near)
           PanelRow(
-            onTap: () => openPage<void>(context, DecisionScreen(desk: desk, id: idOf(other['id']))),
+            onTap: () => openPage<void>(
+              context,
+              DecisionScreen(desk: desk, id: idOf(other['id']), onWritten: written),
+            ),
             children: [
               Text(
                 strings('legal.decision.near.$key'),
@@ -206,17 +223,106 @@ class DecisionScreen extends StatelessWidget {
   }
 }
 
-/// How far it has come, and whether it has effect in law, before anything it says.
+/// How far it has come, and whether it has effect in law, before anything it says, and what may be
+/// done about it now.
 class _Head extends StatelessWidget {
-  const _Head(this.act);
+  const _Head(this.forms, this.act, {required this.written, this.gone});
 
+  final RecordForms forms;
   final Json act;
+  final Future<void> Function() written;
+
+  /// Asks the page beneath again once there is nothing left to show on this one.
+  final Future<void> Function()? gone;
+
+  Future<Object?> _discard(BuildContext context) async {
+    if (await forms.discardDecision(context, act) == null || !context.mounted) return null;
+
+    Navigator.of(context).pop();
+    await gone?.call();
+
+    return null;
+  }
+
+  /// A draft is put on record once a second person has agreed to the words it has now.
+  Widget _draft(BuildContext context, Strings strings) {
+    final desk = forms.desk;
+    final asked = mapOf(act['asked']);
+
+    return ApprovalStep(
+      auth: desk.auth,
+      filters: desk.filters,
+      approval: asked['is_this_version'] == true
+          ? {'id': asked['approval_id'], 'status': asked['status']}
+          : null,
+      may: desk.mayWrite,
+      ask: RecordAct(
+        strings('legal.shared.askApproval'),
+        () => forms.askToRecord(context, act),
+        primary: true,
+      ),
+      carryOut: RecordAct(
+        strings('legal.decision.record'),
+        () => forms.putOnRecord(context, act),
+        primary: true,
+      ),
+      others: [
+        if (desk.mayWrite) ...[
+          if (act['masked'] != true)
+            RecordAct(strings('legal.record.change'), () => forms.reviseDecision(context, act)),
+          RecordAct(strings('legal.decision.discard'), () => _discard(context), quiet: true),
+        ],
+      ],
+      done: (_) => written(),
+    );
+  }
+
+  List<RecordAct> _recorded(BuildContext context, Strings strings) => [
+    if (!_takesBack(act) && mapOf(act['supersedes'])['record_state'] == 'recorded')
+      RecordAct(
+        strings('legal.decision.replaced.action'),
+        () => forms.markReplaced(context, act),
+        primary: true,
+      ),
+    if (act['kind'] == 'expansion_decision' && act['outcome'] == null)
+      RecordAct(strings('legal.decision.led.title'), () => forms.nameWhatItLedTo(context, act)),
+    if (act['kind'] == 'shareholder_meeting')
+      RecordAct(
+        strings('legal.decision.resolution'),
+        () => writeAndOpen(
+          context,
+          forms,
+          held: {
+            'authorising_act_id': act['id'],
+            'decision_mode': 'meeting',
+            for (final key in const ['decided_on', 'decided_by_body']) key: ?act[key],
+          },
+        ),
+      ),
+    if (!_takesBack(act) && act['masked'] != true)
+      RecordAct(
+        strings('legal.decision.replace'),
+        () => writeAndOpen(
+          context,
+          forms,
+          kinds: ['${act['kind']}'],
+          held: {'supersedes_act_id': act['id']},
+          like: act,
+        ),
+      ),
+    // Once somebody has asked for it to be taken back, that request has a place of its own.
+    if (!rowsOf(act['requests']).any((request) => request['does'] == 'withdraw'))
+      RecordAct(
+        strings('legal.decision.back.title'),
+        () => forms.askToWithdraw(context, act),
+        quiet: true,
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final asked = mapOrNull(act['asked']);
 
     return SectionCard(
       child: Column(
@@ -232,19 +338,99 @@ class _Head extends StatelessWidget {
             end: StandingChip(decisionStanding(strings, act)),
           ),
           ProseText(textIn(strings, act['effect']), style: theme.textTheme.bodyLarge),
-          if (asked != null && asked['is_this_version'] == true)
-            ProseText(
-              strings(
-                asked['status'] == 'pending' ? 'legal.shared.waits' : 'legal.shared.approved',
-                {'n': asked['approval_id']},
-              ),
-              style: theme.textTheme.bodyMedium,
-            ),
+          if (act['record_state'] == 'drafted')
+            _draft(context, strings)
+          else if (act['record_state'] == 'recorded' && forms.desk.mayWrite)
+            ActRow(_recorded(context, strings), done: (_) => written()),
         ],
       ),
     );
   }
 }
+
+/// What a second person was asked about a decision on record, until it is done: to enter what an
+/// authority did, to take one of those back, or to take the decision itself back.
+class _Request extends StatelessWidget {
+  const _Request(this.forms, this.act, this.request, {required this.written});
+
+  final RecordForms forms;
+  final Json act;
+  final Json request;
+  final Future<void> Function() written;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final desk = forms.desk;
+    final does = '${request['does']}';
+    final says = mapOrNull(request['says']);
+    final step = RecordAct(
+      strings('legal.decision.request.$does'),
+      () => forms.carryOut(context, act, request),
+      primary: true,
+    );
+
+    return Panel(
+      title: strings('legal.decision.request.$does'),
+      rows: [
+        PanelRow(
+          children: [
+            if (says != null)
+              for (final line in <RecordLine>[
+                (
+                  label: strings('legal.decision.proof.outcome'),
+                  value: strings('legal.decision.outcome.${says['outcome']}'),
+                ),
+                ..._saidByProof(strings, says),
+              ])
+                if (line.value case final value?) Fact(line.label, isolated(value)),
+            if (request['reason'] case final String reason)
+              Fact(strings('legal.shared.why'), isolated(reason)),
+            ApprovalStep(
+              auth: desk.auth,
+              filters: desk.filters,
+              approval: {'id': request['approval_id'], 'status': request['status']},
+              // Whoever enters or takes back what an authority did says that it acted.
+              may: desk.mayWrite && (does == 'withdraw' || desk.may('legal.approve_actions')),
+              ask: step,
+              carryOut: step,
+              done: (_) => written(),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// What an authority did, as it was entered or as somebody asked for it to be.
+List<RecordLine> _saidByProof(Strings strings, Json proof) => [
+  (label: strings('legal.decision.proof.party'), value: proof['external_party'] as String?),
+  (label: strings('legal.decision.proof.filed'), value: dayIn(strings, proof['filed_on'])),
+  (
+    label: strings('legal.decision.proof.registered'),
+    value: dayIn(strings, proof['registered_on']),
+  ),
+  (
+    label: strings('legal.decision.proof.reference'),
+    value: proof['authority_reference'] as String?,
+  ),
+  (
+    label: strings('legal.decision.proof.instrument'),
+    value: proof['instrument_kind'] == null
+        ? null
+        : strings('legal.decision.instrument.${proof['instrument_kind']}'),
+  ),
+  (
+    label: strings('legal.decision.proof.requirement'),
+    value: proof['requirement'] == null
+        ? null
+        : together(strings, [
+            strings('legal.governance.requirement.${proof['requirement']}'),
+            proof['requirement_basis'] as String?,
+          ]),
+  ),
+];
 
 class _What extends StatelessWidget {
   const _What(this.act, this.holders);
@@ -308,14 +494,7 @@ class _What extends StatelessWidget {
             children: [
               Text(strings('legal.decision.papers'), style: theme.textTheme.titleSmall),
               for (final paper in papers)
-                Text(
-                  isolated(
-                    paper['title_masked'] == true
-                        ? strings('legal.record.paperWithheld')
-                        : inLanguage(strings, paper['title'], paper['title_ar']) ?? '',
-                  ),
-                  style: theme.textTheme.bodyMedium,
-                ),
+                Text(isolated(paperName(strings, paper) ?? ''), style: theme.textTheme.bodyMedium),
             ],
           ),
         if (act['masked'] == true) SaidInstead(strings('legal.decision.masked')),
@@ -413,9 +592,11 @@ class _Meeting extends StatelessWidget {
 /// What an authority did, each time somebody entered it. This, and not the decision, is what has
 /// effect in law.
 class _Answers extends StatelessWidget {
-  const _Answers(this.act);
+  const _Answers(this.forms, this.act, {required this.written});
 
+  final RecordForms forms;
   final Json act;
+  final Future<void> Function() written;
 
   static const _marks = <String, Mark>{
     'registered': Mark.good,
@@ -427,7 +608,6 @@ class _Answers extends StatelessWidget {
     final registered = proof['outcome'] == 'registered';
     final over = proof['withdrawn_at'] != null;
     final party = proof['external_party'] as String?;
-    final paper = mapOrNull(proof['evidence']);
 
     return RecordRow(
       record: proof,
@@ -446,46 +626,27 @@ class _Answers extends StatelessWidget {
               mark: _marks[proof['outcome']] ?? Mark.none,
             ),
       lines: [
-        (label: strings('legal.decision.proof.party'), value: party),
-        (label: strings('legal.decision.proof.filed'), value: dayIn(strings, proof['filed_on'])),
-        (
-          label: strings('legal.decision.proof.registered'),
-          value: dayIn(strings, proof['registered_on']),
-        ),
-        (
-          label: strings('legal.decision.proof.reference'),
-          value: proof['authority_reference'] as String?,
-        ),
-        (
-          label: strings('legal.decision.proof.instrument'),
-          value: proof['instrument_kind'] == null
-              ? null
-              : strings('legal.decision.instrument.${proof['instrument_kind']}'),
-        ),
-        (
-          label: strings('legal.decision.proof.requirement'),
-          value: proof['requirement'] == null
-              ? null
-              : together(strings, [
-                  strings('legal.governance.requirement.${proof['requirement']}'),
-                  proof['requirement_basis'] as String?,
-                ]),
-        ),
+        ..._saidByProof(strings, proof),
         (
           label: strings('legal.record.paper'),
-          value: paper?['title_masked'] == true
-              ? strings('legal.record.paperWithheld')
-              : inLanguage(strings, paper?['title'], paper?['title_ar']),
+          value: paperName(strings, mapOrNull(proof['evidence'])),
         ),
         (label: strings('legal.record.whyOver'), value: proof['withdrawal_reason'] as String?),
       ],
     );
   }
 
+  /// Whether somebody asked for this one to be taken back already.
+  bool _isGoing(int proof) => rowsOf(act['requests'])
+      .any((request) => request['does'] == 'withdraw_proof' && request['registration_id'] == proof);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final proofs = rowsOf(act['registrations']);
+    final desk = forms.desk;
+    final mayWrite = desk.mayWrite && act['record_state'] == 'recorded';
+    final mayTakeBack = mayWrite && desk.may('legal.approve_actions');
 
     return RecordPanel(
       title: strings('legal.decision.proof.section'),
@@ -499,6 +660,18 @@ class _Answers extends StatelessWidget {
           if (proof['withdrawn_at'] != null) _row(strings, proof),
       ],
       empty: strings('legal.governance.noAuthorityRecord'),
+      onWritten: written,
+      acts: (row) => [
+        if (mayTakeBack && !_isGoing(row.id))
+          RecordAct(
+            strings('legal.decision.back.proof'),
+            () => forms.askToWithdrawProof(context, act, row.record),
+            quiet: true,
+          ),
+      ],
+      foot: mayWrite
+          ? RecordAct(strings('legal.decision.proof.add'), () => forms.askToAttest(context, act))
+          : null,
     );
   }
 }

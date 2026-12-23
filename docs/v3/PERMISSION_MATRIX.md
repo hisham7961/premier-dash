@@ -1,5 +1,10 @@
 # Permission matrix
 
+*This is the map as V3 left it. V4 added the permissions of the legal centre and ten for tax, and
+lets one be given for named companies. They stand in
+[v4/ISOLATION_AND_PERMISSIONS.md](../v4/ISOLATION_AND_PERMISSIONS.md), and what each key that opened
+tax before opens now stands in [UPGRADE.md](../UPGRADE.md), "Who may do what with tax".*
+
 V3 §27 asks for granular permissions that **deny unless authorised**, and §28 for a screen on
 which the owner can read what each one opens. This is the map: every permission the platform
 has, what it reveals, which system role carries it, and where it is enforced. §27 gives thirty-one

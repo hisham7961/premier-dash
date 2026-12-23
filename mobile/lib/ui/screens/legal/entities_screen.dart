@@ -7,8 +7,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/entering_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/ask_about.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
@@ -26,9 +28,12 @@ import 'company_pieces.dart';
 import 'company_words.dart';
 import 'compliance_pieces.dart' show RowTile;
 import 'entity_access_screen.dart';
+import 'entity_file_screen.dart';
 import 'governance_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'market_pieces.dart' show Rights, openAndReturn;
+import 'onboarding_screen.dart';
 import 'paper_pieces.dart';
 
 class EntitiesScreen extends StatelessWidget {
@@ -74,20 +79,70 @@ class EntitiesScreen extends StatelessWidget {
           },
           builder: (context, read) => _Overview(desk, read.$1, mapOf(read.$2['meta'])),
         ),
-        if (EntityAccessScreen.isFor(auth))
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: RowTile(
-              title: Strings.of(context)('legal.access.link'),
-              lines: [Strings.of(context)('legal.access.subtitle')],
-              onTap: () =>
-                  openPage<void>(context, EntityAccessScreen(auth: auth, id: subject.entityId)),
+        _WaysOn([
+          if (EntityFileScreen.kindsFor(auth).isNotEmpty)
+            (
+              'legal.fromFile.title',
+              'legal.fromFile.subtitle',
+              () => EntityFileScreen(
+                desk: Desk(auth: auth, filters: filters, entity: desk.company),
+              ),
             ),
+          if (EntityAccessScreen.isFor(auth))
+            (
+              'legal.access.link',
+              'legal.access.subtitle',
+              () => EntityAccessScreen(auth: auth, id: subject.entityId),
+            ),
+        ]),
+        if (auth.opens(LegalModule.onboarding))
+          AsyncSection<Json>(
+            title: Strings.of(context)('legal.onboarding.unfinished'),
+            load: EnteringRepository(auth.api).begun,
+            builder: (context, start) => BegunCompanies.areIn(start)
+                ? BegunCompanies(start, auth: auth, filters: filters)
+                : const SizedBox.shrink(),
           ),
-        _Everyone(mapOf(subject.directory['meta'])),
+        _Everyone(
+          mapOf(subject.directory['meta']),
+          onAdd: auth.opens(LegalModule.onboarding)
+              ? () => openAndReturn(context, OnboardingScreen(auth: auth, filters: filters))
+              : null,
+        ),
       ];
     },
   );
+}
+
+/// What else is done about this company, each on a page of its own.
+class _WaysOn extends StatelessWidget {
+  const _WaysOn(this.ways);
+
+  /// What it is called, a line about it, and the page.
+  final List<(String, String, Widget Function())> ways;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return ways.isEmpty
+        ? const SizedBox.shrink()
+        : Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (index, (name, about, page)) in ways.indexed) ...[
+                  if (index > 0) const Divider(),
+                  RowTile(
+                    title: strings(name),
+                    lines: [strings(about)],
+                    onTap: () => openAndReturn(context, page()),
+                  ),
+                ],
+              ],
+            ),
+          );
+  }
 }
 
 /// The Odoo systems that a company's confirmed companies are read from. One that is only proposed is
@@ -167,15 +222,13 @@ class _Overview extends StatelessWidget {
 
   void _openPart(BuildContext context, String part, String title) => openPage<void>(
     context,
-    CompanyPartScreen(
-      desk: desk,
-      part: part,
-      title: title,
-      onWritten: () async {
-        if (context.mounted) await SectionedPage.refresh(context);
-      },
-    ),
+    CompanyPartScreen(desk: desk, part: part, title: title, onWritten: () => _again(context)),
   );
+
+  /// Something was written on a page opened from here.
+  Future<void> _again(BuildContext context) async {
+    if (context.mounted) await SectionedPage.refresh(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -232,12 +285,22 @@ class _Overview extends StatelessWidget {
         row(
           strings('legal.parts.decisions'),
           strings('legal.governance.subtitle'),
-          () => openPage<void>(context, GovernanceScreen(auth: desk.auth, filters: desk.filters)),
+          () => openPage<void>(
+            context,
+            GovernanceScreen(
+              auth: desk.auth,
+              filters: desk.filters,
+              onWritten: () => _again(context),
+            ),
+          ),
         ),
         row(
           strings('legal.parts.lifecycle'),
           strings('legal.timeline.title'),
-          () => openPage<void>(context, CompanyLifeScreen(desk: desk)),
+          () => openPage<void>(
+            context,
+            CompanyLifeScreen(desk: desk, onWritten: () => _again(context)),
+          ),
         ),
       ],
     );
@@ -254,12 +317,18 @@ class _Overview extends StatelessWidget {
     final toConfirm = ((position['companies_to_confirm'] as num?) ?? 0).toInt();
     final waiting = toConfirm == 0 ? null : strings.plural('legal.twin.toConfirm', toConfirm);
     String? span(Json said) => formats.range('${said['from']}', '${said['to']}');
+    // A company that is not on Odoo is read from the entries of its own books.
+    final read = mapOf(position['books']);
+    final fromOwn = read['read_from'] == 'own_entries';
+    final saidOfBooks = (strings.isArabic ? read['said_ar'] : null) ?? read['said'];
 
     return [
-      if (((position['companies_counted'] as num?) ?? 0) > 0)
+      if (fromOwn || ((position['companies_counted'] as num?) ?? 0) > 0)
         FigureStrip(
-          title: strings('legal.twin.books'),
-          subtitle: waiting,
+          title: strings(fromOwn ? 'legal.twin.booksOwn' : 'legal.twin.books'),
+          subtitle: waiting == null && saidOfBooks == null
+              ? null
+              : [?waiting, ?saidOfBooks].join(' '),
           figures: [
             for (final figure in rowsOf(position['figures']))
               Figure(
@@ -496,6 +565,11 @@ class _Kinds extends StatelessWidget {
           row['stands_for'] == null ? 'legal.twin.standsForNothing' : 'legal.twin.standsForPlace',
         ),
       ),
+      // That there is one is said, and which one only to whoever may see them.
+      'tax_registration' when row['withheld_because'] != null => (
+        strings('legal.shared.withheld'),
+        saidOf(strings, row['withheld_because']),
+      ),
       'tax_registration' => (
         called('registration_kinds', row['kind']),
         nameOf(strings, row['where']),
@@ -537,9 +611,12 @@ class _Kinds extends StatelessWidget {
 /// How many companies this reader may see. Those that exist and those that are only planned are two
 /// figures: a company nobody has formed owes nothing, and is in no other count.
 class _Everyone extends StatelessWidget {
-  const _Everyone(this.meta);
+  const _Everyone(this.meta, {this.onAdd});
 
   final Json meta;
+
+  /// Null where this reader enters no company.
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -570,6 +647,14 @@ class _Everyone extends StatelessWidget {
             ProseText(
               strings.plural('legal.entities.manyConnections', systems),
               style: theme.textTheme.bodySmall,
+            ),
+          if (onAdd case final add?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: OutlinedButton(onPressed: add, child: Text(strings('legal.entities.add'))),
+              ),
             ),
         ],
       ),

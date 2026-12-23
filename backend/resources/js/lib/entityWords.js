@@ -77,6 +77,7 @@ const BESIDE = {
     related_party: ['relationship'],
     share_capital: ['class'],
     shareholder: ['percentage'],
+    tax_classification: ['jurisdiction_code'],
     ultimate_beneficial_owner: ['percentage'],
 };
 
@@ -235,8 +236,10 @@ export function registrationRow(registration, words) {
             {
                 key: 'cycle', label: t('legal.record.registration.cycle'),
                 // Never "yearly": an event-driven cycle and one nobody looked up are both unknown here.
-                value: registration.filing_period_days ? tn('legal.record.registration.everyDays', registration.filing_period_days) : t('legal.record.registration.cycleUnknown'),
+                value: nameOf(registration.filing_frequency_name, locale)
+                    ?? (registration.filing_period_days ? tn('legal.record.registration.everyDays', registration.filing_period_days) : t('legal.record.registration.cycleUnknown')),
             },
+            { key: 'cycleFrom', label: t('legal.record.registration.cycleFrom'), value: registration.filing_periods_from ? formatDate(registration.filing_periods_from, locale) : null },
             { key: 'group', label: t('legal.record.registration.group'), value: registration.group_registration ? t('app.yes') : null },
             { key: 'notes', label: t('legal.shared.note'), value: registration.notes },
             ...behind(registration, words),

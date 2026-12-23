@@ -270,8 +270,9 @@ final readonly class EntityTwin
             // Two companies' books are added only where they are one entity's and one currency.
             'companies_counted' => $day->linkedCompanies,
             'companies_to_confirm' => $day->companiesToConfirm,
-            // What the company's own files say, for one that is not on Odoo. Beside the rest and
-            // never in it.
+            // Which books the figures above were read from, and what is left out of them.
+            'books' => OwnBooks::standing($day->entity, $mayReadBooks),
+            // What the entries of the company's own books come to, in the currency of each.
             'own_books' => $this->ownBooks($day, $year, $mayReadBooks),
         ];
     }

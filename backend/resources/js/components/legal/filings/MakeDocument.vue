@@ -9,8 +9,7 @@ import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { filings as api, taxonomies } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
-import { inLocale } from '../../../lib/bilingual.js';
-import { formatName } from '../../../lib/filings.js';
+import { formatName, versionName } from '../../../lib/filings.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
 
@@ -32,7 +31,7 @@ const formats = computed(() => ['pdf', 'xlsx', 'csv', 'xml', 'json', 'xbrl', 'ix
 const inTaxonomy = computed(() => props.one.may.taxonomy_formats.includes(format.value));
 const versions = computed(() => (known.value ?? [])
     .filter((row) => row.status === 'approved' && row.effective_from <= props.one.period_to && (row.effective_to === null || row.effective_to >= props.one.period_to))
-    .map((row) => ({ value: String(row.id), label: t('legal.filing.formVersion', { form: inLocale(row, 'title', locale.value), version: row.version }) })));
+    .map((row) => ({ value: String(row.id), label: versionName(row, { t, locale: locale.value }) })));
 
 watch(() => props.open, (open) => {
     if (!open) return;

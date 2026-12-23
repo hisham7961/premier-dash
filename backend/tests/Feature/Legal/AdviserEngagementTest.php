@@ -11,6 +11,7 @@ use App\Domain\Access\Engagement;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\LinkSecret;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Recovery\PrivilegedAccount;
 use App\Domain\Access\Roles;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Documents\DocumentCategory;
@@ -156,6 +157,72 @@ final class AdviserEngagementTest extends TestCase
 
         self::assertCount(1, array_unique(array_merge(...array_values($answers))));
         self::assertSame(1, AdvisorInvitation::query()->whereNotNull('accepted_at')->count());
+    }
+
+    /**
+     * Whoever makes a link has read it, so by the time it is used it opens no more than they may
+     * themselves.
+     */
+    #[Test]
+    public function a_link_into_an_account_goes_with_the_right_of_whoever_made_it(): void
+    {
+        $manager = $this->person(self::RUNS_THE_ADVISERS);
+        $owner = $this->userWith([], [], true);
+        $made = $this->callAs($manager, 'POST', self::ADVISERS, ['name' => 'Brook Auditor', 'username' => 'brook.auditor', 'role' => Roles::EXTERNAL_AUDITOR])->assertCreated();
+        $adviser = User::query()->findOrFail($made->json('data.id'));
+        $page = self::ADVISERS.'/'.$adviser->id;
+        $secretOf = static fn (TestResponse $answer): string => Str::after((string) $answer->json('data.link'), '#');
+        $opens = fn (): bool => match ($this->look($secretOf($made))->status()) {
+            200 => true, 404 => false,
+        };
+        self::assertTrue($opens());
+
+        // They run the advisers no longer, or no longer work here.
+        $manager->permissionOverrides()->sync([Permission::query()->where('key', Permissions::LEGAL_MANAGE_ADVISORS)->value('id') => ['granted' => false]]);
+        self::assertFalse($opens());
+        $manager->permissionOverrides()->sync([]);
+        $manager->forceFill(['is_active' => false])->save();
+        self::assertFalse($opens());
+        $manager->forceFill(['is_active' => true])->save();
+        self::assertTrue($opens());
+
+        // Engaged since by a business they do not reach, whose records the link would let them read.
+        $there = $this->engage($adviser, $this->harbour);
+        self::assertFalse($opens());
+        $this->callAs($manager, 'GET', $page)->assertOk()->assertJsonPath('data.invitation.state', 'ended')->assertDontSee('Harbour');
+        $this->callAs($manager, 'POST', $page.'/invitation')->assertUnprocessable()
+            ->assertJsonPath('problems', ['link_is_an_owners_to_make'])
+            ->assertDontSee('Harbour');
+        $there->update(['revoked_at' => now(), 'revoked_by' => $owner->id, 'revoked_reason' => 'Somebody else does it']);
+        self::assertTrue($opens());
+
+        // Engaged for their own, from next week and for more of it than they may see.
+        $this->engage($adviser, $this->cedar, ['opens_accounting' => true, 'starts_at' => now()->addWeek()]);
+        self::assertFalse($opens());
+
+        // The owner has all of it, and makes a link that works.
+        $new = $this->callAs($owner, 'POST', $page.'/invitation')->assertCreated();
+        $this->choose($secretOf($new), 'longer-than-eleven')->assertOk();
+        self::assertSame(1, AdvisorInvitation::query()->whereNotNull('accepted_at')->count());
+    }
+
+    /** What two engagements have in common is less than either of them opens. */
+    #[Test]
+    public function an_advisers_account_is_taken_over_by_nobody_who_lacks_what_one_engagement_opens(): void
+    {
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->cedar, ['opens_accounting' => true]);
+        $this->engage($adviser, $this->harbour);
+        self::assertSame([Permissions::LEGAL_VIEW], $adviser->fresh()->permissionKeys());
+
+        $administrator = $this->person([Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_USERS, Permissions::LEGAL_VIEW]);
+        $was = $adviser->fresh()->password;
+        $this->callAs($administrator, 'PUT', '/api/v1/admin/users/'.$adviser->id.'/password', ['password' => 'longer-than-eleven'])
+            ->assertForbidden()
+            ->assertJsonPath('error', 'permission_not_held');
+        self::assertSame($was, $adviser->fresh()->password);
+
+        self::assertContains(PrivilegedAccount::MORE_THAN_YOU, app(PrivilegedAccount::class)->because($adviser->fresh(), $administrator->fresh()));
     }
 
     /**
@@ -444,6 +511,20 @@ final class AdviserEngagementTest extends TestCase
 
         $engagement->update(['may_take_copies' => false]);
         $this->callAs($trusted, 'GET', $this->copyOf((int) $advice['id']))->assertForbidden()->assertJsonPath('error', 'no_copies');
+    }
+
+    /** The law of a place is theirs to read. What this business files on there, and whether that was ever taken, is not said with it. */
+    #[Test]
+    public function the_law_of_a_place_comes_without_what_this_business_files_on(): void
+    {
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->cedar);
+        $url = '/api/v1/legal/jurisdictions/'.self::aPlaceThatIsNowhere()->id.'/coverage';
+
+        self::assertSame('none', $this->callAs($this->clerk(), 'GET', $url)->assertOk()->json('data.published.forms.code'));
+        $theirs = $this->callAs($adviser, 'GET', $url)->assertOk();
+        self::assertArrayHasKey('published', $theirs->json('data'));
+        self::assertNull($theirs->json('data.published'));
     }
 
     // ── What is written down ──────────────────────────────────────────────────────────

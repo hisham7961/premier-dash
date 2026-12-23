@@ -67,12 +67,14 @@ use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use App\Models\Product;
+use App\Models\ProductAdverseEvent;
 use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductRecall;
 use App\Models\ProductRecallText;
 use App\Models\TaxTreatyVersion;
 use App\Models\TransferPricingWorkpaper;
+use App\Models\User;
 use App\Models\WhatIfScenario;
 use Illuminate\Database\Eloquent\Model;
 
@@ -109,6 +111,7 @@ final class RecordPage
         LegalRuleVersion::class => '/legal/rules/versions/',
         LegalSource::class => '/legal/sources/',
         LegalSourceChange::class => '/legal/sources/changes/',
+        ProductAdverseEvent::class => '/legal/products/reports/',
         ProductComplianceProfile::class => '/legal/products/files/',
         ProductRecall::class => '/legal/products/recalls/',
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
@@ -207,6 +210,8 @@ final class RecordPage
             $record instanceof ComplianceNotice => self::about($record->record),
             $record instanceof ComplianceWorkflowRunStep => self::about($record->run?->record ?? $record->run?->requirement ?? $record->run?->obligation)
                 ?? ($record->run?->workflow === null ? null : DueItem::page((string) $record->run->workflow->module_key, DueItem::WORKFLOW_STEP, (int) $record->id)),
+            // Somebody from outside is asked about where they are engaged. A colleague has no page here.
+            $record instanceof User => $record->isFromOutside() ? '/legal/advisors/'.$record->id : null,
             // A company stands in the centre by the audit of its books.
             $record instanceof Company => '/legal/audit?company='.$record->id,
             // What is asked about a product is whether to buy it. Its papers have a file of their own.

@@ -142,7 +142,7 @@ final class GuardrailApiTest extends TestCase
         self::assertStringNotContainsString('Quillfeather', (string) $answer->getContent());
 
         foreach (array_diff(GuardedOperation::keys(), ['export.produce']) as $other) {
-            self::assertSame('proceeded', $byOperation[$other][0]['effect'], $other.' is not the operation this policy is about');
+            self::assertSame(['warned', null], [$byOperation[$other][0]['effect'], $byOperation[$other][0]['policy']], $other.' is not the operation this policy is about');
         }
 
         self::assertSame(0, LegalGuardrailDecision::query()->withoutGlobalScopes()->count(), 'looking decides nothing');
@@ -636,11 +636,11 @@ final class GuardrailApiTest extends TestCase
 
         self::assertSame('blocked', $tried->json('data.now.0.effect'));
         self::assertSame(2, $tried->json('data.past.looked_at'));
-        self::assertSame(['proceeded' => 2, 'warned' => 0, 'held' => 0, 'blocked' => 0], $tried->json('data.past.by_operation.0.now'));
+        self::assertSame(['proceeded' => 0, 'warned' => 2, 'held' => 0, 'blocked' => 0], $tried->json('data.past.by_operation.0.now'));
         self::assertSame(['proceeded' => 0, 'warned' => 0, 'held' => 0, 'blocked' => 2], $tried->json('data.past.by_operation.0.tried'));
         self::assertSame(2, $tried->json('data.past.different'));
         self::assertEqualsCanonicalizing(['sales_over_time', 'sales_by_product'], $tried->json('data.past.answers.*.summary.report'));
-        self::assertSame(['proceeded', 'proceeded'], $tried->json('data.past.answers.*.before'));
+        self::assertSame(['warned', 'warned'], $tried->json('data.past.answers.*.before'));
         self::assertStringNotContainsString((string) $clerk->name, (string) $tried->getContent(), 'who did it is not what is being tried');
 
         self::assertSame($before, self::everythingThatWouldShowIt());
@@ -676,7 +676,8 @@ final class GuardrailApiTest extends TestCase
         $conversation = AiConversation::query()->create(['user_id' => $this->owner->id, 'title' => 'Private words', 'company_ids' => [$this->company->id]]);
         AiMessage::query()->create([
             'ai_conversation_id' => $conversation->id, 'role' => 'assistant', 'content' => 'x', 'tool_calls' => 1,
-            'evidence' => [['tool' => 'sales_summary'], ['tool' => 'finance_overview', 'refused' => 'not permitted']],
+            // As the assistant keeps it with an answer.
+            'evidence' => ['calls' => [['tool' => 'sales_summary'], ['tool' => 'finance_overview', 'refused' => 'not permitted']], 'classification' => 'internal'],
             'company_ids' => [$this->company->id], 'created_at' => now()->subHour(),
         ]);
         $writer = $this->staff([Permissions::LEGAL_MANAGE_SETTINGS]);

@@ -20,6 +20,7 @@ import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
 import RequirementRows from '../../components/legal/industries/RequirementRows.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import SeeToFirst from '../../components/legal/products/SeeToFirst.vue';
 import UiButton from '../../components/UiButton.vue';
 import { industries as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -160,6 +161,10 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
 
     </ResourceState>
 
+    <SeeToFirst :entity-id="entityId">
+      <template #actions><router-link to="/legal/products" class="all">{{ t('legal.products.title') }}</router-link></template>
+    </SeeToFirst>
+
     <LegalDialog :dialog="dialog" />
   </LegalPage>
 </template>
@@ -171,6 +176,8 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
 h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
 .way { display: block; }
 .records { margin-block-start: 16px; }
+.all { color: var(--brand-ink); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.all:hover { text-decoration: underline; }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;

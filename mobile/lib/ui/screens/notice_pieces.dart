@@ -128,7 +128,9 @@ class NoticeWords extends StatelessWidget {
         if (data['threshold_applied'] == false && '${data['threshold_note'] ?? ''}'.isNotEmpty)
           NoteBox(tone: Urgency.warning, lines: ['${data['threshold_note']}']),
         if (((row['level'] as num?) ?? 1) > 1)
-          ProseText(strings('notifications.raised'), style: text.bodySmall),
+          ProseText(strings('notifications.raised'), style: text.bodySmall)
+        else if (data['asked_first'] == true)
+          ProseText(strings('notifications.askedFirst'), style: text.bodySmall),
         if (row['acknowledged_by'] case final who?)
           ProseText(
             strings('notifications.takenOn', {

@@ -16,6 +16,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import MakeDocument from '../../components/legal/filings/MakeDocument.vue';
 import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
 import PaperForm from '../../components/legal/filings/PaperForm.vue';
+import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -68,7 +69,8 @@ const FORMS = {
                 { key: 'note', type: 'long', label: t('legal.filing.signing.note') },
             ],
             paper: { label: t('legal.filing.paper.receipt') },
-            send: (body, receipt) => api.handIn(one.value.id, { ...body, ...(receipt ? { receipt_document_id: receipt } : {}) }),
+            without: { label: t('legal.filing.authorityPart.haveNeither'), when: ({ submission_reference: reference }) => (reference ?? '').trim() === '' },
+            send: (body, receipt, neither) => api.handIn(one.value.id, { ...body, ...(receipt ? { receipt_document_id: receipt } : {}), ...(neither ? { nothing_to_show: true } : {}) }),
         };
     },
     receipt: (row) => ({
@@ -107,6 +109,7 @@ function again() {
   <LegalPage :title="title" :subtitle="inLocale(one, 'period', locale)" :whose="inLocale(one, 'legal_entity', locale)" :within="{ query: { entity: one?.legal_entity_id } }">
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.notHere')" :body="t('legal.filing.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
+      <RegisterAtRest v-if="one.register" register="filings" still="filed" :of="one.register" />
       <FilingStanding :one="one" :dialog="dialog" @make="making = true" @paper="ask" />
       <OfficerMark :trace="one.from_the_officer" />
 

@@ -326,6 +326,15 @@ class RecordAct {
   final bool quiet;
 }
 
+/// What is said of a change that waits for somebody else, from the answer to it. Null where it has
+/// happened.
+String? waitingFor(Strings strings, Object? answer) {
+  if (answer is! Json) return null;
+  final waits = mapOf(mapOf(answer['meta'])['waits']);
+
+  return inLanguage(strings, waits['text'], waits['text_ar']);
+}
+
 /// The acts that belong together, side by side while there is room, and why one was refused beneath.
 class ActRow extends StatefulWidget {
   const ActRow(this.acts, {super.key, this.fill = false, this.done});
@@ -371,7 +380,10 @@ class _ActRowState extends State<ActRow> with Acts {
       answer = await showSheet<Object>(context, chosen.sheet!());
     }
 
-    if (answer case final answered? when mounted) await _take(answered);
+    if (answer case final answered? when mounted) {
+      if (waitingFor(Strings.of(context), answered) case final words?) sayDone(context, words);
+      await _take(answered);
+    }
   }
 
   @override
@@ -547,9 +559,12 @@ class PanelRow extends StatelessWidget {
 /// What a reader looks for once in a while, each part behind a line that says what it comes to, so
 /// that most readers need not open it.
 class FoldedParts extends StatelessWidget {
-  const FoldedParts(this.parts, {super.key});
+  const FoldedParts(this.parts, {super.key, this.rows = false});
 
   final List<({String title, String? said, List<Widget> children})> parts;
+
+  /// What each part holds are rows of a panel.
+  final bool rows;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -564,6 +579,7 @@ class FoldedParts extends StatelessWidget {
             key: ValueKey(part.title),
             title: part.title,
             said: part.said,
+            rows: rows,
             children: part.children,
           ),
         ],
@@ -580,6 +596,7 @@ class FoldedPart extends StatelessWidget {
     this.said,
     required this.children,
     this.inset = 16,
+    this.rows = false,
   });
 
   final String title;
@@ -589,6 +606,9 @@ class FoldedPart extends StatelessWidget {
   /// How far in from the edges. Nought where what holds it stands clear of them already.
   final double inset;
 
+  /// The children are rows of a panel, which stand clear of the edges themselves.
+  final bool rows;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -597,7 +617,7 @@ class FoldedPart extends StatelessWidget {
       shape: const Border(),
       collapsedShape: const Border(),
       tilePadding: EdgeInsets.symmetric(horizontal: inset, vertical: 2),
-      childrenPadding: EdgeInsets.fromLTRB(inset, 0, inset, 14),
+      childrenPadding: rows ? EdgeInsets.zero : EdgeInsets.fromLTRB(inset, 0, inset, 14),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       title: Text(title, style: theme.textTheme.titleMedium),
       subtitle: said == null ? null : ProseText(said!, style: theme.textTheme.bodySmall),
@@ -702,6 +722,7 @@ class ReadRow extends StatelessWidget {
     this.more = const [],
     this.lines = const [],
     this.acts = const [],
+    this.foot,
   });
 
   final String name;
@@ -716,6 +737,9 @@ class ReadRow extends StatelessWidget {
   final List<Widget> more;
   final List<String> lines;
   final List<RecordAct?> acts;
+
+  /// What can be done about it, on a page that is not one record and takes no [acts].
+  final Widget? foot;
 
   @override
   Widget build(BuildContext context) {
@@ -744,6 +768,7 @@ class ReadRow extends StatelessWidget {
         for (final line in lines) ProseText(line, style: theme.textTheme.bodySmall),
         if (acts.nonNulls.isNotEmpty)
           Padding(padding: const EdgeInsets.only(top: 6), child: ActRow(acts)),
+        if (foot case final foot?) Padding(padding: const EdgeInsets.only(top: 6), child: foot),
       ],
     );
   }

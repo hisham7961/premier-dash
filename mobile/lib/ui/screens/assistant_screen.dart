@@ -28,6 +28,7 @@ import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/file_needs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'assistant_files.dart';
@@ -1219,6 +1220,10 @@ class AnswerTurn extends StatelessWidget {
       if (message.toolCalls > 0)
         strings.plural('assistant.lookups', message.toolCalls, {'n': '${message.toolCalls}'}),
       ?message.model,
+      if (message.givenAt case final at?)
+        strings('assistant.givenAt', {
+          'when': isolated(Formats(strings.locale.languageCode).dateTime(at)),
+        }),
     ];
 
     return Padding(
@@ -1599,6 +1604,7 @@ class _ReportCardState extends State<_ReportCard> {
                 ),
             ],
           ),
+          FileNeeds(report.fileNeeds),
         ],
       ),
     );

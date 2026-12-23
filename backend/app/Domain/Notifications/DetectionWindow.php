@@ -18,15 +18,32 @@ use Carbon\CarbonImmutable;
  */
 final readonly class DetectionWindow
 {
+    /**
+     * @param  list<int>  $stillArriving  Companies whose books are being read for the first time. A
+     *                                    detector that reads the mirror leaves them out.
+     */
     public function __construct(
         public ?CarbonImmutable $since,
         public CarbonImmutable $now,
         public bool $isFirstRun = false,
+        public array $stillArriving = [],
     ) {}
 
     public static function firstRun(?CarbonImmutable $now = null): self
     {
         return new self(null, $now ?? CarbonImmutable::now(), true);
+    }
+
+    /** The same moment, for companies nobody has looked at before. */
+    public function asFirstRun(): self
+    {
+        return new self(null, $this->now, true, $this->stillArriving);
+    }
+
+    /** @param  list<int>  $companies */
+    public function restsOnHalfReadBooks(array $companies): bool
+    {
+        return array_intersect($companies, $this->stillArriving) !== [];
     }
 
     /**

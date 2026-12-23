@@ -101,9 +101,12 @@ class ForecastChart extends StatelessWidget {
     // The projection reads as the same figure seen less certainly: the measured hue, lighter.
     final ahead = PremierColors.of(context).brand.withValues(alpha: 0.7);
 
+    final supposed = history.where((point) => point.isEstimate).length;
+
     return Semantics(
       label: formats.facts([
-        strings.plural('outlook.nMeasured', history.length),
+        strings.plural('outlook.nMeasured', history.length - supposed),
+        if (supposed > 0) strings.plural('outlook.nEstimated', supposed),
         strings.plural('outlook.nProjected', points.length),
       ]),
       child: ChartSweep(
@@ -180,20 +183,26 @@ class ForecastChart extends StatelessWidget {
                   barWidth: 2.2,
                   color: PremierColors.of(context).brand,
                   dotData: FlDotData(
-                    // Only the buckets the detector marked, so a ring means something.
-                    show: flagged.isNotEmpty,
+                    // Only the buckets the detector marked and those that are estimates, so a ring
+                    // means something: the first in the colour of a warning, the second in the line's.
+                    show: flagged.isNotEmpty || supposed > 0,
                     checkToShowDot: (spot, _) {
                       final index = spot.x.round();
                       return index >= 0 &&
                           index < history.length &&
-                          flagged.contains(history[index].bucket);
+                          (flagged.contains(history[index].bucket) || history[index].isEstimate);
                     },
-                    getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
-                      radius: 4,
-                      color: Theme.of(context).colorScheme.surface,
-                      strokeWidth: 2,
-                      strokeColor: PremierColors.of(context).warning,
-                    ),
+                    getDotPainter: (spot, percent, bar, index) {
+                      final stands = flagged.contains(history[spot.x.round()].bucket);
+                      return FlDotCirclePainter(
+                        radius: stands ? 4 : 3,
+                        color: Theme.of(context).colorScheme.surface,
+                        strokeWidth: 2,
+                        strokeColor: stands
+                            ? PremierColors.of(context).warning
+                            : PremierColors.of(context).brand,
+                      );
+                    },
                   ),
                 ),
                 LineChartBarData(

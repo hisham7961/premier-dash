@@ -124,6 +124,7 @@ class ReportOffer {
     required this.href,
     this.formats = const [],
     this.canExport = false,
+    this.fileNeeds,
     this.canSave = false,
     this.methodology = '',
     this.methodologyAr = '',
@@ -145,6 +146,9 @@ class ReportOffer {
 
   final List<String> formats;
   final bool canExport;
+
+  /// Why the reader cannot take it in a file, as `{en, ar}`, or null.
+  final Object? fileNeeds;
   final bool canSave;
   final String methodology;
   final String methodologyAr;
@@ -170,6 +174,7 @@ class ReportOffer {
       href: '${map['href'] ?? ''}',
       formats: ((map['formats'] as List?) ?? const []).map((f) => '$f').toList(),
       canExport: map['can_export'] == true,
+      fileNeeds: map['file_needs'],
       canSave: map['can_save'] == true,
       methodology: '${map['methodology'] ?? ''}',
       methodologyAr: '${map['methodology_ar'] ?? ''}',
@@ -414,6 +419,7 @@ class ChatMessage {
     this.failure,
     this.attachments = const [],
     this.askedAbout,
+    this.givenAt,
     this.pending = false,
   });
 
@@ -455,6 +461,10 @@ class ChatMessage {
   /// which product, and over which period.
   final AskedAboutChip? askedAbout;
 
+  /// When this turn was written, as the server sent it. An answer is kept as it was given, and its
+  /// figures are those of that moment.
+  final String? givenAt;
+
   /// Shown optimistically while the request is in flight; replaced by the server's record.
   final bool pending;
 
@@ -478,6 +488,7 @@ class ChatMessage {
     toolCalls: map['tool_calls'] is int ? map['tool_calls'] as int : 0,
     failure: map['failure'] == null ? null : '${map['failure']}',
     askedAbout: AskedAboutChip.from(map['asked_about']),
+    givenAt: map['created_at'] is String ? map['created_at'] as String : null,
     attachments: ((map['attachments'] as List?) ?? const [])
         .whereType<Map>()
         .map((node) => Attachment.from(node.cast<String, dynamic>()))

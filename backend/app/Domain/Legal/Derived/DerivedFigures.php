@@ -44,11 +44,17 @@ use Illuminate\Support\Collection;
  *
  * ## Gaps are named, and a gap is not a nought
  *
- * No verified company, no single currency, a window this platform cannot place, a figure the
+ * No books at all, no single currency, a window this platform cannot place, a figure the
  * catalogue does not hold, a rule that does not say which figure it means — each is its own named
  * answer. None of them is nought, because nought is a claim: *this business sold nothing* is a
  * different statement from *nobody could work out what it sold*, and a threshold rule reading the
  * first answers **no** where the truth is unknown. §9 forbids exactly that conversion.
+ *
+ * ## Two kinds of books, and never both
+ *
+ * A company on Odoo is read from Odoo. One that is not is read from the entries somebody brought in
+ * for it ({@see OwnBooks}), as far as an entry says anything: a month without one is unknown, so what
+ * is certain comes back as this much or more.
  */
 final class DerivedFigures
 {
@@ -77,9 +83,9 @@ final class DerivedFigures
     /**
      * One figure over one window, as at a date.
      *
-     * A figure of {@see DealingFigure} comes with `known` as well, which says how much of it is
-     * certain. Its `gap` then stands beside a figure and not in place of one: it is why there may be
-     * more.
+     * A figure of {@see DealingFigure}, and one out of own entries that miss a month, comes with
+     * `known` as well, which says how much of it is certain. Its `gap` then stands beside a figure and
+     * not in place of one: it is why there may be more.
      *
      * @param  string|null  $country  the one asked about, where a figure is of one country
      * @return array{
@@ -138,12 +144,13 @@ final class DerivedFigures
         $answer['from'] = $from?->toDateString();
 
         if ($companies === []) {
-            return $this->gap(
+            /** @var CarbonImmutable $from */
+            $entries = OwnBooks::over($entity, $from->toDateString(), $asOf->toDateString());
+
+            return $entries !== null ? $this->outOfOwnEntries($answer, $figure, $dealing !== null, $entries) : $this->gap(
                 $answer,
                 'no_company_is_linked_to_this_entity_with_a_verified_link',
-                Unavailable::NO_COMPANY_IN_SCOPE,
-                'No company is linked to this legal entity with a verified link.',
-                'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
+                EntityBooks::whyThereAreNone(),
             );
         }
 
@@ -200,6 +207,48 @@ final class DerivedFigures
             self::isUntaxed($metric) => 'no_document_of_this_side_carries_a_tax',
             default => 'the_figures_could_not_be_stated_in_one_currency',
         }];
+    }
+
+    /**
+     * The figure out of the entries of a company that is not on Odoo.
+     *
+     * What they come to is certain and what a month without one would add is not, so where some months
+     * are missing the figure is this much or more.
+     *
+     * @param  array<string, mixed>  $answer
+     * @return array<string, mixed>
+     */
+    private function outOfOwnEntries(array $answer, string $figure, bool $isADealing, EntriesRead $entries): array
+    {
+        $answer['currency'] = $entries->currency;
+
+        if ($figure !== DerivedFigure::TURNOVER) {
+            return $this->gap($answer, 'an_entry_of_its_own_books_does_not_say_this', OwnBooks::doNotSay(match (true) {
+                $isADealing => OwnBooks::DEALINGS,
+                $figure === DerivedFigure::PURCHASES => OwnBooks::PURCHASES,
+                default => OwnBooks::TAXABLE,
+            }));
+        }
+
+        if (! $entries->saysAnything()) {
+            return $this->gap($answer, 'some_months_have_no_entry_in_its_own_books', $entries->whyNotWhole());
+        }
+
+        $turnover = $entries->turnover();
+
+        if (! $turnover->isAvailable()) {
+            return $entries->currency === null
+                ? $this->gap($answer, 'its_own_entries_are_in_several_currencies', $turnover)
+                : $this->gap($answer, 'the_figures_could_not_be_stated_in_one_currency', $turnover);
+        }
+
+        if ($entries->isWhole()) {
+            return $answer + ['metric' => $turnover, 'gap' => null];
+        }
+
+        $known = KnownAmount::orMore($turnover, 'some_months_have_no_entry_in_its_own_books');
+
+        return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
     }
 
     /**
@@ -320,7 +369,7 @@ final class DerivedFigures
         }
 
         if ($companies === []) {
-            return $empty + ['unavailable_reason' => Unavailable::NO_COMPANY_IN_SCOPE];
+            return $this->seriesOfOwnEntries($entity, $figure, $from, $to, $empty);
         }
 
         if ($this->isForAReader && EntityBooks::whyNotReadable($companies) !== null) {
@@ -467,6 +516,47 @@ final class DerivedFigures
     }
 
     /**
+     * The same series out of a company's own entries: the last unbroken run of months somebody kept.
+     *
+     * An empty month here is never read as a nought, because nothing but a person can say that there
+     * was nothing to book. Those before the run are counted with the months nobody read.
+     *
+     * @param  array<string, mixed>  $empty
+     * @return array<string, mixed>
+     */
+    private function seriesOfOwnEntries(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to, array $empty): array
+    {
+        if (! OwnBooks::areKept($entity)) {
+            return $empty + ['unavailable_reason' => Unavailable::NO_COMPANY_IN_SCOPE];
+        }
+
+        if ($figure !== DerivedFigure::TURNOVER) {
+            return $empty + ['unavailable_reason' => Unavailable::NOT_SAID_BY_OWN_ENTRIES];
+        }
+
+        $run = OwnBooks::incomeByMonth($entity, $from->toDateString(), $to->toDateString());
+        $span = (int) $from->startOfMonth()->diffInMonths($to->startOfMonth()) + 1;
+        $measured = count($run['buckets']);
+
+        return [
+            ...$empty,
+            'buckets' => $run['buckets'],
+            'currency' => $run['currency'],
+            'months_in_span' => $span,
+            'months_measured' => $measured,
+            'months_not_imported' => $run['months'] - $measured,
+            'months_before_formation' => $span - $run['months'],
+            'months_with_no_rows' => $run['quiet'],
+            'imported_from' => $measured === 0 ? null : array_key_first($run['buckets']).'-01',
+            'unavailable_reason' => match (true) {
+                ! $run['complete'] => Unavailable::MISSING_EXCHANGE_RATE,
+                $measured === 0 => Unavailable::MONTHS_WITHOUT_ENTRIES,
+                default => null,
+            },
+        ];
+    }
+
+    /**
      * Where this window starts, if it were measured on some other date — R10.13.
      *
      * The same placement `self::for()` uses, reachable by a forecast that has to ask the question
@@ -517,9 +607,9 @@ final class DerivedFigures
     /**
      * The first day of the window, or why it has none.
      *
-     * Every window ends on the date being asked about. `since_inception` and `fiscal_year` are the
-     * two that need something recorded about the entity, and both are refused by name rather than
-     * falling back to a window somebody else's business has.
+     * Every window ends on the date being asked about. `since_inception` and those of the financial
+     * year need something recorded about the entity, and are refused by name rather than falling
+     * back to a window somebody else's business has.
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
@@ -538,13 +628,16 @@ final class DerivedFigures
             'since_inception' => $entity->formation_date === null
                 ? [null, 'no_formation_date_is_recorded_for_this_entity']
                 : [CarbonImmutable::parse($entity->formation_date->toDateString()), null],
-            'fiscal_year' => $this->fiscalYearStart($entity, $asOf),
+            'fiscal_year' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::YEAR),
+            'fiscal_half_year' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::HALF_YEAR),
+            'fiscal_quarter' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::QUARTER),
             default => [null, 'this_platform_cannot_place_that_window_on_a_date'],
         };
     }
 
     /**
-     * The start of the fiscal year this date falls in, from the entity's own calendar.
+     * The start of the financial year this date falls in, or of the part of it, from the entity's own
+     * calendar.
      *
      * Refused where nobody recorded one: a business whose year ends in March, measured against a
      * calendar year, is measured against a window its own accounts do not have, and a threshold
@@ -552,11 +645,11 @@ final class DerivedFigures
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
-    private function fiscalYearStart(LegalEntity $entity, CarbonImmutable $asOf): array
+    private function financialPeriodStart(LegalEntity $entity, CarbonImmutable $asOf, string $grain): array
     {
-        $year = FiscalCalendar::of($entity)->yearOf($asOf);
+        $period = FiscalCalendar::of($entity)->periodOf($asOf, $grain);
 
-        return $year === null ? [null, self::NO_FISCAL_YEAR] : [$year->from, null];
+        return $period === null ? [null, self::NO_FISCAL_YEAR] : [$period->from, null];
     }
 
     /**

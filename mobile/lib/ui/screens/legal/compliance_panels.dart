@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
@@ -131,32 +132,41 @@ class _Registrations extends StatelessWidget {
       empty: strings('legal.compliance.registration.none'),
       rows: [
         for (final row in rowsOf(mapOf(area['on_file'])['registrations']))
-          RowTile(
-            title: said(strings, row),
-            chips: [
-              if (row['lapsed'] == true)
-                StateChip(strings('legal.compliance.registration.lapsed'), Signal.danger),
-              Text(
-                '${row['number'] ?? strings('legal.compliance.notRecorded')}',
-                style: Theme.of(context).textTheme.bodyMedium,
-                // A number that starts with digits would otherwise run the other way in Arabic.
-                textDirection: row['number'] == null ? null : TextDirection.ltr,
-              ),
-            ],
-            lines: [
-              together(strings, [
-                said(strings, row['jurisdiction'], 'name'),
-                said(strings, row, 'authority'),
-                if (row['registered_on'] case final String on)
-                  '${strings('legal.compliance.registration.from')} ${formats.date(on)}',
-              ]),
-              if (row['ends_on'] == null) strings('legal.compliance.registration.noEnd'),
-            ],
-            children: [
-              if (row['ends_on'] case final String on)
-                DateDue(on, what: strings('legal.compliance.registration.until')),
-            ],
-          ),
+          if (saidOf(strings, row['withheld_because']) case final why?)
+            // One for a tax, withheld from this reader. Nobody is said to have left anything out.
+            RowTile(
+              title: said(strings, row),
+              quiet: true,
+              chips: [StateChip(strings('legal.compliance.withheld'), Signal.none)],
+              lines: [why],
+            )
+          else
+            RowTile(
+              title: said(strings, row),
+              chips: [
+                if (row['lapsed'] == true)
+                  StateChip(strings('legal.compliance.registration.lapsed'), Signal.danger),
+                Text(
+                  '${row['number'] ?? strings('legal.compliance.notRecorded')}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  // A number that starts with digits would otherwise run the other way in Arabic.
+                  textDirection: row['number'] == null ? null : TextDirection.ltr,
+                ),
+              ],
+              lines: [
+                together(strings, [
+                  said(strings, row['jurisdiction'], 'name'),
+                  said(strings, row, 'authority'),
+                  if (row['registered_on'] case final String on)
+                    '${strings('legal.compliance.registration.from')} ${formats.date(on)}',
+                ]),
+                if (row['ends_on'] == null) strings('legal.compliance.registration.noEnd'),
+              ],
+              children: [
+                if (row['ends_on'] case final String on)
+                  DateDue(on, what: strings('legal.compliance.registration.until')),
+              ],
+            ),
       ],
     );
   }

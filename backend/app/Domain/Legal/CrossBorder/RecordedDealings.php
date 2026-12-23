@@ -103,7 +103,7 @@ final readonly class RecordedDealings
             return null;
         }
 
-        [$read] = RecordQuestion::gather(is_array($version->inputs) ? $version->inputs : [], $decided['values'], $entity, $decided['on']);
+        [$read] = RecordQuestion::gather(is_array($version->inputs) ? $version->inputs : [], $decided['values'], $entity, $decided['on'], $version);
 
         return [
             'verdict' => $decided['verdict'],

@@ -9,8 +9,8 @@ use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Monitoring\ImpactFigure;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\ObligationEngine;
-use App\Domain\Legal\Obligations\ObligationPeriod;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleVerdict;
@@ -19,7 +19,9 @@ use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Models\CountryPackVersion;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Collection;
 use Throwable;
 
@@ -32,6 +34,9 @@ use Throwable;
  *
  * Every company is taken as it stands today. A version that starts next year is put to today's
  * facts, because next year's are not known, and the answer says the day it was worked out on.
+ *
+ * What is in force is answered from the whole record, as the duties are. What the draft says of it is
+ * answered as far as the reader may read what it asks: see {@see DraftEvidence}.
  */
 final readonly class PackImpact
 {
@@ -46,6 +51,9 @@ final readonly class PackImpact
 
     public const ON_OTHER_TERMS = 'on_other_terms';
 
+    /** The new wording turns on something this reader may not see. */
+    public const WITHHELD = 'withheld';
+
     public function __construct(
         private ImpactFigure $figure,
         private DeadlineResolver $deadlines,
@@ -56,8 +64,10 @@ final readonly class PackImpact
      * @param  iterable<LegalEntity>  $entities  the ones the reader may open
      * @return array{looked_at: int, moved: list<array<string, mixed>>}
      */
-    public function of(CountryPackVersion $version, iterable $entities, TaxDisclosure $may): array
+    public function of(CountryPackVersion $version, iterable $entities, User $reader): array
     {
+        $may = TaxDisclosure::visibleTo($reader);
+        $draft = new DraftEvidence($reader);
         $place = (int) $version->pack?->jurisdiction_id;
         $now = PackComparison::rulesOf($version);
         $live = PackDryRuns::inForceBeside($version);
@@ -76,7 +86,7 @@ final readonly class PackImpact
             }
 
             $lookedAt++;
-            $duties = $this->dutiesThatMove($entity, $version, $was, $now, $today);
+            $duties = $this->dutiesThatMove($entity, $version, $was, $now, $today, $draft);
             $figure = $rates === [] ? null : $this->figure->ofRates(
                 $rates,
                 $entity,
@@ -110,7 +120,9 @@ final readonly class PackImpact
         Collection $was,
         Collection $now,
         CarbonImmutable $today,
+        DraftEvidence $draft,
     ): array {
+        $cycles = new FilingCycles($entity);
         $moved = [];
 
         foreach ($was->keys()->merge($now->keys())->unique() as $rule) {
@@ -122,12 +134,18 @@ final readonly class PackImpact
                 continue;
             }
 
-            $old = $before === null ? null : self::answer($before, $entity, $today);
-            $new = $after === null ? null : self::answer($after, $entity, $today);
-            [$dueWas, $dueNow] = $new?->isYes() === true && $old?->isYes() === true
-                ? [$this->due($before, $was, $entity, $version, $today), $this->due($after, $now, $entity, $version, $today)]
-                : [null, null];
-            $move = self::move($old, $new, $before, $after, $dueWas !== $dueNow);
+            $old = $before === null ? null : self::answer($before, self::record($entity, $today, $before));
+            [$new, $kept] = $after === null ? [null, []] : self::underTheDraft($after, $before, $entity, $today, $draft);
+            [$dueWas, $dueNow] = [null, null];
+
+            if ($new?->isYes() === true && $old?->isYes() === true) {
+                [$datedWas, $datedNow] = [self::datedBy($before, $was), self::datedBy($after, $now)];
+                $kept = $datedNow === null ? [] : self::underTheDraft($datedNow, $datedWas, $entity, $today, $draft)[1];
+                $dueWas = $this->due($before, $datedWas, $entity, $version, $cycles, $today);
+                $dueNow = $kept === [] ? $this->due($after, $datedNow, $entity, $version, $cycles, $today) : null;
+            }
+
+            $move = $kept === [] ? self::move($old, $new, $before, $after, $dueWas !== $dueNow) : self::WITHHELD;
 
             if ($move === null) {
                 continue;
@@ -141,26 +159,62 @@ final readonly class PackImpact
                 'due_was' => $dueWas,
                 'due_now' => $dueNow,
                 // What nobody has recorded about the company, by the words the rule asks for it in.
-                'missing' => $new === null ? [] : array_map(
-                    static fn (string $input): array => RuleWords::input($input, (array) ($after->inputs[$input] ?? [])),
-                    $new->missing,
-                ),
+                'missing' => $new === null || $kept !== [] ? [] : self::named($new->missing, $after),
+                'withheld' => $kept,
             ];
         }
 
         return $moved;
     }
 
-    private static function answer(LegalRuleVersion $version, LegalEntity $entity, CarbonImmutable $today): RuleVerdict
+    /**
+     * What a draft says of a company, as far as its reader may have it, and what of it is kept from them.
+     *
+     * One that asks exactly what the rule in force asks is answered as that one is: the duties say so
+     * already, and nobody chose the question.
+     *
+     * @return array{0: RuleVerdict, 1: list<array{en: string, ar: string}>}
+     */
+    private static function underTheDraft(LegalRuleVersion $version, ?LegalRuleVersion $inForce, LegalEntity $entity, CarbonImmutable $today, DraftEvidence $draft): array
+    {
+        if ($inForce?->asking() === $version->asking()) {
+            return [self::answer($version, self::record($entity, $today, $version)), []];
+        }
+
+        $kept = [];
+        $verdict = self::answer($version, static function (array $declared) use ($draft, $entity, $today, $version, &$kept): array {
+            [$told, $kept] = $draft->for($entity, $declared, $today, $version);
+
+            return $told;
+        });
+
+        return [$verdict, $verdict->isUnknown() ? self::named(array_values(array_intersect($verdict->missing, $kept)), $version) : []];
+    }
+
+    /** @return Closure(array<string, mixed>): array<string, mixed> everything on record that a rule asks */
+    private static function record(LegalEntity $entity, CarbonImmutable $today, LegalRuleVersion $asking): Closure
+    {
+        return static fn (array $declared): array => FactEvidence::gather($entity, $declared, $today, place: $asking)[0];
+    }
+
+    /** @param  Closure(array<string, mixed>): array<string, mixed>  $told  what it is told of what it asks */
+    private static function answer(LegalRuleVersion $version, Closure $told): RuleVerdict
     {
         try {
-            [$evidence] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $today);
-
-            return $version->evaluate($evidence);
+            return $version->evaluate($told(is_array($version->inputs) ? $version->inputs : []));
         } catch (Throwable) {
             // A stored rule that no longer reads is one nobody can answer, for this company or any.
             return RuleVerdict::couldNotBeEvaluated();
         }
+    }
+
+    /**
+     * @param  list<string>  $inputs
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function named(array $inputs, LegalRuleVersion $version): array
+    {
+        return array_map(static fn (string $input): array => RuleWords::input($input, (array) ($version->inputs[$input] ?? [])), $inputs);
     }
 
     private static function move(?RuleVerdict $old, ?RuleVerdict $new, ?LegalRuleVersion $before, ?LegalRuleVersion $after, bool $dateMoves): ?string
@@ -182,27 +236,38 @@ final readonly class PackImpact
     }
 
     /**
-     * The last day of the return for the period today falls in, by the dating rule beside it.
+     * The rule that says when a return is due, among those beside it.
      *
      * @param  Collection<int, LegalRuleVersion>  $among
      */
-    private function due(LegalRuleVersion $filing, Collection $among, LegalEntity $entity, CountryPackVersion $version, CarbonImmutable $today): ?string
+    private static function datedBy(LegalRuleVersion $filing, Collection $among): ?LegalRuleVersion
     {
-        $outcome = is_array($filing->outcome) ? $filing->outcome : [];
-        $key = $outcome['dated_by'] ?? null;
-        $dating = is_string($key)
+        $key = $filing->outcome['dated_by'] ?? null;
+
+        return is_string($key)
             ? $among->first(static fn (LegalRuleVersion $row): bool => $row->rule?->key === $key && $row->rule->kind === RuleOutcome::DUE_DATE)
             : null;
-        $period = $filing->rule?->kind === RuleOutcome::FILING_REQUIREMENT && is_string($outcome['frequency'] ?? null)
-            ? ObligationPeriod::containing($outcome['frequency'], $today, $entity)
-            : null;
+    }
+
+    /** The last day of the return for the period today falls in. */
+    private function due(
+        LegalRuleVersion $filing,
+        ?LegalRuleVersion $dating,
+        LegalEntity $entity,
+        CountryPackVersion $version,
+        FilingCycles $cycles,
+        CarbonImmutable $today,
+    ): ?string {
         $place = $version->pack?->jurisdiction;
+        $period = $place !== null && $filing->rule?->kind === RuleOutcome::FILING_REQUIREMENT
+            ? $cycles->periodOf($filing->rule, (array) $filing->outcome, (int) $place->id, $today)[0]
+            : null;
 
         if ($dating === null || $period === null || $place === null) {
             return null;
         }
 
-        return $this->deadlines->under($dating, (string) $key, $entity, $place, $period, $today)->on?->toDateString();
+        return $this->deadlines->under($dating, (string) $dating->rule?->key, $entity, $place, $period, $today)->on?->toDateString();
     }
 
     /**

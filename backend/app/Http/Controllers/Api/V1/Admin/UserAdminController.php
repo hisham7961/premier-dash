@@ -746,7 +746,10 @@ final class UserAdminController extends Controller
             ], 422);
         }
 
-        if (array_key_exists('role_id', $data)) {
+        $role = $subject?->role;
+
+        // A form sends the role somebody has beside what was changed. Leaving it is not giving it.
+        if (array_key_exists('role_id', $data) && (int) $data['role_id'] !== (int) $role?->id) {
             $role = Role::query()->find($data['role_id']);
 
             if ($role !== null && ($refused = Escalation::beyondRole($actor, $role)) !== null) {
@@ -759,11 +762,9 @@ final class UserAdminController extends Controller
             }
         }
 
-        // Only the grants. Taking a permission away needs no authority over it, and refusing a
-        // revoke would stop an administrator from narrowing access they can already see.
         if (array_key_exists('permission_overrides', $data)
-            && ($refused = Escalation::beyond($actor, EffectivePermissions::granted(
-                EffectivePermissions::overridesFrom($data['permission_overrides'])
+            && ($refused = Escalation::beyond($actor, EffectivePermissions::newlyGiven(
+                $subject, $role, EffectivePermissions::overridesFrom($data['permission_overrides'])
             ))) !== null) {
             return response()->json([
                 'error' => 'permission_not_held',
@@ -910,6 +911,8 @@ final class UserAdminController extends Controller
             // out which of the two columns is the one to show them.
             'sign_in_identifier' => $user->signInIdentifier(),
             'is_owner' => $user->is_owner,
+            // What an adviser may do is in their engagements, so nothing is decided on these pages.
+            'from_outside' => $user->isFromOutside(),
             'is_active' => $user->is_active,
             'is_deactivated' => $user->trashed(),
             'must_change_password' => $user->must_change_password,

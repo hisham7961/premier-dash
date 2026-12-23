@@ -473,6 +473,8 @@ void main() {
     for (final address in const [
       '/legal/cases/5?entity=1',
       '/legal/documents/5?entity=2',
+      // Reading a paper is not being given its words to make another of.
+      '/legal/documents/5/redacted-copy?entity=1',
       '/legal/advisors/1/engagements/4',
       '/legal/data-room/3?entity=1',
       '/legal/entities/1/access',
@@ -482,6 +484,28 @@ void main() {
       expect(open(address), isNull, reason: address);
     }
   });
+
+  testWidgets(
+    'whoever is engaged for a company’s record reads it, and is led to no way to write it',
+    (tester) async {
+      final (_, open) = await _links(tester, [
+        engagement({
+          'areas': ['corporate'],
+        }),
+      ]);
+
+      expect(open('/legal/entities/1'), isNotNull);
+      for (final address in const [
+        '/legal/entities/1/from-file',
+        '/legal/entities/1/from-file/duties',
+        '/legal/entities/1/access',
+        '/legal/onboarding',
+        '/legal/onboarding/1/ownership',
+      ]) {
+        expect(open(address), isNull, reason: address);
+      }
+    },
+  );
 
   testWidgets('a link about a business that never engaged them opens nothing of another', (
     tester,

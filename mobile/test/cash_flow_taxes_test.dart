@@ -88,7 +88,12 @@ Json _statement({List<Json>? items}) => {
 Future<LegalScreen> _open(
   WidgetTester tester, {
   List<Json>? items,
-  List<String> permissions = const ['finance.view', 'legal.view'],
+  List<String> permissions = const [
+    'finance.view',
+    'legal.view',
+    'legal.view_financial_exposure',
+    'tax.view_exposure',
+  ],
   String locale = 'en',
 }) => openLegalScreen(
   tester,
@@ -144,9 +149,14 @@ void main() {
   testWidgets('the ledger is offered only to whoever may open it', (tester) async {
     expect((await _open(tester)).says('Open what is owed and paid'), isTrue);
 
-    final page = await _open(tester, permissions: const ['finance.view']);
-    expect(page.says('Tax still to pay'), isTrue);
-    expect(page.says('Open what is owed and paid'), isFalse);
+    for (final permissions in const [
+      ['finance.view'],
+      ['finance.view', 'legal.view', 'legal.view_financial_exposure'],
+    ]) {
+      final page = await _open(tester, permissions: permissions);
+      expect(page.says('Tax still to pay'), isTrue);
+      expect(page.says('Open what is owed and paid'), isFalse, reason: '$permissions');
+    }
   });
 
   testWidgets('every sentence is Arabic, with its figures in place', (tester) async {

@@ -25,12 +25,6 @@ use Tests\TestCase;
  */
 final class CapabilityRegisterTest extends TestCase
 {
-    /** Pages other people are still building, on neither client yet. */
-    private const NOT_DRAWN_YET = ['taxLedger', 'taxRegistrations'];
-
-    /** Its settings are made at a desk, so the phone has no page that could need anything. */
-    private const NOT_ON_THE_PHONE = ['settings'];
-
     #[Test]
     public function every_address_of_the_centre_belongs_to_a_part_and_asks_whether_it_is_on(): void
     {
@@ -77,16 +71,24 @@ final class CapabilityRegisterTest extends TestCase
     #[Test]
     public function both_clients_draw_the_parts_that_are_declared_and_no_others(): void
     {
-        $declared = array_diff(array_keys(CapabilityRegister::all()), self::NOT_DRAWN_YET);
+        $declared = array_keys(CapabilityRegister::all());
         $web = $this->read('resources/js/lib/legalModules.js');
         $phone = $this->read('../mobile/lib/ui/screens/legal/legal_modules.dart');
 
-        preg_match_all("/\\{ to: '[^']+', key: '(\\w+)'/", $web, $onTheWeb);
+        preg_match_all("/\\{ to: '[^']+',(?: also: '[^']+',)? key: '(\\w+)'/", $web, $onTheWeb);
         preg_match_all('/^  (\w+)\(LegalGroup\.\w+, \[/m', $phone, $onThePhone);
         preg_match_all("/^  '(\\w+)':$/m", $phone, $atADesk);
 
-        self::assertEqualsCanonicalizing($declared, array_diff($onTheWeb[1], self::NOT_DRAWN_YET));
-        self::assertEqualsCanonicalizing($declared, array_diff([...$onThePhone[1], ...$atADesk[1]], self::NOT_DRAWN_YET));
+        // What somebody opens with a link and no account is no part of the centre, and nobody turns it off.
+        preg_match('/foreach \(\[([^\]]+)\] as \$page\)/', $this->read('routes/web.php'), $behindALink);
+        preg_match_all("/'(\\w+)'/", $behindALink[1] ?? '', $linked);
+
+        $phones = [...$onThePhone[1], ...$atADesk[1]];
+
+        self::assertEqualsCanonicalizing($declared, $onTheWeb[1]);
+        self::assertSame([], array_values(array_diff($declared, $phones)), 'the phone neither has these nor says why');
+        self::assertSame([], array_values(array_diff($phones, $declared, $linked[1])), 'the phone names parts the centre does not have');
+        self::assertSame($phones, array_unique($phones));
 
         // Both menus leave out what is off, and neither keeps a list of its own of what may be.
         self::assertStringContainsString('!off.includes(module.key)', $web);
@@ -106,7 +108,7 @@ final class CapabilityRegisterTest extends TestCase
         preg_match_all('/LegalModule\.(\w+)/', $phone[1] ?? '', $onThePhone);
 
         self::assertEqualsCanonicalizing($free, $onTheWeb[1]);
-        self::assertEqualsCanonicalizing(array_diff($free, self::NOT_ON_THE_PHONE), $onThePhone[1]);
+        self::assertEqualsCanonicalizing($free, $onThePhone[1]);
     }
 
     #[Test]

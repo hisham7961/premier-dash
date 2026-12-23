@@ -45,7 +45,6 @@ use App\Models\UserLegalEntityAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -195,10 +194,8 @@ final class AdviserPortalController extends Controller
         }
 
         $promised = (string) (((array) $review->subject_facts)['sha256'] ?? '');
-        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
-        $stored = $file->file_path !== null && $disk->exists($file->file_path) ? hash('sha256', (string) $disk->get($file->file_path)) : null;
 
-        if ($stored !== null && ! hash_equals($promised, $stored)) {
+        if ($file->file()?->is($promised) === false) {
             return Refusal::because(['record_moved'], self::WORDS, 409);
         }
 

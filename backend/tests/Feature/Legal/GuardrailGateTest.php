@@ -73,15 +73,64 @@ final class GuardrailGateTest extends TestCase
         self::assertSame(0, $this->decisions());
     }
 
+    /** The owner's default: find it, say it, and neither stop the operation nor change anything. */
     #[Test]
-    public function a_breach_with_no_policy_is_seen_and_stops_nothing(): void
+    public function a_breach_with_no_policy_is_said_and_stops_and_changes_nothing(): void
     {
-        $this->establishedBreach($this->ruleInForce());
+        $risk = $this->establishedBreach($this->ruleInForce());
+        $before = LegalRisk::query()->withoutGlobalScopes()->findOrFail($risk->id)->getAttributes();
 
         $outcome = $this->attempt($this->staff());
 
         self::assertSame(1, $this->ran);
-        self::assertSame(['proceeded', 'violation'], [$outcome->effect, $outcome->governing()?->finding]);
+        self::assertTrue($outcome->warned());
+        self::assertSame(['violation', 'warn', null], [
+            $outcome->governing()?->finding, $outcome->governing()?->posture, $outcome->governing()?->legal_guardrail_policy_version_id,
+        ]);
+        self::assertStringContainsString('advice only', (string) $outcome->governing()?->reason_en);
+        self::assertStringContainsString('تنبيه فقط', (string) $outcome->governing()?->reason_ar);
+        self::assertSame($before, LegalRisk::query()->withoutGlobalScopes()->findOrFail($risk->id)->getAttributes());
+        self::assertSame(0, $this->waitingApprovals());
+    }
+
+    #[Test]
+    public function with_no_policy_a_breach_of_no_named_rule_is_said_too(): void
+    {
+        $this->establishedBreach();
+
+        self::assertSame(['warned', 'violation'], [$this->attempt($this->staff())->effect, $this->last()->finding]);
+    }
+
+    /** What nobody confirmed is written down, and so is a breach of a rule nobody may rely on any more. */
+    #[Test]
+    public function with_no_policy_nothing_less_than_a_confirmed_breach_is_said_aloud(): void
+    {
+        $rule = $this->ruleInForce();
+        $this->suspectedBreach($rule);
+        self::assertSame(['proceeded', 'suspected'], [$this->attempt($this->staff())->effect, $this->last()->finding]);
+
+        $this->lateDutyWithNothingOnFile($rule);
+        $this->suspectedBreach($rule, provenance: 'ai_proposed');
+        self::assertSame('proceeded', $this->attempt($this->staff())->effect);
+
+        $this->establishedBreach($rule);
+        self::assertSame('warned', $this->attempt($this->staff())->effect);
+
+        LegalSource::query()->whereIn('id', $rule->sourceVersions()->pluck('legal_source_id'))->update(['monitoring_state' => 'unreachable']);
+        self::assertSame(['proceeded', 'rule_stale'], [$this->attempt($this->staff())->effect, $this->last()->finding]);
+        self::assertSame(4, $this->ran);
+    }
+
+    /** Silence is a policy somebody writes. */
+    #[Test]
+    public function a_policy_that_only_watches_keeps_the_platform_quiet(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        $this->policyInForce($this->about(), self::says('advisory', ['advice' => 'observe']));
+
+        $outcome = $this->attempt($this->staff());
+
+        self::assertSame([1, 'proceeded', 'violation'], [$this->ran, $outcome->effect, $outcome->governing()?->finding]);
         self::assertStringContainsString('No policy stops', (string) $outcome->governing()?->reason_en);
     }
 

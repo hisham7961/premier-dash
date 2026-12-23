@@ -718,6 +718,10 @@ export const compliance = {
     addVersion: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/versions`, payload),
     moveRecord: (entity, record, status) => api.patch(`${entityAt(entity)}/compliance-records/${record}/status`, { status }),
     confirmRecord: (entity, record) => api.post(`${entityAt(entity)}/compliance-records/${record}/confirmation`, {}),
+    /** One thing read in its document: `{ about, reading, outcome: 'taken' | 'left', …what a clause's entry says }`. */
+    compareWithPaper: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/readings`, payload),
+    /** What an entry of the register of contracts would begin with, from the paper of one. */
+    contractFrom: (entity, document) => api.get(`${entityAt(entity)}/documents/${document}/contract-entry`),
     askForDecision: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/decision-request`, payload),
     draftNotice: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/notices`, payload),
 
@@ -799,6 +803,8 @@ export const legalChoices = {
 export const productFiles = {
     vocabulary: (signal) => api.get('/legal/product-vocabulary', { signal }),
     summary: (params, signal) => api.get('/legal/product-summary', { params, signal }),
+    // Those whose missing registration or licence matters first, an answer for each Odoo account.
+    priorities: (params, signal) => api.get('/legal/product-priorities', { params, signal }),
     products: (params, signal) => api.get('/legal/products', { params, signal }),
     product: (product, signal) => api.get(`/legal/products/${product}`, { signal }),
     batches: (product, signal) => api.get(`/legal/products/${product}/batches`, { signal }),
@@ -1346,6 +1352,11 @@ export const entityRecord = {
     },
     acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
+    bookMonths: (entity, params, signal) => api.get(recordOf(entity, '/books/months'), { params, signal }),
+    bookedIn: (entity, month, signal) => api.get(recordOf(entity, '/books/entries'), { params: { month }, signal }),
+    bookEntry: (entity, payload) => api.post(recordOf(entity, '/books/entries'), payload),
+    reverseEntry: (entity, one, payload) => api.post(recordOf(entity, `/books/entries/${one}/reverse`), payload),
+    nothingBooked: (entity, payload) => api.post(recordOf(entity, '/books/quiet-months'), payload),
 
     /** `holds` is `facts`, `evidence` or `duties`. */
     fileNeeds: (entity, holds, signal) => api.get(fileOf(entity, holds), { signal }),

@@ -137,6 +137,10 @@ class Formats {
     return _latinDigits(DateFormat(pattern, locale).format(parsed));
   }
 
+  /// Whole months as one run, for a period of them that is no quarter: "February 2026 – April 2026".
+  String monthRange(String from, String to) =>
+      '$firstStrongIsolate${bucket('$from-01', 'month')} – ${bucket('$to-01', 'month')}$popDirectionalIsolate';
+
   /// The same, short enough for a chart axis: "Dec 26", "12:00", "9 Dec".
   String bucketShort(String? iso, String? grain) {
     final parsed = _parse(iso);

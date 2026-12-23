@@ -53,12 +53,18 @@ final class EarlierRegistrationsTest extends TestCase
             static fn (array $one): array => [$one['kind']['key'], $one['from'], $one['number'], $one['stated_by']], $told['earlier_registrations'],
         ));
 
-        foreach (['registration_number' => 'SYN-200', 'registration_state' => 'not_registered'] as $column => $value) {
+        $kept = static fn () => DB::table('company_tax_setting_versions');
+
+        foreach ([
+            'changed' => static fn () => $kept()->update(['registration_number' => 'SYN-200']),
+            'turned round' => static fn () => $kept()->update(['registration_state' => 'not_registered']),
+            'deleted' => static fn () => $kept()->delete(),
+        ] as $what => $change) {
             try {
-                DB::transaction(static fn () => DB::table('company_tax_setting_versions')->update([$column => $value]));
-                self::fail('What was said before was changed.');
+                DB::transaction($change);
+                self::fail('What was said before was '.$what.'.');
             } catch (QueryException) {
-                self::assertSame('SYN-100', DB::table('company_tax_setting_versions')->orderBy('id')->value('registration_number'));
+                self::assertSame('SYN-100', $kept()->orderBy('id')->value('registration_number'));
             }
         }
     }

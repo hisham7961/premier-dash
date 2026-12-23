@@ -35,7 +35,8 @@ String percentOf(Object? rate) =>
 class RatesInForce extends StatelessWidget {
   const RatesInForce(this.rates, {super.key});
 
-  /// `rates_in_force` or `rules_in_force`, as the server sends them.
+  /// `rates_in_force` or `rules_in_force`, as the server sends them. One charged on a part of the
+  /// profit says which.
   final List<dynamic> rates;
 
   @override
@@ -95,6 +96,13 @@ class _Rate extends StatelessWidget {
               ),
             ],
           ),
+          if (rate['charged_on'] case final Map<dynamic, dynamic> part)
+            ProseText(
+              strings('legal.tax.chargedOnPart', {
+                'part': '${part[strings.isArabic ? 'ar' : 'en']}',
+              }),
+              style: small,
+            ),
           if (dates != null) Text(dates, style: small),
           if (rate['pack_version'] != null)
             Text(

@@ -12,8 +12,10 @@ use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\Files\XbrlFacts;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\KeptFile;
 use App\Domain\Support\Redactor;
 use App\Domain\Support\ReviewAid;
+use App\Domain\Support\TemporaryFolder;
 use App\Jobs\RunReportExport;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -34,6 +36,8 @@ use Throwable;
  *
  * Files are never served from a guessable path. A download goes through a token, which is also
  * what makes a file expire on its own rather than sitting in storage indefinitely.
+ *
+ * A file is sealed before it is among the stored ones, and its digest is of what is in it.
  */
 final class ReportRunner
 {
@@ -230,7 +234,7 @@ final class ReportRunner
             ? (int) config('premier.exports.package_max_rows', 500000)
             : (int) config('premier.exports.max_rows', 100000);
         $relative = null;
-        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
+        $disk = Storage::disk(ReportExport::disk());
 
         try {
             $built = $build((string) ($meta['locale'] ?? 'en'));
@@ -267,36 +271,40 @@ final class ReportRunner
             $relative = 'exports/'.$export->id.'-'.Str::random(12).'.'.$format;
 
             // The writers need a real filesystem path: Chromium writes the PDF itself, and the
-            // spreadsheet writer streams rather than returning a string to put somewhere.
-            $disk->makeDirectory('exports');
-            $absolute = $disk->path($relative);
+            // spreadsheet writer streams rather than returning a string to put somewhere. So they
+            // write into a folder that goes with the work, and what is stored is sealed by then.
+            [$result, $digest] = TemporaryFolder::during(function (string $folder) use ($format, $relative, $built, $export, $maxRows, $meta): array {
+                $absolute = $folder.'/'.basename($relative);
+                $result = $this->writer->write(
+                    $format,
+                    $absolute,
+                    $built['title'],
+                    $built['headers'] ?? [],
+                    // Progress, cancellation and the time budget all live between two rows.
+                    BoundedRows::wrap(
+                        $built['rows'],
+                        $export,
+                        $maxRows,
+                        (int) config('premier.exports.budget_seconds', 600),
+                    ),
+                    $meta,
+                );
 
-            $result = $this->writer->write(
-                $format,
-                $absolute,
-                $built['title'],
-                $built['headers'] ?? [],
-                // Progress, cancellation and the time budget all live between two rows.
-                BoundedRows::wrap(
-                    $built['rows'],
-                    $export,
-                    $maxRows,
-                    (int) config('premier.exports.budget_seconds', 600),
-                ),
-                $meta,
-            );
+                return [$result, KeptFile::put(ReportExport::disk(), $relative, $absolute)];
+            });
 
             $export->forceFill([
                 'status' => ReportExport::COMPLETED,
                 'filters' => $filters,
                 'file_path' => $relative,
+                'encryption' => ReportExport::SEALED_WITH_APP_KEY,
                 'progress_rows' => $result['rows'],
                 'file_size' => $result['bytes'],
                 'row_count' => $result['rows'],
                 'expires_at' => CarbonImmutable::now()->addHours((int) config('premier.exports.retention_hours', 48)),
                 'completed_at' => CarbonImmutable::now(),
                 'artifact_class' => $meta['artifact_class'],
-                'content_sha256' => (string) hash_file('sha256', $absolute),
+                'content_sha256' => $digest,
                 'validation' => $result['validation'] ?? null,
             ])->save();
 

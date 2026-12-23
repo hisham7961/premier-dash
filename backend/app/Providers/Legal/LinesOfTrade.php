@@ -63,7 +63,9 @@ final readonly class LinesOfTrade implements TradeLines
                 ->on('category.odoo_id', '=', 'product.category_odoo_id')->on('category.odoo_connection_id', '=', 'product.odoo_connection_id'))
             ->leftJoin('companies as seller', 'seller.id', '=', 'f.company_id');
 
-        if ($only !== null) {
+        if ($only?->documents !== null) {
+            $sales->whereIntegerInRaw('h.id', $only->documents);
+        } elseif ($only !== null) {
             $sales->whereRaw('upper(customer.country_code) = ?', [$only->country]);
         }
 
@@ -72,6 +74,13 @@ final readonly class LinesOfTrade implements TradeLines
         }
 
         foreach ($attributes as $at => $attribute) {
+            if ($attribute === SaleAttribute::SUPPLY_COUNTRY && $only?->documents !== null) {
+                // Placed there already, so where the seller sits does not decide it a second time.
+                $sales->selectRaw('?::varchar as a'.$at, [$only->country]);
+
+                continue;
+            }
+
             $sales->selectRaw(self::READ_FROM[$attribute].' as a'.$at)->groupByRaw(self::READ_FROM[$attribute]);
         }
 
@@ -87,7 +96,11 @@ final readonly class LinesOfTrade implements TradeLines
 
         return self::added($this->sales($companies, $from, $to)
             ->leftJoin('partners as customer', self::customer(...))
-            ->whereRaw('upper(customer.country_code) = ?', [$places->country])
+            ->when(
+                $places->documents !== null,
+                static fn (Builder $those): Builder => $those->whereIntegerInRaw('h.id', (array) $places->documents),
+                static fn (Builder $there): Builder => $there->whereRaw('upper(customer.country_code) = ?', [$places->country]),
+            )
             ->where(static fn (Builder $address) => $address
                 ->whereRaw($named." = ''")->orWhereNotIn(DB::raw("lower({$named})"), $places->names))
             ->selectRaw($named.' as named')->groupByRaw($named)->orderBy('named'));

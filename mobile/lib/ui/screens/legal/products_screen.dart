@@ -28,6 +28,7 @@ import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
 import 'product_makers_screen.dart';
 import 'product_markets_screen.dart';
+import 'products_first.dart';
 
 class ProductsScreen extends StatelessWidget {
   const ProductsScreen({super.key, required this.auth, required this.filters});
@@ -50,6 +51,7 @@ class ProductsScreen extends StatelessWidget {
         builder: (context, summary) =>
             _Summary(summary, viewed: subject.viewed, auth: auth, filters: filters),
       ),
+      ProductsToSeeTo(auth: auth, filters: filters, view: subject.view),
       _EveryProduct(view: subject.view, auth: auth, filters: filters),
     ],
   );
