@@ -10796,7 +10796,7 @@ const Map<String, String> _en = {
       'What a market asks of them is not known. Services are left out.',
   'legal.products.first.unopenedNone':
       'Every product sold in the past year or running low has a market file.',
-  'legal.products.first.unopenedWithheld': 'Products that sell without a market file are left out, because their names alone would tell what sells.',
+  'legal.products.first.unopenedWithheld': 'Products that sell without a market file are left out, because what sells is not shown or not known here.',
   'legal.products.first.orderNow': 'To be ordered now: {what}',
   'legal.products.first.orderBy': 'Next order around {on}',
   'legal.products.first.perDay': 'Expected to sell about {what} a day',
@@ -10809,7 +10809,7 @@ const Map<String, String> _en = {
       'Orders before {on} have not been read, so they are not counted.',
   'legal.products.first.notInForce': 'Not in force',
   'legal.products.first.until': 'Valid until {on}',
-  'legal.products.first.noBooks': 'The books of this entity are not among those you are looking at, so there is nothing to put in order.',
+  'legal.products.first.noBooks': 'No books are in view here, so there is nothing to put in order.',
   'legal.products.first.most': 'The first {n} are shown, of {total}.',
   'legal.products.trade.sold': 'Sold there',
   'legal.products.trade.stock': 'In stock now',
@@ -24786,7 +24786,7 @@ const Map<String, String> _ar = {
   'legal.products.first.unopenedNone':
       'كل منتج بيع خلال السنة الماضية أو أوشك على النفاد له ملف سوق.',
   'legal.products.first.unopenedWithheld':
-      'لا تُذكر المنتجات التي تُباع وليس لها ملف سوق، لأن أسماءها وحدها تدل على ما يُباع.',
+      'لا تُذكر المنتجات التي تُباع وليس لها ملف سوق، لأن ما يُباع غير ظاهر لك أو غير معروف هنا.',
   'legal.products.first.orderNow': 'يلزم طلبه الآن: {what}',
   'legal.products.first.orderBy': 'الطلب التالي قرابة {on}',
   'legal.products.first.perDay': 'المتوقع بيعه يومياً نحو {what}',
@@ -24798,7 +24798,7 @@ const Map<String, String> _ar = {
   'legal.products.first.readFrom': 'لم تُقرأ الطلبات السابقة على {on}، فلا تُحسب.',
   'legal.products.first.notInForce': 'غير سارٍ',
   'legal.products.first.until': 'صالح حتى {on}',
-  'legal.products.first.noBooks': 'دفاتر هذا الكيان ليست ضمن ما تنظر إليه الآن، فلا شيء يُرتَّب.',
+  'legal.products.first.noBooks': 'لا دفاتر ضمن ما تنظر إليه هنا، فلا شيء يُرتَّب.',
   'legal.products.first.most': 'يُعرض أول {n} من أصل {total}.',
   'legal.products.trade.sold': 'المبيع هناك',
   'legal.products.trade.stock': 'المخزون الآن',

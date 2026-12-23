@@ -15,30 +15,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NOT_YET, openPage } from '../../testing/openPage.mjs';
 import { legalEntities } from '../../testing/legal.mjs';
+import { legalPages } from '../../testing/legalPages.mjs';
 import en from '../../i18n/en.js';
 
-const { ENTITY_PARTS, partPath } = await import('../../lib/entityParts.js');
-const { routes } = await import('../../router.js');
-
-/* ── The pages, with an example where an address names a record ───────────────────────── */
-
-/** The first of these that fits what an address asks for. Several scenarios are told apart by commas. */
-const EXAMPLES = ['7,8', '7', '2026'];
-
-/** The addresses of one route: each word it may stand for, and nothing where a part may be left out. */
-const written = (path) => path.split('/').slice(1).reduce((all, part) => {
-    const [, only, optional] = /^:\w+(?:\((.+)\))?(\?)?$/.exec(part) ?? [];
-    const words = only && /^[\w|]+$/.test(only) ? only.split('|') : [EXAMPLES.find((one) => new RegExp(`^(?:${only ?? '\\d'})$`).test(one))];
-    const said = !part.startsWith(':') ? [`/${part}`] : [...(optional ? [''] : []), ...(optional && !only ? [] : words.map((word) => `/${word}`))];
-
-    return all.flatMap((before) => said.map((one) => before + one));
-}, ['']);
-
-const PAGES = [
-    ...routes.find(({ path }) => path === '/legal').children.filter(({ component }) => component).flatMap(({ path }) => written(path)),
-    // The parts of a company's page, which its route only knows as a word.
-    ...ENTITY_PARTS.slice(1).map(({ key }) => partPath(7, key)),
-];
+const PAGES = legalPages();
 
 /** Who the companies are is asked before any page can ask about one of them. */
 const DIRECTORY = '/legal/entities';
