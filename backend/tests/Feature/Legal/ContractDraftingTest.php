@@ -290,9 +290,16 @@ final class ContractDraftingTest extends TestCase
         self::assertSame(2, $printed['of_version'], 'the paper is of the words that were approved');
         $paper = LegalDocument::query()->withoutLegalEntityScope()->findOrFail($printed['id']);
         self::assertSame([LegalDocument::DRAFT, 'contract'], [$paper->state, $paper->classification]);
-        $this->callAs($this->writer, 'GET', $this->documentsUrl().'/'.$paper->id)->assertOk()->assertJsonPath('data.drafted_as.id', $draft['id']);
+        $its = $this->documentsUrl().'/'.$paper->id;
+        $this->callAs($this->writer, 'GET', $its)->assertOk()->assertJsonPath('data.drafted_as.id', $draft['id'])
+            ->assertJsonPath('data.file.state', 'extracted')->assertJsonPath('data.may_be_redacted', false);
 
-        $pages = $this->pagesOf($this->callAs($this->writer, 'GET', $this->documentsUrl().'/'.$paper->id.'/download')->assertOk()->streamedContent());
+        // Its words are the draft's own. No reader puts its guess in their place, and no copy leaves "draft" out.
+        $this->callAs($this->writer, 'POST', $its.'/readings')->assertUnprocessable()->assertJsonPath('problems', ['is_a_draft:document']);
+        $this->callAs($this->writer, 'POST', $its.'/redacted-copies', ['passages' => [['text' => self::THEM, 'kind' => 'commercial']], 'reason' => 'For the bank'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['paper_is_a_draft']);
+
+        $pages = $this->pagesOf($this->callAs($this->writer, 'GET', $its.'/download')->assertOk()->streamedContent());
         self::assertGreaterThan(1, count($pages));
 
         foreach ($pages as $page) {
