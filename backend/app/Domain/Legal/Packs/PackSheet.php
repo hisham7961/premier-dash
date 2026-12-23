@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Packs;
 
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 
 /**
@@ -44,6 +45,8 @@ final readonly class PackSheet
                 'content_digest' => $version->content_digest,
                 'may_still_change' => ! $version->isReadable() && $version->withdrawn_at === null,
             ],
+            // Whose forms of company a rule in it may name.
+            'country_code' => Jurisdiction::query()->whereKey($version->pack?->jurisdiction_id)->value('country_code'),
             'path' => $version->isActive() || self::isOnItsWay($version) ? $this->path->ofPack($version) : null,
             'rules' => $rules->map(static fn (LegalRuleVersion $rule): array => self::rule($rule, $paths[(int) $rule->id]))
                 ->sortBy('key')->values()->all(),

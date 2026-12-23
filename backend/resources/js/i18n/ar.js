@@ -7031,6 +7031,8 @@ export default {
             notUsed: 'لا يستخدمه أي شرط، فلن يُحفظ.',
             question: 'السؤال كما يُطرح على شخص',
             questionHint: 'يُسأل في كل مرة تُستخدم فيها القاعدة.',
+            whichRegistration: 'نوع التسجيل',
+            where: 'المكان',
             whichCountry: 'الدولة',
             whichState: 'الولاية أو المحافظة',
             whichStateHint: 'من الأماكن المدوَّنة. وما ينقص منها يُضاف هناك أولًا.',

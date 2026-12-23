@@ -47,9 +47,14 @@ const source = useCompanyResource(async (signal) => {
     return { offers: grammar.data.offers, sheet: sheet?.data ?? null, into: (await legalPacks.version(pack.value, into, {}, signal)).data };
 }, () => JSON.stringify([pack.value, asked.value]));
 
-const offers = computed(() => source.data.value?.offers);
 const sheet = computed(() => source.data.value?.sheet ?? null);
 const into = computed(() => source.data.value?.into);
+/** What the grammar offers, with the forms of company of this law's own country and of no other. */
+const offers = computed(() => {
+    const all = source.data.value?.offers;
+
+    return all && { ...all, forms: all.forms.filter(({ country }) => country === into.value.country_code) };
+});
 
 /* ── What the boxes hold ───────────────────────────────────────────────────────────────── */
 

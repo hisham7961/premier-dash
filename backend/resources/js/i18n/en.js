@@ -6581,6 +6581,8 @@ export default {
             notUsed: 'No condition uses it, so it will not be saved.',
             question: 'The question, as it is put to a person',
             questionHint: 'It is asked each time the rule is used.',
+            whichRegistration: 'Registered for what',
+            where: 'Where',
             whichCountry: 'Country',
             whichState: 'State',
             whichStateHint: 'From the places on record. One that is missing is added there first.',
