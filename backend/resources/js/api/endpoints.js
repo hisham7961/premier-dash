@@ -951,6 +951,7 @@ export const duties = {
     /** Which duties the rules put on every company in view, and on one of them with the reasons. */
     whatApplies: (params, signal) => api.get('/legal/discovery', { params, signal }),
     whatAppliesTo: (entity, params, signal) => api.get(`/legal/discovery/${entity}`, { params, signal }),
+    byActivity: (params, signal) => api.get('/legal/obligations/matrix', { params, signal }),
     /** What a person may add to a company by hand: the duties its rules describe, and the subjects of one of its own. */
     toAdd: (entity) => api.get(`/legal/entities/${entity}/obligations/choices`),
     add: (entity, body) => api.post(`/legal/entities/${entity}/obligations`, body),

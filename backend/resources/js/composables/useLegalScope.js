@@ -114,19 +114,24 @@ export function useLegalView(follows, several = () => true) {
 }
 
 /**
- * A link can name the place it is about: `?jurisdiction_id=12`, from a figure counted by country. It
- * becomes the center's place, and leaves the address, where it would outlast the next choice.
+ * A link can name the place and the activity it is about: `?jurisdiction_id=12&activity_code=trading`,
+ * from a figure counted by them. They become the center's, and leave the address, where they would
+ * outlast the next choice.
  */
-export function useNamedPlace() {
+export function useNamedView() {
     const filters = useFilterStore();
     const route = useRoute();
     const router = useRouter();
 
-    watch(() => route.query.jurisdiction_id, (named) => {
-        if (!/^[1-9]\d*$/.test(named ?? '')) return;
+    watch(() => [route.query.jurisdiction_id, route.query.activity_code], ([place, activity]) => {
+        const named = {
+            ...(/^[1-9]\d*$/.test(place ?? '') ? { jurisdiction: Number(place) } : {}),
+            ...(/^[a-z0-9]/i.test(activity ?? '') ? { activity } : {}),
+        };
+        if (Object.keys(named).length === 0) return;
 
-        filters.setLegalView({ jurisdiction: Number(named) });
-        const { jurisdiction_id: _, ...query } = route.query;
+        filters.setLegalView(named);
+        const { jurisdiction_id: _place, activity_code: _activity, ...query } = route.query;
         router.replace({ query, hash: route.hash });
     }, { immediate: true, flush: 'sync' });
 }

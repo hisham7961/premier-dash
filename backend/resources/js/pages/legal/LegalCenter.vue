@@ -20,13 +20,13 @@ import { legalModuleAt } from '../../lib/legalModules.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 import { useNamedEntity } from '../../composables/useNamedEntity.js';
-import { useNamedPlace } from '../../composables/useLegalScope.js';
+import { useNamedView } from '../../composables/useLegalScope.js';
 
 const { t } = useI18n();
 const auth = useAuthStore();
 const route = useRoute();
 const { state, forget } = useNamedEntity();
-useNamedPlace();
+useNamedView();
 
 const isOff = computed(() => (auth.user?.legal_parts_off ?? []).includes(legalModuleAt(route.path)?.key));
 </script>
