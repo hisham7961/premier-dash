@@ -348,6 +348,9 @@ export default {
             taxStanding: 'الوضع الضريبي',
             supplyKinds: 'أنواع التوريدات',
             officerRun: 'الجولة',
+            review: 'المراجعة',
+            reviews: 'المراجعات',
+            legalHistory: 'السجل القانوني',
             outside: 'إجراءات خارج المنصة',
         },
         audit: {
