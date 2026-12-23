@@ -120,8 +120,8 @@ final class WhatAppliesTest extends TestCase
         $one = $this->ask($this->unruled);
         self::assertSame(0, $one['counts']['in_all']);
         self::assertNull($one['pass']);
-        self::assertFalse($one['unspoken'][0]['has_rules']);
-        self::assertCount($all['subjects'], $one['unspoken'][0]['topics']);
+        self::assertSame(0, $one['unspoken']['places'][0]['topics_covered']);
+        self::assertCount($all['subjects'], $one['unspoken']['places'][0]['topics']);
 
         // A pass that broke off is told beside the last one that did not.
         LegalMonitoringRun::query()->withoutGlobalScopes()->create([

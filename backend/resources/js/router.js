@@ -302,6 +302,19 @@ export const routes = [
                 component: () => import('./pages/legal/DutyPage.vue'),
                 meta: { permission: 'legal.view', within: 'legal.status', label: 'legal.trail.duty' },
             },
+            /* Which duties the rules put on whom and why: every company, then one company's duties. */
+            {
+                path: '/legal/discovery',
+                name: 'legal.discovery',
+                component: () => import('./pages/legal/DiscoveryPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/discovery/duties',
+                name: 'legal.discovery.duties',
+                component: () => import('./pages/legal/WhatAppliesPage.vue'),
+                meta: { permission: 'legal.view', within: 'legal.discovery', label: 'legal.trail.applies' },
+            },
             /* Every date on record, and the days nobody works. */
             {
                 path: '/legal/calendar',

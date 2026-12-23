@@ -38,7 +38,7 @@ final readonly class WhatApplies
 {
     public const ANSWERS = ApplicabilityMatrix::ANSWERS;
 
-    public const PER_PAGE = 50;
+    public const PER_PAGE = 25;
 
     public function __construct(private EntityClock $clock, private UncoveredRegister $uncovered) {}
 
@@ -103,7 +103,7 @@ final readonly class WhatApplies
      * A place and an activity are what is asked about, so every count follows them. An answer and a
      * subject only narrow the list.
      *
-     * @param  array{jurisdiction_id?: int|null, activity_code?: string|null, answer?: string|null, topic?: string|null}  $only
+     * @param  array{jurisdiction_id?: int|null, activity_code?: string|null, answer?: string|null, topic?: string|null, page?: int, per_page?: int}  $only
      * @return array<string, mixed>
      */
     public function to(LegalEntity $entity, array $only): array
@@ -127,7 +127,7 @@ final readonly class WhatApplies
             ->orderByRaw("case applicability when 'yes' then 0 when 'unknown' then 1 when 'exempt' then 2 else 3 end")
             ->orderByRaw('due_on asc nulls last')
             ->orderBy('id')
-            ->paginate(self::PER_PAGE);
+            ->paginate((int) ($only['per_page'] ?? self::PER_PAGE), page: (int) ($only['page'] ?? 1));
 
         $gaps = $this->uncovered->of($entity, $today, $within);
 
@@ -143,15 +143,14 @@ final readonly class WhatApplies
             ))),
             'pass' => self::passesOver([(int) $entity->id])[(int) $entity->id] ?? null,
             'not_worked_out' => self::stoppedAt($entity),
-            'unspoken' => array_values(array_filter(array_map(static fn (array $place): array => [
-                'place' => array_intersect_key($place, array_flip(['id', 'code', 'name', 'name_ar'])),
-                'has_rules' => $place['topics_covered'] > 0,
-                'topics' => array_map(static fn (array $topic): array => [
-                    ...self::named([$topic['topic']])[0], 'why' => $topic['why'], 'periods' => $topic['periods'],
-                ], $place['topics']),
-            ], $gaps['jurisdictions']), static fn (array $place): bool => $place['topics'] !== [])),
+            // What no approved rule speaks about, in the words of the page on what is met.
+            'unspoken' => [
+                'places' => array_values(array_filter($gaps['jurisdictions'], static fn (array $place): bool => $place['topics'] !== [])),
+                'note' => $gaps['note'],
+            ],
             'rows' => $listed->getCollection()->map(self::row(...))->all(),
             'total' => $listed->total(),
+            'per_page' => $listed->perPage(),
             'current_page' => $listed->currentPage(),
             'last_page' => $listed->lastPage(),
         ];

@@ -893,6 +893,9 @@ export const duties = {
     /** Every entity in reach, a line each. */
     entities: (signal) => api.get('/legal/status', { signal }),
     report: (entity, params, signal) => api.get(`/legal/status/${entity}`, { params, signal }),
+    /** Which duties the rules put on every company in view, and on one of them with the reasons. */
+    whatApplies: (params, signal) => api.get('/legal/discovery', { params, signal }),
+    whatAppliesTo: (entity, params, signal) => api.get(`/legal/discovery/${entity}`, { params, signal }),
     one: (duty, signal) => api.get(`/legal/obligations/${duty}`, { signal }),
     history: (duty, params, signal) => api.get(`/legal/obligations/${duty}/evaluations`, { params, signal }),
     /** One old answer, worked out again from what was kept with it. */

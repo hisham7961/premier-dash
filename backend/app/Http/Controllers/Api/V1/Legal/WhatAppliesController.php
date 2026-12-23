@@ -47,15 +47,10 @@ final class WhatAppliesController extends Controller
             'answer' => ['sometimes', 'nullable', Rule::in(WhatApplies::ANSWERS)],
             'topic' => ['sometimes', 'nullable', Rule::in(CountryPack::TOPICS)],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]));
+        $paging = array_flip(['total', 'per_page', 'current_page', 'last_page']);
 
-        return response()->json([
-            'data' => array_diff_key($answer, array_flip(['total', 'current_page', 'last_page'])),
-            'meta' => [
-                'total' => $answer['total'],
-                'current_page' => $answer['current_page'],
-                'last_page' => $answer['last_page'],
-            ],
-        ]);
+        return response()->json(['data' => array_diff_key($answer, $paging), 'meta' => array_intersect_key($answer, $paging)]);
     }
 }
