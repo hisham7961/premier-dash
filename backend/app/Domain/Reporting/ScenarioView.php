@@ -226,11 +226,11 @@ final class ScenarioView
             $metric = $simulated[$key] ?? $baseline[$key] ?? null;
 
             if ($metric instanceof Metric && ! $metric->isAvailable()) {
-                $missing[] = ($arabic ? $ar : $en).': '.(string) $metric->reason;
+                $missing[] = ($arabic ? $ar : $en).': '.$metric->explained()[$arabic ? 'ar' : 'en'];
             }
         }
 
-        return implode('; ', $missing);
+        return implode(' ', $missing);
     }
 
     /**
