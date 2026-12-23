@@ -2520,6 +2520,8 @@ export default {
                 which: 'المستند الذي قُدِّم',
                 when: 'تاريخ التقديم',
                 referenceHint: 'الرقم الذي أعطته الجهة للإقرار.',
+                haveNeither: 'ليس لدي رقم من الجهة ولا إيصال منها',
+                hadNeither: 'صرّح من سجّله بأنه لا يملك رقماً ولا إيصالاً',
                 handedIn: 'قُدِّم في {date}',
                 by: 'قدّمه {name} خارج هذه المنصة',
                 sentBy: 'أرسله {name} من هذه المنصة',
@@ -14066,6 +14068,9 @@ export default {
                 },
                 platform_error: {
                     state_moved: 'معالجة بلاغ خطأ',
+                },
+                platform_files: {
+                    sealed: 'تشفير الملفات المحفوظة الأقدم',
                 },
                 platform_installation: {
                     settled_after_restore: 'إزالة الأعمال وجلسات الدخول السابقة لاستعادة النسخة الاحتياطية',

@@ -350,6 +350,8 @@ final class FilingPresenter
             'submitted_by' => $row->submitter?->name,
             'reference' => $row->submission_reference,
             'receipt' => $named($row->receipt),
+            // What was said on the day it was recorded. A receipt that came later stands beside it.
+            'nothing_to_show' => (bool) $row->said_nothing_to_show,
             'note' => $row->note,
             'outcome' => $row->outcome,
             'outcome_on' => $row->outcome_on?->toDateString(),

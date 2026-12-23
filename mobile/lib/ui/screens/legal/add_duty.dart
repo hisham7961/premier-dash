@@ -2,7 +2,8 @@
 /// for a period nobody has worked out yet, or one no rule describes.
 ///
 /// One that is on record is shown with its period and is not taken again. Where the name of another
-/// turns out to be on record, the form leads to it. A list of them comes in at a desk.
+/// turns out to be on record, the form leads to it. A list of them comes in from a file, on a page of
+/// its own.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ import 'choosing.dart';
 import 'common_asks.dart';
 import 'duty_pieces.dart';
 import 'duty_screen.dart';
+import 'entity_file_screen.dart';
 import 'paper_pieces.dart';
 
 /// The button that asks for one, or null for somebody who may not add any.
@@ -44,8 +46,16 @@ Future<void> addDuty(BuildContext context, Desk desk) async {
   );
   if (duty == null || !context.mounted) return;
 
-  if (duty['was_there'] != true) sayDone(context, Strings.of(context)('legal.duty.add.done'));
-  await openPage<void>(context, DutyScreen(desk: desk, id: idOf(duty['id'])));
+  final fromAList = duty['id'] == null;
+  if (!fromAList && duty['was_there'] != true) {
+    sayDone(context, Strings.of(context)('legal.duty.add.done'));
+  }
+  await openPage<void>(
+    context,
+    fromAList
+        ? EntityFileScreen(desk: desk, holds: 'duties')
+        : DutyScreen(desk: desk, id: idOf(duty['id'])),
+  );
   if (context.mounted) await SectionedPage.refresh(context);
 }
 
@@ -90,6 +100,13 @@ class _AddDuty extends StatelessWidget {
       title: strings('legal.duty.add.open'),
       body: strings(_offered.isEmpty ? 'legal.duty.add.noRule' : 'legal.duty.add.body'),
       action: strings('legal.duty.add.do'),
+      head: [
+        if (EntityFileScreen.kindsFor(desk.auth).contains('duties'))
+          LinkText(
+            strings('legal.duty.add.fromAList'),
+            onTap: () => Navigator.of(context).pop(const <String, dynamic>{}),
+          ),
+      ],
       held: {if (_places case [final only]) 'jurisdiction_id': _placeChoice(strings, only)},
       asks: (answers) => _asks(strings, asking, answers),
       settle: (name, answers) {

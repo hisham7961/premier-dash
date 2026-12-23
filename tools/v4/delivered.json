@@ -9157,13 +9157,20 @@
  },
  "R35.21": {
   "state": "partial",
-  "evidence": "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says for every page which screen of the handset it is, and names what is on the web alone with the reason and with what the handset has instead: the tax settings, how the center is run, writing the law, setting up filing, writing a policy, uploading a sanctions list and entering a company. mobile/lib/ui/screens/legal/legal_modules.dart gives the same reasons for whole pages. docs/v3/FEATURE_PARITY_MATRIX.md is corrected.",
+  "evidence": "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says for every page which screen of the handset it is, and names what is on the web alone with the reason and with what the handset has instead. The acts on a company have left it: they are done on the handset now. Forming and closing a company: ui/screens/legal/company_life_acts.dart opens the work with the steps it needs, gives a step to somebody with its day, ends one only with what shows it (a decision, a tax registration in force, an opened account, a document), corrects a finished one only with a reason, gives the work up, and enters a planned company as registered. Takeovers and mergers, and setting one aside, are in the same file. ui/screens/legal/bank_requests.dart asks a bank, changes the request and enters its answer. ui/screens/legal/share_transfer.dart moves a share to another owner. Decisions of the company's bodies: ui/screens/legal/decision_forms.dart writes one and changes it as a draft; ui/screens/legal/decision_acts.dart asks a second person, puts it on record, enters what an authority did, takes either back, says which decision replaced it and what it led to. Each act is offered only where ui/screens/legal/company_pieces.dart (CompanyDesk) finds that this reader may, a refusal stands in the server's own words beside its box, and core/api_client.dart asks for the password where the server does. Entering a company part by part is on the handset as well (ui/screens/legal/onboarding_steps_screen.dart). mobile/lib/ui/screens/legal/legal_modules.dart gives the reasons for the whole pages that stay on the web, and docs/v3/FEATURE_PARITY_MATRIX.md is corrected.",
   "tests": [
    "each page is on the phone as well, or the reason why not is given",
    "a link to a record opens the screen that is named here",
-   "the pages in the navigation of the phone are the ones named here"
+   "the pages in the navigation of the phone are the ones named here",
+   "a step that a document shows is not finished without it",
+   "a finished one is only corrected, with a reason, and keeps what shows it",
+   "names the other company, how, since when and by which decision",
+   "is refused beside its box with what was typed kept, and then taken",
+   "names an account only where the bank opened one, and a reason where it did not",
+   "goes on record once a second person agreed to the words it has now",
+   "what may be done is offered only to whoever may do it"
   ],
-  "remaining": "The steps of forming and closing a company, requests to a bank, moving shares, takeovers and the writing of a decision can be read on the handset and not done there. They are being built.",
+  "remaining": "Built by `acts` and not run: the acts on a company named above. Still open on the handset: taking records, duties, evidence or an accountant's books in from a file, and making a copy of a document without some of its words (`add`); the settings of the center and of the taxes, and writing a guardrail policy (`run`, S31.6 and S31.8). The parity document still says that entering a company is on the web alone, although its screens are in (`add`).",
   "landed": "M9"
  },
  "R35.22": {

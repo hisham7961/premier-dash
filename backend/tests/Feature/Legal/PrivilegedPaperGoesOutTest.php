@@ -19,8 +19,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\GuardrailWorld;
+use Tests\Support\OpensPackages;
 use Tests\TestCase;
-use ZipArchive;
 
 /**
  * Nobody outside is given a privileged paper by being given "everything".
@@ -31,7 +31,7 @@ use ZipArchive;
  */
 final class PrivilegedPaperGoesOutTest extends TestCase
 {
-    use GuardrailWorld, RefreshDatabase;
+    use GuardrailWorld, OpensPackages, RefreshDatabase;
 
     private ?User $counsel = null;
 
@@ -139,17 +139,6 @@ final class PrivilegedPaperGoesOutTest extends TestCase
     /** The words of every file in the pack, one after another. */
     private function everythingIn(int $export): string
     {
-        $file = ReportExport::query()->withoutGlobalScopes()->findOrFail($export)->file_path;
-        $zip = new ZipArchive;
-        self::assertTrue($zip->open(Storage::disk((string) config('premier.exports.disk', 'local'))->path((string) $file)));
-        $words = '';
-
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $words .= $zip->getFromIndex($i)."\n";
-        }
-
-        $zip->close();
-
-        return $words;
+        return implode("\n", $this->filesIn(ReportExport::query()->withoutGlobalScopes()->findOrFail($export)));
     }
 }

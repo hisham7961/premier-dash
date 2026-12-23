@@ -69,7 +69,8 @@ const FORMS = {
                 { key: 'note', type: 'long', label: t('legal.filing.signing.note') },
             ],
             paper: { label: t('legal.filing.paper.receipt') },
-            send: (body, receipt) => api.handIn(one.value.id, { ...body, ...(receipt ? { receipt_document_id: receipt } : {}) }),
+            without: { label: t('legal.filing.authorityPart.haveNeither'), when: ({ submission_reference: reference }) => (reference ?? '').trim() === '' },
+            send: (body, receipt, neither) => api.handIn(one.value.id, { ...body, ...(receipt ? { receipt_document_id: receipt } : {}), ...(neither ? { nothing_to_show: true } : {}) }),
         };
     },
     receipt: (row) => ({
