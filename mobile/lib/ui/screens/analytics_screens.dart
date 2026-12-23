@@ -24,6 +24,10 @@ import '../widgets/states.dart';
 import 'customers_screen.dart';
 import 'assistant_screen.dart';
 import 'filter_sheet.dart';
+import 'legal/act_sheet.dart' show openPage;
+import 'legal/legal_modules.dart';
+import 'legal/market_pieces.dart' show Rights;
+import 'legal/paper_pieces.dart' show LinkText;
 import 'search_screen.dart';
 
 /// Shared plumbing: load on build, reload when a filter changes, show the banners first.
@@ -305,6 +309,14 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
       if (widget.auth.user?.can('finance.view_receivables') ?? false) ...[
         const SizedBox(height: 14),
         _SlowPayers(auth: widget.auth, filters: widget.filters),
+      ],
+      // The way in for whoever works with tax and has nothing to do in the compliance center.
+      if (widget.auth.opens(LegalModule.tax)) ...[
+        const SizedBox(height: 6),
+        LinkText(
+          strings('admin.tax.title'),
+          onTap: () => openPage<void>(context, LegalModule.tax.screen(widget.auth, widget.filters)),
+        ),
       ],
     ];
   }

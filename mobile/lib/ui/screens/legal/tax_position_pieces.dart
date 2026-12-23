@@ -21,7 +21,7 @@ import 'tax_pieces.dart';
 import 'tax_registrations_screen.dart' show companyFilePart;
 
 /// What an answer is missing, a piece at a time, each with where it is put right. A piece that only
-/// Odoo or a desk can supply leads nowhere here.
+/// Odoo can supply leads nowhere here.
 class MissingData extends StatelessWidget {
   const MissingData(this.desk, this.missing, {super.key});
 
@@ -41,6 +41,10 @@ class MissingData extends StatelessWidget {
       'registration' when desk.auth.opens(LegalModule.taxRegistrations) =>
         LegalModule.taxRegistrations.screen(desk.auth, desk.filters),
       'approved_rule' => LegalModule.sources.screen(desk.auth, desk.filters),
+      'taxes' when desk.auth.opens(LegalModule.tax) => LegalModule.tax.screen(
+        desk.auth,
+        desk.filters,
+      ),
       _ => null,
     };
 
