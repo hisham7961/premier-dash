@@ -108,14 +108,14 @@ export function monthsLabel(months, { t, locale }) {
 /** What the books call the record: a month in words, and nothing where a finding is about no record. */
 export const recordName = ({ kind, reference }, locale) => (kind === 'month' && reference ? monthLabel(reference, locale) : reference) || null;
 
-/** A document is known by its number. An account and a month go by a name, and a name is read as words. */
-const NAMED_IN_WORDS = ['account', 'account_month', 'month'];
+/** A document is known by its number. An account, a month and a product go by a name, and a name is read as words. */
+const NAMED_IN_WORDS = ['account', 'account_month', 'month', 'product'];
 
 export const knownByNumber = ({ kind, reference }) => Boolean(reference) && !NAMED_IN_WORDS.includes(kind);
 
 export const SEVERITY_TONES = { urgent: 'danger', notable: 'warning', informational: 'neutral' };
 
 /** The page of the record a finding is about. */
-const RECORD_PAGES = { invoice: '/invoices', payment: '/payments', order: '/orders', purchase_order: '/purchase-orders' };
+const RECORD_PAGES = { invoice: '/invoices', payment: '/payments', order: '/orders', purchase_order: '/purchase-orders', product: '/legal/products' };
 
 export const recordPage = (link) => (link && RECORD_PAGES[link.type] ? `${RECORD_PAGES[link.type]}/${link.id}` : null);
