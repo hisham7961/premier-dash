@@ -380,6 +380,10 @@ final class ApprovalGate
     /**
      * Spend an approval on the act it authorises.
      *
+     * `$operation` is what is about to be done. The number of the approval mostly comes from whoever
+     * asks, and one given for anything else authorises nothing here, however alike the two payloads
+     * are: it is answered as one that is not there, and its own history keeps that it was tried.
+     *
      * `$payload` is what is actually about to be done — not what was requested, what is *about to
      * happen*. Its digest is recomputed here and compared with the approved one, so a payload
      * swapped between the decision and the act is refused. §29's "file substitution" is the same
@@ -396,7 +400,7 @@ final class ApprovalGate
      * @param  array<array-key, mixed>  $payload
      * @return array{0: Approval|null, 1: list<string>}
      */
-    public function consume(int $id, User $by, array $payload, ?string $reference = null): array
+    public function consume(string $operation, int $id, User $by, array $payload, ?string $reference = null): array
     {
         $row = $this->reachable($id);
 
@@ -405,6 +409,12 @@ final class ApprovalGate
         }
 
         $digest = ApprovalDigest::of($payload);
+
+        if ((string) $row->operation !== $operation) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, $digest, $by, 'given_for_something_else');
+
+            return [null, ['unknown:approval']];
+        }
 
         $problems = [];
 

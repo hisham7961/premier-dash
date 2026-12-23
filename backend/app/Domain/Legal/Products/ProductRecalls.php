@@ -292,7 +292,7 @@ final readonly class ProductRecalls
         }
 
         [$consumed, $problems] = $this->approvals->consume(
-            $approvalId, $by, $this->payload($text), reference: 'product_recall_text:'.$text->id,
+            ApprovalOperation::RECALL_TEXT_APPROVE, $approvalId, $by, $this->payload($text), reference: 'product_recall_text:'.$text->id,
         );
 
         if ($consumed === null) {
