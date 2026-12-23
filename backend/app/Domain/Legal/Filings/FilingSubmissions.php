@@ -124,6 +124,8 @@ final class FilingSubmissions
     public function recordSent(LegalFiling $filing, LegalFilingArtifact $document, string $connector, array $answered, User $by): LegalFilingSubmission
     {
         $now = CarbonImmutable::now();
+        // The document has left. Whatever is wrong with the answer, that much is written down.
+        $answered = self::keepable($answered);
         $reference = self::textOrNull($answered['reference']);
 
         return $this->handedIn($filing, $document, $by, $now, [
@@ -192,6 +194,7 @@ final class FilingSubmissions
             return [];
         }
 
+        $answer = self::keepable($answer);
         $heard = ['at' => CarbonImmutable::now()->toIso8601String(), ...$answer];
         $problems = in_array($answer['outcome'], LegalFilingSubmission::OUTCOMES, true) && self::isADay($answer['on'])
             ? $this->decided($submission, [
@@ -420,6 +423,19 @@ final class FilingSubmissions
         $said = $heard['outcome'] ?? null;
 
         return in_array($said, LegalFilingSubmission::OUTCOMES, true) && $said !== $outcome;
+    }
+
+    /**
+     * What another system said, as far as the database takes it: a letter that is not in UTF-8 is marked
+     * where it stood, and what is no letter at all is left out.
+     */
+    private static function keepable(mixed $said): mixed
+    {
+        return match (true) {
+            is_string($said) => str_replace("\0", '', mb_scrub($said, 'UTF-8')),
+            is_array($said) => array_combine(array_map(self::keepable(...), array_keys($said)), array_map(self::keepable(...), array_values($said))),
+            default => $said,
+        };
     }
 
     private static function isADay(mixed $said): bool

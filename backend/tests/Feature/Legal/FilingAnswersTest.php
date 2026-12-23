@@ -167,6 +167,25 @@ final class FilingAnswersTest extends TestCase
         self::assertSame([], $this->toldTo($reader));
     }
 
+    /** Its system can write in letters of its own and call a filing by a number of any length. */
+    #[Test]
+    public function an_answer_this_database_cannot_take_whole_still_says_that_the_filing_left(): void
+    {
+        $number = str_repeat('A1-', 100).'Z';
+        StandInConnector::$acknowledgement = ['reference' => $number, 'acknowledgement' => ['said' => "\xC7\xE1 received\0"]];
+
+        [$filing, $sent] = $this->sent();
+
+        self::assertSame('submitted', $this->statusOf($filing), 'a filing nobody knows to have left is sent again');
+        self::assertSame([$number, ['said' => '?? received']], [$sent->submission_reference, $sent->acknowledgement]);
+
+        StandInConnector::$decision = ['outcome' => 'rejected', 'on' => '2026-12-10', 'reason' => "Box \xC7 is empty", 'answer' => ["\xC7" => "\xE1"]];
+        $this->ask($sent)->assertOk();
+
+        self::assertSame([['standin', $number]], StandInConnector::$asked);
+        self::assertSame(['Box ? is empty', ['?' => '?']], [$sent->refresh()->outcome_reason, $sent->lastHeard()['answer']]);
+    }
+
     #[Test]
     public function silence_is_told_and_leaves_the_filing_where_it_was(): void
     {
