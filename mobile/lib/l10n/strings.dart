@@ -10250,6 +10250,8 @@ const Map<String, String> _en = {
   'admin.audit.actions.finance.consolidation.match_decided': 'Decision on two documents',
   'admin.audit.actions.finance.consolidation.matches_decided':
       'Decision on several pairs of documents',
+  'admin.audit.actions.finance.consolidation.contact_settled':
+      'Which company a contact is, settled for a group',
   'admin.audit.actions.finance.consolidation.report_asked': 'Report of a group asked for',
   'admin.audit.actions.legal.approval.withdrawn': 'Approval request withdrawn',
   'admin.audit.actions.admin.company_authority_given': 'Permission given for one company',
@@ -24266,6 +24268,7 @@ const Map<String, String> _ar = {
   'admin.audit.actions.finance.consolidation.match_chosen': 'قُرن مستندان يدوياً',
   'admin.audit.actions.finance.consolidation.match_decided': 'صدر قرار في مستندين',
   'admin.audit.actions.finance.consolidation.matches_decided': 'صدر قرار في عدة أزواج من المستندات',
+  'admin.audit.actions.finance.consolidation.contact_settled': 'حُدد لمجموعة أي شركة هي جهة اتصال',
   'admin.audit.actions.finance.consolidation.report_asked': 'طُلب تقرير مجموعة',
   'admin.audit.actions.legal.approval.withdrawn': 'سُحب طلب موافقة',
   'admin.audit.actions.admin.company_authority_given': 'مُنحت صلاحية على شركة واحدة',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Consolidation;
 
+use App\Domain\Consolidation\Papers\StructurePaper;
 use App\Models\ConsolidationChart;
 use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationStructure;
@@ -20,6 +21,9 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class Governing
 {
+    /** Later than any version takes effect. */
+    private const EVER = '9999-12-31';
+
     public function structure(int $groupId, string $on): ?ConsolidationStructure
     {
         return $this->on(ConsolidationStructure::query(), $groupId, $on)
@@ -57,6 +61,27 @@ final class Governing
         return $id === null ? null : ConsolidationChart::query()->withoutGlobalScope(ConsolidationScope::class)
             ->with(['accounts' => self::unscoped(...), 'mappings' => self::unscoped(...)])
             ->find($id);
+    }
+
+    /**
+     * The copies of companies that are kept twice, once somebody said which of each two counts.
+     *
+     * @return array<int, int> the copy => the one that counts
+     */
+    public function copies(int $groupId): array
+    {
+        $approved = $this->on(ConsolidationStructure::query(), $groupId, self::EVER)->with(['rulings' => self::unscoped(...)])->first();
+        $copies = [];
+
+        foreach ($approved?->rulings ?? [] as $ruling) {
+            $copy = StructurePaper::copy($ruling);
+
+            if ($copy !== null) {
+                $copies[$copy] = (int) $ruling->counts_company_id;
+            }
+        }
+
+        return $copies;
     }
 
     /**

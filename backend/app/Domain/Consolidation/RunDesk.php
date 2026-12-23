@@ -7,6 +7,7 @@ namespace App\Domain\Consolidation;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Consolidation\Working\Prerequisites;
+use App\Domain\Consolidation\Working\Taken;
 use App\Domain\Support\CanonicalJson;
 use App\Models\ConsolidationGroup;
 use App\Models\ConsolidationMember;
@@ -159,11 +160,7 @@ final readonly class RunDesk
                 'company_id' => $company,
                 'method' => $method,
                 'ownership' => $member?->ownership,
-                'share' => match (true) {
-                    $out !== null => '0',
-                    in_array($method, [ConsolidationMember::PROPORTIONATE, ConsolidationMember::EQUITY], true) => (string) $member?->ownership,
-                    default => '100',
-                },
+                'share' => Taken::shareBy($method, $member?->ownership),
                 'coverage' => $out === null ? null : ['left_out' => $out],
             ];
         }, $companies);

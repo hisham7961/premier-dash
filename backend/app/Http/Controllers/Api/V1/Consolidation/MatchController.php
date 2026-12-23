@@ -88,10 +88,14 @@ final class MatchController extends ConsolidationController
         }
 
         $found = $alone->of($group, $asked['from'], $asked['to']);
-        $companies = CompaniesNamed::of([...array_column($found['documents'], 'company'), ...array_column($found['documents'], 'with')]);
+        $companies = CompaniesNamed::of([
+            ...array_column($found['documents'], 'company'), ...array_column($found['documents'], 'with'), ...array_merge(...array_column($found['documents'], 'may_be')),
+        ]);
 
         return response()->json([
-            'data' => array_map(static fn (array $one): array => MatchView::document($one, $companies) + ['with' => $companies[$one['with']] ?? null], $found['documents']),
+            'data' => array_map(static fn (array $one): array => MatchView::document($one, $companies) + [
+                'with' => $companies[$one['with']] ?? null, 'may_be' => array_values(array_intersect_key($companies, array_flip($one['may_be']))),
+            ], $found['documents']),
             'meta' => ['more' => $found['more'], 'most' => LeftAlone::MOST],
         ]);
     }

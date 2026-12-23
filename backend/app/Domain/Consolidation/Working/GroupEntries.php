@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Consolidation\Working;
 
+use App\Domain\Consolidation\Reason;
 use App\Models\ConsolidationAccount;
 use App\Models\ConsolidationAdjustment;
 use App\Models\ConsolidationAdjustmentLine;
 use App\Models\ConsolidationRunPart;
 use Brick\Math\BigDecimal;
+use Illuminate\Support\Collection;
 
 /**
  * The approved entries of the group, in a report whose last day they come before.
@@ -31,6 +33,72 @@ final class GroupEntries
                 ));
             }
         }
+    }
+
+    /**
+     * The entries that count in a report of these companies.
+     *
+     * One is about the companies whose equity it names, and where it names no equity about every company
+     * on it. While none of them is in the report there are no books for it to put right, so it waits, and
+     * what reverses it waits with it. Where only some of them are there it counts, and the report says so.
+     *
+     * @param  iterable<ConsolidationAdjustment>  $entries
+     * @param  list<int>  $companyIds  the companies whose books are in the report
+     * @return array{0: list<ConsolidationAdjustment>, 1: list<array{code: string, with: array<string, scalar|null>}>, 2: array<int, list<array{code: string, with: array<string, scalar|null>}>>} the entries, which were left out, and what is wrong by company
+     */
+    public static function inForce(iterable $entries, array $companyIds): array
+    {
+        $turned = self::turned($entries);
+        $in = $left = $wrong = [];
+
+        foreach ($entries as $entry) {
+            $isTurned = in_array((int) $entry->id, $turned, true);
+            $named = self::companiesOn($entry->lines);
+            $about = self::companiesOn($entry->lines->where('account_class', ConsolidationAccount::EQUITY)) ?: $named;
+            $there = array_values(array_intersect($about, $companyIds));
+
+            if ($about !== [] && $there === []) {
+                $left = $isTurned ? $left : [...$left, Reason::of('entry_left_out', ['number' => (int) $entry->number, 'company' => $about[0]])];
+
+                continue;
+            }
+
+            $in[] = $entry;
+
+            foreach ($isTurned ? [] : array_diff($named, $companyIds) as $company) {
+                $wrong[$there[0]][] = Reason::of('entry_names_one_that_is_not_there', ['number' => (int) $entry->number, 'company' => $company]);
+            }
+        }
+
+        return [$in, $left, $wrong];
+    }
+
+    /**
+     * The entries that were reversed and the ones that reverse them. Together they do nothing.
+     *
+     * @param  iterable<ConsolidationAdjustment>  $entries
+     * @return list<int>
+     */
+    public static function turned(iterable $entries): array
+    {
+        $turned = [];
+
+        foreach ($entries as $entry) {
+            if ($entry->reverses_id !== null) {
+                array_push($turned, (int) $entry->id, (int) $entry->reverses_id);
+            }
+        }
+
+        return $turned;
+    }
+
+    /**
+     * @param  Collection<int, ConsolidationAdjustmentLine>  $lines
+     * @return list<int>
+     */
+    private static function companiesOn(Collection $lines): array
+    {
+        return $lines->pluck('company_id')->filter()->map(intval(...))->unique()->values()->all();
     }
 
     /**

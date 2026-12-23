@@ -93,7 +93,7 @@ final class ConsolidationDoorsTest extends TestCase
             self::assertSame(str_ends_with($short, '.approve'), in_array('reauth', $route->gatherMiddleware(), true), $short.' asks for the password again where something is approved, and nowhere else');
         }
 
-        self::assertSame(60, $seen);
+        self::assertSame(62, $seen);
     }
 
     #[Test]

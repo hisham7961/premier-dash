@@ -17,6 +17,9 @@ final class Documents
 
     private const POSTED = 'posted';
 
+    /** More contacts than this in one question are asked in several. */
+    private const AT_ONCE = 5000;
+
     private const REVERSING = ['out_refund', 'in_refund'];
 
     private const COLUMNS = [
@@ -25,33 +28,35 @@ final class Documents
     ];
 
     /**
-     * What one company holds with partners that are companies of the group, over a span of days.
+     * What one company holds with contacts that are companies of the group, over a span of days, and the
+     * documents named beside it, whatever their day.
      *
-     * @param  array<int, int>  $partners  the number Odoo gives a partner => the company it is
+     * @param  array<int, int|list<int>>  $contacts  the number Odoo gives a contact => the company it is, or the companies it may be
      * @param  list<string>  $types
-     * @return list<array<string, mixed>>
+     * @param  list<int>  $moves  by the numbers Odoo gives their entries
+     * @return list<array<string, mixed>> `with` is null where nobody knows which of `may_be` it is
      */
-    public function inside(int $company, array $partners, array $types, string $from, string $to): array
+    public function inside(int $company, array $contacts, array $types, string $from, string $to, array $moves = []): array
     {
-        if ($partners === []) {
-            return [];
+        $found = [];
+
+        foreach (array_chunk(array_keys($contacts), self::AT_ONCE) as $numbers) {
+            foreach ($this->in([$company])
+                ->whereIn('move_type', $types)
+                ->whereNull('removed_at')
+                ->where(static fn (Builder $when): Builder => $when->whereBetween('date', [$from, $to])->orWhereIn('odoo_id', $moves))
+                ->where(static function (Builder $document) use ($numbers): void {
+                    $document->whereIn('partner_odoo_id', $numbers)->orWhereIn('commercial_partner_odoo_id', $numbers);
+                })
+                ->get(self::COLUMNS) as $one) {
+                $is = $contacts[(int) $one->partner_odoo_id] ?? $contacts[(int) $one->commercial_partner_odoo_id] ?? null;
+                $found[(int) $one->id] = self::described($one) + ['with' => is_int($is) ? $is : null, 'may_be' => is_array($is) ? $is : []];
+            }
         }
 
-        $numbers = array_keys($partners);
+        usort($found, static fn (array $a, array $b): int => [$a['on'], $a['id']] <=> [$b['on'], $b['id']]);
 
-        return $this->in([$company])
-            ->whereIn('move_type', $types)
-            ->whereNull('removed_at')
-            ->whereBetween('date', [$from, $to])
-            ->where(static function (Builder $document) use ($numbers): void {
-                $document->whereIn('partner_odoo_id', $numbers)->orWhereIn('commercial_partner_odoo_id', $numbers);
-            })
-            ->orderBy('date')->orderBy('id')
-            ->get(self::COLUMNS)
-            ->map(static fn (object $one): array => self::described($one) + [
-                'with' => $partners[(int) $one->partner_odoo_id] ?? $partners[(int) $one->commercial_partner_odoo_id],
-            ])
-            ->values()->all();
+        return $found;
     }
 
     /**
@@ -101,6 +106,9 @@ final class Documents
             'name' => (string) $one->name,
             'reference' => $one->ref,
             'partner' => $one->partner_name,
+            // The contact it is made out to, and the business that contact belongs to.
+            'contact' => $one->partner_odoo_id === null ? null : (int) $one->partner_odoo_id,
+            'business' => $one->commercial_partner_odoo_id === null ? null : (int) $one->commercial_partner_odoo_id,
             'type' => (string) $one->move_type,
             'state' => (string) $one->state,
             'on' => substr((string) ($one->date ?? $one->invoice_date), 0, 10),

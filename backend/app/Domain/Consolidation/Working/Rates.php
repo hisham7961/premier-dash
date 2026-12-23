@@ -51,6 +51,20 @@ final class Rates
         return $this->of($company, $currency, ConsolidationPolicy::CLOSING, $this->to);
     }
 
+    /** What was earned or spent on a day, by the policy: at the rate of that day, or at the average of its month. */
+    public function flow(Taken $taken, string $on): Rate
+    {
+        return $this->of($taken->company, $taken->currency, (string) $this->policy->flows_rate, $this->policy->flows_rate === ConsolidationPolicy::MONTHLY_AVERAGE ? substr($on, 0, 7) : $on);
+    }
+
+    /** What was put into equity on a day, by the policy: at the rate of that day, or at that of the last. */
+    public function equity(Taken $taken, string $on): Rate
+    {
+        return $this->policy->equity_rate === ConsolidationPolicy::CLOSING
+            ? $this->closing($taken->company, $taken->currency)
+            : $this->of($taken->company, $taken->currency, (string) $this->policy->equity_rate, $on);
+    }
+
     /** @param  string  $period  a day, or a month as `2026-03` where the average is what is asked for */
     public function of(int $company, string $currency, string $basis, string $period): Rate
     {
